@@ -62,7 +62,8 @@ def huella_termica(datos):
     return hashlib.sha256(texto.encode()).hexdigest()
 
 
-def avisos(dibujo):
+def revision_planos(dibujo):
+    """La misma revisión para ARQVALIDAR y para el estado de cada plano en ARQDIAG."""
     existentes = planos(dibujo)
     if not existentes:
         return []
@@ -71,18 +72,24 @@ def avisos(dibujo):
     resultado = []
     entidades = list(dibujo.modelspace())
     for _, datos in existentes:
+        incidencias = []
         identificador = datos["id"]
         cantidad = sum(
             (metadata(entidad) or {}).get("schedule_id") == identificador for entidad in entidades
         )
         if (datos.get("version") != VERSION or datos.get("source_hash") != fuente
                 or datos.get("thermal_hash") != termica):
-            resultado.append(
+            incidencias.append(
                 "Memoria de carpintería desactualizada: ejecute MEMORIACARP Actualizar"
             )
         if cantidad != datos.get("detail_count"):
-            resultado.append("Memoria de carpintería incompleta: ejecute MEMORIACARP Actualizar")
-    return sorted(set(resultado))
+            incidencias.append("Memoria de carpintería incompleta: ejecute MEMORIACARP Actualizar")
+        resultado.append({'actualizado': not incidencias, 'incidencias': incidencias})
+    return resultado
+
+
+def avisos(dibujo):
+    return sorted({aviso for plano in revision_planos(dibujo) for aviso in plano['incidencias']})
 
 
 def resumen_filas(filas):

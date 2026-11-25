@@ -41,7 +41,7 @@ _VERSION = "1.48.22-dev"
 
 from core.plugins import SEPARATOR, MenuItem, PluginSpec, Submenu, ToolbarItem
 from tools.base import Tool
-from .compat import require_document, document_of
+from .compat import require_document
 
 
 # ---------------------------------------------------------------------------
@@ -1457,19 +1457,14 @@ from .biblioteca_termica import biblioteca_he
 from .catalogo_constructivo import catalogo_ec
 
 def arqdiag(ctx, *args):
-    """Diagnóstico sin mutar el dibujo y sin depender de PySide6."""
-    ctx.echo(f'ARQDIAG — Arquitectura {_VERSION} (motor de nodos, huella única 2D/3D, exportación .arqbim)')
-    from . import perfiles
-    ctx.echo(f'Perfil de trabajo: {perfiles.NOMBRES[perfiles.perfil_activo()]}')
-    try:
-        from .wall_tools import MuroCarasTool as MuroTool
-        ctx.echo(f'Herramienta MURO: {MuroTool.__module__}.{MuroTool.__name__}')
-        ctx.echo(f'Documento activo: {document_of(ctx) is not None}')
-        from . import bim_dialogs
-        ctx.echo(f'Ficha BIM disponible: {bim_dialogs.available(ctx)}')
-    except Exception as exc:
-        ctx.echo(f'ARQDIAG: {type(exc).__name__}: {exc}')
-    ctx.echo('Prueba: MURO, haga dos clics separados; después PILAR, marque un centro.')
+    """El informe se calcula una vez para el texto y la ficha de diagnóstico."""
+    from .diagnostico import ejecutar
+    return ejecutar(ctx, _VERSION, args, con_cuadro=True)
+
+
+def arqdiag_texto(ctx, *args):
+    from .diagnostico import ejecutar
+    return ejecutar(ctx, _VERSION, args)
 
 def unionesarq(ctx,*args):
     try:
@@ -1525,6 +1520,7 @@ def _spec_kwargs() -> dict:
     if "on_before" in fields:extra["on_before"]=level_before_command
     herramientas = {tool.name: tool for tool in (*TOOL_CLASSES, SlabTool,SlabHoleTool,CabinetTool,GridTool,RejillaTool,GridEditTool,GridColumnsTool)}
     comandos = {"SINCRONIZARARQ":sincronizar_arq,"NIVELES":niveles,"NIVELASIGNAR":asignar_nivel,"ACTUALIZAEJES":update,"EXPORTARBIM": exportar_bim, "DIAGNOSTICOARQ": diagnostico_arq, "ARQDIAG": arqdiag, "UNIONESARQ": unionesarq, "ARQVALIDAR": validar_arq, "ARQMIGRAR": migrar_arq, "PARAMETROSARQ": parametros_arq, "TIPOSMURO": tipos_muro, "USOSARQ": usos_arq, "BIBLIOTECAHE": biblioteca_he, "CATALOGOEC": catalogo_ec}
+    comandos['-ARQDIAG'] = arqdiag_texto
     from .linea_ordenes import crear_variantes
     herramientas.update(crear_variantes(herramientas, comandos))
     from . import perfiles

@@ -960,3 +960,35 @@ La prueba gráfica exige trazos naranjas y huecos sobre la alineación capturada
 Qt offscreen comprueba el punto y el modelo, sin declarar una captura GL válida.
 Los ejes son entidades DXF reales que el motor actual ya indexa: no se añade
 un proveedor paralelo. Véase `docs/R29_RASTREO_REFERENCIAS.md`.
+
+### R29-H: diagnóstico de solo lectura
+
+`diagnostico.recoger` reúne versiones, elementos por tipo y nivel, parámetros,
+memorias y el resultado de `quality.audit_architecture`. `texto` se comparte
+entre el cuadro y `-ARQDIAG`; Copiar utiliza exactamente ese texto. La variante
+con guion no construye cuadros ni selectores. No se ejecutan órdenes ni se
+escriben valores iniciales para obtener el informe. Los errores de una sección
+se muestran sin impedir la lectura de las demás ni dar por limpio el modelo.
+
+`memoria_plano.revision_planos` concentra las comprobaciones que ya hacía
+`avisos`; ARQVALIDAR conserva sus mensajes y el diagnóstico conoce el estado de
+cada plano. No se copia la regla de vigencia de la memoria en otra función.
+Los portadores arquitectónicos se cuentan una vez; símbolos, cotas, rótulos y
+otras representaciones derivadas no multiplican el número de elementos.
+Un nivel no registrado se identifica como tal y no se asigna a la planta activa.
+
+La extensión de IngeTrazo se busca en su carpeta de complementos del usuario,
+según la ubicación de `core.extensions.user_plugins_dir` de IngeTrazo 0.6.3.2.
+Se leen sus constantes con AST; nunca se importa su núcleo ni se activa la
+extensión. Si no se localiza allí, el informe permite que exista en otra ruta.
+La información de la extensión se ofrece a partir de Modelo BIM y los usos
+normativos solo en Modelo Térmico, mediante `perfiles.incluye`. No hay un selector
+general de normativa guardado: el diagnóstico lo dice y no inventa una norma.
+El perfil solo cambia la información ofrecida; el dibujo conserva sus datos.
+Pruebas: `test_r29_h_diagnostico.py`, incluida paridad del portapapeles y modelo
+sin modificaciones, con casos de catálogo o metadatos que no se puedan leer.
+
+Para las carpinterías, el nivel se obtiene con `level_layers.opening_level`,
+como en la memoria y el contrato: depende de su cota efectiva y no solo del
+nivel base del muro. Un muro que atraviesa dos plantas puede contener huecos
+de ambas. Un anfitrión ausente o con identidad duplicada no se elige al azar.

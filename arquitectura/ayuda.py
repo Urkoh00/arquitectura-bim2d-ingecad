@@ -154,7 +154,9 @@ _SECCIONES_BASE = (
         (("DIAGNOSTICOARQ",), "Diagnostica los encuentros de muros", ()),
         (("ARQVALIDAR",), "Valida la integridad CAD y BIM del dibujo", ()),
         (("ARQMIGRAR",), "Convierte muros de versiones anteriores del plugin", ()),
-        (("ARQDIAG",), "Diagnóstico del plugin", ()),
+        (("ARQDIAG", "-ARQDIAG"), "Informe de versiones, dibujo y comprobaciones", (
+            "ARQDIAG abre la ficha; Copiar informe lo lleva al portapapeles",
+            "-ARQDIAG escribe el mismo informe sin cuadros; -ARQDIAG copiar también lo copia")),
     )),
     ("Intercambio BIM y energía", (
         (("EXPORTARBIM",), "Modelo para IngeTrazo (.arqbim)", (
