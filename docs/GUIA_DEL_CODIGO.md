@@ -992,3 +992,35 @@ Para las carpinterías, el nivel se obtiene con `level_layers.opening_level`,
 como en la memoria y el contrato: depende de su cota efectiva y no solo del
 nivel base del muro. Un muro que atraviesa dos plantas puede contener huecos
 de ambas. Un anfitrión ausente o con identidad duplicada no se elige al azar.
+
+### R29-I: esquemas de AYUDAARQ
+
+`ayuda_esquemas.py` crea documentos e historiales propios, con entradas
+sintéticas pequeñas. Reutiliza las fábricas de muros, pilares, huecos y forjados,
+las operaciones geométricas de dibujo, los editores de tramos y unión, el motor
+de recintos y las órdenes de cotas, memoria y superficies. No ejecuta los
+arranques interactivos de creación: podrían consumir una ficha pendiente de
+doble clic o alterar la última distancia del usuario. Los editores que necesitan
+una designación reciben una entidad del propio ejemplo. No se pasa el contexto
+del dibujo abierto ni se importan pruebas desde el producto.
+
+`ayuda_panel.py` pinta las entidades DXF resultantes y los clics numerados.
+El gris discontinuo indica el estado anterior. Las curvas se aplanan solo para
+la pantalla; no se sustituyen las curvas del modelo. Las cotas y tablas se
+obtienen de sus generadores habituales. Los ejemplos se generan al elegir la
+orden y se conservan en la instancia del cuadro, por orden y perfil. Si falla
+uno, la ayuda muestra el error y conserva las instrucciones de texto.
+
+La tabla `SECCIONES` sigue siendo el inventario único de órdenes. Las órdenes
+con texto compartido tienen hojas separadas en el árbol para poder elegir su
+propio resultado. `secciones_visibles` usa `perfiles.disponible`, que consulta
+`incluye`, tanto en la ficha como en el texto; `ordenes()` conserva el inventario
+completo para comprobar el registro, incluidas las órdenes de otros perfiles.
+Las órdenes sin esquema se identifican como tales y no heredan el dibujo anterior.
+Pruebas: `test_r29_i_ayuda_esquemas.py` comprueba las 25 operaciones y el aislamiento
+del dibujo, las preselecciones y los valores recordados; `test_r29_i_ventana.py`
+recorre las 25 órdenes mediante clics en la ventana real de IngeCAD.
+El panel respeta el ancho de párrafo, el anclaje y el giro de los textos DXF;
+no aumenta artificialmente las letras de una tabla hasta solaparlas. La rueda
+amplía alrededor del cursor, el arrastre desplaza y el doble clic encaja. Esto
+permite leer las tablas y fichas conservando su disposición real.

@@ -244,7 +244,7 @@ def texto(version: str) -> list[str]:
     lineas = [f"=== Plugin Arquitectura {version} — órdenes ===",
               *textwrap.wrap(INTRODUCCION, 100)]
     ancho = 22
-    for titulo, entradas in SECCIONES:
+    for titulo, entradas in secciones_visibles():
         lineas.append("")
         lineas.append(f"--- {titulo} ---")
         for nombres, resumen, opciones in entradas:
@@ -258,6 +258,22 @@ def texto(version: str) -> list[str]:
                 lineas.extend(textwrap.wrap(opcion, 100, initial_indent=" " * (ancho + 2) + "· ",
                                             subsequent_indent=" " * (ancho + 4)))
     return lineas
+
+
+def secciones_visibles():
+    """La ayuda ofrece las mismas órdenes que los menús del perfil activo."""
+    from .perfiles import disponible
+
+    resultado = []
+    for titulo, entradas in SECCIONES:
+        visibles = []
+        for nombres, resumen, opciones in entradas:
+            permitidos = tuple(nombre for nombre in nombres if disponible(nombre))
+            if permitidos:
+                visibles.append((permitidos, resumen, opciones))
+        if visibles:
+            resultado.append((titulo, tuple(visibles)))
+    return tuple(resultado)
 
 
 def _detalle_html(titulo, nombres, resumen, opciones):
@@ -276,10 +292,11 @@ def dialogo(ctx, version: str):
     from PySide6.QtWidgets import (QDialog, QDialogButtonBox, QLabel, QLineEdit, QSplitter,
                                    QTextBrowser, QTreeWidget, QTreeWidgetItem, QVBoxLayout)
     from .compat import dialog_parent
+    from .ayuda_panel import PanelEsquema
 
     dlg = QDialog(dialog_parent(ctx))
     dlg.setWindowTitle(f"Ayuda de Arquitectura {version}")
-    dlg.resize(900, 600)
+    dlg.resize(1100, 760)
     principal = QVBoxLayout(dlg)
     intro = QLabel(INTRODUCCION)
     intro.setWordWrap(True)
@@ -293,35 +310,46 @@ def dialogo(ctx, version: str):
     arbol.setHeaderLabels(["Orden", "Para qué sirve"])
     arbol.setColumnWidth(0, 250)
     detalle = QTextBrowser()
+    panel = PanelEsquema()
+    derecha = QSplitter(Qt.Vertical)
+    derecha.addWidget(detalle)
+    derecha.addWidget(panel)
+    derecha.setStretchFactor(0, 1)
+    derecha.setStretchFactor(1, 2)
     division.addWidget(arbol)
-    division.addWidget(detalle)
-    division.setStretchFactor(0, 3)
-    division.setStretchFactor(1, 2)
+    division.addWidget(derecha)
+    division.setStretchFactor(0, 2)
+    division.setStretchFactor(1, 3)
     principal.addWidget(division, 1)
     botones = QDialogButtonBox(QDialogButtonBox.Close)
     botones.rejected.connect(dlg.reject)
     principal.addWidget(botones)
 
     elementos = []
-    for titulo, entradas in SECCIONES:
+    for titulo, entradas in secciones_visibles():
         seccion = QTreeWidgetItem([titulo, ""])
         fuente = seccion.font(0)
         fuente.setBold(True)
         seccion.setFont(0, fuente)
         arbol.addTopLevelItem(seccion)
         for nombres, resumen, opciones in entradas:
-            hijo = QTreeWidgetItem([_etiqueta(nombres), resumen])
-            hijo.setData(0, Qt.UserRole, _detalle_html(titulo, nombres, resumen, opciones))
-            hijo.setToolTip(0, _etiqueta(nombres))
-            hijo.setToolTip(1, resumen)
-            buscable = " ".join((*nombres, resumen, *opciones, titulo)).casefold()
-            seccion.addChild(hijo)
-            elementos.append((seccion, hijo, buscable))
+            # Compartir el texto no implica compartir el resultado gráfico de dos órdenes.
+            for nombre in nombres:
+                hijo = QTreeWidgetItem([nombre, resumen])
+                hijo.setData(0, Qt.UserRole, _detalle_html(titulo, (nombre,), resumen, opciones))
+                hijo.setData(0, Qt.UserRole + 1, nombre)
+                hijo.setToolTip(0, _etiqueta(nombres))
+                hijo.setToolTip(1, resumen)
+                buscable = " ".join((nombre, resumen, *opciones, titulo)).casefold()
+                seccion.addChild(hijo)
+                elementos.append((seccion, hijo, buscable))
         seccion.setExpanded(True)
 
     def mostrar(actual, _anterior=None):
         contenido = actual.data(0, Qt.UserRole) if actual is not None else None
         detalle.setHtml(contenido or "<p>Elija una orden para ver sus opciones.</p>")
+        orden = actual.data(0, Qt.UserRole + 1) if actual is not None else None
+        panel.mostrar(orden or '')
 
     def filtrar(texto_buscado):
         palabras = texto_buscado.casefold().split()
@@ -339,6 +367,7 @@ def dialogo(ctx, version: str):
     buscador.textChanged.connect(filtrar)
     mostrar(None)
     dlg.buscador, dlg.arbol, dlg.detalle = buscador, arbol, detalle   # para las pruebas
+    dlg.esquema = panel
     return dlg
 
 
