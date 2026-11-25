@@ -1,16 +1,11 @@
-# Vendored from cad2ingetrazo, commit de4ba88; local R14-b deviations below:
-# - merge contiguous collinear strokes before face pairing;
-# - require glazing anchored across the gap; accept strong paired swings;
-# - split unsupported gaps individually and suppress evidenced recess fronts.
-# R14-c: projected oblique-node reach; optional jamb/evidence adapters.
-# These changes are local proposals, not upstream fixes or upstream approval.
-# (2026-11-07), file cad2ingetrazo/engine/walldetect.py:
-#   https://github.com/mtak35/cad2ingetrazo
-# Written for the ArchXQ Community build and reused by CAD2IngeTrazo.
-# Licence: GPL-3.0-or-later (same as this plugin). Copyright its authors.
-# The Arquitectura plugin only calls ``walls_from`` (pure Python); the
-# file readers below it are not used here.
+# Resumen: detector de trazos y huecos, propuesta local de mejora sobre cad2ingetrazo b5f7989.
+# Procedencia: https://github.com/mtak35/cad2ingetrazo
+# Conserva la atribución original y GPL-3.0-or-later. Propuesta sin aprobación upstream.
+# El cuerpo inglés es idéntico al de la propuesta; no se mantiene otra implementación.
 # SPDX-License-Identifier: GPL-3.0-or-later
+# Summary: wall and opening detection, including drafting evidence and optional adapters.
+# Local proposal against cad2ingetrazo b5f7989; not approved upstream.
+# Local additions: Copyright (C) 2026 Arquitectura contributors, GPL-3.0-or-later.
 # Wall / opening detection from DXF lines (written for the ArchXQ Community
 # build, reused by CAD2IngeTrazo).
 """Walls from a DXF plan — read a CAD drawing onto a level as a reference,
@@ -36,6 +31,7 @@ are the two faces of one wall; collinear pieces of the same thickness are
 one wall; a gap between them filled by a crossing wall is a junction, a
 gap of an opening's size is an OPENING in that wall. Pure Python, no Qt.
 """
+
 from __future__ import annotations
 
 import math
@@ -44,30 +40,31 @@ from pathlib import Path
 
 #: An opening this wide or narrower becomes a door, wider a window.
 DOOR_MAX = 1.20
-SINGLE_LEAF_MAX = 1.35   # m: wider, a door has two leaves (or slides)
+SINGLE_LEAF_MAX = 1.35  # m: wider, a door has two leaves (or slides)
 #: A gap in a run of wall read as an opening (m).
 OPEN_MIN, OPEN_MAX = 0.45, 4.0
 
-ANG_TOL = 1.0          # degrees: parallel
-PAR_TOL = 0.005        # m: drafting tolerance
-MIN_LEN = 0.10         # m: a wall piece shorter than this is noise
-MIN_RUN = 0.35         # m: a whole wall shorter than this is a column's
-                       #    cut or a sliver between two drawings, not a wall
-SAGITTA = 0.01         # m: how finely arcs are flattened
-FAR = 10_000.0         # m from the origin: a survey drawing, moved home
+ANG_TOL = 1.0  # degrees: parallel
+PAR_TOL = 0.005  # m: drafting tolerance
+MIN_LEN = 0.10  # m: a wall piece shorter than this is noise
+MIN_RUN = 0.35  # m: a whole wall shorter than this is a column's
+#    cut or a sliver between two drawings, not a wall
+SAGITTA = 0.01  # m: how finely arcs are flattened
+FAR = 10_000.0  # m from the origin: a survey drawing, moved home
 
-_INSUNITS_M = {1: 0.0254, 2: 0.3048, 4: 0.001, 5: 0.01, 6: 1.0,
-               7: 1000.0, 10: 0.9144}
+_INSUNITS_M = {1: 0.0254, 2: 0.3048, 4: 0.001, 5: 0.01, 6: 1.0, 7: 1000.0, 10: 0.9144}
 
 
 # ---- reading ------------------------------------------------------------------
 def _open(path: Path):
     try:
-        from formats.dxf_in import open_document        # the host's reader
+        from formats.dxf_in import open_document  # the host's reader
+
         return open_document(path)
     except ImportError:
         import ezdxf
         from ezdxf import recover
+
         try:
             return ezdxf.readfile(str(path))
         except ezdxf.DXFStructureError:
@@ -79,13 +76,14 @@ def _unit(doc) -> float:
     sizes when it lies (the host's rule — offices copy templates)."""
     try:
         from formats.dxf_in import suggest_unit_scale
+
         scale, _code = suggest_unit_scale(doc)
         if scale:
             return float(scale)
     except ImportError:
         pass
     code = int(doc.header.get("$INSUNITS", 0) or 0)
-    return _INSUNITS_M.get(code, 0.001)          # unitless: millimetres
+    return _INSUNITS_M.get(code, 0.001)  # unitless: millimetres
 
 
 def read(path) -> dict:
@@ -161,12 +159,28 @@ def placed(data: dict) -> dict:
 
 
 # ---- 2D helpers (metres) ------------------------------------------------------
-def _sub(a, b): return (a[0] - b[0], a[1] - b[1])
-def _add(a, b): return (a[0] + b[0], a[1] + b[1])
-def _mul(a, k): return (a[0] * k, a[1] * k)
-def _dot(a, b): return a[0] * b[0] + a[1] * b[1]
-def _len(a): return math.hypot(a[0], a[1])
-def _perp(u): return (-u[1], u[0])
+def _sub(a, b):
+    return (a[0] - b[0], a[1] - b[1])
+
+
+def _add(a, b):
+    return (a[0] + b[0], a[1] + b[1])
+
+
+def _mul(a, k):
+    return (a[0] * k, a[1] * k)
+
+
+def _dot(a, b):
+    return a[0] * b[0] + a[1] * b[1]
+
+
+def _len(a):
+    return math.hypot(a[0], a[1])
+
+
+def _perp(u):
+    return (-u[1], u[0])
 
 
 def _unit_v(a):
@@ -174,7 +188,8 @@ def _unit_v(a):
     return (a[0] / L, a[1] / L) if L > 1e-12 else (1.0, 0.0)
 
 
-def _ang(u): return math.degrees(math.atan2(u[1], u[0])) % 180.0
+def _ang(u):
+    return math.degrees(math.atan2(u[1], u[0])) % 180.0
 
 
 def _angdiff(a, b):
@@ -215,8 +230,7 @@ def _pairs(lines, tmin, tmax, min_overlap=None):
     out = []
     for i, (p, q, u, L, a, b) in enumerate(S):
         n = _perp(u)
-        near = [j for kk in {(b - 1) % nb, b, (b + 1) % nb}
-                for j in buckets[kk]]
+        near = [j for kk in {(b - 1) % nb, b, (b + 1) % nb} for j in buckets[kk]]
         for j in near:
             if j <= i:
                 continue
@@ -232,14 +246,15 @@ def _pairs(lines, tmin, tmax, min_overlap=None):
                 continue
             t1, t2 = _dot(_sub(p2, p), u), _dot(_sub(q2, p), u)
             o0, o1 = max(0.0, min(t1, t2)), min(L, max(t1, t2))
-            threshold=MIN_LEN if min_overlap is None else max(0.,float(min_overlap))
-            if o1-o0 < threshold and not (t<=.125 and o1-o0>=max(.06,.6*t)):
+            threshold = MIN_LEN if min_overlap is None else max(0.0, float(min_overlap))
+            if o1 - o0 < threshold and not (t <= 0.125 and o1 - o0 >= max(0.06, 0.6 * t)):
                 continue
             if _blocked(S, near, i, j, p, u, n, s, o0, o1, a):
                 continue
             off = _mul(n, s / 2.0)
-            out.append({"p": _add(_add(p, _mul(u, o0)), off),
-                        "q": _add(_add(p, _mul(u, o1)), off), "t": t})
+            out.append(
+                {"p": _add(_add(p, _mul(u, o0)), off), "q": _add(_add(p, _mul(u, o1)), off), "t": t}
+            )
     return out
 
 
@@ -249,26 +264,35 @@ def _contiguous(lines):
     A face fragmented below MIN_LEN is not noise as a whole. Keep the
     original coordinates' line and drafting tolerance; no global snapping.
     """
-    groups=[]
-    for p,q in lines:
-        if _len(_sub(q,p))<1e-9:continue
-        u=_canon(_unit_v(_sub(q,p)));n=_perp(u)
+    groups = []
+    for p, q in lines:
+        if _len(_sub(q, p)) < 1e-9:
+            continue
+        u = _canon(_unit_v(_sub(q, p)))
+        n = _perp(u)
         for g in groups:
-            if (_angdiff(_ang(g['u']),_ang(u))<=ANG_TOL
-                    and max(abs(_dot(x,g['n'])-g['c']) for x in (p,q))<=PAR_TOL):
-                g['iv'].append(sorted((_dot(p,g['u']),_dot(q,g['u']))));break
+            if (
+                _angdiff(_ang(g["u"]), _ang(u)) <= ANG_TOL
+                and max(abs(_dot(x, g["n"]) - g["c"]) for x in (p, q)) <= PAR_TOL
+            ):
+                g["iv"].append(sorted((_dot(p, g["u"]), _dot(q, g["u"]))))
+                break
         else:
-            groups.append({'u':u,'n':n,'c':_dot(p,n),
-                           'iv':[sorted((_dot(p,u),_dot(q,u)))]})
-    out=[]
+            groups.append(
+                {"u": u, "n": n, "c": _dot(p, n), "iv": [sorted((_dot(p, u), _dot(q, u)))]}
+            )
+    out = []
     for g in groups:
-        merged=[]
-        for lo,hi in sorted(g['iv']):
-            if merged and lo<=merged[-1][1]+PAR_TOL:
-                merged[-1][1]=max(hi,merged[-1][1])
-            else:merged.append([lo,hi])
-        base=_mul(g['n'],g['c'])
-        out.extend((_add(base,_mul(g['u'],lo)),_add(base,_mul(g['u'],hi))) for lo,hi in merged)
+        merged = []
+        for lo, hi in sorted(g["iv"]):
+            if merged and lo <= merged[-1][1] + PAR_TOL:
+                merged[-1][1] = max(hi, merged[-1][1])
+            else:
+                merged.append([lo, hi])
+        base = _mul(g["n"], g["c"])
+        out.extend(
+            (_add(base, _mul(g["u"], lo)), _add(base, _mul(g["u"], hi))) for lo, hi in merged
+        )
     return out
 
 
@@ -298,8 +322,11 @@ def _crossed(u, n, c, t, g0, g1, pieces) -> bool:
     p = _mul(n, c)
     for w in pieces:
         u2 = _unit_v(_sub(w["q"], w["p"]))
-        sine=abs(u[0]*u2[1]-u[1]*u2[0])
-        if _angdiff(_ang(u), _ang(u2)) < 10.0 or g1 - g0 > (w["t"]+t*abs(_dot(u,u2)))/max(sine,1e-9) + 4 * PAR_TOL:
+        sine = abs(u[0] * u2[1] - u[1] * u2[0])
+        if (
+            _angdiff(_ang(u), _ang(u2)) < 10.0
+            or g1 - g0 > (w["t"] + t * abs(_dot(u, u2))) / max(sine, 1e-9) + 4 * PAR_TOL
+        ):
             continue
         X = _cross_pt(p, u, w["p"], u2)
         if X is None:
@@ -307,9 +334,9 @@ def _crossed(u, n, c, t, g0, g1, pieces) -> bool:
         tx = _dot(X, u)
         s = _dot(_sub(X, w["p"]), u2)
         L2 = _len(_sub(w["q"], w["p"]))
-        reach=(t/2+w['t']/2*abs(_dot(u,u2)))/max(sine,1e-9)+PAR_TOL
-        along_reach=(w['t']/2+t/2*abs(_dot(u,u2)))/max(sine,1e-9)+PAR_TOL
-        if tx-along_reach <= g0 <= g1 <= tx+along_reach and -reach <= s <= L2 + reach:
+        reach = (t / 2 + w["t"] / 2 * abs(_dot(u, u2))) / max(sine, 1e-9) + PAR_TOL
+        along_reach = (w["t"] / 2 + t / 2 * abs(_dot(u, u2))) / max(sine, 1e-9) + PAR_TOL
+        if tx - along_reach <= g0 <= g1 <= tx + along_reach and -reach <= s <= L2 + reach:
             return True
     return False
 
@@ -325,21 +352,25 @@ def _runs(pieces):
         for g in groups:
             if _angdiff(g["a"], a) > ANG_TOL or abs(g["t"] - w["t"]) > 2 * PAR_TOL:
                 continue
-            if abs(_dot(w["p"], g["n"]) - g["c"]) > 2 * PAR_TOL \
-                    or abs(_dot(w["q"], g["n"]) - g["c"]) > 2 * PAR_TOL:
+            if (
+                abs(_dot(w["p"], g["n"]) - g["c"]) > 2 * PAR_TOL
+                or abs(_dot(w["q"], g["n"]) - g["c"]) > 2 * PAR_TOL
+            ):
                 continue
             g["members"].append(w)
             break
         else:
             n = _perp(u)
-            groups.append({"u": u, "n": n, "a": a, "c": _dot(w["p"], n),
-                           "t": w["t"], "members": [w]})
+            groups.append(
+                {"u": u, "n": n, "a": a, "c": _dot(w["p"], n), "t": w["t"], "members": [w]}
+            )
     out = []
     for g in groups:
         u, n, c, t = g["u"], g["n"], g["c"], g["t"]
-        ivs = sorted((min(_dot(w["p"], u), _dot(w["q"], u)),
-                      max(_dot(w["p"], u), _dot(w["q"], u)))
-                     for w in g["members"])
+        ivs = sorted(
+            (min(_dot(w["p"], u), _dot(w["q"], u)), max(_dot(w["p"], u), _dot(w["q"], u)))
+            for w in g["members"]
+        )
         cur = [ivs[0][0], ivs[0][1], [], [[ivs[0][0], ivs[0][1]]]]
         runs = []
         for a0, a1 in ivs[1:]:
@@ -348,7 +379,7 @@ def _runs(pieces):
                 cur[1] = max(cur[1], a1)
                 cur[3][-1][1] = max(cur[3][-1][1], a1)
             elif OPEN_MIN <= gap <= OPEN_MAX:
-                cur[2].append((cur[1], a0))          # an opening
+                cur[2].append((cur[1], a0))  # an opening
                 cur[1] = max(cur[1], a1)
                 cur[3].append([a0, a1])
             else:
@@ -359,13 +390,17 @@ def _runs(pieces):
         for t0, t1, gaps, solid in runs:
             # longer than thick: a cut column (a square) is not a wall
             if t1 - t0 >= max(MIN_RUN, 1.5 * t):
-                out.append({"p": _add(base, _mul(u, t0)),
-                            "q": _add(base, _mul(u, t1)), "t": t,
-                            "gaps": [(_add(base, _mul(u, (a + b) / 2)), b - a)
-                                     for a, b in gaps],
-                            "solid": [(_add(base, _mul(u, a)),
-                                       _add(base, _mul(u, b)))
-                                      for a, b in solid]})
+                out.append(
+                    {
+                        "p": _add(base, _mul(u, t0)),
+                        "q": _add(base, _mul(u, t1)),
+                        "t": t,
+                        "gaps": [(_add(base, _mul(u, (a + b) / 2)), b - a) for a, b in gaps],
+                        "solid": [
+                            (_add(base, _mul(u, a)), _add(base, _mul(u, b))) for a, b in solid
+                        ],
+                    }
+                )
     return out
 
 
@@ -389,8 +424,8 @@ def _extend(runs):
                 if X is None:
                     continue
                 d = _len(_sub(X, (p, q)[e]))
-                sine=abs(u[0]*u2[1]-u[1]*u2[0])
-                reach=(w2['t']/2+w['t']/2*abs(_dot(u,u2)))/max(sine,1e-9)+PAR_TOL
+                sine = abs(u[0] * u2[1] - u[1] * u2[0])
+                reach = (w2["t"] / 2 + w["t"] / 2 * abs(_dot(u, u2))) / max(sine, 1e-9) + PAR_TOL
                 if d > reach:
                     continue
                 s = _dot(_sub(X, w2["p"]), u2)
@@ -415,8 +450,7 @@ def _leaf(H, R, n, context) -> bool:
                 continue
             d = _sub(q, p)
             L = _len(d)
-            if 0.75 * R <= L <= 1.25 * R and \
-                    abs(_dot(_unit_v(d), n)) > 0.9:
+            if 0.75 * R <= L <= 1.25 * R and abs(_dot(_unit_v(d), n)) > 0.9:
                 return True
     return False
 
@@ -430,14 +464,17 @@ def _gap_kind(mid, width, u, t, context):
         return None
     n = _perp(u)
     half = width / 2.0
-    hinges = [_add(_add(mid, _mul(u, sa * half)), _mul(n, sb * t / 2))
-              for sa in (-1, 1) for sb in (-1, 0, 1)]
+    hinges = [
+        _add(_add(mid, _mul(u, sa * half)), _mul(n, sb * t / 2))
+        for sa in (-1, 1)
+        for sb in (-1, 0, 1)
+    ]
     swing = [0.0] * len(hinges)
-    face = [0.0] * len(hinges)          # which side of the wall it sweeps
-    swing2 = [0.0] * len(hinges)        # two leaves: each half the width
+    face = [0.0] * len(hinges)  # which side of the wall it sweeps
+    swing2 = [0.0] * len(hinges)  # two leaves: each half the width
     face2 = [0.0] * len(hinges)
     glaze = 0.0
-    glazing=[]
+    glazing = []
     for s in context:
         a, b = (s[0], s[1]), (s[2], s[3])
         d = _sub(b, a)
@@ -448,15 +485,14 @@ def _gap_kind(mid, width, u, t, context):
         along = _dot(_sub(m, mid), u)
         across = _dot(_sub(m, mid), n)
         par = abs(_dot(_unit_v(d), u)) > math.cos(math.radians(ANG_TOL * 3))
-        if par and abs(along) <= half + PAR_TOL \
-                and abs(across) < t / 2 + PAR_TOL:
-            ends=sorted((_dot(_sub(a,mid),u),_dot(_sub(b,mid),u)))
+        if par and abs(along) <= half + PAR_TOL and abs(across) < t / 2 + PAR_TOL:
+            ends = sorted((_dot(_sub(a, mid), u), _dot(_sub(b, mid), u)))
             # A nearby stroke extending beyond a jamb is not evidence of
             # this opening. Combine fragmented glazing, not just its length.
-            lo,hi=max(-half,ends[0]),min(half,ends[1])
-            if hi>lo:
-                glaze += hi-lo
-                glazing.append((lo,hi))
+            lo, hi = max(-half, ends[0]), min(half, ends[1])
+            if hi > lo:
+                glaze += hi - lo
+                glazing.append((lo, hi))
             continue
         if par:
             continue
@@ -464,31 +500,49 @@ def _gap_kind(mid, width, u, t, context):
         # the wall's band (jambs, frames) nor beyond the span (columns)
         if abs(across) <= t / 2 + 0.02 or abs(along) > half + PAR_TOL:
             continue
-        for k, H in enumerate(hinges):          # a chord of that circle:
-            ra, rb = _len(_sub(a, H)), _len(_sub(b, H))   # both ends on it,
+        for k, H in enumerate(hinges):  # a chord of that circle:
+            ra, rb = _len(_sub(a, H)), _len(_sub(b, H))  # both ends on it,
             if abs(_dot(_unit_v(d), _unit_v(_sub(m, H)))) > 0.3:
-                continue                                   # square to its
-            for R, sw, fc in ((width, swing, face),        # radius
-                              (width / 2, swing2, face2)):
+                continue  # square to its
+            for R, sw, fc in (
+                (width, swing, face),  # radius
+                (width / 2, swing2, face2),
+            ):
                 if not (0.8 * R <= ra <= 1.2 * R):
                     continue
                 if abs(ra - rb) > 0.03 * R + 0.005:
                     continue
                 if (along > 0) != (k >= 3) and R < width:
-                    continue            # a half leaf sweeps its own half
+                    continue  # a half leaf sweeps its own half
                 sw[k] += L
                 fc[k] += L if across > 0 else -L
-    covered=[]
-    for lo,hi in sorted(glazing):
-        if covered and lo<=covered[-1][1]+PAR_TOL:covered[-1][1]=max(hi,covered[-1][1])
-        else:covered.append([lo,hi])
-    jamb_tolerance=max(.06,min(.20,.12*width))
-    coverage=sum(hi-lo for lo,hi in covered)
-    multiple=(covered and glaze>=1.6*width and coverage>=.7*width
-              and abs((covered[0][0]+covered[-1][1])/2)<=.1*width)
-    anchored=bool(covered and ((covered[0][0]<=-half+jamb_tolerance
-                  and covered[-1][1]>=half-jamb_tolerance and coverage>=.75*width) or multiple))
-    if not anchored:glaze=0.
+    covered = []
+    for lo, hi in sorted(glazing):
+        if covered and lo <= covered[-1][1] + PAR_TOL:
+            covered[-1][1] = max(hi, covered[-1][1])
+        else:
+            covered.append([lo, hi])
+    jamb_tolerance = max(0.06, min(0.20, 0.12 * width))
+    coverage = sum(hi - lo for lo, hi in covered)
+    multiple = (
+        covered
+        and glaze >= 1.6 * width
+        and coverage >= 0.7 * width
+        and abs((covered[0][0] + covered[-1][1]) / 2) <= 0.1 * width
+    )
+    anchored = bool(
+        covered
+        and (
+            (
+                covered[0][0] <= -half + jamb_tolerance
+                and covered[-1][1] >= half - jamb_tolerance
+                and coverage >= 0.75 * width
+            )
+            or multiple
+        )
+    )
+    if not anchored:
+        glaze = 0.0
     # glazed across in several lines (a window's frame and glass): a
     # window, whatever swings beside it (the next room's door)
     if glaze >= 2.5 * width:
@@ -502,11 +556,12 @@ def _gap_kind(mid, width, u, t, context):
     if width <= 2 * SINGLE_LEAF_MAX:
         kl = max(range(3), key=lambda i: swing2[i])
         kr = max(range(3, 6), key=lambda i: swing2[i])
-        leaves=(_leaf(hinges[kl], width / 2, n, context) and
-                _leaf(hinges[kr], width / 2, n, context))
+        leaves = _leaf(hinges[kl], width / 2, n, context) and _leaf(
+            hinges[kr], width / 2, n, context
+        )
         # Two substantial swing arcs, one at each jamb on the same side,
         # are sufficient even when only the four-point frame is drawn.
-        strong=(min(swing2[kl],swing2[kr])>=.85*width/2 and face2[kl]*face2[kr]>0)
+        strong = min(swing2[kl], swing2[kr]) >= 0.85 * width / 2 and face2[kl] * face2[kr] > 0
         if min(swing2[kl], swing2[kr]) >= 0.5 * width / 2 and (leaves or strong):
             return ("door", -1, 1 if face2[kl] + face2[kr] >= 0 else -1)
     if glaze >= 0.8 * width:
@@ -520,58 +575,100 @@ def _recess_front(w, mid, width, runs, context, gap_reader=None):
     Requiring BOTH connecting returns avoids treating a nearby parallel
     interior wall as proof that a facade opening should disappear.
     """
-    u=_unit_v(_sub(w['q'],w['p']));n=_perp(u);c=_dot(mid,n)
-    limits=(_dot(mid,u)-width/2,_dot(mid,u)+width/2)
+    u = _unit_v(_sub(w["q"], w["p"]))
+    n = _perp(u)
+    c = _dot(mid, n)
+    limits = (_dot(mid, u) - width / 2, _dot(mid, u) + width / 2)
     for rear in runs:
-        if rear is w:continue
-        ur=_unit_v(_sub(rear['q'],rear['p']))
-        if _angdiff(_ang(u),_ang(ur))>ANG_TOL:continue
-        cr=_dot(rear['p'],n);depth=abs(cr-c)
-        if not max(w['t'],rear['t'])+.05<depth<=2.5:continue
-        rear_limits=sorted((_dot(rear['p'],u),_dot(rear['q'],u)))
-        if rear_limits[0]>limits[0]+.1 or rear_limits[1]<limits[1]-.1:continue
-        if not any(limits[0]-.1<=_dot(m,u)-wd/2 and _dot(m,u)+wd/2<=limits[1]+.1
-                   and ((gap_reader(m,wd,ur,rear['t']) if gap_reader else _gap_kind(m,wd,ur,rear['t'],context)) or (None,))[0]=='door'
-                   for m,wd in rear['gaps']):continue
-        connected=[]
+        if rear is w:
+            continue
+        ur = _unit_v(_sub(rear["q"], rear["p"]))
+        if _angdiff(_ang(u), _ang(ur)) > ANG_TOL:
+            continue
+        cr = _dot(rear["p"], n)
+        depth = abs(cr - c)
+        if not max(w["t"], rear["t"]) + 0.05 < depth <= 2.5:
+            continue
+        rear_limits = sorted((_dot(rear["p"], u), _dot(rear["q"], u)))
+        if rear_limits[0] > limits[0] + 0.1 or rear_limits[1] < limits[1] - 0.1:
+            continue
+        if not any(
+            limits[0] - 0.1 <= _dot(m, u) - wd / 2
+            and _dot(m, u) + wd / 2 <= limits[1] + 0.1
+            and (
+                (
+                    gap_reader(m, wd, ur, rear["t"])
+                    if gap_reader
+                    else _gap_kind(m, wd, ur, rear["t"], context)
+                )
+                or (None,)
+            )[0]
+            == "door"
+            for m, wd in rear["gaps"]
+        ):
+            continue
+        connected = []
         for along in limits:
-            hit=False
+            hit = False
             for stem in runs:
-                us=_unit_v(_sub(stem['q'],stem['p']))
-                if abs(_dot(us,u))>.1:continue
-                if abs(_dot(stem['p'],u)-along)>stem['t']/2+.06:continue
-                lo,hi=sorted((_dot(stem['p'],n),_dot(stem['q'],n)))
-                if lo<=min(c,cr)+.06 and hi>=max(c,cr)-.06:hit=True;break
+                us = _unit_v(_sub(stem["q"], stem["p"]))
+                if abs(_dot(us, u)) > 0.1:
+                    continue
+                if abs(_dot(stem["p"], u) - along) > stem["t"] / 2 + 0.06:
+                    continue
+                lo, hi = sorted((_dot(stem["p"], n), _dot(stem["q"], n)))
+                if lo <= min(c, cr) + 0.06 and hi >= max(c, cr) - 0.06:
+                    hit = True
+                    break
             connected.append(hit)
-        if all(connected):return True
+        if all(connected):
+            return True
     return False
 
 
-def walls_from(segs, tmin: float = 0.08, tmax: float = 0.40, context=None, *, gap_reader=None, gap_adjust=None):
+def walls_from(
+    segs, tmin: float = 0.08, tmax: float = 0.40, context=None, *, gap_reader=None, gap_adjust=None
+):
     """``(walls, openings)`` from a level's lines (metres) — see the module
     docstring. ``context``: every line of the drawing (all layers), read to
     tell a door (its swing) from a window (its glazing) in each opening;
-    each opening is then ``(wall_index, pos, width, kind)``."""
-    lines = [((float(s[0]), float(s[1])), (float(s[2]), float(s[3])))
-             for s in segs]
+    each opening is ``(wall_index, pos, width, kind, hinge, side)``.
+
+    Existing positional calls are unchanged. Optional keyword-only adapters:
+
+    * ``gap_reader(mid, width, u, thickness)`` returns ``(kind, hinge, side)``
+      or None. When supplied, it replaces the built-in evidence classifier;
+      None uses the ordinary unknown-opening fallback, not a second classifier.
+    * ``gap_adjust(mid, width, u, thickness)`` returns a corrected ``(mid, width)``
+      from the caller's jamb evidence. Both gap and adjacent solid spans use it.
+
+    Midpoints are world XY coordinates; u is the unit wall direction; lengths
+    are in metres. The caller supplies valid coordinates and a positive width.
+    The reader may be called more than once per gap, including recess checks,
+    so adapters should be pure and should not edit their input drawing.
+    """
+    lines = [((float(s[0]), float(s[1])), (float(s[2]), float(s[3]))) for s in segs]
     tmin, tmax = sorted((float(tmin), float(tmax)))
     runs = _extend(_runs(_pairs(_contiguous(lines), tmin, tmax)))
+
     def read_gap(mid, width, u, t):
-        return gap_reader(mid,width,u,t) if gap_reader else _gap_kind(mid,width,u,t,context)
+        return gap_reader(mid, width, u, t) if gap_reader else _gap_kind(mid, width, u, t, context)
+
     if gap_adjust:
         for w in runs:
-            u = _unit_v(_sub(w['q'],w['p']))
+            u = _unit_v(_sub(w["q"], w["p"]))
             adjusted = []
-            for index,(mid,width) in enumerate(w['gaps']):
-                centre,span = gap_adjust(mid,width,u,w['t'])
-                adjusted.append((centre,span))
+            for index, (mid, width) in enumerate(w["gaps"]):
+                centre, span = gap_adjust(mid, width, u, w["t"])
+                adjusted.append((centre, span))
                 # The solids used by the unsupported-gap split must retain
                 # the same jambs as the final BIM opening.
-                if len(w.get('solid',[])) == len(w['gaps'])+1:
-                    a,_b=w['solid'][index];_a,b=w['solid'][index+1]
-                    w['solid'][index]=(a,_add(centre,_mul(u,-span/2)))
-                    w['solid'][index+1]=(_add(centre,_mul(u,span/2)),b)
-            w['gaps']=adjusted
+                if len(w.get("solid", [])) == len(w["gaps"]) + 1:
+                    a, _b = w["solid"][index]
+                    _a, b = w["solid"][index + 1]
+                    w["solid"][index] = (a, _add(centre, _mul(u, -span / 2)))
+                    w["solid"][index + 1] = (_add(centre, _mul(u, span / 2)), b)
+            w["gaps"] = adjusted
 
     # a row of short pieces with long gaps between and nothing drawn in
     # them (the ends of the fins along a lobby): not one wall with
@@ -582,20 +679,22 @@ def walls_from(segs, tmin: float = 0.08, tmax: float = 0.40, context=None, *, ga
         gl = [g for g in w["gaps"]]
         if gl and len(sol) == len(gl) + 1 and context:
             u_ = _unit_v(_sub(w["q"], w["p"]))
-            cuts=[]
-            for index,(mid,width) in enumerate(gl):
-                no_glyph=read_gap(mid,width,u_,w['t']) is None
-                short=max(_len(_sub(b,a)) for a,b in sol[index:index+2])<.8*width
-                if no_glyph and (short or _recess_front(w,mid,width,runs,context,read_gap)):
+            cuts = []
+            for index, (mid, width) in enumerate(gl):
+                no_glyph = read_gap(mid, width, u_, w["t"]) is None
+                short = max(_len(_sub(b, a)) for a, b in sol[index : index + 2]) < 0.8 * width
+                if no_glyph and (short or _recess_front(w, mid, width, runs, context, read_gap)):
                     cuts.append(index)
             if cuts:
-                first=0
-                for last in cuts+[len(sol)-1]:
-                    p_=w['p'] if first==0 else sol[first][0]
-                    q_=w['q'] if last==len(sol)-1 else sol[last][1]
-                    if _len(_sub(q_,p_))>=min(MIN_RUN,.3):
-                        split.append(dict(w,p=p_,q=q_,gaps=gl[first:last],solid=sol[first:last+1]))
-                    first=last+1
+                first = 0
+                for last in cuts + [len(sol) - 1]:
+                    p_ = w["p"] if first == 0 else sol[first][0]
+                    q_ = w["q"] if last == len(sol) - 1 else sol[last][1]
+                    if _len(_sub(q_, p_)) >= min(MIN_RUN, 0.3):
+                        split.append(
+                            dict(w, p=p_, q=q_, gaps=gl[first:last], solid=sol[first : last + 1])
+                        )
+                    first = last + 1
                 continue
         split.append(w)
     runs = split
@@ -615,8 +714,10 @@ def walls_from(segs, tmin: float = 0.08, tmax: float = 0.40, context=None, *, ga
                 if g is None:
                     # nothing drawn in it: an opening down to the floor
                     # with no door in it (or, without context, by width)
-                    g = ("void", 0, 0) if context else (
-                        ("door", -1, 1) if width <= DOOR_MAX
-                        else ("window", 0, 0))
+                    g = (
+                        ("void", 0, 0)
+                        if context
+                        else (("door", -1, 1) if width <= DOOR_MAX else ("window", 0, 0))
+                    )
                 ops.append((k, pos, width, g[0], g[1], g[2]))
     return walls, ops

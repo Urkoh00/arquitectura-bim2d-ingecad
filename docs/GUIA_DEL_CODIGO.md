@@ -1050,3 +1050,25 @@ tecla y palabras españolas como Interior, Exterior, Centro y Origen se conserva
 son distintas de INT, EXT, CEN y ORI. Los nombres libres de elementos y materiales
 no se convierten en opciones reservadas. La auditoría de esta base no exige
 renombrar ninguna opción anunciada ni alias literal. C-17 no se comunica.
+
+### R29-K: propuesta del detector de líneas
+
+`vendor/walldetect.py` conserva el detector original y nuestras mejoras locales,
+con el cuerpo limpio idéntico al de la propuesta contra cad2ingetrazo `b5f7989`.
+Se mantienen GPL-3.0-or-later y la atribución original. Este módulo de terceros
+conserva el inglés para que su autor pueda revisarlo; la cabecera del plugin
+explica su procedencia. La propuesta no implica aprobación del autor ni envío.
+
+La limpieza separa las instrucciones encadenadas y limita el código a 100 columnas,
+sin modificar sus operaciones. La comparación del AST, omitiendo únicamente las
+cadenas de documentación, verifica que coincide con la copia local anterior.
+Los adaptadores opcionales `gap_reader` y `gap_adjust` mantienen sus contratos;
+las llamadas posicionales existentes no cambian. La geometría ajustada de las
+jambas se conserva también en los intervalos sólidos usados para separar huecos.
+
+`tests/walldetect_drafting_cases.py` es la misma batería autónoma de la propuesta.
+Su nombre evita una segunda colección en la batería general; se ejecuta por
+`test_r29_k_walldetect.py` en otro proceso y sin rutas de los anfitriones.
+Las pruebas comparativas sobre el original detectan ocho mejoras; los otros
+cuatro casos verifican las llamadas existentes, la reserva por ancho y que no
+se alteren las listas de entrada. Las figuras usan solo sus líneas sintéticas.
