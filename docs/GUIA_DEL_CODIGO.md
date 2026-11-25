@@ -1032,3 +1032,21 @@ para añadir la transmitancia. En Planos 2D y Modelo BIM se conserva la superfic
 del hueco y se omite U, incluido el texto «sin datos». No se cambia la fila
 calculada ni se retiran propiedades de sus elementos. La prueba de los tres
 perfiles es `test_memoria_perfiles_texto.py`; fallaba en Planos 2D y Modelo BIM.
+
+### R29-J: palabras reservadas de referencia a objetos
+
+`tests/opciones_reservadas_r29.py` obtiene los nombres y sus prolongaciones del
+`core.osnap` instalado y contrasta cada palabra con `override_from_text`.
+No se añade una tabla alternativa al producto ni se cambia el anfitrión.
+El inventario lee las listas de opciones de todos los módulos superiores de
+Arquitectura y los alias literales de `on_option` y `_set`, incluidos los
+módulos de variantes. Comprueba que los módulos de todas las herramientas
+registradas entren en ese recorrido. Otra pasada responde las fichas de texto
+para revisar también sus listas calculadas, sin abrir dibujos externos.
+
+`test_r29_j_palabras_reservadas.py` prueba la detección inyectando abreviaturas,
+nombres ingleses completos, prolongaciones y alias ocultos. Las letras de una
+tecla y palabras españolas como Interior, Exterior, Centro y Origen se conservan:
+son distintas de INT, EXT, CEN y ORI. Los nombres libres de elementos y materiales
+no se convierten en opciones reservadas. La auditoría de esta base no exige
+renombrar ninguna opción anunciada ni alias literal. C-17 no se comunica.
