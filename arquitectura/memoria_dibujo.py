@@ -259,13 +259,19 @@ class Dibujante:
                 fila, origen_x, siguiente, ancho_tarjeta - margen - self.altura
             )
         materiales = fila["definicion"]["materiales"]
-        u = "sin datos" if fila["u"] is None else numero(fila["u"]) + " W/m²K (sin ψ)"
+        from . import perfiles
+
+        superficie = f"Hueco: {numero(fila['area_unitaria'])} m²"
+        if perfiles.incluye(perfiles.perfil_activo(), perfiles.TERMICO):
+            # El perfil decide qué información se ofrece, sin quitar U de la definición.
+            u = "sin datos" if fila["u"] is None else numero(fila["u"]) + " W/m²K (sin ψ)"
+            superficie += " · U: " + u
         textos = [
             "Exterior · " + manos(fila),
             f"{self.longitud(ancho)} × {self.longitud(alto)} m · antepecho {self.longitud(antepecho)} m",
             "Cerco: " + materiales["frame"] + " · hoja: " + materiales["leaf"],
             "Vidrio: " + (materiales["glass"] if registro["type"] == "window" else "sin vidrio"),
-            f"Hueco: {numero(fila['area_unitaria'])} m² · U: {u}",
+            superficie,
             "Ubicación: " + localizacion(fila),
         ]
         if registro["type"] == "gap":

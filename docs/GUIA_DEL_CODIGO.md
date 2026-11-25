@@ -1024,3 +1024,11 @@ El panel respeta el ancho de párrafo, el anclaje y el giro de los textos DXF;
 no aumenta artificialmente las letras de una tabla hasta solaparlas. La rueda
 amplía alrededor del cursor, el arrastre desplaza y el doble clic encaja. Esto
 permite leer las tablas y fichas conservando su disposición real.
+
+### MEMORIACARP: información térmica según el perfil
+
+La leyenda de la ficha dibujada consulta `perfiles.incluye(perfil_activo(), TERMICO)`
+para añadir la transmitancia. En Planos 2D y Modelo BIM se conserva la superficie
+del hueco y se omite U, incluido el texto «sin datos». No se cambia la fila
+calculada ni se retiran propiedades de sus elementos. La prueba de los tres
+perfiles es `test_memoria_perfiles_texto.py`; fallaba en Planos 2D y Modelo BIM.
