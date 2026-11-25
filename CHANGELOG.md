@@ -2,6 +2,21 @@
 
 Fecha: 5-11-2026. Base: v1.5.1. Distribución de ensayo: no sustituye la versión de trabajo.
 
+## 1.48.23-dev — 2026-11-25
+
+Integración de los parciales 08 (H), 09 (I, J y MEMORIACARP) y 10 (K) de R29 (Codex, revisados por Claude). Aplicados sobre la 1.48.22 sin conflictos; batería completa: 1822 correctas, 3 omitidas, 0 fallos.
+
+**Diagnóstico ARQDIAG, H (parcial 08):**
+- `diagnostico.py`: ARQDIAG reúne versiones, recuentos por planta, parámetros activos del perfil y el resumen de ARQVALIDAR en un informe compartido por la ficha y su variante `-ARQDIAG` de solo lectura, con copia al portapapeles. La lectura de la extensión de IngeTrazo usa sus metadatos sin ejecutarla; no cambia entidades, historial ni la marca de modificación.
+
+**Ayuda y auditoría, I y J (parcial 09):**
+- `ayuda_esquemas.py` y `ayuda_panel.py`: 25 esquemas de ayuda generados con las funciones de dibujo y edición del plugin sobre ejemplos aislados; muestran los clics y el resultado, y las ediciones pintan el estado anterior en gris. La ayuda filtra las órdenes por perfil: Planos 2D no ofrece las de exportación ni las térmicas.
+- MEMORIACARP reserva la transmitancia al perfil térmico, coherente con el diseño de fichas por perfil.
+- J: auditoría de las opciones y alias del plugin frente a los osnap del anfitrión, para que no se pisen.
+
+**Detector de conversión, K (parcial 10):**
+- `vendor/walldetect.py`: detector limpio con la mejora local (conserva la evidencia de dibujo y los apoyos de los huecos). Conserva la atribución original (`cad2ingetrazo`) y la licencia GPL-3.0-or-later. La propuesta de mejora al autor va en un paquete aparte y no se ha enviado. Las ocho mejoras fallan con el original y pasan con la propuesta; 539 pruebas de conversión en verde.
+
 ## 1.48.22-dev — 2026-11-25
 
 Integración de los parciales 06 (cierre E) y 07 (F) de R29 (Codex, revisados por Claude). Rebasados sobre la
