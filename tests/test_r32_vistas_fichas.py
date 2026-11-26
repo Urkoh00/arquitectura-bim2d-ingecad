@@ -117,3 +117,9 @@ def test_guardar_y_recargar_conserva_la_huella_y_el_estado(plugin, tmp_path):
     _entidad, datos = modulo(plugin, "vistas_arq").vistas(dibujo)[0]
     assert datos == original
     assert modulo(plugin, "vistas_estado").estado(dibujo, datos)["estado"] == "al día"
+
+
+def test_la_ayuda_incluye_variantes_y_actualizacion_selectiva(plugin):
+    ayuda = modulo(plugin, "ayuda")
+    assert {"-SECCIONARQ", "-ALZADOARQ"} <= ayuda.ordenes()
+    assert any("Obsoletas" in linea for linea in ayuda.texto("R32"))
