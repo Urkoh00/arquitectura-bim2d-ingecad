@@ -39,6 +39,7 @@ class RegenerateContoursCommand(Command):
         self.removed=None       # old plan lines (unlinked, kept alive)
         self.added=[]           # new plan lines
         self.old_groups=None    # [(name, [handles], description)]
+        self.grupos_anteriores = {}
         self.old_group_handles = {}
         self.group_handles = None
         self.old_layer_off=None
@@ -369,7 +370,7 @@ class RegenerateContoursCommand(Command):
     def _group_lines(self,document):
         from .architectural import metadata
         from . import sync as SY
-        SY.delete_groups(document.doc)
+        SY.vaciar_grupos(document.doc)
         by_wall={}
         for e in self.added:
             for ident in (metadata(e) or {}).get('wall_ids') or []:
@@ -397,6 +398,13 @@ class RegenerateContoursCommand(Command):
                                 f"{m.get('name') or 'Pilar'} BIM {m['id'][:8]} (Arquitectura)",handle=preferred.get(name))
                 self.groups.append(name)
         self.group_handles = {name: group.dxf.handle for name, group in SY.arq_groups(document.doc)}
+        # Un muro borrado no deja un grupo vacío en la lista. El diario conserva
+        # el objeto sin destruirlo: BORRA lo necesita para devolver sus miembros.
+        diccionario = document.doc.rootdict.get('ACAD_GROUP')
+        if diccionario is not None:
+            for nombre, grupo in SY.arq_groups(document.doc):
+                if not list(grupo):
+                    diccionario.discard(nombre)
     def _new_details(self,document):
         """Plan drawing of what is inside a column's outline: the steel
         profile(s), or the concrete section inside its covering."""
@@ -445,6 +453,7 @@ class RegenerateContoursCommand(Command):
             self.removed=self._current(msp)
             self.opening_edits=[];self.orphans=[]
             self.old_groups=SY.snapshot_groups(document.doc)
+            self.grupos_anteriores = dict(SY.arq_groups(document.doc))
             self.old_group_handles = {name: group.dxf.handle for name, group in SY.arq_groups(document.doc)}
             self.old_layer_off=document.doc.layers.get(WALL_LAYER).is_off() if WALL_LAYER in document.doc.layers else False
             self.sync_notes=[]
@@ -508,7 +517,7 @@ class RegenerateContoursCommand(Command):
                 command.do(document)
                 self.cover_layers_applied.append(command)
             from . import sync as SY
-            SY.delete_groups(document.doc)
+            SY.vaciar_grupos(document.doc)
             for e in self.removed:
                 if e.is_alive and e.dxf.owner is not None:
                     msp.unlink_entity(e)
@@ -579,7 +588,11 @@ class RegenerateContoursCommand(Command):
         from . import sync as SY
         msp=self.space(document)
         if self.layer_routes is not None:self.layer_routes.undo(document)
-        SY.delete_groups(document.doc)
+        SY.vaciar_grupos(document.doc)
+        anteriores = {nombre for nombre, miembros, descripcion in self.old_groups or ()}
+        for nombre, grupo in SY.arq_groups(document.doc):
+            if nombre not in anteriores:
+                document.doc.groups.delete(nombre)
         for e in self.added+self.added_labels:
             if e.is_alive and e.dxf.owner is not None:
                 msp.unlink_entity(e)
@@ -603,6 +616,9 @@ class RegenerateContoursCommand(Command):
             layer.off() if self.old_opening_layer_off else layer.on()
         db=document.doc.entitydb
         for name,handles,desc in self.old_groups or []:
+            grupo = self.grupos_anteriores.get(name)
+            if grupo is not None and grupo.is_alive and name not in document.doc.groups:
+                document.doc.rootdict['ACAD_GROUP'][name] = grupo
             SY.create_group(document.doc,name,[db.get(h) for h in handles],desc,handle=self.old_group_handles.get(name))
         if WALL_LAYER in document.doc.layers and self.old_layer_off is not None:
             layer=document.doc.layers.get(WALL_LAYER)

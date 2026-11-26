@@ -1096,3 +1096,13 @@ ocultar el eje, que sigue invisible en su capa. No se agrupa en cada redibujado:
 el reactor solo actúa cuando cambia un portador arquitectónico.
 Pruebas: `test_r31_copias_grupos.py`, con ciclos, categorías, niveles, cantidades,
 simetría curva y comprobación de que las caras obsoletas no se acumulan.
+
+BORRA guarda referencias a los objetos de grupo para restituir sus miembros al
+deshacer. La regeneración vacía y reutiliza esos objetos, en vez de destruirlos:
+restaurar solo el nombre o el manejador no conserva la referencia que espera la
+orden nativa. Los grupos sin miembros se separan del diccionario `ACAD_GROUP`
+mediante la API pública de ezdxf; el diario los conserva y los vuelve a enlazar
+antes de que BORRA restaure sus miembros. Así no quedan grupos vacíos ofrecidos
+en el dibujo ni se pierde el eje al deshacer un borrado por su cara.
+`test_r31_borrado_grupos.py` lo comprueba con muros rectos y curvos, guardado,
+recarga, auditoría DXF y tres ciclos de Deshacer/Rehacer.

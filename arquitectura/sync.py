@@ -166,6 +166,12 @@ def delete_groups(drawing):
             pass
 
 
+def vaciar_grupos(drawing):
+    """Separar los miembros sin destruir el objeto que puede estar guardando BORRA."""
+    for nombre, grupo in arq_groups(drawing):
+        grupo.clear()
+
+
 def _in_layout(e):
     return e is not None and e.is_alive and e.dxf.get("owner") is not None
 
@@ -174,18 +180,19 @@ def create_group(drawing, name, entities, description="", handle=None):
     # only entities that are in the drawing (an erased one is kept alive,
     # unlinked, for undo: ezdxf rejects it as a group member)
     entities = [e for e in entities if _in_layout(e)]
-    if not entities:
+    if not entities and name not in drawing.groups:
         return None
-    if name in drawing.groups:
+    if (name in drawing.groups and handle is not None
+            and drawing.groups.get(name).dxf.handle != handle):
         drawing.groups.delete(name)
-    g = drawing.groups.new(name)
-    if handle is not None and not drawing.entitydb.reset_handle(g, handle):
+    g = drawing.groups.get(name) if name in drawing.groups else drawing.groups.new(name)
+    if (handle is not None and g.dxf.handle != handle
+            and not drawing.entitydb.reset_handle(g, handle)):
         drawing.groups.delete(name)
         raise ValueError('No se pudo restaurar la referencia del grupo ' + name)
     g.set_data(entities)
     g.dxf.selectable = 1
-    if description:
-        g.dxf.description = description[:64]
+    g.dxf.description = description[:64]
     return g
 
 
