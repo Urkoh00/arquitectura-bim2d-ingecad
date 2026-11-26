@@ -1,0 +1,80 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Resumen: ficha y preguntas de una vista reutilizan su estado y su regeneración transaccional.
+from .architectural import metadata
+from .compat import require_document
+from .linea_campos import Campo
+
+ACCIONES = (("Conservar", "conservar"), ("Actualizar vista", "actualizar"))
+
+
+def campos(ctx, entidad):
+    from .vistas_estado import estado
+
+    datos = metadata(entidad)
+    diagnostico = estado(require_document(ctx).doc, datos)
+    informacion = {
+        "nombre": datos["nombre"],
+        "tipo": datos["tipo"],
+        "id": datos["id"],
+        "estado": diagnostico["estado"],
+        "motivo": diagnostico["motivo"],
+    }
+    return [Campo("accion", "Acción", "opcion", ACCIONES)], {"accion": "conservar"}, informacion
+
+
+def aplicar(ctx, entidad, valores):
+    from .vistas_arq import actualizar
+
+    accion = valores["accion"]
+    if accion not in dict(ACCIONES).values():
+        raise ValueError("Acción de vista desconocida")
+    if accion == "actualizar":
+        return actualizar(ctx, identificadores=[metadata(entidad)["id"]])
+    return []
+
+
+def formulario(ctx, entidad):
+    from PySide6.QtWidgets import QComboBox, QFormLayout, QLineEdit
+
+    from .bim_dialogs import _dialog
+
+    lista, valores, informacion = campos(ctx, entidad)
+    cuadro, disposicion, botones = _dialog(
+        ctx,
+        "Arquitectura — Vista derivada",
+        "La vista procede del modelo. Actualizar sustituye sus detalles en un solo Deshacer.",
+    )
+    formulario_datos = QFormLayout()
+    controles = {}
+    for clave, titulo in (
+        ("nombre", "Nombre"),
+        ("tipo", "Tipo"),
+        ("estado", "Estado"),
+        ("id", "Identificador"),
+    ):
+        control = QLineEdit(informacion[clave])
+        control.setReadOnly(True)
+        control.setObjectName("vista_" + clave)
+        formulario_datos.addRow(titulo, control)
+        controles[clave] = control
+    accion = QComboBox()
+    for etiqueta, valor in lista[0].opciones:
+        accion.addItem(etiqueta, valor)
+    accion.setCurrentIndex(accion.findData(valores["accion"]))
+    formulario_datos.addRow(lista[0].titulo, accion)
+    disposicion.addLayout(formulario_datos)
+    if informacion["motivo"]:
+        motivo = QLineEdit(informacion["motivo"])
+        motivo.setReadOnly(True)
+        formulario_datos.addRow("Aviso", motivo)
+    disposicion.addWidget(botones)
+    cuadro._arq = {**controles, "accion": accion}
+    cuadro.resize(650, 300)
+    return cuadro, lambda: {"accion": accion.currentData()}
+
+
+def mostrar(ctx, entidad):
+    cuadro, leer = formulario(ctx, entidad)
+    if cuadro.exec() == 1:
+        aplicar(ctx, entidad, leer())
+    return True

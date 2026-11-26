@@ -122,6 +122,13 @@ class CreacionTexto(PreguntasTexto):
 
 def crear_variantes(herramientas, comandos):
     variantes = {}
+    # Las vistas ya preguntan por texto. Sus variantes usan el mismo flujo,
+    # incluida la actualización selectiva; no abren ninguna ficha.
+    for nombre in ('SECCIONARQ', 'ALZADOARQ'):
+        original = herramientas[nombre]
+        variante = type(original.__name__ + 'PorLinea', (original,),
+                        {'name': '-' + nombre, '__module__': __name__})
+        variantes[variante.name] = variante
     for nombre in F.CREACION:
         original = herramientas[nombre]
         variante = type(

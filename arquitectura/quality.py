@@ -18,6 +18,13 @@ def audit_architecture(document):
     outlines = [(e, d) for e, d in records if d and d.get('kind') == 'junction_edge']
     openings = [(e, d) for e, d in records if d and d.get('kind') == 'opening']
     issues = []
+    from .vistas_estado import estados as estados_vistas
+    diagnosticos = estados_vistas(drawing)
+    obsoletas = [estado for _entidad, _datos, estado in diagnosticos
+                if estado['estado'] == 'obsoleta']
+    if obsoletas:
+        issues.append(f'{len(obsoletas)} vistas obsoletas (Actualizar)')
+        issues.extend(sorted({estado['motivo'] for estado in obsoletas if estado['motivo']}))
     from .cubiertas_cad import leer as leer_cubierta
     for entidad, datos in records:
         if datos and datos.get('kind') == 'roof':

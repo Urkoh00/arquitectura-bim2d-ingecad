@@ -1,5 +1,24 @@
 # Guía del código del plugin Arquitectura
 
+### R32: obsolescencia de secciones y alzados
+
+`vistas_estado.py` obtiene el alcance desde las caras efectivas del contrato y
+los semiespacios de la misma cámara que dibuja la vista. Conserva los IDs y una
+huella SHA-256 del JSON canónico de registros, caras, cámara y niveles afectados,
+sin redondear ni admitir números no finitos. Se incluyen objetos ocultos y se
+repite la selección para detectar altas, bajas y entradas en el alcance.
+
+La obsolescencia se consulta, no se persiste como una segunda verdad. ARQVALIDAR
+comparte el modelo entre vistas. Deshacer del modelo recupera por sí mismo el
+estado. `vistas_arq.actualizar` conserva su regeneración y transacción; admite
+solo las obsoletas o los IDs designados. `vistas_ficha` comparte diagnóstico y
+acción entre PROPIEDADESARQ y su variante de texto. Los detalles y las marcas
+resuelven la vista original por view_id, también al hacer doble clic.
+
+No se añade un reactor costoso en cada orden ni una marca visual impuesta.
+Uso, alcance conservador y propuesta opcional en [VISTAS_DERIVADAS_R32.md](VISTAS_DERIVADAS_R32.md).
+Pruebas: test_r32_vistas_estado.py y test_r32_vistas_fichas.py.
+
 ### R30: solución única de cubierta y procedencia del frente
 
 `geom/esqueleto_cubierta.py` adapta el frente ponderado y el recorrido de trazas

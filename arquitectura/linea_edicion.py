@@ -37,6 +37,20 @@ class PropiedadesTexto(PreguntasTexto, Tool):
         if self.orden_original == "EDITARARQ" and self._kind not in ("wall", "opening", "space"):
             self.ctx.echo("No se seleccionó una entidad ARQ editable.")
             return
+        if self._kind == 'arq_view':
+            from .vistas_ficha import aplicar, campos
+
+            lista, valores, informacion = campos(self.ctx, entidad)
+            self.ctx.echo('Estado: ' + informacion['estado'])
+            if informacion['motivo']:
+                self.ctx.echo(informacion['motivo'])
+
+            def aceptar_vista(respuestas):
+                aplicar(self.ctx, entidad, respuestas)
+                self.ctx.finish()
+
+            self.preguntar(lista, valores, aceptar_vista)
+            return
         cambiar = None
         if self._kind == "wall":
             campos, cambiar = F.campos_muro(self.ctx, datos)

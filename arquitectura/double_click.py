@@ -34,7 +34,7 @@ def on_double_click(ctx, entity):
         return False
     m = dict(metadata(target) or {})
     kind = m.get("kind")
-    if kind in ("slab", "roof") or (kind == "opening" and m.get("cabinet")):
+    if kind in ("slab", "roof", "arq_view") or (kind == "opening" and m.get("cabinet")):
         from .arq_properties import editar_propiedades
         return editar_propiedades(ctx, target)
     tool = {"wall": "MURO", "opening": "CARPINTERIA", "column": "PILAR"}.get(kind)

@@ -18,11 +18,12 @@ def resolve_arch_entity(doc, picked):
     if picked is None:
         return None, 'No se ha seleccionado una entidad.'
     data=metadata(picked) or {}
-    if data.get('kind') in ('wall','column','opening','space','slab','roof'):
+    if data.get('kind') in ('wall','column','opening','space','slab','roof','arq_view'):
         return picked, ''
-    if data.get('kind') in ('opening_symbol','opening_mark','column_detail','space_label','roof_edge'):
+    if data.get('kind') in ('opening_symbol','opening_mark','column_detail','space_label','roof_edge','arq_view_detail'):
         key,want={'opening_symbol':('opening_id','opening'),'opening_mark':('opening_id','opening'),'column_detail':('column_id','column'),
-                  'space_label':('space_id','space'),'roof_edge':('roof_id','roof')}[data['kind']]
+                  'space_label':('space_id','space'),'roof_edge':('roof_id','roof'),
+                  'arq_view_detail':('view_id','arq_view')}[data['kind']]
         for entity in doc.doc.modelspace():
             info=metadata(entity) or {}
             if info.get('kind')==want and info.get('id')==data.get(key):
@@ -122,6 +123,9 @@ def editar_propiedades(contexto, entidad):
     if not bim_dialogs.available(contexto):
         contexto.echo('Ficha BIM no disponible en este entorno; entidad ' + str(registro.get('id')))
         return False
+    if registro['kind'] == 'arq_view':
+        from .vistas_ficha import mostrar
+        return mostrar(contexto, entidad)
     if registro['kind'] == 'roof':
         from .cubiertas_cad import leer as leer_cubierta
         from .cubiertas_ficha import formulario
