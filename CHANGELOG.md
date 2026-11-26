@@ -2,6 +2,14 @@
 
 Fecha: 5-11-2026. Base: v1.5.1. Distribución de ensayo: no sustituye la versión de trabajo.
 
+## 1.48.24-dev — 2026-11-26
+
+Primer incremento de agilidad de dibujo 2D (estudio de un editor arquitectónico libre de referencia, sin copiar código).
+
+**Alias cortos de dos letras** para las órdenes más usadas: `MU` (MURO), `MP` (MUROPARALELO), `MC` (MUROCURVO), `CM` (CURVAMURO), `EM` (ESTIRAMURO), `PM` (PARTEMURO), `PI` (PILAR), `CA` (CARPINTERIA), `PT` (PUERTA), `RC` (RECINTO), `UA` (UNIONESARQ). El anfitrión ignora el alias que ya use IngeCAD, así que no pisan los suyos; solo se ofrecen los de una orden disponible en el perfil activo.
+
+**Nota:** la «longitud inmediata» al dibujar un muro ya existía — IngeCAD acepta entrada directa de distancia (teclear un número = distancia en la dirección del cursor desde el último punto).
+
 ## 1.48.23-dev — 2026-11-25
 
 Integración de los parciales 08 (H), 09 (I, J y MEMORIACARP) y 10 (K) de R29 (Codex, revisados por Claude). Aplicados sobre la 1.48.22 sin conflictos; batería completa: 1822 correctas, 3 omitidas, 0 fallos.

@@ -37,7 +37,7 @@ import os
 from collections import defaultdict
 from pathlib import Path
 
-_VERSION = "1.48.23-dev"
+_VERSION = "1.48.24-dev"
 
 from core.plugins import SEPARATOR, MenuItem, PluginSpec, Submenu, ToolbarItem
 from tools.base import Tool
@@ -1526,6 +1526,16 @@ def _spec_kwargs() -> dict:
     from . import perfiles
     perfil = perfiles.perfil_activo()
     herramientas, comandos = perfiles.filtrar_ordenes(herramientas, comandos, perfil)
+    # Alias cortos de dos letras para las órdenes más usadas (agilidad de
+    # dibujo: escribir «MP» por MUROPARALELO). add_alias del anfitrión ignora
+    # el que ya use IngeCAD, así que no pisan sus alias. Solo se ofrecen los
+    # de una orden disponible en el perfil.
+    _alias_cortos = {"MU": "MURO", "MP": "MUROPARALELO", "MC": "MUROCURVO",
+                     "CM": "CURVAMURO", "EM": "ESTIRAMURO", "PM": "PARTEMURO",
+                     "PI": "PILAR", "CA": "CARPINTERIA", "PT": "PUERTA",
+                     "RC": "RECINTO", "UA": "UNIONESARQ"}
+    _disponibles = set(herramientas) | set(comandos)
+    alias = {a: c for a, c in _alias_cortos.items() if c in _disponibles}
     return dict(
         **extra,
         on_document_open=install_level_toolbar,
@@ -1533,6 +1543,7 @@ def _spec_kwargs() -> dict:
         description="Dibujo arquitectónico 2D con objetos BIM: muros, pilares, carpinterías, recintos, secciones y alzados",
         tools=herramientas,
         commands=comandos,
+        aliases=alias,
         menu=perfiles.filtrar_menu((
             MenuItem("Opciones generales y parámetros iniciales...", "PARAMETROSARQ", icon=glyph / "parametros.svg"),
             MenuItem("Tipos de muro (espesor total y capas)...", "TIPOSMURO", icon=glyph / "tiposmuro.svg"),
