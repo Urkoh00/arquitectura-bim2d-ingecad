@@ -5,8 +5,8 @@ from copy import deepcopy
 import pytest
 
 from tests import test_ingecad_integration as anfitrion
-from tests.test_wall_tools import Session
 from tests.escenarios_r27 import modulo
+from tests.test_wall_tools import Session
 
 plugin = anfitrion.plugin
 reactor_on = anfitrion.reactor_on
@@ -93,7 +93,7 @@ def test_copia_conserva_categoria_capa_nivel_y_cantidades(plugin, reactor_on, ca
 def test_simetria_curva_conserva_identidad_y_arco_al_rehacer(plugin, reactor_on):
     from core import actions
 
-    sesion, original, seleccion = modelo(plugin, bulge=0.3)
+    sesion, _original, seleccion = modelo(plugin, bulge=0.3)
     sesion.history.execute(actions.mirror_entities(seleccion, (0, 2), (4, 2), keep_source=True))
     antes = {sesion.meta(e)['id']: deepcopy(sesion.meta(e)) for e in sesion.walls().values()}
     ids = comprobar_grupos(sesion)
@@ -107,7 +107,7 @@ def test_simetria_curva_conserva_identidad_y_arco_al_rehacer(plugin, reactor_on)
 def test_rehacer_no_acumula_las_caras_que_ya_no_pueden_reutilizarse(plugin, reactor_on):
     from core import actions
 
-    sesion, original, seleccion = modelo(plugin)
+    sesion, _original, seleccion = modelo(plugin)
     sesion.history.execute(actions.copy_entities(seleccion, 0, 4))
     primera = sum(e.is_alive for e in sesion.document.doc.entitydb.values())
     for _ in range(8):

@@ -1,7 +1,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Resumen: borrar y recuperar una copia por su cara conserva el grupo de selección completo.
-from tests import test_r31_copias_grupos as copias
 import pytest
+
+from tests import test_r31_copias_grupos as copias
 
 plugin = copias.plugin
 reactor_on = copias.reactor_on
