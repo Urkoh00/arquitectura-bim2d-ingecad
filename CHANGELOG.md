@@ -2,6 +2,17 @@
 
 Fecha: 5-11-2026. Base: v1.5.1. Distribución de ensayo: no sustituye la versión de trabajo.
 
+## 1.48.25-dev — 2026-11-26
+
+Integración de los parciales 11 (R29B) y 12 (R31) de Codex, revisados por Claude. Aplicados sobre la 1.48.24 sin conflictos; batería completa: **1857 correctas, 3 omitidas, 0 fallos**. Esta versión es la base de la que parte R32 (vistas derivadas coherentes).
+
+**Fichas por perfil, R29B (parcial 11):**
+- `bim_dialogs.py`: las fichas ofrecen la identificación BIM (clase, nivel, tipo) según el perfil activo, pero no filtran ni borran los datos ya guardados por otro perfil. Planos 2D no obliga a rellenar datos térmicos; al pasar a Modelo BIM o Térmico se piden los que falten. 25 esquemas y la ventana de prueba `tests/ventana_r29b.py` lo verifican.
+
+**Robustez de copias y borrado 2D, R31 (parcial 12):**
+- `reactor.py`, `wall_network.py`, `sync.py`: las copias nativas del anfitrión (Copiar y Simetría conservando el origen) reciben identidad BIM nueva y se reagrupan conservando su capa de categoría —de la que depende la clase IFC—; el Rehacer de una copia y el Deshacer del borrado por cara mantienen grupos, capas e identidades. El eje maestro no cambia de capa en ningún caso (la capa codifica la categoría → clase IFC).
+- `tests/test_r31_copias_grupos.py`, `tests/test_r31_borrado_grupos.py` y la ventana real `tests/ventana_r31.py` cubren las órdenes y el borrado por cara. No se usa `round()` para identificar puntos, ejes ni vértices.
+
 ## 1.48.24-dev — 2026-11-26
 
 Primer incremento de agilidad de dibujo 2D (estudio de un editor arquitectónico libre de referencia, sin copiar código).
