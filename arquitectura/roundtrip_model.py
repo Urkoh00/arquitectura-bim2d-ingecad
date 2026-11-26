@@ -35,7 +35,9 @@ def propose(snapshot, ident, values):
     finite_tree(values)
     new={**old,**copy.deepcopy(values)}
     if old['kind']=='wall':
-        if old.get('height_constraint')=='level' and 'height' in values:raise ValueError('La altura entre niveles es derivada')
+        if old.get('height_constraint') in ('level', 'roof') and 'height' in values:
+            raise ValueError('La altura hasta cubierta es derivada' if old['height_constraint'] == 'roof'
+                             else 'La altura entre niveles es derivada')
         if 'thickness' in values and 'layers' not in values and new.get('layers') and abs(sum(float(t)for t,_ in new['layers'])-new['thickness'])>5e-4:new.pop('layers')
     if old['kind']=='opening':
         if 'operation' in values and values['operation'] not in OP.OPERATIONS[old['type']]:raise ValueError('Apertura no válida')

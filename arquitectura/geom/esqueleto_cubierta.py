@@ -408,7 +408,7 @@ def _soldar(segmentos, tol):
     celdas = {}
 
     def representante(p):
-        k = (int(math.floor(p[0] / tol)), int(math.floor(p[1] / tol)), int(math.floor(p[2] / tol)))
+        k = (math.floor(p[0] / tol), math.floor(p[1] / tol), math.floor(p[2] / tol))
         for dx in (-1, 0, 1):
             for dy in (-1, 0, 1):
                 for dz in (-1, 0, 1):

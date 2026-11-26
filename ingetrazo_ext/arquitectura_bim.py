@@ -145,7 +145,7 @@ def validate_contract(data):
         if data['version']==3:
             identity(lv);level_ids[lv['id']]=lv
     if data['version']==3 and data.get('active_level_id')not in level_ids:raise ValueError('Nivel activo no válido')
-    allowed = {"IfcWall", "IfcColumn", "IfcDoor", "IfcWindow", "IfcSpace", "IfcCovering", "IfcSlab", "IfcBuildingElementProxy",
+    allowed = {"IfcRoof", "IfcWall", "IfcColumn", "IfcDoor", "IfcWindow", "IfcSpace", "IfcCovering", "IfcSlab", "IfcBuildingElementProxy",
                "IfcRailing"}          # defensas (barandillas), v1.29
     by_id = {}
     for el in data["elements"]:
@@ -512,6 +512,43 @@ def _etiqueta_hueco(elemento, hueco, local):
     return etiqueta
 
 
+def _ocultar_costuras_coplanares(malla, originales):
+    """Oculta solo triangulación interna; las limas y cumbreras siguen visibles.
+
+    Se usan las coordenadas dobles del contrato para decidir coplanaridad,
+    antes de la precisión de dibujo de QVector3D. No se altera la geometría.
+    """
+    tolerancia = _soldador().tolerancia
+    planos = {}
+    for cara, registro in originales.items():
+        puntos = registro['outer']
+        origen = puntos[0]
+        normal = [0., 0., 0.]
+        for a, b in zip(puntos, puntos[1:] + puntos[:1]):
+            u = [a[i] - origen[i] for i in range(3)]
+            v = [b[i] - origen[i] for i in range(3)]
+            for i in range(3):
+                normal[i] += u[(i + 1) % 3] * v[(i + 2) % 3] - u[(i + 2) % 3] * v[(i + 1) % 3]
+        largo = math.sqrt(math.fsum(v * v for v in normal))
+        if largo > tolerancia ** 2:
+            planos[cara] = (origen, [v / largo for v in normal])
+    for arista in malla.edges:
+        incidentes = list(arista.faces)
+        if len(incidentes) != 2 or any(c not in planos for c in incidentes):
+            continue
+        primero, segundo = incidentes
+        a, na = planos[primero]
+        b, nb = planos[segundo]
+        if math.fsum(na[i] * nb[i] for i in range(3)) <= 0:
+            continue
+        coincide = all(abs(math.fsum((p[i] - a[i]) * na[i] for i in range(3))) <= tolerancia
+                       for p in originales[segundo]['outer'])
+        coincide = coincide and all(abs(math.fsum((p[i] - b[i]) * nb[i] for i in range(3))) <= tolerancia
+                                     for p in originales[primero]['outer'])
+        if coincide:
+            arista.hidden = True
+
+
 def build_scene(data, offset=None):
     """A Scene with one tagged Group per element (IngeTrazo classes only).
     ``offset``: subtracted from every coordinate before it becomes single
@@ -536,13 +573,15 @@ def build_scene(data, offset=None):
     north = (data.get("project") or {}).get("north_deg")
     if isinstance(north, (int, float)) and not isinstance(north, bool) and math.isfinite(north):
         scene.north_deg = float(north)
-    layer_of = {"IfcWall": "ARQ-MUROS", "IfcColumn": "ARQ-PILARES", "IfcSpace": "ARQ-RECINTOS",
+    layer_of = {"IfcRoof": "ARQ-CUBIERTAS", "IfcWall": "ARQ-MUROS", "IfcColumn": "ARQ-PILARES", "IfcSpace": "ARQ-RECINTOS",
                 "IfcCovering": "ARQ-PILARES", "IfcDoor": "ARQ-CARPINTERIA",
                 "IfcWindow": "ARQ-CARPINTERIA", "IfcSlab":"ARQ-FORJADOS", "IfcBuildingElementProxy":"ARQ-ARMARIOS",
                 "IfcRailing": "ARQ-DEFENSAS"}
     if any(el["ifc_class"]=="IfcRailing" or (el.get("params") or {}).get("defense_type") for el in data["elements"]):
         scene.layers.append(Layer("ARQ-DEFENSAS",color=(.45,.47,.50)))
     if any(el["ifc_class"]=="IfcBuildingElementProxy" for el in data["elements"]):scene.layers.append(Layer("ARQ-ARMARIOS",color=(.62,.45,.30)))
+    if any(el['ifc_class'] == 'IfcRoof' for el in data['elements']):
+        scene.layers.append(Layer('ARQ-CUBIERTAS', color=(0.65, 0.28, 0.18)))
     for name in ("ARQ-MUROS", "ARQ-PILARES"):
         scene.layers.append(Layer(name, color=(0.72, 0.72, 0.70)))
     if any(el['ifc_class']=='IfcSlab'for el in data['elements']):scene.layers.append(Layer('ARQ-FORJADOS',color=(.65,.65,.68)))
@@ -574,16 +613,21 @@ def build_scene(data, offset=None):
     reglas_entrega = _reglas_entrega()
     for el in data["elements"]:
         mesh = Mesh()
+        caras_originales = {}
         parts = el.get("parts") or []
         for f in el["faces"]:
             outer = [V(*local(p)) for p in f["outer"]]
             holes = [[V(*local(p)) for p in h] for h in f.get("holes", [])] or None
             face = mesh.add_face(outer, holes)
+            if face is not None:
+                caras_originales[face] = f
             k = f.get("part")
             if k is not None and parts[k].get("material") and face is not None:
                 face.attrs = dict(paint(parts[k]["material"]))
         if not mesh.faces:
             raise ValueError("Elemento sin geometría: %s" % el["id"])
+        if el['ifc_class'] == 'IfcRoof' or el.get('params', {}).get('height_constraint') == 'roof':
+            _ocultar_costuras_coplanares(mesh, caras_originales)
         g = Group(mesh, name=el.get("name") or el["ifc_class"])
         g.layer = ("ARQ-TECHOS" if (el.get("enums") or {}).get("PredefinedType") == "CEILING"
                    else "ARQ-DEFENSAS" if (el.get("params") or {}).get("defense_type")

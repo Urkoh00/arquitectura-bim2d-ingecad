@@ -18,6 +18,23 @@ def audit_architecture(document):
     outlines = [(e, d) for e, d in records if d and d.get('kind') == 'junction_edge']
     openings = [(e, d) for e, d in records if d and d.get('kind') == 'opening']
     issues = []
+    from .cubiertas_cad import leer as leer_cubierta
+    for entidad, datos in records:
+        if datos and datos.get('kind') == 'roof':
+            try:
+                leer_cubierta(entidad)
+            except (ValueError, KeyError, TypeError) as error:
+                issues.append(f'Cubierta {datos.get("id", "sin ID")}: {error}')
+    for _entidad, datos in sources:
+        if datos.get('height_constraint') == 'roof':
+            from .levels import load
+            from .wall_constraints import resolve
+            try:
+                resuelto = resolve(datos, load(drawing), drawing)
+                if abs(resuelto['height'] - datos['height']) > 1e-7:
+                    issues.append(f'Muro {datos["id"]}: altura hasta cubierta desactualizada')
+            except (ValueError, KeyError, TypeError) as error:
+                issues.append(f'Muro {datos.get("id", "sin ID")}: {error}')
     # Los grupos 1000 tienen un límite de 255 bytes; informar también cuando
     # el JSON legado está truncado y ya no se reconoce como dato arquitectónico.
     for entity, _ in records:

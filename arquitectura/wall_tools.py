@@ -721,6 +721,8 @@ class MuroCarasTool(WallTypeChoice, _MuroV10):
                 for campo in ("orden_capas", "cara_exterior"):
                     if campo in m:
                         self.bim[campo] = m[campo]
+                from .wall_constraints import KEYS
+                self.bim.update({clave: m[clave] for clave in KEYS if clave in m})
                 if m.get("layers"):
                     self.bim["layers"] = [list(l) for l in m["layers"]]
                 self.ctx.echo("MURO: propiedades tomadas de " + (m.get("name") or "muro")

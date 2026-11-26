@@ -25,7 +25,7 @@ from core.commands import Command
 from .architectural import APPID, metadata
 from .frame import FRAME_APPID
 
-KINDS = ("wall", "column", "space", "opening", "virtual_partition", "slab")
+KINDS = ("wall", "column", "space", "opening", "virtual_partition", "slab", "roof")
 #: entidades que llevan un elemento BIM: los forjados son sombreados (HATCH)
 TIPOS = ("LWPOLYLINE", "HATCH")
 
@@ -122,15 +122,21 @@ class SyncCommand(Command):
             if datos:
                 identidad = {clave: deepcopy(datos[clave]) for clave in ('id', 'hole_ids')
                              if clave in datos}
+                if datos.get('kind') == 'roof':
+                    identidad['roof_ids'] = deepcopy(
+                        self._regen.cubiertas.ids_copias.get(manejador, {}))
                 self._identidades.append((huella, identidad))
 
     def _referencias_destruidas(self):
         return (any(not entidad.is_alive for entidad in self._regen.removed or ())
-                or any(not entidad.is_alive for entidad, *_ in self._regen.sync or ()))
+                or any(not entidad.is_alive for entidad, *_ in self._regen.sync or ())
+                or (self._regen.cubiertas is not None
+                    and self._regen.cubiertas.referencias_destruidas()))
 
     def _descartar_generados_sueltos(self, document):
         # Al sustituir el diario, sus dibujos deshechos ya no servirán para Rehacer.
-        for entidad in self._regen.added + self._regen.added_labels:
+        cubiertas = self._regen.cubiertas.nuevas if self._regen.cubiertas is not None else []
+        for entidad in self._regen.added + self._regen.added_labels + cubiertas:
             if entidad.is_alive and entidad.dxf.owner is None:
                 document.doc.entitydb.delete_entity(entidad)
 
@@ -152,6 +158,13 @@ class SyncCommand(Command):
                     self._guardar_identidades(document, anteriores)
             else:
                 self._regen.do(document)
+        except ValueError as error:
+            if any((datos := metadata(e) or {}).get('kind') == 'roof'
+                   or datos.get('height_constraint') == 'roof' for e in document.doc.modelspace()):
+                document._arq_aviso_cubiertas = (
+                    'El cambio nativo no pudo actualizar las cubiertas y sus dependientes: '
+                    + str(error) + '. Use Deshacer para recuperar el modelo.')
+            raise
         finally:
             document._arq_reacting = False
 

@@ -61,6 +61,18 @@ class RegenerateContoursCommand(Command):
         self.column_edits = []
         self.cover_layer_commands = []
         self.cover_layers_applied = []
+        self.cubiertas = None
+
+    def do(self, document):
+        from .cubiertas_cad import ActualizarCubiertas
+        if self.cubiertas is None:
+            self.cubiertas = ActualizarCubiertas(self.identidades_copias)
+        self.cubiertas.do(document)
+        try:
+            self._do(document)
+        except Exception:
+            self.cubiertas.undo(document)
+            raise
 
     def _plan_cover_layers(self, document, columns, result):
         """La existencia de geometría decide la capa, con independencia del perfil."""
@@ -440,7 +452,7 @@ class RegenerateContoursCommand(Command):
                                                 'material': franja['material']})
                             made.append(detalle)
         return made
-    def do(self,document):
+    def _do(self,document):
         import copy
         from .architectural import metadata,WALL_LAYER
         msp=self.space(document)
@@ -630,6 +642,8 @@ class RegenerateContoursCommand(Command):
         document.dirty=True
     def undo(self,document):
         self._revert(document)
+        if self.cubiertas is not None:
+            self.cubiertas.undo(document)
 
 def P_key(q, nd=7):
     return (round(float(q[0]), nd), round(float(q[1]), nd))

@@ -57,7 +57,7 @@ def create_wall(a, b, thickness=0.15, height=3.0, base=0.0, reference='eje', bul
     rec={'kind':'wall','schema':2,'id':uuid.uuid4().hex,'a':list(map(float,a[:2])),
          'b':list(map(float,b[:2])),'thickness':float(thickness),
          'height':height,'base':base,'reference':reference,
-         'ifc_class':'IfcWall',**{k:v for k,v in bim.items() if k in ('name','type_name','material','level','layers','wall_role','wall_category','height_constraint','top_level_id','top_offset','base_offset','level_id','defense_type','void_ratio','orden_capas','cara_exterior')}}
+         'ifc_class':'IfcWall',**{k:v for k,v in bim.items() if k in ('name','type_name','material','level','layers','wall_role','wall_category','height_constraint','top_level_id','top_offset','base_offset','level_id','defense_type','void_ratio','orden_capas','cara_exterior','roof_id')}}
     from .capas_envolvente import validar_orden_y_cara
     validar_orden_y_cara(rec)
     from .wall_categories import category
@@ -80,7 +80,7 @@ def create_wall(a, b, thickness=0.15, height=3.0, base=0.0, reference='eje', bul
         from .wall_constraints import resolve
         from .levels import load
         from .levels import bind
-        resolved=resolve(bind(msp.doc,rec),load(msp.doc))
+        resolved=resolve(bind(msp.doc,rec),load(msp.doc),msp.doc)
         e=msp.add_lwpolyline(axis_points(resolved),format='xyb')
         return _xdata(msp,e,resolved)
     from .wall_categories import layer_name
@@ -97,10 +97,10 @@ def opening_record(wall, offset, width, sill, height, kind, existing=None, **bim
     meta=metadata(wall)
     if not meta or meta.get('kind')!='wall':
         raise ValueError('Seleccione un muro arquitectónico (MURO)')
-    if meta.get('height_constraint')=='level':
+    if meta.get('height_constraint') in ('level', 'roof'):
         from .wall_constraints import resolve
         from .levels import load
-        meta=resolve(meta,load(wall.doc))
+        meta=resolve(meta,load(wall.doc),wall.doc)
     kind=str(kind).lower()
     from . import openings as OP
     typ=OP.kind_of(kind)
@@ -211,7 +211,7 @@ class EditArchitecturalCommand:
 
 def edit_wall(entity,*,thickness=None,height=None,base=None,reference=None,
               name=None,type_name=None,material=None,level=None,layers=None,wall_category=None,height_constraint=None,top_level_id=None,top_offset=None,base_offset=None,level_id=None,
-              defense_type=None,void_ratio=None,orden_capas=None,cara_exterior=None):
+              defense_type=None,void_ratio=None,orden_capas=None,cara_exterior=None,roof_id=None):
     d=metadata(entity)
     if not d or d.get('kind')!='wall':raise ValueError('Entidad no es un muro ARQ')
     d=copy.deepcopy(d)
@@ -221,10 +221,10 @@ def edit_wall(entity,*,thickness=None,height=None,base=None,reference=None,
     if orden_capas is not None:
         d['orden_capas'] = orden_capas
     validar_orden_y_cara(d)
-    for key,value in (('height_constraint',height_constraint),('top_level_id',top_level_id),('top_offset',top_offset),('base_offset',base_offset),('level_id',level_id)):
+    for key,value in (('height_constraint',height_constraint),('top_level_id',top_level_id),('top_offset',top_offset),('base_offset',base_offset),('level_id',level_id),('roof_id',roof_id)):
         if value is not None:d[key]=value
     if height_constraint=='fixed':
-        for key in ('top_level_id','top_offset','base_offset'):d.pop(key,None)
+        for key in ('top_level_id','top_offset','base_offset','roof_id'):d.pop(key,None)
     if wall_category is not None:
         from .wall_categories import category
         d['wall_category']=category({'wall_category':wall_category})
@@ -250,7 +250,7 @@ def edit_wall(entity,*,thickness=None,height=None,base=None,reference=None,
         d.pop('layers',None)            # the thickness changed by hand: the type's layers no longer fit
     from .wall_constraints import resolve
     from .levels import load
-    d=resolve(d,load(entity.doc))
+    d=resolve(d,load(entity.doc),entity.doc)
     pts=wall_corners(d['a'],d['b'],d['thickness'],d.get('reference','eje'))
     check_curve(d)
     from .geom import junctions as J

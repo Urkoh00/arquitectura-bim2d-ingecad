@@ -64,9 +64,9 @@ def locked_snapshot(document):
         if e.dxf.layer not in document.doc.layers or not document.doc.layers.get(e.dxf.layer).is_locked():continue
         if m.get('id'):ids.add(m['id'])
         ids.update(m.get('wall_ids')or[])
-        ids.update(m[k]for k in ('opening_id','space_id','column_id')if m.get(k))
+        ids.update(m[k]for k in ('opening_id','space_id','column_id','roof_id')if m.get(k))
     return {e.dxf.handle:fingerprint(e) for e,m in rows
-            if m.get('kind')in('wall','column','opening','space','slab') and
+            if m.get('kind')in('wall','column','opening','space','slab','roof') and
             (m.get('id')in ids or m.get('wall_id')in ids)}
 
 
@@ -140,7 +140,7 @@ class RouteLevels(Command):
                     ids=m.get('wall_ids')or[]
                     source=next((sources[i][1] for i in ids if i in sources),{})
                 else:
-                    key=next((m[k]for k in ('opening_id','space_id','column_id') if m.get(k)),None)
+                    key=next((m[k]for k in ('opening_id','space_id','column_id','roof_id') if m.get(k)),None)
                     if key in sources:source=sources[key][1]
                 if source.get('kind')=='opening':
                     opening=source
@@ -152,7 +152,7 @@ class RouteLevels(Command):
                     prefix=layer_name(category(source),document.doc.layers)
                 elif source.get('kind') == 'column' and m.get('cover_role') in ('CLADDING', 'INSULATION'):
                     prefix = 'ARQ-AISLAMIENTOS' if m['cover_role'] == 'INSULATION' else 'ARQ-PARTICIONES'
-                else:prefix={'column':'ARQ-PILARES','space':'ARQ-RECINTOS','slab':'ARQ-FORJADOS'}.get(source.get('kind'))
+                else:prefix={'column':'ARQ-PILARES','space':'ARQ-RECINTOS','slab':'ARQ-FORJADOS','roof':'ARQ-CUBIERTAS'}.get(source.get('kind'))
                 ident=m.get('display_level_id')or opening_ident or source.get('level_id')
                 if not prefix or ident not in catalog:continue
                 target=ensure(prefix,ident)
@@ -352,7 +352,7 @@ def opening_level(drawing,record,wall):
     if KEY not in drawing.rootdict:
         return {'id':wall.get('level_id'),'name':wall.get('level')or'Planta baja','elevation':float(wall.get('base',0))}
     from .wall_constraints import resolve
-    data=load(drawing);wall=resolve(wall,data)
+    data=load(drawing);wall=resolve(wall,data,drawing)
     z=float(wall.get('base',0))+float(record.get('sill',0))
     below=[lv for lv in data['levels']if lv['elevation']<=z+1e-8]
     return max(below,key=lambda lv:lv['elevation'])if below else min(data['levels'],key=lambda lv:lv['elevation'])

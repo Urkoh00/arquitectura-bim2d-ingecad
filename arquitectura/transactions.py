@@ -40,7 +40,7 @@ class SafeArchitecturalCommand(CompositeCommand):
         for command in self.commands:preflight(document,command)
         locked=locked_snapshot(document)
         managed=bool(_levels(document.doc).get('layer_managed'))
-        existing={m.get('id')for e in document.doc.modelspace() if(m:=metadata(e)or{}).get('kind')in('wall','column','space','opening','slab')} if managed else set()
+        existing={m.get('id')for e in document.doc.modelspace() if(m:=metadata(e)or{}).get('kind')in('wall','column','space','opening','slab','roof')} if managed else set()
         applied = []
         try:
             for command in self.commands:
@@ -52,7 +52,7 @@ class SafeArchitecturalCommand(CompositeCommand):
             check_locked(document,locked)
             for e in (document.doc.modelspace() if managed else ()):
                 m=metadata(e)or{}
-                if m.get('kind')in('wall','column','space','opening','slab')and m.get('id')not in existing:require_new(document.doc,m)
+                if m.get('kind')in('wall','column','space','opening','slab','roof')and m.get('id')not in existing:require_new(document.doc,m)
         except Exception as original:
             failures = []
             for command in reversed(applied):
@@ -77,6 +77,8 @@ def apply_architectural_change(ctx, change, *, kind='wall'):
     if kind == 'column':
         from .columns import PILLAR_LAYER
         needed.insert(0, (PILLAR_LAYER, 4))
+    if kind == 'roof':
+        needed.append(('ARQ-CUBIERTAS', 2))
     if kind == 'space':
         needed.append(('ARQ-RECINTOS', 3))
     if kind == 'virtual_partition':

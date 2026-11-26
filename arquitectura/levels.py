@@ -9,7 +9,7 @@ from core.commands import Command
 from .architectural import metadata
 
 KEY='ARQ_BIM_LEVELS'
-KINDS=('wall','column','space','slab')
+KINDS=('wall','column','space','slab','roof')
 
 
 def default_catalog(drawing):
@@ -40,6 +40,8 @@ def load(drawing):
 
 def bind(drawing,record):
     """Optional linkage; reading an old document never writes a registry."""
+    if record.get('kind') == 'roof':
+        return record
     if record.get('kind')not in KINDS or KEY not in drawing.rootdict:return record
     data=load(drawing);byid={v['id']:v for v in data['levels']}
     level=byid.get(record.get('level_id'))
@@ -79,6 +81,10 @@ def catalog_steps(document,data):
     for e in document.doc.modelspace():
         m=metadata(e)or{}
         if m.get('kind')not in KINDS:continue
+        if m['kind'] == 'roof':
+            if m.get('level_id') not in newids:
+                raise ValueError('No se puede eliminar un nivel con cubiertas asociadas')
+            continue
         if m['kind']=='slab':
             from .slabs import read
             m=read(e)
@@ -98,7 +104,7 @@ def catalog_steps(document,data):
         if new['kind']=='wall':
             from .wall_constraints import resolve,validate_openings,openings_by_wall
             if index is None:index=openings_by_wall(document.doc)
-            new=resolve(new,data);validate_openings(document.doc,new,index)
+            new=resolve(new,data,document.doc);validate_openings(document.doc,new,index)
         if new!=m:
             if m['kind']=='slab':
                 from .slabs import read,EditSlab
@@ -122,6 +128,9 @@ def apply(ctx,data):
         after=getattr(command,'new_record',getattr(command,'after',None))
         return isinstance(before,dict)and isinstance(after,dict)and (float(before.get('base',0))!=float(after.get('base',0))or float(before.get('height',0))!=float(after.get('height',0)))
     moved=any(base_changed(c)for c in steps)
+    if any((metadata(e) or {}).get('kind') == 'roof' for e in document.doc.modelspace()):
+        anteriores = {v['id']: v['elevation'] for v in old_catalog['levels']}
+        moved = moved or any(anteriores.get(v['id']) != v['elevation'] for v in data['levels'])
     # La primera activación cambia los contornos por nivel aunque no cambie
     # ninguna cota; deben quedar listos en esta misma operación.
     if moved or levels_changed or not was_managed:apply_architectural_change(ctx,change)
@@ -190,6 +199,15 @@ def assign(ctx,entities,level_id,keep_absolute=True):
     for e in entities:
         m=metadata(e)or{}
         if m.get('kind')not in KINDS:continue
+        if m['kind'] == 'roof':
+            from .cubiertas_cad import leer, editar, nivel
+            nueva = leer(e, data)
+            cota_actual = nivel(nueva, data)['elevation'] + nueva['base_offset']
+            nueva['level_id'] = target['id']
+            if keep_absolute:
+                nueva['base_offset'] = cota_actual - target['elevation']
+            changes.append(editar(e, nueva))
+            continue
         if m['kind']=='slab':
             from .slabs import read,EditSlab
             m=read(e)
@@ -198,10 +216,10 @@ def assign(ctx,entities,level_id,keep_absolute=True):
             m=reconcile(e,m)
         base=float(m.get('base',0))if keep_absolute else target['elevation']-(m['thickness']if m['kind']=='slab'else 0.)
         new={**m,'base':base,'level_id':target['id'],'level':target['name'],'level_offset':base-target['elevation']}
-        if m['kind']=='wall' and m.get('height_constraint')=='level':
+        if m['kind']=='wall' and m.get('height_constraint') in ('level', 'roof'):
             from .wall_constraints import resolve,validate_openings,openings_by_wall
             if index is None:index=openings_by_wall(doc.doc)
-            new['base_offset']=base-target['elevation'];new=resolve(new,data);validate_openings(doc.doc,new,index)
+            new['base_offset']=base-target['elevation'];new=resolve(new,data,doc.doc);validate_openings(doc.doc,new,index)
         changes.append(EditSlab(e,new)if m['kind']=='slab'else EditArchitecturalCommand(e,new))
     if not changes:raise ValueError('Seleccione fuentes BIM de muros, pilares, recintos o forjados')
     apply_architectural_change(ctx,SafeArchitecturalCommand('ARQ asignar nivel',changes))

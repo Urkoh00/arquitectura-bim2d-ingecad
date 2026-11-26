@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Resumen: fuente y solución únicas de cubierta, sus paños, mediciones y superficie inferior.
 import hashlib
+import itertools
 import json
 import math
 import uuid
@@ -87,7 +88,8 @@ def crear_fuente(
 
 def _numero(valor, nombre, positivo=False):
     if isinstance(valor, bool) or not isinstance(valor, (int, float)):
-        raise ValueError(nombre + ": se requiere un número")
+        # La API de validación presenta errores del usuario como ValueError.
+        raise ValueError(nombre + ": se requiere un número")  # noqa: TRY004
     if not math.isfinite(valor) or (positivo and valor <= 0):
         raise ValueError(nombre + ": medida no finita o no positiva")
 
@@ -438,14 +440,16 @@ def validar_solucion(modelo):
             for anillo in [faceta["outer"], *faceta["holes"]]:
                 for otro in [anterior["outer"], *anterior["holes"]]:
                     for punto in [*anillo, *otro]:
-                        if any(D.en_tramo(punto, a, b) for a, b in D.segmentos(anillo)) and any(
+                        compartido = any(D.en_tramo(punto, a, b) for a, b in D.segmentos(anillo))
+                        compartido = compartido and any(
                             D.en_tramo(punto, a, b) for a, b in D.segmentos(otro)
+                        )
+                        if (
+                            compartido
+                            and abs(cota(faceta["plane"], punto) - cota(anterior["plane"], punto))
+                            > TOLERANCIA
                         ):
-                            if (
-                                abs(cota(faceta["plane"], punto) - cota(anterior["plane"], punto))
-                                > TOLERANCIA
-                            ):
-                                raise ValueError("Paños contiguos que no coinciden en cota")
+                            raise ValueError("Paños contiguos que no coinciden en cota")
     return modelo
 
 
@@ -510,3 +514,51 @@ def solido(modelo, elevacion=0.0):
     from .geom.solido_afin import frontera
 
     return frontera(celdas_cubierta(modelo, elevacion))
+
+
+def aristas(modelo):
+    from .geom.soldadura import Soldador
+
+    validar_solucion(modelo)
+    soldador = Soldador()
+    facetas = modelo["solution"]["facets"]
+    puntos = [
+        p for faceta in facetas for anillo in [faceta["outer"], *faceta["holes"]] for p in anillo
+    ]
+    puntos += [
+        p for anillo in [modelo["solution"]["outer"], *modelo["solution"]["holes"]] for p in anillo
+    ]
+    tramos = {}
+    for faceta in facetas:
+        for anillo in [faceta["outer"], *faceta["holes"]]:
+            for inicio, final in D.segmentos(anillo):
+                rumbo = [final[i] - inicio[i] for i in range(2)]
+                nodos = [p for p in puntos if D.en_tramo(p, inicio, final)]
+                nodos.sort(key=lambda p: math.fsum((p[i] - inicio[i]) * rumbo[i] for i in range(2)))
+                indices = []
+                for punto in nodos:
+                    indice = soldador.indice((*punto, 0.0))
+                    if not indices or indice != indices[-1]:
+                        indices.append(indice)
+                for a, b in itertools.pairwise(indices):
+                    tramos.setdefault(tuple(sorted((a, b))), set()).add(faceta["id"])
+    anillos = [modelo["outer"], *modelo["holes"]]
+    frontera = []
+    for anillo in anillos:
+        puntos_anillo = _desplazar(
+            [v["xy"] for v in anillo["vertices"]], lados_ordenados(modelo, anillo)
+        )
+        frontera.extend(
+            (a, b, lado["id"])
+            for (a, b), lado in zip(D.segmentos(puntos_anillo), lados_ordenados(modelo, anillo))
+        )
+    resultado = []
+    for (a, b), incidentes in tramos.items():
+        inicio = soldador.representantes[a][:2]
+        final = soldador.representantes[b][:2]
+        medio = [(inicio[i] + final[i]) / 2 for i in range(2)]
+        lados = [identificador for p, q, identificador in frontera if D.en_tramo(medio, p, q)]
+        resultado.append(
+            {"a": inicio, "b": final, "facet_ids": sorted(incidentes), "source_edge_ids": lados}
+        )
+    return resultado

@@ -34,6 +34,8 @@ class MuroTool(Tool):
             self.bim={k:taken.get(k,self.bim.get(k,'')) for k in ('name','type_name','material','level','wall_category')}
             from .capas_envolvente import datos_de_colocacion
             self.bim.update(datos_de_colocacion(taken))
+            from .wall_constraints import KEYS
+            self.bim.update({clave: taken[clave] for clave in KEYS if clave in taken})
             if taken.get('layers'):
                 self.bim['layers']=[list(l) for l in taken['layers']]
             self.ctx.echo('MURO: con las propiedades de '+(taken.get('name') or 'muro')

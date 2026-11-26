@@ -1,0 +1,519 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Resumen: guarda cubiertas en XDATA y regenera planta y muros dependientes en una transacción.
+import math
+import uuid
+from copy import deepcopy
+
+from core.commands import Command
+
+from . import cubiertas as C
+from .architectural import _xdata, metadata, reenlazar
+from .geom.soldadura import TOLERANCIA
+
+PREFIJO_GRUPO = "CUBIERTA_ARQ_"
+
+
+def nivel(modelo, catalogo):
+    encontrado = next((n for n in catalogo["levels"] if n["id"] == modelo["level_id"]), None)
+    if encontrado is None:
+        raise ValueError("La cubierta referencia un nivel inexistente")
+    return encontrado
+
+
+def _transformar(modelo, afin, catalogo):
+    if not afin.uniform or afin.kz <= 0:
+        raise ValueError(
+            "La cubierta requiere una transformación uniforme en planta y escala Z positiva"
+        )
+    nuevo = deepcopy(modelo)
+    origen = modelo["origin_xy"]
+    nuevo["origin_xy"] = afin.point(origen)
+    for anillo in [nuevo["outer"], *nuevo["holes"]]:
+        for vertice in anillo["vertices"]:
+            global_xy = [origen[i] + vertice["xy"][i] for i in range(2)]
+            punto = afin.point(global_xy)
+            vertice["xy"] = [punto[i] - nuevo["origin_xy"][i] for i in range(2)]
+        if afin.mirrored:
+            anillo["vertices"].reverse()
+    for lado in nuevo["edges"]:
+        if afin.mirrored:
+            lado["start_vertex_id"], lado["end_vertex_id"] = (
+                lado["end_vertex_id"],
+                lado["start_vertex_id"],
+            )
+        if lado["slope"] is not None:
+            lado["slope"] *= afin.kz / afin.scale
+        lado["start_offset"] *= afin.kz
+        lado["overhang"] *= afin.scale
+    if modelo["thickness"]["direction"] == "normal" and abs(afin.kz - afin.scale) > TOLERANCIA:
+        raise ValueError("El espesor normal requiere la misma escala en planta y altura")
+    nuevo["thickness"]["value"] *= afin.kz
+    for capa in nuevo["layers"]:
+        capa["thickness"] *= afin.kz
+    elevacion = nivel(modelo, catalogo)["elevation"]
+    nuevo["base_offset"] = afin.z(elevacion + modelo["base_offset"]) - elevacion
+    for faceta in nuevo.get("manual_facets", []):
+        for anillo in [faceta["outer"], *faceta["holes"]]:
+            for indice, punto in enumerate(anillo):
+                global_xy = afin.point([origen[i] + punto[i] for i in range(2)])
+                anillo[indice] = [global_xy[i] - nuevo["origin_xy"][i] for i in range(2)]
+            if afin.mirrored:
+                anillo.reverse()
+        plano = faceta["plane"]
+        punto = plano["point"]
+        global_xy = afin.point([origen[i] + punto[i] for i in range(2)])
+        plano["point"] = [global_xy[i] - nuevo["origin_xy"][i] for i in range(2)] + [
+            punto[2] * afin.kz
+        ]
+        gx, gy = plano["gradient"]
+        plano["gradient"] = [
+            (afin.ey[1] * gx - afin.ex[1] * gy) * afin.kz / afin.det,
+            (-afin.ey[0] * gx + afin.ex[0] * gy) * afin.kz / afin.det,
+        ]
+    return C.resolver(nuevo)
+
+
+def leer(entidad, catalogo=None):
+    from . import frame
+    from .levels import load
+
+    modelo = deepcopy(metadata(entidad) or {})
+    if modelo.get("kind") != "roof" or entidad.dxftype() != "LWPOLYLINE" or not entidad.closed:
+        raise ValueError("Seleccione una cubierta BIM")
+    C.validar_solucion(modelo)
+    catalogo = catalogo or load(entidad.doc)
+    nivel(modelo, catalogo)
+    marco = frame.read_frame(entidad)
+    if frame.moved(marco):
+        modelo = _transformar(modelo, frame.Affine(marco), catalogo)
+    esperados = [
+        [p[i] + modelo["origin_xy"][i] for i in range(2)] for p in modelo["solution"]["outer"]
+    ]
+    actuales = [list(p[:2]) for p in entidad.get_points("xyb")]
+    if any(abs(p[2]) > 1e-14 for p in entidad.get_points("xyb")) or len(actuales) != len(esperados):
+        raise ValueError(
+            "Contorno CAD de cubierta alterado; use Deshacer y edite su fuente con CUBIERTAARQ"
+        )
+    coincide = False
+    for orden in (esperados, list(reversed(esperados))):
+        for inicio in range(len(orden)):
+            rotados = orden[inicio:] + orden[:inicio]
+            if all(math.dist(a, b) <= TOLERANCIA for a, b in zip(actuales, rotados)):
+                coincide = True
+                break
+    if not coincide:
+        raise ValueError(
+            "Contorno CAD de cubierta alterado; use Deshacer y edite su fuente con CUBIERTAARQ"
+        )
+    return modelo
+
+
+def encontrar(dibujo, identificador, catalogo=None):
+    candidatos = [
+        e
+        for e in dibujo.modelspace()
+        if (metadata(e) or {}).get("kind") == "roof"
+        and (metadata(e) or {}).get("id") == identificador
+    ]
+    if len(candidatos) != 1:
+        raise ValueError("Cubierta superior inexistente o con identidad duplicada")
+    return leer(candidatos[0], catalogo)
+
+
+def crear(modelo):
+    from core.actions import AddEntityCommand
+
+    from .level_layers import tagged
+
+    modelo = deepcopy(modelo)
+    modelo.setdefault("ifc_class", "IfcRoof")
+    preparado = C.resolver(modelo)
+
+    def fabrica(espacio):
+        from .levels import load
+
+        catalogo = load(espacio.doc)
+        nivel(preparado, catalogo)
+        puntos = [
+            [p[i] + preparado["origin_xy"][i] for i in range(2)]
+            for p in preparado["solution"]["outer"]
+        ]
+        entidad = espacio.add_lwpolyline(puntos, close=True)
+        return _xdata(espacio, entidad, preparado)
+
+    return tagged(AddEntityCommand("ARQ CUBIERTA", fabrica, layer=C.CAPA), preparado)
+
+
+def editar(entidad, modelo):
+    from .architectural_v10 import EditArchitecturalCommand
+
+    anterior = leer(entidad)
+    modelo = deepcopy(modelo)
+    modelo["id"] = anterior["id"]
+    if modelo["mode"] != "manual":
+        modelo["solution"] = anterior["solution"]
+    preparado = C.resolver(modelo)
+    puntos = [
+        [p[i] + preparado["origin_xy"][i] for i in range(2)] for p in preparado["solution"]["outer"]
+    ]
+    return EditArchitecturalCommand(entidad, preparado, points=puntos)
+
+
+def _clave_arista(registro):
+    return tuple(sorted(registro.get("facet_ids", []))), tuple(
+        sorted(registro.get("source_edge_ids", []))
+    )
+
+
+def _remapear_ids(modelo, identidades):
+    campos = {"id", "ring_id", "start_vertex_id", "end_vertex_id"}
+
+    def recorrer(valor, campo=None):
+        if isinstance(valor, dict):
+            return {k: recorrer(v, k) for k, v in valor.items()}
+        if isinstance(valor, list):
+            return [recorrer(v, campo) for v in valor]
+        if isinstance(valor, str) and campo in campos | {"source_edge_ids"}:
+            return identidades.get(valor, valor)
+        return valor
+
+    return recorrer(modelo)
+
+
+class ActualizarCubiertas(Command):
+    name = "ARQ cubierta y muros dependientes"
+    needs_regen = True
+
+    def __init__(self, identidades=None):
+        self.identidades = deepcopy(identidades or {})
+        self.cambios = None
+        self.anteriores = []
+        self.nuevas = []
+        self.grupos = {}
+        self.ids_copias = {}
+        self.capa_creada = False
+        self.propiedades = {}
+
+    def referencias_destruidas(self):
+        return any(not entidad.is_alive for entidad, *_resto in self.cambios or ())
+
+    def _preparar(self, documento):
+        from . import frame
+        from .cubiertas_muros import altura_derivada, validar_huecos
+        from .levels import load
+
+        espacio = documento.doc.modelspace()
+        filas = [(e, metadata(e) or {}) for e in espacio]
+        fuentes = [(e, m) for e, m in filas if m.get("kind") == "roof"]
+        if not fuentes and not any(m.get("height_constraint") == "roof" for _e, m in filas):
+            # Un dibujo sin esta función no depende de su catálogo de niveles.
+            self.cambios = []
+            self.anteriores = [e for e, m in filas if m.get("kind") == "roof_edge"]
+            self.grupos = {
+                nombre: (grupo, list(grupo))
+                for nombre, grupo in documento.doc.groups
+                if nombre.startswith(PREFIJO_GRUPO)
+            }
+            return
+        catalogo = load(documento)
+        vistas = set()
+        modelos = {}
+        cambios = []
+        for entidad, anterior in fuentes:
+            modelo = leer(entidad, catalogo)
+            identidad = self.identidades.get(entidad.dxf.handle, {})
+            if modelo["id"] in vistas:
+                registros = [
+                    modelo,
+                    modelo["outer"],
+                    *modelo["holes"],
+                    *modelo["edges"],
+                    *modelo["layers"],
+                ]
+                registros += [v for a in [modelo["outer"], *modelo["holes"]] for v in a["vertices"]]
+                registros += modelo["solution"]["facets"]
+                mapeo = identidad.get("roof_ids") or {r["id"]: uuid.uuid4().hex for r in registros}
+                if identidad.get("id"):
+                    mapeo[modelo["id"]] = identidad["id"]
+                modelo = C.resolver(_remapear_ids(modelo, mapeo))
+                self.ids_copias[entidad.dxf.handle] = mapeo
+            vistas.add(modelo["id"])
+            modelos[modelo["id"]] = modelo
+            cambios.append(
+                (
+                    entidad,
+                    anterior,
+                    modelo,
+                    list(entidad.get_points("xyb")),
+                    list(entidad.get_xdata(frame.FRAME_APPID))
+                    if entidad.has_xdata(frame.FRAME_APPID)
+                    else None,
+                )
+            )
+        for entidad, anterior in filas:
+            if anterior.get("kind") == "wall" and anterior.get("height_constraint") == "roof":
+                modelo = modelos.get(anterior.get("roof_id"))
+                if modelo is None:
+                    raise ValueError("No se puede quitar una cubierta referenciada por un muro")
+                nuevo = deepcopy(anterior)
+                if nuevo.get("level_id"):
+                    base_nivel = next(
+                        (n for n in catalogo["levels"] if n["id"] == nuevo["level_id"]), None
+                    )
+                    if base_nivel is None:
+                        raise ValueError("El muro hasta cubierta referencia un nivel inexistente")
+                    nuevo["base"] = base_nivel["elevation"] + float(
+                        nuevo.get("base_offset", nuevo.get("level_offset", 0.0))
+                    )
+                nuevo["height"] = altura_derivada(
+                    nuevo, modelo, nivel(modelo, catalogo)["elevation"]
+                )
+                huecos = [
+                    m
+                    for _e, m in filas
+                    if m.get("kind") == "opening" and m.get("wall_id") == nuevo["id"]
+                ]
+                validar_huecos(nuevo, modelo, nivel(modelo, catalogo)["elevation"], huecos)
+                if nuevo != anterior:
+                    cambios.append(
+                        (
+                            entidad,
+                            anterior,
+                            nuevo,
+                            None,
+                            list(entidad.get_xdata(frame.FRAME_APPID))
+                            if entidad.has_xdata(frame.FRAME_APPID)
+                            else None,
+                        )
+                    )
+        self.cambios = cambios
+        self.propiedades = {
+            entidad.dxf.handle: {
+                clave: entidad.dxf.get(clave) for clave in ("elevation", "invisible", "layer")
+            }
+            for entidad, *_resto in cambios
+        }
+        self.anteriores = [e for e, m in filas if m.get("kind") == "roof_edge"]
+        self.grupos = {
+            nombre: (grupo, list(grupo))
+            for nombre, grupo in documento.doc.groups
+            if nombre.startswith(PREFIJO_GRUPO)
+        }
+
+    def do(self, documento):
+        from .level_layers import require_unlocked
+        from .levels import load
+
+        espacio = documento.doc.modelspace()
+        primero = self.cambios is None
+        if primero:
+            self._preparar(documento)
+        if not self.cambios and not self.anteriores:
+            return
+        try:
+            if C.CAPA not in documento.doc.layers:
+                documento.doc.layers.add(C.CAPA, color=2)
+                self.capa_creada = True
+            for entidad, anterior, nuevo, _puntos, _marco in self.cambios:
+                if nuevo != anterior:
+                    require_unlocked(documento, entidad)
+                _xdata(espacio, entidad, nuevo)
+            for entidad in self.anteriores:
+                if entidad.is_alive and entidad.dxf.owner is not None:
+                    espacio.unlink_entity(entidad)
+            for grupo, _miembros in self.grupos.values():
+                grupo.clear()
+            if primero:
+                catalogo = load(documento)
+                anteriores = {}
+                for entidad in self.anteriores:
+                    anteriores.setdefault(_clave_arista(metadata(entidad) or {}), []).append(
+                        metadata(entidad)["id"]
+                    )
+                for entidad, _antes, modelo, _puntos, _marco in self.cambios:
+                    if modelo["kind"] != "roof":
+                        continue
+                    puntos = [
+                        [p[i] + modelo["origin_xy"][i] for i in range(2)]
+                        for p in modelo["solution"]["outer"]
+                    ]
+                    entidad.set_points(puntos, format="xy")
+                    entidad.dxf.elevation = (
+                        nivel(modelo, catalogo)["elevation"] + modelo["base_offset"]
+                    )
+                    from .frame import set_frame
+
+                    set_frame(entidad)
+                    lineas = C.aristas(modelo)
+                    multiplicidad = {}
+                    for linea in lineas:
+                        clave = _clave_arista(linea)
+                        multiplicidad[clave] = multiplicidad.get(clave, 0) + 1
+                    for linea in lineas:
+                        # El portador ya dibuja el borde exterior. Solo se añaden las
+                        # incidencias interiores y los patios: nunca otra red editable.
+                        if len(linea["facet_ids"]) == 1 and any(
+                            C.D.en_tramo(
+                                [(linea["a"][i] + linea["b"][i]) / 2 for i in range(2)], a, b
+                            )
+                            for a, b in C.D.segmentos(modelo["solution"]["outer"])
+                        ):
+                            continue
+                        clave = _clave_arista(linea)
+                        candidatos = anteriores.get(clave, [])
+                        identificador = (
+                            candidatos[0]
+                            if len(candidatos) == 1 and multiplicidad[clave] == 1
+                            else uuid.uuid4().hex
+                        )
+                        a, b = [
+                            [p[i] + modelo["origin_xy"][i] for i in range(2)]
+                            for p in (linea["a"], linea["b"])
+                        ]
+                        dibujo = espacio.add_line(a, b, dxfattribs={"layer": entidad.dxf.layer})
+                        _xdata(
+                            espacio,
+                            dibujo,
+                            {
+                                **linea,
+                                "id": identificador,
+                                "kind": "roof_edge",
+                                "roof_id": modelo["id"],
+                                "level_id": modelo["level_id"],
+                            },
+                        )
+                        self.nuevas.append(dibujo)
+            else:
+                for entidad in self.nuevas:
+                    reenlazar(espacio, entidad)
+                for entidad, _antes, modelo, _puntos, _marco in self.cambios:
+                    if modelo["kind"] == "roof":
+                        entidad.set_points(
+                            [
+                                [p[i] + modelo["origin_xy"][i] for i in range(2)]
+                                for p in modelo["solution"]["outer"]
+                            ],
+                            format="xy",
+                        )
+                        entidad.dxf.elevation = (
+                            nivel(modelo, load(documento))["elevation"] + modelo["base_offset"]
+                        )
+                        from .frame import set_frame
+
+                        set_frame(entidad)
+            for entidad, _antes, modelo, _puntos, _marco in self.cambios:
+                if modelo["kind"] != "roof":
+                    continue
+                nombre = PREFIJO_GRUPO + entidad.dxf.handle
+                if nombre not in documento.doc.groups:
+                    documento.doc.groups.new(nombre)
+                grupo = documento.doc.groups.get(nombre)
+                grupo.set_data(
+                    [entidad, *[e for e in self.nuevas if metadata(e)["roof_id"] == modelo["id"]]]
+                )
+                grupo.dxf.selectable = 1
+            diccionario = documento.doc.rootdict.get("ACAD_GROUP")
+            for nombre, (grupo, _miembros) in self.grupos.items():
+                if not list(grupo) and diccionario is not None:
+                    diccionario.discard(nombre)
+            documento.dirty = True
+        except Exception:
+            self.undo(documento)
+            raise
+
+    def undo(self, documento):
+        from . import frame
+
+        espacio = documento.doc.modelspace()
+        for nombre, grupo in list(documento.doc.groups):
+            if nombre.startswith(PREFIJO_GRUPO):
+                grupo.clear()
+                if nombre not in self.grupos:
+                    documento.doc.groups.delete(nombre)
+        for entidad in self.nuevas:
+            if entidad.is_alive and entidad.dxf.owner is not None:
+                espacio.unlink_entity(entidad)
+        for entidad in self.anteriores:
+            reenlazar(espacio, entidad)
+        for entidad, anterior, _nuevo, puntos, marco in self.cambios or ():
+            if not entidad.is_alive:
+                continue
+            if puntos is not None:
+                entidad.set_points(puntos, format="xyb")
+            _xdata(espacio, entidad, anterior)
+            for clave, valor in self.propiedades[entidad.dxf.handle].items():
+                if valor is None:
+                    entidad.dxf.discard(clave)
+                else:
+                    entidad.dxf.set(clave, valor)
+            if marco is None:
+                if entidad.has_xdata(frame.FRAME_APPID):
+                    entidad.discard_xdata(frame.FRAME_APPID)
+            else:
+                entidad.set_xdata(frame.FRAME_APPID, marco)
+        for nombre, (grupo, miembros) in self.grupos.items():
+            documento.doc.rootdict["ACAD_GROUP"][nombre] = grupo
+            grupo.set_data([e for e in miembros if e.is_alive and e.dxf.owner is not None])
+        if (
+            self.capa_creada
+            and C.CAPA in documento.doc.layers
+            and not any(e.dxf.layer == C.CAPA for e in espacio)
+        ):
+            documento.doc.layers.remove(C.CAPA)
+        documento.dirty = True
+
+
+def elementos(dibujo, omitir=()):
+    from .exchange import _element
+    from .levels import load
+
+    fuentes = [
+        e
+        for e in dibujo.modelspace()
+        if e.dxf.handle not in omitir and (metadata(e) or {}).get("kind") == "roof"
+    ]
+    if not fuentes:
+        return []
+    catalogo = load(dibujo)
+    resultado = []
+    for entidad in fuentes:
+        modelo = leer(entidad, catalogo)
+        planta = nivel(modelo, catalogo)
+        caras, volumen = C.solido(modelo, planta["elevation"])
+        cantidades = C.medir(modelo)
+        cotas = [p[2] for cara, _patios in caras for p in cara]
+        registro = {**modelo, "height": max(cotas) - min(cotas), "base": min(cotas)}
+        elemento = _element(
+            modelo["id"],
+            "IfcRoof",
+            registro,
+            caras,
+            volumen,
+            cantidades["area_planta"],
+            planta["name"],
+        )
+        elemento["params"].update(
+            roof_source=deepcopy(modelo),
+            thickness=modelo["thickness"]["value"],
+            thickness_direction=modelo["thickness"]["direction"],
+        )
+        elemento["quantities"] = {
+            "GrossArea": cantidades["area_faldones"],
+            "NetArea": cantidades["area_faldones"],
+            "GrossVolume": volumen,
+            "NetVolume": volumen,
+        }
+        elemento["psets"]["ARQ_Cubierta"] = cantidades
+        elemento["enums"] = {
+            "PredefinedType": "FLAT_ROOF" if modelo["mode"] == "flat" else "FREEFORM"
+        }
+        resultado.append(elemento)
+    return resultado
+
+
+def notificar_pendientes(ctx):
+    documento = getattr(ctx, "document", None)
+    aviso = getattr(documento, "_arq_aviso_cubiertas", None)
+    if aviso:
+        documento._arq_aviso_cubiertas = None
+        ctx.echo("Arquitectura: " + aviso)

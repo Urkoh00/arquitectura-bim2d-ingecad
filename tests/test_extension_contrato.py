@@ -33,7 +33,7 @@ def test_un_contrato_correcto_pasa():
 @pytest.mark.parametrize('damage, message', [
     (lambda d: d['elements'][1].update(guid=d['elements'][0]['guid']), 'GlobalId'),
     (lambda d: d['elements'][1].update(id=d['elements'][0]['id']), 'Identificador'),
-    (lambda d: d['elements'][0].update(ifc_class='IfcRoof'), 'Clase'),
+    (lambda d: d['elements'][0].update(ifc_class='IfcClaseDesconocida'), 'Clase'),
     (lambda d: d['elements'][0]['faces'].pop(), 'abierto'),
     (lambda d: d['elements'][0].update(volume=-1), 'volumen'),
     (lambda d: d.update(units='mm'), 'Unidades'),

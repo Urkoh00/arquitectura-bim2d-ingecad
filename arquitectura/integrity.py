@@ -27,8 +27,8 @@ import math
 
 from .architectural import APPID, metadata
 
-KINDS = ("wall", "column", "opening", "space", "slab")
-NAMES = {"wall": "Muro", "column": "Pilar", "opening": "Carpintería", "space": "Recinto", "slab":"Forjado"}
+KINDS = ("wall", "column", "opening", "space", "slab", "roof")
+NAMES = {"wall": "Muro", "column": "Pilar", "opening": "Carpintería", "space": "Recinto", "slab":"Forjado", "roof":"Cubierta"}
 TOL = 1e-6
 
 
@@ -108,7 +108,7 @@ def audit(drawing):
             for e,m in valid:
                 if m['kind']not in LV.KINDS:continue
                 lv=catalog.get(m.get('level_id'))
-                if lv is None or lv['name']!=m.get('level') or m['id']in catalog:
+                if lv is None or (m['kind'] != 'roof' and lv['name']!=m.get('level')) or m['id']in catalog:
                     problems.append(_problem('nivel','Nivel no registrado o incoherente; use NIVELES/NIVELASIGNAR',[e],[m['id']]))
         except (ValueError,TypeError,KeyError)as exc:
             problems.append(_problem('catalogo','Catálogo de niveles inválido: '+str(exc),[e for e,m in valid]))
@@ -117,6 +117,12 @@ def audit(drawing):
     for e, m in valid:
         kind = m["kind"]
         bad = []
+        if kind == 'roof':
+            from .cubiertas_cad import leer
+            try:
+                leer(e)
+            except (ValueError, TypeError, KeyError) as error:
+                bad.append(str(error))
         if kind=='slab':
             from .slabs import read
             try:read(e)
@@ -130,7 +136,7 @@ def audit(drawing):
         if kind == "wall":
             from .wall_constraints import resolve
             from .levels import load
-            try:m=resolve(m,load(drawing))
+            try:m=resolve(m,load(drawing),drawing)
             except (ValueError,KeyError,TypeError)as exc:bad.append(str(exc))
             t = _num(m.get("thickness"))
             if t is None or t <= 0:

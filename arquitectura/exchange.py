@@ -32,7 +32,7 @@ FORMAT = "arqbim"
 VERSION = 1
 _GUID_CHARS = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz_$"
 
-PSET = {"IfcWall": "Pset_WallCommon", "IfcColumn": "Pset_ColumnCommon", "IfcSpace": "Pset_SpaceCommon",
+PSET = {"IfcRoof": "Pset_RoofCommon", "IfcWall": "Pset_WallCommon", "IfcColumn": "Pset_ColumnCommon", "IfcSpace": "Pset_SpaceCommon",
         "IfcRailing": "Pset_RailingCommon",
         "IfcCovering": "Pset_CoveringCommon", "IfcDoor": "Pset_DoorCommon",
         "IfcWindow": "Pset_WindowCommon", "IfcBuildingElementProxy":"Pset_BuildingElementProxyCommon"}
@@ -91,7 +91,7 @@ def read_model(drawing, tol=1e-5, strict=True, skip=(), *, avisos_recubrimiento=
         if kind == "wall":
             from .wall_constraints import resolve
             from .levels import load
-            m=resolve(m,load(drawing))
+            m=resolve(m,load(drawing),drawing)
             if e.dxftype() == "LWPOLYLINE" and not e.closed and len(e) == 2:
                 a, b = _pts(e)
                 if math.dist(a, m["a"]) > tol or math.dist(b, m["b"]) > tol:
@@ -284,7 +284,19 @@ def build(drawing, project="Proyecto", generator="Arquitectura IngeCAD", problem
             el = _element(ident, cls, m, faces, volume, geo["area"], level)
             el['enums']={'PredefinedType':predefined}
         else:
-            faces, volume = S.layered_wall_solid(geo["bands"], spec, float(m.get("base", 0.0)), ops)
+            volumen_bruto_cubierta = None
+            if m.get('height_constraint') == 'roof':
+                from .cubiertas_cad import encontrar, nivel
+                from .cubiertas_muros import solido_muro
+                from .levels import load
+                catalogo = load(drawing)
+                cubierta = encontrar(drawing, m['roof_id'], catalogo)
+                elevacion = nivel(cubierta, catalogo)['elevation']
+                faces, volume = solido_muro(geo['bands'], spec, m, cubierta, elevacion, ops)
+                _caras_brutas, volumen_bruto_cubierta = solido_muro(
+                    geo['bands'], spec, m, cubierta, elevacion)
+            else:
+                faces, volume = S.layered_wall_solid(geo["bands"], spec, float(m.get("base", 0.0)), ops)
             el = _element(ident, "IfcWall", m, faces, volume, geo["area"], level)
             # tipo IFC según la categoría (wall_categories.IFC_TYPES)
             from .wall_categories import ifc_type
@@ -306,7 +318,7 @@ def build(drawing, project="Proyecto", generator="Arquitectura IngeCAD", problem
             el["params"].update(defense_type=DF.defense_type(m), void_ratio=voids)
         el["footprint"] = [[list(map(list, o)), [list(map(list, h)) for h in hs]]
                            for o, hs in geo["loops"]]
-        el["params"].update({k:m[k] for k in ("height_constraint","level_id","base_offset","top_level_id","top_offset")if k in m})
+        el["params"].update({k:m[k] for k in ("height_constraint","level_id","base_offset","top_level_id","top_offset","roof_id")if k in m})
         el["params"].update(a=list(spec.a), b=list(spec.b), thickness=spec.thickness,
                             reference=spec.reference)
         if spec.curved:
@@ -316,6 +328,8 @@ def build(drawing, project="Proyecto", generator="Arquitectura IngeCAD", problem
                             "Width": spec.thickness, "GrossFootprintArea": geo["area"],
                             "GrossVolume": math.fsum(g["area"] * (hi - lo) for lo, hi, g in geo["bands"]),
                             "NetVolume": volume}
+        if m.get('height_constraint') == 'roof':
+            el['quantities']['GrossVolume'] = volumen_bruto_cubierta
         # superficie de paramento (Qto_WallBaseQuantities): volumen / espesor,
         # exacta para muros rectos y curvos de espesor constante; la neta
         # descuenta los huecos pasantes (y la parte proporcional de un nicho).
@@ -495,9 +509,11 @@ def build(drawing, project="Proyecto", generator="Arquitectura IngeCAD", problem
             elements.append(_ceiling(ident, m, room, base + height, level, envelope["ceiling_cells"]))
     from .slabs import elements as slab_elements
     elements.extend(slab_elements(drawing,skip))
+    from .cubiertas_cad import elementos as elementos_cubierta
+    elements.extend(elementos_cubierta(drawing, skip))
     from . import levels as LV
     catalog=None
-    if LV.KEY in drawing.rootdict or any(el['ifc_class']=='IfcSlab'for el in elements):
+    if LV.KEY in drawing.rootdict or any(el['ifc_class'] in ('IfcSlab', 'IfcRoof') for el in elements):
         try:catalog=LV.load(drawing)
         except (ValueError,TypeError,KeyError):issues.append('Catálogo de niveles inválido: consulte el diagnóstico')
     # last guard: one identity, one GlobalId, also for the derived objects

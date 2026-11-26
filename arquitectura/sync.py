@@ -81,7 +81,7 @@ def sync_changes(drawing, tol=1e-9, notes=None):
             if catalogo is None:
                 catalogo = load(drawing)
             try:
-                resolved=resolve(new,catalogo)
+                resolved=resolve(new,catalogo,drawing)
             except ValueError as error:
                 # p. ej. un muro pegado desde otro dibujo, con niveles que aquí
                 # no existen: no debe impedir regenerar el resto del dibujo.
