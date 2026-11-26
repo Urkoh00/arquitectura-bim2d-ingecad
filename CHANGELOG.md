@@ -2,6 +2,15 @@
 
 Fecha: 5-11-2026. Base: v1.5.1. Distribución de ensayo: no sustituye la versión de trabajo.
 
+## 1.48.29-dev — 2026-11-26
+
+Integración del parcial 13 (R32, vistas derivadas coherentes) de Codex, revisado por Claude. Aplicado sobre la 1.48.28 sin conflictos; batería completa: **1952 correctas, 3 omitidas, 0 fallos**.
+
+- `vistas_arq.py`, `vistas_estado.py`, `vistas_ficha.py`: cada alzado/sección guarda una **huella de su alcance** (los muros, carpinterías, pilares, forjados y niveles dentro de su franja/profundidad; SHA-256 del JSON canónico, sin `round()`) y los `id`s de que depende. Una vista está **obsoleta** cuando la huella actual difiere de la guardada; el estado se **calcula al consultar**, no se persiste una bandera.
+- **Aviso y actualización:** `ARQVALIDAR` avisa «N vistas obsoletas (Actualizar)»; la ficha gráfica (`PROPIEDADESARQ`/doble clic) y la de texto muestran «Estado: al día / obsoleta», de solo lectura. La **actualización selectiva** (solo las obsoletas) reutiliza `actualizar`, conserva identidad (`view_id`, `id`) y revierte en **un solo Deshacer**; Rehacer la deja al día.
+- **Detección de solo lectura:** no añade pasos al historial ni altera el modelo, el `.arqbim` ni el IFC. El marcado automático por reactores queda como límite deliberado (propuesto en el informe, no impuesto).
+- Codex corrigió además una **omisión en AYUDAARQ**: faltaban las variantes de vista y «Obsoletas» en la ayuda (commit y prueba aparte). Pruebas `tests/test_r32_vistas_estado.py` y `tests/test_r32_vistas_fichas.py` (fallan sin el cambio por las funciones ausentes de huella y ficha).
+
 ## 1.48.28-dev — 2026-11-26
 
 Pulido de R33 (Claude) para entregarlo a Codex como base firme, y estudio del LISP de cubiertas del propietario.
