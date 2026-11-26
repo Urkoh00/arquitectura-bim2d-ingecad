@@ -2,6 +2,15 @@
 
 Fecha: 5-11-2026. Base: v1.5.1. Distribución de ensayo: no sustituye la versión de trabajo.
 
+## 1.48.28-dev — 2026-11-26
+
+Pulido de R33 (Claude) para entregarlo a Codex como base firme, y estudio del LISP de cubiertas del propietario.
+
+- **Robustez de `clasificar_aristas`:** cuando un lado de una arista interior es horizontal hacia el interior (sin cima ni valle claros), se decide por el lado definido; pendientes opuestas o indecisas quedan como `quiebro`. Clasificación verificada también en **modo manual** (paños prescritos) y con **pendientes distintas** (cumbrera desplazada a x=4 en el caso 02).
+- **Documentación del contrato** de clasificación y base `(s, d)` en `docs/CUBIERTAS_R30.md` (roles, criterio de normal interior exacta, convención s a lo largo del alero y d hacia la cumbrera, y la bandera `medianera` pendiente de esquema), para que la subestructura, las pluviales y los remates partan de ahí.
+- Nuevas pruebas en `tests/test_r33_clasificacion_aristas.py`: pendientes distintas y clasificación en modo manual.
+- **Estudio del LISP del propietario** (en el proyecto): deficiencias detectadas (tolerancias dispersas, umbral de coplanaridad holgado 0.999, U de respaldo con λ=1,0 irreal) y confirmación de que su criterio limahoya/limatesa por nodo reflex y su convención (s,d) coinciden con R33. Plan para replicar la composición de su manual en próximas versiones.
+
 ## 1.48.27-dev — 2026-11-26
 
 Desarrollo de Claude (R33): clasificación de las aristas de la cubierta y base local por faldón. Cimiento común de la subestructura resistente, las pluviales y los remates, portando el criterio del programa de cubiertas del propietario (código propio, adaptado a Python/IngeCAD, sin nombres comerciales). Suite completa sin regresiones.

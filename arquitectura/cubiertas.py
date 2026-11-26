@@ -660,14 +660,16 @@ def clasificar_aristas(modelo):
         else:
             medio = [(a[i] + b[i]) / 2 for i in range(2)]
             bajan = [_desciende_hacia_interior(facetas[fid], medio) for fid in ids[:2]]
+            definidos = [valor for valor in bajan if valor is not None]
             plano0 = facetas[ids[0]]["plane"]
             desnivel = cota(plano0, b) - cota(plano0, a)
             horizontal = abs(desnivel) <= TOLERANCIA * max(longitud, 1.0)
-            if bajan == [True, True]:
+            if definidos and all(definidos):
                 rol = "cumbrera" if horizontal else "limatesa"
-            elif bajan == [False, False]:
+            elif definidos and not any(definidos):
                 rol = "limahoya"
             else:
+                # Pendientes opuestas (ni cima ni valle) o indecisas: cambio de pendiente.
                 rol = "quiebro"
         registro = dict(arista)
         registro["rol"] = rol

@@ -98,6 +98,39 @@ def test_base_local_ejes_unitarios_y_maxima_pendiente():
     assert base["origen"][2] == pytest.approx(C.cota(faceta["plane"], base["origen"][:2]), abs=1e-9)
 
 
+def test_pendientes_distintas_desplazan_la_cumbrera():
+    """02: faldones de 0,5 y 1,0 con piñones → cumbrera horizontal desplazada a x=4."""
+    fuente = C.crear_fuente(
+        [(0, 0), (6, 0), (6, 8), (0, 8)], nivel_id="N", pendiente=0.5, vuelo=0.0, modo="automatic"
+    )
+    verts = {v["id"]: v["xy"] for v in fuente["outer"]["vertices"]}
+    for lado in fuente["edges"]:
+        a, b = verts[lado["start_vertex_id"]], verts[lado["end_vertex_id"]]
+        if abs(a[1] - b[1]) <= C.TOLERANCIA:
+            lado["role"], lado["slope"] = "gable", None
+        elif abs(a[0] - 6.0) <= C.TOLERANCIA and abs(b[0] - 6.0) <= C.TOLERANCIA:
+            lado["slope"] = 1.0
+    solucion = C.resolver(fuente)
+    cumbreras = [a for a in C.clasificar_aristas(solucion) if a["rol"] == "cumbrera"]
+    assert cumbreras, "debe haber una cumbrera horizontal"
+    xs = {round(p[0], 6) for a in cumbreras for p in (a["a"], a["b"])}
+    assert xs == {4.0}
+
+
+def test_clasificacion_en_modo_manual():
+    """Los paños manuales se clasifican igual que su equivalente automático."""
+    fuente = C.crear_fuente(
+        [(0, 0), (8, 0), (8, 6), (0, 6)], nivel_id="N", pendiente=0.5, vuelo=0.0, modo="automatic"
+    )
+    automatica = C.resolver(fuente)
+    fuente["mode"] = "manual"
+    manual = C.resolver(fuente, panos_manuales=automatica["solution"]["facets"])
+    assert manual["mode"] == "manual"
+    assert _roles(manual) == _roles(automatica) == Counter(
+        {"alero": 4, "limatesa": 4, "cumbrera": 1}
+    )
+
+
 def test_medir_longitudes_suma_las_aristas_clasificadas():
     """medir()[longitudes] coincide con la suma por rol de clasificar_aristas."""
     fuente = C.crear_fuente(

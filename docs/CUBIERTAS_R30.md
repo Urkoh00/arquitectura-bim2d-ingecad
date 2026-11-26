@@ -101,6 +101,38 @@ altura sobre cero local. Esta última no es volumen de material ni NetVolume de
 un recinto. El forjado soporte opcional conserva su propia entidad y medición;
 no se copia ni se suma a la cubierta.
 
+## Clasificación de aristas y base local (s,d) — R33
+
+`clasificar_aristas(modelo)` asigna a cada arista de la solución su papel y su
+longitud real 3D (las limas y los piñones son inclinados):
+
+| Rol | Qué es | Cómo se decide |
+|---|---|---|
+| `cumbrera` | Quiebro horizontal de dos faldones que bajan a ambos lados | interior, los dos paños descienden al alejarse; sin desnivel a lo largo |
+| `limatesa` | Igual pero inclinada (esquina saliente) | interior, los dos descienden; con desnivel a lo largo |
+| `limahoya` | Dos faldones que suben a ambos lados (esquina entrante) | interior, los dos ascienden |
+| `quiebro` | Cambio de pendiente que ni es cima ni es valle (p. ej. amansardado) | interior, pendientes opuestas o indecisas |
+| `alero` | Borde bajo de un faldón | borde de un solo paño, lado fuente `eave` |
+| `piñon` | Hastial / faldón de borde sin paño propio | borde de un solo paño, lado fuente `gable` |
+| `medianera` | Encuentro con medianera | borde cuyo lado fuente lleva `medianera` (bandera opcional, pendiente de esquema) |
+
+El convexo/cóncavo se decide con la **normal interior exacta del anillo** del paño
+(el interior queda a la izquierda de la arista recorrida en sentido antihorario),
+no con el centroide, que engaña en faldones no convexos. Sin `round()` ni umbrales
+de coordenada; las comparaciones usan `TOLERANCIA`. Vale en modo automático y en
+modo manual.
+
+`base_local(faceta)` devuelve el origen 3D del paño y dos ejes unitarios
+horizontales **(s, d)**: `eje_s` paralelo al alero (lateral) y `eje_d` en la
+dirección de máxima pendiente (hacia la cumbrera). Es la referencia para situar,
+sin recalcular el frente, la futura subestructura (vigas, pares, correas), las
+pluviales (canalones, bajantes) y los remates. `medir(modelo)["longitudes"]` suma
+los metros lineales por rol, y la ficha muestra la línea «Líneas (ml)».
+
+**Pendiente de esquema para las siguientes fases:** una bandera `medianera` por
+lado fuente (hoy se lee opcional y no rompe la huella si está ausente); al añadirla
+se incorporará a `crear_fuente` y a `validar_fuente`.
+
 ## Procedencia y revisión
 
 El frente se adapta directamente de **«Tejados y tejas» v1.3**, de **Pesi**,
