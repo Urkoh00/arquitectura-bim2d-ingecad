@@ -545,6 +545,160 @@
         "additionalProperties": false
       },
       "minItems": 1
+    },
+    "structure": {
+      "type": "object",
+      "description": "Configuración y UUID de la subestructura derivada; no contiene ejes editables.",
+      "required": [
+        "schema",
+        "enabled",
+        "spacing_s",
+        "spacing_d",
+        "limas",
+        "brochales",
+        "pares",
+        "correas",
+        "offset",
+        "profiles",
+        "identities"
+      ],
+      "properties": {
+        "schema": {
+          "const": "arq.estructura-cubierta/v1"
+        },
+        "enabled": {
+          "type": "boolean"
+        },
+        "limas": {
+          "type": "boolean"
+        },
+        "brochales": {
+          "type": "boolean"
+        },
+        "pares": {
+          "type": "boolean"
+        },
+        "correas": {
+          "type": "boolean"
+        },
+        "spacing_s": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "spacing_d": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "offset": {
+          "type": "number",
+          "minimum": 0
+        },
+        "table_insert": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 2,
+              "items": {
+                "type": "number"
+              }
+            }
+          ]
+        },
+        "profiles": {
+          "type": "object",
+          "required": [
+            "cumbrera",
+            "par",
+            "correa",
+            "lima",
+            "brochal"
+          ],
+          "additionalProperties": {
+            "type": "object",
+            "required": [
+              "width",
+              "height",
+              "material",
+              "density"
+            ],
+            "properties": {
+              "material": {
+                "enum": [
+                  "madera",
+                  "acero"
+                ]
+              },
+              "width": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "height": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "density": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "identities": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "reference"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "reference": {
+                "type": "object"
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "frames": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "facet_id",
+              "start_vertex_id",
+              "end_vertex_id"
+            ],
+            "properties": {
+              "facet_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "start_vertex_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "end_vertex_id": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "table_include_bim": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
     }
   },
   "required": [

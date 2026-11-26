@@ -129,6 +129,10 @@ def validar_fuente(modelo):
             raise ValueError("Origen XY no válido")
         for valor in modelo["origin_xy"]:
             _numero(valor, "Origen")
+        if "structure" in modelo:
+            from .cubiertas_estructura import validar as validar_estructura
+
+            validar_estructura(modelo["structure"])
         _numero(modelo["thickness"]["value"], "Espesor", positivo=True)
         if modelo["thickness"]["direction"] not in ("vertical", "normal"):
             raise ValueError("Criterio de espesor desconocido")
@@ -357,9 +361,22 @@ def resolver(modelo, *, panos_manuales=None):
         "holes": patios,
         "facets": facetas,
     }
+    if "structure" in modelo:
+        from .cubiertas_estructura import preparar_marcos
+
+        preparar_marcos(modelo)
+        modelo["solution"]["input_fingerprint"] = huella_entrada(modelo)
     # La solución es JSON desde su salida, también antes de guardarla en XDATA.
     modelo = json.loads(json.dumps(modelo, ensure_ascii=False, allow_nan=False))
     validar_solucion(modelo)
+    if "structure" in modelo:
+        from .cubiertas_estructura import sincronizar_identidades
+
+        # Los UUID se asignan solo al resolver, por sus referencias de origen.
+        # Forman parte de la fuente canónica y nunca se crean durante una lectura.
+        sincronizar_identidades(modelo)
+        modelo["solution"]["input_fingerprint"] = huella_entrada(modelo)
+        validar_solucion(modelo)
     return modelo
 
 
@@ -474,7 +491,7 @@ def medir(modelo):
     longitudes = {}
     for arista in clasificar_aristas(modelo):
         longitudes[arista["rol"]] = longitudes.get(arista["rol"], 0.0) + arista["longitud"]
-    return {
+    medicion = {
         "area_soporte": D.area(exterior) + math.fsum(D.area(p) for p in patios),
         "area_planta": D.area(modelo["solution"]["outer"])
         + math.fsum(D.area(p) for p in modelo["solution"]["holes"]),
@@ -483,6 +500,11 @@ def medir(modelo):
         "volumen_material": math.fsum(material),
         "longitudes": longitudes,
     }
+    if "structure" in modelo:
+        from .cubiertas_estructura import medir as medir_estructura
+
+        medicion["estructura"] = medir_estructura(modelo)
+    return medicion
 
 
 def plano_inferior(modelo, faceta):
