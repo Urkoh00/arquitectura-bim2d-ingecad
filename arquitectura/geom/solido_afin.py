@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Resumen: frontera cerrada de celdas con suelo y techo afines, sin caras interiores ni claves redondeadas.
+import itertools
 import math
 
 from . import dominio_cubierta as D
@@ -52,10 +53,13 @@ def _nodificar(caras):
             largo2 = math.fsum(v * v for v in rumbo)
             if largo2 <= TOLERANCIA**2:
                 continue
-            pasos = []
+            # El representante puede caer unas ulps antes del extremo calculado.
+            # Cada arista conserva explícitamente su inicio, aunque la proyección
+            # de ese mismo representante dé un parámetro ligeramente negativo.
+            pasos = [(0.0, soldador.punto(inicio))]
             for punto in vertices:
                 parametro = math.fsum((punto[i] - inicio[i]) * rumbo[i] for i in range(3)) / largo2
-                if not 0 <= parametro < 1:
+                if not 0 < parametro < 1:
                     continue
                 proyectado = [inicio[i] + parametro * rumbo[i] for i in range(3)]
                 if math.dist(punto, proyectado) <= TOLERANCIA:
@@ -110,7 +114,7 @@ def frontera(celdas):
             puntos.sort(
                 key=lambda p: math.fsum((p[i] - inicio[i]) * rumbo[i] for i in range(2)) / largo2
             )
-            for a, b in zip(puntos, puntos[1:]):
+            for a, b in itertools.pairwise(puntos):
                 ia = soldador.indice((*a, 0.0))
                 ib = soldador.indice((*b, 0.0))
                 if ia != ib:
@@ -129,14 +133,14 @@ def frontera(celdas):
                     if da * db < 0:
                         cortes.append(da / (da - db))
             cortes = sorted(set(cortes))
-            for ta, tb in zip(cortes, cortes[1:]):
+            for ta, tb in itertools.pairwise(cortes):
                 a = tuple(inicio[i] + ta * (final[i] - inicio[i]) for i in range(2))
                 b = tuple(inicio[i] + tb * (final[i] - inicio[i]) for i in range(2))
                 if math.dist(a, b) <= TOLERANCIA:
                     continue
                 medio = tuple((a[i] + b[i]) / 2 for i in range(2))
                 ordenados = sorted(planos, key=lambda plano: altura(plano, medio))
-                for piso, techo in zip(ordenados, ordenados[1:]):
+                for piso, techo in itertools.pairwise(ordenados):
                     z = (altura(piso, medio) + altura(techo, medio)) / 2
                     if altura(techo, medio) - altura(piso, medio) <= TOLERANCIA:
                         continue
