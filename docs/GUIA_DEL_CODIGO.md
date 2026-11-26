@@ -1194,3 +1194,34 @@ antes de que BORRA restaure sus miembros. Así no quedan grupos vacíos ofrecido
 en el dibujo ni se pierde el eje al deshacer un borrado por su cara.
 `test_r31_borrado_grupos.py` lo comprueba con muros rectos y curvos, guardado,
 recarga, auditoría DXF y tres ciclos de Deshacer/Rehacer.
+
+### R34: subestructura desde los paños de cubierta
+
+`cubiertas_estructura.py` despieza la solución única con las incidencias y los
+ejes (s,d) de R33. La receta persiste en la cubierta; `resolver` asigna las
+identidades y la lectura no las inventa. Cada barra se identifica por referencias
+fuente y estación, sin proximidad ni redondeo. Las incidencias son conjuntos:
+su canonicalización mantiene los UUID al remapear copias y al Rehacer. La
+referencia lateral de vértices conserva la imagen de la retícula en simetrías.
+
+`geom/barras.py` adapta la convención de marco perpendicular y el cierre de
+OpenTrace BIM, `OpenTrace_BIM/beam_model.py`, blob
+`64fecde211b4b4ce18136d0915b34e1b0546293f`, GPL-3.0-or-later. Se conserva el
+crédito del README a Leandro Lopes; el módulo original no identifica otro
+titular. MyHouse se estudió sin copiar código. Procedencia y decisión completa
+en `docs/ESTRUCTURA_CUBIERTA_R34.md` y en el manifiesto de entrega.
+
+`cubiertas_estructura_cad.py` comparte la definición entre ejes, contrato,
+cuadro y CSV. Las secciones son normales al eje y se colocan enteras bajo el
+intradós. Las cantidades son brutas por pieza, sin descontar encuentros.
+El cuadro y CSV incluyen las longitudes de aristas de R33, distinguiendo
+aristas de barras para no sumarlas como piezas. Los perfiles regulan campos
+ofrecidos; los datos ocultos y el contrato se conservan. Las variantes gráfica
+y textual comparten campos, normalización y transacción de cubierta.
+
+Las pruebas `test_r34_estructura_*` cubren geometría analítica, sólido, UUID,
+copias nativas, historial, DXF, cuadro, CSV y perfiles. Los controles públicos
+pueden ejecutarse sobre la base sin importar módulos nuevos: fallan por las
+órdenes e identidades ausentes, no por errores de preparación. Los recorridos
+`ventana_estructura_r34.py` y `ventana_estructura_3d_r34.py` usan modelos propios
+generados por `scripts/generar_estructura_r34.py`, sin planos privados.

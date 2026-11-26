@@ -349,10 +349,20 @@ def formulario(ctx, modelo):
                 for clave in orden
                 if longitudes.get(clave, 0.0) > 0.0
             )
+            estructura = medicion.get("estructura")
+            resumen_estructura = ""
+            if estructura:
+                resumen_estructura = f"\nSubestructura: {estructura['piezas']} piezas."
+                if incluye(perfil_activo(), BIM):
+                    resumen_estructura += (
+                        f" Madera {estructura['volumen_madera']:.4f} m³; "
+                        f"acero {estructura['masa_acero']:.3f} kg."
+                    )
             aviso.setText(
                 f"Soporte: {medicion['area_soporte']:.3f} m²; planta: {medicion['area_planta']:.3f} m²; "
                 f"paños: {medicion['area_faldones']:.3f} m²; material: {medicion['volumen_material']:.3f} m³"
                 + (f"\nLíneas (ml) — {remates}" if remates else "")
+                + resumen_estructura
             )
             valido = True
         except (ValueError, TypeError, KeyError, IndexError) as error:

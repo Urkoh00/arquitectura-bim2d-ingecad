@@ -50,6 +50,12 @@ _SECCIONES_BASE = (
             "La variante con guion pregunta los mismos datos sin abrir cuadros",
             "Muro: restricción Hasta cubierta, hasta su superficie inferior",
             "El automático admite las referencias convexas y L; rechaza patios y arranques desfasados")),
+        (("ESTRUCTURACUBIERTA", "-ESTRUCTURACUBIERTA"), "Subestructura derivada de la cubierta", (
+            "Designe la cubierta o una de sus barras; pares en d y correas en s",
+            "Separaciones en planta, vigas de cumbrera y de lima; brochales de huecos existentes",
+            "Generar / actualizar, Cuadro en planta o Retirar estructura; un solo Deshacer",
+            "En Modelo BIM: material, sección y densidad por papel; CSV con ruta escrita",
+            "La variante con guion usa las mismas funciones sin cuadros ni selectores")),
         (("MUROPARALELO",), "Muro paralelo a una cara", (
             "Distancia, línea base, lado y lado del espesor",
             "Un clic en vacío encadena otro")),
