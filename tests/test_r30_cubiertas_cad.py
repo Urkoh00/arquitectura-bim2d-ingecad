@@ -311,3 +311,16 @@ def test_asignar_nivel_de_cubierta_conservando_cota_y_rechazar_eliminacion(plugi
     assert modulo(plugin, "exchange").build(sesion.document.doc) == antes
     sesion.history.redo()
     assert modulo(plugin, "exchange").build(sesion.document.doc) == despues
+
+
+def test_defensa_no_admite_una_restriccion_que_su_generador_no_resuelve(plugin):
+    sesion, cubierta = crear_caso(plugin)
+    antes = modulo(plugin, 'exchange').build(sesion.document.doc)
+    profundidad = sesion.history.depth
+    orden = modulo(plugin, 'architectural_v10').create_wall(
+        (1., 1.), (4., 1.), .2, wall_category='defensa',
+        height_constraint='roof', roof_id=sesion.meta(cubierta)['id'])
+    with pytest.raises(ValueError, match='defensas conservan su altura propia'):
+        modulo(plugin, 'transactions').apply_architectural_change(sesion.tool('MURO').ctx, orden)
+    assert sesion.history.depth == profundidad
+    assert modulo(plugin, 'exchange').build(sesion.document.doc) == antes

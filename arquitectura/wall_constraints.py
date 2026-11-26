@@ -12,6 +12,8 @@ def resolve(record, catalog, drawing=None):
     mode=record.get('height_constraint','fixed')
     if mode=='fixed': return dict(record)
     if mode == 'roof':
+        if record.get('wall_category') == 'defensa':
+            raise ValueError('Las defensas conservan su altura propia; no admiten límite por cubierta')
         from .cubiertas_cad import encontrar, nivel
         from .cubiertas_muros import altura_derivada
         if drawing is None:

@@ -49,7 +49,9 @@ Cambiar pendiente, vuelo, contorno o nivel actualiza cubierta y muros dependient
 en un solo Deshacer/Rehacer. Se rechaza una edición propia del plugin si deja
 un muro fuera de la cubierta o sin altura positiva. El fallo revierte toda la
 operación y no añade un paso parcial al historial. Los muros de altura fija
-conservan ese modo. NIVELASIGNAR permite conservar la cota absoluta de la cubierta;
+conservan ese modo. Las defensas conservan su control de altura propio; su
+geometría de barandilla no admite el recorte por cubierta en esta propuesta.
+NIVELASIGNAR permite conservar la cota absoluta de la cubierta;
 NIVELES rechaza quitar un nivel que aún tiene cubiertas.
 
 ## Qué se resuelve y qué se rechaza
