@@ -40,6 +40,35 @@ anfitriones ni añaden dependencias; Shapely y jsonschema solo son oráculos B0.
 Las mejoras del núcleo se prepararán para revisión de sus autores en un paquete
 aparte; esta entrega no autoriza enviarlas ni mantener una derivación sin avisar.
 
+La integración y su uso se explican en [CUBIERTAS_R30.md](CUBIERTAS_R30.md).
+`cubiertas_cad.ActualizarCubiertas` forma parte del mismo diario de regeneración
+que los muros. Resuelve las identidades de copias, escribe XDATA, dibuja únicamente
+las incidencias derivadas y actualiza alturas de los muros dependientes. La
+geometría del contrato recorta cada banda del muro por los planos inferiores,
+incluidos huecos y nichos. No se aproxima el intradós por una altura fija.
+
+`cubiertas_ficha` comparte campos y normalizadores con `cubiertas_tools`, también
+en `-CUBIERTAARQ`. Los campos numéricos de cubierta pueden usar
+`Campo.decimales=None` para no cuantizar las medidas al introducirlas por texto;
+los campos anteriores conservan su precisión predeterminada. La ficha preserva
+el valor original si el control solo lo ha abreviado para mostrarlo. Nada de
+esto decide identidad por redondeo. Las propiedades manuales ocultas se conservan.
+
+Los paños triangulados del sólido no añaden limas a la representación 3D: la
+extensión marca como ocultas solo las costuras coplanares, decididas con las
+coordenadas dobles del contrato y la tolerancia común. No cambia las caras ni
+las cantidades. Las capturas se toman en las ventanas nativas de ambos programas.
+
+`test_r30_edificio_completo.py` detecta una pérdida de extremos por ulps que no
+aparecía en el muro aislado. La nodificación registra explícitamente el inicio
+de cada arista antes de buscar puntos interiores. El control con la función
+anterior falla en seis de siete edificios; la nueva pasa el validador completo.
+`test_r30_cubiertas_cad.py` incluye también el rechazo con rollback de una edición
+propia inválida y la recuperación por Deshacer de BORRA nativo: History 0.8.0 no
+revierte la orden CAD si falla el reactor, por lo que ese último caso avisa al
+usuario. La posible API transaccional queda como identificador pendiente, sin
+modificar el anfitrión ni comunicarla.
+
 ### R29-E: recubrimiento hacia el interior
 
 La capa `ARQ-AISLAMIENTOS` se crea únicamente si el resultado contiene una

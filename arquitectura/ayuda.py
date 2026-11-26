@@ -44,6 +44,12 @@ _SECCIONES_BASE = (
             "Sus carpinterías conservan su ancho real y su posición relativa",
             "En un muro curvo las puertas y ventanas son planas, sobre la cuerda entre sus "
             "jambas radiales; su ancho es el de la carpintería (la cuerda)")),
+        (("CUBIERTAARQ", "-CUBIERTAARQ"), "Cubierta por contorno cerrado", (
+            "Designe una polilínea cerrada o una cubierta para editar",
+            "Aleros con pendiente y vuelo; piñones sin paño; paños manuales editables",
+            "La variante con guion pregunta los mismos datos sin abrir cuadros",
+            "Muro: restricción Hasta cubierta, hasta su superficie inferior",
+            "El automático admite las referencias convexas y L; rechaza patios y arranques desfasados")),
         (("MUROPARALELO",), "Muro paralelo a una cara", (
             "Distancia, línea base, lado y lado del espesor",
             "Un clic en vacío encadena otro")),

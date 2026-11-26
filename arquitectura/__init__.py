@@ -1516,9 +1516,15 @@ def _spec_kwargs() -> dict:
     from .grid_tools import GridTool,RejillaTool,GridEditTool,GridColumnsTool
     from .grids import update,GridGrips
     if "grip_handlers" in fields:extra["grip_handlers"]={"LWPOLYLINE":GridGrips()}
-    if "on_regen_done" in fields:extra["on_regen_done"]=install_level_toolbar
+    if "on_regen_done" in fields:
+        def al_regenerar(ctx, *args):
+            install_level_toolbar(ctx, *args)
+            from .cubiertas_cad import notificar_pendientes
+            notificar_pendientes(ctx)
+        extra["on_regen_done"] = al_regenerar
     if "on_before" in fields:extra["on_before"]=level_before_command
-    herramientas = {tool.name: tool for tool in (*TOOL_CLASSES, SlabTool,SlabHoleTool,CabinetTool,GridTool,RejillaTool,GridEditTool,GridColumnsTool)}
+    from .cubiertas_tools import CubiertaTool, CubiertaTexto
+    herramientas = {tool.name: tool for tool in (*TOOL_CLASSES, SlabTool,SlabHoleTool,CabinetTool,GridTool,RejillaTool,GridEditTool,GridColumnsTool,CubiertaTool,CubiertaTexto)}
     comandos = {"SINCRONIZARARQ":sincronizar_arq,"NIVELES":niveles,"NIVELASIGNAR":asignar_nivel,"ACTUALIZAEJES":update,"EXPORTARBIM": exportar_bim, "DIAGNOSTICOARQ": diagnostico_arq, "ARQDIAG": arqdiag, "UNIONESARQ": unionesarq, "ARQVALIDAR": validar_arq, "ARQMIGRAR": migrar_arq, "PARAMETROSARQ": parametros_arq, "TIPOSMURO": tipos_muro, "USOSARQ": usos_arq, "BIBLIOTECAHE": biblioteca_he, "CATALOGOEC": catalogo_ec}
     comandos['-ARQDIAG'] = arqdiag_texto
     from .linea_ordenes import crear_variantes
@@ -1553,6 +1559,7 @@ def _spec_kwargs() -> dict:
             MenuItem("Niveles y planta activa...", "NIVELES", icon=glyph / "niveles.svg"),
             MenuItem("Asignar selección a nivel...", "NIVELASIGNAR", icon=glyph / "nivelasignar.svg"),
             MenuItem("Forjado horizontal con huecos...", "FORJADO", icon=glyph / "forjado.svg"),
+                MenuItem("Cubierta", "CUBIERTAARQ", icon=glyph / "cubierta.svg"),
             MenuItem("Añadir hueco a forjado", "HUECOFORJADO", icon=glyph / "huecoforjado.svg"),
             MenuItem("Crear capas ARQ", "CAPASARQ", icon=glyph / "capasarq.svg"),
             MenuItem("Armario (adosado o empotrado)...", "ARMARIOBIM", icon=glyph / "armariobim.svg"),

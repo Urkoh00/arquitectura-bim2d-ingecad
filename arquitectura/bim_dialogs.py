@@ -199,7 +199,15 @@ def wall_form(ctx, record=None, types=None):
     from .compat import require_document
     try:catalog=load_levels(require_document(ctx))
     except (ValueError,AttributeError,RuntimeError):catalog={'levels':[],'active':None}
-    height_constraint=_choice([('Altura fija','fixed'),('Hasta un nivel','level')],d.get('height_constraint','fixed'))
+    height_constraint=_choice([('Altura fija','fixed'),('Hasta un nivel','level'),
+                               ('Hasta cubierta', 'roof')],d.get('height_constraint','fixed'))
+    from .architectural import metadata
+    from .compat import document_of
+    documento_actual = document_of(ctx)
+    cubiertas = [(metadata(e)['name'], metadata(e)['id'])
+                 for e in (documento_actual.doc.modelspace() if documento_actual is not None else ())
+                 if (metadata(e) or {}).get('kind') == 'roof']
+    roof = _choice(cubiertas, d.get('roof_id'))
     base_level=_choice([(lv['name'],lv['id']) for lv in catalog['levels']],d.get('level_id',catalog['active']))
     higher=[lv for lv in catalog['levels'] if lv['elevation']>float(d.get('base',0))]
     top_default=higher[0]['id'] if higher else None
@@ -209,23 +217,33 @@ def wall_form(ctx, record=None, types=None):
     resulting_height=QLabel()
     for label,w in [('Restricción superior:',height_constraint),('Nivel base:',base_level),
                     ('Desfase de base:',base_offset),('Nivel superior:',top_level),
+                    ('Cubierta superior:', roof),
                     ('Desfase de coronación:',top_offset),('Altura resultante (solo lectura):',resulting_height)]:form.addRow(label,w)
     def constrained_values():
         from .wall_constraints import resolve
-        return resolve({**d,'height_constraint':'level','level_id':base_level.currentData(),
+        if height_constraint.currentData() == 'roof' and not all(k in d for k in ('a', 'b')):
+            from .cubiertas_cad import encontrar
+            encontrar(require_document(ctx).doc, roof.currentData(), catalog)
+            return {'height': height.value(), '_pendiente_tramo': True}
+        return resolve({**d,'height_constraint':height_constraint.currentData(),
+                        'roof_id':roof.currentData(),'level_id':base_level.currentData(),
                         'base_offset':base_offset.value(),'top_level_id':top_level.currentData(),
-                        'top_offset':top_offset.value()},catalog)
+                        'top_offset':top_offset.value()},catalog,require_document(ctx).doc)
     def update_constraint(*_):
         fixed=height_constraint.currentData()=='fixed'
         height.setEnabled(fixed);base.setEnabled(fixed)
-        for w in (base_level,base_offset,top_level,top_offset):w.setEnabled(not fixed)
+        for w in (base_level,base_offset):w.setEnabled(not fixed)
+        for w in (top_level,top_offset):w.setEnabled(height_constraint.currentData() == 'level')
+        roof.setEnabled(height_constraint.currentData() == 'roof')
         try:
-            value=height.value() if fixed else constrained_values()['height']
-            resulting_height.setText(f'{value:.4f} m');valid=True
+            calculado = {'height': height.value()} if fixed else constrained_values()
+            value = calculado['height']
+            resulting_height.setText('Se calcula al dibujar el tramo' if calculado.get('_pendiente_tramo')
+                                     else f'{value:.4f} m');valid=True
         except ValueError as exc:resulting_height.setText(str(exc));valid=False
         from PySide6.QtWidgets import QDialogButtonBox
         buttons.button(QDialogButtonBox.Ok).setEnabled(valid)
-    for w in (height_constraint,base_level,top_level):w.currentIndexChanged.connect(update_constraint)
+    for w in (height_constraint,base_level,top_level,roof):w.currentIndexChanged.connect(update_constraint)
     for w in (base_offset,top_offset,height):w.valueChanged.connect(update_constraint)
     update_constraint()
     from PySide6.QtWidgets import QCheckBox
@@ -290,6 +308,8 @@ def wall_form(ctx, record=None, types=None):
                'material': material.text().strip(), 'level': level.text().strip(),
                'ifc_class': 'IfcWall', 'wall_category': wall_category.currentData(),
                'height_constraint': height_constraint.currentData(),
+               '_muro_fuente': d,
+               'roof_id': roof.currentData(),
                'level_id': base_level.currentData(), 'top_level_id': top_level.currentData(),
                'base_offset': base_offset.value(), 'top_offset': top_offset.value(),
                'type_name': current, 'layers': d.get('layers') or [],
@@ -297,7 +317,7 @@ def wall_form(ctx, record=None, types=None):
         if 'orden_capas' in d:
             out['orden_capas'] = d['orden_capas']
         return normalizar_muro(ctx, out, types, catalog)
-    dlg._arq={'cara_exterior':cara_exterior,'height_constraint':height_constraint,'base_level':base_level,'top_level':top_level,'base_offset':base_offset,'top_offset':top_offset,'resulting_height':resulting_height,'height':height,'wall_category':wall_category,'type':kind,'thickness':thickness,'layers':table,'name':name,'material':material,'total':total,'manual_thickness':manual,'mismatch':mismatch,'resolution':resolution}
+    dlg._arq={'roof':roof, 'cara_exterior':cara_exterior,'height_constraint':height_constraint,'base_level':base_level,'top_level':top_level,'base_offset':base_offset,'top_offset':top_offset,'resulting_height':resulting_height,'height':height,'wall_category':wall_category,'type':kind,'thickness':thickness,'layers':table,'name':name,'material':material,'total':total,'manual_thickness':manual,'mismatch':mismatch,'resolution':resolution}
     return dlg,read
 
 

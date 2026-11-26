@@ -18,11 +18,11 @@ def resolve_arch_entity(doc, picked):
     if picked is None:
         return None, 'No se ha seleccionado una entidad.'
     data=metadata(picked) or {}
-    if data.get('kind') in ('wall','column','opening','space','slab'):
+    if data.get('kind') in ('wall','column','opening','space','slab','roof'):
         return picked, ''
-    if data.get('kind') in ('opening_symbol','opening_mark','column_detail','space_label'):
+    if data.get('kind') in ('opening_symbol','opening_mark','column_detail','space_label','roof_edge'):
         key,want={'opening_symbol':('opening_id','opening'),'opening_mark':('opening_id','opening'),'column_detail':('column_id','column'),
-                  'space_label':('space_id','space')}[data['kind']]
+                  'space_label':('space_id','space'),'roof_edge':('roof_id','roof')}[data['kind']]
         for entity in doc.doc.modelspace():
             info=metadata(entity) or {}
             if info.get('kind')==want and info.get('id')==data.get(key):
@@ -98,8 +98,11 @@ def cambio_propiedades(ctx, entity, values):
         keys = ('thickness', 'height', 'base', 'reference', 'name', 'type_name',
                 'material', 'level', 'layers', 'wall_category', 'height_constraint',
                 'top_level_id', 'top_offset', 'base_offset', 'level_id',
-                'defense_type', 'void_ratio', 'orden_capas', 'cara_exterior')
+                'defense_type', 'void_ratio', 'orden_capas', 'cara_exterior', 'roof_id')
         return edit_wall(entity, **{key: values[key] for key in keys if key in values})
+    if kind == 'roof':
+        from .cubiertas_cad import editar
+        return editar(entity, values)
     if kind == 'column':
         from .columns import EditColumnCommand
         return EditColumnCommand(entity, values)
@@ -119,7 +122,13 @@ def editar_propiedades(contexto, entidad):
     if not bim_dialogs.available(contexto):
         contexto.echo('Ficha BIM no disponible en este entorno; entidad ' + str(registro.get('id')))
         return False
-    if registro['kind'] == 'slab':
+    if registro['kind'] == 'roof':
+        from .cubiertas_cad import leer as leer_cubierta
+        from .cubiertas_ficha import formulario
+        registro = leer_cubierta(entidad)
+        ficha, leer = formulario(contexto, registro)
+        valores = leer() if ficha.exec() == 1 else None
+    elif registro['kind'] == 'slab':
         from .slabs import read as leer_forjado
         from .slab_tools import form
 

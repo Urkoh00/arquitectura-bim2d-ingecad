@@ -1,0 +1,370 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Resumen: ficha de cubierta por perfil y edición explícita de sus lados y paños manuales.
+import uuid
+from copy import deepcopy
+from dataclasses import replace
+
+from . import cubiertas as C
+from .linea_campos import Campo
+
+
+def campos(modelo, catalogo):
+    from .perfiles import BIM, TERMICO, incluye, perfil_activo
+
+    perfil = perfil_activo()
+    datos = {
+        "mode": modelo["mode"],
+        "level_id": modelo["level_id"],
+        "base_offset": modelo["base_offset"],
+        "thickness": modelo["thickness"]["value"],
+        "direction": modelo["thickness"]["direction"],
+        "name": modelo["name"],
+        "material": modelo["material"],
+    }
+    lista = [
+        Campo(
+            "mode",
+            "Modo",
+            "opcion",
+            (("Automática", "automatic"), ("Manual", "manual"), ("Plana", "flat")),
+        ),
+        Campo(
+            "level_id", "Nivel", "opcion", tuple((n["name"], n["id"]) for n in catalogo["levels"])
+        ),
+        Campo("base_offset", "Desfase vertical (m)", "numero"),
+        Campo("thickness", "Espesor (m)", "numero", minimo=1e-7),
+        Campo(
+            "direction",
+            "Criterio del espesor",
+            "opcion",
+            (("Vertical", "vertical"), ("Normal", "normal")),
+        ),
+    ]
+    if incluye(perfil, BIM):
+        lista += [Campo("name", "Nombre"), Campo("material", "Material principal")]
+    for numero_anillo, anillo in enumerate([modelo["outer"], *modelo["holes"]]):
+        titulo = "Exterior" if numero_anillo == 0 else f"Patio {numero_anillo}"
+        for indice, vertice in enumerate(anillo["vertices"], 1):
+            for eje, nombre_eje in enumerate(("X", "Y")):
+                clave = vertice["id"] + "." + nombre_eje
+                datos[clave] = vertice["xy"][eje]
+                lista.append(
+                    Campo(clave, f"{titulo}, vértice {indice}: {nombre_eje} local (m)", "numero")
+                )
+    for indice, lado in enumerate(modelo["edges"], 1):
+        prefijo = lado["id"] + "."
+        datos.update({prefijo + k: lado[k] for k in ("role", "slope", "start_offset", "overhang")})
+        if datos[prefijo + "slope"] is None:
+            datos[prefijo + "slope"] = 0.5
+        lista += [
+            Campo(
+                prefijo + "role",
+                f"Lado {indice}: papel",
+                "opcion",
+                (("Alero", "eave"), ("Piñón", "gable"), ("Manual", "manual")),
+            ),
+            Campo(
+                prefijo + "slope",
+                f"Lado {indice}: pendiente (m/m)",
+                "real",
+                minimo=0.0,
+                cuando=lambda v, p=prefijo: v[p + "role"] == "eave",
+            ),
+            Campo(prefijo + "start_offset", f"Lado {indice}: arranque (m)", "numero"),
+            Campo(prefijo + "overhang", f"Lado {indice}: vuelo (m)", "numero", minimo=0.0),
+        ]
+    if incluye(perfil, TERMICO):
+        # Se conservan los UUID de estratos; las dos interfaces editan los mismos datos.
+        for indice, capa in enumerate(modelo["layers"], 1):
+            prefijo = capa["id"] + "."
+            datos[prefijo + "material"] = capa["material"]
+            datos[prefijo + "thickness"] = capa["thickness"]
+            lista += [
+                Campo(prefijo + "material", f"Estrato {indice}: material"),
+                Campo(
+                    prefijo + "thickness", f"Estrato {indice}: espesor (m)", "numero", minimo=1e-7
+                ),
+            ]
+    lista = [
+        replace(campo, decimales=None) if campo.tipo in ("numero", "real") else campo
+        for campo in lista
+    ]
+    return lista, datos
+
+
+def aplicar_campos(modelo, valores):
+    nuevo = deepcopy(modelo)
+    for anillo in [nuevo["outer"], *nuevo["holes"]]:
+        for vertice in anillo["vertices"]:
+            for eje, nombre_eje in enumerate(("X", "Y")):
+                valor = valores[vertice["id"] + "." + nombre_eje]
+                if valor != vertice["xy"][eje]:
+                    vertice["xy"][eje] = valor
+    for clave in ("mode", "level_id", "base_offset", "name", "material"):
+        if valores[clave] != modelo[clave]:
+            nuevo[clave] = valores[clave]
+    nuevo["thickness"] = {
+        "value": modelo["thickness"]["value"]
+        if valores["thickness"] == modelo["thickness"]["value"]
+        else valores["thickness"],
+        "direction": valores["direction"],
+    }
+    for lado in nuevo["edges"]:
+        for clave in ("role", "slope", "start_offset", "overhang"):
+            valor = valores[lado["id"] + "." + clave]
+            if valor != lado[clave]:
+                lado[clave] = valor
+        if lado["role"] != "eave":
+            lado["slope"] = None
+    for capa in nuevo["layers"]:
+        for clave in ("material", "thickness"):
+            campo = capa["id"] + "." + clave
+            if campo in valores and valores[campo] != capa[clave]:
+                capa[clave] = valores[campo]
+    if nuevo["mode"] == "manual" and not nuevo.get("manual_facets"):
+        nuevo["manual_facets"] = deepcopy((modelo.get("solution") or {}).get("facets", []))
+    return nuevo
+
+
+def _texto_puntos(puntos):
+    return "; ".join(" ".join(repr(v) for v in p) for p in puntos)
+
+
+def _puntos(texto, dimension):
+    resultado = []
+    for parte in texto.split(";"):
+        valores = [float(v.replace(",", ".")) for v in parte.split()]
+        if len(valores) != dimension:
+            raise ValueError(f"Cada punto necesita {dimension} coordenadas separadas por espacios")
+        resultado.append(valores)
+    return resultado
+
+
+def campos_manuales(modelo, cantidad):
+    facetas = deepcopy(
+        modelo.get("manual_facets") or (modelo.get("solution") or {}).get("facets", [])
+    )
+    while len(facetas) < cantidad:
+        facetas.append(
+            {
+                "id": uuid.uuid4().hex,
+                "source_edge_ids": [],
+                "outer": [[0.0, 0.0], [1.0, 0.0], [0.0, 1.0]],
+                "holes": [],
+                "plane": {"point": [0.0, 0.0, 0.0], "gradient": [0.0, 0.0]},
+            }
+        )
+    facetas = facetas[:cantidad]
+    lista = []
+    datos = {}
+    lados = [lado["id"] for lado in modelo["edges"]]
+    for indice, faceta in enumerate(facetas, 1):
+        prefijo = faceta["id"] + "."
+        datos[prefijo + "outer"] = _texto_puntos(faceta["outer"])
+        datos[prefijo + "holes"] = " / ".join(_texto_puntos(p) for p in faceta["holes"])
+        datos[prefijo + "point"] = _texto_puntos([faceta["plane"]["point"]])
+        datos[prefijo + "gradient"] = _texto_puntos([faceta["plane"]["gradient"]])
+        datos[prefijo + "sides"] = " ".join(
+            str(lados.index(i) + 1) for i in faceta["source_edge_ids"]
+        )
+        for clave, titulo in (
+            ("outer", "Contorno XY (x y; …)"),
+            ("holes", "Patios XY separados por /"),
+            ("point", "Punto del plano (x y z)"),
+            ("gradient", "Pendientes X Y (m/m)"),
+            ("sides", "Lados de origen (números separados por espacios)"),
+        ):
+            lista.append(Campo(prefijo + clave, f"Paño {indice}: {titulo}"))
+    return lista, datos, facetas
+
+
+def aplicar_manuales(modelo, datos, facetas):
+    nuevo = deepcopy(modelo)
+    nuevo["manual_facets"] = deepcopy(facetas)
+    lados = [lado["id"] for lado in modelo["edges"]]
+    for faceta in nuevo["manual_facets"]:
+        prefijo = faceta["id"] + "."
+        exterior = _puntos(datos[prefijo + "outer"], 2)
+        patios = [_puntos(p.strip(), 2) for p in datos[prefijo + "holes"].split("/") if p.strip()]
+        if exterior != faceta["outer"]:
+            faceta["outer"] = exterior
+        if patios != faceta["holes"]:
+            faceta["holes"] = patios
+        for clave, dimension in (("point", 3), ("gradient", 2)):
+            valores = _puntos(datos[prefijo + clave], dimension)
+            if len(valores) != 1:
+                raise ValueError("El plano requiere un único punto y un único gradiente")
+            if valores[0] != faceta["plane"][clave]:
+                faceta["plane"][clave] = valores[0]
+        referencias = []
+        for numero in datos[prefijo + "sides"].split():
+            indice = int(numero) - 1
+            if not 0 <= indice < len(lados):
+                raise ValueError("Número de lado de origen fuera de la lista")
+            referencias.append(lados[indice])
+        faceta["source_edge_ids"] = referencias
+    return nuevo
+
+
+def formulario(ctx, modelo):
+    from PySide6.QtWidgets import (
+        QComboBox,
+        QDialogButtonBox,
+        QFormLayout,
+        QLabel,
+        QLineEdit,
+        QScrollArea,
+        QSpinBox,
+        QVBoxLayout,
+        QWidget,
+    )
+
+    from .bim_dialogs import _dialog, _spin
+    from .compat import require_document
+    from .levels import load
+    from .perfiles import BIM, incluye, perfil_activo
+
+    ficha, disposicion, botones = _dialog(
+        ctx,
+        "Arquitectura — Cubierta",
+        "Planta, sólido y mediciones proceden de la misma solución. Las coordenadas de paños son locales.",
+    )
+    ficha.resize(760, 750)
+    area = QScrollArea()
+    area.setWidgetResizable(True)
+    cuerpo = QWidget()
+    vertical = QVBoxLayout(cuerpo)
+    formulario = QFormLayout()
+    vertical.addLayout(formulario)
+    area.setWidget(cuerpo)
+    disposicion.addWidget(area)
+    lista, datos = campos(modelo, load(require_document(ctx)))
+    controles = {}
+    iniciales = {}
+    for campo in lista:
+        valor = datos[campo.clave]
+        if campo.tipo == "opcion":
+            control = QComboBox()
+            for etiqueta, contenido in campo.opciones:
+                control.addItem(etiqueta, contenido)
+            control.setCurrentIndex(max(0, control.findData(valor)))
+        elif campo.tipo in ("numero", "real"):
+            control = _spin(valor)
+            control.setDecimals(9)
+            control.setRange(
+                campo.minimo if campo.minimo is not None else -1e6,
+                campo.maximo if campo.maximo is not None else 1e6,
+            )
+        else:
+            control = QLineEdit(str(valor))
+        controles[campo.clave] = control
+        if campo.tipo in ("numero", "real"):
+            iniciales[campo.clave] = control.value()
+        formulario.addRow(campo.titulo + ":", control)
+    if incluye(perfil_activo(), BIM):
+        formulario.addRow("Clase IFC:", QLabel("IfcRoof"))
+    manuales = QWidget()
+    manuales_layout = QFormLayout(manuales)
+    cantidad = QSpinBox()
+    cantidad.setRange(1, 100)
+    cantidad.setValue(
+        max(1, len(modelo.get("manual_facets") or (modelo.get("solution") or {}).get("facets", [])))
+    )
+    vertical.addWidget(
+        QLabel("Paños manuales: contorno XY, punto XYZ, pendientes y lados de origen.")
+    )
+    vertical.addWidget(cantidad)
+    vertical.addWidget(manuales)
+    estado = {"facetas": [], "controles": {}}
+
+    def filas_manuales():
+        previo = deepcopy(modelo)
+        if estado["facetas"]:
+            valores = {k: v.text() for k, v in estado["controles"].items()}
+            try:
+                previo = aplicar_manuales(previo, valores, estado["facetas"])
+            except ValueError:
+                # No se descarta una fila con errores al cambiar la cantidad.
+                cantidad.blockSignals(True)
+                cantidad.setValue(len(estado["facetas"]))
+                cantidad.blockSignals(False)
+                return
+        while manuales_layout.rowCount():
+            manuales_layout.removeRow(0)
+        preguntas, valores, facetas = campos_manuales(previo, cantidad.value())
+        estado.update(facetas=facetas, controles={})
+        for pregunta in preguntas:
+            control = QLineEdit(valores[pregunta.clave])
+            control.textChanged.connect(lambda *_: actualizar())
+            estado["controles"][pregunta.clave] = control
+            manuales_layout.addRow(pregunta.titulo + ":", control)
+
+    cantidad.valueChanged.connect(filas_manuales)
+    filas_manuales()
+    aviso = QLabel()
+    aviso.setWordWrap(True)
+    disposicion.addWidget(aviso)
+    disposicion.addWidget(botones)
+
+    def valores():
+        resultado = dict(datos)
+        for campo in lista:
+            control = controles[campo.clave]
+            resultado[campo.clave] = (
+                control.currentData()
+                if campo.tipo == "opcion"
+                else (
+                    datos[campo.clave]
+                    if control.value() == iniciales[campo.clave]
+                    else control.value()
+                )
+                if campo.tipo in ("numero", "real")
+                else control.text().strip()
+            )
+        return resultado
+
+    def leer():
+        nuevo = aplicar_campos(modelo, valores())
+        if nuevo["mode"] == "manual":
+            nuevo = aplicar_manuales(
+                nuevo, {k: v.text() for k, v in estado["controles"].items()}, estado["facetas"]
+            )
+        return C.resolver(nuevo)
+
+    def actualizar(*_):
+        actuales = valores()
+        for campo in lista:
+            visible = campo.visible(actuales)
+            controles[campo.clave].setVisible(visible)
+            formulario.labelForField(controles[campo.clave]).setVisible(visible)
+        es_manual = actuales["mode"] == "manual"
+        manuales.setVisible(es_manual)
+        cantidad.setVisible(es_manual)
+        try:
+            medicion = C.medir(leer())
+            aviso.setText(
+                f"Soporte: {medicion['area_soporte']:.3f} m²; planta: {medicion['area_planta']:.3f} m²; "
+                f"paños: {medicion['area_faldones']:.3f} m²; material: {medicion['volumen_material']:.3f} m³"
+            )
+            valido = True
+        except (ValueError, TypeError, KeyError, IndexError) as error:
+            aviso.setText(str(error))
+            valido = False
+        botones.button(QDialogButtonBox.Ok).setEnabled(valido)
+
+    for control in controles.values():
+        if isinstance(control, QComboBox):
+            control.currentIndexChanged.connect(actualizar)
+        elif isinstance(control, QLineEdit):
+            control.textChanged.connect(actualizar)
+        else:
+            control.valueChanged.connect(actualizar)
+    cantidad.valueChanged.connect(actualizar)
+    actualizar()
+    ficha._arq_cubierta = {
+        "campos": controles,
+        "manuales": estado,
+        "aviso": aviso,
+        "cantidad": cantidad,
+    }
+    return ficha, leer

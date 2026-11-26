@@ -43,6 +43,7 @@ def identidad():
 
 
 def campos_muro(ctx, datos):
+    from .architectural import metadata
     from .parameters_arq import load_defaults, find_wall_type
     from .compat import require_document
     from .levels import load
@@ -85,13 +86,20 @@ def campos_muro(ctx, datos):
             [("Restaurar", "restore"), ("Variante local", "variant"), ("Desvincular", "detach")],
             manual,
         ),
-        opcion("height_constraint", "Altura", [("Fija", "fixed"), ("Entre niveles", "level")]),
+        opcion("height_constraint", "Altura", [("Fija", "fixed"), ("Entre niveles", "level"),
+                                               ("Hasta cubierta", "roof")]),
+        opcion('roof_id', 'Cubierta superior',
+               [(m['name'], m['id']) for e in require_document(ctx).doc.modelspace()
+                if (m := metadata(e) or {}).get('kind') == 'roof'],
+               lambda valores: valores['height_constraint'] == 'roof'),
         medida("height", "Altura fija (m)", cuando=fija),
         medida("base", "Cota base (m)", -100000.0, cuando=fija),
         opcion("level_id", "Nivel base", niveles, ligada),
         medida("base_offset", "Desfase de base (m)", -100000.0, cuando=ligada),
-        opcion("top_level_id", "Nivel superior", niveles, ligada),
-        medida("top_offset", "Desfase superior (m)", -100000.0, cuando=ligada),
+        opcion("top_level_id", "Nivel superior", niveles,
+               lambda valores: valores['height_constraint'] == 'level'),
+        medida("top_offset", "Desfase superior (m)", -100000.0,
+               cuando=lambda valores: valores['height_constraint'] == 'level'),
         opcion(
             "reference",
             "Referencia de dibujo",
@@ -135,12 +143,25 @@ def normalizar_muro(ctx, datos, tipos=None, catalogo=None):
     tipo = next((t for t in tipos if t["name"] == datos.get("_tipo_elegido")), None)
     salida = {clave: deepcopy(valor) for clave, valor in datos.items() if not clave.startswith("_")}
     salida["wall_category"] = category(salida)
-    if salida.get("height_constraint") == "level":
+    if salida.get("height_constraint") in ("level", "roof"):
         if catalogo is None:
             catalogo = load(require_document(ctx))
-        salida = resolve(salida, catalogo)
+        geometria = {**datos.get('_muro_fuente', {}), **salida}
+        if salida['height_constraint'] == 'roof' and not all(k in geometria for k in ('a', 'b')):
+            from .cubiertas_cad import encontrar
+            encontrar(require_document(ctx).doc, salida.get('roof_id'), catalogo)
+        else:
+            resuelto = resolve(geometria, catalogo, require_document(ctx).doc)
+            for clave in ('base', 'height', 'level', 'level_offset'):
+                if clave in resuelto:
+                    salida[clave] = resuelto[clave]
+        if salida['height_constraint'] == 'level':
+            salida.pop('roof_id', None)
+        else:
+            salida.pop('top_level_id', None)
+            salida.pop('top_offset', None)
     else:
-        for clave in ("level_id", "top_level_id", "top_offset", "base_offset"):
+        for clave in ("level_id", "top_level_id", "top_offset", "base_offset", 'roof_id'):
             salida.pop(clave, None)
     if tipo:
         if "orden_capas" in tipo:
