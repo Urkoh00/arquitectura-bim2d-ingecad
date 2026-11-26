@@ -1072,3 +1072,27 @@ Su nombre evita una segunda colección en la batería general; se ejecuta por
 Las pruebas comparativas sobre el original detectan ocho mejoras; los otros
 cuatro casos verifican las llamadas existentes, la reserva por ancho y que no
 se alteren las listas de entrada. Las figuras usan solo sus líneas sintéticas.
+
+### R31: copias nativas y Rehacer
+
+El punto de enganche es `PluginSpec.reactors`, público en IngeCAD 0.8.0:
+`before(document)` toma el estado y `react(document, state)` devuelve la
+regeneración que History incorpora al mismo paso de Deshacer. Los avisos
+`on_copy` y `on_paste` corresponden al portapapeles; no son notificaciones de
+COPIA, SIMETRÍA o MATRIZ. No hace falta añadir una API al anfitrión.
+
+Las primeras copias ya se regularizaban. El fallo aparece al rehacer: las
+órdenes nativas destruyen sus copias al deshacer y las crean de nuevo con
+otros manejadores. El diario anterior retenía ejes o caras destruidos.
+`SyncCommand` solo reemplaza ese diario cuando detecta referencias destruidas.
+Conserva las identidades BIM por la huella exacta de entrada y usa colas para
+huellas repetidas, sin redondear geometría. Los manejadores CAD pueden cambiar;
+las identidades BIM de las copias y las de los originales se mantienen.
+Los dibujos generados del diario sustituido se eliminan solo si están sueltos.
+
+La regeneración recibe esas identidades antes de escribir los registros y
+derivar caras y vínculos. No se modifica la capa de categoría/nivel para
+ocultar el eje, que sigue invisible en su capa. No se agrupa en cada redibujado:
+el reactor solo actúa cuando cambia un portador arquitectónico.
+Pruebas: `test_r31_copias_grupos.py`, con ciclos, categorías, niveles, cantidades,
+simetría curva y comprobación de que las caras obsoletas no se acumulan.

@@ -17,6 +17,9 @@ at the next plugin order or UNIONESARQ.
 """
 from __future__ import annotations
 
+from collections import defaultdict, deque
+from copy import deepcopy
+
 from core.commands import Command
 
 from .architectural import APPID, metadata
@@ -86,7 +89,7 @@ class ArquitecturaReactor:
             return None
         if _snapshot(document.doc) == state:
             return None
-        return SyncCommand()
+        return SyncCommand(state)
 
 
 class SyncCommand(Command):
@@ -94,16 +97,61 @@ class SyncCommand(Command):
     name = "ARQ SINCRONIZAR BIM"
     needs_regen = True
 
-    def __init__(self):
+    def __init__(self, antes=None):
         self._regen = None
+        self._anteriores = set(antes or ())
+        self._identidades = None
+
+    def _identidades_para_rehacer(self, actuales):
+        pendientes = defaultdict(deque)
+        for huella, identidad in self._identidades or ():
+            pendientes[huella].append(identidad)
+        resultado = {}
+        for manejador, huella in actuales.items():
+            if manejador not in self._anteriores and pendientes[huella]:
+                resultado[manejador] = deepcopy(pendientes[huella].popleft())
+        return resultado
+
+    def _guardar_identidades(self, document, anteriores):
+        self._identidades = []
+        for manejador, huella in anteriores.items():
+            if manejador in self._anteriores:
+                continue
+            entidad = document.doc.entitydb.get(manejador)
+            datos = metadata(entidad) if entidad is not None else None
+            if datos:
+                identidad = {clave: deepcopy(datos[clave]) for clave in ('id', 'hole_ids')
+                             if clave in datos}
+                self._identidades.append((huella, identidad))
+
+    def _referencias_destruidas(self):
+        return (any(not entidad.is_alive for entidad in self._regen.removed or ())
+                or any(not entidad.is_alive for entidad, *_ in self._regen.sync or ()))
+
+    def _descartar_generados_sueltos(self, document):
+        # Al sustituir el diario, sus dibujos deshechos ya no servirán para Rehacer.
+        for entidad in self._regen.added + self._regen.added_labels:
+            if entidad.is_alive and entidad.dxf.owner is None:
+                document.doc.entitydb.delete_entity(entidad)
 
     def do(self, document):
         from .wall_network import RegenerateContoursCommand
         document._arq_reacting = True
         try:
-            if self._regen is None:
-                self._regen = RegenerateContoursCommand()
-            self._regen.do(document)
+            if self._regen is None or self._referencias_destruidas():
+                anteriores = _snapshot(document.doc)
+                identidades = self._identidades_para_rehacer(anteriores)
+                regeneracion = RegenerateContoursCommand(identidades_copias=identidades)
+                # COPIA, SIMETRÍA y MATRIZ crean entidades nuevas al rehacer. El diario
+                # anterior apuntaba a sus copias destruidas, no a las que están ahora.
+                regeneracion.do(document)
+                if self._regen is not None:
+                    self._descartar_generados_sueltos(document)
+                self._regen = regeneracion
+                if self._identidades is None:
+                    self._guardar_identidades(document, anteriores)
+            else:
+                self._regen.do(document)
         finally:
             document._arq_reacting = False
 

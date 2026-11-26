@@ -33,7 +33,9 @@ class RegenerateContoursCommand(Command):
     # show that, only a regen can (without it UNIONESARQ looked like a no-op
     # until the user regenerated the screen).
     needs_regen = True
-    def __init__(self):
+    def __init__(self, identidades_copias=None):
+        from copy import deepcopy
+        self.identidades_copias = deepcopy(identidades_copias or {})
         self.removed=None       # old plan lines (unlinked, kept alive)
         self.added=[]           # new plan lines
         self.old_groups=None    # [(name, [handles], description)]
@@ -454,6 +456,12 @@ class RegenerateContoursCommand(Command):
                     return None
             self.sync=[(e,copy.deepcopy(metadata(e)),new,_frame(e))
                        for e,new in SY.sync_changes(document.doc,notes=self.sync_notes)]
+            # Rehacer puede recrear el eje con otro manejador CAD. Su identidad BIM
+            # debe ser la de la primera copia, antes de derivar sus caras y vínculos.
+            for entidad, anterior, nuevo, marco in self.sync:
+                identidad = self.identidades_copias.get(entidad.dxf.handle)
+                if identidad is not None:
+                    nuevo.update(copy.deepcopy(identidad))
             self.removed_labels=(self._current(msp,'space_label')+self._current(msp,'column_detail')
                                  +self._current(msp,'opening_symbol')+self._current(msp,'opening_mark'))
             from .architectural import OPENING_LAYER
