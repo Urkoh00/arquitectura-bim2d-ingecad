@@ -2,6 +2,16 @@
 
 Fecha: 5-11-2026. Base: v1.5.1. Distribución de ensayo: no sustituye la versión de trabajo.
 
+## 1.48.30-dev — 2026-11-26
+
+Integración del parcial 15 (R34, subestructura resistente de cubierta) de Codex, revisado por Claude. Aplicado sobre la 1.48.29 sin conflictos; batería completa con R32 y R34: **1993 correctas, 3 omitidas, 0 fallos**.
+
+- `cubiertas_estructura.py`, `geom/barras.py`, `cubiertas_estructura_cad.py`, `cubiertas_estructura_tools.py`: desde la clasificación de aristas y la base **(s, d)** de R33, una cubierta resuelta genera su subestructura como objetos BIM — **viga de cumbrera**, **pares** en la dirección de máxima pendiente (`eje_d`), **correas** paralelas al alero (`eje_s`) a separación configurable, y **limas estructurales** —, cada barra `IfcBeam`/`IfcMember` con **sección paramétrica** (madera o acero) y nivel, identidad persistente, en transacción con Deshacer/Rehacer. Todo **deriva de la solución** de la cubierta; no hay una segunda red editable.
+- **Despiece y cubicación:** nº de piezas y longitudes por tipo de barra, y volumen de madera / peso de acero, añadidos al cuadro y al CSV junto a los ml de aristas de R33.
+- **Reutilización atribuida:** `geom/barras.py` adapta la convención de marco y cierre rectangular de **OpenTrace BIM** (`lelopes05/opentrace-bim`, `beam_model.py`, crédito a Leandro Lopes), con `math` puro y **GPL-3.0-or-later conservada**; MyHouse se estudió sin copiar código. Procedencia (repositorio, blob, sha256) en `MANIFEST_CAMBIOS.json`, en la cabecera del módulo y en `docs/ESTRUCTURA_CUBIERTA_R34.md`.
+- **Hallazgo documentado (IngeTrazo, identificador pendiente, no enviado):** su escritor IFC calcula la longitud de las barras por la caja XYZ, de modo que una barra inclinada (p. ej. una lima de 4,5 m) sale 3,098995 m en IFC (32 barras afectadas), y usa una única planta Storey aunque el nivel persista en el contrato/IGZ. Mientras tanto, la medición fiable de barras es el despiece/CSV del plugin, no el IFC. Es una anomalía del anfitrión a documentar y proponer a su desarrollador, no se ha comunicado.
+- Pruebas `tests/test_r34_estructura_*` (geometría, CAD, fichas, IFC, registro público) que fallan sin el cambio. Sin `round()` para identidad; sin nombres comerciales; solo `math`; sin biblioteca de SketchUp.
+
 ## 1.48.29-dev — 2026-11-26
 
 Integración del parcial 13 (R32, vistas derivadas coherentes) de Codex, revisado por Claude. Aplicado sobre la 1.48.28 sin conflictos; batería completa: **1952 correctas, 3 omitidas, 0 fallos**.
