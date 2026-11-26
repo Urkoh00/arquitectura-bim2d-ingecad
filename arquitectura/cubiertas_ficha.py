@@ -342,9 +342,17 @@ def formulario(ctx, modelo):
         cantidad.setVisible(es_manual)
         try:
             medicion = C.medir(leer())
+            longitudes = medicion.get("longitudes", {})
+            orden = ("cumbrera", "limatesa", "limahoya", "alero", "piñon", "medianera", "quiebro")
+            remates = "; ".join(
+                f"{clave}: {longitudes[clave]:.3f} m"
+                for clave in orden
+                if longitudes.get(clave, 0.0) > 0.0
+            )
             aviso.setText(
                 f"Soporte: {medicion['area_soporte']:.3f} m²; planta: {medicion['area_planta']:.3f} m²; "
                 f"paños: {medicion['area_faldones']:.3f} m²; material: {medicion['volumen_material']:.3f} m³"
+                + (f"\nLíneas (ml) — {remates}" if remates else "")
             )
             valido = True
         except (ValueError, TypeError, KeyError, IndexError) as error:

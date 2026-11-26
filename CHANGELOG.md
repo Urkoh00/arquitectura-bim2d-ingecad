@@ -2,6 +2,15 @@
 
 Fecha: 5-11-2026. Base: v1.5.1. Distribución de ensayo: no sustituye la versión de trabajo.
 
+## 1.48.27-dev — 2026-11-26
+
+Desarrollo de Claude (R33): clasificación de las aristas de la cubierta y base local por faldón. Cimiento común de la subestructura resistente, las pluviales y los remates, portando el criterio del programa de cubiertas del propietario (código propio, adaptado a Python/IngeCAD, sin nombres comerciales). Suite completa sin regresiones.
+
+- `cubiertas.py` `clasificar_aristas(modelo)`: asigna a cada arista de la solución su papel constructivo — **cumbrera** (quiebro horizontal de dos faldones que bajan a ambos lados), **limatesa** (igual pero inclinada, esquina saliente), **limahoya** (dos faldones que suben a ambos lados, esquina entrante), **alero**, **piñón** y **medianera** (si el lado fuente la marca), más **quiebro** para cambios de pendiente que no son cima ni valle. El convexo/cóncavo se decide con la **normal interior exacta del anillo** (no el centroide, que engaña en faldones no convexos); sin `round()` ni umbrales de coordenada. Cada arista lleva su **longitud real 3D** (las limas y los piñones son inclinados).
+- `cubiertas.py` `base_local(faceta)`: origen 3D del paño y ejes unitarios horizontales **(s, d)** — `eje_d` en la dirección de máxima pendiente (de la gradiente) y `eje_s` paralelo al alero — para situar después vigas, correas, canalones y remates sin recalcular el frente.
+- `medir(modelo)` añade `longitudes`: metros lineales por tipo de arista; `cubiertas_ficha.py` muestra la línea «Líneas (ml)» en la ficha.
+- Pruebas `tests/test_r33_clasificacion_aristas.py` (fallan sin el cambio): cuatro aguas (1 cumbrera de 2 m, 4 limatesas de 18 m, 28 m de alero), planta en L con **limahoya** en el entrante, dos piñones sin limas, y la base (s,d) unitaria alineada con la máxima pendiente.
+
 ## 1.48.26-dev — 2026-11-26
 
 Integración del parcial 14 (R30, cubiertas) de Codex, revisado por Claude. Aplicado sobre la 1.48.25 sin conflictos; batería completa y complementarias: **1921 correctas, 3 omitidas, 0 fallos**.

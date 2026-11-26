@@ -471,6 +471,9 @@ def medir(modelo):
             material.append(superficie * espesor_vertical)
     exterior = [v["xy"] for v in modelo["outer"]["vertices"]]
     patios = [[v["xy"] for v in a["vertices"]] for a in modelo["holes"]]
+    longitudes = {}
+    for arista in clasificar_aristas(modelo):
+        longitudes[arista["rol"]] = longitudes.get(arista["rol"], 0.0) + arista["longitud"]
     return {
         "area_soporte": D.area(exterior) + math.fsum(D.area(p) for p in patios),
         "area_planta": D.area(modelo["solution"]["outer"])
@@ -478,6 +481,7 @@ def medir(modelo):
         "area_faldones": math.fsum(area_real),
         "volumen_bajo_cota_cero_local": math.fsum(integral),
         "volumen_material": math.fsum(material),
+        "longitudes": longitudes,
     }
 
 
@@ -561,4 +565,112 @@ def aristas(modelo):
         resultado.append(
             {"a": inicio, "b": final, "facet_ids": sorted(incidentes), "source_edge_ids": lados}
         )
+    return resultado
+
+
+def base_local(faceta):
+    """Base local del faldón para situar elementos derivados (vigas, canalones, remates).
+
+    Devuelve el origen 3D (centroide del paño sobre su plano) y dos ejes unitarios
+    horizontales: ``eje_d`` en la dirección de máxima pendiente (de la gradiente, hacia
+    arriba) y ``eje_s`` paralelo al alero (perpendicular a ``eje_d``). Un paño horizontal
+    no tiene pendiente: sus ejes salen nulos y quien lo use decide la referencia.
+    """
+    plano = faceta["plane"]
+    centro = D.centroide(faceta["outer"])
+    gx, gy = plano["gradient"]
+    modulo = math.hypot(gx, gy)
+    if modulo <= TOLERANCIA:
+        eje_d = [0.0, 0.0]
+        eje_s = [0.0, 0.0]
+    else:
+        eje_d = [gx / modulo, gy / modulo]
+        eje_s = [-eje_d[1], eje_d[0]]
+    return {
+        "origen": [centro[0], centro[1], cota(plano, centro)],
+        "eje_s": eje_s,
+        "eje_d": eje_d,
+    }
+
+
+def _desciende_hacia_interior(faceta, medio):
+    """¿El paño baja al alejarse de la arista hacia su interior?
+
+    El interior de un anillo queda a la izquierda de cada tramo recorrido en sentido
+    antihorario. Con la normal interior exacta (no el centroide, que engaña en faldones
+    no convexos) se decide si la cota decrece hacia dentro. Devuelve ``None`` si el tramo
+    es horizontal en esa dirección (no decide cima ni valle).
+    """
+    anillo = faceta["outer"]
+    orientacion = 1.0 if D.area(anillo) >= 0 else -1.0
+    gx, gy = faceta["plane"]["gradient"]
+    for p, q in D.segmentos(anillo):
+        if D.en_tramo(medio, p, q):
+            interior = (-(q[1] - p[1]) * orientacion, (q[0] - p[0]) * orientacion)
+            pendiente = gx * interior[0] + gy * interior[1]
+            if abs(pendiente) <= TOLERANCIA:
+                return None
+            return pendiente < 0
+    return None
+
+
+def _rol_borde(modelo, source_edge_ids):
+    por_id = {lado["id"]: lado for lado in modelo["edges"]}
+    roles = []
+    medianera = False
+    for identificador in source_edge_ids:
+        lado = por_id.get(identificador)
+        if lado is None:
+            continue
+        roles.append(lado["role"])
+        if lado.get("medianera"):
+            medianera = True
+    if "gable" in roles:
+        return "piñon"
+    if medianera:
+        return "medianera"
+    return "alero"
+
+
+def clasificar_aristas(modelo):
+    """Asigna a cada arista de la solución su papel constructivo.
+
+    - borde de un solo paño: ``alero``, ``piñon`` o ``medianera`` según el lado fuente;
+    - arista interior entre dos paños: ``cumbrera`` (quiebro horizontal de dos faldones que
+      bajan a ambos lados), ``limatesa`` (igual pero inclinada, esquina saliente),
+      ``limahoya`` (dos faldones que suben a ambos lados, esquina entrante) o ``quiebro``
+      (cambio de pendiente que ni es cima ni es valle, p. ej. un amansardado).
+
+    El convexo/cóncavo se decide con la normal interior exacta del anillo de cada paño
+    (el interior queda a la izquierda de la arista recorrida en sentido antihorario), no
+    con el centroide, que engaña en faldones no convexos; sin ``round()`` ni umbrales de
+    coordenada.
+    """
+    validar_solucion(modelo)
+    facetas = {f["id"]: f for f in modelo["solution"]["facets"]}
+    resultado = []
+    for arista in aristas(modelo):
+        a, b = arista["a"], arista["b"]
+        ids = arista["facet_ids"]
+        # Longitud real 3D: las limas y los piñones son inclinados, no en planta.
+        plano_z = facetas[ids[0]]["plane"]
+        longitud = math.hypot(math.dist(a, b), cota(plano_z, b) - cota(plano_z, a))
+        if len(ids) <= 1:
+            rol = _rol_borde(modelo, arista["source_edge_ids"])
+        else:
+            medio = [(a[i] + b[i]) / 2 for i in range(2)]
+            bajan = [_desciende_hacia_interior(facetas[fid], medio) for fid in ids[:2]]
+            plano0 = facetas[ids[0]]["plane"]
+            desnivel = cota(plano0, b) - cota(plano0, a)
+            horizontal = abs(desnivel) <= TOLERANCIA * max(longitud, 1.0)
+            if bajan == [True, True]:
+                rol = "cumbrera" if horizontal else "limatesa"
+            elif bajan == [False, False]:
+                rol = "limahoya"
+            else:
+                rol = "quiebro"
+        registro = dict(arista)
+        registro["rol"] = rol
+        registro["longitud"] = longitud
+        resultado.append(registro)
     return resultado
