@@ -1,12 +1,12 @@
-# Manual de Arquitectura para IngeCAD — versión 1.48.25-dev
+# Manual de Arquitectura para IngeCAD — versión 1.48.26-dev
 
-Versión 1.48.25-dev · 26-11-2026
+Versión 1.48.26-dev · 26-11-2026
 
 > Copia del manual publicado como documento en claude.ai; se regenera con cada versión.
 
 ## Qué es
 
-Arquitectura es un plugin de IngeCAD para dibujar plantas en 2D en las que cada muro, pilar, puerta, ventana y recinto es desde el principio un objeto BIM, que se lleva a IngeTrazo y se exporta a IFC sin redibujar nada. Este manual corresponde a la versión **1.48.25-dev** y se actualiza con cada versión.
+Arquitectura es un plugin de IngeCAD para dibujar plantas en 2D en las que cada muro, pilar, puerta, ventana y recinto es desde el principio un objeto BIM, que se lleva a IngeTrazo y se exporta a IFC sin redibujar nada. Este manual corresponde a la versión **1.48.26-dev** y se actualiza con cada versión.
 
 ## Perfiles de trabajo
 
@@ -39,7 +39,7 @@ El plugin se instala copiando una carpeta en IngeCAD, y la extensión copiando t
 
 **En IngeCAD**
 
-1. Descomprima el ZIP de la versión, por ejemplo `Arquitectura_IngeCAD_v1.48.25-dev.zip`.
+1. Descomprima el ZIP de la versión, por ejemplo `Arquitectura_IngeCAD_v1.48.26-dev.zip`.
 2. Copie la carpeta `arquitectura` en la carpeta de plugins de IngeCAD.
 3. Reinicie IngeCAD. Aparece el menú *Arquitectura* y su barra de herramientas.
 4. Escriba `ARQDIAG` en la línea de órdenes para comprobar que la versión cargada es la que acaba de copiar.
@@ -638,7 +638,7 @@ Con niveles o forjados, el intercambio usa `.arqbim` v3 y necesita la extensión
 
 ## Limitaciones conocidas
 
-Estas son las limitaciones conocidas de la versión 1.48.25-dev; cada versión actualiza esta lista.
+Estas son las limitaciones conocidas de la versión 1.48.26-dev; cada versión actualiza esta lista.
 
 - **Plataforma:** las pruebas automáticas se ejecutan en Linux con la última versión oficial de IngeCAD y de IngeTrazo, pero sin pantalla. Solo se prueba con la última versión de cada programa, porque ambos publican casi cada semana.
 - **Muros curvos:** cada muro llega como mucho a 350° (un muro redondo son dos o más). La elección automática de cara de MURO y ESTIRAMURO hasta una cara curva solo conocen muros rectos: con un muro curvo, elija la cara a mano. DIVIDEMURO divide el arco entre los dos puntos designados; para dividir un arco entero, designe sus dos extremos.
@@ -652,6 +652,7 @@ Estas son las limitaciones conocidas de la versión 1.48.25-dev; cada versión a
 
 | Fecha | Versión | Novedades |
 | --- | --- | --- |
+| 1.48.26-dev | 26-11-2026 | Cubiertas BIM (IfcRoof): contorno con aleros y piñones, solución automática por frente recto ponderado reutilizado de una extensión de IngeTrazo (planta igual, pendientes distintas, L), paños manuales, y muros «hasta cubierta» que suben al intradós siguiendo la pendiente, con Deshacer/Rehacer. Patios y arranques a distinta cota, en modo manual (R30 de Codex). |
 | 1.48.25-dev | 26-11-2026 | Fichas que ofrecen la identificación BIM según el perfil activo sin filtrar los datos ya guardados (R29B de Codex). Copias nativas (Copiar, Simetría conservando origen) y borrado por cara que mantienen grupos, capas e identidades BIM al Deshacer y Rehacer (R31 de Codex). |
 | 1.48.24-dev | 26-11-2026 | Alias cortos de dos letras para las órdenes más usadas (MU, MP, PI, PT, RC, UA…); solo los de órdenes disponibles en el perfil activo y sin pisar los del anfitrión. |
 | 1.48.23-dev | 25-11-2026 | Cierre del recubrimiento de pilares (forro hacia el interior en fachada; capa de aislamiento solo cuando existe). Referencias a objetos de IngeCAD al colocar muros, pilares, carpinterías y armarios y al mover carpinterías (R29-E y R29-F de Codex). |

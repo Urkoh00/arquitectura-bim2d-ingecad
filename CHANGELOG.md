@@ -2,6 +2,16 @@
 
 Fecha: 5-11-2026. Base: v1.5.1. Distribución de ensayo: no sustituye la versión de trabajo.
 
+## 1.48.26-dev — 2026-11-26
+
+Integración del parcial 14 (R30, cubiertas) de Codex, revisado por Claude. Aplicado sobre la 1.48.25 sin conflictos; batería completa y complementarias: **1921 correctas, 3 omitidas, 0 fallos**.
+
+**Cubiertas BIM (R30):**
+- `geom/esqueleto_cubierta.py`: **frente recto ponderado reutilizado** de la extensión «Tejados y tejas» de IngeTrazo (`PESI3D/ingetrazo-roof-tiles`, `roof_tile_tool.py`), portado a `math` puro y **conservando su copyright (C) 2026 Pesi y la licencia GPL-3.0-or-later** («o posterior»). Se adapta solo el frente y el recorrido de trazas; no se copian su interfaz, su generador de tejas ni sus reparaciones. Los identificadores internos de eventos no se guardan como identidad BIM.
+- `cubiertas.py`, `geom/dominio_cubierta.py`, `geom/solido_afin.py`: fuente y solución **únicas** de cubierta (clase IFC `IfcRoof`), con sus paños (plano afín), contorno tras vuelo, mediciones y superficie inferior. Modo `automatic` reproduce los oráculos B0 **01, 02, 03 (L), 05 y 07** (cumbrera, área, volumen); **rechazo explícito con motivo** de patios (04), arranques a distinta cota (06) y el casi-degenerado (08-T/2), que se resuelven en modo **manual**. Sin `round()` para identidad; dominio inválido no se corrige con `buffer(0)` ni redondeo.
+- `cubiertas_tools.py`, `cubiertas_cad.py`, `cubiertas_ficha.py`, `wall_constraints.py`, `cubiertas_muros.py`: órdenes de cubierta y ficha por perfil (contorno en Planos 2D; clase, material y térmicos en los perfiles BIM/Térmico), y la restricción de muro **«hasta cubierta»**: el muro sube a la superficie inferior de la cubierta resuelta siguiendo la pendiente del faldón, y bajo un piñón cierra el triángulo; altura derivada, no fija; si la cubierta cambia, el muro se actualiza, en un solo Deshacer. BORRA nativo sobre una cubierta referenciada avisa y requiere Deshacer (documentado).
+- Procedencia y licencia del esqueleto reutilizado en `MANIFEST_CAMBIOS.json`; la propuesta de mejora a los autores (`propuesta_autores_NO_ENVIADA/`) queda incluida para revisión y **no se ha enviado**. No se usó ninguna biblioteca de SketchUp.
+
 ## 1.48.25-dev — 2026-11-26
 
 Integración de los parciales 11 (R29B) y 12 (R31) de Codex, revisados por Claude. Aplicados sobre la 1.48.24 sin conflictos; batería completa: **1857 correctas, 3 omitidas, 0 fallos**. Esta versión es la base de la que parte R32 (vistas derivadas coherentes).
