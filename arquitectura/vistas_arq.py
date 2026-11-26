@@ -41,7 +41,7 @@ from .architectural import _xdata, metadata, reenlazar
 
 KIND = "arq_view"
 DETALLE = "arq_view_detail"
-VERSION = 1
+VERSION = 2
 CAPAS = {
     "ARQ-VISTA-CORTE": (7, 50),
     "ARQ-VISTA-RELLENO": (9, 13),
@@ -158,6 +158,11 @@ class VistaArq(Command):
         cam = G.Camara(d["p"], d["q"], d["lado"], seccion=d["tipo"] == "seccion",
                        profundidad=d.get("profundidad"))
         resultado = G.vista(modelo["elements"], cam)
+        from .vistas_estado import contexto, entrada
+        # El contrato ya calculado es el mismo que se dibuja. No se genera una
+        # segunda geometría para decidir el estado de esta vista.
+        lectura = contexto(dibujo, modelo)
+        self.entrada = entrada(dibujo, d, lectura, resultado)
         x0, y0 = d["insert"]
 
         def xy(s, z):
@@ -276,7 +281,7 @@ class VistaArq(Command):
                                      **{k: self.datos[k] for k in (
                                          "id", "tipo", "nombre", "p", "q", "lado",
                                          "profundidad", "insert")},
-                                     "resumen": self.resumen}
+                                     "resumen": self.resumen, **self.entrada}
                 if self.ancla is None:
                     self.ancla = espacio.add_point(
                         (*self.datos["insert"], 0.0),
@@ -342,14 +347,23 @@ def generar(ctx, datos):
     return vista
 
 
-def actualizar(ctx):
-    """Regenera todas las vistas del dibujo en un solo Deshacer."""
+def actualizar(ctx, solo_obsoletas=False, identificadores=None):
+    """Regenera todas, las obsoletas o las designadas en un solo Deshacer."""
     from .compat import require_document
     from .transactions import SafeArchitecturalCommand
     documento = require_document(ctx)
     existentes = vistas(documento.doc)
+    if identificadores is not None:
+        seleccion = set(identificadores)
+        existentes = [(ancla, datos) for ancla, datos in existentes if datos['id'] in seleccion]
+    if solo_obsoletas and existentes:
+        from .vistas_estado import estados
+        pendientes = {datos['id'] for _ancla, datos, estado in estados(documento.doc)
+                      if estado['estado'] == 'obsoleta'}
+        existentes = [(ancla, datos) for ancla, datos in existentes if datos['id'] in pendientes]
     if not existentes:
-        ctx.echo("No hay secciones ni alzados que actualizar")
+        ctx.echo("No hay vistas obsoletas que actualizar" if solo_obsoletas
+                 else "No hay secciones ni alzados que actualizar")
         return []
     cambios = []
     for ancla, datos in existentes:
@@ -392,7 +406,7 @@ def crear_herramientas(Tool):
             linea = "la línea de corte" if self.tipo == "seccion" else "la línea del alzado"
             if n == 0:
                 self.prompt(f"{self.name} {self.nombre}: primer punto de {linea} "
-                            "[Nombre/Profundidad/Actualizar]:")
+                            "[Nombre/Profundidad/Actualizar/Obsoletas]:")
             elif n == 1:
                 self.prompt(f"{self.name}: segundo punto de {linea}:")
             elif n == 2:
@@ -432,9 +446,9 @@ def crear_herramientas(Tool):
                 self.prompt(f"{self.name}: profundidad visible detrás de la línea, en m, "
                             f"o Todo <{actual}>:")
                 return True
-            if clave in ("a", "actualizar"):
+            if clave in ("a", "actualizar", "obsoletas"):
                 try:
-                    cambios = actualizar(self.ctx)
+                    cambios = actualizar(self.ctx, solo_obsoletas=clave == 'obsoletas')
                     if cambios:
                         self.ctx.echo(f"{len(cambios)} vistas actualizadas desde el modelo.")
                 except (ValueError, RuntimeError) as error:
