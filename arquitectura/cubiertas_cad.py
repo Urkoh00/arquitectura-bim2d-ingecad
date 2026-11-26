@@ -26,6 +26,19 @@ def _transformar(modelo, afin, catalogo):
             "La cubierta requiere una transformación uniforme en planta y escala Z positiva"
         )
     nuevo = deepcopy(modelo)
+    if nuevo.get('structure'):
+        if abs(afin.kz - afin.scale) > TOLERANCIA:
+            raise ValueError('La subestructura rectangular requiere escala uniforme en planta y altura')
+        estructura = nuevo['structure']
+        for clave in ('spacing_s', 'spacing_d', 'offset'):
+            estructura[clave] *= afin.scale
+        for perfil in estructura['profiles'].values():
+            perfil['width'] *= afin.scale
+            perfil['height'] *= afin.scale
+        if estructura.get('table_insert') is not None:
+            punto = afin.point([modelo['origin_xy'][i] + estructura['table_insert'][i] for i in range(2)])
+            transformado = afin.point(modelo['origin_xy'])
+            estructura['table_insert'] = [punto[i] - transformado[i] for i in range(2)]
     origen = modelo["origin_xy"]
     nuevo["origin_xy"] = afin.point(origen)
     for anillo in [nuevo["outer"], *nuevo["holes"]]:
@@ -166,7 +179,7 @@ def _clave_arista(registro):
 
 
 def _remapear_ids(modelo, identidades):
-    campos = {"id", "ring_id", "start_vertex_id", "end_vertex_id"}
+    campos = {"id", "ring_id", "start_vertex_id", "end_vertex_id", 'facet_id', 'facet_ids'}
 
     def recorrer(valor, campo=None):
         if isinstance(valor, dict):
@@ -208,7 +221,8 @@ class ActualizarCubiertas(Command):
         if not fuentes and not any(m.get("height_constraint") == "roof" for _e, m in filas):
             # Un dibujo sin esta función no depende de su catálogo de niveles.
             self.cambios = []
-            self.anteriores = [e for e, m in filas if m.get("kind") == "roof_edge"]
+            from .cubiertas_estructura_cad import DERIVADOS
+            self.anteriores = [e for e, m in filas if m.get("kind") in DERIVADOS]
             self.grupos = {
                 nombre: (grupo, list(grupo))
                 for nombre, grupo in documento.doc.groups
@@ -232,6 +246,7 @@ class ActualizarCubiertas(Command):
                 ]
                 registros += [v for a in [modelo["outer"], *modelo["holes"]] for v in a["vertices"]]
                 registros += modelo["solution"]["facets"]
+                registros += modelo.get('structure', {}).get('identities', [])
                 mapeo = identidad.get("roof_ids") or {r["id"]: uuid.uuid4().hex for r in registros}
                 if identidad.get("id"):
                     mapeo[modelo["id"]] = identidad["id"]
@@ -293,7 +308,8 @@ class ActualizarCubiertas(Command):
             }
             for entidad, *_resto in cambios
         }
-        self.anteriores = [e for e, m in filas if m.get("kind") == "roof_edge"]
+        from .cubiertas_estructura_cad import DERIVADOS
+        self.anteriores = [e for e, m in filas if m.get("kind") in DERIVADOS]
         self.grupos = {
             nombre: (grupo, list(grupo))
             for nombre, grupo in documento.doc.groups
@@ -327,6 +343,8 @@ class ActualizarCubiertas(Command):
                 catalogo = load(documento)
                 anteriores = {}
                 for entidad in self.anteriores:
+                    if (metadata(entidad) or {}).get('kind') != 'roof_edge':
+                        continue
                     anteriores.setdefault(_clave_arista(metadata(entidad) or {}), []).append(
                         metadata(entidad)["id"]
                     )
@@ -383,6 +401,9 @@ class ActualizarCubiertas(Command):
                             },
                         )
                         self.nuevas.append(dibujo)
+                    from .cubiertas_estructura_cad import dibujar as dibujar_estructura
+                    self.nuevas.extend(dibujar_estructura(
+                        espacio, entidad, modelo, nivel(modelo, catalogo)['elevation']))
             else:
                 for entidad in self.nuevas:
                     reenlazar(espacio, entidad)
@@ -508,6 +529,8 @@ def elementos(dibujo, omitir=()):
             "PredefinedType": "FLAT_ROOF" if modelo["mode"] == "flat" else "FREEFORM"
         }
         resultado.append(elemento)
+        from .cubiertas_estructura_cad import elementos as elementos_estructura
+        resultado.extend(elementos_estructura(modelo, planta))
     return resultado
 
 

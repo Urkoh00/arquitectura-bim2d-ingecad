@@ -145,7 +145,7 @@ def validate_contract(data):
         if data['version']==3:
             identity(lv);level_ids[lv['id']]=lv
     if data['version']==3 and data.get('active_level_id')not in level_ids:raise ValueError('Nivel activo no válido')
-    allowed = {"IfcRoof", "IfcWall", "IfcColumn", "IfcDoor", "IfcWindow", "IfcSpace", "IfcCovering", "IfcSlab", "IfcBuildingElementProxy",
+    allowed = {"IfcBeam", "IfcMember", "IfcRoof", "IfcWall", "IfcColumn", "IfcDoor", "IfcWindow", "IfcSpace", "IfcCovering", "IfcSlab", "IfcBuildingElementProxy",
                "IfcRailing"}          # defensas (barandillas), v1.29
     by_id = {}
     for el in data["elements"]:
@@ -573,7 +573,8 @@ def build_scene(data, offset=None):
     north = (data.get("project") or {}).get("north_deg")
     if isinstance(north, (int, float)) and not isinstance(north, bool) and math.isfinite(north):
         scene.north_deg = float(north)
-    layer_of = {"IfcRoof": "ARQ-CUBIERTAS", "IfcWall": "ARQ-MUROS", "IfcColumn": "ARQ-PILARES", "IfcSpace": "ARQ-RECINTOS",
+    layer_of = {"IfcBeam": "ARQ-ESTRUCTURA", "IfcMember": "ARQ-ESTRUCTURA",
+                "IfcRoof": "ARQ-CUBIERTAS", "IfcWall": "ARQ-MUROS", "IfcColumn": "ARQ-PILARES", "IfcSpace": "ARQ-RECINTOS",
                 "IfcCovering": "ARQ-PILARES", "IfcDoor": "ARQ-CARPINTERIA",
                 "IfcWindow": "ARQ-CARPINTERIA", "IfcSlab":"ARQ-FORJADOS", "IfcBuildingElementProxy":"ARQ-ARMARIOS",
                 "IfcRailing": "ARQ-DEFENSAS"}
@@ -582,6 +583,8 @@ def build_scene(data, offset=None):
     if any(el["ifc_class"]=="IfcBuildingElementProxy" for el in data["elements"]):scene.layers.append(Layer("ARQ-ARMARIOS",color=(.62,.45,.30)))
     if any(el['ifc_class'] == 'IfcRoof' for el in data['elements']):
         scene.layers.append(Layer('ARQ-CUBIERTAS', color=(0.65, 0.28, 0.18)))
+    if any(el['ifc_class'] in ('IfcBeam', 'IfcMember') for el in data['elements']):
+        scene.layers.append(Layer('ARQ-ESTRUCTURA', color=(0.69, 0.48, 0.28)))
     for name in ("ARQ-MUROS", "ARQ-PILARES"):
         scene.layers.append(Layer(name, color=(0.72, 0.72, 0.70)))
     if any(el['ifc_class']=='IfcSlab'for el in data['elements']):scene.layers.append(Layer('ARQ-FORJADOS',color=(.65,.65,.68)))

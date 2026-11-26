@@ -32,7 +32,8 @@ FORMAT = "arqbim"
 VERSION = 1
 _GUID_CHARS = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz_$"
 
-PSET = {"IfcRoof": "Pset_RoofCommon", "IfcWall": "Pset_WallCommon", "IfcColumn": "Pset_ColumnCommon", "IfcSpace": "Pset_SpaceCommon",
+PSET = {"IfcBeam": "Pset_BeamCommon", "IfcMember": "Pset_MemberCommon",
+        "IfcRoof": "Pset_RoofCommon", "IfcWall": "Pset_WallCommon", "IfcColumn": "Pset_ColumnCommon", "IfcSpace": "Pset_SpaceCommon",
         "IfcRailing": "Pset_RailingCommon",
         "IfcCovering": "Pset_CoveringCommon", "IfcDoor": "Pset_DoorCommon",
         "IfcWindow": "Pset_WindowCommon", "IfcBuildingElementProxy":"Pset_BuildingElementProxyCommon"}

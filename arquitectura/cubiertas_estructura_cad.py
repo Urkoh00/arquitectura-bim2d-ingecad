@@ -1,0 +1,230 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Resumen: retícula, cuadro y contrato comparten las barras derivadas de la cubierta.
+import csv
+import math
+from copy import deepcopy
+
+from . import cubiertas_estructura as E
+from .architectural import _xdata
+from .geom import barras
+from .geom.soldadura import TOLERANCIA
+
+MIEMBRO = "roof_member"
+CUADRO = "roof_schedule"
+DERIVADOS = ("roof_edge", MIEMBRO, CUADRO)
+NOMBRES = {
+    "cumbrera": "Viga de cumbrera",
+    "par": "Par",
+    "correa": "Correa",
+    "lima": "Viga de lima",
+    "brochal": "Brochal",
+}
+
+
+def extremos(modelo, pieza, elevacion):
+    return [
+        [
+            p[0] + modelo["origin_xy"][0],
+            p[1] + modelo["origin_xy"][1],
+            p[2] + modelo["base_offset"] + elevacion,
+        ]
+        for p in (pieza["a"], pieza["b"])
+    ]
+
+
+def dibujar(espacio, fuente, modelo, elevacion):
+    creadas = []
+    for pieza in E.generar(modelo):
+        inicio, final = extremos(modelo, pieza, elevacion)
+        entidad = espacio.add_line(
+            inicio, final, dxfattribs={"layer": fuente.dxf.layer, "color": 32}
+        )
+        registro = {
+            "kind": MIEMBRO,
+            "schema": 1,
+            "id": pieza["id"],
+            "roof_id": modelo["id"],
+            "level_id": modelo["level_id"],
+            "ifc_class": pieza["ifc_class"],
+            "role": pieza["role"],
+            "reference": pieza["reference"],
+            "derived": True,
+        }
+        creadas.append(_xdata(espacio, entidad, registro))
+    config = modelo.get("structure")
+    if config and config["enabled"] and config.get("table_insert") is not None:
+        x, y = [modelo["origin_xy"][i] + config["table_insert"][i] for i in range(2)]
+        medicion = E.medir(modelo)
+        con_bim = config.get("table_include_bim", False)
+        lineas = [
+            "DESPIECE DE SUBESTRUCTURA",
+            (
+                "Papel | material | ancho x canto (m) | piezas | longitud (m) | m³ / kg"
+                if con_bim
+                else "Papel | piezas | longitud real (m)"
+            ),
+        ]
+        for fila in medicion["despiece"]:
+            cantidad = fila["volumen"] if fila["material"] == "madera" else fila["masa"]
+            unidad = "m³" if fila["material"] == "madera" else "kg"
+            texto = (
+                f"{fila['papel']} | {fila['material']} | {fila['ancho']:g} x {fila['canto']:g}"
+                f" | {fila['piezas']} | {fila['longitud']:.3f} | {cantidad:.4f} {unidad}"
+            )
+            lineas.append(
+                texto
+                if con_bim
+                else f"{fila['papel']} | {fila['piezas']} | {fila['longitud']:.3f}"
+            )
+        if con_bim:
+            lineas.append(
+                f"TOTAL: madera {medicion['volumen_madera']:.4f} m³; "
+                f"acero {medicion['masa_acero']:.3f} kg"
+            )
+            lineas.append("Cubicación bruta por piezas; encuentros sin descontar.")
+        from . import cubiertas as C
+
+        lineas.append("ARISTAS DE LA CUBIERTA | longitud real (m)")
+        for papel, longitud in sorted(C.medir(modelo)["longitudes"].items()):
+            lineas.append(f"{papel} | {longitud:.3f}")
+        for indice, texto in enumerate(lineas):
+            entidad = espacio.add_text(
+                texto,
+                dxfattribs={
+                    "layer": fuente.dxf.layer,
+                    "height": 0.15,
+                    "insert": (x, y - 0.25 * indice),
+                },
+            )
+            creadas.append(
+                _xdata(
+                    espacio,
+                    entidad,
+                    {
+                        "kind": CUADRO,
+                        "schema": 1,
+                        "roof_id": modelo["id"],
+                        "role": "fila",
+                    },
+                )
+            )
+    return creadas
+
+
+def elementos(modelo, nivel):
+    from .exchange import _element
+
+    resultado = []
+    for pieza in E.generar(modelo):
+        inicio, final = extremos(modelo, pieza, nivel["elevation"])
+        perfil = pieza["profile"]
+        caras, volumen = barras.solido(
+            inicio, final, perfil["width"], perfil["height"], TOLERANCIA
+        )
+        largo = math.dist(inicio, final)
+        registro = {
+            "name": NOMBRES[pieza["role"]],
+            "height": perfil["height"],
+            "base": min(p[2] for cara, _h in caras for p in cara),
+            "material": "Madera" if perfil["material"] == "madera" else "Acero",
+            "type_name": (
+                f"{NOMBRES[pieza['role']]} rectangular "
+                f"{perfil['width']!r} x {perfil['height']!r} m; "
+                f"{perfil['material']} {perfil['density']!r} kg/m³"
+            ),
+        }
+        elemento = _element(
+            pieza["id"],
+            pieza["ifc_class"],
+            registro,
+            caras,
+            volumen,
+            largo * perfil["width"],
+            nivel["name"],
+        )
+        elemento["level_id"] = modelo["level_id"]
+        elemento["params"].update(
+            derived=True,
+            roof_id=modelo["id"],
+            role=pieza["role"],
+            facet_ids=pieza["facet_ids"],
+            reference=deepcopy(pieza["reference"]),
+            axis={"start": inicio, "end": final},
+            section={
+                "profile": "rect",
+                "width": perfil["width"],
+                "height": perfil["height"],
+                "anchor": "mc",
+            },
+            density=perfil["density"],
+        )
+        elemento["enums"] = {
+            "PredefinedType": (
+                "BEAM"
+                if pieza["ifc_class"] == "IfcBeam"
+                else "RAFTER"
+                if pieza["role"] == "par"
+                else "PURLIN"
+                if pieza["role"] == "correa"
+                else "MEMBER"
+            )
+        }
+        elemento["psets"]["ARQ_EstructuraCubierta"] = {
+            "Cubierta": modelo["id"],
+            "Papel": pieza["role"],
+            "Ancho": perfil["width"],
+            "Canto": perfil["height"],
+            "Densidad": perfil["density"],
+        }
+        superficie = (
+            2 * (perfil["width"] + perfil["height"]) * largo
+            + 2 * perfil["width"] * perfil["height"]
+        )
+        elemento["quantities"] = {
+            "Length": largo,
+            "CrossSectionArea": perfil["width"] * perfil["height"],
+            "GrossSurfaceArea": superficie,
+            "NetSurfaceArea": superficie,
+            "GrossVolume": volumen,
+            "NetVolume": volumen,
+            "GrossWeight": volumen * perfil["density"],
+            "NetWeight": volumen * perfil["density"],
+        }
+        resultado.append(elemento)
+    return resultado
+
+
+def escribir_csv(modelo, ruta):
+    from . import cubiertas as C
+
+    medicion = E.medir(modelo)
+    columnas = (
+        "registro",
+        "papel",
+        "material",
+        "ancho",
+        "canto",
+        "densidad",
+        "piezas",
+        "longitud",
+        "volumen",
+        "masa",
+    )
+    with open(ruta, "w", encoding="utf-8-sig", newline="") as fichero:
+        escritor = csv.DictWriter(fichero, fieldnames=columnas, delimiter=";")
+        escritor.writeheader()
+        escritor.writerows(
+            {"registro": "barra", **fila} for fila in medicion["despiece"]
+        )
+        for papel, longitud in sorted(C.medir(modelo)["longitudes"].items()):
+            escritor.writerow(
+                {
+                    "registro": "arista",
+                    "papel": papel,
+                    "piezas": 0,
+                    "longitud": longitud,
+                    "volumen": 0.0,
+                    "masa": 0.0,
+                }
+            )
+    return medicion
