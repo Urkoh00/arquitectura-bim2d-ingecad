@@ -1,0 +1,512 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Resumen: fuente y solución únicas de cubierta, sus paños, mediciones y superficie inferior.
+import hashlib
+import json
+import math
+import uuid
+from copy import deepcopy
+
+from .geom import dominio_cubierta as D
+from .geom.esqueleto_cubierta import ErrorEsqueleto, esqueleto, panos_de_segmentos
+from .geom.soldadura import TOLERANCIA
+
+ESQUEMA = "arq.cubierta/v1"
+ALGORITMO = {"name": "Tejados y tejas / Pesi: frente ponderado adaptado", "version": "1.3+arq.1"}
+CAPA = "ARQ-CUBIERTAS"
+
+
+def huella_entrada(modelo):
+    entrada = {clave: valor for clave, valor in modelo.items() if clave != "solution"}
+    texto = json.dumps(
+        entrada, sort_keys=True, ensure_ascii=False, separators=(",", ":"), allow_nan=False
+    )
+    return hashlib.sha256(texto.encode("utf-8")).hexdigest()
+
+
+def cota(plano, punto):
+    origen = plano["point"]
+    return origen[2] + math.fsum(plano["gradient"][i] * (punto[i] - origen[i]) for i in range(2))
+
+
+def crear_fuente(
+    exterior,
+    *,
+    patios=(),
+    nivel_id,
+    origen=(0, 0),
+    desfase=0,
+    pendiente=0.5,
+    vuelo=0,
+    espesor=0.2,
+    criterio="vertical",
+    nombre="Cubierta",
+    material="Sin definir",
+    modo="automatic",
+):
+    anillos = []
+    lados = []
+    for puntos in [exterior, *patios]:
+        vertices = [{"id": uuid.uuid4().hex, "xy": list(p)} for p in puntos]
+        anillo = {"id": uuid.uuid4().hex, "vertices": vertices}
+        anillos.append(anillo)
+        for inicio, final in D.segmentos(vertices):
+            lados.append(
+                {
+                    "id": uuid.uuid4().hex,
+                    "ring_id": anillo["id"],
+                    "start_vertex_id": inicio["id"],
+                    "end_vertex_id": final["id"],
+                    "role": "eave",
+                    "slope": pendiente,
+                    "start_offset": 0.0,
+                    "overhang": vuelo,
+                }
+            )
+    modelo = {
+        "schema": ESQUEMA,
+        "kind": "roof",
+        "ifc_class": "IfcRoof",
+        "id": uuid.uuid4().hex,
+        "name": nombre,
+        "level_id": nivel_id,
+        "base_offset": desfase,
+        "origin_xy": list(origen),
+        "mode": modo,
+        "outer": anillos[0],
+        "holes": anillos[1:],
+        "edges": lados,
+        "thickness": {"value": espesor, "direction": criterio},
+        "material": material,
+        "layers": [],
+        "support_slab_id": None,
+        "solution": None,
+    }
+    validar_fuente(modelo)
+    return modelo
+
+
+def _numero(valor, nombre, positivo=False):
+    if isinstance(valor, bool) or not isinstance(valor, (int, float)):
+        raise ValueError(nombre + ": se requiere un número")
+    if not math.isfinite(valor) or (positivo and valor <= 0):
+        raise ValueError(nombre + ": medida no finita o no positiva")
+
+
+def lados_ordenados(modelo, anillo):
+    resultado = []
+    for inicio, final in D.segmentos(anillo["vertices"]):
+        encontrados = [
+            lado
+            for lado in modelo["edges"]
+            if lado["ring_id"] == anillo["id"]
+            and lado["start_vertex_id"] == inicio["id"]
+            and lado["end_vertex_id"] == final["id"]
+        ]
+        if len(encontrados) != 1:
+            raise ValueError("Cada tramo requiere exactamente un lado identificado")
+        resultado.append(encontrados[0])
+    return resultado
+
+
+def validar_fuente(modelo):
+    try:
+        huella_entrada(modelo)
+        if modelo["schema"] != ESQUEMA or modelo["kind"] != "roof":
+            raise ValueError("Esquema de cubierta desconocido")
+        if modelo.get("ifc_class", "IfcRoof") != "IfcRoof":
+            raise ValueError("La clase de una cubierta es IfcRoof")
+        if modelo["mode"] not in ("manual", "automatic", "flat"):
+            raise ValueError("Modo de cubierta desconocido")
+        if not all(
+            isinstance(modelo[k], str) and modelo[k].strip()
+            for k in ("id", "name", "level_id", "material")
+        ):
+            raise ValueError("La cubierta requiere identidad, nombre, nivel y material")
+        _numero(modelo["base_offset"], "Desfase")
+        if len(modelo["origin_xy"]) != 2:
+            raise ValueError("Origen XY no válido")
+        for valor in modelo["origin_xy"]:
+            _numero(valor, "Origen")
+        _numero(modelo["thickness"]["value"], "Espesor", positivo=True)
+        if modelo["thickness"]["direction"] not in ("vertical", "normal"):
+            raise ValueError("Criterio de espesor desconocido")
+        identificadores = {modelo["id"]}
+        anillos = [modelo["outer"], *modelo["holes"]]
+        registros = [*anillos, *modelo["edges"], *modelo["layers"]]
+        registros += [vertice for anillo in anillos for vertice in anillo["vertices"]]
+        for registro in registros:
+            identificador = registro["id"]
+            if (
+                not isinstance(identificador, str)
+                or not identificador
+                or identificador in identificadores
+            ):
+                raise ValueError("Identificador de cubierta vacío o repetido")
+            identificadores.add(identificador)
+        puntos = [[vertice["xy"] for vertice in anillo["vertices"]] for anillo in anillos]
+        D.dominio(puntos[0], puntos[1:])
+        asignados = []
+        for anillo in anillos:
+            asignados.extend(lados_ordenados(modelo, anillo))
+        if len(asignados) != len(modelo["edges"]):
+            raise ValueError("Hay lados ajenos a los anillos")
+        for lado in modelo["edges"]:
+            if lado["role"] not in ("eave", "gable", "manual"):
+                raise ValueError("Papel de lado desconocido")
+            _numero(lado["start_offset"], "Arranque")
+            _numero(lado["overhang"], "Vuelo")
+            if lado["overhang"] < 0:
+                raise ValueError("El vuelo no puede ser negativo")
+            if lado["role"] == "eave":
+                _numero(lado["slope"], "Pendiente")
+                if lado["slope"] < 0 or (modelo["mode"] != "flat" and lado["slope"] == 0):
+                    raise ValueError("El alero inclinado requiere pendiente positiva")
+                if modelo["mode"] == "flat" and lado["slope"] != 0:
+                    raise ValueError("La cubierta plana requiere pendiente cero")
+            elif lado["slope"] is not None:
+                raise ValueError("Un piñón o borde manual debe tener slope=null")
+        if modelo["layers"]:
+            for capa in modelo["layers"]:
+                _numero(capa["thickness"], "Espesor de estrato", positivo=True)
+                if not isinstance(capa["material"], str) or not capa["material"].strip():
+                    raise ValueError("Estrato sin material")
+            if (
+                abs(
+                    math.fsum(c["thickness"] for c in modelo["layers"])
+                    - modelo["thickness"]["value"]
+                )
+                > TOLERANCIA
+            ):
+                raise ValueError("Los estratos no suman el espesor de cubierta")
+        dominio_resuelto(modelo)
+    except (KeyError, TypeError, IndexError, OverflowError) as error:
+        raise ValueError("Fuente de cubierta incompleta o mal formada") from error
+    return modelo
+
+
+def _normal(inicio, final):
+    largo = math.dist(inicio, final)
+    return (-(final[1] - inicio[1]) / largo, (final[0] - inicio[0]) / largo)
+
+
+def _desplazar(puntos, lados):
+    rectas = []
+    for (inicio, final), lado in zip(D.segmentos(puntos), lados):
+        normal = _normal(inicio, final)
+        apoyo = tuple(inicio[i] - normal[i] * lado["overhang"] for i in range(2))
+        direccion = tuple((final[i] - inicio[i]) / math.dist(inicio, final) for i in range(2))
+        rectas.append((apoyo, direccion, normal))
+    resultado = []
+    for indice, (actual, direccion, normal) in enumerate(rectas):
+        anterior, rumbo, normal_anterior = rectas[indice - 1]
+        diferencia = tuple(actual[i] - anterior[i] for i in range(2))
+        determinante = rumbo[0] * direccion[1] - rumbo[1] * direccion[0]
+        if abs(determinante) <= 1e-14:
+            if (
+                math.fsum(normal[i] * normal_anterior[i] for i in range(2)) < 0
+                or abs(math.fsum(diferencia[i] * normal[i] for i in range(2))) > TOLERANCIA
+            ):
+                raise ValueError("Lados paralelos con vuelos incompatibles")
+            resultado.append(actual)
+        else:
+            parametro = (diferencia[0] * direccion[1] - diferencia[1] * direccion[0]) / determinante
+            resultado.append(tuple(anterior[i] + parametro * rumbo[i] for i in range(2)))
+    for indice, (inicio, final) in enumerate(D.segmentos(resultado)):
+        if math.fsum((final[i] - inicio[i]) * rectas[indice][1][i] for i in range(2)) <= TOLERANCIA:
+            raise ValueError("El vuelo colapsa o invierte un lado del contorno")
+    return resultado
+
+
+def dominio_resuelto(modelo):
+    anillos = [modelo["outer"], *modelo["holes"]]
+    desplazados = [
+        _desplazar([v["xy"] for v in a["vertices"]], lados_ordenados(modelo, a)) for a in anillos
+    ]
+    return D.dominio(desplazados[0], desplazados[1:])
+
+
+def plano_lado(modelo, anillo, indice):
+    vertices = anillo["vertices"]
+    lado = lados_ordenados(modelo, anillo)[indice]
+    inicio = vertices[indice]["xy"]
+    final = vertices[(indice + 1) % len(vertices)]["xy"]
+    normal = _normal(inicio, final)
+    return {
+        "point": [inicio[i] - normal[i] * lado["overhang"] for i in range(2)]
+        + [lado["start_offset"]],
+        "gradient": [normal[i] * lado["slope"] for i in range(2)],
+    }
+
+
+def _frente(modelo, exterior):
+    lados = lados_ordenados(modelo, modelo["outer"])
+    grupos = [
+        {"punto": punto, "ids": [lado["id"]], "lado": lado} for punto, lado in zip(exterior, lados)
+    ]
+    cambio = True
+    while cambio and len(grupos) > 3:
+        cambio = False
+        for indice, actual in enumerate(grupos):
+            previo = grupos[indice - 1]
+            siguiente = grupos[(indice + 1) % len(grupos)]
+            a, b, c = previo["punto"], actual["punto"], siguiente["punto"]
+            compatibles = all(
+                previo["lado"][k] == actual["lado"][k]
+                for k in ("role", "slope", "start_offset", "overhang")
+            )
+            if compatibles and D.en_tramo(b, a, c):
+                previo["ids"].extend(actual["ids"])
+                grupos.pop(indice)
+                cambio = True
+                break
+    return grupos
+
+
+def _identidad_pano(referencias, anteriores, usados):
+    candidatos = [
+        f["id"]
+        for f in anteriores
+        if set(f["source_edge_ids"]) & set(referencias) and f["id"] not in usados
+    ]
+    identificador = candidatos[0] if len(candidatos) == 1 else uuid.uuid4().hex
+    usados.add(identificador)
+    return identificador
+
+
+def resolver(modelo, *, panos_manuales=None):
+    modelo = deepcopy(modelo)
+    if panos_manuales is not None:
+        modelo["manual_facets"] = deepcopy(panos_manuales)
+    validar_fuente(modelo)
+    exterior, patios = dominio_resuelto(modelo)
+    anteriores = (modelo.get("solution") or {}).get("facets", [])
+    if modelo["mode"] == "manual":
+        if not modelo.get("manual_facets"):
+            raise ValueError("El modo manual requiere sus paños fuente y planos afines")
+        facetas = deepcopy(modelo["manual_facets"])
+        algoritmo = {"name": "Paños manuales validados", "version": "arq.1"}
+    elif modelo["mode"] == "flat":
+        niveles = {lado["start_offset"] for lado in modelo["edges"]}
+        if len(niveles) != 1:
+            raise ValueError("La cubierta plana requiere una única cota de arranque")
+        referencias = [lado["id"] for lado in modelo["edges"] if lado["role"] == "eave"]
+        facetas = [
+            {
+                "id": _identidad_pano(referencias, anteriores, set()),
+                "source_edge_ids": referencias,
+                "outer": exterior,
+                "holes": patios,
+                "plane": {"point": [*exterior[0], next(iter(niveles))], "gradient": [0.0, 0.0]},
+            }
+        ]
+        algoritmo = {"name": "Plano horizontal validado", "version": "arq.1"}
+    else:
+        aleros = [lado for lado in modelo["edges"] if lado["role"] == "eave"]
+        if not aleros or any(lado["role"] == "manual" for lado in modelo["edges"]):
+            raise ValueError("El automático requiere aleros y, opcionalmente, piñones")
+        arranque = aleros[0]["start_offset"]
+        if any(abs(lado["start_offset"] - arranque) > TOLERANCIA for lado in aleros):
+            raise ValueError(
+                "El automático no admite arranques a distinta cota; use paños manuales"
+            )
+        if patios:
+            raise ValueError("El esqueleto reutilizado no resuelve patios: use paños manuales")
+        grupos = _frente(modelo, exterior)
+        etiquetas = [g["ids"][0] for g in grupos]
+        velocidades = {
+            g["ids"][0]: 1 / g["lado"]["slope"] if g["lado"]["role"] == "eave" else 0.0
+            for g in grupos
+        }
+        try:
+            trazas, _frentes = esqueleto([([g["punto"] for g in grupos], etiquetas)], velocidades)
+            encontrados = panos_de_segmentos(trazas, etiquetas, tol=TOLERANCIA)
+        except ErrorEsqueleto as error:
+            raise ValueError("Cubierta automática no resuelta: " + str(error)) from error
+        facetas = []
+        usados = set()
+        for grupo in grupos:
+            if grupo["lado"]["role"] == "gable":
+                continue
+            anillos = encontrados.get(grupo["ids"][0], [])
+            if len(anillos) != 1:
+                raise ValueError("El frente no entrega un paño único cerrado para cada alero")
+            contorno = D.limpiar([p[:2] for p in anillos[0]])
+            if D.area(contorno) < 0:
+                contorno.reverse()
+            indice = next(
+                i
+                for i, l in enumerate(lados_ordenados(modelo, modelo["outer"]))
+                if l["id"] == grupo["ids"][0]
+            )
+            facetas.append(
+                {
+                    "id": _identidad_pano(grupo["ids"], anteriores, usados),
+                    "source_edge_ids": grupo["ids"],
+                    "outer": contorno,
+                    "holes": [],
+                    "plane": plano_lado(modelo, modelo["outer"], indice),
+                }
+            )
+        algoritmo = dict(ALGORITMO)
+    modelo["solution"] = {
+        "algorithm": algoritmo,
+        "input_fingerprint": huella_entrada(modelo),
+        "outer": exterior,
+        "holes": patios,
+        "facets": facetas,
+    }
+    # La solución es JSON desde su salida, también antes de guardarla en XDATA.
+    modelo = json.loads(json.dumps(modelo, ensure_ascii=False, allow_nan=False))
+    validar_solucion(modelo)
+    return modelo
+
+
+def validar_solucion(modelo):
+    validar_fuente(modelo)
+    solucion = modelo.get("solution")
+    if not solucion or solucion["input_fingerprint"] != huella_entrada(modelo):
+        raise ValueError("La solución de cubierta falta o está desactualizada")
+    exterior, patios = dominio_resuelto(modelo)
+    dominio = D.celdas(exterior, patios)
+    perimetro = math.fsum(
+        math.dist(a, b) for anillo in [exterior, *patios] for a, b in D.segmentos(anillo)
+    )
+    error_area = TOLERANCIA * max(perimetro, 1.0)
+    esperado = math.fsum(D.area(p) for p in dominio)
+    dibujado = D.celdas(*D.dominio(solucion["outer"], solucion["holes"]))
+    if abs(math.fsum(D.area(p) for p in dibujado) - esperado) > error_area:
+        raise ValueError("El contorno resuelto no coincide con el vuelo")
+    dentro = math.fsum(
+        abs(D.area(i)) for a in dibujado for b in dominio if (i := D.interseccion(a, b))
+    )
+    if abs(dentro - esperado) > error_area:
+        raise ValueError("La solución dibujada sale del dominio")
+    facetas = solucion["facets"]
+    if not facetas or len({p["id"] for p in facetas}) != len(facetas):
+        raise ValueError("Paños sin identidad única")
+    piezas = []
+    referencias = set()
+    lados = {lado["id"]: lado for lado in modelo["edges"]}
+    for faceta in facetas:
+        plano = faceta["plane"]
+        if len(plano["point"]) != 3 or len(plano["gradient"]) != 2:
+            raise ValueError("Plano afín de cubierta mal formado")
+        for valor in [*plano["point"], *plano["gradient"]]:
+            _numero(valor, "Plano afín")
+        for identificador in faceta["source_edge_ids"]:
+            if identificador not in lados or lados[identificador]["role"] == "gable":
+                raise ValueError("Paño asociado a un lado ausente o a un piñón")
+            referencias.add(identificador)
+            if lados[identificador]["role"] == "eave":
+                anillo = next(
+                    a
+                    for a in [modelo["outer"], *modelo["holes"]]
+                    if a["id"] == lados[identificador]["ring_id"]
+                )
+                indice = next(
+                    i
+                    for i, l in enumerate(lados_ordenados(modelo, anillo))
+                    if l["id"] == identificador
+                )
+                previsto = plano_lado(modelo, anillo, indice)
+                if any(
+                    abs(cota(plano, p) - cota(previsto, p)) > TOLERANCIA
+                    for p in [previsto["point"][:2], *[v["xy"] for v in anillo["vertices"]]]
+                ):
+                    raise ValueError("Plano del paño incompatible con su alero")
+        exterior_pano, patios_pano = D.dominio(faceta["outer"], faceta["holes"])
+        celdas = D.celdas(exterior_pano, patios_pano)
+        superficie = math.fsum(D.area(p) for p in celdas)
+        dentro = math.fsum(
+            abs(D.area(i)) for a in celdas for b in dominio if (i := D.interseccion(a, b))
+        )
+        if abs(superficie - dentro) > error_area:
+            raise ValueError("Un paño sale del dominio de cubierta")
+        for otras in piezas:
+            solape = math.fsum(
+                abs(D.area(i)) for a in celdas for b in otras if (i := D.interseccion(a, b))
+            )
+            if solape > error_area:
+                raise ValueError("Los paños de cubierta se solapan")
+        piezas.append(celdas)
+    if abs(math.fsum(D.area(p) for grupo in piezas for p in grupo) - esperado) > error_area:
+        raise ValueError("Los paños no cubren exactamente el dominio")
+    if any(l["id"] not in referencias for l in modelo["edges"] if l["role"] == "eave"):
+        raise ValueError("Alero sin paño asociado")
+    for indice, faceta in enumerate(facetas):
+        for anterior in facetas[:indice]:
+            for anillo in [faceta["outer"], *faceta["holes"]]:
+                for otro in [anterior["outer"], *anterior["holes"]]:
+                    for punto in [*anillo, *otro]:
+                        if any(D.en_tramo(punto, a, b) for a, b in D.segmentos(anillo)) and any(
+                            D.en_tramo(punto, a, b) for a, b in D.segmentos(otro)
+                        ):
+                            if (
+                                abs(cota(faceta["plane"], punto) - cota(anterior["plane"], punto))
+                                > TOLERANCIA
+                            ):
+                                raise ValueError("Paños contiguos que no coinciden en cota")
+    return modelo
+
+
+def medir(modelo):
+    validar_solucion(modelo)
+    area_real = []
+    integral = []
+    material = []
+    for faceta in modelo["solution"]["facets"]:
+        plano = faceta["plane"]
+        factor = math.sqrt(1 + math.fsum(v * v for v in plano["gradient"]))
+        for pieza in D.celdas(faceta["outer"], faceta["holes"]):
+            superficie = D.area(pieza)
+            area_real.append(superficie * factor)
+            integral.append(superficie * cota(plano, D.centroide(pieza)))
+            espesor_vertical = modelo["thickness"]["value"]
+            if modelo["thickness"]["direction"] == "normal":
+                espesor_vertical *= factor
+            material.append(superficie * espesor_vertical)
+    exterior = [v["xy"] for v in modelo["outer"]["vertices"]]
+    patios = [[v["xy"] for v in a["vertices"]] for a in modelo["holes"]]
+    return {
+        "area_soporte": D.area(exterior) + math.fsum(D.area(p) for p in patios),
+        "area_planta": D.area(modelo["solution"]["outer"])
+        + math.fsum(D.area(p) for p in modelo["solution"]["holes"]),
+        "area_faldones": math.fsum(area_real),
+        "volumen_bajo_cota_cero_local": math.fsum(integral),
+        "volumen_material": math.fsum(material),
+    }
+
+
+def plano_inferior(modelo, faceta):
+    plano = deepcopy(faceta["plane"])
+    descenso = modelo["thickness"]["value"]
+    if modelo["thickness"]["direction"] == "normal":
+        descenso *= math.sqrt(1 + math.fsum(v * v for v in plano["gradient"]))
+    plano["point"][2] -= descenso
+    return plano
+
+
+def celdas_cubierta(modelo, elevacion=0.0):
+    validar_solucion(modelo)
+    resultado = []
+    origen = modelo["origin_xy"]
+    base = elevacion + modelo["base_offset"]
+    for faceta in modelo["solution"]["facets"]:
+        superior = deepcopy(faceta["plane"])
+        inferior = plano_inferior(modelo, faceta)
+        for plano in (superior, inferior):
+            plano["point"] = [
+                plano["point"][0] + origen[0],
+                plano["point"][1] + origen[1],
+                plano["point"][2] + base,
+            ]
+        for pieza in D.celdas(faceta["outer"], faceta["holes"]):
+            poligono = [(p[0] + origen[0], p[1] + origen[1]) for p in pieza]
+            resultado.append((poligono, inferior, superior))
+    return resultado
+
+
+def solido(modelo, elevacion=0.0):
+    from .geom.solido_afin import frontera
+
+    return frontera(celdas_cubierta(modelo, elevacion))

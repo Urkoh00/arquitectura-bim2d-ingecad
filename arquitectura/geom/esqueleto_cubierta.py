@@ -1,0 +1,484 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Pesi (pesi3d.de)
+# Adaptación (C) 2026 colaboradores de Arquitectura para IngeCAD.
+# Resumen: frente recto ponderado reutilizado de «Tejados y tejas», sin desplazar vértices.
+# Procedencia: PESI3D/ingetrazo-roof-tiles, roof_tile_tool.py, árbol
+# 324fd60ff00039b8069479dd5154e923fa63fb21, blob 8eba7e28983b8bd61f62bfbad0e596b4ffc65bd6.
+# Se conserva GPL-3.0-or-later. El código adaptado son el frente y el recorrido
+# de trazas; no se copian la interfaz, el generador de tejas ni las reparaciones.
+# Los identificadores internos de eventos no se guardan como identidad BIM.
+import math
+
+
+class ErrorEsqueleto(Exception):
+    """Estado interno del frente ponderado."""
+
+
+class _Vertice:
+    __slots__ = (
+        "activo",
+        "anterior",
+        "frente",
+        "lado_derecho",
+        "lado_izquierdo",
+        "punto_inicial",
+        "siguiente",
+        "tiempo_inicial",
+        "velocidad",
+    )
+
+    def __init__(self, p0, t0, eL, eR):
+        self.punto_inicial = p0
+        self.tiempo_inicial = t0
+        self.lado_izquierdo = eL
+        self.lado_derecho = eR
+        self.velocidad = (0.0, 0.0)
+        self.anterior = self.siguiente = None
+        self.frente = None
+        self.activo = True
+
+    def posicion(self, t):
+        dt = t - self.tiempo_inicial
+        return (
+            self.punto_inicial[0] + self.velocidad[0] * dt,
+            self.punto_inicial[1] + self.velocidad[1] * dt,
+        )
+
+
+def _extension(puntos):
+    xs = [p[0] for p in puntos]
+    ys = [p[1] for p in puntos]
+    return max(max(xs) - min(xs), max(ys) - min(ys))
+
+
+def _area(puntos):
+    s = 0.0
+    n = len(puntos)
+    for i in range(n):
+        x0, y0 = puntos[i]
+        x1, y1 = puntos[(i + 1) % n]
+        s += x0 * y1 - x1 * y0
+    return 0.5 * s
+
+
+class _Recta:
+    """Estado interno del frente ponderado."""
+
+    __slots__ = ("constante", "direccion", "normal", "rapidez", "tiempo_inicial")
+
+    def __init__(self, a, b, s, t0):
+        dx, dy = (b[0] - a[0], b[1] - a[1])
+        largo = math.hypot(dx, dy)
+        self.direccion = (dx / largo, dy / largo)
+        self.normal = (-self.direccion[1], self.direccion[0])
+        self.constante = self.normal[0] * a[0] + self.normal[1] * a[1]
+        self.rapidez = s
+        self.tiempo_inicial = t0
+
+    def desfase(self, t):
+        return self.constante + self.rapidez * (t - self.tiempo_inicial)
+
+
+def _velocidad(recta_izquierda, recta_derecha):
+    """Velocidad de la intersección de dos frentes móviles."""
+    a, b = recta_izquierda.normal
+    c, d = recta_derecha.normal
+    determinante = a * d - b * c
+    if abs(determinante) < 1e-09:
+        if a * c + b * d > 0:
+            s = 0.5 * (recta_izquierda.rapidez + recta_derecha.rapidez)
+            return (recta_izquierda.normal[0] * s, recta_izquierda.normal[1] * s)
+        return (0.0, 0.0)
+    velocidad_izquierda, velocidad_derecha = (recta_izquierda.rapidez, recta_derecha.rapidez)
+    return (
+        (velocidad_izquierda * d - b * velocidad_derecha) / determinante,
+        (a * velocidad_derecha - c * velocidad_izquierda) / determinante,
+    )
+
+
+def esqueleto(poligonos, velocidades, tiempo_inicial=0.0, tiempo_final=None, margen_evento=1e-09):
+    """Contrae el frente ponderado; no modifica los puntos para separar empates."""
+    return _esqueleto(poligonos, velocidades, tiempo_inicial, tiempo_final, margen_evento)
+
+
+def _esqueleto(
+    poligonos, velocidades, tiempo_inicial=0.0, tiempo_final=None, margen_evento=1e-09, intento=0
+):
+    """Eventos de colapso y separación sobre anillos independientes, sin patios."""
+    rectas = {}
+    segmentos = []
+    frentes = []
+    for puntos, etiquetas in poligonos:
+        puntos = [tuple(map(float, p)) for p in puntos]
+        n = len(puntos)
+        if n < 3:
+            continue
+        if _area(puntos) < 0:
+            raise ErrorEsqueleto(
+                "El esqueleto automático no admite todavía patios: requiere anillos antihorarios independientes"
+            )
+        for i in range(n):
+            etiqueta = etiquetas[i]
+            recta = _Recta(
+                puntos[i], puntos[(i + 1) % n], float(velocidades[etiqueta]), tiempo_inicial
+            )
+            clave = (etiqueta, i, id(puntos))
+            rectas[clave] = recta
+            a, b = (puntos[i], puntos[(i + 1) % n])
+            segmentos.append(
+                ((a[0], a[1], tiempo_inicial), (b[0], b[1], tiempo_inicial), {etiqueta})
+            )
+        vertices = []
+        for i in range(n):
+            eL = (etiquetas[i - 1], (i - 1) % n, id(puntos))
+            eR = (etiquetas[i], i, id(puntos))
+            vertices.append(_Vertice(puntos[i], tiempo_inicial, eL, eR))
+        frente = {"vertices": vertices}
+        for i, v in enumerate(vertices):
+            v.anterior = vertices[i - 1]
+            v.siguiente = vertices[(i + 1) % n]
+            v.frente = frente
+            v.velocidad = _velocidad(rectas[v.lado_izquierdo], rectas[v.lado_derecho])
+        frentes.append(frente)
+
+    def etiqueta(e):
+        return e[0]
+
+    def traza(v, p, t):
+        a = (v.punto_inicial[0], v.punto_inicial[1], v.tiempo_inicial)
+        b = (p[0], p[1], t)
+        if math.dist(a, b) > 1e-09:
+            segmentos.append((a, b, {etiqueta(v.lado_izquierdo), etiqueta(v.lado_derecho)}))
+
+    def miembros(frente):
+        resultado = []
+        inicio = frente["inicio"]
+        v = inicio
+        while True:
+            resultado.append(v)
+            v = v.siguiente
+            if v is inicio or len(resultado) > 100000:
+                break
+        return resultado
+
+    for frente in frentes:
+        frente["inicio"] = frente["vertices"][0]
+
+    def degenerado(frente, t):
+        cadena = miembros(frente)
+        puntos = [m.posicion(t) for m in cadena]
+        if len(cadena) < 3:
+            return True
+        return abs(_area(puntos)) < 1e-10 * max(1.0, _extension(puntos) ** 2)
+
+    def finalizar(frente, t):
+        """Operación del frente ponderado adaptado."""
+        cadena = miembros(frente)
+        puntos = [m.posicion(t) for m in cadena]
+        for m, p in zip(cadena, puntos):
+            traza(m, p, t)
+        for i, m in enumerate(cadena):
+            a, b = (puntos[i], puntos[(i + 1) % len(cadena)])
+            if math.dist(a, b) > 1e-09:
+                segmentos.append(
+                    (
+                        (a[0], a[1], t),
+                        (b[0], b[1], t),
+                        {
+                            etiqueta(m.lado_derecho),
+                            etiqueta(cadena[(i + 1) % len(cadena)].lado_izquierdo),
+                        },
+                    )
+                )
+
+    def entrante(v):
+        d1 = rectas[v.lado_izquierdo].direccion
+        d2 = rectas[v.lado_derecho].direccion
+        return d1[0] * d2[1] - d1[1] * d2[0] < -1e-12
+
+    ahora = tiempo_inicial
+    activos = [l for l in frentes]
+    iteraciones = 0
+    while activos:
+        iteraciones += 1
+        if iteraciones > 20000:
+            raise ErrorEsqueleto("El esqueleto no converge para este contorno")
+        evento = None
+        for frente in activos:
+            cadena = miembros(frente)
+            for primero in cadena:
+                segundo = primero.siguiente
+                recta = rectas[primero.lado_derecho]
+                pa = (
+                    primero.punto_inicial[0] - primero.velocidad[0] * primero.tiempo_inicial,
+                    primero.punto_inicial[1] - primero.velocidad[1] * primero.tiempo_inicial,
+                )
+                pb = (
+                    segundo.punto_inicial[0] - segundo.velocidad[0] * segundo.tiempo_inicial,
+                    segundo.punto_inicial[1] - segundo.velocidad[1] * segundo.tiempo_inicial,
+                )
+                c = (pb[0] - pa[0]) * recta.direccion[0] + (pb[1] - pa[1]) * recta.direccion[1]
+                k = (segundo.velocidad[0] - primero.velocidad[0]) * recta.direccion[0] + (
+                    segundo.velocidad[1] - primero.velocidad[1]
+                ) * recta.direccion[1]
+                if k < -1e-12:
+                    t = -c / k
+                    if t >= ahora - 1e-07:
+                        t = max(t, ahora)
+                        if (
+                            evento is None
+                            or t < evento[0] - margen_evento
+                            or (abs(t - evento[0]) <= margen_evento and evento[1] == 1)
+                        ):
+                            evento = (t, 0, (primero, segundo))
+            for vertice in cadena:
+                if not entrante(vertice):
+                    continue
+                for extremo_inicial in cadena:
+                    extremo_final = extremo_inicial.siguiente
+                    if extremo_inicial is vertice or extremo_final is vertice:
+                        continue
+                    recta = rectas[extremo_inicial.lado_derecho]
+                    q = (
+                        vertice.punto_inicial[0] - vertice.velocidad[0] * vertice.tiempo_inicial,
+                        vertice.punto_inicial[1] - vertice.velocidad[1] * vertice.tiempo_inicial,
+                    )
+                    den = (
+                        recta.normal[0] * vertice.velocidad[0]
+                        + recta.normal[1] * vertice.velocidad[1]
+                        - recta.rapidez
+                    )
+                    if den > -1e-12:
+                        continue
+                    num = (
+                        recta.constante
+                        - recta.rapidez * recta.tiempo_inicial
+                        - (recta.normal[0] * q[0] + recta.normal[1] * q[1])
+                    )
+                    t = num / den
+                    if t < ahora - 1e-07:
+                        continue
+                    t = max(t, ahora)
+                    if evento is not None and t > evento[0] + margen_evento:
+                        continue
+                    punto_evento = vertice.posicion(t)
+                    xa, ya = extremo_inicial.posicion(t)
+                    xb, yb = extremo_final.posicion(t)
+                    u = (punto_evento[0] - xa) * recta.direccion[0] + (
+                        punto_evento[1] - ya
+                    ) * recta.direccion[1]
+                    ub = (xb - xa) * recta.direccion[0] + (yb - ya) * recta.direccion[1]
+                    tol = 1e-07
+                    if ub < tol or u < tol or u > ub - tol:
+                        continue
+                    if evento is None or t < evento[0] - margen_evento:
+                        evento = (t, 1, (vertice, extremo_inicial, extremo_final))
+        if evento is None:
+            break
+        t, tipo, datos = evento
+        if tiempo_final is not None and t > tiempo_final + margen_evento:
+            break
+        ahora = t
+        if tipo == 0:
+            primero, segundo = datos
+            frente = primero.frente
+            punto_evento = primero.posicion(t)
+            punto_segundo = segundo.posicion(t)
+            punto_evento = (
+                (punto_evento[0] + punto_segundo[0]) / 2,
+                (punto_evento[1] + punto_segundo[1]) / 2,
+            )
+            traza(primero, punto_evento, t)
+            traza(segundo, punto_evento, t)
+            primero.activo = segundo.activo = False
+            if primero.anterior is segundo.siguiente:
+                tercero = primero.anterior
+                traza(tercero, punto_evento, t)
+                tercero.activo = False
+                activos.remove(frente)
+                continue
+            nuevo = _Vertice(punto_evento, t, primero.lado_izquierdo, segundo.lado_derecho)
+            nuevo.anterior, nuevo.siguiente = (primero.anterior, segundo.siguiente)
+            primero.anterior.siguiente = nuevo
+            segundo.siguiente.anterior = nuevo
+            nuevo.frente = frente
+            nuevo.velocidad = _velocidad(rectas[nuevo.lado_izquierdo], rectas[nuevo.lado_derecho])
+            frente["inicio"] = nuevo
+            cadena = miembros(frente)
+            if len(cadena) >= 3 and degenerado(frente, t):
+                finalizar(frente, t)
+                activos.remove(frente)
+            elif len(cadena) == 2:
+                o = nuevo.siguiente
+                po = o.posicion(t)
+                traza(o, po, t)
+                if math.dist(punto_evento, po) > 1e-09:
+                    segmentos.append(
+                        (
+                            (punto_evento[0], punto_evento[1], t),
+                            (po[0], po[1], t),
+                            {etiqueta(nuevo.lado_izquierdo), etiqueta(nuevo.lado_derecho)},
+                        )
+                    )
+                activos.remove(frente)
+        else:
+            vertice, extremo_inicial, extremo_final = datos
+            frente = vertice.frente
+            punto_evento = vertice.posicion(t)
+            traza(vertice, punto_evento, t)
+            vertice.activo = False
+            nuevo_izquierdo = _Vertice(
+                punto_evento, t, vertice.lado_izquierdo, extremo_inicial.lado_derecho
+            )
+            nuevo_derecho = _Vertice(
+                punto_evento, t, extremo_inicial.lado_derecho, vertice.lado_derecho
+            )
+            nuevo_izquierdo.anterior, nuevo_izquierdo.siguiente = (vertice.anterior, extremo_final)
+            vertice.anterior.siguiente = nuevo_izquierdo
+            extremo_final.anterior = nuevo_izquierdo
+            nuevo_derecho.anterior, nuevo_derecho.siguiente = (extremo_inicial, vertice.siguiente)
+            extremo_inicial.siguiente = nuevo_derecho
+            vertice.siguiente.anterior = nuevo_derecho
+            activos.remove(frente)
+            for nuevo in (nuevo_izquierdo, nuevo_derecho):
+                nuevo.velocidad = _velocidad(
+                    rectas[nuevo.lado_izquierdo], rectas[nuevo.lado_derecho]
+                )
+                nuevo_frente = {"inicio": nuevo}
+                cadena = miembros(nuevo_frente)
+                for m in cadena:
+                    m.frente = nuevo_frente
+                if len(cadena) >= 3 and degenerado(nuevo_frente, t):
+                    finalizar(nuevo_frente, t)
+                elif len(cadena) >= 3:
+                    activos.append(nuevo_frente)
+                elif len(cadena) == 2:
+                    o = nuevo.siguiente
+                    po = o.posicion(t)
+                    traza(o, po, t)
+                    if math.dist(punto_evento, po) > 1e-09:
+                        segmentos.append(
+                            (
+                                (punto_evento[0], punto_evento[1], t),
+                                (po[0], po[1], t),
+                                {etiqueta(nuevo.lado_izquierdo), etiqueta(nuevo.lado_derecho)},
+                            )
+                        )
+    frentes_finales = []
+    if activos and tiempo_final is not None:
+        for frente in activos:
+            cadena = miembros(frente)
+            puntos, etiquetas = ([], [])
+            for m in cadena:
+                p = m.posicion(tiempo_final)
+                traza(m, p, tiempo_final)
+                puntos.append(p)
+            for m in cadena:
+                etiquetas.append(etiqueta(m.lado_derecho))
+            for i, m in enumerate(cadena):
+                a = puntos[i]
+                b = puntos[(i + 1) % len(cadena)]
+                if math.dist(a, b) > 1e-09:
+                    segmentos.append(
+                        (
+                            (a[0], a[1], tiempo_final),
+                            (b[0], b[1], tiempo_final),
+                            {etiqueta(m.lado_derecho)},
+                        )
+                    )
+            cp, cl = ([], [])
+            for i in range(len(puntos)):
+                if math.dist(puntos[i], puntos[(i + 1) % len(puntos)]) > 1e-07:
+                    cp.append(puntos[i])
+                    cl.append(etiquetas[i])
+            if len(cp) >= 3 and _area(cp) > 1e-09:
+                frentes_finales.append((cp, cl))
+    elif activos:
+        for frente in activos:
+            if degenerado(frente, ahora):
+                finalizar(frente, ahora)
+            else:
+                raise ErrorEsqueleto("El frente no se cierra: dominio automático no resuelto")
+    return (segmentos, frentes_finales)
+
+
+def _soldar(segmentos, tol):
+    """Une puntos por distancia y combina las etiquetas incidentes."""
+    representantes = []
+    celdas = {}
+
+    def representante(p):
+        k = (int(math.floor(p[0] / tol)), int(math.floor(p[1] / tol)), int(math.floor(p[2] / tol)))
+        for dx in (-1, 0, 1):
+            for dy in (-1, 0, 1):
+                for dz in (-1, 0, 1):
+                    for j in celdas.get((k[0] + dx, k[1] + dy, k[2] + dz), ()):
+                        if math.dist(representantes[j], p) <= tol:
+                            return j
+        representantes.append(p)
+        celdas.setdefault(k, []).append(len(representantes) - 1)
+        return len(representantes) - 1
+
+    resultado = []
+    vistos = {}
+    for a, b, f in segmentos:
+        ia, ib = (representante(a), representante(b))
+        if ia == ib:
+            continue
+        clave = (min(ia, ib), max(ia, ib))
+        if clave in vistos:
+            vistos[clave][2].update(f)
+            continue
+        item = (representantes[ia], representantes[ib], set(f))
+        vistos[clave] = item
+        resultado.append(item)
+    return resultado
+
+
+def panos_de_segmentos(segmentos, etiquetas, tol=0.0001):
+    """Recorre las trazas cerradas de cada lado del contorno."""
+    segmentos = _soldar(segmentos, tol)
+    resultado = {}
+    for f in etiquetas:
+        propios = [s for s in segmentos if f in s[2]]
+        if not propios:
+            continue
+        restantes = list(propios)
+        while restantes:
+            anillo, usados = _recorrer(restantes)
+            if not usados:
+                break
+            if anillo and len(anillo) >= 3:
+                resultado.setdefault(f, []).append(anillo)
+            restantes = [s for i, s in enumerate(restantes) if i not in usados]
+    return resultado
+
+
+def _recorrer(segmentos):
+
+    def clave(p):
+        return (p[0], p[1], p[2])
+
+    adyacencias = {}
+    for i, (a, b, _f) in enumerate(segmentos):
+        adyacencias.setdefault(clave(a), []).append((i, b, a))
+        adyacencias.setdefault(clave(b), []).append((i, a, b))
+    usados = set()
+    a0, b0, _ = segmentos[0]
+    anillo = [a0]
+    usados.add(0)
+    actual = b0
+    for _ in range(len(segmentos) + 2):
+        if clave(actual) == clave(a0):
+            return (anillo, usados)
+        anillo.append(actual)
+        siguiente = None
+        for i, otro, _me in adyacencias.get(clave(actual), []):
+            if i not in usados:
+                siguiente = (i, otro)
+                break
+        if siguiente is None:
+            return (None, usados)
+        usados.add(siguiente[0])
+        actual = siguiente[1]
+    return (None, usados)

@@ -1,5 +1,45 @@
 # Guía del código del plugin Arquitectura
 
+### R30: solución única de cubierta y procedencia del frente
+
+`geom/esqueleto_cubierta.py` adapta el frente ponderado y el recorrido de trazas
+de «Tejados y tejas», de Pesi: `PESI3D/ingetrazo-roof-tiles`, `roof_tile_tool.py`
+v1.3, árbol `324fd60ff00039b8069479dd5154e923fa63fb21`, blob
+`8eba7e28983b8bd61f62bfbad0e596b4ffc65bd6`. Se conserva el copyright
+**(C) 2026 Pesi (pesi3d.de)** y **GPL-3.0-or-later**, incluido «o posterior».
+Se leyó el frente completo; no se copian la interfaz, las tejas ni sus utilidades.
+ArchXQ confirma la procedencia, pero esta adaptación parte directamente del origen.
+
+El original perturba los vértices para separar eventos simultáneos. Se elimina
+esa perturbación: las pruebas B0 exigen el dominio y sus cotas reales. El frente
+sin perturbación resuelve los casos 01, 02, 03, 05 y 07. Los anillos interiores
+horarios se rechazan en el original: no se confunde admitir varios polígonos
+independientes con resolver patios. El 04 automático se rechaza con motivo;
+el patio manual permanece abierto. El 06 automático y el 08-T/2 se rechazan.
+En 08-2T se unen los tramos colineales solo dentro del frente; la fuente conserva
+sus dos lados e identificadores, que el paño referencia juntos.
+
+`cubiertas.py` conserva la fuente `arq.cubierta/v1`, calcula su huella canónica
+SHA-256 y valida cobertura, solapes, incidencias y planos antes de aceptar una
+solución. Los paños conservan UUID por referencias de lado que sobreviven,+nunca por posición o coordenadas. La identidad de una arista de trabajo no se
+guarda como identidad BIM. La solución alimenta planta, sólidos y mediciones.
+
+Se añaden al esquema dos propiedades opcionales: `ifc_class=IfcRoof` y
+`manual_facets`, los paños prescritos del modo manual. Estos últimos pertenecen
+a la fuente, por lo que editar un plano invalida la huella; `solution` sigue
+siendo resultado. No se abre otro almacén ni se excluyen parámetros manuales
+de la invalidación. El paso a manual debe pedirse expresamente.
+
+`geom/dominio_cubierta.py` valida contornos y los recorta sin repararlos.
+`geom/solido_afin.py` deriva una frontera cerrada de celdas entre planos afines:
+resta tapas interiores, separa intervalos laterales y nodifica sus encuentros
+por distancia. Soporta espesor vertical o normal, sin confundir el volumen de
+material con la integral de altura bajo el plano. Las pruebas comprueban ambas
+medidas, la estanqueidad y coordenadas alejadas. Estos módulos no importan los
+anfitriones ni añaden dependencias; Shapely y jsonschema solo son oráculos B0.
+Las mejoras del núcleo se prepararán para revisión de sus autores en un paquete
+aparte; esta entrega no autoriza enviarlas ni mantener una derivación sin avisar.
+
 ### R29-E: recubrimiento hacia el interior
 
 La capa `ARQ-AISLAMIENTOS` se crea únicamente si el resultado contiene una
