@@ -111,6 +111,40 @@ def _read_layers(table):
     return rows
 
 
+def _ocultar_identificacion_bim(formulario, controles):
+    from .perfiles import BIM, incluye, perfil_activo
+
+    if not incluye(perfil_activo(), BIM):
+        # Los controles conservan su valor y siguen participando en la lectura de la ficha.
+        for control in controles:
+            control.hide()
+            etiqueta = formulario.labelForField(control)
+            if etiqueta is not None:
+                etiqueta.hide()
+
+
+def _nivel_carpinteria(ctx, registro):
+    from .architectural import metadata
+    from .compat import document_of
+    from .level_layers import opening_level
+    from .levels import load
+
+    documento = document_of(ctx)
+    if documento is None:
+        return registro.get('level') or 'Planta baja'
+    muro_id = registro.get('wall_id')
+    if muro_id:
+        muros = [datos for entidad in documento.doc.modelspace()
+                 if (datos := metadata(entidad) or {}).get('kind') == 'wall'
+                 and datos.get('id') == muro_id]
+        if len(muros) == 1:
+            return opening_level(documento.doc, registro, muros[0])['name']
+        return 'Nivel pendiente: revise el muro asociado'
+    catalogo = load(documento)
+    return next(nivel['name'] for nivel in catalogo['levels']
+                if nivel['id'] == catalogo['active'])
+
+
 def wall_form(ctx, record=None, types=None):
     """(dialog, read) of the wall sheet. The «Tipo de muro» list holds the
     drawing's catalogue: a type sets the thickness, the material and the
@@ -209,8 +243,10 @@ def wall_form(ctx, record=None, types=None):
     level.setReadOnly(bool(catalog['levels']))
     frm2.addRow('Nombre:',name)
     frm2.addRow('Material principal:',material);frm2.addRow('Nivel:',level)
-    frm2.addRow('Clase IFC:',QLineEdit('IfcWall'))
-    frm2.itemAt(frm2.count()-1).widget().setReadOnly(True)
+    clase_ifc = QLineEdit('IfcWall')
+    clase_ifc.setReadOnly(True)
+    frm2.addRow('Clase IFC:', clase_ifc)
+    _ocultar_identificacion_bim(frm2, (name, material, clase_ifc))
     layout.addWidget(group2);layout.addWidget(buttons)
     by_name={t['name']:t for t in types}
 
@@ -688,7 +724,7 @@ def column_form(ctx, record=None, anchor=None):
     shape.currentIndexChanged.connect(update);update()
     tipo_recubrimiento.currentIndexChanged.connect(update)
     modo_aislamiento.currentIndexChanged.connect(update)
-    from .perfiles import TERMICO, BIM, incluye, perfil_activo
+    from .perfiles import TERMICO, incluye, perfil_activo
     if not incluye(perfil_activo(), TERMICO):
         for control in (modo_aislamiento, espesor_aislamiento, material_aislamiento, estado_aislamiento):
             control.hide()
@@ -715,9 +751,7 @@ def column_form(ctx, record=None, anchor=None):
         props.addRow(k,v)
     cls=QLineEdit('IfcColumn');cls.setReadOnly(True)
     props.addRow('Clase IFC:',cls)
-    if not incluye(perfil_activo(), BIM):
-        cls.hide()
-        props.labelForField(cls).hide()
+    _ocultar_identificacion_bim(props, (name, material, cls))
     link=d.get('grid_link')or{}
     props.addRow('Ubicación en rejilla:',QLabel(link.get('mark')or'Sin vínculo'))
     if link:
@@ -1205,6 +1239,11 @@ def carpentry_form(ctx, record, *, editing=False):
     ifc.setReadOnly(True)
     for label, w in (("Nombre:", name), ("Tipo:", type_name), ("Material:", material), ("Clase IFC:", ifc)):
         g.addRow(label, w)
+    nivel = QLineEdit(_nivel_carpinteria(ctx, record))
+    # El nivel procede del muro y de la cota del hueco; mostrarlo no crea otro dato editable.
+    nivel.setReadOnly(True)
+    g.addRow('Nivel:', nivel)
+    _ocultar_identificacion_bim(g, (name, material, ifc))
     left.addWidget(ident)
     right = QVBoxLayout()
     status = QLabel("")
