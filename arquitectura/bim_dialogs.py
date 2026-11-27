@@ -464,8 +464,12 @@ def wall_types_form(ctx, types):
             return
         tipo={'wall_category':wall_category.currentData() or 'fachada','layers':layers,
               'orden_capas':orden_capas.currentData()}
+        from .compat import document_of
+        from . import parameters_arq as _pa
+        doc=document_of(ctx)
+        zona=_pa.zona_cte(doc) if doc is not None else ''
         try:
-            he_label.setText(_hg.resumen_tipo(_hg.comprobar_tipo(tipo,bib)))
+            he_label.setText(_hg.resumen_tipo(_hg.comprobar_tipo(tipo,bib,zona=zona)))
         except (ValueError,KeyError) as exc:
             he_label.setText(f'DB-HE 1: {exc}')
 

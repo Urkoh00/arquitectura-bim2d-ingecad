@@ -73,6 +73,7 @@ DEFAULTS = {
     #     cruzado; grosores en mm de lo cortado, de la línea de tierra y de lo
     #     visto (los niveles van siempre a 0,13).
     'general': {'escala': 50, 'precision_medidas': 'cm', 'usar_usos': False, 'cota_minima': 0.05, 'norte': 0.0,
+                'zona_cte': '',
                 'materiales_constructivos': {},
                 'armarios_superficie_util': 'computan',
                 'vista_relleno': 'color', 'vista_color': 9,
@@ -199,6 +200,9 @@ def validate_defaults(values):
     nt = g.get('norte', 0.0)
     if isinstance(nt, bool) or not isinstance(nt, (int, float)) or not math.isfinite(nt):
         raise ValueError('general.norte: ángulo en grados')
+    from .higrotermia import ZONAS
+    if g.get('zona_cte', '') not in ('',) + tuple(ZONAS):
+        raise ValueError('general.zona_cte: vacío (sin fijar) o alfa, A, B, C, D o E')
     if g.get('armarios_superficie_util', 'computan') not in ('descuentan', 'computan'):
         raise ValueError('general.armarios_superficie_util: «descuentan» o «computan»')
     from .vistas_arq import RELLENOS, GAMA, GROSORES
@@ -400,6 +404,37 @@ def guardar_parametros(ctx, valores):
     else:
         ctx.execute(cambio)
         ctx.echo('PARAMETROSARQ: parámetros iniciales guardados en este DXF.')
+
+
+def zona_cte(document):
+    """Zona climática CTE guardada en este dibujo ('' si no se ha fijado).
+
+    Viaja con el DXF, como el norte: así la comprobación higrotérmica no depende
+    de una variable de proceso que se pierde al cerrar, ni inventa la zona C.
+    """
+    return load_defaults(document)['general'].get('zona_cte', '')
+
+
+def _normaliza_zona(zona):
+    z = str(zona).strip()
+    if z.lower() == 'alfa':
+        return 'alfa'
+    z = z.upper()
+    from .higrotermia import ZONAS
+    if z in ZONAS:
+        return z
+    raise ValueError('zona no válida: use alfa, A, B, C, D o E')
+
+
+def guardar_zona(ctx, zona):
+    """Fija la zona climática CTE **en el dibujo** (viaja con el DXF), con un
+    Deshacer. Devuelve la zona canónica guardada."""
+    from .compat import require_document
+    z = _normaliza_zona(zona)
+    valores = load_defaults(require_document(ctx))
+    valores['general']['zona_cte'] = z
+    ctx.execute(SetArchitecturalDefaults(valores))
+    return z
 
 
 def nuevo_tipo(tipos, original=None):

@@ -182,7 +182,13 @@ def comprobar_tipo(tipo: dict, bib: dict, zona=None) -> dict:
         unicos = list(dict.fromkeys(faltan))
         return {"ok": False, "motivo": "faltan en la biblioteca térmica: " + ", ".join(unicos)}
     capas = [(m, float(e)) for e, m in capas_raw]
-    res = comprobar(bib, capas, elemento=elemento, zona=zona or zona_proyecto())
+    # zona is None -> compatibilidad: variable de proceso. zona '' -> no fijada
+    # en el dibujo: NO se inventa C, se avisa (la zona debe viajar con el DXF).
+    z = zona_proyecto() if zona is None else zona
+    if not z:
+        return {"ok": False, "motivo": "zona climática no fijada en el dibujo; "
+                "fíjela con PARAMETROSARQ o «BIBLIOTECAHE zona»"}
+    res = comprobar(bib, capas, elemento=elemento, zona=z)
     res["ok"] = True
     res["orden_fiable"] = tipo.get("orden_capas") == "exterior-interior"
     return res

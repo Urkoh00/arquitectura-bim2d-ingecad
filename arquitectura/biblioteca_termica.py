@@ -344,16 +344,35 @@ def biblioteca_he(ctx, *args):
             return bib
         if orden == "zona":
             from . import higrotermia as _hg
+            from . import parameters_arq as _pa
+            try:
+                from .compat import require_document
+                doc = require_document(ctx)
+            except Exception:
+                doc = None
             if resto:
                 try:
-                    _hg.set_zona_proyecto(resto)
+                    z = _pa._normaliza_zona(resto)
                 except ValueError:
                     ctx.echo("BIBLIOTECAHE: zona no válida. Use alfa, A, B, C, D o E.")
-                    return _hg.zona_proyecto()
-            ctx.echo(f"BIBLIOTECAHE: zona climática de invierno del proyecto = "
-                     f"{_hg.zona_proyecto()}"
-                     + ("." if resto else " (cámbiela con «BIBLIOTECAHE zona D»)."))
-            return _hg.zona_proyecto()
+                    return _pa.zona_cte(doc) if doc is not None else _hg.zona_proyecto()
+                _hg.set_zona_proyecto(z)              # sesión (compatibilidad)
+                if doc is not None:
+                    _pa.guardar_zona(ctx, z)          # DXF, con Deshacer: viaja con el dibujo
+                    ctx.echo(f"BIBLIOTECAHE: zona climática de invierno = {z}, guardada en el dibujo.")
+                else:
+                    ctx.echo(f"BIBLIOTECAHE: zona climática de invierno = {z} "
+                             "(sin dibujo activo: solo en esta sesión).")
+                return z
+            # sin resto: consultar la del dibujo
+            z = _pa.zona_cte(doc) if doc is not None else _hg.zona_proyecto()
+            if z:
+                ctx.echo(f"BIBLIOTECAHE: zona climática de invierno del dibujo = {z} "
+                         "(cámbiela con «BIBLIOTECAHE zona D»).")
+            else:
+                ctx.echo("BIBLIOTECAHE: la zona climática no está fijada en este dibujo. "
+                         "Fíjela con «BIBLIOTECAHE zona C» (se guarda en el DXF).")
+            return z
         bib = cargar()
         if bib is None:
             ctx.echo("BIBLIOTECAHE: no hay biblioteca térmica. Use «BIBLIOTECAHE importar» con el "

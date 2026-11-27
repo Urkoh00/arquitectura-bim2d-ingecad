@@ -2,6 +2,14 @@
 
 Fecha: 5-11-2026. Base: v1.5.1. Distribución de ensayo: no sustituye la versión de trabajo.
 
+## 1.48.38-dev — 2026-11-27
+
+Cambios reparatorios tras la auditoría externa (Grok), hechos por Claude.
+
+- **La zona climática CTE viaja con el DXF.** Antes vivía en una variable de proceso (`higrotermia._ZONA_PROYECTO`, por defecto C) que se perdía al cerrar el dibujo, y la ficha de tipo de muro **suponía la zona C** si nadie la fijaba. Ahora se guarda en el dibujo (`PARAMETROSARQ > general.zona_cte`, como el norte) con `BIBLIOTECAHE zona <X>` (con un Deshacer), y la comprobación DB-HE 1 la lee del dibujo; **sin zona fijada, avisa en vez de inventar C**. `parameters_arq.zona_cte(doc)` y `guardar_zona(ctx, zona)`; `higrotermia.comprobar_tipo` distingue «no fijada» («») de la compatibilidad por variable de proceso (`None`). Pruebas: `tests/test_r42_zona_en_dxf.py` (persistencia en el DXF con un Deshacer, no-invención de C, `BIBLIOTECAHE zona` en el dibujo).
+- **Paquete instalable y manual corregidos:** la entrega es el ZIP de `scripts/empaquetar.py` (incluye `ingetrazo_ext/arq_shared`, que `.gitignore` excluye del árbol), no el `git archive`. Versiones del README, del manual y del ejemplo de instalación unificadas; la limitación de edificio ya no niega forjados/plantas/barandillas (existen): la pendiente real es la escalera BIM.
+- Sin `round()` para identidad; solo biblioteca estándar; sin nombres comerciales. Batería completa (con `INGECAD_SRC` fijado): **2402 correctas, 2 omitidas por entorno (cadena IFC, sin `ifcopenshell`), 0 fallos propios**.
+
 ## 1.48.37-dev — 2026-11-27
 
 Integración de R40 (arnés de aceptación del perfil Planos 2D + 5 correcciones) de Codex, revisado por Claude. Siete parches aplicados con `git am` sobre v1.48.36-dev (un único conflicto de documentación en `GUIA_DEL_CODIGO.md`, resuelto conservando las secciones de R34b y R40). Identidad `Urkoh00`.

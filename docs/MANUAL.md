@@ -1,12 +1,12 @@
-# Manual de Arquitectura para IngeCAD — versión 1.48.37-dev
+# Manual de Arquitectura para IngeCAD — versión 1.48.38-dev
 
-Versión 1.48.37-dev · 27-11-2026
+Versión 1.48.38-dev · 27-11-2026
 
 > Copia del manual publicado como documento en claude.ai; se regenera con cada versión.
 
 ## Qué es
 
-Arquitectura es un plugin de IngeCAD para dibujar plantas en 2D en las que cada muro, pilar, puerta, ventana y recinto es desde el principio un objeto BIM, que se lleva a IngeTrazo y se exporta a IFC sin redibujar nada. Este manual corresponde a la versión **1.48.37-dev** y se actualiza con cada versión.
+Arquitectura es un plugin de IngeCAD para dibujar plantas en 2D en las que cada muro, pilar, puerta, ventana y recinto es desde el principio un objeto BIM, que se lleva a IngeTrazo y se exporta a IFC sin redibujar nada. Este manual corresponde a la versión **1.48.38-dev** y se actualiza con cada versión.
 
 ## Perfiles de trabajo
 
@@ -39,7 +39,7 @@ El plugin se instala copiando una carpeta en IngeCAD, y la extensión copiando t
 
 **En IngeCAD**
 
-1. Descomprima el ZIP de la versión, por ejemplo `Arquitectura_IngeCAD_v1.48.37-dev.zip`.
+1. Descomprima el ZIP de la versión, por ejemplo `Arquitectura_IngeCAD_v1.48.38-dev.zip`.
 2. Copie la carpeta `arquitectura` en la carpeta de plugins de IngeCAD.
 3. Reinicie IngeCAD. Aparece el menú *Arquitectura* y su barra de herramientas.
 4. Escriba `ARQDIAG` en la línea de órdenes para comprobar que la versión cargada es la que acaba de copiar.
@@ -167,6 +167,7 @@ El catálogo inicial trae particiones de placa de yeso laminado y fábricas de t
 | `BIBLIOTECAHE importar <ruta>` | Importa ese fichero |
 | `BIBLIOTECAHE buscar <texto>` | Materiales que contienen el texto, sin distinguir tildes ni mayúsculas |
 | `BIBLIOTECAHE u <composición>` | U de una composición del catálogo como muro; con `/ techo` o `/ suelo`, como cubierta o como suelo sobre el exterior (resistencias superficiales del DA DB-HE/1) |
+| `BIBLIOTECAHE zona <X>` | Fija la zona climática de invierno (α, A, B, C, D, E) **guardada en el dibujo** (viaja con el DXF, como el norte). Sin fijarla, la comprobación DB-HE 1 de la ficha de muro avisa en vez de suponer una zona |
 | `BIBLIOTECAHE` | Muestra el fichero, el catálogo de origen y los recuentos |
 
 **CATALOGOEC** guarda el catálogo de elementos constructivos del usuario: soluciones de fachada (FC), partición (PT), forjado (FJ) y cubierta (QB), con sus capas, materiales y prestaciones (masa, aislamiento acústico, resistencia al fuego, U declarada). El plugin **no distribuye** el catálogo: exporte en IFC las soluciones que necesite desde la aplicación web del catálogo e impórtelas; se guardan en su carpeta de configuración, para todos los proyectos, nunca en el dibujo.
@@ -638,7 +639,7 @@ Con niveles o forjados, el intercambio usa `.arqbim` v3 y necesita la extensión
 
 ## Limitaciones conocidas
 
-Estas son las limitaciones conocidas de la versión 1.48.37-dev; cada versión actualiza esta lista.
+Estas son las limitaciones conocidas de la versión 1.48.38-dev; cada versión actualiza esta lista.
 
 - **Plataforma:** las pruebas automáticas se ejecutan en Linux con la última versión oficial de IngeCAD y de IngeTrazo, pero sin pantalla. Solo se prueba con la última versión de cada programa, porque ambos publican casi cada semana.
 - **Muros curvos:** cada muro llega como mucho a 350° (un muro redondo son dos o más). La elección automática de cara de MURO y ESTIRAMURO hasta una cara curva solo conocen muros rectos: con un muro curvo, elija la cara a mano. DIVIDEMURO divide el arco entre los dos puntos designados; para dividir un arco entero, designe sus dos extremos.
@@ -652,6 +653,7 @@ Estas son las limitaciones conocidas de la versión 1.48.37-dev; cada versión a
 
 | Fecha | Versión | Novedades |
 | --- | --- | --- |
+| 1.48.38-dev | 27-11-2026 | La **zona climática CTE** se guarda en el dibujo (PARAMETROSARQ, como el norte) con `BIBLIOTECAHE zona <X>`, y viaja con el DXF; sin fijarla, la comprobación DB-HE 1 de la ficha de muro avisa en vez de suponer la zona C. Corregidas incoherencias de versión del manual y del paquete instalable (auditoría externa). |
 | 1.48.37-dev | 27-11-2026 | Arnés de aceptación del perfil Planos 2D: comprueba que el paquete instala aislado, que cada orden del perfil se registra y es instanciable, que cada orden de dibujo/edición ocupa un solo Deshacer y restaura geometría, datos, capas y grupos; cinco correcciones de robustez que destapó (escalares del marco, capas de símbolos al regenerar, identidad del cuadro de superficies, capa preexistente al deshacer) (R40 de Codex). La certificación en Windows sigue pendiente. |
 | 1.48.36-dev | 27-11-2026 | Cierre de las reservas de la verificación estructural (R37): brochales de patio que dan apoyo a los pares antes sin datos, y asignación de tubos SHS/RHS por familia admisible, sin alterar las propiedades resistentes de R37 (R34b de Codex). |
 | 1.48.35-dev | 27-11-2026 | Verificación estructural CTE DB-SE conectada al modelo: `ESTRUCTURAVERIFICAR` toma de la subestructura las cargas, luces y apoyos (esquema par-hilera; un cruce no es apoyo), comprueba flexión y flecha por grupo, propone y asigna el menor perfil que cumple con un solo Deshacer/Rehacer, y lo vuelca al cuadro/CSV; «SIN DATOS» cuando faltan densidades, clase resistente o apoyos (R37 de Codex). |
