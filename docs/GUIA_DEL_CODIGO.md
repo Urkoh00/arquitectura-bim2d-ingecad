@@ -1,5 +1,11 @@
 # Guía del código del plugin Arquitectura
 
+### R34b: brochales de patio
+
+El generador usa los lados identificados del patio en la solución completa.
+`estructura_enlaces.py` transporta las reacciones por enlaces declarados.
+Referencias, alcance y pruebas en [RESERVAS_R34B.md](RESERVAS_R34B.md).
+
 ### R37: catálogo, modelo biapoyado y asignación de perfiles
 
 El estado actual, los apoyos del esquema par-hilera y los límites de este tramo

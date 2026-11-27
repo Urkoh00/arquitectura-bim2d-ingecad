@@ -212,20 +212,25 @@ def test_escala_conserva_forma_abierta_y_propiedades_sin_fingir_talla_nominal():
     }
 
 
-def test_patio_recortado_sin_brochales_no_da_por_apoyados_los_pares_cortados():
+def test_patio_recortado_genera_brochales_y_acredita_los_pares_cortados():
     from tests.test_r28b_b0_cubiertas import cargar
 
     fuente = cargar(4)["model"]
     manuales = fuente["solution"]["facets"]
     fuente["solution"] = None
     fuente["structure"] = E.configuracion()
-    fuente["layers"] = [{"id": "capa-patio", "material": "paquete", "thickness": fuente["thickness"]["value"]}]
+    fuente["layers"] = [
+        {
+            "id": "capa-patio",
+            "material": "paquete",
+            "thickness": fuente["thickness"]["value"],
+        }
+    ]
     fuente["structure"]["verification"] = modelo_estructural.configuracion(fuente)
     fuente["structure"]["verification"].update(snow=0.8, densities={"paquete": 300})
     for perfil in fuente["structure"]["profiles"].values():
         perfil["resistance_class"] = "C24"
     fuente = C.resolver(fuente, panos_manuales=manuales)
-    assert not any(p["role"] == "brochal" for p in E.generar(fuente))
+    assert sum(p["role"] == "brochal" for p in E.generar(fuente)) == 4
     filas = modelo_estructural.verificar(fuente)["por_barra"]
-    afectados = [f for f in filas if f["papel"] == "par" and "hueco" in f["motivo"]]
-    assert afectados and all(f["estado"] == "SIN DATOS" for f in afectados)
+    assert all(f["estado"] != "SIN DATOS" for f in filas if f["papel"] == "par")

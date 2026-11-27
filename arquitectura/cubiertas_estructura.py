@@ -376,20 +376,55 @@ def descriptores(modelo):
                             "borders": bordes,
                         },
                     )
-        if config["brochales"]:
-            for patio in faceta["holes"]:
-                for a, b in D.segmentos(patio):
-                    medio = [(a[i] + b[i]) / 2 for i in range(2)]
-                    agregar(
-                        "brochal",
-                        a,
-                        b,
-                        [faceta["id"]],
-                        {
-                            "facet_ids": [faceta["id"]],
-                            "border": _limite(medio, faceta["id"], aristas),
-                        },
+    if config["brochales"]:
+        anillos_patio = {anillo["id"] for anillo in modelo["holes"]}
+        lados_patio = {
+            lado["id"]: lado["ring_id"]
+            for lado in modelo["edges"]
+            if lado["ring_id"] in anillos_patio
+        }
+        for arista in aristas:
+            fuentes = sorted(set(arista["source_edge_ids"]) & set(lados_patio))
+            if not fuentes:
+                continue
+            ids = arista["facet_ids"]
+            medio = [(arista["a"][i] + arista["b"][i]) / 2 for i in range(2)]
+            agregar(
+                "brochal",
+                arista["a"],
+                arista["b"],
+                ids,
+                {"facet_ids": sorted(ids), "border": _limite(medio, ids[0], aristas)},
+            )
+            brochal = resultado[-1]
+            extremos_declarados = []
+            for punto in (brochal["a"], brochal["b"]):
+                apoyos = []
+                for miembro in resultado:
+                    if miembro["role"] not in ("par", "lima") or not set(
+                        miembro["facet_ids"]
+                    ) & set(ids):
+                        continue
+                    if not D.en_tramo(punto[:2], miembro["a"][:2], miembro["b"][:2]):
+                        continue
+                    interior = (
+                        min(
+                            math.dist(punto[:2], miembro["a"][:2]),
+                            math.dist(punto[:2], miembro["b"][:2]),
+                        )
+                        > TOLERANCIA
                     )
+                    if miembro["role"] == "lima" or interior:
+                        apoyos.append(deepcopy(miembro["reference"]))
+                extremos_declarados.append(sorted(apoyos, key=clave_referencia))
+            # Este enlace nace del borde identificado del patio y de sus
+            # extremos de montaje; no convierte cruces interiores en apoyos.
+            brochal["support_declaration"] = {
+                "kind": "patio-edge",
+                "ring_ids": sorted({lados_patio[ident] for ident in fuentes}),
+                "source_edge_ids": fuentes,
+                "end_support_references": extremos_declarados,
+            }
     claves = [clave_referencia(barra["reference"]) for barra in resultado]
     if len(claves) != len(set(claves)):
         raise ValueError(

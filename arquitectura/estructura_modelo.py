@@ -99,14 +99,6 @@ def validar_configuracion(config):
         )
 
 
-def _parametro(punto, pieza):
-    vector = [pieza["b"][i] - pieza["a"][i] for i in range(2)]
-    cuadrado = math.fsum(v * v for v in vector)
-    return (
-        math.fsum((punto[i] - pieza["a"][i]) * vector[i] for i in range(2)) / cuadrado
-    )
-
-
 def _area_triangular(modelo, pieza, faceta):
     base = C.base_local(faceta)
     inferior, superior = sorted((pieza["a"], pieza["b"]), key=lambda p: p[2])
@@ -199,76 +191,9 @@ def preparar(modelo):
             )
         casos[pieza["id"]] = caso
 
-    for brochal in [c for c in casos.values() if c["papel"] == "brochal"]:
-        for punto in (brochal["pieza"]["a"], brochal["pieza"]["b"]):
-            enlaces = [
-                c
-                for c in casos.values()
-                if c["id"] != brochal["id"]
-                and c["papel"] in ("par", "lima", "brochal")
-                and set(c["pieza"]["facet_ids"]) & set(brochal["pieza"]["facet_ids"])
-                and D.en_tramo(punto[:2], c["pieza"]["a"][:2], c["pieza"]["b"][:2])
-                and min(
-                    math.dist(punto[:2], c["pieza"]["a"][:2]),
-                    math.dist(punto[:2], c["pieza"]["b"][:2]),
-                )
-                > TOLERANCIA
-            ]
-            if not enlaces:
-                brochal["motivos"].append(
-                    "Brochal de R34 sin enlace resuelto a sus miembros de apoyo"
-                )
+    from .estructura_enlaces import transferir
 
-    # Solo se transfieren cargas a miembros que reciben el extremo del par.
-    # Un cruce interior con una correa nunca entra en esta consulta.
-    for par in [c for c in casos.values() if c["papel"] == "par"]:
-        for punto in (par["pieza"]["a"], par["pieza"]["b"]):
-            receptores = [
-                c
-                for c in casos.values()
-                if c["papel"] in ("brochal", "cumbrera", "lima")
-                and set(c["pieza"]["facet_ids"]) & set(par["pieza"]["facet_ids"])
-                and D.en_tramo(punto[:2], c["pieza"]["a"][:2], c["pieza"]["b"][:2])
-            ]
-            if len(receptores) != 1:
-                if len(receptores) > 1:
-                    for receptor in receptores:
-                        receptor["motivos"].append(
-                            "Reacción en encuentro ambiguo: falta el enlace resistente"
-                        )
-                if any(
-                    D.en_tramo(punto[:2], a, b)
-                    for anillo in modelo["solution"]["holes"]
-                    for a, b in D.segmentos(anillo)
-                ):
-                    par["motivos"].append(
-                        "Par interrumpido por hueco sin brochal de R34 enlazado"
-                    )
-                continue
-            receptor = receptores[0]
-            if receptor["papel"] == "brochal" and any(
-                "enlace" in motivo for motivo in receptor["motivos"]
-            ):
-                par["motivos"].append(
-                    "El brochal receptor no tiene sus apoyos enlazados en R34"
-                )
-            posicion = (
-                max(0.0, min(1.0, _parametro(punto, receptor["pieza"])))
-                * receptor["luz"]
-            )
-            if receptor["papel"] == "lima":
-                # Su cubierta ya está integrada por el medio triángulo exacto.
-                carga_g = (
-                    secciones.masa_lineal(par["pieza"]["profile"])
-                    * 0.00981
-                    * par["luz"]
-                    / 2
-                )
-                carga_q = 0.0
-            else:
-                carga_g = par["G"] * par["luz"] / 2
-                carga_q = par["Q"] * par["luz"] / 2
-            receptor["puntuales"].append((posicion, carga_g, carga_q))
+    transferir(modelo, casos)
     return casos, config
 
 

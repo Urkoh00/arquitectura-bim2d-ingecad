@@ -49,6 +49,8 @@ def dibujar(espacio, fuente, modelo, elevacion):
             "reference": pieza["reference"],
             "derived": True,
         }
+        if "support_declaration" in pieza:
+            registro["support_declaration"] = deepcopy(pieza["support_declaration"])
         creadas.append(_xdata(espacio, entidad, registro))
     config = modelo.get("structure")
     if config and config["enabled"] and config.get("table_insert") is not None:
@@ -164,6 +166,8 @@ def elementos(modelo, nivel):
             },
             density=perfil["density"],
         )
+        if "support_declaration" in pieza:
+            elemento["params"]["support_declaration"] = deepcopy(pieza["support_declaration"])
         elemento["enums"] = {
             "PredefinedType": (
                 "BEAM"
