@@ -56,6 +56,12 @@ _SECCIONES_BASE = (
             "Generar / actualizar, Cuadro en planta o Retirar estructura; un solo Deshacer",
             "En Modelo BIM: material, sección y densidad por papel; CSV con ruta escrita",
             "La variante con guion usa las mismas funciones sin cuadros ni selectores")),
+        (("PLUVIALCUBIERTA", "-PLUVIALCUBIERTA"), "Evacuación de pluviales de cubierta", (
+            "Designe la cubierta o su red; generar, cuadro, CSV o retirar en un Deshacer",
+            "Tributarias en proyección horizontal por máxima pendiente; no se duplican limahoyas",
+            "En Modelo BIM: tablas 4.7 y 4.8 del DB-HS 5, material y sección",
+            "A–E son preajustes editables, no zonas geográficas del CTE; contraste la intensidad",
+            "La variante con guion recibe la ruta escrita sin cuadros ni selectores")),
         (("MUROPARALELO",), "Muro paralelo a una cara", (
             "Distancia, línea base, lado y lado del espesor",
             "Un clic en vacío encadena otro")),

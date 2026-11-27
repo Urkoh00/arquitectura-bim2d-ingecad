@@ -1225,3 +1225,30 @@ pueden ejecutarse sobre la base sin importar módulos nuevos: fallan por las
 órdenes e identidades ausentes, no por errores de preparación. Los recorridos
 `ventana_estructura_r34.py` y `ventana_estructura_3d_r34.py` usan modelos propios
 generados por `scripts/generar_estructura_r34.py`, sin planos privados.
+
+### R35: pluviales desde la solución de cubierta
+
+`pluviales_hs5.py` transcribe las tablas oficiales 4.6, 4.7 y 4.8 del DB-HS 5.
+Los preajustes A–E del encargo no se confunden con las zonas del apéndice B.
+La procedencia del documento, las unidades y los límites están en
+`docs/PLUVIALES_R35.md`. No se porta el código aportado cuya versión 13 fue
+retirada por el propietario. No hay dependencias de producto nuevas.
+
+`geom/tributarias.py` recorta las características de máxima pendiente y resta
+las sombras de salidas previas en paños no convexos. Los quiebros transmiten
+el área; las limahoyas tienen recogida propia sin duplicarla en el alero.
+`cubiertas_pluviales.py` dimensiona cada subdivisión por su área real, conserva
+UUID por referencias y estaciones, y sella la receta solo al resolver la fuente.
+La unión geométrica de nudos no se usa para emparejar identidades por proximidad.
+
+`cubiertas_pluviales_cad.py` comparte piezas y cantidades entre planta, cuadro,
+CSV y contrato. Los rótulos C1… son presentación; el CSV conserva referencias
+semánticas. `geom/pluviales.py` genera pared material, no un cilindro macizo.
+Las variantes gráfica y de texto comparten campos, normalización y transacción;
+los perfiles solo regulan lo ofrecido y conservan los datos ocultos.
+
+Las pruebas R35 incluyen tablas completas, áreas analíticas, U, quiebros,
+patio, limahoya cerrada, persistencia, perfiles y operaciones nativas. La cadena
+IGZ/IFC verifica conservación de datos en IGZ y registra la omisión de propiedades
+de proxies del escritor actual; no se identifica validación EXPRESS con
+conservación de información. El caso se entrega para Claude, sin comunicaciones.
