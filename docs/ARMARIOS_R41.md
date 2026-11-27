@@ -40,7 +40,9 @@ La altura de puertas sin maletero se conserva por separado, para recuperarla
 al desactivar el maletero.
 
 La vista previa reutiliza el generador de piezas. Antes de designar un muro
-usa la altura prevista en los parámetros; al insertar consulta los límites reales.
+usa la altura prevista en los parámetros y un ancho de ejemplo; al insertar
+consulta el tramo y los límites reales. La ficha del frente ya colocado muestra
+su ancho resuelto y su número real de hojas, también comprobados en ventana.
 No se inventa una geometría independiente de falso techo. Si no hay otro límite
 definido, se usa la coronación resuelta del muro. Cambiar un forjado actualiza
 también el maletero en la misma regeneración.
@@ -98,6 +100,19 @@ de tipos, tabla y selección, rechazo transaccional, tabique de ayuda, recintos
 con ambos criterios, persistencia DXF y ficha con vista previa.
 Se incluyen además los casos de forjado y falso techo. El control sin los
 cambios de R41 se adjunta en la entrega.
+
+Resultados sobre la base indicada y las versiones objetivo:
+
+- Pruebas específicas: **21 correctas, 0 omitidas, 0 fallos**.
+- Batería completa: **2423 correctas, 3 omitidas, 0 fallos**.
+- Control sobre la base sin R41: **21 fallos esperados**, sin errores de entorno.
+
+Las tres omisiones existentes necesitan catálogos externos o un dibujo de prueba
+aportado por variable de entorno; no se han usado datos privados para activarlas.
+Se actualizan las expectativas históricas de modo inicial y versión de memoria,
+y se designan tramos libres en los recorridos antiguos que antes insertaban
+armarios adosados delante de una puerta. No se elimina ninguna comprobación de
+integridad. La ficha también conserva su uso sin documento para consulta.
 
 Los recorridos `ventana_armarios_r41.py` y `ventana_armarios_3d_r41.py` usan ventanas
 reales en Linux/XCB y modelos sintéticos. Incluyen capturas con y sin maletero

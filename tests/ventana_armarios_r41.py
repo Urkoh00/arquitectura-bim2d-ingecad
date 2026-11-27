@@ -129,6 +129,33 @@ escribir('REDO')
 assert next(arquitectura.metadata(e)['id'] for e in ventana.document.doc.modelspace()
             if (arquitectura.metadata(e) or {}).get('cabinet')) == registro['id']
 
+
+def revisar_ficha_existente():
+    ficha = next((w for w in app.topLevelWidgets() if isinstance(w, QDialog) and w.isVisible()), None)
+    if ficha is None:
+        QTimer.singleShot(20, revisar_ficha_existente)
+        return
+    _geometria, muestra, ancho = ficha._arq['preview'].sample()
+    assert muestra['leaves'] == 6
+    assert abs(ancho - registro['width']) <= 1e-7
+    captura('06_ficha_frente_resuelto', ficha)
+    ficha.reject()
+
+
+# Se abre por el símbolo visible: la ficha debe recuperar las seis hojas
+# resueltas, en vez del ancho de ejemplo que había antes de designar la cara.
+simbolo = next(e for e in ventana.document.doc.modelspace()
+               if e.dxftype() == 'LWPOLYLINE'
+               and (arquitectura.metadata(e) or {}).get('kind') == 'opening_symbol')
+vertices = list(simbolo.get_points('xy'))
+centro_arista = tuple((vertices[0][i] + vertices[1][i]) / 2 for i in range(2))
+ventana.tools.start_tool('PROPIEDADESARQ')
+QTimer.singleShot(50, revisar_ficha_existente)
+px, py = ventana.viewport.view.world_to_screen(*centro_arista)
+QTest.mouseClick(ventana.viewport, Qt.LeftButton, pos=QPoint(int(px), int(py)))
+esperar()
+assert (salida / '06_ficha_frente_resuelto.png').is_file()
+
 ventana.tools.start_tool('ALZADOARQ')
 for coordenada in ('3,0.3', '-0.5,0.3', '1,-1', '6,0'):
     escribir(coordenada)
@@ -143,6 +170,7 @@ resultado = {'maletero': maletero, 'hojas': registro['leaves'], 'ancho': registr
              'plataforma': app.platformName(), 'un_deshacer': True, 'identidad_rehacer': True,
              'particiones_puntos_por_teclado': 5, 'clics_para_colocar_frente': 1,
              'aceptaciones_ficha': 1, 'configuracion_muro_automatizada': True,
+             'ficha_existente_seis_hojas': True,
              'sin_trazas': not errores, 'excepciones': errores}
 (salida / 'RESULTADO.json').write_text(json.dumps(resultado, ensure_ascii=False, indent=2) + '\n')
 (salida / 'ORDENES.txt').write_text(ventana.command_line.history.toPlainText(), encoding='utf-8')
