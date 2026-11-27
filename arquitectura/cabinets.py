@@ -6,6 +6,30 @@
 from . import openings as OP
 
 
+def hojas_en_tabique(ancho_libre, tamano_hoja, par=False):
+    """Nº de hojas y su ancho real al llenar un frente de armario en tabique.
+
+    El tamaño de hoja elegido es un OBJETIVO: fija cuántas hojas caben,
+    ``n = piso(ancho_libre / tamano_hoja)``. Con ``par`` se baja n al par
+    inmediato inferior (útil en correderas). Las hojas se reparten luego
+    IGUALES en el ancho libre, sin resto: ``ancho_real = ancho_libre / n``.
+    Criterio fijado por la dirección a falta del ejemplo de referencia: se
+    ajusta el ancho de hoja, no se deja un resto, de modo que el frente llene
+    el tramo de mocheta a mocheta.
+
+    Devuelve ``(0, 0.0)`` si no cabe ni una hoja (ni dos en modo par): el
+    llamante avisa y no dibuja nada. No se usa ``round()``.
+    """
+    if ancho_libre <= 0.0 or tamano_hoja <= 0.0:
+        return 0, 0.0
+    n = int(ancho_libre / tamano_hoja + 1e-9)   # piso con tolerancia de conteo
+    if par:
+        n -= n % 2
+    if n < 1:
+        return 0, 0.0
+    return n, ancho_libre / n
+
+
 def fronts(spec,rec):
     OP.cut_band(spec,rec)
     n=int(rec['leaves']);fw=float(rec['frame_width']);step=(rec['width']-2*fw)/n
