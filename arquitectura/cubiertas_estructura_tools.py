@@ -153,6 +153,21 @@ def configurar(modelo, valores):
             config[clave] = valores[clave]
         config["table_include_bim"] = valores["table_include_bim"]
         for papel in E.PAPELES:
+            anterior = config["profiles"][papel]
+            if any(
+                valores[papel + "." + clave] != anterior[clave]
+                for clave in ("width", "height", "material", "density")
+            ):
+                if anterior.get("catalogue_code") and anterior[
+                    "catalogue_code"
+                ].startswith(("IPE", "HEB", "UPN")):
+                    raise ValueError(
+                        "Cambie la sección abierta desde ESTRUCTURAVERIFICAR; no se convierte en rectangular"
+                    )
+                anterior.pop("catalogue_code", None)
+                anterior.pop("section_scale", None)
+                if valores[papel + ".material"] != anterior["material"]:
+                    anterior.pop("resistance_class", None)
             for clave in ("width", "height", "material", "density"):
                 config["profiles"][papel][clave] = valores[papel + "." + clave]
     E.validar(config)
@@ -263,6 +278,29 @@ def formulario(ctx, modelo):
     return cuadro, leer
 
 
+def seleccionar(ctx, entidades):
+    dibujo = require_document(ctx).doc
+    candidatas = {}
+    for entidad in entidades:
+        datos = metadata(entidad) or {}
+        ident = datos.get("id") if datos.get("kind") == "roof" else datos.get("roof_id")
+        fuente = next(
+            (
+                e
+                for e in dibujo.modelspace()
+                if (metadata(e) or {}).get("kind") == "roof"
+                and metadata(e).get("id") == ident
+            ),
+            None,
+        )
+        if fuente is not None:
+            candidatas[ident] = fuente
+    if len(candidatas) != 1:
+        raise ValueError("Designe una única cubierta resuelta.")
+    entidad = next(iter(candidatas.values()))
+    return entidad, CAD.leer(entidad)
+
+
 class EstructuraCubiertaTool(Tool):
     name = "ESTRUCTURACUBIERTA"
     wants_selection = True
@@ -276,31 +314,8 @@ class EstructuraCubiertaTool(Tool):
         return "Designe una cubierta resuelta o una barra de su subestructura:"
 
     def on_selection(self, entidades):
-        dibujo = require_document(self.ctx).doc
-        candidatas = {}
-        for entidad in entidades:
-            datos = metadata(entidad) or {}
-            ident = (
-                datos.get("id") if datos.get("kind") == "roof" else datos.get("roof_id")
-            )
-            fuente = next(
-                (
-                    e
-                    for e in dibujo.modelspace()
-                    if (metadata(e) or {}).get("kind") == "roof"
-                    and metadata(e).get("id") == ident
-                ),
-                None,
-            )
-            if fuente is not None:
-                candidatas[ident] = fuente
-        if len(candidatas) != 1:
-            self.ctx.echo("Designe una única cubierta resuelta.")
-            self.ctx.finish()
-            return
-        self.entidad = next(iter(candidatas.values()))
         try:
-            self.modelo = CAD.leer(self.entidad)
+            self.entidad, self.modelo = seleccionar(self.ctx, entidades)
         except ValueError as error:
             self.ctx.echo(str(error))
             self.ctx.finish()

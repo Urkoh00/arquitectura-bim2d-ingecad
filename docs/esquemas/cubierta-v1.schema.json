@@ -643,6 +643,21 @@
               "density": {
                 "type": "number",
                 "exclusiveMinimum": 0
+              },
+              "catalogue_code": {
+                "type": "string",
+                "minLength": 1
+              },
+              "resistance_class": {
+                "enum": [
+                  "C24",
+                  "GL24h",
+                  "S275"
+                ]
+              },
+              "section_scale": {
+                "type": "number",
+                "exclusiveMinimum": 0
               }
             },
             "additionalProperties": false
@@ -696,6 +711,52 @@
         },
         "table_include_bim": {
           "type": "boolean"
+        },
+        "verification": {
+          "type": "object",
+          "required": [
+            "schema",
+            "scheme",
+            "snow",
+            "wind",
+            "deflection_ratio",
+            "densities",
+            "declared_supports"
+          ],
+          "properties": {
+            "schema": {
+              "const": "arq.verificacion-estructura/v1"
+            },
+            "scheme": {
+              "const": "par-hilera"
+            },
+            "snow": {
+              "type": "number",
+              "minimum": 0
+            },
+            "wind": {
+              "type": "number",
+              "minimum": 0
+            },
+            "deflection_ratio": {
+              "enum": [
+                300,
+                400
+              ]
+            },
+            "densities": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "number",
+                "minimum": 0
+              }
+            },
+            "declared_supports": {
+              "type": "array",
+              "maxItems": 0
+            }
+          },
+          "additionalProperties": false
         }
       },
       "additionalProperties": false

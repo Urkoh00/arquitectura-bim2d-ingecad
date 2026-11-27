@@ -28,33 +28,176 @@ def verificar(
         raise ValueError("La relación de flecha debe ser L/300 o L/400")
     permanente = peso * ancho + perfil["peso"] * 0.00981
     variable = max(nieve, viento) * ancho
+    resultado = verificar_acciones(perfil, luz, permanente, variable, relacion=relacion)
+    resultado["ancho_tributario"] = ancho
+    return resultado
+
+
+def respuesta_biapoyada(luz, uniforme, puntuales, gradiente=0.0):
+    """Momento máximo y flecha multiplicada por EI, con cargas descendentes.
+
+    Las reacciones son estáticas exactas; no se reparte una reacción puntual
+    como carga uniforme. El momento tiene extremos donde cambia el cortante.
+    Con cargas no negativas la pendiente elástica es monótona, por lo que
+    su único cero interior se obtiene por bisección sin un solver externo.
+    """
+    reaccion = (
+        uniforme * luz / 2
+        + gradiente * luz**2 / 6
+        + math.fsum(carga * (luz - posicion) / luz for posicion, carga in puntuales)
+    )
+    puntos = sorted({0.0, luz, *(posicion for posicion, _ in puntuales)})
+
+    def momento(posicion):
+        return (
+            reaccion * posicion
+            - uniforme * posicion**2 / 2
+            - gradiente * posicion**3 / 6
+            - math.fsum(
+                carga * max(0.0, posicion - apoyo) for apoyo, carga in puntuales
+            )
+        )
+
+    candidatos = list(puntos)
+    for inicio, final in zip(puntos, puntos[1:]):
+        acumulado = math.fsum(carga for punto, carga in puntuales if punto <= inicio)
+        if abs(gradiente) > 0:
+            discriminante = uniforme**2 + 2 * gradiente * (reaccion - acumulado)
+            ceros = (
+                []
+                if discriminante < 0
+                else [
+                    (-uniforme + signo * math.sqrt(discriminante)) / gradiente
+                    for signo in (-1, 1)
+                ]
+            )
+        else:
+            ceros = [(reaccion - acumulado) / uniforme] if uniforme > 0 else []
+        candidatos.extend(cero for cero in ceros if inicio < cero < final)
+    maximo = max(momento(punto) for punto in candidatos)
+    constante = (
+        -(
+            reaccion * luz**3 / 6
+            - uniforme * luz**4 / 24
+            - gradiente * luz**5 / 120
+            - math.fsum(carga * (luz - punto) ** 3 / 6 for punto, carga in puntuales)
+        )
+        / luz
+    )
+
+    def pendiente(posicion):
+        return (
+            constante
+            + reaccion * posicion**2 / 2
+            - uniforme * posicion**3 / 6
+            - gradiente * posicion**4 / 24
+            - math.fsum(
+                carga * max(0.0, posicion - apoyo) ** 2 / 2
+                for apoyo, carga in puntuales
+            )
+        )
+
+    inferior, superior = 0.0, luz
+    for _ in range(70):
+        medio = (inferior + superior) / 2
+        if pendiente(medio) < 0:
+            inferior = medio
+        else:
+            superior = medio
+    posicion = (inferior + superior) / 2
+    flecha_ei = abs(
+        constante * posicion
+        + reaccion * posicion**3 / 6
+        - uniforme * posicion**4 / 24
+        - gradiente * posicion**5 / 120
+        - math.fsum(
+            carga * max(0.0, posicion - apoyo) ** 3 / 6 for apoyo, carga in puntuales
+        )
+    )
+    return {
+        "momento": max(0.0, maximo),
+        "flecha_ei": flecha_ei,
+        "reaccion_a": reaccion,
+        "reaccion_b": uniforme * luz
+        + gradiente * luz**2 / 2
+        + math.fsum(carga for _, carga in puntuales)
+        - reaccion,
+    }
+
+
+def verificar_acciones(
+    perfil,
+    luz,
+    permanente,
+    variable,
+    puntuales=(),
+    relacion=300,
+    gradiente_g=0.0,
+    gradiente_q=0.0,
+):
+    """Admite además reacciones (posición m, G kN, Q kN) sobre la barra."""
+    catalogo.validar(perfil)
+    luz = catalogo.numero(luz, "Luz")
+    permanente = catalogo.numero(permanente, "G lineal", admitir_minimo=True)
+    variable = catalogo.numero(variable, "Q lineal", admitir_minimo=True)
+    if isinstance(relacion, bool) or relacion not in (300, 400):
+        raise ValueError("La relación de flecha debe ser L/300 o L/400")
+    cargas = []
+    for posicion, carga_g, carga_q in puntuales:
+        posicion = catalogo.numero(
+            posicion, "Posición de reacción", admitir_minimo=True
+        )
+        if posicion > luz:
+            raise ValueError("Reacción fuera de la barra")
+        cargas.append(
+            (
+                posicion,
+                catalogo.numero(carga_g, "Reacción G", admitir_minimo=True),
+                catalogo.numero(carga_q, "Reacción Q", admitir_minimo=True),
+            )
+        )
+    for carga, gradiente in ((permanente, gradiente_g), (variable, gradiente_q)):
+        if (
+            isinstance(gradiente, bool)
+            or not isinstance(gradiente, (int, float))
+            or not math.isfinite(gradiente)
+        ):
+            raise ValueError("Gradiente de carga no finito")
+        if carga + gradiente * luz < -1e-12:
+            raise ValueError("La carga descendente no puede cambiar de signo")
     carga_elu = 1.35 * permanente + 1.5 * variable
     carga_els = permanente + variable
     try:
-        momento = carga_elu * luz**2 / 8
-        tension = momento * 1000 / perfil["Wy"]
-        flecha = 5 * carga_els * luz**4 * 1e8 / (384 * perfil["E"] * perfil["Iy"])
+        elu = respuesta_biapoyada(
+            luz,
+            carga_elu,
+            [(x, 1.35 * g + 1.5 * q) for x, g, q in cargas],
+            1.35 * gradiente_g + 1.5 * gradiente_q,
+        )
+        els = respuesta_biapoyada(
+            luz,
+            carga_els,
+            [(x, g + q) for x, g, q in cargas],
+            gradiente_g + gradiente_q,
+        )
+        tension = elu["momento"] * 1000 / perfil["Wy"]
+        flecha = els["flecha_ei"] * 1e8 / (perfil["E"] * perfil["Iy"])
+        aprovechamiento = 100 * tension / perfil["fd"]
     except (OverflowError, ZeroDivisionError) as error:
         raise ValueError("El cálculo excede el intervalo numérico finito") from error
-    limite = luz * 1000 / relacion
-    if not all(
-        math.isfinite(valor) for valor in (permanente, variable, tension, flecha)
-    ):
+    if not all(math.isfinite(v) for v in (tension, flecha, aprovechamiento)):
         raise ValueError("El cálculo excede el intervalo numérico finito")
+    limite = luz * 1000 / relacion
     cumple_elu = tension <= perfil["fd"]
     cumple_els = flecha <= limite
-    aprovechamiento = 100 * tension / perfil["fd"]
-    if not math.isfinite(aprovechamiento):
-        raise ValueError("Aprovechamiento fuera del intervalo numérico finito")
     return {
         "perfil": perfil["code"],
         "luz": luz,
-        "ancho_tributario": ancho,
         "G": permanente,
         "Q": variable,
         "q_Ed": carga_elu,
         "q_ser": carga_els,
-        "M_Ed": momento,
+        "M_Ed": elu["momento"],
         "sigma": tension,
         "fd": perfil["fd"],
         "aprovechamiento": aprovechamiento,

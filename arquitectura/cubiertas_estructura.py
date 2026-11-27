@@ -5,6 +5,7 @@ import math
 import uuid
 from copy import deepcopy
 
+from . import estructura_secciones as secciones
 from .geom import barras
 from .geom import dominio_cubierta as D
 from .geom.soldadura import TOLERANCIA
@@ -78,6 +79,14 @@ def validar(config):
                 raise ValueError(
                     "Sección y densidad de barra deben ser positivas y finitas"
                 )
+    if "verification" in config:
+        from .estructura_modelo import validar_configuracion
+
+        validar_configuracion(config["verification"])
+    for perfil in perfiles.values():
+        if perfil.get("catalogue_code") or perfil.get("resistance_class"):
+            secciones.propiedades(perfil)
+            secciones.contorno(perfil)
     if config.get("table_insert") is not None and (
         not isinstance(config["table_insert"], (list, tuple))
         or len(config["table_insert"]) != 2
@@ -434,6 +443,8 @@ def medir(modelo):
             perfil["width"],
             perfil["height"],
             perfil["density"],
+            perfil.get("catalogue_code", ""),
+            perfil.get("resistance_class", ""),
         )
         fila = grupos.setdefault(
             grupo,
@@ -450,11 +461,11 @@ def medir(modelo):
             },
         )
         longitud = math.dist(barra["a"], barra["b"])
-        volumen = longitud * perfil["width"] * perfil["height"]
+        volumen = longitud * secciones.area(perfil)
         fila["piezas"] += 1
         fila["longitud"] += longitud
         fila["volumen"] += volumen
-        fila["masa"] += volumen * perfil["density"]
+        fila["masa"] += longitud * secciones.masa_lineal(perfil)
     filas = [grupos[k] for k in sorted(grupos)]
     return {
         "despiece": filas,

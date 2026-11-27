@@ -45,6 +45,8 @@ def _transformar(modelo, afin, catalogo):
         for clave in ('spacing_s', 'spacing_d', 'offset'):
             estructura[clave] *= afin.scale
         for perfil in estructura['profiles'].values():
+            if perfil.get('catalogue_code'):
+                perfil['section_scale'] = perfil.get('section_scale', 1.0) * afin.scale
             perfil['width'] *= afin.scale
             perfil['height'] *= afin.scale
         if estructura.get('table_insert') is not None:

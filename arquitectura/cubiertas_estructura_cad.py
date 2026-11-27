@@ -5,9 +5,8 @@ import math
 from copy import deepcopy
 
 from . import cubiertas_estructura as E
+from . import estructura_secciones as secciones
 from .architectural import _xdata
-from .geom import barras
-from .geom.soldadura import TOLERANCIA
 
 MIEMBRO = "roof_member"
 CUADRO = "roof_schedule"
@@ -82,6 +81,15 @@ def dibujar(espacio, fuente, modelo, elevacion):
                 f"acero {medicion['masa_acero']:.3f} kg"
             )
             lineas.append("Cubicación bruta por piezas; encuentros sin descontar.")
+        if con_bim and config.get("verification"):
+            from .estructura_apoyos import resolver
+            from .estructura_modelo import verificar
+            from .estructura_modelo import lineas as textos_verificacion
+
+            lineas_verificacion = textos_verificacion(
+                verificar(modelo, resolver(espacio.doc, modelo))
+            )
+            lineas.extend(["VERIFICACIÓN DE SUBESTRUCTURA", *lineas_verificacion])
         from . import cubiertas as C
 
         lineas.append("ARISTAS DE LA CUBIERTA | longitud real (m)")
@@ -118,9 +126,7 @@ def elementos(modelo, nivel):
     for pieza in E.generar(modelo):
         inicio, final = extremos(modelo, pieza, nivel["elevation"])
         perfil = pieza["profile"]
-        caras, volumen = barras.solido(
-            inicio, final, perfil["width"], perfil["height"], TOLERANCIA
-        )
+        caras, volumen = secciones.solido(inicio, final, perfil)
         largo = math.dist(inicio, final)
         registro = {
             "name": NOMBRES[pieza["role"]],
@@ -128,7 +134,7 @@ def elementos(modelo, nivel):
             "base": min(p[2] for cara, _h in caras for p in cara),
             "material": "Madera" if perfil["material"] == "madera" else "Acero",
             "type_name": (
-                f"{NOMBRES[pieza['role']]} rectangular "
+                f"{NOMBRES[pieza['role']]} {perfil.get('catalogue_code', 'rectangular')} "
                 f"{perfil['width']!r} x {perfil['height']!r} m; "
                 f"{perfil['material']} {perfil['density']!r} kg/m³"
             ),
@@ -151,7 +157,7 @@ def elementos(modelo, nivel):
             reference=deepcopy(pieza["reference"]),
             axis={"start": inicio, "end": final},
             section={
-                "profile": "rect",
+                "profile": perfil.get("catalogue_code", "rect"),
                 "width": perfil["width"],
                 "height": perfil["height"],
                 "anchor": "mc",
@@ -176,25 +182,28 @@ def elementos(modelo, nivel):
             "Canto": perfil["height"],
             "Densidad": perfil["density"],
         }
-        superficie = (
-            2 * (perfil["width"] + perfil["height"]) * largo
-            + 2 * perfil["width"] * perfil["height"]
-        )
+        superficie = math.fsum(
+            math.dist(a, b)
+            for a, b in zip(
+                secciones.contorno(perfil),
+                secciones.contorno(perfil)[1:] + secciones.contorno(perfil)[:1],
+            )
+        ) * largo + 2 * secciones.area(perfil)
         elemento["quantities"] = {
             "Length": largo,
-            "CrossSectionArea": perfil["width"] * perfil["height"],
+            "CrossSectionArea": secciones.area(perfil),
             "GrossSurfaceArea": superficie,
             "NetSurfaceArea": superficie,
             "GrossVolume": volumen,
             "NetVolume": volumen,
-            "GrossWeight": volumen * perfil["density"],
-            "NetWeight": volumen * perfil["density"],
+            "GrossWeight": largo * secciones.masa_lineal(perfil),
+            "NetWeight": largo * secciones.masa_lineal(perfil),
         }
         resultado.append(elemento)
     return resultado
 
 
-def escribir_csv(modelo, ruta):
+def escribir_csv(modelo, ruta, apoyos=None):
     from . import cubiertas as C
 
     medicion = E.medir(modelo)
@@ -209,6 +218,15 @@ def escribir_csv(modelo, ruta):
         "longitud",
         "volumen",
         "masa",
+        "perfil",
+        "estado",
+        "luz",
+        "sigma",
+        "fd",
+        "aprovechamiento",
+        "flecha",
+        "flecha_limite",
+        "motivo",
     )
     with open(ruta, "w", encoding="utf-8-sig", newline="") as fichero:
         escritor = csv.DictWriter(fichero, fieldnames=columnas, delimiter=";")
@@ -216,6 +234,19 @@ def escribir_csv(modelo, ruta):
         escritor.writerows(
             {"registro": "barra", **fila} for fila in medicion["despiece"]
         )
+        if modelo["structure"].get("verification"):
+            from .estructura_modelo import verificar
+
+            for grupo in verificar(modelo, apoyos)["grupos"]:
+                fila = {k: grupo[k] for k in columnas if k in grupo}
+                fila.update(
+                    registro="verificacion",
+                    piezas=0,
+                    longitud=0.0,
+                    volumen=0.0,
+                    masa=0.0,
+                )
+                escritor.writerow(fila)
         for papel, longitud in sorted(C.medir(modelo)["longitudes"].items()):
             escritor.writerow(
                 {
