@@ -7,6 +7,7 @@ import json
 import math
 import os
 import sys
+from itertools import pairwise
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
@@ -14,7 +15,6 @@ from unittest.mock import patch
 from core.commands import History
 from core.document import Document
 from tools.base import ToolContext
-
 
 RAIZ = Path(__file__).resolve().parents[1]
 
@@ -87,7 +87,7 @@ class Servicios:
                 if entidad.closed:
                     vertices += vertices[:1]
                 distancia = min(
-                    (distancia_segmento(punto, a, b) for a, b in zip(vertices, vertices[1:])),
+                    (distancia_segmento(punto, a, b) for a, b in pairwise(vertices)),
                     default=math.inf,
                 )
             elif entidad.dxftype() == "ARC":
@@ -249,11 +249,16 @@ def diferencias(esperado, obtenido):
     return resultado
 
 
-def responder(herramienta):
+def responder(herramienta, valores=None):
+    valores = valores or {}
     for _indice in range(150):
         if getattr(herramienta, "_campos_texto", None) is None:
             return
-        herramienta.on_enter()
+        campo = herramienta._campos_texto[herramienta._indice_texto]
+        if campo.clave in valores:
+            herramienta.on_option(valores[campo.clave])
+        else:
+            herramienta.on_enter()
     raise AssertionError("Las preguntas no terminan: " + herramienta._prompt_source)
 
 
@@ -271,3 +276,54 @@ def preparar_casa(spec):
     puntos(herramienta, (0, 0), (10, 0), (10, 8), (0, 8), (0, 0))
     sesion.hueco(sesion.entidades("wall")[0])
     return sesion
+
+
+def comprobar_solucion_comun(sesion):
+    """Compara la planta con las franjas que alimentan los sólidos, sin exportar."""
+    registros, pilares, huecos, avisos = modulo("exchange").read_model(sesion.document.doc)
+    assert not avisos, avisos
+    encuentros = modulo("geom.junctions")
+    poligonos = modulo("geom.polygon")
+    resultado = modulo("geom.bands").solve_records(registros, pilares)
+    cortes = modulo("openings").opening_cuts(resultado.specs, huecos)
+    esperados = encuentros.plan_items(resultado, cortes)
+    restantes = list(sesion.entidades("junction_edge"))
+
+    def coincide(item, entidad):
+        propietarios = item[5] if item[0] == "arc" else item[3]
+        if set(propietarios) != set(sesion.datos(entidad)["wall_ids"]):
+            return False
+        if item[0] == "line" and entidad.dxftype() == "LINE":
+            a = tuple(entidad.dxf.start)[:2]
+            b = tuple(entidad.dxf.end)[:2]
+            return min(max(math.dist(a, p), math.dist(b, q))
+                       for p, q in ((item[1], item[2]), (item[2], item[1]))) <= 1e-7
+        if item[0] == "arc" and entidad.dxftype() == "ARC":
+            return (
+                math.dist(item[1], tuple(entidad.dxf.center)[:2]) <= 1e-7
+                and abs(item[2] - entidad.dxf.radius) <= 1e-7
+                and abs((item[3] - entidad.dxf.start_angle + 180) % 360 - 180) <= 1e-7
+                and abs((item[4] - entidad.dxf.end_angle + 180) % 360 - 180) <= 1e-7
+            )
+        return False
+
+    for item in esperados:
+        candidatas = [entidad for entidad in restantes if coincide(item, entidad)]
+        assert len(candidatas) == 1, ("Contorno ausente o duplicado", item)
+        restantes.remove(candidatas[0])
+    assert not restantes, "Hay contornos que no pertenecen a la solución vigente"
+    piezas = list(resultado.walls.items())
+    for indice, (_identidad, geometria) in enumerate(piezas):
+        for _otra, contigua in piezas[indice + 1:]:
+            assert poligonos.overlap_area(geometria["pieces"], contigua["pieces"]) < 1e-7
+    for identidad, registro in registros:
+        geometria = resultado.walls[identidad]
+        propios = [hueco for hueco in huecos if hueco["wall_id"] == identidad]
+        caras, volumen = modulo("geom.solids").layered_wall_solid(
+            geometria["bands"], resultado.specs[identidad], registro.get("base", 0), propios
+        )
+        assert caras and volumen > 0
+        assert math.isclose(modulo("geom.solids").face_volume(caras), volumen, abs_tol=1e-7)
+        if not propios:
+            assert math.isclose(volumen, geometria["area"] * registro["height"], abs_tol=1e-7)
+    return resultado

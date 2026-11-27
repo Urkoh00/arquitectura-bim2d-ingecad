@@ -144,6 +144,25 @@ class SetColumn(Command):
     def do(self,doc):self.apply(doc,self.new,self.after)
     def undo(self,doc):self.apply(doc,self.old,self.before)
 
+class CrearCapaRejilla(Command):
+    """Solo deshace la capa creada por esta rejilla, nunca la de otra rejilla."""
+
+    name = 'ARQ CAPA DE REJILLA'
+
+    def __init__(self):
+        self.orden = None
+
+    def do(self, documento):
+        if self.orden is None and LAYER not in documento.doc.layers:
+            self.orden = NewLayerCommand(LAYER, color=8)
+        if self.orden is not None:
+            self.orden.do(documento)
+
+    def undo(self, documento):
+        if self.orden is not None:
+            self.orden.undo(documento)
+
+
 def create_grid(origin,values):
     xs=distances(values.get('x','3x5'));ys=distances(values.get('y','2x4'))
     if len(xs)*len(ys)>2500:raise ValueError('Máximo 2500 intersecciones')
@@ -175,7 +194,7 @@ def create_grid(origin,values):
                     'ltscale':linetype_scale(msp.doc,rec['scale']),'color':8,'lineweight':13}),rec)
             commands.append(AddEntityCommand('ARQ EJE',factory,layer=LAYER))
     from core.linetypes import LoadLinetypesCommand
-    return SafeArchitecturalCommand('ARQ REJILLA',[LoadLinetypesCommand(['DASHDOT']),NewLayerCommand(LAYER,color=8),*commands,RegenerateGrid()])
+    return SafeArchitecturalCommand('ARQ REJILLA',[LoadLinetypesCommand(['DASHDOT']),CrearCapaRejilla(),*commands,RegenerateGrid()])
 
 class RegenerateGrid(Command):
     name='ARQ ACTUALIZAR REJILLA';needs_regen=True

@@ -1,0 +1,151 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Resumen: respuestas sintéticas de aceptación para las órdenes adicionales y sus variantes.
+from types import SimpleNamespace
+
+from tests.aceptacion_planos2d import (
+    modulo,
+    preparar_casa,
+    puntos,
+    responder,
+)
+from tests.escenarios_r27 import RESPUESTAS
+
+# Esto describe recorridos, no decide qué órdenes publica el perfil. El inventario
+# de aceptación contrasta cada herramienta publicada con estos casos y falla si
+# se añade una herramienta sin declarar cómo se ensaya.
+CONSULTAS = {"AYUDAARQ", "ELEMENTOS", "SELATRIB", "HIPERVINCULO", "URL", "LISTATEXTOS"}
+CONFIGURACION = {"NIVELES", "PARAMETROSARQ", "TIPOSMURO", "NIVELASIGNAR"}
+ESPECIALES = {
+    "CUBIERTAARQ", "CURVAMURO", "MOVERCARP", "MEMORIACARP", "UNIRMURO",
+    "EDITARARQ", "PROPIEDADESARQ", "EDITAREJE", "BORRATRAMO", "ESTIRAMURO",
+    "PIVOTAMURO", "SUPERFICIES",
+    "SECCIONARQ", "ALZADOARQ",
+}
+RECORRIDOS = (set(RESPUESTAS) | ESPECIALES) - CONSULTAS
+
+
+def entregar(herramienta, respuestas):
+    for respuesta in respuestas:
+        if respuesta == "":
+            herramienta.on_enter()
+            continue
+        if herramienta.on_option(respuesta):
+            continue
+        componentes = respuesta.split(",")
+        assert len(componentes) == 2, (herramienta.name, respuesta)
+        herramienta.on_point(tuple(float(valor) for valor in componentes))
+
+
+def preparar(spec, nombre):
+    sesion = preparar_casa(spec)
+    base = nombre.lstrip("-")
+    if base in {"EJES", "REJILLA", "PILARESENEJES", "EDITAREJE"}:
+        rejilla = sesion.herramienta("EJES")
+        rejilla.on_option("x 1x3")
+        rejilla.on_option("y 1x4")
+        rejilla.on_point((50, 0))
+    if base == "HUECOFORJADO":
+        forjado = sesion.herramienta("FORJADO")
+        puntos(forjado, (30, 0), (36, 0), (36, 5), (30, 5))
+        forjado.on_enter()
+    if base in {"LINEASAMURO", "CAPASAUTO"}:
+        dibujo = sesion.document.doc
+        dibujo.layers.new("Muros origen")
+        for y in (0.0, 0.2):
+            dibujo.modelspace().add_line((100, y), (105, y), dxfattribs={"layer": "Muros origen"})
+    if base == "SUPERFICIES":
+        puntos(sesion.herramienta("RECINTO"), (5, 4))
+    if base == "UNIRMURO":
+        sesion.muro((20, 0), (24, 0))
+        sesion.muro((26, 0), (30, 0))
+    if base == "CUBIERTAARQ":
+        sesion.contorno = sesion.document.doc.modelspace().add_lwpolyline(
+            [(20, 20), (26, 20), (26, 26), (20, 26)], close=True
+        )
+    return sesion
+
+
+def ejecutar(sesion, nombre, monkeypatch):
+    base = nombre.lstrip("-")
+    if base == "CUBIERTAARQ":
+        herramienta = sesion.herramienta(nombre)
+        if nombre == base:
+            ficha = modulo("cubiertas_ficha")
+            monkeypatch.setattr(ficha, "formulario", lambda ctx, datos: (
+                SimpleNamespace(exec=lambda: 1), lambda: modulo("cubiertas").resolver(datos)
+            ))
+        herramienta.on_selection([sesion.contorno])
+        responder(herramienta)
+        return
+    if base == "PROPIEDADESARQ" and nombre == base:
+        fichas = modulo("bim_dialogs")
+        monkeypatch.setattr(fichas, "available", lambda ctx: True)
+        monkeypatch.setattr(fichas, "wall_properties", lambda ctx, datos: (
+            modulo("linea_fichas").normalizar_muro(ctx, dict(datos, height=3.5))
+        ))
+    herramienta = sesion.herramienta(nombre)
+    responder(herramienta)
+    if base in {"SECCIONARQ", "ALZADOARQ"}:
+        puntos(herramienta, (-1, -2), (11, -2), (5, 4), (20, -10))
+        return
+    if base == "HUECOFORJADO":
+        sesion.servicios.designada = sesion.entidades("slab")[0]
+        herramienta.on_point((33, 2))
+        sesion.servicios.designada = None
+        puntos(herramienta, (31, 1), (32, 1), (32, 2), (31, 2))
+        return
+    if base == "LINEASAMURO":
+        herramienta.classification = modulo("conversion_plan").Classification({"Muros origen": "muros"})
+        puntos(herramienta, (99, -1), (106, 1), terminar=False)
+        herramienta.on_option("confirmar")
+        herramienta.on_enter()
+        return
+    if base == "MUROPARALELO":
+        herramienta.on_option("2")
+        puntos(herramienta, (5, 0.15), (5, 3), (5, 4))
+        return
+    if base == "BORRATRAMO":
+        puntos(herramienta, (10.15, 4))
+        return
+    if base in {"EDITARARQ", "PROPIEDADESARQ"}:
+        sesion.servicios.designada = sesion.entidades("wall")[0]
+        herramienta.on_point((8, 0.15))
+        sesion.servicios.designada = None
+        if nombre.startswith("-"):
+            responder(herramienta, {"height": "3.5"})
+        elif base == "EDITARARQ":
+            herramienta.on_option("altura")
+            herramienta.on_option("3.5")
+        return
+    if base == "EDITAREJE":
+        eje = sesion.entidades("grid_axis")[0]
+        sesion.servicios.designada = eje
+        herramienta.on_point(tuple(eje.get_points("xy")[0]))
+        sesion.servicios.designada = None
+        herramienta.on_point((52, 3))
+        return
+    if base == "MEMORIACARP":
+        if not nombre.startswith("-"):
+            herramienta.on_option("todo")
+            responder(herramienta)
+        herramienta.on_point((30, 30))
+        return
+    if base == "MOVERCARP":
+        sesion.servicios.designada = sesion.entidades("opening")[0]
+        herramienta.on_point((2.4, 0))
+        sesion.servicios.designada = None
+        puntos(herramienta, (4, 0.15))
+        return
+    respuestas = {
+        "UNIRMURO": ["22,0.15", "28,0.15", ""],
+        "ESTIRAMURO": ["9.5,0.15", "12,0", ""],
+        "PIVOTAMURO": ["9.5,0.15", "12,1", ""],
+        "SUPERFICIES": ["20,20"],
+        "MEMORIACARP": ["30,30"],
+    }.get(base, RESPUESTAS.get(base))
+    assert respuestas is not None, nombre
+    entregar(herramienta, respuestas)
+    if hasattr(herramienta, "_arq_mode"):
+        # Son órdenes continuas; Esc termina y agrupa lo ya dibujado, igual
+        # que en la ventana. Intro solo empieza otro objeto en algunas de ellas.
+        herramienta.on_cancel()

@@ -15,18 +15,30 @@ from tests.aceptacion_planos2d import (
     Sesion,
     cargar_perfil,
     comprobar_deshacer,
-    comprobar_modelo,
+    comprobar_solucion_comun,
     estado,
     inventario,
     modulo,
-    puntos,
     preparar_casa,
+    puntos,
     responder,
 )
 
-
 SPEC = cargar_perfil()
 ORDENES = inventario(SPEC)
+
+
+@pytest.mark.parametrize("nombre", sorted(SPEC.tools))
+def test_cada_herramienta_del_perfil_tiene_recorrido(nombre, monkeypatch):
+    from tests import recorridos_planos2d as recorridos
+
+    base = nombre.lstrip("-")
+    if base in recorridos.CONSULTAS or base in recorridos.CONFIGURACION:
+        # Estas órdenes se inventarían y se instancian; no dibujan un elemento.
+        return
+    assert base in recorridos.RECORRIDOS, "Falta declarar el recorrido de " + nombre
+    sesion = recorridos.preparar(SPEC, nombre)
+    comprobar_deshacer(sesion, lambda: recorridos.ejecutar(sesion, nombre, monkeypatch))
 
 
 @pytest.fixture(autouse=True)
@@ -59,7 +71,7 @@ def test_primera_regeneracion_deshace_sus_capas_sin_borrar_las_preexistentes():
         capa = modulo("openings").SYMBOL_LAYER
         if preexistente:
             sesion.history.execute(NewLayerCommand(capa, color=2))
-        comprobar_deshacer(sesion, lambda: sesion.muro())
+        comprobar_deshacer(sesion, lambda sesion=sesion: sesion.muro())
         sesion.history.undo()
         assert (capa in sesion.document.doc.layers) == preexistente
 
@@ -91,9 +103,12 @@ print(json.dumps({"id": cargado.spec.id, "version": cargado.spec.version,
 '''
 
 
-def test_instalacion_solo_paquete_publicado(tmp_path):
+@pytest.mark.parametrize("modulo_ausente", (None, "wall_tools.py"))
+def test_instalacion_solo_paquete_publicado(tmp_path, modulo_ausente):
     paquete = tmp_path / "arquitectura"
     shutil.copytree(RAIZ / "arquitectura", paquete, ignore=shutil.ignore_patterns("__pycache__"))
+    if modulo_ausente:
+        (paquete / modulo_ausente).unlink()
     anfitrion = Path(sys.modules["core.document"].__file__).resolve().parents[1]
     entorno = dict(os.environ, ARQ_PERFIL="planos", PYTHONDONTWRITEBYTECODE="1")
     resultado = subprocess.run(
@@ -105,10 +120,26 @@ def test_instalacion_solo_paquete_publicado(tmp_path):
         timeout=90,
         check=False,
     )
+    if modulo_ausente:
+        assert resultado.returncode != 0
+        assert "wall_tools" in resultado.stdout + resultado.stderr
+        return
     assert resultado.returncode == 0, resultado.stdout + resultado.stderr
     datos = json.loads(resultado.stdout.splitlines()[-1])
     assert datos["version"] == SPEC.version
     assert datos["herramientas"] == sorted(SPEC.tools)
+
+
+def test_una_orden_de_menu_sin_registro_no_pasa_el_arnes():
+    from dataclasses import replace
+
+    from core.plugins import MenuItem
+
+    incompleto = replace(SPEC, menu=(*SPEC.menu, MenuItem("Caso de control", "ORDEN_AUSENTE")))
+    detectadas = inventario(incompleto)
+    assert "ORDEN_AUSENTE" in detectadas
+    assert "ORDEN_AUSENTE" not in incompleto.tools
+    assert "ORDEN_AUSENTE" not in incompleto.commands
 
 
 @pytest.mark.parametrize("nombre", sorted(ORDENES))
@@ -202,6 +233,12 @@ def test_cuadro_superficies_actualizar_y_rehacer_conservan_identidad():
     comprobar_deshacer(sesion, lambda: sesion.herramienta("SUPERFICIES").on_option("actualizar"))
 
 
+def test_segunda_rejilla_no_borra_la_capa_de_la_primera_al_deshacer():
+    sesion = Sesion(SPEC)
+    sesion.herramienta("EJES").on_point((0, 0))
+    comprobar_deshacer(sesion, lambda: sesion.herramienta("EJES").on_point((20, 0)))
+
+
 @pytest.fixture
 def reactores():
     from core.commands import register_reactor, unregister_reactors
@@ -260,6 +297,76 @@ def test_deshacer_movimiento_restaura_marco_y_permite_otro_movimiento(reactores)
     assert estado(sesion) == original
     comprobar_deshacer(sesion, lambda: sesion.history.execute(actions.move_entities([muro], 1.0, 0.0)))
     assert sesion.datos(muro)["a"] == pytest.approx([1.0, 0.0])
+
+
+def test_partir_realoja_el_hueco_del_tramo_nuevo_sin_perder_identidad():
+    sesion = Sesion(SPEC)
+    muro = sesion.muro()
+    hueco = sesion.hueco(muro, 8.0)
+    identidad = sesion.datos(hueco)["id"]
+    original = sesion.datos(muro)["id"]
+
+    def partir():
+        puntos(sesion.herramienta("PARTEMURO"), (5, 0.15), (6, 0.15), (7, 0.15))
+        assert sesion.datos(hueco)["id"] == identidad
+        assert sesion.datos(hueco)["wall_id"] != original
+        assert sesion.datos(hueco)["offset"] == pytest.approx(1.0)
+        assert tuple(hueco.get_points("xy")[0]) == pytest.approx((8.0, 0.0))
+
+    comprobar_deshacer(sesion, partir)
+
+
+@pytest.mark.parametrize("tipo", ("L", "T", "X"))
+def test_editar_encuentros_regenera_planta_y_solidos_sin_solapes(tipo, reactores):
+    from core import actions
+
+    sesion = Sesion(SPEC)
+    extremos = {"L": ((0, 0), (0, 5)), "T": ((5, 0), (5, 5)), "X": ((5, -5), (5, 5))}
+    sesion.muro()
+    contiguo = sesion.muro(*extremos[tipo])
+    resultado = comprobar_solucion_comun(sesion)
+    # Un oráculo analítico de la unión impide aceptar huecos o una solución vacía.
+    area = sum(geometria["area"] for geometria in resultado.walls.values())
+    esperado = {"L": 4.5, "T": 4.455, "X": 5.91}[tipo]
+    assert area == pytest.approx(esperado, abs=1e-7)
+
+    def editar():
+        sesion.history.execute(actions.move_entities([contiguo], 0.4, 0.0))
+        comprobar_solucion_comun(sesion)
+
+    comprobar_deshacer(sesion, editar)
+    comprobar_solucion_comun(sesion)
+
+
+def test_muro_curvo_con_hueco_sigue_el_arco_y_recorta_el_intrados():
+    import math
+
+    sesion = Sesion(SPEC)
+    muro = sesion.muro(bulge=0.25)
+    hueco = sesion.hueco(muro)
+    identidad = sesion.datos(hueco)["id"]
+    comprobar_solucion_comun(sesion)
+
+    def estirar():
+        herramienta = sesion.herramienta("ESTIRAMURO")
+        sesion.servicios.designada = muro
+        herramienta.on_point((10, 0))
+        sesion.servicios.designada = None
+        geometria = modulo("wall_tools").spec_of(sesion.datos(muro))
+        herramienta.on_point(geometria.point(geometria.length + 1.0, 0.0))
+        herramienta.on_enter()
+        assert sesion.datos(hueco)["id"] == identidad
+        assert sesion.datos(hueco)["wall_id"] == sesion.datos(muro)["id"]
+        resultado = comprobar_solucion_comun(sesion)
+        marco = resultado.specs[sesion.datos(muro)["id"]]
+        centro = modulo("openings").plan_symbol(marco, sesion.datos(hueco))
+        assert centro
+        arcos = [e for e in sesion.entidades("junction_edge") if e.dxftype() == "ARC"]
+        assert len(arcos) >= 4, "El vano debe interrumpir ambas caras curvas"
+        for entidad in arcos:
+            assert math.dist(tuple(entidad.dxf.center)[:2], marco.c) <= 1e-7
+
+    comprobar_deshacer(sesion, estirar)
 
 
 @pytest.mark.parametrize("edicion", ("cubierta", "nivel"))
