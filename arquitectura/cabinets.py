@@ -30,6 +30,25 @@ def hojas_en_tabique(ancho_libre, tamano_hoja, par=False):
     return n, ancho_libre / n
 
 
+def frente_en_tramo(usable, tamano_hoja, par=False):
+    """Coloca el frente de armario llenando el tramo libre entre mochetas.
+
+    ``usable`` es el intervalo ``(u0, u1)`` que devuelve ``openings.free_span``
+    (el tramo libre de mocheta a mocheta, como la «longitud máxima» de las
+    ventanas). Devuelve ``(offset, ancho, n_hojas)`` para llenarlo con hojas
+    iguales, o ``None`` si no cabe ni una hoja (ni dos en modo par): entonces el
+    llamante avisa y no dibuja nada, como la referencia.
+    """
+    if not usable:
+        return None
+    u0, u1 = usable
+    ancho_libre = u1 - u0
+    n, _ancho_hoja = hojas_en_tabique(ancho_libre, tamano_hoja, par)
+    if n < 1:
+        return None
+    return u0, ancho_libre, n
+
+
 def fronts(spec,rec):
     OP.cut_band(spec,rec)
     n=int(rec['leaves']);fw=float(rec['frame_width']);step=(rec['width']-2*fw)/n
