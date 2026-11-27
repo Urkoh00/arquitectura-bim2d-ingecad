@@ -19,6 +19,20 @@ Uso, criterio de radios y alcance en [RESERVAS_R34B.md](RESERVAS_R34B.md).
 Pruebas: `test_r34b_reservas.py`, `ventana_reservas_r34b.py` y
 `ventana_reservas_3d_r34b.py`. No se amplían los estados límite de R37.
 
+### R40: aceptación de Planos 2D
+
+`tests/test_r40_aceptacion_planos2d.py` obtiene el inventario desde el perfil,
+menús, barras y alias. Los auxiliares `aceptacion_planos2d.py` y
+`recorridos_planos2d.py` aportan datos sintéticos y comparan el estado; usan
+las herramientas, transacciones e invariantes originales. No duplican el
+motor geométrico. Cada orden de dibujo o edición debe ocupar una sola marca
+y restaurar geometría, datos, capas y grupos al deshacer y rehacer.
+
+La carga aislada usa solo el paquete publicado y las fuentes del anfitrión.
+`scripts/aceptar_planos2d.py` distingue el ensayo exploratorio de Windows.
+Alcance, resultados, cinco regresiones y límites de la comprobación se
+documentan en [ACEPTACION_PLANOS2D_R40.md](ACEPTACION_PLANOS2D_R40.md).
+
 ### R37: catálogo, modelo biapoyado y asignación de perfiles
 
 El estado actual, los apoyos del esquema par-hilera y los límites de este tramo

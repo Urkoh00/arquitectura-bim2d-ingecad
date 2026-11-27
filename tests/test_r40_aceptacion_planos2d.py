@@ -63,6 +63,17 @@ def test_declaracion_literal_del_paquete():
     assert isinstance(literales.get("name"), str) and literales["name"]
 
 
+def test_la_puerta_de_aceptacion_no_certifica_otro_sistema_como_windows(tmp_path, monkeypatch):
+    from scripts import aceptar_planos2d
+
+    monkeypatch.setattr(aceptar_planos2d.sys, "platform", "linux")
+    assert aceptar_planos2d.ejecutar(["--salida", str(tmp_path)]) == 2
+    resultado = json.loads((tmp_path / "resultado.json").read_text())
+    assert not resultado["windows"]
+    assert resultado["resultado"] == "PENDIENTE"
+    assert resultado["bateria"] == {}
+
+
 def test_primera_regeneracion_deshace_sus_capas_sin_borrar_las_preexistentes():
     from core.layers import NewLayerCommand
 
