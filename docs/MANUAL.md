@@ -1,12 +1,12 @@
-# Manual de Arquitectura para IngeCAD — versión 1.48.35-dev
+# Manual de Arquitectura para IngeCAD — versión 1.48.37-dev
 
-Versión 1.48.35-dev · 26-11-2026
+Versión 1.48.37-dev · 27-11-2026
 
 > Copia del manual publicado como documento en claude.ai; se regenera con cada versión.
 
 ## Qué es
 
-Arquitectura es un plugin de IngeCAD para dibujar plantas en 2D en las que cada muro, pilar, puerta, ventana y recinto es desde el principio un objeto BIM, que se lleva a IngeTrazo y se exporta a IFC sin redibujar nada. Este manual corresponde a la versión **1.48.35-dev** y se actualiza con cada versión.
+Arquitectura es un plugin de IngeCAD para dibujar plantas en 2D en las que cada muro, pilar, puerta, ventana y recinto es desde el principio un objeto BIM, que se lleva a IngeTrazo y se exporta a IFC sin redibujar nada. Este manual corresponde a la versión **1.48.37-dev** y se actualiza con cada versión.
 
 ## Perfiles de trabajo
 
@@ -652,6 +652,8 @@ Estas son las limitaciones conocidas de la versión 1.48.35-dev; cada versión a
 
 | Fecha | Versión | Novedades |
 | --- | --- | --- |
+| 1.48.37-dev | 27-11-2026 | Arnés de aceptación del perfil Planos 2D: comprueba que el paquete instala aislado, que cada orden del perfil se registra y es instanciable, que cada orden de dibujo/edición ocupa un solo Deshacer y restaura geometría, datos, capas y grupos; cinco correcciones de robustez que destapó (escalares del marco, capas de símbolos al regenerar, identidad del cuadro de superficies, capa preexistente al deshacer) (R40 de Codex). La certificación en Windows sigue pendiente. |
+| 1.48.36-dev | 27-11-2026 | Cierre de las reservas de la verificación estructural (R37): brochales de patio que dan apoyo a los pares antes sin datos, y asignación de tubos SHS/RHS por familia admisible, sin alterar las propiedades resistentes de R37 (R34b de Codex). |
 | 1.48.35-dev | 27-11-2026 | Verificación estructural CTE DB-SE conectada al modelo: `ESTRUCTURAVERIFICAR` toma de la subestructura las cargas, luces y apoyos (esquema par-hilera; un cruce no es apoyo), comprueba flexión y flecha por grupo, propone y asigna el menor perfil que cumple con un solo Deshacer/Rehacer, y lo vuelca al cuadro/CSV; «SIN DATOS» cuando faltan densidades, clase resistente o apoyos (R37 de Codex). |
 | 1.48.34-dev | 27-11-2026 | Núcleo de verificación estructural CTE DB-SE: catálogo de 29 perfiles (C24/GL24h, S275 con Iy/Wy/fd) y cálculo de flexión simple y flecha instantánea de una viga biapoyada (ELU 1,35G+1,50Q; ELS L/300 o L/400), con propuesta de sección (R37 de Codex). |
 | 1.48.33-dev | 27-11-2026 | Evacuación de pluviales CTE DB-HS 5: desde las áreas tributarias de cada alero/limahoya (por máxima pendiente), dimensiona canalones (Tabla 4.7) y bajantes (Tabla 4.8) por zona pluviométrica, con superficie corregida por intensidad, y dibuja la red (canalones, bajantes, cazoletas) como objetos BIM, con ml/diámetros al cuadro y CSV (R35 de Codex). |

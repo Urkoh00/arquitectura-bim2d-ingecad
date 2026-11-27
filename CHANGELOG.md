@@ -2,6 +2,16 @@
 
 Fecha: 5-11-2026. Base: v1.5.1. Distribución de ensayo: no sustituye la versión de trabajo.
 
+## 1.48.37-dev — 2026-11-27
+
+Integración de R40 (arnés de aceptación del perfil Planos 2D + 5 correcciones) de Codex, revisado por Claude. Siete parches aplicados con `git am` sobre v1.48.36-dev (un único conflicto de documentación en `GUIA_DEL_CODIGO.md`, resuelto conservando las secciones de R34b y R40). Identidad `Urkoh00`.
+
+- **Arnés de aceptación** (`tests/test_r40_aceptacion_planos2d.py`, 210 pruebas): instalación aislada del paquete publicado, registro e instanciación de cada orden del perfil `planos`, y por cada orden de dibujo/edición un **solo Deshacer** que restaura geometría, datos, capas y grupos. Deriva el inventario del propio perfil, no de una lista fija.
+- **Cinco correcciones de robustez** que el arnés destapó (control rojo: 5 fallos en la base → 0): conservar los escalares del marco al deshacer movimientos; deshacer la capa de símbolos creada al regenerar; recuperar entidades, identidad y capa del cuadro de superficies; conservar la capa preexistente al deshacer otra rejilla; limitar estructura y pluviales al perfil ampliado.
+- **Verificación**: aceptación 210/210; batería de Codex 2373 correctas, 3 omitidas, 0 fallos. Control de regresión local: sin fallos nuevos frente a los ambientales conocidos (ventana Qt y cadena IFC, sin pantalla ni `ifcopenshell`). **Certificación en Windows pendiente** (requisito de publicación; las pruebas en Linux no la cubren).
+- Sin `round()` introducido para identidad; sin nombres comerciales; sin bibliotecas de SketchUp; anfitriones sin modificar.
+- *Nota de deuda (preexistente, no de R40):* `wall_network.py` usa `round()` en `P_key` para la clave de contorno de recinto; a revisar aparte frente a la regla de identidad.
+
 ## 1.48.36-dev — 2026-11-27
 
 Integración del parcial 19 (R34b, cierre de las dos reservas de R37) de Codex, revisado por Claude. Dos parches aplicados sobre la 1.48.35 con `git am` sin conflictos, identidad `Urkoh00`. Pruebas propias (`test_r34b_reservas`, `test_r37_modelo`, estructura CAD/geometría): **62 correctas**. Control contra la base: los mismos fallos de entorno (ventana Qt y cadena IFC, que aquí carecen de pantalla e `ifcopenshell`) antes y después → **sin regresiones**. Batería de Codex en su entorno: 2177 correctas, 3 omitidas.
