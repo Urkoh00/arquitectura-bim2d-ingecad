@@ -111,7 +111,8 @@ def test_las_manillas_separan_tipos_y_el_plano_pasa_a_version_tres(plugin):
     activa = memoria.definir(muro, {**puerta, "handles_mode": "activa"})
     ambas = memoria.definir(muro, {**puerta, "handles_mode": "ambas"})
     assert not memoria.iguales(activa, ambas)
-    assert modulo(plugin, "memoria_plano").VERSION == 3
+    # Las manillas requieren al menos v3; R41 añade el maletero en v4.
+    assert modulo(plugin, "memoria_plano").VERSION >= 3
 
 
 @pytest.mark.parametrize("campo,valor", [("handles", 0), ("handles", 3), ("handles", True), ("handles_mode", "otra")])

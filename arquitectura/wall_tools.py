@@ -2037,6 +2037,8 @@ class RecintoTool(Tool):
         lv = next(v for v in catalog['levels'] if v['id'] == catalog['active'])
         from . import particiones_virtuales as VP
         result = solve_records(records, columns, VP.read(doc))
+        from .cabinets import red_recintos
+        result = red_recintos(result, doc)
         room, why = SP.space_at(SP.network_at(result, lv['elevation']), p,
                                 partitions=VP.segments_at(result.virtual_partitions, lv['elevation']))
         if room is None:

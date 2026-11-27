@@ -58,6 +58,11 @@ def opening_change(entity, values):
     w=metadata(wall)
     spec=J.walls_from_records([(w['id'],w)])[0]
     v=dict(values)
+    if d.get('cabinet'):
+        if float(v.get('height', d['height'])) != float(d['height']):
+            v['altura_puertas'] = float(v['height'])
+        elif 'altura_puertas' not in d and (v.get('cabinet_mode') == 'tabique' or v.get('maletero')):
+            v['altura_puertas'] = float(d['height'])
     real=float(v.pop('width'))
     width=OP.span_of(spec,real,v,int(v.get('side',d.get('side',1))))
     offset=float(v.pop('offset',d['offset']))

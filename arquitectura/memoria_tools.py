@@ -76,7 +76,7 @@ class MemoriaCarpTool(PreguntasTexto, Tool):
             self.ctx = ContextoLinea(self.ctx)
             self._texto()
         else:
-            self.prompt("MEMORIACARP [Ficha/Todo/Tabla/Fichas/Actualizar] <Ficha>:")
+            self.prompt("MEMORIACARP [Ficha/Todo/Tabla/Fichas/Actualizar/Armarios] <Ficha>:")
 
     def _texto(self):
         self.preguntar(
@@ -118,7 +118,27 @@ class MemoriaCarpTool(PreguntasTexto, Tool):
         if self._campos_texto is not None:
             return super().on_option(texto)
         palabra = str(texto).strip().casefold()
-        if palabra == "actualizar":
+        if palabra == 'armarios':
+            from .bim_dialogs import available
+            if self.solo_texto or not available(self.ctx):
+                self.ctx.echo('Use -ARMARIOBIM con los armarios seleccionados para modificarlos por texto.')
+                return True
+            from . import cabinets
+            from .architectural import metadata
+            from .compat import require_document
+            entidades = [e for e in require_document(self.ctx).doc.modelspace()
+                         if (metadata(e) or {}).get('cabinet')]
+            if not entidades:
+                self.ctx.echo('No hay armarios que editar.')
+                return True
+            ficha, leer = cabinets.tabla_armarios(self.ctx, entidades)
+            if ficha.exec() == 1:
+                try:
+                    cabinets.aplicar_tabla(self.ctx, leer())
+                except ValueError as error:
+                    self.ctx.echo('Armarios: ' + str(error))
+            self.ctx.finish()
+        elif palabra == "actualizar":
             try:
                 memoria_plano.actualizar(self.ctx)
             except (ValueError, RuntimeError) as error:

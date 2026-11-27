@@ -1,5 +1,26 @@
 # Guía del código del plugin Arquitectura
 
+### R41: frente en partición y maletero
+
+`cabinets.ajustar_frente` comparte la colocación y la regeneración. Reutiliza
+`openings.free_span`, `frente_en_tramo` y `hojas_en_tabique` sin reescribirlos.
+El ancho y las hojas se derivan; el tamaño objetivo, el tope y la posición
+relativa designada conservan la intención. El modo nuevo corta todo el espesor.
+
+`piezas_con_maletero` usa el generador original para ambas filas y añade el
+travesaño. Vista previa, memoria y modelo consumen las mismas piezas. La
+definición distingue maletero y división; la representación de memoria es v4.
+`aplicar_tabla` comparte la edición entre tabla y selección, con una transacción.
+
+`red_recintos` modifica una copia de las huellas para detectar la comunicación
+del dormitorio; no altera las franjas usadas por los sólidos. La regeneración
+aplica los huecos antes de recalcular recintos. El cuerpo conserva su tratamiento
+en los dos criterios de superficie útil. La compatibilidad conserva Adosado y
+Nicho, sin migraciones ni conversión automática de modo.
+
+Uso, pruebas, criterio de coronación y propuesta sobre el cuerpo redundante en
+[ARMARIOS_R41.md](ARMARIOS_R41.md). Los auxiliares y modelos de prueba son sintéticos.
+
 ### R34b: bordes de patio y paredes SHS/RHS
 
 `cubiertas_estructura.descriptores` obtiene los brochales de las aristas

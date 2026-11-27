@@ -19,6 +19,9 @@ def outline(record, result, entity=None):
     if record.get('boundary_mode', 'walls') not in ('walls', 'polyline'):
         raise ValueError('Modo de contorno de recinto no válido')
     if record.get('boundary_mode') != 'polyline':
+        if entity is not None:
+            from .cabinets import red_recintos
+            result = red_recintos(result, entity.doc)
         from .particiones_virtuales import segments_at
         base = float(record.get('base', 0))
         segs = segments_at(getattr(result, 'virtual_partitions', ()), base)

@@ -135,8 +135,12 @@ _SECCIONES_BASE = (
         (("MOVERCARP",), "Mueve una puerta, ventana o hueco con cotas temporales", (
             "Un número la coloca a esa distancia de la cota activa; F6 o Tab pasan a la otra",
             "Un valor y Tab la mueve y activa la otra cota")),
-        (("ARMARIOBIM",), "Armario adosado o empotrado", (
-            "Cara de acceso y jamba del armario; Intro para terminar",
+        (("ARMARIOBIM",), "Frente en partición, armario adosado o nicho", (
+            "Por defecto llena el tramo libre de la cara designada, con hojas iguales",
+            "Longitud máxima limita el ancho desde el extremo más próximo al clic",
+            "Maletero añade una fila hasta el techo; conserva la planta",
+            "Modificar selección cambia apertura y maletero; MEMORIACARP Armarios abre su tabla",
+            "-ARMARIOBIM pregunta las mismas opciones sin cuadros; Intro para terminar",
             "Computa en la superficie útil según PARAMETROSARQ")),
     )),
     ("Forjados y niveles", (

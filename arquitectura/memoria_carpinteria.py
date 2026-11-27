@@ -106,6 +106,10 @@ def definir(muro, registro):
         "curve_mode",
     )
     definicion = {clave: registro.get(clave, "") for clave in campos}
+    if registro.get('_cabinet_front'):
+        definicion['maletero'] = bool(registro.get('maletero', False))
+        if definicion['maletero']:
+            definicion['altura_division'] = registro['altura_division']
     definicion.update(
         {
             "prefijo": prefijo(registro),
@@ -173,7 +177,7 @@ def unidades(muro, registro):
 
 def coincide_tipo_anterior(anterior, actual):
     actual = deepcopy(actual)
-    for campo, defecto in (("handles_mode", "activa"), ("handles", 1)):
+    for campo, defecto in (("handles_mode", "activa"), ("handles", 1), ("maletero", False)):
         if campo not in anterior and campo in actual:
             if actual[campo] != defecto:
                 return False

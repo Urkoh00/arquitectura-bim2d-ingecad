@@ -357,6 +357,9 @@ def build(drawing, project="Proyecto", generator="Arquitectura IngeCAD", problem
                 front['params'].update(cabinet_mode='adosado',body_id=o['id']+'-cuerpo')
                 fillings.extend([C.body_element(spec,o,m,opening_storey),front])
                 continue
+            if o.get('cabinet_mode') == 'tabique':
+                from .cabinets import body_element
+                fillings.append(body_element(spec, o, m, opening_storey))
             if spec.curved:          # the radial jambs and curved faces of the hole
                 box = S.prism_solid(OP.cut_polygon(spec, o, 0.0),
                                     float(m.get("base", 0.0)) + float(o["sill"]), float(o["height"]))[0]
@@ -739,6 +742,9 @@ def _filling(o, spec, wall_meta, level, void_guid, wall_id):
         el['psets']['ARQ_Armario']={'Depth':o['niche_depth'],'Mode':o.get('cabinet_mode','nicho'),'Leaves':o['leaves'],'Operation':o['operation']}
         if o.get('cabinet_mode')!='adosado':el['psets']['ARQ_Armario']['NicheDepth']=o['niche_depth']
         el['params'].update(cabinet=True,niche_depth=o['niche_depth'],cabinet_mode=o.get('cabinet_mode','nicho'))
+        el['params'].update({clave: o.get(clave) for clave in (
+            'tamano_hoja', 'forzar_par', 'tramo_armario', 'longitud_maxima',
+            'maletero', 'altura_division')})
     el["host"] = wall_id
     el["params"].update({k: o.get(k) for k in ("offset", "width", "sill", "leaves", "leaf", "leaf2",
                                               "side", "hinge", "face", "setback", "setback_from", "frame_width", "frame_depth",

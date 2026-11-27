@@ -497,16 +497,31 @@ def normalizar_carpinteria(datos, validar=True):
 
 
 def campos_armario(datos):
+    from .cabinets import valores_iniciales
+    for clave, valor in valores_iniciales().items():
+        datos.setdefault(clave, valor)
+    tabique = lambda valores: valores['cabinet_mode'] == 'tabique'
     return [
+        opcion('accion_armario', 'Acción', [('Insertar', 'insertar'), ('Modificar selección', 'modificar')],
+               cuando=lambda valores: valores.get('_hay_seleccion', False)),
         texto("mark", "Marca de los frentes"),
-        opcion("cabinet_mode", "Modo", [("Adosado", "adosado"), ("Nicho", "nicho")]),
+        opcion("cabinet_mode", "Modo", [("Frente en partición", "tabique"), ("Adosado", "adosado"), ("Nicho", "nicho")]),
         texto("body_material", "Material del cuerpo"),
-        medida("width", "Ancho (m)", maximo=1000.0),
+        medida('tamano_hoja', 'Tamaño objetivo de hoja (m)', cuando=tabique),
+        Campo('forzar_par', 'Forzar número par de hojas', 'logico', cuando=tabique),
+        opcion('tramo_armario', 'Tramo', [('Tramo designado', 'designado'), ('Longitud máxima', 'maxima')],
+               cuando=tabique),
+        medida('longitud_maxima', 'Longitud máxima del frente (m)',
+               cuando=lambda valores: tabique(valores) and valores['tramo_armario'] == 'maxima'),
+        medida("width", "Ancho (m)", maximo=1000.0, cuando=lambda valores: not tabique(valores)),
         medida("niche_depth", "Fondo (m)", maximo=1000.0),
         medida("height", "Altura (m)", maximo=1000.0),
         medida("sill", "Base sobre el muro (m)", 0.0, 1000.0),
-        Campo("leaves", "Hojas", "entero", minimo=1, maximo=128),
+        Campo("leaves", "Hojas", "entero", minimo=1, maximo=128, cuando=lambda valores: not tabique(valores)),
         opcion("operation", "Apertura", [("Corredera", "SLIDING"), ("Abatible", "SWINGING")]),
+        Campo('maletero', 'Maletero hasta el techo', 'logico'),
+        medida('altura_division', 'Altura de división del maletero (m)',
+               cuando=lambda valores: valores.get('maletero', False)),
     ]
 
 

@@ -1571,7 +1571,7 @@ def _spec_kwargs() -> dict:
                 MenuItem("Pluviales de cubierta", "PLUVIALCUBIERTA", icon=glyph / "pluvial_cubierta.svg"),
             MenuItem("Añadir hueco a forjado", "HUECOFORJADO", icon=glyph / "huecoforjado.svg"),
             MenuItem("Crear capas ARQ", "CAPASARQ", icon=glyph / "capasarq.svg"),
-            MenuItem("Armario (adosado o empotrado)...", "ARMARIOBIM", icon=glyph / "armariobim.svg"),
+            MenuItem("Armario (frente en partición, adosado o nicho)...", "ARMARIOBIM", icon=glyph / "armariobim.svg"),
             MenuItem("Distribuir en capas", "CAPASAUTO", icon=glyph / "capasauto.svg"),
             SEPARATOR,
             Submenu("Construcción", (

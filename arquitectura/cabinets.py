@@ -1,9 +1,105 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Resumen: ARMARIOBIM: armarios adosados a un muro (por defecto) o empotrados como nicho, con sus
+# Resumen: ARMARIOBIM: frentes en partición, armarios adosados o empotrados como nicho, con sus
 #   frentes como puertas.
 #   (Guía del código: docs/GUIA_DEL_CODIGO.md)
 """Partial wall niches using the existing opening and door pipeline."""
 from . import openings as OP
+
+
+def valores_iniciales(registro=None):
+    valores = {
+        'cabinet_mode': 'tabique', 'body_material': 'Madera', 'width': 1.2,
+        'niche_depth': 0.6, 'height': 2.1, 'sill': 0.0, 'leaves': 2,
+        'operation': 'SLIDING', 'mark': '', 'tamano_hoja': 0.4,
+        'forzar_par': False, 'tramo_armario': 'designado', 'maletero': False,
+        'altura_division': 2.1, 'longitud_maxima': 1.2,
+    }
+    if registro:
+        valores.update(registro)
+        # Un registro anterior conserva su modo; no se migra al frente nuevo.
+        valores['cabinet_mode'] = registro.get('cabinet_mode', 'nicho')
+        if registro.get('maletero'):
+            valores['height'] = registro.get('altura_puertas', registro['height'])
+    return valores
+
+
+def validar_opciones(registro):
+    import math
+
+    claves = ('tamano_hoja', 'forzar_par', 'tramo_armario', 'maletero', 'altura_division', 'longitud_maxima')
+    valores = {clave: registro.get(clave, valores_iniciales()[clave]) for clave in claves}
+    for clave in ('tamano_hoja', 'altura_division', 'longitud_maxima'):
+        valor = float(valores[clave])
+        if not math.isfinite(valor) or valor <= 0:
+            raise ValueError('El tamaño de hoja y la división deben ser positivos y finitos')
+        valores[clave] = valor
+    for clave in ('forzar_par', 'maletero'):
+        if type(valores[clave]) is not bool:
+            raise ValueError('Las opciones de par y maletero deben ser sí o no')
+    if valores['tramo_armario'] not in ('designado', 'maxima'):
+        raise ValueError('Tramo de armario no válido')
+    return valores
+
+
+def ajustar_frente(especificacion, registro, segmentos, altura_muro, *, dibujo=None, muro=None):
+    """La misma resolución sirve al insertar y al regenerar; no crea entidades."""
+    valores = {**registro, **validar_opciones(registro)}
+    valores.setdefault('altura_puertas', float(registro['height']))
+    if valores.get('cabinet_mode') == 'tabique':
+        estacion = float(valores.get('tramo_posicion', 0.5)) * especificacion.length
+        _cara, _opuesta, usable = OP.free_span(
+            especificacion, segmentos, estacion, int(valores.get('side', 1))
+        )
+        if usable and valores['tramo_armario'] == 'maxima':
+            inicio, final = usable
+            ancho = min(final - inicio, valores['longitud_maxima'])
+            usable = (inicio, inicio + ancho) if estacion <= (inicio + final) / 2 else (final - ancho, final)
+        frente = frente_en_tramo(usable, valores['tamano_hoja'], valores['forzar_par'])
+        if frente is None:
+            raise ValueError('No cabe una hoja del armario (o dos si se exige número par)')
+        valores['offset'], valores['width'], valores['leaves'] = frente
+    if valores['maletero']:
+        if dibujo is not None and muro is not None:
+            altura_muro = altura_hasta_techo(dibujo, muro, especificacion, valores)
+        valores['height'] = float(altura_muro) - float(valores.get('sill', 0))
+        division = valores['altura_division']
+        if not 0.06 < division < valores['height'] - 0.06:
+            raise ValueError('La división del maletero debe quedar entre las puertas y el techo')
+    else:
+        valores['height'] = valores['altura_puertas']
+    return valores
+
+
+def altura_hasta_techo(dibujo, muro, especificacion, registro):
+    """Consulta los límites horizontales existentes; no añade un techo al modelo."""
+    from .architectural import metadata
+    from .geom import polygon as P
+    from .space_envelope import boundaries
+
+    base = float(muro.get('base', 0))
+    superior = base + float(muro['height'])
+    inferior = base + float(registro.get('sill', 0))
+    huella = footprint(especificacion, dict(registro, cabinet=True))
+    for limite in boundaries(dibujo):
+        cota = float(limite['base'])
+        if cota > inferior + 1e-7 and P.overlap_area([huella], limite['pieces']) > 1e-7:
+            superior = min(superior, cota)
+    estacion = float(registro['offset']) + float(registro['width']) / 2
+    lado = int(registro.get('side', 1))
+    cara = especificacion.hi if lado > 0 else especificacion.lo
+    acceso = especificacion.point(estacion, cara + lado * 0.02)
+    for entidad in dibujo.modelspace():
+        recinto = metadata(entidad) or {}
+        if (recinto.get('kind') != 'space' or not recinto.get('ceiling')
+                or entidad.dxftype() != 'LWPOLYLINE'):
+            continue
+        if recinto.get('level_id') and muro.get('level_id') and recinto['level_id'] != muro['level_id']:
+            continue
+        if P.point_in_polygon(acceso, list(entidad.get_points('xy'))):
+            cota = float(recinto.get('base', 0)) + float(recinto['height'])
+            if cota > inferior + 1e-7:
+                superior = min(superior, cota)
+    return superior - base
 
 
 def hojas_en_tabique(ancho_libre, tamano_hoja, par=False):
@@ -53,11 +149,12 @@ def fronts(spec,rec):
     OP.cut_band(spec,rec)
     n=int(rec['leaves']);fw=float(rec['frame_width']);step=(rec['width']-2*fw)/n
     if step<=.06:raise ValueError('Ancho insuficiente para las hojas del armario')
+    holgura = 0.0 if rec.get('cabinet_mode') == 'tabique' else 0.002
     for i in range(n):
-        yield {**rec,'cabinet':False,'_cabinet_front':True,'offset':rec['offset']+fw+i*step+.002,'width':step-.004,
+        yield {**rec,'cabinet':False,'_cabinet_front':True,'offset':rec['offset']+fw+i*step+holgura,'width':step-2*holgura,
                'leaves':1,'hinge':i%2,'face':'distancia','setback_from':'interior',
                'setback':0.,'frame_depth':min(.05,rec['niche_depth']),
-               'frame_width':0.,'leaf':step-.004,'leaf2':0.,
+               'frame_width':0.,'leaf':step-2*holgura,'leaf2':0.,
                '_track':rec['side']*.03*(i%2)if rec['operation']=='SLIDING'else 0.}
 
 
@@ -82,16 +179,18 @@ def _niche_parts(spec,rec,base):
     for i,front in enumerate(fronts(spec,rec)):
         for piece in OP.carpentry_parts(spec,front,base):
             piece=dict(piece);a,b,lo,hi,z0,z1=piece['box'];shift=front['_track']
-            piece['box']=(a,b,lo+shift,hi+shift,z0,z1);piece['name']=OP.PART_NAMES[piece['role']] + f' {i+1}'
+            nombre = piece['name'] if piece['name'].startswith('Maletero:') else OP.PART_NAMES[piece['role']]
+            piece['box'] = (a, b, lo + shift, hi + shift, z0, z1)
+            piece['name'] = nombre + f' {i+1}'
             result.append(piece)
     return result
 
 
-def create(wall,offset,width,depth,height,leaves=2,operation='SLIDING',side=1,base=0.,mode='nicho',body_material='Madera',mark=''):
+def create(wall,offset,width,depth,height,leaves=2,operation='SLIDING',side=1,base=0.,mode='nicho',body_material='Madera',mark='',**opciones):
     from .architectural_v10 import create_opening
     command=create_opening(wall,offset,width,base,height,kind='door',cabinet=True,
         niche_depth=depth,cabinet_mode=mode,body_material=body_material,leaves=leaves,operation=operation,side=side,
-        name='Armario',type_name='ARMARIO',mark=mark,frame_width=.02,frame_depth=min(.05,depth))
+        name='Armario',type_name='ARMARIO',mark=mark,frame_width=0. if mode=='tabique' else .02,frame_depth=min(.05,depth),**opciones)
     from .architectural import metadata
     from .geom.junctions import walls_from_records
     m=metadata(wall);spec=walls_from_records([(m['id'],m)])[0]
@@ -121,23 +220,142 @@ def niche_warning(wall_record, mode):
 
 
 def form(ctx,record=None):
-    from PySide6.QtWidgets import QFormLayout,QDoubleSpinBox,QSpinBox,QComboBox,QMessageBox,QLineEdit
-    from .bim_dialogs import _dialog
-    rec=record or {};dlg,layout,buttons=_dialog(ctx,'Arquitectura — Armario (adosado o empotrado)',
-        'Adosado: ocupa espacio delante del muro sin cortarlo. Empotrado: nicho parcial que conserva 0,01 m de muro. Designe la cara de acceso y la jamba.')
-    rows=QFormLayout();edit={}
-    mode=QComboBox();mode.addItem('Adosado (por defecto)','adosado');mode.addItem('Empotrado / nicho','nicho')
-    mode.setCurrentIndex(max(0,mode.findData(rec.get('cabinet_mode','nicho' if rec.get('cabinet')else 'adosado'))));rows.addRow('Modo',mode)
-    material=QLineEdit(rec.get('body_material','Madera'));rows.addRow('Material del cuerpo',material)
-    marca=QLineEdit(rec.get('mark',''));rows.addRow('Marca de los frentes',marca)
-    for key,label,value in [('width','Ancho (m)',1.2),('niche_depth','Fondo (m)',.6),('height','Altura (m)',2.1),('sill','Base sobre el muro (m)',0.)]:
-        w=QDoubleSpinBox();w.setDecimals(4);w.setRange(0 if key=='sill'else .001,1000);w.setValue(rec.get(key,value));rows.addRow(label,w);edit[key]=w
-    leaves=QSpinBox();leaves.setRange(1,128);leaves.setValue(rec.get('leaves',2));rows.addRow('Hojas',leaves)
-    operation=QComboBox();operation.addItem('Corredera','SLIDING');operation.addItem('Abatible','SWINGING');operation.setCurrentIndex(max(0,operation.findData(rec.get('operation','SLIDING'))));rows.addRow('Apertura',operation)
-    layout.insertLayout(1,rows);layout.addWidget(buttons)
-    def read():return {**{k:w.value()for k,w in edit.items()},'leaves':leaves.value(),'operation':operation.currentData(),'cabinet_mode':mode.currentData(),'body_material':material.text().strip(),'mark':marca.text().strip().upper()}
-    dlg._arq={**edit,'leaves':leaves,'operation':operation,'cabinet_mode':mode,'body_material':material,'mark':marca}
-    return dlg,read
+    from PySide6.QtWidgets import (
+        QCheckBox,
+        QComboBox,
+        QDoubleSpinBox,
+        QFormLayout,
+        QLabel,
+        QLineEdit,
+        QSpinBox,
+    )
+
+    from .architectural import metadata
+    from .bim_dialogs import _dialog, carpentry_preview
+    from .compat import document_of
+    from .linea_campos import numero
+    from .linea_fichas import campos_armario
+    from .parameters_arq import DEFAULTS, load_defaults
+
+    datos = valores_iniciales(record)
+    documento = document_of(ctx)
+    altura_muro = load_defaults(documento)['wall']['height'] if documento is not None else DEFAULTS['wall']['height']
+    for entidad in documento.doc.modelspace() if documento is not None else ():
+        anfitrion = metadata(entidad) or {}
+        if record and record.get('wall_id') and anfitrion.get('kind') == 'wall' and anfitrion.get('id') == record['wall_id']:
+            from .geom.junctions import walls_from_records
+            especificacion = walls_from_records([(anfitrion['id'], anfitrion)])[0]
+            altura_muro = altura_hasta_techo(documento.doc, anfitrion, especificacion, record)
+            break
+    datos.setdefault('accion_armario', 'insertar')
+    ficha, disposicion, botones = _dialog(
+        ctx, 'Arquitectura — Armario',
+        'Frente en partición: llena el tramo entre mochetas. El maletero llega al techo disponible.'
+    )
+    ficha.resize(820, 900)
+    formulario = QFormLayout()
+    controles = {}
+    campos = campos_armario(datos)
+    for campo in campos:
+        valor = datos.get(campo.clave, '')
+        if campo.clave == 'tamano_hoja':
+            control = QComboBox()
+            control.setEditable(True)
+            for cantidad in range(3, 9):
+                control.addItem(f'{cantidad / 10:.2f}')
+            control.setCurrentText(str(valor))
+        elif campo.tipo == 'opcion':
+            control = QComboBox()
+            for etiqueta, contenido in campo.opciones:
+                control.addItem(etiqueta, contenido)
+            control.setCurrentIndex(max(0, control.findData(valor)))
+        elif campo.tipo == 'logico':
+            control = QCheckBox()
+            control.setChecked(bool(valor))
+        elif campo.tipo in ('numero', 'real', 'entero'):
+            control = QSpinBox() if campo.tipo == 'entero' else QDoubleSpinBox()
+            if campo.tipo != 'entero':
+                control.setDecimals(6)
+            control.setRange(campo.minimo or 0, campo.maximo or 1000)
+            control.setValue(valor)
+        else:
+            control = QLineEdit(str(valor))
+        controles[campo.clave] = control
+        formulario.addRow(campo.titulo, control)
+
+    def leer():
+        valores = dict(datos)
+        for campo in campos:
+            control = controles[campo.clave]
+            if campo.clave == 'tamano_hoja':
+                valor = numero(control.currentText())
+            elif campo.tipo == 'opcion':
+                valor = control.currentData()
+            elif campo.tipo == 'logico':
+                valor = control.isChecked()
+            elif campo.tipo in ('numero', 'real', 'entero'):
+                valor = control.value()
+            else:
+                valor = control.text().strip()
+            valores[campo.clave] = valor
+        valores.update(validar_opciones(valores))
+        if valores['cabinet_mode'] == 'tabique' or valores['maletero'] or 'altura_puertas' in datos:
+            valores['altura_puertas'] = valores['height']
+        valores['mark'] = valores['mark'].upper()
+        return valores
+
+    def muestra():
+        valores = leer()
+        if valores.get('maletero'):
+            valores['height'] = altura_muro - valores.get('sill', 0)
+        if valores['cabinet_mode'] == 'tabique':
+            cantidad, _ancho = hojas_en_tabique(valores['width'], valores['tamano_hoja'], valores['forzar_par'])
+            valores['leaves'] = max(1, cantidad)
+        return {**OP.DEFAULTS['door'], **valores, 'type': 'door', 'cabinet': True,
+                'side': datos.get('side', 1), 'frame_width': 0.0 if valores['cabinet_mode'] == 'tabique' else 0.02,
+                'frame_depth': 0.05}
+
+    vista = carpentry_preview(muestra, float(datos.get('_wall_thickness', 0.1)))
+
+    def actualizar():
+        try:
+            valores = leer()
+        except ValueError:
+            return
+        for campo in campos:
+            visible = campo.visible(valores)
+            if campo.clave in ('width', 'leaves') and valores['cabinet_mode'] == 'tabique':
+                visible = False
+            controles[campo.clave].setVisible(visible)
+            etiqueta = formulario.labelForField(controles[campo.clave])
+            if etiqueta is not None:
+                etiqueta.setVisible(visible)
+        vista.update()
+
+    for control in controles.values():
+        for nombre in ('currentIndexChanged', 'editTextChanged', 'valueChanged', 'toggled', 'textChanged'):
+            senal = getattr(control, nombre, None)
+            if senal is not None:
+                senal.connect(actualizar)
+    disposicion.addLayout(formulario)
+    disposicion.addWidget(QLabel('Vista previa con la altura prevista del muro; al designar se usa su altura real.'))
+    disposicion.addWidget(vista)
+    disposicion.addWidget(botones)
+    ficha._arq = {**controles, 'preview': vista}
+    from PySide6.QtWidgets import QMessageBox
+
+    def aceptar():
+        try:
+            leer()
+        except ValueError as error:
+            QMessageBox.warning(ficha, 'Armario', str(error))
+            return
+        ficha.accept()
+
+    botones.accepted.disconnect()
+    botones.accepted.connect(aceptar)
+    actualizar()
+    return ficha, leer
 
 
 def _front_record(spec, rec):
@@ -170,15 +388,39 @@ def parts(spec, rec, base):
     return out
 
 
+def piezas_con_maletero(especificacion, registro, base):
+    """Dos filas alineadas de un mismo frente; el travesaño no solapa las hojas."""
+    division = float(registro['altura_division'])
+    altura = float(registro['height'])
+    if not 0.06 < division < altura - 0.06:
+        raise ValueError('La división del maletero no cabe en el frente')
+    inferior = dict(registro, maletero=False, height=division - 0.01)
+    superior = dict(registro, maletero=False, height=altura - division - 0.01,
+                    sill=float(registro['sill']) + division + 0.01)
+    piezas = OP.carpentry_parts(especificacion, inferior, base)
+    altas = OP.carpentry_parts(especificacion, superior, base)
+    for pieza in altas:
+        pieza['name'] = 'Maletero: ' + pieza['name']
+    piezas.extend(altas)
+    ancho0 = float(registro['offset'])
+    ancho1 = ancho0 + float(registro['width'])
+    fondo0, fondo1 = OP.frame_band(especificacion, inferior)
+    cota = float(base) + float(registro['sill']) + division
+    piezas.append({'name': 'División del maletero', 'role': 'frame',
+                   'material': OP.part_material(registro, 'frame'),
+                   'box': (ancho0, ancho1, fondo0, fondo1, cota - 0.01, cota + 0.01)})
+    return piezas
+
+
 def footprint(spec, rec):
     from .geom import polygon as P
-    lo,hi=OP.cut_band(spec,rec);s=rec['offset'];end=s+rec['width']
+    lo,hi=banda_cuerpo(spec,rec);s=rec['offset'];end=s+rec['width']
     return P.ccw([spec.point(s,lo),spec.point(end,lo),spec.point(end,hi),spec.point(s,hi)])
 
 
 def body_parts(spec,rec,base):
     """Five disjoint panels; fronts are separate IfcDoor geometry."""
-    lo,hi=OP.cut_band(spec,rec);t=min(.018,rec['width']/8,rec['height']/8)
+    lo,hi=banda_cuerpo(spec,rec);t=min(.018,rec['width']/8,rec['height']/8)
     if rec['side']>0: hi-=.05
     else:lo+=.05
     a,b=rec['offset'],rec['offset']+rec['width'];z0=base+rec['sill'];z1=z0+rec['height']
@@ -190,7 +432,8 @@ def body_parts(spec,rec,base):
 
 def body_element(spec, rec, wall, level):
     from .exchange import _element
-    from .geom import solids as S, polygon as P
+    from .geom import polygon as P
+    from .geom import solids as S
     cells=[];volume=0.;base=float(wall.get('base',0))
     for a,b,lo,hi,z0,z1 in body_parts(spec,rec,base):
         poly=P.ccw([spec.point(a,lo),spec.point(b,lo),spec.point(b,hi),spec.point(a,hi)])
@@ -201,7 +444,7 @@ def body_element(spec, rec, wall, level):
     area=abs(P.area(footprint(spec,rec)))
     el=_element(rec['id']+'-cuerpo','IfcBuildingElementProxy',m,faces,volume,area,level)
     el.update(host=wall['id'],enums={'PredefinedType':'USERDEFINED'},attributes={'ObjectType':'ARMARIO_FIJO'})
-    el['params'].update(cabinet_id=rec['id'],cabinet_mode='adosado',width=rec['width'],depth=rec['niche_depth'])
+    el['params'].update(cabinet_id=rec['id'],cabinet_mode=rec.get('cabinet_mode','adosado'),width=rec['width'],depth=rec['niche_depth'])
     el['psets']['ARQ_Armario']={'ArmarioFijo':True,'Muro':wall['id'],'SourceId':rec['id'],'SuperficieOcupada':area}
     el['quantities']={'NetVolume':volume,'Height':rec['height'],'NetFloorArea':area}
     el['footprint']=[[footprint(spec,rec),[]]]
@@ -210,17 +453,131 @@ def body_element(spec, rec, wall, level):
 
 def placed(drawing,skip=()):
     from .architectural import metadata
-    if not any((metadata(e)or{}).get('cabinet_mode')=='adosado' for e in drawing.modelspace()):return []
+    if not any((metadata(e)or{}).get('cabinet_mode')in('adosado','tabique') for e in drawing.modelspace()):return []
     from .exchange import read_model
     from .geom.junctions import walls_from_records
     walls,_,openings,_=read_model(drawing,skip=skip,strict=False)
     records=dict(walls);specs={w.id:w for w in walls_from_records(walls)};out=[]
     for rec in openings:
-        if rec.get('cabinet_mode')!='adosado' or rec['wall_id']not in specs:continue
+        if rec.get('cabinet_mode')not in('adosado','tabique') or rec['wall_id']not in specs:continue
         wall=records[rec['wall_id']];poly=footprint(specs[rec['wall_id']],rec)
         z0=float(wall.get('base',0))+rec['sill']
         out.append((poly,z0,z0+rec['height'],rec['id']))
     return out
+
+
+def banda_cuerpo(especificacion, registro):
+    """El vano atraviesa el muro; el cuerpo ocupa el fondo tras la cara de acceso."""
+    if registro.get('cabinet_mode') != 'tabique':
+        return OP.cut_band(especificacion, registro)
+    fondo = float(registro['niche_depth'])
+    if registro.get('side', 1) > 0:
+        return especificacion.hi - fondo, especificacion.hi
+    return especificacion.lo, especificacion.lo + fondo
+
+
+def red_recintos(resultado, dibujo):
+    """Solo la detección de recintos ve el paso del frente; los sólidos no cambian."""
+    from copy import copy
+
+    from .architectural import metadata
+    from .geom import polygon as P
+
+    frentes = [metadata(e) for e in dibujo.modelspace()
+               if (metadata(e) or {}).get('cabinet_mode') == 'tabique']
+    if not frentes:
+        return resultado
+    salida = copy(resultado)
+    salida.walls = dict(resultado.walls)
+    for registro in frentes:
+        identidad = registro['wall_id']
+        if identidad not in salida.walls or identidad not in resultado.specs:
+            continue
+        geometria = dict(salida.walls[identidad])
+        piezas = geometria['pieces']
+        for recorte in P.convex_parts(OP.cut_polygon(resultado.specs[identidad], registro)):
+            piezas = [parte for pieza in piezas for parte in P.convex_difference(pieza, recorte)]
+        geometria.update(pieces=piezas, loops=P.merge(piezas), area=sum(P.area(p) for p in piezas))
+        salida.walls[identidad] = geometria
+    if hasattr(resultado, '_components'):
+        del salida._components
+    redes = getattr(resultado, 'vertical_networks', None)
+    if redes is not None:
+        salida.vertical_networks = [(cotas, red_recintos(red, dibujo)) for cotas, red in redes]
+    return salida
+
+
+def aplicar_tabla(contexto, filas):
+    """Los cambios de la tabla usan la misma edición que la ficha y la selección."""
+    from .architectural import metadata
+    from .arq_properties import opening_change
+    from .transactions import SafeArchitecturalCommand, apply_architectural_change
+
+    cambios = []
+    for entidad, opciones in filas:
+        registro = metadata(entidad)
+        valores = dict(registro)
+        for clave in ('operation', 'maletero', 'altura_division'):
+            if clave in opciones:
+                valores[clave] = opciones[clave]
+        if not registro.get('cabinet'):
+            raise ValueError('La tabla solo modifica armarios')
+        cambios.append(opening_change(entidad, valores))
+    if cambios:
+        apply_architectural_change(
+            contexto, SafeArchitecturalCommand('ARQ tabla de armarios', cambios), kind='opening'
+        )
+
+
+def tabla_armarios(contexto, entidades):
+    from PySide6.QtCore import Qt
+    from PySide6.QtWidgets import (
+        QCheckBox,
+        QComboBox,
+        QDoubleSpinBox,
+        QTableWidget,
+        QTableWidgetItem,
+    )
+
+    from .architectural import metadata
+    from .bim_dialogs import _dialog
+
+    ficha, disposicion, botones = _dialog(
+        contexto, 'Arquitectura — Tabla de armarios',
+        'Cambiar apertura o maletero conserva el frente y su identidad. Actualice después la memoria.'
+    )
+    tabla = QTableWidget(len(entidades), 4)
+    tabla.setHorizontalHeaderLabels(['Marca del frente', 'Apertura', 'Maletero', 'División (m)'])
+    controles = []
+    for indice, entidad in enumerate(entidades):
+        registro = metadata(entidad)
+        nombre = QTableWidgetItem(registro.get('mark') or registro.get('name') or 'Armario')
+        nombre.setFlags(nombre.flags() & ~Qt.ItemIsEditable)
+        tabla.setItem(indice, 0, nombre)
+        apertura = QComboBox()
+        apertura.addItem('Abatible', 'SWINGING')
+        apertura.addItem('Corredera', 'SLIDING')
+        apertura.setCurrentIndex(max(0, apertura.findData(registro['operation'])))
+        maletero = QCheckBox()
+        maletero.setChecked(registro.get('maletero', False))
+        division = QDoubleSpinBox()
+        division.setDecimals(6)
+        division.setRange(0.06, 1000)
+        division.setValue(registro.get('altura_division', 2.1))
+        for columna, control in enumerate((apertura, maletero, division), 1):
+            tabla.setCellWidget(indice, columna, control)
+        controles.append((entidad, apertura, maletero, division))
+    disposicion.addWidget(tabla)
+    disposicion.addWidget(botones)
+    ficha.resize(750, 430)
+
+    def leer():
+        return [(entidad, {'operation': apertura.currentData(), 'maletero': maletero.isChecked(),
+                           'altura_division': division.value()})
+                for entidad, apertura, maletero, division in controles]
+
+    ficha._arq = {'tabla': tabla, 'filas': controles}
+    return ficha, leer
 
 
 def obstacles(drawing,record,room,items=None):
@@ -260,7 +617,8 @@ def occupied_area(room, obstacles):
 
 def clip_air(envelope, obstacles):
     """Remove occupied envelopes using the same cell boundary engine as R16-3."""
-    from .geom import polygon as P, solids as S
+    from .geom import polygon as P
+    from .geom import solids as S
     if not obstacles:return envelope
     cells=envelope['cells']
     for poly,z0,z1,_ in obstacles:

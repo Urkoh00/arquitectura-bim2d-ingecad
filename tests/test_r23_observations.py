@@ -236,7 +236,8 @@ def test_adosado_preserves_wall_and_reduces_space(plugin,leaves,operation):
 
 def test_cabinet_default_and_legacy_niche_modes(plugin,qt):
     s=Session(plugin);tool=s.tool('ARMARIOBIM')
-    assert tool.values['cabinet_mode']=='adosado'
+    # R41 cambia solo el valor inicial; los registros de nicho siguen leyéndose igual.
+    assert tool.values['cabinet_mode']=='tabique'
     C=module(s,'cabinets');dlg,read=C.form(_Ctx(),{'cabinet':True,'niche_depth':.2})
     assert read()['cabinet_mode']=='nicho'
     dlg._arq['cabinet_mode'].setCurrentIndex(dlg._arq['cabinet_mode'].findData('adosado'))

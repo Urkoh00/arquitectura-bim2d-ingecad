@@ -33,7 +33,8 @@ def test_armario_se_coloca_tras_pulsar_teclas_en_mainwindow(plugin, tmp_path, or
     semilla.mkdir()
     preparar(plugin).document.save_as(semilla / "modelo.dxf")
     destino = tmp_path / "resultado"
-    respuestas = [{"tecla": tecla} for tecla in ("F4", "F6", "Tab")] + ["6,0.15", ""]
+    # El frente por defecto llena el tramo; se designa el muro sin la puerta semilla.
+    respuestas = [{"tecla": tecla} for tecla in ("F4", "F6", "Tab")] + ["6,7.85", ""]
     entorno = {
         **os.environ,
         "R27_SEMILLA": str(semilla),

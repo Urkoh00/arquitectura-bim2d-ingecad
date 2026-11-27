@@ -96,6 +96,8 @@ class CreacionTexto(PreguntasTexto):
             valores = F.normalizar_forjado(datos) if familia == "forjado" else deepcopy(datos)
             valores.pop("clear_holes", None)
             self.values = valores
+            if familia == "armario":
+                self.aplicar_opciones()
             if familia == "rejilla":
                 self.prompt(
                     "EJES: origen de rejilla o [X intervalos/Y intervalos/Angulo grados/Suelto/Fin]:"

@@ -58,6 +58,8 @@ def preparar(spec, nombre):
     if base == "UNIRMURO":
         sesion.muro((20, 0), (24, 0))
         sesion.muro((26, 0), (30, 0))
+    if base == "ARMARIOBIM":
+        sesion.muro((20, 0), (24, 0))
     if base == "CUBIERTAARQ":
         sesion.contorno = sesion.document.doc.modelspace().add_lwpolyline(
             [(20, 20), (26, 20), (26, 26), (20, 26)], close=True
@@ -135,6 +137,9 @@ def ejecutar(sesion, nombre, monkeypatch):
         herramienta.on_point((2.4, 0))
         sesion.servicios.designada = None
         puntos(herramienta, (4, 0.15))
+        return
+    if base == 'ARMARIOBIM':
+        puntos(herramienta, (22, 0.15))
         return
     respuestas = {
         "UNIRMURO": ["22,0.15", "28,0.15", ""],

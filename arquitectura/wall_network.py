@@ -253,6 +253,14 @@ class RegenerateContoursCommand(Command):
             if host is None:
                 self.orphans.append(e)
                 continue
+            if new.get('cabinet') and (new.get('cabinet_mode') == 'tabique' or new.get('maletero')):
+                from .cabinets import ajustar_frente
+                segmentos = [(a, b) for a, b, propietarios in J.plan_outline(self.result)
+                             if host.id in propietarios]
+                altura = dict(records)[host.id]['height']
+                new = ajustar_frente(host, new, segmentos, altura,
+                                     dibujo=document.doc, muro=dict(records)[host.id])
+                width = float(new['width'])
             if new['offset']<-1e-9 or new['offset']+width>host.length+1e-9:
                 self.issues.append(f'{label}: no cabe en su muro; se ajusta a su longitud')
                 new['offset']=min(max(0.0,new['offset']),max(0.0,host.length-width))
@@ -526,10 +534,16 @@ class RegenerateContoursCommand(Command):
                 self.level_segments=None
                 if data.get('layer_managed'):
                     self.level_segments=[(lv['id'],J.plan_items(SP.network_at(result,lv['elevation']+1e-7),self._opening_cuts()))for lv in data['levels']]
-                if walls and not segments:
+                frentes_completos = {
+                    ident for ident, huecos in self.opening_records.items()
+                    if any(hueco.get('cabinet_mode') == 'tabique'
+                           and hueco['offset'] <= 1e-7
+                           and hueco['offset'] + hueco['width'] >= self.opening_specs[ident].length - 1e-7
+                           for hueco in huecos)
+                }
+                if walls and not segments and not set(result.walls).issubset(frentes_completos):
                     raise ValueError('No se obtuvo contorno exterior: se conserva la geometría original')
                 self.has_walls = bool(walls)
-                self._plan_spaces(document,result)
             self._apply_columns(document, 'new')
             for command in self.cover_layer_commands:
                 command.do(document)
@@ -547,6 +561,9 @@ class RegenerateContoursCommand(Command):
                     msp.unlink_entity(e)
             self._apply_spaces(document,'new')
             self._apply_openings(document,'new')
+            if first:
+                self._plan_spaces(document, self.result)
+                self._apply_spaces(document, 'new')
             from . import memoria_modelo
             from .memoria_plano import crear_rotulos
             if first and memoria_modelo.catalogo(document.doc)[0] is not None:

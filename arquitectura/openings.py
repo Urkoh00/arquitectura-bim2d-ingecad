@@ -42,7 +42,8 @@ SYMBOL_LAYER = "ARQ-CARPINTERIA"
 V3_KEYS = ("leaves", "leaf", "leaf2", "frame_width", "frame_depth", "side", "hinge",
            "angle", "face", "setback", "setback_from", "sill_kind", "operation", "leaf_thickness",
            "frame_material", "leaf_material", "glass_material", "sill_material",
-           "curve_mode", "facet_sagitta", "width_reference", "cabinet", "niche_depth", "cabinet_mode", "body_material", "mark", "mark_manual", "main_leaf", "handle_height", "handle_material", "handles_mode", "handles")
+           "curve_mode", "facet_sagitta", "width_reference", "cabinet", "niche_depth", "cabinet_mode", "body_material", "mark", "mark_manual", "main_leaf", "handle_height", "handle_material", "handles_mode", "handles",
+           "tamano_hoja", "forzar_par", "tramo_armario", "tramo_posicion", "maletero", "altura_division", "longitud_maxima", "altura_puertas")
 # opening type (IFC names, as in the properties dialog)
 OPERATIONS = {
     "door": ("SWINGING", "SLIDING"),
@@ -167,7 +168,9 @@ def normalise(rec):
         if out.get('cabinet'):
             if not 1<=out['leaves']<=128:raise ValueError('Armario: entre 1 y 128 hojas')
             out.setdefault('cabinet_mode','nicho')
-            if out['cabinet_mode']not in ('adosado','nicho'):raise ValueError('Modo de armario no válido')
+            if out['cabinet_mode']not in ('adosado','nicho','tabique'):raise ValueError('Modo de armario no válido')
+            from .cabinets import validar_opciones
+            out.update(validar_opciones(out))
             depth=float(out.get('niche_depth',0))
             if not math.isfinite(depth)or depth<=0:raise ValueError('Fondo de nicho positivo y finito')
             out['niche_depth']=depth
@@ -367,6 +370,8 @@ def cut_band(spec,rec):
     """Canonical transverse bounds shared by plan, solid and exchange."""
     if not rec.get('cabinet'):return spec.lo,spec.hi
     if spec.curved:raise ValueError('Armario: anfitrión curvo no admitido')
+    if rec.get('cabinet_mode') == 'tabique':
+        return spec.lo, spec.hi
     if rec.get('cabinet_mode')=='adosado':
         depth=float(rec.get('niche_depth',0))
         if not math.isfinite(depth)or depth<=.07:raise ValueError('Armario adosado: fondo mayor de 0,07 m')
@@ -720,6 +725,9 @@ def carpentry_parts(spec, rec, base):
     if rec.get('cabinet'):
         from .cabinets import parts
         return parts(spec,rec,base)
+    if rec.get('_cabinet_front') and rec.get('maletero'):
+        from .cabinets import piezas_con_maletero
+        return piezas_con_maletero(spec, rec, base)
     if rec["type"] == "gap":
         return []
     if getattr(spec,'curved',False) and rec.get('curve_mode')=='curva':
