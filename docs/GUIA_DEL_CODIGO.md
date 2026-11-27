@@ -1,5 +1,24 @@
 # Guía del código del plugin Arquitectura
 
+### R37: catálogo y cálculo independiente, sin asignación de perfiles
+
+`estructura_catalogo.py` reúne las 29 filas del encargo y reutiliza las
+dimensiones de IPE/HEB/UPN de `profiles.py`. Los registros de consulta no se
+comparten por referencia. Un rectángulo a medida conserva sus dimensiones
+y clase resistente; su etiqueta no sustituye una identidad de tipo.
+
+`estructura_calculo.py` aplica flexión simple y flecha instantánea bajo las
+hipótesis expresas de R37. Comprueba entradas finitas y nunca asigna una
+densidad o apoyo por defecto. La búsqueda de candidatos mantiene el material
+y recalcula su peso propio. Solo usa `math` y módulos propios del plugin.
+No cambia el modelo, la generación R34 ni su contrato. La conexión a órdenes,
+cuadro/CSV y asignación transaccional queda para el siguiente tramo, una vez
+definidos los apoyos y la transmisión de cargas.
+
+Alcance, unidades, fuentes normativas y decisiones pendientes se explican en
+[ESTRUCTURA_VERIFICACION_R37.md](ESTRUCTURA_VERIFICACION_R37.md).
+Pruebas: `test_r37_catalogo.py` y `test_r37_calculo.py`.
+
 ### R32: obsolescencia de secciones y alzados
 
 `vistas_estado.py` obtiene el alcance desde las caras efectivas del contrato y
