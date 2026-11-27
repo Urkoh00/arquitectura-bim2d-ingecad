@@ -2,6 +2,14 @@
 
 Fecha: 5-11-2026. Base: v1.5.1. Distribución de ensayo: no sustituye la versión de trabajo.
 
+## 1.48.33-dev — 2026-11-27
+
+Integración del parcial 16 (R35, evacuación de pluviales CTE DB-HS 5) de Codex, revisado por Claude. Aplicado sobre la 1.48.32 sin conflictos; batería completa: **2059 correctas, 3 omitidas, 0 fallos**.
+
+- `geom/tributarias.py`, `pluviales_hs5.py`, `cubiertas_pluviales.py`: desde la clasificación de aristas de R33, reparte las **áreas tributarias** de cada tramo de alero y limahoya por **máxima pendiente** (recorte de paños por características, **sin `round()`** ni muestreo), y dimensiona la red por **CTE DB-HS 5** — **canalones (Tabla 4.7)** por superficie servida corregida (`i/100`) y pendiente, con sus columnas oficiales 0,5/1/2/4 %, y **bajantes (Tabla 4.8)** —, con las tablas **transcritas del documento oficial** (verificadas: Ø100..250 y Ø50..200, idénticas a las del CTE). Dibuja canalones, bajantes y cazoletas como objetos BIM, en transacción con Deshacer/Rehacer, con ml/diámetros/superficie tributaria al cuadro y CSV.
+- **Hallazgo documentado (IngeTrazo, no enviado):** el escritor IFC admite la geometría proxy de la red pero **omite `ObjectType`, la asociación de material y el Pset `ARQ_Pluviales`**; el contrato `.arqbim` y el IGZ sí los conservan. Se añade a los hallazgos del escritor IFC (longitud de barras por caja y planta única, de R34). La medición fiable es el CSV/contrato, no el IFC del anfitrión.
+- Pruebas `tests/test_r35_*` (fallan sin el cambio). Sin `round()` para identidad; sin nombres comerciales; solo `math`; sin biblioteca de SketchUp.
+
 ## 1.48.32-dev — 2026-11-27
 
 Desarrollo de Claude (R36b): la comprobación higrotérmica DB-HE 1 llega a la **ficha de cada tipo de muro**.
