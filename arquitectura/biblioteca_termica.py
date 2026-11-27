@@ -317,7 +317,9 @@ def biblioteca_he(ctx, *args):
       BIBLIOTECAHE he Nombre [/ techo|suelo] [zona X]
                                             comprobación CTE DB-HE 1: U frente a U_lim de la
                                             zona (α,A,B,C,D,E; por defecto C) y condensaciones
-                                            (Glaser). Vale para muro, cubierta o suelo."""
+                                            (Glaser). Vale para muro, cubierta o suelo.
+      BIBLIOTECAHE zona [X]                 consulta o fija la zona climática de invierno del
+                                            proyecto (la usan las fichas de tipo de muro)"""
     palabras = " ".join(str(a) for a in args).strip()
     orden, _, resto = palabras.partition(" ")
     orden, resto = orden.casefold(), resto.strip()
@@ -340,6 +342,18 @@ def biblioteca_he(ctx, *args):
             if len(bib["avisos"]) > 5:
                 ctx.echo(f"  … y {len(bib['avisos']) - 5} avisos más.")
             return bib
+        if orden == "zona":
+            from . import higrotermia as _hg
+            if resto:
+                try:
+                    _hg.set_zona_proyecto(resto)
+                except ValueError:
+                    ctx.echo("BIBLIOTECAHE: zona no válida. Use alfa, A, B, C, D o E.")
+                    return _hg.zona_proyecto()
+            ctx.echo(f"BIBLIOTECAHE: zona climática de invierno del proyecto = "
+                     f"{_hg.zona_proyecto()}"
+                     + ("." if resto else " (cámbiela con «BIBLIOTECAHE zona D»)."))
+            return _hg.zona_proyecto()
         bib = cargar()
         if bib is None:
             ctx.echo("BIBLIOTECAHE: no hay biblioteca térmica. Use «BIBLIOTECAHE importar» con el "

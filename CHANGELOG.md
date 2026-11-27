@@ -2,6 +2,15 @@
 
 Fecha: 5-11-2026. Base: v1.5.1. Distribución de ensayo: no sustituye la versión de trabajo.
 
+## 1.48.32-dev — 2026-11-27
+
+Desarrollo de Claude (R36b): la comprobación higrotérmica DB-HE 1 llega a la **ficha de cada tipo de muro**.
+
+- `higrotermia.py`: zona climática de invierno del proyecto (`zona_proyecto`/`set_zona_proyecto`, por sesión) y `comprobar_tipo(tipo, bib)`, que resuelve λ y μ de los materiales del tipo en la biblioteca térmica, mapea la categoría del muro a elemento de envolvente (fachada→fachada, sótano→terreno; partición, medianera y defensa no son envolvente) y devuelve la comprobación. La U se calcula siempre (no depende del orden); las condensaciones solo se dan por fiables si el tipo declara las capas de exterior a interior. Fallo elegante y explícito cuando falta un material o no es envolvente.
+- `bim_dialogs.py` (TIPOSMURO): bajo el perfil Térmico, cada tipo muestra una línea **«CTE DB-HE 1»** con U vs U_lim de su categoría y la zona del proyecto, y el estado de condensaciones, que se actualiza al cambiar capas, categoría u orden.
+- `biblioteca_termica.py`: subcomando **`BIBLIOTECAHE zona [X]`** para consultar o fijar la zona del proyecto que usan las fichas.
+- Pruebas añadidas en `tests/test_r36_higrotermia.py`: `comprobar_tipo` (fachada, partición no envolvente, material ausente), zona de proyecto y el subcomando.
+
 ## 1.48.31-dev — 2026-11-27
 
 Desarrollo de Claude (R36): comprobación higrotérmica **CTE DB-HE 1**, transversal a muros y cubiertas. Prioridad de cumplimiento del CTE. Portado y adaptado el criterio ya auditado del programa de cubiertas del propietario; sin nombres comerciales; sin `round()` para identidad.

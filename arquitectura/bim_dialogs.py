@@ -373,11 +373,16 @@ def wall_types_form(ctx, types):
 
     table=_layers_table([],editable=True)
     total=QLabel('')
+    he_label=QLabel('');he_label.setWordWrap(True)
     cbuttons=QHBoxLayout()
     b_add=QPushButton('Añadir capa');b_rm=QPushButton('Quitar capa')
     b_up=QPushButton('Subir');b_down=QPushButton('Bajar')
     for b in (b_add,b_rm,b_up,b_down):cbuttons.addWidget(b)
     eform.addRow('Nombre:',name);eform.addRow(table);eform.addRow(cbuttons);eform.addRow('Espesor total:',total)
+    eform.addRow('CTE DB-HE 1:',he_label)
+    if not incluye(perfil_activo(), TERMICO):
+        he_label.setVisible(False)
+        eform.labelForField(he_label).setVisible(False)
     buttons=QDialogButtonBox(QDialogButtonBox.Ok|QDialogButtonBox.Cancel)
     main.addWidget(buttons)
     state={'row':-1,'busy':False}
@@ -443,6 +448,26 @@ def wall_types_form(ctx, types):
                 if item is not None:decorate(item,normalise_type({'name':name.text() or data[i]['name'],'layers':layers}))
         except ValueError as exc:
             total.setText(str(exc))
+            layers=[]
+        _update_he(layers)
+
+    def _update_he(layers):
+        if not he_label.isVisible():
+            return
+        from . import biblioteca_termica as _bt, higrotermia as _hg
+        if not layers:
+            he_label.setText('DB-HE 1: defina las capas para comprobar.')
+            return
+        bib=_bt.cargar()
+        if bib is None:
+            he_label.setText('DB-HE 1: importe la biblioteca térmica (BIBLIOTECAHE importar).')
+            return
+        tipo={'wall_category':wall_category.currentData() or 'fachada','layers':layers,
+              'orden_capas':orden_capas.currentData()}
+        try:
+            he_label.setText(_hg.resumen_tipo(_hg.comprobar_tipo(tipo,bib)))
+        except (ValueError,KeyError) as exc:
+            he_label.setText(f'DB-HE 1: {exc}')
 
     def on_row(i):
         if state['busy'] or i==state['row']:
@@ -503,6 +528,8 @@ def wall_types_form(ctx, types):
         orden_capas.setCurrentIndex(orden_capas.findData(orden))
 
     wall_category.currentIndexChanged.connect(cambiar_categoria)
+    wall_category.currentIndexChanged.connect(update_total)
+    orden_capas.currentIndexChanged.connect(update_total)
     lst.currentRowChanged.connect(on_row)
     table.itemChanged.connect(update_total)
     b_new.clicked.connect(lambda:new())

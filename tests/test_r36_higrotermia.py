@@ -98,3 +98,54 @@ def test_comando_bibliotecahe_he(monkeypatch):
     assert res is not None and res["zona"] == "E"
     assert "U_lim" not in texto  # se muestra legible, no la clave cruda
     assert "NO CUMPLE" in texto and "0.37" in texto  # U=0.417 > límite E 0.37
+
+
+def test_zona_proyecto_set_get():
+    prev = H.zona_proyecto()
+    try:
+        assert H.set_zona_proyecto("d") == "D"
+        assert H.zona_proyecto() == "D"
+        assert H.set_zona_proyecto("alfa") == "alfa"
+        with pytest.raises(ValueError):
+            H.set_zona_proyecto("Z")
+    finally:
+        H.set_zona_proyecto(prev)
+
+
+def test_comprobar_tipo_fachada():
+    bib = _bib()
+    tipo = {"wall_category": "fachada", "orden_capas": "exterior-interior", "layers": [
+        [0.015, "Mortero"], [0.06, "XPS"], [0.14, "Ladrillo"], [0.015, "Enlucido"]]}
+    res = H.comprobar_tipo(tipo, bib, zona="C")
+    assert res["ok"] is True
+    assert res["U"] == pytest.approx(0.417, abs=0.005)
+    assert res["cumple_U"] is True
+    assert res["orden_fiable"] is True
+    assert "CUMPLE" in H.resumen_tipo(res)
+
+
+def test_comprobar_tipo_particion_no_es_envolvente():
+    tipo = {"wall_category": "particion", "layers": [[0.07, "Ladrillo"]]}
+    res = H.comprobar_tipo(tipo, _bib(), zona="C")
+    assert res["ok"] is False
+    assert "envolvente" in res["motivo"]
+
+
+def test_comprobar_tipo_material_ausente():
+    tipo = {"wall_category": "fachada", "orden_capas": "exterior-interior",
+            "layers": [[0.14, "Material inexistente"]]}
+    res = H.comprobar_tipo(tipo, _bib(), zona="C")
+    assert res["ok"] is False
+    assert "faltan" in res["motivo"] and "Material inexistente" in res["motivo"]
+
+
+def test_comando_bibliotecahe_zona(monkeypatch):
+    import arquitectura.biblioteca_termica as BT
+    prev = H.zona_proyecto()
+    try:
+        ctx = _Ctx()
+        BT.biblioteca_he(ctx, "zona", "D")
+        assert H.zona_proyecto() == "D"
+        assert any("D" in line for line in ctx.lineas)
+    finally:
+        H.set_zona_proyecto(prev)

@@ -139,6 +139,55 @@ def comprobar(bib, capas, elemento="fachada", zona="C",
     }
 
 
+#: Zona climática de invierno del proyecto (por sesión; se fija con BIBLIOTECAHE zona).
+_ZONA_PROYECTO = "C"
+
+#: Categoría de muro → tipo de elemento de envolvente para el U_lim. Las que no
+#: aparecen (partición, medianera, defensa) no son envolvente térmica.
+ELEMENTO_POR_CATEGORIA = {"fachada": "fachada", "sotano": "terreno"}
+
+
+def zona_proyecto() -> str:
+    return _ZONA_PROYECTO
+
+
+def set_zona_proyecto(zona) -> str:
+    global _ZONA_PROYECTO
+    z = str(zona).strip()
+    z = "alfa" if z.casefold() == "alfa" else z.upper()
+    if z not in ZONAS:
+        raise ValueError("zona no válida; use alfa, A, B, C, D o E")
+    _ZONA_PROYECTO = z
+    return _ZONA_PROYECTO
+
+
+def comprobar_tipo(tipo: dict, bib: dict, zona=None) -> dict:
+    """Comprobación DB-HE 1 de un tipo de muro ``{wall_category, layers:[[esp,mat]], …}``.
+
+    Resuelve λ y μ de los materiales en la biblioteca térmica. La U se calcula
+    siempre (no depende del orden); las condensaciones solo se dan por fiables si
+    el tipo declara sus capas de exterior a interior. Devuelve ``ok=False`` con un
+    motivo cuando no es envolvente, no tiene capas o falta algún material.
+    """
+    categoria = tipo.get("wall_category", "fachada")
+    elemento = ELEMENTO_POR_CATEGORIA.get(categoria)
+    if elemento is None:
+        return {"ok": False, "motivo": "no es elemento de envolvente térmica (sin U_lim)"}
+    capas_raw = tipo.get("layers") or []
+    if not capas_raw:
+        return {"ok": False, "motivo": "el tipo no tiene capas definidas"}
+    materiales = bib.get("materiales", {})
+    faltan = [m for _e, m in capas_raw if m not in materiales]
+    if faltan:
+        unicos = list(dict.fromkeys(faltan))
+        return {"ok": False, "motivo": "faltan en la biblioteca térmica: " + ", ".join(unicos)}
+    capas = [(m, float(e)) for e, m in capas_raw]
+    res = comprobar(bib, capas, elemento=elemento, zona=zona or zona_proyecto())
+    res["ok"] = True
+    res["orden_fiable"] = tipo.get("orden_capas") == "exterior-interior"
+    return res
+
+
 def resumen(res: dict) -> str:
     """Una línea legible para la ficha/echo: U, U_lim, cumplimiento y condensación."""
     estado = "CUMPLE" if res["cumple_U"] else "NO CUMPLE"
@@ -148,4 +197,19 @@ def resumen(res: dict) -> str:
         txt += "; condensación en " + ", ".join(res["donde"])
     else:
         txt += "; sin condensaciones"
+    return txt
+
+
+def resumen_tipo(res: dict) -> str:
+    """Línea breve para la ficha de un tipo de muro (resultado de comprobar_tipo)."""
+    if not res.get("ok"):
+        return "DB-HE 1: " + res.get("motivo", "no comprobable")
+    estado = "CUMPLE" if res["cumple_U"] else "NO CUMPLE"
+    txt = (f"DB-HE 1 (zona {res['zona']}): U = {res['U']:.3f} W/m²K "
+           f"(límite {res['U_lim']:.2f}) → {estado}")
+    if res.get("orden_fiable"):
+        txt += ("; condensación en " + ", ".join(res["donde"]) if res["condensacion"]
+                else "; sin condensaciones")
+    else:
+        txt += "; condensaciones no evaluadas (orden de capas sin confirmar)"
     return txt
