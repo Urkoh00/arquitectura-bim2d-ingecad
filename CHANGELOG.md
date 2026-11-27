@@ -2,6 +2,14 @@
 
 Fecha: 5-11-2026. Base: v1.5.1. Distribución de ensayo: no sustituye la versión de trabajo.
 
+## 1.48.31-dev — 2026-11-27
+
+Desarrollo de Claude (R36): comprobación higrotérmica **CTE DB-HE 1**, transversal a muros y cubiertas. Prioridad de cumplimiento del CTE. Portado y adaptado el criterio ya auditado del programa de cubiertas del propietario; sin nombres comerciales; sin `round()` para identidad.
+
+- `higrotermia.py` (módulo nuevo): sobre la biblioteca térmica (λ y μ=`difusion_vapor` por material, ya existentes), calcula la **U** por EN ISO 6946 con las Rsi/Rse por posición (muro 0,13 / cubierta 0,10 / suelo 0,17; Rse 0,04), la compara con la **U_lim** de la zona climática de invierno (α,A,B,C,D,E) según la **Tabla 3.1.1.a-HE 1** (fachada/suelo 0,80→0,37; cubierta 0,55→0,33; terreno 0,90→0,59), y analiza **condensaciones** por el método de **Glaser** (EN ISO 13788): `p_sat` por Magnus-Tetens, perfiles de temperatura `T_k` y de presión de vapor `p_k` de interior a exterior, con detección superficial e intersticial por el criterio +0,5 Pa, identificando la intercara afectada. Condiciones exteriores de referencia por zona y Ti=20 °C/HRi=55 % por defecto, editables.
+- `biblioteca_termica.py`: nuevo subcomando **`BIBLIOTECAHE he Nombre [/ techo|suelo] [zona X]`** que ejecuta la comprobación completa sobre una composición del catálogo (U vs U_lim + condensaciones por intercara). Es la misma comprobación para muro, cubierta o suelo.
+- Pruebas `tests/test_r36_higrotermia.py` (fallan sin el módulo): `p_sat` contrastada, tabla U_lim, cumplimiento por zona, muro sin condensación, barrera de vapor exterior que provoca condensación intersticial, uso transversal en cubierta (Rsi ascendente) y el subcomando.
+
 ## 1.48.30-dev — 2026-11-26
 
 Integración del parcial 15 (R34, subestructura resistente de cubierta) de Codex, revisado por Claude. Aplicado sobre la 1.48.29 sin conflictos; batería completa con R32 y R34: **1993 correctas, 3 omitidas, 0 fallos**.

@@ -313,7 +313,11 @@ def biblioteca_he(ctx, *args):
                                             instalación o el que se elija)
       BIBLIOTECAHE buscar texto             materiales que contienen el texto
       BIBLIOTECAHE u Nombre                 U de una composición del catálogo (vertical)
-      BIBLIOTECAHE u Nombre / techo|suelo   … como cubierta o como suelo sobre el exterior"""
+      BIBLIOTECAHE u Nombre / techo|suelo   … como cubierta o como suelo sobre el exterior
+      BIBLIOTECAHE he Nombre [/ techo|suelo] [zona X]
+                                            comprobación CTE DB-HE 1: U frente a U_lim de la
+                                            zona (α,A,B,C,D,E; por defecto C) y condensaciones
+                                            (Glaser). Vale para muro, cubierta o suelo."""
     palabras = " ".join(str(a) for a in args).strip()
     orden, _, resto = palabras.partition(" ")
     orden, resto = orden.casefold(), resto.strip()
@@ -364,6 +368,31 @@ def biblioteca_he(ctx, *args):
             u = u_opaco(bib, comp["capas"], posicion)
             ctx.echo(f"BIBLIOTECAHE: U = {u:.2f} W/m²K ({nombre}, {posicion}).")
             return u
+        if orden == "he":
+            from . import higrotermia as _hg
+            cuerpo = resto
+            zona = "C"
+            mz = re.search(r"\bzona\s+(alfa|[a-eA-E])\b", cuerpo, re.IGNORECASE)
+            if mz:
+                z = mz.group(1).casefold()
+                zona = "alfa" if z == "alfa" else z.upper()
+                cuerpo = (cuerpo[: mz.start()] + cuerpo[mz.end():]).strip()
+            nombre, _, cola = cuerpo.partition("/")
+            nombre, cola = nombre.strip(), cola.strip().casefold()
+            elemento = {"techo": "cubierta", "cubierta": "cubierta",
+                        "suelo": "suelo"}.get(cola, "fachada")
+            comp = bib["composiciones"].get(nombre)
+            if comp is None:
+                parecidos = buscar(bib, nombre, "composiciones")[:5]
+                ctx.echo(f"BIBLIOTECAHE: no existe la composición «{nombre}»."
+                         + (" Parecidas: " + "; ".join(parecidos) if parecidos else ""))
+                return None
+            res = _hg.comprobar(bib, comp["capas"], elemento=elemento, zona=zona)
+            ctx.echo(f"BIBLIOTECAHE: {nombre} ({elemento}) — " + _hg.resumen(res))
+            for n, t, ps, p, c in res["intercaras"]:
+                ctx.echo(f"  {n:<16} T={t:6.2f} °C  p={p:7.1f}  p_sat={ps:7.1f} Pa"
+                         + ("  ← CONDENSA" if c else ""))
+            return res
         o = bib["origen"]
         ctx.echo(f"BIBLIOTECAHE: {ruta_usuario()}")
         ctx.echo(f"  Origen: {o['fichero']} (SHA-256 {o['sha256'][:12]}…): {_resumen(bib)}.")
