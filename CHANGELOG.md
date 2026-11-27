@@ -2,6 +2,15 @@
 
 Fecha: 5-11-2026. Base: v1.5.1. Distribución de ensayo: no sustituye la versión de trabajo.
 
+## 1.48.36-dev — 2026-11-27
+
+Integración del parcial 19 (R34b, cierre de las dos reservas de R37) de Codex, revisado por Claude. Dos parches aplicados sobre la 1.48.35 con `git am` sin conflictos, identidad `Urkoh00`. Pruebas propias (`test_r34b_reservas`, `test_r37_modelo`, estructura CAD/geometría): **62 correctas**. Control contra la base: los mismos fallos de entorno (ventana Qt y cadena IFC, que aquí carecen de pantalla e `ifcopenshell`) antes y después → **sin regresiones**. Batería de Codex en su entorno: 2177 correctas, 3 omitidas.
+
+- **Brochales de patio:** B0-04 genera cuatro brochales (uno por lado del patio) con enlaces de montaje por referencias de R34; los **24 pares** que antes quedaban «SIN DATOS» por falta de apoyo pasan a **verificarse**. Los pares de esquina que rematan en limas conservan su apoyo. Generar/retirar brochales y asignar perfiles con un **único Deshacer/Rehacer**; identidades conservadas y no compartidas con la copia.
+- **Tubos SHS/RHS:** sección hueca con radios de modelado `r_ext = 2t`, `r_int = t` (criterio de modelado idealizado, 16 facetas por cuadrante); tapas con el hueco; área, volumen y superficies incluyen el interior. **Propiedades resistentes y masas nominales de R37 sin alterar**.
+- **Familia admisible por papel:** permite pedir una solución tubular sin falsear el mínimo; por defecto «Todas las familias» (los IPE siguen dominando a esos tubos). **Configurar** declara familia y material; **Proponer** no asigna; solo **Aplicar propuesta** cambia el modelo.
+- Alcance del «OK»: flexión simple y flecha instantánea (R37); no abre cortante, pandeo, vuelco lateral ni DB-SE completo. Sin `round()` para identidad; sin nombres comerciales; solo `math`; sin bibliotecas de SketchUp.
+
 ## 1.48.35-dev — 2026-11-27
 
 Integración del parcial 18 (R37, verificación estructural DB-SE conectada al modelo) de Codex, revisado por Claude. Aplicado sobre la 1.48.34 sin conflictos; batería completa: **2163 correctas, 3 omitidas, 0 fallos**. Con esto R37 queda completo (núcleo + cableado).
