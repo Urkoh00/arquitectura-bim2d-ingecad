@@ -51,6 +51,19 @@ def test_declaracion_literal_del_paquete():
     assert isinstance(literales.get("name"), str) and literales["name"]
 
 
+def test_primera_regeneracion_deshace_sus_capas_sin_borrar_las_preexistentes():
+    from core.layers import NewLayerCommand
+
+    for preexistente in (False, True):
+        sesion = Sesion(SPEC)
+        capa = modulo("openings").SYMBOL_LAYER
+        if preexistente:
+            sesion.history.execute(NewLayerCommand(capa, color=2))
+        comprobar_deshacer(sesion, lambda: sesion.muro())
+        sesion.history.undo()
+        assert (capa in sesion.document.doc.layers) == preexistente
+
+
 CODIGO_LIMPIO = r'''
 import importlib.abc
 import json

@@ -61,6 +61,8 @@ class RegenerateContoursCommand(Command):
         self.column_edits = []
         self.cover_layer_commands = []
         self.cover_layers_applied = []
+        self.orden_capa_simbolos = None
+        self.capa_simbolos_aplicada = False
         self.cubiertas = None
 
     def do(self, document):
@@ -552,10 +554,15 @@ class RegenerateContoursCommand(Command):
             if self.memoria_change is not None:
                 self.memoria_change.do(document)
                 self.memoria_applied = True
+            from .openings import SYMBOL_LAYER
+            from core.layers import NewLayerCommand
+            if self.orden_capa_simbolos is None and SYMBOL_LAYER not in document.doc.layers:
+                # La capa derivada pertenece a esta regeneración y a su Deshacer.
+                self.orden_capa_simbolos = NewLayerCommand(SYMBOL_LAYER, color=6)
+            if self.orden_capa_simbolos is not None:
+                self.orden_capa_simbolos.do(document)
+                self.capa_simbolos_aplicada = True
             if first:
-                from .openings import SYMBOL_LAYER
-                if SYMBOL_LAYER not in document.doc.layers:
-                    document.doc.layers.add(SYMBOL_LAYER,color=6)
                 if self.level_segments is None:self.added=self._new_lines(msp,segments)
                 else:
                     for ident,items in self.level_segments:self._new_lines(msp,items,ident)
@@ -612,6 +619,9 @@ class RegenerateContoursCommand(Command):
         for e in self.added+self.added_labels:
             if e.is_alive and e.dxf.owner is not None:
                 msp.unlink_entity(e)
+        if self.capa_simbolos_aplicada:
+            self.orden_capa_simbolos.undo(document)
+            self.capa_simbolos_aplicada = False
         for command in reversed(self.cover_layers_applied):
             command.undo(document)
         self.cover_layers_applied = []
