@@ -2,6 +2,15 @@
 
 Fecha: 5-11-2026. Base: v1.5.1. Distribución de ensayo: no sustituye la versión de trabajo.
 
+## 1.48.34-dev — 2026-11-27
+
+Integración del parcial 17 (R37 núcleo, verificación estructural CTE DB-SE) de Codex, revisado por Claude. Aplicado sobre la 1.48.33 sin conflictos; batería completa: **2137 correctas, 3 omitidas, 0 fallos**. Es el **núcleo**: catálogo y cálculo; el cableado al modelo, las órdenes y la asignación transaccional llegan en el siguiente parcial, con el criterio de apoyos ya fijado.
+
+- `estructura_catalogo.py`: catálogo de **29 perfiles** (madera C24/GL24h con E y fd por material —k_mod=0,80, γ_M 1,30/1,25 → fd 14,77/15,36—; acero S275 E=210000, fd=261,90), con área, peso, Iy, Wy, y secciones rectangulares «a medida» verificadas (Iy=b·h³/12, Wy=b·h²/6). Valores idénticos a los del programa de cubiertas del propietario, ya auditados.
+- `estructura_calculo.py`: comprobación de **flexión simple y flecha instantánea** de una viga biapoyada — ELU `1,35·G + 1,50·Q`, `M=q·L²/8`, `σ=M·1000/Wy` [MPa] vs `fd`; ELS `δ=5·q_ser·L⁴·1e8/(384·E·Iy)` vs `L/300` o `L/400` — con `G` del paquete multicapa más el peso propio del perfil, y propuesta del menor perfil que cumple. Declara explícitamente que no es la verificación completa del DB-SE.
+- Pruebas `tests/test_r37_*` (fallan sin el cambio). Sin `round()` para identidad; sin nombres comerciales; solo `math`.
+- **Criterio de apoyos resistentes fijado** (dirección): esquema par-hilera por defecto; pares, limas, durmiente y brochales acreditados por geometría; cumbrera solo entre hastiales/pilares; correas secundarias salvo esquema de correas con apoyos transversales declarados; un cruce en planta no es apoyo. Los papeles sin apoyo acreditado quedarán «SIN DATOS». Queda en el encargo R37 para el siguiente parcial.
+
 ## 1.48.33-dev — 2026-11-27
 
 Integración del parcial 16 (R35, evacuación de pluviales CTE DB-HS 5) de Codex, revisado por Claude. Aplicado sobre la 1.48.32 sin conflictos; batería completa: **2059 correctas, 3 omitidas, 0 fallos**.
