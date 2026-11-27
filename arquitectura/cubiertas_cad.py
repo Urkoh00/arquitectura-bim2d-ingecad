@@ -9,6 +9,10 @@ from core.commands import Command
 from . import cubiertas as C
 from .architectural import _xdata, metadata, reenlazar
 from .geom.soldadura import TOLERANCIA
+from .cubiertas_estructura_cad import DERIVADOS as DERIVADOS_ESTRUCTURA
+from .cubiertas_pluviales_cad import RED, CUADRO, ETIQUETA
+
+DERIVADOS = (*DERIVADOS_ESTRUCTURA, RED, CUADRO, ETIQUETA)
 
 PREFIJO_GRUPO = "CUBIERTA_ARQ_"
 
@@ -26,6 +30,14 @@ def _transformar(modelo, afin, catalogo):
             "La cubierta requiere una transformación uniforme en planta y escala Z positiva"
         )
     nuevo = deepcopy(modelo)
+    if nuevo.get("drainage"):
+        pluviales = nuevo["drainage"]
+        elevacion = nivel(modelo, catalogo)["elevation"]
+        pluviales["ground_offset"] = afin.z(elevacion + pluviales["ground_offset"]) - elevacion
+        if pluviales.get("table_insert") is not None:
+            punto = afin.point([modelo["origin_xy"][i] + pluviales["table_insert"][i] for i in range(2)])
+            origen_transformado = afin.point(modelo["origin_xy"])
+            pluviales["table_insert"] = [punto[i] - origen_transformado[i] for i in range(2)]
     if nuevo.get('structure'):
         if abs(afin.kz - afin.scale) > TOLERANCIA:
             raise ValueError('La subestructura rectangular requiere escala uniforme en planta y altura')
@@ -179,7 +191,7 @@ def _clave_arista(registro):
 
 
 def _remapear_ids(modelo, identidades):
-    campos = {"id", "ring_id", "start_vertex_id", "end_vertex_id", 'facet_id', 'facet_ids'}
+    campos = {"id", "ring_id", "start_vertex_id", "end_vertex_id", "facet_id", "facet_ids", "vertex_ids"}
 
     def recorrer(valor, campo=None):
         if isinstance(valor, dict):
@@ -221,7 +233,6 @@ class ActualizarCubiertas(Command):
         if not fuentes and not any(m.get("height_constraint") == "roof" for _e, m in filas):
             # Un dibujo sin esta función no depende de su catálogo de niveles.
             self.cambios = []
-            from .cubiertas_estructura_cad import DERIVADOS
             self.anteriores = [e for e, m in filas if m.get("kind") in DERIVADOS]
             self.grupos = {
                 nombre: (grupo, list(grupo))
@@ -247,6 +258,7 @@ class ActualizarCubiertas(Command):
                 registros += [v for a in [modelo["outer"], *modelo["holes"]] for v in a["vertices"]]
                 registros += modelo["solution"]["facets"]
                 registros += modelo.get('structure', {}).get('identities', [])
+                registros += modelo.get("drainage", {}).get("identities", [])
                 mapeo = identidad.get("roof_ids") or {r["id"]: uuid.uuid4().hex for r in registros}
                 if identidad.get("id"):
                     mapeo[modelo["id"]] = identidad["id"]
@@ -308,7 +320,6 @@ class ActualizarCubiertas(Command):
             }
             for entidad, *_resto in cambios
         }
-        from .cubiertas_estructura_cad import DERIVADOS
         self.anteriores = [e for e, m in filas if m.get("kind") in DERIVADOS]
         self.grupos = {
             nombre: (grupo, list(grupo))
@@ -404,6 +415,10 @@ class ActualizarCubiertas(Command):
                     from .cubiertas_estructura_cad import dibujar as dibujar_estructura
                     self.nuevas.extend(dibujar_estructura(
                         espacio, entidad, modelo, nivel(modelo, catalogo)['elevation']))
+                    from .cubiertas_pluviales_cad import dibujar as dibujar_pluviales
+
+                    self.nuevas.extend(dibujar_pluviales(
+                        espacio, entidad, modelo, nivel(modelo, catalogo)["elevation"]))
             else:
                 for entidad in self.nuevas:
                     reenlazar(espacio, entidad)
@@ -531,6 +546,9 @@ def elementos(dibujo, omitir=()):
         resultado.append(elemento)
         from .cubiertas_estructura_cad import elementos as elementos_estructura
         resultado.extend(elementos_estructura(modelo, planta))
+        from .cubiertas_pluviales_cad import elementos as elementos_pluviales
+
+        resultado.extend(elementos_pluviales(modelo, planta))
     return resultado
 
 

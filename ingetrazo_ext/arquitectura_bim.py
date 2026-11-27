@@ -580,7 +580,11 @@ def build_scene(data, offset=None):
                 "IfcRailing": "ARQ-DEFENSAS"}
     if any(el["ifc_class"]=="IfcRailing" or (el.get("params") or {}).get("defense_type") for el in data["elements"]):
         scene.layers.append(Layer("ARQ-DEFENSAS",color=(.45,.47,.50)))
-    if any(el["ifc_class"]=="IfcBuildingElementProxy" for el in data["elements"]):scene.layers.append(Layer("ARQ-ARMARIOS",color=(.62,.45,.30)))
+    if any(el["ifc_class"] == "IfcBuildingElementProxy" and not el.get("params", {}).get("drainage")
+           for el in data["elements"]):
+        scene.layers.append(Layer("ARQ-ARMARIOS", color=(.62, .45, .30)))
+    if any(el.get("params", {}).get("drainage") for el in data["elements"]):
+        scene.layers.append(Layer("ARQ-PLUVIALES", color=(.2, .65, .75)))
     if any(el['ifc_class'] == 'IfcRoof' for el in data['elements']):
         scene.layers.append(Layer('ARQ-CUBIERTAS', color=(0.65, 0.28, 0.18)))
     if any(el['ifc_class'] in ('IfcBeam', 'IfcMember') for el in data['elements']):
@@ -632,7 +636,8 @@ def build_scene(data, offset=None):
         if el['ifc_class'] == 'IfcRoof' or el.get('params', {}).get('height_constraint') == 'roof':
             _ocultar_costuras_coplanares(mesh, caras_originales)
         g = Group(mesh, name=el.get("name") or el["ifc_class"])
-        g.layer = ("ARQ-TECHOS" if (el.get("enums") or {}).get("PredefinedType") == "CEILING"
+        g.layer = ("ARQ-PLUVIALES" if el.get("params", {}).get("drainage")
+                   else "ARQ-TECHOS" if (el.get("enums") or {}).get("PredefinedType") == "CEILING"
                    else "ARQ-DEFENSAS" if (el.get("params") or {}).get("defense_type")
                    else layer_of.get(el["ifc_class"]))
         tag = {"class": el["ifc_class"], "name": g.name, "guid": el["guid"]}
