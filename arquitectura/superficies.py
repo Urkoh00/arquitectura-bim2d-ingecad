@@ -312,18 +312,30 @@ class AreaTableCommand:
         self.lines, self.texts, self.old = lines, texts, list(old)
         self.made = []
         self.erase = None
+        self.orden_capa = None
+        self.creada = False
 
     def do(self, document):
         import uuid
 
         from .architectural import _xdata
         msp = document.doc.modelspace()
-        if TABLE_LAYER not in document.doc.layers:
-            document.doc.layers.add(TABLE_LAYER, color=7)
+        if self.orden_capa is None and TABLE_LAYER not in document.doc.layers:
+            from core.layers import NewLayerCommand
+            self.orden_capa = NewLayerCommand(TABLE_LAYER, color=7)
+        if self.orden_capa is not None:
+            self.orden_capa.do(document)
         if self.old:
             from core.actions import EraseCommand
-            self.erase = EraseCommand(self.old)
+            if self.erase is None:
+                self.erase = EraseCommand(self.old)
             self.erase.do(document)
+        if self.creada:
+            # Rehacer recupera las mismas entidades y la misma identidad de tabla.
+            from .architectural import reenlazar
+            for entidad in self.made:
+                reenlazar(msp, entidad)
+            return
         tag = {"kind": TABLE_KIND, "schema": 1, "table_id": uuid.uuid4().hex}
         self.made = []
         for a, b in self.lines:
@@ -337,15 +349,17 @@ class AreaTableCommand:
             t.set_placement(p, align=align[al])
             _xdata(msp, t, tag)
             self.made.append(t)
+        self.creada = True
 
     def undo(self, document):
         msp = document.doc.modelspace()
         for e in self.made:
-            if e.is_alive:
-                msp.delete_entity(e)
-        self.made = []
+            if e.is_alive and e.dxf.owner is not None:
+                msp.unlink_entity(e)
         if self.erase is not None:
             self.erase.undo(document)
+        if self.orden_capa is not None:
+            self.orden_capa.undo(document)
 
 
 def existing_tables(drawing):

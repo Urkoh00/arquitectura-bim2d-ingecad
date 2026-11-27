@@ -186,6 +186,15 @@ def test_recorrido_minimo_con_un_deshacer(nombre):
     comprobar_deshacer(sesion, accion)
 
 
+def test_cuadro_superficies_actualizar_y_rehacer_conservan_identidad():
+    sesion = preparar_casa(SPEC)
+    puntos(sesion.herramienta("RECINTO"), (5, 4))
+    comprobar_deshacer(sesion, lambda: puntos(sesion.herramienta("SUPERFICIES"), (20, 20)))
+    identidades = {sesion.datos(e)["table_id"] for e in sesion.entidades("area_table")}
+    assert len(identidades) == 1
+    comprobar_deshacer(sesion, lambda: sesion.herramienta("SUPERFICIES").on_option("actualizar"))
+
+
 @pytest.fixture
 def reactores():
     from core.commands import register_reactor, unregister_reactors
