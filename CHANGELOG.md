@@ -2,6 +2,16 @@
 
 Fecha: 5-11-2026. Base: v1.5.1. Distribución de ensayo: no sustituye la versión de trabajo.
 
+## 1.48.39-dev — 2026-11-27
+
+Integración de R41 (armario «Frente en tabique» con maletero) de Codex, revisado por Claude. Dos parches aplicados con `git am` sobre v1.48.38-dev (3-way en docs, sin conflictos). Identidad `Urkoh00`. Construido sobre el núcleo que ya dejó hecho Claude (`cabinets.hojas_en_tabique`, `frente_en_tramo`).
+
+- **Modo inicial de ARMARIOBIM `cabinet_mode='tabique'`:** se designa la cara del tabique frontal; el frente **sustituye el tabique por su hueco pasante** (sin cerco) y lo llena de mocheta a mocheta con hojas iguales (tamaño de hoja como objetivo; opción «par»). «Longitud máxima» es un **tope** desde el extremo del clic, sin mover las mochetas (el sobrante sigue siendo partición). Abatible o corredera.
+- **Maletero:** fila superior de hojas hasta la coronación del muro, con división inicial a 2,10 m; piezas propias del frente en 3D sin otra entidad IFC; **separa tipos** en la memoria (con y sin maletero).
+- **El recinto no se parte:** el armario queda dentro del dormitorio (un solo recinto), con los dos criterios de superficie útil.
+- **Edición:** «Modificar selección» cambia abatible↔corredera y maletero; la tabla de `MEMORIACARP` permite editarlos. Los modos Adosado y Nicho se conservan.
+- **Verificación:** 21 pruebas específicas; batería de Codex 2423 correctas, 3 omitidas. Control local: **2423 correctas, 2 omitidas por entorno (cadena IFC sin `ifcopenshell`), 0 regresiones**. Sin `round()` para identidad; sin nombres comerciales; sin SketchUp. Ventanas reales en Linux; **Windows pendiente**.
+
 ## 1.48.38-dev — 2026-11-27
 
 Cambios reparatorios tras la auditoría externa (Grok), hechos por Claude.
