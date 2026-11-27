@@ -323,6 +323,15 @@ def descriptores(modelo):
                 brazos = [(a3, bajo), (bajo, b3)]
             ref_tramo = {"edge": referencia, "station": indice}
             for brazo, (inicio, final) in enumerate(brazos):
+                area_brazo = area
+                if len(brazos) == 2:
+                    # Los brazos conservan el DN conservador del tramo completo,
+                    # pero su dato BIM corresponde solo a la mitad que recogen.
+                    area_brazo = superficie_tramo(
+                        fila,
+                        (indice + brazo / 2) / cantidad,
+                        (indice + (brazo + 1) / 2) / cantidad,
+                    )
                 piezas.append(
                     {
                         "reference": {**ref_tramo, "role": "canalon", "arm": brazo},
@@ -334,7 +343,7 @@ def descriptores(modelo):
                         "sizing": medida,
                         "material": config["material"],
                         "wall": config["wall"],
-                        "area": area,
+                        "area": area_brazo,
                         "collector_role": fila["rol"],
                     }
                 )

@@ -85,6 +85,8 @@ por colector) y `tramo` (detalle de cada recogida). Los totales de superficie
 se toman de `tributaria`; no se suman otra vez las filas de detalle. Medidas:
 longitud en m, DN en mm, superficies en m², intensidad en mm/h y pendiente en %.
 La longitud de canalón es real 3D; dos brazos son dos piezas del mismo tramo.
+Cada brazo declara solo su área tributaria real. Ambos mantienen el diámetro
+conservador elegido para el tramo completo; esa elección no duplica su área BIM.
 
 Planos 2D ofrece el trazado, máximo de tramo, suelo y cuadro geométrico.
 Modelo BIM/Térmico ofrece además intensidad, sección, pendiente, material,
