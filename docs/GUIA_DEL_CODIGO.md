@@ -1,6 +1,15 @@
 # Guía del código del plugin Arquitectura
 
-### R37: catálogo y cálculo independiente, sin asignación de perfiles
+### R37: catálogo, modelo biapoyado y asignación de perfiles
+
+El estado actual, los apoyos del esquema par-hilera y los límites de este tramo
+se explican en [ESTRUCTURA_MODELO_R37.md](ESTRUCTURA_MODELO_R37.md).
+`estructura_modelo.py` consume R34 sin duplicar barras ni guardar resultados.
+`estructura_apoyos.py` consulta el material de muros/pilares en los extremos;
+`estructura_secciones.py` comparte contorno, cantidades y propiedades resistentes.
+`estructura_tools.py` usa los mismos campos y acciones para ambas interfaces.
+La consulta no modifica el modelo. Aplicar una propuesta sí regenera la cubierta,
+en su transacción existente, conservando sus referencias y un único Deshacer.
 
 `estructura_catalogo.py` reúne las 29 filas del encargo y reutiliza las
 dimensiones de IPE/HEB/UPN de `profiles.py`. Los registros de consulta no se
@@ -11,13 +20,16 @@ y clase resistente; su etiqueta no sustituye una identidad de tipo.
 hipótesis expresas de R37. Comprueba entradas finitas y nunca asigna una
 densidad o apoyo por defecto. La búsqueda de candidatos mantiene el material
 y recalcula su peso propio. Solo usa `math` y módulos propios del plugin.
-No cambia el modelo, la generación R34 ni su contrato. La conexión a órdenes,
-cuadro/CSV y asignación transaccional queda para el siguiente tramo, una vez
-definidos los apoyos y la transmisión de cargas.
+El motor numérico no cambia el modelo. La orden conecta cuadro/CSV y asignación
+transaccional. El criterio del director fija los apoyos por defecto; el patio
+B0-04 deja documentada una carencia de brochales de R34 y se diagnostica como
+`SIN DATOS`, sin inventar barras. Los módulos puros se incluyen también en la
+copia compartida con la extensión, mediante `scripts/bundle_roundtrip.py`.
 
 Alcance, unidades, fuentes normativas y decisiones pendientes se explican en
 [ESTRUCTURA_VERIFICACION_R37.md](ESTRUCTURA_VERIFICACION_R37.md).
-Pruebas: `test_r37_catalogo.py` y `test_r37_calculo.py`.
+Pruebas: `test_r37_catalogo.py`, `test_r37_calculo.py`, `test_r37_modelo.py`,
+`test_r37_apoyos.py`, `test_r37_ordenes.py` y `ventana_verificacion_r37.py`.
 
 ### R32: obsolescencia de secciones y alzados
 

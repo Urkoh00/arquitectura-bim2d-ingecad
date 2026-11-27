@@ -1527,6 +1527,8 @@ def _spec_kwargs() -> dict:
     herramientas = {tool.name: tool for tool in (*TOOL_CLASSES, SlabTool,SlabHoleTool,CabinetTool,GridTool,RejillaTool,GridEditTool,GridColumnsTool,CubiertaTool,CubiertaTexto)}
     from .cubiertas_estructura_tools import EstructuraCubiertaTool, EstructuraCubiertaTexto
     herramientas.update({tool.name: tool for tool in (EstructuraCubiertaTool, EstructuraCubiertaTexto)})
+    from .estructura_tools import EstructuraVerificarTool, EstructuraVerificarTexto
+    herramientas.update({tool.name: tool for tool in (EstructuraVerificarTool, EstructuraVerificarTexto)})
     from .cubiertas_pluviales_tools import PluvialCubiertaTool, PluvialCubiertaTexto
     herramientas.update({tool.name: tool for tool in (PluvialCubiertaTool, PluvialCubiertaTexto)})
     comandos = {"SINCRONIZARARQ":sincronizar_arq,"NIVELES":niveles,"NIVELASIGNAR":asignar_nivel,"ACTUALIZAEJES":update,"EXPORTARBIM": exportar_bim, "DIAGNOSTICOARQ": diagnostico_arq, "ARQDIAG": arqdiag, "UNIONESARQ": unionesarq, "ARQVALIDAR": validar_arq, "ARQMIGRAR": migrar_arq, "PARAMETROSARQ": parametros_arq, "TIPOSMURO": tipos_muro, "USOSARQ": usos_arq, "BIBLIOTECAHE": biblioteca_he, "CATALOGOEC": catalogo_ec}
@@ -1564,6 +1566,7 @@ def _spec_kwargs() -> dict:
             MenuItem("Asignar selección a nivel...", "NIVELASIGNAR", icon=glyph / "nivelasignar.svg"),
             MenuItem("Forjado horizontal con huecos...", "FORJADO", icon=glyph / "forjado.svg"),
                 MenuItem("Cubierta", "CUBIERTAARQ", icon=glyph / "cubierta.svg"),
+                MenuItem("Verificar subestructura", "ESTRUCTURAVERIFICAR", icon=glyph / "estructura_cubierta.svg"),
                 MenuItem("Subestructura de cubierta", "ESTRUCTURACUBIERTA", icon=glyph / "estructura_cubierta.svg"),
                 MenuItem("Pluviales de cubierta", "PLUVIALCUBIERTA", icon=glyph / "pluvial_cubierta.svg"),
             MenuItem("Añadir hueco a forjado", "HUECOFORJADO", icon=glyph / "huecoforjado.svg"),

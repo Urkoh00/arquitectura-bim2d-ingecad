@@ -50,6 +50,11 @@ _SECCIONES_BASE = (
             "La variante con guion pregunta los mismos datos sin abrir cuadros",
             "Muro: restricción Hasta cubierta, hasta su superficie inferior",
             "El automático admite las referencias convexas y L; rechaza patios y arranques desfasados")),
+        (("ESTRUCTURAVERIFICAR", "-ESTRUCTURAVERIFICAR"), "Flexión y flecha de la subestructura", (
+            "Verificar / Configurar / Proponer perfiles / Aplicar propuesta / CSV",
+            "Esquema par-hilera: pares y limas; cumbrera solo con hastiales o pilares",
+            "SIN DATOS si faltan densidades, clase resistente o apoyos",
+            "Aplicar propuesta conserva las referencias y usa un único Deshacer")),
         (("ESTRUCTURACUBIERTA", "-ESTRUCTURACUBIERTA"), "Subestructura derivada de la cubierta", (
             "Designe la cubierta o una de sus barras; pares en d y correas en s",
             "Separaciones en planta, vigas de cumbrera y de lima; brochales de huecos existentes",

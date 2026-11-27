@@ -1,5 +1,10 @@
 # R37: catálogo y núcleo de cálculo — primer tramo para revisión
 
+Documento del parcial 17, ya integrado en v1.48.34-dev. La conexión actual al
+modelo, las órdenes y la asignación se documentan en
+[ESTRUCTURA_MODELO_R37.md](ESTRUCTURA_MODELO_R37.md). Las referencias a tareas
+pendientes de este documento describen el estado de aquel primer tramo.
+
 Base distribuida: v1.48.33-dev. Este tramo contiene el catálogo y el cálculo
 numérico independiente. **No da por terminado R37 ni registra todavía
 ESTRUCTURAVERIFICAR.** No asigna perfiles al modelo, no escribe en la cubierta
