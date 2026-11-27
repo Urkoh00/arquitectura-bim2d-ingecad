@@ -172,6 +172,14 @@ def estado(sesion):
                 continue
             if etiqueta.code == 60 and etiqueta.value == 0:
                 continue
+            # Una transformación nativa puede escribir estos valores implícitos.
+            # Su presencia no cambia la geometría; los demás valores se conservan.
+            if entidad.dxftype() == "LWPOLYLINE" and etiqueta.code == 38 and etiqueta.value == 0:
+                continue
+            if etiqueta.code in (210, 220, 230) and tuple(
+                entidad.dxf.get("extrusion", (0, 0, 1))
+            ) == (0, 0, 1):
+                continue
             valor = str(etiqueta.value)
             if entidad.dxftype() == "DIMENSION" and etiqueta.code == 2 and valor.startswith("*D"):
                 valor = json.dumps([etiquetas(pieza) for pieza in dibujo.blocks[valor]])

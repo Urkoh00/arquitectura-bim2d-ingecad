@@ -219,6 +219,20 @@ def test_editar_muro_con_hueco_conserva_datos_y_restaura(operacion, reactores):
     comprobar_deshacer(sesion, accion)
 
 
+def test_deshacer_movimiento_restaura_marco_y_permite_otro_movimiento(reactores):
+    from core import actions
+
+    sesion = Sesion(SPEC)
+    muro = sesion.muro()
+    sesion.hueco(muro)
+    original = estado(sesion)
+    sesion.history.execute(actions.move_entities([muro], 0.0, 3.0))
+    sesion.history.undo()
+    assert estado(sesion) == original
+    comprobar_deshacer(sesion, lambda: sesion.history.execute(actions.move_entities([muro], 1.0, 0.0)))
+    assert sesion.datos(muro)["a"] == pytest.approx([1.0, 0.0])
+
+
 @pytest.mark.parametrize("edicion", ("cubierta", "nivel"))
 def test_cubierta_convexa_y_muro_dependiente_conservan_identidad(edicion):
     sesion = Sesion(SPEC)

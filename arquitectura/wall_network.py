@@ -472,7 +472,11 @@ class RegenerateContoursCommand(Command):
             from .frame import FRAME_APPID
             def _frame(e):
                 try:
-                    return [(t.code,tuple(t.value)) for t in e.get_xdata(FRAME_APPID)] if e.has_xdata(FRAME_APPID) else None
+                    # El marco contiene vectores y también números escalares. Si se
+                    # pierden estos últimos, Deshacer aplica dos veces el inverso.
+                    if not e.has_xdata(FRAME_APPID):
+                        return None
+                    return [(t.code, copy.deepcopy(t.value)) for t in e.get_xdata(FRAME_APPID)]
                 except Exception:
                     return None
             self.sync=[(e,copy.deepcopy(metadata(e)),new,_frame(e))
