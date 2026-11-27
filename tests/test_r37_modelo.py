@@ -172,7 +172,7 @@ def test_seccion_asignada_tiene_geometria_cerrada_y_masa_nominal(codigo):
         assert secciones.area(perfil) < perfil["width"] * perfil["height"]
 
 
-def test_tubos_sin_radios_no_se_dibujan_como_macizos_y_no_pueden_ser_el_minimo():
+def test_tubos_siguen_dominados_pero_ya_tienen_pared_hueca_asignable():
     dominantes = {
         "SHS-100x5": "IPE-140",
         "SHS-120x5": "IPE-160",
@@ -180,8 +180,9 @@ def test_tubos_sin_radios_no_se_dibujan_como_macizos_y_no_pueden_ser_el_minimo()
         "RHS-200x100x6": "IPE-220",
     }
     for tubo, codigo in dominantes.items():
-        with pytest.raises(ValueError, match="radios"):
-            secciones.asignar(tubo)
+        perfil = secciones.asignar(tubo)
+        assert secciones.anillos(perfil)[1]
+        assert secciones.area(perfil) < perfil["width"] * perfil["height"]
         menor, mayor = catalogo.obtener(codigo), catalogo.obtener(tubo)
         assert menor["area"] < mayor["area"] and menor["peso"] < mayor["peso"]
         assert menor["Iy"] > mayor["Iy"] and menor["Wy"] > mayor["Wy"]

@@ -9,15 +9,23 @@ import pytest
 from arquitectura import cubiertas as C
 from arquitectura import cubiertas_estructura as E
 from arquitectura import estructura_calculo as calculo
+from arquitectura import estructura_catalogo as catalogo
 from arquitectura import estructura_modelo as motor
+from arquitectura import estructura_secciones as secciones
 from arquitectura.geom import dominio_cubierta as dominio
+from arquitectura.geom.solids import face_volume
+from arquitectura.geom.soldadura import Soldador
 from tests import test_r34_estructura_cad as casos
+from tests import test_r34_estructura_fichas as fichas
 from tests.escenarios_r27 import modulo
 from tests.test_r28b_b0_cubiertas import cargar
+from tests.test_r37_modelo import modelo
+from tests.test_soldadura_lejos_del_origen import _cerrado
 from tests.test_wall_tools import Session
 
 plugin = casos.plugin
 reactor_on = casos.reactor_on
+qapp = fichas.qapp
 
 
 def patio(brochales=True):
@@ -183,3 +191,124 @@ def test_copia_de_patio_conserva_referencias_sin_compartir_ids(plugin, reactor_o
         if (sesion.meta(e) or {}).get("id") == copiada["id"]
     )
     assert cad.leer(restaurada) == copiada
+
+
+@pytest.mark.parametrize(
+    "codigo", ["SHS-100x5", "SHS-120x5", "RHS-150x100x5", "RHS-200x100x6"]
+)
+def test_tubo_hueco_con_radios_pared_cerrada_volumen_y_masa(codigo):
+    ficha = catalogo.obtener(codigo)
+    assert ficha["r_ext"] == 2 * ficha["espesor"] and ficha["r_int"] == ficha["espesor"]
+    perfil = secciones.asignar(codigo)
+    exterior, huecos = secciones.anillos(perfil)
+    assert len(huecos) == 1 and dominio.contiene((0, 0), huecos[0])
+    area_exacta = ficha["b"] * ficha["h"] - (4 - math.pi) * ficha["r_ext"] ** 2
+    area_exacta -= (ficha["b"] - 2 * ficha["espesor"]) * (
+        ficha["h"] - 2 * ficha["espesor"]
+    ) - (4 - math.pi) * ficha["r_int"] ** 2
+    assert secciones.area(perfil) == pytest.approx(area_exacta, rel=3e-4)
+    caras, volumen = secciones.solido([0, 0, 0], [3, 4, 12], perfil)
+    assert _cerrado([{"outer": a, "holes": h} for a, h in caras], Soldador)
+    assert face_volume(caras) == pytest.approx(volumen)
+    assert volumen == pytest.approx(13 * secciones.area(perfil))
+    assert volumen * perfil["density"] == pytest.approx(13 * ficha["peso"])
+    assert caras[0][1] and caras[1][1]
+    assert secciones.area(perfil) < perfil["width"] * perfil["height"]
+
+
+@pytest.mark.parametrize("familia", ["SHS", "RHS", "tubulares"])
+def test_automatico_elige_el_menor_tubo_admisible_y_no_asigna_al_proponer(familia):
+    fuente = modelo()
+    fuente["structure"]["profiles"]["par"].update(
+        material="acero", resistance_class="S275", density=7850
+    )
+    fuente["structure"]["verification"]["families"]["par"] = familia
+    fuente = C.resolver(fuente)
+    antes = deepcopy(fuente)
+    propuesta = motor.proponer(fuente)
+    elegido = next(p for p in propuesta if p["papel"] == "par")
+    assert elegido["codigo"].startswith(
+        ("SHS", "RHS") if familia == "tubulares" else familia
+    )
+    ficha = catalogo.obtener(elegido["codigo"])
+    for candidato in motor.candidatos(fuente, "par"):
+        if candidato["area"] >= ficha["area"]:
+            continue
+        copia = deepcopy(fuente)
+        copia["structure"]["profiles"]["par"] = secciones.asignar(candidato["code"])
+        assert any(
+            g["estado"] != "OK"
+            for g in motor.verificar(C.resolver(copia))["grupos"]
+            if g["papel"] == "par"
+        )
+    aplicada = deepcopy(fuente)
+    for item in propuesta:
+        aplicada["structure"]["profiles"][item["papel"]] = item["perfil"]
+    aplicada = C.resolver(aplicada)
+    assert all(
+        g["estado"] == "OK"
+        for g in motor.verificar(aplicada)["grupos"]
+        if g["papel"] == "par"
+    )
+    assert fuente == antes
+
+
+def test_radios_y_pared_escalan_sin_cambiar_iy_tabular():
+    perfil = secciones.asignar("SHS-100x5")
+    originales = secciones.propiedades(perfil)
+    perfil.update(section_scale=2.0, width=0.2, height=0.2)
+    propiedades = secciones.propiedades(perfil)
+    assert propiedades["r_ext"] == 2 * originales["r_ext"]
+    assert propiedades["espesor"] == 2 * originales["espesor"]
+    assert propiedades["Iy"] == 16 * originales["Iy"]
+
+
+def test_familias_compartidas_por_ficha_texto_y_aplicacion_con_un_deshacer(
+    plugin, qapp
+):
+    from tests.test_r37_ordenes import preparado
+
+    sesion, techo = preparado(plugin)
+    tools = modulo(plugin, "estructura_tools")
+    cad = modulo(plugin, "cubiertas_cad")
+    cuadro, leer = tools.formulario(sesion.tool("MURO").ctx, cad.leer(techo), None)
+    for clave, valor in (
+        ("action", "configurar"),
+        ("family.par", "SHS"),
+        ("section.par", "medida:S275"),
+    ):
+        control = cuadro._arq[clave]
+        control.setCurrentIndex(control.findData(valor))
+    cuadro._arq["rho.par"].setText("7850")
+    esperado = tools.configurar(cad.leer(techo), leer())
+    cuadro.close()
+    cuadro.deleteLater()
+    herramienta = sesion.tool("-ESTRUCTURAVERIFICAR")
+    herramienta.on_selection([techo])
+    fichas.responder(
+        herramienta,
+        {
+            "action": "Configurar",
+            "family.par": "SHS",
+            "section.par": "Rectangular a medida S275",
+            "rho.par": "7850",
+        },
+    )
+    assert cad.leer(techo) == esperado
+    profundidad = sesion.history.depth
+    herramienta = sesion.tool("-ESTRUCTURAVERIFICAR")
+    herramienta.on_selection([techo])
+    fichas.responder(herramienta, {"action": "Aplicar propuesta"})
+    aplicada = cad.leer(techo)
+    assert aplicada["structure"]["profiles"]["par"]["catalogue_code"].startswith("SHS")
+    assert sesion.history.depth == profundidad + 1
+    contrato = modulo(plugin, "exchange").build(sesion.document.doc)
+    assert all(
+        e["faces"][0]["holes"]
+        for e in contrato["elements"]
+        if e["params"].get("role") == "par"
+    )
+    sesion.history.undo()
+    assert cad.leer(techo) == esperado
+    sesion.history.redo()
+    assert cad.leer(techo) == aplicada

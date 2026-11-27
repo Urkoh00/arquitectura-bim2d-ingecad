@@ -754,6 +754,79 @@
             "declared_supports": {
               "type": "array",
               "maxItems": 0
+            },
+            "families": {
+              "type": "object",
+              "required": [
+                "cumbrera",
+                "par",
+                "correa",
+                "lima",
+                "brochal"
+              ],
+              "properties": {
+                "cumbrera": {
+                  "enum": [
+                    "todas",
+                    "tubulares",
+                    "SHS",
+                    "RHS",
+                    "IPE",
+                    "HEB",
+                    "UPN",
+                    "rect"
+                  ]
+                },
+                "par": {
+                  "enum": [
+                    "todas",
+                    "tubulares",
+                    "SHS",
+                    "RHS",
+                    "IPE",
+                    "HEB",
+                    "UPN",
+                    "rect"
+                  ]
+                },
+                "correa": {
+                  "enum": [
+                    "todas",
+                    "tubulares",
+                    "SHS",
+                    "RHS",
+                    "IPE",
+                    "HEB",
+                    "UPN",
+                    "rect"
+                  ]
+                },
+                "lima": {
+                  "enum": [
+                    "todas",
+                    "tubulares",
+                    "SHS",
+                    "RHS",
+                    "IPE",
+                    "HEB",
+                    "UPN",
+                    "rect"
+                  ]
+                },
+                "brochal": {
+                  "enum": [
+                    "todas",
+                    "tubulares",
+                    "SHS",
+                    "RHS",
+                    "IPE",
+                    "HEB",
+                    "UPN",
+                    "rect"
+                  ]
+                }
+              },
+              "additionalProperties": false
             }
           },
           "additionalProperties": false

@@ -166,8 +166,19 @@ def elementos(modelo, nivel):
             },
             density=perfil["density"],
         )
+        if perfil.get("catalogue_code"):
+            propiedades = secciones.propiedades(perfil)
+            if propiedades["forma"] in ("SHS", "RHS"):
+                elemento["params"]["section"].update(
+                    thickness=propiedades["espesor"],
+                    r_ext=propiedades["r_ext"],
+                    r_int=propiedades["r_int"],
+                    radius_rule=propiedades["criterio_radios"],
+                )
         if "support_declaration" in pieza:
-            elemento["params"]["support_declaration"] = deepcopy(pieza["support_declaration"])
+            elemento["params"]["support_declaration"] = deepcopy(
+                pieza["support_declaration"]
+            )
         elemento["enums"] = {
             "PredefinedType": (
                 "BEAM"
@@ -186,13 +197,7 @@ def elementos(modelo, nivel):
             "Canto": perfil["height"],
             "Densidad": perfil["density"],
         }
-        superficie = math.fsum(
-            math.dist(a, b)
-            for a, b in zip(
-                secciones.contorno(perfil),
-                secciones.contorno(perfil)[1:] + secciones.contorno(perfil)[:1],
-            )
-        ) * largo + 2 * secciones.area(perfil)
+        superficie = secciones.perimetro(perfil) * largo + 2 * secciones.area(perfil)
         elemento["quantities"] = {
             "Length": largo,
             "CrossSectionArea": secciones.area(perfil),

@@ -160,9 +160,9 @@ def configurar(modelo, valores):
             ):
                 if anterior.get("catalogue_code") and anterior[
                     "catalogue_code"
-                ].startswith(("IPE", "HEB", "UPN")):
+                ].startswith(("IPE", "HEB", "UPN", "SHS", "RHS")):
                     raise ValueError(
-                        "Cambie la sección abierta desde ESTRUCTURAVERIFICAR; no se convierte en rectangular"
+                        "Cambie este perfil desde ESTRUCTURAVERIFICAR; no se convierte en macizo"
                     )
                 anterior.pop("catalogue_code", None)
                 anterior.pop("section_scale", None)

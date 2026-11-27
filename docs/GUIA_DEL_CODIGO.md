@@ -1,10 +1,23 @@
 # Guía del código del plugin Arquitectura
 
-### R34b: brochales de patio
+### R34b: bordes de patio y paredes SHS/RHS
 
-El generador usa los lados identificados del patio en la solución completa.
-`estructura_enlaces.py` transporta las reacciones por enlaces declarados.
-Referencias, alcance y pruebas en [RESERVAS_R34B.md](RESERVAS_R34B.md).
+`cubiertas_estructura.descriptores` obtiene los brochales de las aristas
+identificadas del patio en la solución completa, también cuando el hueco queda
+en los contornos recortados de los paños. Mantiene las referencias de R34 y
+declara los enlaces de montaje por referencias semánticas, no por un cruce.
+`estructura_enlaces.py` transporta las reacciones en orden topológico y detecta
+enlaces no resueltos o cíclicos. Se copia literalmente a la extensión.
+
+`estructura_secciones.anillos` conserva exterior y huecos para la extrusión;
+área, perímetro, tapas y volumen usan ambos. SHS/RHS emplean el criterio de
+modelado r_ext=2t, r_int=t y las propiedades nominales de R37. La selección
+admisible por familia queda en la fuente de verificación y se comparte entre
+ficha y texto. «Todas» conserva el criterio anterior sin cambiar el material.
+
+Uso, criterio de radios y alcance en [RESERVAS_R34B.md](RESERVAS_R34B.md).
+Pruebas: `test_r34b_reservas.py`, `ventana_reservas_r34b.py` y
+`ventana_reservas_3d_r34b.py`. No se amplían los estados límite de R37.
 
 ### R37: catálogo, modelo biapoyado y asignación de perfiles
 

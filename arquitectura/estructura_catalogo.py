@@ -124,6 +124,11 @@ def catalogo():
             modulo,
         )
         registro["espesor"] = espesor
+        # Criterio geométrico de R34b: conformado en frío idealizado.
+        # Las propiedades resistentes siguen siendo las tabuladas en R37.
+        registro["r_ext"] = 2 * espesor
+        registro["r_int"] = espesor
+        registro["criterio_radios"] = "r_ext=2t; r_int=t"
         resultado.append(registro)
     return resultado
 

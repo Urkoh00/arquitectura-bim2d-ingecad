@@ -95,6 +95,16 @@ def campos(modelo):
     ) + tuple((p["code"], p["code"]) for p in catalogo.catalogo())
     for papel in PAPELES:
         perfil = modelo["structure"]["profiles"][papel]
+        valores["family." + papel] = config["families"][papel]
+        lista.append(
+            Campo(
+                "family." + papel,
+                papel + ": familias admisibles para proponer",
+                "opcion",
+                modelo_estructural.FAMILIAS,
+                cuando=editar,
+            )
+        )
         valores["section." + papel] = (
             "mantener"
             if perfil.get("section_scale", 1.0) != 1.0
@@ -139,6 +149,8 @@ def configurar(modelo, valores):
         dict.fromkeys(c["material"] for c in modelo["layers"])
     ):
         config["densities"][material] = valores["density." + str(indice)]
+    for papel in PAPELES:
+        config["families"][papel] = valores["family." + papel]
     modelo_estructural.validar_configuracion(config)
     nuevo["structure"]["verification"] = config
     for papel in PAPELES:
@@ -147,9 +159,11 @@ def configurar(modelo, valores):
         if eleccion == "mantener":
             continue
         if eleccion == "sin":
-            if perfil.get("catalogue_code", "").startswith(("IPE", "HEB", "UPN")):
+            if perfil.get("catalogue_code", "").startswith(
+                ("IPE", "HEB", "UPN", "SHS", "RHS")
+            ):
                 raise ValueError(
-                    "Para cambiar una sección abierta elija otra sección; no se convierte en macizo"
+                    "Para cambiar este perfil elija otra sección; no se convierte en macizo"
                 )
             perfil.pop("catalogue_code", None)
             perfil.pop("section_scale", None)
@@ -164,6 +178,13 @@ def configurar(modelo, valores):
             perfil["density"] = valores["rho." + papel]
         else:
             nuevo["structure"]["profiles"][papel] = secciones.asignar(eleccion)
+    for papel in PAPELES:
+        if not modelo_estructural.candidatos(nuevo, papel):
+            raise ValueError(
+                "La familia admisible de "
+                + papel
+                + " no tiene perfiles del material elegido"
+            )
     return C.resolver(nuevo)
 
 

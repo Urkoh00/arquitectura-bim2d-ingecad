@@ -12,6 +12,16 @@ from .geom import dominio_cubierta as D
 from .geom.soldadura import TOLERANCIA
 
 ESQUEMA = "arq.verificacion-estructura/v1"
+FAMILIAS = (
+    ("Todas las familias", "todas"),
+    ("Tubulares SHS/RHS", "tubulares"),
+    ("SHS", "SHS"),
+    ("RHS", "RHS"),
+    ("IPE", "IPE"),
+    ("HEB", "HEB"),
+    ("UPN", "UPN"),
+    ("Rectangulares de madera", "rect"),
+)
 
 COLUMNAS = (
     "papel",
@@ -57,7 +67,9 @@ def lineas(resultado):
 def configuracion(modelo, biblioteca=None):
     anterior = modelo.get("structure", {}).get("verification")
     if anterior:
-        return deepcopy(anterior)
+        config = deepcopy(anterior)
+        config.setdefault("families", {papel: "todas" for papel in E.PAPELES})
+        return config
     materiales = (biblioteca or {}).get("materiales", {})
     return {
         "schema": ESQUEMA,
@@ -71,6 +83,7 @@ def configuracion(modelo, biblioteca=None):
             for capa in modelo["layers"]
         },
         "declared_supports": [],
+        "families": {papel: "todas" for papel in E.PAPELES},
     }
 
 
@@ -91,6 +104,14 @@ def validar_configuracion(config):
         raise ValueError("Densidades de proyecto no válidas")
     for valor in config["densities"].values():
         catalogo.numero(valor, "Densidad", admitir_minimo=True)
+    familias = config.get("families", {papel: "todas" for papel in E.PAPELES})
+    if not isinstance(familias, dict) or set(familias) != set(E.PAPELES):
+        raise ValueError("Se requiere una familia admisible para cada papel")
+    if any(
+        not isinstance(valor, str) or valor not in {codigo for _, codigo in FAMILIAS}
+        for valor in familias.values()
+    ):
+        raise ValueError("Familia admisible desconocida")
     # El enganche conserva identificadores; no acepta coordenadas sueltas
     # ni activa automáticamente enlaces resistentes de una fase posterior.
     if config.get("declared_supports", []) != []:
@@ -291,6 +312,21 @@ def verificar(modelo, apoyos=None):
     return {"grupos": resumen, "por_barra": filas, "alcance": calculo.ALCANCE}
 
 
+def candidatos(modelo, papel):
+    material = modelo["structure"]["profiles"][papel]["material"]
+    familia = configuracion(modelo)["families"][papel]
+    formas = ("SHS", "RHS") if familia == "tubulares" else (familia,)
+    return sorted(
+        (
+            p
+            for p in catalogo.catalogo()
+            if p["material"] == material
+            and (familia == "todas" or p["forma"] in formas)
+        ),
+        key=lambda p: (p["area"], p["peso"], p["code"]),
+    )
+
+
 def proponer(modelo, apoyos=None):
     propuestas = []
     trabajo = deepcopy(modelo)
@@ -300,15 +336,8 @@ def proponer(modelo, apoyos=None):
         ]
         if not grupos or not all(g.get("datos_cargas_y_apoyos") for g in grupos):
             continue
-        material = trabajo["structure"]["profiles"][papel]["material"]
-        for candidato in sorted(
-            (p for p in catalogo.catalogo() if p["material"] == material),
-            key=lambda p: (p["area"], p["peso"], p["code"]),
-        ):
-            try:
-                asignado = secciones.asignar(candidato["code"])
-            except ValueError:
-                continue
+        for candidato in candidatos(trabajo, papel):
+            asignado = secciones.asignar(candidato["code"])
             prueba = deepcopy(trabajo)
             prueba["structure"]["profiles"][papel] = asignado
             prueba = C.resolver(prueba)

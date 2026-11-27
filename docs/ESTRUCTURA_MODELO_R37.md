@@ -1,5 +1,8 @@
 # R37 — conexión al modelo, órdenes y asignación — parcial 18
 
+Las dos reservas descritas al final corresponden al estado de R37 en
+v1.48.35-dev. Su cierre se documenta en [RESERVAS_R34B.md](RESERVAS_R34B.md).
+
 Base distribuida v1.48.34-dev. El parcial 17 ya está integrado y no se reaplica.
 Este tramo sigue el criterio de apoyos resistentes aportado por el director.
 No añade otro generador de barras: consume los descriptores y las identidades
