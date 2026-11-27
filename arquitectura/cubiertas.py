@@ -133,6 +133,10 @@ def validar_fuente(modelo):
             from .cubiertas_estructura import validar as validar_estructura
 
             validar_estructura(modelo["structure"])
+        if "drainage" in modelo:
+            from .cubiertas_pluviales import validar as validar_pluviales
+
+            validar_pluviales(modelo["drainage"])
         _numero(modelo["thickness"]["value"], "Espesor", positivo=True)
         if modelo["thickness"]["direction"] not in ("vertical", "normal"):
             raise ValueError("Criterio de espesor desconocido")
@@ -367,6 +371,11 @@ def resolver(modelo, *, panos_manuales=None):
         preparar_marcos(modelo)
         modelo["solution"]["input_fingerprint"] = huella_entrada(modelo)
     # La solución es JSON desde su salida, también antes de guardarla en XDATA.
+    if "drainage" in modelo:
+        from .cubiertas_pluviales import preparar_orientaciones
+
+        preparar_orientaciones(modelo)
+        modelo["solution"]["input_fingerprint"] = huella_entrada(modelo)
     modelo = json.loads(json.dumps(modelo, ensure_ascii=False, allow_nan=False))
     validar_solucion(modelo)
     if "structure" in modelo:
@@ -375,6 +384,12 @@ def resolver(modelo, *, panos_manuales=None):
         # Los UUID se asignan solo al resolver, por sus referencias de origen.
         # Forman parte de la fuente canónica y nunca se crean durante una lectura.
         sincronizar_identidades(modelo)
+        modelo["solution"]["input_fingerprint"] = huella_entrada(modelo)
+        validar_solucion(modelo)
+    if "drainage" in modelo:
+        from .cubiertas_pluviales import sincronizar_identidades as sincronizar_pluviales
+
+        sincronizar_pluviales(modelo)
         modelo["solution"]["input_fingerprint"] = huella_entrada(modelo)
         validar_solucion(modelo)
     return modelo
@@ -504,6 +519,10 @@ def medir(modelo):
         from .cubiertas_estructura import medir as medir_estructura
 
         medicion["estructura"] = medir_estructura(modelo)
+    if "drainage" in modelo:
+        from .cubiertas_pluviales import medir as medir_pluviales
+
+        medicion["pluviales"] = medir_pluviales(modelo)
     return medicion
 
 

@@ -699,6 +699,130 @@
         }
       },
       "additionalProperties": false
+    },
+    "drainage": {
+      "type": "object",
+      "properties": {
+        "schema": {
+          "const": "arq.pluviales-cubierta/v1"
+        },
+        "enabled": {
+          "type": "boolean"
+        },
+        "preset": {
+          "enum": [
+            "A",
+            "B",
+            "C",
+            "D",
+            "E"
+          ]
+        },
+        "intensity": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "slope_pct": {
+          "type": "number",
+          "minimum": 0.5
+        },
+        "max_run": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "ground_offset": {
+          "type": "number"
+        },
+        "section": {
+          "enum": [
+            "semicircular",
+            "rectangular"
+          ]
+        },
+        "material": {
+          "type": "string",
+          "minLength": 1
+        },
+        "wall": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "exclusiveMaximum": 0.01
+        },
+        "identities": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "reference": {
+                "type": "object"
+              }
+            },
+            "required": [
+              "id",
+              "reference"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "directions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "reference": {
+                "type": "object"
+              },
+              "start": {
+                "type": "object"
+              }
+            },
+            "required": [
+              "reference",
+              "start"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "table_insert": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 2,
+              "items": {
+                "type": "number"
+              }
+            }
+          ]
+        },
+        "table_include_bim": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "schema",
+        "enabled",
+        "preset",
+        "intensity",
+        "slope_pct",
+        "max_run",
+        "ground_offset",
+        "section",
+        "material",
+        "wall",
+        "identities",
+        "directions",
+        "table_insert",
+        "table_include_bim"
+      ],
+      "additionalProperties": false
     }
   },
   "required": [
