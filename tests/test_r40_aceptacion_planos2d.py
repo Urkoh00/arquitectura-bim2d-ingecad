@@ -132,6 +132,13 @@ def test_perfil_publicado_no_ofrece_estructura_ni_pluviales():
         assert "-" + nombre not in ORDENES, nombre
 
 
+def test_limite_de_publicacion_conserva_el_registro_en_el_perfil_ampliado():
+    perfiles = modulo("perfiles")
+    for nombre in ("ESTRUCTURACUBIERTA", "PLUVIALCUBIERTA"):
+        assert not perfiles.disponible(nombre, perfiles.PLANOS)
+        assert perfiles.disponible(nombre, perfiles.BIM)
+
+
 RECORRIDOS = (
     "MURO", "MUROCURVO", "MUROPARALELO", "PILAR", "CARPINTERIA", "PUERTAARQ",
     "VENTANAARQ", "HUECOARQ", "RECINTO", "SUPERFICIES", "COTAMUROS", "ESTIRAMURO",
