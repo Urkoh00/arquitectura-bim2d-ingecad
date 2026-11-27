@@ -1,12 +1,12 @@
-# Manual de Arquitectura para IngeCAD — versión 1.48.34-dev
+# Manual de Arquitectura para IngeCAD — versión 1.48.35-dev
 
-Versión 1.48.34-dev · 26-11-2026
+Versión 1.48.35-dev · 26-11-2026
 
 > Copia del manual publicado como documento en claude.ai; se regenera con cada versión.
 
 ## Qué es
 
-Arquitectura es un plugin de IngeCAD para dibujar plantas en 2D en las que cada muro, pilar, puerta, ventana y recinto es desde el principio un objeto BIM, que se lleva a IngeTrazo y se exporta a IFC sin redibujar nada. Este manual corresponde a la versión **1.48.34-dev** y se actualiza con cada versión.
+Arquitectura es un plugin de IngeCAD para dibujar plantas en 2D en las que cada muro, pilar, puerta, ventana y recinto es desde el principio un objeto BIM, que se lleva a IngeTrazo y se exporta a IFC sin redibujar nada. Este manual corresponde a la versión **1.48.35-dev** y se actualiza con cada versión.
 
 ## Perfiles de trabajo
 
@@ -39,7 +39,7 @@ El plugin se instala copiando una carpeta en IngeCAD, y la extensión copiando t
 
 **En IngeCAD**
 
-1. Descomprima el ZIP de la versión, por ejemplo `Arquitectura_IngeCAD_v1.48.34-dev.zip`.
+1. Descomprima el ZIP de la versión, por ejemplo `Arquitectura_IngeCAD_v1.48.35-dev.zip`.
 2. Copie la carpeta `arquitectura` en la carpeta de plugins de IngeCAD.
 3. Reinicie IngeCAD. Aparece el menú *Arquitectura* y su barra de herramientas.
 4. Escriba `ARQDIAG` en la línea de órdenes para comprobar que la versión cargada es la que acaba de copiar.
@@ -638,7 +638,7 @@ Con niveles o forjados, el intercambio usa `.arqbim` v3 y necesita la extensión
 
 ## Limitaciones conocidas
 
-Estas son las limitaciones conocidas de la versión 1.48.34-dev; cada versión actualiza esta lista.
+Estas son las limitaciones conocidas de la versión 1.48.35-dev; cada versión actualiza esta lista.
 
 - **Plataforma:** las pruebas automáticas se ejecutan en Linux con la última versión oficial de IngeCAD y de IngeTrazo, pero sin pantalla. Solo se prueba con la última versión de cada programa, porque ambos publican casi cada semana.
 - **Muros curvos:** cada muro llega como mucho a 350° (un muro redondo son dos o más). La elección automática de cara de MURO y ESTIRAMURO hasta una cara curva solo conocen muros rectos: con un muro curvo, elija la cara a mano. DIVIDEMURO divide el arco entre los dos puntos designados; para dividir un arco entero, designe sus dos extremos.
@@ -652,7 +652,8 @@ Estas son las limitaciones conocidas de la versión 1.48.34-dev; cada versión a
 
 | Fecha | Versión | Novedades |
 | --- | --- | --- |
-| 1.48.34-dev | 27-11-2026 | Núcleo de verificación estructural CTE DB-SE: catálogo de 29 perfiles (C24/GL24h, S275 con Iy/Wy/fd) y cálculo de flexión simple y flecha instantánea de una viga biapoyada (ELU 1,35G+1,50Q; ELS L/300 o L/400), con propuesta de sección. Pendiente de conectar al modelo y a las órdenes (R37 de Codex). |
+| 1.48.35-dev | 27-11-2026 | Verificación estructural CTE DB-SE conectada al modelo: `ESTRUCTURAVERIFICAR` toma de la subestructura las cargas, luces y apoyos (esquema par-hilera; un cruce no es apoyo), comprueba flexión y flecha por grupo, propone y asigna el menor perfil que cumple con un solo Deshacer/Rehacer, y lo vuelca al cuadro/CSV; «SIN DATOS» cuando faltan densidades, clase resistente o apoyos (R37 de Codex). |
+| 1.48.34-dev | 27-11-2026 | Núcleo de verificación estructural CTE DB-SE: catálogo de 29 perfiles (C24/GL24h, S275 con Iy/Wy/fd) y cálculo de flexión simple y flecha instantánea de una viga biapoyada (ELU 1,35G+1,50Q; ELS L/300 o L/400), con propuesta de sección (R37 de Codex). |
 | 1.48.33-dev | 27-11-2026 | Evacuación de pluviales CTE DB-HS 5: desde las áreas tributarias de cada alero/limahoya (por máxima pendiente), dimensiona canalones (Tabla 4.7) y bajantes (Tabla 4.8) por zona pluviométrica, con superficie corregida por intensidad, y dibuja la red (canalones, bajantes, cazoletas) como objetos BIM, con ml/diámetros al cuadro y CSV (R35 de Codex). |
 | 1.48.32-dev | 27-11-2026 | La comprobación CTE DB-HE 1 se muestra en la ficha de cada tipo de muro (TIPOSMURO, perfil Térmico): U frente a U_lim de su categoría y la zona del proyecto, y condensaciones si el orden de capas es de exterior a interior. La zona se fija con `BIBLIOTECAHE zona` (R36b). |
 | 1.48.31-dev | 27-11-2026 | Comprobación higrotérmica CTE DB-HE 1 (transversal a muros y cubiertas): `BIBLIOTECAHE he` calcula la U de una composición y la compara con la U_lim de la zona climática (α,A,B,C,D,E), y detecta condensaciones superficiales e intersticiales por el método de Glaser (EN ISO 13788), usando λ y μ de la biblioteca térmica (R36). |

@@ -2,6 +2,15 @@
 
 Fecha: 5-11-2026. Base: v1.5.1. Distribución de ensayo: no sustituye la versión de trabajo.
 
+## 1.48.35-dev — 2026-11-27
+
+Integración del parcial 18 (R37, verificación estructural DB-SE conectada al modelo) de Codex, revisado por Claude. Aplicado sobre la 1.48.34 sin conflictos; batería completa: **2163 correctas, 3 omitidas, 0 fallos**. Con esto R37 queda completo (núcleo + cableado).
+
+- `estructura_apoyos.py`, `cubiertas_estructura*.py`: la verificación **deriva del modelo** (R34) las cargas (G del paquete multicapa + peso del perfil; Q de nieve/viento), las luces y los **apoyos**, con el **esquema par-hilera** y el criterio fijado por la dirección: un **cruce en planta no es apoyo**; pares y limas acreditados por geometría; **cumbrera solo entre hastiales o pilares**; correas secundarias salvo esquema de correas con apoyos declarados. Lo no acreditado o sin datos (densidad, clase resistente, apoyo) queda **«SIN DATOS»**, no «cumple».
+- `ESTRUCTURAVERIFICAR` / `-ESTRUCTURAVERIFICAR`: comprueba flexión y flecha por grupo, **propone y asigna** el menor perfil del catálogo que cumple, con un **único Deshacer/Rehacer**, y lo vuelca al cuadro y al CSV junto al despiece.
+- **Reservas documentadas por Codex:** 24 pares del patio quedan «SIN DATOS» porque R34 aún no genera sus brochales; SHS/RHS no se autoasignan sin definir radios; el «OK» cubre flexión y flecha, **no el DB-SE completo**. Coherente con el alcance declarado.
+- Pruebas `tests/test_r37_*` y recorrido en ventana real. Sin `round()` para identidad; sin nombres comerciales; solo `math`.
+
 ## 1.48.34-dev — 2026-11-27
 
 Integración del parcial 17 (R37 núcleo, verificación estructural CTE DB-SE) de Codex, revisado por Claude. Aplicado sobre la 1.48.33 sin conflictos; batería completa: **2137 correctas, 3 omitidas, 0 fallos**. Es el **núcleo**: catálogo y cálculo; el cableado al modelo, las órdenes y la asignación transaccional llegan en el siguiente parcial, con el criterio de apoyos ya fijado.
