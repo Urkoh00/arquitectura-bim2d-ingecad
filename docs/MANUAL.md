@@ -39,7 +39,7 @@ El plugin se instala copiando una carpeta en IngeCAD, y la extensión copiando t
 
 **En IngeCAD**
 
-1. Descomprima el ZIP de la versión, por ejemplo `Arquitectura_IngeCAD_v1.48.35-dev.zip`.
+1. Descomprima el ZIP de la versión, por ejemplo `Arquitectura_IngeCAD_v1.48.37-dev.zip`.
 2. Copie la carpeta `arquitectura` en la carpeta de plugins de IngeCAD.
 3. Reinicie IngeCAD. Aparece el menú *Arquitectura* y su barra de herramientas.
 4. Escriba `ARQDIAG` en la línea de órdenes para comprobar que la versión cargada es la que acaba de copiar.
@@ -638,14 +638,14 @@ Con niveles o forjados, el intercambio usa `.arqbim` v3 y necesita la extensión
 
 ## Limitaciones conocidas
 
-Estas son las limitaciones conocidas de la versión 1.48.35-dev; cada versión actualiza esta lista.
+Estas son las limitaciones conocidas de la versión 1.48.37-dev; cada versión actualiza esta lista.
 
 - **Plataforma:** las pruebas automáticas se ejecutan en Linux con la última versión oficial de IngeCAD y de IngeTrazo, pero sin pantalla. Solo se prueba con la última versión de cada programa, porque ambos publican casi cada semana.
 - **Muros curvos:** cada muro llega como mucho a 350° (un muro redondo son dos o más). La elección automática de cara de MURO y ESTIRAMURO hasta una cara curva solo conocen muros rectos: con un muro curvo, elija la cara a mano. DIVIDEMURO divide el arco entre los dos puntos designados; para dividir un arco entero, designe sus dos extremos.
 - **Carpinterías:** en muros curvos se admiten modelos planos y, curvos, la ventana fija, la ventana corredera y la puerta corredera; las oscilobatientes son siempre planas. Faltan el catálogo de modelos, los lucernarios y borrar la carpintería dejando el vano. MEMORIACARP no da todavía una U con puente térmico lineal (ψ): es una estimación, no una certificación.
 - **LINEASAMURO:** los huecos en muros curvos necesitan jambas radiales y se convierten con carpintería plana; no se leen los de menos de 0,30 m ni los de más de 2,40 m de arco. Un anillo con huecos se reparte en varios muros, cortando siempre en muro macizo. Dos arcos concéntricos de más de media circunferencia siguen dándose como dos muros. En las medianeras, revise el espesor cuando LINEASAMURO avise de un empate.
 - **Recintos:** una sola altura por recinto (no calcula descuelgues parciales); las escaleras no se descuentan todavía.
-- **Edificio:** aún no hay plantas múltiples, forjados, escaleras ni barandillas. Las cotas de COTAMUROS no son asociativas: si se mueve un muro, hay que volver a acotar. Una simetría de un muro respecto de su propio eje no cambia su lado; para eso use la cara (I o F5) o su ficha.
+- **Edificio:** la planta múltiple (NIVELES), los forjados (FORJADO) y las barandillas (DEFENSA) ya existen. La **escalera** es todavía una herramienta antigua **sin datos BIM**: SUPERFICIES no comprueba el Decreto 10/2019 sobre ella y no se descuenta como recinto. Las cotas de COTAMUROS no son asociativas: si se mueve un muro, hay que volver a acotar. Una simetría de un muro respecto de su propio eje no cambia su lado; para eso use la cara (I o F5) o su ficha.
 - **IFC con IngeTrazo oficial:** ver *Exportación a IngeTrazo e IFC*.
 
 ## Novedades por versión
