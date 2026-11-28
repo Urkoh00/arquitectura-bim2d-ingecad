@@ -217,7 +217,8 @@ def escribir_csv(modelo, ruta):
         "preajuste",
         "intensidad",
     )
-    with open(ruta, "w", encoding="utf-8-sig", newline="") as fichero:
+    from .escritura import abrir_atomico
+    with abrir_atomico(ruta) as fichero:
         escritor = csv.DictWriter(fichero, fieldnames=columnas, delimiter=";")
         escritor.writeheader()
         for fila in medicion["despiece"]:

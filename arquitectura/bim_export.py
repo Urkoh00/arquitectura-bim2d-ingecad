@@ -92,8 +92,8 @@ def exportar_bim(ctx, *args):
     ctx.echo(
         'El IFC de IngeTrazo 0.6.3.2 no es la medición defendible: escribe una sola '
         'planta, mide la barra inclinada desde su caja y la red de pluviales pierde '
-        'tipo/material/Pset. La medición es el CSV del plugin '
-        '(MEDICIONES o CSV de cubierta y estructura).'
+        'tipo/material/Pset. La medición es la del propio plugin: el cuadro de '
+        'SUPERFICIES y los CSV de cubierta, estructura y pluviales.'
     )
     if spaces:
         ctx.echo('  Nota: el exportador IFC actual de IngeTrazo coloca los recintos (IfcSpace) dentro de '

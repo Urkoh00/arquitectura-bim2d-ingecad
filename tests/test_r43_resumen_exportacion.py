@@ -20,4 +20,7 @@ def test_resumen_exportar_distingue_csv_e_ifc(plugin, tmp_path):
     assert "una sola planta" in texto
     assert "caja" in texto
     assert "tipo/material/Pset" in texto
-    assert "CSV del plugin" in texto and "MEDICIONES" in texto
+    # La medición es la del propio plugin, con órdenes reales; no existe «MEDICIONES».
+    assert "SUPERFICIES" in texto
+    assert "cubierta, estructura y pluviales" in texto
+    assert "MEDICIONES" not in texto

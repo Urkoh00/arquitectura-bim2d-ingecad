@@ -521,7 +521,8 @@ def tipos_muro(ctx, *args):
             return
         if low.startswith('exportar '):
             path = text.split(' ', 1)[1].strip().strip('"')
-            with open(path, 'w', encoding='utf-8-sig', newline='') as f:
+            from .escritura import abrir_atomico
+            with abrir_atomico(path) as f:
                 escritor = csv.writer(f, delimiter=';', lineterminator='\n')
                 escritor.writerow(['Nombre', 'Capas', 'Categoría', 'Orden'])
                 for t in sort_types(types):

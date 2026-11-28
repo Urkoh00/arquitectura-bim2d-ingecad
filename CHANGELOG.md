@@ -2,6 +2,16 @@
 
 Fecha: 5-11-2026. Base: v1.5.1. Distribución de ensayo: no sustituye la versión de trabajo.
 
+## 1.48.41-dev — 2026-11-28
+
+Robustez a partir de la auditoría profunda de Codex (hallazgos implementados por Claude, cada uno con test; los diffs originales de Codex no llegaron al repositorio). Identidad `Urkoh00`.
+
+- **Escritura atómica de los CSV de medición:** nuevo `arquitectura/escritura.py` (`abrir_atomico`), aplicado a los escritores de cubierta/estructura, pluviales y `TIPOSMURO`. Un fallo a mitad de escritura (medición, verificación, disco) ya no deja el CSV anterior truncado ni destruido: se escribe en un temporal y solo se sustituye el destino al terminar bien.
+- **`ARQVALIDAR` no se interrumpe por un recinto abierto:** el bucle por recinto de `quality._space_issues` captura el fallo de un recinto defectuoso (p. ej. su polilínea sin cerrar) y lo informa como aviso, continuando con los demás, en lugar de abortar la validación.
+- **`EXPORTARBIM` cita fuentes de medición reales:** el resumen sustituye la referencia a una orden `MEDICIONES` inexistente por el cuadro de `SUPERFICIES` y los CSV de cubierta, estructura y pluviales.
+
+Quedan abiertos, a la espera del repro exacto de Codex: la atomicidad del Deshacer en rutas de creación ajenas a `SafeArchitecturalCommand`, y la simetría de muros / invariantes del núcleo geométrico (`frame.py`).
+
 ## 1.48.40-dev — 2026-11-28
 
 Integración de R43 (cierre de producto, auditoría externa de Grok) de Codex, revisado por Claude. Cinco parches sobre v1.48.39-dev; cuatro con `git am`, el de CI aplicado sobre el `pruebas.yml` existente (el ZIP base de Codex no incluía `.github`). Identidad `Urkoh00`.

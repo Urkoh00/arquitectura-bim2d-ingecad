@@ -1,12 +1,12 @@
-# Manual de Arquitectura para IngeCAD — versión 1.48.40-dev
+# Manual de Arquitectura para IngeCAD — versión 1.48.41-dev
 
-Versión 1.48.40-dev · 27-11-2026
+Versión 1.48.41-dev · 28-11-2026
 
 > Copia del manual publicado como documento en claude.ai; se regenera con cada versión.
 
 ## Qué es
 
-Arquitectura es un plugin de IngeCAD para dibujar plantas en 2D en las que cada muro, pilar, puerta, ventana y recinto es desde el principio un objeto BIM, que se lleva a IngeTrazo y se exporta a IFC sin redibujar nada. Este manual corresponde a la versión **1.48.40-dev** y se actualiza con cada versión.
+Arquitectura es un plugin de IngeCAD para dibujar plantas en 2D en las que cada muro, pilar, puerta, ventana y recinto es desde el principio un objeto BIM, que se lleva a IngeTrazo y se exporta a IFC sin redibujar nada. Este manual corresponde a la versión **1.48.41-dev** y se actualiza con cada versión.
 
 ## Perfiles de trabajo
 
@@ -39,7 +39,7 @@ El plugin se instala copiando una carpeta en IngeCAD, y la extensión copiando t
 
 **En IngeCAD**
 
-1. Descomprima el ZIP de la versión, por ejemplo `Arquitectura_IngeCAD_v1.48.40-dev.zip`.
+1. Descomprima el ZIP de la versión, por ejemplo `Arquitectura_IngeCAD_v1.48.41-dev.zip`.
 2. Copie la carpeta `arquitectura` en la carpeta de plugins de IngeCAD.
 3. Reinicie IngeCAD. Aparece el menú *Arquitectura* y su barra de herramientas.
 4. Escriba `ARQDIAG` en la línea de órdenes para comprobar que la versión cargada es la que acaba de copiar.
@@ -641,7 +641,7 @@ Con niveles o forjados, el intercambio usa `.arqbim` v3 y necesita la extensión
 
 ## Limitaciones conocidas
 
-Estas son las limitaciones conocidas de la versión 1.48.40-dev; cada versión actualiza esta lista.
+Estas son las limitaciones conocidas de la versión 1.48.41-dev; cada versión actualiza esta lista.
 
 - **Plataforma:** las pruebas automáticas se ejecutan en Linux con la última versión oficial de IngeCAD y de IngeTrazo, pero sin pantalla. Solo se prueba con la última versión de cada programa, porque ambos publican casi cada semana.
 - **Muros curvos:** cada muro llega como mucho a 350° (un muro redondo son dos o más). La elección automática de cara de MURO y ESTIRAMURO hasta una cara curva solo conocen muros rectos: con un muro curvo, elija la cara a mano. DIVIDEMURO divide el arco entre los dos puntos designados; para dividir un arco entero, designe sus dos extremos.
@@ -655,6 +655,7 @@ Estas son las limitaciones conocidas de la versión 1.48.40-dev; cada versión a
 
 | Fecha | Versión | Novedades |
 | --- | --- | --- |
+| 1.48.41-dev | 28-11-2026 | **Robustez (auditoría de Codex):** la escritura de los CSV de medición es atómica (temporal + sustitución), de modo que un error a mitad no destruye el CSV anterior (cubierta/estructura, pluviales y `TIPOSMURO`); `ARQVALIDAR` ya no se interrumpe por un recinto con el contorno abierto, lo informa como aviso y sigue; y el resumen de `EXPORTARBIM` cita las fuentes de medición reales (cuadro de `SUPERFICIES` y CSV de cubierta, estructura y pluviales), no una orden inexistente. |
 | 1.48.40-dev | 28-11-2026 | **Cierre de producto** (auditoría externa): el rótulo de la comprobación estructural dice que es «comprobación previa (flexión y flecha)», no verificación DB-SE completa, en consola, ficha, cuadro y CSV; `EXPORTARBIM` indica que la medición defendible es el CSV del plugin, no el IFC; el aviso de recintos duplicados compara contorno y cota por tolerancia del proyecto (sin `round()`); el arnés de aceptación (un solo Deshacer) cubre ya cubierta, forjado, estructura y pluviales; la CI fija IngeCAD 0.8.0 e IngeTrazo 0.6.3.2, corre la cadena IFC y comprueba el paquete instalable (R43 de Codex). |
 | 1.48.39-dev | 27-11-2026 | **Armario «Frente en tabique» con maletero** (ARMARIOBIM, modo inicial): se designa la cara del tabique frontal y el frente llena el tramo libre entre mochetas con hojas iguales (tamaño de hoja como objetivo, opción par); «longitud máxima» como tope sin mover las mochetas; maletero (fila superior hasta el techo, división a 2,10 m); el armario conserva un único recinto con el dormitorio; edición por «Modificar selección» y en la tabla de MEMORIACARP (R41 de Codex). |
 | 1.48.38-dev | 27-11-2026 | La **zona climática CTE** se guarda en el dibujo (PARAMETROSARQ, como el norte) con `BIBLIOTECAHE zona <X>`, y viaja con el DXF; sin fijarla, la comprobación DB-HE 1 de la ficha de muro avisa en vez de suponer la zona C. Corregidas incoherencias de versión del manual y del paquete instalable (auditoría externa). |

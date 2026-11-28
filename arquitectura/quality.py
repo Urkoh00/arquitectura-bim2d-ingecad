@@ -258,10 +258,17 @@ def _space_issues(drawing):
     except Exception as exc:  # noqa: BLE001
         return [f'No se pudieron comprobar los recintos ({type(exc).__name__}: {exc})']
     out, seen = [], {}
+    from . import space_envelope as SE
     for e, d in spaces:
         name = d.get('name') or 'Recinto'
-        from . import space_envelope as SE
-        room, why = SE.outline(d, result, e)
+        # Un recinto defectuoso (p. ej. su polilínea sin cerrar) no debe
+        # interrumpir ARQVALIDAR: se informa y se sigue con los demás.
+        try:
+            room, why = SE.outline(d, result, e)
+        except Exception as exc:  # noqa: BLE001
+            out.append(f'Recinto {name}: no se pudo comprobar '
+                       f'({type(exc).__name__}: {exc})')
+            continue
         if room is None:
             out.append(f'Recinto {name}: ' + ('su punto interior queda dentro de un muro o pilar'
                        if why == 'muro' else 'no está cerrado (falta un muro o una separación)'))
