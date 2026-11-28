@@ -23,6 +23,12 @@ que los parámetros sigan reconstruyendo sus trazos exactos. La asociación a un
 recinto exige la pieza completa, no el primer trazo. No se usan coordenadas ni
 redondeos como identidad; no se añaden dependencias ni código ajeno.
 
+Los símbolos usan polilíneas con presupuesto de vértices, sin splines ni
+sombreados. Los detalles ovalados tienen 16 vértices. Las referencias comparten
+definición por SHA-256 de sus trazos exactos: el hash identifica ese recurso,
+no la pieza. Sus UUID siguen siendo independientes. El aspa roja es solo un
+marcador de la imagen de elección, de tamaño fijo en pantalla; no entra en DXF.
+
 ### R41: frente en partición y maletero
 
 `cabinets.ajustar_frente` comparte la colocación y la regeneración. Reutiliza

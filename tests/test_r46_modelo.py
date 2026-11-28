@@ -93,3 +93,38 @@ def test_fallo_en_trazo_del_bloque_no_deja_recursos(monkeypatch, posicion):
     assert {b.name for b in sesion.document.doc.blocks} == bloques
     assert {c.dxf.name for c in sesion.document.doc.layers} == capas
     assert set(sesion.document.doc.entitydb) == manejadores
+
+
+def test_cien_inserciones_iguales_comparten_definicion_con_ids_independientes():
+    sesion = Sesion(SPEC)
+    entidades = [insertar(sesion, 'inodoro', punto=(i, 0)).entity for i in range(100)]
+    nombres = {e.dxf.name for e in entidades}
+    assert len(nombres) == 1
+    assert len({sesion.datos(e)['id'] for e in entidades}) == 100
+    assert len(sesion.document.doc.blocks[next(iter(nombres))]) == 4
+    segundo_tipo = insertar(sesion, 'inodoro', width=0.5).entity
+    assert segundo_tipo.dxf.name not in nombres
+    assert len([b for b in sesion.document.doc.blocks if b.name.startswith('ARQ_MOB_')]) == 2
+    for _ in range(101):
+        sesion.history.undo()
+    assert not list(sesion.document.doc.modelspace())
+    assert not [b for b in sesion.document.doc.blocks if b.name.startswith('ARQ_MOB_')]
+    for _ in range(101):
+        sesion.history.redo()
+    assert len({e.dxf.name for e in entidades}) == 1
+    assert len({sesion.datos(e)['id'] for e in entidades}) == 100
+    assert not sesion.document.doc.audit().has_errors
+
+
+def test_compartir_bloque_no_comparte_parametros_y_undo_respeta_sus_usuarios():
+    sesion = Sesion(SPEC)
+    primera = insertar(sesion, 'sofa_2').entity
+    segunda = insertar(sesion, 'sofa_2', rotation=30, base=3).entity
+    assert primera.dxf.name == segunda.dxf.name
+    assert sesion.datos(primera)['rotation'] == 0
+    assert sesion.datos(segunda)['rotation'] == 30
+    sesion.history.undo()
+    assert primera.is_alive and primera.dxf.name in sesion.document.doc.blocks
+    assert len(list(primera.virtual_entities())) > 0
+    sesion.history.undo()
+    assert primera.dxf.name not in sesion.document.doc.blocks

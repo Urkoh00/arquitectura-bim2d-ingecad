@@ -5,6 +5,8 @@
 Las órdenes nativas editan ese INSERT. No hay un segundo editor ni geometría
 3D. La definición paramétrica queda en los datos ARQ para la fase posterior.
 """
+import hashlib
+import json
 import math
 import uuid
 
@@ -85,7 +87,13 @@ class CrearMueble(AddEntityCommand):
             self.datos['chairs'] = muebles_catalogo.sillas_mesa(self.datos)
         if self.datos['furniture_type'] == 'encimera_recta':
             self.datos['modules'] = muebles_catalogo.modulos_encimera(self.datos)
-        self.nombre_bloque = 'ARQ_MOB_' + self.datos['id']
+        # La identidad de la pieza sigue siendo un UUID. Esta huella exacta
+        # solo comparte un recurso de dibujo; no identifica objetos ni aproxima
+        # puntos. Posición, giro, cota y alto no duplican una geometría 2D igual.
+        contenido = json.dumps(
+            muebles_catalogo.simbolo(self.datos), sort_keys=True,
+            separators=(',', ':'), allow_nan=False).encode('utf-8')
+        self.nombre_bloque = 'ARQ_MOB_' + hashlib.sha256(contenido).hexdigest()
         self.bloque_creado = False
         super().__init__('ARQ insertar mobiliario', self._crear_referencia, layer=CAPA)
 

@@ -59,6 +59,13 @@ Son **27 tipos**. Las medidas iniciales se declaran en `muebles_catalogo.CATALOG
 Los símbolos son genéricos y propios: no se incorpora código de otro programa,
 bibliotecas de fabricantes ni dependencias nuevas.
 
+El dibujo se mantiene ligero: polilíneas sencillas, sin splines ni sombreados.
+Los pocos detalles ovalados usan 16 vértices; los tipos de tamaño inicial tienen
+como máximo 80 vértices cada uno y el conjunto de 27 se limita a 1000, comprobado
+por prueba. Las inserciones con el mismo dibujo comparten una definición de
+bloque, aunque tengan distinto punto, giro, nivel o identidad. Cien piezas
+iguales no crean cien copias de sus trazos.
+
 En la mesa, ancho y fondo incluyen **las sillas**, para no declarar una huella
 menor que el dibujo. Se calcula el número inicial según el largo. Una encimera
 recta calcula su despiece por módulos de referencia de 60 cm. `ESCALA` conserva
@@ -78,6 +85,9 @@ La entidad `INSERT` guarda XDATA ARQ por las funciones comunes `metadata` y
 `_xdata`. Sus trazos son polilíneas de un bloque nativo, sobre capa 0 y color de
 bloque. Así heredan el estado y la presentación de `ARQ-MOBILIARIO` o de su capa
 de nivel. No son piezas BIM independientes ni rectángulos con una etiqueta.
+El nombre de la definición compartida procede de SHA-256 de sus trazos exactos,
+sin redondear. Es un recurso gráfico reutilizable; la identidad de cada pieza
+continúa siendo su UUID independiente.
 
 Se guardan `kind=furniture`, esquema, UUID, tipo, nombre genérico, ancho, fondo,
 alto reservado, giro, posición, cota, nivel, desplazamiento respecto al nivel,
