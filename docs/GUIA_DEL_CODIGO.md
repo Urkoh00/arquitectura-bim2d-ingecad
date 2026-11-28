@@ -1387,3 +1387,20 @@ invertir su XDATA. Para las transformaciones que sí se deshacen mediante la
 matriz inversa se conserva el marco posterior hasta esa inversión. Las pruebas
 comparan las identidades y XDATA exactamente; admiten 1e-9 m en coordenadas
 calculadas por la transformación nativa, sin redondearlas ni generar claves.
+
+### R45 — contrato de entrada por ejes
+
+`plantagen_lectura.py` valida el JSON y normaliza las magnitudes a metros antes
+ de tocar el documento. Los avisos identifican el registro omitido. `center_s`
+es el centro del hueco: su inicio se obtiene restando la mitad del ancho.
+
+`plantagen_modelo.py` conserva la procedencia y prepara las fases sobre las
+órdenes existentes. `ElementoConOrigen` escribe los metadatos con `_xdata`, sin
+sustituir la fábrica del anfitrión. La identidad `PG-` depende del id de origen,
+no de coordenadas. Solo se sustituyen entidades con `origen="plantagen"`;
+un prefijo parecido en un elemento manual no autoriza a borrarlo.
+
+`importar_plantagen.py` agrupa catálogo, sustitución y creación con
+`SafeArchitecturalCommand` y `apply_architectural_change`. Se conservan los
+niveles existentes y su activo; las cotas del contrato son las cotas reales de
+los elementos. No se convierte el dibujo de unidades ni se desplaza otro nivel.
