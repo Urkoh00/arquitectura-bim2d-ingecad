@@ -65,9 +65,9 @@ def read_frame(entity):
     and vertices but not its XDATA, which the mirror did transform (every
     other order is undone with the inverse matrix, XDATA included).  After
     «mirror + undo» the frame would still say «mirrored» on a polyline that
-    is back where it was: when the outline is exactly the one stored with
-    the frame, the frame is stale and is ignored.  (A wall mirrored about
-    its own axis looks the same; use the side option for that.)"""
+    is back where it was. Esta lectura aislada conserva la comprobación del
+    testigo. Durante una edición, el reactor usa marco_relativo: conoce el
+    antes y no descarta una simetría real sobre el propio eje."""
     try:
         if not entity.has_xdata(FRAME_APPID):
             return None
@@ -86,6 +86,41 @@ def read_frame(entity):
                 math.dist(a, b) <= 1e-9 for a, b in zip(now, witness)):
             return ((0.0, 0.0, 0.0), (1.0, 0.0, 0.0), (0.0, 1.0, 0.0), (0.0, 0.0, 1.0))
     return tuple(pts)
+
+
+def marco_bruto(entidad):
+    """Lee el marco transformado sin inferirlo de la coincidencia de vértices."""
+    try:
+        etiquetas = entidad.get_xdata(FRAME_APPID)
+    except (AttributeError, ValueError):
+        return None
+    return marco_de_etiquetas((etiqueta.code, etiqueta.value) for etiqueta in etiquetas)
+
+
+def marco_de_etiquetas(etiquetas):
+    puntos = [tuple(map(float, valor)) for codigo, valor in etiquetas
+              if codigo in (1011, 1012)]
+    if len(puntos) != 4 or not all(math.isfinite(c) for punto in puntos for c in punto):
+        return None
+    return tuple(puntos)
+
+
+def marco_relativo(actual, anterior):
+    """Transformación entre dos capturas públicas del reactor, incluida la identidad."""
+    if actual is None or anterior is None:
+        return actual
+    origen, eje_x, eje_y, eje_z = anterior
+    determinante = eje_x[0] * eje_y[1] - eje_x[1] * eje_y[0]
+    if abs(determinante) < 1e-12 or abs(eje_z[2]) < 1e-12:
+        raise ValueError('El marco anterior del elemento es singular')
+    transformacion = Affine(actual)
+    nuevo_x = transformacion.vector((eje_y[1] / determinante, -eje_x[1] / determinante))
+    nuevo_y = transformacion.vector((-eje_y[0] / determinante, eje_x[0] / determinante))
+    escala_z = actual[3][2] / eje_z[2]
+    nuevo_origen = (actual[0][0] - nuevo_x[0] * origen[0] - nuevo_y[0] * origen[1],
+                    actual[0][1] - nuevo_x[1] * origen[0] - nuevo_y[1] * origen[1],
+                    actual[0][2] - escala_z * origen[2])
+    return nuevo_origen, (*nuevo_x, 0.0), (*nuevo_y, 0.0), (0.0, 0.0, escala_z)
 
 
 def moved(frame, tol=TOL):
@@ -253,10 +288,10 @@ def transform_record(m, aff, entity=None, hosts=None):
     return new, notes
 
 
-def reconcile(entity, m, notes=None):
+def reconcile(entity, m, notes=None, marco=None):
     """``m`` brought into line with the transformation in ``entity``'s
     frame (unchanged when there is none or it is the identity)."""
-    frame = read_frame(entity)
+    frame = read_frame(entity) if marco is None else marco
     if not moved(frame):
         return m
     new, more = transform_record(m, Affine(frame), entity)

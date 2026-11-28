@@ -1,0 +1,131 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Resumen: la simetría nativa debe conmutar con la regeneración de planta y bandas.
+import math
+from copy import deepcopy
+
+import pytest
+from ezdxf.math import Matrix44
+from shapely.geometry import LineString, Polygon
+from shapely.ops import unary_union
+
+from core import actions, commands
+from tests.aceptacion_planos2d import Sesion, cargar_perfil, modulo
+
+SPEC = cargar_perfil()
+
+
+@pytest.fixture
+def reactor():
+    for elemento in SPEC.reactors:
+        commands.register_reactor(elemento, 'r44-simetrias')
+    yield
+    commands.unregister_reactors('r44-simetrias')
+
+
+def reflexion(nombre):
+    centro = (2.0, 1.0)
+    angulo = {'horizontal': 0.0, 'vertical': math.pi / 2,
+              '37grados': math.radians(37), 'propio': math.atan2(2, 4),
+              'perpendicular': math.atan2(2, 4) + math.pi / 2}[nombre]
+    extremo = (centro[0] + math.cos(angulo), centro[1] + math.sin(angulo))
+    matriz = Matrix44.chain(
+        Matrix44.translate(-centro[0], -centro[1], 0), Matrix44.z_rotate(-angulo),
+        Matrix44.scale(1, -1, 1), Matrix44.z_rotate(angulo),
+        Matrix44.translate(*centro, 0),
+    )
+    return centro, extremo, matriz
+
+
+def transformar(punto, matriz):
+    return tuple(matriz.transform((*punto[:2], 0)))[:2]
+
+
+def contornos(sesion, matriz=None):
+    lineas = []
+    for entidad in sesion.document.doc.modelspace():
+        if (sesion.datos(entidad) or {}).get('kind') not in ('junction_edge', 'opening_symbol'):
+            continue
+        if entidad.dxftype() == 'LINE':
+            puntos = [tuple(entidad.dxf.start)[:2], tuple(entidad.dxf.end)[:2]]
+        elif entidad.dxftype() == 'ARC':
+            inicio = math.radians(entidad.dxf.start_angle)
+            barrido = math.radians((entidad.dxf.end_angle - entidad.dxf.start_angle) % 360)
+            puntos = [(entidad.dxf.center.x + entidad.dxf.radius * math.cos(inicio + barrido * i / 128),
+                       entidad.dxf.center.y + entidad.dxf.radius * math.sin(inicio + barrido * i / 128))
+                      for i in range(129)]
+        elif entidad.dxftype() == 'LWPOLYLINE':
+            puntos = list(entidad.get_points('xy'))
+            if entidad.closed:
+                puntos.append(puntos[0])
+        else:
+            continue
+        if matriz is not None:
+            puntos = [transformar(punto, matriz) for punto in puntos]
+        lineas.append(LineString(puntos))
+    return unary_union(lineas)
+
+
+def bandas(sesion, matriz=None):
+    registros = [(sesion.datos(entidad)['id'], sesion.datos(entidad))
+                 for entidad in sesion.entidades('wall')]
+    resultado = modulo('geom.bands').solve_records(registros, [])
+    franjas = {}
+    for identificador, geometria in resultado.walls.items():
+        for inferior, superior, franja in geometria['bands']:
+            piezas = franja['pieces']
+            if matriz is not None:
+                piezas = [[transformar(punto, matriz) for punto in pieza] for pieza in piezas]
+            poligonos = [Polygon(pieza) for pieza in piezas]
+            union = unary_union(poligonos)
+            assert sum(poligono.area for poligono in poligonos) - union.area < 1e-8
+            franjas[identificador, inferior, superior] = union
+    for inferior, superior in {(clave[1], clave[2]) for clave in franjas}:
+        piezas = [poligono for clave, poligono in franjas.items()
+                  if clave[1:] == (inferior, superior)]
+        assert sum(p.area for p in piezas) - unary_union(piezas).area < 1e-8
+    return franjas
+
+
+@pytest.mark.parametrize('referencia', ('eje', 'izquierda', 'derecha'))
+@pytest.mark.parametrize('curvo', (False, True))
+@pytest.mark.parametrize('con_hueco', (False, True))
+@pytest.mark.parametrize('esquina', (False, True))
+@pytest.mark.parametrize('eje', ('horizontal', 'vertical', '37grados', 'propio', 'perpendicular'))
+def test_120_simetrias_conservan_modelo_y_deshacer(
+    referencia, curvo, con_hueco, esquina, eje, reactor
+):
+    sesion = Sesion(SPEC)
+    muro = sesion.muro((0, 0), (4, 2), reference=referencia,
+                       bulge=0.18 if curvo else 0.0, cara_exterior='izquierda')
+    if esquina:
+        sesion.muro((4, 2), (7, -1), reference=referencia, height=2.5)
+    hueco = sesion.hueco(muro, 1.1) if con_hueco else None
+    anterior = deepcopy(sesion.datos(muro))
+    anterior_hueco = deepcopy(sesion.datos(hueco)) if hueco is not None else None
+    origen, extremo, matriz = reflexion(eje)
+    esperado = contornos(sesion, matriz)
+    esperadas = bandas(sesion, matriz)
+    profundidad = sesion.history.depth
+    entidades = list(sesion.document.doc.modelspace())
+    sesion.history.execute(actions.mirror_entities(entidades, origen, extremo, keep_source=False))
+    assert sesion.history.depth == profundidad + 1
+    nuevo = sesion.datos(muro)
+    assert nuevo['id'] == anterior['id']
+    assert nuevo['reference'] == {'izquierda': 'derecha', 'derecha': 'izquierda'}.get(
+        referencia, referencia)
+    assert nuevo['cara_exterior'] == 'derecha'
+    assert nuevo.get('bulge', 0.0) == pytest.approx(-anterior.get('bulge', 0.0))
+    assert nuevo['a'] == pytest.approx(transformar(anterior['a'], matriz))
+    assert nuevo['b'] == pytest.approx(transformar(anterior['b'], matriz))
+    if hueco is not None:
+        reflejado = sesion.datos(hueco)
+        assert reflejado['id'] == anterior_hueco['id']
+        assert reflejado['wall_id'] == anterior_hueco['wall_id']
+        assert reflejado['offset'] == pytest.approx(anterior_hueco['offset'])
+        assert reflejado['side'] == -anterior_hueco['side']
+        assert reflejado.get('hinge') == anterior_hueco.get('hinge')
+    assert contornos(sesion).hausdorff_distance(esperado) < 1e-7
+    actuales = bandas(sesion)
+    assert actuales.keys() == esperadas.keys()
+    for clave, esperada in esperadas.items():
+        assert actuales[clave].symmetric_difference(esperada).area < 1e-8

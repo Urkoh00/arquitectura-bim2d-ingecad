@@ -51,7 +51,7 @@ def _fingerprint(e):
     except Exception:  # noqa: BLE001
         return None
     try:
-        frame = tuple(tuple(t.value) if hasattr(t.value, "__len__") else t.value
+        frame = tuple((t.code, tuple(t.value) if hasattr(t.value, "__len__") else t.value)
                       for t in e.get_xdata(FRAME_APPID)) if e.has_xdata(FRAME_APPID) else None
     except Exception:  # noqa: BLE001
         frame = None
@@ -100,7 +100,24 @@ class SyncCommand(Command):
     def __init__(self, antes=None):
         self._regen = None
         self._anteriores = set(antes or ())
+        self._captura_anterior = deepcopy(antes or {})
         self._identidades = None
+
+    def _marcos_de_operacion(self, document):
+        from .frame import marco_bruto, marco_de_etiquetas, marco_relativo
+
+        por_identidad = {identidad: huella for identidad, huella in self._captura_anterior.values()}
+        marcos = {}
+        for entidad in document.doc.modelspace():
+            datos = metadata(entidad) or {}
+            previo = self._captura_anterior.get(entidad.dxf.handle)
+            huella = previo[1] if previo else por_identidad.get(datos.get('id'))
+            if huella is not None and huella[1] is not None:
+                anterior = marco_de_etiquetas(huella[1])
+                relativo = marco_relativo(marco_bruto(entidad), anterior)
+                if relativo is not None:
+                    marcos[entidad.dxf.handle] = relativo
+        return marcos
 
     def _identidades_para_rehacer(self, actuales):
         pendientes = defaultdict(deque)
@@ -147,7 +164,10 @@ class SyncCommand(Command):
             if self._regen is None or self._referencias_destruidas():
                 anteriores = _snapshot(document.doc)
                 identidades = self._identidades_para_rehacer(anteriores)
-                regeneracion = RegenerateContoursCommand(identidades_copias=identidades)
+                regeneracion = RegenerateContoursCommand(
+                    identidades_copias=identidades,
+                    marcos_operacion=self._marcos_de_operacion(document),
+                )
                 # COPIA, SIMETRÍA y MATRIZ crean entidades nuevas al rehacer. El diario
                 # anterior apuntaba a sus copias destruidas, no a las que están ahora.
                 regeneracion.do(document)

@@ -1374,3 +1374,9 @@ su diario. No sustituye los diarios de edición ni guarda otro modelo.
 Las secuencias de creación usan `SafeArchitecturalCommand`, también en las
 fábricas diferidas, para deshacer los miembros ya aplicados antes de limpiar
 los recursos. Solo se emplean operaciones públicas del documento y del historial.
+
+El reactor compara los marcos brutos anterior y posterior de la misma orden
+(`frame.marco_relativo`). La coincidencia de dos vértices no permite decidir
+si hubo reflexión: una simetría sobre el propio eje cambia las caras, la
+curvatura y la carpintería aunque no mueva esos extremos. Los marcos de la
+operación son transitorios y no constituyen otra fuente de geometría.

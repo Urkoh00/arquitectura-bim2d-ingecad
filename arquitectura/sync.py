@@ -44,7 +44,7 @@ def _points(entity):
     return [tuple(map(float, p)) for p in entity.get_points("xy")]
 
 
-def sync_changes(drawing, tol=1e-9, notes=None):
+def sync_changes(drawing, tol=1e-9, notes=None, marcos=None):
     """[(entity, new_metadata)] needed to make XDATA true to the drawing.
     Read-only: nothing is written here.  A generic IngeCAD transformation
     (move, rotate, scale, mirror, copy) is read from the element's frame
@@ -61,9 +61,9 @@ def sync_changes(drawing, tol=1e-9, notes=None):
     changes = []
     catalogo = None                     # los niveles se leen una vez, no por muro
     for e, m in tagged:
-        fr = FR.read_frame(e)
+        fr = (marcos or {}).get(e.dxf.handle, FR.read_frame(e))
         if FR.moved(fr):
-            new = FR.reconcile(e, m, notes)
+            new = FR.reconcile(e, m, notes, marco=fr)
             m_ref = new                     # the checks below start from it
             changed = True                  # also resets the frame
         else:
