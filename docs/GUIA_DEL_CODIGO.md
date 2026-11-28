@@ -1349,3 +1349,9 @@ El aviso de recintos duplicados compara contornos y cotas directamente con
 `geom.soldadura.TOLERANCIA`, por coordenada. No redondea claves ni encadena
 coincidencias entre representantes. Admite cambiar el primer vértice y el
 sentido del recorrido; no altera el contorno ni el motor de encuentros.
+
+El arnés extendido R43 reutiliza `aceptacion_planos2d.comprobar_deshacer`: no
+reduce la comparación al contrato. Comprueba generación, edición, cuadro y
+retirada de subestructura y pluviales, la configuración y asignación resistente,
+y la edición de cubierta con ambos derivados presentes. Se fuerza Modelo BIM;
+FORJADO y creación de CUBIERTAARQ conservan sus recorridos existentes de R40.
