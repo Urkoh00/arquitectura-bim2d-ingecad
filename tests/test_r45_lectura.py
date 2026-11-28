@@ -143,3 +143,23 @@ def test_entero_demasiado_grande_se_informa_sin_excepcion():
     datos['muros'][0]['altura'] = 10 ** 1000
     resultado = lector().validar(datos)
     assert resultado.omitidos['muros'] == 1
+
+
+
+def test_referencias_normalizan_espacios_igual_que_los_identificadores():
+    datos = minimo()
+    for seccion in ('muros', 'huecos', 'recintos', 'separaciones_virtuales'):
+        for registro in datos[seccion]:
+            registro['id'] = ' ' + registro['id'] + ' '
+    for hueco in datos['huecos']:
+        hueco['muro_id'] = ' ' + hueco['muro_id'] + ' '
+    for separacion in datos['separaciones_virtuales']:
+        for clave in ('recinto_a', 'recinto_b'):
+            separacion[clave] = ' ' + separacion[clave] + ' '
+    resultado = lector().validar(datos)
+    esperado = lector().validar(minimo())
+    assert not resultado.avisos
+    assert resultado.muros == esperado.muros
+    assert resultado.huecos == esperado.huecos
+    assert resultado.recintos == esperado.recintos
+    assert resultado.separaciones_virtuales == esperado.separaciones_virtuales

@@ -115,7 +115,7 @@ class _Validador:
         return resultado
 
     def hueco(self, registro):
-        anfitrion = registro.get('muro_id')
+        anfitrion = texto(registro.get('muro_id'), 'muro_id')
         if not isinstance(anfitrion, str) or anfitrion not in self.muros:
             raise ValueError('muro_id inexistente o muro omitido: ' + str(anfitrion))
         muro = self.muros[anfitrion]
@@ -164,8 +164,8 @@ class _Validador:
         return resultado
 
     def separacion(self, registro):
-        primero = registro.get('recinto_a')
-        segundo = registro.get('recinto_b')
+        primero = texto(registro.get('recinto_a'), 'recinto_a')
+        segundo = texto(registro.get('recinto_b'), 'recinto_b')
         if (not isinstance(primero, str) or not isinstance(segundo, str)
                 or primero not in self.recintos or segundo not in self.recintos
                 or primero == segundo):
