@@ -173,3 +173,35 @@ def test_120_simetrias_conservan_modelo_y_deshacer(
         comparar_estado(estado(sesion), inicial)
         sesion.history.redo()
         comparar_estado(estado(sesion), final)
+
+
+@pytest.mark.parametrize('referencia', ('eje', 'izquierda', 'derecha'))
+@pytest.mark.parametrize('eje', ('horizontal', 'vertical', '37grados', 'propio', 'perpendicular'))
+def test_copia_reflejada_conserva_original_vinculo_y_ids_al_rehacer(referencia, eje, reactor):
+    sesion = Sesion(SPEC)
+    muro = sesion.muro((0, 0), (4, 2), reference=referencia, bulge=0.18)
+    hueco = sesion.hueco(muro, 1.1)
+    original_muro = deepcopy(sesion.datos(muro))
+    original_hueco = deepcopy(sesion.datos(hueco))
+    antes = estado(sesion)
+    profundidad = sesion.history.depth
+    origen, extremo, _matriz = reflexion(eje)
+    sesion.history.execute(actions.mirror_entities(
+        list(sesion.document.doc.modelspace()), origen, extremo, keep_source=True))
+    assert sesion.history.depth == profundidad + 1
+    copias = {dato['copied_from']: dato for entidad in sesion.document.doc.modelspace()
+              if (dato := sesion.datos(entidad) or {}).get('copied_from')}
+    assert set(copias) == {original_muro['id'], original_hueco['id']}
+    assert len({dato['id'] for dato in copias.values()}) == 2
+    for identidad, copia in copias.items():
+        assert copia['id'] != identidad
+    assert copias[original_hueco['id']]['wall_id'] == copias[original_muro['id']]['id']
+    for _vuelta in range(3):
+        assert sesion.datos(muro) == original_muro
+        assert sesion.datos(hueco) == original_hueco
+        sesion.history.undo()
+        comparar_estado(estado(sesion), antes)
+        sesion.history.redo()
+        rehechas = {dato['copied_from']: dato for entidad in sesion.document.doc.modelspace()
+                    if (dato := sesion.datos(entidad) or {}).get('copied_from')}
+        assert rehechas == copias

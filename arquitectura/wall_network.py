@@ -505,6 +505,7 @@ class RegenerateContoursCommand(Command):
                 identidad = self.identidades_copias.get(entidad.dxf.handle)
                 if identidad is not None:
                     nuevo.update(copy.deepcopy(identidad))
+            SY.vincular_copias(self.sync)
             self.removed_labels=(self._current(msp,'space_label')+self._current(msp,'column_detail')
                                  +self._current(msp,'opening_symbol')+self._current(msp,'opening_mark'))
             from .architectural import OPENING_LAYER

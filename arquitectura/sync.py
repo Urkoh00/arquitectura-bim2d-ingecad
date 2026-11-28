@@ -140,6 +140,38 @@ def sync_changes(drawing, tol=1e-9, notes=None, marcos=None):
 
 # --- selection groups --------------------------------------------------------
 
+def vincular_copias(cambios):
+    """Una carpintería copiada con su muro pertenece a la copia, incluso si coincide."""
+    from . import openings
+    from .geom.junctions import walls_from_records
+    from .geom.soldadura import TOLERANCIA
+
+    muros = {}
+    for entidad, anterior, nuevo, _marco in cambios:
+        if nuevo.get('kind') == 'wall' and nuevo.get('id') != anterior.get('id'):
+            muros.setdefault(anterior['id'], []).append((entidad, nuevo))
+    for entidad, anterior, nuevo, _marco in cambios:
+        if nuevo.get('kind') != 'opening' or nuevo.get('id') == anterior.get('id'):
+            continue
+        candidatos = muros.get(anterior.get('wall_id'), ())
+        if not candidatos or entidad.dxftype() != 'LWPOLYLINE':
+            continue
+        puntos = list(entidad.get_points('xy'))
+        if len(puntos) != 2:
+            continue
+        coincidencias = []
+        for eje, datos in candidatos:
+            muro = walls_from_records([(datos['id'], datos)])[0]
+            esperados = openings.carrier_points(muro, nuevo)
+            distancia = max(math.dist(a, b) for a, b in zip(puntos, esperados))
+            if distancia <= TOLERANCIA:
+                coincidencias.append((distancia, eje.dxf.handle, datos['id']))
+        if coincidencias:
+            # El contorno de origen puede coincidir exactamente con el reflejado.
+            # Se comparan solo los muros creados en esta misma operación.
+            nuevo['wall_id'] = min(coincidencias)[2]
+
+
 def arq_groups(drawing):
     """[(name, group)] of the plugin's selection groups."""
     try:
