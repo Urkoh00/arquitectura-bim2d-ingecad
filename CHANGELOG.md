@@ -2,6 +2,17 @@
 
 Fecha: 5-11-2026. Base: v1.5.1. Distribución de ensayo: no sustituye la versión de trabajo.
 
+## 1.48.45-dev — 2026-11-29
+
+Mejoras 2D de rejilla y cubierta implementadas por **Claude** (M3, M4 y M5), con pruebas que fallan primero. Perfil `planos`; identidad `Urkoh00`.
+
+- **M3 · `EDITARCOTA`**: editar una cota de la rejilla (la separación entre dos ejes contiguos) eligiendo a qué lado afecta el cambio: **siguiente** (mueve los ejes posteriores), **anterior** (mueve los previos) o **repartir** (fija los dos extremos y reparte el cambio entre los demás vanos). Un solo Deshacer; regenera burbujas, ejes y cotas. Cada cota dibujada lleva su `family` y su `gap` para poder designarla. Sin `round()`: tolerancias explícitas. Reutiliza `spacing_values`/`SetAxis`/`RegenerateGrid` del núcleo.
+- **M4 · `BORRARREJILLA`**: borra la rejilla completa por su capa (`ARQ-EJES`) sin designar elemento a elemento, en un solo Deshacer; con varias rejillas se designa cuál (por `grid_id`) o se eligen **Todas**. No toca otras capas ni los pilares vinculados.
+- **M5-a · `CUBIERTAARQ`**: la designación **prefiere la polilínea cerrada frente al muro** (el muro es el anfitrión, no el contorno) y acepta **designar los muros exteriores** para construir el contorno de la cubierta desde su cara exterior, reutilizando el solucionador de encuentros (`junctions.solve`) y la unión de huellas (`spaces.components`), sin duplicar geometría.
+- **M5-b (parte sin LISP)**: el cuadro de cubierta ofrece **por defecto una pendiente y un vuelo únicos** para todos los faldones y solo despliega el detalle por arista bajo demanda (interruptor «Ajustar cada faldón por separado»), con despliegue en vivo en la ficha Qt. La **figura aclaratoria** y la **confrontación con el DCL del LISP** quedan como encargo a Codex (`docs/ENCARGO_CODEX_M5b_figura_cubierta_y_DCL.md`), porque necesitan el LISP que Codex audita.
+
+Las dos órdenes nuevas se registran en herramientas, menú, ayuda y en el arnés de aceptación (un recorrido por herramienta). +30 pruebas; batería completa verde.
+
 ## 1.48.44-dev — 2026-11-28
 
 Integración de **R46 de Codex** (biblioteca paramétrica de amueblado 2D, Fase 1), revisada por Claude. Doce parches sobre v1.48.43-dev con `git am`, identidad `Urkoh00`. Batería: **2930 correctas, 4 omitidas, 0 fallos** (ambos anfitriones, `ARQ_PERFIL=termico`); +105 pruebas. Nuevo módulo `muebles_catalogo.py` y ficha `muebles_ficha`: la orden `BLOQUE` pasa de marcador a **27 símbolos 2D paramétricos** (dormitorio, salón-comedor, cocina, baño/aseo, garaje), por ancho/fondo y punto + ángulo en `ARQ-MOBILIARIO`, con **identidad persistente, clase IFC**, pieza húmeda y `alto` reservado para el 3D; edición nativa reconciliada por el marco; un solo Deshacer por inserción; auto-amueblado por recinto que respeta los barridos de puertas. Verificados los dos criterios del propietario: **símbolos ligeros** (presupuesto explícito de vértices, ≤80 por símbolo, ≤1000 en total — `test_simbolos_ligeros_con_presupuesto_explicito_de_vertices`) y **aspa roja** en el punto de inserción de las miniaturas, **sin** dibujarla en el documento (`#ff0000`, en el punto base, `ItemIgnoresTransformations`, `modelspace` vacío y `history.depth == 0` — `test_ficha_senala_el_punto_de_insercion_con_aspa_roja_sin_dibujarla`). **Pilar de la 1.0**: la orden entra en `perfiles.PUBLICADOS` (`("planos",)`), por decisión del propietario de retrasar la 1.0 para incluir la librería.

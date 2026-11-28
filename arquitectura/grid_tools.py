@@ -253,6 +253,78 @@ class GridEditTool(Tool):
         apply_architectural_change(self.ctx,SafeArchitecturalCommand('ARQ RENUMERAR',[*commands,G.RegenerateGrid()]),kind='column');self.ctx.finish();return True
     def on_enter(self):self.ctx.finish()
 
+class GridSpacingSideTool(Tool):
+    """EDITARCOTA (M3): designar una cota (dos ejes contiguos) y cambiar su
+    separación eligiendo a qué lado afecta (siguiente, anterior o repartir)."""
+    name='EDITARCOTA';entity_picker=True
+    _LADOS=('siguiente','anterior','repartir')
+    def start(self):
+        self.family=None;self.grid_id=None;self.first_index=None;self.gap=None;self.mode='siguiente'
+        self.prompt('EDITARCOTA: designe el primer eje de la cota:')
+    def _designado(self,p):
+        e=self.ctx.services.pick_entity(p);m=G.metadata(e) if e is not None else None
+        if not m or m.get('kind')!='grid_axis':
+            self.ctx.echo('Designe la línea de un eje de rejilla.');return None
+        return m
+    @_entrada_segura
+    def on_point(self,p):
+        if self.family is None:
+            m=self._designado(p)
+            if m is None:return
+            self.family=m['family'];self.grid_id=m['grid_id'];self.first_index=m['index']
+            self.prompt('EDITARCOTA: designe el eje contiguo de la cota:');return
+        if self.gap is None:
+            m=self._designado(p)
+            if m is None:return
+            if m['grid_id']!=self.grid_id or m['family']!=self.family or abs(m['index']-self.first_index)!=1:
+                self.ctx.echo('Designe el eje contiguo de la misma familia y rejilla.');return
+            self.gap=min(self.first_index,m['index'])
+            actual=self._separacion_actual()
+            self.prompt(f'EDITARCOTA: nueva separación en metros (actual {actual:.3f}) o '
+                        '[Siguiente/Anterior/Repartir] (lado: siguiente):')
+            return
+    def _separacion_actual(self):
+        _t,_m,_o,_x,_y,positions=G.spacing_values(require_document(self.ctx).doc,self.grid_id)
+        pos=positions[self.family];return pos[self.gap+1]-pos[self.gap]
+    @_entrada_segura
+    def on_option(self,text):
+        clave=str(text).strip().lower()
+        if self.gap is None:return False
+        if clave in self._LADOS:
+            self.mode=clave
+            actual=self._separacion_actual()
+            self.prompt(f'EDITARCOTA: nueva separación en metros (actual {actual:.3f}) o '
+                        f'[Siguiente/Anterior/Repartir] (lado: {self.mode}):')
+            return True
+        valor=float(clave.replace(',','.'))
+        cambio=G.resize_gap(require_document(self.ctx).doc,self.grid_id,self.family,self.gap,valor,self.mode)
+        apply_architectural_change(self.ctx,cambio,kind='column');self.ctx.finish();return True
+    def on_enter(self):self.ctx.finish()
+
+class GridDeleteTool(Tool):
+    """BORRARREJILLA (M4): borra la rejilla completa por su capa, sin designar
+    elemento a elemento. Con varias rejillas se designa cuál o se eligen todas."""
+    name='BORRARREJILLA';entity_picker=True
+    @_entrada_segura
+    def start(self):
+        ids=G.grid_ids(require_document(self.ctx).doc)
+        if not ids:self.ctx.echo('BORRARREJILLA: no hay ninguna rejilla que borrar.');self.ctx.finish();return
+        if len(ids)==1:
+            apply_architectural_change(self.ctx,G.delete_grid(require_document(self.ctx).doc),kind='column');self.ctx.finish();return
+        self.prompt('BORRARREJILLA: designe un eje de la rejilla a borrar o [Todas]:')
+    @_entrada_segura
+    def on_point(self,p):
+        e=self.ctx.services.pick_entity(p);m=G.metadata(e) if e is not None else None
+        if not m or m.get('kind')!='grid_axis':
+            self.ctx.echo('Designe la línea de un eje de la rejilla a borrar.');return
+        apply_architectural_change(self.ctx,G.delete_grid(require_document(self.ctx).doc,m['grid_id']),kind='column');self.ctx.finish()
+    @_entrada_segura
+    def on_option(self,text):
+        if str(text).strip().lower() in ('todas','t'):
+            apply_architectural_change(self.ctx,G.delete_grid(require_document(self.ctx).doc),kind='column');self.ctx.finish();return True
+        return False
+    def on_enter(self):self.ctx.finish()
+
 class GridColumnsTool(Tool):
     name='PILARESENEJES'
     def start(self):

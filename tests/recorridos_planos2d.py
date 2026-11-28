@@ -17,7 +17,8 @@ CONSULTAS = {"AYUDAARQ", "ELEMENTOS", "SELATRIB", "HIPERVINCULO", "URL", "LISTAT
 CONFIGURACION = {"NIVELES", "PARAMETROSARQ", "TIPOSMURO", "NIVELASIGNAR"}
 ESPECIALES = {
     "CUBIERTAARQ", "CURVAMURO", "MOVERCARP", "MEMORIACARP", "UNIRMURO",
-    "EDITARARQ", "PROPIEDADESARQ", "EDITAREJE", "BORRATRAMO", "ESTIRAMURO",
+    "EDITARARQ", "PROPIEDADESARQ", "EDITAREJE", "EDITARCOTA", "BORRARREJILLA",
+    "BORRATRAMO", "ESTIRAMURO",
     "PIVOTAMURO", "SUPERFICIES",
     "SECCIONARQ", "ALZADOARQ",
 }
@@ -39,7 +40,7 @@ def entregar(herramienta, respuestas):
 def preparar(spec, nombre):
     sesion = preparar_casa(spec)
     base = nombre.lstrip("-")
-    if base in {"EJES", "REJILLA", "PILARESENEJES", "EDITAREJE"}:
+    if base in {"EJES", "REJILLA", "PILARESENEJES", "EDITAREJE", "EDITARCOTA", "BORRARREJILLA"}:
         rejilla = sesion.herramienta("EJES")
         rejilla.on_option("x 1x3")
         rejilla.on_option("y 1x4")
@@ -125,6 +126,23 @@ def ejecutar(sesion, nombre, monkeypatch):
         herramienta.on_point(tuple(eje.get_points("xy")[0]))
         sesion.servicios.designada = None
         herramienta.on_point((52, 3))
+        return
+    if base == "EDITARCOTA":
+        grids = modulo("grids")
+        familia = sorted(
+            ((e, grids.metadata(e)) for e in sesion.entidades("grid_axis")
+             if grids.metadata(e)["family"] == "U"),
+            key=lambda z: z[1]["index"],
+        )
+        sesion.servicios.designada = familia[0][0]
+        herramienta.on_point((0, 0))
+        sesion.servicios.designada = familia[1][0]
+        herramienta.on_point((0, 0))
+        sesion.servicios.designada = None
+        herramienta.on_option("4")
+        return
+    if base == "BORRARREJILLA":
+        # La herramienta, con una sola rejilla, la borra al iniciarse.
         return
     if base == "MEMORIACARP":
         if not nombre.startswith("-"):

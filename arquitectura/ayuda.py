@@ -107,6 +107,11 @@ _SECCIONES_BASE = (
             "Origen de la rejilla; X e Y intervalos, Ángulo en grados, Suelto, Fin",)),
         (("EDITAREJE",), "Edita o renumera un eje", (
             "Designe un eje; después nuevo punto medio, Separaciones, Ficha o Renumerar",)),
+        (("EDITARCOTA",), "Edita una cota de la rejilla eligiendo el lado", (
+            "Designe los dos ejes de la cota; teclee la nueva separación en metros",
+            "Siguiente mueve los ejes posteriores, Anterior los previos, Repartir fija los extremos")),
+        (("BORRARREJILLA",), "Borra la rejilla completa por su capa", (
+            "Con una sola rejilla la borra al instante; con varias, designe un eje o Todas",)),
         (("PILARESENEJES",), "Pilares en las intersecciones de la rejilla", (
             "Primera esquina de la zona, o Todos",)),
         (("ACTUALIZAEJES",), "Actualiza las rejillas", (

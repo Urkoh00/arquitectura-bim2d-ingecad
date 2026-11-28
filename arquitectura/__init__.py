@@ -37,7 +37,7 @@ import os
 from collections import defaultdict
 from pathlib import Path
 
-_VERSION = "1.48.44-dev"
+_VERSION = "1.48.45-dev"
 
 from core.plugins import SEPARATOR, MenuItem, PluginSpec, Submenu, ToolbarItem
 from tools.base import Tool
@@ -1517,7 +1517,7 @@ def _spec_kwargs() -> dict:
     if "on_double_click" in fields:
         from .double_click import on_double_click
         extra["on_double_click"] = on_double_click
-    from .grid_tools import GridTool,RejillaTool,GridEditTool,GridColumnsTool
+    from .grid_tools import GridTool,RejillaTool,GridEditTool,GridColumnsTool,GridSpacingSideTool,GridDeleteTool
     from .grids import update,GridGrips
     if "grip_handlers" in fields:extra["grip_handlers"]={"LWPOLYLINE":GridGrips()}
     if "on_regen_done" in fields:
@@ -1528,7 +1528,7 @@ def _spec_kwargs() -> dict:
         extra["on_regen_done"] = al_regenerar
     if "on_before" in fields:extra["on_before"]=level_before_command
     from .cubiertas_tools import CubiertaTool, CubiertaTexto
-    herramientas = {tool.name: tool for tool in (*TOOL_CLASSES, SlabTool,SlabHoleTool,CabinetTool,GridTool,RejillaTool,GridEditTool,GridColumnsTool,CubiertaTool,CubiertaTexto)}
+    herramientas = {tool.name: tool for tool in (*TOOL_CLASSES, SlabTool,SlabHoleTool,CabinetTool,GridTool,RejillaTool,GridEditTool,GridColumnsTool,GridSpacingSideTool,GridDeleteTool,CubiertaTool,CubiertaTexto)}
     from .cubiertas_estructura_tools import EstructuraCubiertaTool, EstructuraCubiertaTexto
     herramientas.update({tool.name: tool for tool in (EstructuraCubiertaTool, EstructuraCubiertaTexto)})
     from .estructura_tools import EstructuraVerificarTool, EstructuraVerificarTexto
@@ -1615,6 +1615,8 @@ def _spec_kwargs() -> dict:
                 MenuItem("Alzado desde el modelo", "ALZADOARQ", icon=glyph / "alzadoarq.svg"),
                 MenuItem("Rejilla estructural", "EJES", icon=glyph / "ejes.svg"),
                 MenuItem("Editar o renumerar eje", "EDITAREJE", icon=glyph / "editareje.svg"),
+                MenuItem("Editar una cota de la rejilla (elegir lado)", "EDITARCOTA", icon=glyph / "editareje.svg"),
+                MenuItem("Borrar la rejilla completa", "BORRARREJILLA", icon=glyph / "editareje.svg"),
                 MenuItem("Pilares en intersecciones", "PILARESENEJES", icon=glyph / "pilaresenejes.svg"),
                 MenuItem("Actualizar rejillas (también 0.7)", "ACTUALIZAEJES", icon=glyph / "actualizaejes.svg"),
                 MenuItem("Cotas automáticas a través de los muros", "COTAMUROS", icon=glyph / "cotamuros.svg"),

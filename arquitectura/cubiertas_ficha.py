@@ -51,6 +51,27 @@ def campos(modelo, catalogo):
                 lista.append(
                     Campo(clave, f"{titulo}, vértice {indice}: {nombre_eje} local (m)", "numero")
                 )
+    # M5-b: en la mayoría de los casos todos los faldones tienen la misma
+    # pendiente y el mismo vuelo. Por defecto se ofrece una «pendiente única» y
+    # un «vuelo único»; el detalle por arista solo se despliega bajo demanda
+    # (lo activa automáticamente una cubierta que ya tiene aristas distintas).
+    pendientes = {lado["slope"] for lado in modelo["edges"]
+                  if lado["role"] == "eave" and lado["slope"] is not None}
+    vuelos = {lado["overhang"] for lado in modelo["edges"]}
+    arranques = {lado["start_offset"] for lado in modelo["edges"]}
+    hay_no_alero = any(lado["role"] != "eave" for lado in modelo["edges"])
+    detalle = (hay_no_alero or len(pendientes) > 1 or len(vuelos) > 1
+               or any(abs(a) > 1e-12 for a in arranques))
+    datos["detalle_por_lado"] = detalle
+    datos["pendiente_unica"] = sorted(pendientes)[0] if pendientes else 0.5
+    datos["vuelo_unico"] = sorted(vuelos)[0] if vuelos else 0.0
+    lista += [
+        Campo("detalle_por_lado", "Ajustar cada faldón por separado (papel, pendiente, arranque y vuelo)", "logico"),
+        Campo("pendiente_unica", "Pendiente de los faldones (m/m)", "real", minimo=0.0,
+              cuando=lambda v: not v.get("detalle_por_lado")),
+        Campo("vuelo_unico", "Vuelo del alero (m)", "numero", minimo=0.0,
+              cuando=lambda v: not v.get("detalle_por_lado")),
+    ]
     for indice, lado in enumerate(modelo["edges"], 1):
         prefijo = lado["id"] + "."
         datos.update({prefijo + k: lado[k] for k in ("role", "slope", "start_offset", "overhang")})
@@ -62,16 +83,19 @@ def campos(modelo, catalogo):
                 f"Lado {indice}: papel",
                 "opcion",
                 (("Alero", "eave"), ("Piñón", "gable"), ("Manual", "manual")),
+                cuando=lambda v: v.get("detalle_por_lado"),
             ),
             Campo(
                 prefijo + "slope",
                 f"Lado {indice}: pendiente (m/m)",
                 "real",
                 minimo=0.0,
-                cuando=lambda v, p=prefijo: v[p + "role"] == "eave",
+                cuando=lambda v, p=prefijo: v.get("detalle_por_lado") and v[p + "role"] == "eave",
             ),
-            Campo(prefijo + "start_offset", f"Lado {indice}: arranque (m)", "numero"),
-            Campo(prefijo + "overhang", f"Lado {indice}: vuelo (m)", "numero", minimo=0.0),
+            Campo(prefijo + "start_offset", f"Lado {indice}: arranque (m)", "numero",
+                  cuando=lambda v: v.get("detalle_por_lado")),
+            Campo(prefijo + "overhang", f"Lado {indice}: vuelo (m)", "numero", minimo=0.0,
+                  cuando=lambda v: v.get("detalle_por_lado")),
         ]
     if incluye(perfil, TERMICO):
         # Se conservan los UUID de estratos; las dos interfaces editan los mismos datos.
@@ -109,13 +133,22 @@ def aplicar_campos(modelo, valores):
         else valores["thickness"],
         "direction": valores["direction"],
     }
+    detalle = valores.get("detalle_por_lado", True)
     for lado in nuevo["edges"]:
-        for clave in ("role", "slope", "start_offset", "overhang"):
-            valor = valores[lado["id"] + "." + clave]
-            if valor != lado[clave]:
-                lado[clave] = valor
-        if lado["role"] != "eave":
-            lado["slope"] = None
+        if detalle:
+            for clave in ("role", "slope", "start_offset", "overhang"):
+                valor = valores[lado["id"] + "." + clave]
+                if valor != lado[clave]:
+                    lado[clave] = valor
+            if lado["role"] != "eave":
+                lado["slope"] = None
+        else:
+            # Pendiente y vuelo únicos; se conservan el papel y el arranque de
+            # cada arista (no se tocan los piñones ni los lados manuales).
+            if lado["role"] == "eave" and "pendiente_unica" in valores:
+                lado["slope"] = valores["pendiente_unica"]
+            if "vuelo_unico" in valores:
+                lado["overhang"] = valores["vuelo_unico"]
     for capa in nuevo["layers"]:
         for clave in ("material", "thickness"):
             campo = capa["id"] + "." + clave
@@ -208,6 +241,7 @@ def aplicar_manuales(modelo, datos, facetas):
 
 def formulario(ctx, modelo):
     from PySide6.QtWidgets import (
+        QCheckBox,
         QComboBox,
         QDialogButtonBox,
         QFormLayout,
@@ -248,6 +282,9 @@ def formulario(ctx, modelo):
             for etiqueta, contenido in campo.opciones:
                 control.addItem(etiqueta, contenido)
             control.setCurrentIndex(max(0, control.findData(valor)))
+        elif campo.tipo == "logico":
+            control = QCheckBox()
+            control.setChecked(bool(valor))
         elif campo.tipo in ("numero", "real"):
             control = _spin(valor)
             control.setDecimals(9)
@@ -310,17 +347,18 @@ def formulario(ctx, modelo):
         resultado = dict(datos)
         for campo in lista:
             control = controles[campo.clave]
-            resultado[campo.clave] = (
-                control.currentData()
-                if campo.tipo == "opcion"
-                else (
+            if campo.tipo == "opcion":
+                resultado[campo.clave] = control.currentData()
+            elif campo.tipo == "logico":
+                resultado[campo.clave] = control.isChecked()
+            elif campo.tipo in ("numero", "real"):
+                resultado[campo.clave] = (
                     datos[campo.clave]
                     if control.value() == iniciales[campo.clave]
                     else control.value()
                 )
-                if campo.tipo in ("numero", "real")
-                else control.text().strip()
-            )
+            else:
+                resultado[campo.clave] = control.text().strip()
         return resultado
 
     def leer():
@@ -373,6 +411,8 @@ def formulario(ctx, modelo):
     for control in controles.values():
         if isinstance(control, QComboBox):
             control.currentIndexChanged.connect(actualizar)
+        elif isinstance(control, QCheckBox):
+            control.toggled.connect(actualizar)
         elif isinstance(control, QLineEdit):
             control.textChanged.connect(actualizar)
         else:

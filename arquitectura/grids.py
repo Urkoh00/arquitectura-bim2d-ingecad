@@ -269,11 +269,16 @@ class RegenerateGrid(Command):
                     clearance=max(2*rec['radius'],2*dim_text)
                     distance=margin+rec['radius']+clearance*(1 if j<len(points)-1 else 2)
                     if family=='U':distance=-distance
-                    def dim(msp,document,a=a,b=b,base=base,rec=rec,distance=distance,gid=gid,margin=margin,dim_text=dim_text):
+                    es_total=j>=len(points)-1
+                    etiqueta={'kind':'grid_symbol','grid_id':gid,'role':'dimension','family':family}
+                    # La cota de un vano lleva su índice para poder designarla y
+                    # editarla (M3); la cota total se marca como tal y no se edita.
+                    etiqueta.update({'span':'total'} if es_total else {'gap':j})
+                    def dim(msp,document,a=a,b=b,base=base,rec=rec,distance=distance,margin=margin,dim_text=dim_text,etiqueta=etiqueta):
                         result=msp.add_aligned_dim(p1=a,p2=b,distance=distance,
                               override={'dimtxt':dim_text,'dimasz':dim_text*.7,'dimscale':1,
                                         'dimexo':margin+rec['radius']*1.15,'dimexe':dim_text*.3})
-                        _xdata(msp,result.dimension,{'kind':'grid_symbol','grid_id':gid,'role':'dimension'})
+                        _xdata(msp,result.dimension,etiqueta)
                         return result
                     command=AddDimensionCommand(dim);command.layer=LAYER;commands.append(command)
         if aa:
@@ -283,6 +288,31 @@ class RegenerateGrid(Command):
                                          {'kind':'grid_symbol','role':'sync','axis_digest':digest})
             commands.append(AddEntityCommand('ARQ ESTADO REJILLA',stamp,layer=LAYER))
         return SafeArchitecturalCommand('ARQ REJILLA DERIVADA',commands)
+
+def grid_ids(drawing):
+    """Identificadores de las rejillas presentes, en orden estable."""
+    return sorted({m['grid_id'] for _e,m in axes(drawing)})
+
+
+def delete_grid(drawing,grid_id=None):
+    """Borra una rejilla completa en un solo Deshacer (M4).
+
+    * ``grid_id`` ``None`` o única rejilla: retira **todas** las entidades de la
+      capa de rejilla (``LAYER``), como pide el propietario; no toca otras capas
+      ni los pilares vinculados (están en su propia capa).
+    * ``grid_id`` con varias rejillas: retira solo los ejes y las entidades
+      derivadas de esa rejilla y regenera las que quedan.
+    """
+    msp=drawing.modelspace();ids=grid_ids(drawing)
+    if not ids:raise ValueError('No hay ninguna rejilla que borrar')
+    if grid_id is None or (len(ids)==1 and grid_id in ids):
+        objetivo=[e for e in list(msp) if e.dxf.layer==LAYER]
+        return SafeArchitecturalCommand('ARQ BORRAR REJILLA',[EraseCommand(objetivo)])
+    if grid_id not in ids:raise ValueError('La rejilla designada no existe')
+    before=snapshot(drawing)
+    objetivo=[e for e in list(msp) if (metadata(e)or{}).get('grid_id')==grid_id]
+    return SafeArchitecturalCommand('ARQ BORRAR REJILLA',[EraseCommand(objetivo),RegenerateGrid(before)])
+
 
 def snapshot(drawing):
     return {m['id']:endpoints(e) for e,m in axes(drawing)}
@@ -401,3 +431,65 @@ def resize_grid(drawing,grid_id,values):
             moved[last]=(moved[last][0]+other_direction[0]*extra,moved[last][1]+other_direction[1]*extra)
             if moved!=points:commands.append(SetAxis(entity,moved))
     return SafeArchitecturalCommand('ARQ SEPARACIONES REJILLA',[*commands,RegenerateGrid(before)])
+
+
+def resize_gap(drawing,grid_id,family,gap,new_sep,mode='siguiente'):
+    """Edita una sola cota (la separación entre el eje ``gap`` y el ``gap+1`` de
+    la familia ``family``) y elige a qué lado afecta el cambio:
+
+    * ``siguiente`` (por defecto): mueve el eje ``gap+1`` y los posteriores; los
+      anteriores y el origen no se mueven.
+    * ``anterior``: mueve el eje ``gap`` y los previos hacia el otro lado; los
+      posteriores no se mueven.
+    * ``repartir``: mantiene fijos los dos extremos de la familia y reparte el
+      cambio entre los demás vanos (proporcional a su tamaño).
+
+    Un solo Deshacer; regenera burbujas, ejes y cotas. Sin ``round()``: las
+    posiciones se comparan y mueven con tolerancia explícita.
+    """
+    if family not in ('U','V'):raise ValueError('Familia de ejes no válida')
+    _old,members,origin,x,y,positions=spacing_values(drawing,grid_id)
+    direccion=x if family=='U' else y
+    pos=positions[family]
+    if not isinstance(gap,int) or gap<0 or gap>len(pos)-2:
+        raise ValueError('La cota designada no pertenece a la rejilla')
+    new_sep=float(new_sep)
+    if not math.isfinite(new_sep) or new_sep<=0:
+        raise ValueError('La separación debe ser positiva y finita')
+    delta=new_sep-(pos[gap+1]-pos[gap])
+    objetivo=list(pos)
+    if mode=='siguiente':
+        for i in range(gap+1,len(objetivo)):objetivo[i]+=delta
+    elif mode=='anterior':
+        for i in range(0,gap+1):objetivo[i]-=delta
+    elif mode=='repartir':
+        vanos=[b-a for a,b in zip(pos,pos[1:])]
+        otros=sum(v for k,v in enumerate(vanos) if k!=gap)
+        if otros<=0 or otros-delta<=1e-9:
+            raise ValueError('El cambio no cabe sin anular otros vanos; use otro lado')
+        factor=(otros-delta)/otros
+        nuevos=[new_sep if k==gap else v*factor for k,v in enumerate(vanos)]
+        objetivo=[pos[0]]
+        for v in nuevos:objetivo.append(objetivo[-1]+v)
+    else:
+        raise ValueError('Lado no válido: use siguiente, anterior o repartir')
+    before=snapshot(drawing);commands=[]
+    # Familia editada: cada eje se traslada a lo largo de su dirección.
+    for i,(entity,_meta) in enumerate(members[family]):
+        mueve=objetivo[i]-pos[i]
+        if abs(mueve)<=1e-12:continue
+        pts=endpoints(entity)
+        commands.append(SetAxis(entity,[(p[0]+direccion[0]*mueve,p[1]+direccion[1]*mueve) for p in pts]))
+    # Familia perpendicular: cuando el total de la familia editada cambia, sus
+    # ejes extienden el extremo que corresponde para cubrir el nuevo largo,
+    # conservando el vuelo propio de cada extremo. 'repartir' no cambia el total.
+    if mode in ('siguiente','anterior'):
+        for entity,_meta in members['V' if family=='U' else 'U']:
+            pts=endpoints(entity)
+            proy=[sum((p[k]-origin[k])*direccion[k] for k in (0,1)) for p in pts]
+            if mode=='siguiente':j=max(range(2),key=lambda k:proy[k]);desplaza=delta
+            else:j=min(range(2),key=lambda k:proy[k]);desplaza=-delta
+            movido=list(pts)
+            movido[j]=(pts[j][0]+direccion[0]*desplaza,pts[j][1]+direccion[1]*desplaza)
+            if movido!=pts:commands.append(SetAxis(entity,movido))
+    return SafeArchitecturalCommand('ARQ COTA REJILLA',[*commands,RegenerateGrid(before)])

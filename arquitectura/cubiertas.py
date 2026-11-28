@@ -86,6 +86,37 @@ def crear_fuente(
     return modelo
 
 
+def contorno_desde_muros(documento, entidades):
+    """Contorno exterior (cara exterior) de un conjunto de muros designados,
+    para crear una cubierta sin dibujar una polilínea (M5-a). Reutiliza el
+    solucionador de encuentros del núcleo (``junctions.solve``) y la unión de
+    huellas (``spaces.components``): no duplica geometría de caras. Devuelve el
+    anillo exterior como lista de ``(x, y)``; lanza ``ValueError`` si los muros
+    no cierran un contorno.
+    """
+    from .architectural import metadata
+    from .exchange import read_model
+    from .geom import junctions as J
+    from .geom import spaces
+    ids = {(metadata(e) or {}).get("id") for e in entidades
+           if (metadata(e) or {}).get("kind") == "wall"}
+    ids.discard(None)
+    if not ids:
+        raise ValueError("Designe muros con identidad BIM para construir el contorno.")
+    registros, _columnas, _huecos, _incid = read_model(documento.doc, strict=False)
+    elegidos = [(i, m) for i, m in registros if i in ids]
+    if len(elegidos) < 3:
+        raise ValueError("Designe al menos tres muros exteriores que cierren un contorno.")
+    resultado = J.solve(J.walls_from_records(elegidos))
+    componentes = spaces.components(resultado)
+    if not componentes:
+        raise ValueError("Los muros designados no cierran un contorno exterior.")
+    exterior, _islas = max(componentes, key=lambda c: abs(D.area(c[0])))
+    if len(exterior) < 3 or abs(D.area(exterior)) < 1e-9:
+        raise ValueError("Los muros designados no cierran un contorno exterior.")
+    return [(float(p[0]), float(p[1])) for p in exterior]
+
+
 def _numero(valor, nombre, positivo=False):
     if isinstance(valor, bool) or not isinstance(valor, (int, float)):
         # La API de validación presenta errores del usuario como ValueError.

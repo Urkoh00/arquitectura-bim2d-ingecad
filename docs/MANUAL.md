@@ -1,12 +1,12 @@
-# Manual de Arquitectura para IngeCAD — versión 1.48.44-dev
+# Manual de Arquitectura para IngeCAD — versión 1.48.45-dev
 
-Versión 1.48.44-dev · 28-11-2026
+Versión 1.48.45-dev · 29-11-2026
 
 > Copia del manual publicado como documento en claude.ai; se regenera con cada versión.
 
 ## Qué es
 
-Arquitectura es un plugin de IngeCAD para dibujar plantas en 2D en las que cada muro, pilar, puerta, ventana y recinto es desde el principio un objeto BIM, que se lleva a IngeTrazo y se exporta a IFC sin redibujar nada. Este manual corresponde a la versión **1.48.44-dev** y se actualiza con cada versión.
+Arquitectura es un plugin de IngeCAD para dibujar plantas en 2D en las que cada muro, pilar, puerta, ventana y recinto es desde el principio un objeto BIM, que se lleva a IngeTrazo y se exporta a IFC sin redibujar nada. Este manual corresponde a la versión **1.48.45-dev** y se actualiza con cada versión.
 
 ## Perfiles de trabajo
 
@@ -39,7 +39,7 @@ El plugin se instala copiando una carpeta en IngeCAD, y la extensión copiando t
 
 **En IngeCAD**
 
-1. Descomprima el ZIP de la versión, por ejemplo `Arquitectura_IngeCAD_v1.48.44-dev.zip`.
+1. Descomprima el ZIP de la versión, por ejemplo `Arquitectura_IngeCAD_v1.48.45-dev.zip`.
 2. Copie la carpeta `arquitectura` en la carpeta de plugins de IngeCAD.
 3. Reinicie IngeCAD. Aparece el menú *Arquitectura* y su barra de herramientas.
 4. Escriba `ARQDIAG` en la línea de órdenes para comprobar que la versión cargada es la que acaba de copiar.
@@ -593,6 +593,8 @@ Con niveles o forjados, el intercambio usa `.arqbim` v3 y necesita la extensión
 
 **Ficha de la rejilla (desde la 1.22.2).** Indique primero cuántos ejes hay en X y en Y; aparece una tabla con la distancia de cada vano, que puede ser distinta en cada uno, con el total de cada dirección y el botón «Todas iguales». Al aceptar, la malla completa sigue al cursor: pulse el punto de inserción (con referencias a objetos o escribiendo coordenadas) y, si lo desea, dé el giro. En `EDITAREJE`, la opción «Separaciones» cambia la distancia de un vano y desplaza los ejes siguientes junto con sus pilares, en un solo `Deshacer`.
 
+**EDITARCOTA (desde la 1.48.45)** edita una sola **cota** de la rejilla: designe los dos ejes contiguos que la limitan, teclee la nueva separación en metros y elija **a qué lado** afecta el cambio: `Siguiente` mueve el eje posterior y los que le siguen (el valor por defecto), `Anterior` mueve el eje anterior y los previos hacia el otro lado, y `Repartir` mantiene fijos los dos extremos de la rejilla y reparte el cambio entre los demás vanos. Todo en un solo `Deshacer`, con burbujas, ejes y cotas regeneradas. **BORRARREJILLA (desde la 1.48.45)** borra la rejilla completa de una vez, sin designar eje por eje: retira todas las entidades de la capa `ARQ-EJES` en un solo `Deshacer`, sin tocar otras capas ni los pilares (que están en su propia capa). Si hay varias rejillas, designe un eje de la que quiere borrar o elija «Todas».
+
 **EDITAREJE** mueve un eje, cambia sus extremos y su burbuja o renumera desde él. **PILARESENEJES** coloca pilares de la sección elegida en todas las intersecciones o en las de una zona, en un solo `Deshacer`. Un pilar colocado en una intersección guarda su **marca** (por ejemplo `B-3`), que se ve en su ficha y se exporta; al mover el eje, sus pilares lo siguen. Si mueve ejes con órdenes genéricas de IngeCAD y algún pilar no los sigue, `ACTUALIZAEJES` los pone al día. IngeTrazo no admite todavía rejillas en el IFC: viajan como datos en el `.arqbim` y la marca del pilar aparece en su nombre (`[B-3]`).
 
 **Carpintería en muros curvos.** La ficha de carpintería permite elegir **plana** (en la cuerda entre las jambas) o **curva**: la ventana fija, la ventana corredera y la puerta corredera siguen el arco del muro, con el mismo facetado en planta y en 3D. Las puertas y ventanas abatibles curvas no se admiten (aviso). El ancho y la posición se miden sobre el arco, por el eje o por una cara. La posición en el espesor admite también **«a distancia»**: un retranqueo desde la cara de apertura o la opuesta, que debe caber en el espesor. `CURVAMURO` conserva las carpinterías y su posición. El IFC de IngeTrazo todavía no conserva las dimensiones ni las relaciones de los huecos curvos.
@@ -652,7 +654,7 @@ las piezas y uso en [AMUEBLADO_2D_R46.md](AMUEBLADO_2D_R46.md).
 
 ## Limitaciones conocidas
 
-Estas son las limitaciones conocidas de la versión 1.48.44-dev; cada versión actualiza esta lista.
+Estas son las limitaciones conocidas de la versión 1.48.45-dev; cada versión actualiza esta lista.
 
 - **Plataforma:** las pruebas automáticas se ejecutan en Linux con la última versión oficial de IngeCAD y de IngeTrazo, pero sin pantalla. Solo se prueba con la última versión de cada programa, porque ambos publican casi cada semana.
 - **Muros curvos:** cada muro llega como mucho a 350° (un muro redondo son dos o más). La elección automática de cara de MURO y ESTIRAMURO hasta una cara curva solo conocen muros rectos: con un muro curvo, elija la cara a mano. DIVIDEMURO divide el arco entre los dos puntos designados; para dividir un arco entero, designe sus dos extremos.
@@ -666,6 +668,7 @@ Estas son las limitaciones conocidas de la versión 1.48.44-dev; cada versión a
 
 | Fecha | Versión | Novedades |
 | --- | --- | --- |
+| 1.48.45-dev | 29-11-2026 | **Rejilla y cubierta (M3, M4, M5 de Claude):** nueva orden `EDITARCOTA` para editar una cota de la rejilla (la separación entre dos ejes) eligiendo a qué lado afecta el cambio (mover los ejes siguientes, los anteriores o repartir), en un solo Deshacer y regenerando burbujas, ejes y cotas; cada cota dibujada lleva su familia y vano para poder designarla. Nueva orden `BORRARREJILLA` que borra la rejilla completa por su capa sin designar elemento a elemento (con varias rejillas, se designa cuál o se eligen todas), sin tocar otras capas ni los pilares vinculados. `CUBIERTAARQ` ahora **prefiere la polilínea cerrada frente al muro** y acepta **designar los muros exteriores** para construir el contorno desde su cara exterior (reutiliza el solucionador de encuentros del núcleo). El cuadro de cubierta ofrece **por defecto una pendiente y un vuelo únicos** para todos los faldones y solo despliega el detalle por arista bajo demanda (la figura aclaratoria y la confrontación con el DCL del LISP quedan como encargo a Codex). Todo en el perfil `planos`. +30 pruebas. |
 | 1.48.44-dev | 28-11-2026 | **Biblioteca paramétrica de amueblado 2D (R46 de Codex), dentro del perfil Planos 2D publicado:** la orden `BLOQUE` deja de ser un rectángulo con etiqueta y pasa a una biblioteca de **27 símbolos 2D paramétricos** (dormitorio, salón-comedor, cocina, baño/aseo, garaje), cada pieza dibujada por ancho/fondo y colocada por punto + ángulo en `ARQ-MOBILIARIO`, con **identidad persistente, clase IFC** (`IfcFurniture`, `IfcSanitaryTerminal`, etc.), marca de pieza húmeda y `alto` reservado para el 3D futuro; edición por las órdenes nativas de IngeCAD reconciliadas por el marco; un solo Deshacer por inserción; auto-amueblado por recinto que respeta los barridos de puertas. **Símbolos ligeros** (presupuesto explícito de vértices: ≤80 por símbolo) y **aspa roja** en el punto de inserción de las miniaturas de la ficha, **sin** dibujarla en el documento. Entra en `PUBLICADOS` (`planos`). +105 pruebas; batería 2930 correctas, 4 omitidas, 0 fallos. |
 | 1.48.43-dev | 28-11-2026 | **Importador de contrato BIM (R45 de Codex), fuera del perfil publicado:** nueva orden `ARQIMPORTAPLANTAGEN` que lee un JSON por ejes (`bim_bridge`) de un generador externo (plantagen/Croquis2D) y crea muros, huecos, recintos y separaciones virtuales como objetos BIM, con validación defensiva (unidades, `muro_id` existente, `center_s` en rango, semilla fuera de muros), identidad de origen y reimportación reversible, un solo Deshacer y la convención de mano/sentido respecto al eje dirigido. **No** entra en el perfil Planos 2D publicado (`PUBLICADOS` sigue siendo solo `planos`). Reservas: depende del JSON limpio del productor (plantagen v1.8) y de que IngeTrazo emita las relaciones semánticas de los vanos. |
 | 1.48.42-dev | 28-11-2026 | **Atomicidad de creación y simetrías (R44 de Codex):** una creación es «todo o nada» (una fábrica que fallaba antes de devolver la entidad, o una orden heredada que creaba varias piezas, ya no deja entidades huérfanas ni pasos de Deshacer a medias); la **simetría de un muro respecto a su propio eje** se reconoce por el marco antes/después (no por coincidencia de vértices), de modo que `reference` y `cara_exterior` se intercambian bien y el 2D y el 3D siguen coincidiendo; el Deshacer de una simetría repone el marco XDATA previo; y una carpintería de un muro copiado se vincula a su copia, no al original coincidente. Matriz de 120 simetrías + 15 copias comparadas contra la reflexión del modelo (contorno, bandas y contrato 3D) y 158 pruebas de atomicidad; sin `round()` para identidad. |
