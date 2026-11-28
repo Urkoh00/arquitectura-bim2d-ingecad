@@ -37,7 +37,7 @@ import os
 from collections import defaultdict
 from pathlib import Path
 
-_VERSION = "1.48.41-dev"
+_VERSION = "1.48.42-dev"
 
 from core.plugins import SEPARATOR, MenuItem, PluginSpec, Submenu, ToolbarItem
 from tools.base import Tool

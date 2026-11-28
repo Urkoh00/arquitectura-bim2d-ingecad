@@ -2,6 +2,13 @@
 
 Fecha: 5-11-2026. Base: v1.5.1. Distribución de ensayo: no sustituye la versión de trabajo.
 
+## 1.48.42-dev — 2026-11-28
+
+Integración de **R44 de Codex** (atomicidad de creación y simetrías / invariantes del núcleo geométrico), revisado por Claude. Siete parches sobre v1.48.41-dev con `git am`, identidad `Urkoh00`. Batería: **2758 correctas, 3 omitidas, 0 fallos** (ambos anfitriones, `ARQ_PERFIL=termico`); +293 pruebas (158 de atomicidad/recursos/derivados, 135 de simetría/copia).
+
+- **Hallazgo A — creación «todo o nada»:** se conserva el diario de `SafeArchitecturalCommand` y se añade un respaldo temporal de pertenencia, capas, grupos y recursos que retira también las entidades que una fábrica añadió antes de fallar; las órdenes heredadas que creaban varias piezas vuelven a su marca con `History.undo_to` (descartando el Rehacer parcial) y agrupan con `History.fold` al terminar. Inventario de 105 registros del perfil completo (`INVENTARIO.md/.json`). Arnés de fallo inyectado (excepción tras añadir una entidad, antes del `return`) que comprueba 0 huérfanas, un solo Deshacer y XDATA/identidades/capas/grupos intactos.
+- **Hallazgo B — simetría e invariantes:** la reflexión respecto al **propio eje** del muro se reconoce por el marco bruto antes/después del reactor (`frame.marco_relativo`), no por coincidencia de vértices, de modo que `reference` y `cara_exterior` se intercambian correctamente (I2) y 2D/3D siguen coincidiendo (I1); el Deshacer de una simetría repone el marco XDATA previo (I5); y una carpintería de un muro copiado se vincula a su copia por identidad de origen y posición con tolerancia, no al original coincidente (I3). Matriz de 120 simetrías (3 referencias × recto/curvo × con/sin hueco × aislado/esquina × 5 ejes) + 15 copias, comparadas contra una `Matrix44` de reflexión del modelo original: contorno CAD regenerado, bandas de cada muro y encuentro, y caras/volumen del contrato 3D de muros, vanos y carpinterías; tres ciclos Deshacer/Rehacer por caso. Identidades y XDATA exactas; 1e-9 m solo en coordenadas de la matriz nativa, **nunca como clave redondeada**. El oráculo geométrico (shapely) es dependencia de pruebas ya existente; el núcleo usa Python estándar.
+
 ## 1.48.41-dev — 2026-11-28
 
 Robustez a partir de la auditoría profunda de Codex (hallazgos implementados por Claude, cada uno con test; los diffs originales de Codex no llegaron al repositorio). Identidad `Urkoh00`.
