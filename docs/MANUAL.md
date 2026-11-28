@@ -637,7 +637,18 @@ Con niveles o forjados, el intercambio usa `.arqbim` v3 y necesita la extensión
 | `ALZADOARQ` | Alzado desde el modelo, sin cortar; Actualizar | No |
 | `ARQDIAG` / `AYUDAARQ` | Diagnóstico y ayuda | No |
 
-**Órdenes heredadas.** El submenú «Herramientas antiguas (sin datos BIM)» reúne utilidades de versiones antiguas que dibujan geometría sin datos BIM y no se exportan al modelo: PUERTA, VENTANA, ARMARIO, CAMARA, ESCALERA, SUPERFICIE, BLOQUE, TRAMA, VERTPOLY, LISTATEXTOS, SELATRIB, ELEMENTOS, HIPERVINCULO, CURVAS3D. Para el modelo BIM use las órdenes de la tabla.
+**Biblioteca de amueblado 2D — propuesta R46.** `BLOQUE` ofrece 27 tipos genéricos
+de dormitorio, salón-comedor, cocina, baño y otros usos, con dimensiones, cota y
+giro editables. La ficha y la vista previa usan la misma definición; el punto
+base es la esquina inferior izquierda de la huella local. `-BLOQUE` permite lo
+mismo por texto, sin cuadros: `Tipo`, `Ancho`, `Fondo`, `Giro`, `Cota` y punto.
+Cada pieza es un bloque CAD nativo sobre ARQ-MOBILIARIO; se mueve, gira, escala y
+copia con IngeCAD, conservando sus datos. Un Deshacer retira la inserción completa.
+La mesa incluye sus sillas en las medidas; el armario es exento. Para empotrados
+use ARMARIOBIM. Esta fase no añade 3D, IFC ni colocación automática. Detalle de
+las piezas y uso en [AMUEBLADO_2D_R46.md](AMUEBLADO_2D_R46.md).
+
+**Órdenes heredadas.** El submenú «Herramientas antiguas (sin datos BIM)» reúne utilidades de versiones antiguas que dibujan geometría sin datos BIM y no se exportan al modelo: PUERTA, VENTANA, ARMARIO, CAMARA, ESCALERA, SUPERFICIE, TRAMA, VERTPOLY, LISTATEXTOS, SELATRIB, ELEMENTOS, HIPERVINCULO, CURVAS3D. Para el modelo BIM use las órdenes de la tabla.
 
 ## Limitaciones conocidas
 

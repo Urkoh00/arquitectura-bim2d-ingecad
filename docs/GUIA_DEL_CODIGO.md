@@ -1,5 +1,28 @@
 # Guía del código del plugin Arquitectura
 
+### R46: biblioteca de amueblado 2D
+
+`muebles_catalogo.py` es la fuente pura de tipos, dimensiones, clases y trazos
+locales. `muebles.py` crea una referencia INSERT con identidad y su definición
+nativa, mediante AddEntityCommand y SafeArchitecturalCommand. El bloque se retira
+al deshacer si no está en uso; una creación parcial usa el respaldo común. No se
+sustituye ninguna fábrica interna del anfitrión. No se crean sólidos ni se cambia
+el contrato de exportación. Uso y reservas en [AMUEBLADO_2D_R46.md](AMUEBLADO_2D_R46.md).
+
+`muebles_tools.py` comparte validación, vista previa e inserción entre BLOQUE y
+-BLOQUE. `muebles_ficha.py` solo ofrece parámetros y representa los mismos trazos.
+La edición usa el reactor, sync y frame existentes; el nuevo portador INSERT
+aporta su huella de transformación. No hay otro editor ni reactor paralelo.
+La copia tiene su propio UUID, y los diarios existentes conservan ese UUID al
+rehacer. El nivel usa el catálogo y las capas nativas; `space_id` es una referencia
+informativa del mueble, no convierte su capa en la del recinto ni lo bloquea.
+
+El número inicial de sillas y módulos depende del largo elegido en el catálogo.
+Se conserva en la definición cuando se escala el bloque con una orden CAD, para
+que los parámetros sigan reconstruyendo sus trazos exactos. La asociación a un
+recinto exige la pieza completa, no el primer trazo. No se usan coordenadas ni
+redondeos como identidad; no se añaden dependencias ni código ajeno.
+
 ### R41: frente en partición y maletero
 
 `cabinets.ajustar_frente` comparte la colocación y la regeneración. Reutiliza
