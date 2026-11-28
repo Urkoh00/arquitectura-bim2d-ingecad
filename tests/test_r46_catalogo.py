@@ -71,3 +71,11 @@ def test_la_mesa_varia_las_sillas_con_el_largo_y_la_l_tiene_huella_en_l():
     datos = biblioteca.definicion('encimera_l')
     contorno = biblioteca.simbolo(datos)[0]
     assert contorno['closed'] and len(contorno['points']) == 6
+
+
+def test_simbolos_ligeros_con_presupuesto_explicito_de_vertices():
+    biblioteca = modulo('muebles_catalogo')
+    por_tipo = {tipo: sum(len(trazo['points']) for trazo in biblioteca.simbolo(
+        biblioteca.definicion(tipo))) for tipo in TIPOS}
+    assert max(por_tipo.values()) <= 80, por_tipo
+    assert sum(por_tipo.values()) <= 1000, por_tipo

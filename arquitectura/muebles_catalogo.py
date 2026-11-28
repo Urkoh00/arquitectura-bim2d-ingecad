@@ -113,9 +113,12 @@ def simbolo(datos):
         linea([(x, y), (x + ancho, y), (x + ancho, y + fondo), (x, y + fondo)], True)
 
     def ovalo(x, y, ancho, fondo):
-        linea([(x + ancho * (1 + math.cos(i * math.tau / 32)) / 2,
-                y + fondo * (1 + math.sin(i * math.tau / 32)) / 2)
-               for i in range(32)], True)
+        # Dieciséis vértices bastan para reconocer el detalle en una planta.
+        # No se tesela por tamaño ni se cargan curvas densas en cada referencia.
+        lados = 16
+        linea([(x + ancho * (1 + math.cos(i * math.tau / lados)) / 2,
+                y + fondo * (1 + math.sin(i * math.tau / lados)) / 2)
+               for i in range(lados)], True)
 
     if tipo.startswith('cama_'):
         caja(0, 0, 1, 1)
