@@ -3,7 +3,13 @@
 import pytest
 
 from tests import recorridos_planos2d as recorridos
-from tests.aceptacion_planos2d import Sesion, cargar_perfil, estado, modulo
+from tests.aceptacion_planos2d import (
+    Sesion,
+    cargar_perfil,
+    comprobar_deshacer,
+    estado,
+    modulo,
+)
 
 SPEC = cargar_perfil()
 CREADORES = (
@@ -122,3 +128,64 @@ def test_fallo_de_xdata_no_deja_fragmentos_ni_entidades_en_la_base(monkeypatch):
     assert sesion.history.depth == profundidad
     assert estado(sesion) == antes
     assert set(sesion.document.doc.entitydb) == manejadores
+
+
+@pytest.mark.parametrize('nombre', ('CAPASARQ', 'CAPASAUTO'))
+def test_fallo_al_crear_capas_no_deja_recursos_ni_pasos(nombre, monkeypatch):
+    from core.layers import NewLayerCommand
+
+    sesion = Sesion(SPEC)
+    antes = estado(sesion)
+    profundidad = sesion.history.depth
+    crear_capa = NewLayerCommand.do
+    contador = [0]
+
+    def crear_y_fallar(orden, documento):
+        crear_capa(orden, documento)
+        contador[0] += 1
+        if contador[0] == 2:
+            raise FalloInyectado('Fallo tras crear la segunda capa')
+
+    monkeypatch.setattr(NewLayerCommand, 'do', crear_y_fallar)
+    with pytest.raises(FalloInyectado):
+        sesion.herramienta(nombre)
+    assert contador[0] == 2
+    assert sesion.history.depth == profundidad
+    assert not sesion.history.can_redo
+    assert estado(sesion) == antes
+
+
+def test_muro_circular_revierte_tambien_el_primer_semicirculo(monkeypatch):
+    sesion = Sesion(SPEC)
+    antes = estado(sesion)
+    profundidad = sesion.history.depth
+    contador = inyectar(monkeypatch, sesion, 2)
+    herramienta = sesion.herramienta('MUROCURVO')
+    assert herramienta.on_option('circular')
+    herramienta.on_point((20, 20))
+    with pytest.raises(FalloInyectado):
+        herramienta.on_point((22, 20))
+    assert contador[0] == 2
+    assert sesion.history.depth == profundidad
+    assert estado(sesion) == antes
+
+
+@pytest.mark.parametrize('orden', ('ACTUALIZAEJES', 'ARQMIGRAR'))
+def test_regeneradores_con_modelo_actual_revierten_su_creacion(orden, monkeypatch):
+    sesion = recorridos.preparar(SPEC, 'EJES')
+    antes = estado(sesion)
+    profundidad = sesion.history.depth
+    contador = inyectar(monkeypatch, sesion, 3)
+    try:
+        SPEC.commands[orden](sesion.ctx)
+    except FalloInyectado:
+        pass
+    assert contador[0] >= 3
+    assert sesion.history.depth == profundidad
+    assert estado(sesion) == antes
+
+
+@pytest.mark.parametrize('nombre', ('HIPERVINCULO', 'URL', 'LISTATEXTOS'))
+def test_anotaciones_crean_y_rehacen_en_un_solo_paso(nombre, monkeypatch):
+    sesion = recorridos.preparar(SPEC, nombre)
+    comprobar_deshacer(sesion, lambda: recorridos.ejecutar(sesion, nombre, monkeypatch))

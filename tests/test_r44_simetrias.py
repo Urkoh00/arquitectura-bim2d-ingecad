@@ -5,11 +5,11 @@ import math
 from copy import deepcopy
 
 import pytest
+from core import actions, commands
 from ezdxf.math import Matrix44
 from shapely.geometry import LineString, Polygon
 from shapely.ops import unary_union
 
-from core import actions, commands
 from tests.aceptacion_planos2d import Sesion, cargar_perfil, estado, modulo
 
 SPEC = cargar_perfil()
@@ -87,6 +87,31 @@ def bandas(sesion, matriz=None):
     return franjas
 
 
+def modelo_3d(sesion, matriz=None):
+    contrato = modulo('exchange').build(sesion.document.doc)
+    resultado = {}
+    for elemento in contrato['elements']:
+        vertices = [punto for cara in elemento['faces']
+                    for contorno in [cara['outer'], *cara['holes']] for punto in contorno]
+        if matriz is not None:
+            vertices = [tuple(matriz.transform(punto)) for punto in vertices]
+        resultado[elemento['id']] = (elemento['ifc_class'], elemento['volume'], vertices)
+    return resultado
+
+
+def comparar_solidos(actual, esperado):
+    assert actual.keys() == esperado.keys()
+    for identificador, (clase, volumen, vertices) in esperado.items():
+        nueva_clase, nuevo_volumen, nuevos_vertices = actual[identificador]
+        assert nueva_clase == clase
+        assert nuevo_volumen == pytest.approx(volumen, abs=1e-8, rel=0)
+        assert vertices and nuevos_vertices
+        # Dos sentidos evitan aceptar una pieza perdida o una cara añadida.
+        for primera, segunda in ((vertices, nuevos_vertices), (nuevos_vertices, vertices)):
+            assert max(min(math.dist(punto, otro) for otro in segunda)
+                       for punto in primera) < 1e-7
+
+
 def comparar_estado(actual, esperado):
     """XDATA y recursos exactos; coordenadas nativas con tolerancia, sin cuantizarlas."""
     def entidad_igual(primera, segunda):
@@ -142,6 +167,7 @@ def test_120_simetrias_conservan_modelo_y_deshacer(
     origen, extremo, matriz = reflexion(eje)
     esperado = contornos(sesion, matriz)
     esperadas = bandas(sesion, matriz)
+    solidos_esperados = modelo_3d(sesion, matriz)
     inicial = estado(sesion)
     profundidad = sesion.history.depth
     entidades = list(sesion.document.doc.modelspace())
@@ -167,6 +193,7 @@ def test_120_simetrias_conservan_modelo_y_deshacer(
     assert actuales.keys() == esperadas.keys()
     for clave, esperada in esperadas.items():
         assert actuales[clave].symmetric_difference(esperada).area < 1e-8
+    comparar_solidos(modelo_3d(sesion), solidos_esperados)
     final = estado(sesion)
     for _vuelta in range(3):
         sesion.history.undo()
