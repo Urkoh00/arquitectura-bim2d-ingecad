@@ -1,12 +1,12 @@
-# Manual de Arquitectura para IngeCAD — versión 1.48.42-dev
+# Manual de Arquitectura para IngeCAD — versión 1.48.43-dev
 
-Versión 1.48.42-dev · 28-11-2026
+Versión 1.48.43-dev · 28-11-2026
 
 > Copia del manual publicado como documento en claude.ai; se regenera con cada versión.
 
 ## Qué es
 
-Arquitectura es un plugin de IngeCAD para dibujar plantas en 2D en las que cada muro, pilar, puerta, ventana y recinto es desde el principio un objeto BIM, que se lleva a IngeTrazo y se exporta a IFC sin redibujar nada. Este manual corresponde a la versión **1.48.42-dev** y se actualiza con cada versión.
+Arquitectura es un plugin de IngeCAD para dibujar plantas en 2D en las que cada muro, pilar, puerta, ventana y recinto es desde el principio un objeto BIM, que se lleva a IngeTrazo y se exporta a IFC sin redibujar nada. Este manual corresponde a la versión **1.48.43-dev** y se actualiza con cada versión.
 
 ## Perfiles de trabajo
 
@@ -39,7 +39,7 @@ El plugin se instala copiando una carpeta en IngeCAD, y la extensión copiando t
 
 **En IngeCAD**
 
-1. Descomprima el ZIP de la versión, por ejemplo `Arquitectura_IngeCAD_v1.48.42-dev.zip`.
+1. Descomprima el ZIP de la versión, por ejemplo `Arquitectura_IngeCAD_v1.48.43-dev.zip`.
 2. Copie la carpeta `arquitectura` en la carpeta de plugins de IngeCAD.
 3. Reinicie IngeCAD. Aparece el menú *Arquitectura* y su barra de herramientas.
 4. Escriba `ARQDIAG` en la línea de órdenes para comprobar que la versión cargada es la que acaba de copiar.
@@ -641,7 +641,7 @@ Con niveles o forjados, el intercambio usa `.arqbim` v3 y necesita la extensión
 
 ## Limitaciones conocidas
 
-Estas son las limitaciones conocidas de la versión 1.48.42-dev; cada versión actualiza esta lista.
+Estas son las limitaciones conocidas de la versión 1.48.43-dev; cada versión actualiza esta lista.
 
 - **Plataforma:** las pruebas automáticas se ejecutan en Linux con la última versión oficial de IngeCAD y de IngeTrazo, pero sin pantalla. Solo se prueba con la última versión de cada programa, porque ambos publican casi cada semana.
 - **Muros curvos:** cada muro llega como mucho a 350° (un muro redondo son dos o más). La elección automática de cara de MURO y ESTIRAMURO hasta una cara curva solo conocen muros rectos: con un muro curvo, elija la cara a mano. DIVIDEMURO divide el arco entre los dos puntos designados; para dividir un arco entero, designe sus dos extremos.
@@ -655,6 +655,7 @@ Estas son las limitaciones conocidas de la versión 1.48.42-dev; cada versión a
 
 | Fecha | Versión | Novedades |
 | --- | --- | --- |
+| 1.48.43-dev | 28-11-2026 | **Importador de contrato BIM (R45 de Codex), fuera del perfil publicado:** nueva orden `ARQIMPORTAPLANTAGEN` que lee un JSON por ejes (`bim_bridge`) de un generador externo (plantagen/Croquis2D) y crea muros, huecos, recintos y separaciones virtuales como objetos BIM, con validación defensiva (unidades, `muro_id` existente, `center_s` en rango, semilla fuera de muros), identidad de origen y reimportación reversible, un solo Deshacer y la convención de mano/sentido respecto al eje dirigido. **No** entra en el perfil Planos 2D publicado (`PUBLICADOS` sigue siendo solo `planos`). Reservas: depende del JSON limpio del productor (plantagen v1.8) y de que IngeTrazo emita las relaciones semánticas de los vanos. |
 | 1.48.42-dev | 28-11-2026 | **Atomicidad de creación y simetrías (R44 de Codex):** una creación es «todo o nada» (una fábrica que fallaba antes de devolver la entidad, o una orden heredada que creaba varias piezas, ya no deja entidades huérfanas ni pasos de Deshacer a medias); la **simetría de un muro respecto a su propio eje** se reconoce por el marco antes/después (no por coincidencia de vértices), de modo que `reference` y `cara_exterior` se intercambian bien y el 2D y el 3D siguen coincidiendo; el Deshacer de una simetría repone el marco XDATA previo; y una carpintería de un muro copiado se vincula a su copia, no al original coincidente. Matriz de 120 simetrías + 15 copias comparadas contra la reflexión del modelo (contorno, bandas y contrato 3D) y 158 pruebas de atomicidad; sin `round()` para identidad. |
 | 1.48.41-dev | 28-11-2026 | **Robustez (auditoría de Codex):** la escritura de los CSV de medición es atómica (temporal + sustitución), de modo que un error a mitad no destruye el CSV anterior (cubierta/estructura, pluviales y `TIPOSMURO`); `ARQVALIDAR` ya no se interrumpe por un recinto con el contorno abierto, lo informa como aviso y sigue; y el resumen de `EXPORTARBIM` cita las fuentes de medición reales (cuadro de `SUPERFICIES` y CSV de cubierta, estructura y pluviales), no una orden inexistente. |
 | 1.48.40-dev | 28-11-2026 | **Cierre de producto** (auditoría externa): el rótulo de la comprobación estructural dice que es «comprobación previa (flexión y flecha)», no verificación DB-SE completa, en consola, ficha, cuadro y CSV; `EXPORTARBIM` indica que la medición defendible es el CSV del plugin, no el IFC; el aviso de recintos duplicados compara contorno y cota por tolerancia del proyecto (sin `round()`); el arnés de aceptación (un solo Deshacer) cubre ya cubierta, forjado, estructura y pluviales; la CI fija IngeCAD 0.8.0 e IngeTrazo 0.6.3.2, corre la cadena IFC y comprueba el paquete instalable (R43 de Codex). |

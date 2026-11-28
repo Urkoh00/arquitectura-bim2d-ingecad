@@ -2,6 +2,16 @@
 
 Fecha: 5-11-2026. Base: v1.5.1. Distribución de ensayo: no sustituye la versión de trabajo.
 
+## 1.48.43-dev — 2026-11-28
+
+Integración de **R45 de Codex** (importador del contrato BIM puente), revisado por Claude. Diez parches sobre v1.48.42-dev con `git am`, identidad `Urkoh00`. Batería: **2825 correctas, 4 omitidas, 0 fallos** (ambos anfitriones, `ARQ_PERFIL=termico`); +67 pruebas. **Posterior a la 1.0**: la orden **no** entra en `perfiles.PUBLICADOS` (sigue `("planos",)`).
+
+- **`ARQIMPORTAPLANTAGEN`** lee un `planta_bim_vN.json` por **ejes** (esquema `bim_bridge`) de un generador externo (plantagen / Croquis2D) y crea **muros, huecos, recintos y separaciones virtuales** como objetos BIM reutilizando las APIs del plugin (`create_wall`, `create_opening`, recinto por semilla, `particiones_virtuales.create`), en **un solo Deshacer** → regeneración de encuentros → 3D → IFC por el flujo normal. Módulos nuevos: `importar_plantagen.py`, `plantagen_lectura.py`, `plantagen_modelo.py`, `plantagen_elementos.py`.
+- **Validación defensiva** (informa, no revienta): unidades declaradas, `muro_id` existente, `center_s` en `[0, longitud]`, semilla fuera de muros, esquema/versión.
+- **Identidad de origen** (`origen=plantagen`, prefijo `PG-`) y **reimportación reversible** (sustituye solo lo marcado sin duplicar lo dibujado a mano).
+- **Convención de mano/sentido** uniforme respecto al eje dirigido `a→b` y su normal izquierda (dentro = izquierda), aplicada literalmente por el importador.
+- Reservas documentadas: (a) depende del **JSON limpio del productor** (plantagen v1.8, en curso con Grok); (b) IngeTrazo aún no emite las **relaciones semánticas de los vanos** (`IfcRelFillsElement` / `IfcRelSpaceBoundary`), propuesta upstream pendiente.
+
 ## 1.48.42-dev — 2026-11-28
 
 Integración de **R44 de Codex** (atomicidad de creación y simetrías / invariantes del núcleo geométrico), revisado por Claude. Siete parches sobre v1.48.41-dev con `git am`, identidad `Urkoh00`. Batería: **2758 correctas, 3 omitidas, 0 fallos** (ambos anfitriones, `ARQ_PERFIL=termico`); +293 pruebas (158 de atomicidad/recursos/derivados, 135 de simetría/copia).
