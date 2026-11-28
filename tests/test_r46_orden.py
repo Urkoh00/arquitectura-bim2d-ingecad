@@ -86,7 +86,33 @@ def test_formulario_muestra_tipos_y_actualiza_preview_desde_la_definicion(qt):
     controles['depth'].setValue(1.9)
     assert leer()['width'] == 0.85 and leer()['depth'] == 1.9
     assert controles['escena'].items()
-    assert len(controles['escena'].items()) == len(biblioteca.simbolo(leer()))
+    trazos = [item for item in controles['escena'].items()
+              if item.data(0) != 'punto_insercion']
+    assert len(trazos) == len(biblioteca.simbolo(leer()))
+    dialogo.reject()
+
+
+def test_ficha_senala_el_punto_de_insercion_con_aspa_roja_sin_dibujarla(qt):
+    from PySide6.QtWidgets import QGraphicsItem
+
+    sesion = Sesion(SPEC)
+    dialogo, leer = modulo('muebles_ficha').formulario(
+        sesion.ctx, modulo('muebles_catalogo').definicion('cama_doble'))
+    controles = dialogo._arq
+    marcas = [item for item in controles['escena'].items()
+              if item.data(0) == 'punto_insercion']
+    assert len(marcas) == 1
+    marca = marcas[0]
+    assert marca.pos().x() == 0 and marca.pos().y() == 0
+    assert marca.pen().color().name() == '#ff0000'
+    assert marca.flags() & QGraphicsItem.ItemIgnoresTransformations
+    assert marca.path().elementCount() == 4
+    assert not list(sesion.document.doc.modelspace())
+    assert sesion.history.depth == 0
+    controles['tipo'].setCurrentIndex(controles['tipo'].findData('inodoro'))
+    marcas = [item for item in controles['escena'].items()
+              if item.data(0) == 'punto_insercion']
+    assert len(marcas) == 1 and marcas[0].pos().isNull()
     dialogo.reject()
 
 
@@ -99,7 +125,11 @@ def test_preview_se_encaja_al_cambiar_el_tamano_de_la_ficha(qt):
     dialogo.show()
     QTest.qWait(20)
     vista = dialogo._arq['vista']
-    limite = dialogo._arq['escena'].itemsBoundingRect()
+    trazos = [item for item in dialogo._arq['escena'].items()
+              if item.data(0) != 'punto_insercion']
+    limite = trazos[0].sceneBoundingRect()
+    for trazo in trazos[1:]:
+        limite = limite.united(trazo.sceneBoundingRect())
     for ancho, alto in ((650, 600), (1000, 850)):
         dialogo.resize(ancho, alto)
         QTest.qWait(20)

@@ -8,7 +8,7 @@ def formulario(ctx, valores):
     from PySide6.QtCore import Qt
     from PySide6.QtGui import QPainterPath, QPen
     from PySide6.QtWidgets import (
-        QComboBox, QDoubleSpinBox, QFormLayout, QGraphicsScene, QGraphicsView,
+        QComboBox, QDoubleSpinBox, QFormLayout, QGraphicsItem, QGraphicsScene, QGraphicsView,
     )
     from .bim_dialogs import _dialog
 
@@ -74,6 +74,20 @@ def formulario(ctx, valores):
         limite = escena.itemsBoundingRect()
         margen = max(limite.width(), limite.height()) * 0.08
         escena.setSceneRect(limite.adjusted(-margen, -margen, margen, margen))
+        # El aspa pertenece a la imagen de elección, no a la geometría del
+        # componente. Conserva su tamaño en pantalla sin alterar el encuadre.
+        aspa = QPainterPath()
+        aspa.moveTo(-5, -5)
+        aspa.lineTo(5, 5)
+        aspa.moveTo(-5, 5)
+        aspa.lineTo(5, -5)
+        pluma_aspa = QPen(Qt.red)
+        pluma_aspa.setWidth(2)
+        pluma_aspa.setCosmetic(True)
+        marca = escena.addPath(aspa, pluma_aspa)
+        marca.setFlag(QGraphicsItem.ItemIgnoresTransformations)
+        marca.setData(0, 'punto_insercion')
+        marca.setZValue(10)
         vista.fitInView(escena.sceneRect(), Qt.KeepAspectRatio)
 
     def cambiar_tipo():

@@ -11,6 +11,10 @@ totales, giro antihorario en grados y cota en metros. La vista previa representa
 los mismos trazos que se insertan. Acepte y designe el punto base con las
 referencias a objetos y el rastreo normales de IngeCAD.
 
+Un **aspa roja** señala el punto de inserción en la imagen de elección. Mantiene
+un tamaño visible al redimensionar la ficha; es una ayuda de la imagen y no se
+guarda como un trazo del bloque en el plano.
+
 El punto base es la **esquina inferior izquierda de la huella local**. Ancho = X
 local y fondo = Y local antes de girar. Un giro positivo es antihorario. La
 esquina designada permanece fija. La cota inicial es la del nivel activo.
