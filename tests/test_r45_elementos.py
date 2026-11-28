@@ -9,6 +9,16 @@ from tests.test_r45_importacion import SPEC, importador, propios
 from tests.test_r45_lectura import DATOS, minimo
 
 
+@pytest.fixture
+def reactores():
+    from core import commands
+
+    for reactor in SPEC.reactors:
+        commands.register_reactor(reactor, 'r45-reimportacion')
+    yield
+    commands.unregister_reactors('r45-reimportacion')
+
+
 def test_importacion_completa_area_y_volumen_analiticos_en_un_paso():
     sesion = Sesion(SPEC)
     informes = []
@@ -32,6 +42,7 @@ def test_importacion_completa_area_y_volumen_analiticos_en_un_paso():
     separacion = propios(sesion, 'virtual_partition')[0]
     assert list(separacion.get_points('xy')) == [(3, 4), (12, 4)]
     assert sesion.datos(separacion)['id'] == 'PG-SV_cocina_salon'
+    assert sesion.datos(separacion)['name'] == 'SV_cocina_salon'
 
 
 @pytest.mark.parametrize('invertir', (False, True))
@@ -101,7 +112,7 @@ def test_dos_semillas_en_el_mismo_recinto_no_duplican_la_superficie():
     assert any('otra_cocina' in a and 'recinto' in a for a in informe.avisos)
 
 
-def test_reimportacion_completa_no_duplica_ids_y_un_deshacer_recupera_todo():
+def test_reimportacion_completa_no_duplica_ids_y_un_deshacer_recupera_todo(reactores):
     sesion = Sesion(SPEC)
     assert importador().importar_datos(sesion.ctx, minimo()).aplicado
     antes = estado(sesion)

@@ -29,7 +29,7 @@ def preparar_separaciones(contexto):
     for registro in contexto.datos.separaciones_virtuales:
         eje = registro['linea']
         orden = virtuales.create([(eje['x1'], eje['y1']), (eje['x2'], eje['y2'])],
-                                 name='Separación virtual')
+                                 name=registro['id'])
         propiedades = contexto.propiedades(registro, base=registro['cota'])
         propiedades['height'] = registro['altura']
         ordenes.append(ElementoConOrigen(orden, propiedades))
