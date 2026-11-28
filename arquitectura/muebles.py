@@ -44,7 +44,14 @@ def recinto_anfitrion(dibujo, datos):
     """Asocia solo una huella enteramente contenida a la misma cota, sin adivinar."""
     from .geom import polygon
 
-    huella = puntos_planta(datos, muebles_catalogo.simbolo(datos)[0]['points'])
+    if datos['furniture_type'] == 'encimera_l':
+        contorno = muebles_catalogo.simbolo(datos)[0]['points']
+    else:
+        # Las sillas o la taza no siempre pertenecen al primer trazo del símbolo.
+        # La caja declarada contiene la pieza completa y evita anfitriones parciales.
+        ancho, fondo = datos['width'], datos['depth']
+        contorno = [(0, 0), (ancho, 0), (ancho, fondo), (0, fondo)]
+    huella = puntos_planta(datos, contorno)
     piezas = polygon.convex_parts(huella)
     superficie = sum(abs(polygon.area(pieza)) for pieza in piezas)
     candidatos = []
