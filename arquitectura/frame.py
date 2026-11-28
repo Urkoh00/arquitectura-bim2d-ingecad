@@ -26,7 +26,7 @@ import copy
 import math
 
 FRAME_APPID = "ARQMARCO"
-KINDS = ("wall", "column", "opening", "space", "slab")
+KINDS = ("wall", "column", "opening", "space", "slab", "furniture")
 TOL = 1e-9
 
 
@@ -275,6 +275,19 @@ def transform_record(m, aff, entity=None, hosts=None):
             new["sill"] = _scaled(m.get("sill", 0.0), aff.kz)
         if aff.mirrored:
             new["side"] = -int(m.get("side") or 1)
+    elif kind == 'furniture':
+        # El INSERT ya ha sido transformado por IngeCAD. Solo se reconcilian
+        # sus parámetros; no se crea otra representación ni se rehace el bloque.
+        angulo = math.radians(float(m.get('rotation', 0)))
+        eje = (math.cos(angulo), math.sin(angulo))
+        normal = (-eje[1], eje[0])
+        nuevo_eje = aff.vector(eje)
+        nueva_normal = aff.vector(normal)
+        new['position'] = aff.point(m['position'])
+        new['rotation'] = math.degrees(math.atan2(nuevo_eje[1], nuevo_eje[0]))
+        new['width'] = float(m['width']) * math.hypot(*nuevo_eje)
+        new['depth'] = float(m['depth']) * math.hypot(*nueva_normal)
+        new['mirrored'] = bool(m.get('mirrored')) != aff.mirrored
     elif kind=='slab':
         new['thickness']=float(m['thickness'])*abs(aff.kz)
     elif kind == "space":

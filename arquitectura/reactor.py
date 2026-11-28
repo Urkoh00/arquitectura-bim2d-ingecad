@@ -25,14 +25,17 @@ from core.commands import Command
 from .architectural import APPID, metadata
 from .frame import FRAME_APPID
 
-KINDS = ("wall", "column", "space", "opening", "virtual_partition", "slab", "roof")
+KINDS = ("wall", "column", "space", "opening", "virtual_partition", "slab", "roof", "furniture")
 #: entidades que llevan un elemento BIM: los forjados son sombreados (HATCH)
-TIPOS = ("LWPOLYLINE", "HATCH")
+TIPOS = ("LWPOLYLINE", "HATCH", "INSERT")
 
 
 def _geometria(e):
     """Coordenadas exactas de la entidad: dos instantáneas solo coinciden si
     nada se ha movido (sin redondear: un movimiento minúsculo también cuenta)."""
+    if e.dxftype() == "INSERT":
+        return (e.dxf.name, tuple(e.dxf.insert), e.dxf.rotation,
+                e.dxf.xscale, e.dxf.yscale, e.dxf.zscale, tuple(e.dxf.extrusion))
     if e.dxftype() == "LWPOLYLINE":
         return tuple(tuple(p) for p in e.get_points("xyb")) + (e.closed,)
     caminos = []

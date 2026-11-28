@@ -30,7 +30,7 @@ import uuid
 from .architectural import metadata
 
 GROUP_PREFIX = "ARQ_"
-KINDS = ("wall", "column", "opening", "space", "slab", "virtual_partition")
+KINDS = ("wall", "column", "opening", "space", "slab", "virtual_partition", "furniture")
 
 
 def _handle_key(entity):
@@ -133,6 +133,17 @@ def sync_changes(drawing, tol=1e-9, notes=None, marcos=None):
                     if abs(((rot - was + 180.0) % 360.0) - 180.0) > 1e-6:
                         new["rotation"] = rot
                         changed = True
+        if changed and new.get('kind') == 'furniture':
+            from .muebles import recinto_anfitrion
+
+            new['space_id'] = recinto_anfitrion(drawing, new)
+            if new.get('level_id'):
+                from .levels import load
+
+                nivel = next((nivel for nivel in load(drawing)['levels']
+                              if nivel['id'] == new['level_id']), None)
+                if nivel is not None:
+                    new['level_offset'] = new['base'] - nivel['elevation']
         if changed:
             changes.append((e, new))
     return changes

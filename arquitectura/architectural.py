@@ -58,7 +58,7 @@ def _xdata(msp, entity, obj):
         if target in doc.layers:entity.dxf.layer=target
         if entity.dxftype()=='LWPOLYLINE' and not entity.closed:
             entity.dxf.invisible=1
-    if isinstance(obj, dict) and obj.get('kind') in ('wall', 'column', 'opening', 'space','slab', 'roof'):
+    if isinstance(obj, dict) and obj.get('kind') in ('wall', 'column', 'opening', 'space','slab', 'roof', 'furniture'):
         # the data is current: reset the frame that records IngeCAD's own
         # transformations of the element (frame.py)
         from .frame import set_frame

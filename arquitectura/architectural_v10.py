@@ -192,6 +192,12 @@ class EditArchitecturalCommand:
         self.old_position=tuple(entity.dxf.location) if entity.dxftype()=='POINT' else None
     def _apply(self,document,record,points,position):
         from .architectural import _xdata
+        if record.get('kind') == 'furniture' and self.entity.dxftype() == 'INSERT':
+            # El nivel mueve la referencia nativa; XY, escala y giro no se tocan.
+            from ezdxf.math import Vec3
+
+            anterior = self.entity.ocs().to_wcs(self.entity.dxf.insert)
+            self.entity.dxf.insert = self.entity.ocs().from_wcs(Vec3(anterior.x, anterior.y, record['base']))
         if points is not None:
             pts=[tuple(p) for p in points]
             fmt='xyb' if any(len(p)>2 for p in pts) else 'xy'

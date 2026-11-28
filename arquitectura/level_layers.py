@@ -64,9 +64,10 @@ def locked_snapshot(document):
         if e.dxf.layer not in document.doc.layers or not document.doc.layers.get(e.dxf.layer).is_locked():continue
         if m.get('id'):ids.add(m['id'])
         ids.update(m.get('wall_ids')or[])
-        ids.update(m[k]for k in ('opening_id','space_id','column_id','roof_id')if m.get(k))
+        if m.get('kind') != 'furniture':
+            ids.update(m[k]for k in ('opening_id','space_id','column_id','roof_id')if m.get(k))
     return {e.dxf.handle:fingerprint(e) for e,m in rows
-            if m.get('kind')in('wall','column','opening','space','slab','roof') and
+            if m.get('kind')in('wall','column','opening','space','slab','roof','furniture') and
             (m.get('id')in ids or m.get('wall_id')in ids)}
 
 
@@ -141,7 +142,7 @@ class RouteLevels(Command):
                     source=next((sources[i][1] for i in ids if i in sources),{})
                 else:
                     key=next((m[k]for k in ('opening_id','space_id','column_id','roof_id') if m.get(k)),None)
-                    if key in sources:source=sources[key][1]
+                    if key in sources and m.get('kind') != 'furniture':source=sources[key][1]
                 if source.get('kind')=='opening':
                     opening=source
                     source=sources.get(source.get('wall_id'),(None,{}))[1]
@@ -152,7 +153,7 @@ class RouteLevels(Command):
                     prefix=layer_name(category(source),document.doc.layers)
                 elif source.get('kind') == 'column' and m.get('cover_role') in ('CLADDING', 'INSULATION'):
                     prefix = 'ARQ-AISLAMIENTOS' if m['cover_role'] == 'INSULATION' else 'ARQ-PARTICIONES'
-                else:prefix={'column':'ARQ-PILARES','space':'ARQ-RECINTOS','slab':'ARQ-FORJADOS','roof':'ARQ-CUBIERTAS'}.get(source.get('kind'))
+                else:prefix={'column':'ARQ-PILARES','space':'ARQ-RECINTOS','slab':'ARQ-FORJADOS','roof':'ARQ-CUBIERTAS','furniture':'ARQ-MOBILIARIO'}.get(source.get('kind'))
                 ident=m.get('display_level_id')or opening_ident or source.get('level_id')
                 if not prefix or ident not in catalog:continue
                 target=ensure(prefix,ident)

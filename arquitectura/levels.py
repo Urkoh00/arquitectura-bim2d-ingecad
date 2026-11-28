@@ -9,7 +9,7 @@ from core.commands import Command
 from .architectural import metadata
 
 KEY='ARQ_BIM_LEVELS'
-KINDS=('wall','column','space','slab','roof')
+KINDS=('wall','column','space','slab','roof','furniture')
 
 
 def default_catalog(drawing):
