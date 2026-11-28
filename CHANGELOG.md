@@ -2,6 +2,17 @@
 
 Fecha: 5-11-2026. Base: v1.5.1. Distribución de ensayo: no sustituye la versión de trabajo.
 
+## 1.48.40-dev — 2026-11-28
+
+Integración de R43 (cierre de producto, auditoría externa de Grok) de Codex, revisado por Claude. Cinco parches sobre v1.48.39-dev; cuatro con `git am`, el de CI aplicado sobre el `pruebas.yml` existente (el ZIP base de Codex no incluía `.github`). Identidad `Urkoh00`.
+
+- **Rótulo honesto de la comprobación estructural:** consola, ficha, cuadro y CSV dicen que es «comprobación previa (flexión y flecha); no es verificación DB-SE completa (sin cortante, pandeo ni vuelco lateral)». Sin cambiar el cálculo.
+- **`EXPORTARBIM`:** el resumen indica que la medición defendible es el **CSV del plugin**, no el IFC (que en IngeTrazo 0.6.3.2 escribe una sola planta, mide la barra inclinada por la caja y pierde el Pset de pluviales).
+- **Identidad de recintos sin `round()`:** el aviso de recintos duplicados compara **contorno y cota de planta por la tolerancia del proyecto** (`geom.soldadura.TOLERANCIA`), en vez de `round(...,7)` en `wall_network.P_key`.
+- **Aceptación de un solo Deshacer ampliada** a cubierta, forjado, estructura y pluviales (el patrón de fallo que R40 cazó en otras órdenes).
+- **CI:** `pruebas.yml` fija IngeCAD 0.8.0 e IngeTrazo 0.6.3.2, corre la cadena IFC con `ifcopenshell` y comprueba que `empaquetar.py` produce un ZIP con `arq_shared` que carga aislado (`scripts/comprobar_paquete.py`).
+- **Verificación:** 35 pruebas nuevas. Batería completa con ambos anfitriones (`INGECAD_SRC` + `INGETRAZO_SRC`) y la cadena IFC: **2462 correctas, 3 omitidas, 0 fallos** — coincide con Codex y confirma que los fallos «ambientales» anteriores eran esas variables sin fijar, no defectos. Sin `round()` para identidad; sin nombres comerciales; sin SketchUp. **Windows pendiente de certificar.**
+
 ## 1.48.39-dev — 2026-11-27
 
 Integración de R41 (armario «Frente en tabique» con maletero) de Codex, revisado por Claude. Dos parches aplicados con `git am` sobre v1.48.38-dev (3-way en docs, sin conflictos). Identidad `Urkoh00`. Construido sobre el núcleo que ya dejó hecho Claude (`cabinets.hojas_en_tabique`, `frente_en_tramo`).
