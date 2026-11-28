@@ -3,7 +3,7 @@
 import pytest
 
 from tests import recorridos_planos2d as recorridos
-from tests.aceptacion_planos2d import cargar_perfil, estado
+from tests.aceptacion_planos2d import Sesion, cargar_perfil, estado, modulo
 
 SPEC = cargar_perfil()
 CREADORES = (
@@ -14,6 +14,14 @@ CREADORES = (
     'COTAMUROS', 'HUECOFORJADO', 'ESCALERA', 'PUERTA', 'VENTANA', 'ARMARIO',
     'CAMARA', 'SUPERFICIE', 'BLOQUE', 'TRAMA', 'VERTPOLY', 'VERTICES', 'CURVAS3D',
 )
+
+CREADORES = tuple(sorted(set(CREADORES) | {
+    'HIPERVINCULO', 'URL', 'LISTATEXTOS', 'CURVAMURO', 'DIVIDEMURO', 'PARTEMURO',
+    'UNIRMURO', 'BORRATRAMO', 'ESTIRAMURO', 'PIVOTAMURO', 'EDITARARQ',
+    'PROPIEDADESARQ', 'MOVERCARP', 'EDITAREJE',
+}))
+ORDENES_CREADORAS = tuple(sorted(nombre for nombre in SPEC.tools
+                                if nombre.lstrip('-') in CREADORES))
 
 
 class FalloInyectado(RuntimeError):
@@ -41,14 +49,14 @@ def inyectar(monkeypatch, sesion, posicion):
     return contador
 
 
-@pytest.mark.parametrize('nombre', CREADORES)
+@pytest.mark.parametrize('nombre', ORDENES_CREADORAS)
 @pytest.mark.parametrize('posicion', (1, 3))
 def test_creador_revierte_fallo_parcial(nombre, posicion, monkeypatch):
     monkeypatch.setenv('ARQ_PERFIL', 'planos')
     sesion = recorridos.preparar(SPEC, nombre)
     antes = estado(sesion)
     profundidad = sesion.history.depth
-    objetivo = 1 if nombre in {'SUPERFICIE', 'CURVAS3D', 'CAMARA', 'TRAMA'} else posicion
+    objetivo = 1 if nombre.lstrip('-') in {'SUPERFICIE', 'CURVAS3D', 'CAMARA', 'TRAMA', 'LISTATEXTOS'} else posicion
     contador = inyectar(monkeypatch, sesion, objetivo)
     try:
         recorridos.ejecutar(sesion, nombre, monkeypatch)
@@ -81,3 +89,36 @@ def test_error_despues_de_dibujar_revierte_toda_la_orden_heredada(monkeypatch):
     assert sesion.history.depth == profundidad
     assert not sesion.history.can_redo
     assert estado(sesion) == antes
+
+
+@pytest.mark.parametrize('posicion', (1, 3))
+def test_unionesarq_no_deja_su_capa_si_falla_la_regeneracion(monkeypatch, posicion):
+    sesion = Sesion(SPEC)
+    eje = modulo('architectural_v10').create_wall((0, 0), (4, 0))
+    eje.do(sesion.document)
+    antes = estado(sesion)
+    profundidad = sesion.history.depth
+    contador = inyectar(monkeypatch, sesion, posicion)
+    SPEC.commands['UNIONESARQ'](sesion.ctx)
+    assert contador[0] >= posicion
+    assert sesion.history.depth == profundidad
+    assert estado(sesion) == antes
+
+
+def test_fallo_de_xdata_no_deja_fragmentos_ni_entidades_en_la_base(monkeypatch):
+    sesion = Sesion(SPEC)
+    fabrica = modulo('architectural_v10')
+    antes = estado(sesion)
+    manejadores = set(sesion.document.doc.entitydb)
+    profundidad = sesion.history.depth
+
+    def escribir_fragmento(espacio, entidad, _datos):
+        entidad.set_xdata(modulo('architectural').APPID, [(1000, '{"kind":')])
+        raise FalloInyectado('Fallo después del primer fragmento')
+
+    monkeypatch.setattr(fabrica, '_xdata', escribir_fragmento)
+    with pytest.raises(FalloInyectado):
+        sesion.muro()
+    assert sesion.history.depth == profundidad
+    assert estado(sesion) == antes
+    assert set(sesion.document.doc.entitydb) == manejadores

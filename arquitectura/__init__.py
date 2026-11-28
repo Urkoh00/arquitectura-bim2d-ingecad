@@ -1509,10 +1509,13 @@ def unionesarq(ctx,*args):
         from .compat import require_document
         from core.layers import NewLayerCommand
         doc = require_document(ctx)
+        from .transactions import SafeArchitecturalCommand
+        pasos = []
         if 'ARQ-MUROS' not in doc.doc.layers:
-            ctx.execute(NewLayerCommand('ARQ-MUROS', color=8))
+            pasos.append(NewLayerCommand('ARQ-MUROS', color=8))
         cmd = RegenerateContoursCommand()
-        ctx.execute(cmd)
+        pasos.append(cmd)
+        ctx.execute(SafeArchitecturalCommand('ARQ regenerar encuentros', pasos))
         copies, moved, groups = sync_report(cmd)
         if copies:
             ctx.echo(f'UNIONESARQ: {copies} copia(s) con identidad BIM nueva (el original conserva la suya).')
