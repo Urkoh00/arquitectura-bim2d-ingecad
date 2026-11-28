@@ -2,9 +2,11 @@
 # Resumen: la regeneración reconoce la misma estancia sin fronteras de redondeo.
 import pytest
 
+from tests import test_ingecad_integration as anfitrion
 from tests.escenarios_r27 import modulo
-from tests.test_ingecad_integration import plugin
 from tests.test_wall_tools import Session
+
+plugin = anfitrion.plugin
 
 
 @pytest.mark.parametrize(

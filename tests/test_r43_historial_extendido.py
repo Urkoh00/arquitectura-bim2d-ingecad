@@ -7,7 +7,7 @@ import pytest
 from tests import test_r30_cubiertas_cad as techos
 from tests import test_r34_estructura_fichas as fichas
 from tests import test_r37_ordenes as resistentes
-from tests.aceptacion_planos2d import cargar_perfil, comprobar_deshacer
+from tests.aceptacion_planos2d import cargar_perfil, comprobar_deshacer, estado
 from tests.escenarios_r27 import modulo
 
 plugin = techos.plugin
@@ -87,6 +87,33 @@ def test_dibujo_edicion_cuadro_y_retirada_un_solo_deshacer(
             herramienta.on_point((12, 5))
 
     comprobar_deshacer(sesion, ejecutar)
+
+
+@pytest.mark.parametrize("orden,accion", [
+    ("ESTRUCTURAVERIFICAR", "Verificar"),
+    ("ESTRUCTURAVERIFICAR", "Proponer perfiles"),
+    ("ESTRUCTURAVERIFICAR", "CSV"),
+    ("ESTRUCTURACUBIERTA", "CSV"),
+    ("PLUVIALCUBIERTA", "CSV"),
+])
+def test_consultas_y_csv_no_ocupan_deshacer(plugin, monkeypatch, tmp_path, orden, accion):
+    monkeypatch.setenv("ARQ_PERFIL", "bim")
+    sesion, techo = resistentes.preparado(plugin)
+    sesion.salida = sesion.out
+    if orden == "PLUVIALCUBIERTA":
+        herramienta = sesion.tool("-PLUVIALCUBIERTA")
+        herramienta.on_selection([techo])
+        fichas.responder(herramienta)
+    antes = estado(sesion)
+    profundidad = sesion.history.depth
+    ruta = tmp_path / "consulta.csv"
+    herramienta = sesion.tool("-" + orden)
+    herramienta.on_selection([techo])
+    fichas.responder(herramienta, {"action": accion, "path": str(ruta)})
+    assert estado(sesion) == antes
+    assert sesion.history.depth == profundidad
+    if accion == "CSV":
+        assert ruta.is_file()
 
 
 @pytest.mark.parametrize("guion", [False, True])

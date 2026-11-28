@@ -1355,3 +1355,12 @@ reduce la comparación al contrato. Comprueba generación, edición, cuadro y
 retirada de subestructura y pluviales, la configuración y asignación resistente,
 y la edición de cubierta con ambos derivados presentes. Se fuerza Modelo BIM;
 FORJADO y creación de CUBIERTAARQ conservan sus recorridos existentes de R40.
+
+`scripts/comprobar_paquete.py` valida el manifiesto de las copias generadas
+y carga el plugin y la extensión en procesos aislados, desde el ZIP extraído,
+con cada anfitrión separado. La CI construye el ZIP con `empaquetar.py`, fija
+las dos versiones objetivo y ejecuta explícitamente las dos cadenas IFC,
+rechazando omisiones. No instala importadores de formatos ajenos a la prueba.
+El paquete conserva `.coveragerc` y el flujo para poder repetir las pruebas.
+La configuración de cobertura se recupera de las fuentes entregadas antes
+de R43; el flujo CI se propone para revisión porque no venía en el ZIP .39.

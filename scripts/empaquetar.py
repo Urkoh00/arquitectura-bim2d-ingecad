@@ -45,7 +45,8 @@ with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z, tempfile.TemporaryDir
     # la guía del código, con la versión de este paquete, en docs/ y en la raíz
     z.writestr("docs/GUIA_DEL_CODIGO.md", guide_text())
     z.writestr(f"GUIA_DEL_CODIGO_v{version}.md", guide_text())
-    for f in ("LICENSE", "README.md", "CHANGELOG.md", "pytest.ini", "requirements-dev.txt"):
+    for f in ("LICENSE", "README.md", "CHANGELOG.md", "pytest.ini", "requirements-dev.txt",
+              ".coveragerc", ".github/workflows/pruebas.yml"):
         if (ROOT / f).is_file():
             z.write(ROOT / f, f)
     z.write(ROOT / "docs" / "MANUAL.md", "MANUAL.md")        # the user manual of this version

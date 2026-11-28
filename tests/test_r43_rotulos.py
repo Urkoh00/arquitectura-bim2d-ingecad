@@ -47,4 +47,3 @@ def test_alcance_comun_en_consola_ficha_cuadro_y_csv(plugin, qapp, tmp_path):
     verificaciones = [fila for fila in filas if fila["registro"] == "verificacion"]
     assert verificaciones
     assert all(fila["alcance"] == ALCANCE for fila in verificaciones)
-
