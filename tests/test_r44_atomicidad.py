@@ -11,7 +11,8 @@ CREADORES = (
     'VENTANAARQ', 'HUECOARQ', 'ARMARIOBIM', 'FORJADO', 'CUBIERTAARQ', 'RECINTO',
     'PARTICIONVIRTUAL', 'DEFENSA', 'LINEASAMURO', 'EJES', 'REJILLA',
     'PILARESENEJES', 'MEMORIACARP', 'SUPERFICIES', 'SECCIONARQ', 'ALZADOARQ',
-    'COTAMUROS', 'HUECOFORJADO',
+    'COTAMUROS', 'HUECOFORJADO', 'ESCALERA', 'PUERTA', 'VENTANA', 'ARMARIO',
+    'CAMARA', 'SUPERFICIE', 'BLOQUE', 'TRAMA', 'VERTPOLY', 'VERTICES', 'CURVAS3D',
 )
 
 
@@ -47,13 +48,36 @@ def test_creador_revierte_fallo_parcial(nombre, posicion, monkeypatch):
     sesion = recorridos.preparar(SPEC, nombre)
     antes = estado(sesion)
     profundidad = sesion.history.depth
-    contador = inyectar(monkeypatch, sesion, posicion)
+    objetivo = 1 if nombre in {'SUPERFICIE', 'CURVAS3D', 'CAMARA', 'TRAMA'} else posicion
+    contador = inyectar(monkeypatch, sesion, objetivo)
     try:
         recorridos.ejecutar(sesion, nombre, monkeypatch)
     except FalloInyectado:
         pass
-    assert contador[0] >= posicion, (nombre, contador, sesion.salida)
+    assert contador[0] >= objetivo, (nombre, contador, sesion.salida)
     assert sesion.history.depth in (profundidad, profundidad + 1)
     if sesion.history.depth == profundidad + 1:
         sesion.history.undo()
+    assert estado(sesion) == antes
+
+
+def test_error_despues_de_dibujar_revierte_toda_la_orden_heredada(monkeypatch):
+    import sys
+
+    monkeypatch.setenv('ARQ_PERFIL', 'planos')
+    sesion = recorridos.preparar(SPEC, 'ESCALERA')
+    paquete = sys.modules[SPEC.tools['ESCALERA'].__module__]
+    dibujar = paquete._add_line
+    antes = estado(sesion)
+    profundidad = sesion.history.depth
+
+    def fallar_despues(*argumentos, **opciones):
+        dibujar(*argumentos, **opciones)
+        raise FalloInyectado('Fallo después de registrar una pieza')
+
+    monkeypatch.setattr(paquete, '_add_line', fallar_despues)
+    with pytest.raises(FalloInyectado):
+        recorridos.ejecutar(sesion, 'ESCALERA', monkeypatch)
+    assert sesion.history.depth == profundidad
+    assert not sesion.history.can_redo
     assert estado(sesion) == antes

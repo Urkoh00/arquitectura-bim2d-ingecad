@@ -238,6 +238,20 @@ class _ContextoPregunta:
     def __getattr__(self, nombre):
         return getattr(self._ctx, nombre)
 
+    def execute(self, orden):
+        from .transactions import SafeArchitecturalCommand
+        try:
+            self._ctx.execute(SafeArchitecturalCommand(orden.name, [orden]))
+        except Exception:
+            self.revertir_fallo()
+            raise
+
+    def revertir_fallo(self):
+        if self._historial is not None:
+            # Una orden continua todavía no agrupada no debe dejar pasos sueltos
+            # ni permitir rehacer la mitad del objeto que no se pudo construir.
+            self._historial.undo_to(self._marca)
+
     def echo(self, texto):
         if str(texto).rstrip().endswith(":") and getattr(self._ctx, "prompt", None):
             self._ctx.prompt(str(texto))
@@ -267,7 +281,30 @@ class ArchitectureTool(Tool):
         self.ctx = _ContextoPregunta(contexto, self.name)
         self._arq_mode = "point"
         self._arq_keywords = set()
+        self._proteger_eventos()
         self.on_start()
+
+    def _proteger_eventos(self):
+        from functools import wraps
+
+        def proteger(accion):
+            @wraps(accion)
+            def evento(*argumentos, **opciones):
+                try:
+                    return accion(*argumentos, **opciones)
+                except Exception:
+                    self.ctx.revertir_fallo()
+                    raise
+            return evento
+
+        if getattr(self, '_eventos_protegidos', False):
+            return
+        for nombre in ('on_start', 'on_point', 'on_number', 'on_keyword',
+                       'on_option', 'on_enter', 'on_cancel', 'on_selection'):
+            accion = getattr(self, nombre, None)
+            if accion is not None:
+                setattr(self, nombre, proteger(accion))
+        self._eventos_protegidos = True
 
     def wants_raw_text(self):
         # Los nombres y las rutas del menú pueden contener espacios.
