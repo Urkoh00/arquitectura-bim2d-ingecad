@@ -1572,6 +1572,8 @@ def _spec_kwargs() -> dict:
     from .cubiertas_pluviales_tools import PluvialCubiertaTool, PluvialCubiertaTexto
     herramientas.update({tool.name: tool for tool in (PluvialCubiertaTool, PluvialCubiertaTexto)})
     comandos = {"SINCRONIZARARQ":sincronizar_arq,"NIVELES":niveles,"NIVELASIGNAR":asignar_nivel,"ACTUALIZAEJES":update,"EXPORTARBIM": exportar_bim, "DIAGNOSTICOARQ": diagnostico_arq, "ARQDIAG": arqdiag, "UNIONESARQ": unionesarq, "ARQVALIDAR": validar_arq, "ARQMIGRAR": migrar_arq, "PARAMETROSARQ": parametros_arq, "TIPOSMURO": tipos_muro, "USOSARQ": usos_arq, "BIBLIOTECAHE": biblioteca_he, "CATALOGOEC": catalogo_ec}
+    from .importar_plantagen import orden as importar_planta
+    comandos['ARQIMPORTAPLANTAGEN'] = importar_planta
     comandos['-ARQDIAG'] = arqdiag_texto
     from .linea_ordenes import crear_variantes
     herramientas.update(crear_variantes(herramientas, comandos))
@@ -1602,6 +1604,7 @@ def _spec_kwargs() -> dict:
             MenuItem("Usos del edificio (certificado energético, DB-HE, DB-SI)...", "USOSARQ", icon=glyph / "usos.svg"),
             MenuItem("Biblioteca térmica (importar el catálogo de la Herramienta Unificada)...", "BIBLIOTECAHE", icon=glyph / "bibliotecahe.svg"),
             MenuItem("Catálogo de elementos constructivos (importar IFC, tipos de muro)...", "CATALOGOEC", icon=glyph / "catalogoec.svg"),
+            MenuItem("Importar planta por contrato JSON...", "ARQIMPORTAPLANTAGEN"),
             MenuItem("Niveles y planta activa...", "NIVELES", icon=glyph / "niveles.svg"),
             MenuItem("Asignar selección a nivel...", "NIVELASIGNAR", icon=glyph / "nivelasignar.svg"),
             MenuItem("Forjado horizontal con huecos...", "FORJADO", icon=glyph / "forjado.svg"),

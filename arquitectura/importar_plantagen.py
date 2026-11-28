@@ -11,7 +11,7 @@ from .plantagen_elementos import (
     preparar_recintos,
     preparar_separaciones,
 )
-from .plantagen_lectura import SECCIONES, validar
+from .plantagen_lectura import SECCIONES, leer, validar
 from .plantagen_modelo import (
     ContextoImportacion,
     ExigirElementos,
@@ -23,7 +23,10 @@ from .transactions import SafeArchitecturalCommand, apply_architectural_change
 
 
 def importar_datos(ctx, datos):
-    lectura = validar(datos)
+    return _importar_lectura(ctx, validar(datos))
+
+
+def _importar_lectura(ctx, lectura):
     informe = Informe(avisos=list(lectura.avisos), omitidos=dict(lectura.omitidos))
     if not lectura.valido:
         return informe
@@ -59,3 +62,44 @@ def importar_datos(ctx, datos):
         return informe
     informe.aplicado = True
     return informe
+
+
+def importar_archivo(ctx, ruta):
+    ruta = str(ruta).strip()
+    if len(ruta) > 1 and ruta[0] == ruta[-1] and ruta[0] in ('"', "'"):
+        ruta = ruta[1:-1]
+    try:
+        informe = _importar_lectura(ctx, leer(ruta))
+    except Exception as error:  # noqa: BLE001 - la transacción ya ha revertido sus pasos.
+        informe = Informe(avisos=['No se pudo completar la importación: ' + str(error)])
+    estado = 'aplicada' if informe.aplicado else 'no aplicada'
+    ctx.echo('ARQIMPORTAPLANTAGEN: importación ' + estado + '.')
+    if informe.aplicado:
+        cantidades = informe.creados
+        ctx.echo(f"{cantidades['muros']} muros, {cantidades['huecos']} huecos, "
+                 f"{cantidades['recintos']} recintos y "
+                 f"{cantidades['separaciones_virtuales']} separaciones virtuales.")
+    for aviso in informe.avisos:
+        ctx.echo('Aviso: ' + aviso)
+    return informe
+
+
+def orden(ctx, *args):
+    from . import perfiles
+
+    if not perfiles.disponible('ARQIMPORTAPLANTAGEN'):
+        ctx.echo(perfiles.mensaje_no_disponible('ARQIMPORTAPLANTAGEN'))
+        return None
+    if args:
+        return importar_archivo(ctx, ' '.join(map(str, args)))
+    from .bim_dialogs import available
+    if not available(ctx):
+        ctx.echo('ARQIMPORTAPLANTAGEN: indique la ruta del JSON o use -ARQIMPORTAPLANTAGEN.')
+        return None
+    from PySide6.QtWidgets import QFileDialog
+
+    from .compat import dialog_parent
+
+    ruta, _filtro = QFileDialog.getOpenFileName(
+        dialog_parent(ctx), 'Importar planta', '', 'Contrato de planta (*.json)')
+    return importar_archivo(ctx, ruta) if ruta else None

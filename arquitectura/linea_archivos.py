@@ -8,7 +8,7 @@ from .compat import require_document
 from .linea_campos import Campo, ContextoLinea, PreguntasTexto
 from .linea_fichas import opcion, texto
 
-NOMBRES_ARCHIVOS = ("EXPORTARBIM", "SINCRONIZARARQ", "BIBLIOTECAHE", "AYUDAARQ")
+NOMBRES_ARCHIVOS = ("EXPORTARBIM", "SINCRONIZARARQ", "BIBLIOTECAHE", "AYUDAARQ", "ARQIMPORTAPLANTAGEN")
 
 
 class ArchivoTexto(PreguntasTexto, Tool):
@@ -36,6 +36,9 @@ class ArchivoTexto(PreguntasTexto, Tool):
                     Campo("continuar", "Exportar omitiendo los elementos con problemas", "logico")
                 )
             self.preguntar(campos, {"ruta": str(ruta), "continuar": False}, self._exportar)
+        elif self.orden_original == "ARQIMPORTAPLANTAGEN":
+            self.preguntar([texto("ruta", "Archivo JSON de planta")], {"ruta": ""},
+                           self._importar_planta)
         elif self.orden_original == "SINCRONIZARARQ":
             self.preguntar([texto("ruta", "Archivo .arqcambios")], {"ruta": ""}, self._leer_cambios)
         else:
@@ -59,6 +62,14 @@ class ArchivoTexto(PreguntasTexto, Tool):
                 {"accion": "estado", "ruta": "", "consulta": "", "posicion": ""},
                 self._biblioteca,
             )
+
+    def _importar_planta(self, valores):
+        from .importar_plantagen import importar_archivo
+
+        if not valores['ruta'].strip():
+            raise ValueError('Indique la ruta del JSON')
+        importar_archivo(self.ctx, valores['ruta'])
+        self.ctx.finish()
 
     def _exportar(self, valores):
         from .bim_export import exportar_bim
