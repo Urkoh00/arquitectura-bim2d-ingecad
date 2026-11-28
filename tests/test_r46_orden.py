@@ -90,6 +90,27 @@ def test_formulario_muestra_tipos_y_actualiza_preview_desde_la_definicion(qt):
     dialogo.reject()
 
 
+def test_preview_se_encaja_al_cambiar_el_tamano_de_la_ficha(qt):
+    from PySide6.QtTest import QTest
+
+    sesion = Sesion(SPEC)
+    dialogo, leer = modulo('muebles_ficha').formulario(
+        sesion.ctx, modulo('muebles_catalogo').definicion('coche'))
+    dialogo.show()
+    QTest.qWait(20)
+    vista = dialogo._arq['vista']
+    limite = dialogo._arq['escena'].itemsBoundingRect()
+    for ancho, alto in ((650, 600), (1000, 850)):
+        dialogo.resize(ancho, alto)
+        QTest.qWait(20)
+        representado = vista.mapFromScene(limite).boundingRect()
+        disponible = vista.viewport().rect()
+        proporcion = max(representado.width() / disponible.width(),
+                         representado.height() / disponible.height())
+        assert 0.7 < proporcion < 1, (representado, disponible)
+    dialogo.close()
+
+
 @pytest.mark.parametrize('respuesta', ('ancho -1', 'fondo nan', 'giro inf', 'tipo desconocido'))
 def test_entrada_invalida_no_inserta_ni_pierde_la_seleccion(respuesta):
     sesion = Sesion(SPEC)

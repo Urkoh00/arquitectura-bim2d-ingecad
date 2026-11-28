@@ -37,8 +37,18 @@ def formulario(ctx, valores):
         control.setKeyboardTracking(False)
         controles[clave] = control
         formulario.addRow(etiqueta, control)
+    class VistaSimbolo(QGraphicsView):
+        def resizeEvent(self, evento):
+            super().resizeEvent(evento)
+            # La ficha cambia de tamaño después de construir el layout. El
+            # encuadre se repite entonces para no recortar el símbolo al abrir.
+            if not self.sceneRect().isEmpty():
+                self.fitInView(self.sceneRect(), Qt.KeepAspectRatio)
+
     escena = QGraphicsScene(dialogo)
-    vista = QGraphicsView(escena)
+    vista = VistaSimbolo(escena)
+    vista.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+    vista.setVerticalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
     vista.setMinimumSize(400, 260)
     vista.setBackgroundBrush(Qt.white)
     layout.addWidget(vista)
@@ -52,6 +62,7 @@ def formulario(ctx, valores):
         escena.clear()
         pluma = QPen(Qt.black)
         pluma.setCosmetic(True)
+        pluma.setWidth(0)
         for trazo in muebles_catalogo.simbolo(leer()):
             camino = QPainterPath()
             camino.moveTo(trazo['points'][0][0], -trazo['points'][0][1])
