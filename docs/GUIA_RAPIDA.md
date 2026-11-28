@@ -31,8 +31,9 @@ Una **vivienda unifamiliar con garaje adosado**:
 - **Salón-comedor y cocina** en un espacio único, con **separación virtual** entre
   la cocina y el salón (sin tabique real, pero contando como recintos distintos).
 - **Dos dormitorios**, **baño** y **aseo**, con un **distribuidor**.
-- **Garaje** adosado, con **puerta de paso** a la vivienda (podría quedar solo
-  adosado, sin paso).
+- **Garaje** adosado. En este ejemplo se resuelve **solo adosado**, con acceso
+  propio (puerta de vehículo y peatonal); opcionalmente podría comunicarse con la
+  vivienda mediante una puerta de paso.
 - Cubierta, acotación, amueblado, cuadro de superficies, fachadas, secciones y
   memoria de carpintería.
 
