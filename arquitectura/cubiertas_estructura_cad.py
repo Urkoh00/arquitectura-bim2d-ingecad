@@ -236,6 +236,7 @@ def escribir_csv(modelo, ruta, apoyos=None):
         "flecha",
         "flecha_limite",
         "motivo",
+        "alcance",
     )
     with open(ruta, "w", encoding="utf-8-sig", newline="") as fichero:
         escritor = csv.DictWriter(fichero, fieldnames=columnas, delimiter=";")
@@ -246,7 +247,8 @@ def escribir_csv(modelo, ruta, apoyos=None):
         if modelo["structure"].get("verification"):
             from .estructura_modelo import verificar
 
-            for grupo in verificar(modelo, apoyos)["grupos"]:
+            resultado = verificar(modelo, apoyos)
+            for grupo in resultado["grupos"]:
                 fila = {k: grupo[k] for k in columnas if k in grupo}
                 fila.update(
                     registro="verificacion",
@@ -254,6 +256,7 @@ def escribir_csv(modelo, ruta, apoyos=None):
                     longitud=0.0,
                     volumen=0.0,
                     masa=0.0,
+                    alcance=resultado["alcance"],
                 )
                 escritor.writerow(fila)
         for papel, longitud in sorted(C.medir(modelo)["longitudes"].items()):

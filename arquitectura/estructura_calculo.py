@@ -5,7 +5,8 @@ import math
 from . import estructura_catalogo as catalogo
 
 ALCANCE = (
-    "Flexión simple y flecha instantánea; no es una verificación completa del DB-SE"
+    "comprobación previa (flexión y flecha); no es verificación DB-SE completa "
+    "(sin cortante, pandeo ni vuelco lateral)"
 )
 
 

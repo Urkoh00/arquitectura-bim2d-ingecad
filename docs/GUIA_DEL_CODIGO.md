@@ -1337,3 +1337,10 @@ patio, limahoya cerrada, persistencia, perfiles y operaciones nativas. La cadena
 IGZ/IFC verifica conservación de datos en IGZ y registra la omisión de propiedades
 de proxies del escritor actual; no se identifica validación EXPRESS con
 conservación de información. El caso se entrega para Claude, sin comunicaciones.
+
+### R43: cierre de producto
+
+El alcance de la comprobación previa procede de `estructura_calculo.ALCANCE`.
+La consola, la ficha, el cuadro derivado y las filas de comprobación del CSV
+usan ese mismo texto: los estados por grupo no certifican el DB-SE completo.
+No se amplía el cálculo resistente ni se alteran sus resultados.

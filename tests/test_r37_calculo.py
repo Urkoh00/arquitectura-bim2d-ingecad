@@ -18,7 +18,7 @@ def test_par_c24_con_resultados_conocidos_en_si_y_limite_l300():
     assert resultado["flecha_limite"] == 10
     assert resultado["fd"] == 14.77
     assert resultado["estado"] == "OK"
-    assert "no es una verificación completa" in resultado["alcance"]
+    assert "no es verificación DB-SE completa" in resultado["alcance"]
 
 
 def test_flecha_puede_no_cumplir_aunque_la_flexion_cumpla():
