@@ -79,6 +79,12 @@ class CrearMueble(AddEntityCommand):
         self.datos = muebles_catalogo.validar(datos)
         self.datos.update(kind=KIND, schema=1, id=uuid.uuid4().hex,
                           position=posicion(punto), mirrored=False)
+        # ESCALA cambia el tamaño de lo dibujado, no añade componentes. Guardar
+        # esta decisión permite reconstruir exactamente la misma pieza después.
+        if self.datos['furniture_type'] == 'mesa_comedor':
+            self.datos['chairs'] = muebles_catalogo.sillas_mesa(self.datos)
+        if self.datos['furniture_type'] == 'encimera_recta':
+            self.datos['modules'] = muebles_catalogo.modulos_encimera(self.datos)
         self.nombre_bloque = 'ARQ_MOB_' + self.datos['id']
         self.bloque_creado = False
         super().__init__('ARQ insertar mobiliario', self._crear_referencia, layer=CAPA)

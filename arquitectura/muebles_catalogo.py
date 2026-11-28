@@ -74,12 +74,24 @@ def validar(datos):
         if clave in ('width', 'depth', 'height') and numero <= TOLERANCIA:
             raise ValueError('Ancho, fondo y alto deben ser mayores que la tolerancia')
         salida[clave] = numero
+    for clave, minimo, maximo in (('chairs', 4, 26), ('modules', 1, 24)):
+        if clave in salida:
+            cantidad = salida[clave]
+            if type(cantidad) is not int or not minimo <= cantidad <= maximo:
+                raise ValueError('Número de componentes no válido: ' + clave)
+    if 'chairs' in salida and salida['chairs'] % 2:
+        raise ValueError('Las sillas laterales se distribuyen por parejas')
     return salida
 
 
 def sillas_mesa(datos):
     """Dos cabeceras y parejas laterales; el largo incluye el espacio de las sillas."""
-    return 2 + 2 * max(1, min(12, math.floor((datos['width'] - 0.7) / 0.55)))
+    return datos.get('chairs', 2 + 2 * max(1, min(12, math.floor((datos['width'] - 0.7) / 0.55))))
+
+
+def modulos_encimera(datos):
+    """La cantidad elegida al insertar se conserva al escalar con una orden CAD."""
+    return datos.get('modules', max(1, min(24, math.ceil(datos['width'] / 0.6))))
 
 
 def simbolo(datos):
@@ -141,7 +153,7 @@ def simbolo(datos):
     elif tipo == 'encimera_recta':
         caja(0, 0, 1, 1)
         linea([(0.01, 0.05), (0.99, 0.05)])
-        modulos = max(1, min(24, math.ceil(datos['width'] / 0.6)))
+        modulos = modulos_encimera(datos)
         for i in range(1, modulos):
             linea([(i / modulos, 0.05), (i / modulos, 0.98)])
         linea([(0.01, 0.95), (0.99, 0.95)])

@@ -106,18 +106,22 @@ def test_borrar_y_deshacer_no_destruye_definicion_de_bloque(reactores):
         assert not muebles(sesion)
 
 
-def test_datos_y_trazos_nativos_tienen_la_misma_huella_tras_transformar(reactores):
+@pytest.mark.parametrize('tipo', ('encimera_l', 'encimera_recta', 'mesa_comedor'))
+def test_datos_y_trazos_nativos_tienen_la_misma_huella_tras_transformar(reactores, tipo):
     from core import actions
 
     sesion = Sesion(SPEC)
-    entidad = insertar(sesion, 'encimera_l', rotation=17).entity
+    entidad = insertar(sesion, tipo, rotation=17).entity
     sesion.history.execute(actions.scale_entities([entidad], (0, 0), 1.3))
     sesion.history.execute(actions.rotate_entities([entidad], (0, 0), 51))
     datos = sesion.datos(entidad)
-    esperados = modulo('muebles').puntos_planta(datos, modulo('muebles_catalogo').simbolo(datos)[0]['points'])
-    reales = [tuple(p[:2]) for p in next(entidad.virtual_entities()).get_points('xy')]
+    esperados = [modulo('muebles').puntos_planta(datos, trazo['points'])
+                 for trazo in modulo('muebles_catalogo').simbolo(datos)]
+    reales = [[tuple(p[:2]) for p in e.get_points('xy')] for e in entidad.virtual_entities()]
     assert len(esperados) == len(reales)
-    assert all(math.dist(a, b) < 1e-8 for a, b in zip(esperados, reales))
+    for trazo_esperado, trazo_real in zip(esperados, reales):
+        assert len(trazo_esperado) == len(trazo_real)
+        assert all(math.dist(a, b) < 1e-8 for a, b in zip(trazo_esperado, trazo_real))
 
 
 def test_cambio_de_cota_actualiza_referencia_y_protege_nivel_usado(reactores):
