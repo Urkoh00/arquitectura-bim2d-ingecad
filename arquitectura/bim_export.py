@@ -90,15 +90,12 @@ def exportar_bim(ctx, *args):
     ctx.echo(f'EXPORTARBIM: {dest.name} — {walls} muros, {cols} pilares{rec}, '
              f'volumen construido {vol:.3f} m³. Ábralo en IngeTrazo (extensión arquitectura_bim).')
     ctx.echo(
-        'El IFC de IngeTrazo 0.6.3.2 no es la medición defendible: escribe una sola '
-        'planta, mide la barra inclinada desde su caja y la red de pluviales pierde '
-        'tipo/material/Pset. La medición es la del propio plugin: el cuadro de '
-        'SUPERFICIES y los CSV de cubierta, estructura y pluviales.'
+        'El IFC de IngeTrazo 0.6.3.3 no es la medición defendible: escribe una sola '
+        'planta, mide la barra inclinada desde su caja (una lima de 4,5 m sale como '
+        '~3,10 m) y la red de pluviales pierde tipo/material/Pset. La medición es la '
+        'del propio plugin: el cuadro de SUPERFICIES y los CSV de cubierta, estructura '
+        'y pluviales.'
     )
-    if spaces:
-        ctx.echo('  Nota: el exportador IFC actual de IngeTrazo coloca los recintos (IfcSpace) dentro de '
-                 'la planta en lugar de agregarlos a ella; IfcOpenShell lo marca como error de reglas '
-                 'IFC4. La corrección está preparada para proponerla a su desarrollador.')
     shown = {p['text'] for p in problems}
     for issue in data['issues']:
         if issue not in shown:

@@ -16,7 +16,7 @@ def test_resumen_exportar_distingue_csv_e_ifc(plugin, tmp_path):
     modulo(plugin, "bim_export").exportar_bim(contexto, str(ruta))
     assert ruta.is_file()
     texto = "\n".join(sesion.out)
-    assert "IFC de IngeTrazo 0.6.3.2 no es la medición defendible" in texto
+    assert "IFC de IngeTrazo 0.6.3.3 no es la medición defendible" in texto
     assert "una sola planta" in texto
     assert "caja" in texto
     assert "tipo/material/Pset" in texto
