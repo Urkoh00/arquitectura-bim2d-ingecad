@@ -191,7 +191,7 @@ class MuroCurvoTool(Tool):
     def _make_circle(self, p):
         """A round wall: two half circles meeting end to end (each one is an
         ordinary curved wall, so every tool works on them)."""
-        from core.commands import CompositeCommand
+        from .transactions import SafeArchitecturalCommand as CompositeCommand
         from .architectural_v10 import create_wall
         from .transactions import apply_architectural_change
         c = self.centre
@@ -332,7 +332,8 @@ class CurvaMuroTool(Tool):
         return True
 
     def _apply(self, bulge):
-        from core.commands import CompositeCommand, DeferredCommand
+        from core.commands import DeferredCommand
+        from .transactions import SafeArchitecturalCommand as CompositeCommand
         from .architectural_v10 import (EditArchitecturalCommand, _find_openings, axis_points,
                                         check_curve, edit_opening)
         from .transactions import apply_architectural_change

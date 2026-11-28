@@ -816,7 +816,8 @@ class LineasAMuroTool(Tool):
                 self.ctx.echo(warning)
             return
         from core.actions import EraseCommand
-        from core.commands import CompositeCommand, DeferredCommand
+        from core.commands import DeferredCommand
+        from .transactions import SafeArchitecturalCommand as CompositeCommand
 
         from .architectural_v10 import create_opening, create_wall
         from .compat import require_document

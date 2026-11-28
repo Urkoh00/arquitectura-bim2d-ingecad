@@ -41,6 +41,8 @@ class SafeArchitecturalCommand(CompositeCommand):
         locked=locked_snapshot(document)
         managed=bool(_levels(document.doc).get('layer_managed'))
         existing={m.get('id')for e in document.doc.modelspace() if(m:=metadata(e)or{}).get('kind')in('wall','column','space','opening','slab','roof')} if managed else set()
+        from .respaldo_creacion import RespaldoCreacion
+        respaldo = RespaldoCreacion(document)
         applied = []
         try:
             for command in self.commands:
@@ -63,6 +65,10 @@ class SafeArchitecturalCommand(CompositeCommand):
                     command.undo(document)
                 except Exception as exc:
                     failures.append(f'{getattr(command,"name",type(command).__name__)}: {exc}')
+            try:
+                respaldo.restaurar()
+            except Exception as error:
+                failures.append(str(error))
             if failures:
                 raise RuntimeError('Fallo al restaurar operación arquitectónica: '
                                    + '; '.join(failures)) from original

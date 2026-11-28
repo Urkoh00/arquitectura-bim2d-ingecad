@@ -23,7 +23,8 @@ from __future__ import annotations
 import copy
 import math
 
-from core.commands import CompositeCommand, DeferredCommand
+from core.commands import DeferredCommand
+from .transactions import SafeArchitecturalCommand as CompositeCommand
 from tools.base import Tool
 
 from .architectural import metadata

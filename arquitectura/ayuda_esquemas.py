@@ -197,7 +197,7 @@ class _Ejemplo:
                 self.descripcion([((0, 0), 'Inicio del reparto'), ((4, 0), 'Final del reparto')],
                                  ['Partes: 3', 'Longitud: 2,00 m'], 'Tres luces iguales')
         elif nombre in ('ESTIRAMURO', 'PIVOTAMURO', 'CURVAMURO'):
-            from core.commands import CompositeCommand
+            from .transactions import SafeArchitecturalCommand as CompositeCommand
             from .geom import drafting
             from .wall_tools import reshape_wall
 

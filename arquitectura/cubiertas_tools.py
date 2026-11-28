@@ -88,7 +88,7 @@ class CubiertaTool(Tool):
 
     def _aplicar(self, modelo):
         from core.actions import EraseCommand
-        from core.commands import CompositeCommand
+        from .transactions import SafeArchitecturalCommand as CompositeCommand
 
         from .transactions import apply_architectural_change
 

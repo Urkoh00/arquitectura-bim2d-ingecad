@@ -1364,3 +1364,13 @@ rechazando omisiones. No instala importadores de formatos ajenos a la prueba.
 El paquete conserva `.coveragerc` y el flujo para poder repetir las pruebas.
 La configuración de cobertura se recupera de las fuentes entregadas antes
 de R43; el flujo CI se propone para revisión porque no venía en el ZIP .39.
+
+### R44 — creación y recursos transitorios
+
+`respaldo_creacion.py` conserva, solo mientras se ejecuta una orden, la pertenencia
+al espacio modelo, capas, grupos y recursos existentes. Si una fábrica falla
+antes de devolver su entidad, limpia también lo que no alcanzó a registrar en
+su diario. No sustituye los diarios de edición ni guarda otro modelo.
+Las secuencias de creación usan `SafeArchitecturalCommand`, también en las
+fábricas diferidas, para deshacer los miembros ya aplicados antes de limpiar
+los recursos. Solo se emplean operaciones públicas del documento y del historial.
