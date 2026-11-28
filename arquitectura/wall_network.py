@@ -12,6 +12,7 @@ geom.junctions were removed; nothing used them.)
 """
 from __future__ import annotations
 from core.commands import Command
+from .geom.soldadura import TOLERANCIA
 
 class RegenerateContoursCommand(Command):
     """UNIONESARQ: one undoable step that
@@ -144,7 +145,7 @@ class RegenerateContoursCommand(Command):
         limits=SE.boundaries(document.doc)
         from . import cabinets as C
         cabinet_items=C.placed(document.doc)
-        seen={}
+        vistos = []
         for e in self._current(document.doc.modelspace(),'space'):
             m=metadata(e)
             label=m.get('name') or 'Recinto'
@@ -154,10 +155,14 @@ class RegenerateContoursCommand(Command):
                                    if why=='muro' else 'no está cerrado (falta un muro o una separación)')
                                    +'; se conserva su contorno anterior')
                 continue
-            key=(round(float(m.get('base',0)),7),tuple(P_key(q) for q in room['outer']))
-            if key in seen:
-                self.issues.append(f'Recintos {seen[key]} y {label} ocupan la misma estancia')
-            seen.setdefault(key,label)
+            cota = float(m.get('base', 0))
+            anterior = next((nombre for base, contorno, nombre in vistos
+                             if abs(base - cota) <= TOLERANCIA
+                             and contornos_coinciden(contorno, room['outer'])), None)
+            if anterior is not None:
+                self.issues.append(f'Recintos {anterior} y {label} ocupan la misma estancia')
+            else:
+                vistos.append((cota, room['outer'], label))
             from . import superficies as SU
             room_u=SE.outline(m,self.useful,e)[0] if getattr(self,'useful',None) is not None else None
             envelope=SE.resolve(m,room,limits)
@@ -676,8 +681,25 @@ class RegenerateContoursCommand(Command):
         if self.cubiertas is not None:
             self.cubiertas.undo(document)
 
-def P_key(q, nd=7):
-    return (round(float(q[0]), nd), round(float(q[1]), nd))
+def contornos_coinciden(primero, segundo, tolerancia=TOLERANCIA):
+    """Compara representantes directamente para no encadenar cercanías.
+
+    La tolerancia por coordenada es la de Soldador. El origen del recorrido
+    y su sentido no cambian la identidad de un contorno cerrado.
+    """
+    if len(primero) != len(segundo) or not primero:
+        return False
+    cantidad = len(primero)
+    for inicio in range(cantidad):
+        for sentido in (1, -1):
+            if all(
+                all(abs(float(punto[eje]) - float(
+                    segundo[(inicio + sentido * indice) % cantidad][eje]
+                )) <= tolerancia for eje in (0, 1))
+                for indice, punto in enumerate(primero)
+            ):
+                return True
+    return False
 
 
 def _MIDDLE_CENTER():

@@ -1344,3 +1344,8 @@ El alcance de la comprobación previa procede de `estructura_calculo.ALCANCE`.
 La consola, la ficha, el cuadro derivado y las filas de comprobación del CSV
 usan ese mismo texto: los estados por grupo no certifican el DB-SE completo.
 No se amplía el cálculo resistente ni se alteran sus resultados.
+
+El aviso de recintos duplicados compara contornos y cotas directamente con
+`geom.soldadura.TOLERANCIA`, por coordenada. No redondea claves ni encadena
+coincidencias entre representantes. Admite cambiar el primer vértice y el
+sentido del recorrido; no altera el contorno ni el motor de encuentros.
