@@ -1404,3 +1404,14 @@ un prefijo parecido en un elemento manual no autoriza a borrarlo.
 `SafeArchitecturalCommand` y `apply_architectural_change`. Se conservan los
 niveles existentes y su activo; las cotas del contrato son las cotas reales de
 los elementos. No se convierte el dibujo de unidades ni se desplaza otro nivel.
+
+`plantagen_elementos.py` prepara separaciones virtuales, huecos y recintos con
+`particiones_virtuales.create`, `create_opening`, `space_at` y `create_space`.
+La geometría por bandas se calcula una vez para preparar los recintos; las caras
+finales se regeneran por el flujo arquitectónico normal. Las superficies del
+JSON son informativas: las áreas y los volúmenes proceden del recinto calculado.
+
+El booleano `cara_exterior` del contrato no identifica izquierda/derecha. Se
+conserva como `exterior_origen`; el lado de la envolvente se resuelve por geometría.
+La convención propuesta para `mano` y `sentido_apertura` está documentada en
+`docs/IMPORTAR_PLANTAGEN.md`; debe contrastarse con el productor del contrato.

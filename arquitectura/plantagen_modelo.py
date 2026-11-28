@@ -125,7 +125,7 @@ class ContextoImportacion:
         existentes = {nivel['name'].casefold(): nivel for nivel in catalogo['levels']}
         cabecera = self.datos.cabecera
         cotas = {cabecera['nivel_por_defecto']: cabecera['cota_nivel_m']}
-        for registro in [*self.datos.recintos, *self.datos.muros]:
+        for registro in [*self.datos.recintos, *self.datos.muros, *self.datos.separaciones_virtuales]:
             cotas.setdefault(registro['nivel'], registro.get('cota', registro.get('cota_base', 0)))
         niveles = {}
         for nombre, cota in cotas.items():
