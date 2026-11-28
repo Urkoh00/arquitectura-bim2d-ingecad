@@ -43,6 +43,7 @@ RESPUESTAS = {
     "ARMARIO": ["70,20", "72,21"],
     "ARMARIOBIM": ["6,0.15", ""],
     "BLOQUE": ["1", "70,20"],
+    "-BLOQUE": ["1", "70,20"],
     "BORRATRAMO": ["8,0.15", ""],
     "CAMARA": ["70,20", "75,20", ""],
     "CAPASARQ": [],

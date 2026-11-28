@@ -840,43 +840,7 @@ class ElementosTool(ArchitectureTool):
         self.ctx.finish()
 
 
-class BloqueTool(ArchitectureTool):
-    name = "BLOQUE"
-
-    ITEMS = {
-        "1": "Sofá",
-        "2": "Mesa",
-        "3": "Silla",
-        "4": "Cama",
-        "5": "Lavabo",
-        "6": "WC",
-    }
-
-    def on_start(self):
-        self.ctx.echo("BLOQUE — elija tipo:")
-        for k, name in self.ITEMS.items():
-            self.ctx.echo(f"  {k} = {name}")
-        self.request_keyword()
-
-    def on_keyword(self, key: str):
-        if key in self.ITEMS:
-            self.item = self.ITEMS[key]
-            self.ctx.echo(f"{self.item}. Indique punto de inserción:")
-            self.request_point()
-            return
-        self.ctx.echo("Opción no válida.")
-        self.ctx.finish()
-
-    def on_point(self, pt):
-        # Símbolo genérico de bloque
-        if not getattr(self, "item", None):
-            # Un clic también llega durante el menú; todavía no hay un tipo elegido.
-            self.prompt("BLOQUE: elija primero un tipo (1–6):")
-            return
-        _add_rect(self.ctx, (pt[0] - 0.4, pt[1] - 0.3), (pt[0] + 0.4, pt[1] + 0.3), "ARQ-MOBILIARIO")
-        _add_text(self.ctx, pt, self.item[:4], 0.15, "ARQ-MOBILIARIO")
-        self.ctx.echo(f"Bloque «{self.item}» insertado.")
-        self.ctx.finish()
+from .muebles_tools import BloqueTool, BloqueTextoTool
 
 
 from .memoria_tools import MemoriaCarpTool, MemoriaCarpTexto
@@ -1451,7 +1415,7 @@ class AyudaArqTool(ArchitectureTool):
 TOOL_CLASSES = (
     CapasArqTool, CapasAutoTool, MuroTool, PilarTool, PuertaTool,
     VentanaTool, ArmarioTool, SuperficieTool, CamaraTool, EscaleraTool,
-    ElementosTool, BloqueTool, MemoriaCarpTool, MemoriaCarpTexto, SeccionArqTool, AlzadoArqTool, SelAtribTool, TramaTool,
+    ElementosTool, BloqueTool, BloqueTextoTool, MemoriaCarpTool, MemoriaCarpTexto, SeccionArqTool, AlzadoArqTool, SelAtribTool, TramaTool,
     HiperVinculoTool, UrlTool, Curvas3DTool, VertPolyTool, VerticesTool,
     ListaTextosTool, AyudaArqTool,
 )
@@ -1667,7 +1631,7 @@ def _spec_kwargs() -> dict:
                 MenuItem("Cámara / Eje de muro", "CAMARA", icon=glyph / "heredado.svg"),
                 MenuItem("Escalera", "ESCALERA", icon=glyph / "heredado.svg"),
                 MenuItem("Superficie / Área", "SUPERFICIE", icon=glyph / "heredado.svg"),
-                MenuItem("Bloque mobiliario", "BLOQUE", icon=glyph / "heredado.svg"),
+                MenuItem("Biblioteca de amueblado 2D", "BLOQUE", icon=glyph / "mobiliario.svg"),
                 MenuItem("Trama / Hatch", "TRAMA", icon=glyph / "heredado.svg"),
                 MenuItem("Vértices y coordenadas", "VERTPOLY", icon=glyph / "heredado.svg"),
                 MenuItem("Listado de textos", "LISTATEXTOS", icon=glyph / "heredado.svg"),

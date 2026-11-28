@@ -62,7 +62,9 @@ def test_creador_revierte_fallo_parcial(nombre, posicion, monkeypatch):
     sesion = recorridos.preparar(SPEC, nombre)
     antes = estado(sesion)
     profundidad = sesion.history.depth
-    objetivo = 1 if nombre.lstrip('-') in {'SUPERFICIE', 'CURVAS3D', 'CAMARA', 'TRAMA', 'LISTATEXTOS'} else posicion
+    # BLOQUE añade un solo INSERT al espacio modelo; los fallos dentro de su
+    # definición se inyectan aparte en test_r46_modelo, también tras el tercer trazo.
+    objetivo = 1 if nombre.lstrip('-') in {'SUPERFICIE', 'CURVAS3D', 'CAMARA', 'TRAMA', 'LISTATEXTOS', 'BLOQUE'} else posicion
     contador = inyectar(monkeypatch, sesion, objetivo)
     try:
         recorridos.ejecutar(sesion, nombre, monkeypatch)

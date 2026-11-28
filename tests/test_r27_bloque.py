@@ -13,4 +13,7 @@ def test_bloque_punto_sin_tipo_no_modifica_el_dibujo(plugin):
     assert any('tipo' in texto.lower() for texto in sesion.out[-2:])
     herramienta.on_option('1')
     herramienta.on_point((2., 3.))
-    assert len(sesion.document.doc.modelspace()) == 5
+    # Una pieza completa es ahora un bloque nativo; sus trazos viven en su definición.
+    entidades = list(sesion.document.doc.modelspace())
+    assert len(entidades) == 1 and entidades[0].dxftype() == 'INSERT'
+    assert len(sesion.document.doc.blocks[entidades[0].dxf.name]) > 5

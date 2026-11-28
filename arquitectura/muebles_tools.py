@@ -1,0 +1,164 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Resumen: BLOQUE y su variante textual comparten catálogo, validación y creación nativa.
+from tools.base import Tool
+
+from . import muebles, muebles_catalogo
+from .compat import require_document
+from .linea_campos import numero
+
+
+# Se conservan los seis primeros números para los recorridos de órdenes vigentes.
+ORDEN_TIPOS = ('sofa_2', 'mesa_comedor', 'silla', 'cama_doble', 'lavabo', 'inodoro')
+ORDEN_TIPOS += tuple(tipo for tipo in muebles_catalogo.tipos() if tipo not in ORDEN_TIPOS)
+CAMPOS = {'ancho': 'width', 'fondo': 'depth', 'giro': 'rotation', 'cota': 'base'}
+
+
+class BloqueTool(Tool):
+    name = 'BLOQUE'
+    solo_texto = False
+
+    def start(self):
+        from .levels import load
+        from .bim_dialogs import available
+
+        self.name = type(self).name
+        self.valores = muebles_catalogo.definicion('sofa_2')
+        catalogo = load(require_document(self.ctx))
+        nivel = next(n for n in catalogo['levels'] if n['id'] == catalogo['active'])
+        self.valores['base'] = nivel['elevation']
+        self.elegido = False
+        self.terminada = False
+        self.pendiente = None
+        if not self.solo_texto and available(self.ctx):
+            self._ficha()
+        else:
+            self._catalogo()
+
+    def _catalogo(self):
+        self.ctx.echo('BLOQUE — biblioteca paramétrica de amueblado 2D:')
+        for indice, tipo in enumerate(ORDEN_TIPOS, 1):
+            self.ctx.echo(f"  {indice} = {muebles_catalogo.definicion(tipo)['name']} ({tipo})")
+        self._pregunta()
+
+    def _pregunta(self):
+        if self.elegido:
+            datos = self.valores
+            self.prompt(f"{datos['name']}: punto base [{datos['width']:g} × {datos['depth']:g} m; "
+                        f"giro {datos['rotation']:g}°] o [Tipo/Ancho/Fondo/Giro/Cota/Ficha/Fin]:")
+        else:
+            self.prompt('BLOQUE: elija tipo (número o identificador) o [Tipo/Ficha/Fin]:')
+
+    def _ficha(self):
+        if self.solo_texto:
+            self._catalogo()
+            return
+        from .muebles_ficha import formulario
+
+        dialogo, leer = formulario(self.ctx, self.valores)
+        if not dialogo.exec():
+            if not self.elegido:
+                self.on_cancel()
+            else:
+                self._pregunta()
+            return
+        self.valores = muebles_catalogo.validar(leer())
+        self.elegido = True
+        self._pregunta()
+
+    def _elegir(self, entrada):
+        texto = entrada.strip().casefold()
+        if texto.isdigit() and 1 <= int(texto) <= len(ORDEN_TIPOS):
+            tipo = ORDEN_TIPOS[int(texto) - 1]
+        else:
+            tipo = next((tipo for tipo in ORDEN_TIPOS if texto in (
+                tipo, muebles_catalogo.definicion(tipo)['name'].casefold())), None)
+        if tipo is None:
+            raise ValueError('Elija un tipo del catálogo')
+        conservar = {clave: self.valores[clave] for clave in ('rotation', 'base')}
+        self.valores = {**muebles_catalogo.definicion(tipo), **conservar}
+        self.elegido = True
+
+    def _respuesta(self, campo, texto):
+        if campo == 'tipo':
+            self._elegir(texto)
+        else:
+            clave = CAMPOS[campo]
+            valor = numero(texto, unidades=clave != 'rotation', angular=clave == 'rotation')
+            self.valores = muebles_catalogo.validar({**self.valores, clave: valor})
+
+    def on_option(self, texto):
+        if self.terminada:
+            return False
+        entrada = str(texto).strip()
+        partes = entrada.split(maxsplit=1)
+        if not partes:
+            self.on_enter()
+            return True
+        opcion = partes[0].casefold()
+        try:
+            if self.pendiente:
+                self._respuesta(self.pendiente, entrada)
+                self.pendiente = None
+            elif opcion in ('fin', 'cancelar'):
+                self.on_cancel()
+                return True
+            elif opcion == 'ficha':
+                self._ficha()
+                return True
+            elif opcion in ('tipo', *CAMPOS):
+                if len(partes) == 1:
+                    self.pendiente = opcion
+                    self.prompt('BLOQUE: indique ' + opcion + ':')
+                    return True
+                self._respuesta(opcion, partes[1])
+            elif not self.elegido or entrada in ORDEN_TIPOS or entrada.isdigit():
+                self._elegir(entrada)
+            else:
+                return False
+        except ValueError as error:
+            self.ctx.echo(str(error))
+        self._pregunta()
+        return True
+
+    def on_point(self, punto):
+        if self.terminada:
+            return
+        if not self.elegido or self.pendiente:
+            self._pregunta()
+            return
+        try:
+            muebles.insertar(self.ctx, punto, self.valores)
+        except ValueError as error:
+            self.ctx.echo(str(error))
+            self._pregunta()
+            return
+        self.ctx.echo(self.valores['name'] + ' insertado.')
+        self.terminada = True
+        self.ctx.finish()
+
+    def wants_raw_text(self):
+        return self.pendiente == 'tipo'
+
+    def ortho_applies(self):
+        return False
+
+    def preview_segments(self, cursor):
+        if not self.elegido or self.terminada:
+            return []
+        datos = {**self.valores, 'position': cursor}
+        segmentos = []
+        for trazo in muebles_catalogo.simbolo(datos):
+            puntos = muebles.puntos_planta(datos, trazo['points'])
+            if trazo['closed']:
+                puntos.append(puntos[0])
+            segmentos.extend(zip(puntos, puntos[1:]))
+        return segmentos
+
+    def on_cancel(self):
+        self.terminada = True
+        self.ctx.finish()
+
+
+class BloqueTextoTool(BloqueTool):
+    name = '-BLOQUE'
+    solo_texto = True

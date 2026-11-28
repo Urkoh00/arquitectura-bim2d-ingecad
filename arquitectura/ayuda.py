@@ -233,6 +233,16 @@ _SECCIONES_BASE = (
             "Valores de partida de muros, pilares, puertas y ventanas")),
         (("AYUDAARQ",), "Esta ayuda", ()),
     )),
+    ("Amueblado 2D", (
+        (("BLOQUE", "-BLOQUE"), "Biblioteca paramétrica de mobiliario", (
+            "27 piezas: dormitorio, salón-comedor, cocina, baño y otros usos",
+            "Elija tipo y ancho/fondo; punto base = esquina inferior izquierda; giro antihorario",
+            "Tipo / Ancho / Fondo / Giro / Cota / Ficha; Fin cancela sin insertar",
+            "La variante con guion usa el mismo catálogo y motor, sin abrir cuadros",
+            "Mueva, gire, escale y copie con las órdenes nativas; una pieza = un bloque",
+            "Mesa de comedor: ancho/fondo incluyen sillas; armario exento; empotrados con ARMARIOBIM",
+            "Fase 1 solo 2D: la pieza no se incluye todavía en el modelo 3D ni en IFC")),
+    )),
     ("Herramientas antiguas (sin datos BIM; no se exportan)", (
         (("PUERTA", "VENTANA"), "Puerta o ventana como bloque", ()),
         (("ARMARIO",), "Armario (pendiente)", ()),
@@ -240,7 +250,6 @@ _SECCIONES_BASE = (
         (("CAMARA",), "Eje o cámara de muro", ()),
         (("ESCALERA",), "Escalera en alzado", ()),
         (("ELEMENTOS",), "Consulta grupos; todavía no activa ni desactiva capas", ()),
-        (("BLOQUE",), "Mobiliario", ()),
         (("SELATRIB",), "Consulta criterios; todavía no selecciona entidades", ()),
         (("TRAMA",), "Tramas (hatch)", ()),
         (("HIPERVINCULO", "URL"), "Marcador con ruta; todavía no abre el fichero enlazado", ()),
