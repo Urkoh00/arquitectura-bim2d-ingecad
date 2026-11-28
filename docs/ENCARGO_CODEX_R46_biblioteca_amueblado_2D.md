@@ -120,3 +120,20 @@ tiempo para la congelación de la 1.0 (3-12), queda para 1.0.x, pero **no debe r
 - (Si se hace §4) auto-amueblado por recinto respeta barridos de puertas y un solo
   Deshacer; test.
 - **Sin nombres comerciales ni terceros**; **batería completa verde** (≥2758).
+
+---
+
+## Addenda (28-11-2026) — indicaciones del propietario a Codex
+
+El propietario ha indicado a Codex dos criterios adicionales, que Claude verificará en la
+revisión de la entrega:
+
+1. **Bloques ligeros, con uso moderado de curvas.** Cada símbolo 2D debe dibujarse con
+   **pocos segmentos/arcos** (nada de mallas densas ni multitud de arcos): mejor
+   rendimiento, regeneración y tamaño de fichero. *Verificación:* contar la complejidad
+   de cada símbolo (nº de entidades/vértices/arcos) y rechazar los innecesariamente
+   pesados.
+2. **Aspa roja en el punto de inserción** de las **imágenes de selección** (miniaturas
+   del catálogo): una marca en cruz roja sobre el **punto base** de inserción de cada
+   bloque, para que el usuario vea dónde anclará. *Verificación:* el aspa aparece en cada
+   miniatura y **coincide** con el punto base real con el que luego se inserta el bloque.
