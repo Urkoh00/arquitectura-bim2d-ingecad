@@ -1,0 +1,196 @@
+{
+  "cabecera": {
+    "schema": "plantagen_bim_bridge",
+    "schema_version": "1.0.0",
+    "unidades": "m",
+    "altura_muro_m": 2.7,
+    "cota_nivel_m": 0,
+    "nivel_por_defecto": "planta_baja",
+    "variante": 1
+  },
+  "muros": [
+    {
+      "id": "W001",
+      "eje": {
+        "x1": 0,
+        "y1": 0,
+        "x2": 12,
+        "y2": 0
+      },
+      "espesor": 0.3,
+      "tipo": "muro_exterior",
+      "referencia": "eje",
+      "cara_exterior": true,
+      "altura": 2.7,
+      "cota_base": 0,
+      "nivel": "planta_baja"
+    },
+    {
+      "id": "W002",
+      "eje": {
+        "x1": 12,
+        "y1": 0,
+        "x2": 12,
+        "y2": 8
+      },
+      "espesor": 0.3,
+      "tipo": "muro_exterior",
+      "referencia": "eje",
+      "cara_exterior": true,
+      "altura": 2.7,
+      "cota_base": 0,
+      "nivel": "planta_baja"
+    },
+    {
+      "id": "W003",
+      "eje": {
+        "x1": 12,
+        "y1": 8,
+        "x2": 0,
+        "y2": 8
+      },
+      "espesor": 0.3,
+      "tipo": "muro_exterior",
+      "referencia": "eje",
+      "cara_exterior": true,
+      "altura": 2.7,
+      "cota_base": 0,
+      "nivel": "planta_baja"
+    },
+    {
+      "id": "W004",
+      "eje": {
+        "x1": 0,
+        "y1": 8,
+        "x2": 0,
+        "y2": 0
+      },
+      "espesor": 0.3,
+      "tipo": "muro_exterior",
+      "referencia": "eje",
+      "cara_exterior": true,
+      "altura": 2.7,
+      "cota_base": 0,
+      "nivel": "planta_baja"
+    },
+    {
+      "id": "W005",
+      "eje": {
+        "x1": 3,
+        "y1": 0,
+        "x2": 3,
+        "y2": 8
+      },
+      "espesor": 0.12,
+      "tipo": "tabique_interior",
+      "referencia": "eje",
+      "cara_exterior": false,
+      "altura": 2.7,
+      "cota_base": 0,
+      "nivel": "planta_baja"
+    }
+  ],
+  "huecos": [
+    {
+      "id": "D001",
+      "clase": "puerta",
+      "muro_id": "W001",
+      "center_s": 1.5,
+      "ancho": 0.9,
+      "alto": 2.1,
+      "mano": "izquierda",
+      "sentido_apertura": "hacia_dentro"
+    },
+    {
+      "id": "D002",
+      "clase": "puerta",
+      "muro_id": "W005",
+      "center_s": 2,
+      "ancho": 0.8,
+      "alto": 2.1,
+      "mano": "izquierda",
+      "sentido_apertura": "hacia_dentro"
+    },
+    {
+      "id": "D003",
+      "clase": "puerta",
+      "muro_id": "W005",
+      "center_s": 6,
+      "ancho": 0.8,
+      "alto": 2.1,
+      "mano": "derecha",
+      "sentido_apertura": "hacia_fuera"
+    },
+    {
+      "id": "V001",
+      "clase": "ventana",
+      "muro_id": "W002",
+      "center_s": 2,
+      "ancho": 1.2,
+      "alto": 1.2,
+      "alfizar": 0.9
+    },
+    {
+      "id": "V002",
+      "clase": "ventana",
+      "muro_id": "W002",
+      "center_s": 6,
+      "ancho": 1.2,
+      "alto": 1.2,
+      "alfizar": 0.9
+    }
+  ],
+  "recintos": [
+    {
+      "id": "pasillo",
+      "uso": "pasillo",
+      "semilla": {
+        "x": 1.5,
+        "y": 4
+      },
+      "cota": 0,
+      "nivel": "planta_baja",
+      "humedo": false,
+      "requiere_ventana": false
+    },
+    {
+      "id": "cocina",
+      "uso": "cocina",
+      "semilla": {
+        "x": 7,
+        "y": 2
+      },
+      "cota": 0,
+      "nivel": "planta_baja",
+      "humedo": true,
+      "requiere_ventana": true
+    },
+    {
+      "id": "salon",
+      "uso": "salon",
+      "semilla": {
+        "x": 7,
+        "y": 6
+      },
+      "cota": 0,
+      "nivel": "planta_baja",
+      "humedo": false,
+      "requiere_ventana": true
+    }
+  ],
+  "separaciones_virtuales": [
+    {
+      "id": "SV_cocina_salon",
+      "recinto_a": "cocina",
+      "recinto_b": "salon",
+      "linea": {
+        "x1": 3,
+        "y1": 4,
+        "x2": 12,
+        "y2": 4
+      }
+    }
+  ],
+  "circulacion": {},
+  "validacion": {}
+}
