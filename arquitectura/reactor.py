@@ -119,6 +119,23 @@ class SyncCommand(Command):
                     marcos[entidad.dxf.handle] = relativo
         return marcos
 
+    def _marcos_para_deshacer(self, document, marcos):
+        from .frame import Affine
+
+        anteriores = {}
+        for entidad in document.doc.modelspace():
+            previo = self._captura_anterior.get(entidad.dxf.handle)
+            relativo = marcos.get(entidad.dxf.handle)
+            if previo is None or relativo is None:
+                continue
+            # La simetría nativa devuelve las entidades de coordenadas locales a
+            # normal +Z. Su Deshacer restaura sus vértices, sin invertir la XDATA.
+            # Las otras matrices sí aplican su inversa al marco y no se tocan aquí.
+            if (entidad.dxftype() in TIPOS and Affine(relativo).mirrored
+                    and entidad.dxf.extrusion.z > 0):
+                anteriores[entidad.dxf.handle] = deepcopy(previo[1][1])
+        return anteriores
+
     def _identidades_para_rehacer(self, actuales):
         pendientes = defaultdict(deque)
         for huella, identidad in self._identidades or ():
@@ -164,9 +181,11 @@ class SyncCommand(Command):
             if self._regen is None or self._referencias_destruidas():
                 anteriores = _snapshot(document.doc)
                 identidades = self._identidades_para_rehacer(anteriores)
+                marcos = self._marcos_de_operacion(document)
                 regeneracion = RegenerateContoursCommand(
                     identidades_copias=identidades,
-                    marcos_operacion=self._marcos_de_operacion(document),
+                    marcos_operacion=marcos,
+                    marcos_deshacer=self._marcos_para_deshacer(document, marcos),
                 )
                 # COPIA, SIMETRÍA y MATRIZ crean entidades nuevas al rehacer. El diario
                 # anterior apuntaba a sus copias destruidas, no a las que están ahora.

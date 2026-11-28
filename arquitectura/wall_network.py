@@ -34,10 +34,11 @@ class RegenerateContoursCommand(Command):
     # show that, only a regen can (without it UNIONESARQ looked like a no-op
     # until the user regenerated the screen).
     needs_regen = True
-    def __init__(self, identidades_copias=None, marcos_operacion=None):
+    def __init__(self, identidades_copias=None, marcos_operacion=None, marcos_deshacer=None):
         from copy import deepcopy
         self.identidades_copias = deepcopy(identidades_copias or {})
         self.marcos_operacion = deepcopy(marcos_operacion or {})
+        self.marcos_deshacer = deepcopy(marcos_deshacer or {})
         self.removed=None       # old plan lines (unlinked, kept alive)
         self.added=[]           # new plan lines
         self.old_groups=None    # [(name, [handles], description)]
@@ -394,7 +395,8 @@ class RegenerateContoursCommand(Command):
                 if which!='new' and old_frame is not None:
                     # back to the frame IngeCAD's transformation left, so its
                     # own undo (it applies the inverse) finds it as it was
-                    e.set_xdata(FRAME_APPID,old_frame)
+                    marco = self.marcos_deshacer.get(e.dxf.handle, old_frame)
+                    e.set_xdata(FRAME_APPID, marco)
     def _group_lines(self,document):
         from .architectural import metadata
         from . import sync as SY

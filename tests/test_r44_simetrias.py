@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Resumen: la simetría nativa debe conmutar con la regeneración de planta y bandas.
+import json
 import math
 from copy import deepcopy
 
@@ -9,7 +10,7 @@ from shapely.geometry import LineString, Polygon
 from shapely.ops import unary_union
 
 from core import actions, commands
-from tests.aceptacion_planos2d import Sesion, cargar_perfil, modulo
+from tests.aceptacion_planos2d import Sesion, cargar_perfil, estado, modulo
 
 SPEC = cargar_perfil()
 
@@ -86,6 +87,42 @@ def bandas(sesion, matriz=None):
     return franjas
 
 
+def comparar_estado(actual, esperado):
+    """XDATA y recursos exactos; coordenadas nativas con tolerancia, sin cuantizarlas."""
+    def entidad_igual(primera, segunda):
+        etiquetas_a = json.loads(primera)
+        etiquetas_b = json.loads(segunda)
+        if len(etiquetas_a) != len(etiquetas_b):
+            return False
+        for (codigo_a, valor_a), (codigo_b, valor_b) in zip(etiquetas_a, etiquetas_b):
+            if codigo_a != codigo_b:
+                return False
+            if valor_a == valor_b:
+                continue
+            if not 10 <= codigo_a <= 59:
+                return False
+            if not math.isclose(float(valor_a), float(valor_b), abs_tol=1e-9, rel_tol=0):
+                return False
+        return True
+
+    def mismas_entidades(primera, segunda):
+        pendientes = list(segunda)
+        assert len(primera) == len(pendientes)
+        for entidad in primera:
+            indice = next((i for i, otra in enumerate(pendientes)
+                           if entidad_igual(entidad, otra)), None)
+            assert indice is not None, entidad
+            pendientes.pop(indice)
+
+    mismas_entidades(actual['entidades'], esperado['entidades'])
+    assert len(actual['grupos']) == len(esperado['grupos'])
+    for grupo_a, grupo_b in zip(actual['grupos'], esperado['grupos']):
+        assert grupo_a[:2] == grupo_b[:2]
+        mismas_entidades(grupo_a[2], grupo_b[2])
+    for clave in actual.keys() - {'entidades', 'grupos'}:
+        assert actual[clave] == esperado[clave]
+
+
 @pytest.mark.parametrize('referencia', ('eje', 'izquierda', 'derecha'))
 @pytest.mark.parametrize('curvo', (False, True))
 @pytest.mark.parametrize('con_hueco', (False, True))
@@ -105,6 +142,7 @@ def test_120_simetrias_conservan_modelo_y_deshacer(
     origen, extremo, matriz = reflexion(eje)
     esperado = contornos(sesion, matriz)
     esperadas = bandas(sesion, matriz)
+    inicial = estado(sesion)
     profundidad = sesion.history.depth
     entidades = list(sesion.document.doc.modelspace())
     sesion.history.execute(actions.mirror_entities(entidades, origen, extremo, keep_source=False))
@@ -129,3 +167,9 @@ def test_120_simetrias_conservan_modelo_y_deshacer(
     assert actuales.keys() == esperadas.keys()
     for clave, esperada in esperadas.items():
         assert actuales[clave].symmetric_difference(esperada).area < 1e-8
+    final = estado(sesion)
+    for _vuelta in range(3):
+        sesion.history.undo()
+        comparar_estado(estado(sesion), inicial)
+        sesion.history.redo()
+        comparar_estado(estado(sesion), final)

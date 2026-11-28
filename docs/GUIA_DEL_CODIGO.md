@@ -1380,3 +1380,10 @@ El reactor compara los marcos brutos anterior y posterior de la misma orden
 si hubo reflexión: una simetría sobre el propio eje cambia las caras, la
 curvatura y la carpintería aunque no mueva esos extremos. Los marcos de la
 operación son transitorios y no constituyen otra fuente de geometría.
+
+Al deshacer una reflexión con normal local restaurada a +Z se repone también
+el marco XDATA anterior: el núcleo recupera los vértices de esa entidad sin
+invertir su XDATA. Para las transformaciones que sí se deshacen mediante la
+matriz inversa se conserva el marco posterior hasta esa inversión. Las pruebas
+comparan las identidades y XDATA exactamente; admiten 1e-9 m en coordenadas
+calculadas por la transformación nativa, sin redondearlas ni generar claves.
