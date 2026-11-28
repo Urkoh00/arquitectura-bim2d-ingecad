@@ -5,8 +5,7 @@ import math
 from . import particiones_virtuales as virtuales
 from .architectural import metadata
 from .architectural_v10 import create_opening
-from .capas_envolvente import lados_del_modelo
-from .exchange import read_model, read_spaces
+from .exchange import read_model
 from .geom import bands, spaces
 from .geom.soldadura import TOLERANCIA
 from .plantagen_lectura import USOS
@@ -37,17 +36,11 @@ def preparar_separaciones(contexto):
     return ordenes
 
 
-def _apertura(registro, muro, lados):
-    if muro.get('wall_category') in ('fachada', 'medianera'):
-        exterior = lados.get(muro['id'])
-        if exterior not in ('izquierda', 'derecha'):
-            raise ValueError('la geometría no determina la cara interior del muro; revise el hueco')
-        interior = -1 if exterior == 'izquierda' else 1
-    else:
-        # El contrato no identifica el recinto interior de una partición: se
-        # conserva una convención explícita respecto al eje, nunca una cara inferida.
-        interior = 1
-    lado = interior if registro['sentido_apertura'] == 'hacia_dentro' else -interior
+def _apertura(registro):
+    # Convención confirmada: ambos datos están referidos al eje dirigido a→b.
+    # Dentro significa normal izquierda, también en fachadas; el productor
+    # decide el sentido que corresponde al recinto y el importador lo conserva.
+    lado = 1 if registro['sentido_apertura'] == 'hacia_dentro' else -1
     bisagra = 0 if registro['mano'] == 'izquierda' else 1
     return lado, bisagra
 
@@ -57,7 +50,6 @@ def preparar_huecos(contexto):
     dibujo = contexto.documento.doc
     anfitriones = {datos['id']: entidad for entidad in dibujo.modelspace()
                   if (datos := metadata(entidad) or {}).get('kind') == 'wall'}
-    lados = lados_del_modelo(red_del_documento(contexto), read_spaces(dibujo))
     por_id = {registro['id']: registro for registro in contexto.datos.muros}
     for registro in contexto.datos.huecos:
         anfitrion = anfitriones.get('PG-' + registro['muro_id'])
@@ -65,8 +57,7 @@ def preparar_huecos(contexto):
             contexto.informe.omitir('huecos', registro, 'el muro no se pudo crear')
             continue
         try:
-            datos_muro = metadata(anfitrion)
-            lado, bisagra = _apertura(registro, datos_muro, lados)
+            lado, bisagra = _apertura(registro)
             nombre = 'Puerta' if registro['clase'] == 'puerta' else 'Ventana'
             orden = create_opening(anfitrion, offset=registro['offset'], width=registro['ancho'],
                                    sill=registro['sill'], height=registro['alto'],

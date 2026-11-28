@@ -37,7 +37,7 @@ def test_importacion_completa_area_y_volumen_analiticos_en_un_paso():
 @pytest.mark.parametrize('invertir', (False, True))
 @pytest.mark.parametrize('mano', ('izquierda', 'derecha'))
 @pytest.mark.parametrize('sentido', ('hacia_dentro', 'hacia_fuera'))
-def test_huecos_conservan_centro_y_abren_hacia_la_cara_geometrica(invertir, mano, sentido):
+def test_huecos_aplican_el_lado_literal_del_eje_incluso_al_invertirlo(invertir, mano, sentido):
     datos = minimo()
     if invertir:
         datos['muros'][0]['eje'].update(x1=12, y1=0, x2=0, y2=0)
@@ -50,8 +50,7 @@ def test_huecos_conservan_centro_y_abren_hacia_la_cara_geometrica(invertir, mano
     assert puerta['wall_id'] == 'PG-W001'
     assert puerta['offset'] == pytest.approx(1.5 - 0.9 / 2)
     assert puerta['offset'] + puerta['width'] / 2 == pytest.approx(1.5)
-    interior = -1 if invertir else 1
-    assert puerta['side'] == (interior if sentido == 'hacia_dentro' else -interior)
+    assert puerta['side'] == (1 if sentido == 'hacia_dentro' else -1)
     assert puerta['hinge'] == (0 if mano == 'izquierda' else 1)
     assert huecos['PG-V001']['sill'] == pytest.approx(0.9)
 
@@ -143,3 +142,82 @@ def test_ejemplo_real_se_importa_parcialmente_y_reporta_sus_defectos():
     assert informe.omitidos['huecos'] >= 8
     assert informe.avisos
     assert not modulo('integrity').audit(sesion.document.doc)
+
+
+def test_reimportar_conserva_la_carpinteria_manual_si_sigue_cabiendo():
+    sesion = Sesion(SPEC)
+    assert importador().importar_datos(sesion.ctx, minimo()).aplicado
+    pared = next(e for e in propios(sesion, 'wall') if sesion.datos(e)['id'] == 'PG-W001')
+    manual = sesion.hueco(pared, 7)
+    original = deepcopy(sesion.datos(manual))
+    comprobar_deshacer(sesion, lambda: importador().importar_datos(sesion.ctx, minimo()))
+    assert sesion.datos(manual) == original
+    assert manual in sesion.document.doc.modelspace()
+
+
+def test_reimportar_no_reduce_un_muro_si_invalida_una_carpinteria_manual():
+    sesion = Sesion(SPEC)
+    assert importador().importar_datos(sesion.ctx, minimo()).aplicado
+    pared = next(e for e in propios(sesion, 'wall') if sesion.datos(e)['id'] == 'PG-W001')
+    sesion.hueco(pared, 7)
+    antes = estado(sesion)
+    profundidad = sesion.history.depth
+    datos = minimo()
+    datos['muros'][0]['altura'] = 1.9
+    informe = importador().importar_datos(sesion.ctx, datos)
+    assert not informe.aplicado
+    assert any('manual' in aviso for aviso in informe.avisos)
+    assert estado(sesion) == antes
+    assert sesion.history.depth == profundidad
+
+
+def test_si_ningun_recinto_se_puede_crear_se_recupera_la_importacion_previa():
+    sesion = Sesion(SPEC)
+    assert importador().importar_datos(sesion.ctx, minimo()).aplicado
+    antes = estado(sesion)
+    profundidad = sesion.history.depth
+    datos = minimo()
+    datos['muros'] = []
+    datos['huecos'] = []
+    datos['separaciones_virtuales'] = []
+    informe = importador().importar_datos(sesion.ctx, datos)
+    assert not informe.aplicado
+    assert not any(informe.creados.values())
+    assert estado(sesion) == antes
+    assert sesion.history.depth == profundidad
+
+
+def test_cota_y_nivel_importados_no_cambian_el_nivel_activo_ni_las_cotas_manuales():
+    sesion = Sesion(SPEC)
+    manual = sesion.muro((20, 0), (24, 0))
+    registro_manual = deepcopy(sesion.datos(manual))
+    niveles = modulo('levels')
+    activo = niveles.load(sesion.document.doc)['active']
+    datos = minimo()
+    datos['cabecera'].update(cota_nivel_m=3.4, nivel_por_defecto='planta_alta')
+    for muro in datos['muros']:
+        muro.update(nivel='planta_alta', cota_base=3.4)
+    for recinto in datos['recintos']:
+        recinto.update(nivel='planta_alta', cota=3.4)
+    informes = []
+    comprobar_deshacer(sesion, lambda: informes.append(importador().importar_datos(sesion.ctx, datos)))
+    assert informes[0].aplicado
+    assert informes[0].creados['recintos'] == 3
+    assert niveles.load(sesion.document.doc)['active'] == activo
+    assert sesion.datos(manual) == registro_manual
+    for clase in ('wall', 'space', 'virtual_partition'):
+        assert all(sesion.datos(e)['base'] == 3.4 for e in propios(sesion, clase))
+
+
+
+def test_fachada_aislada_no_infiere_el_lado_por_sus_recintos():
+    datos = minimo()
+    datos['muros'] = datos['muros'][:1]
+    datos['huecos'] = datos['huecos'][:1]
+    datos['recintos'] = []
+    datos['separaciones_virtuales'] = []
+    sesion = Sesion(SPEC)
+    informe = importador().importar_datos(sesion.ctx, datos)
+    assert informe.aplicado
+    assert informe.creados['huecos'] == 1
+    assert sesion.datos(propios(sesion, 'opening')[0])['side'] == 1

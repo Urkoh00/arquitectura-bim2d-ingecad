@@ -1413,5 +1413,8 @@ JSON son informativas: las áreas y los volúmenes proceden del recinto calculad
 
 El booleano `cara_exterior` del contrato no identifica izquierda/derecha. Se
 conserva como `exterior_origen`; el lado de la envolvente se resuelve por geometría.
-La convención propuesta para `mano` y `sentido_apertura` está documentada en
-`docs/IMPORTAR_PLANTAGEN.md`; debe contrastarse con el productor del contrato.
+La convención confirmada para `mano` y `sentido_apertura` está documentada en
+`docs/IMPORTAR_PLANTAGEN.md`: izquierda/derecha se refieren siempre al eje
+dirigido, para fachadas y particiones. Dentro corresponde a `side=+1` y fuera a
+`side=-1`; mano izquierda a `hinge=0` y derecha a `hinge=1`. El productor aporta
+esos valores respecto a su propio eje y el importador los aplica literalmente.
