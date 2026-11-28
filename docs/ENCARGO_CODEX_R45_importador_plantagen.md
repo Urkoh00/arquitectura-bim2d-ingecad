@@ -162,3 +162,29 @@ Importa lo válido y reporta lo omitido, como hace `EXPORTARBIM`/`ARQVALIDAR`.
 7. Gate del perfil (fuera de `PUBLICADOS`) + batería completa.
 
 Entregar cuando 1–6 estén verdes; el gate de perfil va en la misma entrega.
+
+---
+
+## Addenda (2026-11-28) — Convención de orientación `mano` / dentro–fuera (confirmada)
+
+Pregunta de Codex: el esquema no fija desde qué cara se interpreta «mano» ni qué lado
+es «dentro». **Convención confirmada por el director**, anclada al **eje dirigido** del
+muro `a(x1,y1) → b(x2,y2)` y a su **normal izquierda** (la misma de `frame.py`):
+
+- **Lado:** *izquierdo* = normal a la izquierda del sentido `a→b`; *derecho* el opuesto.
+- **`mano`:** `izquierda` = bisagra en la **jamba inicial** (junto a `a`); `derecha` =
+  jamba **final** (junto a `b`).
+- **`sentido_apertura` / dentro (uniforme fachada y partición):** `hacia_dentro` = la hoja
+  barre hacia el **lado izquierdo** del eje; `hacia_fuera` = hacia el **derecho**.
+  *dentro = izquierda del eje* en los dos casos (sin caso especial de fachada).
+- **Responsabilidad:** el **front-end** (plantagen/Croquis2D) emite `mano` y
+  `sentido_apertura` ya **correctos respecto al eje tal como lo exporta** (conoce el
+  interior por sus recintos / `left_space`/`right_space`). El **importador los aplica
+  literalmente** respecto al eje; **no reinterpreta por geometría** ni reorienta ejes.
+- **Mapeo al plugin:** equipara `mano`/`sentido` a la bisagra/lado (`hinge`/`side`) de
+  `create_opening`/la carpintería; como `side` se define respecto a la **normal izquierda**
+  del muro, `hacia_dentro` ↔ lado izquierdo encaja directamente. Documéntalo en el importador.
+
+Esta convención se traslada también a la orden a Google AI Studio (Croquis2D) y a la de
+Grok (plantagen v1.8), para que ambos front-ends emitan `mano`/`sentido` con el mismo
+criterio.
