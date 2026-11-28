@@ -1,8 +1,19 @@
 # IngeCAD — C-21: Escape cancela la orden activa con el foco en el canvas
 
+> **RETIRADO (28-11-2026).** El propietario probó en Windows sobre la 0.8.0 **sin
+> aplicar el parche** (línea → primer punto → Escape) y **la orden se interrumpió**:
+> Escape **ya cancela** con el foco en el canvas. C-21 **no es un fallo real** en
+> 0.8.0 (el manejador de Escape a nivel ventana, `MainWindow.keyPressEvent:473`, ya
+> lo cubre). **No se envía nada al mantenedor** y el cambio se descartó del clon.
+> Se conserva este documento como registro de la investigación y de por qué se retira.
+> Lección: un test headless no reproducía C-21 (en Xvfb el Escape ya propaga a la
+> ventana); fue el propietario quien, al probarlo sin el parche, confirmó que no hay
+> bug. No inflar trabajo upstream con arreglos innecesarios.
+
+---
+
 **Para:** IngeCAD (`ingelibre/ingecad` / `Urkoh00/ingecad`). **Base:** v0.8.0 (`32a15cb`).
-**Identidad:** `Urkoh00`. **Estado:** preparado; **pendiente de verificación en Windows**
-por el propietario (como las 8 PR previas). No publicar sin su visto bueno.
+**Identidad:** `Urkoh00`. **Estado:** ~~preparado~~ **RETIRADO** — ya funciona sin cambios.
 
 ## Síntoma
 Con el foco en el **área de dibujo** (tras pinchar para designar o dar un punto), **Escape
