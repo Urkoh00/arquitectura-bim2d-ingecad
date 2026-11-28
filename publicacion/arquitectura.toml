@@ -1,0 +1,34 @@
+# Ficha del catálogo ingecad-extensions para el complemento «Arquitectura».
+# Va en: ingecad-extensions/extensions/arquitectura.toml (por pull request).
+
+id = "arquitectura"
+version = "1.0.0"
+author = "Urkoh00"
+author_url = "https://github.com/Urkoh00"
+
+license = "GPL-3.0-or-later"
+
+repository = "https://github.com/Urkoh00/arquitectura-bim2d-ingecad"
+
+# Asset de la etiqueta v1.0.0 (nunca una rama). Es el zip de SOLO la carpeta
+# arquitectura/, sin .pyc, que genera scripts/empaquetar_catalogo.py.
+download = "https://github.com/Urkoh00/arquitectura-bim2d-ingecad/releases/download/v1.0.0/arquitectura.zip"
+# sha256 del arquitectura.zip entregado (determinista; debe coincidir byte a byte
+# con el asset subido). Recalcular con: sha256sum arquitectura.zip
+sha256 = "a7ea21bf24d422c1f533e7a09beb040e1876cdcbc629aff5bc72957344b6e8a0"
+
+ingecad = "0.8.0"
+
+tags = ["architecture", "drawing", "productivity"]
+
+screenshot = "arquitectura.png"
+
+[name]
+es = "Arquitectura (planta 2D BIM)"
+en = "Architecture (2D BIM floor plans)"
+pt = "Arquitetura (plantas 2D BIM)"
+
+[summary]
+es = "Dibuja plantas en 2D donde cada muro, pilar, puerta, ventana y recinto es un objeto BIM con su clase IFC; resuelve los encuentros y genera recintos, cotas, secciones y cubiertas; se exporta a IngeTrazo e IFC sin redibujar."
+en = "Draw 2D floor plans where every wall, column, door, window and space is a BIM object with its IFC class; it resolves wall joins and produces spaces, dimensions, sections and roofs; exports to IngeTrazo and IFC without redrawing."
+pt = "Desenhe plantas 2D onde cada parede, pilar, porta, janela e ambiente é um objeto BIM com sua classe IFC; resolve os encontros e gera ambientes, cotas, cortes e coberturas; exporta para o IngeTrazo e IFC sem redesenhar."
