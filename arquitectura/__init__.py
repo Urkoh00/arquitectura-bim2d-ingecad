@@ -1579,6 +1579,7 @@ def _spec_kwargs() -> dict:
             MenuItem("Añadir hueco a forjado", "HUECOFORJADO", icon=glyph / "huecoforjado.svg"),
             MenuItem("Crear capas ARQ", "CAPASARQ", icon=glyph / "capasarq.svg"),
             MenuItem("Armario (frente en partición, adosado o nicho)...", "ARMARIOBIM", icon=glyph / "armariobim.svg"),
+            MenuItem("Biblioteca de amueblado 2D...", "BLOQUE", icon=glyph / "mobiliario.svg"),
             MenuItem("Distribuir en capas", "CAPASAUTO", icon=glyph / "capasauto.svg"),
             SEPARATOR,
             Submenu("Construcción", (
@@ -1631,7 +1632,6 @@ def _spec_kwargs() -> dict:
                 MenuItem("Cámara / Eje de muro", "CAMARA", icon=glyph / "heredado.svg"),
                 MenuItem("Escalera", "ESCALERA", icon=glyph / "heredado.svg"),
                 MenuItem("Superficie / Área", "SUPERFICIE", icon=glyph / "heredado.svg"),
-                MenuItem("Biblioteca de amueblado 2D", "BLOQUE", icon=glyph / "mobiliario.svg"),
                 MenuItem("Trama / Hatch", "TRAMA", icon=glyph / "heredado.svg"),
                 MenuItem("Vértices y coordenadas", "VERTPOLY", icon=glyph / "heredado.svg"),
                 MenuItem("Listado de textos", "LISTATEXTOS", icon=glyph / "heredado.svg"),

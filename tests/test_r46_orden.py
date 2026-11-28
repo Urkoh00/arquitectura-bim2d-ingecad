@@ -135,3 +135,21 @@ def test_cancelar_ficha_no_crea_bloques_ni_capas(monkeypatch, qt):
     assert sesion.history.depth == 0
     assert not list(sesion.document.doc.modelspace())
     assert {b.name for b in sesion.document.doc.blocks} == bloques
+
+
+def test_mobiliario_se_ofrece_en_planos_fuera_de_las_herramientas_antiguas():
+    perfiles = modulo('perfiles')
+    assert perfiles.PUBLICADOS == ('planos',)
+    assert perfiles.disponible('BLOQUE', 'planos')
+    assert perfiles.disponible('-BLOQUE', 'planos')
+
+    def recorrer(entradas, camino=()):
+        for entrada in entradas:
+            if hasattr(entrada, 'items'):
+                yield from recorrer(entrada.items, (*camino, entrada.label))
+            elif getattr(entrada, 'command', None) == 'BLOQUE':
+                yield camino
+
+    ubicaciones = list(recorrer(SPEC.menu))
+    assert ubicaciones and all(not any('antigua' in nombre.casefold() for nombre in camino)
+                              for camino in ubicaciones)
