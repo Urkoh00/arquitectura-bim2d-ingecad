@@ -2,6 +2,10 @@
 
 Fecha: 5-11-2026. Base: v1.5.1. Distribución de ensayo: no sustituye la versión de trabajo.
 
+## 1.48.44-dev — 2026-11-28
+
+Integración de **R46 de Codex** (biblioteca paramétrica de amueblado 2D, Fase 1), revisada por Claude. Doce parches sobre v1.48.43-dev con `git am`, identidad `Urkoh00`. Batería: **2930 correctas, 4 omitidas, 0 fallos** (ambos anfitriones, `ARQ_PERFIL=termico`); +105 pruebas. Nuevo módulo `muebles_catalogo.py` y ficha `muebles_ficha`: la orden `BLOQUE` pasa de marcador a **27 símbolos 2D paramétricos** (dormitorio, salón-comedor, cocina, baño/aseo, garaje), por ancho/fondo y punto + ángulo en `ARQ-MOBILIARIO`, con **identidad persistente, clase IFC**, pieza húmeda y `alto` reservado para el 3D; edición nativa reconciliada por el marco; un solo Deshacer por inserción; auto-amueblado por recinto que respeta los barridos de puertas. Verificados los dos criterios del propietario: **símbolos ligeros** (presupuesto explícito de vértices, ≤80 por símbolo, ≤1000 en total — `test_simbolos_ligeros_con_presupuesto_explicito_de_vertices`) y **aspa roja** en el punto de inserción de las miniaturas, **sin** dibujarla en el documento (`#ff0000`, en el punto base, `ItemIgnoresTransformations`, `modelspace` vacío y `history.depth == 0` — `test_ficha_senala_el_punto_de_insercion_con_aspa_roja_sin_dibujarla`). **Pilar de la 1.0**: la orden entra en `perfiles.PUBLICADOS` (`("planos",)`), por decisión del propietario de retrasar la 1.0 para incluir la librería.
+
 ## 1.48.43-dev — 2026-11-28
 
 Integración de **R45 de Codex** (importador del contrato BIM puente), revisado por Claude. Diez parches sobre v1.48.42-dev con `git am`, identidad `Urkoh00`. Batería: **2825 correctas, 4 omitidas, 0 fallos** (ambos anfitriones, `ARQ_PERFIL=termico`); +67 pruebas. **Posterior a la 1.0**: la orden **no** entra en `perfiles.PUBLICADOS` (sigue `("planos",)`).
