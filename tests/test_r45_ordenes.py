@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Resumen: la ruta escrita y la ficha usan el mismo importador, fuera del perfil publicado.
+import importlib
 import importlib.util
 import json
 import sys
@@ -118,6 +119,8 @@ def test_planos_no_ofrece_ni_ejecuta_la_orden(monkeypatch):
             elif getattr(entrada, 'command', None):
                 yield entrada.command
     assert 'ARQIMPORTAPLANTAGEN' not in set(ordenes(spec.menu))
+    ayuda = importlib.import_module(nombre + '.ayuda')
+    assert not any('ARQIMPORTAPLANTAGEN' in linea for linea in ayuda.texto(spec.version))
 
 
 def test_cancelar_selector_conserva_el_dibujo(plugin, qt, contexto, monkeypatch):

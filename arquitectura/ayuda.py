@@ -190,6 +190,10 @@ _SECCIONES_BASE = (
             "Antes comprueba el dibujo; si hay problemas, los muestra resaltados y usted "
             "decide exportar sin ellos o corregir",)),
         (("SINCRONIZARARQ",), "Trae al dibujo los cambios hechos en IngeTrazo", ()),
+        (("ARQIMPORTAPLANTAGEN",), "Importar una planta por ejes desde JSON", (
+            "Indique una ruta o seleccione el archivo; -ARQIMPORTAPLANTAGEN pide la ruta por texto",
+            "Sustituye los elementos de esa procedencia y conserva lo dibujado a mano",
+            "Toda la importación se recupera con un solo Deshacer")),
         (("BIBLIOTECAHE",), "Biblioteca térmica del usuario", (
             "importar [ruta]: el BDCatalogo.bdc de la Herramienta Unificada "
             "(no se distribuye con el plugin)",
