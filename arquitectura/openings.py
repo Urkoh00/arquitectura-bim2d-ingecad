@@ -494,9 +494,12 @@ def plan_symbol(spec, rec):
                     continue
                 vistas.add(firma)
                 medio = (p + q) / 2
+                # Cada vástago termina en la cara alejada del eje de la hoja.
+                # Elegir siempre el mismo extremo dibujaba dos L paralelas.
+                extremo = p if medio < h - sg * lt / 2 else q
                 out.append(('poly', [at(direction * (a - sh), sg * (h - medio)),
                                      at(direction * (b - sh), sg * (h - medio)),
-                                     at(direction * (b - sh), sg * (h - (q if sg > 0 else p)))], False))
+                                     at(direction * (b - sh), sg * (h - extremo))], False))
         return out
     # window: frame jambs, the leaves (profiles with their glass), the mark
     # where two leaves meet, the sill on the exterior face closing the hole
