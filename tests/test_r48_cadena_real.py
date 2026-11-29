@@ -1,0 +1,46 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Resumen: ejecuta la cadena oficial en el modelador objetivo con plantas, muros, losa y barras inclinadas.
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+import uuid
+
+from tests import test_r34_estructura_cad as estructuras
+from tests.escenarios_r27 import modulo
+
+plugin = estructuras.plugin
+
+
+def test_cadena_real_0641_y_rechazo_de_capas(plugin, tmp_path):
+    sesion, _cubierta = estructuras.crear_estructura(plugin)
+    niveles = modulo(plugin, 'levels')
+    catalogo = niveles.load(sesion.document)
+    superior = {'id': uuid.uuid4().hex, 'name': 'Planta superior de ensayo', 'elevation': 6.0}
+    catalogo['levels'].append(superior)
+    niveles.apply(sesion.tool('MURO').ctx, catalogo)
+    api = modulo(plugin, 'architectural_v10')
+    for base, identificador, nombre, y in [(0, catalogo['active'], catalogo['levels'][0]['name'], 0),
+                                          (6, superior['id'], superior['name'], 2)]:
+        orden = api.create_wall((20, y), (24, y), thickness=.3, height=2.7, base=base,
+                                reference='eje', material='Muro sintético',
+                                layers=[[.1, 'Hoja'], [.2, 'Aislante']],
+                                level_id=identificador, level=nombre)
+        sesion.history.execute(orden)
+    forjados = modulo(plugin, 'slabs')
+    sesion.history.execute(forjados.create([(20, 0), (24, 0), (24, 2), (20, 2)],
+                                          thickness=.2, top=0, level_id=catalogo['active'],
+                                          level=catalogo['levels'][0]['name']))
+    ruta = tmp_path / 'cadena_r48.arqbim'
+    modulo(plugin, 'exchange').write(sesion.document.doc, ruta)
+    script = Path(__file__).parents[1] / 'scripts' / 'verificar_cadena_r48.py'
+    proceso = subprocess.run([sys.executable, '-I', str(script), str(ruta)],
+                              capture_output=True, text=True, timeout=180,
+                              env={**os.environ, 'QT_QPA_PLATFORM': 'offscreen'})
+    assert proceso.returncode == 0, proceso.stdout[-3000:] + proceso.stderr[-5000:]
+    resumen = json.loads(proceso.stdout.strip().splitlines()[-1])
+    assert len(resumen['plantas']) == 2
+    assert resumen['cantidades_ifc_takeoff'] > 100
+    assert resumen['cantidades_plugin'] > 50
+    assert resumen['errores_express'] == 0 and resumen['capas_forma_valida']
