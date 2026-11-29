@@ -324,6 +324,35 @@ def biblioteca_he(ctx, *args):
     orden, _, resto = palabras.partition(" ")
     orden, resto = orden.casefold(), resto.strip()
     try:
+        if orden in ("verano", "envolvente"):
+            from .compat import require_document
+            from .perfiles import TERMICO, incluye, perfil_activo
+            from .parameters_arq import guardar_verano, general_options
+
+            if not incluye(perfil_activo(), TERMICO):
+                ctx.echo("BIBLIOTECAHE: disponible en el perfil Modelo Térmico.")
+                return None
+            documento = require_document(ctx)
+            if orden == "envolvente":
+                from .he_envolvente import escribir_csv
+                if not resto:
+                    raise ValueError("Indique la ruta escrita del CSV de la envolvente")
+                return escribir_csv(documento.doc, Path(resto).expanduser())
+            if not resto:
+                datos = general_options(documento)
+            else:
+                entradas = resto.split()
+                if len(entradas) not in (1, 2):
+                    raise ValueError("Use BIBLIOTECAHE verano 1|2|3|4 [g_objetivo|sin_fijar]")
+                severidad = None if entradas[0] == "sin_fijar" else int(entradas[0])
+                datos = general_options(documento)
+                objetivo = datos.get('g_objetivo')
+                if len(entradas) == 2:
+                    objetivo = None if entradas[1] == "sin_fijar" else float(entradas[1].replace(',', '.'))
+                datos = guardar_verano(ctx, severidad, objetivo)
+            ctx.echo(f"BIBLIOTECAHE: verano = {datos['severidad_verano']}; "
+                     f"g objetivo del proyecto = {datos['g_objetivo']} (no es qsol,jul).")
+            return datos
         if orden == "importar":
             ruta = Path(resto).expanduser() if resto else None
             if ruta is None:

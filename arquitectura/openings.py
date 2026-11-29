@@ -33,6 +33,8 @@ from __future__ import annotations
 
 import math
 
+from .he_huecos import CLAVES as CLAVES_HE
+
 TYPES = ("door", "window", "gap")
 NAMES = {"door": "Puerta", "window": "Ventana", "gap": "Hueco"}
 IFC = {"door": "IfcDoor", "window": "IfcWindow", "gap": "IfcOpeningElement"}
@@ -43,7 +45,7 @@ V3_KEYS = ("leaves", "leaf", "leaf2", "frame_width", "frame_depth", "side", "hin
            "angle", "face", "setback", "setback_from", "sill_kind", "operation", "leaf_thickness",
            "frame_material", "leaf_material", "glass_material", "sill_material",
            "curve_mode", "facet_sagitta", "width_reference", "cabinet", "niche_depth", "cabinet_mode", "body_material", "mark", "mark_manual", "main_leaf", "handle_height", "handle_material", "handles_mode", "handles",
-           "tamano_hoja", "forzar_par", "tramo_armario", "tramo_posicion", "maletero", "altura_division", "longitud_maxima", "altura_puertas")
+           "tamano_hoja", "forzar_par", "tramo_armario", "tramo_posicion", "maletero", "altura_division", "longitud_maxima", "altura_puertas") + CLAVES_HE
 # opening type (IFC names, as in the properties dialog)
 OPERATIONS = {
     "door": ("SWINGING", "SLIDING"),
@@ -131,6 +133,9 @@ def normalise(rec):
     """A copy of ``rec`` with every schema-3 field (older records: defaults
     that keep their hole: a schema-2 door keeps its width as the hole)."""
     out = dict(rec)
+    from .he_huecos import validar
+    # Se conservan incluso en Planos 2D: el perfil no transforma el modelo.
+    out.update(validar(out))
     out.setdefault("mark", "")
     out.setdefault("mark_manual", False)
     out.setdefault("handle_height", 0.0)

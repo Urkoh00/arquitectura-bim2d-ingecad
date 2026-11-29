@@ -74,6 +74,8 @@ DEFAULTS = {
     #     visto (los niveles van siempre a 0,13).
     'general': {'escala': 50, 'precision_medidas': 'cm', 'usar_usos': False, 'cota_minima': 0.05, 'norte': 0.0,
                 'zona_cte': '',
+                'severidad_verano': None,
+                'g_objetivo': None,
                 'materiales_constructivos': {},
                 'armarios_superficie_util': 'computan',
                 'vista_relleno': 'color', 'vista_color': 9,
@@ -203,6 +205,13 @@ def validate_defaults(values):
     from .higrotermia import ZONAS
     if g.get('zona_cte', '') not in ('',) + tuple(ZONAS):
         raise ValueError('general.zona_cte: vacío (sin fijar) o alfa, A, B, C, D o E')
+    verano = g.get('severidad_verano')
+    if verano is not None and (type(verano) is not int or verano not in range(1, 5)):
+        raise ValueError('general.severidad_verano: sin fijar o entero de 1 a 4')
+    objetivo = g.get('g_objetivo')
+    if objetivo is not None and (isinstance(objetivo, bool) or not isinstance(objetivo, (int, float))
+                                 or not math.isfinite(objetivo) or not 0 <= objetivo <= 1):
+        raise ValueError('general.g_objetivo: sin fijar o número de 0 a 1; objetivo del proyecto')
     if g.get('armarios_superficie_util', 'computan') not in ('descuentan', 'computan'):
         raise ValueError('general.armarios_superficie_util: «descuentan» o «computan»')
     from .vistas_arq import RELLENOS, GAMA, GROSORES
@@ -413,6 +422,17 @@ def zona_cte(document):
     de una variable de proceso que se pierde al cerrar, ni inventa la zona C.
     """
     return load_defaults(document)['general'].get('zona_cte', '')
+
+
+def guardar_verano(ctx, severidad, objetivo):
+    """Clima y objetivo explícitos, en el mismo almacén y con un solo Deshacer."""
+    from .compat import require_document
+
+    valores = load_defaults(require_document(ctx))
+    valores['general'].update(severidad_verano=severidad, g_objetivo=objetivo)
+    validate_defaults(valores)
+    ctx.execute(SetArchitecturalDefaults(valores))
+    return valores['general']
 
 
 def _normaliza_zona(zona):
