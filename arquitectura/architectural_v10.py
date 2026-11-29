@@ -288,7 +288,9 @@ def edit_opening(entity,*,offset=None,width=None,sill=None,height=None,
             for k,v in (('name',name),('type_name',type_name),('material',material),('operation',operation))},
                           **{k:(v3[k] if k in v3 and (k in OP.CLAVES_HE or v3[k] is not None)
                                 else d.get(k)) for k in OP.V3_KEYS
-                             if k!='operation' and (k in v3 or k in d)})
+                             if k!='operation' and (
+                                 (k in OP.CLAVES_HE and (k in v3 or k in d))
+                                 or v3.get(k) is not None or d.get(k) is not None)})
     if entity.dxftype()=='LWPOLYLINE':
         return EditArchitecturalCommand(entity,rec,points=opening_symbol(wall,rec))
     return EditArchitecturalCommand(entity,rec,position=(pt[0],pt[1],0.0))

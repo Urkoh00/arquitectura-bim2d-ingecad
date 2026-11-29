@@ -67,6 +67,10 @@ def test_prestaciones_se_crean_se_borran_y_persisten(plugin, tmp_path):
     )
     original = metadatos(entidad)
     assert original["he_uh"] == 1.4
+    sin_cambio = api.edit_opening(entidad, niche_depth=None)
+    sesion.history.execute(sin_cambio)
+    assert 'niche_depth' not in metadatos(entidad)
+    sesion.history.undo()
     sesion.history.execute(api.edit_opening(entidad, he_uh=None))
     assert metadatos(entidad)["he_uh"] is None
     sesion.history.undo()
