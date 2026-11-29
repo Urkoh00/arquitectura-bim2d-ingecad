@@ -51,6 +51,17 @@ def test_zona_ausente_o_invalida_no_inventa_c(zona):
     assert resultado["aire"]["estado"] == "PENDIENTE"
 
 
+@pytest.mark.parametrize("elemento,zona", [("hueco", "Z"), ("hueco", ""), ("inventado", "C")])
+def test_tabla_no_disfraza_errores_como_fachada_c(elemento, zona):
+    with pytest.raises(ValueError):
+        higrotermia.u_lim(elemento, zona)
+
+
+def test_comprobar_opaco_tampoco_disfraza_una_zona_invalida():
+    with pytest.raises(ValueError):
+        higrotermia.comprobar({"materiales": {}}, [], zona="Z")
+
+
 def test_puerta_opaca_tiene_su_fila_y_no_se_infiere_del_material():
     datos = hueco()
     datos.update(type="door", he_uh=5.7, he_fraccion_vidrio=0.5)

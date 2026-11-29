@@ -74,3 +74,39 @@ def test_tipo_del_dibujo_aplica_prestaciones_en_ficha_y_texto(plugin, qt, monkey
     cambiar("_tipo_catalogo", "Tipo sintético", datos)
     assert datos["he_uh"] == leer()["he_uh"]
     ficha.close()
+
+
+def test_parametros_qt_y_texto_configuran_clima_y_ocultan_he_en_planos(plugin, qt, monkeypatch):
+    from PySide6.QtWidgets import QDialog
+    sesion = Session(plugin)
+    pa = modulo(plugin, "parameters_arq")
+    bd = modulo(plugin, "bim_dialogs")
+    valores = pa.load_defaults(sesion.document)
+    monkeypatch.setenv("ARQ_PERFIL", "termico")
+
+    def aceptar(ficha):
+        ficha._arq[("general", "zona_cte")].setCurrentIndex(
+            ficha._arq[("general", "zona_cte")].findData("D"))
+        ficha._arq[("general", "severidad_verano")].setCurrentIndex(
+            ficha._arq[("general", "severidad_verano")].findData(3))
+        ficha._arq[("general", "g_objetivo")].setText("0,35")
+        return QDialog.Accepted
+
+    monkeypatch.setattr(QDialog, "exec", aceptar)
+    nuevos = bd.architectural_defaults_dialog(sesion.tool("MURO").ctx, valores)
+    assert nuevos["general"]["zona_cte"] == "D"
+    assert nuevos["general"]["severidad_verano"] == 3
+    assert nuevos["general"]["g_objetivo"] == 0.35
+    campos, datos = modulo(plugin, "linea_configuracion").campos_parametros(nuevos)
+    objetivo = next(c for c in campos if c.clave == "general.g_objetivo")
+    assert objetivo.leer("0,35", datos) == nuevos["general"]["g_objetivo"]
+    monkeypatch.setenv("ARQ_PERFIL", "planos")
+    assert not objetivo.visible(datos)
+
+    def aceptar_planos(ficha):
+        assert ("general", "g_objetivo") not in ficha._arq
+        return QDialog.Accepted
+
+    monkeypatch.setattr(QDialog, "exec", aceptar_planos)
+    conservados = bd.architectural_defaults_dialog(sesion.tool("MURO").ctx, nuevos)
+    assert conservados["general"]["g_objetivo"] == 0.35

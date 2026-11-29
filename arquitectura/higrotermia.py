@@ -56,11 +56,11 @@ def p_sat(t: float) -> float:
 
 def u_lim(elemento: str, zona: str) -> float:
     """Transmitancia límite para un tipo de elemento y una zona climática."""
-    fila = U_LIM.get(elemento, U_LIM["fachada"])
-    try:
-        return fila[ZONAS.index(zona)]
-    except ValueError:
-        return fila[ZONAS.index("C")]
+    if elemento not in U_LIM:
+        raise ValueError("Elemento sin fila en la tabla de transmitancias")
+    if zona not in ZONAS:
+        raise ValueError("Zona de invierno no válida: alfa, A, B, C, D o E")
+    return U_LIM[elemento][ZONAS.index(zona)]
 
 
 def _mu(bib: dict, material: str) -> float:
@@ -82,7 +82,7 @@ def comprobar(bib, capas, elemento="fachada", zona="C",
     posicion = POSICION.get(elemento, "vertical")
     rsi, rse = _bt.RESISTENCIAS_SUPERFICIALES[posicion]
     if zona not in ZONAS:
-        zona = "C"
+        raise ValueError("Zona de invierno no válida: alfa, A, B, C, D o E")
     clima = CLIMA_EXT[zona]
     t_i = TI_DEF if t_i is None else float(t_i)
     hr_i = HRI_DEF if hr_i is None else float(hr_i)
