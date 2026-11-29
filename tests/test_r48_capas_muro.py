@@ -4,10 +4,17 @@ from copy import deepcopy
 
 import pytest
 
-from arquitectura.version_ingetrazo import analizar
 from ingetrazo_ext import arquitectura_bim as extension
 from tests.test_extension_entrega_ifc import REGLAS
 from tests.test_r24_materiales import crear_muro
+
+
+def analizar(texto):
+    # Se carga al ejecutar el caso: en la base sin R48 debe fallar la prueba,
+    # no la colección completa del archivo.
+    from arquitectura.version_ingetrazo import analizar as analizar_version
+
+    return analizar_version(texto)
 
 
 @pytest.mark.parametrize(
