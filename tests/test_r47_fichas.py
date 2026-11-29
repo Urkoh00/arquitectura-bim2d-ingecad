@@ -46,6 +46,12 @@ def test_ficha_termica_y_texto_comparten_datos_y_resultado(plugin, qt, monkeypat
     controles["he_uh"].setText("2,2")
     assert leer()["he_uh"] == 2.2
     assert "INCUMPLE" in controles["resultado"].text()
+    controles["he_uh"].setText("dato no numérico")
+    assert "PENDIENTE" in controles["resultado"].text()
+    assert "CUMPLE" not in controles["resultado"].text()
+    with pytest.raises(ValueError):
+        leer()
+    controles["he_uh"].setText("2,2")
     datos = deepcopy(registro)
     campos, _cambiar = modulo(plugin, "linea_fichas").campos_carpinteria(ctx, datos)
     campo = next(c for c in campos if c.clave == "he_uh")

@@ -1403,6 +1403,9 @@ def carpentry_form(ctx, record, *, editing=False):
             # p. ej. una marca de otro tipo tras cambiarlo: se avisa y no se
             # puede aceptar; antes el error escapaba de la señal de Qt
             status.setText(str(exc) + ".")
+            if panel_he is not None:
+                # Al editar una prestación no debe seguir visible el veredicto anterior.
+                panel_he[4]['resultado'].setText('PENDIENTE · ' + str(exc))
             ok = buttons.button(buttons.StandardButton.Ok)
             if ok is not None:
                 ok.setEnabled(False)
