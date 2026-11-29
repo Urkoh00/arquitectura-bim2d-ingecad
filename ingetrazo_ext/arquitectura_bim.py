@@ -414,6 +414,20 @@ def _valor_admitido(tipo, valor):
     return (type(valor) in (int, float) and math.isfinite(valor) and valor > 0)
 
 
+def _eje_recto_para_capas(etiqueta):
+    """Un apilado plano necesita una referencia; no se adivina para un muro curvo."""
+    eje = etiqueta.get('axis')
+    if not isinstance(eje, dict):
+        return False
+    puntos = [eje.get('start'), eje.get('end')]
+    for punto in puntos:
+        if (not isinstance(punto, (list, tuple)) or len(punto) != 3
+                or any(type(valor) not in (float, int) or not math.isfinite(valor)
+                       for valor in punto)):
+            return False
+    return math.dist(*puntos) > _soldador().tolerancia
+
+
 def _entrega_ifc(elemento, etiqueta, reglas):
     """El bloque ``delivery`` que el escritor IFC oficial convierte en
     PredefinedType, ObjectType, Tag, material, capas de material y juegos de
@@ -449,7 +463,8 @@ def _entrega_ifc(elemento, etiqueta, reglas):
                      'layers': copy.deepcopy(etiqueta['layers'])}
         if not candidato.get('material'):
             candidato['material'] = ' / '.join(capa['material'] for capa in candidato['layers'])
-        problemas_capas = _problemas_capas_muro(candidato)
+        problemas_capas = (_problemas_capas_muro(candidato) if _eje_recto_para_capas(etiqueta)
+                          else ['Se necesita un eje recto válido para orientar las capas'])
         if problemas_capas:
             # Se conserva la propuesta en el IGZ y el contrato intacto. Enviar
             # este bloque haría fallar la exportación de todo el modelo.

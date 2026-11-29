@@ -76,6 +76,7 @@ def test_entrega_se_activa_solo_si_la_validacion_es_positiva(monkeypatch):
     elemento = crear_muro("eje", 0)
     etiqueta = {}
     extension._etiqueta_material_muro(etiqueta, elemento)
+    extension._etiqueta_eje_muro(etiqueta, elemento, (0, 0, 0))
     # Simula una capacidad futura; no modifica el anfitrión instalado.
     monkeypatch.setattr(extension, "_problemas_capas_muro", lambda _datos: [])
     entrega = extension._entrega_ifc(elemento, etiqueta, REGLAS)
