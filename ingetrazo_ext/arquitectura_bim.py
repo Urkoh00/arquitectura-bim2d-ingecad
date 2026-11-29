@@ -299,6 +299,79 @@ def definition(data, source=""):
             "editing": __import_edit().initialise(data)}
 
 
+def _version_compartida():
+    from importlib import import_module
+
+    paquete = __import_edit().shared().__package__
+    return import_module(paquete + '.version_ingetrazo')
+
+
+def _version_modelador():
+    """Aquí core.version es el del proceso de IngeTrazo, no el del editor 2D."""
+    try:
+        from core.version import __version__
+        from core import turkiye_delivery
+    except ImportError:
+        return None
+    if not callable(getattr(turkiye_delivery, 'object_issues', None)):
+        return None
+    return _version_compartida().analizar(__version__)
+
+
+def _preparar_capas_muro(etiqueta, elemento):
+    """Describe el apilado en el marco LOCAL del muro; no prueba que el IFC lo admita."""
+    import copy
+
+    capas = etiqueta.get('material_layers')
+    if not capas:
+        return
+    for capa in capas:
+        nombre = capa.get('material')
+        espesor = capa.get('thickness')
+        if not isinstance(nombre, str) or not nombre.strip():
+            raise ValueError('Capa de muro sin material definido')
+        if type(espesor) not in (float, int) or not math.isfinite(espesor) or espesor < 0:
+            raise ValueError('Espesor de capa de muro no válido')
+    parametros = elemento['params']
+    total = float(parametros['thickness'])
+    if abs(math.fsum(capa['thickness'] for capa in capas) - total) > _soldador().tolerancia:
+        raise ValueError('Las capas no suman el espesor del muro')
+    desplazamiento = etiqueta['layer_offset']
+    sentido = 'POSITIVE'
+    if parametros.get('orden_capas') == 'exterior-interior':
+        exterior = parametros.get('cara_exterior_resuelta')
+        if exterior not in ('izquierda', 'derecha'):
+            etiqueta['layer_warning'] = 'Capas IFC pendientes: cara exterior indeterminada'
+            return
+        if exterior == 'izquierda':
+            desplazamiento += total
+            sentido = 'NEGATIVE'
+    etiqueta['layer'] = {'axis': 'AXIS2', 'sense': sentido,
+                         'offset': desplazamiento, 'thickness': total}
+    etiqueta['layers'] = copy.deepcopy(capas)
+
+
+def _problemas_capas_muro(datos):
+    """La forma válida no basta: el escritor llama también a object_issues.
+
+    En la publicación 0.6.4.1 esta segunda comprobación todavía rechaza los
+    muros multicapa. Nunca se cambia la regla del anfitrión para eludirla.
+    """
+    from types import SimpleNamespace
+
+    try:
+        from core.turkiye_delivery import layer_issues, object_issues
+    except ImportError:
+        return ['No se puede comprobar la capacidad de capas de muro del escritor']
+    problemas = list(layer_issues(datos))
+    objeto = {'name': 'Muro multicapa', 'class': 'IfcWall',
+              'group': SimpleNamespace(ifc={'class': 'IfcWall', 'delivery': datos})}
+    for esquema in ('IFC4', 'IFC4X3_ADD2'):
+        problemas.extend(problema['message'] for problema in
+                         object_issues(objeto, schema=esquema, required=False))
+    return list(dict.fromkeys(problemas))
+
+
 def _etiqueta_material_muro(etiqueta, elemento):
     """Transmite capas y sitúa su primera cara respecto a la referencia del muro."""
     import copy
@@ -318,6 +391,8 @@ def _etiqueta_material_muro(etiqueta, elemento):
     geometria = __import_edit().shared().J
     desplazamiento, _cara_final = geometria.offsets(espesor, referencia)
     etiqueta["layer_offset"] = desplazamiento
+    if _version_compartida().admite_cadena_actual(_version_modelador()):
+        _preparar_capas_muro(etiqueta, elemento)
 
 
 def _reglas_entrega():
@@ -366,9 +441,21 @@ def _entrega_ifc(elemento, etiqueta, reglas):
     material = elemento.get("material")
     if clase != "IfcSpace" and isinstance(material, str) and material.strip():
         entrega["material"] = material
-        # IngeTrazo 0.6.3 solo admite capas de material en IfcCovering: en un
-        # muro rechaza la exportación. Las capas siguen en el IGZ
-        # (material_layers) hasta que el escritor las acepte en muros.
+    if (clase == 'IfcWall' and etiqueta.get('layer')
+            and _version_compartida().admite_cadena_actual(_version_modelador())):
+        import copy
+
+        candidato = {**entrega, 'layer': copy.deepcopy(etiqueta['layer']),
+                     'layers': copy.deepcopy(etiqueta['layers'])}
+        if not candidato.get('material'):
+            candidato['material'] = ' / '.join(capa['material'] for capa in candidato['layers'])
+        problemas_capas = _problemas_capas_muro(candidato)
+        if problemas_capas:
+            # Se conserva la propuesta en el IGZ y el contrato intacto. Enviar
+            # este bloque haría fallar la exportación de todo el modelo.
+            etiqueta['layer_warning'] = 'Capas IFC pendientes: ' + '; '.join(problemas_capas)
+        else:
+            entrega.update(candidato)
     propiedades = {}
     for juego, campos in regla.get("psets", {}).items():
         origen = (elemento.get("psets") or {}).get(juego) or {}
