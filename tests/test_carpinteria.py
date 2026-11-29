@@ -181,7 +181,9 @@ def test_mover_copiar_y_borrar_con_el_muro(plugin):
     cm = s.meta(copy)
     assert cm['id'] != ident and cm['wall_id'] == s.meta(north)['id']
     assert cm['offset'] == pytest.approx(8 - 2.0 - cm['width']) and cm['hinge'] == 1
-    assert len(_symbols(s, cm['id'])) == 4                  # 2 jambas del cerco, hoja y arco
+    assert len(_symbols(s, cm['id'])) == 6  # Dos jambas, hoja, arco y dos manillas.
+    assert sum(e.dxftype() == 'LWPOLYLINE' and not e.closed
+               for e in _symbols(s, cm['id'])) == 2
     # ERASE del muro sur: su puerta desaparece con él; deshacer la recupera
     south = _wall(s, (0, 0), (8, 0))
     s.history.execute(actions.EraseCommand([south]))

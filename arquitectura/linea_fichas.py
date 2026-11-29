@@ -395,6 +395,11 @@ def campos_carpinteria(ctx, datos, editar=False):
         ),
         medida("frame_width", "Anchura del cerco (m)", 0.0, cuando=con_marco),
         medida("frame_depth", "Fondo del cerco, 0 = automático (m)", 0.0, cuando=con_marco),
+        medida('tapajuntas_ancho', 'Ancho de tapajuntas (m)', 0.0, cuando=con_marco),
+        medida('tapajuntas_espesor', 'Espesor de tapajuntas (m)', 0.0, cuando=con_marco),
+        opcion('tapajuntas_caras', 'Caras de tapajuntas',
+               [('Ambas', 'ambas'), ('Cercana', 'interior'), ('Opuesta', 'exterior'),
+                ('Ninguna', 'ninguna')], cuando=con_marco),
         opcion(
             "sill_kind",
             "Remate",

@@ -1249,6 +1249,11 @@ def carpentry_form(ctx, record, *, editing=False):
     setback_from = _choice([("Cara hacia la que abre", "interior"), ("Cara opuesta", "exterior")], d.get("setback_from", "exterior"))
     frame_w = _spin(d.get("frame_width") or 0.0)
     frame_d = _spin(d.get("frame_depth") or 0.0)
+    tapajuntas_ancho = _spin(d.get('tapajuntas_ancho', 0))
+    tapajuntas_espesor = _spin(d.get('tapajuntas_espesor', .018))
+    tapajuntas_caras = _choice([('Ambas caras', 'ambas'), ('Cara interior', 'interior'),
+                               ('Cara exterior', 'exterior'), ('Sin tapajuntas', 'ninguna')],
+                              d.get('tapajuntas_caras', 'ambas'))
     sill_kind = _choice([("Alféizar", "alfeizar"), ("Vierteaguas", "vierteaguas"), ("Ventanal", "ventanal")],
                         d.get("sill_kind") or "alfeizar")
     hole = QLabel("")
@@ -1266,7 +1271,7 @@ def carpentry_form(ctx, record, *, editing=False):
     frame_box = QGroupBox("Cerco y remate", dlg)
     ff = QFormLayout(frame_box)
     for label, w in (("Ajuste del cerco:", face), ("Cara desde la que se mide:", setback_from), ("Retranqueo desde esa cara:", setback), ("Ancho de jamba:", frame_w),
-                     ("Profundidad (0 = automática):", frame_d), ("Remate inferior:", sill_kind)):
+                     ("Profundidad (0 = automática):", frame_d), ("Ancho de tapajuntas:", tapajuntas_ancho), ("Espesor de tapajuntas:", tapajuntas_espesor), ("Caras de tapajuntas:", tapajuntas_caras), ("Remate inferior:", sill_kind)):
         ff.addRow(label, w)
     left.addWidget(frame_box)
     mats = QGroupBox("Materiales de las piezas", dlg)
@@ -1460,6 +1465,9 @@ def carpentry_form(ctx, record, *, editing=False):
                       sill_kind=sill_kind.currentData(), frame_material=m_frame.currentText().strip(),
                       leaf_material=m_leaf.currentText().strip(), glass_material=m_glass.currentText().strip(),
                       sill_material=m_sill.currentText().strip())
+        values.update(tapajuntas_ancho=tapajuntas_ancho.value(),
+                      tapajuntas_espesor=tapajuntas_espesor.value(),
+                      tapajuntas_caras=tapajuntas_caras.currentData())
         if values["type"] == "window" and values["operation"] == "TILTANDTURN":
             values["hinge"] = hinge.currentData()
         if place is not None:
@@ -1499,7 +1507,7 @@ def carpentry_form(ctx, record, *, editing=False):
         fill_operations()
         refresh()
     typ.currentIndexChanged.connect(kind_changed)
-    for w in (leaves, leaf, leaf2, frame_w, frame_d, width, height, sill, setback, altura_manilla, cantidad_manillas):
+    for w in (leaves, leaf, leaf2, frame_w, frame_d, width, height, sill, setback, altura_manilla, cantidad_manillas, tapajuntas_ancho, tapajuntas_espesor):
         w.valueChanged.connect(refresh)
     ref_state={'curve_mode':d['curve_mode'],'width_reference':d['width_reference']}
     def reference_changed(*_):
@@ -1523,7 +1531,7 @@ def carpentry_form(ctx, record, *, editing=False):
         ref_state.update(now)
     curve_mode.currentIndexChanged.connect(reference_changed)
     width_reference.currentIndexChanged.connect(reference_changed)
-    for w in (operation, hinge, principal, face, sill_kind, setback_from,curve_mode,width_reference):
+    for w in (operation, hinge, principal, face, sill_kind, setback_from,curve_mode,width_reference, tapajuntas_caras):
         w.currentIndexChanged.connect(refresh)
     facet.valueChanged.connect(refresh)
     m_manilla.currentTextChanged.connect(refresh)
@@ -1554,7 +1562,7 @@ def carpentry_form(ctx, record, *, editing=False):
             d.update(validar_he(v))
         type_name.setText(item['name']);material.setText(v.get('material',''));refresh()
     catalog_choice.currentIndexChanged.connect(select_catalog)
-    dlg._arq = dict(catalog_choice=catalog_choice,typ=typ, operation=operation, hinge=hinge, main_leaf=principal,
+    dlg._arq = dict(tapajuntas_ancho=tapajuntas_ancho, tapajuntas_espesor=tapajuntas_espesor, tapajuntas_caras=tapajuntas_caras, catalog_choice=catalog_choice,typ=typ, operation=operation, hinge=hinge, main_leaf=principal,
                     handle_height=altura_manilla, handle_material=m_manilla, handles_mode=hojas_manillas,
                     handles=cantidad_manillas, leaves=leaves, preset=preset, leaf=leaf, leaf2=leaf2,
                     width=width, height=height, sill=sill, face=face, sill_kind=sill_kind, name=name, mark=mark,

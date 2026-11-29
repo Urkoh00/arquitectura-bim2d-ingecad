@@ -753,6 +753,9 @@ def _filling(o, spec, wall_meta, level, void_guid, wall_id):
     el["params"].update({clave: o[clave] for clave in (
         "main_leaf", "handles_mode", "handles", "handle_height", "handle_material",
     )})
+    if o.get('tapajuntas_ancho', 0):
+        el['params'].update({clave: o.get(clave) for clave in (
+            'tapajuntas_ancho', 'tapajuntas_espesor', 'tapajuntas_caras')})
     # the canonical opening type, not a translated word (audit R10, S3)
     el["params"]["operation"] = OP.normalise(o)["operation"]
     common = el["psets"].setdefault(PSET[cls], {})

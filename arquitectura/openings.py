@@ -41,7 +41,7 @@ IFC = {"door": "IfcDoor", "window": "IfcWindow", "gap": "IfcOpeningElement"}
 FACES = ("interior", "centrada", "exterior", "distancia")
 SILLS = ("alfeizar", "vierteaguas", "ventanal")
 SYMBOL_LAYER = "ARQ-CARPINTERIA"
-V3_KEYS = ("leaves", "leaf", "leaf2", "frame_width", "frame_depth", "side", "hinge",
+V3_KEYS = ("tapajuntas_ancho", "tapajuntas_espesor", "tapajuntas_caras", "leaves", "leaf", "leaf2", "frame_width", "frame_depth", "side", "hinge",
            "angle", "face", "setback", "setback_from", "sill_kind", "operation", "leaf_thickness",
            "frame_material", "leaf_material", "glass_material", "sill_material",
            "curve_mode", "facet_sagitta", "width_reference", "cabinet", "niche_depth", "cabinet_mode", "body_material", "mark", "mark_manual", "main_leaf", "handle_height", "handle_material", "handles_mode", "handles",
@@ -73,13 +73,13 @@ SUA_OPEN_MIN = 0.78
 LEAF_THICKNESS = 0.040
 
 DEFAULTS = {
-    "door": {"leaves": 1, "leaf": 0.825, "leaf2": 0.0, "frame_width": 0.03, "frame_depth": 0.0,
+    "door": {"tapajuntas_ancho": 0.0, "tapajuntas_espesor": .018, "tapajuntas_caras": "ambas", "leaves": 1, "leaf": 0.825, "leaf2": 0.0, "frame_width": 0.03, "frame_depth": 0.0,
              "side": 1, "hinge": 0, "angle": 90.0, "face": "interior", "sill": 0.0,
              "height": 2.10, "sill_kind": ""},
-    "window": {"leaves": 2, "leaf": 0.0, "leaf2": 0.0, "frame_width": 0.05, "frame_depth": 0.0,
+    "window": {"tapajuntas_ancho": 0.0, "tapajuntas_espesor": .018, "tapajuntas_caras": "ambas", "leaves": 2, "leaf": 0.0, "leaf2": 0.0, "frame_width": 0.05, "frame_depth": 0.0,
                "side": 1, "hinge": 0, "angle": 90.0, "face": "interior", "sill": 0.90,
                "height": 1.20, "width": 1.20, "sill_kind": "alfeizar"},
-    "gap": {"leaves": 0, "leaf": 0.0, "leaf2": 0.0, "frame_width": 0.0, "frame_depth": 0.0,
+    "gap": {"tapajuntas_ancho": 0.0, "tapajuntas_espesor": .018, "tapajuntas_caras": "ambas", "leaves": 0, "leaf": 0.0, "leaf2": 0.0, "frame_width": 0.0, "frame_depth": 0.0,
             "side": 1, "hinge": 0, "angle": 0.0, "face": "centrada", "sill": 0.0,
             "height": 2.10, "width": 0.90, "sill_kind": ""},
 }
@@ -106,6 +106,16 @@ def dimension_problems(rec):
     (opening_record) y ARQVALIDAR: un registro antiguo con una medida
     imposible se señala, pero no se corrige en silencio."""
     out = []
+    for clave in ('tapajuntas_ancho', 'tapajuntas_espesor'):
+        if clave in rec:
+            try:
+                valor = float(rec[clave])
+                if not math.isfinite(valor) or valor < 0:
+                    out.append(clave + ': medida no válida')
+            except (TypeError, ValueError):
+                out.append(clave + ': medida no válida')
+    if rec.get('tapajuntas_caras', 'ambas') not in ('ambas', 'interior', 'exterior', 'ninguna'):
+        out.append('Caras de tapajuntas desconocidas')
     if rec.get("handles_mode", "activa") not in ("activa", "ambas"):
         out.append("hojas con manilla: activa o ambas")
     cantidad = rec.get("handles", 1)
@@ -133,6 +143,9 @@ def normalise(rec):
     """A copy of ``rec`` with every schema-3 field (older records: defaults
     that keep their hole: a schema-2 door keeps its width as the hole)."""
     out = dict(rec)
+    out.setdefault('tapajuntas_ancho', 0.0)
+    out.setdefault('tapajuntas_espesor', .018)
+    out.setdefault('tapajuntas_caras', 'ambas')
     from .he_huecos import validar
     # Se conservan incluso en Planos 2D: el perfil no transforma el modelo.
     out.update(validar(out))
@@ -147,6 +160,8 @@ def normalise(rec):
     if type(out["handles"]) is not int or out["handles"] not in (1, 2):
         raise ValueError("Número de manillas de ventana: 1 o 2")
     out.setdefault('curve_mode','plana')
+    if out['curve_mode'] == 'curva' and out['tapajuntas_ancho']:
+        raise ValueError('Tapajuntas curvos pendientes de soporte')
     out.setdefault('facet_sagitta',.005)
     out.setdefault('width_reference','cuerda' if out['curve_mode']=='plana' else 'eje')
     typ = out.get("type") if out.get("type") in TYPES else "door"
@@ -444,6 +459,11 @@ def plan_symbol(spec, rec):
                 tip = b if direction > 0 else a
                 out.append(("line", pt((a + b) / 2, h + d + sg * 0.01), pt(tip, h + d + sg * 0.01)))
             return out
+        piezas = carpentry_parts(spec, rec, 0)
+        for pieza in piezas:
+            if pieza['role'] == 'trim' and pieza.get('trim_part') == 'jamb':
+                a, b, p, q, _lo, _hi = pieza['box']
+                out.append(('poly', [pt(a, p), pt(b, p), pt(b, q), pt(a, q)], True))
         ang = math.radians(float(rec.get("angle") or 90.0))
         leaves = []
         if rec["leaves"] == 1:
@@ -454,7 +474,7 @@ def plan_symbol(spec, rec):
         else:
             leaves.append((c0, 1, float(rec["leaf"])))
             leaves.append((c1, -1, float(rec["leaf2"])))
-        for sh, direction, length in leaves:
+        for indice, (sh, direction, length) in enumerate(leaves):
             # the leaf is a board ``lt`` thick: opened ``ang`` about its hinge,
             # its thickness on the side that faces the opening
             dx, dy = direction * math.cos(ang), sg * math.sin(ang)
@@ -464,6 +484,19 @@ def plan_symbol(spec, rec):
                 return pt(sh + dx * u + qx * v, h + dy * u + qy * v)
             out.append(("poly", [at(0, 0), at(length, 0), at(length, lt), at(0, lt)], True))
             out.append(_arc(spec, pt(sh, h), length, (direction, 0.0), (dx, dy)))
+            vistas = set()
+            for pieza in piezas:
+                if pieza['role'] != 'handle' or pieza['name'] != f'Manilla {indice + 1}':
+                    continue
+                a, b, p, q, _z0, _z1 = pieza['box']
+                firma = (a, b, p, q)
+                if firma in vistas:
+                    continue
+                vistas.add(firma)
+                medio = (p + q) / 2
+                out.append(('poly', [at(direction * (a - sh), sg * (h - medio)),
+                                     at(direction * (b - sh), sg * (h - medio)),
+                                     at(direction * (b - sh), sg * (h - (q if sg > 0 else p)))], False))
         return out
     # window: frame jambs, the leaves (profiles with their glass), the mark
     # where two leaves meet, the sill on the exterior face closing the hole
@@ -669,8 +702,37 @@ def alturas_manillas(registro, base=0.0):
     return alturas
 
 
-def _con_manilla(piezas, registro, base):
+def _con_tapajuntas(piezas, registro, base, spec):
+    """Montantes y cabeceros separados, sobre las caras reales del muro."""
+    ancho = float(registro.get('tapajuntas_ancho', 0))
+    espesor = float(registro.get('tapajuntas_espesor', .018))
+    caras = registro.get('tapajuntas_caras', 'ambas')
+    if not ancho or not espesor or caras == 'ninguna' or spec is None:
+        return piezas
+    s0 = float(registro['offset']) + float(registro.get('frame_width', 0))
+    s1 = float(registro['offset']) + float(registro['width']) - float(registro.get('frame_width', 0))
+    z0 = base + float(registro['sill'])
+    z1 = z0 + float(registro['height'])
+    lado = registro['side']
+    for signo, nombre in ((lado, 'interior'), (-lado, 'exterior')):
+        if caras not in ('ambas', nombre):
+            continue
+        cara = spec.hi if signo > 0 else spec.lo
+        # La holgura del resto de piezas evita caras compartidas y sólidos abiertos.
+        bajo, alto = sorted((cara + signo * PART_GAP, cara + signo * (PART_GAP + espesor)))
+        cajas = [('jamb', (s0 - ancho, s0, bajo, alto, z0, z1 - PART_GAP)),
+                 ('jamb', (s1, s1 + ancho, bajo, alto, z0, z1 - PART_GAP)),
+                 ('head', (s0 - ancho, s1 + ancho, bajo, alto, z1, z1 + ancho))]
+        for parte, caja in cajas:
+            piezas.append({'name': 'Tapajuntas ' + nombre + ' ' + {'jamb': 'montante', 'head': 'cabecero'}[parte],
+                           'role': 'trim', 'trim_part': parte,
+                           'material': part_material(registro, 'frame'), 'box': caja})
+    return piezas
+
+
+def _con_manilla(piezas, registro, base, spec=None):
     """Palancas cerradas de sus hojas; las puertas abatibles tienen dos caras."""
+    piezas = _con_tapajuntas(piezas, registro, base, spec)
     alturas = alturas_manillas(registro, base)
     if not alturas:
         return piezas
@@ -784,7 +846,7 @@ def carpentry_parts(spec, rec, base):
             for k, (a, b, d) in enumerate(runs, 1):
                 p, q = sorted((h + d, h + d + sg * 0.02))
                 add("leaf", (a, b, p, q, zb, zt), k if len(runs) > 1 else None)
-            return _con_manilla(out, rec, base)
+            return _con_manilla(out, rec, base, spec)
         p, q = (h - lt, h) if sg > 0 else (h, h + lt)
         if rec["leaves"] == 1:
             add("leaf", (c0, c1, p, q, zb, zt))
@@ -792,7 +854,7 @@ def carpentry_parts(spec, rec, base):
             m = c0 + float(rec["leaf"])
             add("leaf", (c0, m - g / 2, p, q, zb, zt), 1)
             add("leaf", (m + g / 2, c1, p, q, zb, zt), 2)
-        return _con_manilla(out, rec, base)
+        return _con_manilla(out, rec, base, spec)
     # window: sashes (stiles, rails) with their glass
     mid, band = (f0 + f1) / 2, f1 - f0
     n = max(1, int(rec["leaves"]))
@@ -828,7 +890,7 @@ def carpentry_parts(spec, rec, base):
         ext, e = (spec.lo, -1) if sg > 0 else (spec.hi, 1)
         p, q = sorted((ext, ext + e * proj))
         add("sill", (s0 - SILL_OVERHANG, s1 + SILL_OVERHANG, p, q, z0 - SILL_THICKNESS, z0))
-    return _con_manilla(out, rec, base)
+    return _con_manilla(out, rec, base, spec)
 
 
 def carpentry_spec(spec, rec):

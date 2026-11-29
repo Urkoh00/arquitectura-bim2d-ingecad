@@ -124,6 +124,9 @@ def definir(muro, registro):
             },
         }
     )
+    if registro.get('tapajuntas_ancho', 0):
+        for clave in ('tapajuntas_ancho', 'tapajuntas_espesor', 'tapajuntas_caras'):
+            definicion[clave] = registro[clave]
     if registro["leaves"] == 2:
         definicion["main_leaf"] = registro["main_leaf"]
     if registro["type"] != "gap" and registro["operation"] != "FIXED":
