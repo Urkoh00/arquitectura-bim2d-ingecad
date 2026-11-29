@@ -1,6 +1,9 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Resumen: las prestaciones y el clima se conservan en el dibujo, el catálogo y Deshacer.
+import subprocess
+import sys
 from copy import deepcopy
+from pathlib import Path
 
 import pytest
 
@@ -81,3 +84,27 @@ def test_bibliotecahe_verano_no_depende_de_biblioteca_instalada(plugin):
     biblioteca.biblioteca_he(sesion.tool("MURO").ctx, "verano", "4", "0.4")
     datos = parametros.load_defaults(sesion.document)["general"]
     assert datos["severidad_verano"] == 4 and datos["g_objetivo"] == 0.4
+
+
+def test_codigo_compartido_valida_he_sin_cargar_el_anfitrion():
+    raiz = Path(__file__).resolve().parents[1]
+    programa = """
+import sys
+sys.path.insert(0, sys.argv[1])
+from arq_shared import he_huecos, openings
+registro = openings.normalise(dict(type='window', width=1.2, height=1.2, sill=1,
+                                  he_envolvente='si', he_uh=1.5))
+resultado = he_huecos.comprobar(registro, dict(zona_cte='C'))
+assert registro['he_uh'] == 1.5
+assert resultado['transmitancia']['estado'] == 'CUMPLE'
+assert 'tools.base' not in sys.modules
+assert 'core.plugins' not in sys.modules
+"""
+    proceso = subprocess.run(
+        [sys.executable, "-I", "-c", programa, str(raiz / "ingetrazo_ext")],
+        capture_output=True,
+        text=True,
+        check=False,
+        timeout=30,
+    )
+    assert proceso.returncode == 0, proceso.stderr
