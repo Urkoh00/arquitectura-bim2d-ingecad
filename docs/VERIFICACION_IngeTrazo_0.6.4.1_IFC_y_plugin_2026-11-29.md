@@ -1,5 +1,12 @@
 # Verificación — IngeTrazo 0.6.4.1: mejoras IFC y qué cambian para el plugin
 
+> **Contraste posterior de Codex sobre la etiqueta publicada `v0.6.4.1`**:
+> el escritor sigue rechazando capas de `IfcWall` en `object_issues`, aunque
+> `layer_issues` acepte su forma. Tampoco admite cualquier Pset ni todas las
+> clases de pluviales. Las afirmaciones generales de I-3 y del apartado 2.3
+> quedan matizadas por el caso real de [R48](R48_CADENA_INGETRAZO_0641.md).
+> Se conserva debajo el estudio recibido como antecedente.
+
 Fecha: 2026-11-29. Verificado **sobre el código fuente** de 0.6.4.1 (`ingetrazo-main`,
 `__version__ = "0.6.4.1"`), no solo sobre las notas de versión.
 

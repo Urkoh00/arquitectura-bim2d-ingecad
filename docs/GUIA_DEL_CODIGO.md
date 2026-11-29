@@ -1,5 +1,23 @@
 # Guía del código del plugin Arquitectura
 
+### R48: versión y capacidades del escritor IFC
+
+`version_ingetrazo.py` es puro y se copia al paquete compartido. El editor lee
+el literal del archivo de versión opcional mediante AST; la extensión consulta
+su propio proceso. No se importa el núcleo del modelador desde IngeCAD.
+`bim_export.aviso_ifc` selecciona el aviso sin alterar el contrato exportado.
+
+`arquitectura_bim._preparar_capas_muro` compone el descriptor local y conserva
+el orden y los materiales. `_problemas_capas_muro` comprueba forma y clase:
+en 0.6.4.1 el validador final rechaza IfcWall. Los datos se conservan en IGZ
+y no se envía un bloque que impida exportar el modelo entero. No se cambian
+las reglas ni la colocación del anfitrión. Véanse los límites del referencial,
+el caso mínimo y la cadena real en [R48](R48_CADENA_INGETRAZO_0641.md).
+
+La CI usa IngeTrazo 0.6.4.1 e IngeCAD 0.8.0. Los escenarios de versiones
+anteriores son valores simulados del aviso y de la guarda, no ensayos de
+instalaciones antiguas ni una nueva capa general de compatibilidad.
+
 ### R46: biblioteca de amueblado 2D
 
 `muebles_catalogo.py` es la fuente pura de tipos, dimensiones, clases y trazos

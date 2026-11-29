@@ -561,6 +561,14 @@ El modelo pasa a IngeTrazo como un fichero `.arqbim` que ya lleva la geometría 
 Si encuentra alguno, abre un cuadro con la lista. Al seleccionar un problema, sus elementos se resaltan en el dibujo. Usted decide entre exportar sin los elementos marcados o cancelar para corregirlos. `ARQVALIDAR` informa de lo mismo sin exportar.
 
 1. En IngeCAD, ejecute `EXPORTARBIM` y elija dónde guardar el `.arqbim`. El dibujo debe estar en metros. Al terminar, el programa resume cuántos muros, pilares, puertas, ventanas, huecos y recintos ha exportado y el volumen construido.
+
+   El aviso final depende de la versión de IngeTrazo que pueda comprobarse.
+   Si no se dispone de ese dato, lo indica sin suponer una. En 0.6.4.1 se han
+   comprobado las plantas por nombre y cantidades por su forma real. Las
+   relaciones de huecos, las fronteras de espacio y ciertas clases siguen
+   pendientes. Las capas del muro se conservan en el IGZ: su envío al IFC
+   queda pendiente del validador publicado. Detalles en
+   [R48: capacidades comprobadas](R48_CADENA_INGETRAZO_0641.md).
 2. En IngeTrazo, use *Importar arquitectura IngeCAD (.arqbim)…*. Cada elemento llega como un grupo con su clase IFC, nombre, identificador estable (GlobalId), planta, material, tipo, propiedades, cantidades y huecos. La extensión comprueba que cada sólido sea estanco y que su volumen coincida con el exportado; si algo falla, lo explica en un diálogo.
 3. Guarde en IGZ: la definición arquitectónica completa viaja dentro del archivo y se conserva al volver a abrirlo.
 4. Exporte a IFC desde IngeTrazo.
