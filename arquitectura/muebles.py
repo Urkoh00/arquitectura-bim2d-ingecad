@@ -2,8 +2,8 @@
 # Resumen: inserción deshacible de una pieza de mobiliario como bloque CAD nativo.
 """La referencia INSERT es el portador único; sus trazos no son objetos BIM.
 
-Las órdenes nativas editan ese INSERT. No hay un segundo editor ni geometría
-3D. La definición paramétrica queda en los datos ARQ para la fase posterior.
+Las órdenes nativas editan ese INSERT. No hay un segundo editor ni un modelo
+3D persistido aparte: las piezas y los sólidos se derivan de los mismos datos ARQ.
 """
 
 import hashlib
@@ -58,7 +58,12 @@ def recinto_anfitrion(dibujo, datos):
         registro = metadata(entidad) or {}
         if registro.get("kind") != "space" or entidad.dxftype() != "LWPOLYLINE":
             continue
-        if abs(float(registro.get("base", 0)) - datos["base"]) > TOLERANCIA:
+        suelo = float(registro.get("base", 0))
+        techo = suelo + float(registro.get("height", 0))
+        if (
+            datos["base"] < suelo - TOLERANCIA
+            or datos["base"] + datos["height"] > techo + TOLERANCIA
+        ):
             continue
         contorno = [tuple(p[:2]) for p in entidad.get_points("xy")]
         interiores = polygon.convex_parts(contorno)

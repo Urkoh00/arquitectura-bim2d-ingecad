@@ -1,0 +1,115 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Resumen: sólidos del mobiliario para el contrato, alzados y secciones desde una sola definición.
+import math
+
+from . import muebles, muebles_catalogo
+from .architectural import metadata
+from .geom import polygon, solids
+from .geom.soldadura import TOLERANCIA
+
+
+def solido(datos):
+    """Unión por bandas: el volumen no suma dos veces los encuentros de las piezas."""
+    definicion = muebles_catalogo.geometria(datos)
+    piezas = definicion["piezas"]
+    if not piezas:
+        return [], 0.0, []
+    plantas = []
+    for pieza in piezas:
+        perfil = muebles.puntos_planta(datos, pieza["perfil"])
+        componentes = polygon.convex_parts(perfil)
+        for hueco in pieza["huecos"]:
+            componentes = polygon.subtract(
+                componentes, muebles.puntos_planta(datos, hueco)
+            )
+        plantas.append(componentes)
+    cotas = sorted({pieza[clave] for pieza in piezas for clave in ("z0", "z1")})
+    celdas = []
+    volumenes = [0.0] * len(piezas)
+    for inferior, superior in zip(cotas, cotas[1:]):
+        if superior - inferior <= TOLERANCIA:
+            continue
+        punto_medio = (inferior + superior) / 2
+        ocupadas = []
+        for indice, pieza in enumerate(piezas):
+            if not pieza["z0"] <= punto_medio <= pieza["z1"]:
+                continue
+            libres = list(plantas[indice])
+            for ocupada in ocupadas:
+                libres = polygon.subtract(libres, ocupada)
+                if not libres:
+                    break
+            for perfil in libres:
+                celdas.append(
+                    (perfil, (datos["base"] + inferior, datos["base"] + superior))
+                )
+            volumenes[indice] += math.fsum(abs(polygon.area(p)) for p in libres) * (
+                superior - inferior
+            )
+            ocupadas.extend(libres)
+    caras = solids.boundary(celdas)
+    partes = [
+        {
+            "name": pieza["nombre"],
+            "role": "furniture",
+            "material": pieza["material"],
+            "volume": volumen,
+        }
+        for pieza, volumen in zip(piezas, volumenes)
+        if volumen > 0
+    ]
+    return caras, math.fsum(volumenes), partes
+
+
+def elementos(dibujo, omitir=()):
+    from .exchange import ifc_guid, _faces_json
+    from .frame import reconcile
+
+    salida = []
+    for entidad in dibujo.modelspace():
+        registro = metadata(entidad) or {}
+        if registro.get("kind") != "furniture" or entidad.dxf.handle in omitir:
+            continue
+        datos = muebles_catalogo.validar(reconcile(entidad, registro))
+        if datos["solo_2d"]:
+            continue
+        caras, volumen, partes = solido(datos)
+        if not caras or volumen <= 0:
+            raise ValueError("Mueble sin geometría física: " + datos["name"])
+        huella = muebles.puntos_planta(datos, muebles_catalogo.contorno(datos))
+        # El anfitrión actual no ofrece las clases específicas: se conserva su
+        # intención en los datos y se envía un proxy explícito, nunca una clase falsa.
+        salida.append(
+            {
+                "id": datos["id"],
+                "guid": ifc_guid(datos["id"]),
+                "ifc_class": "IfcBuildingElementProxy",
+                "name": datos["name"],
+                "level": datos.get("level", "Planta Baja"),
+                "material": partes[0]["material"],
+                "type_name": datos["furniture_type"],
+                "params": dict(datos),
+                "parts": partes,
+                "psets": {
+                    "ARQ_Mobiliario": {
+                        "Tipo": datos["furniture_type"],
+                        "ClaseIFCDeclarada": datos["ifc_class"],
+                        "Solo2D": False,
+                        "Ancho": datos["width"],
+                        "Fondo": datos["depth"],
+                        "Alto": datos["height"],
+                    }
+                },
+                "volume": volumen,
+                "plan_area": abs(polygon.area(huella)),
+                "quantities": {
+                    "Width": datos["width"],
+                    "Length": datos["depth"],
+                    "Height": datos["height"],
+                    "NetVolume": volumen,
+                },
+                "faces": _faces_json(caras),
+                "footprint": [[list(map(list, huella)), []]],
+            }
+        )
+    return salida

@@ -668,8 +668,11 @@ def build_scene(data, offset=None):
     if any(el["ifc_class"]=="IfcRailing" or (el.get("params") or {}).get("defense_type") for el in data["elements"]):
         scene.layers.append(Layer("ARQ-DEFENSAS",color=(.45,.47,.50)))
     if any(el["ifc_class"] == "IfcBuildingElementProxy" and not el.get("params", {}).get("drainage")
+           and not el.get('params', {}).get('furniture_type')
            for el in data["elements"]):
         scene.layers.append(Layer("ARQ-ARMARIOS", color=(.62, .45, .30)))
+    if any(el.get('params', {}).get('furniture_type') for el in data['elements']):
+        scene.layers.append(Layer('ARQ-MOBILIARIO', color=(.72, .67, .56)))
     if any(el.get("params", {}).get("drainage") for el in data["elements"]):
         scene.layers.append(Layer("ARQ-PLUVIALES", color=(.2, .65, .75)))
     if any(el['ifc_class'] == 'IfcRoof' for el in data['elements']):
@@ -724,6 +727,7 @@ def build_scene(data, offset=None):
             _ocultar_costuras_coplanares(mesh, caras_originales)
         g = Group(mesh, name=el.get("name") or el["ifc_class"])
         g.layer = ("ARQ-PLUVIALES" if el.get("params", {}).get("drainage")
+                   else 'ARQ-MOBILIARIO' if el.get('params', {}).get('furniture_type')
                    else "ARQ-TECHOS" if (el.get("enums") or {}).get("PredefinedType") == "CEILING"
                    else "ARQ-DEFENSAS" if (el.get("params") or {}).get("defense_type")
                    else layer_of.get(el["ifc_class"]))

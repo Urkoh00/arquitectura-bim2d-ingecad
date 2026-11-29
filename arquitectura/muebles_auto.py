@@ -89,7 +89,12 @@ def proponer(dibujo, entidad):
     existentes = set()
     for otra in dibujo.modelspace():
         datos = metadata(otra) or {}
-        if abs(float(datos.get("base", 0)) - base) > TOLERANCIA:
+        cota = float(datos.get("base", 0))
+        altura = float(datos.get("height", 0))
+        if (
+            cota >= base + registro["height"] - TOLERANCIA
+            or cota + altura < base - TOLERANCIA
+        ):
             continue
         if datos.get("kind") == "furniture":
             contorno = muebles.puntos_planta(datos, muebles_catalogo.contorno(datos))
@@ -110,7 +115,11 @@ def proponer(dibujo, entidad):
         if tipo in existentes:
             omitidas.append((tipo, "Ya existe en el recinto"))
             continue
-        datos = {**muebles_catalogo.definicion(tipo), "base": base}
+        elevacion = 0.9 if tipo == "placa_vitro" else 1.2 if tipo == "termo" else 0
+        datos = {**muebles_catalogo.definicion(tipo), "base": base + elevacion}
+        if elevacion + datos["height"] > registro["height"] + TOLERANCIA:
+            omitidas.append((tipo, "No cabe en la altura del recinto"))
+            continue
         encontrada = None
         for giro in (0, 90, 180, 270):
             datos["rotation"] = giro

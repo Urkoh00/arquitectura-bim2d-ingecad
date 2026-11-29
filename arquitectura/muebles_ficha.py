@@ -29,7 +29,7 @@ def formulario(ctx, valores):
 
     dialogo, layout, botones = _dialog(
         ctx,
-        "Arquitectura — Biblioteca de amueblado 2D",
+        "Arquitectura — Biblioteca de amueblado",
         "Seleccione una pieza, revise sus medidas y el punto de inserción. "
         "Aspa roja: anclaje. Las ayudas gráficas no verifican normativa. "
         "Los armarios empotrados se dibujan con ARMARIOBIM.",
@@ -78,7 +78,7 @@ def formulario(ctx, valores):
     for clave, etiqueta, minimo, maximo in (
         ("width", "Ancho total (m)", 0.001, 1000),
         ("depth", "Fondo total (m)", 0.001, 1000),
-        ("height", "Alto de referencia (m)", 0, 1000),
+        ("height", "Alto total (m)", 0, 1000),
         ("rotation", "Giro (°)", -36000, 36000),
         ("base", "Cota (m)", -10000, 10000),
     ):
@@ -106,6 +106,9 @@ def formulario(ctx, valores):
     ficha.addRow("Módulos", cantidad_modulos)
     informacion = QLabel()
     panel_datos.addWidget(informacion)
+    proyeccion = QComboBox()
+    proyeccion.addItems(("Planta", "Axonométrica", "Alzado", "Lateral", "Sección"))
+    panel_datos.addWidget(proyeccion)
 
     class VistaSimbolo(QGraphicsView):
         def resizeEvent(self, evento):
@@ -144,7 +147,9 @@ def formulario(ctx, valores):
         escena.clear()
         try:
             datos = leer()
-            trazos = muebles_catalogo.simbolo(datos)
+            from .muebles_vistas import proyectar
+
+            trazos = proyectar(datos, proyeccion.currentText())
         except ValueError as error:
             diagnostico.setText(str(error))
             botones.button(botones.StandardButton.Ok).setEnabled(False)
@@ -159,6 +164,11 @@ def formulario(ctx, valores):
             for x, y in trazo["points"][1:]:
                 camino.lineTo(x, -y)
             if trazo["closed"]:
+                camino.closeSubpath()
+            for hueco in trazo.get("holes", ()):
+                camino.moveTo(hueco[0][0], -hueco[0][1])
+                for x, y in hueco[1:]:
+                    camino.lineTo(x, -y)
                 camino.closeSubpath()
             escena.addPath(camino, pluma)
         limite = escena.itemsBoundingRect()
@@ -177,10 +187,8 @@ def formulario(ctx, valores):
         marca.setData(0, "punto_insercion")
         marca.setZValue(10)
         vista.fitInView(escena.sceneRect(), Qt.KeepAspectRatio)
-        vertices = sum(len(trazo["points"]) for trazo in trazos)
         informacion.setText(
-            ("Ayuda solo 2D · " if datos["solo_2d"] else "Pieza paramétrica · ")
-            + f"{vertices}/80 vértices"
+            "Ayuda solo 2D" if datos["solo_2d"] else "Objeto paramétrico 3D"
         )
 
     def cambiar_tipo():
@@ -190,6 +198,9 @@ def formulario(ctx, valores):
         for clave in ("width", "depth", "height"):
             controles[clave].setValue(datos[clave])
         controles["height"].setEnabled(not datos["solo_2d"])
+        proyeccion.setEnabled(not datos["solo_2d"])
+        if datos["solo_2d"]:
+            proyeccion.setCurrentText("Planta")
         cantidad_sillas.setEnabled(
             tipo.currentData() in ("mesa_comedor", "mesa_redonda", "mesa_ovalada")
         )
@@ -242,6 +253,7 @@ def formulario(ctx, valores):
     for control in (*controles.values(), cantidad_sillas, cantidad_modulos):
         control.valueChanged.connect(dibujar)
     anclaje.currentIndexChanged.connect(dibujar)
+    proyeccion.currentTextChanged.connect(dibujar)
     layout.addWidget(botones)
     dialogo._arq = {
         **controles,
@@ -256,6 +268,7 @@ def formulario(ctx, valores):
         "modulos": cantidad_modulos,
         "diagnostico": diagnostico,
         "auto_recinto": auto_recinto,
+        "proyeccion": proyeccion,
     }
     dialogo.resize(1080, 780)
     cambiar_tipo()

@@ -170,3 +170,33 @@ def test_variante_textual_ofrece_anclaje_alto_y_amueblado_sin_dialogos(monkeypat
         )
         == 4
     )
+
+
+def test_ficha_ofrece_las_cinco_vistas_del_objeto_fisico(qt):
+    sesion = Sesion(SPEC)
+    dialogo, _leer = modulo("muebles_ficha").formulario(
+        sesion.ctx, modulo("muebles_catalogo").definicion("libreria")
+    )
+    for nombre in ("Planta", "Axonométrica", "Alzado", "Lateral", "Sección"):
+        dialogo._arq["proyeccion"].setCurrentText(nombre)
+        assert dialogo._arq["escena"].items(), nombre
+    assert not list(sesion.document.doc.modelspace())
+    dialogo.reject()
+
+
+def test_los_equipos_elevados_conservan_recinto_y_cota_real():
+    for uso, tipo, elevacion in (
+        ("Cocina", "placa_vitro", 0.9),
+        ("Lavandería", "termo", 1.2),
+    ):
+        sesion = Sesion(SPEC)
+        recinto = crear_recinto(sesion, uso)
+        modulo("muebles_auto").amueblar(sesion.ctx, (2, 2))
+        datos = next(
+            sesion.datos(e)
+            for e in sesion.entidades("furniture")
+            if sesion.datos(e)["furniture_type"] == tipo
+        )
+        assert datos["space_id"] == recinto["id"]
+        assert datos["base"] == elevacion
+        assert not modulo("muebles_auto").amueblar(sesion.ctx, (2, 2))["colocadas"]

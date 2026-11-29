@@ -4,7 +4,7 @@
 
 El ancho sigue X local y el fondo Y local. En la mesa de comedor las medidas
 incluyen las sillas: la huella declarada nunca oculta un vuelo del símbolo.
-No hay sólidos ni dependencias del anfitrión en esta definición.
+Los perfiles y piezas físicas comparten definición, sin depender del anfitrión.
 """
 
 import math
@@ -13,7 +13,7 @@ from .geom.soldadura import TOLERANCIA
 from .muebles_tipos import NUEVOS, SOLO_2D, ANCLAJES
 
 
-# Tipo, nombre, familia, ancho, fondo, alto reservado, clase IFC y pieza húmeda.
+# Tipo, nombre, familia, ancho, fondo, alto físico, clase declarada y pieza húmeda.
 CATALOGO = (
     (
         "cama_individual",
@@ -115,7 +115,7 @@ CATALOGO = (
         "Cocina",
         0.6,
         0.6,
-        0.9,
+        0.06,
         "IfcElectricAppliance",
         True,
     ),
@@ -291,6 +291,16 @@ def simbolo(datos):
     if datos["furniture_type"] in ("mesa_comedor", "mesa_redonda", "mesa_ovalada"):
         datos.setdefault("chairs", sillas_mesa(datos))
     return dibujar(datos)
+
+
+def geometria(datos):
+    """Definición común: anotación de planta y piezas físicas, nunca alzados independientes."""
+    from .muebles_trazos import geometria as construir
+
+    datos = validar(datos)
+    if datos["furniture_type"] in ("mesa_comedor", "mesa_redonda", "mesa_ovalada"):
+        datos.setdefault("chairs", sillas_mesa(datos))
+    return construir(datos)
 
 
 def contorno(datos):

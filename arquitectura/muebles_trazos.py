@@ -290,7 +290,7 @@ def accesorios(t, tipo):
         t.linea([(0.5, 0.2), (0.5, 0.6)])
 
 
-def simbolo(datos):
+def geometria(datos):
     tipo = datos["furniture_type"]
     trazador = Trazador()
     if tipo.startswith("cama_") or tipo in ("litera", "cuna", "canape"):
@@ -380,4 +380,10 @@ def simbolo(datos):
         ]
     if sum(len(t["points"]) for t in trazador.trazos) > 80:
         raise ValueError("El símbolo supera el presupuesto de 80 vértices")
-    return trazador.trazos
+    from .muebles_piezas import construir
+
+    return {"planta": trazador.trazos, "piezas": construir(datos, trazador.trazos)}
+
+
+def simbolo(datos):
+    return geometria(datos)["planta"]

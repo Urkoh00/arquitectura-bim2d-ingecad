@@ -5,9 +5,9 @@
 def icono(datos, lado=112):
     from PySide6.QtCore import Qt, QPointF
     from PySide6.QtGui import QIcon, QPainter, QPainterPath, QPen, QPixmap, QColor
-    from .muebles_catalogo import simbolo
+    from .muebles_vistas import proyectar
 
-    trazos = simbolo(datos)
+    trazos = proyectar(datos, "Planta" if datos["solo_2d"] else "Axonométrica")
     puntos = [p for trazo in trazos for p in trazo["points"]]
     izquierda = min(min(x for x, _ in puntos), 0)
     abajo = min(min(y for _, y in puntos), 0)
@@ -32,6 +32,11 @@ def icono(datos, lado=112):
         for x, y in trazo["points"][1:]:
             camino.lineTo(punto(x, y))
         if trazo["closed"]:
+            camino.closeSubpath()
+        for hueco in trazo.get("holes", ()):
+            camino.moveTo(punto(*hueco[0]))
+            for x, y in hueco[1:]:
+                camino.lineTo(punto(x, y))
             camino.closeSubpath()
         pintor.setBrush(QColor("#e4ddcd") if trazo["closed"] else Qt.NoBrush)
         pintor.drawPath(camino)
