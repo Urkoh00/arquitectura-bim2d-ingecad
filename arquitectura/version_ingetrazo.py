@@ -1,11 +1,10 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Resumen: identifica la versión del modelador sin ejecutarlo ni confundirla con la del editor.
 import ast
-from dataclasses import dataclass
 import os
-from pathlib import Path
 import re
-
+from dataclasses import dataclass
+from pathlib import Path
 
 _PATRON = re.compile(
     r"v?(?P<numeros>\d+(?:\.\d+){1,3})"
@@ -30,14 +29,13 @@ def analizar(texto):
     coincidencia = _PATRON.fullmatch(texto.strip())
     if coincidencia is None:
         return None
-    numeros = tuple(int(parte) for parte in coincidencia['numeros'].split('.'))
-    return Version(numeros + (0,) * (4 - len(numeros)), bool(coincidencia['previa']), texto.strip())
+    numeros = tuple(int(parte) for parte in coincidencia["numeros"].split("."))
+    return Version(numeros + (0,) * (4 - len(numeros)), bool(coincidencia["previa"]), texto.strip())
 
 
 def admite_cadena_actual(version):
     return version is not None and (
-        version.numeros > CADENA_ACTUAL
-        or (version.numeros == CADENA_ACTUAL and not version.previa)
+        version.numeros > CADENA_ACTUAL or (version.numeros == CADENA_ACTUAL and not version.previa)
     )
 
 
@@ -47,20 +45,25 @@ def detectar():
     Dentro de IngeCAD, ``core.version`` pertenece al editor 2D: importarlo daría
     una versión de otra aplicación. El archivo del modelador puede no existir.
     """
-    origen = os.environ.get('INGETRAZO_SRC')
+    origen = os.environ.get("INGETRAZO_SRC")
     if not origen:
         return None
-    ruta = Path(origen).expanduser() / 'core' / 'version.py'
+    ruta = Path(origen).expanduser() / "core" / "version.py"
     try:
         if ruta.stat().st_size > 65536:
             return None
-        arbol = ast.parse(ruta.read_text(encoding='utf-8-sig'))
+        arbol = ast.parse(ruta.read_text(encoding="utf-8-sig"))
     except (OSError, UnicodeError, SyntaxError, RecursionError):
         return None
     valores = []
     for nodo in arbol.body:
-        destinos = nodo.targets if isinstance(nodo, ast.Assign) else (
-            [nodo.target] if isinstance(nodo, ast.AnnAssign) else [])
-        if any(isinstance(destino, ast.Name) and destino.id == '__version__' for destino in destinos):
+        destinos = (
+            nodo.targets
+            if isinstance(nodo, ast.Assign)
+            else ([nodo.target] if isinstance(nodo, ast.AnnAssign) else [])
+        )
+        if any(
+            isinstance(destino, ast.Name) and destino.id == "__version__" for destino in destinos
+        ):
             valores.append(nodo.value.value if isinstance(nodo.value, ast.Constant) else None)
     return analizar(valores[0]) if len(valores) == 1 else None

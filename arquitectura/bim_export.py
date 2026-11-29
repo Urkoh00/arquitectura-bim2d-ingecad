@@ -30,8 +30,9 @@ def aviso_ifc(version):
             'material y los Psets admitidos para cada clase. Contraste las '
             'cantidades del plugin, get_takeoff y el IFC. Siguen pendientes en '
             '0.6.4.1 las relaciones IFC de huecos (IfcOpeningElement, RelVoids y '
-            'RelFills) y las fronteras de espacio. Las capas de muro y las clases '
-            'de pluviales requieren comprobar la capacidad real del escritor.'
+            'RelFills) y las fronteras de espacio. El validador de capas de '
+            '0.6.4.1 todavía rechaza IfcWall: las capas se conservan en el IGZ. '
+            'Las clases de pluviales no admitidas se exportan como proxy.'
         )
     return (
         f'El IFC de IngeTrazo {version.texto} no es la medición defendible: escribe una sola '
