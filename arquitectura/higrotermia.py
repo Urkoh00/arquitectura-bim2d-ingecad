@@ -17,6 +17,8 @@ ZONAS = ("alfa", "A", "B", "C", "D", "E")
 #: Transmitancia térmica límite U_lim (W/m²K), CTE DB-HE 1, Tabla 3.1.1.a, por
 #: zona (α, A, B, C, D, E). «fachada» y «suelo» comparten fila en la tabla.
 U_LIM = {
+    "hueco": (3.20, 2.70, 2.30, 2.10, 1.80, 1.80),
+    "puerta_opaca": (5.70,) * 6,
     "fachada": (0.80, 0.70, 0.56, 0.49, 0.41, 0.37),
     "suelo": (0.80, 0.70, 0.56, 0.49, 0.41, 0.37),
     "cubierta": (0.55, 0.50, 0.44, 0.40, 0.35, 0.33),
