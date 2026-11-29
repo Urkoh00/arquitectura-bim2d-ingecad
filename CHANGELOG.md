@@ -2,6 +2,14 @@
 
 Fecha: 5-11-2026. Base: v1.5.1. Distribución de ensayo: no sustituye la versión de trabajo.
 
+## 1.48.46-dev — 2026-11-29
+
+Integración de **R47 de Codex** (carpintería DB-HE 1 — huecos), revisada por Claude. Diez parches `git am` sobre v1.48.45-dev, identidad `Urkoh00`. Batería: **3008 correctas, 4 omitidas, 0 fallos**; +44 pruebas específicas. Perfil `termico`, post-1.0; no entra en `perfiles.PUBLICADOS` (sigue `("planos",)`).
+
+La ficha del hueco comprueba, solo en Modelo Térmico, tres criterios con **límites oficiales del DB-HE 1 vigente** (contrastados por Claude con fuentes oficiales, que corrigen supuestos del encargo): **Uh** frente a la fila `hueco` de la Tabla 3.1.1.a-HE1 (nueva en `higrotermia.U_LIM`: 3,20/2,70/2,30/2,10/1,80/1,80; puerta opaca 5,70); **clase de permeabilidad al aire** frente a la mínima por zona (clase 2 en α/A/B, 3 en C/D/E; UNE-EN 12207:2017 — no clase 3/4 como suponía el encargo); y **control solar** por `g` efectivo del hueco, con la sombra del retranqueo según las tablas 16 y 17 del **DA DB-HE/1**, frente a un **objetivo de proyecto** explícito. No hay un `g_lim` universal por severidad de verano, así que **no se certifica** el q_sol;jul del edificio ni el DB-HE completo: es una ayuda por hueco. Las zonas desconocidas se **rechazan** (no se sustituyen por C). `BIBLIOTECAHE envolvente ruta.csv` recoge muros, cubiertas y huecos con estados y motivos. Nuevos módulos `he_huecos.py`, `he_envolvente.py`, `he_fichas.py`; zona, severidad de verano y objetivo persistidos en el dibujo con Deshacer; Planos 2D oculta los controles y conserva los datos.
+
+La entrega incluye además **propuestas upstream** (en `docs/propuestas_upstream/`): para IngeTrazo, `IfcRelFillsElement` de puertas/ventanas (el hueco I-4 que faltaba), agregación de `IfcSpace` a su planta, volumen en doble precisión con GlobalId/planta y atributos enumerados; para IngeCAD, reactores de plugin. No se asigna versión pública nueva al integrarlas en el plugin.
+
 ## 1.48.45-dev — 2026-11-29
 
 Mejoras 2D de rejilla y cubierta implementadas por **Claude** (M3, M4 y M5), con pruebas que fallan primero. Perfil `planos`; identidad `Urkoh00`.
