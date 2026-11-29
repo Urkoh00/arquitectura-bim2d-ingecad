@@ -2,6 +2,15 @@
 
 Fecha: 5-11-2026. Base: v1.5.1. Distribución de ensayo: no sustituye la versión de trabajo.
 
+## 1.48.47-dev — 2026-11-29
+
+Integración de **R48 parcial 01 de Codex** (cadena de exportación contra IngeTrazo 0.6.4.1), revisada por Claude. Seis parches `git am` sobre v1.48.46-dev, identidad `Urkoh00`. Batería **3045 correctas, 4 omitidas, 0 fallos contra IngeTrazo 0.6.4.1 real** (en un entorno con IngeTrazo anterior, el único caso de cadena real 0.6.4.1 no aplica). +37 pruebas. Perfil `termico`.
+
+- **Tarea A (terminada):** el aviso de `EXPORTARBIM` **detecta la versión real** del escritor IFC de IngeTrazo leyendo su fuente **por AST sin ejecutarla**, y adapta el mensaje a versión anterior, 0.6.4.1 (mide por eje/lado/losa, una planta por planta, asocia material) o desconocida. No importa el núcleo de IngeTrazo ni cambia el contrato de exportación.
+- **Tarea B (preparada, bloqueada por IngeTrazo):** el mapeo de `material_layers`/`layer_offset` a `layer`/`layers` está hecho y probado para las tres referencias y ambos lados exteriores, **pero la etiqueta oficial 0.6.4.1 lo rechaza**: `object_issues` (invocado por `save_ifc` siempre, sin perfil) da «Material layers are only implemented for IfcCovering», y el escritor usa una colocación global del BRep sin orientar un marco de material por eje de muro. El plugin **comprueba la capacidad antes de enviar** y, si no se admite, conserva las capas en el IGZ con su advertencia, sin romper la exportación. El desbloqueo es una **mejora de IngeTrazo** (encargo R48-B).
+
+**Corrige afirmaciones de `VERIFICACION_IngeTrazo_0.6.4.1` (contraste real):** con 0.6.4.1, las capas de muro **aún no** se escriben; los **Psets siguen filtrados por clase y campo** (`property_values`), no son arbitrarios; y las tuberías de pluviales (`IfcPipeSegment`/`IfcPipeFitting`) **no** están en `IFC_CLASSES` (salen como proxy). Sí confirmados: medición por eje/lado/losa, una `IfcBuildingStorey` por planta (#1585) y asociación de material.
+
 ## 1.48.46-dev — 2026-11-29
 
 Integración de **R47 de Codex** (carpintería DB-HE 1 — huecos), revisada por Claude. Diez parches `git am` sobre v1.48.45-dev, identidad `Urkoh00`. Batería: **3008 correctas, 4 omitidas, 0 fallos**; +44 pruebas específicas. Perfil `termico`, post-1.0; no entra en `perfiles.PUBLICADOS` (sigue `("planos",)`).

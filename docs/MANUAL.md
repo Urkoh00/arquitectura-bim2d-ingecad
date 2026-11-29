@@ -1,12 +1,12 @@
-# Manual de Arquitectura para IngeCAD — versión 1.48.46-dev
+# Manual de Arquitectura para IngeCAD — versión 1.48.47-dev
 
-Versión 1.48.46-dev · 29-11-2026
+Versión 1.48.47-dev · 29-11-2026
 
 > Copia del manual publicado como documento en claude.ai; se regenera con cada versión.
 
 ## Qué es
 
-Arquitectura es un plugin de IngeCAD para dibujar plantas en 2D en las que cada muro, pilar, puerta, ventana y recinto es desde el principio un objeto BIM, que se lleva a IngeTrazo y se exporta a IFC sin redibujar nada. Este manual corresponde a la versión **1.48.46-dev** y se actualiza con cada versión.
+Arquitectura es un plugin de IngeCAD para dibujar plantas en 2D en las que cada muro, pilar, puerta, ventana y recinto es desde el principio un objeto BIM, que se lleva a IngeTrazo y se exporta a IFC sin redibujar nada. Este manual corresponde a la versión **1.48.47-dev** y se actualiza con cada versión.
 
 ## Perfiles de trabajo
 
@@ -39,7 +39,7 @@ El plugin se instala copiando una carpeta en IngeCAD, y la extensión copiando t
 
 **En IngeCAD**
 
-1. Descomprima el ZIP de la versión, por ejemplo `Arquitectura_IngeCAD_v1.48.46-dev.zip`.
+1. Descomprima el ZIP de la versión, por ejemplo `Arquitectura_IngeCAD_v1.48.47-dev.zip`.
 2. Copie la carpeta `arquitectura` en la carpeta de plugins de IngeCAD.
 3. Reinicie IngeCAD. Aparece el menú *Arquitectura* y su barra de herramientas.
 4. Escriba `ARQDIAG` en la línea de órdenes para comprobar que la versión cargada es la que acaba de copiar.
@@ -677,7 +677,7 @@ las piezas y uso en [AMUEBLADO_2D_R46.md](AMUEBLADO_2D_R46.md).
 
 ## Limitaciones conocidas
 
-Estas son las limitaciones conocidas de la versión 1.48.46-dev; cada versión actualiza esta lista.
+Estas son las limitaciones conocidas de la versión 1.48.47-dev; cada versión actualiza esta lista.
 
 - **Plataforma:** las pruebas automáticas se ejecutan en Linux con la última versión oficial de IngeCAD y de IngeTrazo, pero sin pantalla. Solo se prueba con la última versión de cada programa, porque ambos publican casi cada semana.
 - **Muros curvos:** cada muro llega como mucho a 350° (un muro redondo son dos o más). La elección automática de cara de MURO y ESTIRAMURO hasta una cara curva solo conocen muros rectos: con un muro curvo, elija la cara a mano. DIVIDEMURO divide el arco entre los dos puntos designados; para dividir un arco entero, designe sus dos extremos.
@@ -691,6 +691,7 @@ Estas son las limitaciones conocidas de la versión 1.48.46-dev; cada versión a
 
 | Fecha | Versión | Novedades |
 | --- | --- | --- |
+| 1.48.47-dev | 29-11-2026 | **Export contra IngeTrazo 0.6.4.1 (R48 parcial 01 de Codex, revisado por Claude), perfil `termico`:** el aviso de `EXPORTARBIM` ahora **detecta la versión real** del escritor IFC de IngeTrazo (leyendo su fuente por AST, sin ejecutarla) y adapta el mensaje: versión anterior, 0.6.4.1 (mide por eje/lado/losa y escribe una planta por planta) o desconocida. Las **capas de material del muro** quedan preparadas y protegidas, pero **IngeTrazo 0.6.4.1 aún las rechaza** (`object_issues`: «solo IfcCovering»): se conservan en el IGZ con su advertencia y se propone su alta upstream. No cambia el contrato de exportación ni entra en `PUBLICADOS`. +37 pruebas; batería 3045 correctas (contra 0.6.4.1), 4 omitidas, 0 fallos. |
 | 1.48.46-dev | 29-11-2026 | **Carpintería DB-HE 1 — huecos (R47 de Codex, revisado e integrado por Claude), perfil `termico`:** la ficha del hueco comprueba, solo en Modelo Térmico, tres criterios con **límites oficiales**: transmitancia `Uh` frente a la fila `hueco` de la Tabla 3.1.1.a-HE1 (3,20/2,70/2,30/2,10/1,80/1,80 por zona; puerta opaca 5,70); **clase de permeabilidad al aire** frente a la mínima por zona (clase 2 en α/A/B, 3 en C/D/E, UNE-EN 12207:2017); y **control solar** por `g` efectivo del hueco (con la sombra del retranqueo por las tablas 16 y 17 del DA DB-HE/1) frente a un **objetivo de proyecto** explícito —no certifica el q_sol;jul del edificio ni el DB-HE completo. Zona de invierno, severidad de verano y objetivo se guardan en el dibujo con Deshacer; Planos 2D oculta los controles y conserva los datos. `BIBLIOTECAHE envolvente` recoge muros, cubiertas y huecos con estados y motivos. Zonas desconocidas se rechazan (no se sustituyen por C). No entra en `PUBLICADOS` (sigue `planos`). +44 pruebas; batería 3008 correctas, 4 omitidas, 0 fallos. |
 | 1.48.45-dev | 29-11-2026 | **Rejilla y cubierta (M3, M4, M5 de Claude):** nueva orden `EDITARCOTA` para editar una cota de la rejilla (la separación entre dos ejes) eligiendo a qué lado afecta el cambio (mover los ejes siguientes, los anteriores o repartir), en un solo Deshacer y regenerando burbujas, ejes y cotas; cada cota dibujada lleva su familia y vano para poder designarla. Nueva orden `BORRARREJILLA` que borra la rejilla completa por su capa sin designar elemento a elemento (con varias rejillas, se designa cuál o se eligen todas), sin tocar otras capas ni los pilares vinculados. `CUBIERTAARQ` ahora **prefiere la polilínea cerrada frente al muro** y acepta **designar los muros exteriores** para construir el contorno desde su cara exterior (reutiliza el solucionador de encuentros del núcleo). El cuadro de cubierta ofrece **por defecto una pendiente y un vuelo únicos** para todos los faldones y solo despliega el detalle por arista bajo demanda (la figura aclaratoria y la confrontación con el DCL del LISP quedan como encargo a Codex). Todo en el perfil `planos`. +30 pruebas. |
 | 1.48.44-dev | 28-11-2026 | **Biblioteca paramétrica de amueblado 2D (R46 de Codex), dentro del perfil Planos 2D publicado:** la orden `BLOQUE` deja de ser un rectángulo con etiqueta y pasa a una biblioteca de **27 símbolos 2D paramétricos** (dormitorio, salón-comedor, cocina, baño/aseo, garaje), cada pieza dibujada por ancho/fondo y colocada por punto + ángulo en `ARQ-MOBILIARIO`, con **identidad persistente, clase IFC** (`IfcFurniture`, `IfcSanitaryTerminal`, etc.), marca de pieza húmeda y `alto` reservado para el 3D futuro; edición por las órdenes nativas de IngeCAD reconciliadas por el marco; un solo Deshacer por inserción; auto-amueblado por recinto que respeta los barridos de puertas. **Símbolos ligeros** (presupuesto explícito de vértices: ≤80 por símbolo) y **aspa roja** en el punto de inserción de las miniaturas de la ficha, **sin** dibujarla en el documento. Entra en `PUBLICADOS` (`planos`). +105 pruebas; batería 2930 correctas, 4 omitidas, 0 fallos. |
