@@ -46,7 +46,7 @@ class BloqueTool(Tool):
             self._catalogo()
 
     def _catalogo(self):
-        self.ctx.echo("BLOQUE — biblioteca paramétrica de amueblado 2D:")
+        self.ctx.echo("BLOQUE — biblioteca paramétrica de amueblado:")
         for indice, tipo in enumerate(ORDEN_TIPOS, 1):
             self.ctx.echo(
                 f"  {indice} = {muebles_catalogo.definicion(tipo)['name']} ({tipo})"

@@ -240,13 +240,13 @@ _SECCIONES_BASE = (
     )),
     ("Amueblado 2D", (
         (("BLOQUE", "-BLOQUE"), "Biblioteca paramétrica de mobiliario", (
-            "27 piezas: dormitorio, salón-comedor, cocina, baño y otros usos",
-            "Elija tipo y ancho/fondo; punto base = esquina inferior izquierda; giro antihorario",
-            "Tipo / Ancho / Fondo / Giro / Cota / Ficha; Fin cancela sin insertar",
+            "91 piezas: vivienda, cocina, baño, lavandería, instalaciones, exterior y ayudas gráficas",
+            "Galería por familias, búsqueda y nueve anclajes; por defecto esquina inferior izquierda",
+            "Tipo / Ancho / Fondo / Alto / Giro / Cota / Punto / Sillas / Modulos / Recinto / Ficha",
             "La variante con guion usa el mismo catálogo y motor, sin abrir cuadros",
             "Mueva, gire, escale y copie con las órdenes nativas; una pieza = un bloque",
             "Mesa de comedor: ancho/fondo incluyen sillas; armario exento; empotrados con ARMARIOBIM",
-            "Fase 1 solo 2D: la pieza no se incluye todavía en el modelo 3D ni en IFC")),
+            "Recinto: amuebla según su uso sin invadir límites, barridos conservadores ni otros muebles; un Deshacer. Objetos 3D para alzados y secciones; ayudas solo 2D")),
     )),
     ("Herramientas antiguas (sin datos BIM; no se exportan)", (
         (("PUERTA", "VENTANA"), "Puerta o ventana como bloque", ()),

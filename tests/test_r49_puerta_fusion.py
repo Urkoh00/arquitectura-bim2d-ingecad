@@ -15,8 +15,8 @@ cargar_perfil()
 @pytest.mark.parametrize("giro", (0, 37, 90))
 def test_fusion_conserva_puerta_47_y_ambas_manillas_no_se_invierten(mano, lado, giro):
     aberturas = modulo("openings")
-    archivo = Path(__file__).parent / 'fixtures/r49_puerta_47.json'
-    referencia = json.loads(archivo.read_text())['casos'][f'{mano}:{lado}:{giro}']
+    archivo = Path(__file__).parent / "fixtures/r49_puerta_47.json"
+    referencia = json.loads(archivo.read_text())["casos"][f"{mano}:{lado}:{giro}"]
     angulo = math.radians(giro)
     muro = modulo("geom.junctions").Wall(
         "m", (0, 0), (4 * math.cos(angulo), 4 * math.sin(angulo)), 0.12
@@ -45,8 +45,10 @@ def test_fusion_conserva_puerta_47_y_ambas_manillas_no_se_invierten(mano, lado, 
         if figura[0] == "poly" and not figura[2] and len(figura[1]) == 3
     ]
     assert len(manillas) == 2
-    archivo_interior = Path(__file__).parent / 'fixtures/r49_manilla_interior_aceptada.json'
-    interior = json.loads(archivo_interior.read_text())[f'{mano}:{lado}:{giro}']
+    archivo_interior = (
+        Path(__file__).parent / "fixtures/r49_manilla_interior_aceptada.json"
+    )
+    interior = json.loads(archivo_interior.read_text())[f"{mano}:{lado}:{giro}"]
     actual_interior = manillas[1 if lado > 0 else 0]
     assert all(math.dist(a, b) < 1e-12 for a, b in zip(interior, actual_interior))
     longitudes = []
@@ -58,8 +60,11 @@ def test_fusion_conserva_puerta_47_y_ambas_manillas_no_se_invierten(mano, lado, 
     # En v9.1 la interior quedaba invertida/corta. Las dos caras tienen ahora el mismo vástago.
     assert longitudes[0] == pytest.approx(longitudes[1], abs=1e-9)
     # El criterio del propietario exige reflexión, no dos L paralelas con igual longitud.
-    tableros = [figura[1] for figura in antigua if figura[0] == 'poly'
-                and figura[2] and len(figura[1]) == 4]
+    tableros = [
+        figura[1]
+        for figura in antigua
+        if figura[0] == "poly" and figura[2] and len(figura[1]) == 4
+    ]
     hoja = max(tableros, key=lambda puntos: math.dist(puntos[0], puntos[1]))
     inicio = tuple((hoja[0][i] + hoja[3][i]) / 2 for i in range(2))
     final = tuple((hoja[1][i] + hoja[2][i]) / 2 for i in range(2))
@@ -67,6 +72,7 @@ def test_fusion_conserva_puerta_47_y_ambas_manillas_no_se_invierten(mano, lado, 
     direccion = tuple((final[i] - inicio[i]) / largo for i in range(2))
     for punto, opuesto in zip(manillas[0], manillas[1]):
         abscisa = sum((punto[i] - inicio[i]) * direccion[i] for i in range(2))
-        reflejado = tuple(2 * (inicio[i] + abscisa * direccion[i]) - punto[i]
-                          for i in range(2))
+        reflejado = tuple(
+            2 * (inicio[i] + abscisa * direccion[i]) - punto[i] for i in range(2)
+        )
         assert math.dist(reflejado, opuesto) < 1e-9
