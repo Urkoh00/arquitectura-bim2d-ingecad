@@ -168,7 +168,22 @@ El catálogo inicial trae particiones de placa de yeso laminado y fábricas de t
 | `BIBLIOTECAHE buscar <texto>` | Materiales que contienen el texto, sin distinguir tildes ni mayúsculas |
 | `BIBLIOTECAHE u <composición>` | U de una composición del catálogo como muro; con `/ techo` o `/ suelo`, como cubierta o como suelo sobre el exterior (resistencias superficiales del DA DB-HE/1) |
 | `BIBLIOTECAHE zona <X>` | Fija la zona climática de invierno (α, A, B, C, D, E) **guardada en el dibujo** (viaja con el DXF, como el norte). Sin fijarla, la comprobación DB-HE 1 de la ficha de muro avisa en vez de suponer una zona |
+| `BIBLIOTECAHE verano <1…4> [g_objetivo]` | En Modelo Térmico, fija la severidad de verano y un objetivo solar del proyecto. No supone un g límite reglamentario. `sin_fijar` retira el dato |
+| `BIBLIOTECAHE envolvente <ruta.csv>` | En Modelo Térmico, exporta U de muros y cubiertas y los tres criterios de huecos, incluidos pendientes y motivos. Ruta escrita, sin selector |
 | `BIBLIOTECAHE` | Muestra el fichero, el catálogo de origen y los recuentos |
+
+En **Modelo Térmico**, la ficha habitual de carpintería incorpora la pestaña
+**DB-HE 1**: pertenencia a la envolvente, Uh declarada del conjunto, clase de aire,
+g y protección solar. Zona de invierno, severidad de verano y objetivo también
+se configuran en `PARAMETROSARQ`. Los datos desconocidos producen un aviso,
+nunca un cumplimiento supuesto. En Planos 2D estos controles no se ofrecen
+y los datos guardados se conservan.
+
+El control solar del hueco informa del **objetivo del proyecto**; no certifica
+el qsol,jul global del edificio. Las clases mínimas reglamentarias de aire son
+2 en α/A/B y 3 en C/D/E. El retranqueo se obtiene del vidrio y exterior reales;
+las protecciones móviles necesitan una prestación conjunta declarada.
+Véase [Uso y fuentes de R47](R47_HUECOS_DBHE.md).
 
 **CATALOGOEC** guarda el catálogo de elementos constructivos del usuario: soluciones de fachada (FC), partición (PT), forjado (FJ) y cubierta (QB), con sus capas, materiales y prestaciones (masa, aislamiento acústico, resistencia al fuego, U declarada). El plugin **no distribuye** el catálogo: exporte en IFC las soluciones que necesite desde la aplicación web del catálogo e impórtelas; se guardan en su carpeta de configuración, para todos los proyectos, nunca en el dibujo.
 

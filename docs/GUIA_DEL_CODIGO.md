@@ -1447,3 +1447,34 @@ La convención confirmada para `mano` y `sentido_apertura` está documentada en
 dirigido, para fachadas y particiones. Dentro corresponde a `side=+1` y fuera a
 `side=-1`; mano izquierda a `hinge=0` y derecha a `hinge=1`. El productor aporta
 esos valores respecto a su propio eje y el importador los aplica literalmente.
+
+## R47 — Huecos DB-HE 1 en el perfil térmico
+
+`he_huecos.py` valida prestaciones declaradas y devuelve resultados separados
+para Uh, aire y objetivo solar. Las tablas y el contraste de fuentes oficiales
+están documentados en [R47_HUECOS_DBHE.md](R47_HUECOS_DBHE.md). Una zona
+desconocida no se convierte en C. No se certifica el qsol,jul del edificio
+mediante un límite g por hueco.
+
+`he_envolvente.py` adapta el modelo leído por `exchange.read_model`, los lados
+exteriores de `capas_envolvente` y los vidrios de `openings.carpentry_parts`.
+La medición del retranqueo no toma el lado de apertura como exterior físico.
+También compone el CSV de muros, cubiertas y huecos, con `escritura.abrir_atomico`.
+
+`he_fichas.py` define controles y preguntas comunes dentro de las fichas
+existentes; no introduce otra ventana. Los campos opcionales conservan `None`
+cuando faltan datos y admiten `sin_fijar` por texto. `openings.V3_KEYS` incluye
+las prestaciones; `architectural_v10.edit_opening` permite retirarlas sin
+confundir `None` con «conservar el valor anterior».
+
+Los perfiles solo cambian lo que se ofrece: Planos 2D no muestra estos controles
+y mantiene los datos del registro y de `ARQUITECTURA_PARAMETROS`. La zona,
+severidad y objetivo se configuran por los mecanismos ya existentes, con
+Deshacer/Rehacer y persistencia DXF. `PUBLICADOS` no cambia.
+
+`bundle_roundtrip.py` incorpora `he_huecos.py`, `higrotermia.py` y
+`biblioteca_termica.py`, para que la validación y el cálculo compartidos tengan
+sus dependencias completas. Ninguno importa el anfitrión al cargarse.
+`tests/test_r47_*` comprueba las tablas, el rechazo de datos desconocidos,
+los perfiles, la persistencia, las dos interfaces y el CSV.
+`tests/ventana_huecos_r47.py` documenta el recorrido nativo con datos sintéticos.
