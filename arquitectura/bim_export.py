@@ -13,6 +13,35 @@ from __future__ import annotations
 from pathlib import Path
 
 
+def aviso_ifc(version):
+    from .version_ingetrazo import admite_cadena_actual
+
+    if version is None:
+        return (
+            'EXPORTARBIM: versión de IngeTrazo no determinada. No se presupone '
+            'la capacidad de su escritor IFC. Contraste plantas, materiales y '
+            'cantidades con SUPERFICIES, los CSV del plugin y get_takeoff; '
+            'compruebe las relaciones de huecos y las fronteras de espacio.'
+        )
+    if admite_cadena_actual(version):
+        return (
+            f'IngeTrazo {version.texto}: el IFC mide por eje/lado/losa y escribe '
+            'una planta por cada nombre de planta del proyecto. Puede asociar '
+            'material y los Psets admitidos para cada clase. Contraste las '
+            'cantidades del plugin, get_takeoff y el IFC. Siguen pendientes en '
+            '0.6.4.1 las relaciones IFC de huecos (IfcOpeningElement, RelVoids y '
+            'RelFills) y las fronteras de espacio. Las capas de muro y las clases '
+            'de pluviales requieren comprobar la capacidad real del escritor.'
+        )
+    return (
+        f'El IFC de IngeTrazo {version.texto} no es la medición defendible: escribe una sola '
+        'planta, mide la barra inclinada desde su caja (una lima de 4,5 m sale como '
+        '~3,10 m) y la red de pluviales pierde tipo/material/Pset. La medición es la '
+        'del propio plugin: el cuadro de SUPERFICIES y los CSV de cubierta, estructura '
+        'y pluviales.'
+    )
+
+
 def _choose_path(ctx):
     from .compat import dialog_parent
     window = dialog_parent(ctx)
@@ -89,13 +118,8 @@ def exportar_bim(ctx, *args):
     rec += f', {doors} puertas, {windows} ventanas y {gaps} huecos' if doors or windows or gaps else ''
     ctx.echo(f'EXPORTARBIM: {dest.name} — {walls} muros, {cols} pilares{rec}, '
              f'volumen construido {vol:.3f} m³. Ábralo en IngeTrazo (extensión arquitectura_bim).')
-    ctx.echo(
-        'El IFC de IngeTrazo 0.6.3.3 no es la medición defendible: escribe una sola '
-        'planta, mide la barra inclinada desde su caja (una lima de 4,5 m sale como '
-        '~3,10 m) y la red de pluviales pierde tipo/material/Pset. La medición es la '
-        'del propio plugin: el cuadro de SUPERFICIES y los CSV de cubierta, estructura '
-        'y pluviales.'
-    )
+    from .version_ingetrazo import detectar
+    ctx.echo(aviso_ifc(detectar()))
     shown = {p['text'] for p in problems}
     for issue in data['issues']:
         if issue not in shown:

@@ -7,7 +7,12 @@ from tests.escenarios_r27 import modulo
 
 plugin = casos.plugin
 
-def test_resumen_exportar_distingue_csv_e_ifc(plugin, tmp_path):
+def test_resumen_exportar_distingue_csv_e_ifc(plugin, tmp_path, monkeypatch):
+    # Solo se simula la versión para conservar la rama histórica del aviso.
+    origen = tmp_path / 'fuentes_modelador'
+    (origen / 'core').mkdir(parents=True)
+    (origen / 'core' / 'version.py').write_text('__version__ = "0.6.3.3"\n')
+    monkeypatch.setenv('INGETRAZO_SRC', str(origen))
     sesion, _techo = casos.preparado(plugin)
     contexto = SimpleNamespace(
         document=sesion.document, echo=sesion.out.append, host=None, services=None
