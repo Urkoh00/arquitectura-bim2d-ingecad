@@ -1,34 +1,86 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Resumen: selector de mobiliario con medidas y vista previa de los trazos del catálogo.
+# Resumen: galería por familias, propiedades y anclaje de la misma definición paramétrica.
 from . import muebles_catalogo
 
 
 def formulario(ctx, valores):
-    """La ficha devuelve parámetros; no modifica el dibujo ni crea entidades CAD."""
-    from PySide6.QtCore import Qt
+    """Solo devuelve datos: elegir o cancelar nunca inserta bloques ni cambia el documento."""
+    from PySide6.QtCore import Qt, QSize
     from PySide6.QtGui import QPainterPath, QPen
     from PySide6.QtWidgets import (
-        QComboBox, QDoubleSpinBox, QFormLayout, QGraphicsItem, QGraphicsScene, QGraphicsView,
+        QComboBox,
+        QDoubleSpinBox,
+        QFormLayout,
+        QGraphicsItem,
+        QGraphicsScene,
+        QGraphicsView,
+        QHBoxLayout,
+        QLabel,
+        QLineEdit,
+        QListWidget,
+        QListWidgetItem,
+        QVBoxLayout,
+        QSpinBox,
+        QCheckBox,
     )
     from .bim_dialogs import _dialog
+    from .muebles_miniaturas import icono
+    from .muebles_tipos import ANCLAJES
 
     dialogo, layout, botones = _dialog(
-        ctx, 'Arquitectura — Biblioteca de amueblado 2D',
-        'Medidas en metros. Punto base: esquina inferior izquierda; giro antihorario. '
-        'La mesa incluye las sillas en su ancho y fondo. Para armarios empotrados, use ARMARIOBIM.')
-    formulario = QFormLayout()
-    layout.addLayout(formulario)
+        ctx,
+        "Arquitectura — Biblioteca de amueblado 2D",
+        "Seleccione una pieza, revise sus medidas y el punto de inserción. "
+        "Aspa roja: anclaje. Las ayudas gráficas no verifican normativa. "
+        "Los armarios empotrados se dibujan con ARMARIOBIM.",
+    )
+    cuerpo = QHBoxLayout()
+    layout.addLayout(cuerpo)
+    panel_catalogo = QVBoxLayout()
+    cuerpo.addLayout(panel_catalogo, 3)
+    familia = QComboBox()
+    familia.addItem("Todas las familias", "")
+    for nombre in dict.fromkeys(fila[2] for fila in muebles_catalogo.CATALOGO):
+        familia.addItem(nombre, nombre)
+    buscar = QLineEdit()
+    buscar.setPlaceholderText("Buscar una pieza…")
+    panel_catalogo.addWidget(familia)
+    panel_catalogo.addWidget(buscar)
+    galeria = QListWidget()
+    galeria.setViewMode(QListWidget.IconMode)
+    galeria.setResizeMode(QListWidget.Adjust)
+    galeria.setMovement(QListWidget.Static)
+    galeria.setIconSize(QSize(96, 96))
+    galeria.setGridSize(QSize(146, 142))
+    galeria.setWordWrap(True)
+    galeria.setSpacing(6)
+    galeria.setMinimumWidth(470)
+    panel_catalogo.addWidget(galeria, 1)
+    for identificador, nombre, grupo, *_ in muebles_catalogo.CATALOGO:
+        datos = muebles_catalogo.definicion(identificador)
+        item = QListWidgetItem(icono(datos), nombre)
+        item.setData(Qt.UserRole, identificador)
+        item.setData(Qt.UserRole + 1, grupo)
+        item.setToolTip(f"{nombre}\n{datos['width']:g} × {datos['depth']:g} m")
+        galeria.addItem(item)
+    cuenta = QLabel()
+    panel_catalogo.addWidget(cuenta)
+    panel_datos = QVBoxLayout()
+    cuerpo.addLayout(panel_datos, 2)
+    ficha = QFormLayout()
+    panel_datos.addLayout(ficha)
     tipo = QComboBox()
-    for identificador, nombre, familia, *_ in muebles_catalogo.CATALOGO:
-        tipo.addItem(familia + ' — ' + nombre, identificador)
-    tipo.setCurrentIndex(tipo.findData(valores['furniture_type']))
-    formulario.addRow('Pieza', tipo)
+    for identificador, nombre, grupo, *_ in muebles_catalogo.CATALOGO:
+        tipo.addItem(nombre, identificador)
+    tipo.setCurrentIndex(tipo.findData(valores["furniture_type"]))
+    ficha.addRow("Pieza", tipo)
     controles = {}
     for clave, etiqueta, minimo, maximo in (
-        ('width', 'Ancho total (m)', 0.001, 1000),
-        ('depth', 'Fondo total (m)', 0.001, 1000),
-        ('rotation', 'Giro (°)', -36000, 36000),
-        ('base', 'Cota (m)', -10000, 10000),
+        ("width", "Ancho total (m)", 0.001, 1000),
+        ("depth", "Fondo total (m)", 0.001, 1000),
+        ("height", "Alto de referencia (m)", 0, 1000),
+        ("rotation", "Giro (°)", -36000, 36000),
+        ("base", "Cota (m)", -10000, 10000),
     ):
         control = QDoubleSpinBox()
         control.setDecimals(6)
@@ -36,12 +88,28 @@ def formulario(ctx, valores):
         control.setValue(valores[clave])
         control.setKeyboardTracking(False)
         controles[clave] = control
-        formulario.addRow(etiqueta, control)
+        ficha.addRow(etiqueta, control)
+    anclaje = QComboBox()
+    for clave in ANCLAJES:
+        anclaje.addItem(clave.replace("_", " ").capitalize(), clave)
+    anclaje.setCurrentIndex(
+        anclaje.findData(valores.get("punto_insercion", "inferior_izquierda"))
+    )
+    ficha.addRow("Punto de inserción", anclaje)
+    cantidad_sillas = QSpinBox()
+    cantidad_sillas.setRange(4, 10)
+    cantidad_sillas.setValue(muebles_catalogo.sillas_mesa(valores))
+    cantidad_modulos = QSpinBox()
+    cantidad_modulos.setRange(1, 24)
+    cantidad_modulos.setValue(muebles_catalogo.modulos_encimera(valores))
+    ficha.addRow("Sillas", cantidad_sillas)
+    ficha.addRow("Módulos", cantidad_modulos)
+    informacion = QLabel()
+    panel_datos.addWidget(informacion)
+
     class VistaSimbolo(QGraphicsView):
         def resizeEvent(self, evento):
             super().resizeEvent(evento)
-            # La ficha cambia de tamaño después de construir el layout. El
-            # encuadre se repite entonces para no recortar el símbolo al abrir.
             if not self.sceneRect().isEmpty():
                 self.fitInView(self.sceneRect(), Qt.KeepAspectRatio)
 
@@ -49,33 +117,53 @@ def formulario(ctx, valores):
     vista = VistaSimbolo(escena)
     vista.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
     vista.setVerticalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
-    vista.setMinimumSize(400, 260)
+    vista.setMinimumSize(320, 235)
     vista.setBackgroundBrush(Qt.white)
-    layout.addWidget(vista)
+    panel_datos.addWidget(vista, 1)
+    diagnostico = QLabel()
+    diagnostico.setWordWrap(True)
+    panel_datos.addWidget(diagnostico)
+    auto_recinto = QCheckBox("Amueblar un recinto por su uso al señalarlo")
+    layout.addWidget(auto_recinto)
+    actualizando = False
 
     def leer():
         datos = muebles_catalogo.definicion(tipo.currentData())
         datos.update({clave: control.value() for clave, control in controles.items()})
+        datos["punto_insercion"] = anclaje.currentData()
+        if cantidad_sillas.isEnabled():
+            datos["chairs"] = cantidad_sillas.value()
+        if cantidad_modulos.isEnabled():
+            datos["modules"] = cantidad_modulos.value()
+        datos["auto_recinto"] = auto_recinto.isChecked()
         return muebles_catalogo.validar(datos)
 
     def dibujar():
+        if actualizando:
+            return
         escena.clear()
+        try:
+            datos = leer()
+            trazos = muebles_catalogo.simbolo(datos)
+        except ValueError as error:
+            diagnostico.setText(str(error))
+            botones.button(botones.StandardButton.Ok).setEnabled(False)
+            return
+        diagnostico.setText("")
+        botones.button(botones.StandardButton.Ok).setEnabled(True)
         pluma = QPen(Qt.black)
         pluma.setCosmetic(True)
-        pluma.setWidth(0)
-        for trazo in muebles_catalogo.simbolo(leer()):
+        for trazo in trazos:
             camino = QPainterPath()
-            camino.moveTo(trazo['points'][0][0], -trazo['points'][0][1])
-            for x, y in trazo['points'][1:]:
+            camino.moveTo(trazo["points"][0][0], -trazo["points"][0][1])
+            for x, y in trazo["points"][1:]:
                 camino.lineTo(x, -y)
-            if trazo['closed']:
+            if trazo["closed"]:
                 camino.closeSubpath()
             escena.addPath(camino, pluma)
         limite = escena.itemsBoundingRect()
-        margen = max(limite.width(), limite.height()) * 0.08
+        margen = max(limite.width(), limite.height()) * 0.1
         escena.setSceneRect(limite.adjusted(-margen, -margen, margen, margen))
-        # El aspa pertenece a la imagen de elección, no a la geometría del
-        # componente. Conserva su tamaño en pantalla sin alterar el encuadre.
         aspa = QPainterPath()
         aspa.moveTo(-5, -5)
         aspa.lineTo(5, 5)
@@ -86,21 +174,98 @@ def formulario(ctx, valores):
         pluma_aspa.setCosmetic(True)
         marca = escena.addPath(aspa, pluma_aspa)
         marca.setFlag(QGraphicsItem.ItemIgnoresTransformations)
-        marca.setData(0, 'punto_insercion')
+        marca.setData(0, "punto_insercion")
         marca.setZValue(10)
         vista.fitInView(escena.sceneRect(), Qt.KeepAspectRatio)
+        vertices = sum(len(trazo["points"]) for trazo in trazos)
+        informacion.setText(
+            ("Ayuda solo 2D · " if datos["solo_2d"] else "Pieza paramétrica · ")
+            + f"{vertices}/80 vértices"
+        )
 
     def cambiar_tipo():
+        nonlocal actualizando
+        actualizando = True
         datos = muebles_catalogo.definicion(tipo.currentData())
-        for clave in ('width', 'depth'):
+        for clave in ("width", "depth", "height"):
             controles[clave].setValue(datos[clave])
+        controles["height"].setEnabled(not datos["solo_2d"])
+        cantidad_sillas.setEnabled(
+            tipo.currentData() in ("mesa_comedor", "mesa_redonda", "mesa_ovalada")
+        )
+        cantidad_sillas.setValue(muebles_catalogo.sillas_mesa(datos))
+        cantidad_sillas.setSingleStep(2 if tipo.currentData() == "mesa_comedor" else 1)
+        cantidad_modulos.setEnabled(
+            tipo.currentData()
+            in (
+                "encimera_recta",
+                "modulo_bajo",
+                "modulo_alto",
+                "isla_cocina",
+                "libreria",
+                "estanteria",
+            )
+        )
+        cantidad_modulos.setValue(muebles_catalogo.modulos_encimera(datos))
+        for indice in range(galeria.count()):
+            item = galeria.item(indice)
+            if item.data(Qt.UserRole) == tipo.currentData():
+                galeria.blockSignals(True)
+                galeria.setCurrentItem(item)
+                galeria.blockSignals(False)
+                galeria.scrollToItem(item)
+                break
+        actualizando = False
         dibujar()
 
+    def elegir(item):
+        if item:
+            tipo.setCurrentIndex(tipo.findData(item.data(Qt.UserRole)))
+
+    def filtrar():
+        visibles = 0
+        for indice in range(galeria.count()):
+            item = galeria.item(indice)
+            visible = (
+                not familia.currentData()
+                or item.data(Qt.UserRole + 1) == familia.currentData()
+            )
+            visible = visible and buscar.text().casefold() in item.text().casefold()
+            item.setHidden(not visible)
+            visibles += visible
+        cuenta.setText(f"{visibles} piezas · aspa roja: punto de inserción")
+
     tipo.currentIndexChanged.connect(cambiar_tipo)
-    for control in controles.values():
+    galeria.currentItemChanged.connect(lambda actual, _anterior: elegir(actual))
+    familia.currentIndexChanged.connect(filtrar)
+    buscar.textChanged.connect(filtrar)
+    for control in (*controles.values(), cantidad_sillas, cantidad_modulos):
         control.valueChanged.connect(dibujar)
+    anclaje.currentIndexChanged.connect(dibujar)
     layout.addWidget(botones)
-    dialogo._arq = {**controles, 'tipo': tipo, 'escena': escena, 'vista': vista}
-    dialogo.resize(650, 600)
+    dialogo._arq = {
+        **controles,
+        "tipo": tipo,
+        "escena": escena,
+        "vista": vista,
+        "galeria": galeria,
+        "familia": familia,
+        "buscar": buscar,
+        "anclaje": anclaje,
+        "sillas": cantidad_sillas,
+        "modulos": cantidad_modulos,
+        "diagnostico": diagnostico,
+        "auto_recinto": auto_recinto,
+    }
+    dialogo.resize(1080, 780)
+    cambiar_tipo()
+    # Al editar una selección previa, se conservan sus medidas y opciones hasta que se cambie de tipo.
+    actualizando = True
+    for clave in controles:
+        controles[clave].setValue(valores[clave])
+    cantidad_sillas.setValue(muebles_catalogo.sillas_mesa(valores))
+    cantidad_modulos.setValue(muebles_catalogo.modulos_encimera(valores))
+    actualizando = False
+    filtrar()
     dibujar()
     return dialogo, leer

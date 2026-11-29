@@ -1,0 +1,43 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Resumen: miniaturas ligeras del mismo símbolo y un aspa de inserción que nunca pasa al dibujo.
+
+
+def icono(datos, lado=112):
+    from PySide6.QtCore import Qt, QPointF
+    from PySide6.QtGui import QIcon, QPainter, QPainterPath, QPen, QPixmap, QColor
+    from .muebles_catalogo import simbolo
+
+    trazos = simbolo(datos)
+    puntos = [p for trazo in trazos for p in trazo["points"]]
+    izquierda = min(min(x for x, _ in puntos), 0)
+    abajo = min(min(y for _, y in puntos), 0)
+    derecha = max(max(x for x, _ in puntos), 0)
+    arriba = max(max(y for _, y in puntos), 0)
+    escala = (lado - 24) / max(derecha - izquierda, arriba - abajo)
+    margen_x = (lado - (derecha - izquierda) * escala) / 2
+    margen_y = (lado - (arriba - abajo) * escala) / 2
+
+    def punto(x, y):
+        return QPointF(
+            margen_x + (x - izquierda) * escala, lado - margen_y - (y - abajo) * escala
+        )
+
+    imagen = QPixmap(lado, lado)
+    imagen.fill(QColor("#faf9f6"))
+    pintor = QPainter(imagen)
+    pintor.setRenderHint(QPainter.Antialiasing)
+    pintor.setPen(QPen(QColor("#354747"), 1.4))
+    for trazo in trazos:
+        camino = QPainterPath(punto(*trazo["points"][0]))
+        for x, y in trazo["points"][1:]:
+            camino.lineTo(punto(x, y))
+        if trazo["closed"]:
+            camino.closeSubpath()
+        pintor.setBrush(QColor("#e4ddcd") if trazo["closed"] else Qt.NoBrush)
+        pintor.drawPath(camino)
+    centro = punto(0, 0)
+    pintor.setPen(QPen(QColor("#ff0000"), 2))
+    pintor.drawLine(centro + QPointF(-4, -4), centro + QPointF(4, 4))
+    pintor.drawLine(centro + QPointF(-4, 4), centro + QPointF(4, -4))
+    pintor.end()
+    return QIcon(imagen)

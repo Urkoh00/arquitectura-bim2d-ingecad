@@ -8,13 +8,24 @@ from .linea_campos import numero
 
 
 # Se conservan los seis primeros números para los recorridos de órdenes vigentes.
-ORDEN_TIPOS = ('sofa_2', 'mesa_comedor', 'silla', 'cama_doble', 'lavabo', 'inodoro')
-ORDEN_TIPOS += tuple(tipo for tipo in muebles_catalogo.tipos() if tipo not in ORDEN_TIPOS)
-CAMPOS = {'ancho': 'width', 'fondo': 'depth', 'giro': 'rotation', 'cota': 'base'}
+ORDEN_TIPOS = ("sofa_2", "mesa_comedor", "silla", "cama_doble", "lavabo", "inodoro")
+ORDEN_TIPOS += tuple(
+    tipo for tipo in muebles_catalogo.tipos() if tipo not in ORDEN_TIPOS
+)
+CAMPOS = {
+    "ancho": "width",
+    "fondo": "depth",
+    "alto": "height",
+    "giro": "rotation",
+    "cota": "base",
+    "punto": "punto_insercion",
+    "sillas": "chairs",
+    "modulos": "modules",
+}
 
 
 class BloqueTool(Tool):
-    name = 'BLOQUE'
+    name = "BLOQUE"
     solo_texto = False
 
     def start(self):
@@ -22,10 +33,10 @@ class BloqueTool(Tool):
         from .bim_dialogs import available
 
         self.name = type(self).name
-        self.valores = muebles_catalogo.definicion('sofa_2')
+        self.valores = muebles_catalogo.definicion("sofa_2")
         catalogo = load(require_document(self.ctx))
-        nivel = next(n for n in catalogo['levels'] if n['id'] == catalogo['active'])
-        self.valores['base'] = nivel['elevation']
+        nivel = next(n for n in catalogo["levels"] if n["id"] == catalogo["active"])
+        self.valores["base"] = nivel["elevation"]
         self.elegido = False
         self.terminada = False
         self.pendiente = None
@@ -35,18 +46,29 @@ class BloqueTool(Tool):
             self._catalogo()
 
     def _catalogo(self):
-        self.ctx.echo('BLOQUE — biblioteca paramétrica de amueblado 2D:')
+        self.ctx.echo("BLOQUE — biblioteca paramétrica de amueblado 2D:")
         for indice, tipo in enumerate(ORDEN_TIPOS, 1):
-            self.ctx.echo(f"  {indice} = {muebles_catalogo.definicion(tipo)['name']} ({tipo})")
+            self.ctx.echo(
+                f"  {indice} = {muebles_catalogo.definicion(tipo)['name']} ({tipo})"
+            )
         self._pregunta()
 
     def _pregunta(self):
+        if self.valores.get("auto_recinto"):
+            self.prompt(
+                "BLOQUE: punto interior del recinto para amueblar según su uso o [Tipo/Fin]:"
+            )
+            return
         if self.elegido:
             datos = self.valores
-            self.prompt(f"{datos['name']}: punto base [{datos['width']:g} × {datos['depth']:g} m; "
-                        f"giro {datos['rotation']:g}°] o [Tipo/Ancho/Fondo/Giro/Cota/Ficha/Fin]:")
+            self.prompt(
+                f"{datos['name']}: punto base [{datos['width']:g} × {datos['depth']:g} m; "
+                f"giro {datos['rotation']:g}°] o [Tipo/Ancho/Fondo/Alto/Giro/Cota/Punto/Sillas/Modulos/Recinto/Ficha/Fin]:"
+            )
         else:
-            self.prompt('BLOQUE: elija tipo (número o identificador) o [Tipo/Ficha/Fin]:')
+            self.prompt(
+                "BLOQUE: elija tipo (número o identificador) o [Tipo/Ficha/Fin]:"
+            )
 
     def _ficha(self):
         if self.solo_texto:
@@ -70,20 +92,38 @@ class BloqueTool(Tool):
         if texto.isdigit() and 1 <= int(texto) <= len(ORDEN_TIPOS):
             tipo = ORDEN_TIPOS[int(texto) - 1]
         else:
-            tipo = next((tipo for tipo in ORDEN_TIPOS if texto in (
-                tipo, muebles_catalogo.definicion(tipo)['name'].casefold())), None)
+            tipo = next(
+                (
+                    tipo
+                    for tipo in ORDEN_TIPOS
+                    if texto
+                    in (tipo, muebles_catalogo.definicion(tipo)["name"].casefold())
+                ),
+                None,
+            )
         if tipo is None:
-            raise ValueError('Elija un tipo del catálogo')
-        conservar = {clave: self.valores[clave] for clave in ('rotation', 'base')}
+            raise ValueError("Elija un tipo del catálogo")
+        conservar = {clave: self.valores[clave] for clave in ("rotation", "base")}
         self.valores = {**muebles_catalogo.definicion(tipo), **conservar}
         self.elegido = True
 
     def _respuesta(self, campo, texto):
-        if campo == 'tipo':
+        if campo == "tipo":
             self._elegir(texto)
         else:
             clave = CAMPOS[campo]
-            valor = numero(texto, unidades=clave != 'rotation', angular=clave == 'rotation')
+            if clave == "punto_insercion":
+                valor = texto.strip().casefold().replace(" ", "_")
+            else:
+                valor = numero(
+                    texto,
+                    unidades=clave not in ("rotation", "chairs", "modules"),
+                    angular=clave == "rotation",
+                )
+                if clave in ("chairs", "modules"):
+                    if not valor.is_integer():
+                        raise ValueError("La cantidad debe ser un entero")
+                    valor = int(valor)
             self.valores = muebles_catalogo.validar({**self.valores, clave: valor})
 
     def on_option(self, texto):
@@ -99,16 +139,19 @@ class BloqueTool(Tool):
             if self.pendiente:
                 self._respuesta(self.pendiente, entrada)
                 self.pendiente = None
-            elif opcion in ('fin', 'cancelar'):
+            elif opcion in ("fin", "cancelar"):
                 self.on_cancel()
                 return True
-            elif opcion == 'ficha':
+            elif opcion == "recinto":
+                self.valores["auto_recinto"] = True
+                self.elegido = True
+            elif opcion == "ficha":
                 self._ficha()
                 return True
-            elif opcion in ('tipo', *CAMPOS):
+            elif opcion in ("tipo", *CAMPOS):
                 if len(partes) == 1:
                     self.pendiente = opcion
-                    self.prompt('BLOQUE: indique ' + opcion + ':')
+                    self.prompt("BLOQUE: indique " + opcion + ":")
                     return True
                 self._respuesta(opcion, partes[1])
             elif not self.elegido or entrada in ORDEN_TIPOS or entrada.isdigit():
@@ -127,29 +170,41 @@ class BloqueTool(Tool):
             self._pregunta()
             return
         try:
+            if self.valores.get("auto_recinto"):
+                from .muebles_auto import amueblar
+
+                informe = amueblar(self.ctx, punto)
+                self.ctx.echo(f"Amueblado: {len(informe['colocadas'])} piezas.")
+                for tipo, motivo in informe["omitidas"]:
+                    self.ctx.echo(
+                        muebles_catalogo.definicion(tipo)["name"] + ": " + motivo
+                    )
+                self.terminada = True
+                self.ctx.finish()
+                return
             muebles.insertar(self.ctx, punto, self.valores)
         except ValueError as error:
             self.ctx.echo(str(error))
             self._pregunta()
             return
-        self.ctx.echo(self.valores['name'] + ' insertado.')
+        self.ctx.echo(self.valores["name"] + " insertado.")
         self.terminada = True
         self.ctx.finish()
 
     def wants_raw_text(self):
-        return self.pendiente == 'tipo'
+        return self.pendiente == "tipo"
 
     def ortho_applies(self):
         return False
 
     def preview_segments(self, cursor):
-        if not self.elegido or self.terminada:
+        if not self.elegido or self.terminada or self.valores.get("auto_recinto"):
             return []
-        datos = {**self.valores, 'position': cursor}
+        datos = {**self.valores, "position": cursor}
         segmentos = []
         for trazo in muebles_catalogo.simbolo(datos):
-            puntos = muebles.puntos_planta(datos, trazo['points'])
-            if trazo['closed']:
+            puntos = muebles.puntos_planta(datos, trazo["points"])
+            if trazo["closed"]:
                 puntos.append(puntos[0])
             segmentos.extend(zip(puntos, puntos[1:]))
         return segmentos
@@ -160,5 +215,5 @@ class BloqueTool(Tool):
 
 
 class BloqueTextoTool(BloqueTool):
-    name = '-BLOQUE'
+    name = "-BLOQUE"
     solo_texto = True
