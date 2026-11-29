@@ -1,0 +1,55 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Resumen: la fusión conserva toda la puerta de referencia y añade tapajuntas y manillas enfrentadas.
+from collections import Counter
+import math
+import json
+from pathlib import Path
+import pytest
+from tests.aceptacion_planos2d import cargar_perfil, modulo
+
+cargar_perfil()
+
+
+@pytest.mark.parametrize("mano", (0, 1))
+@pytest.mark.parametrize("lado", (-1, 1))
+@pytest.mark.parametrize("giro", (0, 37, 90))
+def test_fusion_conserva_puerta_47_y_ambas_manillas_no_se_invierten(mano, lado, giro):
+    aberturas = modulo("openings")
+    archivo = Path(__file__).parent / 'fixtures/r49_puerta_47.json'
+    referencia = json.loads(archivo.read_text())['casos'][f'{mano}:{lado}:{giro}']
+    angulo = math.radians(giro)
+    muro = modulo("geom.junctions").Wall(
+        "m", (0, 0), (4 * math.cos(angulo), 4 * math.sin(angulo)), 0.12
+    )
+    datos = {
+        "type": "door",
+        "offset": 1,
+        "width": 0.915,
+        "height": 2.1,
+        "sill": 0,
+        "frame_width": 0.045,
+        "frame_depth": 0.12,
+        "hinge": mano,
+        "side": lado,
+        "tapajuntas_ancho": 0.07,
+        "tapajuntas_caras": "ambas",
+    }
+    antigua = referencia
+    nueva = aberturas.plan_symbol(muro, datos)
+    faltan = Counter(map(json.dumps, antigua)) - Counter(map(json.dumps, nueva))
+    assert not faltan, faltan
+    assert len(nueva) == len(antigua) + 6
+    manillas = [
+        figura[1]
+        for figura in nueva
+        if figura[0] == "poly" and not figura[2] and len(figura[1]) == 3
+    ]
+    assert len(manillas) == 2
+    longitudes = []
+    for a, b, c in manillas:
+        primer = (b[0] - a[0], b[1] - a[1])
+        segundo = (c[0] - b[0], c[1] - b[1])
+        assert abs(sum(x * y for x, y in zip(primer, segundo))) < 1e-9
+        longitudes.append(math.dist(b, c))
+    # En v9.1 la interior quedaba invertida/corta. Las dos caras tienen ahora el mismo vástago.
+    assert longitudes[0] == pytest.approx(longitudes[1], abs=1e-9)
