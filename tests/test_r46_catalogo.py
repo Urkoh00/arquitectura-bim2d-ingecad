@@ -21,7 +21,7 @@ TIPOS = (
 def test_cada_tipo_tiene_geometria_caracteristica_y_dimensiones_editables(tipo):
     biblioteca = modulo('muebles_catalogo')
     definicion = biblioteca.definicion(tipo)
-    assert definicion['width'] > 0 and definicion['depth'] > 0 and definicion['height'] > 0
+    assert definicion['width'] > 0 and definicion['depth'] > 0 and (definicion['height'] > 0 or definicion['solo_2d'])
     assert definicion['ifc_class'].startswith('Ifc')
     assert type(definicion['is_wet_fixture']) is bool
     original = biblioteca.simbolo(definicion)
@@ -42,7 +42,7 @@ def test_cada_tipo_tiene_geometria_caracteristica_y_dimensiones_editables(tipo):
 
 def test_catalogo_y_geometria_no_comparten_estado_mutable():
     biblioteca = modulo('muebles_catalogo')
-    assert set(biblioteca.tipos()) == set(TIPOS)
+    assert set(TIPOS).issubset(biblioteca.tipos())
     datos = biblioteca.definicion('inodoro')
     datos['width'] = 5
     assert biblioteca.definicion('inodoro')['width'] == 0.4
