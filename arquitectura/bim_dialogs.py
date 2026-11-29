@@ -923,6 +923,17 @@ def architectural_defaults_dialog(ctx, current):
     # secciones y alzados (v1.48.3)
     from .vistas_arq import RELLENOS, GAMA, GROSORES
     gd = data.get('general', {})
+    if incluye(perfil_activo(), TERMICO):
+        from .he_fichas import campos_proyecto
+        for campo in campos_proyecto():
+            valor = gd.get(campo.clave)
+            if campo.tipo == 'opcion':
+                control = _choice(campo.opciones, valor)
+            else:
+                control = QLineEdit('' if valor is None else str(valor))
+                control.setPlaceholderText('Sin fijar')
+            gform.addRow(campo.titulo, control)
+            editors[('general', campo.clave)] = control
     relleno = _choice([(n, v) for v, n in RELLENOS.items()], gd.get('vista_relleno', 'color'))
     color = _choice(list(GAMA), gd.get('vista_color', 9))
     gform.addRow('Relleno de lo cortado (secciones)', relleno)
@@ -967,7 +978,13 @@ def architectural_defaults_dialog(ctx, current):
 def read_defaults_dialog(data,editors,numeric=('thickness','height','base','width','depth','radius','rotation','sill')):
     data.setdefault('general',{})
     for (kind,key),editor in editors.items():
-        if kind == 'materiales':
+        if key in ('zona_cte', 'severidad_verano'):
+            data[kind][key] = editor.currentData()
+        elif key == 'g_objetivo':
+            from .he_fichas import campos_proyecto
+            campo = next(campo for campo in campos_proyecto() if campo.clave == key)
+            data[kind][key] = campo.leer(editor.text()) if editor.text().strip() else None
+        elif kind == 'materiales':
             clases = data['general'].setdefault('materiales_constructivos', {})
             valor = editor.currentData()
             if valor:
@@ -1304,6 +1321,13 @@ def carpentry_form(ctx, record, *, editing=False):
     layout.addLayout(body)
     layout.addWidget(buttons)
 
+    from .perfiles import TERMICO, incluye, perfil_activo
+    from .he_huecos import validar as validar_he
+    panel_he = None
+    if incluye(perfil_activo(), TERMICO):
+        from .he_fichas import construir
+        panel_he = construir(ctx, d)
+
     def show(widget, on, form=f):
         widget.setVisible(on)
         lab = form.labelForField(widget)
@@ -1399,6 +1423,8 @@ def carpentry_form(ctx, record, *, editing=False):
                                     ("sill", "alféizar"), ("handle", "manilla")) if r in roles]
             notes.append("En 3D: " + ", ".join(names) + ".")
         status.setText("\n".join(n for n in notes if n))
+        if panel_he is not None:
+            panel_he[2]({**record, **v})
         ok = buttons.button(buttons.StandardButton.Ok) if hasattr(buttons, "StandardButton") else None
         if ok is not None:
             ok.setEnabled(not problems(v))
@@ -1435,10 +1461,26 @@ def carpentry_form(ctx, record, *, editing=False):
             values["hinge"] = hinge.currentData()
         if place is not None:
             values.update(offset=offset.value(), side=side.currentData(), hinge=hinge.currentData())
+        values.update(panel_he[1]() if panel_he is not None else validar_he(d))
         return normalizar_carpinteria(values, validar=False)
 
     preview = carpentry_preview(read, float(record.get("_wall_thickness") or 0.25))
-    right.addWidget(preview, 1)
+    if panel_he is None:
+        right.addWidget(preview, 1)
+    else:
+        from PySide6.QtWidgets import QScrollArea, QTabWidget
+        pestanas = QTabWidget()
+        pestanas.addTab(preview, "Vista previa")
+        desplazamiento = QScrollArea()
+        desplazamiento.setWidgetResizable(True)
+        desplazamiento.setWidget(panel_he[0])
+        pestanas.addTab(desplazamiento, "DB-HE 1")
+        right.addWidget(pestanas, 1)
+        for control in panel_he[4].values():
+            if isinstance(control, QComboBox):
+                control.currentIndexChanged.connect(refresh)
+            elif isinstance(control, QLineEdit):
+                control.textChanged.connect(refresh)
     right.addWidget(status)
     body.addWidget(rightw, 2)
     fill_operations()
@@ -1503,6 +1545,10 @@ def carpentry_form(ctx, record, *, editing=False):
             if key in v:control.setCurrentIndex(control.findData(v[key]))
         for key,control in [('frame_material',m_frame),('leaf_material',m_leaf),('glass_material',m_glass),('sill_material',m_sill),('handle_material',m_manilla)]:
             if key in v:control.setCurrentText(v[key])
+        if panel_he is not None:
+            panel_he[3](v)
+        else:
+            d.update(validar_he(v))
         type_name.setText(item['name']);material.setText(v.get('material',''));refresh()
     catalog_choice.currentIndexChanged.connect(select_catalog)
     dlg._arq = dict(catalog_choice=catalog_choice,typ=typ, operation=operation, hinge=hinge, main_leaf=principal,
@@ -1513,6 +1559,8 @@ def carpentry_form(ctx, record, *, editing=False):
                     curve_mode=curve_mode,width_reference=width_reference,facet_sagitta=facet,
                     frame_material=m_frame, leaf_material=m_leaf, glass_material=m_glass,
                     sill_material=m_sill, setback=setback, setback_from=setback_from, problems=problems)
+    if panel_he is not None:
+        dlg._arq['he_hueco'] = panel_he[4]
     return dlg, read
 
 

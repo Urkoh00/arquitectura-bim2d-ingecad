@@ -67,6 +67,8 @@ class Campo:
         return self.opciones(valores) if callable(self.opciones) else self.opciones
 
     def leer(self, texto, valores=None):
+        if self.tipo == "opcional" and str(texto).strip().casefold() == "sin_fijar":
+            return None
         if self.tipo == "opcion":
             opciones = self.opciones_de(valores or {})
             entrada = str(texto).strip().casefold()
@@ -92,7 +94,7 @@ class Campo:
             raise ValueError("Indique Sí o No")
         if self.tipo == "intervalos":
             return intervalos(texto)
-        if self.tipo in ("numero", "angulo", "entero", "real", "papel"):
+        if self.tipo in ("numero", "angulo", "entero", "real", "papel", "opcional"):
             valor = numero(
                 texto, unidades=self.tipo in ("numero", "papel"), angular=self.tipo == "angulo"
             )

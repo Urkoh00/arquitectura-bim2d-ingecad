@@ -417,6 +417,9 @@ def campos_carpinteria(ctx, datos, editar=False):
             ]
         )
 
+    from .he_fichas import campos_texto
+    campos.extend(campos_texto())
+
     def cambiar(clave, valor, valores):
         if clave == "_tipo_catalogo" and valor:
             elegido = next(t for t in catalogo if t["name"] == valor)
@@ -446,6 +449,8 @@ def campos_carpinteria(ctx, datos, editar=False):
                 "glass_material",
                 "sill_material",
             )
+            from .he_huecos import validar as validar_he
+            valores.update(validar_he(elegido["values"]))
             valores.update({k: deepcopy(v) for k, v in elegido["values"].items() if k in copiables})
             valores.update(type=elegido["type"], type_name=elegido["name"])
             valores["material"] = elegido["values"].get("material", "")

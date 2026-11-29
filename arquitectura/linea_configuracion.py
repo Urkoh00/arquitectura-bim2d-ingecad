@@ -119,6 +119,12 @@ def campos_parametros(valores):
         ]
     )
     from .materiales_constructivos import nombres, ETIQUETAS
+    from dataclasses import replace
+    from .he_fichas import campos_proyecto
+    for campo in campos_proyecto():
+        ruta = 'general.' + campo.clave
+        planos[ruta] = general.get(campo.clave)
+        campos.append(replace(campo, clave=ruta))
     clases = valores['general'].get('materiales_constructivos', {})
     for nombre in nombres(valores):
         ruta = 'materiales.' + nombre

@@ -173,6 +173,8 @@ def validate_defaults(values):
         from .roundtrip_model import OPEN_FIELDS,finite_tree
         if set(t['values'])-OPEN_FIELDS:raise ValueError('Campo no permitido en el tipo de carpintería')
         finite_tree(t['values'])
+        from .he_huecos import validar as validar_he
+        validar_he(t['values'])
     for kind in ('wall','column','door','window'):
         d = values[kind]
         for key in ('thickness','height','width','depth','radius'):
