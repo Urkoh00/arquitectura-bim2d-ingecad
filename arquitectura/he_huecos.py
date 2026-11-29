@@ -5,8 +5,8 @@
 Las fuentes y los límites de aplicación están en docs/R47_HUECOS_DBHE.md.
 Este módulo puro también viaja a la extensión; no carga el anfitrión.
 """
-import math
 
+import math
 
 DEFECTOS = {
     "he_envolvente": "pendiente",
@@ -25,28 +25,46 @@ DEFECTOS = {
 CLAVES = tuple(DEFECTOS)
 OPCIONES = {
     "he_envolvente": (("Sin confirmar", "pendiente"), ("Sí", "si"), ("No", "no")),
-    "he_proteccion": (("Ninguna", "ninguna"), ("Lamas móviles", "lamas"),
-                      ("Contraventana", "contraventana"), ("Persiana", "persiana"),
-                      ("Otra protección móvil", "otra")),
-    "he_obstaculo": (("Retranqueo del modelo", "retranqueo"),
-                     ("Sin obstáculos (confirmado)", "sin_obstaculos"),
-                     ("Voladizo (medidas declaradas)", "voladizo"),
-                     ("Fsh conjunto justificado", "declarado")),
+    "he_proteccion": (
+        ("Ninguna", "ninguna"),
+        ("Lamas móviles", "lamas"),
+        ("Contraventana", "contraventana"),
+        ("Persiana", "persiana"),
+        ("Otra protección móvil", "otra"),
+    ),
+    "he_obstaculo": (
+        ("Retranqueo del modelo", "retranqueo"),
+        ("Sin obstáculos (confirmado)", "sin_obstaculos"),
+        ("Voladizo (medidas declaradas)", "voladizo"),
+        ("Fsh conjunto justificado", "declarado"),
+    ),
 }
 # Filas R/H y columnas R/W: intervalos abiertos por abajo y cerrados por arriba.
 _RETRANQUEO = {
-    "S": ((.82, .74, .62, .39), (.76, .67, .56, .35),
-          (.56, .51, .39, .27), (.35, .32, .27, .17)),
-    "SE": ((.86, .81, .72, .51), (.79, .74, .66, .47),
-           (.59, .56, .47, .36), (.38, .36, .32, .23)),
-    "E": ((.91, .87, .81, .65), (.86, .82, .76, .61),
-          (.71, .68, .61, .51), (.53, .51, .48, .39)),
+    "S": (
+        (0.82, 0.74, 0.62, 0.39),
+        (0.76, 0.67, 0.56, 0.35),
+        (0.56, 0.51, 0.39, 0.27),
+        (0.35, 0.32, 0.27, 0.17),
+    ),
+    "SE": (
+        (0.86, 0.81, 0.72, 0.51),
+        (0.79, 0.74, 0.66, 0.47),
+        (0.59, 0.56, 0.47, 0.36),
+        (0.38, 0.36, 0.32, 0.23),
+    ),
+    "E": (
+        (0.91, 0.87, 0.81, 0.65),
+        (0.86, 0.82, 0.76, 0.61),
+        (0.71, 0.68, 0.61, 0.51),
+        (0.53, 0.51, 0.48, 0.39),
+    ),
 }
 # Filas D/H y columnas L/H, con L medido desde el centro del acristalamiento.
 _VOLADIZO = {
-    "S": ((.82, .50, .28, .16), (.87, .64, .39, .22), (.93, .82, .60, .39)),
-    "SE": ((.90, .71, .43, .16), (.94, .82, .60, .27), (.98, .93, .84, .65)),
-    "E": ((.92, .77, .55, .22), (.96, .86, .70, .43), (.99, .96, .89, .75)),
+    "S": ((0.82, 0.50, 0.28, 0.16), (0.87, 0.64, 0.39, 0.22), (0.93, 0.82, 0.60, 0.39)),
+    "SE": ((0.90, 0.71, 0.43, 0.16), (0.94, 0.82, 0.60, 0.27), (0.98, 0.93, 0.84, 0.65)),
+    "E": ((0.92, 0.77, 0.55, 0.22), (0.96, 0.86, 0.70, 0.43), (0.99, 0.96, 0.89, 0.75)),
 }
 
 
@@ -59,19 +77,31 @@ def validar(registro):
     clase = datos["he_clase_aire"]
     if type(clase) is not int or clase not in range(5):
         raise ValueError("Clase de aire: sin declarar (0), 1, 2, 3 o 4")
-    for clave in ("he_uh", "he_fraccion_vidrio", "he_g_vidrio", "he_g_protegido",
-                  "he_fsh", "he_voladizo_vuelo", "he_voladizo_separacion"):
+    for clave in (
+        "he_uh",
+        "he_fraccion_vidrio",
+        "he_g_vidrio",
+        "he_g_protegido",
+        "he_fsh",
+        "he_voladizo_vuelo",
+        "he_voladizo_separacion",
+    ):
         valor = datos[clave]
         if valor is None:
             continue
-        if isinstance(valor, bool) or not isinstance(valor, (int, float)) or not math.isfinite(valor):
+        if (
+            isinstance(valor, bool)
+            or not isinstance(valor, (int, float))
+            or not math.isfinite(valor)
+        ):
             raise ValueError(f"{clave}: número finito o sin declarar")
         if valor < 0 or (clave == "he_uh" and valor == 0):
             raise ValueError(f"{clave}: valor fuera de rango")
         if clave in ("he_fraccion_vidrio", "he_g_vidrio", "he_g_protegido", "he_fsh") and valor > 1:
             raise ValueError(f"{clave}: entre 0 y 1")
     if not isinstance(datos["he_referencia"], str):
-        raise ValueError("Referencia de prestaciones: texto")
+        # Las órdenes capturan ValueError para todos los datos de usuario.
+        raise ValueError("Referencia de prestaciones: texto")  # noqa: TRY004
     return datos
 
 
@@ -92,10 +122,10 @@ def factor_retranqueo(orientacion, profundidad, ancho, alto):
         raise ValueError("Medidas del retranqueo no válidas")
     vertical = profundidad / alto
     horizontal = profundidad / ancho
-    if grupo not in _RETRANQUEO or min(vertical, horizontal) <= .05:
+    if grupo not in _RETRANQUEO or min(vertical, horizontal) <= 0.05:
         return 1.0
-    fila = _intervalo(vertical, (.1, .2, .5))
-    columna = _intervalo(horizontal, (.1, .2, .5))
+    fila = _intervalo(vertical, (0.1, 0.2, 0.5))
+    columna = _intervalo(horizontal, (0.1, 0.2, 0.5))
     return _RETRANQUEO[grupo][fila][columna]
 
 
@@ -104,10 +134,10 @@ def factor_voladizo(orientacion, vuelo, separacion, alto):
     grupo = _grupo(orientacion)
     if alto <= 0 or min(vuelo, separacion) < 0:
         raise ValueError("Medidas del voladizo no válidas")
-    if grupo not in _VOLADIZO or vuelo / alto <= .2 or separacion == 0:
+    if grupo not in _VOLADIZO or vuelo / alto <= 0.2 or separacion == 0:
         return 1.0
-    fila = _intervalo(separacion / alto, (.2, .5))
-    columna = _intervalo(vuelo / alto, (.5, 1, 2))
+    fila = _intervalo(separacion / alto, (0.2, 0.5))
+    columna = _intervalo(vuelo / alto, (0.5, 1, 2))
     return _VOLADIZO[grupo][fila][columna]
 
 
@@ -117,7 +147,7 @@ def _criterio(valor=None, limite=None, motivo="", *, objetivo=False):
         estado = "CUMPLE" if valor <= limite else "INCUMPLE"
         if objetivo:
             estado += " OBJETIVO"
-    return dict(estado=estado, valor=valor, limite=limite, motivo=motivo)
+    return {"estado": estado, "valor": valor, "limite": limite, "motivo": motivo}
 
 
 def _solar(registro, proyecto, geometria):
@@ -127,7 +157,9 @@ def _solar(registro, proyecto, geometria):
     if type(severidad) is not int or severidad not in range(1, 5):
         return _criterio(motivo="Severidad de verano no fijada (1 a 4)")
     if limite is None:
-        return _criterio(motivo="Objetivo g del proyecto sin fijar; no existe g_lim universal por severidad")
+        return _criterio(
+            motivo="Objetivo g del proyecto sin fijar; no existe g_lim universal por severidad"
+        )
     if datos["he_proteccion"] == "ninguna":
         factor = datos["he_g_vidrio"]
     else:
@@ -145,12 +177,16 @@ def _solar(registro, proyecto, geometria):
     elif obstaculo in ("retranqueo", "voladizo"):
         orientacion = geometria.get("orientacion")
         if not orientacion:
-            return _criterio(motivo=geometria.get("motivo", "Cara exterior u orientación sin resolver"))
+            return _criterio(
+                motivo=geometria.get("motivo", "Cara exterior u orientación sin resolver")
+            )
         if obstaculo == "retranqueo":
             profundidad = geometria.get("retranqueo")
             if profundidad is None:
                 return _criterio(motivo="Retranqueo real sin resolver")
-            sombra = factor_retranqueo(orientacion, profundidad, registro["width"], registro["height"])
+            sombra = factor_retranqueo(
+                orientacion, profundidad, registro["width"], registro["height"]
+            )
         else:
             vuelo = datos["he_voladizo_vuelo"]
             separacion = datos["he_voladizo_separacion"]
@@ -170,7 +206,12 @@ def comprobar(registro, proyecto, *, geometria=None):
     resultado = {"alcance": "Comprobación por hueco; qsol,jul global del edificio no evaluado"}
     motivos = None
     if registro.get("type") == "gap" or registro.get("cabinet") or datos["he_envolvente"] == "no":
-        motivos = dict(estado="NO APLICA", valor=None, limite=None, motivo="Fuera de la envolvente térmica")
+        motivos = {
+            "estado": "NO APLICA",
+            "valor": None,
+            "limite": None,
+            "motivo": "Fuera de la envolvente térmica",
+        }
     elif datos["he_envolvente"] == "pendiente":
         motivos = _criterio(motivo="Confirme si el hueco pertenece a la envolvente térmica")
     if motivos is not None:
@@ -183,7 +224,7 @@ def comprobar(registro, proyecto, *, geometria=None):
     else:
         elemento = "hueco"
         fraccion = datos["he_fraccion_vidrio"]
-        if registro.get("type") == "door" and fraccion is not None and fraccion <= .5:
+        if registro.get("type") == "door" and fraccion is not None and fraccion <= 0.5:
             elemento = "puerta_opaca"
         motivo = ""
         if registro.get("type") == "door" and fraccion is None:
@@ -193,11 +234,19 @@ def comprobar(registro, proyecto, *, geometria=None):
         resultado["transmitancia"] = _criterio(datos["he_uh"], u_lim(elemento, zona), motivo)
         minima = 2 if zona in ("alfa", "A", "B") else 3
         clase = datos["he_clase_aire"]
-        resultado["aire"] = dict(estado="PENDIENTE" if clase == 0 else "CUMPLE" if clase >= minima else "INCUMPLE",
-                                 valor=clase or None, limite=minima,
-                                 motivo="Clase de aire sin declarar" if clase == 0 else "")
+        resultado["aire"] = {
+            "estado": "PENDIENTE" if clase == 0 else "CUMPLE" if clase >= minima else "INCUMPLE",
+            "valor": clase or None,
+            "limite": minima,
+            "motivo": "Clase de aire sin declarar" if clase == 0 else "",
+        }
     if registro.get("type") == "door" and datos["he_fraccion_vidrio"] == 0:
-        resultado["solar"] = dict(estado="NO APLICA", valor=None, limite=None, motivo="Puerta sin acristalamiento")
+        resultado["solar"] = {
+            "estado": "NO APLICA",
+            "valor": None,
+            "limite": None,
+            "motivo": "Puerta sin acristalamiento",
+        }
     else:
         resultado["solar"] = _solar(registro, proyecto, geometria or {})
     return resultado
@@ -205,8 +254,11 @@ def comprobar(registro, proyecto, *, geometria=None):
 
 def resumen(resultado):
     lineas = []
-    for clave, titulo, signo in (("transmitancia", "Uh (W/m²K)", "≤"),
-                                 ("aire", "Clase de aire", "≥"), ("solar", "g efectivo (objetivo)", "≤")):
+    for clave, titulo, signo in (
+        ("transmitancia", "Uh (W/m²K)", "≤"),
+        ("aire", "Clase de aire", "≥"),
+        ("solar", "g efectivo (objetivo)", "≤"),
+    ):
         dato = resultado[clave]
         detalle = dato["motivo"]
         if not detalle and dato["valor"] is not None:

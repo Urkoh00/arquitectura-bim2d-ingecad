@@ -1,23 +1,49 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Resumen: adapta el modelo geométrico a la comprobación térmica sin modificarlo.
+import csv
 import math
 from pathlib import Path
-import csv
-
 
 COLUMNAS = (
-    "tipo", "id", "nombre", "zona_invierno", "severidad_verano", "U_W_m2K", "U_lim_W_m2K",
-    "estado_U", "clase_aire", "clase_minima", "estado_aire", "g_efectivo", "g_objetivo",
-    "Fsh", "estado_solar", "orientacion", "retranqueo_m", "motivo_U", "motivo_aire",
-    "motivo_solar", "referencia", "alcance",
+    "tipo",
+    "id",
+    "nombre",
+    "zona_invierno",
+    "severidad_verano",
+    "U_W_m2K",
+    "U_lim_W_m2K",
+    "estado_U",
+    "clase_aire",
+    "clase_minima",
+    "estado_aire",
+    "g_efectivo",
+    "g_objetivo",
+    "Fsh",
+    "estado_solar",
+    "orientacion",
+    "retranqueo_m",
+    "motivo_U",
+    "motivo_aire",
+    "motivo_solar",
+    "referencia",
+    "alcance",
 )
 
 
 def orientacion_fachada(vector, norte):
     """Sectores del DA DB-HE/1, figura 8; norte horario desde +Y, como PARAMETROSARQ."""
     azimut = (math.degrees(math.atan2(vector[0], vector[1])) - norte) % 360
-    limites = ((22.5, "N"), (60, "NE"), (111, "E"), (162, "SE"),
-               (198, "S"), (249, "SO"), (300, "O"), (337.5, "NO"), (360, "N"))
+    limites = (
+        (22.5, "N"),
+        (60, "NE"),
+        (111, "E"),
+        (162, "SE"),
+        (198, "S"),
+        (249, "SO"),
+        (300, "O"),
+        (337.5, "NO"),
+        (360, "N"),
+    )
     return next(nombre for limite, nombre in limites if azimut < limite)
 
 
@@ -34,8 +60,9 @@ def geometria_hueco(registro, muro, especificacion, lado, norte):
     orientacion = orientacion_fachada((-dy * signo, dx * signo), norte)
     normalizado = openings.normalise(registro)
     piezas = openings.carpentry_parts(especificacion, normalizado, 0)
-    centros = [(pieza["box"][2] + pieza["box"][3]) / 2
-               for pieza in piezas if pieza["role"] == "glass"]
+    centros = [
+        (pieza["box"][2] + pieza["box"][3]) / 2 for pieza in piezas if pieza["role"] == "glass"
+    ]
     if not centros:
         return {"orientacion": orientacion, "motivo": "No hay plano de acristalamiento modelado"}
     # En las correderas los vidrios ocupan planos distintos. Se toma el menos
@@ -46,17 +73,21 @@ def geometria_hueco(registro, muro, especificacion, lado, norte):
 
 
 def preparar(dibujo):
+    from .capas_envolvente import lados_del_modelo
     from .exchange import read_model, read_spaces
     from .geom.bands import solve_records
     from .geom.junctions import walls_from_records
-    from .capas_envolvente import lados_del_modelo
 
     muros, pilares, huecos, avisos = read_model(dibujo)
     if avisos:
         raise ValueError("Revise ARQVALIDAR antes del informe térmico: " + "; ".join(avisos))
     lados = lados_del_modelo(solve_records(muros, pilares), read_spaces(dibujo)) if muros else {}
-    return dict(muros=dict(muros), especificaciones={m.id: m for m in walls_from_records(muros)},
-                lados=lados, huecos=huecos)
+    return {
+        "muros": dict(muros),
+        "especificaciones": {m.id: m for m in walls_from_records(muros)},
+        "lados": lados,
+        "huecos": huecos,
+    }
 
 
 def contexto(registro, modelo, general):
@@ -67,8 +98,9 @@ def contexto(registro, modelo, general):
     if muro is None:
         return {"motivo": "Designe el muro para resolver la orientación y el retranqueo reales"}
     lado = lado_exterior(muro, modelo["lados"])
-    return geometria_hueco(registro, muro, modelo["especificaciones"][identificador],
-                          lado, general.get("norte", 0))
+    return geometria_hueco(
+        registro, muro, modelo["especificaciones"][identificador], lado, general.get("norte", 0)
+    )
 
 
 def _fila(registro, general, resultado, geometria=None):
@@ -76,75 +108,103 @@ def _fila(registro, general, resultado, geometria=None):
     transmitancia = resultado["transmitancia"]
     aire = resultado["aire"]
     solar = resultado["solar"]
-    return dict(tipo=registro.get("type", registro.get("kind")), id=registro["id"],
-                nombre=registro.get("name") or registro.get("mark", ""),
-                zona_invierno=general.get("zona_cte"), severidad_verano=general.get("severidad_verano"),
-                U_W_m2K=transmitancia["valor"], U_lim_W_m2K=transmitancia["limite"],
-                estado_U=transmitancia["estado"], clase_aire=aire["valor"],
-                clase_minima=aire["limite"], estado_aire=aire["estado"], g_efectivo=solar["valor"],
-                g_objetivo=solar["limite"], Fsh=solar.get("Fsh"), estado_solar=solar["estado"],
-                orientacion=geometria.get("orientacion"), retranqueo_m=geometria.get("retranqueo"),
-                motivo_U=transmitancia["motivo"], motivo_aire=aire["motivo"], motivo_solar=solar["motivo"],
-                referencia=registro.get("he_referencia", ""), alcance=resultado["alcance"])
+    return {
+        "tipo": registro.get("type", registro.get("kind")),
+        "id": registro["id"],
+        "nombre": registro.get("name") or registro.get("mark", ""),
+        "zona_invierno": general.get("zona_cte"),
+        "severidad_verano": general.get("severidad_verano"),
+        "U_W_m2K": transmitancia["valor"],
+        "U_lim_W_m2K": transmitancia["limite"],
+        "estado_U": transmitancia["estado"],
+        "clase_aire": aire["valor"],
+        "clase_minima": aire["limite"],
+        "estado_aire": aire["estado"],
+        "g_efectivo": solar["valor"],
+        "g_objetivo": solar["limite"],
+        "Fsh": solar.get("Fsh"),
+        "estado_solar": solar["estado"],
+        "orientacion": geometria.get("orientacion"),
+        "retranqueo_m": geometria.get("retranqueo"),
+        "motivo_U": transmitancia["motivo"],
+        "motivo_aire": aire["motivo"],
+        "motivo_solar": solar["motivo"],
+        "referencia": registro.get("he_referencia", ""),
+        "alcance": resultado["alcance"],
+    }
 
 
 def _opaco(registro, general, biblioteca):
     from . import higrotermia
     from .wall_categories import category
 
-    categoria = category(registro) if registro['kind'] == 'wall' else 'cubierta'
-    elemento = 'cubierta' if categoria == 'cubierta' else higrotermia.ELEMENTO_POR_CATEGORIA.get(categoria)
-    no_aplica = dict(estado="NO APLICA", valor=None, limite=None, motivo="Criterio de huecos")
-    transmitancia = dict(estado="PENDIENTE", valor=None, limite=None, motivo="")
-    resultado = dict(transmitancia=transmitancia, aire=dict(no_aplica), solar=dict(no_aplica),
-                     alcance="U del elemento; no certifica K, condensaciones ni el DB-HE completo")
+    categoria = category(registro) if registro["kind"] == "wall" else "cubierta"
+    elemento = (
+        "cubierta" if categoria == "cubierta" else higrotermia.ELEMENTO_POR_CATEGORIA.get(categoria)
+    )
+    no_aplica = {
+        "estado": "NO APLICA",
+        "valor": None,
+        "limite": None,
+        "motivo": "Criterio de huecos",
+    }
+    transmitancia = {"estado": "PENDIENTE", "valor": None, "limite": None, "motivo": ""}
+    resultado = {
+        "transmitancia": transmitancia,
+        "aire": dict(no_aplica),
+        "solar": dict(no_aplica),
+        "alcance": "U del elemento; no certifica K, condensaciones ni el DB-HE completo",
+    }
     if elemento is None:
-        transmitancia.update(estado="NO APLICA", motivo="Categoría fuera de la comprobación de U de opacos")
+        transmitancia.update(
+            estado="NO APLICA", motivo="Categoría fuera de la comprobación de U de opacos"
+        )
         return resultado
     if general.get("zona_cte") not in higrotermia.ZONAS:
-        transmitancia['motivo'] = "Zona de invierno no fijada o no válida"
+        transmitancia["motivo"] = "Zona de invierno no fijada o no válida"
         return resultado
-    transmitancia['limite'] = higrotermia.u_lim(elemento, general['zona_cte'])
+    transmitancia["limite"] = higrotermia.u_lim(elemento, general["zona_cte"])
     if biblioteca is None:
-        transmitancia['motivo'] = "Biblioteca térmica no instalada"
+        transmitancia["motivo"] = "Biblioteca térmica no instalada"
         return resultado
-    capas = registro.get('layers') or []
+    capas = registro.get("layers") or []
     if not capas:
-        transmitancia['motivo'] = "No hay composición por capas"
+        transmitancia["motivo"] = "No hay composición por capas"
         return resultado
-    if registro['kind'] == 'roof':
-        capas = [(capa['thickness'], capa['material']) for capa in capas]
-    faltan = [material for _espesor, material in capas if material not in biblioteca['materiales']]
+    if registro["kind"] == "roof":
+        capas = [(capa["thickness"], capa["material"]) for capa in capas]
+    faltan = [material for _espesor, material in capas if material not in biblioteca["materiales"]]
     if faltan:
-        transmitancia['motivo'] = "Faltan materiales: " + ", ".join(dict.fromkeys(faltan))
+        transmitancia["motivo"] = "Faltan materiales: " + ", ".join(dict.fromkeys(faltan))
         return resultado
     # Se reutiliza la misma U que en los tipos de muro; el orden de capas no
     # autoriza aquí a dar por comprobadas las condensaciones.
-    calculo = higrotermia.comprobar(biblioteca, [(m, e) for e, m in capas],
-                                   elemento=elemento, zona=general['zona_cte'])
-    transmitancia.update(valor=calculo['U'], estado="CUMPLE" if calculo['cumple_U'] else "INCUMPLE")
+    calculo = higrotermia.comprobar(
+        biblioteca, [(m, e) for e, m in capas], elemento=elemento, zona=general["zona_cte"]
+    )
+    transmitancia.update(valor=calculo["U"], estado="CUMPLE" if calculo["cumple_U"] else "INCUMPLE")
     return resultado
 
 
 def filas(dibujo):
+    from . import he_huecos
     from .architectural import metadata
     from .biblioteca_termica import cargar
-    from .parameters_arq import general_options
-    from . import he_huecos
     from .cubiertas_cad import leer
+    from .parameters_arq import general_options
 
     general = general_options(dibujo)
     modelo = preparar(dibujo)
     biblioteca = cargar()
     resultado = []
-    for registro in modelo['muros'].values():
+    for registro in modelo["muros"].values():
         resultado.append(_fila(registro, general, _opaco(registro, general, biblioteca)))
-    for registro in modelo['huecos']:
+    for registro in modelo["huecos"]:
         geometria = contexto(registro, modelo, general)
         comprobacion = he_huecos.comprobar(registro, general, geometria=geometria)
         resultado.append(_fila(registro, general, comprobacion, geometria))
     for entidad in dibujo.modelspace():
-        if (metadata(entidad) or {}).get('kind') == 'roof':
+        if (metadata(entidad) or {}).get("kind") == "roof":
             registro = leer(entidad)
             resultado.append(_fila(registro, general, _opaco(registro, general, biblioteca)))
     return resultado
@@ -154,11 +214,11 @@ def escribir_csv(dibujo, ruta):
     from .escritura import abrir_atomico
 
     ruta = Path(ruta)
-    if ruta.suffix.lower() != '.csv':
+    if ruta.suffix.lower() != ".csv":
         raise ValueError("La ruta de la envolvente debe terminar en .csv")
     datos = filas(dibujo)
     with abrir_atomico(ruta) as fichero:
-        escritor = csv.DictWriter(fichero, fieldnames=COLUMNAS, delimiter=';', lineterminator='\n')
+        escritor = csv.DictWriter(fichero, fieldnames=COLUMNAS, delimiter=";", lineterminator="\n")
         escritor.writeheader()
         escritor.writerows(datos)
     return ruta

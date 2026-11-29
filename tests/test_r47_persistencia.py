@@ -4,13 +4,16 @@ from copy import deepcopy
 
 import pytest
 
+from tests import test_ingecad_integration as anfitrion
 from tests.escenarios_r27 import modulo
-from tests.test_ingecad_integration import plugin  # noqa: F401
 from tests.test_wall_tools import Session
+
+plugin = anfitrion.plugin
 
 
 def test_clima_y_objetivo_persisten_con_deshacer(plugin, tmp_path):
     from core.document import Document
+
     sesion = Session(plugin)
     parametros = modulo(plugin, "parameters_arq")
     ctx = sesion.tool("MURO").ctx
@@ -26,10 +29,16 @@ def test_clima_y_objetivo_persisten_con_deshacer(plugin, tmp_path):
     assert parametros.load_defaults(sesion.document)["general"]["g_objetivo"] == 0.4
 
 
-@pytest.mark.parametrize("clave,valor", [
-    ("severidad_verano", 0), ("severidad_verano", True),
-    ("severidad_verano", "4"), ("g_objetivo", float("nan")), ("g_objetivo", 1.1),
-])
+@pytest.mark.parametrize(
+    "clave,valor",
+    [
+        ("severidad_verano", 0),
+        ("severidad_verano", True),
+        ("severidad_verano", "4"),
+        ("g_objetivo", float("nan")),
+        ("g_objetivo", 1.1),
+    ],
+)
 def test_configuracion_no_admite_valores_falsos(plugin, clave, valor):
     parametros = modulo(plugin, "parameters_arq")
     datos = deepcopy(parametros.DEFAULTS)
@@ -40,16 +49,19 @@ def test_configuracion_no_admite_valores_falsos(plugin, clave, valor):
 
 def test_prestaciones_se_crean_se_borran_y_persisten(plugin, tmp_path):
     from core.document import Document
+
     sesion = Session(plugin)
     api = modulo(plugin, "architectural_v10")
     metadatos = modulo(plugin, "architectural").metadata
     sesion.history.execute(api.create_wall((0, 0), (6, 0), thickness=0.4))
     muro = next(iter(sesion.walls().values()))
-    orden = api.create_opening(muro, 1, 1.2, 0.8, 1.2, "window", he_uh=1.4,
-                              he_clase_aire=3, he_envolvente="si")
+    orden = api.create_opening(
+        muro, 1, 1.2, 0.8, 1.2, "window", he_uh=1.4, he_clase_aire=3, he_envolvente="si"
+    )
     sesion.history.execute(orden)
-    entidad = next(e for e in sesion.document.doc.modelspace()
-                   if (metadatos(e) or {}).get("kind") == "opening")
+    entidad = next(
+        e for e in sesion.document.doc.modelspace() if (metadatos(e) or {}).get("kind") == "opening"
+    )
     original = metadatos(entidad)
     assert original["he_uh"] == 1.4
     sesion.history.execute(api.edit_opening(entidad, he_uh=None))

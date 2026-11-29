@@ -9,23 +9,39 @@ from arquitectura import higrotermia
 
 def motor():
     from arquitectura import he_huecos
+
     return he_huecos
 
 
 def hueco(**cambios):
-    return dict(type="window", width=1.2, height=1.2, he_envolvente="si",
-                he_uh=2.0, he_clase_aire=3, he_g_vidrio=0.6,
-                he_obstaculo="sin_obstaculos", **cambios)
+    return dict(
+        type="window",
+        width=1.2,
+        height=1.2,
+        he_envolvente="si",
+        he_uh=2.0,
+        he_clase_aire=3,
+        he_g_vidrio=0.6,
+        he_obstaculo="sin_obstaculos",
+        **cambios,
+    )
 
 
 def proyecto(**cambios):
     return dict(zona_cte="C", severidad_verano=4, g_objetivo=0.4, **cambios)
 
 
-@pytest.mark.parametrize("zona,limite,clase", [
-    ("alfa", 3.2, 2), ("A", 2.7, 2), ("B", 2.3, 2),
-    ("C", 2.1, 3), ("D", 1.8, 3), ("E", 1.8, 3),
-])
+@pytest.mark.parametrize(
+    "zona,limite,clase",
+    [
+        ("alfa", 3.2, 2),
+        ("A", 2.7, 2),
+        ("B", 2.3, 2),
+        ("C", 2.1, 3),
+        ("D", 1.8, 3),
+        ("E", 1.8, 3),
+    ],
+)
 def test_tablas_oficiales_y_limites_inclusivos(zona, limite, clase):
     he = motor()
     assert higrotermia.u_lim("hueco", zona) == limite
@@ -104,15 +120,25 @@ def test_sin_verano_u_objetivo_no_se_inventa_limite_solar():
         assert he.comprobar(hueco(), general)["solar"]["estado"] == "PENDIENTE"
     datos = hueco()
     datos["he_envolvente"] = "no"
-    assert all(he.comprobar(datos, proyecto())[k]["estado"] == "NO APLICA"
-               for k in ("transmitancia", "aire", "solar"))
+    assert all(
+        he.comprobar(datos, proyecto())[k]["estado"] == "NO APLICA"
+        for k in ("transmitancia", "aire", "solar")
+    )
 
 
-@pytest.mark.parametrize("clave,valor", [
-    ("he_uh", float("nan")), ("he_uh", 0), ("he_uh", True),
-    ("he_g_vidrio", 1.1), ("he_clase_aire", 2.5),
-    ("he_clase_aire", 5), ("he_fsh", -0.1), ("he_fraccion_vidrio", float("inf")),
-])
+@pytest.mark.parametrize(
+    "clave,valor",
+    [
+        ("he_uh", float("nan")),
+        ("he_uh", 0),
+        ("he_uh", True),
+        ("he_g_vidrio", 1.1),
+        ("he_clase_aire", 2.5),
+        ("he_clase_aire", 5),
+        ("he_fsh", -0.1),
+        ("he_fraccion_vidrio", float("inf")),
+    ],
+)
 def test_datos_no_finitos_o_imposibles_se_rechazan(clave, valor):
     with pytest.raises(ValueError):
         motor().validar({clave: valor})

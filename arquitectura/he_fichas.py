@@ -2,7 +2,6 @@
 # Resumen: controles térmicos de la ficha existente y campos equivalentes de texto.
 from . import he_huecos
 
-
 TITULOS = {
     "he_envolvente": "Pertenece a la envolvente térmica",
     "he_uh": "Uh declarada del conjunto (W/m²K)",
@@ -34,13 +33,29 @@ def campos_proyecto():
         return incluye(perfil_activo(), TERMICO)
 
     return [
-        Campo('zona_cte', 'Zona de invierno', 'opcion',
-              tuple([('Sin fijar', '')] + [(zona, zona) for zona in ZONAS]), cuando=visible),
-        Campo('severidad_verano', 'Severidad de verano', 'opcion',
-              tuple([('Sin fijar', None)] + [(str(numero), numero) for numero in range(1, 5)]),
-              cuando=visible),
-        Campo('g_objetivo', 'g objetivo del proyecto (no es el qsol,jul del CTE)', 'opcional',
-              minimo=0, maximo=1, decimales=None, cuando=visible),
+        Campo(
+            "zona_cte",
+            "Zona de invierno",
+            "opcion",
+            tuple([("Sin fijar", "")] + [(zona, zona) for zona in ZONAS]),
+            cuando=visible,
+        ),
+        Campo(
+            "severidad_verano",
+            "Severidad de verano",
+            "opcion",
+            tuple([("Sin fijar", None)] + [(str(numero), numero) for numero in range(1, 5)]),
+            cuando=visible,
+        ),
+        Campo(
+            "g_objetivo",
+            "g objetivo del proyecto (no es el qsol,jul del CTE)",
+            "opcional",
+            minimo=0,
+            maximo=1,
+            decimales=None,
+            cuando=visible,
+        ),
     ]
 
 
@@ -49,7 +64,11 @@ def campos_texto():
     from .perfiles import TERMICO, incluye, perfil_activo
 
     def visible(datos):
-        return incluye(perfil_activo(), TERMICO) and datos["type"] != "gap" and not datos.get("cabinet")
+        return (
+            incluye(perfil_activo(), TERMICO)
+            and datos["type"] != "gap"
+            and not datos.get("cabinet")
+        )
 
     campos = []
     for clave, titulo in TITULOS.items():
@@ -59,9 +78,20 @@ def campos_texto():
         elif clave == "he_referencia":
             campo = Campo(clave, titulo, cuando=visible)
         else:
-            maximo = 1 if clave in ("he_fraccion_vidrio", "he_g_vidrio", "he_g_protegido", "he_fsh") else None
-            campo = Campo(clave, titulo + " (sin_fijar = desconocido)", "opcional",
-                          minimo=0, maximo=maximo, cuando=visible, decimales=None)
+            maximo = (
+                1
+                if clave in ("he_fraccion_vidrio", "he_g_vidrio", "he_g_protegido", "he_fsh")
+                else None
+            )
+            campo = Campo(
+                clave,
+                titulo + " (sin_fijar = desconocido)",
+                "opcional",
+                minimo=0,
+                maximo=maximo,
+                cuando=visible,
+                decimales=None,
+            )
         campos.append(campo)
     return campos
 
@@ -69,11 +99,12 @@ def campos_texto():
 def construir(ctx, registro):
     """Devuelve un panel integrado, sin abrir otra ventana ni copiar la lógica HE."""
     from PySide6.QtWidgets import QComboBox, QFormLayout, QGroupBox, QLabel, QLineEdit
-    from .parameters_arq import DEFAULTS, general_options
-    from .compat import require_document
-    from . import he_envolvente
 
-    general = DEFAULTS['general']
+    from . import he_envolvente
+    from .compat import require_document
+    from .parameters_arq import DEFAULTS, general_options
+
+    general = DEFAULTS["general"]
     modelo = None
     motivo = "No hay dibujo activo"
     try:
@@ -104,7 +135,7 @@ def construir(ctx, registro):
     resultado = QLabel()
     resultado.setWordWrap(True)
     formulario.addRow(resultado)
-    controles['resultado'] = resultado
+    controles["resultado"] = resultado
 
     def cargar(datos):
         valores = he_huecos.validar(datos)
@@ -132,10 +163,30 @@ def construir(ctx, registro):
         return he_huecos.validar(datos)
 
     def actualizar(datos):
+        visibles = {
+            "he_fraccion_vidrio": datos.get("type") == "door",
+            "he_g_protegido": datos.get("he_proteccion") != "ninguna",
+            "he_fsh": datos.get("he_obstaculo") == "declarado",
+            "he_voladizo_vuelo": datos.get("he_obstaculo") == "voladizo",
+            "he_voladizo_separacion": datos.get("he_obstaculo") == "voladizo",
+        }
+        for clave, visible in visibles.items():
+            controles[clave].setVisible(visible)
+            formulario.labelForField(controles[clave]).setVisible(visible)
         try:
-            geometria = he_envolvente.contexto(datos, modelo, general) if modelo else {"motivo": motivo}
+            geometria = (
+                he_envolvente.contexto(datos, modelo, general) if modelo else {"motivo": motivo}
+            )
             salida = he_huecos.comprobar(datos, general, geometria=geometria)
-            resultado.setText(he_huecos.resumen(salida))
+            detalle = ""
+            if geometria.get("retranqueo") is not None:
+                detalle = (
+                    f"\nOrientación {geometria['orientacion']}; "
+                    f"R del vidrio = {geometria['retranqueo']:g} m"
+                )
+            if salida["solar"].get("Fsh") is not None:
+                detalle += f"\nFsh aplicado = {salida['solar']['Fsh']:g}"
+            resultado.setText(he_huecos.resumen(salida) + detalle)
         except ValueError as error:
             resultado.setText("PENDIENTE · " + str(error))
 

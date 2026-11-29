@@ -337,7 +337,9 @@ def biblioteca_he(ctx, *args):
                 from .he_envolvente import escribir_csv
                 if not resto:
                     raise ValueError("Indique la ruta escrita del CSV de la envolvente")
-                return escribir_csv(documento.doc, Path(resto).expanduser())
+                ruta = escribir_csv(documento.doc, Path(resto).expanduser())
+                ctx.echo(f"BIBLIOTECAHE: envolvente térmica guardada en {ruta}.")
+                return ruta
             if not resto:
                 datos = general_options(documento)
             else:
