@@ -4,7 +4,7 @@ import math
 
 from .muebles_tipos import ANCLAJES
 
-TIPOS = frozenset(("ducha", "panel_ducha"))
+TIPOS = frozenset(("ducha", "panel_ducha", "mampara"))
 
 
 class Diseno:
@@ -83,9 +83,33 @@ def panel_ducha(diseno):
     diseno.caja("Palanca de ducha", 0.43, 0.28, 0.57, 0.45, 0.46, 0.49)
 
 
+def mampara(diseno):
+    datos = diseno.datos
+    marco_x = min(0.018 / datos["width"], 0.12)
+    marco_z = min(0.018 / datos["height"], 0.12)
+    junta = min(0.0005, min(datos["width"], datos["depth"], datos["height"]) / 100)
+    diseno.caja("Montante izquierdo", 0, 0, marco_x, 1, 0, 1)
+    diseno.caja("Montante derecho", 1 - marco_x, 0, 1, 1, 0, 1)
+    diseno.caja("Travesaño inferior", marco_x, 0, 1 - marco_x, 1, 0, marco_z)
+    diseno.caja("Travesaño superior", marco_x, 0, 1 - marco_x, 1, 1 - marco_z, 1)
+    # El paño tiene espesor y queda separado del marco para no duplicar caras.
+    diseno.caja(
+        "Vidrio de mampara",
+        marco_x + junta / datos["width"],
+        0.35,
+        1 - marco_x - junta / datos["width"],
+        0.65,
+        marco_z + junta / datos["height"],
+        1 - marco_z - junta / datos["height"],
+        "Vidrio",
+    )
+
+
 def geometria(datos):
     diseno = Diseno(datos)
-    {"ducha": ducha, "panel_ducha": panel_ducha}[datos["furniture_type"]](diseno)
+    {"ducha": ducha, "panel_ducha": panel_ducha, "mampara": mampara}[
+        datos["furniture_type"]
+    ](diseno)
     planta = [{"points": list(p["perfil"]), "closed": True} for p in diseno.piezas]
     if sum(len(t["points"]) for t in planta) > 80:
         raise ValueError("El símbolo supera el presupuesto de 80 vértices")

@@ -83,3 +83,21 @@ def test_panel_ducha_tiene_columna_rociador_y_mando_saliente():
     for nombre in ("Rociador superior", "Mando de ducha"):
         pieza = next(p for p in geometria["piezas"] if p["nombre"] == nombre)
         assert min(y for x, y in pieza["perfil"]) < min(y for x, y in columna["perfil"])
+
+
+def test_mampara_tiene_marco_perimetral_y_vidrio_con_espesor():
+    datos, geometria, _caras, _volumen = comprobar_pieza(
+        "mampara",
+        {
+            "Montante izquierdo",
+            "Montante derecho",
+            "Travesaño inferior",
+            "Travesaño superior",
+            "Vidrio de mampara",
+        },
+    )
+    vidrio = next(p for p in geometria["piezas"] if p["nombre"] == "Vidrio de mampara")
+    grosor = max(y for x, y in vidrio["perfil"]) - min(y for x, y in vidrio["perfil"])
+    assert 0 < grosor < datos["depth"]
+    assert vidrio["material"] == "Vidrio"
+    assert 0 < vidrio["z0"] < vidrio["z1"] < datos["height"]
