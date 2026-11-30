@@ -2,6 +2,15 @@
 
 Fecha: 5-11-2026. Base: v1.5.1. Distribución de ensayo: no sustituye la versión de trabajo.
 
+## 1.48.51-dev — 2026-11-30
+
+**Capas de muro: eje recto necesario y propuesta upstream (R48B de Codex, revisado e integrado por Claude), perfil `bim`/`termico`.** Se integra sobre v1.48.50 (R49+R50). Dos partes:
+
+- **Plugin.** La extensión de IngeTrazo detecta la capacidad real de `object_issues` y **solo entrega capas de material cuando el muro tiene un eje recto válido**; a los muros curvos no se les asigna un marco plano incorrecto (conservan su advertencia). El contrato de exportación no cambia. Nuevo `scripts/verificar_capas_r48b.py` (contrasta el IFC real con las caras y cantidades de la misma definición) y un ensayo opcional de cadena activado por `ARQ_R48B_INGETRAZO_PROPUESTA`, que carga una copia **aislada** de IngeTrazo parcheada en un subproceso, dejando intacto el anfitrión publicado (se omite si no se define la variable).
+- **Propuesta upstream (no aplicada).** La propuesta `0005-ifc-layered-wall-material-frames.patch` (permitir capas en muros, losas y cubiertas orientando el marco de material por el **eje dirigido** del muro, ajustando BRep y colocación para conservar la geometría mundial, manteniendo el rechazo en IfcSpace, sin usar `round()` para identificar vértices) se **deposita** en `docs/propuestas_upstream/ingetrazo/` y se documenta en `docs/R48B_CAPAS_IFC_PROPUESTA.md` y `docs/REGISTRO_UPSTREAM.md`. **No se aplica al plugin, no se envía por PR ni por incidencia, no se confunde con una mejora ya publicada en IngeTrazo**; se probó solo contra la etiqueta 0.6.4.1.
+
+Límite vigente: IngeTrazo 0.6.4.1/0.6.4.2 publicado **sigue rechazando** las capas de IfcWall (`object_issues`); se conservan en el IGZ con su aviso a la espera de que la propuesta se valore upstream. Verificación de Claude: SHA256 confirmado; identidad `Urkoh00`; sin `round` para identidad (el parche upstream incluso **elimina** una identidad por `round` en el anfitrión); sin libs de terceros en el núcleo. Batería **3293 correctas, 5 omitidas, 0 fallos** contra IngeTrazo **0.6.4.2 real**.
+
 ## 1.48.50-dev — 2026-11-30
 
 **Adaptación a IngeTrazo 0.6.4.2 y comparación de cantidades (R50 de Codex, revisado e integrado por Claude), perfil `bim`/`termico`.** Se integra sobre v1.48.49 (R49). Novedades:
