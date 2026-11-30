@@ -129,3 +129,16 @@ def test_cuadro_electrico_tiene_puerta_rehundida_y_tirador():
     )
     assert min(y for x, y in puerta["perfil"]) > min(y for x, y in marco["perfil"])
     assert min(y for x, y in tirador["perfil"]) < min(y for x, y in puerta["perfil"])
+
+
+def test_contadores_tiene_registro_y_rejilla_con_huecos_reales():
+    _datos, geometria, _caras, _volumen = comprobar_pieza(
+        "contadores",
+        {"Puerta del contador", "Lama de ventilación", "Tirador del registro"},
+    )
+    lamas = sorted(
+        (p for p in geometria["piezas"] if p["nombre"] == "Lama de ventilación"),
+        key=lambda p: p["z0"],
+    )
+    assert len(lamas) == 3
+    assert all(a["z1"] < b["z0"] for a, b in zip(lamas, lamas[1:]))

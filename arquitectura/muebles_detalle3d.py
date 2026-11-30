@@ -4,7 +4,9 @@ import math
 
 from .muebles_tipos import ANCLAJES
 
-TIPOS = frozenset(("ducha", "panel_ducha", "mampara", "split", "cuadro_electrico"))
+TIPOS = frozenset(
+    ("ducha", "panel_ducha", "mampara", "split", "cuadro_electrico", "contadores")
+)
 
 
 class Diseno:
@@ -133,6 +135,17 @@ def cuadro_electrico(diseno):
     diseno.caja("Bisagra del registro", 0.10, 0.10, 0.12, 0.16, 0.72, 0.82)
 
 
+def contadores(diseno):
+    envolvente_registro(diseno)
+    diseno.caja("Puerta del contador", 0.07, 0.16, 0.93, 0.3, 0.34, 0.93)
+    diseno.caja("Zócalo de puerta", 0.07, 0.16, 0.93, 0.3, 0.07, 0.12)
+    diseno.caja("Jamba de ventilación izquierda", 0.07, 0.16, 0.18, 0.3, 0.12, 0.34)
+    diseno.caja("Jamba de ventilación derecha", 0.82, 0.16, 0.93, 0.3, 0.12, 0.34)
+    for cota in (0.14, 0.21, 0.28):
+        diseno.caja("Lama de ventilación", 0.18, 0.16, 0.82, 0.3, cota, cota + 0.025)
+    diseno.caja("Tirador del registro", 0.80, 0.05, 0.85, 0.16, 0.52, 0.65)
+
+
 def geometria(datos):
     diseno = Diseno(datos)
     constructores = {
@@ -141,6 +154,7 @@ def geometria(datos):
         "mampara": mampara,
         "split": split,
         "cuadro_electrico": cuadro_electrico,
+        "contadores": contadores,
     }
     constructores[datos["furniture_type"]](diseno)
     planta = [{"points": list(p["perfil"]), "closed": True} for p in diseno.piezas]
