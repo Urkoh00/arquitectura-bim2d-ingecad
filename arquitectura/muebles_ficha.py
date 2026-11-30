@@ -204,7 +204,8 @@ def formulario(ctx, valores):
                 if proyeccion.currentText() == "Axonométrica"
                 else QBrush(Qt.NoBrush)
             )
-            escena.addPath(camino, pluma, relleno)
+            borde = QPen(Qt.NoPen) if trazo.get("sin_borde") else pluma
+            escena.addPath(camino, borde, relleno)
         limite = escena.itemsBoundingRect()
         limite = QRectF(
             min(limite.left(), 0),

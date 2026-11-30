@@ -39,6 +39,9 @@ def icono(datos, lado=112):
     ):
         tono = "#dce3e5"
     for trazo in trazos:
+        pintor.setPen(
+            Qt.NoPen if trazo.get("sin_borde") else QPen(QColor("#354747"), 1.4)
+        )
         camino = QPainterPath(punto(*trazo["points"][0]))
         for x, y in trazo["points"][1:]:
             camino.lineTo(punto(x, y))

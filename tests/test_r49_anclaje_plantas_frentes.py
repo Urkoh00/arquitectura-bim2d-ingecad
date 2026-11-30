@@ -146,3 +146,33 @@ def test_escalar_el_objeto_tambien_escala_sus_tiradores_y_el_volumen(reactores):
     despues = modulo("exchange").build(sesion.document.doc)["elements"][0]
     assert despues["volume"] == pytest.approx(antes["volume"] * 8, rel=1e-7)
     assert entidad.dxf.insert.z == 3
+
+
+def test_la_miniatura_del_modulo_alto_muestra_el_tirador_frontal():
+    datos = modulo("muebles_catalogo").definicion("modulo_alto")
+    pieza = next(
+        p
+        for p in modulo("muebles_catalogo").geometria(datos)["piezas"]
+        if p["nombre"].startswith("Tirador")
+    )
+    puntos = [
+        ((x + y) * 0.7071067811865476, z * 0.85 - (x - y) * 0.35)
+        for x, y in pieza["perfil"]
+        for z in (pieza["z0"], pieza["z1"])
+    ]
+    caja = (
+        min(p[0] for p in puntos),
+        min(p[1] for p in puntos),
+        max(p[0] for p in puntos),
+        max(p[1] for p in puntos),
+    )
+    trazos = modulo("muebles_vistas").proyectar(datos, "Axonométrica")
+    visibles = [t for t in trazos if not t["closed"]]
+    assert any(
+        all(
+            caja[0] - 1e-6 <= x <= caja[2] + 1e-6
+            and caja[1] - 1e-6 <= z <= caja[3] + 1e-6
+            for x, z in t["points"]
+        )
+        for t in visibles
+    ), "El panel del módulo no debe tapar el tirador que tiene delante"

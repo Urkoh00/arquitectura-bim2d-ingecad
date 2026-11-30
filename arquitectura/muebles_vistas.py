@@ -27,13 +27,53 @@ def proyectar(datos, vista):
             caras,
             key=lambda cara: sum(p[0] - p[1] + p[2] for p in cara[0]) / len(cara[0]),
         )
-        return [
+        rellenos = [
             {
+                "sin_borde": True,
                 "points": [punto(p) for p in exterior],
                 "closed": True,
                 "holes": [[punto(p) for p in h] for h in huecos],
             }
             for exterior, huecos in ordenadas
+        ]
+
+        # La profundidad media de una cara no resuelve la ocultación de un
+        # tirador bajo delante de un panel alto. Los rellenos no dibujan bordes:
+        # estos proceden del mismo eliminador de líneas ocultas de los alzados.
+        def transformar(p):
+            x, z = punto(p)
+            profundidad = -0.601040764 * p[0] + 0.601040764 * p[1] - 0.494974747 * p[2]
+            return (x, profundidad, z)
+
+        transformadas = [
+            {
+                "outer": [transformar(p) for p in exterior],
+                "holes": [[transformar(p) for p in h] for h in huecos],
+            }
+            for exterior, huecos in caras
+        ]
+        puntos = [p for cara in transformadas for p in cara["outer"]]
+        izquierda = min(p[0] for p in puntos) - 1
+        derecha = max(p[0] for p in puntos) + 1
+        delante = min(p[1] for p in puntos) - 1
+        camara = vistas.Camara(
+            (izquierda, delante),
+            (derecha, delante),
+            (izquierda, delante + 1),
+            seccion=False,
+        )
+        elemento = {
+            "id": "vista_mueble",
+            "ifc_class": "IfcBuildingElementProxy",
+            "faces": transformadas,
+        }
+        aristas = vistas.vista([elemento], camara)["vistos"]
+        return rellenos + [
+            {
+                "points": [(a[0] + izquierda, a[1]), (b[0] + izquierda, b[1])],
+                "closed": False,
+            }
+            for a, b, _identidad in aristas
         ]
     puntos = [p for exterior, _huecos in caras for p in exterior]
     x0 = min(p[0] for p in puntos)
