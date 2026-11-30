@@ -4,7 +4,7 @@ import math
 
 from .muebles_tipos import ANCLAJES
 
-TIPOS = frozenset(("ducha",))
+TIPOS = frozenset(("ducha", "panel_ducha"))
 
 
 class Diseno:
@@ -76,9 +76,16 @@ def ducha(diseno):
         )
 
 
+def panel_ducha(diseno):
+    diseno.caja("Columna", 0, 0.82, 1, 1, 0, 1)
+    diseno.caja("Rociador superior", 0.05, 0, 0.95, 0.82, 0.94, 1)
+    diseno.caja("Mando de ducha", 0.35, 0.45, 0.65, 0.82, 0.42, 0.50)
+    diseno.caja("Palanca de ducha", 0.43, 0.28, 0.57, 0.45, 0.46, 0.49)
+
+
 def geometria(datos):
     diseno = Diseno(datos)
-    ducha(diseno)
+    {"ducha": ducha, "panel_ducha": panel_ducha}[datos["furniture_type"]](diseno)
     planta = [{"points": list(p["perfil"]), "closed": True} for p in diseno.piezas]
     if sum(len(t["points"]) for t in planta) > 80:
         raise ValueError("El símbolo supera el presupuesto de 80 vértices")

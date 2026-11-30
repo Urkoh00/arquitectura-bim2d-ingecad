@@ -73,3 +73,13 @@ def test_ducha_tiene_pendiente_real_al_sumidero_y_rejilla():
     junta = min(0.0005, min(ancho, fondo, alto) / 100)
     rejillas = 3 * ancho * 0.12 * fondo * 0.018 * (alto * 0.05 - junta)
     assert volumen == pytest.approx(borde + plato + rejillas, rel=1e-8)
+
+
+def test_panel_ducha_tiene_columna_rociador_y_mando_saliente():
+    _datos, geometria, _caras, _volumen = comprobar_pieza(
+        "panel_ducha", {"Columna", "Rociador superior", "Mando de ducha"}
+    )
+    columna = next(p for p in geometria["piezas"] if p["nombre"] == "Columna")
+    for nombre in ("Rociador superior", "Mando de ducha"):
+        pieza = next(p for p in geometria["piezas"] if p["nombre"] == nombre)
+        assert min(y for x, y in pieza["perfil"]) < min(y for x, y in columna["perfil"])
