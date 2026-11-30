@@ -1,0 +1,136 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Resumen: siete detalles ligeros de R51, con planta y cuerpos desde los mismos perfiles físicos.
+import math
+
+from .muebles_tipos import ANCLAJES
+
+TIPOS = frozenset(("ducha",))
+
+
+class Diseno:
+    """Las proporciones ocupan la huella elegida, sin desplazar su anclaje."""
+
+    def __init__(self, datos):
+        self.datos = datos
+        self.piezas = []
+
+    def perfil(self, nombre, puntos, inferior, superior, material, cotas=None):
+        ancho = self.datos["width"]
+        fondo = self.datos["depth"]
+        alto = self.datos["height"]
+        ancla_x, ancla_y = ANCLAJES[self.datos["punto_insercion"]]
+        pieza = {
+            "nombre": nombre,
+            "perfil": [
+                ((x - ancla_x) * ancho, (y - ancla_y) * fondo) for x, y in puntos
+            ],
+            "huecos": [],
+            "z0": inferior * alto,
+            "z1": superior * alto,
+            "material": material,
+        }
+        if cotas is not None:
+            # Alturas por vértice, no un escalonado que simule la pendiente.
+            pieza["cotas_superiores"] = [cota * alto for cota in cotas]
+        self.piezas.append(pieza)
+
+    def caja(self, nombre, x0, y0, x1, y1, z0, z1, material="Metal"):
+        self.perfil(nombre, [(x0, y0), (x1, y0), (x1, y1), (x0, y1)], z0, z1, material)
+
+
+def ducha(diseno):
+    diseno.caja("Borde frontal", 0, 0, 1, 0.05, 0, 1, "Cerámica")
+    diseno.caja("Borde posterior", 0, 0.95, 1, 1, 0, 1, "Cerámica")
+    diseno.caja("Borde izquierdo", 0, 0.05, 0.05, 0.95, 0, 1, "Cerámica")
+    diseno.caja("Borde derecho", 0.95, 0.05, 1, 0.95, 0, 1, "Cerámica")
+    exterior = [(0.05, 0.05), (0.95, 0.05), (0.95, 0.95), (0.05, 0.95)]
+    interior = [(0.44, 0.44), (0.56, 0.44), (0.56, 0.56), (0.44, 0.56)]
+    for indice in range(4):
+        siguiente = (indice + 1) % 4
+        diseno.perfil(
+            "Pendiente al sumidero",
+            [
+                exterior[indice],
+                exterior[siguiente],
+                interior[siguiente],
+                interior[indice],
+            ],
+            0,
+            0.9,
+            "Cerámica",
+            [0.9, 0.9, 0.6, 0.6],
+        )
+    diseno.caja("Fondo del sumidero", 0.44, 0.44, 0.56, 0.56, 0, 0.55, "Cerámica")
+    datos = diseno.datos
+    junta = min(0.0005, min(datos["width"], datos["depth"], datos["height"]) / 100)
+    for indice in range(3):
+        y = 0.45 + indice * 0.035
+        diseno.caja(
+            "Rejilla del sumidero",
+            0.44,
+            y,
+            0.56,
+            y + 0.018,
+            0.55 + junta / datos["height"],
+            0.6,
+        )
+
+
+def geometria(datos):
+    diseno = Diseno(datos)
+    ducha(diseno)
+    planta = [{"points": list(p["perfil"]), "closed": True} for p in diseno.piezas]
+    if sum(len(t["points"]) for t in planta) > 80:
+        raise ValueError("El símbolo supera el presupuesto de 80 vértices")
+    return {"planta": planta, "piezas": diseno.piezas}
+
+
+def solido_con_pendientes(datos, piezas):
+    """Reutiliza la frontera afín existente, en local y sin solapes entre celdas."""
+    from . import muebles
+    from .geom import dominio_cubierta, solido_afin
+
+    celdas = []
+    partes = []
+    for pieza in piezas:
+        perfil = pieza["perfil"]
+        cotas = pieza.get("cotas_superiores", [pieza["z1"]] * len(perfil))
+        a, b, c = perfil[:3]
+        ab = (b[0] - a[0], b[1] - a[1])
+        ac = (c[0] - a[0], c[1] - a[1])
+        determinante = ab[0] * ac[1] - ab[1] * ac[0]
+        diferencia_b = cotas[1] - cotas[0]
+        diferencia_c = cotas[2] - cotas[0]
+        techo = {
+            "point": [*a, cotas[0]],
+            "gradient": [
+                (diferencia_b * ac[1] - diferencia_c * ab[1]) / determinante,
+                (ab[0] * diferencia_c - ac[0] * diferencia_b) / determinante,
+            ],
+        }
+        celdas.append((perfil, solido_afin.horizontal(pieza["z0"]), techo))
+        centro = dominio_cubierta.centroide(perfil)
+        volumen = abs(dominio_cubierta.area(perfil)) * (
+            solido_afin.altura(techo, centro) - pieza["z0"]
+        )
+        partes.append(
+            {
+                "name": pieza["nombre"],
+                "role": "furniture",
+                "material": pieza["material"],
+                "volume": volumen,
+            }
+        )
+    caras, volumen = solido_afin.frontera(celdas)
+    transformadas = []
+    for exterior, huecos in caras:
+        lazos = []
+        for lazo in [exterior, *huecos]:
+            planta = muebles.puntos_planta(datos, [(p[0], p[1]) for p in lazo])
+            puntos = [(x, y, datos["base"] + p[2]) for (x, y), p in zip(planta, lazo)]
+            if datos.get("mirrored"):
+                puntos.reverse()
+            lazos.append(puntos)
+        transformadas.append((lazos[0], lazos[1:]))
+    assert math.isclose(volumen, math.fsum(p["volume"] for p in partes), rel_tol=1e-10)
+    return transformadas, volumen, partes

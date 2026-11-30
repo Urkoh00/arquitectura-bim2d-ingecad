@@ -1,0 +1,75 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Resumen: detalle físico, estanqueidad y vistas comunes de las siete piezas revisadas.
+from collections import Counter
+import math
+
+import pytest
+
+from tests.aceptacion_planos2d import cargar_perfil, modulo
+
+cargar_perfil()
+CATALOGO = modulo("muebles_catalogo")
+
+
+def comprobar_pieza(tipo, nombres):
+    datos = CATALOGO.definicion(tipo)
+    geometria = CATALOGO.geometria(datos)
+    assert nombres <= {p["nombre"] for p in geometria["piezas"]}
+    assert geometria["planta"] == CATALOGO.simbolo(datos)
+    assert sum(len(t["points"]) for t in geometria["planta"]) <= 80
+    assert datos["punto_insercion"] == "superior_izquierda" and datos["base"] == 0
+    caras, volumen, partes = modulo("muebles_modelo").solido(
+        {**datos, "position": (0, 0), "mirrored": False}
+    )
+    assert 6 < len(caras) <= 300 and volumen > 0
+    assert math.fsum(p["volume"] for p in partes) == pytest.approx(volumen)
+    assert modulo("geom.solids").face_volume(caras) == pytest.approx(volumen, rel=1e-8)
+    soldador = modulo("geom.soldadura").Soldador()
+    aristas = Counter()
+    for exterior, huecos in caras:
+        for lazo in [exterior, *huecos]:
+            indices = [soldador.indice(p) for p in lazo]
+            for a, b in zip(indices, indices[1:] + indices[:1]):
+                assert a != b
+                aristas[tuple(sorted((a, b)))] += 1
+    assert set(aristas.values()) == {2}, aristas
+    puntos = soldador.representantes
+    assert min(p[0] for p in puntos) == pytest.approx(0, abs=1e-9)
+    assert max(p[1] for p in puntos) == pytest.approx(0, abs=1e-9)
+    assert min(p[2] for p in puntos) == pytest.approx(0, abs=1e-9)
+    assert max(p[2] for p in puntos) == pytest.approx(datos["height"])
+    vistas = modulo("muebles_vistas")
+    for vista in ("Planta", "Alzado", "Lateral", "Sección", "Axonométrica"):
+        assert vistas.proyectar(datos, vista), vista
+    return datos, geometria, caras, volumen
+
+
+def test_ducha_tiene_pendiente_real_al_sumidero_y_rejilla():
+    datos, geometria, caras, volumen = comprobar_pieza(
+        "ducha", {"Pendiente al sumidero", "Rejilla del sumidero"}
+    )
+    pendientes = [p for p in geometria["piezas"] if "cotas_superiores" in p]
+    assert len(pendientes) == 4
+    assert all(
+        max(p["cotas_superiores"]) > min(p["cotas_superiores"]) for p in pendientes
+    )
+    assert any(
+        len({p[2] for p in cara}) > 1
+        and len({p[0] for p in cara}) > 1
+        and len({p[1] for p in cara}) > 1
+        for cara, _ in caras
+    )
+    ancho, fondo, alto = datos["width"], datos["depth"], datos["height"]
+    area_exterior = ancho * fondo * 0.9**2
+    area_centro = ancho * fondo * 0.12**2
+    vaciado = (
+        alto
+        * 0.3
+        / 3
+        * (area_exterior + math.sqrt(area_exterior * area_centro) + area_centro)
+    )
+    borde = (ancho * fondo - area_exterior) * alto
+    plato = area_exterior * alto * 0.9 - vaciado - area_centro * alto * 0.05
+    junta = min(0.0005, min(ancho, fondo, alto) / 100)
+    rejillas = 3 * ancho * 0.12 * fondo * 0.018 * (alto * 0.05 - junta)
+    assert volumen == pytest.approx(borde + plato + rejillas, rel=1e-8)

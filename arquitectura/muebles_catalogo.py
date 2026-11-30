@@ -331,6 +331,8 @@ def geometria(datos):
         pieza["huecos"] = [[(x * sx, y * sy) for x, y in h] for h in pieza["huecos"]]
         pieza["z0"] *= sz
         pieza["z1"] *= sz
+        if "cotas_superiores" in pieza:
+            pieza["cotas_superiores"] = [z * sz for z in pieza["cotas_superiores"]]
     return modelo
 
 

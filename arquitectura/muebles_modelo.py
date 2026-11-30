@@ -14,6 +14,10 @@ def solido(datos):
     piezas = definicion["piezas"]
     if not piezas:
         return [], 0.0, []
+    if any("cotas_superiores" in pieza for pieza in piezas):
+        from .muebles_detalle3d import solido_con_pendientes
+
+        return solido_con_pendientes(datos, piezas)
     plantas = []
     for pieza in piezas:
         perfil = muebles.puntos_planta(datos, pieza["perfil"])
