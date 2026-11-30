@@ -176,3 +176,14 @@ def test_la_miniatura_del_modulo_alto_muestra_el_tirador_frontal():
         )
         for t in visibles
     ), "El panel del módulo no debe tapar el tirador que tiene delante"
+
+
+@pytest.mark.parametrize("tipo", ("sofa_l", "encimera_l"))
+def test_las_piezas_fisicas_respetan_el_entrante_de_su_huella(tipo):
+    catalogo = modulo("muebles_catalogo")
+    poligonos = modulo("geom.polygon")
+    datos = catalogo.definicion(tipo)
+    huella = catalogo.contorno(datos)
+    for pieza in catalogo.geometria(datos)["piezas"]:
+        fuera = poligonos.subtract(poligonos.convex_parts(pieza["perfil"]), huella)
+        assert sum(abs(poligonos.area(p)) for p in fuera) < 1e-8, pieza["nombre"]

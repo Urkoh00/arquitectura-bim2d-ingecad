@@ -164,7 +164,20 @@ def construir(datos, trazos):
         "puf",
         "asiento_ducha",
     ):
-        patas(0.18)
+        if tipo == "sofa_l":
+            # Los apoyos siguen las dos alas: una pata en el rectángulo
+            # envolvente podría quedar flotando en el entrante libre.
+            for x, y in (
+                (0.08, 0.08),
+                (0.28, 0.08),
+                (0.08, 0.84),
+                (0.84, 0.84),
+                (0.30, 0.60),
+                (0.84, 0.60),
+            ):
+                caja("Pata", x, y, 0.08, 0.08, 0, 0.18 - separacion_z)
+        else:
+            patas(0.18)
         agregar("Bastidor", trazos[0]["points"], 0.18, 0.45)
         if tipo == "sofa_l":
             caja("Respaldo", 0.02, 0.91, 0.96, 0.09, 0.45 + separacion_z, 1, "Tapizado")
