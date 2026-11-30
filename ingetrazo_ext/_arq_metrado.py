@@ -4,6 +4,7 @@ import csv
 import math
 from collections import Counter
 from datetime import datetime, timezone
+from itertools import chain
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -291,7 +292,9 @@ def guardar_csv(informe, ruta):
                 archivo, fieldnames=COLUMNAS, extrasaction="ignore"
             )
             escritor.writeheader()
-            for fila in informe["filas"]:
+            # También se exportan los avisos: una cantidad puede coincidir
+            # aunque haya una copia adicional o una sincronización pendiente.
+            for fila in chain(informe["filas"], informe.get("incidencias", ())):
                 datos = {}
                 for clave in COLUMNAS:
                     valor = fila.get(clave)

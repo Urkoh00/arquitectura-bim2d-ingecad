@@ -122,3 +122,25 @@ def test_el_area_de_seccion_ifc_se_compara_en_metros_cuadrados():
         {"CrossSectionArea": 0.09}, {"CrossSectionArea": {"value": 0.09, "unit": "m2"}}
     )[0]
     assert fila["estado"] == "coincide" and fila["unidad"] == "m2"
+
+
+def test_el_csv_incluye_las_advertencias_aunque_las_cantidades_coincidan(tmp_path):
+    ruta = tmp_path / "comparacion.csv"
+    informe = {
+        "filas": [],
+        "incidencias": [
+            {
+                "modelo": "Edificio",
+                "source_id": "muro-1",
+                "global_id": "GUID-1",
+                "estado": "sincronizacion_pendiente",
+                "detalle": "Geometría pendiente de sincronizar",
+            }
+        ],
+    }
+    revision.guardar_csv(informe, ruta)
+    with ruta.open(encoding="utf-8-sig", newline="") as archivo:
+        filas = list(csv.DictReader(archivo))
+    assert len(filas) == 1
+    assert filas[0]["estado"] == "sincronizacion_pendiente"
+    assert filas[0]["global_id"] == "GUID-1" and filas[0]["nativo"] == ""
