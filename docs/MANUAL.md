@@ -681,6 +681,14 @@ Consulte [el manual R49](r49/MANUAL_R49.md).
 
 **Órdenes heredadas.** El submenú «Herramientas antiguas (sin datos BIM)» reúne utilidades de versiones antiguas que dibujan geometría sin datos BIM y no se exportan al modelo: PUERTA, VENTANA, ARMARIO, CAMARA, ESCALERA, SUPERFICIE, TRAMA, VERTPOLY, LISTATEXTOS, SELATRIB, ELEMENTOS, HIPERVINCULO, CURVAS3D. Para el modelo BIM use las órdenes de la tabla.
 
+**Propuesta R50 sobre 1.48.47-dev.** Con IngeTrazo 0.6.4.2, el perfil Modelo BIM
+permite comparar el contrato con el metrado nativo, seleccionar por GlobalId y
+guardar cantidades e incidencias como CSV. La ficha exporta la escena a USDZ
+mediante el escritor nativo, con protección ante el límite de ocultos anidados.
+Son funciones de desarrollo BIM: Planos 2D y los datos del modelo no cambian.
+La comparación no corrige el IFC ni acredita sus relaciones pendientes.
+Consulte [el manual R50](r50/MANUAL_R50.md).
+
 ## Limitaciones conocidas
 
 Estas son las limitaciones conocidas de la versión 1.48.49-dev; cada versión actualiza esta lista.

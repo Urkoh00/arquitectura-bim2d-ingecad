@@ -1,0 +1,29 @@
+{
+  "schema": "arq.entrega-r50/v1",
+  "fecha": "2026-11-30",
+  "base_plugin": "1.48.47-dev",
+  "base_zip_sha256": "662f55be7128263ea1e084ccff302225f3c159789ed5caf4950654daa8d84f95",
+  "base_instantanea_local": "22e079d12291d77fd027177c938ee1bde1c059bb",
+  "es_main_privado": false,
+  "base_confirmada_por_propietario": true,
+  "r49_incluido": false,
+  "r48b_incluido": false,
+  "objetivos": {
+    "IngeCAD": "0.8.0",
+    "IngeTrazo": "0.6.4.2",
+    "tag_ingetrazo": "v0.6.4.2",
+    "commit_ingetrazo": "65e2ed8de377faa1909a379b4932050b2ba8e508"
+  },
+  "estado_funcional_probado": "d8d37505cd661dd1b71bedc41b70bb30e5285fc8",
+  "estudio_previo": {
+    "ruta": "ESTUDIO_PREVIO_INGETRAZO_0642.md",
+    "sha256": "14951fa7345a3710ac2c3d34ceafe12981d7026a70e63bcf32fd88e2dba63f20"
+  },
+  "fuentes_anfitriones_modificadas": false,
+  "sketchup_utilizado": false,
+  "perfiles_publicados": [
+    "planos"
+  ],
+  "modulos_nuevos": "Código propio, GPL-3.0-or-later; se usan las funciones nativas, sin copiar escritores o motores",
+  "publicacion": "Entrega privada autorizada para revisión; sin integración en main ni comunicaciones externas"
+}

@@ -1,3 +1,8 @@
+> Documento histórico de R48. La CI y el ensayo actuales se actualizan a
+> IngeTrazo 0.6.4.2 en [R50](r50/INFORME_R50.md); las reservas del escritor
+> se han vuelto a comprobar. No interpretar la versión de esta reproducción
+> histórica como el objetivo actual de pruebas.
+
 # R48 — Cadena contra IngeTrazo 0.6.4.1
 
 Propuesta para revisión de Claude, 29-11-2026. Base: v1.48.46-dev.

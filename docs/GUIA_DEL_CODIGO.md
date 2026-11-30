@@ -1,5 +1,29 @@
 # Guía del código del plugin Arquitectura
 
+### R50: modelador verificado y comparación de cantidades
+
+La CI y `VERSION_ENSAYADA` identifican IngeTrazo 0.6.4.2. `CADENA_ACTUAL`
+conserva el umbral de las capacidades anteriores. No se ejecutan instalaciones
+antiguas ni se añade una tabla de compatibilidad.
+
+En la extensión, `_arq_metrado.py` lee los objetos una vez y llama al metrado
+nativo. Vincula por GlobalId y referencia de origen, sin buscar por coordenadas.
+Una unidad desconocida o una medida ausente se informa: no es cero y no se
+sustituye por otra cantidad con un nombre parecido. La tolerancia se muestra.
+El CSV incluye también las incidencias y conserva el archivo anterior si falla.
+
+`_arq_revision.py` presenta esos datos y selecciona mediante la API nativa.
+`_arq_presentacion.py` delega USDZ en el escritor oficial; no cambia la escena
+ni reconstruye un modelo alternativo. Su guarda de ocultos anidados responde
+al caso real documentado de 0.6.4.2. No se modifican los anfitriones.
+
+`perfiles.py` viaja como copia literal para consultar `incluye` en la extensión.
+Los perfiles deciden la oferta, nunca los datos. Ningún módulo compartido importa
+IngeCAD al cargarse. Los auxiliares nuevos deben viajar junto a la extensión.
+
+Base, manual, incidencias y pruebas en [R50](r50/INFORME_R50.md). R49 es una
+propuesta independiente sobre la misma base y no se reaplica aquí.
+
 ### R48: versión y capacidades del escritor IFC
 
 `version_ingetrazo.py` es puro y se copia al paquete compartido. El editor lee
@@ -14,7 +38,7 @@ y no se envía un bloque que impida exportar el modelo entero. No se cambian
 las reglas ni la colocación del anfitrión. Véanse los límites del referencial,
 el caso mínimo y la cadena real en [R48](R48_CADENA_INGETRAZO_0641.md).
 
-La CI usa IngeTrazo 0.6.4.1 e IngeCAD 0.8.0. Los escenarios de versiones
+La CI actual usa IngeTrazo 0.6.4.2 e IngeCAD 0.8.0 (actualización R50). Los escenarios de versiones
 anteriores son valores simulados del aviso y de la guarda, no ensayos de
 instalaciones antiguas ni una nueva capa general de compatibilidad.
 
