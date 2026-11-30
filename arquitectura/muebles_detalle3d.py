@@ -179,7 +179,7 @@ def geometria(datos):
     return {"planta": planta, "piezas": diseno.piezas}
 
 
-def solido_con_pendientes(datos, piezas):
+def solido_detallado(datos, piezas):
     """Reutiliza la frontera afín existente, en local y sin solapes entre celdas."""
     from . import muebles
     from .geom import dominio_cubierta, solido_afin
@@ -226,5 +226,6 @@ def solido_con_pendientes(datos, piezas):
                 puntos.reverse()
             lazos.append(puntos)
         transformadas.append((lazos[0], lazos[1:]))
-    assert math.isclose(volumen, math.fsum(p["volume"] for p in partes), rel_tol=1e-10)
+    if not math.isclose(volumen, math.fsum(p["volume"] for p in partes), rel_tol=1e-10):
+        raise ValueError("El detalle no conserva el volumen de sus piezas")
     return transformadas, volumen, partes

@@ -1,0 +1,110 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Resumen: compara la biblioteca con la base y prueba edición, escala, plantas y persistencia de R51.
+import hashlib
+import json
+from copy import deepcopy
+from pathlib import Path
+
+import ezdxf
+import pytest
+
+from tests.aceptacion_planos2d import Sesion, cargar_perfil, modulo
+from tests.test_r46_edicion import reactores  # noqa: F401
+
+SPEC = cargar_perfil()
+CATALOGO = modulo("muebles_catalogo")
+OBJETIVOS = (
+    "ducha",
+    "panel_ducha",
+    "mampara",
+    "split",
+    "cuadro_electrico",
+    "contadores",
+    "electrodomestico",
+)
+BASE = json.loads((Path(__file__).parent / "fixtures/r51_base_14851.json").read_text())
+
+
+def firma(valor):
+    return hashlib.sha256(
+        json.dumps(valor, sort_keys=True, ensure_ascii=False).encode()
+    ).hexdigest()
+
+
+@pytest.mark.parametrize("tipo", CATALOGO.tipos())
+def test_catalogo_identico_y_solo_cambian_las_siete_geometrias(tipo):
+    datos = CATALOGO.definicion(tipo)
+    assert datos == BASE[tipo]["datos"]
+    geometria = CATALOGO.geometria(datos)
+    solido = modulo("muebles_modelo").solido(
+        {**datos, "position": (0, 0), "mirrored": False}
+    )
+    if tipo in OBJETIVOS:
+        assert firma(geometria) != BASE[tipo]["geometria_sha256"]
+        assert firma(solido) != BASE[tipo]["solido_sha256"]
+    else:
+        assert firma(geometria) == BASE[tipo]["geometria_sha256"]
+        assert firma(solido) == BASE[tipo]["solido_sha256"]
+
+
+@pytest.mark.parametrize("tipo", OBJETIVOS)
+@pytest.mark.parametrize("factor", (0.55, 2.4))
+def test_detalles_escalados_conservan_volumen_y_estanqueidad(tipo, factor):
+    datos = {**CATALOGO.definicion(tipo), "position": (0, 0), "mirrored": False}
+    _caras, volumen, _partes = modulo("muebles_modelo").solido(datos)
+    escalada = {
+        **datos,
+        **{c: datos[c] * factor for c in ("width", "depth", "height")},
+        "detalle_escala": [factor] * 3,
+        "position": (700006.935, 4300000.125),
+        "rotation": 33,
+        "mirrored": True,
+        "base": 3.2,
+    }
+    caras, nuevo, _partes = modulo("muebles_modelo").solido(escalada)
+    assert nuevo == pytest.approx(volumen * factor**3, rel=1e-8)
+    assert modulo("geom.solids").face_volume(caras) == pytest.approx(nuevo, rel=1e-6)
+    assert sum(len(t["points"]) for t in CATALOGO.simbolo(escalada)) <= 80
+
+
+@pytest.mark.parametrize("tipo", OBJETIVOS)
+@pytest.mark.usefixtures("reactores")
+def test_ordenes_nativas_deshacer_y_dxf_no_pierden_identidad_ni_planta(tipo, tmp_path):
+    from core import actions
+
+    from tests.test_r49_anclaje_plantas_frentes import plantas
+
+    sesion = Sesion(SPEC)
+    plantas(sesion)
+    datos = {**CATALOGO.definicion(tipo), "level_id": "primera_r49", "base": 3.0}
+    entidad = modulo("muebles").insertar(sesion.ctx, (2, 3), datos).entity
+    original = deepcopy(sesion.datos(entidad))
+    elemento_original = modulo("exchange").build(sesion.document.doc)["elements"][0]
+    for crear_orden in (
+        lambda: actions.move_entities([entidad], 1, 2),
+        lambda: actions.rotate_entities([entidad], (2, 3), 30),
+        lambda: actions.scale_entities([entidad], (2, 3), 2),
+    ):
+        sesion.history.execute(crear_orden())
+        nuevo = deepcopy(sesion.datos(entidad))
+        elemento = modulo("exchange").build(sesion.document.doc)["elements"][0]
+        assert nuevo["id"] == original["id"] and nuevo["level_id"] == "primera_r49"
+        assert entidad.dxf.insert.z == 3
+        assert elemento["id"] == elemento_original["id"]
+        assert elemento["ifc_class"] == elemento_original["ifc_class"]
+        assert set(elemento) == set(elemento_original)
+        sesion.history.undo()
+        assert sesion.datos(entidad) == original
+        assert (
+            modulo("exchange").build(sesion.document.doc)["elements"][0]
+            == elemento_original
+        )
+        sesion.history.redo()
+        assert sesion.datos(entidad) == nuevo
+        sesion.history.undo()
+    ruta = tmp_path / (tipo + ".dxf")
+    sesion.document.doc.saveas(ruta)
+    dibujo = ezdxf.readfile(ruta)
+    registro = modulo("architectural").metadata(next(iter(dibujo.modelspace())))
+    assert registro == original
+    assert modulo("exchange").build(dibujo)["elements"][0] == elemento_original

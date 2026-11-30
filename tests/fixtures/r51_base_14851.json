@@ -1,0 +1,2459 @@
+{
+  "cama_individual": {
+    "datos": {
+      "furniture_type": "cama_individual",
+      "name": "Cama individual",
+      "family": "Dormitorio",
+      "width": 0.9,
+      "depth": 2.0,
+      "height": 0.9,
+      "ifc_class": "IfcFurniture",
+      "is_wet_fixture": false,
+      "rotation": 0.0,
+      "base": 0.0,
+      "solo_2d": false,
+      "version_simbolo": 2,
+      "detalle_escala": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "punto_insercion": "superior_izquierda"
+    },
+    "geometria_sha256": "9ffa5fd38c3e643237bacededa18081b0d0ad1f13c3f477a199583fb4c3a7459",
+    "solido_sha256": "ea25e4232cca57bcdc322105239e6be3063dee8de29c677f4c61d92da9bf57c1",
+    "caras": 44,
+    "volumen": 0.7041906000000001,
+    "vertices_simbolo": 17
+  },
+  "cama_doble": {
+    "datos": {
+      "furniture_type": "cama_doble",
+      "name": "Cama doble",
+      "family": "Dormitorio",
+      "width": 1.5,
+      "depth": 2.0,
+      "height": 0.9,
+      "ifc_class": "IfcFurniture",
+      "is_wet_fixture": false,
+      "rotation": 0.0,
+      "base": 0.0,
+      "solo_2d": false,
+      "version_simbolo": 2,
+      "detalle_escala": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "punto_insercion": "superior_izquierda"
+    },
+    "geometria_sha256": "ada7587a1b57448c2ce5bf06c21655d0bd7e628afc8a65716ac9d48fe11b4e5e",
+    "solido_sha256": "b92dd5f63aec9a276bb699dc9dc71a534c834ecff4da836fe669ed2f7542c24b",
+    "caras": 50,
+    "volumen": 1.173651,
+    "vertices_simbolo": 21
+  },
+  "mesita": {
+    "datos": {
+      "furniture_type": "mesita",
+      "name": "Mesita",
+      "family": "Dormitorio",
+      "width": 0.45,
+      "depth": 0.4,
+      "height": 0.5,
+      "ifc_class": "IfcFurniture",
+      "is_wet_fixture": false,
+      "rotation": 0.0,
+      "base": 0.0,
+      "solo_2d": false,
+      "version_simbolo": 2,
+      "detalle_escala": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "punto_insercion": "superior_izquierda"
+    },
+    "geometria_sha256": "6a38f248db1b2eb3ce41d54b74d5c16947ba25d0b6e6851134ae3292597e1310",
+    "solido_sha256": "ab426c08dc106835763da121a8aa4eb25ed01b8e82185a2f7a04dd784fa88da1",
+    "caras": 46,
+    "volumen": 0.018383886000000002,
+    "vertices_simbolo": 14
+  },
+  "armario_exento": {
+    "datos": {
+      "furniture_type": "armario_exento",
+      "name": "Armario exento",
+      "family": "Dormitorio",
+      "width": 1.6,
+      "depth": 0.6,
+      "height": 2.2,
+      "ifc_class": "IfcFurniture",
+      "is_wet_fixture": false,
+      "rotation": 0.0,
+      "base": 0.0,
+      "solo_2d": false,
+      "version_simbolo": 2,
+      "detalle_escala": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "punto_insercion": "superior_izquierda"
+    },
+    "geometria_sha256": "a06783a789ce14034d2d48dc5965306908adfd74a4fab96364de9997b04c20b7",
+    "solido_sha256": "476f67606e8406e9b9723ad0d12677033128d17cb838ff09c600146c431a507f",
+    "caras": 58,
+    "volumen": 0.4038484319999999,
+    "vertices_simbolo": 22
+  },
+  "sofa_2": {
+    "datos": {
+      "furniture_type": "sofa_2",
+      "name": "Sofá de 2 plazas",
+      "family": "Salón-comedor",
+      "width": 1.7,
+      "depth": 0.85,
+      "height": 0.85,
+      "ifc_class": "IfcFurniture",
+      "is_wet_fixture": false,
+      "rotation": 0.0,
+      "base": 0.0,
+      "solo_2d": false,
+      "version_simbolo": 2,
+      "detalle_escala": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "punto_insercion": "superior_izquierda"
+    },
+    "geometria_sha256": "7c17c8c7702bc283e025af3561a1d966f8252f509cb764361b53940f2a626af5",
+    "solido_sha256": "5e056ed6ace2ae62c36a3716a96571b510210f4bc86c9d88b26fd2242b9e702e",
+    "caras": 58,
+    "volumen": 0.609097267,
+    "vertices_simbolo": 20
+  },
+  "sofa_3": {
+    "datos": {
+      "furniture_type": "sofa_3",
+      "name": "Sofá de 3 plazas",
+      "family": "Salón-comedor",
+      "width": 2.2,
+      "depth": 0.9,
+      "height": 0.85,
+      "ifc_class": "IfcFurniture",
+      "is_wet_fixture": false,
+      "rotation": 0.0,
+      "base": 0.0,
+      "solo_2d": false,
+      "version_simbolo": 2,
+      "detalle_escala": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "punto_insercion": "superior_izquierda"
+    },
+    "geometria_sha256": "4e8113e456215cb612e9128fc12a81e654591f73d4b114478b5b4debefd18717",
+    "solido_sha256": "f3c4be6e4f123d03500f6f74476b9bf6e1af4a006a242672edaf8aa51ef7ac31",
+    "caras": 64,
+    "volumen": 0.8346107880000001,
+    "vertices_simbolo": 24
+  },
+  "sillon": {
+    "datos": {
+      "furniture_type": "sillon",
+      "name": "Sillón",
+      "family": "Salón-comedor",
+      "width": 0.8,
+      "depth": 0.8,
+      "height": 0.85,
+      "ifc_class": "IfcFurniture",
+      "is_wet_fixture": false,
+      "rotation": 0.0,
+      "base": 0.0,
+      "solo_2d": false,
+      "version_simbolo": 2,
+      "detalle_escala": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "punto_insercion": "superior_izquierda"
+    },
+    "geometria_sha256": "610ecf9ecd4af15fda36bc1f8e1f0daeebf28d782bde4971c510a3eb7fd8d1bb",
+    "solido_sha256": "e456128c0f71108620ec60d029b2bbc0de0d7dbfb240cf5c96c29115cd76064f",
+    "caras": 52,
+    "volumen": 0.26977318400000005,
+    "vertices_simbolo": 16
+  },
+  "mesa_centro": {
+    "datos": {
+      "furniture_type": "mesa_centro",
+      "name": "Mesa de centro",
+      "family": "Salón-comedor",
+      "width": 1.1,
+      "depth": 0.6,
+      "height": 0.4,
+      "ifc_class": "IfcFurniture",
+      "is_wet_fixture": false,
+      "rotation": 0.0,
+      "base": 0.0,
+      "solo_2d": false,
+      "version_simbolo": 2,
+      "detalle_escala": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "punto_insercion": "superior_izquierda"
+    },
+    "geometria_sha256": "8084d1419dba805031e8286f3422e7b343d5b23c39cb47546e6a055578d92b31",
+    "solido_sha256": "21c5a967d5663250056ae22d5af824876f2b17d28a8dc6571a886ba37dc9b65d",
+    "caras": 30,
+    "volumen": 0.02004921599999998,
+    "vertices_simbolo": 14
+  },
+  "mesa_comedor": {
+    "datos": {
+      "furniture_type": "mesa_comedor",
+      "name": "Mesa de comedor con sillas",
+      "family": "Salón-comedor",
+      "width": 2.1,
+      "depth": 1.6,
+      "height": 0.75,
+      "ifc_class": "IfcFurniture",
+      "is_wet_fixture": false,
+      "rotation": 0.0,
+      "base": 0.0,
+      "solo_2d": false,
+      "version_simbolo": 2,
+      "detalle_escala": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "punto_insercion": "superior_izquierda"
+    },
+    "geometria_sha256": "4e30d1c8b72611fdfce8fff5a2021bdef0c309c95d325d158ab8dad78e49e870",
+    "solido_sha256": "4bc140cba4374ce50f6d37253b5a446df2f6a06325bf883cc23b721b02fc54ba",
+    "caras": 138,
+    "volumen": 0.15702274828799995,
+    "vertices_simbolo": 40
+  },
+  "mueble_tv": {
+    "datos": {
+      "furniture_type": "mueble_tv",
+      "name": "Mueble de TV",
+      "family": "Salón-comedor",
+      "width": 1.5,
+      "depth": 0.4,
+      "height": 0.55,
+      "ifc_class": "IfcFurniture",
+      "is_wet_fixture": false,
+      "rotation": 0.0,
+      "base": 0.0,
+      "solo_2d": false,
+      "version_simbolo": 2,
+      "detalle_escala": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "punto_insercion": "superior_izquierda"
+    },
+    "geometria_sha256": "e0232f7c6e380fda4c9eae1fddaae5e6f98346a515e1f306ef1909af2cdeb28c",
+    "solido_sha256": "486f21534958b4ed8057c4cf480ed094dddc96cf39345bcf35c34aa01e46e19c",
+    "caras": 58,
+    "volumen": 0.06735086999999992,
+    "vertices_simbolo": 22
+  },
+  "encimera_recta": {
+    "datos": {
+      "furniture_type": "encimera_recta",
+      "name": "Encimera recta",
+      "family": "Cocina",
+      "width": 2.4,
+      "depth": 0.6,
+      "height": 0.9,
+      "ifc_class": "IfcSystemFurnitureElement",
+      "is_wet_fixture": true,
+      "rotation": 0.0,
+      "base": 0.0,
+      "solo_2d": false,
+      "version_simbolo": 2,
+      "detalle_escala": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "punto_insercion": "superior_izquierda"
+    },
+    "geometria_sha256": "01108f4665b5c30f49af95d79ee99b77645f1dad1d76db0570e5a142c04258d6",
+    "solido_sha256": "7fbca8673c94319b4b22d73d48fb1c9f670b95a2b774a271b7340e9b959bd7e7",
+    "caras": 70,
+    "volumen": 0.24775619400000007,
+    "vertices_simbolo": 26
+  },
+  "encimera_l": {
+    "datos": {
+      "furniture_type": "encimera_l",
+      "name": "Encimera en L",
+      "family": "Cocina",
+      "width": 2.4,
+      "depth": 1.8,
+      "height": 0.9,
+      "ifc_class": "IfcSystemFurnitureElement",
+      "is_wet_fixture": true,
+      "rotation": 0.0,
+      "base": 0.0,
+      "solo_2d": false,
+      "version_simbolo": 2,
+      "detalle_escala": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "punto_insercion": "superior_izquierda"
+    },
+    "geometria_sha256": "08bc876834235e908a2f1ea572b4e57d05f580ba44388bc66253cc053a02dde9",
+    "solido_sha256": "222098399ca532507c3f4a4722db94ba26379b90ac45b3d9b61239e09c8b1cad",
+    "caras": 108,
+    "volumen": 1.78122438,
+    "vertices_simbolo": 26
+  },
+  "fregadero": {
+    "datos": {
+      "furniture_type": "fregadero",
+      "name": "Fregadero",
+      "family": "Cocina",
+      "width": 0.8,
+      "depth": 0.6,
+      "height": 0.9,
+      "ifc_class": "IfcSanitaryTerminal",
+      "is_wet_fixture": true,
+      "rotation": 0.0,
+      "base": 0.0,
+      "solo_2d": false,
+      "version_simbolo": 2,
+      "detalle_escala": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "punto_insercion": "superior_izquierda"
+    },
+    "geometria_sha256": "20c29c8d38ebe1de3ffc0bae3133d84f75037b351c2c03d5212f50aa70439845",
+    "solido_sha256": "dca8519404b9a72f22c054bf6bb1dc403f658dda0dd520c029cac6015f629b0e",
+    "caras": 38,
+    "volumen": 0.10376434461280674,
+    "vertices_simbolo": 31
+  },
+  "placa": {
+    "datos": {
+      "furniture_type": "placa",
+      "name": "Placa de cocción",
+      "family": "Cocina",
+      "width": 0.6,
+      "depth": 0.6,
+      "height": 0.06,
+      "ifc_class": "IfcElectricAppliance",
+      "is_wet_fixture": true,
+      "rotation": 0.0,
+      "base": 0.0,
+      "solo_2d": false,
+      "version_simbolo": 2,
+      "detalle_escala": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "punto_insercion": "superior_izquierda"
+    },
+    "geometria_sha256": "1ccf2396024cf325752066c34d7815fb5b18ae14fb87dd1b3c7bd2e8d9e438ce",
+    "solido_sha256": "3b13eea1699430acdbf19e4ca573b43a61ca504a53bf82c475ee3dfebda210c6",
+    "caras": 62,
+    "volumen": 0.014949792,
+    "vertices_simbolo": 54
+  },
+  "horno": {
+    "datos": {
+      "furniture_type": "horno",
+      "name": "Horno",
+      "family": "Cocina",
+      "width": 0.6,
+      "depth": 0.6,
+      "height": 0.6,
+      "ifc_class": "IfcElectricAppliance",
+      "is_wet_fixture": true,
+      "rotation": 0.0,
+      "base": 0.0,
+      "solo_2d": false,
+      "version_simbolo": 2,
+      "detalle_escala": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "punto_insercion": "superior_izquierda"
+    },
+    "geometria_sha256": "15db5f41edb504383f57bd074071242bec74298d726e95c788dc58690343f773",
+    "solido_sha256": "fc2bf7444856d781b42416f346d7b0f07bca71051363e01427619109239baf1e",
+    "caras": 34,
+    "volumen": 0.041275421999999985,
+    "vertices_simbolo": 16
+  },
+  "frigorifico": {
+    "datos": {
+      "furniture_type": "frigorifico",
+      "name": "Frigorífico",
+      "family": "Cocina",
+      "width": 0.6,
+      "depth": 0.65,
+      "height": 1.85,
+      "ifc_class": "IfcElectricAppliance",
+      "is_wet_fixture": true,
+      "rotation": 0.0,
+      "base": 0.0,
+      "solo_2d": false,
+      "version_simbolo": 2,
+      "detalle_escala": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "punto_insercion": "superior_izquierda"
+    },
+    "geometria_sha256": "09f82707d6f6538bdc126350097ff6d50e31c8dcbf1e2ea35ac3e50555960f32",
+    "solido_sha256": "890aed1c2c61cf74853e829d3336273de790a901a5f4b66e54c38cdaf81fc026",
+    "caras": 46,
+    "volumen": 0.13651957875,
+    "vertices_simbolo": 14
+  },
+  "lavavajillas": {
+    "datos": {
+      "furniture_type": "lavavajillas",
+      "name": "Lavavajillas",
+      "family": "Cocina",
+      "width": 0.6,
+      "depth": 0.6,
+      "height": 0.85,
+      "ifc_class": "IfcElectricAppliance",
+      "is_wet_fixture": true,
+      "rotation": 0.0,
+      "base": 0.0,
+      "solo_2d": false,
+      "version_simbolo": 2,
+      "detalle_escala": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "punto_insercion": "superior_izquierda"
+    },
+    "geometria_sha256": "03a84be2be4da77c86058827a5b8778c5e85eeabc6de77102026ec7f485d2eb1",
+    "solido_sha256": "02b191c2f5d8fa59c2be3540ebd5e3ad548018d665ecd3576e815735c1225ace",
+    "caras": 34,
+    "volumen": 0.058485717,
+    "vertices_simbolo": 20
+  },
+  "inodoro": {
+    "datos": {
+      "furniture_type": "inodoro",
+      "name": "Inodoro",
+      "family": "Baño/aseo",
+      "width": 0.4,
+      "depth": 0.7,
+      "height": 0.4,
+      "ifc_class": "IfcSanitaryTerminal",
+      "is_wet_fixture": true,
+      "rotation": 0.0,
+      "base": 0.0,
+      "solo_2d": false,
+      "version_simbolo": 2,
+      "detalle_escala": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "punto_insercion": "superior_izquierda"
+    },
+    "geometria_sha256": "dea82275be41c828c97256e5f8a403fb6bfe2f4efc66f468ad43b556686de118",
+    "solido_sha256": "5190c37e0f291296566f7aff6707e3ca958d95be4e20f61de8f1ed33db764719",
+    "caras": 56,
+    "volumen": 0.04820526165765824,
+    "vertices_simbolo": 44
+  },
+  "lavabo": {
+    "datos": {
+      "furniture_type": "lavabo",
+      "name": "Lavabo",
+      "family": "Baño/aseo",
+      "width": 0.6,
+      "depth": 0.5,
+      "height": 0.85,
+      "ifc_class": "IfcSanitaryTerminal",
+      "is_wet_fixture": true,
+      "rotation": 0.0,
+      "base": 0.0,
+      "solo_2d": false,
+      "version_simbolo": 2,
+      "detalle_escala": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "punto_insercion": "superior_izquierda"
+    },
+    "geometria_sha256": "89d7a5137e16f4fd78485e2a6185e34130ef907800c77d5324356366aab7904b",
+    "solido_sha256": "bd478762d7318e0e65c1b7b46561a9ec549c6e5b95b19bd8071a8f41a51dda8f",
+    "caras": 38,
+    "volumen": 0.06124327350233547,
+    "vertices_simbolo": 31
+  },
+  "bide": {
+    "datos": {
+      "furniture_type": "bide",
+      "name": "Bidé",
+      "family": "Baño/aseo",
+      "width": 0.38,
+      "depth": 0.58,
+      "height": 0.4,
+      "ifc_class": "IfcSanitaryTerminal",
+      "is_wet_fixture": true,
+      "rotation": 0.0,
+      "base": 0.0,
+      "solo_2d": false,
+      "version_simbolo": 2,
+      "detalle_escala": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "punto_insercion": "superior_izquierda"
+    },
+    "geometria_sha256": "c471fd65268633c40ca5f7517bd2ace83eab636a3d64bc1bf044dc02b6946fd9",
+    "solido_sha256": "c81dc9220f6546ddd30e1c2b463b5221b6a43f30f49aa484ec9e8e12fa56f747",
+    "caras": 38,
+    "volumen": 0.021127761884733958,
+    "vertices_simbolo": 31
+  },
+  "ducha": {
+    "datos": {
+      "furniture_type": "ducha",
+      "name": "Plato de ducha",
+      "family": "Baño/aseo",
+      "width": 0.9,
+      "depth": 0.9,
+      "height": 0.06,
+      "ifc_class": "IfcSanitaryTerminal",
+      "is_wet_fixture": true,
+      "rotation": 0.0,
+      "base": 0.0,
+      "solo_2d": false,
+      "version_simbolo": 2,
+      "detalle_escala": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "punto_insercion": "superior_izquierda"
+    },
+    "geometria_sha256": "5a4004877c2244a870582140e6db595ca76962654d79225751e97df38481ee96",
+    "solido_sha256": "188eff85a2ad41075af91190a43155b34e3783aef31510824fa37434b9c2bfa7",
+    "caras": 6,
+    "volumen": 0.048600000000000004,
+    "vertices_simbolo": 24
+  },
+  "banera": {
+    "datos": {
+      "furniture_type": "banera",
+      "name": "Bañera",
+      "family": "Baño/aseo",
+      "width": 0.75,
+      "depth": 1.7,
+      "height": 0.55,
+      "ifc_class": "IfcSanitaryTerminal",
+      "is_wet_fixture": true,
+      "rotation": 0.0,
+      "base": 0.0,
+      "solo_2d": false,
+      "version_simbolo": 2,
+      "detalle_escala": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "punto_insercion": "superior_izquierda"
+    },
+    "geometria_sha256": "a341262b86bb4823cf4f4b827960d78511335ede7f082cbe0f46ecac4afb973c",
+    "solido_sha256": "18c1a6d806ab27221ea4fa194ecc037b097fe220a89ef659604885cf5d2bc20d",
+    "caras": 28,
+    "volumen": 0.41996090504629247,
+    "vertices_simbolo": 31
+  },
+  "coche": {
+    "datos": {
+      "furniture_type": "coche",
+      "name": "Coche",
+      "family": "Garaje/otros",
+      "width": 1.8,
+      "depth": 4.5,
+      "height": 0.0,
+      "ifc_class": "IfcBuildingElementProxy",
+      "is_wet_fixture": false,
+      "rotation": 0.0,
+      "base": 0.0,
+      "solo_2d": true,
+      "version_simbolo": 2,
+      "detalle_escala": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "punto_insercion": "superior_izquierda"
+    },
+    "geometria_sha256": "d6a803308d90b74141c10dbbc9d61de80c8a522a057e7ba35d5a1a36a1bde756",
+    "solido_sha256": "c5205b0533c4deccf8edac5ba9c2688de824726826245204b49c250afb487423",
+    "caras": 0,
+    "volumen": 0.0,
+    "vertices_simbolo": 22
+  },
+  "escritorio": {
+    "datos": {
+      "furniture_type": "escritorio",
+      "name": "Escritorio",
+      "family": "Garaje/otros",
+      "width": 1.2,
+      "depth": 0.7,
+      "height": 0.75,
+      "ifc_class": "IfcFurniture",
+      "is_wet_fixture": false,
+      "rotation": 0.0,
+      "base": 0.0,
+      "solo_2d": false,
+      "version_simbolo": 2,
+      "detalle_escala": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "punto_insercion": "superior_izquierda"
+    },
+    "geometria_sha256": "c07c8205b26c870ed01a8b03abe4d78a4bd85cbf80ff81b84fb87b48321df293",
+    "solido_sha256": "ed230455f800f4b1d0351308d5ff60404f7f90a47d602a33da5967a632fc37b3",
+    "caras": 30,
+    "volumen": 0.05908828799999999,
+    "vertices_simbolo": 22
+  },
+  "estanteria": {
+    "datos": {
+      "furniture_type": "estanteria",
+      "name": "Estantería",
+      "family": "Garaje/otros",
+      "width": 1.0,
+      "depth": 0.35,
+      "height": 1.8,
+      "ifc_class": "IfcFurniture",
+      "is_wet_fixture": false,
+      "rotation": 0.0,
+      "base": 0.0,
+      "solo_2d": false,
+      "version_simbolo": 2,
+      "detalle_escala": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "punto_insercion": "superior_izquierda"
+    },
+    "geometria_sha256": "611a9162cdb98ffbb0a567710c2ea572fbf222512bd40e841f0dd7becac244c3",
+    "solido_sha256": "f17c3cc3160e62781e83e2f84ecfb043eaa5dcdc7481932d309e78b6bfbc881d",
+    "caras": 68,
+    "volumen": 0.14716419699999997,
+    "vertices_simbolo": 14
+  },
+  "electrodomestico": {
+    "datos": {
+      "furniture_type": "electrodomestico",
+      "name": "Electrodoméstico genérico",
+      "family": "Garaje/otros",
+      "width": 0.6,
+      "depth": 0.6,
+      "height": 0.85,
+      "ifc_class": "IfcElectricAppliance",
+      "is_wet_fixture": false,
+      "rotation": 0.0,
+      "base": 0.0,
+      "solo_2d": false,
+      "version_simbolo": 2,
+      "detalle_escala": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "punto_insercion": "superior_izquierda"
+    },
+    "geometria_sha256": "74e602f844920f6f0b402844225157dfede493c6dfd9c5ffe0481188e936883e",
+    "solido_sha256": "2049072945d38c56692387529ef6b1c3b3a0f56ab2c7e070abd5f636cf29eeaf",
+    "caras": 6,
+    "volumen": 0.306,
+    "vertices_simbolo": 26
+  },
+  "silla": {
+    "datos": {
+      "furniture_type": "silla",
+      "name": "Silla",
+      "family": "Salón-comedor",
+      "width": 0.45,
+      "depth": 0.5,
+      "height": 0.85,
+      "ifc_class": "IfcFurniture",
+      "is_wet_fixture": false,
+      "rotation": 0.0,
+      "base": 0.0,
+      "solo_2d": false,
+      "version_simbolo": 2,
+      "detalle_escala": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "punto_insercion": "superior_izquierda"
+    },
+    "geometria_sha256": "a01d40742726414cd90637940a197c303f6399662fe51f5d0389e24adab4d594",
+    "solido_sha256": "79a93517d9302a106f13ce777dff1889d270ce72c38e837b97ac7791f4383861",
+    "caras": 36,
+    "volumen": 0.03281436000000001,
+    "vertices_simbolo": 16
+  },
+  "modulo_bajo": {
+    "datos": {
+      "furniture_type": "modulo_bajo",
+      "name": "Módulo bajo",
+      "family": "Cocina",
+      "width": 0.6,
+      "depth": 0.6,
+      "height": 0.9,
+      "ifc_class": "IfcSystemFurnitureElement",
+      "is_wet_fixture": false,
+      "rotation": 0.0,
+      "base": 0.0,
+      "solo_2d": false,
+      "version_simbolo": 2,
+      "detalle_escala": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "punto_insercion": "superior_izquierda"
+    },
+    "geometria_sha256": "ef038dfffa256760070ab591ec155aa25d759c6c8717b5a16fe873c69d62f9b2",
+    "solido_sha256": "c720d2c38601bbec3e969381f1634b9061655ae7fe35fb5ff22b553106f847a9",
+    "caras": 34,
+    "volumen": 0.06192777600000002,
+    "vertices_simbolo": 14
+  },
+  "modulo_alto": {
+    "datos": {
+      "furniture_type": "modulo_alto",
+      "name": "Módulo alto",
+      "family": "Cocina",
+      "width": 0.6,
+      "depth": 0.35,
+      "height": 0.7,
+      "ifc_class": "IfcSystemFurnitureElement",
+      "is_wet_fixture": false,
+      "rotation": 0.0,
+      "base": 0.0,
+      "solo_2d": false,
+      "version_simbolo": 2,
+      "detalle_escala": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "punto_insercion": "superior_izquierda"
+    },
+    "geometria_sha256": "a15e25604dada452feab8878f893ca9855a5aa00bf270b4fb0199ec53c355e71",
+    "solido_sha256": "0cc6f860e819c5ecdacd1cb8edb31731503357c8a33c96d20ba7f28f172d592f",
+    "caras": 34,
+    "volumen": 0.030810914999999946,
+    "vertices_simbolo": 14
+  },
+  "columna_cocina": {
+    "datos": {
+      "furniture_type": "columna_cocina",
+      "name": "Columna de cocina",
+      "family": "Cocina",
+      "width": 0.6,
+      "depth": 0.6,
+      "height": 2.1,
+      "ifc_class": "IfcSystemFurnitureElement",
+      "is_wet_fixture": false,
+      "rotation": 0.0,
+      "base": 0.0,
+      "solo_2d": false,
+      "version_simbolo": 2,
+      "detalle_escala": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "punto_insercion": "superior_izquierda"
+    },
+    "geometria_sha256": "322702520f8fa09af1f227ed5c1858481efbb51734edf10035faeec73bc09d5f",
+    "solido_sha256": "0e498f0af23926033f533231cf6db23fe91d71b6ce3c9562299c14f5aa5d5ec0",
+    "caras": 46,
+    "volumen": 0.144554832,
+    "vertices_simbolo": 18
+  },
+  "isla_cocina": {
+    "datos": {
+      "furniture_type": "isla_cocina",
+      "name": "Isla de cocina",
+      "family": "Cocina",
+      "width": 1.8,
+      "depth": 0.9,
+      "height": 0.9,
+      "ifc_class": "IfcSystemFurnitureElement",
+      "is_wet_fixture": false,
+      "rotation": 0.0,
+      "base": 0.0,
+      "solo_2d": false,
+      "version_simbolo": 2,
+      "detalle_escala": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "punto_insercion": "superior_izquierda"
+    },
+    "geometria_sha256": "8a272e08a507b63f2a438193372efeac84b42cbe81cc9742b1a00fc0dc3d3f17",
+    "solido_sha256": "866330581cf0ed45d48e4112e024790d9e5a9e0acde124d85ebed237aaa56396",
+    "caras": 58,
+    "volumen": 0.26612856000000024,
+    "vertices_simbolo": 24
+  },
+  "barra_taburetes": {
+    "datos": {
+      "furniture_type": "barra_taburetes",
+      "name": "Barra con taburetes",
+      "family": "Cocina",
+      "width": 1.8,
+      "depth": 1.1,
+      "height": 1.05,
+      "ifc_class": "IfcFurniture",
+      "is_wet_fixture": false,
+      "rotation": 0.0,
+      "base": 0.0,
+      "solo_2d": false,
+      "version_simbolo": 2,
+      "detalle_escala": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "punto_insercion": "superior_izquierda"
+    },
+    "geometria_sha256": "556be524751d99f82d1a8080b5fb96c97ab7f70d9e4dd744033beeefa0429e6f",
+    "solido_sha256": "303dc83d2a5b522891bf6dc599aea94095c22f1f906719bdd7775a8fc3f2fa90",
+    "caras": 48,
+    "volumen": 0.28647305280000007,
+    "vertices_simbolo": 18
+  },
+  "fregadero_doble": {
+    "datos": {
+      "furniture_type": "fregadero_doble",
+      "name": "Fregadero doble",
+      "family": "Cocina",
+      "width": 1.2,
+      "depth": 0.6,
+      "height": 0.9,
+      "ifc_class": "IfcSanitaryTerminal",
+      "is_wet_fixture": true,
+      "rotation": 0.0,
+      "base": 0.0,
+      "solo_2d": false,
+      "version_simbolo": 2,
+      "detalle_escala": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "punto_insercion": "superior_izquierda"
+    },
+    "geometria_sha256": "c517e26ebdd2ba1ab7531fc7d425255225394721bbb806f9c29e53153c4b20fc",
+    "solido_sha256": "2c29fb5bdfe3994d9fcd84d0bb71890f6fe3887d1e61debd821ef91ff4088a99",
+    "caras": 46,
+    "volumen": 0.16761545999999988,
+    "vertices_simbolo": 32
+  },
+  "campana": {
+    "datos": {
+      "furniture_type": "campana",
+      "name": "Campana extractora",
+      "family": "Cocina",
+      "width": 0.6,
+      "depth": 0.5,
+      "height": 0.35,
+      "ifc_class": "IfcElectricAppliance",
+      "is_wet_fixture": false,
+      "rotation": 0.0,
+      "base": 0.0,
+      "solo_2d": false,
+      "version_simbolo": 2,
+      "detalle_escala": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "punto_insercion": "superior_izquierda"
+    },
+    "geometria_sha256": "e95609c9dacc1d36a8c27e6879f64021318a6b6f4a3c6581f43e753f730a034b",
+    "solido_sha256": "82deed0d8af097e5d8e0e314bbe6b485758b3045b2ee86c6cc2b6bd94cf7b298",
+    "caras": 18,
+    "volumen": 0.05149895999999999,
+    "vertices_simbolo": 16
+  },
+  "microondas": {
+    "datos": {
+      "furniture_type": "microondas",
+      "name": "Microondas",
+      "family": "Cocina",
+      "width": 0.5,
+      "depth": 0.35,
+      "height": 0.3,
+      "ifc_class": "IfcElectricAppliance",
+      "is_wet_fixture": false,
+      "rotation": 0.0,
+      "base": 0.0,
+      "solo_2d": false,
+      "version_simbolo": 2,
+      "detalle_escala": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "punto_insercion": "superior_izquierda"
+    },
+    "geometria_sha256": "8d1e294f3b94e2e007d5720bd6ca13b3b7be0963c14394fe8d23568041d7f95d",
+    "solido_sha256": "df290266c3352a0c0cbf8b7f42b1f7789007ec30ed0e1f11ea6fc3bb159bd811",
+    "caras": 34,
+    "volumen": 0.01100022349999999,
+    "vertices_simbolo": 16
+  },
+  "congelador": {
+    "datos": {
+      "furniture_type": "congelador",
+      "name": "Congelador",
+      "family": "Cocina",
+      "width": 0.6,
+      "depth": 0.65,
+      "height": 0.85,
+      "ifc_class": "IfcElectricAppliance",
+      "is_wet_fixture": false,
+      "rotation": 0.0,
+      "base": 0.0,
+      "solo_2d": false,
+      "version_simbolo": 2,
+      "detalle_escala": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "punto_insercion": "superior_izquierda"
+    },
+    "geometria_sha256": "7714a4ceb1c06ea91273c08bc07fc9992314079909a9724d554a352c61bc84e4",
+    "solido_sha256": "d53d7651ea33ad81270b91abe30bcc00380af0fc7c0f8ae71a084724a2308112",
+    "caras": 34,
+    "volumen": 0.06269961375000001,
+    "vertices_simbolo": 14
+  },
+  "placa_gas": {
+    "datos": {
+      "furniture_type": "placa_gas",
+      "name": "Placa de gas",
+      "family": "Cocina",
+      "width": 0.6,
+      "depth": 0.6,
+      "height": 0.08,
+      "ifc_class": "IfcElectricAppliance",
+      "is_wet_fixture": false,
+      "rotation": 0.0,
+      "base": 0.0,
+      "solo_2d": false,
+      "version_simbolo": 2,
+      "detalle_escala": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "punto_insercion": "superior_izquierda"
+    },
+    "geometria_sha256": "cf123984f2ba4a7075c3e34f1108321eef6b83df11bf78a6230d9b979a8e437a",
+    "solido_sha256": "46af375b501db9081aba5f3865889d6bc45e623cad3acf09031555ade795bb3d",
+    "caras": 62,
+    "volumen": 0.019947168,
+    "vertices_simbolo": 70
+  },
+  "placa_vitro": {
+    "datos": {
+      "furniture_type": "placa_vitro",
+      "name": "Placa vitrocerámica",
+      "family": "Cocina",
+      "width": 0.6,
+      "depth": 0.6,
+      "height": 0.06,
+      "ifc_class": "IfcElectricAppliance",
+      "is_wet_fixture": false,
+      "rotation": 0.0,
+      "base": 0.0,
+      "solo_2d": false,
+      "version_simbolo": 2,
+      "detalle_escala": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "punto_insercion": "superior_izquierda"
+    },
+    "geometria_sha256": "1ccf2396024cf325752066c34d7815fb5b18ae14fb87dd1b3c7bd2e8d9e438ce",
+    "solido_sha256": "3b13eea1699430acdbf19e4ca573b43a61ca504a53bf82c475ee3dfebda210c6",
+    "caras": 62,
+    "volumen": 0.014949792,
+    "vertices_simbolo": 54
+  },
+  "mueble_lavabo": {
+    "datos": {
+      "furniture_type": "mueble_lavabo",
+      "name": "Mueble de lavabo",
+      "family": "Baño/aseo",
+      "width": 0.8,
+      "depth": 0.5,
+      "height": 0.85,
+      "ifc_class": "IfcFurniture",
+      "is_wet_fixture": true,
+      "rotation": 0.0,
+      "base": 0.0,
+      "solo_2d": false,
+      "version_simbolo": 2,
+      "detalle_escala": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "punto_insercion": "superior_izquierda"
+    },
+    "geometria_sha256": "183f065dfbb1378c605317ea9274c1581b2aeae39b6608ccbfe873a78abc26af",
+    "solido_sha256": "32fc685cabbb152fe99e12bca452fbdb17ac331d9ee795b8768b0844e7ab0255",
+    "caras": 38,
+    "volumen": 0.08165769800311393,
+    "vertices_simbolo": 33
+  },
+  "doble_lavabo": {
+    "datos": {
+      "furniture_type": "doble_lavabo",
+      "name": "Doble lavabo",
+      "family": "Baño/aseo",
+      "width": 1.2,
+      "depth": 0.5,
+      "height": 0.85,
+      "ifc_class": "IfcSanitaryTerminal",
+      "is_wet_fixture": true,
+      "rotation": 0.0,
+      "base": 0.0,
+      "solo_2d": false,
+      "version_simbolo": 2,
+      "detalle_escala": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "punto_insercion": "superior_izquierda"
+    },
+    "geometria_sha256": "c56c95ad9e523cbf1e671f6755445173cdf341369ae27821b8177cba0f1c3ef2",
+    "solido_sha256": "91e2c816eb004c5c20861de6fc2905cd43c90d58f9f1d014792b9de8730405a3",
+    "caras": 46,
+    "volumen": 0.13190500499999996,
+    "vertices_simbolo": 32
+  },
+  "inodoro_suspendido": {
+    "datos": {
+      "furniture_type": "inodoro_suspendido",
+      "name": "Inodoro suspendido",
+      "family": "Baño/aseo",
+      "width": 0.38,
+      "depth": 0.55,
+      "height": 0.4,
+      "ifc_class": "IfcSanitaryTerminal",
+      "is_wet_fixture": true,
+      "rotation": 0.0,
+      "base": 0.0,
+      "solo_2d": false,
+      "version_simbolo": 2,
+      "detalle_escala": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "punto_insercion": "superior_izquierda"
+    },
+    "geometria_sha256": "98594cabb4429f8868b329f90930391cab851e07084b902068b1e10fb1942cca",
+    "solido_sha256": "149a6c61a9ad25ba0c6b621435bb4edfe71f5e4f33826bdcd533b9ce483753d1",
+    "caras": 56,
+    "volumen": 0.035968756023037764,
+    "vertices_simbolo": 44
+  },
+  "panel_ducha": {
+    "datos": {
+      "furniture_type": "panel_ducha",
+      "name": "Panel de ducha",
+      "family": "Baño/aseo",
+      "width": 0.25,
+      "depth": 0.12,
+      "height": 1.2,
+      "ifc_class": "IfcSanitaryTerminal",
+      "is_wet_fixture": true,
+      "rotation": 0.0,
+      "base": 0.0,
+      "solo_2d": false,
+      "version_simbolo": 2,
+      "detalle_escala": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "punto_insercion": "superior_izquierda"
+    },
+    "geometria_sha256": "5016d677df37078a238d1599c7ec741b8c6f1ded9d286dd618a6361804044a27",
+    "solido_sha256": "5278ead83137bfb34693843d4b911cf92a5886408b9814b9c1f432ff258b5271",
+    "caras": 6,
+    "volumen": 0.036,
+    "vertices_simbolo": 22
+  },
+  "toallero": {
+    "datos": {
+      "furniture_type": "toallero",
+      "name": "Toallero",
+      "family": "Baño/aseo",
+      "width": 0.6,
+      "depth": 0.08,
+      "height": 0.08,
+      "ifc_class": "IfcFurniture",
+      "is_wet_fixture": false,
+      "rotation": 0.0,
+      "base": 0.0,
+      "solo_2d": false,
+      "version_simbolo": 2,
+      "detalle_escala": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "punto_insercion": "superior_izquierda"
+    },
+    "geometria_sha256": "4c37be1e8c9706f2d79eb2fab03fbde8557589600281f2f6354f58b5e588e015",
+    "solido_sha256": "07fd2480c9b07862b899302b832cded38f8e0824d0c35fa90a368b7b26eea01a",
+    "caras": 6,
+    "volumen": 0.00384,
+    "vertices_simbolo": 16
+  },
+  "lavadero": {
+    "datos": {
+      "furniture_type": "lavadero",
+      "name": "Lavadero",
+      "family": "Baño/aseo",
+      "width": 0.6,
+      "depth": 0.5,
+      "height": 0.85,
+      "ifc_class": "IfcSanitaryTerminal",
+      "is_wet_fixture": true,
+      "rotation": 0.0,
+      "base": 0.0,
+      "solo_2d": false,
+      "version_simbolo": 2,
+      "detalle_escala": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "punto_insercion": "superior_izquierda"
+    },
+    "geometria_sha256": "269621fd6bd7103b98c9681b5e03e36908076128d608b12657e2399eefaa1c9c",
+    "solido_sha256": "bd478762d7318e0e65c1b7b46561a9ec549c6e5b95b19bd8071a8f41a51dda8f",
+    "caras": 38,
+    "volumen": 0.06124327350233547,
+    "vertices_simbolo": 33
+  },
+  "banera_hidromasaje": {
+    "datos": {
+      "furniture_type": "banera_hidromasaje",
+      "name": "Bañera de hidromasaje",
+      "family": "Baño/aseo",
+      "width": 0.85,
+      "depth": 1.8,
+      "height": 0.6,
+      "ifc_class": "IfcSanitaryTerminal",
+      "is_wet_fixture": true,
+      "rotation": 0.0,
+      "base": 0.0,
+      "solo_2d": false,
+      "version_simbolo": 2,
+      "detalle_escala": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "punto_insercion": "superior_izquierda"
+    },
+    "geometria_sha256": "79993a8f014a6c6a1b6bd0ae4d5b18734188c71b1ebeae41d80410004be695a5",
+    "solido_sha256": "4a4ff6a3b1c1da171a2dad07c4484b6ef3858dce5c251e5c8d5def2a26058f46",
+    "caras": 28,
+    "volumen": 0.5498025678053349,
+    "vertices_simbolo": 47
+  },
+  "mampara": {
+    "datos": {
+      "furniture_type": "mampara",
+      "name": "Mampara",
+      "family": "Baño/aseo",
+      "width": 0.9,
+      "depth": 0.02,
+      "height": 2,
+      "ifc_class": "IfcFurnishingElement",
+      "is_wet_fixture": false,
+      "rotation": 0.0,
+      "base": 0.0,
+      "solo_2d": false,
+      "version_simbolo": 2,
+      "detalle_escala": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "punto_insercion": "superior_izquierda"
+    },
+    "geometria_sha256": "9a71c5a8b0a34ab6ed7b5c8e36ab7bd2e1efe791bac7f5f467cafb3d4e6170ca",
+    "solido_sha256": "820c0c8b0c2e91f0e4ab8700e6fb7567a3f23a2c2ea0a3fb7c6ebd9046095766",
+    "caras": 6,
+    "volumen": 0.036000000000000004,
+    "vertices_simbolo": 10
+  },
+  "lavadora": {
+    "datos": {
+      "furniture_type": "lavadora",
+      "name": "Lavadora",
+      "family": "Lavandería y aparatos",
+      "width": 0.6,
+      "depth": 0.6,
+      "height": 0.85,
+      "ifc_class": "IfcElectricAppliance",
+      "is_wet_fixture": true,
+      "rotation": 0.0,
+      "base": 0.0,
+      "solo_2d": false,
+      "version_simbolo": 2,
+      "detalle_escala": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "punto_insercion": "superior_izquierda"
+    },
+    "geometria_sha256": "187759a5c6b705ba289771b03480f9060aa16984215bbc49304d76463e3ab357",
+    "solido_sha256": "02b191c2f5d8fa59c2be3540ebd5e3ad548018d665ecd3576e815735c1225ace",
+    "caras": 34,
+    "volumen": 0.058485717,
+    "vertices_simbolo": 28
+  },
+  "secadora": {
+    "datos": {
+      "furniture_type": "secadora",
+      "name": "Secadora",
+      "family": "Lavandería y aparatos",
+      "width": 0.6,
+      "depth": 0.6,
+      "height": 0.85,
+      "ifc_class": "IfcElectricAppliance",
+      "is_wet_fixture": false,
+      "rotation": 0.0,
+      "base": 0.0,
+      "solo_2d": false,
+      "version_simbolo": 2,
+      "detalle_escala": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "punto_insercion": "superior_izquierda"
+    },
+    "geometria_sha256": "187759a5c6b705ba289771b03480f9060aa16984215bbc49304d76463e3ab357",
+    "solido_sha256": "02b191c2f5d8fa59c2be3540ebd5e3ad548018d665ecd3576e815735c1225ace",
+    "caras": 34,
+    "volumen": 0.058485717,
+    "vertices_simbolo": 28
+  },
+  "termo": {
+    "datos": {
+      "furniture_type": "termo",
+      "name": "Acumulador de agua caliente",
+      "family": "Lavandería y aparatos",
+      "width": 0.5,
+      "depth": 0.5,
+      "height": 1,
+      "ifc_class": "IfcBoiler",
+      "is_wet_fixture": true,
+      "rotation": 0.0,
+      "base": 0.0,
+      "solo_2d": false,
+      "version_simbolo": 2,
+      "detalle_escala": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "punto_insercion": "superior_izquierda"
+    },
+    "geometria_sha256": "02a0910feefcba0b0c06a4079c90b038e5c79a47ee0b8ccb12ffa70ec33e2413",
+    "solido_sha256": "0b0c3e03ff60705f028fa48a53080ea5425c3ea86ec5c242ac1a9f8775e85cfc",
+    "caras": 18,
+    "volumen": 0.1913417161825449,
+    "vertices_simbolo": 28
+  },
+  "vinoteca": {
+    "datos": {
+      "furniture_type": "vinoteca",
+      "name": "Armario refrigerado",
+      "family": "Lavandería y aparatos",
+      "width": 0.6,
+      "depth": 0.6,
+      "height": 0.85,
+      "ifc_class": "IfcElectricAppliance",
+      "is_wet_fixture": false,
+      "rotation": 0.0,
+      "base": 0.0,
+      "solo_2d": false,
+      "version_simbolo": 2,
+      "detalle_escala": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "punto_insercion": "superior_izquierda"
+    },
+    "geometria_sha256": "28cbbb103eaa67c486c775a669cf8bc347580c0dc9412f64a705720226c5d72d",
+    "solido_sha256": "02b191c2f5d8fa59c2be3540ebd5e3ad548018d665ecd3576e815735c1225ace",
+    "caras": 34,
+    "volumen": 0.058485717,
+    "vertices_simbolo": 14
+  },
+  "televisor": {
+    "datos": {
+      "furniture_type": "televisor",
+      "name": "Televisor",
+      "family": "Lavandería y aparatos",
+      "width": 1.1,
+      "depth": 0.2,
+      "height": 0.7,
+      "ifc_class": "IfcElectricAppliance",
+      "is_wet_fixture": false,
+      "rotation": 0.0,
+      "base": 0.0,
+      "solo_2d": false,
+      "version_simbolo": 2,
+      "detalle_escala": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "punto_insercion": "superior_izquierda"
+    },
+    "geometria_sha256": "652076a4f33da5d6a752e09732066f32d261b0a2fe903467736164a61ce7f02a",
+    "solido_sha256": "d3eb6fd19a3348e36eca07887d6c44f4d1d9194edd27bf38ee393b180845a217",
+    "caras": 18,
+    "volumen": 0.022196636000000002,
+    "vertices_simbolo": 12
+  },
+  "ordenador": {
+    "datos": {
+      "furniture_type": "ordenador",
+      "name": "Ordenador",
+      "family": "Lavandería y aparatos",
+      "width": 0.6,
+      "depth": 0.4,
+      "height": 0.45,
+      "ifc_class": "IfcElectricAppliance",
+      "is_wet_fixture": false,
+      "rotation": 0.0,
+      "base": 0.0,
+      "solo_2d": false,
+      "version_simbolo": 2,
+      "detalle_escala": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "punto_insercion": "superior_izquierda"
+    },
+    "geometria_sha256": "99cea0707e8d834936e658cb851dd2528603afd1b4b303a6aabb9b7a49fd0959",
+    "solido_sha256": "359ad7f1660120b1f9ef5d9a39a686d0b57e900053f04a42752f2edddc5c27df",
+    "caras": 24,
+    "volumen": 0.016826832000000003,
+    "vertices_simbolo": 18
+  },
+  "radiador": {
+    "datos": {
+      "furniture_type": "radiador",
+      "name": "Radiador",
+      "family": "Instalaciones visibles",
+      "width": 1,
+      "depth": 0.1,
+      "height": 0.6,
+      "ifc_class": "IfcSpaceHeater",
+      "is_wet_fixture": false,
+      "rotation": 0.0,
+      "base": 0.0,
+      "solo_2d": false,
+      "version_simbolo": 2,
+      "detalle_escala": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "punto_insercion": "superior_izquierda"
+    },
+    "geometria_sha256": "6a183f24750cccfd9154b28ff8a0a40a05de09b01dca3f02c4575e2194a1eb34",
+    "solido_sha256": "7ac7d18511d496ff1b0340de96a132d37af7f44b3590dd1e22e7824c2323828b",
+    "caras": 46,
+    "volumen": 0.036144000000000016,
+    "vertices_simbolo": 22
+  },
+  "caldera": {
+    "datos": {
+      "furniture_type": "caldera",
+      "name": "Caldera",
+      "family": "Instalaciones visibles",
+      "width": 0.45,
+      "depth": 0.35,
+      "height": 0.75,
+      "ifc_class": "IfcBoiler",
+      "is_wet_fixture": true,
+      "rotation": 0.0,
+      "base": 0.0,
+      "solo_2d": false,
+      "version_simbolo": 2,
+      "detalle_escala": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "punto_insercion": "superior_izquierda"
+    },
+    "geometria_sha256": "c8824be1bbefbdaa6e7313b7b0004346d8d9371daa65535d37eec6e643d4aed7",
+    "solido_sha256": "9d01bdd6a040370d82f56c965f7f8dc4ca431fe5ddac31c8f97af4c859f15269",
+    "caras": 34,
+    "volumen": 0.024760168312499983,
+    "vertices_simbolo": 14
+  },
+  "split": {
+    "datos": {
+      "furniture_type": "split",
+      "name": "Unidad interior de climatización",
+      "family": "Instalaciones visibles",
+      "width": 0.85,
+      "depth": 0.22,
+      "height": 0.3,
+      "ifc_class": "IfcUnitaryEquipment",
+      "is_wet_fixture": false,
+      "rotation": 0.0,
+      "base": 0.0,
+      "solo_2d": false,
+      "version_simbolo": 2,
+      "detalle_escala": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "punto_insercion": "superior_izquierda"
+    },
+    "geometria_sha256": "3903ecfa0492ce60d607f6fb76a3792e34b86ce9ef37217b088abcc974a94ded",
+    "solido_sha256": "3f9f3b8cf36a71b9ba8a9dd2f2e3b1da75788fa58dffb5d9b2dd6abd2d6044ac",
+    "caras": 6,
+    "volumen": 0.0561,
+    "vertices_simbolo": 16
+  },
+  "cuadro_electrico": {
+    "datos": {
+      "furniture_type": "cuadro_electrico",
+      "name": "Cuadro eléctrico",
+      "family": "Instalaciones visibles",
+      "width": 0.4,
+      "depth": 0.12,
+      "height": 0.6,
+      "ifc_class": "IfcElectricDistributionBoard",
+      "is_wet_fixture": false,
+      "rotation": 0.0,
+      "base": 0.0,
+      "solo_2d": false,
+      "version_simbolo": 2,
+      "detalle_escala": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "punto_insercion": "superior_izquierda"
+    },
+    "geometria_sha256": "002e67f954ccba034e12f6bc493eaf53270af06ab6a63bcd72320262fdbcf8ac",
+    "solido_sha256": "9979cc1290ac5cf29b765f12360328647f6980173e34296cd08a3cb071d4de18",
+    "caras": 6,
+    "volumen": 0.0288,
+    "vertices_simbolo": 20
+  },
+  "contadores": {
+    "datos": {
+      "furniture_type": "contadores",
+      "name": "Caja de contadores",
+      "family": "Instalaciones visibles",
+      "width": 0.6,
+      "depth": 0.2,
+      "height": 0.8,
+      "ifc_class": "IfcElectricDistributionBoard",
+      "is_wet_fixture": false,
+      "rotation": 0.0,
+      "base": 0.0,
+      "solo_2d": false,
+      "version_simbolo": 2,
+      "detalle_escala": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "punto_insercion": "superior_izquierda"
+    },
+    "geometria_sha256": "3bf25b5d27f9bdf43bd97a5896dc195535da67386b6e2f37bbb179c50c2da204",
+    "solido_sha256": "a6dc40a8478374f43523c878249d3d9c046a55e274aa792606eaafab17bcb34e",
+    "caras": 6,
+    "volumen": 0.096,
+    "vertices_simbolo": 20
+  },
+  "cama_juvenil": {
+    "datos": {
+      "furniture_type": "cama_juvenil",
+      "name": "Cama juvenil",
+      "family": "Dormitorio",
+      "width": 0.9,
+      "depth": 1.9,
+      "height": 0.85,
+      "ifc_class": "IfcFurniture",
+      "is_wet_fixture": false,
+      "rotation": 0.0,
+      "base": 0.0,
+      "solo_2d": false,
+      "version_simbolo": 2,
+      "detalle_escala": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "punto_insercion": "superior_izquierda"
+    },
+    "geometria_sha256": "6e674ae62dbe1f4bf4975e006c30189d5c30b2f0f29118c3143b7119aed92b8b",
+    "solido_sha256": "46abd78a492d54d42fc5c5cbee274eb0e0648527c9c0105a9322681908a106e6",
+    "caras": 44,
+    "volumen": 0.631769418,
+    "vertices_simbolo": 17
+  },
+  "litera": {
+    "datos": {
+      "furniture_type": "litera",
+      "name": "Litera",
+      "family": "Dormitorio",
+      "width": 0.9,
+      "depth": 1.9,
+      "height": 1.7,
+      "ifc_class": "IfcFurniture",
+      "is_wet_fixture": false,
+      "rotation": 0.0,
+      "base": 0.0,
+      "solo_2d": false,
+      "version_simbolo": 2,
+      "detalle_escala": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "punto_insercion": "superior_izquierda"
+    },
+    "geometria_sha256": "e913f076839ba643786bc2e6719e51bb622ad8bdb10406a4f6cc24a989c19d26",
+    "solido_sha256": "d64355b104e2f943e49a746f4f8ae24f71c7c9385ebd0012a6cd5b4d214e55a7",
+    "caras": 92,
+    "volumen": 1.245401208,
+    "vertices_simbolo": 25
+  },
+  "cuna": {
+    "datos": {
+      "furniture_type": "cuna",
+      "name": "Cuna",
+      "family": "Dormitorio",
+      "width": 0.6,
+      "depth": 1.2,
+      "height": 0.9,
+      "ifc_class": "IfcFurniture",
+      "is_wet_fixture": false,
+      "rotation": 0.0,
+      "base": 0.0,
+      "solo_2d": false,
+      "version_simbolo": 2,
+      "detalle_escala": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "punto_insercion": "superior_izquierda"
+    },
+    "geometria_sha256": "19068b74b529556b239b33cf29a97812e7c7f220d3100785fd871c95602492b7",
+    "solido_sha256": "7067f1aabaa22617fc8d6e03b01dc2286a27058240416e68169fcec9e0bb561f",
+    "caras": 72,
+    "volumen": 0.22649002200000004,
+    "vertices_simbolo": 33
+  },
+  "comoda": {
+    "datos": {
+      "furniture_type": "comoda",
+      "name": "Cómoda",
+      "family": "Dormitorio",
+      "width": 1,
+      "depth": 0.5,
+      "height": 0.85,
+      "ifc_class": "IfcFurniture",
+      "is_wet_fixture": false,
+      "rotation": 0.0,
+      "base": 0.0,
+      "solo_2d": false,
+      "version_simbolo": 2,
+      "detalle_escala": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "punto_insercion": "superior_izquierda"
+    },
+    "geometria_sha256": "ad98dae44d1f0830b4e582d227cfc853883034cffe11dcba386091f3ba0817e8",
+    "solido_sha256": "38725b0b1ac4693574fc334233d84dc4c3fb6400d805f0b00007163ec9d7ab8c",
+    "caras": 58,
+    "volumen": 0.08345225249999999,
+    "vertices_simbolo": 14
+  },
+  "tocador": {
+    "datos": {
+      "furniture_type": "tocador",
+      "name": "Tocador con espejo",
+      "family": "Dormitorio",
+      "width": 1,
+      "depth": 0.45,
+      "height": 0.75,
+      "ifc_class": "IfcFurniture",
+      "is_wet_fixture": false,
+      "rotation": 0.0,
+      "base": 0.0,
+      "solo_2d": false,
+      "version_simbolo": 2,
+      "detalle_escala": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "punto_insercion": "superior_izquierda"
+    },
+    "geometria_sha256": "d7642e2d5130442565766cf6dbccf5146d62c01e629ca56fe2581bd4275dd62c",
+    "solido_sha256": "663b2f0282cb26526587f0bd09356790bc7972b67334af79d368fb1f13b29a6e",
+    "caras": 30,
+    "volumen": 0.03165444,
+    "vertices_simbolo": 24
+  },
+  "canape": {
+    "datos": {
+      "furniture_type": "canape",
+      "name": "Cama con arcón",
+      "family": "Dormitorio",
+      "width": 1.5,
+      "depth": 2,
+      "height": 0.95,
+      "ifc_class": "IfcFurniture",
+      "is_wet_fixture": false,
+      "rotation": 0.0,
+      "base": 0.0,
+      "solo_2d": false,
+      "version_simbolo": 2,
+      "detalle_escala": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "punto_insercion": "superior_izquierda"
+    },
+    "geometria_sha256": "fe6a8f9bdbb775c2333ecba780e36fb30887fbf491a0f87ab6b0a73591c7c4ab",
+    "solido_sha256": "f69b209c76d365933187af308374ded23e00fda653e63adfaaf8258feb43c663",
+    "caras": 50,
+    "volumen": 1.2389345999999997,
+    "vertices_simbolo": 23
+  },
+  "mesita_doble": {
+    "datos": {
+      "furniture_type": "mesita_doble",
+      "name": "Mesita de dos compartimentos",
+      "family": "Dormitorio",
+      "width": 0.65,
+      "depth": 0.4,
+      "height": 0.5,
+      "ifc_class": "IfcFurniture",
+      "is_wet_fixture": false,
+      "rotation": 0.0,
+      "base": 0.0,
+      "solo_2d": false,
+      "version_simbolo": 2,
+      "detalle_escala": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "punto_insercion": "superior_izquierda"
+    },
+    "geometria_sha256": "700d31e6b5cb071f58d3f85b50d9e1d8ecb130b6bed36fcf9b58de8e35be41d0",
+    "solido_sha256": "9e2a95606771aaaf5683b85d652dea8872f8cf5a451365b371a9652e4cd5fe3d",
+    "caras": 46,
+    "volumen": 0.02653982899999998,
+    "vertices_simbolo": 18
+  },
+  "sofa_l": {
+    "datos": {
+      "furniture_type": "sofa_l",
+      "name": "Sofá rinconero",
+      "family": "Salón-comedor",
+      "width": 2.4,
+      "depth": 1.6,
+      "height": 0.85,
+      "ifc_class": "IfcFurniture",
+      "is_wet_fixture": false,
+      "rotation": 0.0,
+      "base": 0.0,
+      "solo_2d": false,
+      "version_simbolo": 2,
+      "detalle_escala": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "punto_insercion": "superior_izquierda"
+    },
+    "geometria_sha256": "3586c49f2aec7210516cc072362cd0569503dff183feba4276bd40f4e3ec6400",
+    "solido_sha256": "0814ebc38e2244056aa2ff0bb511aa656894b2ac691935f89f9d025b085b121c",
+    "caras": 76,
+    "volumen": 1.0842768,
+    "vertices_simbolo": 21
+  },
+  "aparador": {
+    "datos": {
+      "furniture_type": "aparador",
+      "name": "Aparador",
+      "family": "Salón-comedor",
+      "width": 1.6,
+      "depth": 0.45,
+      "height": 0.85,
+      "ifc_class": "IfcFurniture",
+      "is_wet_fixture": false,
+      "rotation": 0.0,
+      "base": 0.0,
+      "solo_2d": false,
+      "version_simbolo": 2,
+      "detalle_escala": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "punto_insercion": "superior_izquierda"
+    },
+    "geometria_sha256": "b1c9707ac8c05081fc757d0938403e032d5c926e77e42e0a9491221a8c927337",
+    "solido_sha256": "d10decc7ddad8ca8f55095671d2f8a52be52b3884e672e37e3112914d7ae0a4c",
+    "caras": 58,
+    "volumen": 0.12227887799999994,
+    "vertices_simbolo": 22
+  },
+  "vitrina": {
+    "datos": {
+      "furniture_type": "vitrina",
+      "name": "Vitrina",
+      "family": "Salón-comedor",
+      "width": 1,
+      "depth": 0.4,
+      "height": 1.8,
+      "ifc_class": "IfcFurniture",
+      "is_wet_fixture": false,
+      "rotation": 0.0,
+      "base": 0.0,
+      "solo_2d": false,
+      "version_simbolo": 2,
+      "detalle_escala": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "punto_insercion": "superior_izquierda"
+    },
+    "geometria_sha256": "9341bbc9ca498c589281549434eb8a25f047dc49029662f741c18324507d5c6c",
+    "solido_sha256": "49a30dcbbf55c60a7274d923cc5e00a87dc9b8355a4c9ae9b03fe8538bc60961",
+    "caras": 46,
+    "volumen": 0.146980748,
+    "vertices_simbolo": 18
+  },
+  "libreria": {
+    "datos": {
+      "furniture_type": "libreria",
+      "name": "Librería modular",
+      "family": "Salón-comedor",
+      "width": 1.8,
+      "depth": 0.35,
+      "height": 2,
+      "ifc_class": "IfcFurniture",
+      "is_wet_fixture": false,
+      "rotation": 0.0,
+      "base": 0.0,
+      "solo_2d": false,
+      "version_simbolo": 2,
+      "detalle_escala": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "punto_insercion": "superior_izquierda"
+    },
+    "geometria_sha256": "ee8c732a9a8ee92ba20d7d072798ab4c9396bc241f3bc692f64c2337cbcc481f",
+    "solido_sha256": "43ebd6330ec01b29ba29a73d69e7dba11defc02452f788a03af4506216365fbb",
+    "caras": 68,
+    "volumen": 0.27782890650000003,
+    "vertices_simbolo": 16
+  },
+  "puf": {
+    "datos": {
+      "furniture_type": "puf",
+      "name": "Puf",
+      "family": "Salón-comedor",
+      "width": 0.5,
+      "depth": 0.5,
+      "height": 0.42,
+      "ifc_class": "IfcFurniture",
+      "is_wet_fixture": false,
+      "rotation": 0.0,
+      "base": 0.0,
+      "solo_2d": false,
+      "version_simbolo": 2,
+      "detalle_escala": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "punto_insercion": "superior_izquierda"
+    },
+    "geometria_sha256": "eeff9d87540afaf4e1fd230aa58d64ea1d37495b1656f7cf6abfedae49f13b2c",
+    "solido_sha256": "a36f01fe926bdf5fe5eed88f0d23a33af8e27b1a5c4ae0b63245df881d063b72",
+    "caras": 36,
+    "volumen": 0.09245119999999998,
+    "vertices_simbolo": 12
+  },
+  "mesa_redonda": {
+    "datos": {
+      "furniture_type": "mesa_redonda",
+      "name": "Mesa redonda con sillas",
+      "family": "Salón-comedor",
+      "width": 1.8,
+      "depth": 1.8,
+      "height": 0.75,
+      "ifc_class": "IfcFurniture",
+      "is_wet_fixture": false,
+      "rotation": 0.0,
+      "base": 0.0,
+      "solo_2d": false,
+      "version_simbolo": 2,
+      "detalle_escala": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "punto_insercion": "superior_izquierda"
+    },
+    "geometria_sha256": "d5ed2a69f65556b38547beaa97e31cc9b657b49d20a5927bd15716382b6ff6ce",
+    "solido_sha256": "117e3a33eef010e294ebd00a486fc5ceac6b4cdd1b6563bb89078254d8186dd7",
+    "caras": 132,
+    "volumen": 0.0880463865356712,
+    "vertices_simbolo": 36
+  },
+  "mesa_ovalada": {
+    "datos": {
+      "furniture_type": "mesa_ovalada",
+      "name": "Mesa ovalada con sillas",
+      "family": "Salón-comedor",
+      "width": 2.4,
+      "depth": 1.6,
+      "height": 0.75,
+      "ifc_class": "IfcFurniture",
+      "is_wet_fixture": false,
+      "rotation": 0.0,
+      "base": 0.0,
+      "solo_2d": false,
+      "version_simbolo": 2,
+      "detalle_escala": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "punto_insercion": "superior_izquierda"
+    },
+    "geometria_sha256": "57a5c8a16128d9e07366cc1fab2f0522c3d2cc93f7ffc59ef913df93c3b45900",
+    "solido_sha256": "dcebda2b9ff6f80e3d503f6eca41d84478cc8d387cc3d80640fd1371098fdd81",
+    "caras": 168,
+    "volumen": 0.11395981554876586,
+    "vertices_simbolo": 44
+  },
+  "consola": {
+    "datos": {
+      "furniture_type": "consola",
+      "name": "Consola",
+      "family": "Salón-comedor",
+      "width": 1.1,
+      "depth": 0.35,
+      "height": 0.8,
+      "ifc_class": "IfcFurniture",
+      "is_wet_fixture": false,
+      "rotation": 0.0,
+      "base": 0.0,
+      "solo_2d": false,
+      "version_simbolo": 2,
+      "detalle_escala": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "punto_insercion": "superior_izquierda"
+    },
+    "geometria_sha256": "dc55164bf12818e753d6e6e77bc17a205a825f12bfb0a4bf12ec70d99ce94b62",
+    "solido_sha256": "d2452d4389b7ec4387b00c60570325c88779d6230290f8c9d1815e47b60ca672",
+    "caras": 30,
+    "volumen": 0.02888793599999998,
+    "vertices_simbolo": 14
+  },
+  "coche_compacto": {
+    "datos": {
+      "furniture_type": "coche_compacto",
+      "name": "Coche compacto",
+      "family": "Garaje/otros",
+      "width": 1.65,
+      "depth": 3.8,
+      "height": 0.0,
+      "ifc_class": "IfcBuildingElementProxy",
+      "is_wet_fixture": false,
+      "rotation": 0.0,
+      "base": 0.0,
+      "solo_2d": true,
+      "version_simbolo": 2,
+      "detalle_escala": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "punto_insercion": "superior_izquierda"
+    },
+    "geometria_sha256": "19a8b4084d3a4b55080a41cf6786dec9473cd4300e14b3808f9e7fabf30370c6",
+    "solido_sha256": "c5205b0533c4deccf8edac5ba9c2688de824726826245204b49c250afb487423",
+    "caras": 0,
+    "volumen": 0.0,
+    "vertices_simbolo": 22
+  },
+  "moto": {
+    "datos": {
+      "furniture_type": "moto",
+      "name": "Motocicleta",
+      "family": "Garaje/otros",
+      "width": 0.8,
+      "depth": 2.1,
+      "height": 0.0,
+      "ifc_class": "IfcBuildingElementProxy",
+      "is_wet_fixture": false,
+      "rotation": 0.0,
+      "base": 0.0,
+      "solo_2d": true,
+      "version_simbolo": 2,
+      "detalle_escala": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "punto_insercion": "superior_izquierda"
+    },
+    "geometria_sha256": "18fee6fec383b7b6fdf376c9580294a1b127266cf6118723da68effaf43fa679",
+    "solido_sha256": "c5205b0533c4deccf8edac5ba9c2688de824726826245204b49c250afb487423",
+    "caras": 0,
+    "volumen": 0.0,
+    "vertices_simbolo": 31
+  },
+  "bicicleta": {
+    "datos": {
+      "furniture_type": "bicicleta",
+      "name": "Bicicleta",
+      "family": "Garaje/otros",
+      "width": 0.65,
+      "depth": 1.8,
+      "height": 0.0,
+      "ifc_class": "IfcBuildingElementProxy",
+      "is_wet_fixture": false,
+      "rotation": 0.0,
+      "base": 0.0,
+      "solo_2d": true,
+      "version_simbolo": 2,
+      "detalle_escala": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "punto_insercion": "superior_izquierda"
+    },
+    "geometria_sha256": "46e214634fa3291cf0709edac3f8305681e731c9a5c5d2635ef48cba273ed96f",
+    "solido_sha256": "c5205b0533c4deccf8edac5ba9c2688de824726826245204b49c250afb487423",
+    "caras": 0,
+    "volumen": 0.0,
+    "vertices_simbolo": 31
+  },
+  "plaza_aparcamiento": {
+    "datos": {
+      "furniture_type": "plaza_aparcamiento",
+      "name": "Plaza de aparcamiento",
+      "family": "Garaje/otros",
+      "width": 2.5,
+      "depth": 5,
+      "height": 0.0,
+      "ifc_class": "IfcAnnotation",
+      "is_wet_fixture": false,
+      "rotation": 0.0,
+      "base": 0.0,
+      "solo_2d": true,
+      "version_simbolo": 2,
+      "detalle_escala": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "punto_insercion": "superior_izquierda"
+    },
+    "geometria_sha256": "9cb30a616743f680135d77567327fc04b5d4673d6f95a410fc73f1e97979061b",
+    "solido_sha256": "c5205b0533c4deccf8edac5ba9c2688de824726826245204b49c250afb487423",
+    "caras": 0,
+    "volumen": 0.0,
+    "vertices_simbolo": 12
+  },
+  "plaza_pmr": {
+    "datos": {
+      "furniture_type": "plaza_pmr",
+      "name": "Plaza accesible de referencia",
+      "family": "Garaje/otros",
+      "width": 3.7,
+      "depth": 5,
+      "height": 0.0,
+      "ifc_class": "IfcAnnotation",
+      "is_wet_fixture": false,
+      "rotation": 0.0,
+      "base": 0.0,
+      "solo_2d": true,
+      "version_simbolo": 2,
+      "detalle_escala": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "punto_insercion": "superior_izquierda"
+    },
+    "geometria_sha256": "eb8438a76d08944e50c8ee5f8c33ace7287ccf223def798893a673ae1134deb7",
+    "solido_sha256": "c5205b0533c4deccf8edac5ba9c2688de824726826245204b49c250afb487423",
+    "caras": 0,
+    "volumen": 0.0,
+    "vertices_simbolo": 22
+  },
+  "aparcabicis": {
+    "datos": {
+      "furniture_type": "aparcabicis",
+      "name": "Aparcabicicletas",
+      "family": "Garaje/otros",
+      "width": 1.8,
+      "depth": 0.5,
+      "height": 0.8,
+      "ifc_class": "IfcFurnishingElement",
+      "is_wet_fixture": false,
+      "rotation": 0.0,
+      "base": 0.0,
+      "solo_2d": false,
+      "version_simbolo": 2,
+      "detalle_escala": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "punto_insercion": "superior_izquierda"
+    },
+    "geometria_sha256": "e84d4b24d31c08b0c24f86a37b6f883df7a64491c3bc759e335d31469d27bf98",
+    "solido_sha256": "9f364be583d3d483b069bd0cc334f4c1bab8078c7400ea74263808e8893f3c0b",
+    "caras": 30,
+    "volumen": 0.20587679999999997,
+    "vertices_simbolo": 20
+  },
+  "arbol": {
+    "datos": {
+      "furniture_type": "arbol",
+      "name": "Árbol esquemático",
+      "family": "Vegetación y exterior",
+      "width": 3,
+      "depth": 3,
+      "height": 0.0,
+      "ifc_class": "IfcGeographicElement",
+      "is_wet_fixture": false,
+      "rotation": 0.0,
+      "base": 0.0,
+      "solo_2d": true,
+      "version_simbolo": 2,
+      "detalle_escala": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "punto_insercion": "superior_izquierda"
+    },
+    "geometria_sha256": "635451b6af80fdf6069c8d5cdc3b742d37a04b8668fd1479fabbed8d89186094",
+    "solido_sha256": "c5205b0533c4deccf8edac5ba9c2688de824726826245204b49c250afb487423",
+    "caras": 0,
+    "volumen": 0.0,
+    "vertices_simbolo": 28
+  },
+  "arbusto": {
+    "datos": {
+      "furniture_type": "arbusto",
+      "name": "Arbusto esquemático",
+      "family": "Vegetación y exterior",
+      "width": 0.8,
+      "depth": 0.8,
+      "height": 0.0,
+      "ifc_class": "IfcGeographicElement",
+      "is_wet_fixture": false,
+      "rotation": 0.0,
+      "base": 0.0,
+      "solo_2d": true,
+      "version_simbolo": 2,
+      "detalle_escala": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "punto_insercion": "superior_izquierda"
+    },
+    "geometria_sha256": "8af2330e7d48ca85c7d3be2ab21a190f1215a8f6a51256db726ef18bed8c2606",
+    "solido_sha256": "c5205b0533c4deccf8edac5ba9c2688de824726826245204b49c250afb487423",
+    "caras": 0,
+    "volumen": 0.0,
+    "vertices_simbolo": 28
+  },
+  "cesped": {
+    "datos": {
+      "furniture_type": "cesped",
+      "name": "Zona de césped",
+      "family": "Vegetación y exterior",
+      "width": 2,
+      "depth": 2,
+      "height": 0.0,
+      "ifc_class": "IfcAnnotation",
+      "is_wet_fixture": false,
+      "rotation": 0.0,
+      "base": 0.0,
+      "solo_2d": true,
+      "version_simbolo": 2,
+      "detalle_escala": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "punto_insercion": "superior_izquierda"
+    },
+    "geometria_sha256": "9e845456accba767857b7cdeb9bd090966530558535483b5d80951978ad584d0",
+    "solido_sha256": "c5205b0533c4deccf8edac5ba9c2688de824726826245204b49c250afb487423",
+    "caras": 0,
+    "volumen": 0.0,
+    "vertices_simbolo": 12
+  },
+  "piscina": {
+    "datos": {
+      "furniture_type": "piscina",
+      "name": "Contorno de piscina",
+      "family": "Vegetación y exterior",
+      "width": 3,
+      "depth": 6,
+      "height": 0.0,
+      "ifc_class": "IfcAnnotation",
+      "is_wet_fixture": false,
+      "rotation": 0.0,
+      "base": 0.0,
+      "solo_2d": true,
+      "version_simbolo": 2,
+      "detalle_escala": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "punto_insercion": "superior_izquierda"
+    },
+    "geometria_sha256": "04df8b2b8e3c436ee227e2a3557cb604a128825827727c24fc5a3bc76666af52",
+    "solido_sha256": "c5205b0533c4deccf8edac5ba9c2688de824726826245204b49c250afb487423",
+    "caras": 0,
+    "volumen": 0.0,
+    "vertices_simbolo": 12
+  },
+  "giro_150": {
+    "datos": {
+      "furniture_type": "giro_150",
+      "name": "Giro de referencia Ø 1,50 m",
+      "family": "Accesibilidad gráfica",
+      "width": 1.5,
+      "depth": 1.5,
+      "height": 0.0,
+      "ifc_class": "IfcAnnotation",
+      "is_wet_fixture": false,
+      "rotation": 0.0,
+      "base": 0.0,
+      "solo_2d": true,
+      "version_simbolo": 2,
+      "detalle_escala": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "punto_insercion": "superior_izquierda"
+    },
+    "geometria_sha256": "1fc4d4dc14e0bd857e995f6a7811e9c9feee64527b98ac93d91c13c02855c806",
+    "solido_sha256": "c5205b0533c4deccf8edac5ba9c2688de824726826245204b49c250afb487423",
+    "caras": 0,
+    "volumen": 0.0,
+    "vertices_simbolo": 28
+  },
+  "giro_120": {
+    "datos": {
+      "furniture_type": "giro_120",
+      "name": "Giro de referencia Ø 1,20 m",
+      "family": "Accesibilidad gráfica",
+      "width": 1.2,
+      "depth": 1.2,
+      "height": 0.0,
+      "ifc_class": "IfcAnnotation",
+      "is_wet_fixture": false,
+      "rotation": 0.0,
+      "base": 0.0,
+      "solo_2d": true,
+      "version_simbolo": 2,
+      "detalle_escala": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "punto_insercion": "superior_izquierda"
+    },
+    "geometria_sha256": "daf87ef03afbea024d7236a8fc663b0e9cde5f1477daf48ac484968655d498cd",
+    "solido_sha256": "c5205b0533c4deccf8edac5ba9c2688de824726826245204b49c250afb487423",
+    "caras": 0,
+    "volumen": 0.0,
+    "vertices_simbolo": 28
+  },
+  "inodoro_accesible": {
+    "datos": {
+      "furniture_type": "inodoro_accesible",
+      "name": "Área de referencia de inodoro",
+      "family": "Accesibilidad gráfica",
+      "width": 1.6,
+      "depth": 1.5,
+      "height": 0.0,
+      "ifc_class": "IfcAnnotation",
+      "is_wet_fixture": false,
+      "rotation": 0.0,
+      "base": 0.0,
+      "solo_2d": true,
+      "version_simbolo": 2,
+      "detalle_escala": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "punto_insercion": "superior_izquierda"
+    },
+    "geometria_sha256": "0210de2872fc7d327b55186094bd506d6b7be5ee7a999d40499c6939454aa17d",
+    "solido_sha256": "c5205b0533c4deccf8edac5ba9c2688de824726826245204b49c250afb487423",
+    "caras": 0,
+    "volumen": 0.0,
+    "vertices_simbolo": 20
+  },
+  "simbolo_pmr": {
+    "datos": {
+      "furniture_type": "simbolo_pmr",
+      "name": "Símbolo de accesibilidad",
+      "family": "Accesibilidad gráfica",
+      "width": 0.6,
+      "depth": 0.6,
+      "height": 0.0,
+      "ifc_class": "IfcAnnotation",
+      "is_wet_fixture": false,
+      "rotation": 0.0,
+      "base": 0.0,
+      "solo_2d": true,
+      "version_simbolo": 2,
+      "detalle_escala": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "punto_insercion": "superior_izquierda"
+    },
+    "geometria_sha256": "18e2352d4be2b8f687f91c785f9a2d7190d5ed5538ceefee9c61f7ac2835c2f2",
+    "solido_sha256": "c5205b0533c4deccf8edac5ba9c2688de824726826245204b49c250afb487423",
+    "caras": 0,
+    "volumen": 0.0,
+    "vertices_simbolo": 30
+  },
+  "barra_apoyo": {
+    "datos": {
+      "furniture_type": "barra_apoyo",
+      "name": "Barra de apoyo",
+      "family": "Baño/aseo",
+      "width": 0.7,
+      "depth": 0.07,
+      "height": 0.07,
+      "ifc_class": "IfcDiscreteAccessory",
+      "is_wet_fixture": false,
+      "rotation": 0.0,
+      "base": 0.0,
+      "solo_2d": false,
+      "version_simbolo": 2,
+      "detalle_escala": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "punto_insercion": "superior_izquierda"
+    },
+    "geometria_sha256": "18f795acbb6ec372ab1afdbc32218c11065c11797a14c56966f2d8a372df004a",
+    "solido_sha256": "2c8eef03347dd6a4ac2b122bbb7d1d043e6bcdd607c8c7d63651c50e4e6bb1f9",
+    "caras": 6,
+    "volumen": 0.0034300000000000003,
+    "vertices_simbolo": 16
+  },
+  "asiento_ducha": {
+    "datos": {
+      "furniture_type": "asiento_ducha",
+      "name": "Asiento de ducha",
+      "family": "Baño/aseo",
+      "width": 0.45,
+      "depth": 0.4,
+      "height": 0.45,
+      "ifc_class": "IfcFurniture",
+      "is_wet_fixture": false,
+      "rotation": 0.0,
+      "base": 0.0,
+      "solo_2d": false,
+      "version_simbolo": 2,
+      "detalle_escala": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "punto_insercion": "superior_izquierda"
+    },
+    "geometria_sha256": "3fd675a132b903b72f7b46aca7437ba37c0a170a38c877969d2c03e81b0e05bb",
+    "solido_sha256": "0740e9749acc9cb50a11f4945dbe5a3b8e24f062b124e76753275fb238f96713",
+    "caras": 36,
+    "volumen": 0.013890528000000006,
+    "vertices_simbolo": 16
+  },
+  "banco_jardin": {
+    "datos": {
+      "furniture_type": "banco_jardin",
+      "name": "Banco de jardín",
+      "family": "Vegetación y exterior",
+      "width": 1.5,
+      "depth": 0.55,
+      "height": 0.85,
+      "ifc_class": "IfcFurniture",
+      "is_wet_fixture": false,
+      "rotation": 0.0,
+      "base": 0.0,
+      "solo_2d": false,
+      "version_simbolo": 2,
+      "detalle_escala": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "punto_insercion": "superior_izquierda"
+    },
+    "geometria_sha256": "7b955770debe9eff454fa90966f6c27317c386d2bc1236f8909f6bfcdb9bbc6e",
+    "solido_sha256": "04570f86129f0fba4e22a963e94758c60cf078b95e90f8f33373c3a9dc88800a",
+    "caras": 36,
+    "volumen": 0.10307550000000006,
+    "vertices_simbolo": 22
+  },
+  "mesa_jardin": {
+    "datos": {
+      "furniture_type": "mesa_jardin",
+      "name": "Mesa de jardín",
+      "family": "Vegetación y exterior",
+      "width": 1.5,
+      "depth": 0.8,
+      "height": 0.75,
+      "ifc_class": "IfcFurniture",
+      "is_wet_fixture": false,
+      "rotation": 0.0,
+      "base": 0.0,
+      "solo_2d": false,
+      "version_simbolo": 2,
+      "detalle_escala": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "punto_insercion": "superior_izquierda"
+    },
+    "geometria_sha256": "d314eebc7dc9fa740ebaf29d6ae921e23fd688b6b7fd1c6cd2bb0dd1880247d7",
+    "solido_sha256": "1a9b78ac0879699bf1d80f51302a303195dda63612b3c757e4b54e52d886b666",
+    "caras": 30,
+    "volumen": 0.06835296,
+    "vertices_simbolo": 20
+  },
+  "macetero": {
+    "datos": {
+      "furniture_type": "macetero",
+      "name": "Macetero",
+      "family": "Vegetación y exterior",
+      "width": 0.5,
+      "depth": 0.5,
+      "height": 0.5,
+      "ifc_class": "IfcFurnishingElement",
+      "is_wet_fixture": false,
+      "rotation": 0.0,
+      "base": 0.0,
+      "solo_2d": false,
+      "version_simbolo": 2,
+      "detalle_escala": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "punto_insercion": "superior_izquierda"
+    },
+    "geometria_sha256": "89296d499dd8046793a28db8180b55832c4c8136d35d0aa18e047f534cc23588",
+    "solido_sha256": "dbea0118b7bd209663f638cb38fc361b3b795cd1f0e11ed7ac754267e2a3d3cf",
+    "caras": 44,
+    "volumen": 0.08257856459497243,
+    "vertices_simbolo": 28
+  }
+}

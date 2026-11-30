@@ -1,7 +1,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Resumen: detalle físico, estanqueidad y vistas comunes de las siete piezas revisadas.
-from collections import Counter
 import math
+from collections import Counter
+from itertools import pairwise
 
 import pytest
 
@@ -141,7 +142,7 @@ def test_contadores_tiene_registro_y_rejilla_con_huecos_reales():
         key=lambda p: p["z0"],
     )
     assert len(lamas) == 3
-    assert all(a["z1"] < b["z0"] for a, b in zip(lamas, lamas[1:]))
+    assert all(a["z1"] < b["z0"] for a, b in pairwise(lamas))
 
 
 def test_electrodomestico_generico_tiene_puerta_y_tirador_sin_marca_ni_tipo_concreto():
