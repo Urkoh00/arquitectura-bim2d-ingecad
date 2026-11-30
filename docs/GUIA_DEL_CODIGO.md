@@ -1,5 +1,23 @@
 # Guía del código del plugin Arquitectura
 
+### R51: siete piezas con detalle físico ligero
+
+`muebles_detalle3d.py` solo define los siete tipos del encargo R51. Sus perfiles
+alimentan la planta; `muebles_modelo` obtiene sus sólidos con la frontera afín
+existente y después transforma las caras. Las demás piezas conservan el camino
+anterior, comprobado contra la instantánea de v1.48.51. No se copia otro motor.
+
+`cotas_superiores` contiene las alturas del techo en los vértices del plato:
+es un descriptor interno generado, no un dato guardado o un campo del contrato.
+`muebles_catalogo.geometria` lo escala junto a las otras medidas. Las celdas de
+estos siete diseños no solapan sus interiores. Las partes y el volumen se
+integran en local, sin redondear vértices ni deducir una identidad por coordenadas.
+Planta, miniatura, alzado y sección comparten esa definición.
+
+Las pruebas R51 conservan clases, anclajes y el resto de la biblioteca. Atlas,
+recorridos de ventana, límites e incidencia previa de simetría se documentan en
+[r51/INFORME_R51.md](r51/INFORME_R51.md). No se cambia el modelo por perfil.
+
 ### R50: modelador verificado y comparación de cantidades
 
 La CI y `VERSION_ENSAYADA` identifican IngeTrazo 0.6.4.2. `CADENA_ACTUAL`

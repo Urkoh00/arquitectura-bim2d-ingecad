@@ -1,0 +1,65 @@
+[
+  {
+    "tipo": "ducha",
+    "caras_base": 6,
+    "caras_r51": 58,
+    "vertices_simbolo": 48,
+    "volumen_m3": 0.040110066,
+    "anclaje": "superior_izquierda",
+    "base": 0.0
+  },
+  {
+    "tipo": "panel_ducha",
+    "caras_base": 6,
+    "caras_r51": 29,
+    "vertices_simbolo": 16,
+    "volumen_m3": 0.008419464000000003,
+    "anclaje": "superior_izquierda",
+    "base": 0.0
+  },
+  {
+    "tipo": "mampara",
+    "caras_base": 6,
+    "caras_r51": 26,
+    "vertices_simbolo": 20,
+    "volumen_m3": 0.012236669760000004,
+    "anclaje": "superior_izquierda",
+    "base": 0.0
+  },
+  {
+    "tipo": "split",
+    "caras_base": 6,
+    "caras_r51": 35,
+    "vertices_simbolo": 22,
+    "volumen_m3": 0.052432743,
+    "anclaje": "superior_izquierda",
+    "base": 0.0
+  },
+  {
+    "tipo": "cuadro_electrico",
+    "caras_base": 6,
+    "caras_r51": 46,
+    "vertices_simbolo": 32,
+    "volumen_m3": 0.025115299199999996,
+    "anclaje": "superior_izquierda",
+    "base": 0.0
+  },
+  {
+    "tipo": "contadores",
+    "caras_base": 6,
+    "caras_r51": 83,
+    "vertices_simbolo": 52,
+    "volumen_m3": 0.08245891200000001,
+    "anclaje": "superior_izquierda",
+    "base": 0.0
+  },
+  {
+    "tipo": "electrodomestico",
+    "caras_base": 6,
+    "caras_r51": 22,
+    "vertices_simbolo": 12,
+    "volumen_m3": 0.29508314399999996,
+    "anclaje": "superior_izquierda",
+    "base": 0.0
+  }
+]

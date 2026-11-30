@@ -1,0 +1,30 @@
+{
+  "schema": "arq.entrega-r51/v1",
+  "fecha": "2026-11-30",
+  "base_version": "1.48.51-dev",
+  "base_zip": "Arquitectura_IngeCAD_v1.48.51-dev.zip",
+  "base_zip_sha256": "413592f1dc3385263787079a979af2a6b929a36d6c8e232c7c37a59b1ef520de",
+  "base_local": "8706782",
+  "base_es_commit_main_privado": false,
+  "estado_funcional_probado": "4a1678e951a934c8b1cfb27a7e73d14270873f59",
+  "IngeCAD": "0.8.0",
+  "IngeTrazo": "0.6.4.2",
+  "commit_ingetrazo": "65e2ed8de377faa1909a379b4932050b2ba8e508",
+  "r49_y_r50_reaplicados": false,
+  "anfitriones_modificados": false,
+  "bibliotecas_terceros_nuevas": false,
+  "material_privado": false,
+  "bibliotecas_sketchup": false,
+  "clases_y_contrato_modificados": false,
+  "tipos_modificados": [
+    "ducha",
+    "panel_ducha",
+    "mampara",
+    "split",
+    "cuadro_electrico",
+    "contadores",
+    "electrodomestico"
+  ],
+  "licencia_codigo_nuevo": "GPL-3.0-or-later",
+  "integracion": "Propuesta; Claude revisa e integra"
+}
