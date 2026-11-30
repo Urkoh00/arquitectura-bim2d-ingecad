@@ -2,6 +2,17 @@
 
 Fecha: 5-11-2026. Base: v1.5.1. Distribución de ensayo: no sustituye la versión de trabajo.
 
+## 1.48.50-dev — 2026-11-30
+
+**Adaptación a IngeTrazo 0.6.4.2 y comparación de cantidades (R50 de Codex, revisado e integrado por Claude), perfil `bim`/`termico`.** Se integra sobre v1.48.49 (R49). Novedades:
+
+- **Objetivo 0.6.4.2.** La CI y el ensayo de la cadena identifican IngeTrazo **0.6.4.2** mediante `VERSION_ENSAYADA`, conservando el umbral de capacidades `CADENA_ACTUAL=(0,6,4,1)`. La guarda sigue siendo una comparación de versión real (`> CADENA_ACTUAL`), **no** una aceptación indiscriminada: la protección de R48 se mantiene íntegra y las capas de IfcWall se conservan en el IGZ con su aviso (el escritor aún las rechaza).
+- **Comparar cantidades de Arquitectura…** (extensión IngeTrazo, Modelo BIM/Térmico). Contrasta los valores del contrato con `core.takeoff.takeoff` sobre la escena, usando los **mismos objetos y GlobalIds** que el IFC. Vincula cada fila con el GlobalId nativo (no identifica por nombre ni coordenadas); distingue coincidencia, diferencia, cantidad nativa ausente, unidad distinta, referencia inválida, magnitud desconocida y objeto de origen ausente; declara las unidades sin deducirlas por sufijos; **publica el margen y no redondea para decidir igualdad** (coherente con la regla del proyecto). Permite seleccionar el objeto de una discrepancia y **guardar filas y avisos en CSV** (los avisos se conservan incluso con cantidades iguales). Es una consulta: no crea comandos ni modifica referencias, geometría o materiales.
+- **Exportar escena a USDZ…** delegando jerarquía, transformaciones, unidades y materiales en `formats.usd.save_usdz` (no se escribe otro exportador). USDZ es presentación, sin prometer semántica ni identificadores IFC extremo a extremo. **Límite descubierto y protegido:** en 0.6.4.2 un grupo visible con un cubo oculto podía exportar ese cubo; R50 **rechaza esa salida antes de crearla** y conserva intacto el archivo previo si falla.
+- **Reservas vigentes documentadas** (no se anuncian resueltas): NetArea de recubrimientos distinto, relación recubrimiento–pilar ausente, otras clases/relaciones IFC pendientes. `docs/r50/` recoge el estudio previo, el informe, las incidencias y la procedencia.
+
+Verificación de Claude: SHA256 de la entrega confirmado; 9 parches auditados (identidad `Urkoh00`, sin `round` para identidad, sin libs de terceros, «SketchUp» solo en procedencia negativa); símbolos `core.takeoff.takeoff`, `formats.usd.save_usdz`, `core.ifc_identity.element_guids` presentes en 0.6.4.2. 8 de 9 parches aplicaron limpios sobre R49; solo documentación (`MANUAL.md`) requirió fusión por el bump de R49. Batería **3288 correctas, 4 omitidas, 0 fallos** contra IngeTrazo **0.6.4.2 real** (`it642`).
+
 ## 1.48.49-dev — 2026-11-30
 
 **Biblioteca paramétrica de mobiliario ampliada (R49 de Codex, revisado e integrado por Claude), perfil `planos`/`bim`.** El catálogo pasa de 27 a **91 piezas**: 77 con **objeto 3D físico** (planta, alzado y sección derivados de una sola definición) y 14 ayudas solo 2D. Novedades principales:
