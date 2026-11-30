@@ -34,8 +34,8 @@ def test_cada_tipo_tiene_geometria_caracteristica_y_dimensiones_editables(tipo):
         puntos = [p for trazo in trazos for p in trazo['points']]
         assert min(p[0] for p in puntos) == pytest.approx(0)
         assert max(p[0] for p in puntos) == pytest.approx(ancho)
-        assert min(p[1] for p in puntos) == pytest.approx(0)
-        assert max(p[1] for p in puntos) == pytest.approx(fondo)
+        assert min(p[1] for p in puntos) == pytest.approx(-fondo)
+        assert max(p[1] for p in puntos) == pytest.approx(0)
         assert all(math.isfinite(c) for p in puntos for c in p)
     assert biblioteca.simbolo(definicion) == original
 

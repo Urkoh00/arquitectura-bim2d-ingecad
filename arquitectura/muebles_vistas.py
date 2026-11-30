@@ -7,18 +7,25 @@ from .geom import vistas
 def proyectar(datos, vista):
     if vista == "Planta" or datos["solo_2d"]:
         return muebles_catalogo.simbolo(datos)
-    locales = {**datos, "position": (0, 0), "rotation": 0, "mirrored": False, "base": 0}
+    locales = {
+        **datos,
+        "position": (0, 0),
+        "rotation": 0,
+        "mirrored": False,
+        "base": datos.get("level_offset", 0),
+    }
     caras, _volumen, _piezas = muebles_modelo.solido(locales)
     if vista == "Axonométrica":
 
         def punto(p):
             return (
-                (p[0] - p[1]) * 0.7071067811865476,
-                p[2] * 0.85 - (p[0] + p[1]) * 0.35,
+                (p[0] + p[1]) * 0.7071067811865476,
+                p[2] * 0.85 - (p[0] - p[1]) * 0.35,
             )
 
         ordenadas = sorted(
-            caras, key=lambda cara: sum(sum(p) for p in cara[0]) / len(cara[0])
+            caras,
+            key=lambda cara: sum(p[0] - p[1] + p[2] for p in cara[0]) / len(cara[0]),
         )
         return [
             {

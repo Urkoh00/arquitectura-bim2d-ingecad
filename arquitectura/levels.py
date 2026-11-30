@@ -215,6 +215,8 @@ def assign(ctx,entities,level_id,keep_absolute=True):
             from .frame import reconcile
             m=reconcile(e,m)
         base=float(m.get('base',0))if keep_absolute else target['elevation']-(m['thickness']if m['kind']=='slab'else 0.)
+        if m['kind'] == 'furniture' and not keep_absolute:
+            base = target['elevation'] + float(m.get('level_offset', 0))
         new={**m,'base':base,'level_id':target['id'],'level':target['name'],'level_offset':base-target['elevation']}
         if m['kind']=='wall' and m.get('height_constraint') in ('level', 'roof'):
             from .wall_constraints import resolve,validate_openings,openings_by_wall

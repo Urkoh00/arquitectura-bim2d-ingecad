@@ -89,7 +89,7 @@ def elegir_en_ficha():
     controles = cuadro._arq
     controles["familia"].setCurrentIndex(controles["familia"].findData("Cocina"))
     controles["tipo"].setCurrentIndex(controles["tipo"].findData("isla_cocina"))
-    controles["anclaje"].setCurrentIndex(controles["anclaje"].findData("centro"))
+    controles["anclaje"].setCurrentIndex(controles["anclaje"].findData("superior_izquierda"))
     controles["width"].setValue(2.4)
     controles["rotation"].setValue(20)
     capturar(cuadro, "01_ficha_catalogo.png")
@@ -167,7 +167,7 @@ resultado = {
     "plataforma_qt": app.platformName(),
     "tipos": len(catalogo.tipos()),
     "familias_y_miniaturas": True,
-    "anclaje_centro": True,
+    "anclaje_posterior": True,
     "ficha_aceptada": bool(atendida),
     "orden_normal": True,
     "orden_textual": True,

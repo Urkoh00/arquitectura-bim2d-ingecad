@@ -44,10 +44,10 @@ def test_galeria_familias_y_parametros_se_reflejan_en_el_mismo_dato(qt):
     c["galeria"].setCurrentItem(item)
     c["width"].setValue(2.2)
     c["height"].setValue(0.95)
-    c["anclaje"].setCurrentIndex(c["anclaje"].findData("centro"))
+    c["anclaje"].setCurrentIndex(c["anclaje"].findData("superior_izquierda"))
     assert leer()["furniture_type"] == "isla_cocina"
     assert leer()["width"] == 2.2 and leer()["height"] == 0.95
-    assert leer()["punto_insercion"] == "centro"
+    assert leer()["punto_insercion"] == "superior_izquierda"
     assert any(i.data(0) == "punto_insercion" for i in c["escena"].items())
     dialogo.reject()
 
@@ -146,14 +146,14 @@ def test_variante_textual_ofrece_anclaje_alto_y_amueblado_sin_dialogos(monkeypat
         "tipo libreria",
         "ancho 2.4",
         "alto 2.2",
-        "punto centro",
+        "punto posterior izquierda",
         "modulos 4",
     ):
         assert herramienta.on_option(entrada)
     herramienta.on_point((2, 3))
     pieza = next(e for e in sesion.document.doc.modelspace() if e.dxftype() == "INSERT")
     datos = sesion.datos(pieza)
-    assert datos["height"] == 2.2 and datos["punto_insercion"] == "centro"
+    assert datos["height"] == 2.2 and datos["punto_insercion"] == "superior_izquierda"
     assert datos["modules"] == 4
     cocina = Sesion(SPEC)
     crear_recinto(cocina, "Cocina")

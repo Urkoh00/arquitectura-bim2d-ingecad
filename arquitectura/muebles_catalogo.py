@@ -21,11 +21,11 @@ CATALOGO = (
         "Dormitorio",
         0.9,
         2.0,
-        0.5,
+        0.9,
         "IfcFurniture",
         False,
     ),
-    ("cama_doble", "Cama doble", "Dormitorio", 1.5, 2.0, 0.5, "IfcFurniture", False),
+    ("cama_doble", "Cama doble", "Dormitorio", 1.5, 2.0, 0.9, "IfcFurniture", False),
     ("mesita", "Mesita", "Dormitorio", 0.45, 0.4, 0.5, "IfcFurniture", False),
     (
         "armario_exento",
@@ -200,7 +200,8 @@ def definicion(tipo):
         "base": 0.0,
         "solo_2d": tipo in SOLO_2D,
         "version_simbolo": 2,
-        "punto_insercion": "inferior_izquierda",
+        "detalle_escala": [1.0, 1.0, 1.0],
+        "punto_insercion": "superior_izquierda",
     }
     if datos["solo_2d"]:
         datos["height"] = 0.0
@@ -266,6 +267,26 @@ def validar(datos):
         and salida["chairs"] % 2
     ):
         raise ValueError("Las sillas laterales se distribuyen por parejas")
+    factores = salida.get("detalle_escala", [1.0, 1.0, 1.0])
+    if not isinstance(factores, (tuple, list)) or len(factores) != 3:
+        raise ValueError("Escala de detalle no válida")
+    if any(
+        type(v) not in (int, float) or not math.isfinite(v) or v <= 0 for v in factores
+    ):
+        raise ValueError("Escala de detalle no válida")
+    salida["detalle_escala"] = [float(v) for v in factores]
+    from .muebles_frentes import TIPOS, cantidad, lateral
+
+    if salida["furniture_type"] in TIPOS and salida.get("modules", 1) > 12:
+        raise ValueError("Los muebles con frentes admiten hasta 12 módulos por lado")
+    if "side_modules" in salida and (
+        type(salida["side_modules"]) is not int or not 1 <= salida["side_modules"] <= 12
+    ):
+        raise ValueError("Número de módulos laterales no válido")
+    if salida["furniture_type"] in TIPOS:
+        salida.setdefault("modules", cantidad(salida))
+    if salida["furniture_type"] == "encimera_l":
+        salida.setdefault("side_modules", lateral(salida))
     return salida
 
 
@@ -280,27 +301,37 @@ def sillas_mesa(datos):
 
 def modulos_encimera(datos):
     """La cantidad elegida al insertar se conserva al escalar con una orden CAD."""
-    return datos.get("modules", max(1, min(24, math.ceil(datos["width"] / 0.6))))
+    return datos.get("modules", max(1, min(12, math.ceil(datos["width"] / 0.6))))
 
 
 def simbolo(datos):
-    """El catálogo completo comparte parámetros, anclaje y presupuesto de dibujo."""
-    from .muebles_trazos import simbolo as dibujar
-
-    datos = validar(datos)
-    if datos["furniture_type"] in ("mesa_comedor", "mesa_redonda", "mesa_ovalada"):
-        datos.setdefault("chairs", sillas_mesa(datos))
-    return dibujar(datos)
+    """La planta comparte sus medidas físicas y la escala nativa del mismo objeto."""
+    return geometria(datos)["planta"]
 
 
 def geometria(datos):
-    """Definición común: anotación de planta y piezas físicas, nunca alzados independientes."""
+    """La edición de medidas conserva herrajes; ESCALA transforma el objeto completo."""
     from .muebles_trazos import geometria as construir
 
     datos = validar(datos)
     if datos["furniture_type"] in ("mesa_comedor", "mesa_redonda", "mesa_ovalada"):
         datos.setdefault("chairs", sillas_mesa(datos))
-    return construir(datos)
+    sx, sy, sz = datos["detalle_escala"]
+    locales = {
+        **datos,
+        "width": datos["width"] / sx,
+        "depth": datos["depth"] / sy,
+        "height": datos["height"] / sz,
+    }
+    modelo = construir(locales)
+    for trazo in modelo["planta"]:
+        trazo["points"] = [(x * sx, y * sy) for x, y in trazo["points"]]
+    for pieza in modelo["piezas"]:
+        pieza["perfil"] = [(x * sx, y * sy) for x, y in pieza["perfil"]]
+        pieza["huecos"] = [[(x * sx, y * sy) for x, y in h] for h in pieza["huecos"]]
+        pieza["z0"] *= sz
+        pieza["z1"] *= sz
+    return modelo
 
 
 def contorno(datos):

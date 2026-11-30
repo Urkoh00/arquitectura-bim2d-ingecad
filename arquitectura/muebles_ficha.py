@@ -5,8 +5,8 @@ from . import muebles_catalogo
 
 def formulario(ctx, valores):
     """Solo devuelve datos: elegir o cancelar nunca inserta bloques ni cambia el documento."""
-    from PySide6.QtCore import Qt, QSize
-    from PySide6.QtGui import QPainterPath, QPen
+    from PySide6.QtCore import Qt, QSize, QRectF
+    from PySide6.QtGui import QPainterPath, QPen, QBrush, QColor
     from PySide6.QtWidgets import (
         QComboBox,
         QDoubleSpinBox,
@@ -26,6 +26,14 @@ def formulario(ctx, valores):
     from .bim_dialogs import _dialog
     from .muebles_miniaturas import icono
     from .muebles_tipos import ANCLAJES
+    from .levels import load
+    from .compat import require_document
+
+    catalogo_niveles = load(require_document(ctx))
+    niveles_por_id = {n["id"]: n for n in catalogo_niveles["levels"]}
+    nivel_inicial = niveles_por_id.get(
+        valores.get("level_id"), niveles_por_id[catalogo_niveles["active"]]
+    )
 
     dialogo, layout, botones = _dialog(
         ctx,
@@ -74,26 +82,41 @@ def formulario(ctx, valores):
         tipo.addItem(nombre, identificador)
     tipo.setCurrentIndex(tipo.findData(valores["furniture_type"]))
     ficha.addRow("Pieza", tipo)
+    planta = QComboBox()
+    for nivel in catalogo_niveles["levels"]:
+        planta.addItem(f"{nivel['name']} · {nivel['elevation']:g} m", nivel["id"])
+    planta.setCurrentIndex(planta.findData(nivel_inicial["id"]))
+    ficha.addRow("Planta", planta)
     controles = {}
     for clave, etiqueta, minimo, maximo in (
         ("width", "Ancho total (m)", 0.001, 1000),
         ("depth", "Fondo total (m)", 0.001, 1000),
         ("height", "Alto total (m)", 0, 1000),
         ("rotation", "Giro (°)", -36000, 36000),
-        ("base", "Cota (m)", -10000, 10000),
+        ("base", "Montaje sobre suelo (m)", -10000, 10000),
     ):
         control = QDoubleSpinBox()
         control.setDecimals(6)
         control.setRange(minimo, maximo)
-        control.setValue(valores[clave])
+        control.setValue(
+            valores[clave] - nivel_inicial["elevation"]
+            if clave == "base"
+            else valores[clave]
+        )
         control.setKeyboardTracking(False)
         controles[clave] = control
         ficha.addRow(etiqueta, control)
     anclaje = QComboBox()
     for clave in ANCLAJES:
-        anclaje.addItem(clave.replace("_", " ").capitalize(), clave)
+        anclaje.addItem(
+            clave.replace("superior", "posterior")
+            .replace("inferior", "anterior")
+            .replace("_", " ")
+            .capitalize(),
+            clave,
+        )
     anclaje.setCurrentIndex(
-        anclaje.findData(valores.get("punto_insercion", "inferior_izquierda"))
+        anclaje.findData(valores.get("punto_insercion", "superior_izquierda"))
     )
     ficha.addRow("Punto de inserción", anclaje)
     cantidad_sillas = QSpinBox()
@@ -133,6 +156,12 @@ def formulario(ctx, valores):
     def leer():
         datos = muebles_catalogo.definicion(tipo.currentData())
         datos.update({clave: control.value() for clave, control in controles.items()})
+        datos["level_id"] = planta.currentData()
+        datos["level"] = niveles_por_id[planta.currentData()]["name"]
+        datos["level_offset"] = controles["base"].value()
+        datos["base"] = (
+            niveles_por_id[planta.currentData()]["elevation"] + datos["level_offset"]
+        )
         datos["punto_insercion"] = anclaje.currentData()
         if cantidad_sillas.isEnabled():
             datos["chairs"] = cantidad_sillas.value()
@@ -170,8 +199,19 @@ def formulario(ctx, valores):
                 for x, y in hueco[1:]:
                     camino.lineTo(x, -y)
                 camino.closeSubpath()
-            escena.addPath(camino, pluma)
+            relleno = (
+                QBrush(QColor("#e4ddcd"))
+                if proyeccion.currentText() == "Axonométrica"
+                else QBrush(Qt.NoBrush)
+            )
+            escena.addPath(camino, pluma, relleno)
         limite = escena.itemsBoundingRect()
+        limite = QRectF(
+            min(limite.left(), 0),
+            min(limite.top(), 0),
+            max(limite.right(), 0) - min(limite.left(), 0),
+            max(limite.bottom(), 0) - min(limite.top(), 0),
+        )
         margen = max(limite.width(), limite.height()) * 0.1
         escena.setSceneRect(limite.adjusted(-margen, -margen, margen, margen))
         aspa = QPainterPath()
@@ -252,6 +292,7 @@ def formulario(ctx, valores):
     buscar.textChanged.connect(filtrar)
     for control in (*controles.values(), cantidad_sillas, cantidad_modulos):
         control.valueChanged.connect(dibujar)
+    planta.currentIndexChanged.connect(dibujar)
     anclaje.currentIndexChanged.connect(dibujar)
     proyeccion.currentTextChanged.connect(dibujar)
     layout.addWidget(botones)
@@ -269,13 +310,18 @@ def formulario(ctx, valores):
         "diagnostico": diagnostico,
         "auto_recinto": auto_recinto,
         "proyeccion": proyeccion,
+        "planta": planta,
     }
     dialogo.resize(1080, 780)
     cambiar_tipo()
     # Al editar una selección previa, se conservan sus medidas y opciones hasta que se cambie de tipo.
     actualizando = True
     for clave in controles:
-        controles[clave].setValue(valores[clave])
+        controles[clave].setValue(
+            valores[clave] - nivel_inicial["elevation"]
+            if clave == "base"
+            else valores[clave]
+        )
     cantidad_sillas.setValue(muebles_catalogo.sillas_mesa(valores))
     cantidad_modulos.setValue(muebles_catalogo.modulos_encimera(valores))
     actualizando = False

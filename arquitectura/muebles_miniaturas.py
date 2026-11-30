@@ -27,6 +27,17 @@ def icono(datos, lado=112):
     pintor = QPainter(imagen)
     pintor.setRenderHint(QPainter.Antialiasing)
     pintor.setPen(QPen(QColor("#354747"), 1.4))
+    tono = "#e4ddcd"
+    if datos["ifc_class"] == "IfcSanitaryTerminal":
+        tono = "#eef2ef"
+    elif datos["ifc_class"] in (
+        "IfcElectricAppliance",
+        "IfcBoiler",
+        "IfcUnitaryEquipment",
+        "IfcElectricDistributionBoard",
+        "IfcSpaceHeater",
+    ):
+        tono = "#dce3e5"
     for trazo in trazos:
         camino = QPainterPath(punto(*trazo["points"][0]))
         for x, y in trazo["points"][1:]:
@@ -38,7 +49,7 @@ def icono(datos, lado=112):
             for x, y in hueco[1:]:
                 camino.lineTo(punto(x, y))
             camino.closeSubpath()
-        pintor.setBrush(QColor("#e4ddcd") if trazo["closed"] else Qt.NoBrush)
+        pintor.setBrush(QColor(tono) if trazo["closed"] else Qt.NoBrush)
         pintor.drawPath(camino)
     centro = punto(0, 0)
     pintor.setPen(QPen(QColor("#ff0000"), 2))

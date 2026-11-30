@@ -47,6 +47,7 @@ class RegenerateContoursCommand(Command):
         self.group_handles = None
         self.old_layer_off=None
         self.sync=None          # [(entity, old_meta, new_meta)], fixed on first do
+        self.suelos_mobiliario = {}
         self.groups=[]
         self.issues=[]
         self.avisos_recubrimiento = []
@@ -391,6 +392,12 @@ class RegenerateContoursCommand(Command):
         items=self.sync if which=='new' else list(reversed(self.sync))
         for e,old,new,old_frame in items:
             if e.is_alive:
+                if new.get('kind') == 'furniture' and e.dxftype() == 'INSERT':
+                    from ezdxf.math import Vec3
+                    actual = e.ocs().to_wcs(e.dxf.insert)
+                    suelo = (new['base'] - new.get('level_offset', 0) if which == 'new'
+                             else self.suelos_mobiliario[e.dxf.handle])
+                    e.dxf.insert = e.ocs().from_wcs(Vec3(actual.x, actual.y, suelo))
                 _xdata(msp,e,new if which=='new' else old)
                 if which!='new' and old_frame is not None:
                     # back to the frame IngeCAD's transformation left, so its
@@ -499,6 +506,9 @@ class RegenerateContoursCommand(Command):
                     return None
             self.sync=[(e,copy.deepcopy(metadata(e)),new,_frame(e))
                        for e,new in SY.sync_changes(document.doc, notes=self.sync_notes, marcos=self.marcos_operacion)]
+            self.suelos_mobiliario = {e.dxf.handle: e.ocs().to_wcs(e.dxf.insert).z
+                                     for e, _anterior, nuevo, _marco in self.sync
+                                     if nuevo.get('kind') == 'furniture' and e.dxftype() == 'INSERT'}
             # Rehacer puede recrear el eje con otro manejador CAD. Su identidad BIM
             # debe ser la de la primera copia, antes de derivar sus caras y vínculos.
             for entidad, anterior, nuevo, marco in self.sync:

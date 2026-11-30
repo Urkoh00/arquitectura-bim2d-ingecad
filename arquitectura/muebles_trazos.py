@@ -60,6 +60,13 @@ def camas(t, tipo):
 
 
 def asientos(t, tipo):
+    if tipo == "puf":
+        t.caja(0, 0, 1, 1)
+        t.caja(0.06, 0.06, 0.88, 0.88)
+        t.linea([(0.1, 0.1), (0.2, 0.2)])
+        t.linea([(0.9, 0.9), (0.8, 0.8)])
+        return
+
     if tipo == "sofa_l":
         t.linea([(0, 0), (0.4, 0), (0.4, 0.5), (1, 0.5), (1, 1), (0, 1)], True)
         t.linea([(0.06, 0.05), (0.06, 0.9), (0.96, 0.9)])
@@ -154,6 +161,13 @@ def sanitarios(t, tipo):
 
 
 def aparatos(t, tipo):
+    if tipo == "termo":
+        t.ovalo(0, 0, 1, 1, 16)
+        t.ovalo(0.4, 0.4, 0.2, 0.2, 8)
+        t.linea([(0.4, 0), (0.4, 0.12)])
+        t.linea([(0.6, 0), (0.6, 0.12)])
+        return
+
     t.caja(0, 0, 1, 1)
     if tipo in ("placa", "placa_gas", "placa_vitro"):
         for x in (0.12, 0.58):
@@ -378,6 +392,18 @@ def geometria(datos):
             ((x - ancla_x) * datos["width"], (y - ancla_y) * datos["depth"])
             for x, y in trazo["points"]
         ]
+    from .muebles_frentes import piezas as frentes
+
+    vistos_en_planta = set()
+    for pieza in frentes(datos):
+        if pieza["nombre"].startswith("Tirador"):
+            perfil = pieza["perfil"]
+            medio = [(perfil[0][i] + perfil[3][i]) / 2 for i in range(2)]
+            opuesto = [(perfil[1][i] + perfil[2][i]) / 2 for i in range(2)]
+            firma = (tuple(medio), tuple(opuesto))
+            if firma not in vistos_en_planta:
+                vistos_en_planta.add(firma)
+                trazador.trazos.append({"points": [medio, opuesto], "closed": False})
     if sum(len(t["points"]) for t in trazador.trazos) > 80:
         raise ValueError("El símbolo supera el presupuesto de 80 vértices")
     from .muebles_piezas import construir

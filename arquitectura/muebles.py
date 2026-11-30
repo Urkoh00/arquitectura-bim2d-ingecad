@@ -106,6 +106,12 @@ class CrearMueble(AddEntityCommand):
             "estanteria",
         ):
             self.datos["modules"] = muebles_catalogo.modulos_encimera(self.datos)
+        from .muebles_frentes import TIPOS, cantidad, lateral
+
+        if self.datos["furniture_type"] in TIPOS:
+            self.datos["modules"] = cantidad(self.datos)
+        if self.datos["furniture_type"] == "encimera_l":
+            self.datos["side_modules"] = lateral(self.datos)
         # La identidad de la pieza sigue siendo un UUID. Esta huella exacta
         # solo comparte un recurso de dibujo; no identifica objetos ni aproxima
         # puntos. Posición, giro, cota y alto no duplican una geometría 2D igual.
@@ -136,7 +142,9 @@ class CrearMueble(AddEntityCommand):
 
         catalogo = load(espacio.doc)
         nivel = next(
-            nivel for nivel in catalogo["levels"] if nivel["id"] == catalogo["active"]
+            nivel
+            for nivel in catalogo["levels"]
+            if nivel["id"] == self.datos.get("level_id", catalogo["active"])
         )
         self.datos.update(
             level=nivel["name"],
@@ -146,7 +154,7 @@ class CrearMueble(AddEntityCommand):
         self.datos["space_id"] = recinto_anfitrion(espacio.doc, self.datos)
         entidad = espacio.add_blockref(
             self.nombre_bloque,
-            (*self.datos["position"], self.datos["base"]),
+            (*self.datos["position"], nivel["elevation"]),
             dxfattribs={"rotation": self.datos["rotation"]},
         )
         return _xdata(espacio, entidad, self.datos)
@@ -154,6 +162,18 @@ class CrearMueble(AddEntityCommand):
     def do(self, document):
         from .level_layers import require_new
 
+        from .levels import load
+
+        catalogo = load(document.doc)
+        identidad = self.datos.get("level_id", catalogo["active"])
+        nivel = next((n for n in catalogo["levels"] if n["id"] == identidad), None)
+        if nivel is None:
+            raise ValueError("La planta elegida ya no existe")
+        self.datos.update(
+            level_id=identidad,
+            level=nivel["name"],
+            level_offset=self.datos["base"] - nivel["elevation"],
+        )
         require_new(document.doc, self.datos)
         if CAPA in document.doc.layers and document.doc.layers.get(CAPA).is_locked():
             raise ValueError("La capa de mobiliario está bloqueada")

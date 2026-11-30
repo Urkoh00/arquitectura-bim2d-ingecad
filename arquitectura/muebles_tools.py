@@ -21,6 +21,8 @@ CAMPOS = {
     "punto": "punto_insercion",
     "sillas": "chairs",
     "modulos": "modules",
+    "planta": "level_id",
+    "montaje": "level_offset",
 }
 
 
@@ -36,7 +38,12 @@ class BloqueTool(Tool):
         self.valores = muebles_catalogo.definicion("sofa_2")
         catalogo = load(require_document(self.ctx))
         nivel = next(n for n in catalogo["levels"] if n["id"] == catalogo["active"])
-        self.valores["base"] = nivel["elevation"]
+        self.valores.update(
+            base=nivel["elevation"],
+            level_id=nivel["id"],
+            level=nivel["name"],
+            level_offset=0.0,
+        )
         self.elegido = False
         self.terminada = False
         self.pendiente = None
@@ -63,7 +70,7 @@ class BloqueTool(Tool):
             datos = self.valores
             self.prompt(
                 f"{datos['name']}: punto base [{datos['width']:g} × {datos['depth']:g} m; "
-                f"giro {datos['rotation']:g}°] o [Tipo/Ancho/Fondo/Alto/Giro/Cota/Punto/Sillas/Modulos/Recinto/Ficha/Fin]:"
+                f"giro {datos['rotation']:g}°] o [Tipo/Ancho/Fondo/Alto/Giro/Cota/Punto/Sillas/Modulos/Planta/Montaje/Recinto/Ficha/Fin]:"
             )
         else:
             self.prompt(
@@ -103,7 +110,10 @@ class BloqueTool(Tool):
             )
         if tipo is None:
             raise ValueError("Elija un tipo del catálogo")
-        conservar = {clave: self.valores[clave] for clave in ("rotation", "base")}
+        conservar = {
+            clave: self.valores[clave]
+            for clave in ("rotation", "base", "level_id", "level", "level_offset")
+        }
         self.valores = {**muebles_catalogo.definicion(tipo), **conservar}
         self.elegido = True
 
@@ -112,8 +122,36 @@ class BloqueTool(Tool):
             self._elegir(texto)
         else:
             clave = CAMPOS[campo]
+            if clave == "level_id":
+                from .levels import load
+
+                catalogo = load(require_document(self.ctx))
+                nivel = next(
+                    (
+                        n
+                        for n in catalogo["levels"]
+                        if texto.casefold()
+                        in (n["id"].casefold(), n["name"].casefold())
+                    ),
+                    None,
+                )
+                if nivel is None:
+                    raise ValueError("Elija una planta existente")
+                offset = self.valores.get("level_offset", 0)
+                self.valores.update(
+                    level_id=nivel["id"],
+                    level=nivel["name"],
+                    base=nivel["elevation"] + offset,
+                )
+                return
             if clave == "punto_insercion":
-                valor = texto.strip().casefold().replace(" ", "_")
+                valor = (
+                    texto.strip()
+                    .casefold()
+                    .replace("posterior", "superior")
+                    .replace("anterior", "inferior")
+                    .replace(" ", "_")
+                )
             else:
                 valor = numero(
                     texto,
@@ -124,7 +162,13 @@ class BloqueTool(Tool):
                     if not valor.is_integer():
                         raise ValueError("La cantidad debe ser un entero")
                     valor = int(valor)
-            self.valores = muebles_catalogo.validar({**self.valores, clave: valor})
+            candidata = {**self.valores, clave: valor}
+            suelo = self.valores["base"] - self.valores.get("level_offset", 0)
+            if clave == "level_offset":
+                candidata["base"] = suelo + valor
+            elif clave == "base":
+                candidata["level_offset"] = valor - suelo
+            self.valores = muebles_catalogo.validar(candidata)
 
     def on_option(self, texto):
         if self.terminada:
@@ -192,7 +236,7 @@ class BloqueTool(Tool):
         self.ctx.finish()
 
     def wants_raw_text(self):
-        return self.pendiente == "tipo"
+        return self.pendiente in ("tipo", "planta")
 
     def ortho_applies(self):
         return False

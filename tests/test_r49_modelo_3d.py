@@ -41,7 +41,7 @@ def test_objeto_3d_entra_en_contrato_y_seccion_con_identidad_del_insert():
     datos = {
         **CATALOGO.definicion("libreria"),
         "height": 2.1,
-        "punto_insercion": "centro",
+        "punto_insercion": "superior_izquierda",
     }
     orden = modulo("muebles").insertar(sesion.ctx, (3, 4), datos)
     modelo = modulo("exchange").build(sesion.document.doc)
@@ -51,7 +51,7 @@ def test_objeto_3d_entra_en_contrato_y_seccion_con_identidad_del_insert():
     assert elemento["ifc_class"] == "IfcBuildingElementProxy"
     assert elemento["params"]["ifc_class"] == "IfcFurniture"
     geometria = modulo("geom.vistas")
-    camara = geometria.Camara((1, 4), (5, 4), (3, 5), seccion=True)
+    camara = geometria.Camara((1, 3.825), (5, 3.825), (3, 5), seccion=True)
     resultado = geometria.vista([elemento], camara)
     assert resultado["cortes"] and resultado["vistos"]
 
@@ -77,7 +77,7 @@ def test_alzado_nativo_depende_del_mueble_y_deshacer_recupera_su_estado(orden_vi
         .entity
     )
     herramienta = sesion.herramienta(orden_vista)
-    y_linea = 4 if orden_vista == "SECCIONARQ" else 2
+    y_linea = 3.825 if orden_vista == "SECCIONARQ" else 2
     for punto in ((1, y_linea), (6, y_linea), (3, 6), (20, 0)):
         herramienta.on_point(punto)
     vistas = modulo("vistas_arq").vistas(sesion.document.doc)

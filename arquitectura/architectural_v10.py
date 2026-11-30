@@ -190,6 +190,7 @@ class EditArchitecturalCommand:
         if self.old_record is None:raise ValueError('Entidad sin datos ARQ')
         self.old_points=list(entity.get_points('xyb')) if entity.dxftype()=='LWPOLYLINE' else None
         self.old_position=tuple(entity.dxf.location) if entity.dxftype()=='POINT' else None
+        self.old_insert_z = entity.dxf.insert.z if entity.dxftype() == 'INSERT' else None
     def _apply(self,document,record,points,position):
         from .architectural import _xdata
         if record.get('kind') == 'furniture' and self.entity.dxftype() == 'INSERT':
@@ -197,7 +198,7 @@ class EditArchitecturalCommand:
             from ezdxf.math import Vec3
 
             anterior = self.entity.ocs().to_wcs(self.entity.dxf.insert)
-            self.entity.dxf.insert = self.entity.ocs().from_wcs(Vec3(anterior.x, anterior.y, record['base']))
+            self.entity.dxf.insert = self.entity.ocs().from_wcs(Vec3(anterior.x, anterior.y, record['base'] - record.get('level_offset', 0)))
         if points is not None:
             pts=[tuple(p) for p in points]
             fmt='xyb' if any(len(p)>2 for p in pts) else 'xy'
@@ -211,6 +212,8 @@ class EditArchitecturalCommand:
         self._apply(document,self.new_record,self.new_points,self.new_position)
     def undo(self,document):
         self._apply(document,self.old_record,self.old_points,self.old_position)
+        if self.old_insert_z is not None:
+            self.entity.dxf.insert = (self.entity.dxf.insert.x, self.entity.dxf.insert.y, self.old_insert_z)
         self.entity.dxf.layer=self.old_layer
         self.entity.dxf.invisible=self.old_invisible
 

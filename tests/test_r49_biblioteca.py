@@ -91,7 +91,7 @@ def test_cada_pieza_nueva_tiene_dibujo_ligero_clase_y_capa(tipo):
         assert all(math.isfinite(c) for p in puntos for c in p)
         assert all(
             -1e-8 <= x <= editada["width"] + 1e-8
-            and -1e-8 <= y <= editada["depth"] + 1e-8
+            and -editada["depth"] - 1e-8 <= y <= 1e-8
             for x, y in puntos
         )
     sesion = Sesion(SPEC)
@@ -115,12 +115,12 @@ def test_tambien_se_rehacen_las_piezas_previas_y_no_se_duplican():
         assert sum(len(t["points"]) for t in catalogo.simbolo(datos)) <= 80
 
 
-def test_punto_insercion_centrado_no_deforma_el_componente():
+def test_punto_insercion_posterior_no_deforma_el_componente():
     catalogo = modulo("muebles_catalogo")
-    datos = {**catalogo.definicion("sofa_l"), "punto_insercion": "centro"}
+    datos = {**catalogo.definicion("sofa_l"), "punto_insercion": "superior_derecha"}
     puntos = [p for t in catalogo.simbolo(datos) for p in t["points"]]
-    assert min(p[0] for p in puntos) == pytest.approx(-datos["width"] / 2)
-    assert max(p[1] for p in puntos) == pytest.approx(datos["depth"] / 2)
+    assert min(p[0] for p in puntos) == pytest.approx(-datos["width"])
+    assert max(p[1] for p in puntos) == pytest.approx(0)
     assert sum(len(t["points"]) for t in catalogo.simbolo(datos)) <= 80
 
 
@@ -140,7 +140,7 @@ def test_nuevos_parametros_y_geometria_se_conservan_con_edicion_nativa(reactores
     sesion = Sesion(SPEC)
     datos = {
         **modulo("muebles_catalogo").definicion("libreria"),
-        "punto_insercion": "centro",
+        "punto_insercion": "superior_derecha",
         "width": 2.4,
         "height": 2.1,
     }

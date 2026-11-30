@@ -278,6 +278,10 @@ def transform_record(m, aff, entity=None, hosts=None):
     elif kind == 'furniture':
         # El INSERT ya ha sido transformado por IngeCAD. Solo se reconcilian
         # sus parámetros; no se crea otra representación ni se rehace el bloque.
+        suelo = float(m['base']) - float(m.get('level_offset', 0))
+        desfase = float(m.get('level_offset', 0)) * abs(aff.kz) + aff.o[2]
+        new['base'] = suelo + desfase
+        new['level_offset'] = desfase
         angulo = math.radians(float(m.get('rotation', 0)))
         eje = (math.cos(angulo), math.sin(angulo))
         normal = (-eje[1], eje[0])
@@ -287,6 +291,10 @@ def transform_record(m, aff, entity=None, hosts=None):
         new['rotation'] = math.degrees(math.atan2(nuevo_eje[1], nuevo_eje[0]))
         new['width'] = float(m['width']) * math.hypot(*nuevo_eje)
         new['depth'] = float(m['depth']) * math.hypot(*nueva_normal)
+        escalas = m.get('detalle_escala', (1.0, 1.0, 1.0))
+        new['detalle_escala'] = [escalas[0] * math.hypot(*nuevo_eje),
+                                 escalas[1] * math.hypot(*nueva_normal),
+                                 escalas[2] * abs(aff.kz)]
         new['mirrored'] = bool(m.get('mirrored')) != aff.mirrored
     elif kind=='slab':
         new['thickness']=float(m['thickness'])*abs(aff.kz)

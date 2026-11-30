@@ -93,7 +93,7 @@ def test_dxf_conserva_los_parametros_nuevos_de_todo_el_catalogo(tmp_path):
     for indice, tipo in enumerate(catalogo.tipos()):
         datos = {
             **catalogo.definicion(tipo),
-            "punto_insercion": "centro",
+            "punto_insercion": "superior_izquierda",
             "rotation": 17,
         }
         orden = modulo("muebles").insertar(sesion.ctx, (indice * 5, 0), datos)

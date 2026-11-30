@@ -283,7 +283,7 @@ NUEVOS = (
         "Dormitorio",
         0.9,
         1.9,
-        0.5,
+        0.85,
         "IfcFurniture",
         False,
     ),
@@ -300,7 +300,7 @@ NUEVOS = (
         "IfcFurniture",
         False,
     ),
-    ("canape", "Cama con arcón", "Dormitorio", 1.5, 2, 0.55, "IfcFurniture", False),
+    ("canape", "Cama con arcón", "Dormitorio", 1.5, 2, 0.95, "IfcFurniture", False),
     (
         "mesita_doble",
         "Mesita de dos compartimentos",
@@ -550,13 +550,8 @@ NUEVOS = (
 SOLO_2D = frozenset(fila[0] for fila in NUEVOS if fila[5] == 0) | {"coche"}
 EN_L = frozenset(("encimera_l", "sofa_l"))
 ANCLAJES = {
-    "inferior_izquierda": (0, 0),
-    "inferior_centro": (0.5, 0),
-    "inferior_derecha": (1, 0),
-    "centro_izquierda": (0, 0.5),
-    "centro": (0.5, 0.5),
-    "centro_derecha": (1, 0.5),
     "superior_izquierda": (0, 1),
-    "superior_centro": (0.5, 1),
     "superior_derecha": (1, 1),
+    "inferior_izquierda": (0, 0),
+    "inferior_derecha": (1, 0),
 }

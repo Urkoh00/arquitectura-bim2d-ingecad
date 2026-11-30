@@ -133,10 +133,13 @@ def sync_changes(drawing, tol=1e-9, notes=None, marcos=None):
                     if abs(((rot - was + 180.0) % 360.0) - 180.0) > 1e-6:
                         new["rotation"] = rot
                         changed = True
-        if changed and new.get('kind') == 'furniture':
+        if new.get('kind') == 'furniture':
             from .muebles import recinto_anfitrion
 
-            new['space_id'] = recinto_anfitrion(drawing, new)
+            anfitrion = recinto_anfitrion(drawing, new)
+            if anfitrion != new.get('space_id'):
+                new['space_id'] = anfitrion
+                changed = True
             if new.get('level_id'):
                 from .levels import load
 
