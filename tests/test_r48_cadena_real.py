@@ -13,7 +13,7 @@ from tests.escenarios_r27 import modulo
 plugin = estructuras.plugin
 
 
-def test_cadena_real_0641_y_rechazo_de_capas(plugin, tmp_path):
+def test_cadena_real_0642_y_rechazo_de_capas(plugin, tmp_path):
     sesion, _cubierta = estructuras.crear_estructura(plugin)
     niveles = modulo(plugin, "levels")
     catalogo = niveles.load(sesion.document)

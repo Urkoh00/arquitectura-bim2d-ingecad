@@ -73,6 +73,7 @@ def test_fuente_invalida_da_version_desconocida(monkeypatch, tmp_path, contenido
     [
         ("0.6.3.3", "una sola planta", "versión de IngeTrazo no determinada"),
         ("0.6.4.1", "por eje", "escribe una sola planta"),
+        ("0.6.4.2", "por eje", "pendientes en 0.6.4.1"),
         (None, "versión de IngeTrazo no determinada", "escribe una sola planta"),
     ],
 )
@@ -98,6 +99,6 @@ def test_exportar_usa_el_aviso_correcto_sin_cambiar_el_contrato(
     assert resultado["elements"] == esperado_contrato["elements"]
     salida = "\n".join(sesion.out)
     assert esperado in salida and ausente not in salida
-    if version == "0.6.4.1":
+    if version in ("0.6.4.1", "0.6.4.2"):
         assert "fronteras de espacio" in salida and "huecos" in salida
         assert "validador de capas" in salida and "IfcWall" in salida

@@ -20,10 +20,13 @@ from core.scene import Scene
 from core.takeoff import takeoff
 from core.turkiye_delivery import layer_issues, object_issues
 from core.version import __version__
+from arq_shared.version_ingetrazo import VERSION_ENSAYADA
 from formats.ifc import save_ifc
 from formats.igz import load_into, save_scene
 
-assert __version__ == "0.6.4.1", "Esta reproducción describe la publicación 0.6.4.1"
+assert __version__ == VERSION_ENSAYADA, (
+    "Este ensayo requiere IngeTrazo " + VERSION_ENSAYADA
+)
 ruta = Path(sys.argv[1])
 contrato = extension.read_contract(ruta)
 escena = extension.build_scene(contrato)

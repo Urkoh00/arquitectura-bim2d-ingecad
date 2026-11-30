@@ -13,6 +13,8 @@ _PATRON = re.compile(
     re.IGNORECASE,
 )
 CADENA_ACTUAL = (0, 6, 4, 1)
+#: Publicación que se ensaya; el umbral anterior describe capacidades ya existentes.
+VERSION_ENSAYADA = "0.6.4.2"
 
 
 @dataclass(frozen=True)

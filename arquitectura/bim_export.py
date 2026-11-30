@@ -14,7 +14,7 @@ from pathlib import Path
 
 
 def aviso_ifc(version):
-    from .version_ingetrazo import admite_cadena_actual
+    from .version_ingetrazo import VERSION_ENSAYADA, admite_cadena_actual
 
     if version is None:
         return (
@@ -28,10 +28,10 @@ def aviso_ifc(version):
             f'IngeTrazo {version.texto}: el IFC mide por eje/lado/losa y escribe '
             'una planta por cada nombre de planta del proyecto. Puede asociar '
             'material y los Psets admitidos para cada clase. Contraste las '
-            'cantidades del plugin, get_takeoff y el IFC. Siguen pendientes en '
-            '0.6.4.1 las relaciones IFC de huecos (IfcOpeningElement, RelVoids y '
-            'RelFills) y las fronteras de espacio. El validador de capas de '
-            '0.6.4.1 todavía rechaza IfcWall: las capas se conservan en el IGZ. '
+            'cantidades del plugin, get_takeoff y el IFC. Limitaciones comprobadas en '
+            f'{VERSION_ENSAYADA}: relaciones IFC de huecos (IfcOpeningElement, RelVoids y '
+            'RelFills) y fronteras de espacio pendientes. El validador de capas '
+            'todavía rechaza IfcWall: las capas se conservan en el IGZ. '
             'Las clases de pluviales no admitidas se exportan como proxy.'
         )
     return (
