@@ -142,3 +142,11 @@ def test_contadores_tiene_registro_y_rejilla_con_huecos_reales():
     )
     assert len(lamas) == 3
     assert all(a["z1"] < b["z0"] for a, b in zip(lamas, lamas[1:]))
+
+
+def test_electrodomestico_generico_tiene_puerta_y_tirador_sin_marca_ni_tipo_concreto():
+    _datos, geometria, _caras, _volumen = comprobar_pieza(
+        "electrodomestico", {"Cuerpo genérico", "Puerta genérica", "Tirador genérico"}
+    )
+    assert len(geometria["piezas"]) == 3
+    assert all(len(p["perfil"]) == 4 for p in geometria["piezas"])
