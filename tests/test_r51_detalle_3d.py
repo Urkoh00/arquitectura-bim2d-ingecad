@@ -115,3 +115,17 @@ def test_split_tiene_frente_achaflanado_lamas_y_trasera_plana():
     lamas = [p for p in geometria["piezas"] if p["nombre"] == "Lama de impulsión"]
     assert len(lamas) == 3
     assert all(p["z1"] < datos["height"] * 0.3 for p in lamas)
+
+
+def test_cuadro_electrico_tiene_puerta_rehundida_y_tirador():
+    _datos, geometria, _caras, _volumen = comprobar_pieza(
+        "cuadro_electrico",
+        {"Puerta rehundida", "Tirador del registro", "Bisagra del registro"},
+    )
+    puerta = next(p for p in geometria["piezas"] if p["nombre"] == "Puerta rehundida")
+    marco = next(p for p in geometria["piezas"] if p["nombre"] == "Marco izquierdo")
+    tirador = next(
+        p for p in geometria["piezas"] if p["nombre"] == "Tirador del registro"
+    )
+    assert min(y for x, y in puerta["perfil"]) > min(y for x, y in marco["perfil"])
+    assert min(y for x, y in tirador["perfil"]) < min(y for x, y in puerta["perfil"])

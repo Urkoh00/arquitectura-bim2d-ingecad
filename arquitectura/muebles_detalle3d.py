@@ -4,7 +4,7 @@ import math
 
 from .muebles_tipos import ANCLAJES
 
-TIPOS = frozenset(("ducha", "panel_ducha", "mampara", "split"))
+TIPOS = frozenset(("ducha", "panel_ducha", "mampara", "split", "cuadro_electrico"))
 
 
 class Diseno:
@@ -118,11 +118,31 @@ def split(diseno):
         diseno.caja("Lama de impulsión", 0.08, 0.03, 0.92, 0.3, cota, cota + 0.035)
 
 
+def envolvente_registro(diseno):
+    diseno.caja("Fondo del registro", 0, 0.3, 1, 1, 0, 1)
+    diseno.caja("Marco izquierdo", 0, 0, 0.06, 0.3, 0, 1)
+    diseno.caja("Marco derecho", 0.94, 0, 1, 0.3, 0, 1)
+    diseno.caja("Marco inferior", 0.06, 0, 0.94, 0.3, 0, 0.06)
+    diseno.caja("Marco superior", 0.06, 0, 0.94, 0.3, 0.94, 1)
+
+
+def cuadro_electrico(diseno):
+    envolvente_registro(diseno)
+    diseno.caja("Puerta rehundida", 0.07, 0.16, 0.93, 0.3, 0.07, 0.93)
+    diseno.caja("Tirador del registro", 0.80, 0.05, 0.85, 0.16, 0.45, 0.58)
+    diseno.caja("Bisagra del registro", 0.10, 0.10, 0.12, 0.16, 0.72, 0.82)
+
+
 def geometria(datos):
     diseno = Diseno(datos)
-    {"ducha": ducha, "panel_ducha": panel_ducha, "mampara": mampara, "split": split}[
-        datos["furniture_type"]
-    ](diseno)
+    constructores = {
+        "ducha": ducha,
+        "panel_ducha": panel_ducha,
+        "mampara": mampara,
+        "split": split,
+        "cuadro_electrico": cuadro_electrico,
+    }
+    constructores[datos["furniture_type"]](diseno)
     planta = [{"points": list(p["perfil"]), "closed": True} for p in diseno.piezas]
     if sum(len(t["points"]) for t in planta) > 80:
         raise ValueError("El símbolo supera el presupuesto de 80 vértices")
