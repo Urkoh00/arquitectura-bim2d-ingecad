@@ -2,6 +2,19 @@
 
 Fecha: 5-11-2026. Base: v1.5.1. Distribución de ensayo: no sustituye la versión de trabajo.
 
+## 1.48.49-dev — 2026-11-30
+
+**Biblioteca paramétrica de mobiliario ampliada (R49 de Codex, revisado e integrado por Claude), perfil `planos`/`bim`.** El catálogo pasa de 27 a **91 piezas**: 77 con **objeto 3D físico** (planta, alzado y sección derivados de una sola definición) y 14 ayudas solo 2D. Novedades principales:
+
+- **Anclaje al suelo.** Toda pieza ancla en la **esquina posterior-izquierda sobre el plano de suelo** de su planta (`muebles_catalogo.definicion`: `base=0.0`, `punto_insercion="superior_izquierda"`; `muebles_piezas.construir`: `z0 = inferior·alto`, base en `z=0`), reasignable a la planta.
+- **Cocina.** Los módulos llevan **puertas y tiradores frontales**; las miniaturas muestran los tiradores con cálculo de líneas ocultas.
+- **Carpintería.** **Tapajuntas y manillas** en planta desde las piezas de carpintería; puerta de referencia verificada en **12 orientaciones** (manilla interior conservada, exterior reflejada respecto al eje de la hoja).
+- **Amueblado.** Amueblado automático de recintos sin ocupar las puertas, en un solo Deshacer; selección por miniaturas.
+
+**Verificación independiente de Claude (no la del atlas de Codex):** render isométrico propio de las 77 piezas 3D desde `muebles_modelo.solido` → las 77 producen **sólidos estancos con volumen>0** y punto de inserción correcto (esquina posterior-izquierda al suelo). Las cruces "sobre la cara superior" de imágenes previas eran un artefacto de dibujo del atlas, no el anclaje real. Se señalan ~7 piezas mínimas (cajas de 6 caras: `electrodomestico` genérico, `ducha` solo plato, `split`, `cuadro_electrico`, `contadores`, `mampara`, `panel_ducha`) como candidatas a una segunda pasada de detalle; ninguna está mal modelada ni descolocada. Evidencia: `docs/ATLAS_3D_R49_verificacion_propia.png`.
+
+Batería **3255 correctas**, 4 omitidas y **1 solo-entorno** (`test_r48_cadena_real` exige IngeTrazo 0.6.4.1+, inaplicable contra 0.6.3.2); ejecutado contra IngeTrazo **0.6.4.1 real** ese caso **pasa** → 3256 correctas, 0 fallos. Identidad de los 12 commits: `Urkoh00`.
+
 ## 1.48.48-dev — 2026-11-30
 
 **M2 · Rastreo al cerrar muro (Claude), perfil `planos`.** Al dibujar o cerrar un muro, el punto se **engancha al extremo del eje** del muro más próximo —o al inicio de la cadena en curso— dentro de una tolerancia de unos píxeles (nuevos `_snap_axis_endpoint`/`_snap_tol` en `wall_tools`), en lugar de caer sobre la esquina de cara (el eje del muro es la entidad real; las caras son representación). No se aplica cuando mandan los valores tecleados (longitud/ángulo). +5 pruebas; batería verde (3049 correctas; el único rojo es el caso de cadena real que exige IngeTrazo 0.6.4.1, inaplicable en un entorno con 0.6.3.2).
