@@ -115,3 +115,10 @@ def test_el_menu_de_comparacion_respeta_el_perfil(perfil, ofrece, monkeypatch):
     app = App()
     extension.setup(app)
     assert ("Comparar cantidades de Arquitectura…" in app.acciones) is ofrece
+
+
+def test_el_area_de_seccion_ifc_se_compara_en_metros_cuadrados():
+    fila = revision.comparar_cantidades(
+        {"CrossSectionArea": 0.09}, {"CrossSectionArea": {"value": 0.09, "unit": "m2"}}
+    )[0]
+    assert fila["estado"] == "coincide" and fila["unidad"] == "m2"

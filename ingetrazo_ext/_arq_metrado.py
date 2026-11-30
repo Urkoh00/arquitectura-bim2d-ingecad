@@ -32,6 +32,7 @@ UNIDADES = {
             "NetSurfaceArea",
             "GrossSideArea",
             "NetSideArea",
+            "CrossSectionArea",
         ),
         "m2",
     ),
