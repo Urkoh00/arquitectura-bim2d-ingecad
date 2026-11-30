@@ -1,12 +1,12 @@
-# Manual de Arquitectura para IngeCAD — versión 1.48.52-dev
+# Manual de Arquitectura para IngeCAD — versión 1.48.53-dev
 
-Versión 1.48.52-dev · 30-11-2026
+Versión 1.48.53-dev · 30-11-2026
 
 > Copia del manual publicado como documento en claude.ai; se regenera con cada versión.
 
 ## Qué es
 
-Arquitectura es un plugin de IngeCAD para dibujar plantas en 2D en las que cada muro, pilar, puerta, ventana y recinto es desde el principio un objeto BIM, que se lleva a IngeTrazo y se exporta a IFC sin redibujar nada. Este manual corresponde a la versión **1.48.52-dev** y se actualiza con cada versión.
+Arquitectura es un plugin de IngeCAD para dibujar plantas en 2D en las que cada muro, pilar, puerta, ventana y recinto es desde el principio un objeto BIM, que se lleva a IngeTrazo y se exporta a IFC sin redibujar nada. Este manual corresponde a la versión **1.48.53-dev** y se actualiza con cada versión.
 
 ## Perfiles de trabajo
 
@@ -39,7 +39,7 @@ El plugin se instala copiando una carpeta en IngeCAD, y la extensión copiando t
 
 **En IngeCAD**
 
-1. Descomprima el ZIP de la versión, por ejemplo `Arquitectura_IngeCAD_v1.48.52-dev.zip`.
+1. Descomprima el ZIP de la versión, por ejemplo `Arquitectura_IngeCAD_v1.48.53-dev.zip`.
 2. Copie la carpeta `arquitectura` en la carpeta de plugins de IngeCAD.
 3. Reinicie IngeCAD. Aparece el menú *Arquitectura* y su barra de herramientas.
 4. Escriba `ARQDIAG` en la línea de órdenes para comprobar que la versión cargada es la que acaba de copiar.
@@ -47,7 +47,7 @@ El plugin se instala copiando una carpeta en IngeCAD, y la extensión copiando t
 **En IngeTrazo**
 
 1. Abra *Extensiones > Abrir carpeta de plugins*.
-2. Copie en ella **todo el contenido** de la carpeta `ingetrazo_ext` del ZIP: `arquitectura_bim.py`, `_arqbim_sync.py`, `_arq_edit.py` y la subcarpeta `arq_shared` (desde la 1.30). Si falta algo, la importación se detiene y avisa. Reinicie IngeTrazo después de actualizar.
+2. Copie en ella la carpeta **`arquitectura_ingetrazo`** del ZIP: **una sola carpeta**, con `arquitectura_bim.py`, los módulos `_arq_*` y la subcarpeta `arq_shared` dentro (desde la 1.48.53 la instalación es de una sola carpeta, como el plugin de IngeCAD). Si falta algo, la importación se detiene y avisa. No la descomprima dentro de otra subcarpeta: debe quedar `…/plugins/arquitectura_ingetrazo/__init__.py`.
 3. Reinicie IngeTrazo. Aparece la orden *Importar arquitectura IngeCAD (.arqbim)…*.
 
 **Para actualizar**, sustituya la carpeta `arquitectura` y el contenido de la extensión por los de la versión nueva. Mientras el plugin esté en desarrollo no se garantiza que los dibujos hechos con versiones anteriores del plugin se lean igual: guarde antes una copia y, si alguno se ve desactualizado, ejecute `UNIONESARQ`.
@@ -586,7 +586,7 @@ Si encuentra alguno, abre un cuadro con la lista. Al seleccionar un problema, su
 
 **Estado.** Con IngeTrazo 0.6.3.2 los modelos de prueba dan 0 errores en IfcOpenShell. Todos los muros, forjados, puertas y ventanas salen con su tipo, su material, sus propiedades comunes y sus cantidades, y los recintos dentro de la planta. Si la versión de IngeTrazo instalada no admite alguna clase (los armarios, por ejemplo), ese elemento se exporta sin esos datos para no impedir la exportación del resto. Quedan pendientes las plantas por nivel, las capas de material, los tipos compartidos y la relación de cada puerta o ventana con su hueco (ver *Límite del IFC de IngeTrazo*). La extensión valida el fichero completo antes de importarlo. Los modelos a más de 100 km del origen (coordenadas UTM) se desplazan cerca del origen con la misma regla que IngeTrazo aplica a cualquier fichero, y se avisa del desplazamiento.
 
-**Volver a importar (desde la 1.20).** Si cambia el plano en IngeCAD, exporte de nuevo el `.arqbim` y vuelva a abrirlo en IngeTrazo: el modelo se **actualiza** en lugar de duplicarse. Los elementos se reconocen por su identificador BIM; los cambiados se sustituyen, los nuevos se añaden y los borrados se retiran, todo en un solo `Deshacer`. Copie en la carpeta de extensiones de IngeTrazo todo el contenido de `ingetrazo_ext`. Los modelos importados con versiones anteriores no se actualizan solos: bórrelos antes de la primera reimportación.
+**Volver a importar (desde la 1.20).** Si cambia el plano en IngeCAD, exporte de nuevo el `.arqbim` y vuelva a abrirlo en IngeTrazo: el modelo se **actualiza** en lugar de duplicarse. Los elementos se reconocen por su identificador BIM; los cambiados se sustituyen, los nuevos se añaden y los borrados se retiran, todo en un solo `Deshacer`. Tenga instalada en la carpeta de plugins de IngeTrazo la carpeta `arquitectura_ingetrazo`. Los modelos importados con versiones anteriores no se actualizan solos: bórrelos antes de la primera reimportación.
 
 **Cambiar tipos desde IngeTrazo (desde la 1.30).** IngeTrazo puede proponer cambios, pero el edificio sigue definiéndose en IngeCAD:
 
@@ -691,7 +691,7 @@ Consulte [el manual R50](r50/MANUAL_R50.md).
 
 ## Limitaciones conocidas
 
-Estas son las limitaciones conocidas de la versión 1.48.52-dev; cada versión actualiza esta lista.
+Estas son las limitaciones conocidas de la versión 1.48.53-dev; cada versión actualiza esta lista.
 
 - **Plataforma:** las pruebas automáticas se ejecutan en Linux con la última versión oficial de IngeCAD y de IngeTrazo, pero sin pantalla. Solo se prueba con la última versión de cada programa, porque ambos publican casi cada semana.
 - **Muros curvos:** cada muro llega como mucho a 350° (un muro redondo son dos o más). La elección automática de cara de MURO y ESTIRAMURO hasta una cara curva solo conocen muros rectos: con un muro curvo, elija la cara a mano. DIVIDEMURO divide el arco entre los dos puntos designados; para dividir un arco entero, designe sus dos extremos.
@@ -705,6 +705,7 @@ Estas son las limitaciones conocidas de la versión 1.48.52-dev; cada versión a
 
 | Fecha | Versión | Novedades |
 | --- | --- | --- |
+| 1.48.53-dev | 30-11-2026 | **Instalación de la extensión de IngeTrazo en una sola carpeta (Claude):** el ZIP incluye ahora la carpeta **`arquitectura_ingetrazo/`** lista para copiar en la carpeta de plugins de IngeTrazo —una sola carpeta, con `arquitectura_bim.py`, los módulos `_arq_*` y `arq_shared/` **dentro**—, igual de simple que copiar `arquitectura/` en IngeCAD. IngeTrazo admite que una extensión sea una carpeta-paquete con `__init__.py`; con `arq_shared/` anidado ya no aparece al nivel superior de la carpeta de plugins (donde el descubridor lo tomaba como otra extensión). El `setup` del paquete es perezoso (importarlo no arrastra el núcleo del editor). El empaquetador verifica, en IngeTrazo real, que la carpeta única carga con `setup` y que su copia no difiere de la fuente. No cambia el código de la extensión ni el árbol de desarrollo (los módulos siguen en `ingetrazo_ext/`). Batería verde. |
 | 1.48.52-dev | 30-11-2026 | **Siete piezas 3D detalladas (R51 de Codex, revisado e integrado por Claude), perfil `planos`/`bim`:** segunda pasada de detalle sobre las piezas que quedaban como caja simple. `ducha` (plato con pendientes reales a sumidero y rejilla), `panel_ducha` (columna con rociador y mando salientes), `mampara` (marco perimetral y espesor físico del vidrio), `split` (unidad interior con chaflanes y lamas de impulsión), `cuadro_electrico` (puerta rehundida con herrajes), `contadores` (puerta y rejilla de ventilación en relieve) y `electrodomestico` (puerta y tirador discretos, genérico). Las 91 definiciones, sus clases y anclajes se conservan; las otras 70 piezas y las 14 ayudas 2D quedan idénticas. Símbolos de 12–52 vértices, sin curvas añadidas. Nuevo `muebles_detalle3d.py`. **Verificación propia de Claude:** render isométrico independiente → las 7 pasan de 6 a 22–83 caras, estancas, con el anclaje correcto. **Reserva documentada (no corregida):** SIMETRÍA + Deshacer puede dejar reflejado el marco de exportación en piezas con portador INSERT (reproductor `scripts/diagnosticar_simetria_r51.py`; corrección global pendiente, candidata a entrega propia). Batería **3412 correctas, 5 omitidas, 0 fallos** contra IngeTrazo 0.6.4.2 real. |
 | 1.48.51-dev | 30-11-2026 | **Capas de muro: eje recto necesario y propuesta upstream (R48B de Codex, revisado e integrado por Claude), perfil `bim`/`termico`:** la extensión de IngeTrazo detecta la capacidad real de `object_issues` y **solo envía capas de material cuando existe un eje recto válido**; a los muros curvos **no** se les asigna un marco plano incorrecto (conservan su advertencia). El contrato de exportación no cambia. Se añade `verificar_capas_r48b.py`, que contrasta el IFC real con las caras y cantidades de la misma definición, y un ensayo opcional de cadena (`ARQ_R48B_INGETRAZO_PROPUESTA`) que carga una copia **aislada** de IngeTrazo parcheada en un subproceso, sin tocar el anfitrión publicado. La **propuesta upstream 0005** (permitir capas en muros/losas/cubiertas orientando el marco por el eje dirigido, manteniendo el rechazo en IfcSpace) se **deposita** en `docs/propuestas_upstream/ingetrazo/` como propuesta para su desarrollador: **no** se aplica al plugin ni se envía por PR. IngeTrazo 0.6.4.1/0.6.4.2 publicado sigue rechazando las capas de IfcWall. Batería **3293 correctas, 5 omitidas, 0 fallos** contra IngeTrazo 0.6.4.2 real. |
 | 1.48.50-dev | 30-11-2026 | **Adaptación a IngeTrazo 0.6.4.2 y comparación de cantidades (R50 de Codex, revisado e integrado por Claude), perfil `bim`/`termico`:** la CI y el ensayo de la cadena usan **0.6.4.2** (`VERSION_ENSAYADA`), conservando el umbral de capacidades `CADENA_ACTUAL=0.6.4.1` (no se sustituye la guarda por una aceptación indiscriminada). La extensión de IngeTrazo añade **«Comparar cantidades de Arquitectura…»**: contrasta el contrato con el metrado nativo `core.takeoff.takeoff` por **GlobalId** (no por nombre ni coordenadas), distingue coincidencia/diferencia/cantidad ausente/unidad distinta/referencia inválida/magnitud desconocida, declara las unidades sin deducirlas por sufijos, **no redondea para decidir igualdad**, permite seleccionar el objeto de una discrepancia y **guardar filas y avisos como CSV**. Es una consulta: no corrige valores ni geometría. Añade **«Exportar escena a USDZ…»** delegando en `formats.usd.save_usdz` (presentación, sin prometer semántica IFC); **rechaza la salida si detecta contenido oculto** (cubo oculto en grupo visible) antes de escribir, y conserva el archivo previo si falla. Reservas vigentes documentadas (NetArea de recubrimientos, relación recubrimiento–pilar). Las capas de IfcWall siguen protegidas (el escritor aún las rechaza). Batería **3288 correctas, 4 omitidas, 0 fallos** contra IngeTrazo 0.6.4.2 real. |

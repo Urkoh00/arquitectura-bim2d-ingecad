@@ -42,6 +42,18 @@ with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z, tempfile.TemporaryDir
     for f in sorted(shared.rglob("*")):
         if f.is_file():
             z.write(f, Path("ingetrazo_ext") / "arq_shared" / f.relative_to(shared))
+    # carpeta lista para instalar en IngeTrazo: UNA sola carpeta-paquete
+    # (`arquitectura_ingetrazo/`) con los módulos de la extensión y `arq_shared/`
+    # anidado dentro. El usuario la copia tal cual en la carpeta de plugins de
+    # IngeTrazo, igual que copia `arquitectura/` en IngeCAD. Es una copia de la
+    # misma fuente generada en esta misma ejecución, sin posibilidad de deriva.
+    INSTALABLE = Path("arquitectura_ingetrazo")
+    for f in sorted((ROOT / "ingetrazo_ext").glob("*")):
+        if f.is_file() and f.suffix == ".py":          # módulos sueltos de la extensión
+            z.write(f, INSTALABLE / f.name)
+    for f in sorted(shared.rglob("*")):
+        if f.is_file():
+            z.write(f, INSTALABLE / "arq_shared" / f.relative_to(shared))
     # la guía del código, con la versión de este paquete, en docs/ y en la raíz
     z.writestr("docs/GUIA_DEL_CODIGO.md", guide_text())
     z.writestr(f"GUIA_DEL_CODIGO_v{version}.md", guide_text())

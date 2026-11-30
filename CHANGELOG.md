@@ -2,6 +2,16 @@
 
 Fecha: 5-11-2026. Base: v1.5.1. Distribución de ensayo: no sustituye la versión de trabajo.
 
+## 1.48.53-dev — 2026-11-30
+
+**Instalación de la extensión de IngeTrazo en una sola carpeta (Claude).** El ZIP incluye ahora la carpeta **`arquitectura_ingetrazo/`** lista para copiar en la carpeta de plugins de IngeTrazo: **una sola carpeta**, con `arquitectura_bim.py`, los módulos `_arq_*` y `arq_shared/` **anidado dentro** —tan simple como copiar `arquitectura/` en IngeCAD—. Motivación: IngeTrazo (`core/extensions.py`) admite que una extensión sea un fichero `.py` **o una carpeta-paquete con `__init__.py`**; el reparto anterior en ficheros sueltos no lo imponía IngeTrazo. Con `arq_shared/` anidado deja de aparecer al nivel superior de la carpeta de plugins, donde el descubridor lo tomaba como una extensión más.
+
+- Nuevo `ingetrazo_ext/__init__.py` con `setup` **perezoso**: importar el paquete no arrastra `arquitectura_bim`/`arq_shared` (que requieren el núcleo de IngeTrazo), así que las pruebas y el árbol de desarrollo no cambian; el módulo real se carga por ruta cuando IngeTrazo llama a `setup(app)`.
+- `scripts/empaquetar.py` emite `arquitectura_ingetrazo/` como copia de la misma fuente (sin deriva). `scripts/comprobar_paquete.py` verifica, **en IngeTrazo real**, que la carpeta única carga como paquete con `setup`, que `arq_shared` queda anidado (no hermano) y que importarla no arrastra el núcleo del editor; además comprueba que la carpeta instalable no difiere de la extensión.
+- El árbol de desarrollo sigue en `ingetrazo_ext/` (los 38 tests que lo referencian no se tocan). README y manual actualizan la instrucción de instalación.
+
+Batería verde contra IngeTrazo 0.6.4.2 real; carga aislada en ambos anfitriones y de la carpeta única verificada.
+
 ## 1.48.52-dev — 2026-11-30
 
 **Siete piezas 3D detalladas (R51 de Codex, revisado e integrado por Claude), perfil `planos`/`bim`.** Segunda pasada de detalle (encargo R51) sobre las piezas que la verificación de R49 señaló como caja simple de 6 caras. Nuevo módulo `muebles_detalle3d.py`; se detallan desde la misma definición (planta/alzado/sección):

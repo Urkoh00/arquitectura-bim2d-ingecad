@@ -11,7 +11,7 @@ IngeCAD + plugin Arquitectura  ──.arqbim──▶  IngeTrazo (extensión)  �
        (planta 2D BIM)                          (modelo 3D)
 ```
 
-**Estado: experimental (v1.48.52-dev).** No usar todavía en proyectos reales.
+**Estado: experimental (v1.48.53-dev).** No usar todavía en proyectos reales.
 
 **Manual de uso:** [`docs/MANUAL.md`](docs/MANUAL.md) (también dentro del ZIP), actualizado en cada versión.
 
@@ -41,8 +41,8 @@ contorno en planta, el sólido estanco y las cantidades. IngeTrazo no recalcula 
 
 1. Descargue el ZIP de la última versión (o genérelo con `python scripts/empaquetar.py`).
 2. Copie la carpeta `arquitectura` en la carpeta de plugins de IngeCAD y reinicie.
-3. Para IngeTrazo: copie todo el contenido de `ingetrazo_ext/` en su carpeta de extensiones, incluida `arq_shared/`;
-   aparecerá *Importar arquitectura IngeCAD (.arqbim)…*.
+3. Para IngeTrazo: copie la carpeta `arquitectura_ingetrazo/` (incluida en el ZIP) en la carpeta de plugins de
+   IngeTrazo —una sola carpeta, con `arq_shared/` dentro—; aparecerá *Importar arquitectura IngeCAD (.arqbim)…*.
 
 ## Pruebas
 
