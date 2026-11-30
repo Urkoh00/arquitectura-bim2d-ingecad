@@ -1,0 +1,94 @@
+{
+  "fecha": "2026-11-29",
+  "base_plugin": "v1.48.47-dev",
+  "base_local_git": "22e079d12291d77fd027177c938ee1bde1c059bb",
+  "sha256_zip_base": "662f55be7128263ea1e084ccff302225f3c159789ed5caf4950654daa8d84f95",
+  "encargo": {
+    "nombre": "ENCARGO_CODEX_R49.docx",
+    "sha256": "87e7d45248b5b1fa1d72a01e804cc3cf3f78e067ec1e8e0cb8814951967a99ec"
+  },
+  "referencia_zip": {
+    "nombre": "CYPE Arquitectura archivos - CYPE.zip",
+    "sha256": "31d51eaebbba0d53060d20ef027a7c7fd6518c01d40d6313aa78850e692839c7"
+  },
+  "pdfs_referencia": [
+    {
+      "nombre": "CYPE Architecture - Manual de Usuario_compressed.pdf",
+      "sha256": "3f6a7c436e188b77eedf6c8346091cd99787e67da28628470aed59c7baab788c"
+    },
+    {
+      "nombre": "CYPE Arquitectura archivos - CYPE_01_compressed.pdf",
+      "sha256": "390385e891fc5c0238c8921abad68ddb45f79e1c8fa244008903c160b4fe6917"
+    },
+    {
+      "nombre": "CYPE Arquitectura archivos - CYPE_02_compressed.pdf",
+      "sha256": "588b3a105c75b4bc8380f68557d80e4cb0f5be8147c60ff6414f437eae150f5c"
+    },
+    {
+      "nombre": "CYPE Arquitectura archivos - CYPE_03_compressed.pdf",
+      "sha256": "22860e485d87c3029f7acdd3ea8c26a084fdff3e5a344294aa0a23c02a2efe5f"
+    },
+    {
+      "nombre": "CYPE Arquitectura archivos - CYPE_04_compressed.pdf",
+      "sha256": "a0158455b3ab18f46bb167f10b17e8e62a5fa793ba5139d011bb019dcf960567"
+    },
+    {
+      "nombre": "CYPE Arquitectura archivos - CYPE_05_compressed.pdf",
+      "sha256": "7314969ead66673f91c57506b0c3b749b941865936dd6a1c6a900833c80e580a"
+    },
+    {
+      "nombre": "CYPE Arquitectura archivos - CYPE_06_compressed.pdf",
+      "sha256": "e63d1fde95ba6f98cae1b5a04cfb8cab9ded6bc6d357a2d1ba41a662a1279d8f"
+    },
+    {
+      "nombre": "CYPE Arquitectura archivos - CYPE_07_compressed.pdf",
+      "sha256": "ed7bf57e47bc4306ebe9ae1daa56b572d7d164568b0322b4031543d3aa18aa92"
+    },
+    {
+      "nombre": "CYPE Arquitectura archivos - CYPE_08_compressed.pdf",
+      "sha256": "1ede4def8c32b87d297c379c6440ec12dabb49b7c951965c2be48930296e7300"
+    },
+    {
+      "nombre": "CYPE Arquitectura archivos - CYPE_09_compressed.pdf",
+      "sha256": "966664f5ef5dc1dfa31ae2a4052c343487776aaeb4577ca3bde03f0a22613833"
+    },
+    {
+      "nombre": "CYPE Arquitectura archivos - CYPE_10_compressed.pdf",
+      "sha256": "6dee93665310fa357268b6adc1ebe9da20daf7ba4f952b379a55bdcad25e8bdb"
+    },
+    {
+      "nombre": "CYPE Arquitectura archivos - CYPE_11_compressed.pdf",
+      "sha256": "32394ea4237de1cd3abae4b7b3e3b97c942a96901c1fab679965191a0e3155a1"
+    },
+    {
+      "nombre": "CYPE Arquitectura archivos - CYPE_12_compressed.pdf",
+      "sha256": "b2e66c948daf8932cf748223983ac88403080ca055e24e15d23b3a8984af94c5"
+    },
+    {
+      "nombre": "CYPE Arquitectura archivos - CYPE_13_compressed.pdf",
+      "sha256": "8cd8bb8715655877211bde881ad9efb23574ead70c5692bcba81a6d403e3876f"
+    },
+    {
+      "nombre": "CYPE Arquitectura archivos - CYPE_14_compressed.pdf",
+      "sha256": "d30c6bf13e00985aaf6c663074d59b6c108204b738f2a896af90a81d867b0172"
+    },
+    {
+      "nombre": "CYPE Arquitectura archivos - CYPE_15_compressed.pdf",
+      "sha256": "35d9678408d2de144ed1ef8da5b968361142e5bd91df97911aea0d6184ca5862"
+    },
+    {
+      "nombre": "CYPE Arquitectura archivos - CYPE_16_compressed.pdf",
+      "sha256": "d266b7b6a9090af84680d360544e61356951342c1715e8ebc429c13bdfa42252"
+    }
+  ],
+  "disenos": "Geométricos genéricos propios, sin copiar código, bloques, fotografías ni texturas de las referencias.",
+  "hosts_probados": [
+    "IngeCAD 0.8.0",
+    "IngeTrazo 0.6.4.1"
+  ],
+  "publicacion": "Propuesta privada para Claude, sin integración en main.",
+  "fecha_entrega": "2026-11-30",
+  "estado_funcional_git": "2e928b5",
+  "anclaje": "Cuatro esquinas del suelo de la planta; posterior izquierda por defecto",
+  "modelo": "77 tipos físicos 3D y 14 ayudas solo 2D"
+}

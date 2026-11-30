@@ -1496,3 +1496,41 @@ sus dependencias completas. Ninguno importa el anfitrión al cargarse.
 `tests/test_r47_*` comprueba las tablas, el rechazo de datos desconocidos,
 los perfiles, la persistencia, las dos interfaces y el CSV.
 `tests/ventana_huecos_r47.py` documenta el recorrido nativo con datos sintéticos.
+
+
+### Biblioteca paramétrica R49 (propuesta sobre v1.48.47)
+
+- `muebles_catalogo.py` conserva los identificadores previos y valida medidas,
+  alto, clasificación, condición solo 2D y cuatro esquinas de suelo. `muebles_tipos.py`
+  contiene ampliaciones genéricas, sin marcas ni datos compartidos mutables.
+- `muebles_trazos.py` rehace tanto las piezas previas como las nuevas con un
+  trazador común. `simbolo` y `contorno` usan el mismo anclaje; no desplazar solo
+  la vista previa o solo el INSERT. Las huellas en L conservan su entrante.
+- `muebles_miniaturas.py` dibuja el símbolo y un aspa de interfaz; la marca nunca
+  pertenece a la definición CAD. La galería no usa imágenes de terceros.
+- La cantidad de módulos/sillas se fija en la inserción para que ESCALA conserve
+  exactamente lo que transforma IngeCAD. No regenerar por redondeo ni por índice.
+- `muebles_auto.py` planifica sin mutar y agrupa las creaciones en
+  `SafeArchitecturalCommand`; reserva cajas conservadoras de barridos y respeta
+  contornos, islas y otros muebles. Las omisiones se informan, no se disimulan.
+- Las 14 ayudas con alto cero son solo 2D. La biblioteca física genera sólidos desde `muebles_piezas` y `muebles_modelo`,
+  cuya unión por bandas evita duplicar volúmenes. Las vistas consumen el contrato.
+  En el anfitrión vigente se usan proxies explícitos con la intención IFC conservada. No dar por
+  implementado el soporte de IngeTrazo por aparecer una etiqueta de clase.
+- Fusión de puertas: conservar el símbolo v1.48.47 y añadir los tapajuntas y las
+  manillas desde `openings.carpentry_parts`. La interior no se copia del v9.1
+  incorrecto. Probar las dos manos, lados y giros, incluida la identidad del dibujo base.
+
+- `muebles_frentes.py` define los paneles y tiradores frontales en medidas reales.
+  Planta, modelo y vistas comparten sus perfiles. `detalle_escala` registra la
+  transformación CAD del detalle; editar medidas no equivale a estirar herrajes.
+- La cota del INSERT es el suelo de su `level_id`; `base` es la base del cuerpo
+  y `level_offset` su montaje. La reconciliación y los comandos de regeneración
+  restauran el suelo sin romper el marco anterior que necesita el Deshacer nativo.
+  NIVELASIGNAR y el cambio de elevación conservan el montaje. No añadir capas
+  ni estados de planta paralelos a `levels` y `level_layers`.
+
+- Las miniaturas axonométricas rellenan las caras, pero sus aristas visibles
+  se calculan con `geom.vistas`: ordenar por profundidad media puede tapar un
+  tirador delantero con un panel más alto. Los modelos en L se comprueban
+  contra la huella cóncava, no solo contra su rectángulo envolvente.

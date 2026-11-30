@@ -662,16 +662,22 @@ Con niveles o forjados, el intercambio usa `.arqbim` v3 y necesita la extensión
 | `ALZADOARQ` | Alzado desde el modelo, sin cortar; Actualizar | No |
 | `ARQDIAG` / `AYUDAARQ` | Diagnóstico y ayuda | No |
 
-**Biblioteca de amueblado 2D — propuesta R46.** `BLOQUE` ofrece 27 tipos genéricos
-de dormitorio, salón-comedor, cocina, baño y otros usos, con dimensiones, cota y
-giro editables. La ficha y la vista previa usan la misma definición; el punto
-base es la esquina inferior izquierda de la huella local. `-BLOQUE` permite lo
-mismo por texto, sin cuadros: `Tipo`, `Ancho`, `Fondo`, `Giro`, `Cota` y punto.
-Cada pieza es un bloque CAD nativo sobre ARQ-MOBILIARIO; se mueve, gira, escala y
-copia con IngeCAD, conservando sus datos. Un Deshacer retira la inserción completa.
-La mesa incluye sus sillas en las medidas; el armario es exento. Para empotrados
-use ARMARIOBIM. Esta fase no añade 3D, IFC ni colocación automática. Detalle de
-las piezas y uso en [AMUEBLADO_2D_R46.md](AMUEBLADO_2D_R46.md).
+**Biblioteca de amueblado 2D — propuesta R49 sobre v1.48.47.** `BLOQUE` ofrece
+91 piezas genéricas en nueve familias, con galería de miniaturas, búsqueda,
+medidas, alto, planta y cuatro esquinas de inserción en el suelo
+(posterior izquierda por defecto). El aspa roja marca la inserción en la imagen,
+sin dibujarla en el documento. El montaje del cuerpo se mide sobre el suelo.
+Los muebles de cocina incluyen puertas y tiradores frontales físicos.
+Se rehacen también las 27 piezas previas.
+`-BLOQUE` comparte catálogo y validación por texto, sin cuadros de diálogo.
+Cada pieza sigue siendo un bloque CAD nativo en ARQ-MOBILIARIO, editable con
+las órdenes de IngeCAD y con identidad propia. `Recinto` permite amueblar por
+uso sin ocupar límites, otras piezas ni reservas conservadoras de puertas,
+en un Deshacer, informando de las que no caben. Los muebles físicos generan
+sólidos para alzados, secciones y contrato desde
+la misma definición. En IngeTrazo usan proxy explícito con su clase declarada
+conservada; IFC sigue experimental. Las ayudas solo 2D no se extruyen.
+Consulte [el manual R49](r49/MANUAL_R49.md).
 
 **Órdenes heredadas.** El submenú «Herramientas antiguas (sin datos BIM)» reúne utilidades de versiones antiguas que dibujan geometría sin datos BIM y no se exportan al modelo: PUERTA, VENTANA, ARMARIO, CAMARA, ESCALERA, SUPERFICIE, TRAMA, VERTPOLY, LISTATEXTOS, SELATRIB, ELEMENTOS, HIPERVINCULO, CURVAS3D. Para el modelo BIM use las órdenes de la tabla.
 

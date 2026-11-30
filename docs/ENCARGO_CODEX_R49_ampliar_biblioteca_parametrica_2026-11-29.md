@@ -122,3 +122,48 @@ si no, proxy). No fuerces una clase IFC constructiva donde no la hay.
 Cocina (módulos + electrodomésticos) → Baño (mueble lavabo, doble lavabo, accesibilidad) →
 Electrodomésticos/lavandería → Salón/Dormitorio (aparador, librería, cómoda, litera, cuna) →
 Instalaciones (radiador, termo, split) → Exterior/vehículos/vegetación/accesibilidad (solo 2D).
+
+
+## Adenda del propietario — 29-11-2026
+
+Esta adenda prevalece sobre la base y las cantidades mínimas del texto anterior.
+
+- Base de referencia: **v1.48.47-dev**, no v1.48.46-dev.
+- La puerta correcta es la **fusión de la puerta de v1.48.47-dev**, conservando
+  su hoja, cerco, medidas, mano y sentido, más los tapajuntas por ambas caras y
+  la manilla del **Croquis2D v9 recibido**. No adoptar la puerta de v9.1 como
+  sustituta: su manilla interior está mal dibujada y debe corregirse.
+- Reutilizar las piezas y parámetros de Arquitectura para sus proyecciones;
+  no introducir un segundo motor de carpintería ni el escalado global de un bloque.
+- Inspiración de diseño: mobiliario minimalista de buen gusto, proporciones claras,
+  pocos trazos; consulta de revistas y catálogos como referencia, sin copiar recursos.
+- Presentación: galería de miniaturas por familias, propiedades y elección del punto
+  de inserción, tomando como referencia la captura y manuales suministrados.
+  Aspa roja en la imagen de elección y previsualización, nunca en el documento.
+- La lista de Claude es un **mínimo**: se puede ampliar el número de elementos.
+- **Rehacer también las piezas existentes** con los nuevos parámetros y el lenguaje
+  gráfico común. Conservar los identificadores de tipo; no duplicarlas por cambiar
+  de diseño. Las ediciones del usuario conservan identidad y Deshacer/Rehacer.
+- La entrega es una propuesta revisable por Claude. No autoriza PR, incidencias,
+  publicaciones públicas ni comunicaciones externas.
+
+
+### Precisiones posteriores del propietario, 29-11
+
+1. **Manillas:** en la lámina revisada, la interior —la que está junto al arco—
+   es correcta. Conservarla. La exterior debe ser su reflejo exacto respecto del
+   eje de la hoja; dos L paralelas no son correctas. Probar reflexión punto por
+   punto, no solo igualdad de longitudes, y regenerar todas las láminas.
+2. **Objetos, no solo símbolos:** el plugin genera plantas, alzados y secciones.
+   Los muebles físicos deben ser objetos paramétricos 3D de los que deriven las
+   vistas. No basta un símbolo con alto/clase guardados para una fase futura.
+   Las ayudas puramente gráficas mantienen la excepción solo 2D. Esta precisión
+   amplía los apartados 0 y 4 del encargo inicial.
+
+3. **Suelo y esquinas:** todos los puntos de inserción se sitúan sobre el suelo
+   de la planta, en una esquina de la huella, preferentemente posterior. Se
+   descartan los anclajes centrales; el montaje en pared no levanta el punto base.
+4. **Plantas:** las piezas deben poder asociarse a una planta concreta del edificio,
+   conservando sus identificadores, capas de nivel y Deshacer/Rehacer.
+5. **Diseño:** revisar el diseño de cada elemento. Los muebles de cocina llevan
+   puertas y tiradores en su frontal, como geometría propia compartida por las vistas.

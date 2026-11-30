@@ -146,7 +146,7 @@ for indice, tipo in enumerate(catalogo.tipos()):
     ventana.document.doc.modelspace().add_text(
         f"{indice + 1}. {datos['name']}",
         dxfattribs={
-            "insert": (x, y - 0.35),
+            "insert": (x, y + 0.35),
             "height": 0.28,
             "width": 0.8,
             "layer": "0",
