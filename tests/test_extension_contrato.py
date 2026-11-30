@@ -116,6 +116,5 @@ def test_falta_modulo_de_sincronizacion_da_mensaje_claro(tmp_path):
         def document_data(self, default=None): raise AssertionError("no debe leer el documento")
 
     app = App()
-    mod.setup(app)
     with pytest.raises(RuntimeError, match="Falta _arqbim_sync.py"):
-        next(iter(app.openers.values()))(str(tmp_path / "x.arqbim"))
+        mod.setup(app)

@@ -874,7 +874,23 @@ def __import_edit():
     module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module);return module
 
 
+def _auxiliar_revision(nombre):
+    """Carga solo un compañero de esta extensión, sin depender de su nombre de instalación."""
+    import importlib.util
+
+    ruta = Path(__file__).with_name(nombre + ".py")
+    spec = importlib.util.spec_from_file_location("_arquitectura" + nombre, ruta)
+    modulo = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(modulo)
+    return modulo
+
+
 def setup(app):
+    requeridos = ("_arqbim_sync.py", "_arq_edit.py", "_arq_metrado.py", "_arq_revision.py",
+                  "arq_shared/perfiles.py")
+    for nombre in requeridos:
+        if not (Path(__file__).parent / nombre).is_file():
+            raise RuntimeError("Falta " + nombre + ". Copie todo ingetrazo_ext y reinicie IngeTrazo.")
     app.key = DATA_KEY              # our data under our own key, whatever file loaded us
 
     def open_arqbim(path):
@@ -937,6 +953,12 @@ def setup(app):
         __import_edit().setup(app,SimpleNamespace(build_scene=build_scene))
     app.add_file_opener(SUFFIX, open_arqbim)
     app.add_menu_action("Importar arquitectura IngeCAD (.arqbim)…", ask_and_open)
+    import importlib
+
+    paquete = __import_edit().shared().__package__
+    perfiles = importlib.import_module(paquete + ".perfiles")
+    if perfiles.incluye(perfiles.perfil_activo(), perfiles.BIM):
+        _auxiliar_revision("_arq_revision").setup(app, _auxiliar_revision("_arq_metrado"))
 
 
 if __name__ == "__main__":
