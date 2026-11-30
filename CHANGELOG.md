@@ -2,6 +2,24 @@
 
 Fecha: 5-11-2026. Base: v1.5.1. Distribución de ensayo: no sustituye la versión de trabajo.
 
+## 1.48.52-dev — 2026-11-30
+
+**Siete piezas 3D detalladas (R51 de Codex, revisado e integrado por Claude), perfil `planos`/`bim`.** Segunda pasada de detalle (encargo R51) sobre las piezas que la verificación de R49 señaló como caja simple de 6 caras. Nuevo módulo `muebles_detalle3d.py`; se detallan desde la misma definición (planta/alzado/sección):
+
+- **`ducha`** — plato con pendientes reales hacia un sumidero y rejilla.
+- **`panel_ducha`** — columna con rociador superior y mando/grifería salientes.
+- **`mampara`** — marco perimetral y espesor físico del vidrio (ya no es una lámina).
+- **`split`** — unidad interior con chaflanes y lamas de impulsión inferiores.
+- **`cuadro_electrico`** — puerta rehundida con tirador y herrajes.
+- **`contadores`** — puerta y rejilla de ventilación en relieve.
+- **`electrodomestico`** — puerta y tirador discretos; se mantiene genérico (sin parecerse a un modelo concreto).
+
+Se conservan las 91 definiciones, sus clases IFC y sus anclajes; las otras 70 piezas físicas y las 14 ayudas 2D quedan idénticas. Símbolos de 12–52 vértices, sin curvas añadidas. **Verificación independiente de Claude:** render isométrico propio de las 7 piezas → pasan de 6 a 22–83 caras, sólidos estancos, anclaje correcto (esquina posterior-izquierda al suelo).
+
+**Reserva previa documentada, no corregida en R51:** SIMETRÍA sobre una pieza con portador INSERT seguida de Deshacer puede restaurar el INSERT y sus metadatos (posición correcta) pero **conservar el marco XDATA reflejado al exportar** (p. ej. (2,3)→exporta (2,−3)). Afecta a cualquier pieza con portador INSERT, no solo a las 7; se reproduce también en v1.48.51 original. El 2D queda bien, la exportación no → es un fallo de integridad BIM. Reproductor: `scripts/diagnosticar_simetria_r51.py`. Corrección global pendiente de entrega propia (hallazgo registrado como prioridad alta). No se modifica `frame.py` ni IngeCAD aquí.
+
+Verificación de Claude: SHA256 confirmado; identidad `Urkoh00`; sin `round` para identidad; `import ezdxf` solo en un test (no en núcleo); «SketchUp» solo en procedencia negativa. 9 parches aplicados limpios sobre R48B/R50/R49. Batería **3412 correctas, 5 omitidas, 0 fallos** contra IngeTrazo **0.6.4.2 real**.
+
 ## 1.48.51-dev — 2026-11-30
 
 **Capas de muro: eje recto necesario y propuesta upstream (R48B de Codex, revisado e integrado por Claude), perfil `bim`/`termico`.** Se integra sobre v1.48.50 (R49+R50). Dos partes:

@@ -1,12 +1,12 @@
-# Manual de Arquitectura para IngeCAD — versión 1.48.51-dev
+# Manual de Arquitectura para IngeCAD — versión 1.48.52-dev
 
-Versión 1.48.51-dev · 30-11-2026
+Versión 1.48.52-dev · 30-11-2026
 
 > Copia del manual publicado como documento en claude.ai; se regenera con cada versión.
 
 ## Qué es
 
-Arquitectura es un plugin de IngeCAD para dibujar plantas en 2D en las que cada muro, pilar, puerta, ventana y recinto es desde el principio un objeto BIM, que se lleva a IngeTrazo y se exporta a IFC sin redibujar nada. Este manual corresponde a la versión **1.48.51-dev** y se actualiza con cada versión.
+Arquitectura es un plugin de IngeCAD para dibujar plantas en 2D en las que cada muro, pilar, puerta, ventana y recinto es desde el principio un objeto BIM, que se lleva a IngeTrazo y se exporta a IFC sin redibujar nada. Este manual corresponde a la versión **1.48.52-dev** y se actualiza con cada versión.
 
 ## Perfiles de trabajo
 
@@ -39,7 +39,7 @@ El plugin se instala copiando una carpeta en IngeCAD, y la extensión copiando t
 
 **En IngeCAD**
 
-1. Descomprima el ZIP de la versión, por ejemplo `Arquitectura_IngeCAD_v1.48.51-dev.zip`.
+1. Descomprima el ZIP de la versión, por ejemplo `Arquitectura_IngeCAD_v1.48.52-dev.zip`.
 2. Copie la carpeta `arquitectura` en la carpeta de plugins de IngeCAD.
 3. Reinicie IngeCAD. Aparece el menú *Arquitectura* y su barra de herramientas.
 4. Escriba `ARQDIAG` en la línea de órdenes para comprobar que la versión cargada es la que acaba de copiar.
@@ -691,7 +691,7 @@ Consulte [el manual R50](r50/MANUAL_R50.md).
 
 ## Limitaciones conocidas
 
-Estas son las limitaciones conocidas de la versión 1.48.51-dev; cada versión actualiza esta lista.
+Estas son las limitaciones conocidas de la versión 1.48.52-dev; cada versión actualiza esta lista.
 
 - **Plataforma:** las pruebas automáticas se ejecutan en Linux con la última versión oficial de IngeCAD y de IngeTrazo, pero sin pantalla. Solo se prueba con la última versión de cada programa, porque ambos publican casi cada semana.
 - **Muros curvos:** cada muro llega como mucho a 350° (un muro redondo son dos o más). La elección automática de cara de MURO y ESTIRAMURO hasta una cara curva solo conocen muros rectos: con un muro curvo, elija la cara a mano. DIVIDEMURO divide el arco entre los dos puntos designados; para dividir un arco entero, designe sus dos extremos.
@@ -705,6 +705,7 @@ Estas son las limitaciones conocidas de la versión 1.48.51-dev; cada versión a
 
 | Fecha | Versión | Novedades |
 | --- | --- | --- |
+| 1.48.52-dev | 30-11-2026 | **Siete piezas 3D detalladas (R51 de Codex, revisado e integrado por Claude), perfil `planos`/`bim`:** segunda pasada de detalle sobre las piezas que quedaban como caja simple. `ducha` (plato con pendientes reales a sumidero y rejilla), `panel_ducha` (columna con rociador y mando salientes), `mampara` (marco perimetral y espesor físico del vidrio), `split` (unidad interior con chaflanes y lamas de impulsión), `cuadro_electrico` (puerta rehundida con herrajes), `contadores` (puerta y rejilla de ventilación en relieve) y `electrodomestico` (puerta y tirador discretos, genérico). Las 91 definiciones, sus clases y anclajes se conservan; las otras 70 piezas y las 14 ayudas 2D quedan idénticas. Símbolos de 12–52 vértices, sin curvas añadidas. Nuevo `muebles_detalle3d.py`. **Verificación propia de Claude:** render isométrico independiente → las 7 pasan de 6 a 22–83 caras, estancas, con el anclaje correcto. **Reserva documentada (no corregida):** SIMETRÍA + Deshacer puede dejar reflejado el marco de exportación en piezas con portador INSERT (reproductor `scripts/diagnosticar_simetria_r51.py`; corrección global pendiente, candidata a entrega propia). Batería **3412 correctas, 5 omitidas, 0 fallos** contra IngeTrazo 0.6.4.2 real. |
 | 1.48.51-dev | 30-11-2026 | **Capas de muro: eje recto necesario y propuesta upstream (R48B de Codex, revisado e integrado por Claude), perfil `bim`/`termico`:** la extensión de IngeTrazo detecta la capacidad real de `object_issues` y **solo envía capas de material cuando existe un eje recto válido**; a los muros curvos **no** se les asigna un marco plano incorrecto (conservan su advertencia). El contrato de exportación no cambia. Se añade `verificar_capas_r48b.py`, que contrasta el IFC real con las caras y cantidades de la misma definición, y un ensayo opcional de cadena (`ARQ_R48B_INGETRAZO_PROPUESTA`) que carga una copia **aislada** de IngeTrazo parcheada en un subproceso, sin tocar el anfitrión publicado. La **propuesta upstream 0005** (permitir capas en muros/losas/cubiertas orientando el marco por el eje dirigido, manteniendo el rechazo en IfcSpace) se **deposita** en `docs/propuestas_upstream/ingetrazo/` como propuesta para su desarrollador: **no** se aplica al plugin ni se envía por PR. IngeTrazo 0.6.4.1/0.6.4.2 publicado sigue rechazando las capas de IfcWall. Batería **3293 correctas, 5 omitidas, 0 fallos** contra IngeTrazo 0.6.4.2 real. |
 | 1.48.50-dev | 30-11-2026 | **Adaptación a IngeTrazo 0.6.4.2 y comparación de cantidades (R50 de Codex, revisado e integrado por Claude), perfil `bim`/`termico`:** la CI y el ensayo de la cadena usan **0.6.4.2** (`VERSION_ENSAYADA`), conservando el umbral de capacidades `CADENA_ACTUAL=0.6.4.1` (no se sustituye la guarda por una aceptación indiscriminada). La extensión de IngeTrazo añade **«Comparar cantidades de Arquitectura…»**: contrasta el contrato con el metrado nativo `core.takeoff.takeoff` por **GlobalId** (no por nombre ni coordenadas), distingue coincidencia/diferencia/cantidad ausente/unidad distinta/referencia inválida/magnitud desconocida, declara las unidades sin deducirlas por sufijos, **no redondea para decidir igualdad**, permite seleccionar el objeto de una discrepancia y **guardar filas y avisos como CSV**. Es una consulta: no corrige valores ni geometría. Añade **«Exportar escena a USDZ…»** delegando en `formats.usd.save_usdz` (presentación, sin prometer semántica IFC); **rechaza la salida si detecta contenido oculto** (cubo oculto en grupo visible) antes de escribir, y conserva el archivo previo si falla. Reservas vigentes documentadas (NetArea de recubrimientos, relación recubrimiento–pilar). Las capas de IfcWall siguen protegidas (el escritor aún las rechaza). Batería **3288 correctas, 4 omitidas, 0 fallos** contra IngeTrazo 0.6.4.2 real. |
 | 1.48.49-dev | 30-11-2026 | **Biblioteca paramétrica de mobiliario ampliada (R49 de Codex, revisado e integrado por Claude):** el catálogo pasa de 27 a **91 piezas** (77 con **objeto 3D físico** —planta, alzado y sección desde una sola definición— y 14 ayudas solo 2D). Cada pieza ancla en la **esquina posterior-izquierda sobre el suelo** de su planta (`base=0`, `punto_insercion="superior_izquierda"`), reasignable a la planta. Los módulos de cocina llevan **puertas y tiradores frontales**; las miniaturas muestran los tiradores con cálculo de líneas ocultas. Las carpinterías incorporan **tapajuntas y manillas** en planta, con la puerta de referencia verificada en **12 orientaciones** (manilla interior conservada, exterior reflejada). Amueblado automático de recintos sin ocupar las puertas, en un solo Deshacer. **Verificación propia de Claude:** render isométrico independiente de las 77 piezas 3D → sólidos estancos con volumen>0 y punto de inserción correcto (esquina posterior-izquierda al suelo); se señalan ~7 piezas mínimas (cajas simples) candidatas a una segunda pasada de detalle. Perfil `planos`/`bim`. Batería 3255 correctas + 1 solo-entorno (cadena R48 exige IngeTrazo 0.6.4.1+), 4 omitidas; contra 0.6.4.1 real: 3256 correctas, 0 fallos. |
