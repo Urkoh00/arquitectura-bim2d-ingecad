@@ -21,4 +21,3 @@ def test_tapajuntas_y_volumen_proceden_de_las_piezas(caras, esperadas):
     assert volumen == pytest.approx(por_cara * esperadas / 3)
     simbolo = aberturas.plan_symbol(muro, registro)
     assert sum(1 for g in simbolo if g[0] == 'poly' and not g[2] and len(g[1]) == 3) == 2
-

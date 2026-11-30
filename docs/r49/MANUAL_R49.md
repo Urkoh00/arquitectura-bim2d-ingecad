@@ -156,7 +156,9 @@ El perfil solo decide qué funciones se ofrecen. En IngeTrazo 0.6.4.1 las clases
 específicas de mobiliario todavía no están en la lista del escritor: se emplea
 **IfcBuildingElementProxy** con el tipo y clase original preservados en los datos.
 No se falsean clases MEP ni se anuncia IFC de mobiliario nativo completo. La
-exportación IFC continúa siendo experimental. Véase `NOTA_IFC_R49.md`.
+exportación IFC continúa siendo experimental. La edición paramétrica de estos
+muebles se hace en IngeCAD: esta entrega no añade un editor de mobiliario a la
+extensión de IngeTrazo. Véase `NOTA_IFC_R49.md`.
 
 Las miniaturas son proyecciones de los sólidos. La planta añade trazos convencionales
 ligeros a sus perfiles. Las cotas y transformaciones se comparten: una segunda
