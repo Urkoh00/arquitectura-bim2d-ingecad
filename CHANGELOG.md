@@ -2,6 +2,12 @@
 
 Fecha: 5-11-2026. Base: v1.5.1. Distribución de ensayo: no sustituye la versión de trabajo.
 
+## 1.48.48-dev — 2026-11-30
+
+**M2 · Rastreo al cerrar muro (Claude), perfil `planos`.** Al dibujar o cerrar un muro, el punto se **engancha al extremo del eje** del muro más próximo —o al inicio de la cadena en curso— dentro de una tolerancia de unos píxeles (nuevos `_snap_axis_endpoint`/`_snap_tol` en `wall_tools`), en lugar de caer sobre la esquina de cara (el eje del muro es la entidad real; las caras son representación). No se aplica cuando mandan los valores tecleados (longitud/ángulo). +5 pruebas; batería verde (3049 correctas; el único rojo es el caso de cadena real que exige IngeTrazo 0.6.4.1, inaplicable en un entorno con 0.6.3.2).
+
+Esta versión **consolida las cinco mejoras 2D (M1–M5)** en un único paquete: **M1** Norte en grados (ya en grados, etiqueta «Norte (grados, horario desde +Y)»), **M2** rastreo al cerrar muro (este cambio), **M3** `EDITARCOTA` (editar una cota de la rejilla eligiendo el lado), **M4** `BORRARREJILLA` (borrar la rejilla por su capa en un solo Deshacer) y **M5** cubierta (designación que prefiere la polilínea/los muros exteriores y diálogo con pendiente única por defecto). M3/M4/M5 y M1 ya estaban desde v1.48.45; aquí se verifican y se entregan juntas.
+
 ## 1.48.47-dev — 2026-11-29
 
 Integración de **R48 parcial 01 de Codex** (cadena de exportación contra IngeTrazo 0.6.4.1), revisada por Claude. Seis parches `git am` sobre v1.48.46-dev, identidad `Urkoh00`. Batería **3045 correctas, 4 omitidas, 0 fallos contra IngeTrazo 0.6.4.1 real** (en un entorno con IngeTrazo anterior, el único caso de cadena real 0.6.4.1 no aplica). +37 pruebas. Perfil `termico`.

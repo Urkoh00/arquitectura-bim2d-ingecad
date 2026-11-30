@@ -690,12 +690,52 @@ class MuroCarasTool(WallTypeChoice, _MuroV10):
         except Exception:  # noqa: BLE001
             return []
 
+    def _snap_tol(self):
+        """Tolerancia de enganche (M2), unos píxeles en unidades de mundo."""
+        try:
+            from . import temp_dims as TD
+            wpp = TD.world_per_px(self.ctx)
+            if wpp and math.isfinite(wpp) and wpp > 0:
+                return max(0.02, 10.0 * wpp)
+        except Exception:  # noqa: BLE001
+            pass
+        return 0.05
+
+    def _snap_axis_endpoint(self, p):
+        """M2 — engancha el punto al EXTREMO DEL EJE del muro más próximo (o al
+        inicio de la cadena en curso), para cerrar un muro sobre el extremo real
+        del eje y no sobre la esquina de cara. Devuelve el punto sin cambios si
+        no hay ningún extremo dentro de la tolerancia."""
+        if p is None:
+            return p
+        px, py = float(p[0]), float(p[1])
+        mejor, mejor_d = None, self._snap_tol()
+        candidatos = []
+        try:
+            for w in self._existing_walls():
+                candidatos.append((float(w.a[0]), float(w.a[1])))
+                candidatos.append((float(w.b[0]), float(w.b[1])))
+        except Exception:  # noqa: BLE001
+            candidatos = []
+        if getattr(self, "startpoint", None) is not None:
+            candidatos.append((float(self.startpoint[0]), float(self.startpoint[1])))
+        for cx, cy in candidatos:
+            d = math.hypot(cx - px, cy - py)
+            if d < mejor_d:
+                mejor, mejor_d = (cx, cy), d
+        return mejor if mejor is not None else p
+
     def on_point(self, p):
         self._walls_cache = None
+        engancha_tab = False
         if getattr(self, "tab_locks", None) and self.tab_ready():
             end = self._tab_point(p)          # a click with fixed values: they rule
             if end is not None:
                 p = end
+                engancha_tab = True
+        if not engancha_tab:
+            # M2: rastreo al extremo del eje de muro (no si manda el tabulador).
+            p = self._snap_axis_endpoint(p)
         if hasattr(self, "tab_locks"):
             self._tab_reset()                 # each segment starts afresh
         if self.startpoint is None and not self.capturing and not self.pending:
