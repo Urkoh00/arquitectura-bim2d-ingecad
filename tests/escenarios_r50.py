@@ -12,7 +12,7 @@ def ejecutar(ruta, modo):
     sys.path[:0] = [os.environ["INGETRAZO_SRC"], str(raiz / "ingetrazo_ext")]
     import arquitectura_bim as extension
     import _arq_metrado as revision
-    from core.group import copy_group
+    from core.group import Group, copy_group
     from core.history import (
         History,
         InsertGroupCommand,
@@ -125,10 +125,84 @@ def ejecutar(ruta, modo):
         assert nuevo["objetos_nativos"] == informe["objetos_nativos"] + 1
         assert not any(f["nombre"] == "Otro modelo" for f in nuevo["filas"])
         print(json.dumps({"modelo_ajeno_excluido": True}))
+    elif modo.startswith("usd"):
+        import zipfile
+        import _arq_presentacion as salida
+        from formats import usd
+        from core.mesh import Mesh
+
+        destino = ruta.with_suffix(".usdz")
+        if modo == "usd":
+            capa, _imagenes = usd.build_layer(escena, "textures")
+            salida.exportar_usdz(escena, destino)
+            with zipfile.ZipFile(destino) as archivo:
+                assert archivo.testzip() is None
+                assert archivo.read(archivo.namelist()[0]).decode() == capa
+            assert "metersPerUnit = 1" in capa and 'upAxis = "Z"' in capa
+            assert json.dumps(escena.plugin_data, sort_keys=True) == original
+            assert [g.ifc for g in escena.groups] == etiquetas
+            print(
+                json.dumps(
+                    {
+                        "usd_nativo": True,
+                        "geometria_identica": True,
+                        "modelo_intacto": True,
+                    }
+                )
+            )
+        elif modo == "usd_fallo":
+            destino.write_bytes(b"Archivo anterior")
+            escribir = usd.save_usdz
+
+            def fallar(_escena, temporal):
+                Path(temporal).write_bytes(b"Archivo incompleto")
+                raise OSError("Fallo de escritura simulado")
+
+            usd.save_usdz = fallar
+            try:
+                salida.exportar_usdz(escena, destino)
+            except OSError:
+                pass
+            else:
+                raise AssertionError("Debía detectar el fallo de escritura")
+            finally:
+                usd.save_usdz = escribir
+            assert destino.read_bytes() == b"Archivo anterior"
+            print(json.dumps({"archivo_anterior_conservado": True}))
+        else:
+            escena.groups.remove(muro)
+            raiz = Group(Mesh(), name="Contenedor de ensayo")
+            raiz.children = [muro]
+            muro.name = "Oculto_para_ensayo"
+            muro.hidden = True
+            escena.groups.append(raiz)
+            nativo = ruta.with_name("escritor_nativo.usdz")
+            usd.save_usdz(escena, nativo)
+            with zipfile.ZipFile(nativo) as archivo:
+                texto = archivo.read(archivo.namelist()[0]).decode()
+                assert "Oculto_para_ensayo" in texto
+            try:
+                salida.exportar_usdz(escena, destino)
+            except ValueError as error:
+                assert "ocultos" in str(error)
+            else:
+                raise AssertionError(
+                    "La extensión no debe exportar los elementos ocultos inadvertidamente"
+                )
+            assert not destino.exists()
+            print(
+                json.dumps(
+                    {
+                        "limite_nativo_reproducido": True,
+                        "exportacion_ambigua_impedida": True,
+                    }
+                )
+            )
     elif modo == "ficha":
         from types import SimpleNamespace
         from PySide6.QtWidgets import QApplication
         import _arq_revision as interfaz
+        import _arq_presentacion as presentacion
 
         app_qt = QApplication.instance() or QApplication([])
 
@@ -140,7 +214,7 @@ def ejecutar(ruta, modo):
                 pass
 
         app = SimpleNamespace(window=None, scene=escena, viewport=Vista())
-        dialogo = interfaz.formulario(app, revision)
+        dialogo = interfaz.formulario(app, revision, presentacion)
         controles = dialogo._arq
         assert controles["tabla"].rowCount() > 0
         filas_diferentes = controles["tabla"].rowCount()

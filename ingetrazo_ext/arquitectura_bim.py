@@ -886,7 +886,7 @@ def _auxiliar_revision(nombre):
 
 
 def setup(app):
-    requeridos = ("_arqbim_sync.py", "_arq_edit.py", "_arq_metrado.py", "_arq_revision.py",
+    requeridos = ("_arqbim_sync.py", "_arq_edit.py", "_arq_metrado.py", "_arq_revision.py", "_arq_presentacion.py",
                   "arq_shared/perfiles.py")
     for nombre in requeridos:
         if not (Path(__file__).parent / nombre).is_file():
@@ -958,7 +958,9 @@ def setup(app):
     paquete = __import_edit().shared().__package__
     perfiles = importlib.import_module(paquete + ".perfiles")
     if perfiles.incluye(perfiles.perfil_activo(), perfiles.BIM):
-        _auxiliar_revision("_arq_revision").setup(app, _auxiliar_revision("_arq_metrado"))
+        _auxiliar_revision("_arq_revision").setup(
+            app, _auxiliar_revision("_arq_metrado"), _auxiliar_revision("_arq_presentacion")
+        )
 
 
 if __name__ == "__main__":

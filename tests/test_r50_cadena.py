@@ -15,7 +15,19 @@ from tests.test_r29_e_pilar_geometria import insertar
 
 
 @pytest.mark.parametrize(
-    "modo", ("cantidades", "copias", "ausente", "pendiente", "escala", "ajeno", "ficha")
+    "modo",
+    (
+        "cantidades",
+        "copias",
+        "ausente",
+        "pendiente",
+        "escala",
+        "ajeno",
+        "ficha",
+        "usd",
+        "usd_fallo",
+        "usd_oculto",
+    ),
 )
 def test_comparacion_con_ingetrazo_publicado(plugin, tmp_path, modo):  # noqa: F811
     sesion = Session(plugin)

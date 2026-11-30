@@ -14,7 +14,7 @@ ESTADOS = {
 }
 
 
-def formulario(app, api):
+def formulario(app, api, presentacion):
     from PySide6.QtCore import Qt
     from PySide6.QtWidgets import (
         QAbstractItemView,
@@ -74,7 +74,11 @@ def formulario(app, api):
     actualizar = QPushButton("Actualizar")
     seleccionar = QPushButton("Seleccionar en el modelo")
     guardar = QPushButton("Guardar comparación CSV…")
-    for boton in (actualizar, seleccionar, guardar):
+    usd = QPushButton("Exportar escena a USDZ…")
+    usd.setToolTip(
+        "Presentación con el escritor nativo; no sustituye al contrato ni al IFC."
+    )
+    for boton in (actualizar, seleccionar, guardar, usd):
         acciones.addWidget(boton)
     principal.addLayout(acciones)
     cerrar = QDialogButtonBox(QDialogButtonBox.Close)
@@ -172,6 +176,17 @@ def formulario(app, api):
         except (OSError, ValueError) as error:
             QMessageBox.warning(dialogo, "Guardar comparación", str(error))
 
+    def exportar_usd():
+        ruta, _tipo = QFileDialog.getSaveFileName(
+            dialogo, "Exportar escena a USDZ", "arquitectura.usdz", "USDZ (*.usdz)"
+        )
+        if not ruta:
+            return
+        try:
+            presentacion.exportar_usdz(app.scene, Path(ruta).with_suffix(".usdz"))
+        except (OSError, ValueError, RuntimeError) as error:
+            QMessageBox.warning(dialogo, "Exportar USDZ", str(error))
+
     def habilitar_seleccion(fila, _columna, _antes, _columna_antes):
         item = tabla.item(fila, 0)
         seleccionar.setEnabled(item is not None and bool(item.data(Qt.UserRole)))
@@ -181,20 +196,22 @@ def formulario(app, api):
     actualizar.clicked.connect(refrescar)
     seleccionar.clicked.connect(designar)
     guardar.clicked.connect(exportar)
+    usd.clicked.connect(exportar_usd)
     dialogo._arq = {
         "tabla": tabla,
         "filtro": filtro,
         "actualizar": actualizar,
         "seleccionar": seleccionar,
         "guardar": guardar,
+        "usd": usd,
         "estado": estado,
     }
     refrescar()
     return dialogo
 
 
-def setup(app, api):
+def setup(app, api, presentacion):
     def mostrar():
-        formulario(app, api).exec()
+        formulario(app, api, presentacion).exec()
 
     app.add_menu_action("Comparar cantidades de Arquitectura…", mostrar)
