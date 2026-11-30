@@ -1,0 +1,510 @@
+From 7841f3b4bf342aa07517c8d863657ede4e8a69c1 Mon Sep 17 00:00:00 2001
+From: Urkoh00 <343099309+Urkoh00@users.noreply.github.com>
+Date: Sun, 29 Nov 2026 11:47:26 +0100
+Subject: [PATCH] Export layered walls in their directed material frame and
+ allow layered slabs and roofs
+
+---
+ core/bim.py                            |  87 ++++++++++
+ core/turkiye_delivery.py               |   6 +-
+ formats/ifc.py                         |  35 +++-
+ resources/bim/turkiye_delivery.json    |   9 +-
+ tests/test_ifc_wall_material_frames.py | 224 +++++++++++++++++++++++++
+ 5 files changed, 350 insertions(+), 11 deletions(-)
+ create mode 100644 tests/test_ifc_wall_material_frames.py
+
+diff --git a/core/bim.py b/core/bim.py
+index 668dd2b1..5d8f3c5f 100644
+--- a/core/bim.py
++++ b/core/bim.py
+@@ -324,6 +324,91 @@ def object_faces(obj: dict) -> list:
+     return faces if faces is not None else obj["world_faces"]
+ 
+ 
++def material_layer_frame(obj: dict) -> dict | None:
++    """A layered wall's orthonormal world frame and transformed layer data.
++
++    The author supplies its directed axis in the object's coordinates. Never
++    guess a reference axis from a bounding box: that loses the reference side.
++    Returned metadata is a copy; exporting must not edit the scene.
++    """
++    import copy
++    from core.turkiye_delivery import metadata
++
++    data = metadata(obj)
++    if obj['class'] != 'IfcWall' or not data.get('layer'):
++        return None
++    if data['layer']['axis'] != 'AXIS2':
++        raise ValueError('Wall material layers require AXIS2')
++    group = obj.get('group')
++    tag = group.ifc if group is not None else obj['faces'][0].attrs.get('ifc', {})
++    axis = tag.get('axis')
++    if not isinstance(axis, dict):
++        raise ValueError('Wall material layers require a directed axis')
++
++    def point(value):
++        if (not isinstance(value, (list, tuple)) or len(value) != 3
++                or any(type(v) not in (int, float) or not math.isfinite(v) for v in value)):
++            raise ValueError('Wall axis needs finite start and end points')
++        return tuple(float(v) for v in value)
++
++    def dot(a, b):
++        return math.fsum(x * y for x, y in zip(a, b))
++
++    def cross(a, b):
++        return (a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2],
++                a[0] * b[1] - a[1] * b[0])
++
++    def unit(vector):
++        length = math.sqrt(dot(vector, vector))
++        if not math.isfinite(length) or length <= 1e-12:
++            raise ValueError('Degenerate wall material reference frame')
++        return tuple(value / length for value in vector)
++
++    matrix = obj.get('transform')
++
++    def mapped(vector, position=False):
++        if matrix is None:
++            return vector
++        values = matrix.data()
++        return tuple(math.fsum(values[4 * j + i] * vector[j] for j in range(3))
++                     + (values[12 + i] if position else 0) for i in range(3))
++
++    start, end = point(axis.get('start')), point(axis.get('end'))
++    raw_x = unit(tuple(b - a for a, b in zip(start, end)))
++    raw_y = unit(cross((0, 0, 1), raw_x))
++    origin = mapped(start, position=True)
++    x = unit(mapped(raw_x))
++    y = unit(cross(mapped((0, 0, 1)), x))
++    z = unit(cross(x, y))
++    normal_scale = dot(mapped(raw_y), y)
++    if not math.isfinite(normal_scale) or abs(normal_scale) <= 1e-12:
++        raise ValueError('Degenerate material layer direction')
++    # Qt matrices are float32: a rigid rotation must not invent a tiny scale.
++    if math.isclose(abs(normal_scale), 1, rel_tol=0, abs_tol=1e-7):
++        normal_scale = math.copysign(1, normal_scale)
++    transformed = copy.deepcopy(data)
++    layer = transformed['layer']
++    layer['offset'] *= normal_scale
++    if normal_scale < 0:
++        layer['sense'] = 'NEGATIVE' if layer['sense'] == 'POSITIVE' else 'POSITIVE'
++    if 'thickness' in layer:
++        layer['thickness'] *= abs(normal_scale)
++    for item in transformed.get('layers') or []:
++        item['thickness'] *= abs(normal_scale)
++    total = (math.fsum(item['thickness'] for item in transformed['layers'])
++             if transformed.get('layers') else layer['thickness'])
++    first = layer['offset']
++    last = first + (total if layer['sense'] == 'POSITIVE' else -total)
++    vertices = [v.position.toTuple() for face in object_faces(obj) for v in face.loop]
++    coordinates = [dot(tuple(p[i] - origin[i] for i in range(3)), y) for p in vertices]
++    tolerance = 5e-4 + 4e-7 * max(abs(v) for p in vertices for v in p)
++    if (abs(min(coordinates) - min(first, last)) > tolerance
++            or abs(max(coordinates) - max(first, last)) > tolerance):
++        raise ValueError(
++            'Wall layers do not match the axis reference and thickness of the geometry')
++    return {'origin': origin, 'x': x, 'y': y, 'z': z, 'data': transformed}
++
++
+ def collect_objects(scene, memo: dict | None = None) -> list[dict]:
+     """Every tagged BIM object in the document, with live quantities:
+     ``{"key", "class", "name", "area", "volume" (or None), "faces"}``.
+@@ -365,6 +450,7 @@ def collect_objects(scene, memo: dict | None = None) -> list[dict]:
+                     faces = _moved_faces(faces, m)
+                 out.append({
+                     "key": ("group-faces", id(g), obj_id),
++                    "transform": m,
+                     "class": ftag.get("class", ""),
+                     "name": ftag.get("name", ""),
+                     "area": face_set_area(faces),
+@@ -387,6 +473,7 @@ def collect_objects(scene, memo: dict | None = None) -> list[dict]:
+         faces = _tagged_group_faces(g, base)
+         obj = {
+             "key": ("group", id(g)),
++            "transform": _compose(base, getattr(g, 'xform', None)),
+             "class": tag.get("class", ""),
+             "name": tag.get("name", ""),
+             "area": face_set_area(faces),
+diff --git a/core/turkiye_delivery.py b/core/turkiye_delivery.py
+index 06539c19..86eca2ca 100644
+--- a/core/turkiye_delivery.py
++++ b/core/turkiye_delivery.py
+@@ -145,13 +145,13 @@ def object_issues(obj, schema="IFC4X3_ADD2", required=True):
+         material = data.get("material", "")
+         if not re.fullmatch(r"[^\s_]+(?:_[^\s_]+)+", material):
+             add("IfcMaterial.Name", "Expected material_name_strength, e.g. Beton_C25")
+-    if spec.get("layer_required"):
++    if spec.get("layer_required") or spec.get("layer_allowed"):
+         if data.get("layer") and not data.get("material", "").strip():
+             add("material_layers", "Material is required for a material layer")
+-        for error in layer_issues(data, required=required):
++        for error in layer_issues(data, required=required and bool(spec.get('layer_required'))):
+             add("material_layers", error)
+     elif data.get("layer"):
+-        add("material_layers", "Material layers are only implemented for IfcCovering")
++        add("material_layers", f"Material layers are not supported for {cls}")
+     try:
+         present = {(pset, name) for pset, name, _kind, _value in property_values(cls, data)}
+     except (ValueError, TypeError, AttributeError) as exc:
+diff --git a/formats/ifc.py b/formats/ifc.py
+index 4d107f53..1bc49674 100644
+--- a/formats/ifc.py
++++ b/formats/ifc.py
+@@ -22,7 +22,7 @@ import uuid
+ from pathlib import Path
+ 
+ from core.bim import (IFC_CLASSES, class_quantities, collect_objects,
+-                      face_set_volume, object_faces)
++                      face_set_volume, material_layer_frame, object_faces)
+ from core.ifc_identity import compressed_guid, element_guids, stable_guid
+ from core.ifc_identity import _CHARS as _GUID_CHARS
+ from core.sun import north_vector_xy, scene_north_deg
+@@ -187,13 +187,18 @@ def _header(path, stamp: str, schema: str = "IFC4") -> str:
+     )
+ 
+ 
+-def _brep(w: _Writer, faces, context_id: int) -> int:
++def _brep(w: _Writer, faces, context_id: int, frame=None) -> int:
+     """Faceted geometry for a face set → IfcShapeRepresentation id. Closed
+     sets become an IfcFacetedBrep; open ones an IfcShellBasedSurfaceModel."""
+     point_ids: dict = {}
+ 
+     def pt(v) -> int:
+-        key = (round(v.x(), 6), round(v.y(), 6), round(v.z(), 6))
++        # Keep point identity exact; output precision is a separate concern.
++        key = (v.x(), v.y(), v.z())
++        if frame is not None:
++            relative = tuple(value - origin for value, origin in zip(key, frame['origin']))
++            key = tuple(math.fsum(a * b for a, b in zip(relative, frame[axis]))
++                        for axis in ('x', 'y', 'z'))
+         pid = point_ids.get(key)
+         if pid is None:
+             pid = w.add("IFCCARTESIANPOINT",
+@@ -228,6 +233,19 @@ def _brep(w: _Writer, faces, context_id: int) -> int:
+                  rep_type, f"(#{item})")
+ 
+ 
++def _material_placement(w, parent, frame):
++    """Place local BRep and material usage in the same right-handed wall frame."""
++    origin = w.add('IFCCARTESIANPOINT',
++                   '(' + ','.join(format(v, '.15E') for v in frame['origin']) + ')')
++    directions = []
++    for axis in ('z', 'x'):
++        directions.append(w.add('IFCDIRECTION',
++                                '(' + ','.join(format(v, '.15E') for v in frame[axis]) + ')'))
++    relative = w.add('IFCAXIS2PLACEMENT3D', f'#{origin}',
++                     f'#{directions[0]}', f'#{directions[1]}')
++    return w.add('IFCLOCALPLACEMENT', f'#{parent}', f'#{relative}')
++
++
+ def _compound_angle(deg):
+     """IfcCompoundPlaneAngleMeasure: (degrees, minutes, seconds, millionths),
+     all with the sign of the angle."""
+@@ -380,11 +398,15 @@ def save_ifc(scene, path, project_name: str = "IngeTrazo project", *,
+             raise ValueError(str(errors))
+     if any(not isinstance(project_data.get(k, ""), str) for k in ("name", "description", "project_type")):
+         raise ValueError("Project information must contain text values")
++    layer_frames = {}
+     for obj in objects:
+         element_status(obj)        # a bad status fails before the file is written
+         issues = object_issues(obj, schema, required=False)
+         if issues:
+             raise ValueError(str(issues))
++        frame = material_layer_frame(obj)
++        if frame is not None:
++            layer_frames[id(obj)] = frame
+ 
+     def guid(*parts):
+         return stable_guid(scene.ifc_namespace, *parts)
+@@ -475,7 +497,8 @@ def save_ifc(scene, path, project_name: str = "IngeTrazo project", *,
+         faces = object_faces(obj)
+         if not faces:
+             continue
+-        rep = _brep(w, faces, body)
++        frame = layer_frames.get(id(obj))
++        rep = _brep(w, faces, body, frame=frame)
+         pds = w.add("IFCPRODUCTDEFINITIONSHAPE", "$", "$", f"(#{rep})")
+         cls = obj["class"] if obj["class"] in IFC_CLASSES \
+             else "IfcBuildingElementProxy"
+@@ -484,6 +507,8 @@ def save_ifc(scene, path, project_name: str = "IngeTrazo project", *,
+         # Slot 8 is the element's own mark (Tag; LongName on IfcSpace):
+         # left empty until the user can give one.
+         element_placement = spatial_export.placement(obj) if spatial_export else placement
++        if frame is not None:
++            element_placement = _material_placement(w, element_placement, frame)
+         attrs = [_s(element_guid), "$", _s(obj["name"] or cls), "$", "$",
+                  f"#{element_placement}", f"#{pds}", "$"]
+         if cls in ("IfcDoor", "IfcWindow"):
+@@ -505,7 +530,7 @@ def save_ifc(scene, path, project_name: str = "IngeTrazo project", *,
+                       _f(dims["Length"]) if "Length" in dims else "$",
+                       ".NOTDEFINED."]
+         attrs += ["$"] * (total - len(attrs))
+-        data = metadata(obj)
++        data = frame['data'] if frame is not None else metadata(obj)
+         if data.get("object_type"):
+             attrs[4] = _s(data["object_type"])
+         if data.get("tag") and cls != "IfcSpace":
+diff --git a/resources/bim/turkiye_delivery.json b/resources/bim/turkiye_delivery.json
+index b6503ce4..5827d8f7 100644
+--- a/resources/bim/turkiye_delivery.json
++++ b/resources/bim/turkiye_delivery.json
+@@ -399,7 +399,8 @@
+           "USERDEFINED",
+           "NOTDEFINED"
+         ]
+-      }
++      },
++      "layer_allowed": true
+     },
+     "IfcSlab": {
+       "category": "DSM",
+@@ -436,7 +437,8 @@
+           "USERDEFINED",
+           "NOTDEFINED"
+         ]
+-      }
++      },
++      "layer_allowed": true
+     },
+     "IfcSpace": {
+       "category": "MHL",
+@@ -572,7 +574,8 @@
+           "USERDEFINED",
+           "NOTDEFINED"
+         ]
+-      }
++      },
++      "layer_allowed": true
+     },
+     "IfcWindow": {
+       "category": "PNC",
+diff --git a/tests/test_ifc_wall_material_frames.py b/tests/test_ifc_wall_material_frames.py
+new file mode 100644
+index 00000000..0f220204
+--- /dev/null
++++ b/tests/test_ifc_wall_material_frames.py
+@@ -0,0 +1,224 @@
++# SPDX-License-Identifier: GPL-3.0-or-later
++"""Material layers follow the wall reference without moving its world geometry.
++
++No SketchUp SDK or OpenSKP library is used by this change or its tests.
++"""
++
++import copy
++import math
++
++import numpy as np
++import pytest
++from PySide6.QtGui import QMatrix4x4, QVector3D
++
++ifcopenshell = pytest.importorskip("ifcopenshell")
++import ifcopenshell.geom
++import ifcopenshell.util.element
++import ifcopenshell.util.placement
++import ifcopenshell.validate
++
++from core.bim import collect_objects, object_faces
++from core.group import Group
++from core.mesh import Mesh
++from core.scene import Scene
++from core.takeoff import takeoff
++from core.turkiye_delivery import object_issues
++from formats.ifc import save_ifc
++
++
++def wall(reference="axis", angle=0, origin=(0, 0, 0), sense="POSITIVE"):
++    lo, hi = {"axis": (-0.15, 0.15), "left": (0, 0.3), "right": (-0.3, 0)}[reference]
++    a = math.radians(angle)
++    x = np.array([math.cos(a), math.sin(a), 0.0])
++    y = np.array([-math.sin(a), math.cos(a), 0.0])
++    anchor = np.array(origin, dtype=float)
++    points = [anchor + x * s + y * t + (0, 0, z) for z in (0, 3) for t in (lo, hi) for s in (0, 4)]
++    mesh = Mesh()
++    for indices in [
++        (0, 2, 3, 1),
++        (4, 5, 7, 6),
++        (0, 1, 5, 4),
++        (2, 6, 7, 3),
++        (0, 4, 6, 2),
++        (1, 3, 7, 5),
++    ]:
++        mesh.add_face([QVector3D(*points[i]) for i in indices])
++    group = Group(mesh, name="Layered wall")
++    group.ifc = {
++        "class": "IfcWall",
++        "axis": {"start": anchor.tolist(), "end": (anchor + x * 4).tolist()},
++        "storey": {"name": "Upper floor", "elevation": origin[2]},
++        "delivery": {
++            "material": "Wall assembly",
++            "layer": {
++                "axis": "AXIS2",
++                "sense": sense,
++                "offset": lo if sense == "POSITIVE" else hi,
++                "thickness": 0.3,
++            },
++            "layers": [
++                {"material": "Outer leaf", "thickness": 0.1},
++                {"material": "Insulation", "thickness": 0.2},
++            ],
++        },
++    }
++    scene = Scene()
++    scene.groups.append(group)
++    return scene, group, x, y
++
++
++def read_export(scene, path, schema="IFC4"):
++    save_ifc(scene, path, schema=schema)
++    model = ifcopenshell.open(str(path))
++    log = ifcopenshell.validate.json_logger()
++    ifcopenshell.validate.validate(model, log, express_rules=True)
++    assert not log.statements
++    return model
++
++
++def world_vertices(element):
++    settings = ifcopenshell.geom.settings()
++    settings.set("use-world-coords", True)
++    shape = ifcopenshell.geom.create_shape(settings, element)
++    return np.asarray(shape.geometry.verts).reshape(-1, 3)
++
++
++@pytest.mark.parametrize("schema", ["IFC4", "IFC4X3_ADD2"])
++@pytest.mark.parametrize("reference", ["axis", "left", "right"])
++@pytest.mark.parametrize("angle,origin", [(0, (0, 0, 0)), (30, (0, 0, 0)), (30, (12, -8, 7))])
++@pytest.mark.parametrize("sense", ["POSITIVE", "NEGATIVE"])
++def test_layers_and_geometry_share_the_wall_frame(
++    tmp_path, schema, reference, angle, origin, sense
++):
++    scene, group, x, y = wall(reference, angle, origin, sense)
++    original = copy.deepcopy(group.ifc)
++    model = read_export(scene, tmp_path / "wall.ifc", schema)
++    entity = model.by_type("IfcWall")[0]
++    usage = ifcopenshell.util.element.get_material(entity)
++    assert usage.is_a("IfcMaterialLayerSetUsage")
++    assert usage.LayerSetDirection == "AXIS2" and usage.DirectionSense == sense
++    assert usage.OffsetFromReferenceLine == original["delivery"]["layer"]["offset"]
++    assert [layer.Material.Name for layer in usage.ForLayerSet.MaterialLayers] == [
++        "Outer leaf",
++        "Insulation",
++    ]
++    assert [layer.LayerThickness for layer in usage.ForLayerSet.MaterialLayers] == [0.1, 0.2]
++    placement = ifcopenshell.util.placement.get_local_placement(entity.ObjectPlacement)
++    np.testing.assert_allclose(placement[:3, 0], x, atol=1e-7)
++    np.testing.assert_allclose(placement[:3, 1], y, atol=1e-7)
++    np.testing.assert_allclose(placement[:3, 3], origin, atol=1e-7)
++    vertices = world_vertices(entity)
++    expected = np.asarray(
++        [
++            vertex.position.toTuple()
++            for face in object_faces(collect_objects(scene)[0])
++            for vertex in face.loop
++        ]
++    )
++    assert max(min(np.linalg.norm(vertices - point, axis=1)) for point in expected) < 2e-5
++    projected = (vertices - np.asarray(origin)) @ y
++    first = usage.OffsetFromReferenceLine
++    last = first + (0.3 if sense == "POSITIVE" else -0.3)
++    assert min(projected) == pytest.approx(min(first, last), abs=2e-5)
++    assert max(projected) == pytest.approx(max(first, last), abs=2e-5)
++    quantities = takeoff(scene)["elements"][0]["quantities"]
++    exported = ifcopenshell.util.element.get_psets(entity, qtos_only=True)
++    values = {name: value for fields in exported.values() for name, value in fields.items()}
++    for name, measure in quantities.items():
++        assert values[name] == pytest.approx(measure["value"], abs=1e-6)
++    assert group.ifc == original
++
++
++@pytest.mark.parametrize("kind", ["IfcSlab", "IfcRoof", "IfcCovering"])
++def test_horizontal_layered_elements_are_optional_outside_covering(tmp_path, kind):
++    scene, group, _x, _y = wall()
++    group.ifc["class"] = kind
++    data = group.ifc["delivery"]
++    data["layer"].update(axis="AXIS3", offset=0, thickness=3)
++    data["layers"] = [
++        {"material": "Lower layer", "thickness": 1},
++        {"material": "Upper layer", "thickness": 2},
++    ]
++    assert not object_issues(collect_objects(scene)[0], schema="IFC4", required=False)
++    model = read_export(scene, tmp_path / "flat.ifc")
++    assert (
++        ifcopenshell.util.element.get_material(model.by_type(kind)[0]).LayerSetDirection == "AXIS3"
++    )
++
++
++@pytest.mark.parametrize("kind", ["IfcSpace", "IfcBeam"])
++def test_layers_still_rejected_on_unrelated_classes(tmp_path, kind):
++    scene, group, _x, _y = wall()
++    group.ifc["class"] = kind
++    path = tmp_path / "existing.ifc"
++    path.write_text("previous file")
++    with pytest.raises(ValueError):
++        save_ifc(scene, path)
++    assert path.read_text() == "previous file"
++
++
++@pytest.mark.parametrize("change", ["missing", "zero", "not_finite", "wrong_thickness"])
++def test_ambiguous_wall_frame_is_rejected_before_writing(tmp_path, change):
++    scene, group, _x, _y = wall()
++    if change == "missing":
++        del group.ifc["axis"]
++    elif change == "zero":
++        group.ifc["axis"]["end"] = group.ifc["axis"]["start"]
++    elif change == "not_finite":
++        group.ifc["axis"]["end"][0] = math.nan
++    else:
++        group.ifc["delivery"]["layers"][0]["thickness"] = 0.2
++    path = tmp_path / "existing.ifc"
++    path.write_text("previous file")
++    with pytest.raises(ValueError):
++        save_ifc(scene, path)
++    assert path.read_text() == "previous file"
++
++
++@pytest.mark.parametrize("mirror", [False, True])
++@pytest.mark.parametrize("normal_scale", [1, 0.5, 2])
++def test_nested_group_transform_maps_axis_and_layers_together(tmp_path, mirror, normal_scale):
++    scene, group, _x, _y = wall("left")
++    parent = Group(name="Placement")
++    parent.children = [group]
++    parent.xform = QMatrix4x4()
++    parent.xform.translate(12, -8, 7)
++    parent.xform.rotate(30, 0, 0, 1)
++    parent.xform.scale(1, normal_scale, 1)
++    if mirror:
++        parent.xform.scale(1, -1, 1)
++    scene.groups = [parent]
++    original = copy.deepcopy(group.ifc)
++    model = read_export(scene, tmp_path / "placed.ifc")
++    entity = model.by_type("IfcWall")[0]
++    usage = ifcopenshell.util.element.get_material(entity)
++    assert usage.DirectionSense == ("NEGATIVE" if mirror else "POSITIVE")
++    assert [layer.LayerThickness for layer in usage.ForLayerSet.MaterialLayers] == pytest.approx(
++        [0.1 * normal_scale, 0.2 * normal_scale]
++    )
++    vertices = world_vertices(entity)
++    expected = np.asarray(
++        [v.position.toTuple() for f in object_faces(collect_objects(scene)[0]) for v in f.loop]
++    )
++    assert max(min(np.linalg.norm(vertices - p, axis=1)) for p in expected) < 2e-5
++    assert group.ifc == original
++
++
++def test_full_delivery_storey_offset_is_not_applied_twice(tmp_path):
++    from tests.test_delivery_workflow import full_scene
++    from tests.test_turkiye_delivery import complete_data
++
++    scene = full_scene()
++    floor = scene.ifc_project["spatial"]["storeys"][0]
++    floor["elevation"] = 7
++    _unused, group, _x, _y = wall(angle=30, origin=(12, -8, 7))
++    data = complete_data("IfcWall")
++    data.update(group.ifc["delivery"])
++    data.update(material="Assembly_C25", storey_id=floor["id"])
++    group.ifc["delivery"] = data
++    scene.groups.append(group)
++    model = read_export(scene, tmp_path / "delivery.ifc", schema="IFC4X3_ADD2")
++    entity = model.by_type("IfcWall")[0]
++    placement = ifcopenshell.util.placement.get_local_placement(entity.ObjectPlacement)
++    np.testing.assert_allclose(placement[:3, 3], (12, -8, 7), atol=1e-7)
++    assert entity.ContainedInStructure[0].RelatingStructure.Name == floor["name"]

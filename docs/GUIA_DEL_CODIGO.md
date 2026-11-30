@@ -24,6 +24,16 @@ IngeCAD al cargarse. Los auxiliares nuevos deben viajar junto a la extensión.
 Base, manual, incidencias y pruebas en [R50](r50/INFORME_R50.md). R49 es una
 propuesta independiente sobre la misma base y no se reaplica aquí.
 
+### R48B: eje necesario para las capas
+
+La extensión solo entrega capas aceptadas por object_issues y con eje recto
+válido. No se infiere un marco para una pared curva. El ensayo opcional de
+cadena usa ARQ_R48B_INGETRAZO_PROPUESTA para cargar una copia aislada en un
+subproceso; el anfitrión publicado queda intacto. verificar_capas_r48b.py
+contrasta el IFC real con las caras y cantidades de la misma definición.
+La propuesta 0005 y sus límites se explican en R48B_CAPAS_IFC_PROPUESTA.md.
+
+
 ### R48: versión y capacidades del escritor IFC
 
 `version_ingetrazo.py` es puro y se copia al paquete compartido. El editor lee

@@ -31,6 +31,16 @@ El 6-11-2026 no había commits nuevos en ninguno de los dos.
 
 ## IngeTrazo
 
+### R48B — Capas de muro y orientación del material (29-11-2026)
+
+**[A], preparada, sin enviar.** IngeTrazo 0.6.4.1, commit oficial
+`1d9ddb6e8f7318617967135ad0ed3a93cd6ac029`, rechaza capas en IfcWall.
+Propuesta `ingetrazo/0005-ifc-layered-wall-material-frames.patch`: aceptar
+capas opcionales en muros, losas y cubiertas, y orientar el marco material
+del muro por su eje dirigido. IFC4/IFC4X3 reales, 52 casos de regresión
+nuevos. La extensión conserva la detección de capacidad y exige eje recto
+válido. Detalles y límites en [R48B](R48B_CAPAS_IFC_PROPUESTA.md).
+
 | Ref. | Tipo | Asunto | Evidencia | Estado | Parche | Rodeo en el plugin |
 |---|---|---|---|---|---|---|
 | T-01 | Error | El volumen BIM pierde precisión lejos del origen (`core.bim.face_set_volume` en float32): un pilar de 0,27 m³ da +0,5 % a 300 m y −73 % a 3 km | [A] | **Enviada** [#1221](https://github.com/ingelibre/ingetrazo/issues/1221) (5-11-2026). Abierta, sin respuesta (9-11-2026); IngeTrazo 0.6.1 (8-11-2026) sigue igual | `ingetrazo/0001-…` (parte `core/bim.py`) | Cantidades exactas calculadas en el plugin. **Efecto real el 9-11-2026:** la comprobación de la extensión comparaba ese volumen en float32 y rechazaba la importación de un plano dibujado a 35 m del origen (una puerta: 0,278689 frente a 0,278775 m³). La extensión mide ahora en doble precisión respecto a un vértice del sólido |

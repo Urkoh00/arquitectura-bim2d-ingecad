@@ -8,6 +8,7 @@ carencias de ambos programas, con o sin parche, está en [`../REGISTRO_UPSTREAM.
 
 | Proyecto | Incidencia | Tema | Parche | Estado |
 |---|---|---|---|---|
+| IngeTrazo | — (pendiente) | Capas de muro con marco por eje; capas opcionales en losas y cubiertas | `ingetrazo/0005-ifc-layered-wall-material-frames.patch` | R48B, contra 0.6.4.1; probado, sin presentar |
 | IngeTrazo | [#1221](https://github.com/ingelibre/ingetrazo/issues/1221) | Volumen BIM impreciso lejos del origen (`core.bim.face_set_volume`, float32) | `ingetrazo/` (parte `core/bim.py`) | Abierta, 5-11-2026 |
 | IngeTrazo | [#1222](https://github.com/ingelibre/ingetrazo/issues/1222) | El exportador IFC usa las claves extra de `group.ifc` (guid, planta, Psets, material, tipo, cantidades, huecos) | `ingetrazo/` (parte `formats/ifc.py`) | Abierta, 5-11-2026 |
 | IngeCAD | — (pendiente) | Reactores de plugin tras comandos genéricos (COPY/MOVE/MIRROR) en el mismo paso de deshacer | `ingecad/` | Sin presentar: se esperará a la respuesta de las de IngeTrazo |
