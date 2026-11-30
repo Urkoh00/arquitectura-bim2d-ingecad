@@ -24,7 +24,9 @@ def test_cada_tipo_fisico_tiene_volumen_y_alzado_del_mismo_objeto(tipo):
     puntos = [
         p for exterior, huecos in caras for bucle in [exterior, *huecos] for p in bucle
     ]
-    assert max(p[2] for p in puntos) == pytest.approx(datos["height"])
+    # El plato enrasado de R52 ocupa material bajo el suelo de inserción.
+    altura_superior = 0 if tipo == "ducha_accesible" else datos["height"]
+    assert max(p[2] for p in puntos) == pytest.approx(altura_superior)
     vista = modulo("geom.vistas")
     elemento = {
         "id": "mueble",

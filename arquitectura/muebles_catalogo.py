@@ -174,6 +174,12 @@ CATALOGO = (
 CATALOGO += NUEVOS
 
 
+from .muebles_r52_tipos import NUEVOS as R52_NUEVOS, SUSTITUTOS, opciones as opciones_r52
+
+CATALOGO = tuple(SUSTITUTOS.get(fila[0], fila) for fila in CATALOGO) + R52_NUEVOS
+SOLO_2D = (SOLO_2D - set(SUSTITUTOS)) | {fila[0] for fila in R52_NUEVOS if fila[5] == 0}
+
+
 def tipos():
     """Identificadores estables del catálogo; nunca dependen de las dimensiones."""
     return tuple(fila[0] for fila in CATALOGO)
@@ -205,6 +211,7 @@ def definicion(tipo):
     }
     if datos["solo_2d"]:
         datos["height"] = 0.0
+    datos.update(opciones_r52(tipo))
     return datos
 
 
@@ -287,6 +294,9 @@ def validar(datos):
         salida.setdefault("modules", cantidad(salida))
     if salida["furniture_type"] == "encimera_l":
         salida.setdefault("side_modules", lateral(salida))
+    from .muebles_accesibles import validar_opciones
+
+    validar_opciones(salida)
     return salida
 
 
@@ -331,6 +341,13 @@ def geometria(datos):
         pieza["huecos"] = [[(x * sx, y * sy) for x, y in h] for h in pieza["huecos"]]
         pieza["z0"] *= sz
         pieza["z1"] *= sz
+        if "caras_locales" in pieza:
+            pieza["caras_locales"] = [
+                ([(x * sx, y * sy, z * sz) for x, y, z in exterior],
+                 [[(x * sx, y * sy, z * sz) for x, y, z in hueco] for hueco in huecos])
+                for exterior, huecos in pieza["caras_locales"]
+            ]
+            pieza["volumen_local"] *= sx * sy * sz
         if "cotas_superiores" in pieza:
             pieza["cotas_superiores"] = [z * sz for z in pieza["cotas_superiores"]]
     return modelo

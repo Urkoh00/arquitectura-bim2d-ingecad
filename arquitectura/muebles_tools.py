@@ -23,6 +23,12 @@ CAMPOS = {
     "modulos": "modules",
     "planta": "level_id",
     "montaje": "level_offset",
+    "asiento": "asiento_altura",
+    "borde": "lavabo_altura",
+    "diametro": "diametro_barra",
+    "inclinacion": "inclinacion",
+    "lado": "lado",
+    "longitud": "longitud",
 }
 
 
@@ -70,7 +76,7 @@ class BloqueTool(Tool):
             datos = self.valores
             self.prompt(
                 f"{datos['name']}: punto base [{datos['width']:g} × {datos['depth']:g} m; "
-                f"giro {datos['rotation']:g}°] o [Tipo/Ancho/Fondo/Alto/Giro/Cota/Punto/Sillas/Modulos/Planta/Montaje/Recinto/Ficha/Fin]:"
+                f"giro {datos['rotation']:g}°] o [Tipo/Ancho/Fondo/Alto/Giro/Cota/Punto/Sillas/Modulos/Planta/Montaje/Longitud/Lado/Diametro/Asiento/Borde/Inclinacion/Recinto/Ficha/Fin]:"
             )
         else:
             self.prompt(
@@ -144,7 +150,11 @@ class BloqueTool(Tool):
                     base=nivel["elevation"] + offset,
                 )
                 return
-            if clave == "punto_insercion":
+            if clave == "longitud":
+                clave = "depth" if self.valores["furniture_type"] == "barra_abatible" else "width"
+            if clave == "lado":
+                valor = texto.strip().casefold()
+            elif clave == "punto_insercion":
                 valor = (
                     texto.strip()
                     .casefold()
@@ -155,8 +165,8 @@ class BloqueTool(Tool):
             else:
                 valor = numero(
                     texto,
-                    unidades=clave not in ("rotation", "chairs", "modules"),
-                    angular=clave == "rotation",
+                    unidades=clave not in ("rotation", "inclinacion", "chairs", "modules"),
+                    angular=clave in ("rotation", "inclinacion"),
                 )
                 if clave in ("chairs", "modules"):
                     if not valor.is_integer():

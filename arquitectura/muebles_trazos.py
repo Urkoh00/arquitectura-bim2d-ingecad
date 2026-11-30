@@ -305,9 +305,11 @@ def accesorios(t, tipo):
 
 
 def geometria(datos):
-    from . import muebles_detalle3d
+    from . import muebles_detalle3d, muebles_accesibles
 
     tipo = datos["furniture_type"]
+    if tipo in muebles_accesibles.TIPOS:
+        return muebles_accesibles.geometria(datos)
     if tipo in muebles_detalle3d.TIPOS:
         return muebles_detalle3d.geometria(datos)
     trazador = Trazador()

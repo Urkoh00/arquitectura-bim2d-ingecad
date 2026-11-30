@@ -103,6 +103,6 @@ def test_dxf_conserva_los_parametros_nuevos_de_todo_el_catalogo(tmp_path):
     sesion.document.doc.saveas(destino)
     dibujo = ezdxf.readfile(destino)
     leidos = [modulo("architectural").metadata(e) for e in dibujo.modelspace()]
-    assert len(leidos) == 91
+    assert len(leidos) == len(catalogo.tipos())
     assert {d["id"]: d for d in leidos} == esperados
     assert not dibujo.audit().has_errors

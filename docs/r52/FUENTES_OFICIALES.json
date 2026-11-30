@@ -1,0 +1,44 @@
+[
+  {
+    "fichero": "Decreto135_2018_consolidado_20250219.pdf",
+    "url": "https://doe.juntaex.es/pdfs/doe/2018/1550o/18040155C.pdf",
+    "sha256": "466450be12c5484fa2690831ce24a19999550175794b6127ea506539b4bab444",
+    "bytes": 582736,
+    "fecha_consulta": "2026-11-30"
+  },
+  {
+    "fichero": "DBSUA_oficial.pdf",
+    "url": "https://www.codigotecnico.org/pdf/Documentos/SUA/DBSUA.pdf",
+    "sha256": "3cfb5bbb135e8f02faebd8b844e03e8947994c18d4c9e675a7d2aa37d1cd5958",
+    "bytes": 1033886,
+    "fecha_consulta": "2026-11-30"
+  },
+  {
+    "fichero": "DA_SUA_2_existentes.pdf",
+    "url": "https://www.codigotecnico.org/pdf/Documentos/SUA/DA_SUA_2_Adecuacion.pdf",
+    "sha256": "b8a5930a99a339a54747a29a366e302b896d0ef3fdff98ad32d77b5d020ded42",
+    "bytes": 98030,
+    "fecha_consulta": "2026-11-30"
+  },
+  {
+    "fichero": "Orden_TMA851_2021_consolidado.pdf",
+    "url": "https://www.boe.es/buscar/pdf/2021/BOE-A-2021-13488-consolidado.pdf",
+    "sha256": "6c3b1865d0b18bd128c261a81af2e428b4cf91c2e9cf9a231cb464f4e46fd815",
+    "bytes": 321703,
+    "fecha_consulta": "2026-11-30"
+  },
+  {
+    "fichero": "Ley11_2014_consolidado.pdf",
+    "url": "https://www.boe.es/buscar/pdf/2014/BOE-A-2014-13629-consolidado.pdf",
+    "sha256": "eb31fb0458ebebdcc90324968ab2dbde15dc768ff6512afc0c7cafb3d2841cd5",
+    "bytes": 238821,
+    "fecha_consulta": "2026-11-30"
+  },
+  {
+    "fichero": "RD193_2023_consolidado.pdf",
+    "url": "https://www.boe.es/buscar/pdf/2023/BOE-A-2023-7417-consolidado.pdf",
+    "sha256": "758be17e226ab64a50127b68066887fc8d7f4e4af01aaebac92589fe67326bdc",
+    "bytes": 226667,
+    "fecha_consulta": "2026-11-30"
+  }
+]

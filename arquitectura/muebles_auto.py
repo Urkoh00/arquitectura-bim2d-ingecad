@@ -80,6 +80,10 @@ def proponer(dibujo, entidad):
     registro = metadata(entidad) or {}
     if registro.get("kind") != "space":
         raise ValueError("Seleccione un recinto del modelo")
+    from . import bano_distribucion
+
+    if bano_distribucion.es_accesible(registro.get("use", "")):
+        return bano_distribucion.proponer(dibujo, entidad)
     exterior = [tuple(p) for p in entidad.get_points("xy")]
     interior = polygon.convex_parts(exterior)
     for isla in registro.get("islands", ()):

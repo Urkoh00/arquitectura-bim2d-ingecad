@@ -31,7 +31,9 @@ def firma(valor):
     ).hexdigest()
 
 
-@pytest.mark.parametrize("tipo", CATALOGO.tipos())
+# R52 convierte intencionadamente la ayuda de inodoro en aparato físico.
+# Los tipos añadidos tienen sus propias pruebas; se mantiene sellada la base R51.
+@pytest.mark.parametrize("tipo", tuple(t for t in BASE if t != "inodoro_accesible"))
 def test_catalogo_identico_y_solo_cambian_las_siete_geometrias(tipo):
     datos = CATALOGO.definicion(tipo)
     assert datos == BASE[tipo]["datos"]

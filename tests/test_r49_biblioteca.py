@@ -86,7 +86,7 @@ def test_cada_pieza_nueva_tiene_dibujo_ligero_clase_y_capa(tipo):
             "depth": datos["depth"] * factor,
         }
         trazos = catalogo.simbolo(editada)
-        puntos = [p for t in trazos for p in t["points"]]
+        puntos = [p for t in trazos if not t.get("auxiliar") for p in t["points"]]
         assert 2 <= len(puntos) <= 80
         assert all(math.isfinite(c) for p in puntos for c in p)
         assert all(

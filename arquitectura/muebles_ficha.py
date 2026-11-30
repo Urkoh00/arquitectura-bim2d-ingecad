@@ -127,6 +127,21 @@ def formulario(ctx, valores):
     cantidad_modulos.setValue(muebles_catalogo.modulos_encimera(valores))
     ficha.addRow("Sillas", cantidad_sillas)
     ficha.addRow("Módulos", cantidad_modulos)
+    from .muebles_r52_tipos import EDITABLES, TIPOS as TIPOS_R52, opciones as opciones_especificas
+
+    especificos = {}
+    for clave, etiqueta in EDITABLES.items():
+        if clave == "lado":
+            control = QComboBox()
+            control.addItem("Izquierda", "izquierda")
+            control.addItem("Derecha", "derecha")
+        else:
+            control = QDoubleSpinBox()
+            control.setDecimals(6)
+            control.setRange(0, 20 if clave == "inclinacion" else 1000)
+            control.setKeyboardTracking(False)
+        especificos[clave] = control
+        ficha.addRow(etiqueta, control)
     informacion = QLabel()
     panel_datos.addWidget(informacion)
     proyeccion = QComboBox()
@@ -153,6 +168,16 @@ def formulario(ctx, valores):
     layout.addWidget(auto_recinto)
     actualizando = False
 
+    def factor_parametro(clave):
+        if tipo.currentData() != valores["furniture_type"] or tipo.currentData() not in TIPOS_R52:
+            return 1
+        escala = valores.get("detalle_escala", (1, 1, 1))
+        if clave in ("asiento_altura", "lavabo_altura"):
+            return escala[2]
+        if clave == "diametro_barra":
+            return max(escala)
+        return 1
+
     def leer():
         datos = muebles_catalogo.definicion(tipo.currentData())
         datos.update({clave: control.value() for clave, control in controles.items()})
@@ -167,6 +192,12 @@ def formulario(ctx, valores):
             datos["chairs"] = cantidad_sillas.value()
         if cantidad_modulos.isEnabled():
             datos["modules"] = cantidad_modulos.value()
+        opciones = opciones_especificas(tipo.currentData())
+        if tipo.currentData() == valores["furniture_type"] and tipo.currentData() in TIPOS_R52:
+            datos["detalle_escala"] = valores.get("detalle_escala", [1, 1, 1])
+        for clave, control in especificos.items():
+            if clave in opciones:
+                datos[clave] = control.currentData() if clave == "lado" else control.value() / factor_parametro(clave)
         datos["auto_recinto"] = auto_recinto.isChecked()
         return muebles_catalogo.validar(datos)
 
@@ -183,7 +214,9 @@ def formulario(ctx, valores):
             diagnostico.setText(str(error))
             botones.button(botones.StandardButton.Ok).setEnabled(False)
             return
-        diagnostico.setText("")
+        from .accesibilidad_bano import diagnostico as comprobar_accesibilidad
+
+        diagnostico.setText("\n".join(comprobar_accesibilidad(datos)))
         botones.button(botones.StandardButton.Ok).setEnabled(True)
         pluma = QPen(Qt.black)
         pluma.setCosmetic(True)
@@ -259,6 +292,17 @@ def formulario(ctx, valores):
             )
         )
         cantidad_modulos.setValue(muebles_catalogo.modulos_encimera(datos))
+        opciones = opciones_especificas(tipo.currentData())
+        for clave, control in especificos.items():
+            habilitado = clave in opciones
+            control.setEnabled(habilitado)
+            control.setVisible(habilitado)
+            ficha.labelForField(control).setVisible(habilitado)
+            if habilitado:
+                if clave == "lado":
+                    control.setCurrentIndex(control.findData(opciones[clave]))
+                else:
+                    control.setValue(opciones[clave] * factor_parametro(clave))
         for indice in range(galeria.count()):
             item = galeria.item(indice)
             if item.data(Qt.UserRole) == tipo.currentData():
@@ -293,12 +337,18 @@ def formulario(ctx, valores):
     buscar.textChanged.connect(filtrar)
     for control in (*controles.values(), cantidad_sillas, cantidad_modulos):
         control.valueChanged.connect(dibujar)
+    for clave, control in especificos.items():
+        if clave == "lado":
+            control.currentIndexChanged.connect(dibujar)
+        else:
+            control.valueChanged.connect(dibujar)
     planta.currentIndexChanged.connect(dibujar)
     anclaje.currentIndexChanged.connect(dibujar)
     proyeccion.currentTextChanged.connect(dibujar)
     layout.addWidget(botones)
     dialogo._arq = {
         **controles,
+        **especificos,
         "tipo": tipo,
         "escena": escena,
         "vista": vista,
@@ -325,6 +375,12 @@ def formulario(ctx, valores):
         )
     cantidad_sillas.setValue(muebles_catalogo.sillas_mesa(valores))
     cantidad_modulos.setValue(muebles_catalogo.modulos_encimera(valores))
+    for clave, control in especificos.items():
+        if clave in valores and control.isEnabled():
+            if clave == "lado":
+                control.setCurrentIndex(control.findData(valores[clave]))
+            else:
+                control.setValue(valores[clave] * factor_parametro(clave))
     actualizando = False
     filtrar()
     dibujar()

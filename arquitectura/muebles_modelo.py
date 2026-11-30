@@ -14,10 +14,19 @@ def solido(datos):
     piezas = definicion["piezas"]
     if not piezas:
         return [], 0.0, []
+    if any("caras_locales" in pieza for pieza in piezas):
+        from .muebles_fisicos import solido as ensamblar
+
+        return ensamblar(datos, piezas)
     from .muebles_detalle3d import TIPOS, solido_detallado
 
     if datos["furniture_type"] in TIPOS:
         return solido_detallado(datos, piezas)
+    return desde_piezas(datos, piezas)
+
+
+def desde_piezas(datos, piezas):
+    """Resuelve cuerpos prismáticos con el mismo motor de unión que el catálogo."""
     plantas = []
     for pieza in piezas:
         perfil = muebles.puntos_planta(datos, pieza["perfil"])
@@ -99,6 +108,9 @@ def elementos(dibujo, omitir=()):
                         "Tipo": datos["furniture_type"],
                         "ClaseIFCDeclarada": datos["ifc_class"],
                         "Solo2D": False,
+                        **({"TipoIFCDeclarado": datos["ifc_predefined_type"],
+                            "TipoPersonalizado": datos.get("ifc_object_type", "")}
+                           if "ifc_predefined_type" in datos else {}),
                         "Ancho": datos["width"],
                         "Fondo": datos["depth"],
                         "Alto": datos["height"],
