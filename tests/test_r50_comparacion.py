@@ -144,3 +144,19 @@ def test_el_csv_incluye_las_advertencias_aunque_las_cantidades_coincidan(tmp_pat
     assert len(filas) == 1
     assert filas[0]["estado"] == "sincronizacion_pendiente"
     assert filas[0]["global_id"] == "GUID-1" and filas[0]["nativo"] == ""
+
+
+@pytest.mark.parametrize(
+    "nombre,unidad",
+    [
+        ("GrossFootprintArea", "m2"),
+        ("NetFootprintArea", "m2"),
+        ("Diameter", "m"),
+        ("OuterDiameter", "m"),
+    ],
+)
+def test_cantidades_geometricas_ifc_con_unidad_declarada(nombre, unidad):
+    fila = revision.comparar_cantidades(
+        {nombre: 0.3}, {nombre: {"value": 0.3, "unit": unidad}}
+    )[0]
+    assert fila["estado"] == "coincide" and fila["unidad"] == unidad
