@@ -4,7 +4,7 @@ import math
 
 from .muebles_tipos import ANCLAJES
 
-TIPOS = frozenset(("ducha", "panel_ducha", "mampara"))
+TIPOS = frozenset(("ducha", "panel_ducha", "mampara", "split"))
 
 
 class Diseno:
@@ -105,9 +105,22 @@ def mampara(diseno):
     )
 
 
+def split(diseno):
+    diseno.perfil(
+        "Carcasa achaflanada",
+        [(0.06, 0), (0.94, 0), (1, 0.12), (1, 1), (0, 1), (0, 0.12)],
+        0.28,
+        1,
+        "Metal",
+    )
+    diseno.caja("Respaldo de impulsión", 0, 0.3, 1, 1, 0, 0.28)
+    for cota in (0.04, 0.12, 0.20):
+        diseno.caja("Lama de impulsión", 0.08, 0.03, 0.92, 0.3, cota, cota + 0.035)
+
+
 def geometria(datos):
     diseno = Diseno(datos)
-    {"ducha": ducha, "panel_ducha": panel_ducha, "mampara": mampara}[
+    {"ducha": ducha, "panel_ducha": panel_ducha, "mampara": mampara, "split": split}[
         datos["furniture_type"]
     ](diseno)
     planta = [{"points": list(p["perfil"]), "closed": True} for p in diseno.piezas]

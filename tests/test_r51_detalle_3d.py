@@ -101,3 +101,17 @@ def test_mampara_tiene_marco_perimetral_y_vidrio_con_espesor():
     assert 0 < grosor < datos["depth"]
     assert vidrio["material"] == "Vidrio"
     assert 0 < vidrio["z0"] < vidrio["z1"] < datos["height"]
+
+
+def test_split_tiene_frente_achaflanado_lamas_y_trasera_plana():
+    datos, geometria, _caras, _volumen = comprobar_pieza(
+        "split", {"Carcasa achaflanada", "Lama de impulsión"}
+    )
+    carcasa = next(
+        p for p in geometria["piezas"] if p["nombre"] == "Carcasa achaflanada"
+    )
+    assert len(carcasa["perfil"]) == 6
+    assert sum(abs(y) < 1e-9 for x, y in carcasa["perfil"]) == 2
+    lamas = [p for p in geometria["piezas"] if p["nombre"] == "Lama de impulsión"]
+    assert len(lamas) == 3
+    assert all(p["z1"] < datos["height"] * 0.3 for p in lamas)
