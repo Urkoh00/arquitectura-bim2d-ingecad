@@ -163,3 +163,19 @@ def test_referencias_normalizan_espacios_igual_que_los_identificadores():
     assert resultado.huecos == esperado.huecos
     assert resultado.recintos == esperado.recintos
     assert resultado.separaciones_virtuales == esperado.separaciones_virtuales
+
+
+def test_contrato_1_1_0_admite_muro_patio_y_uso_patio():
+    # Croquis2D v10.3 emite schema_version 1.1.0, muro_patio y uso patio.
+    datos = minimo()
+    datos['cabecera']['schema_version'] = '1.1.0'
+    datos['muros'][0]['tipo'] = 'muro_patio'
+    datos['recintos'][0]['uso'] = 'patio'
+    resultado = lector().validar(datos)
+    assert resultado.valido, resultado.avisos
+    assert not resultado.avisos
+    assert sum(resultado.omitidos.values()) == 0
+    assert len(resultado.muros) == 5
+    assert len(resultado.recintos) == 3
+    assert resultado.muros[0]['tipo'] == 'muro_patio'
+    assert resultado.recintos[0]['uso'] == 'patio'

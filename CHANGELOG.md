@@ -2,6 +2,16 @@
 
 Fecha: 5-11-2026. Base: v1.5.1. Distribución de ensayo: no sustituye la versión de trabajo.
 
+## 1.48.56-dev — 2026-12-01
+
+**`ARQIMPORTAPLANTAGEN` admite el contrato `plantagen_bim_bridge` 1.1.0 de Croquis2D (Claude), perfil `planos`/`bim`.** Cierra la mitad nuestra de la integración con Croquis2D, una vez que la v10.3 cumplió la orden (cabecera limpia, vocabulario `salon`/`patio`, 1.1.0). En `arquitectura/plantagen_lectura.py`:
+
+- `validar()` acepta `schema_version` **`1.0.0` o `1.1.0`** (sigue rechazando cualquier otra, p. ej. `2.0.0`), y conserva la versión real en la cabecera leída.
+- `TIPOS`: nuevo `muro_patio → ('fachada', 'Muro de patio')` — el muro de patio es envolvente (IsExternal); el motor no tiene categoría «patio» propia y la capa específica `02_MUROS_PATIO` la aporta el productor.
+- `USOS`: nuevo `patio → 'Patio'`.
+
+Test nuevo `test_contrato_1_1_0_admite_muro_patio_y_uso_patio` (falla sin el cambio, pasa con él). El `planta_bim.json` real de Croquis2D v10.3 importa con **0 descartes** (12 muros + 9 huecos + 5 recintos). No se tocan los datos ricos del contrato (carpintería, `orientationConfirmed`, `prebim_avisos`): el importador los ignora sin romper (su aprovechamiento queda como mejora futura). Batería **3558 correctas, 5 omitidas, 0 fallos** contra IngeTrazo 0.6.4.2.
+
 ## 1.48.55-dev — 2026-12-01
 
 **Propuesta upstream T-15: clases de mobiliario y equipos en el escritor IFC de IngeTrazo (preparada por Codex, revisada, auditada y depositada por Claude).** Solo documentación: **no cambia ningún archivo de ejecución del plugin** ni IngeTrazo publicado; no se envía (sin PR, incidencia, push ni comunicación externa). Se depositan en `docs/propuestas_upstream/ingetrazo/`:

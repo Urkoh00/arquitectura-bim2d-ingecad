@@ -13,6 +13,10 @@ SECCIONES = ('muros', 'huecos', 'recintos', 'separaciones_virtuales')
 TIPOS = {
     'muro_exterior': ('fachada', 'Muro exterior'),
     'muro_medianero': ('medianera', 'Muro medianero'),
+    # El muro de patio es envolvente (da al aire del patio): categoría de motor
+    # «fachada» (IsExternal). La capa específica 02_MUROS_PATIO la lleva el
+    # productor; el motor no tiene una categoría «patio» propia.
+    'muro_patio': ('fachada', 'Muro de patio'),
     'tabique_interior': ('particion', 'Partición interior'),
     'tabique_ligero': ('particion', 'Partición ligera'),
     'tabique_acustico': ('particion', 'Partición acústica'),
@@ -20,7 +24,8 @@ TIPOS = {
 }
 USOS = {'salon': 'Salón', 'cocina': 'Cocina', 'dormitorio': 'Dormitorio',
         'bano': 'Baño', 'aseo': 'Aseo', 'pasillo': 'Pasillo', 'garaje': 'Garaje',
-        'estudio': 'Estudio', 'trastero': 'Trastero', 'estancia': 'Estancia'}
+        'estudio': 'Estudio', 'trastero': 'Trastero', 'estancia': 'Estancia',
+        'patio': 'Patio'}
 
 
 @dataclass
@@ -184,7 +189,8 @@ def validar(datos):
         cabecera = objeto(objeto(datos, 'raíz').get('cabecera'), 'cabecera')
         if cabecera.get('schema') != 'plantagen_bim_bridge':
             raise ValueError('schema desconocido')
-        if cabecera.get('schema_version') != '1.0.0':
+        version_esquema = cabecera.get('schema_version')
+        if version_esquema not in ('1.0.0', '1.1.0'):
             raise ValueError('schema_version desconocida')
         unidades = opcion(cabecera.get('unidades'), ('m', 'mm'), 'unidades')
         factor = 0.001 if unidades == 'mm' else 1.0
@@ -192,7 +198,7 @@ def validar(datos):
         if type(variante) not in (int, str) or (isinstance(variante, str) and len(variante) > 120):
             raise ValueError('variante no válida')
         resultado.cabecera = {
-            'schema': 'plantagen_bim_bridge', 'schema_version': '1.0.0', 'unidades': 'm',
+            'schema': 'plantagen_bim_bridge', 'schema_version': version_esquema, 'unidades': 'm',
             'altura_muro_m': numero(cabecera.get('altura_muro_m', 2.7 / factor),
                                    'altura_muro_m', factor, positivo=True),
             'cota_nivel_m': numero(cabecera.get('cota_nivel_m', 0), 'cota_nivel_m', factor),
