@@ -77,6 +77,69 @@ def flechas_pendiente(modelo):
     return flechas
 
 
+def _aristas_anillo(anillo):
+    """Pares (vi, vj) consecutivos de un anillo cerrado."""
+    for indice in range(len(anillo)):
+        yield anillo[indice], anillo[(indice + 1) % len(anillo)]
+
+
+def _corte_isocota(faceta, h):
+    """Segmentos de la isocota ``cota = h`` recortados al faldón (contorno menos
+    patios). Cruza cada arista donde la cota pasa por ``h`` y empareja los cruces
+    ordenados a lo largo de la isocota (regla par-impar). Devuelve lista de
+    pares de puntos 2D."""
+    plano = faceta["plane"]
+    gx, gy = plano["gradient"]
+    tangente = (-gy, gx)  # dirección de la isocota (perpendicular al gradiente)
+    cruces = []
+    anillos = [faceta["outer"], *faceta["holes"]]
+    for anillo in anillos:
+        for vi, vj in _aristas_anillo(anillo):
+            ci = C.cota(plano, vi)
+            cj = C.cota(plano, vj)
+            if (ci < h) == (cj < h):
+                continue  # la arista no cruza el nivel
+            t = (h - ci) / (cj - ci)
+            cruces.append((vi[0] + t * (vj[0] - vi[0]), vi[1] + t * (vj[1] - vi[1])))
+    cruces.sort(key=lambda p: tangente[0] * p[0] + tangente[1] * p[1])
+    segmentos = []
+    for indice in range(0, len(cruces) - 1, 2):
+        segmentos.append([cruces[indice], cruces[indice + 1]])
+    return segmentos
+
+
+def curvas_nivel(modelo, equidistancia):
+    """Curvas de nivel por faldón a la ``equidistancia`` pedida (m). Cada curva
+    es la isocota del plano del faldón recortada a su contorno; los puntos llevan
+    su cota como z. Un faldón horizontal no produce curvas."""
+    paso = float(equidistancia)
+    if not math.isfinite(paso) or paso <= C.TOLERANCIA:
+        raise ValueError("La equidistancia de curvas de nivel debe ser positiva")
+    nombres = nombrar_faldones(modelo)
+    paneles = []
+    for faceta in _facetas(modelo):
+        gx, gy = faceta["plane"]["gradient"]
+        panel = {"faldon_id": faceta["id"], "nombre": nombres[faceta["id"]], "curvas": []}
+        if math.hypot(gx, gy) > C.TOLERANCIA:
+            cotas_vertices = [C.cota(faceta["plane"], v) for v in faceta["outer"]]
+            minima, maxima = min(cotas_vertices), max(cotas_vertices)
+            primero = math.floor(minima / paso) + 1
+            ultimo = math.ceil(maxima / paso) - 1
+            for k in range(primero, ultimo + 1):
+                h = k * paso
+                if h <= minima + C.TOLERANCIA or h >= maxima - C.TOLERANCIA:
+                    continue
+                segmentos = _corte_isocota(faceta, h)
+                if segmentos:
+                    panel["curvas"].append({
+                        "cota": h,
+                        "segmentos": [[(a[0], a[1], h), (b[0], b[1], h)]
+                                      for a, b in segmentos],
+                    })
+        paneles.append(panel)
+    return paneles
+
+
 def cotas_cumbrera(modelo, roles=("cumbrera",)):
     """Cota de las aristas de cumbrera (por defecto) u otros roles pedidos. La
     cota sale del plano del faldón incidente, no se inventa."""
