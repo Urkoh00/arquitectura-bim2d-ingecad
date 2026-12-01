@@ -24,7 +24,7 @@ def formulario(ctx, valores):
         QCheckBox,
     )
     from .bim_dialogs import _dialog
-    from .muebles_miniaturas import icono
+    from .muebles_miniaturas import icono_cacheado
     from .muebles_tipos import ANCLAJES
     from .levels import load
     from .compat import require_document
@@ -66,7 +66,7 @@ def formulario(ctx, valores):
     panel_catalogo.addWidget(galeria, 1)
     for identificador, nombre, grupo, *_ in muebles_catalogo.CATALOGO:
         datos = muebles_catalogo.definicion(identificador)
-        item = QListWidgetItem(icono(datos), nombre)
+        item = QListWidgetItem(icono_cacheado(datos, identificador), nombre)
         item.setData(Qt.UserRole, identificador)
         item.setData(Qt.UserRole + 1, grupo)
         item.setToolTip(f"{nombre}\n{datos['width']:g} × {datos['depth']:g} m")
