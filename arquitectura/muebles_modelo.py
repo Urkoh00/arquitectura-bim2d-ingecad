@@ -90,6 +90,30 @@ def elementos(dibujo, omitir=()):
         if not caras or volumen <= 0:
             raise ValueError("Mueble sin geometría física: " + datos["name"])
         huella = muebles.puntos_planta(datos, muebles_catalogo.contorno(datos))
+        medidas = {
+            "Width": datos["width"],
+            "Length": datos["depth"],
+            "Height": datos["height"],
+        }
+        from .muebles_r52_tipos import TIPOS as TIPOS_ACCESIBLES
+        from .muebles_juveniles import TIPOS as TIPOS_JUVENILES
+
+        if datos["furniture_type"] in TIPOS_ACCESIBLES | TIPOS_JUVENILES:
+            # La altura de montaje desde el suelo no es altura de material.
+            # Se mide en el marco local antes del giro, también para piezas murales.
+            locales = {
+                **datos,
+                "position": (0, 0),
+                "rotation": 0,
+                "base": 0,
+                "mirrored": False,
+            }
+            caras_locales, _volumen, _partes = solido(locales)
+            puntos = [p for exterior, _huecos in caras_locales for p in exterior]
+            medidas = {
+                nombre: max(p[i] for p in puntos) - min(p[i] for p in puntos)
+                for i, nombre in enumerate(("Width", "Length", "Height"))
+            }
         # El anfitrión actual no ofrece las clases específicas: se conserva su
         # intención en los datos y se envía un proxy explícito, nunca una clase falsa.
         salida.append(
@@ -108,9 +132,14 @@ def elementos(dibujo, omitir=()):
                         "Tipo": datos["furniture_type"],
                         "ClaseIFCDeclarada": datos["ifc_class"],
                         "Solo2D": False,
-                        **({"TipoIFCDeclarado": datos["ifc_predefined_type"],
-                            "TipoPersonalizado": datos.get("ifc_object_type", "")}
-                           if "ifc_predefined_type" in datos else {}),
+                        **(
+                            {
+                                "TipoIFCDeclarado": datos["ifc_predefined_type"],
+                                "TipoPersonalizado": datos.get("ifc_object_type", ""),
+                            }
+                            if "ifc_predefined_type" in datos
+                            else {}
+                        ),
                         "Ancho": datos["width"],
                         "Fondo": datos["depth"],
                         "Alto": datos["height"],
@@ -119,9 +148,7 @@ def elementos(dibujo, omitir=()):
                 "volume": volumen,
                 "plan_area": abs(polygon.area(huella)),
                 "quantities": {
-                    "Width": datos["width"],
-                    "Length": datos["depth"],
-                    "Height": datos["height"],
+                    **medidas,
                     "NetVolume": volumen,
                 },
                 "faces": _faces_json(caras),
