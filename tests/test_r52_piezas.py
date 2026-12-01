@@ -17,6 +17,7 @@ FISICOS = (
     "asidero_vertical",
     "espejo_inclinable",
     "ducha_accesible",
+    "griferia_ducha_accesible",
     "asiento_abatible",
     "pulsador_asistencia",
     "senal_accesibilidad",
@@ -103,6 +104,68 @@ def test_el_asiento_real_mide_cuarenta_por_cuarenta_no_solo_su_envolvente():
     datos = CATALOGO.definicion("asiento_abatible")
     piezas = CATALOGO.geometria(datos)["piezas"]
     asiento = next(p for p in piezas if p["nombre"] == "Asiento abatible")
-    assert max(x for x,y in asiento["perfil"])-min(x for x,y in asiento["perfil"]) == pytest.approx(.40)
-    assert max(y for x,y in asiento["perfil"])-min(y for x,y in asiento["perfil"]) == pytest.approx(.40)
-    assert asiento["z1"] == pytest.approx(.47)
+    assert max(x for x, y in asiento["perfil"]) - min(
+        x for x, y in asiento["perfil"]
+    ) == pytest.approx(0.40)
+    assert max(y for x, y in asiento["perfil"]) - min(
+        y for x, y in asiento["perfil"]
+    ) == pytest.approx(0.40)
+    assert asiento["z1"] == pytest.approx(0.47)
+
+
+def test_una_escala_vertical_no_uniforme_de_la_ducha_advierte_sin_cambiar_el_modelo():
+    datos = CATALOGO.definicion("ducha_accesible")
+    datos.update(height=datos["height"] * 2, detalle_escala=[1, 1, 2])
+    assert any(
+        "pendiente" in a for a in modulo("accesibilidad_bano").diagnostico(datos)
+    )
+    assert CATALOGO.validar(datos)["detalle_escala"] == [1, 1, 2]
+
+
+def test_el_inodoro_tiene_asiento_anular_diferenciado_y_descarga_de_gran_superficie():
+    datos = CATALOGO.definicion("inodoro_accesible")
+    piezas = CATALOGO.geometria(datos)["piezas"]
+    asiento = next(p for p in piezas if p["nombre"] == "Asiento anular del inodoro")
+    assert asiento["material"] == "Plástico"
+    assert asiento["z1"] == pytest.approx(0.47)
+    pulsador = next(p for p in piezas if p["nombre"] == "Pulsador de gran superficie")
+    puntos = [p for cara, _ in pulsador["caras_locales"] for p in cara]
+    ancho = max(p[0] for p in puntos) - min(p[0] for p in puntos)
+    alto = max(p[2] for p in puntos) - min(p[2] for p in puntos)
+    assert ancho * alto >= 0.005
+    # La sección del asiento conserva un hueco real, no un óvalo macizo.
+    assert asiento["volumen_local"] < abs(
+        modulo("geom.polygon").area(asiento["perfil"])
+    ) * (asiento["z1"] - asiento["z0"])
+
+
+def test_la_palanca_gerontologica_se_extiende_hacia_el_usuario():
+    piezas = CATALOGO.geometria(CATALOGO.definicion("lavabo_accesible"))["piezas"]
+    palanca = next(p for p in piezas if p["nombre"] == "Palanca alargada")
+    assert (
+        max(y for x, y in palanca["perfil"]) - min(y for x, y in palanca["perfil"])
+        >= 0.20
+    )
+    assert any(
+        p["nombre"] == "Articulación de la palanca gerontológica" for p in piezas
+    )
+
+
+def test_el_espejo_inclina_su_borde_superior_hacia_la_persona():
+    piezas = CATALOGO.geometria(CATALOGO.definicion("espejo_inclinable"))["piezas"]
+    puntos = [p for cara, _ in piezas[0]["caras_locales"] for p in cara]
+    bajo, alto = min(p[2] for p in puntos), max(p[2] for p in puntos)
+    posterior_bajo = max(p[1] for p in puntos if abs(p[2] - bajo) < 1e-8)
+    posterior_alto = max(p[1] for p in puntos if abs(p[2] - alto) < 1e-8)
+    assert posterior_alto < posterior_bajo
+    assert math.degrees(
+        math.atan2(posterior_bajo - posterior_alto, alto - bajo)
+    ) == pytest.approx(10)
+
+
+def test_la_ducha_tiene_su_griferia_al_alcance_y_rociador_representado():
+    datos = CATALOGO.definicion("griferia_ducha_accesible")
+    piezas = CATALOGO.geometria(datos)["piezas"]
+    mando = next(p for p in piezas if p["nombre"] == "Palanca gerontológica de ducha")
+    assert 0.7 <= mando["z0"] <= mando["z1"] <= 1.2
+    assert any(p["nombre"] == "Ducha de mano" for p in piezas)

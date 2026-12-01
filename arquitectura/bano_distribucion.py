@@ -223,12 +223,13 @@ def proponer(dibujo, entidad):
                 colocar("inodoro_accesible", x, 0, 180),
                 colocar("lavabo_accesible", x0 + 0.05, alto - 0.55),
                 colocar("ducha_accesible", x1 - 1.2, alto - 0.8),
+                colocar("griferia_ducha_accesible", x1 - 0.70, alto - 0.15),
                 colocar("asiento_abatible", x1 - 0.4, alto - 0.4),
                 colocar("espejo_inclinable", x0 + 0.10, alto - 0.16),
                 colocar("barra_fija", x1 - 1.10, alto - 0.10),
                 colocar("barra_fija", x1 - 0.10, alto - 0.75, 270),
                 colocar("asidero_vertical", x1 - 0.10, alto - 0.64, 270, height=1.36),
-                colocar("pulsador_asistencia", x - 0.16, 0, 180),
+                colocar("pulsador_asistencia", x - 0.30, 0, 180),
                 colocar("senal_accesibilidad", x0 + 0.02, 0, 180),
             ]
             for signo, lado in ((-1, "izquierda"), (1, "derecha")):
@@ -279,6 +280,7 @@ def proponer(dibujo, entidad):
                         "barra_fija",
                         "barra_abatible",
                         "asidero_vertical",
+                        "griferia_ducha_accesible",
                     ):
                         continue
                     if (

@@ -28,7 +28,7 @@ def test_aseo_completo_tiene_reservas_exactas_y_giro_sin_falsos_volumenes(angulo
     entidad = recinto(sesion, angulo=angulo)
     original = len(list(sesion.document.doc.modelspace()))
     informe = modulo("muebles_auto").proponer(sesion.document.doc, entidad)
-    assert len(informe["colocadas"]) == 13
+    assert len(informe["colocadas"]) == 14
     assert len(list(sesion.document.doc.modelspace())) == original
     assert informe["giro"]["diametro"] == 1.5 and not informe["omitidas"]
     assert len(informe["reservas"]) == 5
@@ -69,15 +69,15 @@ def test_amueblar_inserta_todo_en_un_deshacer_y_no_duplica():
     recinto(sesion)
     antes = sesion.history.depth
     informe = modulo("muebles_auto").amueblar(sesion.ctx, (11.5, 21.5))
-    assert len(informe["colocadas"]) == 13
+    assert len(informe["colocadas"]) == 14
     assert sesion.history.depth == antes + 1
     elementos = modulo("exchange").build(sesion.document.doc)["elements"]
     assert (
-        len([e for e in elementos if e["ifc_class"] == "IfcBuildingElementProxy"]) == 12
+        len([e for e in elementos if e["ifc_class"] == "IfcBuildingElementProxy"]) == 13
     )
     assert len([e for e in elementos if e["ifc_class"] == "IfcSpace"]) == 1
     ids = {sesion.datos(e)["id"] for e in sesion.entidades("furniture")}
-    assert len(ids) == 13
+    assert len(ids) == 14
     sesion.history.undo()
     assert not sesion.entidades("furniture")
     sesion.history.redo()

@@ -2,7 +2,7 @@
 # Resumen: ensambla prismas y tubos existentes del plugin, con vistas y cantidades de sus piezas físicas.
 import math
 
-from .geom import pluviales, solids
+from .geom import pluviales, polygon, solids
 from .geom.soldadura import TOLERANCIA
 from .muebles_tipos import ANCLAJES
 
@@ -36,6 +36,7 @@ class Diseno:
     def __init__(self, datos):
         self.datos = datos
         self.piezas = []
+        self.lineas_planta = []
 
     def agregar(self, nombre, caras, volumen, material="Metal", ver=True):
         if not caras or volumen <= 0:
@@ -96,12 +97,64 @@ class Diseno:
             caras, volumen = pluviales.extruir(inicio, final, perfil)
         self.agregar(nombre, caras, volumen, material, ver)
 
+    def perfil_lateral(self, nombre, puntos, material="Genérico"):
+        ancho, fondo, alto = (self.datos[c] for c in ("width", "depth", "height"))
+        perfil = [(y * fondo, z * alto) for y, z in puntos]
+        caras, volumen = pluviales.extruir((0, 0, 0), (ancho, 0, 0), perfil)
+        self.agregar(nombre, caras, volumen, material)
+        ax, ay = ANCLAJES[self.datos["punto_insercion"]]
+        # Las aristas de cambio de pendiente se proyectan desde el perfil real.
+        for y, _z in puntos[2:]:
+            if 0 < y < 1:
+                self.lineas_planta.append(
+                    {
+                        "points": [
+                            (-ax * ancho, (y - ay) * fondo),
+                            ((1 - ax) * ancho, (y - ay) * fondo),
+                        ],
+                        "closed": False,
+                    }
+                )
+
+    def anillo(self, nombre, centro, radio, hueco, espesor, material="Metal", ver=True):
+        """Anillo vertical cerrado; la perforación conserva su material ausente."""
+        exterior = [
+            (radio * math.cos(i * math.tau / 8), radio * math.sin(i * math.tau / 8))
+            for i in range(8)
+        ]
+        interior = [
+            (hueco * math.cos(i * math.tau / 8), hueco * math.sin(i * math.tau / 8))
+            for i in range(8)
+        ]
+        perfiles = polygon.subtract(polygon.convex_parts(exterior), interior)
+        caras = solids.boundary([(perfil, (0, espesor)) for perfil in perfiles])
+        # Intercambiar Y/Z cambia la orientación; se revierte cada lazo.
+        verticales = [
+            (
+                [
+                    (centro[0] + x, centro[1] + z, centro[2] + y)
+                    for x, y, z in reversed(lazo)
+                ],
+                [
+                    [
+                        (centro[0] + x, centro[1] + z, centro[2] + y)
+                        for x, y, z in reversed(h)
+                    ]
+                    for h in huecos
+                ],
+            )
+            for lazo, huecos in caras
+        ]
+        volumen = (abs(polygon.area(exterior)) - abs(polygon.area(interior))) * espesor
+        self.agregar(nombre, verticales, volumen, material, ver)
+
     def terminar(self):
         planta = [
             {"points": list(p["perfil"]), "closed": True}
             for p in self.piezas
             if p["ver_en_planta"]
         ]
+        planta.extend(self.lineas_planta)
         if not planta or sum(len(t["points"]) for t in planta) > 80:
             raise ValueError("El diseño debe tener un símbolo de hasta 80 vértices")
         return {"planta": planta, "piezas": self.piezas}

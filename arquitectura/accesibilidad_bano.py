@@ -75,4 +75,10 @@ def diagnostico(datos):
         or min(datos["width"], datos["depth"]) < 0.80 - TOLERANCIA
     ):
         avisos.append("La plaza de ducha no contiene 1,20 × 0,80 m (DB-SUA).")
+    if tipo == "ducha_accesible" and sz / min(sx, sy) > 1 + TOLERANCIA:
+        # ESCALA no conserva una pendiente cuando sus factores son distintos.
+        # Se advierte sin transformar el objeto para forzar un cumplimiento.
+        avisos.append(
+            "La escala no uniforme puede superar el 2 % de pendiente: revise los faldones reales."
+        )
     return avisos

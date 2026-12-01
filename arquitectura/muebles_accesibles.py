@@ -11,6 +11,9 @@ TIPOS = tipos.TIPOS
 
 
 def validar_opciones(datos):
+    from .muebles_juveniles import validar as validar_juveniles
+
+    validar_juveniles(datos)
     for clave, valor in tipos.opciones(datos["furniture_type"]).items():
         datos.setdefault(clave, valor)
     for clave in ("asiento_altura", "lavabo_altura", "diametro_barra", "inclinacion"):
@@ -68,13 +71,36 @@ def inodoro(diseno):
         "mirrored": False,
     }
     piezas = geometria_catalogo(datos)["piezas"]
+    asiento = None
+    cota_asiento = diseno.datos["asiento_altura"]
+    espesor_asiento = min(0.025, cota_asiento * 0.05)
     for pieza in piezas:
         if pieza["nombre"] == "Taza":
-            pieza["z1"] = diseno.datos["asiento_altura"]
+            pieza["z1"] = cota_asiento - espesor_asiento - 0.0005
+            asiento = {
+                **pieza,
+                "nombre": "Asiento del inodoro",
+                "z0": cota_asiento - espesor_asiento,
+                "z1": cota_asiento,
+                "material": "Plástico",
+            }
     if any(p["z1"] <= p["z0"] for p in piezas):
         raise ValueError("El asiento no cabe sobre el pie del inodoro")
     caras, volumen, _ = desde_piezas(datos, piezas)
     diseno.agregar("Inodoro con asiento y respaldo", caras, volumen, "Cerámica")
+    caras, volumen, _ = desde_piezas(datos, [asiento])
+    diseno.agregar("Asiento anular del inodoro", caras, volumen, "Plástico")
+    fondo = diseno.datos["depth"]
+    diseno.caja(
+        "Pulsador de gran superficie",
+        0.35,
+        0.74 - 0.008 / fondo,
+        0.65,
+        0.74 - 0.0005 / fondo,
+        0.82,
+        0.92,
+        ver=False,
+    )
 
 
 def lavabo(diseno):
@@ -112,6 +138,13 @@ def lavabo(diseno):
     diseno.caja("Grifería monomando", 0.46, 0.83, 0.54, 0.94, inferior, 0.96)
     diseno.caja("Caño de grifería", 0.46, 0.64, 0.54, 0.83 - junta / fondo, 0.91, 0.94)
     diseno.caja("Palanca alargada", 0.47, 0.55, 0.53, 0.94, 0.98, 1)
+    diseno.tubo(
+        "Articulación de la palanca gerontológica",
+        (ancho / 2, fondo * 0.89, alto * 0.96 + junta),
+        (ancho / 2, fondo * 0.89, alto * 0.98 - junta),
+        min(0.012, ancho * 0.03),
+        ver=False,
+    )
 
 
 def barra(diseno):
@@ -129,6 +162,21 @@ def barra(diseno):
             (centro, fondo, cota),
             diametro,
         )
+        cota_inferior = cota - diametro * 2.5
+        diseno.tubo(
+            "Retorno de barra abatible",
+            (centro, 0, cota_inferior),
+            (centro, fondo, cota_inferior),
+            diametro,
+            ver=False,
+        )
+        diseno.tubo(
+            "Cierre frontal de barra abatible",
+            (centro, radio, cota_inferior + radio + 0.0005),
+            (centro, radio, cota - radio - 0.0005),
+            diametro,
+            ver=False,
+        )
         # La ménsula deja la junta del herraje y no solapa el volumen del tubo.
         izquierda = datos["lado"] == "izquierda"
         x0, x1 = (0, 0.15) if izquierda else (0.85, 1)
@@ -138,9 +186,19 @@ def barra(diseno):
             0.80,
             x1,
             1,
-            (alto - diametro * 1.5) / alto,
+            (cota_inferior - radio) / alto,
             1,
         )
+        inicio = 0.15 * ancho + 0.0005 if izquierda else centro + radio + 0.0005
+        final = centro - radio - 0.0005 if izquierda else 0.85 * ancho - 0.0005
+        if final > inicio:
+            diseno.tubo(
+                "Eje de articulación",
+                (inicio, fondo * 0.9, cota),
+                (final, fondo * 0.9, cota),
+                min(diametro * 0.4, 0.012),
+                ver=False,
+            )
     elif datos["furniture_type"] == "asidero_vertical":
         diseno.tubo(
             "Asidero vertical",
@@ -167,12 +225,27 @@ def barra(diseno):
             diseno.caja(
                 "Anclaje mural", x, 0.85, x + 0.05, 1, (alto - diametro * 1.5) / alto, 1
             )
+            if fondo * 0.85 > eje_y + radio + 0.001:
+                diseno.tubo(
+                    "Separador de anclaje",
+                    ((x + 0.025) * ancho, eje_y + radio + 0.0005, cota),
+                    ((x + 0.025) * ancho, fondo * 0.85 - 0.0005, cota),
+                    min(diametro * 0.4, 0.012),
+                    ver=False,
+                )
         if datos["furniture_type"] == "barra_u":
             z = alto - diametro * 3
             diseno.tubo(
                 "Retorno de asidero",
                 (diametro, eje_y, z),
                 (ancho - diametro, eje_y, z),
+                diametro,
+                ver=False,
+            )
+            diseno.tubo(
+                "Cierre del asidero en U",
+                (ancho - diametro, eje_y, z + radio + 0.0005),
+                (ancho - diametro, eje_y, cota - radio - 0.0005),
                 diametro,
                 ver=False,
             )
@@ -261,6 +334,43 @@ def ducha(diseno):
     diseno.agregar("Plato enrasado con sumidero", caras, volumen, "Cerámica")
 
 
+def griferia_ducha(diseno):
+    """Monomando de palanca y ducha de mano; montaje representado, no instalación calculada."""
+    ancho, fondo, alto = (diseno.datos[c] for c in ("width", "depth", "height"))
+    diseno.caja("Placa mural de grifería", 0.30, 0.90, 0.70, 1, 0.48, 0.58, ver=False)
+    diseno.caja("Mezclador de ducha", 0, 0.20, 1, 0.50, 0.48, 0.50)
+    diseno.caja("Palanca gerontológica de ducha", 0.45, 0, 0.55, 0.60, 0.52, 0.54)
+    diseno.tubo(
+        "Articulación del monomando",
+        (ancho / 2, fondo * 0.35, alto * 0.50 + 0.0005),
+        (ancho / 2, fondo * 0.35, alto * 0.52 - 0.0005),
+        0.012,
+        ver=False,
+    )
+    diseno.tubo(
+        "Conexión al conducto",
+        (ancho / 2, fondo * 0.50 + 0.0005, alto * 0.49),
+        (ancho / 2, fondo * 0.80, alto * 0.60 - 0.0005),
+        0.010,
+        ver=False,
+    )
+    diseno.tubo(
+        "Conducto hacia el rociador",
+        (ancho / 2, fondo * 0.80, alto * 0.60 + 0.0005),
+        (ancho / 2, fondo * 0.80, alto * 0.96 - 0.0065),
+        0.012,
+        ver=False,
+    )
+    diseno.caja("Ducha de mano", 0.35, 0.10, 0.65, 0.30, 0.94, 1)
+    diseno.tubo(
+        "Soporte del rociador",
+        (ancho / 2, fondo * 0.30 + 0.0005, alto * 0.96),
+        (ancho / 2, fondo * 0.80, alto * 0.96),
+        0.012,
+        ver=False,
+    )
+
+
 def asiento(diseno):
     datos = diseno.datos
     alto = datos["height"]
@@ -320,6 +430,7 @@ def geometria(datos):
         "asidero_vertical": barra,
         "espejo_inclinable": espejo,
         "ducha_accesible": ducha,
+        "griferia_ducha_accesible": griferia_ducha,
         "asiento_abatible": asiento,
         "pulsador_asistencia": asistencia,
     }

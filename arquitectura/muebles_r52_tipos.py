@@ -76,6 +76,16 @@ NUEVOS = (
         True,
     ),
     (
+        "griferia_ducha_accesible",
+        "Grifería accesible de ducha con rociador",
+        FAMILIA,
+        0.20,
+        0.15,
+        1.80,
+        "IfcSanitaryTerminal",
+        True,
+    ),
+    (
         "asiento_abatible",
         "Asiento abatible de ducha",
         FAMILIA,
@@ -131,7 +141,9 @@ SOLO_2D = frozenset(fila[0] for fila in NUEVOS if fila[5] == 0)
 
 
 def opciones(tipo):
-    salida = {}
+    from .muebles_juveniles import opciones as opciones_juveniles
+
+    salida = opciones_juveniles(tipo)
     if tipo in TIPOS - SOLO_2D:
         salida["ifc_predefined_type"] = {
             "inodoro_accesible": "TOILETPAN",

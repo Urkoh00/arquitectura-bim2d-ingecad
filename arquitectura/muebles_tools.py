@@ -128,6 +128,12 @@ class BloqueTool(Tool):
             self._elegir(texto)
         else:
             clave = CAMPOS[campo]
+            from .muebles_r52_tipos import EDITABLES, opciones
+
+            if clave in EDITABLES and clave not in opciones(
+                self.valores["furniture_type"]
+            ):
+                raise ValueError("El parámetro no corresponde a esta pieza: " + campo)
             if clave == "level_id":
                 from .levels import load
 
@@ -151,7 +157,11 @@ class BloqueTool(Tool):
                 )
                 return
             if clave == "longitud":
-                clave = "depth" if self.valores["furniture_type"] == "barra_abatible" else "width"
+                clave = (
+                    "depth"
+                    if self.valores["furniture_type"] == "barra_abatible"
+                    else "width"
+                )
             if clave == "lado":
                 valor = texto.strip().casefold()
             elif clave == "punto_insercion":
@@ -165,7 +175,8 @@ class BloqueTool(Tool):
             else:
                 valor = numero(
                     texto,
-                    unidades=clave not in ("rotation", "inclinacion", "chairs", "modules"),
+                    unidades=clave
+                    not in ("rotation", "inclinacion", "chairs", "modules"),
                     angular=clave in ("rotation", "inclinacion"),
                 )
                 if clave in ("chairs", "modules"):

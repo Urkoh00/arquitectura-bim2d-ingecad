@@ -127,7 +127,14 @@ def formulario(ctx, valores):
     cantidad_modulos.setValue(muebles_catalogo.modulos_encimera(valores))
     ficha.addRow("Sillas", cantidad_sillas)
     ficha.addRow("Módulos", cantidad_modulos)
-    from .muebles_r52_tipos import EDITABLES, TIPOS as TIPOS_R52, opciones as opciones_especificas
+    from .muebles_r52_tipos import (
+        EDITABLES,
+        TIPOS as TIPOS_R52,
+        opciones as opciones_especificas,
+    )
+    from .muebles_juveniles import TIPOS as TIPOS_JUVENILES
+
+    tipos_fisicos_nuevos = TIPOS_R52 | TIPOS_JUVENILES
 
     especificos = {}
     for clave, etiqueta in EDITABLES.items():
@@ -169,7 +176,10 @@ def formulario(ctx, valores):
     actualizando = False
 
     def factor_parametro(clave):
-        if tipo.currentData() != valores["furniture_type"] or tipo.currentData() not in TIPOS_R52:
+        if (
+            tipo.currentData() != valores["furniture_type"]
+            or tipo.currentData() not in TIPOS_R52
+        ):
             return 1
         escala = valores.get("detalle_escala", (1, 1, 1))
         if clave in ("asiento_altura", "lavabo_altura"):
@@ -193,11 +203,18 @@ def formulario(ctx, valores):
         if cantidad_modulos.isEnabled():
             datos["modules"] = cantidad_modulos.value()
         opciones = opciones_especificas(tipo.currentData())
-        if tipo.currentData() == valores["furniture_type"] and tipo.currentData() in TIPOS_R52:
+        if (
+            tipo.currentData() == valores["furniture_type"]
+            and tipo.currentData() in tipos_fisicos_nuevos
+        ):
             datos["detalle_escala"] = valores.get("detalle_escala", [1, 1, 1])
         for clave, control in especificos.items():
             if clave in opciones:
-                datos[clave] = control.currentData() if clave == "lado" else control.value() / factor_parametro(clave)
+                datos[clave] = (
+                    control.currentData()
+                    if clave == "lado"
+                    else control.value() / factor_parametro(clave)
+                )
         datos["auto_recinto"] = auto_recinto.isChecked()
         return muebles_catalogo.validar(datos)
 
@@ -272,6 +289,12 @@ def formulario(ctx, valores):
         for clave in ("width", "depth", "height"):
             controles[clave].setValue(datos[clave])
         controles["height"].setEnabled(not datos["solo_2d"])
+        etiqueta_alto = "Alto total (m)"
+        if tipo.currentData() == "ducha_accesible":
+            etiqueta_alto = "Espesor bajo suelo (m)"
+        elif tipo.currentData() in TIPOS_R52 and not datos["solo_2d"]:
+            etiqueta_alto = "Coronación sobre suelo (m)"
+        ficha.labelForField(controles["height"]).setText(etiqueta_alto)
         proyeccion.setEnabled(not datos["solo_2d"])
         if datos["solo_2d"]:
             proyeccion.setCurrentText("Planta")
@@ -289,9 +312,16 @@ def formulario(ctx, valores):
                 "isla_cocina",
                 "libreria",
                 "estanteria",
+                "mesa_ordenadores",
+                "rack_bobinas",
             )
         )
-        cantidad_modulos.setValue(muebles_catalogo.modulos_encimera(datos))
+        cantidad_modulos.setMaximum(
+            4 if tipo.currentData() in ("mesa_ordenadores", "rack_bobinas") else 24
+        )
+        cantidad_modulos.setValue(
+            datos.get("modules", muebles_catalogo.modulos_encimera(datos))
+        )
         opciones = opciones_especificas(tipo.currentData())
         for clave, control in especificos.items():
             habilitado = clave in opciones

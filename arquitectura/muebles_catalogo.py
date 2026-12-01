@@ -174,9 +174,17 @@ CATALOGO = (
 CATALOGO += NUEVOS
 
 
-from .muebles_r52_tipos import NUEVOS as R52_NUEVOS, SUSTITUTOS, opciones as opciones_r52
+from .muebles_r52_tipos import (
+    NUEVOS as R52_NUEVOS,
+    SUSTITUTOS,
+    opciones as opciones_r52,
+)
 
-CATALOGO = tuple(SUSTITUTOS.get(fila[0], fila) for fila in CATALOGO) + R52_NUEVOS
+from .muebles_juveniles import NUEVOS as JUVENILES
+
+CATALOGO = (
+    tuple(SUSTITUTOS.get(fila[0], fila) for fila in CATALOGO) + R52_NUEVOS + JUVENILES
+)
 SOLO_2D = (SOLO_2D - set(SUSTITUTOS)) | {fila[0] for fila in R52_NUEVOS if fila[5] == 0}
 
 
@@ -230,6 +238,8 @@ def validar(datos):
                 "is_wet_fixture",
                 "solo_2d",
                 "version_simbolo",
+                "ifc_predefined_type",
+                "ifc_object_type",
             )
         },
     }
@@ -343,8 +353,13 @@ def geometria(datos):
         pieza["z1"] *= sz
         if "caras_locales" in pieza:
             pieza["caras_locales"] = [
-                ([(x * sx, y * sy, z * sz) for x, y, z in exterior],
-                 [[(x * sx, y * sy, z * sz) for x, y, z in hueco] for hueco in huecos])
+                (
+                    [(x * sx, y * sy, z * sz) for x, y, z in exterior],
+                    [
+                        [(x * sx, y * sy, z * sz) for x, y, z in hueco]
+                        for hueco in huecos
+                    ],
+                )
                 for exterior, huecos in pieza["caras_locales"]
             ]
             pieza["volumen_local"] *= sx * sy * sz
