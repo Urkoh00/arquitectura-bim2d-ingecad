@@ -1,0 +1,19 @@
+{
+  "base": "v1.48.53-dev",
+  "fecha_cierre": "2026-12-01",
+  "ingecad": "0.8.0",
+  "ingetrazo": "0.6.4.2",
+  "perfil_bateria": "termico",
+  "bateria": {"correctas":3557,"omitidas":5,"fallos":0,"errores":0,"segundos":688.04},
+  "especificas_r52":97,
+  "seleccion_tras_legibilidad":213,
+  "catalogo": {"entradas":142,"fisicas":127,"ayudas_2d":15,"fisicas_r52":50},
+  "complejidad_r52": {"caras_maximas":266,"vertices_planta_maximos":48},
+  "ventana_ingecad": {"perfil":"planos","xcb":true,"opengl":true,"juveniles_revisados":38,"sanitarios_finales":12},
+  "bano_completo": {"insert":14,"fisicos":13,"un_deshacer_rehacer":true},
+  "ventana_ingetrazo": {"grupos_r52":50,"capturas_r52":51,"grupos_bano":13,"capturas_bano":14},
+  "ifc": {"proxies":127,"errores_express":0,"error_maximo_volumen_m3":0.000015199998478050702},
+  "paquete_aislado": {"copias_verificadas":45,"carga_plugin":true,"carga_extension":true,"carpeta_unica":true},
+  "limites": ["IFC experimental con clases específicas como intención", "Sin ensayo Windows o convertidor DWG", "No certifica el cumplimiento del edificio o la resistencia de anclajes", "Reserva previa SIMETRIA-Deshacer-exportación INSERT sin corregir en R52"],
+  "publicacion": "Sin PR, incidencias, push ni comunicaciones externas, según R52"
+}

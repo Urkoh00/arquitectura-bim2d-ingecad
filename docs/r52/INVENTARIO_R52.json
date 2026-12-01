@@ -1,0 +1,452 @@
+[
+  {
+    "tipo": "inodoro_accesible",
+    "familia": "Baño accesible",
+    "ifc_class": "IfcSanitaryTerminal",
+    "predefined_type": "TOILETPAN",
+    "caras": 95,
+    "vertices_planta": 35,
+    "volumen_m3": 0.09768333645044312
+  },
+  {
+    "tipo": "lavabo_accesible",
+    "familia": "Baño accesible",
+    "ifc_class": "IfcSanitaryTerminal",
+    "predefined_type": "WASHHANDBASIN",
+    "caras": 47,
+    "vertices_planta": 20,
+    "volumen_m3": 0.027215820644153323
+  },
+  {
+    "tipo": "barra_abatible",
+    "familia": "Baño accesible",
+    "ifc_class": "IfcFurniture",
+    "predefined_type": "USERDEFINED",
+    "caras": 46,
+    "vertices_planta": 8,
+    "volumen_m3": 0.0015177551651524978
+  },
+  {
+    "tipo": "barra_fija",
+    "familia": "Baño accesible",
+    "ifc_class": "IfcFurniture",
+    "predefined_type": "USERDEFINED",
+    "caras": 42,
+    "vertices_planta": 12,
+    "volumen_m3": 0.0006683930544688433
+  },
+  {
+    "tipo": "barra_u",
+    "familia": "Baño accesible",
+    "ifc_class": "IfcFurniture",
+    "predefined_type": "USERDEFINED",
+    "caras": 62,
+    "vertices_planta": 12,
+    "volumen_m3": 0.0012587123119076678
+  },
+  {
+    "tipo": "asidero_vertical",
+    "familia": "Baño accesible",
+    "ifc_class": "IfcFurniture",
+    "predefined_type": "USERDEFINED",
+    "caras": 22,
+    "vertices_planta": 8,
+    "volumen_m3": 0.0005701234841721125
+  },
+  {
+    "tipo": "espejo_inclinable",
+    "familia": "Baño accesible",
+    "ifc_class": "IfcFurniture",
+    "predefined_type": "USERDEFINED",
+    "caras": 6,
+    "vertices_planta": 4,
+    "volumen_m3": 0.0021600000000000005
+  },
+  {
+    "tipo": "ducha_accesible",
+    "familia": "Baño accesible",
+    "ifc_class": "IfcSanitaryTerminal",
+    "predefined_type": "SHOWER",
+    "caras": 58,
+    "vertices_planta": 8,
+    "volumen_m3": 0.05502641152
+  },
+  {
+    "tipo": "griferia_ducha_accesible",
+    "familia": "Baño accesible",
+    "ifc_class": "IfcSanitaryTerminal",
+    "predefined_type": "USERDEFINED",
+    "caras": 64,
+    "vertices_planta": 12,
+    "volumen_m3": 0.0008899339077233511
+  },
+  {
+    "tipo": "asiento_abatible",
+    "familia": "Baño accesible",
+    "ifc_class": "IfcFurniture",
+    "predefined_type": "CHAIR",
+    "caras": 18,
+    "vertices_planta": 16,
+    "volumen_m3": 0.007900799999999996
+  },
+  {
+    "tipo": "pulsador_asistencia",
+    "familia": "Baño accesible",
+    "ifc_class": "IfcElectricAppliance",
+    "predefined_type": "USERDEFINED",
+    "caras": 22,
+    "vertices_planta": 8,
+    "volumen_m3": 0.0002506284301884694
+  },
+  {
+    "tipo": "senal_accesibilidad",
+    "familia": "Baño accesible",
+    "ifc_class": "IfcFurnishingElement",
+    "predefined_type": "USERDEFINED",
+    "caras": 6,
+    "vertices_planta": 4,
+    "volumen_m3": 0.00022500000000000013
+  },
+  {
+    "tipo": "mesa_ordenadores",
+    "familia": "Informática y fabricación digital",
+    "ifc_class": "IfcFurniture",
+    "predefined_type": "DESK",
+    "caras": 36,
+    "vertices_planta": 8,
+    "volumen_m3": 0.08802109439999982
+  },
+  {
+    "tipo": "silla_oficina",
+    "familia": "Informática y fabricación digital",
+    "ifc_class": "IfcFurniture",
+    "predefined_type": "CHAIR",
+    "caras": 72,
+    "vertices_planta": 16,
+    "volumen_m3": 0.0463081748033175
+  },
+  {
+    "tipo": "torre_cpu",
+    "familia": "Informática y fabricación digital",
+    "ifc_class": "IfcElectricAppliance",
+    "predefined_type": "USERDEFINED",
+    "caras": 34,
+    "vertices_planta": 8,
+    "volumen_m3": 0.04348109364675299
+  },
+  {
+    "tipo": "monitor_puesto",
+    "familia": "Informática y fabricación digital",
+    "ifc_class": "IfcElectricAppliance",
+    "predefined_type": "USERDEFINED",
+    "caras": 18,
+    "vertices_planta": 6,
+    "volumen_m3": 0.005185746
+  },
+  {
+    "tipo": "impresora_3d",
+    "familia": "Informática y fabricación digital",
+    "ifc_class": "IfcElectricAppliance",
+    "predefined_type": "USERDEFINED",
+    "caras": 48,
+    "vertices_planta": 24,
+    "volumen_m3": 0.023166049999999997
+  },
+  {
+    "tipo": "impresora_3d_cerrada",
+    "familia": "Informática y fabricación digital",
+    "ifc_class": "IfcElectricAppliance",
+    "predefined_type": "USERDEFINED",
+    "caras": 60,
+    "vertices_planta": 32,
+    "volumen_m3": 0.07043116575000001
+  },
+  {
+    "tipo": "plotter_corte",
+    "familia": "Informática y fabricación digital",
+    "ifc_class": "IfcElectricAppliance",
+    "predefined_type": "USERDEFINED",
+    "caras": 54,
+    "vertices_planta": 20,
+    "volumen_m3": 0.09145632000000006
+  },
+  {
+    "tipo": "rack_bobinas",
+    "familia": "Informática y fabricación digital",
+    "ifc_class": "IfcFurniture",
+    "predefined_type": "SHELF",
+    "caras": 176,
+    "vertices_planta": 28,
+    "volumen_m3": 0.2866440421666389
+  },
+  {
+    "tipo": "quarter_pipe",
+    "familia": "Skate de interior",
+    "ifc_class": "IfcFurniture",
+    "predefined_type": "USERDEFINED",
+    "caras": 13,
+    "vertices_planta": 20,
+    "volumen_m3": 1.80341265383227
+  },
+  {
+    "tipo": "mini_rampa",
+    "familia": "Skate de interior",
+    "ifc_class": "IfcFurniture",
+    "predefined_type": "USERDEFINED",
+    "caras": 20,
+    "vertices_planta": 32,
+    "volumen_m3": 3.8294586936095856
+  },
+  {
+    "tipo": "fun_box",
+    "familia": "Skate de interior",
+    "ifc_class": "IfcFurniture",
+    "predefined_type": "USERDEFINED",
+    "caras": 36,
+    "vertices_planta": 12,
+    "volumen_m3": 2.8566765420202898
+  },
+  {
+    "tipo": "cajon_ledge",
+    "familia": "Skate de interior",
+    "ifc_class": "IfcFurniture",
+    "predefined_type": "USERDEFINED",
+    "caras": 12,
+    "vertices_planta": 8,
+    "volumen_m3": 0.5394000000000001
+  },
+  {
+    "tipo": "grind_rail",
+    "familia": "Skate de interior",
+    "ifc_class": "IfcFurniture",
+    "predefined_type": "USERDEFINED",
+    "caras": 42,
+    "vertices_planta": 4,
+    "volumen_m3": 0.006035170045152032
+  },
+  {
+    "tipo": "bank",
+    "familia": "Skate de interior",
+    "ifc_class": "IfcFurniture",
+    "predefined_type": "USERDEFINED",
+    "caras": 5,
+    "vertices_planta": 4,
+    "volumen_m3": 0.8999999999999999
+  },
+  {
+    "tipo": "manual_pad",
+    "familia": "Skate de interior",
+    "ifc_class": "IfcFurniture",
+    "predefined_type": "USERDEFINED",
+    "caras": 12,
+    "vertices_planta": 8,
+    "volumen_m3": 0.399
+  },
+  {
+    "tipo": "piramide_skate",
+    "familia": "Skate de interior",
+    "ifc_class": "IfcFurniture",
+    "predefined_type": "USERDEFINED",
+    "caras": 8,
+    "vertices_planta": 4,
+    "volumen_m3": 1.1519999999999997
+  },
+  {
+    "tipo": "plataformas_parkour",
+    "familia": "Parkour y calistenia",
+    "ifc_class": "IfcFurniture",
+    "predefined_type": "USERDEFINED",
+    "caras": 18,
+    "vertices_planta": 12,
+    "volumen_m3": 1.8144
+  },
+  {
+    "tipo": "barras_salto",
+    "familia": "Parkour y calistenia",
+    "ifc_class": "IfcFurniture",
+    "predefined_type": "USERDEFINED",
+    "caras": 126,
+    "vertices_planta": 12,
+    "volumen_m3": 0.04521340852467491
+  },
+  {
+    "tipo": "muro_parkour",
+    "familia": "Parkour y calistenia",
+    "ifc_class": "IfcFurniture",
+    "predefined_type": "USERDEFINED",
+    "caras": 12,
+    "vertices_planta": 8,
+    "volumen_m3": 1.0797
+  },
+  {
+    "tipo": "estructura_calistenia",
+    "familia": "Parkour y calistenia",
+    "ifc_class": "IfcFurniture",
+    "predefined_type": "USERDEFINED",
+    "caras": 126,
+    "vertices_planta": 12,
+    "volumen_m3": 0.05994510847347579
+  },
+  {
+    "tipo": "dominadas",
+    "familia": "Parkour y calistenia",
+    "ifc_class": "IfcFurniture",
+    "predefined_type": "USERDEFINED",
+    "caras": 42,
+    "vertices_planta": 4,
+    "volumen_m3": 0.025834103070191045
+  },
+  {
+    "tipo": "barra_fija_calistenia",
+    "familia": "Parkour y calistenia",
+    "ifc_class": "IfcFurniture",
+    "predefined_type": "USERDEFINED",
+    "caras": 42,
+    "vertices_planta": 4,
+    "volumen_m3": 0.016272386623563513
+  },
+  {
+    "tipo": "paralelas",
+    "familia": "Parkour y calistenia",
+    "ifc_class": "IfcFurniture",
+    "predefined_type": "USERDEFINED",
+    "caras": 84,
+    "vertices_planta": 8,
+    "volumen_m3": 0.020002256800499496
+  },
+  {
+    "tipo": "espaldera",
+    "familia": "Parkour y calistenia",
+    "ifc_class": "IfcFurniture",
+    "predefined_type": "USERDEFINED",
+    "caras": 92,
+    "vertices_planta": 16,
+    "volumen_m3": 0.02686535034640189
+  },
+  {
+    "tipo": "anillas",
+    "familia": "Parkour y calistenia",
+    "ifc_class": "IfcFurniture",
+    "predefined_type": "USERDEFINED",
+    "caras": 62,
+    "vertices_planta": 12,
+    "volumen_m3": 0.015673273135920346
+  },
+  {
+    "tipo": "barra_ballet_mural",
+    "familia": "Danza y expresión",
+    "ifc_class": "IfcFurniture",
+    "predefined_type": "USERDEFINED",
+    "caras": 42,
+    "vertices_planta": 12,
+    "volumen_m3": 0.0025744472985667235
+  },
+  {
+    "tipo": "barra_ballet_pie",
+    "familia": "Danza y expresión",
+    "ifc_class": "IfcFurniture",
+    "predefined_type": "USERDEFINED",
+    "caras": 42,
+    "vertices_planta": 12,
+    "volumen_m3": 0.011196759763137517
+  },
+  {
+    "tipo": "aro_aereo",
+    "familia": "Danza y expresión",
+    "ifc_class": "IfcFurniture",
+    "predefined_type": "USERDEFINED",
+    "caras": 58,
+    "vertices_planta": 8,
+    "volumen_m3": 0.030723474359051945
+  },
+  {
+    "tipo": "telas_aereas",
+    "familia": "Danza y expresión",
+    "ifc_class": "IfcFurniture",
+    "predefined_type": "USERDEFINED",
+    "caras": 42,
+    "vertices_planta": 12,
+    "volumen_m3": 0.040474687500000044
+  },
+  {
+    "tipo": "espejo_sala",
+    "familia": "Danza y expresión",
+    "ifc_class": "IfcFurniture",
+    "predefined_type": "USERDEFINED",
+    "caras": 30,
+    "vertices_planta": 4,
+    "volumen_m3": 0.023660160000000003
+  },
+  {
+    "tipo": "mesa_pingpong",
+    "familia": "Juegos y ocio",
+    "ifc_class": "IfcFurniture",
+    "predefined_type": "TABLE",
+    "caras": 54,
+    "vertices_planta": 20,
+    "volumen_m3": 0.12098913605999997
+  },
+  {
+    "tipo": "mesa_pingpong_plegada",
+    "familia": "Juegos y ocio",
+    "ifc_class": "IfcFurniture",
+    "predefined_type": "TABLE",
+    "caras": 24,
+    "vertices_planta": 16,
+    "volumen_m3": 0.20021915625000014
+  },
+  {
+    "tipo": "futbolin",
+    "familia": "Juegos y ocio",
+    "ifc_class": "IfcFurniture",
+    "predefined_type": "USERDEFINED",
+    "caras": 266,
+    "vertices_planta": 48,
+    "volumen_m3": 0.07932394016636102
+  },
+  {
+    "tipo": "mesa_juegos",
+    "familia": "Juegos y ocio",
+    "ifc_class": "IfcFurniture",
+    "predefined_type": "TABLE",
+    "caras": 36,
+    "vertices_planta": 8,
+    "volumen_m3": 0.045698688000000015
+  },
+  {
+    "tipo": "silla_apilable",
+    "familia": "Juegos y ocio",
+    "ifc_class": "IfcFurniture",
+    "predefined_type": "CHAIR",
+    "caras": 52,
+    "vertices_planta": 8,
+    "volumen_m3": 0.012296506716204345
+  },
+  {
+    "tipo": "mesa_revelado",
+    "familia": "Laboratorio de fotografía",
+    "ifc_class": "IfcFurniture",
+    "predefined_type": "TABLE",
+    "caras": 90,
+    "vertices_planta": 16,
+    "volumen_m3": 0.055112475000000036
+  },
+  {
+    "tipo": "ampliadora",
+    "familia": "Laboratorio de fotografía",
+    "ifc_class": "IfcElectricAppliance",
+    "predefined_type": "USERDEFINED",
+    "caras": 34,
+    "vertices_planta": 20,
+    "volumen_m3": 0.04590672407015361
+  },
+  {
+    "tipo": "armario_opaco",
+    "familia": "Laboratorio de fotografía",
+    "ifc_class": "IfcFurniture",
+    "predefined_type": "USERDEFINED",
+    "caras": 46,
+    "vertices_planta": 4,
+    "volumen_m3": 0.15328553799999994
+  }
+]

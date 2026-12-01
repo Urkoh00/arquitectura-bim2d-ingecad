@@ -84,9 +84,10 @@ def preparar(salida):
     )
     assert proceso.returncode == 0, proceso.stdout + proceso.stderr
     resultado = json.loads(proceso.stdout.strip().splitlines()[-1])
-    assert resultado["objetos"] == 77 and resultado["proxy_ifc"] == 77
+    fisicos = sum(not catalogo.definicion(tipo)["solo_2d"] for tipo in catalogo.tipos())
+    assert resultado["objetos"] == fisicos and resultado["proxy_ifc"] == fisicos
     resultado["dibujados_2d"] = len(catalogo.tipos())
-    resultado["ayudas_excluidas_3d"] = 14
+    resultado["ayudas_excluidas_3d"] = len(catalogo.tipos()) - fisicos
     (salida / "RESULTADO.json").write_text(
         json.dumps(resultado, ensure_ascii=False, indent=2)
     )

@@ -69,3 +69,13 @@ Una distribución no encontrada significa que el buscador conservador no ha
 hallado este conjunto completo. No declara incumplimiento del recinto ni
 sustituye el proyecto por un modelo parcial supuestamente válido. La edición
 manual sigue permitiendo representar el estado real, con los avisos dimensionales.
+
+## Contraste gráfico solicitado por el propietario
+
+Revisadas visualmente las páginas 46–48 (fichas 36–38) del manual autonómico
+de abril de 2022: asiento anular y pulsador grande del inodoro, palanca
+gerontológica con articulación, parte superior del espejo inclinada hacia
+la persona y ducha con asiento, respaldo, apoyos y grifería representada.
+Se mantiene el hueco bajo el lavabo y el suelo de ducha enrasado. Las cifras
+del manual se contrastan con el articulado: su referencia coloquial a «100 kg»
+no se utiliza como unidad de fuerza en un cálculo ni acredita una fijación.

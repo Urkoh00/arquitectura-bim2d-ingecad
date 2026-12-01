@@ -662,8 +662,8 @@ Con niveles o forjados, el intercambio usa `.arqbim` v3 y necesita la extensión
 | `ALZADOARQ` | Alzado desde el modelo, sin cortar; Actualizar | No |
 | `ARQDIAG` / `AYUDAARQ` | Diagnóstico y ayuda | No |
 
-**Biblioteca de amueblado 2D — propuesta R49 sobre v1.48.47.** `BLOQUE` ofrece
-91 piezas genéricas en nueve familias, con galería de miniaturas, búsqueda,
+**Biblioteca de amueblado — propuesta R52 sobre v1.48.53.** `BLOQUE` ofrece
+142 entradas genéricas (127 físicas y 15 ayudas solo 2D), con galería de miniaturas, búsqueda,
 medidas, alto, planta y cuatro esquinas de inserción en el suelo
 (posterior izquierda por defecto). El aspa roja marca la inserción en la imagen,
 sin dibujarla en el documento. El montaje del cuerpo se mide sobre el suelo.
@@ -677,7 +677,7 @@ en un Deshacer, informando de las que no caben. Los muebles físicos generan
 sólidos para alzados, secciones y contrato desde
 la misma definición. En IngeTrazo usan proxy explícito con su clase declarada
 conservada; IFC sigue experimental. Las ayudas solo 2D no se extruyen.
-Consulte [el manual R49](r49/MANUAL_R49.md).
+Consulte [el manual R49](r49/MANUAL_R49.md) y [la ampliación R52](r52/MANUAL_R52.md).
 
 **Órdenes heredadas.** El submenú «Herramientas antiguas (sin datos BIM)» reúne utilidades de versiones antiguas que dibujan geometría sin datos BIM y no se exportan al modelo: PUERTA, VENTANA, ARMARIO, CAMARA, ESCALERA, SUPERFICIE, TRAMA, VERTPOLY, LISTATEXTOS, SELATRIB, ELEMENTOS, HIPERVINCULO, CURVAS3D. Para el modelo BIM use las órdenes de la tabla.
 

@@ -1,5 +1,25 @@
 # Guía del código del plugin Arquitectura
 
+### R52: baño accesible y equipos juveniles
+
+`muebles_r52_tipos` y `muebles_juveniles` registran opciones y clasificación;
+`muebles_accesibles`, `muebles_informatica`, `muebles_deporte` y `muebles_cultura`
+definen piezas propias sobre el catálogo existente. `muebles_fisicos` ensambla
+prismas, tubos y anillos con los motores de sólidos, pluviales y celdas que ya
+usa el plugin. No copia un motor geométrico ni incorpora bibliotecas de modelos.
+Las juntas separan material; las uniones prismáticas usan `desde_piezas`.
+La escala de detalle transforma caras y volumen; las vistas consumen lo mismo.
+
+`accesibilidad_bano` reúne criterios contrastados y avisos, sin certificar un
+edificio. `bano_distribucion` planifica sin mutar y usa la transacción existente
+del amueblado. El círculo de giro se comprueba analíticamente. Las reservas
+pertenecen al INSERT del aparato: no hay reactor asociativo nuevo ni otro modelo.
+Las clases específicas son intención IFC; el contrato conserva el proxy explícito.
+La altura física se mide en local y no se confunde con la cota de montaje.
+Fichas, texto y catálogo comparten validación. Véanse [manual y alcance](r52/MANUAL_R52.md)
+y [fuentes oficiales](r52/NORMATIVA_Y_ALCANCE.md).
+
+
 ### R51: siete piezas con detalle físico ligero
 
 `muebles_detalle3d.py` solo define los siete tipos del encargo R51. Sus perfiles
