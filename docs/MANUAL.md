@@ -1,12 +1,12 @@
-# Manual de Arquitectura para IngeCAD — versión 1.48.53-dev
+# Manual de Arquitectura para IngeCAD — versión 1.48.54-dev
 
-Versión 1.48.53-dev · 30-11-2026
+Versión 1.48.54-dev · 01-12-2026
 
 > Copia del manual publicado como documento en claude.ai; se regenera con cada versión.
 
 ## Qué es
 
-Arquitectura es un plugin de IngeCAD para dibujar plantas en 2D en las que cada muro, pilar, puerta, ventana y recinto es desde el principio un objeto BIM, que se lleva a IngeTrazo y se exporta a IFC sin redibujar nada. Este manual corresponde a la versión **1.48.53-dev** y se actualiza con cada versión.
+Arquitectura es un plugin de IngeCAD para dibujar plantas en 2D en las que cada muro, pilar, puerta, ventana y recinto es desde el principio un objeto BIM, que se lleva a IngeTrazo y se exporta a IFC sin redibujar nada. Este manual corresponde a la versión **1.48.54-dev** y se actualiza con cada versión.
 
 ## Perfiles de trabajo
 
@@ -39,7 +39,7 @@ El plugin se instala copiando una carpeta en IngeCAD, y la extensión copiando t
 
 **En IngeCAD**
 
-1. Descomprima el ZIP de la versión, por ejemplo `Arquitectura_IngeCAD_v1.48.53-dev.zip`.
+1. Descomprima el ZIP de la versión, por ejemplo `Arquitectura_IngeCAD_v1.48.54-dev.zip`.
 2. Copie la carpeta `arquitectura` en la carpeta de plugins de IngeCAD.
 3. Reinicie IngeCAD. Aparece el menú *Arquitectura* y su barra de herramientas.
 4. Escriba `ARQDIAG` en la línea de órdenes para comprobar que la versión cargada es la que acaba de copiar.
@@ -691,7 +691,7 @@ Consulte [el manual R50](r50/MANUAL_R50.md).
 
 ## Limitaciones conocidas
 
-Estas son las limitaciones conocidas de la versión 1.48.53-dev; cada versión actualiza esta lista.
+Estas son las limitaciones conocidas de la versión 1.48.54-dev; cada versión actualiza esta lista.
 
 - **Plataforma:** las pruebas automáticas se ejecutan en Linux con la última versión oficial de IngeCAD y de IngeTrazo, pero sin pantalla. Solo se prueba con la última versión de cada programa, porque ambos publican casi cada semana.
 - **Muros curvos:** cada muro llega como mucho a 350° (un muro redondo son dos o más). La elección automática de cara de MURO y ESTIRAMURO hasta una cara curva solo conocen muros rectos: con un muro curvo, elija la cara a mano. DIVIDEMURO divide el arco entre los dos puntos designados; para dividir un arco entero, designe sus dos extremos.
@@ -705,6 +705,7 @@ Estas son las limitaciones conocidas de la versión 1.48.53-dev; cada versión a
 
 | Fecha | Versión | Novedades |
 | --- | --- | --- |
+| 1.48.54-dev | 01-12-2026 | **Baño accesible BIM y 38 equipos para centros juveniles (R52 de Codex, revisado e integrado por Claude), perfil `planos`/`bim`:** el catálogo pasa a **142 piezas** (128 con 3D). **Baño accesible** completo con base normativa (DB-SUA, Orden VIV/561/2010, Decreto 135/2018): inodoro accesible, **barras fija, abatible, en U y asidero vertical** a su altura de montaje, **lavabo sin pedestal**, **espejo inclinable**, **ducha enrasada** con pendiente a sumidero y **asiento abatible**, pulsador de asistencia, y ayudas 2D de transferencia (0,80×1,20) y giro (Ø1,50). **38 equipos juveniles**: sala de ordenadores, **impresora 3D** (abierta y de cerramiento) y **plotter de corte**, skatepark de interior (quarter pipe, mini rampa, fun box, cajón, grind rail, bank, manual pad, pirámide), parkour y calistenia (espaldera, dominadas, paralelas, anillas, barras), **barra de ballet** mural y de pie, **danza aérea** (aro y telas), ping-pong, futbolín, juegos de mesa, y revelado fotográfico (mesa de revelado, ampliadora). La medición distingue **altura de montaje** de cantidad. Clases IFC declaradas en el contrato (`ARQ_Mobiliario`); mientras IngeTrazo no las admita, viajan como proxy (ver encargo T-15). **Verificación propia de Claude:** render de las 48 piezas 3D nuevas → estancas, con alturas de montaje correctas. Probado contra **IngeTrazo 0.6.4.2**: batería 3557 correctas, 5 omitidas, 0 fallos. |
 | 1.48.53-dev | 30-11-2026 | **Instalación de la extensión de IngeTrazo en una sola carpeta (Claude):** el ZIP incluye ahora la carpeta **`arquitectura_ingetrazo/`** lista para copiar en la carpeta de plugins de IngeTrazo —una sola carpeta, con `arquitectura_bim.py`, los módulos `_arq_*` y `arq_shared/` **dentro**—, igual de simple que copiar `arquitectura/` en IngeCAD. IngeTrazo admite que una extensión sea una carpeta-paquete con `__init__.py`; con `arq_shared/` anidado ya no aparece al nivel superior de la carpeta de plugins (donde el descubridor lo tomaba como otra extensión). El `setup` del paquete es perezoso (importarlo no arrastra el núcleo del editor). El empaquetador verifica, en IngeTrazo real, que la carpeta única carga con `setup` y que su copia no difiere de la fuente. No cambia el código de la extensión ni el árbol de desarrollo (los módulos siguen en `ingetrazo_ext/`). Batería verde. |
 | 1.48.52-dev | 30-11-2026 | **Siete piezas 3D detalladas (R51 de Codex, revisado e integrado por Claude), perfil `planos`/`bim`:** segunda pasada de detalle sobre las piezas que quedaban como caja simple. `ducha` (plato con pendientes reales a sumidero y rejilla), `panel_ducha` (columna con rociador y mando salientes), `mampara` (marco perimetral y espesor físico del vidrio), `split` (unidad interior con chaflanes y lamas de impulsión), `cuadro_electrico` (puerta rehundida con herrajes), `contadores` (puerta y rejilla de ventilación en relieve) y `electrodomestico` (puerta y tirador discretos, genérico). Las 91 definiciones, sus clases y anclajes se conservan; las otras 70 piezas y las 14 ayudas 2D quedan idénticas. Símbolos de 12–52 vértices, sin curvas añadidas. Nuevo `muebles_detalle3d.py`. **Verificación propia de Claude:** render isométrico independiente → las 7 pasan de 6 a 22–83 caras, estancas, con el anclaje correcto. **Reserva documentada (no corregida):** SIMETRÍA + Deshacer puede dejar reflejado el marco de exportación en piezas con portador INSERT (reproductor `scripts/diagnosticar_simetria_r51.py`; corrección global pendiente, candidata a entrega propia). Batería **3412 correctas, 5 omitidas, 0 fallos** contra IngeTrazo 0.6.4.2 real. |
 | 1.48.51-dev | 30-11-2026 | **Capas de muro: eje recto necesario y propuesta upstream (R48B de Codex, revisado e integrado por Claude), perfil `bim`/`termico`:** la extensión de IngeTrazo detecta la capacidad real de `object_issues` y **solo envía capas de material cuando existe un eje recto válido**; a los muros curvos **no** se les asigna un marco plano incorrecto (conservan su advertencia). El contrato de exportación no cambia. Se añade `verificar_capas_r48b.py`, que contrasta el IFC real con las caras y cantidades de la misma definición, y un ensayo opcional de cadena (`ARQ_R48B_INGETRAZO_PROPUESTA`) que carga una copia **aislada** de IngeTrazo parcheada en un subproceso, sin tocar el anfitrión publicado. La **propuesta upstream 0005** (permitir capas en muros/losas/cubiertas orientando el marco por el eje dirigido, manteniendo el rechazo en IfcSpace) se **deposita** en `docs/propuestas_upstream/ingetrazo/` como propuesta para su desarrollador: **no** se aplica al plugin ni se envía por PR. IngeTrazo 0.6.4.1/0.6.4.2 publicado sigue rechazando las capas de IfcWall. Batería **3293 correctas, 5 omitidas, 0 fallos** contra IngeTrazo 0.6.4.2 real. |

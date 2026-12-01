@@ -2,6 +2,17 @@
 
 Fecha: 5-11-2026. Base: v1.5.1. Distribución de ensayo: no sustituye la versión de trabajo.
 
+## 1.48.54-dev — 2026-12-01
+
+**Baño accesible BIM y 38 equipos para centros juveniles (R52 de Codex, revisado e integrado por Claude), perfil `planos`/`bim`.** El catálogo pasa de 91 a **142 piezas** (128 con objeto 3D físico). Nuevos módulos `accesibilidad_bano.py`, `bano_distribucion.py`, `muebles_accesibles.py`, `muebles_juveniles.py`, `muebles_deporte.py`, `muebles_cultura.py`, `muebles_informatica.py`, `muebles_fisicos.py`, `muebles_r52_tipos.py`.
+
+- **Baño accesible** (prioridad, imprescindible), con base normativa verificada (CTE DB-SUA, Orden VIV/561/2010, Decreto 135/2018 de Extremadura; fuentes en `docs/r52/FUENTES_OFICIALES.json` y `NORMATIVA_Y_ALCANCE.md`): inodoro accesible, barra fija, barra abatible, barra en U y asidero vertical, lavabo sin pedestal, espejo inclinable, ducha enrasada con pendiente a sumidero y asiento abatible, grifería y pulsador de asistencia; ayudas 2D de transferencia 0,80×1,20 m y giro Ø1,50 m; amueblado transaccional de "aseo accesible" en un solo Deshacer.
+- **38 equipos juveniles**: informática y fabricación (mesa de ordenadores, silla de oficina, torre, monitor, **impresora 3D** abierta y de cerramiento, **plotter de corte**, rack de bobinas, armario opaco), skatepark de interior (quarter pipe, mini rampa, fun box, cajón/ledge, grind rail, bank, manual pad, pirámide), parkour y calistenia (muro, plataformas, barras de salto, estructura, dominadas, paralelas, anillas, espaldera, barra fija), danza (barra de ballet mural y de pie, aro y telas aéreas, espejo de sala), juegos (ping-pong y plegada, futbolín, mesa de juegos, silla apilable) y fotografía (mesa de revelado, ampliadora).
+- **Medición** (parche R52-3): distingue la **altura de montaje** de la cantidad; las piezas de pared/techo (barras, espejos, aro y telas aéreas) se sitúan a su cota sin falsear el metrado.
+- **Clases IFC** declaradas en el contrato (`params.ifc_class`/`predefined`/`object_type`, conjunto `ARQ_Mobiliario`); como IngeTrazo 0.6.4.2 aún no admite IfcFurniture/IfcSanitaryTerminal/IfcElectricAppliance/IfcFurnishingElement, las piezas viajan como `IfcBuildingElementProxy` con su ObjectType (ver `docs/r52/PROPUESTA_CLASES_IFC.md` y el encargo upstream **T-15**).
+
+Verificación de Claude: SHA256 confirmado; identidad `Urkoh00`; sin `round` para identidad; sin librerías de terceros ni de SketchUp en el núcleo (solo procedencia negativa en docs). Render isométrico propio de las 48 piezas 3D nuevas → sólidos estancos (volumen>0) con alturas de montaje correctas. 4 parches aplicados limpios sobre v1.48.53. Batería **3557 correctas, 5 omitidas, 0 fallos** contra IngeTrazo **0.6.4.2 real**.
+
 ## 1.48.53-dev — 2026-11-30
 
 **Instalación de la extensión de IngeTrazo en una sola carpeta (Claude).** El ZIP incluye ahora la carpeta **`arquitectura_ingetrazo/`** lista para copiar en la carpeta de plugins de IngeTrazo: **una sola carpeta**, con `arquitectura_bim.py`, los módulos `_arq_*` y `arq_shared/` **anidado dentro** —tan simple como copiar `arquitectura/` en IngeCAD—. Motivación: IngeTrazo (`core/extensions.py`) admite que una extensión sea un fichero `.py` **o una carpeta-paquete con `__init__.py`**; el reparto anterior en ficheros sueltos no lo imponía IngeTrazo. Con `arq_shared/` anidado deja de aparecer al nivel superior de la carpeta de plugins, donde el descubridor lo tomaba como una extensión más.
