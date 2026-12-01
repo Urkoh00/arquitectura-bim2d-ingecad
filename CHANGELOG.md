@@ -2,6 +2,25 @@
 
 Fecha: 5-11-2026. Base: v1.5.1. Distribución de ensayo: no sustituye la versión de trabajo.
 
+## 1.48.57-dev — 2026-12-01
+
+**Representación de cubierta al estilo del LISP y biblioteca 2D que abre al instante (Claude).**
+
+Dos mejoras que ahorran horas de delineación y de espera, implementadas por Claude reutilizando el motor y sin tocar su geometría.
+
+*Cubierta — nuevas salidas de representación* (módulos nuevos `arquitectura/cubiertas_representacion.py` y `arquitectura/cubiertas_representacion_cad.py`), todas derivadas del modelo ya resuelto, sin recalcular geometría ni usar `round()` para identificar faldones:
+- **Cuadro de superficies** real (inclinada) y proyectada (en planta) por faldón, con totales.
+- **Flechas de pendiente** en la dirección de máxima pendiente descendente, con su porcentaje.
+- **Cotas de cumbrera** (y aleros), tomadas de la clasificación de aristas.
+- **Nombres de faldón** estables `F1…Fn`.
+- **Curvas de nivel** con equidistancia elegible (isocota del plano de cada faldón recortada a su contorno).
+- Se dibujan como entidades derivadas y etiquetadas en sus capas (`ARQ-CUB-NIVEL`, `ARQ-CUB-PENDIENTE`, `ARQ-CUB-COTA`, `ARQ-CUB-NOMBRE`, `ARQ-CUB-CUADRO`), enganchadas en la regeneración de la cubierta (`ActualizarCubiertas`) de forma **no destructiva**. Nacen **desactivadas** en el modelo, para no cambiar las cubiertas que no las piden. `huella_entrada` ignora la clave `representation` (es presentación, no geometría): cambiar la equidistancia no re-resuelve la cubierta.
+- Verificado con el caso de referencia del manual del LISP (planta 80 m², pendiente 32 %): 4 faldones, proyectada total 80 m², real total 80·√(1+0,32²), cumbrera +1,28 m.
+
+*Biblioteca de amueblado (`BLOQUE`) — carga inmediata.* El minuto de apertura no estaba en los datos (construir el símbolo 2D y el 3D de las 142 piezas cuesta <0,6 s cada uno) sino en renderizar 142 miniaturas `QPixmap` con `QPainter` de golpe al abrir la galería. `arquitectura/muebles_miniaturas.py` añade `icono_cacheado`: sirve la miniatura de la memoria de la sesión o de un PNG en disco y solo la dibuja la primera vez por pieza y versión de dibujo (`RENDER_VERSION`); las aperturas siguientes, incluso en sesiones nuevas, son inmediatas. La clave de caché es un hash de la definición de la pieza (no `round`), y la caché es tolerante a fallos de disco.
+
+Pruebas nuevas que fallan sin el cambio: `tests/test_cubierta_representacion.py`, `tests/test_cubierta_curvas_nivel.py`, `tests/test_cubierta_representacion_cad.py`, `tests/test_muebles_miniaturas_cache.py`.
+
 ## 1.48.56-dev — 2026-12-01
 
 **`ARQIMPORTAPLANTAGEN` admite el contrato `plantagen_bim_bridge` 1.1.0 de Croquis2D (Claude), perfil `planos`/`bim`.** Cierra la mitad nuestra de la integración con Croquis2D, una vez que la v10.3 cumplió la orden (cabecera limpia, vocabulario `salon`/`patio`, 1.1.0). En `arquitectura/plantagen_lectura.py`:
