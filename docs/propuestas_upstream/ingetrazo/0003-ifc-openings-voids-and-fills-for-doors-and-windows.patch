@@ -1,0 +1,237 @@
+From bbbc2aa169524a93e43e0bd5632e4df574c25741 Mon Sep 17 00:00:00 2001
+From: Urkoh00 <343099309+Urkoh00@users.noreply.github.com>
+Date: Tue, 1 Dec 2026 13:53:34 +0100
+Subject: [PATCH] ifc: IfcOpeningElement, IfcRelVoidsElement and
+ IfcRelFillsElement for wall openings
+
+The author tool gives, on the host wall tag, 'openings' (void boxes with
+world-space faces, a stable guid and predefined OPENING/RECESS) and, on the
+door/window, 'fills' (the GlobalId of the opening it fills). save_ifc now
+cuts each opening from its wall and relates the carpentry that fills it, so a
+reader can tell which door closes which gap. A 'fills' without its opening is
+left unrelated, never invented. Touches only formats/ifc.py.
+
+Co-Authored-By: Claude Opus 4.8 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_017fBpUQNC2Xfc8fP2ZQTBto
+---
+ formats/ifc.py                        |  64 +++++++++++++++
+ tests/test_ifc_openings_fills_1549.py | 111 ++++++++++++++++++++++++++
+ 2 files changed, 175 insertions(+)
+ create mode 100644 tests/test_ifc_openings_fills_1549.py
+
+diff --git a/formats/ifc.py b/formats/ifc.py
+index 4d107f5..1310004 100644
+--- a/formats/ifc.py
++++ b/formats/ifc.py
+@@ -228,6 +228,41 @@ def _brep(w: _Writer, faces, context_id: int) -> int:
+                  rep_type, f"(#{item})")
+ 
+ 
++def _void_brep(w: _Writer, faces, context_id: int) -> int:
++    """Faceted solid for a wall opening given as world-space coordinate faces
++    (``{"outer": [[x, y, z], ...], "holes": [[...]]}``) → IfcShapeRepresentation
++    id. A wall opening is a closed solid, so it becomes an IfcFacetedBrep.
++    Points are shared by exact coordinate (no rounding: the void comes already
++    resolved from the author tool)."""
++    point_ids: dict = {}
++
++    def pt(c) -> int:
++        key = (c[0], c[1], c[2])
++        pid = point_ids.get(key)
++        if pid is None:
++            pid = w.add("IFCCARTESIANPOINT",
++                        f"({_f(key[0])},{_f(key[1])},{_f(key[2])})")
++            point_ids[key] = pid
++        return pid
++
++    face_ids = []
++    for f in faces:
++        outer = w.add("IFCPOLYLOOP",
++                      "(" + ",".join(f"#{pt(c)}" for c in f["outer"]) + ")")
++        bounds = [f"#{w.add('IFCFACEOUTERBOUND', f'#{outer}', '.T.')}"]
++        for hole in f.get("holes") or []:
++            loop = w.add("IFCPOLYLOOP",
++                         "(" + ",".join(f"#{pt(c)}" for c in hole) + ")")
++            bounds.append(f"#{w.add('IFCFACEBOUND', f'#{loop}', '.T.')}")
++        face_ids.append(w.add("IFCFACE", "(" + ",".join(bounds) + ")"))
++
++    shell = w.add("IFCCLOSEDSHELL",
++                  "(" + ",".join(f"#{i}" for i in face_ids) + ")")
++    item = w.add("IFCFACETEDBREP", f"#{shell}")
++    return w.add("IFCSHAPEREPRESENTATION", f"#{context_id}", "'Body'",
++                 "'Brep'", f"(#{item})")
++
++
+ def _compound_angle(deg):
+     """IfcCompoundPlaneAngleMeasure: (degrees, minutes, seconds, millionths),
+     all with the sign of the angle."""
+@@ -469,6 +504,8 @@ def save_ifc(scene, path, project_name: str = "IngeTrazo project", *,
+     members = {}                    # named storeys: key -> [(element, is_space)]
+     element_ids = []
+     space_ids = []
++    openings_by_guid = {}           # opening GlobalId -> IfcOpeningElement id
++    fills = []                      # (door/window id, opening GlobalId it fills)
+     for obj, element_guid in zip(objects, guids):
+         # World space: a moved group or a component instance lands where it
+         # is drawn, not at its definition's origin (#984).
+@@ -516,6 +553,26 @@ def save_ifc(scene, path, project_name: str = "IngeTrazo project", *,
+             index = 10 if cls in ("IfcDoor", "IfcWindow") else 9 if cls == "IfcSpace" else 8
+             attrs[index] = f".{data['predefined_type']}."
+         elem = w.add(cls.upper(), *attrs)
++        # Wall openings and the door/window that fills them. The author tool
++        # gives, on the host tag, "openings" (void boxes with world-space
++        # faces, a stable guid, predefined OPENING/RECESS) and, on the leaf,
++        # "fills" (the GlobalId of the opening it fills). Each opening is cut
++        # from the host (IfcRelVoidsElement); the fill is written once every
++        # opening is known (IfcRelFillsElement), so order does not matter.
++        raw_tag = (obj["group"].ifc if obj.get("group") is not None
++                   else obj["faces"][0].attrs.get("ifc")) or {}
++        for op in raw_tag.get("openings") or []:
++            orep = _void_brep(w, op["faces"], body)
++            opds = w.add("IFCPRODUCTDEFINITIONSHAPE", "$", "$", f"(#{orep})")
++            opening = w.add("IFCOPENINGELEMENT", _s(op["guid"]), "$",
++                            _s(op.get("name") or "Hueco"), "$", "$",
++                            f"#{element_placement}", f"#{opds}", "$",
++                            f".{op.get('predefined', 'OPENING')}.")
++            w.add("IFCRELVOIDSELEMENT", _s(guid("void", op["guid"])),
++                  "$", "$", "$", f"#{elem}", f"#{opening}")
++            openings_by_guid[op["guid"]] = opening
++        if cls in ("IfcDoor", "IfcWindow") and raw_tag.get("fills"):
++            fills.append((elem, str(raw_tag["fills"])))
+         from core.turkiye_delivery import property_values
+         values = list(property_values(cls, data))
+         status = element_status(obj)
+@@ -566,6 +623,13 @@ def save_ifc(scene, path, project_name: str = "IngeTrazo project", *,
+ 
+     if not element_ids and not space_ids:
+         raise ValueError("No tagged BIM objects to export")
++    # A door/window fills its host wall's opening (IfcRelFillsElement). A
++    # "fills" that names no listed opening is left unrelated, never invented.
++    for elem, og in fills:
++        opening = openings_by_guid.get(og)
++        if opening is not None:
++            w.add("IFCRELFILLSELEMENT", _s(guid("fills", og)), "$", "$", "$",
++                  f"#{opening}", f"#{elem}")
+     if spatial_export:
+         spatial_export.finish()
+     if not spatial_export and named:
+diff --git a/tests/test_ifc_openings_fills_1549.py b/tests/test_ifc_openings_fills_1549.py
+new file mode 100644
+index 0000000..7170927
+--- /dev/null
++++ b/tests/test_ifc_openings_fills_1549.py
+@@ -0,0 +1,111 @@
++# SPDX-License-Identifier: GPL-3.0-or-later
++"""Doors and windows relate to their wall hole (IfcRelFillsElement).
++
++The architecture extension already hands the writer, on the host wall's tag,
++``openings``: a list of void boxes with world-space faces, a stable ``guid``,
++``predefined`` (OPENING/RECESS) and ``quantities``; and on the leaf (door or
++window), ``fills``: the GlobalId of the opening it fills.
++
++The writer must turn each opening into an ``IfcOpeningElement`` cut from the
++wall by ``IfcRelVoidsElement``, and each door/window into the filler of its
++opening by ``IfcRelFillsElement``. Without it the hole and its carpentry are
++unrelated solids and a reader cannot tell which door closes which gap.
++"""
++import pytest
++from PySide6.QtGui import QVector3D
++
++ifcopenshell = pytest.importorskip("ifcopenshell")
++import ifcopenshell.validate
++
++from core.group import Group
++from core.mesh import Mesh
++from core.scene import Scene
++from formats.ifc import save_ifc
++
++NAMESPACE = "6f1c2b3a-0d4e-4f5a-9b8c-7d6e5f4a3b2c"
++OPENING_GUID = "1aBcDeFgHiJkLmNoPqRsT0"          # 22-char IFC GlobalId
++
++
++def _box(x0, y0, x1, y1, z0, z1):
++    mesh = Mesh()
++    p = [QVector3D(x, y, z) for z in (z0, z1) for y in (y0, y1) for x in (x0, x1)]
++    for a, b, c, d in [(0, 2, 3, 1), (4, 5, 7, 6), (0, 1, 5, 4),
++                       (2, 6, 7, 3), (0, 4, 6, 2), (1, 3, 7, 5)]:
++        mesh.add_face([p[a], p[b], p[c], p[d]])
++    return mesh
++
++
++def _box_faces(x0, y0, x1, y1, z0, z1):
++    """The same box as world-space tag faces: [{"outer": [[x,y,z], ...]}]."""
++    p = [[x, y, z] for z in (z0, z1) for y in (y0, y1) for x in (x0, x1)]
++    return [{"outer": [p[a], p[b], p[c], p[d]]}
++            for a, b, c, d in [(0, 2, 3, 1), (4, 5, 7, 6), (0, 1, 5, 4),
++                               (2, 6, 7, 3), (0, 4, 6, 2), (1, 3, 7, 5)]]
++
++
++def _scene():
++    scene = Scene()
++    scene.ifc_namespace = NAMESPACE
++    return scene
++
++
++def _wall_with_hole_and_door():
++    """A 4 m wall, a 0.9x2.1 m void in it, and a door that fills the void."""
++    scene = _scene()
++    wall = Group(_box(0, 0, 4, 0.3, 0.0, 2.7), name="Muro")
++    wall.ifc = {"class": "IfcWall", "name": "Muro",
++                "openings": [{"guid": OPENING_GUID, "name": "Hueco de puerta",
++                              "predefined": "OPENING",
++                              "faces": _box_faces(1.0, 0.0, 1.9, 0.3, 0.0, 2.1),
++                              "quantities": {"Depth": 0.3, "Width": 0.9,
++                                             "Height": 2.1}}]}
++    scene.groups.append(wall)
++    door = Group(_box(1.0, 0.05, 1.9, 0.25, 0.0, 2.1), name="Puerta")
++    door.ifc = {"class": "IfcDoor", "name": "Puerta", "fills": OPENING_GUID}
++    scene.groups.append(door)
++    return scene
++
++
++def _export(tmp_path, scene):
++    path = tmp_path / "huecos.ifc"
++    save_ifc(scene, path)
++    logger = ifcopenshell.validate.json_logger()
++    ifcopenshell.validate.validate(str(path), logger, express_rules=True)
++    assert logger.statements == [], logger.statements
++    return ifcopenshell.open(str(path))
++
++
++def test_opening_voids_the_wall_and_the_door_fills_it(tmp_path):
++    model = _export(tmp_path, _wall_with_hole_and_door())
++
++    openings = model.by_type("IfcOpeningElement")
++    assert len(openings) == 1
++    opening = openings[0]
++    assert opening.PredefinedType == "OPENING"
++
++    voids = model.by_type("IfcRelVoidsElement")
++    assert len(voids) == 1
++    wall = model.by_type("IfcWall")[0]
++    assert voids[0].RelatingBuildingElement == wall
++    assert voids[0].RelatedOpeningElement == opening
++
++    fills = model.by_type("IfcRelFillsElement")
++    assert len(fills) == 1
++    door = model.by_type("IfcDoor")[0]
++    assert fills[0].RelatingOpeningElement == opening
++    assert fills[0].RelatedBuildingElement == door
++
++
++def test_a_fill_without_its_opening_is_dropped_not_crashed(tmp_path):
++    """A door whose ``fills`` names no listed opening is simply left unrelated:
++    the export must not invent a relation or fail."""
++    scene = _scene()
++    wall = Group(_box(0, 0, 4, 0.3, 0.0, 2.7), name="Muro")
++    wall.ifc = {"class": "IfcWall", "name": "Muro"}      # no openings
++    scene.groups.append(wall)
++    door = Group(_box(1.0, 0.05, 1.9, 0.25, 0.0, 2.1), name="Puerta")
++    door.ifc = {"class": "IfcDoor", "name": "Puerta", "fills": OPENING_GUID}
++    scene.groups.append(door)
++    model = _export(tmp_path, scene)
++    assert len(model.by_type("IfcRelFillsElement")) == 0
++    assert len(model.by_type("IfcOpeningElement")) == 0
+-- 
+2.43.0
+
