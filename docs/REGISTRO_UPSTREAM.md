@@ -51,8 +51,7 @@ inventan plantillas Qto para cantidades geométricas. Véanse
 
 ### R48B — Capas de muro y orientación del material (29-11-2026)
 
-**[A], preparada, sin enviar.** IngeTrazo 0.6.4.1, commit oficial
-`1d9ddb6e8f7318617967135ad0ed3a93cd6ac029`, rechaza capas en IfcWall.
+**[A], Enviada** el 1-12-2026 como incidencia **#1795** (ingelibre/ingetrazo), con el parche `0005` adjunto. IngeTrazo 0.6.4.2, commit oficial `65e2ed8`, rechaza capas en IfcWall salvo en `IfcCovering`.
 Propuesta `ingetrazo/0005-ifc-layered-wall-material-frames.patch`: aceptar
 capas opcionales en muros, losas y cubiertas, y orientar el marco material
 del muro por su eje dirigido. IFC4/IFC4X3 reales, 52 casos de regresión
@@ -71,7 +70,7 @@ válido. Detalles y límites en [R48B](R48B_CAPAS_IFC_PROPUESTA.md).
 | T-12 | Observación | Con Qt 6.10, `core/group.py::_remap_uvws` lanza `TypeError: QMatrix4x4 object is not callable` al ensayar un contenedor por piezas (R12, Codex). Sin confirmar en la versión de Qt que usa IngeTrazo en Windows | [B] | Documentada, sin confirmar | — | — |
 | T-13 | Carencia | El exportador IFC no construye un `IfcStair` que agregue sus `IfcStairFlight` y descansillos (`IfcSlab` LANDING); `IfcStairFlight` no está en `core/bim.py::IFC_CLASSES` (estudio R13, ffc7187). Solapa con #1222 y #984 | [B] | Documentada, sin enviar | — | La escalera del plugin irá como un `IfcStair` con tramos y descansillos como piezas de una sola malla; el contrato `.arqbim` llevará los componentes para cuando IngeTrazo los admita |
 | T-15 | Carencia | Clases de mobiliario, sanitarios y equipos; intención explícita de R52 conservada al exportar IFC | [A] 0.6.4.2 oficial: reproducción con clases degradadas a proxy; validación y pruebas de la propuesta aislada | **Preparada**, para revisión de Claude; sin enviar | `ingetrazo/0006-ifc-furniture-sanitary-appliance-classes.patch` y `ingetrazo/0007-ifc-furnishing-explicit-declarations.patch` | Proxy con declaración en `ARQ_Mobiliario`; no cambia el modelo del plugin |
-| T-06 | Carencia | No se escriben capas de material (`IfcMaterialLayerSet` / `IfcMaterialLayerSetUsage`): un muro multicapa llega con un único material | [B] | Documentada | — | Pset `ARQ_Capas` con espesores y materiales |
+| T-06 | Carencia | No se escriben capas de material (`IfcMaterialLayerSet` / `IfcMaterialLayerSetUsage`): un muro multicapa llega con un único material | [A] | **Enviada** el 1-12-2026 como incidencia #1795 (ingelibre/ingetrazo), con el parche `0005` (marco de material por eje); verificada por Claude (52/52, EXPRESS limpio) | `ingetrazo/0005-…` | Pset `ARQ_Capas` con espesores y materiales; capacidad detectada por la extensión |
 | T-07 | Carencia | No se escriben límites de espacio (`IfcRelSpaceBoundary`, 1.º/2.º nivel), útiles para el análisis térmico | [B] | Documentada | — | Recintos coplanarios con muros y falso techo, de los que pueden deducirse |
 | T-08 | Carencia | Solo se escriben tipos (`IfcRelDefinesByType`) para muro, pilar, losa, viga y miembro; puertas, ventanas y revestimientos quedan sin tipo (`_TYPE_CLASSES` en `formats/ifc.py`) | [B] | Documentada | — | Nombre del tipo en el Pset |
 
