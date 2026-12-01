@@ -1,0 +1,52 @@
+{
+  "plugin": [
+    {
+      "prueba": "tests.test_biblioteca_termica.test_catalogo_real_instalado",
+      "motivo": "sin catálogo instalado (ARQ_BDC_PRUEBA)"
+    },
+    {
+      "prueba": "tests.test_catalogo_constructivo.test_ifc_reales_del_catalogo",
+      "motivo": "sin IFC reales del catálogo (ARQ_CEC_PRUEBA)"
+    },
+    {
+      "prueba": "tests.test_r45_cadena.test_contrato_externo_limpio_por_la_cadena_oficial",
+      "motivo": "Pendiente JSON limpio del productor: ARQ_PLANTAGEN_V18"
+    },
+    {
+      "prueba": "tests.test_r48b_cadena_con_propuesta.test_contrato_actual_hasta_ifc_multicapa_con_propuesta_aislada",
+      "motivo": "Requiere copia aislada de IngeTrazo con la propuesta R48B aplicada"
+    },
+    {
+      "prueba": "tests.test_vistas_arq.test_dibujo_de_prueba",
+      "motivo": "sin ARQ_VISTAS_DXF"
+    }
+  ],
+  "primera_regresion_anfitrion": [
+    {
+      "prueba": "tests.test_delivery_package.test_archival_sheet_is_independently_pdfa_validated",
+      "motivo": "Set INGETRAZO_TEST_VERAPDF to exercise the external PDF/A validator"
+    },
+    {
+      "prueba": "tests.test_delivery_package.test_real_verified_delivery_package",
+      "motivo": "Set INGETRAZO_TEST_VERAPDF for the full delivery integration test"
+    },
+    {
+      "prueba": "tests.test_ifc_bridge.test_casita_quantities_arrive_exact_in_ingepresupuestos",
+      "motivo": "IngePresupuestos checkout not present"
+    }
+  ],
+  "regresion_final_anfitrion": [
+    {
+      "prueba": "tests.test_delivery_package.test_archival_sheet_is_independently_pdfa_validated",
+      "motivo": "Set INGETRAZO_TEST_VERAPDF to exercise the external PDF/A validator"
+    },
+    {
+      "prueba": "tests.test_delivery_package.test_real_verified_delivery_package",
+      "motivo": "Set INGETRAZO_TEST_VERAPDF for the full delivery integration test"
+    },
+    {
+      "prueba": "tests.test_ifc_bridge.test_casita_quantities_arrive_exact_in_ingepresupuestos",
+      "motivo": "IngePresupuestos checkout not present"
+    }
+  ]
+}

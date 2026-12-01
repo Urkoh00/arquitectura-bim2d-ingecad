@@ -5,8 +5,10 @@ anfitriones. Recoge también las consultas ya enviadas a sus desarrolladores. Se
 versión del plugin. Una prueba automática (`tests/test_registro_upstream.py`) comprueba que todos
 los parches de `docs/propuestas_upstream/` figuran aquí.
 
-**Política de envío (6-11-2026):** no se envían más consultas hasta que respondan las dos primeras
-(IngeTrazo #1221 y #1222). Lo que no se ha enviado queda preparado: reproducción, parche y pruebas.
+**Política de envío (1-12-2026):** cualquier PR, incidencia, comentario o publicación
+requiere autorización expresa del propietario. T01/T02 están atendidas en el
+código de IngeTrazo 0.6.4.2; ese antecedente ya no justifica un bloqueo automático,
+pero tampoco autoriza envíos. Lo pendiente se prepara para revisión de Claude.
 
 **Evidencia:**
 - **[A]** reproducido con el código oficial, con una prueba o un script;
@@ -31,6 +33,22 @@ El 6-11-2026 no había commits nuevos en ninguno de los dos.
 
 ## IngeTrazo
 
+### T15 — Clases de mobiliario y declaración explícita (1-12-2026)
+
+**[A], Preparada, sin enviar.** IngeTrazo 0.6.4.2, publicado `65e2ed8`:
+cuatro clases solicitadas se degradan a proxy. Propuestas separadas
+`ingetrazo/0006-ifc-furniture-sanitary-appliance-classes.patch` y
+`ingetrazo/0007-ifc-furnishing-explicit-declarations.patch`.
+El segundo lee solo la declaración explícita del Pset actual `ARQ_Mobiliario`
+si el objeto sigue como proxy; no cambia el modelo o el plugin.
+Ejemplo real sintético: cuatro proxies antes, cuatro clases después, cero errores
+EXPRESS en IFC4/IFC4.3. Catálogo R52 disponible: 127 físicas, 114 cubiertas y 13
+proxies de otras clases, que no se reclasifican. Las seis clases adicionales
+quedan como estudio con identificador pendiente, sin enviar ni ampliar T15.
+IfcFurnishingElement tiene ocho atributos y no tiene PredefinedType; no se
+inventan plantillas Qto para cantidades geométricas. Véanse
+[informe, límites y pruebas](propuestas_upstream/ingetrazo/T15/INFORME_T15.md).
+
 ### R48B — Capas de muro y orientación del material (29-11-2026)
 
 **[A], preparada, sin enviar.** IngeTrazo 0.6.4.1, commit oficial
@@ -43,8 +61,8 @@ válido. Detalles y límites en [R48B](R48B_CAPAS_IFC_PROPUESTA.md).
 
 | Ref. | Tipo | Asunto | Evidencia | Estado | Parche | Rodeo en el plugin |
 |---|---|---|---|---|---|---|
-| T-01 | Error | El volumen BIM pierde precisión lejos del origen (`core.bim.face_set_volume` en float32): un pilar de 0,27 m³ da +0,5 % a 300 m y −73 % a 3 km | [A] | **Enviada** [#1221](https://github.com/ingelibre/ingetrazo/issues/1221) (5-11-2026). Abierta, sin respuesta (9-11-2026); IngeTrazo 0.6.1 (8-11-2026) sigue igual | `ingetrazo/0001-…` (parte `core/bim.py`) | Cantidades exactas calculadas en el plugin. **Efecto real el 9-11-2026:** la comprobación de la extensión comparaba ese volumen en float32 y rechazaba la importación de un plano dibujado a 35 m del origen (una puerta: 0,278689 frente a 0,278775 m³). La extensión mide ahora en doble precisión respecto a un vértice del sólido |
-| T-02 | Carencia | El exportador IFC no usa las claves extra de `group.ifc` (GUID estable, planta, Psets, material, tipo, cantidades, huecos `IfcOpeningElement` + `IfcRelVoidsElement`) | [A] | **Enviada** [#1222](https://github.com/ingelibre/ingetrazo/issues/1222) (5-11-2026). Abierta, sin respuesta (9-11-2026) | `ingetrazo/0001-…` (parte `formats/ifc.py`) | Ninguno posible: sin el parche, el IFC pierde esa información |
+| T-01 | Error | El volumen BIM pierde precisión lejos del origen (`core.bim.face_set_volume` en float32): un pilar de 0,27 m³ da +0,5 % a 300 m y −73 % a 3 km | [A] | **Resuelta en el código 0.6.4.2**: suma en doble precisión respecto a un vértice; se conserva el antecedente [#1221](https://github.com/ingelibre/ingetrazo/issues/1221) | `ingetrazo/0001-…` (parte `core/bim.py`) | Cantidades exactas calculadas en el plugin. **Efecto real el 9-11-2026:** la comprobación de la extensión comparaba ese volumen en float32 y rechazaba la importación de un plano dibujado a 35 m del origen (una puerta: 0,278689 frente a 0,278775 m³). La extensión mide ahora en doble precisión respecto a un vértice del sólido |
+| T-02 | Carencia | El exportador IFC no usa las claves extra de `group.ifc` (GUID estable, planta, Psets, material, tipo, cantidades, huecos `IfcOpeningElement` + `IfcRelVoidsElement`) | [A] | **Atendida en 0.6.4.2**: identidad nativa, plantas y API `delivery`; los campos concretos del contrato se contrastan por propuesta (T04/T06/T15), sin suponer soporte de claves arbitrarias. Antecedente [#1222](https://github.com/ingelibre/ingetrazo/issues/1222) | `ingetrazo/0001-…` (parte `formats/ifc.py`) | Ninguno posible: sin el parche, el IFC pierde esa información |
 | T-03 | Error | `IfcSpace` se escribe dentro de `IfcRelContainedInSpatialStructure` en vez de agregarse a la planta con `IfcRelAggregates`: 3 errores de reglas IFC4 en IfcOpenShell con 2 recintos | [A] | Preparada | `ingetrazo/0002-…` | Aviso en `EXPORTARBIM` |
 | T-04 | Carencia | Las puertas y ventanas no se relacionan con su hueco (`IfcRelFillsElement`) | [A] | Preparada | `ingetrazo/0003-…` | Clave `group.ifc['fills']` ya exportada |
 | T-05 | Carencia | Los atributos enumerados se escriben siempre `$`: un falso techo no puede ser `IfcCovering .CEILING.` ni una puerta indicar `OperationType`, ni una ventana `PartitioningType`. Otra extensión, cad2ingetrazo, ya escribe `group.ifc['predefined']`, `['object_type']` y `['load_bearing']`, que el exportador ignora. **Antes de enviar hay que acordar unos nombres de clave comunes** (`predefined` frente a `enums`) | [A] | Preparada; nombres de clave por acordar | `ingetrazo/0004-…` | Clave `group.ifc['enums']` ya exportada; Pset `ARQ_IngeCAD` |
@@ -52,7 +70,7 @@ válido. Detalles y límites en [R48B](R48B_CAPAS_IFC_PROPUESTA.md).
 | T-10 | Defecto | Un objeto IFC hecho de piezas (un grupo etiquetado, p. ej. `IfcWindow`, cuyas piezas son grupos hijos, que es el patrón del ejemplo oficial Windowizer) **no se escribe en el IFC**: `collect_objects` mide sus caras con las de los hijos, pero no las guarda en `obj['faces']`, y `save_ifc` usa `obj.get('faces') or group.mesh.faces`, vacía en el contenedor. Reproducido el 14-11 con IngeTrazo 0.6.1: de dos ventanas (una con su malla, otra con piezas hijas) solo se escribe la primera. Propuesta: guardar en `obj['faces']` las caras de `_tagged_group_faces` | [A] | Documentada, sin enviar (esperando #1221/#1222) | — | Las carpinterías del plugin llevan todas sus piezas en una sola malla con material por cara |
 | T-12 | Observación | Con Qt 6.10, `core/group.py::_remap_uvws` lanza `TypeError: QMatrix4x4 object is not callable` al ensayar un contenedor por piezas (R12, Codex). Sin confirmar en la versión de Qt que usa IngeTrazo en Windows | [B] | Documentada, sin confirmar | — | — |
 | T-13 | Carencia | El exportador IFC no construye un `IfcStair` que agregue sus `IfcStairFlight` y descansillos (`IfcSlab` LANDING); `IfcStairFlight` no está en `core/bim.py::IFC_CLASSES` (estudio R13, ffc7187). Solapa con #1222 y #984 | [B] | Documentada, sin enviar | — | La escalera del plugin irá como un `IfcStair` con tramos y descansillos como piezas de una sola malla; el contrato `.arqbim` llevará los componentes para cuando IngeTrazo los admita |
-| T-15 | Carencia | `core/bim.py::IFC_CLASSES` no incluye `IfcFurniture` (ni `IfcFurnishingElement`); `formats/ifc.py::save_ifc` escribe como `IfcBuildingElementProxy`, sin aviso, cualquier clase fuera de esa lista | [B] 0.6.1, 0.6.2 y 0.6.2.1 (código idéntico); [A] R23: el armario fijo llega como `IfcBuildingElementProxy` | Documentada, sin enviar (16-11-2026); duplicados no consultados | — | El armario fijo se declara `IfcBuildingElementProxy` con ObjectType ARMARIO_FIJO. Las pruebas de R23 (una sola planta con tres niveles, WR31/WR41 en `IfcSpace`, `PredefinedType` vacío) amplían T-03 y T-05: véase E4 |
+| T-15 | Carencia | Clases de mobiliario, sanitarios y equipos; intención explícita de R52 conservada al exportar IFC | [A] 0.6.4.2 oficial: reproducción con clases degradadas a proxy; validación y pruebas de la propuesta aislada | **Preparada**, para revisión de Claude; sin enviar | `ingetrazo/0006-ifc-furniture-sanitary-appliance-classes.patch` y `ingetrazo/0007-ifc-furnishing-explicit-declarations.patch` | Proxy con declaración en `ARQ_Mobiliario`; no cambia el modelo del plugin |
 | T-06 | Carencia | No se escriben capas de material (`IfcMaterialLayerSet` / `IfcMaterialLayerSetUsage`): un muro multicapa llega con un único material | [B] | Documentada | — | Pset `ARQ_Capas` con espesores y materiales |
 | T-07 | Carencia | No se escriben límites de espacio (`IfcRelSpaceBoundary`, 1.º/2.º nivel), útiles para el análisis térmico | [B] | Documentada | — | Recintos coplanarios con muros y falso techo, de los que pueden deducirse |
 | T-08 | Carencia | Solo se escriben tipos (`IfcRelDefinesByType`) para muro, pilar, losa, viga y miembro; puertas, ventanas y revestimientos quedan sin tipo (`_TYPE_CLASSES` en `formats/ifc.py`) | [B] | Documentada | — | Nombre del tipo en el Pset |

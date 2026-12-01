@@ -1,0 +1,32 @@
+{
+  "version_plugin": "1.48.53-dev",
+  "base_plugin_referencia": "9e59b884fc094f35c9da1eb9d8084087594670f9 (v53 con entrega R52, sin inferir main privado)",
+  "base_ingetrazo": "65e2ed8de377faa1909a379b4932050b2ba8e508 (0.6.4.2)",
+  "parches_nativos": [
+    "3f8b0844",
+    "ca267128"
+  ],
+  "plugin_publicado": {
+    "total": 3562,
+    "correctas": 3557,
+    "fallos": 0,
+    "errores": 0,
+    "omitidas": 5
+  },
+  "regresion_anfitrion_propuesta": {
+    "total": 427,
+    "correctas": 424,
+    "fallos": 0,
+    "errores": 0,
+    "omitidas": 3
+  },
+  "pruebas_nuevas_y_guardas": 45,
+  "codigo_plugin_sin_cambios": true,
+  "clases_solicitadas": 4,
+  "catalogo_disponible": 127,
+  "catalogo_cubierto": 114,
+  "catalogo_proxy_fuera_alcance": 13,
+  "errores_express_ejemplos": 0,
+  "errores_express_catalogo": 0,
+  "envio": "Local, sin PR, incidencias, push ni comunicaciones externas"
+}

@@ -1,0 +1,27 @@
+{
+  "objetos_disponibles": 127,
+  "objetos_citados_encargo": 128,
+  "clases_fuente": {
+    "IfcFurniture": 72,
+    "IfcSystemFurnitureElement": 6,
+    "IfcSanitaryTerminal": 16,
+    "IfcElectricAppliance": 22,
+    "IfcFurnishingElement": 4,
+    "IfcBoiler": 2,
+    "IfcSpaceHeater": 1,
+    "IfcUnitaryEquipment": 1,
+    "IfcElectricDistributionBoard": 2,
+    "IfcDiscreteAccessory": 1
+  },
+  "clases_ifc_resultantes": {
+    "IfcFurniture": 72,
+    "IfcBuildingElementProxy": 13,
+    "IfcSanitaryTerminal": 16,
+    "IfcElectricAppliance": 22,
+    "IfcFurnishingElement": 4
+  },
+  "guid_127_intactos": true,
+  "errores_express": 0,
+  "contrato_sin_cambios": true,
+  "etiquetas_sin_cambios": true
+}

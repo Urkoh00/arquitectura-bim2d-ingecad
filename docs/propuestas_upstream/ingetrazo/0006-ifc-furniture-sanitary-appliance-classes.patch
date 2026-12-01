@@ -1,0 +1,659 @@
+From 3f8b0844a13c0105fe22328774a530e3b00255fa Mon Sep 17 00:00:00 2001
+From: Urkoh00 <343099309+Urkoh00@users.noreply.github.com>
+Date: Tue, 1 Dec 2026 09:08:38 +0100
+Subject: [PATCH] IFC: retain furniture and equipment classes with explicit
+ semantics
+
+---
+ core/bim.py                              |  13 +-
+ core/ifc_furnishing.py                   | 134 +++++++++++++
+ formats/ifc.py                           |  26 ++-
+ tests/fixtures/ifc_furnishing_legacy.ifc | 148 +++++++++++++++
+ tests/test_ifc_furnishing.py             | 228 +++++++++++++++++++++++
+ 5 files changed, 541 insertions(+), 8 deletions(-)
+ create mode 100644 core/ifc_furnishing.py
+ create mode 100644 tests/fixtures/ifc_furnishing_legacy.ifc
+ create mode 100644 tests/test_ifc_furnishing.py
+
+diff --git a/core/bim.py b/core/bim.py
+index 668dd2b1..3cb53248 100644
+--- a/core/bim.py
++++ b/core/bim.py
+@@ -39,7 +39,8 @@ IFC_CLASSES = [
+     "IfcWall", "IfcSlab", "IfcColumn", "IfcBeam", "IfcFooting",
+     "IfcRoof", "IfcStair", "IfcRamp", "IfcDoor", "IfcWindow",
+     "IfcRailing", "IfcCovering", "IfcPile", "IfcMember", "IfcSpace",
+-    "IfcReinforcingBar",
++    "IfcReinforcingBar", "IfcFurniture", "IfcFurnishingElement",
++    "IfcSanitaryTerminal", "IfcElectricAppliance",
+ ]
+ 
+ #: Density of reinforcing steel, kg/m³ — the bar's weight is its volume
+@@ -436,6 +437,8 @@ METRADO_UNIT = {
+     "IfcPile": "m", "IfcMember": "m", "IfcRailing": "m",
+     "IfcDoor": "und", "IfcWindow": "und",
+     "IfcReinforcingBar": "kg",
++    "IfcFurniture": "und", "IfcFurnishingElement": "und",
++    "IfcSanitaryTerminal": "und", "IfcElectricAppliance": "und",
+ }
+ 
+ 
+@@ -593,6 +596,14 @@ def class_quantities(ifc_class: str, faces):
+         add("length", "Height", height)
+         add("area", "Area", face_net_area(big))
+         metrado = 1.0
++    elif ifc_class in ("IfcFurniture", "IfcFurnishingElement",
++                       "IfcSanitaryTerminal", "IfcElectricAppliance"):
++        # These are counted objects. Keep measured geometry in BaseQuantities:
++        # IFC4 has no furniture Qto template, and the sanitary/appliance Qto
++        # templates contain GrossWeight only. Geometry cannot supply a mass.
++        add("area", "GrossArea", total)
++        add("volume", "GrossVolume", volume)
++        metrado = 1.0
+     elif ifc_class == "IfcSpace":
+         floor = max((face_net_area(f) for f in faces
+                      if abs(f.normal().z()) > 0.7), default=0.0)
+diff --git a/core/ifc_furnishing.py b/core/ifc_furnishing.py
+new file mode 100644
+index 00000000..bbbb2a5e
+--- /dev/null
++++ b/core/ifc_furnishing.py
+@@ -0,0 +1,134 @@
++# SPDX-License-Identifier: GPL-3.0-or-later
++# Copyright (C) 2026 IngeTrazo contributors.
++"""Explicit furniture and equipment semantics for the normal IFC export.
++
++No geometry or name is used to infer a class or a predefined type. The
++optional tag fields are read without changing the model or the delivery
++profile's own verified field matrix. No IFC library is needed at runtime.
++"""
++from __future__ import annotations
++
++import math
++
++CLASSES = frozenset((
++    "IfcFurniture", "IfcFurnishingElement", "IfcSanitaryTerminal", "IfcElectricAppliance",
++))
++PREDEFINED_TYPES = {
++    "IfcFurniture": frozenset((
++        "CHAIR", "TABLE", "DESK", "BED", "FILECABINET", "SHELF", "SOFA",
++        "USERDEFINED", "NOTDEFINED",
++    )),
++    "IfcSanitaryTerminal": frozenset((
++        "BATH", "BIDET", "CISTERN", "SHOWER", "SINK", "SANITARYFOUNTAIN", "TOILETPAN",
++        "URINAL", "WASHHANDBASIN", "WCSEAT", "USERDEFINED", "NOTDEFINED",
++    )),
++    "IfcElectricAppliance": frozenset((
++        "DISHWASHER", "ELECTRICCOOKER", "FREESTANDINGELECTRICHEATER", "FREESTANDINGFAN",
++        "FREESTANDINGWATERHEATER", "FREESTANDINGWATERCOOLER", "FREEZER", "FRIDGE_FREEZER",
++        "HANDDRYER", "KITCHENMACHINE", "MICROWAVE", "PHOTOCOPIER", "REFRIGERATOR",
++        "TUMBLEDRYER", "VENDINGMACHINE", "WASHINGMACHINE", "USERDEFINED", "NOTDEFINED",
++    )),
++}
++QUANTITY_KINDS = {
++    "Width": "length", "Length": "length", "Height": "length", "Depth": "length",
++    "Area": "area", "GrossArea": "area", "NetArea": "area",
++    "GrossVolume": "volume", "NetVolume": "volume",
++    "GrossWeight": "weight", "NetWeight": "weight", "Weight": "weight",
++}
++
++
++def object_tag(obj):
++    group = obj.get("group")
++    return group.ifc if group is not None else obj["faces"][0].attrs["ifc"]
++
++
++def _mapping(value, name):
++    if value is None:
++        return {}
++    if not isinstance(value, dict):
++        raise ValueError(f"{name} must be an object")
++    return value
++
++
++def _text(values, name):
++    result = None
++    for value in values:
++        if value is None or value == "":
++            continue
++        if not isinstance(value, str):
++            raise ValueError(f"{name} must be text")
++        value = value.strip()
++        if not value:
++            continue
++        if result is not None and value != result:
++            raise ValueError(f"Conflicting {name} declarations")
++        result = value
++    return result
++
++
++def information(obj, schema):
++    """Validated normal-export fields, or None for an unrelated class."""
++    cls = obj["class"]
++    if cls not in CLASSES:
++        return None
++    tag = object_tag(obj)
++    delivery = _mapping(tag.get("delivery"), "delivery")
++    enums = _mapping(tag.get("enums"), "enums")
++    attributes = _mapping(tag.get("attributes"), "attributes")
++    predefined = _text((delivery.get("predefined_type"), tag.get("predefined"),
++                        tag.get("ifc_predefined_type"), enums.get("PredefinedType")),
++                       "PredefinedType")
++    object_type = _text((delivery.get("object_type"), tag.get("object_type"),
++                         tag.get("ifc_object_type"), attributes.get("ObjectType")),
++                        "ObjectType")
++    if predefined:
++        allowed = PREDEFINED_TYPES.get(cls, frozenset())
++        if cls == "IfcFurniture" and schema == "IFC4X3_ADD2":
++            allowed = allowed | {"TECHNICALCABINET"}
++        if predefined not in allowed:
++            raise ValueError(f"{cls}: unsupported PredefinedType {predefined!r} for {schema}")
++        if predefined == "USERDEFINED" and not object_type:
++            raise ValueError(f"{cls}: USERDEFINED requires ObjectType")
++    properties = {}
++    for source in (tag.get("psets"), delivery.get("psets")):
++        for pset, fields in _mapping(source, "psets").items():
++            if not isinstance(pset, str) or not pset.strip():
++                raise ValueError("Property-set names must be nonempty text")
++            for name, value in _mapping(fields, pset).items():
++                if not isinstance(name, str) or not name.strip():
++                    raise ValueError("Property names must be nonempty text")
++                if value is None:
++                    continue
++                if type(value) is bool:
++                    kind = "IfcBoolean"
++                elif isinstance(value, str):
++                    kind = "IfcLabel"
++                elif type(value) in (int, float) and math.isfinite(value):
++                    kind = "IfcReal"
++                else:
++                    raise ValueError(f"Unsupported property value: {pset}.{name}")
++                key = (pset, name)
++                candidate = (pset, name, kind, value)
++                if key in properties and properties[key] != candidate:
++                    raise ValueError(f"Conflicting property declarations: {pset}.{name}")
++                properties[key] = candidate
++    quantities = []
++    for name, value in _mapping(tag.get("quantities"), "quantities").items():
++        if name not in QUANTITY_KINDS:
++            raise ValueError(f"Unsupported furniture quantity: {name}")
++        if type(value) not in (int, float) or not math.isfinite(value) or value < 0:
++            raise ValueError(f"Invalid furniture quantity: {name}")
++        if QUANTITY_KINDS[name] == "volume" and obj["volume"] is None:
++            raise ValueError("An open shell cannot declare a volume quantity")
++        quantities.append((QUANTITY_KINDS[name], name, value))
++    return {
++        "class": cls,
++        "data": {
++            "predefined_type": predefined,
++            "object_type": object_type,
++            "tag": _text((delivery.get("tag"), tag.get("tag")), "Tag"),
++            "material": _text((delivery.get("material"), tag.get("material")), "material"),
++        },
++        "properties": list(properties.values()),
++        "quantities": quantities,
++    }
+diff --git a/formats/ifc.py b/formats/ifc.py
+index 4d107f53..74a6f8d0 100644
+--- a/formats/ifc.py
++++ b/formats/ifc.py
+@@ -39,7 +39,7 @@ SUPPORTED_SCHEMAS = ("IFC4", "IFC4X3_ADD2")
+ #: layouts (doors/windows carry OverallHeight/Width…, IfcSpace has LongName
+ #: where others have Tag) just get the right pad width.
+ _ATTR_COUNT = {"IfcPile": 10, "IfcDoor": 13, "IfcWindow": 13, "IfcSpace": 11,
+-               "IfcReinforcingBar": 14}
++               "IfcReinforcingBar": 14, "IfcFurnishingElement": 8}
+ _DEFAULT_ATTRS = 9
+ 
+ #: Element status (PEnum_ElementStatus): IFC4 keeps it as the ``Status``
+@@ -380,9 +380,14 @@ def save_ifc(scene, path, project_name: str = "IngeTrazo project", *,
+             raise ValueError(str(errors))
+     if any(not isinstance(project_data.get(k, ""), str) for k in ("name", "description", "project_type")):
+         raise ValueError("Project information must contain text values")
+-    for obj in objects:
++    from core.ifc_furnishing import information as furnishing_information
++    furnishings = [
++        furnishing_information(obj, schema) if not full_delivery and delivery_profile is None
++        else None for obj in objects
++    ]
++    for obj, furnishing in zip(objects, furnishings):
+         element_status(obj)        # a bad status fails before the file is written
+-        issues = object_issues(obj, schema, required=False)
++        issues = [] if furnishing is not None else object_issues(obj, schema, required=False)
+         if issues:
+             raise ValueError(str(issues))
+ 
+@@ -469,7 +474,7 @@ def save_ifc(scene, path, project_name: str = "IngeTrazo project", *,
+     members = {}                    # named storeys: key -> [(element, is_space)]
+     element_ids = []
+     space_ids = []
+-    for obj, element_guid in zip(objects, guids):
++    for obj, element_guid, furnishing in zip(objects, guids, furnishings):
+         # World space: a moved group or a component instance lands where it
+         # is drawn, not at its definition's origin (#984).
+         faces = object_faces(obj)
+@@ -479,7 +484,13 @@ def save_ifc(scene, path, project_name: str = "IngeTrazo project", *,
+         pds = w.add("IFCPRODUCTDEFINITIONSHAPE", "$", "$", f"(#{rep})")
+         cls = obj["class"] if obj["class"] in IFC_CLASSES \
+             else "IfcBuildingElementProxy"
+-        qset_name, qentries, _metrado = class_quantities(obj["class"], faces)
++        qset_name, qentries, _metrado = class_quantities(cls, faces) if furnishing else (
++            class_quantities(obj["class"], faces))
++        if furnishing is not None:
++            supplied = {name: (kind, name, value)
++                        for kind, name, value in furnishing["quantities"]}
++            qentries = [entry for entry in qentries if entry[1] not in supplied]
++            qentries.extend(supplied.values())
+         total = _ATTR_COUNT.get(cls, _DEFAULT_ATTRS)
+         # Slot 8 is the element's own mark (Tag; LongName on IfcSpace):
+         # left empty until the user can give one.
+@@ -505,7 +516,7 @@ def save_ifc(scene, path, project_name: str = "IngeTrazo project", *,
+                       _f(dims["Length"]) if "Length" in dims else "$",
+                       ".NOTDEFINED."]
+         attrs += ["$"] * (total - len(attrs))
+-        data = metadata(obj)
++        data = furnishing["data"] if furnishing is not None else metadata(obj)
+         if data.get("object_type"):
+             attrs[4] = _s(data["object_type"])
+         if data.get("tag") and cls != "IfcSpace":
+@@ -517,7 +528,8 @@ def save_ifc(scene, path, project_name: str = "IngeTrazo project", *,
+             attrs[index] = f".{data['predefined_type']}."
+         elem = w.add(cls.upper(), *attrs)
+         from core.turkiye_delivery import property_values
+-        values = list(property_values(cls, data))
++        values = (furnishing["properties"] if furnishing is not None
++                  else list(property_values(cls, data)))
+         status = element_status(obj)
+         if status and cls in _STATUS_PSET:
+             pset = _STATUS_PSET[cls]
+diff --git a/tests/fixtures/ifc_furnishing_legacy.ifc b/tests/fixtures/ifc_furnishing_legacy.ifc
+new file mode 100644
+index 00000000..0681d9cc
+--- /dev/null
++++ b/tests/fixtures/ifc_furnishing_legacy.ifc
+@@ -0,0 +1,148 @@
++ISO-10303-21;
++HEADER;
++FILE_DESCRIPTION(('ViewDefinition [ReferenceView_V1.2]'),'2;1');
++FILE_NAME('ifc_furnishing_legacy.ifc','2026-12-01T12:00:00',(''),(''),'IngeTrazo 0.6.4.2','IngeTrazo 0.6.4.2','');
++FILE_SCHEMA(('IFC4'));
++ENDSEC;
++DATA;
++#1=IFCPERSON($,'unknown',$,$,$,$,$,$);
++#2=IFCORGANIZATION($,'IngeTrazo',$,$,$);
++#3=IFCPERSONANDORGANIZATION(#1,#2,$);
++#4=IFCAPPLICATION(#2,'0.6.4.2','IngeTrazo','IngeTrazo');
++#5=IFCOWNERHISTORY(#3,#4,$,.NOTDEFINED.,$,$,$,1796122800);
++#6=IFCCARTESIANPOINT((0.,0.,0.));
++#7=IFCAXIS2PLACEMENT3D(#6,$,$);
++#8=IFCDIRECTION((0.000000000000,1.000000000000));
++#9=IFCGEOMETRICREPRESENTATIONCONTEXT($,'Model',3,1.E-5,#7,#8);
++#10=IFCGEOMETRICREPRESENTATIONSUBCONTEXT('Body','Model',*,*,*,*,#9,$,.MODEL_VIEW.,$);
++#11=IFCSIUNIT(*,.LENGTHUNIT.,$,.METRE.);
++#12=IFCSIUNIT(*,.AREAUNIT.,$,.SQUARE_METRE.);
++#13=IFCSIUNIT(*,.VOLUMEUNIT.,$,.CUBIC_METRE.);
++#14=IFCSIUNIT(*,.MASSUNIT.,.KILO.,.GRAM.);
++#15=IFCSIUNIT(*,.PLANEANGLEUNIT.,$,.RADIAN.);
++#16=IFCUNITASSIGNMENT((#11,#12,#13,#14,#15));
++#17=IFCPROJECT('10obDidtfRwAC05q9WOU7n',#5,'IngeTrazo project',$,$,$,$,(#9),#16);
++#18=IFCLOCALPLACEMENT($,#7);
++#19=IFCSITE('2PLdaL80bVx9iMZZPbwqI7',#5,'Site',$,$,#18,$,$,.ELEMENT.,$,$,$,$,$);
++#20=IFCBUILDING('0w$iR5LaTL1BdjdNklfaai',#5,'Building',$,$,#18,$,$,.ELEMENT.,$,$,$);
++#21=IFCBUILDINGSTOREY('0YDQCsd4TTYfPkTdJak1lx',#5,'Storey',$,$,#18,$,$,.ELEMENT.,0.);
++#22=IFCRELAGGREGATES('1uS_XX$b9IWecl3veAhCL$',#5,$,$,#17,(#19));
++#23=IFCRELAGGREGATES('1EXRnOiCjPfAoBwlUDpmo6',#5,$,$,#19,(#20));
++#24=IFCRELAGGREGATES('1noiBKw$jQ0eVo0iAkSiNp',#5,$,$,#20,(#21));
++#25=IFCCARTESIANPOINT((3.000000,0.000000,0.000000));
++#26=IFCCARTESIANPOINT((3.000000,0.600000,0.000000));
++#27=IFCCARTESIANPOINT((4.200000,0.600000,0.000000));
++#28=IFCCARTESIANPOINT((4.200000,0.000000,0.000000));
++#29=IFCPOLYLOOP((#25,#26,#27,#28));
++#30=IFCFACEOUTERBOUND(#29,.T.);
++#31=IFCFACE((#30));
++#32=IFCCARTESIANPOINT((3.000000,0.000000,1.400000));
++#33=IFCCARTESIANPOINT((4.200000,0.000000,1.400000));
++#34=IFCCARTESIANPOINT((4.200000,0.600000,1.400000));
++#35=IFCCARTESIANPOINT((3.000000,0.600000,1.400000));
++#36=IFCPOLYLOOP((#32,#33,#34,#35));
++#37=IFCFACEOUTERBOUND(#36,.T.);
++#38=IFCFACE((#37));
++#39=IFCPOLYLOOP((#25,#28,#33,#32));
++#40=IFCFACEOUTERBOUND(#39,.T.);
++#41=IFCFACE((#40));
++#42=IFCPOLYLOOP((#26,#35,#34,#27));
++#43=IFCFACEOUTERBOUND(#42,.T.);
++#44=IFCFACE((#43));
++#45=IFCPOLYLOOP((#25,#32,#35,#26));
++#46=IFCFACEOUTERBOUND(#45,.T.);
++#47=IFCFACE((#46));
++#48=IFCPOLYLOOP((#28,#27,#34,#33));
++#49=IFCFACEOUTERBOUND(#48,.T.);
++#50=IFCFACE((#49));
++#51=IFCCLOSEDSHELL((#31,#38,#41,#44,#47,#50));
++#52=IFCFACETEDBREP(#51);
++#53=IFCSHAPEREPRESENTATION(#10,'Body','Brep',(#52));
++#54=IFCPRODUCTDEFINITIONSHAPE($,$,(#53));
++#55=IFCWALL('1Lhz58GynKWvAl2am0TPj2',#5,'IfcWall',$,$,#18,#54,$,.STANDARD.);
++#56=IFCMATERIAL('Generic',$,$);
++#57=IFCRELASSOCIATESMATERIAL('29X7oXiwnLiOub0158QY4S',#5,$,$,(#55),#56);
++#58=IFCQUANTITYLENGTH('Height',$,$,1.400000,$);
++#59=IFCQUANTITYLENGTH('Length',$,$,1.200000,$);
++#60=IFCQUANTITYLENGTH('Width',$,$,0.600000,$);
++#61=IFCQUANTITYAREA('GrossSideArea',$,$,1.680000,$);
++#62=IFCQUANTITYAREA('NetSideArea',$,$,1.680000,$);
++#63=IFCQUANTITYVOLUME('GrossVolume',$,$,1.008000,$);
++#64=IFCELEMENTQUANTITY('23M18XuFbKmAfkTcwFGgBH',#5,'Qto_WallBaseQuantities',$,$,(#58,#59,#60,#61,#62,#63));
++#65=IFCRELDEFINESBYPROPERTIES('0$ylucZmDIsAgB4n0Ca8iH',#5,$,$,(#55),#64);
++#66=IFCCARTESIANPOINT((6.000000,0.000000,0.000000));
++#67=IFCCARTESIANPOINT((6.000000,0.600000,0.000000));
++#68=IFCCARTESIANPOINT((7.200000,0.600000,0.000000));
++#69=IFCCARTESIANPOINT((7.200000,0.000000,0.000000));
++#70=IFCPOLYLOOP((#66,#67,#68,#69));
++#71=IFCFACEOUTERBOUND(#70,.T.);
++#72=IFCFACE((#71));
++#73=IFCCARTESIANPOINT((6.000000,0.000000,1.400000));
++#74=IFCCARTESIANPOINT((7.200000,0.000000,1.400000));
++#75=IFCCARTESIANPOINT((7.200000,0.600000,1.400000));
++#76=IFCCARTESIANPOINT((6.000000,0.600000,1.400000));
++#77=IFCPOLYLOOP((#73,#74,#75,#76));
++#78=IFCFACEOUTERBOUND(#77,.T.);
++#79=IFCFACE((#78));
++#80=IFCPOLYLOOP((#66,#69,#74,#73));
++#81=IFCFACEOUTERBOUND(#80,.T.);
++#82=IFCFACE((#81));
++#83=IFCPOLYLOOP((#67,#76,#75,#68));
++#84=IFCFACEOUTERBOUND(#83,.T.);
++#85=IFCFACE((#84));
++#86=IFCPOLYLOOP((#66,#73,#76,#67));
++#87=IFCFACEOUTERBOUND(#86,.T.);
++#88=IFCFACE((#87));
++#89=IFCPOLYLOOP((#69,#68,#75,#74));
++#90=IFCFACEOUTERBOUND(#89,.T.);
++#91=IFCFACE((#90));
++#92=IFCCLOSEDSHELL((#72,#79,#82,#85,#88,#91));
++#93=IFCFACETEDBREP(#92);
++#94=IFCSHAPEREPRESENTATION(#10,'Body','Brep',(#93));
++#95=IFCPRODUCTDEFINITIONSHAPE($,$,(#94));
++#96=IFCDOOR('06hikkDSDRwxXc1NkLZKsV',#5,'IfcDoor',$,$,#18,#95,$,1.400000,1.200000,$,$,$);
++#97=IFCQUANTITYLENGTH('Width',$,$,1.200000,$);
++#98=IFCQUANTITYLENGTH('Height',$,$,1.400000,$);
++#99=IFCQUANTITYAREA('Area',$,$,1.680000,$);
++#100=IFCELEMENTQUANTITY('2HxWghZKHGxOjnSLn1A8Mx',#5,'Qto_DoorBaseQuantities',$,$,(#97,#98,#99));
++#101=IFCRELDEFINESBYPROPERTIES('2ebl5s2cLKKuiWWq2590Y4',#5,$,$,(#96),#100);
++#102=IFCCARTESIANPOINT((9.000000,0.000000,0.000000));
++#103=IFCCARTESIANPOINT((9.000000,0.600000,0.000000));
++#104=IFCCARTESIANPOINT((10.200000,0.600000,0.000000));
++#105=IFCCARTESIANPOINT((10.200000,0.000000,0.000000));
++#106=IFCPOLYLOOP((#102,#103,#104,#105));
++#107=IFCFACEOUTERBOUND(#106,.T.);
++#108=IFCFACE((#107));
++#109=IFCCARTESIANPOINT((9.000000,0.000000,1.400000));
++#110=IFCCARTESIANPOINT((10.200000,0.000000,1.400000));
++#111=IFCCARTESIANPOINT((10.200000,0.600000,1.400000));
++#112=IFCCARTESIANPOINT((9.000000,0.600000,1.400000));
++#113=IFCPOLYLOOP((#109,#110,#111,#112));
++#114=IFCFACEOUTERBOUND(#113,.T.);
++#115=IFCFACE((#114));
++#116=IFCPOLYLOOP((#102,#105,#110,#109));
++#117=IFCFACEOUTERBOUND(#116,.T.);
++#118=IFCFACE((#117));
++#119=IFCPOLYLOOP((#103,#112,#111,#104));
++#120=IFCFACEOUTERBOUND(#119,.T.);
++#121=IFCFACE((#120));
++#122=IFCPOLYLOOP((#102,#109,#112,#103));
++#123=IFCFACEOUTERBOUND(#122,.T.);
++#124=IFCFACE((#123));
++#125=IFCPOLYLOOP((#105,#104,#111,#110));
++#126=IFCFACEOUTERBOUND(#125,.T.);
++#127=IFCFACE((#126));
++#128=IFCCLOSEDSHELL((#108,#115,#118,#121,#124,#127));
++#129=IFCFACETEDBREP(#128);
++#130=IFCSHAPEREPRESENTATION(#10,'Body','Brep',(#129));
++#131=IFCPRODUCTDEFINITIONSHAPE($,$,(#130));
++#132=IFCSPACE('1ldRNFk1LPdOdwxLtOQnTR',#5,'IfcSpace',$,$,#18,#131,$,$,$,$);
++#133=IFCQUANTITYLENGTH('Height',$,$,1.400000,$);
++#134=IFCQUANTITYAREA('NetFloorArea',$,$,0.720000,$);
++#135=IFCQUANTITYVOLUME('GrossVolume',$,$,1.008000,$);
++#136=IFCELEMENTQUANTITY('317FQn$LnReu6zqUCejRH9',#5,'Qto_SpaceBaseQuantities',$,$,(#133,#134,#135));
++#137=IFCRELDEFINESBYPROPERTIES('0_O7OpBMjLNhnARONcEOrm',#5,$,$,(#132),#136);
++#138=IFCRELCONTAINEDINSPATIALSTRUCTURE('3jmhAxdIfHffSoeBIvzW2k',#5,$,$,(#55,#96),#21);
++#139=IFCRELAGGREGATES('1P4Dmp5SPN0AkgSGTvrRQy',#5,$,$,#21,(#132));
++ENDSEC;
++END-ISO-10303-21;
+diff --git a/tests/test_ifc_furnishing.py b/tests/test_ifc_furnishing.py
+new file mode 100644
+index 00000000..92ded42c
+--- /dev/null
++++ b/tests/test_ifc_furnishing.py
+@@ -0,0 +1,228 @@
++# SPDX-License-Identifier: GPL-3.0-or-later
++# Copyright (C) 2026 IngeTrazo contributors.
++"""Furniture classes, explicit semantics and world-space IFC round trips."""
++import copy
++
++import pytest
++from PySide6.QtGui import QMatrix4x4, QVector3D
++
++pytest.importorskip("ifcopenshell")
++import ifcopenshell
++import ifcopenshell.geom
++import ifcopenshell.util.element
++import ifcopenshell.util.shape
++import ifcopenshell.validate
++
++from core.bim import IFC_CLASSES, class_quantities, collect_objects, object_faces
++from core.group import Group
++from core.mesh import Mesh
++from core.scene import Scene
++from formats.ifc import save_ifc
++
++SCHEMAS = ("IFC4", "IFC4X3_ADD2")
++CASES = (
++    ("IfcFurniture", "TABLE", None),
++    ("IfcFurnishingElement", None, "BALLET_BARRE"),
++    ("IfcSanitaryTerminal", "WASHHANDBASIN", None),
++    ("IfcElectricAppliance", "USERDEFINED", "3D_PRINTER"),
++)
++
++
++def box():
++    mesh = Mesh()
++    points = [QVector3D(x, y, z) for z in (0, 1.4)
++              for y in (0, .6) for x in (0, 1.2)]
++    for indices in ((0, 2, 3, 1), (4, 5, 7, 6), (0, 1, 5, 4),
++                    (2, 6, 7, 3), (0, 4, 6, 2), (1, 3, 7, 5)):
++        mesh.add_face([points[i] for i in indices])
++    return mesh
++
++
++def scene_for(cls, predefined=None, object_type=None):
++    scene = Scene()
++    scene.ifc_namespace = "6f1c2b3a-0d4e-4f5a-9b8c-7d6e5f4a3b2c"
++    group = Group(box(), name="Furnishing example")
++    group.ifc = {
++        "class": cls, "name": group.name, "material": "Generic material",
++        "storey": {"name": "First floor", "elevation": 3.2, "id": "L1"},
++        "psets": {"Example_Data": {"Checked": True, "Height": 1.4}},
++        "quantities": {"Width": 1.2, "Length": .6, "Height": 1.4, "NetVolume": 1.008},
++    }
++    if predefined:
++        group.ifc["enums"] = {"PredefinedType": predefined}
++    if object_type:
++        group.ifc["attributes"] = {"ObjectType": object_type}
++    matrix = QMatrix4x4()
++    matrix.translate(10, 4, 3.2)
++    matrix.rotate(30, 0, 0, 1)
++    group.xform = matrix
++    scene.groups.append(group)
++    return scene, group
++
++
++def read_valid(path):
++    logger = ifcopenshell.validate.json_logger()
++    ifcopenshell.validate.validate(str(path), logger, express_rules=True)
++    assert not logger.statements, logger.statements
++    return ifcopenshell.open(str(path))
++
++
++@pytest.mark.parametrize("schema", SCHEMAS)
++@pytest.mark.parametrize("cls,predefined,object_type", CASES)
++def test_native_class_keeps_fields_placement_material_quantities_and_storey(
++        tmp_path, schema, cls, predefined, object_type):
++    scene, group = scene_for(cls, predefined, object_type)
++    before = copy.deepcopy(group.ifc)
++    path = tmp_path / "furnishing.ifc"
++    save_ifc(scene, path, schema=schema)
++    model = read_valid(path)
++    assert not model.by_type("IfcBuildingElementProxy")
++    entity, = model.by_type(cls)
++    assert entity.is_a() == cls
++    assert entity.ObjectType == object_type
++    if cls == "IfcFurnishingElement":
++        assert len(entity) == 8
++    else:
++        assert entity.PredefinedType == predefined
++    assert entity.OwnerHistory is not None
++    assert ifcopenshell.util.element.get_container(entity).Name == "First floor"
++    material = ifcopenshell.util.element.get_material(entity)
++    assert material.Name == "Generic material"
++    psets = ifcopenshell.util.element.get_psets(entity)
++    assert psets["Example_Data"]["Checked"] is True
++    quantities = psets["BaseQuantities"]
++    assert quantities["Width"] == pytest.approx(1.2)
++    assert quantities["Length"] == pytest.approx(.6)
++    assert quantities["Height"] == pytest.approx(1.4)
++    assert quantities["NetVolume"] == pytest.approx(1.008)
++    settings = ifcopenshell.geom.settings()
++    settings.set(settings.USE_WORLD_COORDS, True)
++    shape = ifcopenshell.geom.create_shape(settings, entity)
++    vertices = shape.geometry.verts
++    expected = [group.xform.map(vertex.position) for vertex in group.mesh.vertices]
++    for axis, coordinates in enumerate(([p.x() for p in expected], [p.y() for p in expected],
++                                        [p.z() for p in expected])):
++        assert min(vertices[axis::3]) == pytest.approx(min(coordinates), abs=1e-5)
++        assert max(vertices[axis::3]) == pytest.approx(max(coordinates), abs=1e-5)
++    assert abs(ifcopenshell.util.shape.get_volume(shape.geometry)) == pytest.approx(1.008, abs=1e-5)
++    assert group.ifc == before
++    assert cls in IFC_CLASSES
++    assert class_quantities(cls, object_faces(collect_objects(scene)[0]))[2] == (1.0, "und")
++
++
++@pytest.mark.parametrize("schema", SCHEMAS)
++def test_catalogue_enumerations_match_the_official_schema(schema):
++    from core.ifc_furnishing import PREDEFINED_TYPES
++    definition = ifcopenshell.ifcopenshell_wrapper.schema_by_name(schema)
++    for cls, values in PREDEFINED_TYPES.items():
++        official = set(definition.declaration_by_name(cls + "TypeEnum").enumeration_items())
++        if cls == "IfcFurniture" and schema == "IFC4X3_ADD2":
++            official.remove("TECHNICALCABINET")
++        assert values == official
++
++
++@pytest.mark.parametrize("schema", SCHEMAS)
++@pytest.mark.parametrize("field,value", (
++    ("enums", {"PredefinedType": "PLOTTER"}),
++    ("enums", {"PredefinedType": "USERDEFINED"}),
++    ("enums", {"PredefinedType": 12}),
++    ("quantities", {"NetVolume": float("nan")}),
++    ("quantities", {"Width": -1}),
++    ("quantities", {"Width": True}),
++    ("psets", {"Example_Data": {"bad": []}}),
++))
++def test_invalid_semantics_fail_before_replacing_a_file(tmp_path, schema, field, value):
++    scene, group = scene_for("IfcElectricAppliance")
++    group.ifc[field] = value
++    path = tmp_path / "kept.ifc"
++    path.write_text("existing output")
++    with pytest.raises(ValueError):
++        save_ifc(scene, path, schema=schema)
++    assert path.read_text() == "existing output"
++
++
++def test_conflicting_predefined_sources_are_rejected(tmp_path):
++    scene, group = scene_for("IfcFurniture", "TABLE")
++    group.ifc["delivery"] = {"predefined_type": "CHAIR"}
++    with pytest.raises(ValueError, match="Conflicting"):
++        save_ifc(scene, tmp_path / "conflict.ifc")
++
++
++def test_technical_cabinet_is_specific_to_ifc43(tmp_path):
++    scene, _group = scene_for("IfcFurniture", "TECHNICALCABINET")
++    with pytest.raises(ValueError):
++        save_ifc(scene, tmp_path / "ifc4.ifc", schema="IFC4")
++    path = tmp_path / "ifc43.ifc"
++    save_ifc(scene, path, schema="IFC4X3_ADD2")
++    assert read_valid(path).by_type("IfcFurniture")[0].PredefinedType == "TECHNICALCABINET"
++
++
++def test_open_furniture_is_counted_but_has_no_invented_volume(tmp_path):
++    scene, group = scene_for("IfcFurniture", "TABLE")
++    group.mesh = Mesh()
++    group.mesh.add_face([QVector3D(0, 0, 0), QVector3D(1, 0, 0), QVector3D(1, 1, 0)])
++    group.ifc.pop("quantities")
++    path = tmp_path / "open.ifc"
++    save_ifc(scene, path)
++    model = read_valid(path)
++    q = ifcopenshell.util.element.get_psets(model.by_type("IfcFurniture")[0])["BaseQuantities"]
++    assert "GrossVolume" not in q and "NetVolume" not in q
++    group.ifc["quantities"] = {"NetVolume": 1}
++    with pytest.raises(ValueError, match="open shell"):
++        save_ifc(scene, tmp_path / "invalid.ifc")
++
++
++def test_igz_preserves_identity_and_semantics(tmp_path):
++    from formats.igz import save_scene, load_into
++
++    scene, _group = scene_for("IfcElectricAppliance", "USERDEFINED", "CUTTING_PLOTTER")
++    before = tmp_path / "before.ifc"
++    save_ifc(scene, before)
++    save_scene(scene, tmp_path / "scene.igz")
++    restored = Scene()
++    load_into(restored, tmp_path / "scene.igz")
++    after = tmp_path / "after.ifc"
++    save_ifc(restored, after)
++    a = read_valid(before).by_type("IfcElectricAppliance")[0]
++    b = read_valid(after).by_type("IfcElectricAppliance")[0]
++    assert a.GlobalId == b.GlobalId
++    assert b.PredefinedType == "USERDEFINED" and b.ObjectType == "CUTTING_PLOTTER"
++
++
++def legacy_scene():
++    scene = Scene()
++    scene.ifc_namespace = "6f1c2b3a-0d4e-4f5a-9b8c-7d6e5f4a3b2c"
++    for index, cls in enumerate(("IfcWall", "IfcDoor", "IfcSpace"), 1):
++        group = Group(box(), name=cls)
++        group.uid = f"{index:032x}"
++        group.ifc = {"class": cls, "name": cls}
++        if cls == "IfcWall":
++            group.ifc["delivery"] = {"predefined_type": "STANDARD", "material": "Generic"}
++        matrix = QMatrix4x4()
++        matrix.translate(index * 3, 0, 0)
++        group.xform = matrix
++        scene.groups.append(group)
++    return scene
++
++
++def freeze_export_time(monkeypatch):
++    import datetime
++    from formats import ifc
++
++    class FixedDate(datetime.datetime):
++        @classmethod
++        def now(cls, tz=None):
++            return cls(2026, 12, 1, 12, 0, 0, tzinfo=tz)
++
++    monkeypatch.setattr(ifc.datetime, "datetime", FixedDate)
++
++
++def test_existing_classes_keep_the_exact_official_output(tmp_path, monkeypatch):
++    from pathlib import Path
++
++    freeze_export_time(monkeypatch)
++    path = tmp_path / "ifc_furnishing_legacy.ifc"
++    save_ifc(legacy_scene(), path)
++    expected = Path(__file__).parent / "fixtures" / "ifc_furnishing_legacy.ifc"
++    assert path.read_bytes() == expected.read_bytes()
++    read_valid(path)
+-- 
+2.52.0
+

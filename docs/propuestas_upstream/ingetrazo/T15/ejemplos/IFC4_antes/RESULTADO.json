@@ -1,0 +1,47 @@
+{
+  "schema": "IFC4",
+  "objetos": 4,
+  "proxy": 4,
+  "errores_express": 0,
+  "contrato_sin_cambios": true,
+  "etiquetas_sin_cambios": true,
+  "sha256_contrato": "927985d0d05e239d7c4637df674c2eaf6968b83dee38180e592480773e83b8bd",
+  "elementos": [
+    {
+      "id": "e80cfeefc10142a88f788b03e64db1f5",
+      "guid": "33jRWbTzbRUA2ZbnRMo41C",
+      "tipo": "lavabo_accesible",
+      "clase_declarada": "IfcSanitaryTerminal",
+      "clase_ifc": "IfcBuildingElementProxy",
+      "volumen_contrato": 0.027215820644153323,
+      "volumen_ifc": 0.027215959407963536
+    },
+    {
+      "id": "ca1ce1a12f3046fcb87fdcf37aca052f",
+      "guid": "3_rXh5eC1RDRNmvgS6tccL",
+      "tipo": "senal_accesibilidad",
+      "clase_declarada": "IfcFurnishingElement",
+      "clase_ifc": "IfcBuildingElementProxy",
+      "volumen_contrato": 0.00022500000000000013,
+      "volumen_ifc": 0.00022504500009297836
+    },
+    {
+      "id": "e3e45cfc11ad43608c9a865c77f602fd",
+      "guid": "3A1BEYXgnOi99oRGS98Cr4",
+      "tipo": "mesa_ordenadores",
+      "clase_declarada": "IfcFurniture",
+      "clase_ifc": "IfcBuildingElementProxy",
+      "volumen_contrato": 0.08802109439999982,
+      "volumen_ifc": 0.08802146752149549
+    },
+    {
+      "id": "d1deadae46e14fe696cb40afc230e5d3",
+      "guid": "3IzXwLxUrH7P4fJUieg5kl",
+      "tipo": "impresora_3d",
+      "clase_declarada": "IfcElectricAppliance",
+      "clase_ifc": "IfcBuildingElementProxy",
+      "volumen_contrato": 0.023166049999999997,
+      "volumen_ifc": 0.02316628970051686
+    }
+  ]
+}

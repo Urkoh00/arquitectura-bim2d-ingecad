@@ -1,0 +1,167 @@
+From ca2671281b51d64b0ab36416d3dd2f717556637a Mon Sep 17 00:00:00 2001
+From: Urkoh00 <343099309+Urkoh00@users.noreply.github.com>
+Date: Tue, 1 Dec 2026 09:18:59 +0100
+Subject: [PATCH] IFC: honor explicit furnishing declarations on producer
+ proxies
+
+---
+ core/ifc_furnishing.py                    | 25 ++++++-
+ formats/ifc.py                            |  2 +
+ tests/test_ifc_furnishing_declarations.py | 86 +++++++++++++++++++++++
+ 3 files changed, 111 insertions(+), 2 deletions(-)
+ create mode 100644 tests/test_ifc_furnishing_declarations.py
+
+diff --git a/core/ifc_furnishing.py b/core/ifc_furnishing.py
+index bbbb2a5e..9a136cde 100644
+--- a/core/ifc_furnishing.py
++++ b/core/ifc_furnishing.py
+@@ -69,18 +69,39 @@ def _text(values, name):
+ def information(obj, schema):
+     """Validated normal-export fields, or None for an unrelated class."""
+     cls = obj["class"]
++    declaration = {}
++    if cls == "IfcBuildingElementProxy":
++        # The producer deliberately records its IFC intent while the current
++        # receiver needs a proxy. Read that declaration, never the object's
++        # name, library identifier or geometry. An explicit native class wins.
++        candidate = object_tag(obj).get("psets", {})
++        candidate = candidate.get("ARQ_Mobiliario") if isinstance(candidate, dict) else None
++        declared_class = candidate.get("ClaseIFCDeclarada") if isinstance(candidate, dict) else None
++        if isinstance(declared_class, str) and declared_class in CLASSES:
++            declaration = candidate
++            cls = declared_class
+     if cls not in CLASSES:
+         return None
+     tag = object_tag(obj)
+     delivery = _mapping(tag.get("delivery"), "delivery")
+     enums = _mapping(tag.get("enums"), "enums")
+     attributes = _mapping(tag.get("attributes"), "attributes")
++    declared_predefined = declaration.get("TipoIFCDeclarado")
++    marker_only = cls == "IfcFurnishingElement" and declared_predefined == "USERDEFINED"
++    if marker_only:
++        # IfcFurnishingElement has eight attributes and no PredefinedType.
++        # The producer's USERDEFINED marker stays in its property set instead.
++        declared_predefined = None
+     predefined = _text((delivery.get("predefined_type"), tag.get("predefined"),
+-                        tag.get("ifc_predefined_type"), enums.get("PredefinedType")),
++                        tag.get("ifc_predefined_type"), enums.get("PredefinedType"),
++                        declared_predefined),
+                        "PredefinedType")
+     object_type = _text((delivery.get("object_type"), tag.get("object_type"),
+-                         tag.get("ifc_object_type"), attributes.get("ObjectType")),
++                         tag.get("ifc_object_type"), attributes.get("ObjectType"),
++                         declaration.get("TipoPersonalizado")),
+                         "ObjectType")
++    if marker_only and not object_type:
++        raise ValueError(f"{cls}: a user-defined declaration requires ObjectType")
+     if predefined:
+         allowed = PREDEFINED_TYPES.get(cls, frozenset())
+         if cls == "IfcFurniture" and schema == "IFC4X3_ADD2":
+diff --git a/formats/ifc.py b/formats/ifc.py
+index 74a6f8d0..9e69087a 100644
+--- a/formats/ifc.py
++++ b/formats/ifc.py
+@@ -484,6 +484,8 @@ def save_ifc(scene, path, project_name: str = "IngeTrazo project", *,
+         pds = w.add("IFCPRODUCTDEFINITIONSHAPE", "$", "$", f"(#{rep})")
+         cls = obj["class"] if obj["class"] in IFC_CLASSES \
+             else "IfcBuildingElementProxy"
++        if furnishing is not None:
++            cls = furnishing["class"]
+         qset_name, qentries, _metrado = class_quantities(cls, faces) if furnishing else (
+             class_quantities(obj["class"], faces))
+         if furnishing is not None:
+diff --git a/tests/test_ifc_furnishing_declarations.py b/tests/test_ifc_furnishing_declarations.py
+new file mode 100644
+index 00000000..67262dad
+--- /dev/null
++++ b/tests/test_ifc_furnishing_declarations.py
+@@ -0,0 +1,86 @@
++# SPDX-License-Identifier: GPL-3.0-or-later
++# Copyright (C) 2026 IngeTrazo contributors.
++"""An explicit producer declaration can retain semantics through a proxy tag."""
++import copy
++
++import pytest
++import ifcopenshell.util.element
++
++from formats.ifc import save_ifc
++from tests.test_ifc_furnishing import CASES, SCHEMAS, read_valid, scene_for
++
++
++def declared_scene(cls, predefined, object_type):
++    scene, group = scene_for("IfcBuildingElementProxy")
++    declaration = {"ClaseIFCDeclarada": cls}
++    if predefined:
++        declaration["TipoIFCDeclarado"] = predefined
++    if cls == "IfcFurnishingElement":
++        # The producer's marker is not a nonexistent ninth IFC attribute.
++        declaration["TipoIFCDeclarado"] = "USERDEFINED"
++    if object_type:
++        declaration["TipoPersonalizado"] = object_type
++    group.ifc["psets"]["ARQ_Mobiliario"] = declaration
++    return scene, group
++
++
++@pytest.mark.parametrize("schema", SCHEMAS)
++@pytest.mark.parametrize("cls,predefined,object_type", CASES)
++def test_explicit_declaration_exports_the_intended_class_without_mutating_the_tag(
++        tmp_path, schema, cls, predefined, object_type):
++    scene, group = declared_scene(cls, predefined, object_type)
++    original = copy.deepcopy(group.ifc)
++    path = tmp_path / "declared.ifc"
++    save_ifc(scene, path, schema=schema)
++    model = read_valid(path)
++    assert not model.by_type("IfcBuildingElementProxy")
++    entity, = model.by_type(cls)
++    assert entity.is_a() == cls and entity.ObjectType == object_type
++    if cls == "IfcFurnishingElement":
++        assert len(entity) == 8
++    else:
++        assert entity.PredefinedType == predefined
++    assert ifcopenshell.util.element.get_psets(entity)["ARQ_Mobiliario"]["ClaseIFCDeclarada"] == cls
++    assert group.ifc == original and group.ifc["class"] == "IfcBuildingElementProxy"
++
++
++def test_a_native_class_has_priority_over_an_old_producer_declaration(tmp_path):
++    scene, group = declared_scene("IfcSanitaryTerminal", "SHOWER", None)
++    group.ifc["class"] = "IfcFurniture"
++    group.ifc["enums"] = {"PredefinedType": "TABLE"}
++    path = tmp_path / "native.ifc"
++    save_ifc(scene, path)
++    model = read_valid(path)
++    assert model.by_type("IfcFurniture")[0].PredefinedType == "TABLE"
++    assert not model.by_type("IfcSanitaryTerminal")
++
++
++def test_no_inference_from_name_type_or_geometry(tmp_path):
++    scene, group = scene_for("IfcBuildingElementProxy")
++    group.ifc.update(name="Accessible washbasin", type="lavabo_accesible")
++    path = tmp_path / "proxy.ifc"
++    save_ifc(scene, path)
++    assert len(read_valid(path).by_type("IfcBuildingElementProxy")) == 1
++
++
++@pytest.mark.parametrize("cls", ("IfcInventedClass", "IfcSystemFurnitureElement", "IfcBoiler"))
++def test_unknown_declarations_keep_the_existing_proxy_behaviour(tmp_path, cls):
++    scene, _group = declared_scene(cls, None, None)
++    path = tmp_path / "unknown.ifc"
++    save_ifc(scene, path)
++    assert len(read_valid(path).by_type("IfcBuildingElementProxy")) == 1
++
++
++@pytest.mark.parametrize("cls,predefined,object_type", (
++    ("IfcElectricAppliance", "PLOTTER", None),
++    ("IfcElectricAppliance", "USERDEFINED", None),
++    ("IfcFurnishingElement", "USERDEFINED", None),
++))
++def test_invalid_declarations_are_rejected_before_overwriting(
++        tmp_path, cls, predefined, object_type):
++    scene, _group = declared_scene(cls, predefined, object_type)
++    path = tmp_path / "keep.ifc"
++    path.write_text("keep")
++    with pytest.raises(ValueError):
++        save_ifc(scene, path)
++    assert path.read_text() == "keep"
+-- 
+2.52.0
+

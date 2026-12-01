@@ -1,0 +1,42 @@
+[
+  {
+    "antes": "ejemplo_oficial",
+    "despues": "ejemplo_propuesta",
+    "schema_despues": "IFC4",
+    "objetos": 4,
+    "guid_identicos": true,
+    "proxy_antes": 4,
+    "proxy_despues": 0,
+    "errores_express_despues": 0
+  },
+  {
+    "antes": "ejemplo_oficial43",
+    "despues": "ejemplo_propuesta43",
+    "schema_despues": "IFC4X3_ADD2",
+    "objetos": 4,
+    "guid_identicos": true,
+    "proxy_antes": 4,
+    "proxy_despues": 0,
+    "errores_express_despues": 0
+  },
+  {
+    "antes": "catalogo_oficial",
+    "despues": "catalogo_propuesta",
+    "schema_despues": "IFC4",
+    "objetos": 127,
+    "guid_identicos": true,
+    "proxy_antes": 127,
+    "proxy_despues": 13,
+    "errores_express_despues": 0
+  },
+  {
+    "antes": "catalogo_oficial",
+    "despues": "catalogo_propuesta43",
+    "schema_despues": "IFC4X3_ADD2",
+    "objetos": 127,
+    "guid_identicos": true,
+    "proxy_antes": 127,
+    "proxy_despues": 13,
+    "errores_express_despues": 0
+  }
+]
