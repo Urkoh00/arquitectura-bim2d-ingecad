@@ -2,6 +2,19 @@
 
 Fecha: 5-11-2026. Base: v1.5.1. Distribución de ensayo: no sustituye la versión de trabajo.
 
+## 1.48.55-dev — 2026-12-01
+
+**Propuesta upstream T-15: clases de mobiliario y equipos en el escritor IFC de IngeTrazo (preparada por Codex, revisada, auditada y depositada por Claude).** Solo documentación: **no cambia ningún archivo de ejecución del plugin** ni IngeTrazo publicado; no se envía (sin PR, incidencia, push ni comunicación externa). Se depositan en `docs/propuestas_upstream/ingetrazo/`:
+
+- **`0006-ifc-furniture-sanitary-appliance-classes.patch`**: añade `IfcFurniture`, `IfcFurnishingElement`, `IfcSanitaryTerminal` e `IfcElectricAppliance` a `core.bim.IFC_CLASSES`, con sus atributos y enumeraciones (TABLE/DESK/CHAIR/SHELF/BED/SOFA…, TOILETPAN/WASHHANDBASIN/SHOWER/BATH/SINK/BIDET, etc.); `3D_PRINTER` y `CUTTING_PLOTTER` como ObjectType USERDEFINED. Conserva colocación, material, cantidades geométricas, propiedades y jerarquía espacial; no inventa `GrossWeight` ni densidades.
+- **`0007-ifc-furnishing-explicit-declarations.patch`**: adaptador que lee la intención conservada por el plugin en `group.ifc['psets']['ARQ_Mobiliario']` (`ClaseIFCDeclarada`, `TipoIFCDeclarado`, `TipoPersonalizado`) solo cuando la pieza sigue etiquetada como proxy. Entregado aparte por conocer esa convención del productor.
+
+Cobertura honesta: de **127 piezas físicas** del contrato R52, las cuatro clases cubren **114**; las otras 13 (6 `IfcSystemFurnitureElement`, 2 `IfcBoiler`, 1 `IfcSpaceHeater`, 1 `IfcUnitaryEquipment`, 2 `IfcElectricDistributionBoard`, 1 `IfcDiscreteAccessory`) quedan como proxy con identificador pendiente; no se reclasifican para aparentar cobertura completa.
+
+Verificación de Codex (rama aislada): ejemplo de cuatro familias → 4 proxies del escritor oficial frente a **4 clases correctas y 0 proxies** con la propuesta; catálogo completo → 127 proxies oficiales frente a **114 clases + 13 proxies fuera de alcance**, conservando los 127 GUID, las plantas y los volúmenes (float32), con **validación EXPRESS sin errores** en IFC4 e IFC4X3_ADD2. Anfitrión aislado 424 correctas; batería del plugin 3557 contra IngeTrazo publicado (el plugin no cambia). `ifcopenshell` solo en pruebas/lectura, nunca como dependencia de ejecución; sin SketchUp/OpenSKP.
+
+Verificación de Claude: SHA256 confirmado (`6d7d44ed…`); identidad `Urkoh00` en los tres parches; el parche de plugin toca **solo `docs/`**; sin `round` para identidad; T-15 registrado en `docs/REGISTRO_UPSTREAM.md` (Preparada, sin enviar). `test_registro_upstream` y los tests de versión verdes.
+
 ## 1.48.54-dev — 2026-12-01
 
 **Baño accesible BIM y 38 equipos para centros juveniles (R52 de Codex, revisado e integrado por Claude), perfil `planos`/`bim`.** El catálogo pasa de 91 a **142 piezas** (128 con objeto 3D físico). Nuevos módulos `accesibilidad_bano.py`, `bano_distribucion.py`, `muebles_accesibles.py`, `muebles_juveniles.py`, `muebles_deporte.py`, `muebles_cultura.py`, `muebles_informatica.py`, `muebles_fisicos.py`, `muebles_r52_tipos.py`.
