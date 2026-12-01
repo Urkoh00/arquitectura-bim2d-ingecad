@@ -17,7 +17,11 @@ CAPA = "ARQ-CUBIERTAS"
 
 
 def huella_entrada(modelo):
-    entrada = {clave: valor for clave, valor in modelo.items() if clave != "solution"}
+    # «solution» es el resultado; «representation» es presentación (curvas,
+    # flechas, cotas, nombres, cuadro): ninguno es entrada geométrica, así que
+    # no invalidan la solución. Cambiar la representación no re-resuelve.
+    ignoradas = {"solution", "representation"}
+    entrada = {clave: valor for clave, valor in modelo.items() if clave not in ignoradas}
     texto = json.dumps(
         entrada, sort_keys=True, ensure_ascii=False, separators=(",", ":"), allow_nan=False
     )

@@ -421,6 +421,10 @@ class ActualizarCubiertas(Command):
 
                     self.nuevas.extend(dibujar_pluviales(
                         espacio, entidad, modelo, nivel(modelo, catalogo)["elevation"]))
+                    from .cubiertas_representacion_cad import dibujar as dibujar_representacion
+
+                    self.nuevas.extend(dibujar_representacion(
+                        espacio, entidad, modelo, nivel(modelo, catalogo)["elevation"]))
             else:
                 for entidad in self.nuevas:
                     reenlazar(espacio, entidad)

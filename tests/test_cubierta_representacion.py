@@ -65,6 +65,17 @@ def test_flechas_de_pendiente_descendentes_con_porcentaje(plugin):
         assert despues < antes
 
 
+def test_representacion_no_invalida_la_solucion(plugin):
+    """La representación es presentación, no geometría: fijarla u editar su
+    equidistancia no debe re-resolver la cubierta."""
+    cubiertas = modulo(plugin, "cubiertas")
+    modelo = _modelo(plugin)
+    modelo["representation"] = {"enabled": True, "equidistancia": 0.20}
+    cubiertas.validar_solucion(modelo)  # no lanza
+    modelo["representation"]["equidistancia"] = 0.50
+    cubiertas.validar_solucion(modelo)  # sigue sin lanzar
+
+
 def test_cotas_de_cumbrera(plugin):
     rep = modulo(plugin, "cubiertas_representacion")
     modelo = _modelo(plugin)
