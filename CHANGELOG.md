@@ -2,6 +2,20 @@
 
 Fecha: 5-11-2026. Base: v1.5.1. Distribución de ensayo: no sustituye la versión de trabajo.
 
+## 1.48.60-dev — 2026-12-02
+
+**Integración de R53 (parciales 01 y 02) — Codex, auditado e integrado por Claude.**
+
+Entrega del repositorio de entregas (23 parches, autor e identidad `Urkoh00`). Auditoría de Claude: SHA-256 verificado, base idéntica al ZIP v1.48.59 (`c1195f7b…`), `git am` de ambas series sin conflictos, sin `round()` de identidad, sin nombres comerciales ni terceros en núcleo. No pisa el trabajo de Claude (abreviaturas, LEYENDAARQ, superficies por planta, ARQVALIDAR-localiza).
+
+*Parcial 01* (no venía en el ZIP59): manillas vinculadas a la hoja; cerco y tapajuntas ajustados a las caras construidas; cubierta real (pendiente con unidad y porcentaje, cotas en la referencia, rótulos con nombre y pendiente separados, medianeras sin faldón, edición `CUBEDIT`, exportación del cuadro); pluviales (canalones/bajantes) en Planos 2D; retirada de vehículos mal definidos conservando el aparcabicicletas.
+
+*Parcial 02* (sobre la base 59): **alturas vinculadas** de muros y pilares a la cota nominal o a la cara inferior de un forjado real elegido por identidad (altura fija por defecto, validación e historial; al cambiar el espesor del forjado, los vinculados bajan); **figura acotada de NIVELES** con vista previa de espesor y edición conjunta de niveles/forjado/elementos en un solo Deshacer; **patios automáticos**, selección de exterior y patios en `CUBIERTAARQ`, y arranques distintos resueltos por nodos por lado con recorte al dominio real, en los casos convexos comprobados. Los casos con desniveles, cóncavos con desniveles o aleros incompatibles se rechazan con motivo antes de dibujar (honestidad BIM).
+
+Pendiente para el parcial 03 (Codex): recorte de ejes de rejilla, exportación mm→m con confirmación explícita, y estado hidráulico de pluviales fuera de tabla.
+
+Batería: **3635 correctas, 7 omitidas**; los 60 fallos restantes son preexistentes del anfitrión (carpintería y comparación con IngeTrazo), idénticos a la base 1.48.59, **0 nuevos**.
+
 ## 1.48.59-dev — 2026-12-02
 
 **Documentación al dibujo (bloque B4) y ARQVALIDAR que localiza y selecciona (Claude).**
