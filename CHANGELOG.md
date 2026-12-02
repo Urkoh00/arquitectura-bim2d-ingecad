@@ -2,6 +2,18 @@
 
 Fecha: 5-11-2026. Base: v1.5.1. Distribución de ensayo: no sustituye la versión de trabajo.
 
+## 1.48.62-dev — 2026-12-02
+
+**Integración de R53 parcial 03 (Codex) — auditado e integrado por Claude.**
+
+Entrega corregida (11 parches, identidad `Urkoh00`). Auditoría: SHA-256 verificado, base idéntica al ZIP v1.48.61 (`fe3ff4a0…`), `git am` sin conflictos, sin `round()` de identidad, sin comerciales ni terceros en núcleo. No pisa el trabajo de Claude (auditoría 001–009, propiedades a varios, ARQVALIDAR, leyenda, superficies, abreviaturas).
+
+- **Rejilla** (`grids`, `rejilla_trazo`): el eje nativo se recorta **antes del círculo** de la burbuja conservando su referencia original y el vínculo pilar↔eje; al editar se conservan cotas y lado de crecimiento, en un único Deshacer; se reserva el espacio de los rótulos largos además del radio de las burbujas.
+- **Unidades** (`unidades_exportacion`, `bim_export`, `linea_archivos`): la conversión **mm→m** exporta una **copia completa** en metros —coordenadas, espesores, alturas internas, diámetros de agarre, niveles implícitos, desfase vectorial pilar-eje y referencias— dejando el **original intacto**; confirmación explícita por `DialogCode` de Qt, y variante con guion **sin diálogo**.
+- **Hidráulica** (`pluviales_hs5`, `cubiertas_pluviales*`): la capacidad **fuera de tabla** conserva la cubierta y registra el **estado pendiente sin DN ni sección inventados**, distinguiéndola de otros errores de entrada; se muestra y persiste en ficha, cuadro y contrato.
+
+Batería: **3680 correctas, 7 omitidas**; 60 fallos preexistentes del anfitrión, 0 nuevos.
+
 ## 1.48.61-dev — 2026-12-02
 
 **Correcciones de auditoría (001–009) y edición de propiedades a varios elementos (B2). Todo por Claude, con prueba que falla primero.**
