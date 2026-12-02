@@ -1683,3 +1683,22 @@ sea pendiente. Ficha, cuadro, CSV y contrato consumen ese mismo cálculo.
 Uso y límites en [R53_PARCIAL_03.md](R53_PARCIAL_03.md). Las pruebas están en
 `test_r53p03_*.py`, incluyendo transformación y persistencia de rejilla, edición
 por lado con pilares, copia completa en mm, errores de entrada y red pendiente.
+
+### Segunda auditoría: propuesta de reparto de pluviales
+
+`pluviales_hs5.proponer_reparto` usa las capacidades de las tablas existentes.
+`cubiertas_reparto` divide las tributarias del mismo motor, sin suponer captación
+uniforme a lo largo del alero. La aceptación corresponde a una huella de los datos
+de la propuesta; no es un permiso permanente para agregar recogidas. Ficha y texto
+llaman al mismo configurador y a la transacción existente de cubierta. El módulo
+viaja en el paquete compartido y no depende del anfitrión al importarse.
+Uso y límites en [AUDITORIA2_PLUVIALES.md](AUDITORIA2_PLUVIALES.md).
+
+### Segunda auditoría: ayuda de partición virtual en la extensión
+
+`arquitectura_bim` amplía la lectura de `virtual_partitions`, sin cambiar el
+contrato que escribe `exchange`. `_crear_ayudas_virtuales` concentra su
+representación como grupo abierto, sin etiqueta IFC. La identidad y el registro
+original quedan en `group.ext`; la definición del modelo conserva la lista.
+La edición nativa de la ayuda no recalcula recintos ni implica un retorno.
+Véase [AUDITORIA2_PARTICIONES.md](AUDITORIA2_PARTICIONES.md).

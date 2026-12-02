@@ -2,6 +2,20 @@
 
 Fecha: 5-11-2026. Base: v1.5.1. Distribución de ensayo: no sustituye la versión de trabajo.
 
+## 1.48.64-dev — 2026-12-03
+
+**Integración de la segunda auditoría del propietario (Codex) — reparto de pluviales (#7) y puente de partición virtual (#3). Auditado e integrado por Claude.**
+
+Entrega sobre v1.48.62-dev (6 parches, identidad `Urkoh00`). Auditoría: SHA-256 verificado, base idéntica al ZIP v1.48.62, `git am` sin conflictos, sin `round()` de identidad, sin comerciales ni terceros en núcleo. Portado a la rama actual (v1.48.63) sin pisar las mejoras de la segunda auditoría de Claude ni la auditoría 001–009.
+
+- **Reparto de bajantes** (`pluviales_hs5.proponer_reparto`, `cubiertas_reparto`, `cubiertas_pluviales*`): `PLUVIALCUBIERTA` propone el número mínimo de bajantes, el DN y el área real por bajante según las tablas **4.7 y 4.8 del DB-HS5** (la capacidad limitante es el menor de sus máximos para la pendiente), corrige el área por intensidad una sola vez y rechaza pendientes por debajo del 0,5 %; **no inventa diámetros**. Ofrece «Aceptar el reparto propuesto» con **No** inicial; al aceptar, regenera recogidas, canalones, bajantes, mediciones, cuadro y contrato por edición de cubierta, en un único Deshacer. `-PLUVIALCUBIERTA` muestra la propuesta sin diálogos. Cambiar captación, geometría, intensidad, pendiente, sección o separación exige otra aceptación.
+- **Ayuda de partición virtual en IngeTrazo** (`ingetrazo_ext/arquitectura_bim`, `arq_shared`): la extensión lee `virtual_partitions` (que ya escribe `exchange`), valida identidades, nivel, altura y puntos, y crea un grupo de aristas consecutivas editable en `ARQ-PARTICIONES-VIRTUALES`, **sin caras, sin `group.ifc` y sin `IfcVirtualElement`**. `group.ext.arquitectura` conserva `source_id`, `kind="virtual_partition"` y el registro completo; el recinto reutiliza sus caras ya recortadas (el importador no las recalcula). La lectura rechaza ayudas inválidas antes de crear la escena.
+- **Prueba de ventana real** (`tests/test_auditoria2_particiones_extension`): el recorrido en IngeTrazo real se marca `skipif(not INGETRAZO_SRC)` como sus hermanas; la validación del contrato (rechazo de ayudas inválidas) corre siempre.
+
+**Caveats de la entrega (anotados por Codex):** mover la ayuda virtual todavía **no** recalcula recintos en IngeTrazo; el recorrido completo hasta PDF sigue pendiente. Ambos quedan en la hoja de ruta.
+
+Batería: **3712 correctas, 9 omitidas**; 60 fallos preexistentes del anfitrión, 0 nuevos.
+
 ## 1.48.63-dev — 2026-12-02
 
 **Mejoras de la segunda auditoría del propietario (las que asume Claude). Cada una con prueba que falla primero.**

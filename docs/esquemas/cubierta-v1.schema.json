@@ -942,6 +942,10 @@
         "table_include_bim": {
           "type": "boolean"
         },
+        "distribution_approval": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
         "sizing_status": {
           "type": "object",
           "properties": {

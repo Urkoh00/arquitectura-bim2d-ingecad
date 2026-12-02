@@ -17,7 +17,7 @@ def campos(modelo):
     from .perfiles import BIM, incluye, perfil_activo
 
     config = deepcopy(modelo.get("drainage") or P.configuracion())
-    valores = {**config, "action": "generar", "path": ""}
+    valores = {**config, "action": "generar", "path": "", "accept_distribution": False}
     bim = incluye(perfil_activo(), BIM)
     acciones = [
         ("Generar / actualizar", "generar"),
@@ -68,7 +68,6 @@ def campos(modelo):
                     "slope_pct",
                     "Pendiente del canalón (%)",
                     "real",
-                    minimo=0.5,
                     decimales=None,
                     cuando=configurar,
                 ),
@@ -96,12 +95,17 @@ def campos(modelo):
                 ),
             ]
         )
+    lista.append(Campo(
+        'accept_distribution', 'Aceptar el reparto de bajantes propuesto', 'logico',
+        cuando=configurar))
     return lista, valores
 
 
 def cambiar(clave, valor, valores):
     if clave == "preset" and valores.get(clave) != valor:
         valores["intensity"] = HS.PREAJUSTES[valor]
+    if clave == 'slope_pct':
+        HS.columna_pendiente(valor)
 
 
 def configurar(modelo, valores):
@@ -121,6 +125,15 @@ def configurar(modelo, valores):
         ):
             config[clave] = valores[clave]
     P.validar(config)
+    if valores.get('accept_distribution') and valores['action'] in ('generar', 'cuadro'):
+        from . import cubiertas_reparto as R
+        from .cubiertas import resolver
+
+        propuesta = deepcopy(modelo)
+        propuesta['drainage'] = config
+        propuesta = resolver(propuesta)
+        R.aceptar(propuesta)
+        config = propuesta['drainage']
     return config
 
 
@@ -193,9 +206,14 @@ def formulario(ctx, modelo):
             propuesta = deepcopy(modelo)
             propuesta["drainage"] = configurar(modelo, valores)
             from .cubiertas import resolver
-            resumen = P.medir(resolver(propuesta))
+            resuelta = resolver(propuesta)
+            resumen = P.medir(resuelta)
+            from . import cubiertas_reparto as R
+
+            reparto = R.proponer(resuelta)
+            controles['accept_distribution'].setToolTip(R.texto(reparto))
             aviso.setText("Pendiente de resolver: " + " | ".join(resumen["avisos"])
-                          if resumen["estado"] == "pendiente" else "")
+                          if resumen["estado"] == "pendiente" else R.texto(reparto))
             valido = True
         except (ValueError, TypeError, KeyError) as error:
             aviso.setText(str(error))
@@ -258,6 +276,11 @@ class PluvialCubiertaTool(Tool):
         self.entidad = fuentes[0]
         self.modelo = CAD.leer(self.entidad)
         if self.sin_dialogos:
+            from . import cubiertas_reparto as R
+
+            propuesta = R.proponer(self.modelo)
+            if propuesta['repartos']:
+                self.ctx.echo('Propuesta de reparto: ' + R.texto(propuesta))
             lista, valores = campos(self.modelo)
             self.preguntar(lista, valores, self._aceptar, cambiar)
             return
@@ -327,3 +350,23 @@ class PluvialCubiertaTool(Tool):
 class PluvialCubiertaTexto(PreguntasTexto, PluvialCubiertaTool):
     name = "-PLUVIALCUBIERTA"
     sin_dialogos = True
+
+    def _avanzar_texto(self):
+        campos_pendientes = getattr(self, '_campos_texto', None)
+        if (campos_pendientes is not None and self._indice_texto < len(campos_pendientes)
+                and campos_pendientes[self._indice_texto].clave == 'accept_distribution'):
+            from . import cubiertas_reparto as R
+            from .cubiertas import resolver
+
+            try:
+                valores = {**self._valores_texto, 'accept_distribution': False}
+                propuesta = deepcopy(self.modelo)
+                propuesta['drainage'] = configurar(self.modelo, valores)
+                reparto = R.proponer(resolver(propuesta))
+                if reparto['repartos']:
+                    self.ctx.echo('Propuesta de reparto: ' + R.texto(reparto))
+            except ValueError as error:
+                # El aceptador común volverá a pedir los campos sin tocar el
+                # dibujo; una vista previa inválida no rompe el bucle de entrada.
+                self.ctx.echo(str(error))
+        super()._avanzar_texto()

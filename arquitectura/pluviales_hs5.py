@@ -92,3 +92,22 @@ def minimo_sumideros(area):
         return 4
     # En 500 m² la tabla no expresa igualdad: ambos criterios dan cuatro.
     return math.ceil(area / 150.0)
+
+
+def proponer_reparto(area, intensidad, pendiente, seccion="semicircular"):
+    """Número mínimo, DN tabulado por bajante y superficie real de cada parte.
+
+    Cada recogida debe caber tanto en el canalón como en la bajante. La tabla
+    de canalones suele limitar antes; dividir solo por la 4.8 no resolvería la red.
+    No autoriza ni coloca los puntos: esa decisión pertenece al usuario.
+    """
+    corregida = superficie_corregida(area, intensidad)
+    columna = columna_pendiente(pendiente)
+    if seccion not in ("semicircular", "rectangular"):
+        raise ValueError("Sección de canalón desconocida")
+    capacidad = min(CANALONES[-1][1][columna], BAJANTES[-1][1])
+    numero = max(1, math.ceil(corregida / capacidad))
+    parte = area / numero
+    # Se vuelve a dimensionar con las funciones públicas y las mismas tablas.
+    canalon(parte, intensidad, pendiente, seccion)
+    return numero, bajante(parte, intensidad), parte

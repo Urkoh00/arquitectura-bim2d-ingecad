@@ -204,6 +204,25 @@ def validate_contract(data):
             raise ValueError("%s: su muro anfitrión no está en el modelo" % el["id"])
         if el.get("fills") and voids.get(el["fills"]) != el.get("host"):
             raise ValueError("%s: no rellena un hueco de su muro" % el["id"])
+    particiones = data.get('virtual_partitions', [])
+    if not isinstance(particiones, list) or len(particiones) > 200000:
+        raise ValueError('Lista de particiones virtuales no válida')
+    for particion in particiones:
+        identity(particion)
+        puntos = particion.get('points')
+        if (particion.get('ifc_class') != 'IfcVirtualElement'
+                or particion.get('level') not in levels
+                or type(particion.get('base')) not in (int, float)
+                or type(particion.get('height')) not in (int, float)
+                or particion['height'] <= 0
+                or not isinstance(puntos, list) or len(puntos) < 2):
+            raise ValueError('Partición virtual no válida')
+        if any(not isinstance(punto, list) or len(punto) != 2
+               or any(type(valor) not in (int, float) for valor in punto)
+               for punto in puntos):
+            raise ValueError('Puntos de partición virtual no válidos')
+        if any(math.dist(a, b) <= 1e-6 for a, b in zip(puntos, puntos[1:])):
+            raise ValueError('Tramo degenerado de partición virtual')
     refs=data.get('reference_grids',{})
     if not isinstance(refs,dict):raise ValueError('Referencias de rejilla no válidas')
     if refs.get('ifc_grid_exported',False) is not False:raise ValueError('IfcGrid no está soportado por este contrato')
@@ -296,6 +315,7 @@ def definition(data, source=""):
             "generator": data.get("generator"), "project": data.get("project"),
             "levels": data.get("levels"), "active_level_id":data.get('active_level_id'), "source": str(source), "elements": elements,
             "reference_grids":data.get("reference_grids",{}),
+            "virtual_partitions": data.get("virtual_partitions", []),
             "editing": __import_edit().initialise(data)}
 
 
@@ -651,6 +671,37 @@ def _ocultar_costuras_coplanares(malla, originales):
             arista.hidden = True
 
 
+def _crear_ayudas_virtuales(escena, registros, local):
+    """La lectura conserva el registro; solo la representación depende del escritor.
+
+    El anfitrión vigente permite editar las aristas de un grupo abierto, pero
+    todavía no escribir esta clase IFC. No se asigna etiqueta ni sólido ficticio.
+    """
+    from copy import deepcopy
+
+    from PySide6.QtGui import QVector3D
+    from core.group import Group
+    from core.layers import Layer
+    from core.mesh import Mesh
+
+    if not registros:
+        return
+    capa = 'ARQ-PARTICIONES-VIRTUALES'
+    escena.layers.append(Layer(capa, color=(0.6, 0.3, 0.8)))
+    for registro in registros:
+        malla = Mesh()
+        puntos = [QVector3D(*local([*punto, registro['base']]))
+                  for punto in registro['points']]
+        for inicio, final in zip(puntos, puntos[1:]):
+            malla.add_edge(inicio, final)
+        grupo = Group(malla, name='Partición virtual')
+        grupo.layer = capa
+        grupo.ext = {'arquitectura': {'schema': 3, 'kind': 'virtual_partition',
+                                     'source_id': registro['id'],
+                                     'record': deepcopy(registro)}}
+        escena.groups.append(grupo)
+
+
 def build_scene(data, offset=None):
     """A Scene with one tagged Group per element (IngeTrazo classes only).
     ``offset``: subtracted from every coordinate before it becomes single
@@ -783,6 +834,7 @@ def build_scene(data, offset=None):
                                for p in parts]
         g.ext = {"arquitectura": {"schema": 3, "source_id": el["id"], **record}}
         scene.groups.append(g)
+    _crear_ayudas_virtuales(scene, data.get('virtual_partitions', []), local)
     stored = {"models": {data.get("project", {}).get("name") or "modelo": definition(data)}}
     if offset:
         stored["survey_offset"] = list(offset)
@@ -798,11 +850,26 @@ def check_scene(scene, data):
     for g in scene.groups:
         info = (getattr(g, "ext", None) or {}).get("arquitectura") or {}
         uid = info.get("source_id")
+        if info.get('kind') == 'virtual_partition':
+            continue
         if uid in got:
             raise RuntimeError("Identificador BIM duplicado al releer: %s" % uid)
         got[uid] = g
     if set(got) != set(want):
         raise RuntimeError("El IGZ no conserva los elementos: faltan %s" % sorted(set(want) - set(got)))
+    esperadas = {p['id']: p for p in data.get('virtual_partitions', [])}
+    ayudas = [g for g in scene.groups
+              if ((getattr(g, 'ext', None) or {}).get('arquitectura') or {}).get('kind')
+              == 'virtual_partition']
+    identificadores = [g.ext['arquitectura']['source_id'] for g in ayudas]
+    if len(identificadores) != len(set(identificadores)) or set(identificadores) != set(esperadas):
+        raise RuntimeError('El IGZ no conserva las identidades de las particiones virtuales')
+    for grupo in ayudas:
+        registro = esperadas[grupo.ext['arquitectura']['source_id']]
+        if (grupo.ifc or grupo.mesh.faces or grupo.layer != 'ARQ-PARTICIONES-VIRTUALES'
+                or len(grupo.mesh.edges) != len(registro['points']) - 1
+                or grupo.ext['arquitectura'].get('record') != registro):
+            raise RuntimeError('El IGZ no conserva la ayuda de partición virtual')
     report = []
     for obj in collect_objects(scene):
         g = obj["group"]

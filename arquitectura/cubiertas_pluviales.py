@@ -65,6 +65,12 @@ def validar(config):
         if not isinstance(config.get(clave), list):
             # La ficha y las transacciones rechazan entradas con ValueError.
             raise ValueError("Referencias de pluviales no válidas")  # noqa: TRY004
+    aprobacion = config.get('distribution_approval')
+    if aprobacion is not None and (
+        not isinstance(aprobacion, str) or len(aprobacion) != 64
+        or any(c not in '0123456789abcdef' for c in aprobacion)
+    ):
+        raise ValueError('Aceptación del reparto de pluviales no válida')
     registros = config["identities"]
     if any(
         not isinstance(r, dict)
@@ -238,8 +244,15 @@ def _descriptores_completos(modelo):
     if not config or not config["enabled"]:
         return [], []
     validar(config)
-    filas = tributarias(modelo)
-    aristas = C.clasificar_aristas(modelo)
+    from . import cubiertas_reparto as R
+
+    propuesta, planes = R.preparar(modelo)
+    if propuesta['repartos'] and (
+        not propuesta['aplicable']
+        or config.get('distribution_approval') != propuesta['huella']
+    ):
+        raise HS.CapacidadFueraDeTabla(
+            'Capacidad tabulada superada. Reparto pendiente de aceptación: ' + R.texto(propuesta))
     facetas = {f["id"]: f for f in modelo["solution"]["facets"]}
     bordes_patio = {
         e["id"]
@@ -249,19 +262,11 @@ def _descriptores_completos(modelo):
     piezas = []
     colectores = []
     desagues = []
-    total_area = math.fsum(f["area"] for f in filas)
+    total_area = math.fsum(fila['area'] for fila, _tramos in planes)
     minimo = HS.minimo_sumideros(total_area)
-    for original in filas:
-        fila = orientar(original, modelo, aristas)
-        largo = math.dist(fila["a"], fila["b"])
+    for fila, tramos in planes:
         seccion = "rectangular" if fila["rol"] == "medianera" else config["section"]
-        cantidad = max(
-            1, math.ceil(largo / config["max_run"]), math.ceil(minimo / len(filas))
-        )
-        if cantidad > 4096:
-            raise ValueError("Demasiados puntos de recogida en un colector")
-        areas = [superficie_tramo(fila, j / cantidad, (j + 1) / cantidad)
-                 for j in range(cantidad)]
+        areas = [tramo['area'] for tramo in tramos]
         medidas = [HS.canalon(a, config["intensity"], config["slope_pct"], seccion)
                    for a in areas]
         diametros = [HS.bajante(a, config["intensity"]) for a in areas]
@@ -287,7 +292,7 @@ def _descriptores_completos(modelo):
                 continue
             a, b = (
                 [fila["a"][i] + (fila["b"][i] - fila["a"][i]) * t for i in range(2)]
-                for t in (indice / cantidad, (indice + 1) / cantidad)
+                for t in (tramos[indice]['desde'], tramos[indice]['hasta'])
             )
             normal = (
                 [0.0, 0.0]
@@ -312,7 +317,7 @@ def _descriptores_completos(modelo):
                 bajo = [(a3[i] + b3[i]) / 2 for i in range(3)]
                 bajo[2] = min(a3[2], b3[2]) - pendiente * math.dist(a, b) / 2.0
                 brazos = [(a3, bajo), (bajo, b3)]
-            ref_tramo = {"edge": referencia, "station": indice}
+            ref_tramo = tramos[indice]['reference']
             for brazo, (inicio, final) in enumerate(brazos):
                 area_brazo = area
                 if len(brazos) == 2:
@@ -320,8 +325,10 @@ def _descriptores_completos(modelo):
                     # pero su dato BIM corresponde solo a la mitad que recogen.
                     area_brazo = superficie_tramo(
                         fila,
-                        (indice + brazo / 2) / cantidad,
-                        (indice + (brazo + 1) / 2) / cantidad,
+                        tramos[indice]['desde'] + brazo / 2 * (
+                            tramos[indice]['hasta'] - tramos[indice]['desde']),
+                        tramos[indice]['desde'] + (brazo + 1) / 2 * (
+                            tramos[indice]['hasta'] - tramos[indice]['desde']),
                     )
                 piezas.append(
                     {
