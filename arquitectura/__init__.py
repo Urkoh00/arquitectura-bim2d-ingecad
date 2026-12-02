@@ -1579,12 +1579,12 @@ def _spec_kwargs() -> dict:
     _alias_cortos = {
         "MU": "MURO", "MP": "MUROPARALELO", "MC": "MUROCURVO", "CM": "CURVAMURO",
         "EM": "ESTIRAMURO", "PM": "PARTEMURO", "DM": "DIVIDEMURO",
-        "UA": "UNIONESARQ", "PI": "PILAR", "CA": "CARPINTERIA", "PT": "PUERTA",
+        "UA": "UNIONESARQ", "PI": "PILAR", "CA": "CARPINTERIA", "PT": "PUERTAARQ",
         "HU": "HUECOARQ", "RC": "RECINTO", "FO": "FORJADO", "NI": "NIVELES",
         "CU": "CUBIERTAARQ", "CT": "COTAMUROS", "TM": "TIPOSMURO",
         "LM": "LINEASAMURO", "EB": "EXPORTARBIM", "AV": "ARQVALIDAR",
-        "EA": "EDITARARQ", "PV": "PARTICIONVIRTUAL", "ES": "ESCALERA",
-        "AZ": "ALZADOARQ", "SX": "SECCIONARQ", "SU": "SUPERFICIE",
+        "EA": "EDITARARQ", "PV": "PARTICIONVIRTUAL",
+        "AZ": "ALZADOARQ", "SX": "SECCIONARQ", "SU": "SUPERFICIES",
         "LY": "LEYENDAARQ",
     }
     _disponibles = set(herramientas) | set(comandos)
@@ -1668,19 +1668,18 @@ def _spec_kwargs() -> dict:
                 MenuItem("Sincronizar cambios de IngeTrazo", "SINCRONIZARARQ", icon=glyph / "exportarbim.svg"),
                 MenuItem("Exportar modelo BIM para IngeTrazo (.arqbim)", "EXPORTARBIM", icon=glyph / "exportarbim.svg"),
             )),
+            # Legado (sin datos BIM). Se dejan en el menú las que hacen lo que
+            # anuncian; las que la ayuda marca «todavía no» (ELEMENTOS, SELATRIB,
+            # HIPERVINCULO, LISTATEXTOS, ARMARIO) se retiran del menú pero siguen
+            # registradas como órdenes, para no romper scripts (auditoría 2-12).
             Submenu("Legado (sin datos BIM)", (
                 MenuItem("Puerta (bloque)", "PUERTA", icon=glyph / "heredado.svg"),
                 MenuItem("Ventana (bloque)", "VENTANA", icon=glyph / "heredado.svg"),
-                MenuItem("Armario", "ARMARIO", icon=glyph / "heredado.svg"),
                 MenuItem("Cámara / Eje de muro", "CAMARA", icon=glyph / "heredado.svg"),
                 MenuItem("Escalera", "ESCALERA", icon=glyph / "heredado.svg"),
                 MenuItem("Superficie / Área", "SUPERFICIE", icon=glyph / "heredado.svg"),
                 MenuItem("Trama / Hatch", "TRAMA", icon=glyph / "heredado.svg"),
                 MenuItem("Vértices y coordenadas", "VERTPOLY", icon=glyph / "heredado.svg"),
-                MenuItem("Listado de textos", "LISTATEXTOS", icon=glyph / "heredado.svg"),
-                MenuItem("Selección por atributos", "SELATRIB", icon=glyph / "heredado.svg"),
-                MenuItem("Activar / Desactivar elementos", "ELEMENTOS", icon=glyph / "heredado.svg"),
-                MenuItem("Hipervínculo", "HIPERVINCULO", icon=glyph / "heredado.svg"),
                 MenuItem("Curvas de nivel a 3D", "CURVAS3D", icon=glyph / "heredado.svg"),
             )),
             SEPARATOR,

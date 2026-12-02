@@ -66,8 +66,10 @@ def _choose_path(ctx):
 def avisos_limitaciones(datos):
     """Describe la capacidad efectiva del contrato sin modificar los elementos."""
     avisos = []
-    if datos.get("virtual_partitions"):
-        avisos.append("Los límites virtuales son referencias y no son editables en IngeTrazo.")
+    virtuales = datos.get("virtual_partitions") or []
+    if virtuales:
+        avisos.append(f"{len(virtuales)} límites virtuales son referencias y no son "
+                      "editables en IngeTrazo (se omiten como objeto).")
     declarados = [
         elemento for elemento in datos.get("elements", [])
         if elemento.get("psets", {}).get("ARQ_Mobiliario", {}).get("ClaseIFCDeclarada")
@@ -104,6 +106,7 @@ def exportar_bim(ctx, *args, escalar_mm=False):
         ctx.echo('No hay un dibujo activo.')
         return None
     units = int(document.doc.header.get('$INSUNITS', 0))
+    origen_mm = None
     if args and str(args[-1]).casefold() == '--escalar-mm':
         args = args[:-1]
         escalar_mm = True
@@ -120,6 +123,7 @@ def exportar_bim(ctx, *args, escalar_mm=False):
         try:
             document = SimpleNamespace(doc=copia_en_metros(document.doc),
                                        path=getattr(document, 'path', None))
+            origen_mm = units
         except (ValueError, TypeError, ArithmeticError) as error:
             ctx.echo('EXPORTARBIM: conversión rechazada: ' + str(error))
             return None
@@ -148,7 +152,7 @@ def exportar_bim(ctx, *args, escalar_mm=False):
     try:
         tmp = dest.with_suffix('.arqbim.tmp')
         name = Path(getattr(document, 'path', '') or 'Proyecto').stem
-        data = write(document.doc, tmp, project=name, problems=problems)
+        data = write(document.doc, tmp, project=name, problems=problems, source_insunits=origen_mm)
         if not data['elements']:
             tmp.unlink(missing_ok=True)
             ctx.echo('No hay muros ni pilares BIM que exportar.')

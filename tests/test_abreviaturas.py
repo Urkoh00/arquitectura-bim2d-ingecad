@@ -39,6 +39,17 @@ def test_cubren_las_ordenes_mas_usadas_pero_no_todas(plugin):
     assert len(plugin.aliases) < len(_disponibles(plugin))
 
 
+def test_abreviaturas_apuntan_a_ordenes_bim(plugin):
+    # Las abreviaturas de las más usadas deben lanzar la orden BIM, no la
+    # heredada que no entra en el .arqbim (auditoría 2-12).
+    assert plugin.aliases.get("PT") == "PUERTAARQ"     # no PUERTA (bloque sin datos)
+    assert plugin.aliases.get("SU") == "SUPERFICIES"   # no SUPERFICIE (etiqueta suelta)
+    # ES se retira hasta que exista una escalera con datos BIM.
+    assert "ES" not in plugin.aliases
+    disponibles = _disponibles(plugin)
+    assert "PUERTAARQ" in disponibles and "SUPERFICIES" in disponibles
+
+
 def test_semantica_pgp_el_usuario_manda(plugin):
     # Igual que en IngeCAD: por defecto + plugin, y el PGP del usuario sobrescribe.
     tabla = dict(host_aliases.DEFAULT_ALIASES)

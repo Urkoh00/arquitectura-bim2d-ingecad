@@ -244,7 +244,8 @@ def _exposed_length(outline, result, *, propias=None):
     return total
 
 
-def build(drawing, project="Proyecto", generator="Arquitectura IngeCAD", problems=None):
+def build(drawing, project="Proyecto", generator="Arquitectura IngeCAD", problems=None,
+          source_insunits=None):
     """The contract of the drawing.  ``problems`` (from ``integrity.audit``,
     computed here when not given) are not fatal: the elements they concern
     are left out and the problems are listed in ``issues`` and ``problems``.
@@ -557,6 +558,9 @@ def build(drawing, project="Proyecto", generator="Arquitectura IngeCAD", problem
         "roundtrip": __import__(__package__+".roundtrip",fromlist=["export_snapshot"]).export_snapshot(drawing),
         "reference_grids": references,
         "format": FORMAT, "version": 3 if catalog else 2 if extended else VERSION, "units": "m",
+        # Procedencia de las unidades: si el dibujo estaba en milímetros y se
+        # exportó una copia escalada, se recuerda el $INSUNITS de origen.
+        **({"source_insunits": int(source_insunits)} if source_insunits else {}),
         "generator": generator,
         # north_deg: norte del proyecto (PARAMETROSARQ > General), grados en
         # sentido horario desde +Y; la extensión lo pasa a la escena de IngeTrazo

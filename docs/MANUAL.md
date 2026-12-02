@@ -124,12 +124,12 @@ Las órdenes más usadas tienen una **abreviatura corta**, para escribirlas sin 
 | `MU` | MURO | `MP` | MUROPARALELO | `MC` | MUROCURVO |
 | `CM` | CURVAMURO | `EM` | ESTIRAMURO | `PM` | PARTEMURO |
 | `DM` | DIVIDEMURO | `UA` | UNIONESARQ | `PI` | PILAR |
-| `CA` | CARPINTERIA | `PT` | PUERTA | `HU` | HUECOARQ |
+| `CA` | CARPINTERIA | `PT` | PUERTAARQ | `HU` | HUECOARQ |
 | `RC` | RECINTO | `FO` | FORJADO | `NI` | NIVELES |
 | `CU` | CUBIERTAARQ | `CT` | COTAMUROS | `TM` | TIPOSMURO |
 | `LM` | LINEASAMURO | `EB` | EXPORTARBIM | `AV` | ARQVALIDAR |
-| `EA` | EDITARARQ | `PV` | PARTICIONVIRTUAL | `ES` | ESCALERA |
-| `AZ` | ALZADOARQ | `SX` | SECCIONARQ | `SU` | SUPERFICIE |
+| `EA` | EDITARARQ | `PV` | PARTICIONVIRTUAL | | |
+| `AZ` | ALZADOARQ | `SX` | SECCIONARQ | `SU` | SUPERFICIES |
 | `LY` | LEYENDAARQ | | | | |
 
 **Personalizarlas.** No todas las órdenes necesitan abreviatura: solo las habituales. Puede **añadir las suyas o cambiar estas** en su fichero PGP de usuario, `~/.config/IngeCAD/acad.pgp` (en Windows, bajo su carpeta de configuración de IngeCAD), con la misma sintaxis de AutoCAD, una línea por abreviatura:

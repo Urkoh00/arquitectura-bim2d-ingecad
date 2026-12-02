@@ -17,6 +17,10 @@ class CubiertaTool(Tool):
 
     def start(self):
         self.name = type(self).name
+        self.ctx.echo(
+            "CUBIERTAARQ — automático: con los aleros a la misma cota admite patios; "
+            "con desnivel entre aleros, solo contorno convexo y sin patios; "
+            "en los demás casos, defina los paños manualmente.")
 
     def selection_prompt(self):
         return "Designe el exterior cerrado y sus patios, o una cubierta existente:"
