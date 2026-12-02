@@ -115,6 +115,32 @@ Las órdenes que abren una ficha tienen también una variante con un guion delan
 
 **Argumentos con espacios.** En IngeCAD, como en otros programas CAD, la barra espaciadora equivale a `Intro`: escribir `BIBLIOTECAHE importar` ejecuta `BIBLIOTECAHE` al llegar al espacio. Para dar argumentos, use la variante con guion, que los pregunta uno a uno.
 
+## Abreviaturas de orden
+
+Las órdenes más usadas tienen una **abreviatura corta**, para escribirlas sin teclear el nombre entero y **sin combinaciones de teclas**. Se usa la misma mesa de alias de IngeCAD (el fichero `acad.pgp`, como en AutoCAD): escriba la abreviatura y pulse Intro. Las que trae el plugin por defecto, elegidas para que **no choquen** con las de IngeCAD, son:
+
+| Abrev. | Orden | Abrev. | Orden | Abrev. | Orden |
+|---|---|---|---|---|---|
+| `MU` | MURO | `MP` | MUROPARALELO | `MC` | MUROCURVO |
+| `CM` | CURVAMURO | `EM` | ESTIRAMURO | `PM` | PARTEMURO |
+| `DM` | DIVIDEMURO | `UA` | UNIONESARQ | `PI` | PILAR |
+| `CA` | CARPINTERIA | `PT` | PUERTA | `HU` | HUECOARQ |
+| `RC` | RECINTO | `FO` | FORJADO | `NI` | NIVELES |
+| `CU` | CUBIERTAARQ | `CT` | COTAMUROS | `TM` | TIPOSMURO |
+| `LM` | LINEASAMURO | `EB` | EXPORTARBIM | `AV` | ARQVALIDAR |
+| `EA` | EDITARARQ | `PV` | PARTICIONVIRTUAL | `ES` | ESCALERA |
+| `AZ` | ALZADOARQ | `SX` | SECCIONARQ | `SU` | SUPERFICIE |
+
+**Personalizarlas.** No todas las órdenes necesitan abreviatura: solo las habituales. Puede **añadir las suyas o cambiar estas** en su fichero PGP de usuario, `~/.config/IngeCAD/acad.pgp` (en Windows, bajo su carpeta de configuración de IngeCAD), con la misma sintaxis de AutoCAD, una línea por abreviatura:
+
+```
+; abreviatura,  *ORDEN
+MU,  *MURO
+TM,  *TIPOSMURO
+```
+
+Lo que escriba en su PGP **manda** sobre las abreviaturas por defecto del plugin y de IngeCAD, así que puede adaptarlas a su gusto. El `*` indica que es un nombre de orden. Las abreviaturas valen para cualquier orden —del plugin o de IngeCAD—, porque IngeCAD resuelve el alias al nombre de la orden y la ejecuta.
+
 ## Parámetros, tipos de muro y usos del edificio
 
 Los valores por defecto, el catálogo de tipos de muro y los usos se guardan dentro del propio DXF; cambiarlos no modifica los elementos ya dibujados.

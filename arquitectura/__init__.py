@@ -1548,12 +1548,26 @@ def _spec_kwargs() -> dict:
     # dibujo: escribir «MP» por MUROPARALELO). add_alias del anfitrión ignora
     # el que ya use IngeCAD, así que no pisan sus alias. Solo se ofrecen los
     # de una orden disponible en el perfil.
-    _alias_cortos = {"MU": "MURO", "MP": "MUROPARALELO", "MC": "MUROCURVO",
-                     "CM": "CURVAMURO", "EM": "ESTIRAMURO", "PM": "PARTEMURO",
-                     "PI": "PILAR", "CA": "CARPINTERIA", "PT": "PUERTA",
-                     "RC": "RECINTO", "UA": "UNIONESARQ"}
+    # Abreviaturas por defecto para las órdenes más usadas, en la mesa del PGP
+    # de IngeCAD (misma sintaxis de AutoCAD). Elegidas para NO chocar con los
+    # alias de IngeCAD (si chocaran, el anfitrión las ignora): lo comprueba
+    # tests/test_abreviaturas.py. El usuario puede añadir o cambiar las suyas en
+    # su ~/.config/IngeCAD/acad.pgp (p. ej. «MU, *MURO»), que manda sobre estas.
+    _alias_cortos = {
+        "MU": "MURO", "MP": "MUROPARALELO", "MC": "MUROCURVO", "CM": "CURVAMURO",
+        "EM": "ESTIRAMURO", "PM": "PARTEMURO", "DM": "DIVIDEMURO",
+        "UA": "UNIONESARQ", "PI": "PILAR", "CA": "CARPINTERIA", "PT": "PUERTA",
+        "HU": "HUECOARQ", "RC": "RECINTO", "FO": "FORJADO", "NI": "NIVELES",
+        "CU": "CUBIERTAARQ", "CT": "COTAMUROS", "TM": "TIPOSMURO",
+        "LM": "LINEASAMURO", "EB": "EXPORTARBIM", "AV": "ARQVALIDAR",
+        "EA": "EDITARARQ", "PV": "PARTICIONVIRTUAL", "ES": "ESCALERA",
+        "AZ": "ALZADOARQ", "SX": "SECCIONARQ", "SU": "SUPERFICIE",
+    }
     _disponibles = set(herramientas) | set(comandos)
-    alias = {a: c for a, c in _alias_cortos.items() if c in _disponibles}
+    # Solo se ofrece la abreviatura si su orden está **disponible en el perfil
+    # activo**: en «planos» no se ofrecen las de BIM/térmico (p. ej. EXPORTARBIM).
+    alias = {a: c for a, c in _alias_cortos.items()
+             if c in _disponibles and perfiles.disponible(c, perfil)}
     return dict(
         **extra,
         on_document_open=install_level_toolbar,
