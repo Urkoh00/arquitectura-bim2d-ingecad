@@ -2,6 +2,21 @@
 
 Fecha: 5-11-2026. Base: v1.5.1. Distribución de ensayo: no sustituye la versión de trabajo.
 
+## 1.48.58-dev — 2026-12-02
+
+**Abreviaturas de orden editables, en la mesa del PGP de IngeCAD (Claude).**
+
+Bloque B2 de la hoja de ruta 2D, asumido por Claude sin cuota de Codex. El propietario pidió abreviaturas en lugar de combinaciones de teclas (Ctrl/Alt/AltGr/Mayús) y que no interfieran con las de IngeCAD.
+
+- `arquitectura/__init__.py` amplía `_alias_cortos` de **11 a 27** abreviaturas para las órdenes más usadas: `MU`→MURO, `MP`→MUROPARALELO, `MC`→MUROCURVO, `CM`→CURVAMURO, `EM`→ESTIRAMURO, `PM`→PARTEMURO, `DM`→DIVIDEMURO, `UA`→UNIONESARQ, `PI`→PILAR, `CA`→CARPINTERIA, `PT`→PUERTA, `HU`→HUECOARQ, `RC`→RECINTO, `FO`→FORJADO, `NI`→NIVELES, `CU`→CUBIERTAARQ, `CT`→COTAMUROS, `TM`→TIPOSMURO, `LM`→LINEASAMURO, `EB`→EXPORTARBIM, `AV`→ARQVALIDAR, `EA`→EDITARARQ, `PV`→PARTICIONVIRTUAL, `ES`→ESCALERA, `AZ`→ALZADOARQ, `SX`→SECCIONARQ, `SU`→SUPERFICIE.
+- Se entregan en la **misma tabla PGP** de IngeCAD (sintaxis de AutoCAD, `MU, *MURO`); el usuario las adapta o amplía en `~/.config/IngeCAD/acad.pgp` y **su definición prevalece** sobre la del plugin (semántica PGP: por defecto → plugin → sitio → usuario).
+- **Sin solape** con los alias que IngeCAD ya usa: si una abreviatura chocara, el anfitrión la ignora (`host.add_alias`). El filtro solo publica abreviaturas cuyas órdenes existen y están disponibles en el **perfil activo** (`perfiles.disponible`), de modo que `EXPORTARBIM` no aparece en perfil `planos`.
+- Solo las órdenes **más usadas** llevan abreviatura (no todas); el resto se teclea por nombre completo.
+- `tests/test_abreviaturas.py` (nuevo, falla sin el cambio): cada abreviatura resuelve a una orden real, ninguna choca con `DEFAULT_ALIASES` de IngeCAD, cubre las más usadas pero no todas, y comprueba la semántica PGP (el alias del usuario gana vía `core.aliases.resolve`).
+- Nueva sección «Abreviaturas de orden» en el manual, con la tabla completa y cómo personalizarla.
+
+Batería **3514 correctas, 7 omitidas**; los 60 fallos restantes son preexistentes del anfitrión (cadena de comparación con IngeTrazo y carpintería), ajenos a este cambio.
+
 ## 1.48.57-dev — 2026-12-01
 
 **Representación de cubierta al estilo del LISP y biblioteca 2D que abre al instante (Claude).**

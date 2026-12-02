@@ -1,12 +1,12 @@
-# Manual de Arquitectura para IngeCAD — versión 1.48.57-dev
+# Manual de Arquitectura para IngeCAD — versión 1.48.58-dev
 
-Versión 1.48.57-dev · 01-12-2026
+Versión 1.48.58-dev · 02-12-2026
 
 > Copia del manual publicado como documento en claude.ai; se regenera con cada versión.
 
 ## Qué es
 
-Arquitectura es un plugin de IngeCAD para dibujar plantas en 2D en las que cada muro, pilar, puerta, ventana y recinto es desde el principio un objeto BIM, que se lleva a IngeTrazo y se exporta a IFC sin redibujar nada. Este manual corresponde a la versión **1.48.57-dev** y se actualiza con cada versión.
+Arquitectura es un plugin de IngeCAD para dibujar plantas en 2D en las que cada muro, pilar, puerta, ventana y recinto es desde el principio un objeto BIM, que se lleva a IngeTrazo y se exporta a IFC sin redibujar nada. Este manual corresponde a la versión **1.48.58-dev** y se actualiza con cada versión.
 
 ## Perfiles de trabajo
 
@@ -39,7 +39,7 @@ El plugin se instala copiando una carpeta en IngeCAD, y la extensión copiando t
 
 **En IngeCAD**
 
-1. Descomprima el ZIP de la versión, por ejemplo `Arquitectura_IngeCAD_v1.48.57-dev.zip`.
+1. Descomprima el ZIP de la versión, por ejemplo `Arquitectura_IngeCAD_v1.48.58-dev.zip`.
 2. Copie la carpeta `arquitectura` en la carpeta de plugins de IngeCAD.
 3. Reinicie IngeCAD. Aparece el menú *Arquitectura* y su barra de herramientas.
 4. Escriba `ARQDIAG` en la línea de órdenes para comprobar que la versión cargada es la que acaba de copiar.
@@ -717,7 +717,7 @@ Consulte [el manual R50](r50/MANUAL_R50.md).
 
 ## Limitaciones conocidas
 
-Estas son las limitaciones conocidas de la versión 1.48.57-dev; cada versión actualiza esta lista.
+Estas son las limitaciones conocidas de la versión 1.48.58-dev; cada versión actualiza esta lista.
 
 - **Plataforma:** las pruebas automáticas se ejecutan en Linux con la última versión oficial de IngeCAD y de IngeTrazo, pero sin pantalla. Solo se prueba con la última versión de cada programa, porque ambos publican casi cada semana.
 - **Muros curvos:** cada muro llega como mucho a 350° (un muro redondo son dos o más). La elección automática de cara de MURO y ESTIRAMURO hasta una cara curva solo conocen muros rectos: con un muro curvo, elija la cara a mano. DIVIDEMURO divide el arco entre los dos puntos designados; para dividir un arco entero, designe sus dos extremos.
@@ -731,6 +731,7 @@ Estas son las limitaciones conocidas de la versión 1.48.57-dev; cada versión a
 
 | Fecha | Versión | Novedades |
 | --- | --- | --- |
+| 1.48.58-dev | 02-12-2026 | **Abreviaturas de orden editables, al estilo del PGP de IngeCAD (Claude).** Se amplía el juego de abreviaturas por defecto de 11 a **27**, para las órdenes más usadas (p. ej. `MU`→`MURO`, `PI`→`PILAR`, `CA`→`CARPINTERIA`, `RC`→`RECINTO`, `UA`→`UNIONESARQ`, `CM`→`CURVAMURO`, `EM`→`ESTIRAMURO`, `CT`→`COTAMUROS`, `CU`→`CUBIERTAARQ`, `EB`→`EXPORTARBIM`). Se escriben en la **misma mesa del PGP** que IngeCAD (sintaxis de AutoCAD, `MU, *MURO`), de modo que cualquiera puede adaptarlas o añadir las suyas en `~/.config/IngeCAD/acad.pgp` y **su definición manda** sobre la del plugin; no todas las órdenes llevan abreviatura, solo las más usadas, y **sin solape** con las que IngeCAD ya ocupa (si chocaran, el anfitrión las ignora). Se filtran por perfil activo (`planos`/`bim`/`termico`). Nueva sección «Abreviaturas de orden» en este manual. Prueba nueva que falla sin el cambio. **Sin combinaciones de teclas** (Ctrl/Alt/AltGr/Mayús). |
 | 1.48.57-dev | 01-12-2026 | **Representación de cubierta al estilo del LISP y biblioteca 2D que abre al instante (Claude).** En la cubierta, nuevas salidas derivadas del modelo resuelto (una sola definición; se regeneran con la cubierta y no son una red editable aparte): **curvas de nivel** con equidistancia elegible, **flechas de pendiente** con su porcentaje, **cotas de cumbrera**, **nombres de faldón** (F1…Fn) y **cuadro de superficies** real y proyectada por faldón con totales. Cada salida va en su capa (`ARQ-CUB-NIVEL/PENDIENTE/COTA/NOMBRE/CUADRO`); se activan en el modelo y no alteran las cubiertas que no las piden. Caso de referencia del manual verificado (80 m², 32 %: cumbrera +1,28, superficie real 80·√(1+0,32²)). **Biblioteca de amueblado (`BLOQUE`):** las miniaturas se **cachean en memoria y disco** y se renderizan una sola vez por pieza y versión de dibujo; abrir la galería deja de bloquear casi un minuto (el coste estaba en pintar 142 `QPixmap` de golpe, no en los datos). Pruebas nuevas que fallan sin el cambio. |
 | 1.48.56-dev | 01-12-2026 | **`ARQIMPORTAPLANTAGEN` admite el contrato 1.1.0 de Croquis2D (Claude), perfil `planos`/`bim`.** El importador por ejes acepta ahora `schema_version` **1.1.0** además de 1.0.0 (sigue rechazando otras), reconoce el tipo de muro **`muro_patio`** (envolvente, como fachada; la capa 02_MUROS_PATIO la trae el productor) y el uso de recinto **`patio`**. Con esto, el `planta_bim.json` que emite Croquis2D v10.3 en modo Solo-BIM **importa sin descartes** (muros, huecos con su anfitrión, recintos y cuartos húmedos). Test nuevo que falla sin el cambio; batería 3558 correctas, 5 omitidas, 0 fallos contra IngeTrazo 0.6.4.2. |
 | 1.48.55-dev | 01-12-2026 | **Propuesta upstream T-15: clases de mobiliario en el IFC de IngeTrazo (preparada por Codex, revisada y depositada por Claude).** Solo documentación: se depositan en `docs/propuestas_upstream/ingetrazo/` los parches `0006` (añade `IfcFurniture`, `IfcFurnishingElement`, `IfcSanitaryTerminal` e `IfcElectricAppliance` al escritor IFC) y `0007` (lee la declaración `ARQ_Mobiliario` cuando la pieza sigue como proxy), con su estudio, ejemplos y validación EXPRESS. No cambia el código de ejecución del plugin ni IngeTrazo publicado; no se envía (sin PR, incidencia ni push). Cobertura honesta: **114/127** piezas físicas pasan a su clase nativa; 13 de otras seis clases quedan como proxy con identificador pendiente. Registrado en `docs/REGISTRO_UPSTREAM.md` (T-15, Preparada). |
