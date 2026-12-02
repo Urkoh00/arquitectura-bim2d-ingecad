@@ -18,6 +18,15 @@ def audit_architecture(document):
     outlines = [(e, d) for e, d in records if d and d.get('kind') == 'junction_edge']
     openings = [(e, d) for e, d in records if d and d.get('kind') == 'opening']
     issues = []
+    # Avisos que se pueden localizar: además del texto, el handle de la entidad
+    # (para ir a ella y seleccionarla) y su id BIM. No sustituye a `issues`.
+    locs = []
+
+    def localizar(texto, entidades=(), ids=()):
+        issues.append(texto)
+        locs.append({'text': texto,
+                     'handles': [e.dxf.handle for e in entidades if e is not None],
+                     'ids': [i for i in ids if i]})
     from .vistas_estado import estados as estados_vistas
     diagnosticos = estados_vistas(drawing)
     obsoletas = [estado for _entidad, _datos, estado in diagnosticos
@@ -31,7 +40,8 @@ def audit_architecture(document):
             try:
                 leer_cubierta(entidad)
             except (ValueError, KeyError, TypeError) as error:
-                issues.append(f'Cubierta {datos.get("id", "sin ID")}: {error}')
+                localizar(f'Cubierta {datos.get("id", "sin ID")}: {error}',
+                          [entidad], [datos.get("id")])
     for _entidad, datos in sources:
         if datos.get('height_constraint') == 'roof':
             from .levels import load
@@ -39,9 +49,11 @@ def audit_architecture(document):
             try:
                 resuelto = resolve(datos, load(drawing), drawing)
                 if abs(resuelto['height'] - datos['height']) > 1e-7:
-                    issues.append(f'Muro {datos["id"]}: altura hasta cubierta desactualizada')
+                    localizar(f'Muro {datos["id"]}: altura hasta cubierta desactualizada',
+                              [_entidad], [datos.get("id")])
             except (ValueError, KeyError, TypeError) as error:
-                issues.append(f'Muro {datos.get("id", "sin ID")}: {error}')
+                localizar(f'Muro {datos.get("id", "sin ID")}: {error}',
+                          [_entidad], [datos.get("id")])
     # Los grupos 1000 tienen un límite de 255 bytes; informar también cuando
     # el JSON legado está truncado y ya no se reconoce como dato arquitectónico.
     for entity, _ in records:
@@ -51,7 +63,8 @@ def audit_architecture(document):
             continue
         chunks = [t.value for t in tags if t.code == 1000]
         if any(len(str(v).encode('utf-8')) > 255 for v in chunks):
-            issues.append(f'XDATA >255 bytes en entidad {entity.dxf.handle}: es necesario regrabar los atributos')
+            localizar(f'XDATA >255 bytes en entidad {entity.dxf.handle}: es necesario regrabar los atributos',
+                      [entity])
     # Auditoría informativa: no cambiar ids ni reconstruir geometría por sorpresa.
     geometry_tolerance = 1e-5
     def distant(a, b):
@@ -60,7 +73,9 @@ def audit_architecture(document):
     # check EXPORTARBIM runs before exporting (integrity.audit)
     from .integrity import audit
     wall_ids = {d.get('id') for _, d in sources}
-    issues += [p['text'] for p in audit(drawing)]
+    for p in audit(drawing):
+        issues.append(p['text'])
+        locs.append({'text': p['text'], 'handles': list(p['handles']), 'ids': list(p['ids'])})
     for ent, d in sources:
         try:
             a, b = d['a'], d['b']
@@ -73,9 +88,11 @@ def audit_architecture(document):
             if ent.dxftype() == 'LWPOLYLINE' and not ent.closed and len(ent) == 2:
                 vertices = list(ent.get_points('xy'))
                 if distant(vertices[0], a) or distant(vertices[1], b):
-                    issues.append(f'Muro {d.get("id", "sin ID")}: eje CAD diferente de a/b en XDATA (posible MOVE/ROTATE/MIRROR)')
+                    localizar(f'Muro {d.get("id", "sin ID")}: eje CAD diferente de a/b en XDATA (posible MOVE/ROTATE/MIRROR)',
+                              [ent], [d.get("id")])
         except (ValueError, TypeError, KeyError) as exc:
-            issues.append(f'Muro {d.get("id", "sin ID")}: parámetros incorrectos ({exc})')
+            localizar(f'Muro {d.get("id", "sin ID")}: parámetros incorrectos ({exc})',
+                      [ent], [d.get("id")])
     for ent, d in columns:
         if ent.dxftype() != 'LWPOLYLINE':
             issues.append(f'Pilar {d.get("id", "sin ID")}: sección no poligonal')
@@ -87,9 +104,11 @@ def audit_architecture(document):
                     center = (sum(v[0] for v in vertices)/len(vertices),
                               sum(v[1] for v in vertices)/len(vertices))
                     if distant(center, d['center']):
-                        issues.append(f'Pilar {d.get("id", "sin ID")}: centro CAD diferente de XDATA (posible MOVE/ROTATE/MIRROR)')
+                        localizar(f'Pilar {d.get("id", "sin ID")}: centro CAD diferente de XDATA (posible MOVE/ROTATE/MIRROR)',
+                                  [ent], [d.get("id")])
             except (KeyError, ValueError, TypeError, ZeroDivisionError):
-                issues.append(f'Pilar {d.get("id", "sin ID")}: centro BIM no válido')
+                localizar(f'Pilar {d.get("id", "sin ID")}: centro BIM no válido',
+                          [ent], [d.get("id")])
     for _, d in outlines:
         owners = d.get('wall_ids') or []
         if not owners:
@@ -134,11 +153,53 @@ def audit_architecture(document):
         except (ValueError, TypeError, KeyError) as error:
             issues.append(f'No se pudieron revisar los recubrimientos: {error}')
     return {'muros': len(sources), 'pilares': len(columns), 'huecos': len(openings),
-            'segmentos': len(outlines), 'incidencias': sorted(set(issues))}
+            'segmentos': len(outlines), 'incidencias': sorted(set(issues)),
+            'localizables': _dedup_localizables(locs)}
+
+
+def _dedup_localizables(locs):
+    """Une por texto los avisos localizables, acumulando sus handles e ids sin
+    repetir y conservando el orden de aparición; ordenados por texto para que la
+    lista sea estable (no se redondea nada: handles e ids son identidades)."""
+    unidos = {}
+    for loc in locs:
+        reg = unidos.setdefault(loc['text'], {'text': loc['text'], 'handles': [], 'ids': []})
+        for h in loc['handles']:
+            if h not in reg['handles']:
+                reg['handles'].append(h)
+        for i in loc['ids']:
+            if i not in reg['ids']:
+                reg['ids'].append(i)
+    return [unidos[t] for t in sorted(unidos)]
+
+
+def localizar_incidencia(ctx, report, indice):
+    """Va a la incidencia localizable ``indice`` (0-based) y la **selecciona** en
+    el dibujo; IngeCAD la encuadra (``integrity.highlight``). Devuelve ``True`` si
+    había al menos una entidad que seleccionar."""
+    locs = report.get('localizables', [])
+    if not (0 <= indice < len(locs)):
+        return False
+    from .integrity import highlight
+    return bool(highlight(ctx, locs[indice]['handles']))
 
 
 def validar_arq(ctx, *args):
     report = audit_architecture(ctx.document)
+    locs = report['localizables']
+    # ARQVALIDAR N: ir a la incidencia localizable Nª (1-based) y seleccionarla.
+    if args:
+        try:
+            n = int(str(args[0]).strip())
+        except (TypeError, ValueError):
+            n = 0
+        if 1 <= n <= len(locs):
+            ok = localizar_incidencia(ctx, report, n - 1)
+            estado = 'seleccionada y encuadrada' if ok else 'no se pudo seleccionar (sin ventana o entidad borrada)'
+            ctx.echo(f'ARQVALIDAR {n}: {estado} — {locs[n - 1]["text"]}')
+            return report
+        ctx.echo(f'ARQVALIDAR: no hay incidencia localizable número {args[0]} (hay {len(locs)}).')
+        return report
     ctx.echo('ARQVALIDAR — lectura del DXF sin modificar el dibujo')
     ctx.echo('Muros: {muros}; pilares: {pilares}; huecos: {huecos}; segmentos: {segmentos}'.format(**report))
     if report['incidencias']:
@@ -146,6 +207,11 @@ def validar_arq(ctx, *args):
             ctx.echo('  AVISO: ' + issue)
     else:
         ctx.echo('No se detectaron incidencias en las comprobaciones implementadas.')
+    if locs:
+        ctx.echo(f'Incidencias localizables ({len(locs)}); escriba ARQVALIDAR N para ir a una y seleccionarla:')
+        for i, loc in enumerate(locs, 1):
+            marca = f' [{len(loc["handles"])} ent.]' if loc['handles'] else ''
+            ctx.echo(f'  [{i}] {loc["text"]}{marca}')
     ctx.echo('La ausencia de avisos no acredita geometría 3D ni IFC válido.')
     return report
 

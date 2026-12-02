@@ -187,7 +187,9 @@ _SECCIONES_BASE = (
         (("UNIONESARQ",), "Regenera las uniones de muros y pilares", (
             "Actualiza los datos BIM después de mover, girar, copiar... con órdenes de IngeCAD",)),
         (("DIAGNOSTICOARQ",), "Diagnostica los encuentros de muros", ()),
-        (("ARQVALIDAR",), "Valida la integridad CAD y BIM del dibujo", ()),
+        (("ARQVALIDAR",), "Valida la integridad CAD y BIM del dibujo", (
+            "Numera las incidencias que señalan un elemento",
+            "ARQVALIDAR N va a la incidencia N y la selecciona (IngeCAD la encuadra)")),
         (("ARQMIGRAR",), "Convierte muros de versiones anteriores del plugin", ()),
         (("ARQDIAG", "-ARQDIAG"), "Informe de versiones, dibujo y comprobaciones", (
             "ARQDIAG abre la ficha; Copiar informe lo lleva al portapapeles",

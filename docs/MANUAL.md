@@ -567,6 +567,8 @@ Los puntos salen del mismo contorno que el modelo 3D, así que las cotas miden l
 
 Antes de exportar, ejecute `ARQVALIDAR`; si avisa de algo, `UNIONESARQ` suele repararlo.
 
+`ARQVALIDAR` **localiza** las incidencias que señalan un elemento concreto (muro, pilar, hueco, cubierta, contorno): las **numera** al final del listado y, escribiendo `ARQVALIDAR N`, va a la incidencia N y **selecciona** su elemento en el dibujo (IngeCAD lo encuadra), para no tener que buscarlo a mano. Sigue siendo una lectura: no modifica nada.
+
 | Orden | Qué hace | ¿Modifica el dibujo? |
 | --- | --- | --- |
 | `ARQVALIDAR` | Cuenta muros, pilares, huecos y segmentos y avisa de incidencias: líneas de contorno sin muro BIM (copiadas o movidas solas), contorno desactualizado, datos dañados | No |
