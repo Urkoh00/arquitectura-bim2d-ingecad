@@ -130,6 +130,7 @@ Las órdenes más usadas tienen una **abreviatura corta**, para escribirlas sin 
 | `LM` | LINEASAMURO | `EB` | EXPORTARBIM | `AV` | ARQVALIDAR |
 | `EA` | EDITARARQ | `PV` | PARTICIONVIRTUAL | `ES` | ESCALERA |
 | `AZ` | ALZADOARQ | `SX` | SECCIONARQ | `SU` | SUPERFICIE |
+| `LY` | LEYENDAARQ | | | | |
 
 **Personalizarlas.** No todas las órdenes necesitan abreviatura: solo las habituales. Puede **añadir las suyas o cambiar estas** en su fichero PGP de usuario, `~/.config/IngeCAD/acad.pgp` (en Windows, bajo su carpeta de configuración de IngeCAD), con la misma sintaxis de AutoCAD, una línea por abreviatura:
 
@@ -547,6 +548,10 @@ El cuadro da la superficie útil interior, la de espacios exteriores al 50 %, la
 
 **Normativa por defecto: Extremadura.** El cómputo de superficies aplica el Decreto 10/2019 de la Junta de Extremadura y, con él, que los armarios computan como superficie útil. La escalera interior, que el decreto descuenta, aún no se modela. La accesibilidad (Decreto 135/2018 de Extremadura, que remite al CTE DB-SUA para el interior de las viviendas) todavía no se comprueba.
 
+## Leyenda de capas y materiales: LEYENDAARQ
+
+**LEYENDAARQ** (abreviatura `LY`) dibuja en la planta, en el punto que se indique, una leyenda que explica qué representa cada capa `ARQ-` **con contenido** en el dibujo —con su **muestra de color**— y qué **materiales constructivos** hay en uso (los de los tipos de muro y del catálogo del dibujo, con su clase constructiva). Solo lista las capas que de verdad tienen entidades: no inventa capas vacías; lo que no interese se borra o se apaga. Va en la capa `ARQ-LEYENDA`, la opción A la actualiza en su sitio y T cambia la altura del texto; dibujarla se deshace en un paso. Es documentación derivada del propio dibujo: ahorra rotularla a mano y la mantiene al día.
+
 ## Cotas automáticas: COTAMUROS
 
 `COTAMUROS` acota con dos clics:
@@ -669,7 +674,8 @@ Con niveles o forjados, el intercambio usa `.arqbim` v3 y necesita la extensión
 | `CARPINTERIA` | Puertas, ventanas y huecos | Sí |
 | `PUERTAARQ` / `VENTANAARQ` / `HUECOARQ` | CARPINTERIA con ese tipo | Sí |
 | `RECINTO` | Espacio BIM con un clic | Sí |
-| `SUPERFICIES` | Cuadro de superficies útiles | Sí |
+| `SUPERFICIES` | Cuadro de superficies útiles (por recinto o por planta) | Sí |
+| `LEYENDAARQ` | Leyenda de capas y materiales (`LY`) | Sí |
 | `COTAMUROS` | Cotas automáticas a través de los muros o de una fachada | Sí |
 | `PROPIEDADESARQ` | Ficha BIM del elemento | Sí |
 | `EDITARARQ` | Editar datos por línea de órdenes | No |
