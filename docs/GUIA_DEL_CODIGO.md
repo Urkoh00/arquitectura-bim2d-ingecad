@@ -1702,3 +1702,15 @@ representación como grupo abierto, sin etiqueta IFC. La identidad y el registro
 original quedan en `group.ext`; la definición del modelo conserva la lista.
 La edición nativa de la ayuda no recalcula recintos ni implica un retorno.
 Véase [AUDITORIA2_PARTICIONES.md](AUDITORIA2_PARTICIONES.md).
+
+### Auditoría 3, Parte 1: definición íntegra al editar y convertir
+
+`wall_tools._props` copia los datos admitidos por `create_wall`, incluyendo
+composición y restricciones; las listas se copian profundamente. La división
+mantiene identidad del primer tramo y el reanclaje existente de huecos.
+`CreacionTexto` sustituye su estado por el normalizado para respetar las claves
+que el normalizador elimina. `PilarTool` consume restricciones y recubrimiento
+del preset, conservando la creación de otra entidad con posición nueva.
+`conversion_plan.Plan.curved_roles` sigue las curvas también a través de
+`conversion_ranges`; la creación nunca sustituye su clasificación por un muro
+genérico. Véase [AUDITORIA3_PARTE1.md](AUDITORIA3_PARTE1.md).

@@ -18,15 +18,15 @@ def muro_de_prueba(plugin, modo):
     catalogo = niveles.load(sesion.document)
     ctx = sesion.tool("MURO").ctx
     cambios = modulo(plugin, "transactions")
-    propiedades = dict(
-        name="Muro de ensayo",
-        type_name="Composición local",
-        material="Hoja",
-        layers=[[0.1, "Hoja"], [0.05, "Aislante"], [0.15, "Hoja interior"]],
-        wall_role="muros",
-        orden_capas="exterior-interior",
-        cara_exterior="izquierda",
-    )
+    propiedades = {
+        "name": "Muro de ensayo",
+        "type_name": "Composición local",
+        "material": "Hoja",
+        "layers": [[0.1, "Hoja"], [0.05, "Aislante"], [0.15, "Hoja interior"]],
+        "wall_role": "muros",
+        "orden_capas": "exterior-interior",
+        "cara_exterior": "izquierda",
+    }
     if modo == "nivel":
         superior = "nivel_superior_ensayo"
         catalogo["levels"].append(
