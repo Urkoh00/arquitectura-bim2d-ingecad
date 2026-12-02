@@ -189,21 +189,24 @@ def table(drawing, crit=None):
     from . import cabinets as C
     cabinet_items=C.placed(drawing)
     for _ident, m, _e in read_spaces(drawing):
+        # La planta se toma de la metadata del recinto tal cual se leyó, antes
+        # de resolver su envolvente: es presentación del cuadro, no geometría.
+        lvl = m.get("level") or ""
         try:
             room, _why = SE.outline(m, result, _e)
         except ValueError as exc:
             # recinto por polilínea con una entidad dañada: fila con error,
             # el resto del cuadro sigue (revisión del 24-11)
-            rows.append({"name": m.get("name") or "Recinto", "error": str(exc)})
+            rows.append({"name": m.get("name") or "Recinto", "level": lvl, "error": str(exc)})
             continue
         if room is None:
-            rows.append({"name": m.get("name") or "Recinto", "error": "no está cerrado"})
+            rows.append({"name": m.get("name") or "Recinto", "level": lvl, "error": "no está cerrado"})
             continue
         try:
             m = SE.effective(m, SE.resolve(m, room, limits))
         except ValueError as exc:
             # un recinto imposible no deja sin cuadro al resto (revisión 24-11)
-            rows.append({"name": m.get("name") or "Recinto", "error": str(exc)})
+            rows.append({"name": m.get("name") or "Recinto", "level": lvl, "error": str(exc)})
             continue
         room_u = (SE.outline(m, res_u, _e)[0]
                   if res_u is not None else None)
@@ -213,7 +216,8 @@ def table(drawing, crit=None):
         room_u=C.useful_by_criterion(room_u or room,obstacles,
                                      general_options(drawing).get('armarios_superficie_util','computan'))
         ev = evaluate(m, room, room_u, crit, by_use=by_use, documento=drawing)
-        rows.append({"name": m.get("name") or "Recinto", "use": m.get("use") or "",
+        rows.append({"name": m.get("name") or "Recinto", "level": m.get("level") or lvl,
+                     "use": m.get("use") or "",
                      "enclosure": m.get("enclosure") or "interior", "height": float(m.get("height") or 0),
                      "net": room["area"], **ev})
         if (m.get("enclosure") or "interior") == "interior":
@@ -224,6 +228,63 @@ def table(drawing, crit=None):
         if ev["habitable"]:
             totals["habitable"] += ev["computable"]
     return rows, totals
+
+
+def _subtotales_vacios():
+    return {"useful_interior": 0.0, "exterior_computable": 0.0,
+            "computable": 0.0, "habitable": 0.0}
+
+
+def _acumular(dest, r):
+    """Suma una fila al subtotal con el mismo criterio que ``table`` (los
+    recintos con error no suman)."""
+    if "error" in r:
+        return
+    if (r.get("enclosure") or "interior") == "interior":
+        dest["useful_interior"] += r["computable"]
+    else:
+        dest["exterior_computable"] += r["computable"]
+    dest["computable"] += r["computable"]
+    if r.get("habitable"):
+        dest["habitable"] += r["computable"]
+
+
+def agrupar_por_planta(rows, totals, drawing):
+    """Agrupa las filas del cuadro por planta, ordenadas por cota, con subtotal
+    por planta y total de edificio.
+
+    Devuelve ``(grupos, total_edificio)``: cada grupo es
+    ``{'planta': nombre, 'filas': [...], 'subtotales': {...}}`` y los subtotales
+    y el total tienen las mismas claves que ``totals`` (el total global de
+    ``table``). Es presentación del mismo cuadro: no recalcula geometría ni
+    redondea para decidir a qué planta pertenece un recinto."""
+    from .levels import load
+    cat = load(getattr(drawing, "doc", drawing))
+    activo = next((v for v in cat["levels"] if v["id"] == cat.get("active")),
+                  cat["levels"][0])["name"]
+    # orden por cota (y nombre a igualdad de cota, estable); las plantas que no
+    # estén en el catálogo se colocan al final, en el orden en que aparecen.
+    orden = [v["name"] for v in sorted(cat["levels"],
+                                       key=lambda v: (float(v["elevation"]), v["name"]))]
+    rango = {n: i for i, n in enumerate(orden)}
+
+    grupos_por_nombre, aparicion = {}, []
+    for r in rows:
+        n = (r.get("level") or "").strip() or activo
+        if n not in grupos_por_nombre:
+            grupos_por_nombre[n] = {"planta": n, "filas": [], "subtotales": _subtotales_vacios()}
+            aparicion.append(n)
+        grupos_por_nombre[n]["filas"].append(r)
+        _acumular(grupos_por_nombre[n]["subtotales"], r)
+
+    nombres = sorted(aparicion,
+                     key=lambda n: (rango.get(n, len(orden)), aparicion.index(n)))
+    grupos = [grupos_por_nombre[n] for n in nombres]
+    total = _subtotales_vacios()
+    for g in grupos:
+        for k in total:
+            total[k] += g["subtotales"][k]
+    return grupos, total
 
 
 def _m2(v):
@@ -301,6 +362,65 @@ def layout(rows, totals, origin, h=0.20):
             lines.append(((x, foot_top), (x, bottom)))
         x += w
     texts.append((f"Criterio: {criterion()['label']}", (x0, bottom - 0.9 * h), 0.8 * h, "left"))
+    return lines, texts
+
+
+def _bloque_rejilla(filas, widths, x0, y_top, h, rh):
+    """Rejilla completa de ``filas`` (lista de listas de celdas) desde ``y_top``
+    hacia abajo, con todas las líneas. Devuelve ``(lines, texts, y_bottom)``."""
+    lines, texts = [], []
+    total_w = sum(widths)
+    ys = [y_top]
+    y = y_top
+    for r in filas:
+        cy = y - rh / 2
+        x = x0
+        for i, cell in enumerate(r):
+            if cell:
+                right = i >= 3
+                texts.append((cell, (x + widths[i] - h / 2 if right else x + h / 2, cy), h,
+                              "right" if right else "left"))
+            x += widths[i]
+        y -= rh
+        ys.append(y)
+    for yy in ys:
+        lines.append(((x0, yy), (x0 + total_w, yy)))
+    x = x0
+    for w in list(widths) + [0.0]:
+        lines.append(((x, y_top), (x, y)))
+        x += w
+    return lines, texts, y
+
+
+def layout_por_planta(grupos, total_edificio, origin, h=0.20):
+    """Como ``layout`` pero con un sub-cuadro por planta (rótulo, recintos y
+    subtotal), apilados de arriba abajo, y una fila de TOTAL EDIFICIO al pie.
+    Las columnas se alinean entre plantas (anchos comunes). Esquina superior
+    izquierda en ``origin``; devuelve ``([(a, b)], [(texto, (x, y), h, align)])``."""
+    unit = 0.55 * h
+    bloques = [(g["planta"], *table_cells(g["filas"], g["subtotales"])) for g in grupos]
+    header0 = [c for c, _w in COLUMNS]
+    cuerpos = [r for _n, _hd, body, foot in bloques for r in body + foot]
+    widths = [max(w, len(header0[i]), *([len(r[i]) for r in cuerpos] or [0])) * unit + h
+              for i, (_c, w) in enumerate(COLUMNS)]
+    rh = 1.8 * h
+    x0, y0 = float(origin[0]), float(origin[1])
+    texts = [("CUADRO DE SUPERFICIES ÚTILES POR PLANTA", (x0, y0 + 0.9 * h), 1.25 * h, "left")]
+    lines = []
+    y = y0
+    for nombre, header, body, foot in bloques:
+        texts.append((f"PLANTA: {nombre}", (x0 + h / 2, y - rh / 2), 0.95 * h, "left"))
+        y -= rh                                           # fila del rótulo de planta
+        ln, tx, y = _bloque_rejilla([header] + body + foot, widths, x0, y, h, rh)
+        lines += ln
+        texts += tx
+        y -= rh                                           # aire entre plantas
+    fila_total = ["", "TOTAL EDIFICIO — superficie útil computable", "", "", "",
+                  _m2(total_edificio["computable"]), "", ""]
+    ln, tx, y = _bloque_rejilla([fila_total], widths, x0, y, h, rh)
+    lines += ln
+    texts += tx
+    texts.append((f"Criterio: {criterion()['label']}", (x0, y - 0.9 * h), 0.8 * h, "left"))
     return lines, texts
 
 
@@ -421,6 +541,7 @@ class SuperficiesTool(_tool_base()):
         self.doc = require_document(self.ctx)
         self.h = 0.20
         self.pending = False
+        self.por_planta = False
         self.rows, self.totals = report(self.ctx, self.doc.doc)
         if not self.rows:
             self.ctx.finish()
@@ -430,15 +551,22 @@ class SuperficiesTool(_tool_base()):
     def _prompt(self):
         _ents, corner = existing_tables(self.doc.doc)
         extra = "/Actualizar el cuadro existente" if corner is not None else ""
-        self.prompt(f"SUPERFICIES: esquina superior izquierda del cuadro (texto de {_m2(self.h)} m) o "
-                    f"[altura de Texto{extra}/Fin]:")
+        agr = "sin agrupar" if not self.por_planta else "por planta"
+        self.prompt(f"SUPERFICIES ({agr}): esquina superior izquierda del cuadro (texto de {_m2(self.h)} m) o "
+                    f"[altura de Texto/Por planta{extra}/Fin]:")
 
     def _draw(self, origin):
         from .transactions import SafeArchitecturalCommand
         old, _c = existing_tables(self.doc.doc)
-        lines, texts = layout(self.rows, self.totals, origin, self.h)
+        if self.por_planta:
+            grupos, total_ed = agrupar_por_planta(self.rows, self.totals, self.doc.doc)
+            lines, texts = layout_por_planta(grupos, total_ed, origin, self.h)
+            detalle = f"{len(self.rows)} recintos en {len(grupos)} plantas"
+        else:
+            lines, texts = layout(self.rows, self.totals, origin, self.h)
+            detalle = f"{len(self.rows)} recintos"
         self.ctx.execute(SafeArchitecturalCommand("ARQ CUADRO DE SUPERFICIES", [AreaTableCommand(lines, texts, old)]))
-        self.ctx.echo(f"SUPERFICIES: cuadro de {len(self.rows)} recintos dibujado en la capa {TABLE_LAYER}"
+        self.ctx.echo(f"SUPERFICIES: cuadro de {detalle} dibujado en la capa {TABLE_LAYER}"
                       + (" (sustituye al anterior)." if old else "."))
         self.ctx.finish()
 
@@ -461,6 +589,12 @@ class SuperficiesTool(_tool_base()):
         if t in ("t", "texto"):
             self.pending = True
             self.prompt("Altura del texto del cuadro (m; 0,20 a escala 1:100 = 2 mm):")
+            return True
+        if t in ("p", "planta", "porplanta"):
+            self.por_planta = not self.por_planta
+            self.ctx.echo("SUPERFICIES: cuadro " + ("agrupado por planta." if self.por_planta
+                                                     else "sin agrupar."))
+            self._prompt()
             return True
         if t in ("a", "actualizar"):
             _ents, corner = existing_tables(self.doc.doc)
