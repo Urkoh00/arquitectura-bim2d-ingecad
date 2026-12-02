@@ -98,6 +98,7 @@ class Plan:
     opening_reader: object = field(default=None,repr=False)
     _preview_symbols: object = field(default=None,init=False,repr=False)
     reviewed_source: object = field(default=None, repr=False)
+    curved_roles: list = field(default_factory=list)
 
     @property
     def segments(self):
@@ -564,20 +565,34 @@ def analyse(drawing, lo, hi, classification, tmin=.07, tmax=.5, height=3.,
         used = fuentes_revisadas
         if pendientes:
             warnings.append(f'Entrada revisada: {pendientes} muros con vanos sin confirmar se conservan para revisión')
-    wall_roles=[]
-    for a,b,_t in result[0]:
-        center=((a[0]+b[0])/2,(a[1]+b[1])/2);nearest=None
-        for e,role in leaves:
-            if role not in WALLS:continue
+    def papel_cercano(centro):
+        cercano = None
+        for entidad, papel in leaves:
+            if papel not in WALLS:
+                continue
             try:
-                box=bbox.extents([e])
-                if not box.has_data:continue
-                score=math.dist((box.center.x,box.center.y),center)
-                if nearest is None or score<nearest[0]:nearest=(score,role)
-            except Exception:continue
-        wall_roles.append(nearest[1] if nearest else 'muros')
+                caja = bbox.extents([entidad])
+                if not caja.has_data:
+                    continue
+                distancia = math.dist((caja.center.x, caja.center.y), centro)
+                if cercano is None or distancia < cercano[0]:
+                    cercano = (distancia, papel)
+            except Exception:
+                continue
+        return cercano[1] if cercano else 'muros'
+
+    wall_roles = [papel_cercano(((a[0] + b[0]) / 2, (a[1] + b[1]) / 2))
+                  for a, b, _espesor in result[0]]
+    curved_roles = []
+    for inicio, final, espesor, curvatura in result[3]:
+        muro = Wall('clasificacion', inicio, final, espesor, 'eje', bulge=curvatura)
+        # La mitad del arco pertenece al muro; la mitad de la cuerda puede
+        # quedar lejos del dibujo fuente y atribuirle otra categoría.
+        centro = muro.point(muro.length / 2, 0.)
+        curved_roles.append(papel_cercano(centro))
     result=(result[0],ops,*result[2:])
-    return Plan(result,used,list(dict.fromkeys(warnings)),drawing,fingerprint(drawing),(lo,hi),height,origin,wall_roles,curved_ops,details,review,opening_reader=reader, reviewed_source=classification.reviewed_source)
+    return Plan(result,used,list(dict.fromkeys(warnings)),drawing,fingerprint(drawing),(lo,hi),height,origin,wall_roles,curved_ops,details,review,opening_reader=reader, reviewed_source=classification.reviewed_source,
+                curved_roles=curved_roles)
 
 
 def commit(ctx, plan):
@@ -595,10 +610,18 @@ def commit(ctx, plan):
     if plan.reviewed_source is not None:
         plan.reviewed_source.comprobar(doc.doc)
     walls,ops,_src,curved,cols,_loose,_blocks=plan.result
+    if len(plan.curved_roles) != len(curved):
+        raise ValueError('Clasificación de muros curvos incompleta; vuelva a analizar')
     if not walls and not curved and not cols:return False
     commands=[create_wall(a,b,float(t),plan.height,0.,'eje',name=ROLES[plan.wall_roles[k]],
                           type_name=ROLES[plan.wall_roles[k]],wall_role=plan.wall_roles[k]) for k,(a,b,t) in enumerate(walls)]
-    curved_commands=[create_wall(a,b,float(t),plan.height,0.,'eje',bulge=bulge,name='Muro') for a,b,t,bulge in curved]
+    curved_commands = [
+        create_wall(a, b, float(t), plan.height, 0., 'eje', bulge=bulge,
+                    name=ROLES[plan.curved_roles[indice]],
+                    type_name=ROLES[plan.curved_roles[indice]],
+                    wall_role=plan.curved_roles[indice])
+        for indice, (a, b, t, bulge) in enumerate(curved)
+    ]
     steps=list(commands)+curved_commands
     # DeferredCommand rebuilds against newly recreated wall entities on redo.
     # Allocate source identities outside its factory, never afresh on redo.

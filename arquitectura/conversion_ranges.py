@@ -32,12 +32,14 @@ def analyse_ranges(drawing,lo,hi,classification,tmin,tmax,height,parallel,origin
         plans.append(analyse(drawing,lo,hi,c,*bounds[role],height,parallel,origin,selected,
                              excluded_handles=None if selected is not None else fuera))
     walls=[];ops=[];curves=[];curved_ops=[];columns=[];loose=[];blocks=0;sources=[];roles=[];details=[];review=[];warnings=[]
+    curved_roles = []
     for p in plans:
         w,o,raw,c,col,unpaired,b=p.result
         ops.extend((k+len(walls),*rest)for k,*rest in o)
         curved_ops.extend((k+len(curves),*rest)for k,*rest in p.curved_openings)
         walls.extend(w);curves.extend(c);columns.extend(col);loose.extend(unpaired);blocks+=b
         sources.extend(e for e in p.sources if e not in sources)
+        curved_roles.extend(p.curved_roles)
         roles.extend(p.wall_roles);details.extend(p.opening_details);review.extend(p.review_segments);warnings.extend(p.warnings)
     from .conversion_evidence import recover_terminal_doors
     from . import convert_tools as C
@@ -74,4 +76,4 @@ def analyse_ranges(drawing,lo,hi,classification,tmin,tmax,height,parallel,origin
         warnings=[w for w in warnings if not w.startswith('Ventana sin posición')]
     return Plan((walls,ops,[],curves,columns,loose,blocks),sources,list(dict.fromkeys(warnings)),
         drawing,fingerprint(drawing),(lo,hi),height,origin,roles,curved_ops,details,list(dict.fromkeys(review)),
-        reviewed_source=classification.reviewed_source)
+        reviewed_source=classification.reviewed_source, curved_roles=curved_roles)
