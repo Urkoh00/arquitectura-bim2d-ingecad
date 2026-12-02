@@ -44,6 +44,23 @@ def _points(entity):
     return [tuple(map(float, p)) for p in entity.get_points("xy")]
 
 
+def _mueble_level_offset(new, drawing, tol):
+    """Para el mobiliario con nivel, el ``level_offset`` que debería tener
+    (``base - cota del nivel``) y si difiere del guardado más de ``tol``.
+    Devuelve ``(objetivo, cambia)``, o ``(None, False)`` si no hay nivel válido.
+    Separa el recálculo de la decisión de marcarlo como cambio: antes se
+    recalculaba siempre pero sin marcar `changed`, y el valor se perdía."""
+    if not new.get('level_id'):
+        return None, False
+    from .levels import load
+    nivel = next((nivel for nivel in load(drawing)['levels']
+                  if nivel['id'] == new['level_id']), None)
+    if nivel is None:
+        return None, False
+    objetivo = float(new['base']) - float(nivel['elevation'])
+    return objetivo, abs(float(new.get('level_offset') or 0.0) - objetivo) > tol
+
+
 def sync_changes(drawing, tol=1e-9, notes=None, marcos=None):
     """[(entity, new_metadata)] needed to make XDATA true to the drawing.
     Read-only: nothing is written here.  A generic IngeCAD transformation
@@ -144,12 +161,10 @@ def sync_changes(drawing, tol=1e-9, notes=None, marcos=None):
                 new['space_id'] = anfitrion
                 changed = True
             if new.get('level_id'):
-                from .levels import load
-
-                nivel = next((nivel for nivel in load(drawing)['levels']
-                              if nivel['id'] == new['level_id']), None)
-                if nivel is not None:
-                    new['level_offset'] = new['base'] - nivel['elevation']
+                objetivo, cambia = _mueble_level_offset(new, drawing, tol)
+                if objetivo is not None and cambia:
+                    new['level_offset'] = objetivo
+                    changed = True
         if changed:
             changes.append((e, new))
     return changes

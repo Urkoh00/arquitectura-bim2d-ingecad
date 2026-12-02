@@ -14,6 +14,18 @@ from __future__ import annotations
 from core.commands import Command
 from .geom.soldadura import TOLERANCIA
 
+
+def _hueco_espejado(host, s, pts):
+    """¿La polilínea portadora del hueco va en sentido contrario al muro? Se
+    compara con la TANGENTE LOCAL en la estación ``s`` (``host.tangent(s)``), no
+    con la cuerda ``host.u``: en un muro curvo de barrido amplio la cuerda puede
+    ir en sentido contrario cerca de los extremos sin que la carpintería esté
+    espejada, y compararla con la cuerda volteaba su mano sin motivo."""
+    dx, dy = pts[1][0] - pts[0][0], pts[1][1] - pts[0][1]
+    tx, ty = host.tangent(s)
+    return dx * tx + dy * ty < 0
+
+
 class RegenerateContoursCommand(Command):
     """UNIONESARQ: one undoable step that
 
@@ -255,8 +267,7 @@ class RegenerateContoursCommand(Command):
                         _k,host,s=best
                         new['wall_id']=host.id
                         new['offset']=s-width/2
-                        dx,dy=pts[1][0]-pts[0][0],pts[1][1]-pts[0][1]
-                        if dx*host.u[0]+dy*host.u[1]<0:
+                        if _hueco_espejado(host, s, pts):
                             new['hinge']=1-int(new.get('hinge') or 0)     # mirrored
             if host is None:
                 self.orphans.append(e)

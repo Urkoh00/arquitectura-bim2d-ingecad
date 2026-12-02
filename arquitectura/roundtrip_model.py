@@ -122,8 +122,9 @@ def preview_contract(contract,snapshot,ident):
     front=E._filling(r,spec,{**wall,'_external':host.get('is_external',False)},original['level'],original.get('fills'),wall['id'])
     if 'level_offset'in original.get('params',{}):front['params']['level_offset']=original['params']['level_offset']
     if original.get('level_id'):front['level_id']=original['level_id']
-    if r.get('cabinet_mode')=='adosado':
-        front.pop('fills',None);front['params'].update(body_id=ident+'-cuerpo')
+    if r.get('cabinet_mode')in('adosado','tabique'):
+        if r.get('cabinet_mode')=='adosado':
+            front.pop('fills',None);front['params'].update(body_id=ident+'-cuerpo')
         body=C.body_element(spec,r,wall,original['level'])
         if original.get('level_id'):body['level_id']=original['level_id']
         out['elements']=[body if e['id']==body['id']else e for e in out['elements']]

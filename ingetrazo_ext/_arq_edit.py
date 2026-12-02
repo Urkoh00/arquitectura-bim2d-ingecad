@@ -90,8 +90,49 @@ def edit(app,key,ident,values,api,catalog=None):
     app.viewport.update();return command
 
 
+def aplicar_tipo(vals,t,r):
+    """Vuelca un tipo de muro del catálogo sobre los valores: propaga
+    `orden_capas` si el tipo lo trae y conserva la categoría del elemento cuando
+    el tipo no la declara (no reclasifica a 'fachada' una partición/medianera)."""
+    vals['layers']=t['layers']
+    vals['wall_category']=t.get('wall_category',r.get('wall_category','fachada'))
+    if 'orden_capas' in t:
+        vals['orden_capas']=t['orden_capas']
+    return vals
+
+
+def entrada_muro(name,r,vals):
+    """Entrada de catálogo para «Guardar como tipo» de un muro, con
+    `wall_category` y, si existe, `orden_capas`, para no perderlos al reaplicar."""
+    entry={'name':name.strip(),
+           'layers':r.get('layers')or[[vals.get('thickness',r['thickness']),vals.get('material',r.get('material',''))]],
+           'thickness':vals.get('thickness',r['thickness']),
+           'material':vals.get('material',r.get('material','')),
+           'wall_category':r.get('wall_category','fachada')}
+    if 'orden_capas' in r:
+        entry['orden_capas']=r['orden_capas']
+    return entry
+
+
+def estado_editable(app,key):
+    """El `editing` (origin/current) del modelo a exportar, validado con un error
+    claro: sin modelos, sin selección con varios, clave inexistente o sin edición."""
+    models=(app.document_data({})or{}).get('models')
+    if not models:
+        raise ValueError('No hay ningún modelo de Arquitectura cargado para exportar.')
+    if key is None or key not in models:
+        if len(models)==1:
+            key=next(iter(models))
+        else:
+            raise ValueError('Seleccione el modelo cuyos cambios desea exportar.')
+    editing=(models[key]or{}).get('editing')
+    if not editing:
+        raise ValueError('Ese modelo no tiene cambios de Arquitectura que exportar.')
+    return editing
+
+
 def export_changes(app,key,path):
-    state=app.document_data({})['models'][key]['editing']
+    state=estado_editable(app,key)
     payload=shared().changes(state['origin'],state['current']);shared().validate_changes(payload)
     path=Path(path);tmp=path.with_suffix(path.suffix+'.tmp')
     tmp.write_text(json.dumps(payload,ensure_ascii=False,allow_nan=False,indent=2),encoding='utf-8');tmp.replace(path)
@@ -176,18 +217,19 @@ def setup(app,api):
             vals=read();t=typ.currentData();st=state();r=st['current']['records'][active[1]];cat=None
             if t:
                 vals['type_name']=t['name']
-                if r['kind']=='wall':vals.update(layers=t['layers'],wall_category=t.get('wall_category','fachada'))
+                if r['kind']=='wall':aplicar_tipo(vals,t,r)
                 else:vals={**t['values'],**vals}
             if new_type:
                 name,ok=QInputDialog.getText(widget,'Guardar tipo','Nombre del tipo')
                 if not ok or not name.strip():return
                 vals['type_name']=name.strip();candidate,_=shared().propose(st['current'],active[1],vals);r=candidate['records'][active[1]];cat=copy.deepcopy(st['current']['catalog']);group='wall'if r['kind']=='wall'else 'opening'
-                entry={'name':name.strip(),'layers':r.get('layers')or [[vals.get('thickness',r['thickness']),vals.get('material',r.get('material',''))]],'thickness':vals.get('thickness',r['thickness']),'material':vals.get('material',r.get('material',''))}if group=='wall'else {'name':name.strip(),'type':r['type'],'cabinet':bool(r.get('cabinet')),'values':{k:v for k,v in {**r,**vals}.items()if k in shared().OPEN_FIELDS}}
+                entry=entrada_muro(name,r,vals)if group=='wall'else {'name':name.strip(),'type':r['type'],'cabinet':bool(r.get('cabinet')),'values':{k:v for k,v in {**r,**vals}.items()if k in shared().OPEN_FIELDS}}
                 cat[group]=[v for v in cat[group]if v['name']!=entry['name']]+[entry]
             edit(app,*active,vals,api,catalog=cat);last[0]=None;refresh()
         except Exception as exc:QMessageBox.warning(widget,'Propuesta de Arquitectura',str(exc))
     def export_file():
         try:
+            estado_editable(app,active[0])        # valida antes de pedir la ruta
             path,_=QFileDialog.getSaveFileName(widget,'Exportar cambios a IngeCAD','','Cambios (*.arqcambios)')
             if path:export_changes(app,active[0],str(Path(path).with_suffix('.arqcambios')))
         except Exception as exc:QMessageBox.warning(widget,'Exportar cambios',str(exc))

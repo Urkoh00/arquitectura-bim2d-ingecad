@@ -168,7 +168,8 @@ class _Lector:
 
     def lista(self):
         """Lee ``( … )`` a partir de la posición actual (que es ``(``)."""
-        assert self.t[self.i] == "("
+        if self.i >= len(self.t) or self.t[self.i] != "(":
+            raise ValueError("se esperaba '(' en entidad STEP")
         self.i += 1
         valores, crudos = [], []
         while True:
@@ -201,6 +202,8 @@ class _Lector:
                 return _decodificar("".join(partes))
         if c == "#":
             m = re.compile(r"#(\d+)").match(self.t, self.i)
+            if m is None:
+                raise ValueError("referencia '#' malformada en entidad STEP")
             self.i = m.end()
             return Ref(int(m.group(1)))
         if c == "$":

@@ -83,7 +83,36 @@ def _unit(doc) -> float:
     except ImportError:
         pass
     code = int(doc.header.get("$INSUNITS", 0) or 0)
-    return _INSUNITS_M.get(code, 0.001)  # unitless: millimetres
+    if code:
+        return _INSUNITS_M.get(code, 0.001)
+    # Sin unidades ($INSUNITS=0): no asumir mm a ciegas (escalaría x1000 un plano
+    # en metros). Se veta por el tamaño del dibujo: un edificio real mide decenas
+    # de metros, así que unas decenas/centenas de unidades ya son metros; un
+    # dibujo de miles de unidades son milímetros.
+    diagonal = _diagonal(doc)
+    if 0.0 < diagonal < 1000.0:
+        return 1.0                       # ya parece metros
+    return 0.001                         # sin datos o muy grande: milímetros
+
+
+def _diagonal(doc) -> float:
+    """Diagonal aproximada del dibujo (unidades), de líneas y polilíneas."""
+    xs, ys = [], []
+    for e in doc.modelspace():
+        t = e.dxftype()
+        if t == "LINE":
+            xs += [e.dxf.start.x, e.dxf.end.x]
+            ys += [e.dxf.start.y, e.dxf.end.y]
+        elif t in ("LWPOLYLINE", "POLYLINE"):
+            try:
+                for p in e.get_points("xy"):
+                    xs.append(p[0])
+                    ys.append(p[1])
+            except (AttributeError, TypeError):
+                continue
+    if not xs:
+        return 0.0
+    return math.hypot(max(xs) - min(xs), max(ys) - min(ys))
 
 
 def read(path) -> dict:

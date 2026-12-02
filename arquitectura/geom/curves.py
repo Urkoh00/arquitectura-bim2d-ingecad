@@ -105,7 +105,9 @@ def _line_circle(line, circ):
     disc = b * b - cc
     if disc < -1e-12:
         return []
-    disc = math.sqrt(max(0.0, disc))
+    if disc <= 1e-12:                       # tangente: un único punto, no dos
+        return [(p[0] + d[0] * (-b), p[1] + d[1] * (-b))]
+    disc = math.sqrt(disc)
     return [(p[0] + d[0] * t, p[1] + d[1] * t) for t in (-b - disc, -b + disc)]
 
 
@@ -116,8 +118,11 @@ def _circle_circle(f, g):
     if dd < 1e-12 or dd > r0 + r1 + 1e-9 or dd < abs(r0 - r1) - 1e-9:
         return []
     a = (r0 * r0 - r1 * r1 + dd * dd) / (2 * dd)
-    h = math.sqrt(max(0.0, r0 * r0 - a * a))
+    h2 = r0 * r0 - a * a
     mx, my = c0[0] + dx * a / dd, c0[1] + dy * a / dd
+    if h2 <= 1e-12:                         # tangente: un único punto, no dos
+        return [(mx, my)]
+    h = math.sqrt(h2)
     return [(mx - dy * h / dd, my + dx * h / dd), (mx + dy * h / dd, my - dx * h / dd)]
 
 
@@ -166,11 +171,12 @@ def arcs_in(segments, circles, chord=CHORD, tol=1e-6):
 
 
 def _wrap(t):
-    while t <= -math.pi:
-        t += 2 * math.pi
-    while t > math.pi:
-        t -= 2 * math.pi
-    return t
+    # Reducción modular segura a (-pi, pi]: O(1) y sin bucle ante ángulos muy
+    # grandes; un valor no finito (degeneración numérica o DXF externo) no debe
+    # congelar la aplicación, se rechaza con un error claro.
+    if not math.isfinite(t):
+        raise ValueError("Ángulo no finito")
+    return math.atan2(math.sin(t), math.cos(t))
 
 
 def _chains(segs):

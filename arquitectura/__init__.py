@@ -973,14 +973,26 @@ class SelAtribTool(ArchitectureTool):
 class TramaTool(ArchitectureTool):
     name = "TRAMA"
 
+    # Etiqueta visible de cada opción.
     PATTERNS = {
-        "1": "ANGLE",
-        "2": "ANSI31",
-        "3": "U10_45_135",
-        "4": "SOLID",
-        "5": "HORIZONTAL",
-        "6": "VERTICAL",
-        "7": "DIAGONAL",
+        "1": "Inclinado (ANGLE)",
+        "2": "Diagonal 45 (ANSI31)",
+        "3": "Cruzado 45/135 (ANSI37)",
+        "4": "Macizo (SOLID)",
+        "5": "Horizontal",
+        "6": "Vertical",
+        "7": "Diagonal",
+    }
+    # Resolución real: (nombre de patrón ACAD, None) o (None, (ángulo, doble))
+    # para líneas definidas por el usuario (user_def). Ningún nombre inexistente.
+    _SPEC = {
+        "1": ("ANGLE", None),
+        "2": ("ANSI31", None),
+        "3": ("ANSI37", None),
+        "4": ("SOLID", None),
+        "5": (None, (0.0, False)),
+        "6": (None, (90.0, False)),
+        "7": (None, (45.0, False)),
     }
 
     def on_start(self):
@@ -991,12 +1003,14 @@ class TramaTool(ArchitectureTool):
             self.add_keyword(k)
         self.request_keyword()
         self.pts = []
-        self.pattern = "ANSI31"
+        self.pattern = "Diagonal 45 (ANSI31)"
+        self._spec = self._SPEC["2"]
         self.scale = 1.0
 
     def on_keyword(self, key: str):
         if key in self.PATTERNS:
             self.pattern = self.PATTERNS[key]
+            self._spec = self._SPEC[key]
             self.ctx.echo(f"Patrón = {self.pattern}. Indique escala (número) o puntos del contorno:")
             self.request_number()
             self._waiting_scale = True
@@ -1026,7 +1040,13 @@ class TramaTool(ArchitectureTool):
         try:
             from core import actions
             # La API recibe una colección de contornos, no una lista de vértices sueltos.
-            orden = actions.add_hatch([self.pts], pattern=self.pattern, scale=self.scale)
+            nombre, user = getattr(self, "_spec", self._SPEC["2"])
+            if user is not None:
+                angulo, doble = user
+                orden = actions.add_hatch([self.pts], pattern="ANSI31", scale=self.scale,
+                                          user_def=(angulo, self.scale, doble))
+            else:
+                orden = actions.add_hatch([self.pts], pattern=nombre, scale=self.scale)
             _execute_entity(self.ctx, orden, "ARQ-TRAMAS")
             self.ctx.echo(f"Hatch '{self.pattern}' aplicado.")
         except Exception:
