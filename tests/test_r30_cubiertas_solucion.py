@@ -9,7 +9,7 @@ from arquitectura import cubiertas as C
 from tests.test_r28b_b0_cubiertas import cargar, comprobador
 
 
-@pytest.mark.parametrize("numero", [1, 2, 3, 5, 7])
+@pytest.mark.parametrize("numero", [1, 2, 3, 4, 5, 6, 7])
 def test_esqueleto_reproduce_cobertura_cotas_y_mediciones_b0(numero):
     caso = cargar(numero)
     modelo = caso["model"]
@@ -22,7 +22,7 @@ def test_esqueleto_reproduce_cobertura_cotas_y_mediciones_b0(numero):
     assert modelo == antes
     assert resuelto["solution"]["algorithm"] == C.ALGORITMO
     assert cantidades["area_planta"] == pytest.approx(
-        {1: 48.0, 2: 48.0, 3: 20.0, 5: 63.0, 7: 48.0}[numero], abs=1e-7
+        {1: 48.0, 2: 48.0, 3: 20.0, 4: 84.0, 5: 63.0, 6: 48.0, 7: 48.0}[numero], abs=1e-7
     )
     assert cantidades["volumen_bajo_cota_cero_local"] == pytest.approx(
         caso["expected"]["volume_below_local_zero"], abs=1e-7
@@ -55,7 +55,7 @@ def test_ids_de_panos_sobreviven_a_cambiar_pendiente_y_reordenar_lados():
     assert C.medir(actualizado)["volumen_bajo_cota_cero_local"] == pytest.approx(32.4)
 
 
-@pytest.mark.parametrize("numero,motivo", [(4, "patios"), (6, "distinta cota"), (8, "tolerancia")])
+@pytest.mark.parametrize("numero,motivo", [(8, "tolerancia")])
 def test_rechazos_automaticos_con_motivo_y_sin_cambiar_fuente(numero, motivo):
     modelo = cargar(numero)["model"]
     modelo["mode"] = "automatic"

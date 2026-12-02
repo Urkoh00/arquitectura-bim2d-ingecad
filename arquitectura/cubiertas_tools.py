@@ -19,7 +19,7 @@ class CubiertaTool(Tool):
         self.name = type(self).name
 
     def selection_prompt(self):
-        return "Designe una polilínea cerrada o una cubierta para crear o editar:"
+        return "Designe el exterior cerrado y sus patios, o una cubierta existente:"
 
     def _preparar_fuente(self, documento, entidades):
         """Clasifica la designación y deja lista la fuente de la cubierta.
@@ -32,6 +32,7 @@ class CubiertaTool(Tool):
         from .levels import load
 
         self.desde_muros = False
+        self.contornos_fuente = []
         cubiertas = {}
         contornos = {}
         muros = []
@@ -45,6 +46,9 @@ class CubiertaTool(Tool):
                 muros.append(entidad)
         candidatas = cubiertas or contornos
         catalogo = load(documento)
+        if not cubiertas and len(contornos) > 1:
+            self._preparar_patios(list(contornos.values()), catalogo)
+            return
         if len(candidatas) == 1:
             self.entidad = next(iter(candidatas.values()))
             self.existente = (metadata(self.entidad) or {}).get("kind") == "roof"
@@ -61,6 +65,7 @@ class CubiertaTool(Tool):
             self.modelo = C.crear_fuente(
                 locales, nivel_id=catalogo["active"], origen=origen, desfase=3.0
             )
+            self._representacion_inicial()
             return
         if not candidatas and muros:
             puntos = C.contorno_desde_muros(documento, muros)
@@ -71,12 +76,50 @@ class CubiertaTool(Tool):
             self.modelo = C.crear_fuente(
                 locales, nivel_id=catalogo["active"], origen=origen, desfase=3.0
             )
+            self._representacion_inicial()
             self.entidad = None
             self.existente = False
             self.desde_muros = True
             return
-        raise ValueError(
-            "Designe un único contorno cerrado, una cubierta o los muros exteriores.")
+        raise ValueError("Designe un único contorno cerrado, una cubierta o los muros exteriores.")
+
+    def _preparar_patios(self, entidades, catalogo):
+        """Clasifica anillos cerrados por contención; la validación común rechaza islas y cruces."""
+        anillos = []
+        for entidad in entidades:
+            if any(abs(p[2]) > 1e-14 for p in entidad.get_points("xyb")):
+                raise ValueError("Los contornos de cubierta no admiten tramos curvos")
+            anillos.append([tuple(p) for p in entidad.get_points("xy")])
+        exteriores = [i for i, anillo in enumerate(anillos)
+                      if all(i == j or C.D.contiene(otro[0], anillo)
+                             for j, otro in enumerate(anillos))]
+        if len(exteriores) != 1:
+            raise ValueError("Designe un solo exterior que contenga todos los patios")
+        indice = exteriores[0]
+        exterior = anillos[indice]
+        if C.D.area(exterior) < 0:
+            exterior.reverse()
+        patios = [p for i, p in enumerate(anillos) if i != indice]
+        for patio in patios:
+            if C.D.area(patio) > 0:
+                patio.reverse()
+        origen = exterior[0]
+        local = lambda anillo: [[p[i] - origen[i] for i in range(2)] for p in anillo]
+        self.modelo = C.crear_fuente(local(exterior), patios=[local(p) for p in patios],
+                                    nivel_id=catalogo["active"], origen=origen, desfase=3.0)
+        self.entidad = entidades[indice]
+        self.contornos_fuente = list(entidades)
+        self.existente = False
+        self._representacion_inicial()
+
+    def _representacion_inicial(self):
+        from .cubiertas_representacion_cad import opciones_por_defecto
+
+        self.modelo["representation"] = {
+            **opciones_por_defecto(),
+            "enabled": True,
+            "pluviales": False,
+        }
 
     def on_selection(self, entidades):
         documento = require_document(self.ctx)
@@ -121,8 +164,8 @@ class CubiertaTool(Tool):
 
     def _aplicar(self, modelo):
         from core.actions import EraseCommand
-        from .transactions import SafeArchitecturalCommand as CompositeCommand
 
+        from .transactions import SafeArchitecturalCommand as CompositeCommand
         from .transactions import apply_architectural_change
 
         if self.existente:
@@ -130,7 +173,7 @@ class CubiertaTool(Tool):
         elif self.entidad is not None:
             cambio = CompositeCommand(
                 "ARQ convertir contorno en cubierta",
-                [EraseCommand([self.entidad]), CAD.crear(modelo)],
+                [EraseCommand(self.contornos_fuente or [self.entidad]), CAD.crear(modelo)],
             )
         else:
             # Contorno construido desde los muros exteriores: no hay polilínea
@@ -143,4 +186,70 @@ class CubiertaTool(Tool):
 
 class CubiertaTexto(PreguntasTexto, CubiertaTool):
     name = "-CUBIERTAARQ"
+    sin_dialogos = True
+
+
+class CubEditarTool(CubiertaTool):
+    name = "CUBEDIT"
+
+    def selection_prompt(self):
+        return "Designe la cubierta existente o una de sus entidades derivadas:"
+
+    def _preparar_fuente(self, documento, entidades):
+        super()._preparar_fuente(documento, entidades)
+        if not self.existente:
+            raise ValueError("CUBEDIT edita una cubierta existente; créela antes con CUBIERTAARQ")
+
+
+class CubEditarTexto(PreguntasTexto, CubEditarTool):
+    name = "-CUBEDIT"
+    sin_dialogos = True
+
+
+class CubCsvTool(PreguntasTexto, Tool):
+    name = "CUBCSV"
+    wants_selection = True
+
+    def start(self):
+        self.name = type(self).name
+
+    def selection_prompt(self):
+        return "Designe la cubierta cuyo cuadro de superficies quiere guardar:"
+
+    def on_selection(self, entidades):
+        from .arq_properties import resolve_arch_entity
+
+        documento = require_document(self.ctx)
+        fuentes = {}
+        for seleccionada in entidades:
+            fuente, _motivo = resolve_arch_entity(documento, seleccionada)
+            if fuente is not None and (metadata(fuente) or {}).get("kind") == "roof":
+                fuentes[fuente.dxf.handle] = fuente
+        if len(fuentes) != 1:
+            self.ctx.echo("CUBCSV: designe una única cubierta existente.")
+            self.ctx.finish()
+            return
+        self.modelo = CAD.leer(next(iter(fuentes.values())))
+        self.preguntar(
+            [Campo("path", "Ruta escrita del CSV de superficies")], {"path": ""}, self._guardar
+        )
+
+    def _guardar(self, valores):
+        from pathlib import Path
+
+        from .cubiertas_representacion import escribir_csv
+
+        ruta = Path(valores["path"])
+        if ruta.suffix.lower() != ".csv":
+            raise ValueError("Indique una ruta que termine en .csv")
+        try:
+            escribir_csv(self.modelo, ruta)
+        except OSError as error:
+            raise ValueError("No se pudo guardar el CSV: " + str(error)) from error
+        self.ctx.echo("Cuadro de superficies guardado en " + str(ruta))
+        self.ctx.finish()
+
+
+class CubCsvTexto(CubCsvTool):
+    name = "-CUBCSV"
     sin_dialogos = True

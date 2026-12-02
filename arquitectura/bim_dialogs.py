@@ -199,53 +199,15 @@ def wall_form(ctx, record=None, types=None):
     from .compat import require_document
     try:catalog=load_levels(require_document(ctx))
     except (ValueError,AttributeError,RuntimeError):catalog={'levels':[],'active':None}
-    height_constraint=_choice([('Altura fija','fixed'),('Hasta un nivel','level'),
-                               ('Hasta cubierta', 'roof')],d.get('height_constraint','fixed'))
-    from .architectural import metadata
-    from .compat import document_of
-    documento_actual = document_of(ctx)
-    cubiertas = [(metadata(e)['name'], metadata(e)['id'])
-                 for e in (documento_actual.doc.modelspace() if documento_actual is not None else ())
-                 if (metadata(e) or {}).get('kind') == 'roof']
-    roof = _choice(cubiertas, d.get('roof_id'))
-    base_level=_choice([(lv['name'],lv['id']) for lv in catalog['levels']],d.get('level_id',catalog['active']))
-    higher=[lv for lv in catalog['levels'] if lv['elevation']>float(d.get('base',0))]
-    top_default=higher[0]['id'] if higher else None
-    top_level=_choice([(lv['name'],lv['id']) for lv in catalog['levels']],d.get('top_level_id',top_default))
-    base_offset=_spin(d.get('base_offset',d.get('level_offset',0)))
-    top_offset=_spin(d.get('top_offset',0))
-    resulting_height=QLabel()
-    for label,w in [('Restricción superior:',height_constraint),('Nivel base:',base_level),
-                    ('Desfase de base:',base_offset),('Nivel superior:',top_level),
-                    ('Cubierta superior:', roof),
-                    ('Desfase de coronación:',top_offset),('Altura resultante (solo lectura):',resulting_height)]:form.addRow(label,w)
-    def constrained_values():
-        from .wall_constraints import resolve
-        if height_constraint.currentData() == 'roof' and not all(k in d for k in ('a', 'b')):
-            from .cubiertas_cad import encontrar
-            encontrar(require_document(ctx).doc, roof.currentData(), catalog)
-            return {'height': height.value(), '_pendiente_tramo': True}
-        return resolve({**d,'height_constraint':height_constraint.currentData(),
-                        'roof_id':roof.currentData(),'level_id':base_level.currentData(),
-                        'base_offset':base_offset.value(),'top_level_id':top_level.currentData(),
-                        'top_offset':top_offset.value()},catalog,require_document(ctx).doc)
-    def update_constraint(*_):
-        fixed=height_constraint.currentData()=='fixed'
-        height.setEnabled(fixed);base.setEnabled(fixed)
-        for w in (base_level,base_offset):w.setEnabled(not fixed)
-        for w in (top_level,top_offset):w.setEnabled(height_constraint.currentData() == 'level')
-        roof.setEnabled(height_constraint.currentData() == 'roof')
-        try:
-            calculado = {'height': height.value()} if fixed else constrained_values()
-            value = calculado['height']
-            resulting_height.setText('Se calcula al dibujar el tramo' if calculado.get('_pendiente_tramo')
-                                     else f'{value:.4f} m');valid=True
-        except ValueError as exc:resulting_height.setText(str(exc));valid=False
-        from PySide6.QtWidgets import QDialogButtonBox
-        buttons.button(QDialogButtonBox.Ok).setEnabled(valid)
-    for w in (height_constraint,base_level,top_level,roof):w.currentIndexChanged.connect(update_constraint)
-    for w in (base_offset,top_offset,height):w.valueChanged.connect(update_constraint)
-    update_constraint()
+    from .altura_ficha import instalar
+    controles_altura, leer_altura = instalar(ctx, d, form, height, base, buttons, cubierta=True)
+    height_constraint = controles_altura['height_constraint']
+    base_level = controles_altura['base_level']
+    top_level = controles_altura['top_level']
+    base_offset = controles_altura['base_offset']
+    top_offset = controles_altura['top_offset']
+    resulting_height = controles_altura['resulting_height']
+    roof = controles_altura['roof']
     from PySide6.QtWidgets import QCheckBox
     manual=QCheckBox('Modificar espesor respecto al tipo elegido')
     mismatch=QLabel();mismatch.setWordWrap(True);mismatch.setMinimumHeight(3*mismatch.fontMetrics().height())
@@ -314,10 +276,12 @@ def wall_form(ctx, record=None, types=None):
                'base_offset': base_offset.value(), 'top_offset': top_offset.value(),
                'type_name': current, 'layers': d.get('layers') or [],
                '_tipo_elegido': kind.currentData(), '_resolucion': resolution.currentData()}
+        out.update(leer_altura())
         if 'orden_capas' in d:
             out['orden_capas'] = d['orden_capas']
         return normalizar_muro(ctx, out, types, catalog)
     dlg._arq={'roof':roof, 'cara_exterior':cara_exterior,'height_constraint':height_constraint,'base_level':base_level,'top_level':top_level,'base_offset':base_offset,'top_offset':top_offset,'resulting_height':resulting_height,'height':height,'wall_category':wall_category,'type':kind,'thickness':thickness,'layers':table,'name':name,'material':material,'total':total,'manual_thickness':manual,'mismatch':mismatch,'resolution':resolution}
+    dlg._arq.update(controles_altura)
     return dlg,read
 
 
@@ -761,6 +725,8 @@ def column_form(ctx, record=None, anchor=None):
                         ('Material del aislamiento:', material_aislamiento), ('', estado_aislamiento),
                         ('Altura:',height),('Cota base:',z)]:
         form.addRow(name,widget)
+    from .altura_ficha import instalar
+    controles_altura, leer_altura = instalar(ctx, d, form, height, z, buttons)
     def update(*_):
         kind=shape.currentData()
         regular=kind in ('circ','hex','oct')
@@ -825,11 +791,13 @@ def column_form(ctx, record=None, anchor=None):
                    insulation_mode=modo_aislamiento.currentData(),
                    insulation_thickness=espesor_aislamiento.value(),
                    insulation_material=material_aislamiento.text().strip())
-        return normalizar_pilar(out, tipos)
+        out.update(leer_altura())
+        return normalizar_pilar(out, tipos, ctx=ctx)
     dlg._arq={'shape':shape,'width':w,'depth':h,'profile':profile,'cover':cover,'anchor':picker}
     dlg._arq.update(cover_type=tipo_recubrimiento, cover_material=material_recubrimiento,
                     insulation_mode=modo_aislamiento, insulation_thickness=espesor_aislamiento,
                     insulation_material=material_aislamiento)
+    dlg._arq.update(controles_altura)
     return dlg,read
 
 
@@ -1273,6 +1241,13 @@ def carpentry_form(ctx, record, *, editing=False):
     for label, w in (("Ajuste del cerco:", face), ("Cara desde la que se mide:", setback_from), ("Retranqueo desde esa cara:", setback), ("Ancho de jamba:", frame_w),
                      ("Profundidad (0 = automática):", frame_d), ("Ancho de tapajuntas:", tapajuntas_ancho), ("Espesor de tapajuntas:", tapajuntas_espesor), ("Caras de tapajuntas:", tapajuntas_caras), ("Remate inferior:", sill_kind)):
         ff.addRow(label, w)
+    regla_tapajuntas = QLabel(
+        "Puertas con tapajuntas: hasta 20 cm, cerco de cara a cara y ambas molduras. "
+        "Con más de 20 cm, una moldura en la cara enrasada; el centrado se ajusta "
+        "a la cara hacia la que abre. Un retranqueo positivo requiere retirar los tapajuntas."
+    )
+    regla_tapajuntas.setWordWrap(True)
+    ff.addRow(regla_tapajuntas)
     left.addWidget(frame_box)
     mats = QGroupBox("Materiales de las piezas", dlg)
     mf = QFormLayout(mats)
@@ -1374,6 +1349,7 @@ def carpentry_form(ctx, record, *, editing=False):
     def refresh(*_):
         kind = typ.currentData()
         door, window = kind == "door", kind == "window"
+        regla_tapajuntas.setVisible(door and tapajuntas_ancho.value() > 0)
         # En una geometría plana este dato se conserva, pero no interviene.
         facet.setEnabled(curve_mode.currentData() == 'curva')
         show(operation, kind != "gap")

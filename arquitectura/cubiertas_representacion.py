@@ -56,6 +56,24 @@ def cuadro_superficies(modelo):
     }
 
 
+def escribir_csv(modelo, ruta):
+    """Exporta el mismo cuadro del dibujo, conservando el archivo previo si falla."""
+    import csv
+    from .escritura import abrir_atomico
+
+    cuadro = cuadro_superficies(modelo)
+    columnas = ("roof_id", "faldon_id", "nombre", "pendiente_pct", "area_proyectada", "area_real")
+    with abrir_atomico(ruta) as fichero:
+        escritor = csv.DictWriter(fichero, fieldnames=columnas, delimiter=";")
+        escritor.writeheader()
+        for fila in cuadro["faldones"]:
+            escritor.writerow({"roof_id": modelo["id"], **fila})
+        escritor.writerow({
+            "roof_id": modelo["id"], "nombre": "TOTAL",
+            "area_proyectada": cuadro["total_proyectada"], "area_real": cuadro["total_real"],
+        })
+
+
 def flechas_pendiente(modelo):
     """Una flecha por faldón en la dirección de **máxima pendiente descendente**
     (hacia el alero), con el porcentaje de pendiente. Un paño horizontal no da

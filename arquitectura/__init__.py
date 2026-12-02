@@ -1530,6 +1530,8 @@ def _spec_kwargs() -> dict:
     if "on_before" in fields:extra["on_before"]=level_before_command
     from .cubiertas_tools import CubiertaTool, CubiertaTexto
     herramientas = {tool.name: tool for tool in (*TOOL_CLASSES, SlabTool,SlabHoleTool,CabinetTool,GridTool,RejillaTool,GridEditTool,GridColumnsTool,GridSpacingSideTool,GridDeleteTool,CubiertaTool,CubiertaTexto)}
+    from .cubiertas_tools import CubEditarTool, CubEditarTexto, CubCsvTool, CubCsvTexto
+    herramientas.update({t.name: t for t in (CubEditarTool, CubEditarTexto, CubCsvTool, CubCsvTexto)})
     from .cubiertas_estructura_tools import EstructuraCubiertaTool, EstructuraCubiertaTexto
     herramientas.update({tool.name: tool for tool in (EstructuraCubiertaTool, EstructuraCubiertaTexto)})
     from .estructura_tools import EstructuraVerificarTool, EstructuraVerificarTexto
@@ -1589,6 +1591,9 @@ def _spec_kwargs() -> dict:
             MenuItem("Asignar selección a nivel...", "NIVELASIGNAR", icon=glyph / "nivelasignar.svg"),
             MenuItem("Forjado horizontal con huecos...", "FORJADO", icon=glyph / "forjado.svg"),
                 MenuItem("Cubierta", "CUBIERTAARQ", icon=glyph / "cubierta.svg"),
+                MenuItem("Editar y regenerar cubierta", "CUBEDIT", icon=glyph / "cubierta.svg"),
+                MenuItem("Cuadro de superficies de cubierta a CSV", "CUBCSV",
+                         icon=glyph / "cubierta.svg"),
                 MenuItem("Verificar subestructura", "ESTRUCTURAVERIFICAR", icon=glyph / "estructura_cubierta.svg"),
                 MenuItem("Subestructura de cubierta", "ESTRUCTURACUBIERTA", icon=glyph / "estructura_cubierta.svg"),
                 MenuItem("Pluviales de cubierta", "PLUVIALCUBIERTA", icon=glyph / "pluvial_cubierta.svg"),
@@ -1643,7 +1648,7 @@ def _spec_kwargs() -> dict:
                 MenuItem("Sincronizar cambios de IngeTrazo", "SINCRONIZARARQ", icon=glyph / "exportarbim.svg"),
                 MenuItem("Exportar modelo BIM para IngeTrazo (.arqbim)", "EXPORTARBIM", icon=glyph / "exportarbim.svg"),
             )),
-            Submenu("Herramientas antiguas (sin datos BIM)", (
+            Submenu("Legado (sin datos BIM)", (
                 MenuItem("Puerta (bloque)", "PUERTA", icon=glyph / "heredado.svg"),
                 MenuItem("Ventana (bloque)", "VENTANA", icon=glyph / "heredado.svg"),
                 MenuItem("Armario", "ARMARIO", icon=glyph / "heredado.svg"),

@@ -4,7 +4,7 @@ import pytest
 from tests.aceptacion_planos2d import cargar_perfil, modulo
 
 
-@pytest.mark.parametrize('caras,esperadas', [('ambas', 6), ('interior', 3), ('exterior', 3), ('ninguna', 0)])
+@pytest.mark.parametrize('caras,esperadas', [('ambas', 6), ('interior', 6), ('exterior', 6), ('ninguna', 0)])
 def test_tapajuntas_y_volumen_proceden_de_las_piezas(caras, esperadas):
     cargar_perfil()
     aberturas = modulo('openings')

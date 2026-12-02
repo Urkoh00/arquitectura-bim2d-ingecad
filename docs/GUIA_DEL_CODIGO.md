@@ -237,8 +237,9 @@ El original perturba los vértices para separar eventos simultáneos. Se elimina
 esa perturbación: las pruebas B0 exigen el dominio y sus cotas reales. El frente
 sin perturbación resuelve los casos 01, 02, 03, 05 y 07. Los anillos interiores
 horarios se rechazan en el original: no se confunde admitir varios polígonos
-independientes con resolver patios. El 04 automático se rechaza con motivo;
-el patio manual permanece abierto. El 06 automático y el 08-T/2 se rechazan.
+independientes con resolver patios. R53 P02 amplía esta adaptación: el 04
+automático conserva el patio abierto; el 06 automático reproduce su referencia
+analítica mediante nodos iniciales por lado. El 08-T/2 continúa rechazándose.
 En 08-2T se unen los tramos colineales solo dentro del frente; la fuente conserva
 sus dos lados e identificadores, que el paño referencia juntos.
 
@@ -435,7 +436,7 @@ si se cambia de geometría; la validación y el facetado siguen en
 
 Esta guía es para quien vaya a **leer, estudiar o mantener** el código. No sustituye al manual de uso (`docs/MANUAL.md`). Explica cómo está organizado el plugin, qué recorrido hace un elemento desde el clic hasta el IFC y dónde buscar cada cosa.
 
-Versión de referencia: **1.48.35-dev**, con 94 módulos y unas 31 600 líneas en `arquitectura/`, más la extensión de IngeTrazo en `ingetrazo_ext/`.
+Versión de referencia: **1.48.59-dev**, con 94 módulos y unas 31 600 líneas en `arquitectura/`, más la extensión de IngeTrazo en `ingetrazo_ext/`.
 
 ---
 
@@ -1606,3 +1607,50 @@ los perfiles, la persistencia, las dos interfaces y el CSV.
   se calculan con `geom.vistas`: ordenar por profundidad media puede tapar un
   tirador delantero con un panel más alto. Los modelos en L se comprueban
   contra la huella cóncava, no solo contra su rectángulo envolvente.
+
+### R53 parcial 01: pendiente, ficha y representación de cubierta
+
+`pendientes.py` distingue el texto humano del valor canónico m/m. El texto sin
+sufijo es siempre porcentaje; Intro no vuelve a interpretar el valor almacenado.
+`cubiertas_esquema.py` dibuja una figura propia, con una sección analítica de los
+planos y anillos de la solución. No importa un motor del LISP ni crea otra fuente.
+
+`cubiertas_ficha` conserva la validación común para ficha y línea, organiza los
+controles por pestañas y consulta el mismo modelo para la figura. CUBEDIT reutiliza
+esa ficha y la transacción existente; CUBCSV reutiliza el cuadro calculado y su
+escritura atómica. Sus variantes de línea no abren diálogos ni selectores.
+
+`cubiertas_representacion` y `cubiertas_representacion_cad` son la base de Claude.
+Se amplían, sin duplicarlas: los derivados se sustituyen al regenerar y sus cotas
+suman nivel y desfase. Los perfiles filtran la oferta del trazado de pluviales,
+nunca sus datos físicos. La mano y el lado de las manillas y las caras efectivas
+de tapajuntas pertenecen al motor común; la memoria consume esa definición.
+
+Alcance real, reservas y flujo en [R53](r53/INFORME_R53_PARCIAL_01.md) y
+[uso de cubierta](r53/USO_CUBIERTA.md). El parcial no cierra A002, A005, B2, B6
+ni B7; la tabla de alcance distingue lo ya verificado de la continuación.
+
+
+### R53 parcial 02: alturas reales, figura de niveles y ampliación del frente
+
+`altura_ficha.py` comparte los controles y campos de línea de muros y pilares;
+`wall_constraints.resolve` sigue siendo el único cálculo de altura. La referencia
+`slab_underside` exige el UUID de un forjado real del nivel superior; no se busca
+por nombre ni se supone un espesor. `niveles_esquema.py` dibuja datos del mismo
+resolvedor sin crear entidades. La propuesta de espesor es efímera hasta Aceptar;
+`levels.apply` incluye el forjado, los niveles y la regeneración en un Deshacer.
+
+El frente mantiene el copyright (C) 2026 Pesi (pesi3d.de), la procedencia y GPL
+«o posterior» de R30. Esta ampliación (algoritmo 1.3+arq.3) conecta frentes de
+anillos distintos, resuelve su extinción total simultánea y calcula nodos iniciales
+para cotas por lado. No perturba vértices ni redondea identidades. El recorte de
+faldones a un dominio convexo reutiliza la geometría existente. La validación
+posterior de dominio, solapes y cotas sigue siendo obligatoria. Los patios con
+arranques distintos y los contornos cóncavos con desniveles se rechazan por ahora.
+Las mejoras se entregan a Claude para revisar su eventual ofrecimiento a los
+autores; no se envía ninguna comunicación externa.
+
+Las pruebas nuevas están en `test_r53p02_*.py`, con referencias analíticas. El
+comprobador B0 conserva los controles físicos y elimina únicamente su antigua
+prohibición de modo automático con arranques distintos. El manual de este parcial
+explica la base 1.48.59, su requisito previo y lo que se reserva al parcial 03.

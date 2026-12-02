@@ -67,6 +67,10 @@ class Campo:
         return self.opciones(valores) if callable(self.opciones) else self.opciones
 
     def leer(self, texto, valores=None):
+        if self.tipo == "pendiente":
+            from .pendientes import leer
+
+            return leer(texto)
         if self.tipo == "opcional" and str(texto).strip().casefold() == "sin_fijar":
             return None
         if self.tipo == "opcion":
@@ -121,6 +125,10 @@ class Campo:
         )
 
     def mostrar(self, valor, valores=None):
+        if self.tipo == "pendiente":
+            from .pendientes import mostrar
+
+            return mostrar(valor)
         if self.tipo == "opcion":
             return next(
                 (
@@ -263,6 +271,11 @@ class PreguntasTexto:
                 if campo.tipo == "opcion":
                     if not any(valor == dato for _, dato in campo.opciones_de(self._valores_texto)):
                         raise ValueError("El valor por defecto no pertenece a las opciones")
+                elif campo.tipo == "pendiente":
+                    from .pendientes import valor_modelo
+
+                    # Enter conserva la pendiente canónica, ya expresada en m/m.
+                    valor = valor_modelo(valor)
                 elif campo.tipo != "texto" and valor is not None:
                     valor = campo.leer(str(valor), self._valores_texto)
                 self._guardar_valor(campo, valor)

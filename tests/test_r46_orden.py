@@ -121,7 +121,7 @@ def test_preview_se_encaja_al_cambiar_el_tamano_de_la_ficha(qt):
 
     sesion = Sesion(SPEC)
     dialogo, leer = modulo('muebles_ficha').formulario(
-        sesion.ctx, modulo('muebles_catalogo').definicion('coche'))
+        sesion.ctx, modulo('muebles_catalogo').definicion('aparcabicis'))
     dialogo.show()
     QTest.qWait(20)
     vista = dialogo._arq['vista']

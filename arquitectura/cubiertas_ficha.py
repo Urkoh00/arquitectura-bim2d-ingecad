@@ -6,6 +6,78 @@ from dataclasses import replace
 
 from . import cubiertas as C
 from .linea_campos import Campo
+from .pendientes import valor_modelo
+
+
+def campos_representacion(modelo):
+    from .cubiertas_representacion_cad import opciones_por_defecto
+
+    opciones = {**opciones_por_defecto(), **(modelo.get("representation") or {})}
+    puntos = [v["xy"] for v in modelo["outer"]["vertices"]]
+    insercion = opciones["cuadro_insert"] or [
+        max(p[0] for p in puntos) + 2,
+        max(p[1] for p in puntos),
+    ]
+    datos = {"rep_" + k: v for k, v in opciones.items() if k != "cuadro_insert"}
+    datos.update(rep_cuadro_x=insercion[0], rep_cuadro_y=insercion[1])
+
+    def activar(valores):
+        return valores.get("rep_enabled", False)
+
+    lista = [Campo("rep_enabled", "Dibujar representación", "logico")]
+    for clave, titulo in (
+        ("curvas", "Curvas de nivel"),
+        ("flechas", "Flechas de pendiente"),
+        ("cotas", "Cotas de cumbrera"),
+        ("nombres", "Nombres de faldón"),
+        ("cuadro", "Cuadro de superficies"),
+        ("pluviales", "Dibujar la red de pluviales"),
+    ):
+        lista.append(Campo("rep_" + clave, titulo, "logico", cuando=activar))
+    lista += [
+        Campo(
+            "rep_equidistancia",
+            "Equidistancia de curvas (m)",
+            "numero",
+            minimo=0.01,
+            cuando=lambda v: activar(v) and v.get("rep_curvas"),
+        ),
+        Campo(
+            "rep_pendiente_unidad",
+            "Unidad mostrada de pendiente",
+            "opcion",
+            (("Porcentaje (%)", "%"), ("Grados (°)", "grados"), ("Relación (m/m)", "m/m")),
+        ),
+        Campo(
+            "rep_cuadro_x",
+            "Cuadro: X local (m)",
+            "numero",
+            cuando=lambda v: activar(v) and v.get("rep_cuadro"),
+        ),
+        Campo(
+            "rep_cuadro_y",
+            "Cuadro: Y local (m)",
+            "numero",
+            cuando=lambda v: activar(v) and v.get("rep_cuadro"),
+        ),
+    ]
+    return lista, datos
+
+
+def aplicar_representacion(modelo, valores):
+    from .cubiertas_representacion_cad import opciones_por_defecto
+
+    if "rep_enabled" not in valores:
+        return
+    iniciales = {**opciones_por_defecto(), **(modelo.get("representation") or {})}
+    nuevas = dict(iniciales)
+    for clave in iniciales:
+        if clave != "cuadro_insert" and "rep_" + clave in valores:
+            nuevas[clave] = valores["rep_" + clave]
+    if nuevas["cuadro"]:
+        nuevas["cuadro_insert"] = [valores["rep_cuadro_x"], valores["rep_cuadro_y"]]
+    if nuevas != iniciales:
+        modelo["representation"] = nuevas
 
 
 def campos(modelo, catalogo):
@@ -55,26 +127,49 @@ def campos(modelo, catalogo):
     # pendiente y el mismo vuelo. Por defecto se ofrece una «pendiente única» y
     # un «vuelo único»; el detalle por arista solo se despliega bajo demanda
     # (lo activa automáticamente una cubierta que ya tiene aristas distintas).
-    pendientes = {lado["slope"] for lado in modelo["edges"]
-                  if lado["role"] == "eave" and lado["slope"] is not None}
+    pendientes = {
+        lado["slope"]
+        for lado in modelo["edges"]
+        if lado["role"] == "eave" and lado["slope"] is not None
+    }
     vuelos = {lado["overhang"] for lado in modelo["edges"]}
     arranques = {lado["start_offset"] for lado in modelo["edges"]}
     hay_no_alero = any(lado["role"] != "eave" for lado in modelo["edges"])
-    detalle = (hay_no_alero or len(pendientes) > 1 or len(vuelos) > 1
-               or any(abs(a) > 1e-12 for a in arranques))
+    detalle = (
+        hay_no_alero
+        or len(pendientes) > 1
+        or len(vuelos) > 1
+        or any(abs(a) > 1e-12 for a in arranques)
+    )
     datos["detalle_por_lado"] = detalle
     datos["pendiente_unica"] = sorted(pendientes)[0] if pendientes else 0.5
     datos["vuelo_unico"] = sorted(vuelos)[0] if vuelos else 0.0
     lista += [
-        Campo("detalle_por_lado", "Ajustar cada faldón por separado (papel, pendiente, arranque y vuelo)", "logico"),
-        Campo("pendiente_unica", "Pendiente de los faldones (m/m)", "real", minimo=0.0,
-              cuando=lambda v: not v.get("detalle_por_lado")),
-        Campo("vuelo_unico", "Vuelo del alero (m)", "numero", minimo=0.0,
-              cuando=lambda v: not v.get("detalle_por_lado")),
+        Campo(
+            "detalle_por_lado",
+            "Ajustar cada faldón por separado (papel, pendiente, arranque y vuelo)",
+            "logico",
+        ),
+        Campo(
+            "pendiente_unica",
+            "Pendiente (%, ° o m/m; sin sufijo = %)",
+            "pendiente",
+            minimo=0.0,
+            cuando=lambda v: not v.get("detalle_por_lado"),
+        ),
+        Campo(
+            "vuelo_unico",
+            "Vuelo del alero (m)",
+            "numero",
+            minimo=0.0,
+            cuando=lambda v: not v.get("detalle_por_lado"),
+        ),
     ]
     for indice, lado in enumerate(modelo["edges"], 1):
         prefijo = lado["id"] + "."
         datos.update({prefijo + k: lado[k] for k in ("role", "slope", "start_offset", "overhang")})
+        if lado["role"] == "gable" and lado.get("medianera"):
+            datos[prefijo + "role"] = "medianera"
         if datos[prefijo + "slope"] is None:
             datos[prefijo + "slope"] = 0.5
         lista += [
@@ -82,20 +177,34 @@ def campos(modelo, catalogo):
                 prefijo + "role",
                 f"Lado {indice}: papel",
                 "opcion",
-                (("Alero", "eave"), ("Piñón", "gable"), ("Manual", "manual")),
+                (
+                    ("Alero", "eave"),
+                    ("Piñón", "gable"),
+                    ("Medianera (sin faldón)", "medianera"),
+                    ("Manual", "manual"),
+                ),
                 cuando=lambda v: v.get("detalle_por_lado"),
             ),
             Campo(
                 prefijo + "slope",
-                f"Lado {indice}: pendiente (m/m)",
-                "real",
+                f"Lado {indice}: pendiente (%, ° o m/m; sin sufijo = %)",
+                "pendiente",
                 minimo=0.0,
                 cuando=lambda v, p=prefijo: v.get("detalle_por_lado") and v[p + "role"] == "eave",
             ),
-            Campo(prefijo + "start_offset", f"Lado {indice}: arranque (m)", "numero",
-                  cuando=lambda v: v.get("detalle_por_lado")),
-            Campo(prefijo + "overhang", f"Lado {indice}: vuelo (m)", "numero", minimo=0.0,
-                  cuando=lambda v: v.get("detalle_por_lado")),
+            Campo(
+                prefijo + "start_offset",
+                f"Lado {indice}: arranque (m)",
+                "numero",
+                cuando=lambda v: v.get("detalle_por_lado"),
+            ),
+            Campo(
+                prefijo + "overhang",
+                f"Lado {indice}: vuelo (m)",
+                "numero",
+                minimo=0.0,
+                cuando=lambda v: v.get("detalle_por_lado"),
+            ),
         ]
     if incluye(perfil, TERMICO):
         # Se conservan los UUID de estratos; las dos interfaces editan los mismos datos.
@@ -109,6 +218,9 @@ def campos(modelo, catalogo):
                     prefijo + "thickness", f"Estrato {indice}: espesor (m)", "numero", minimo=1e-7
                 ),
             ]
+    representacion, valores_representacion = campos_representacion(modelo)
+    lista += representacion
+    datos.update(valores_representacion)
     lista = [
         replace(campo, decimales=None) if campo.tipo in ("numero", "real") else campo
         for campo in lista
@@ -140,13 +252,21 @@ def aplicar_campos(modelo, valores):
                 valor = valores[lado["id"] + "." + clave]
                 if valor != lado[clave]:
                     lado[clave] = valor
+            if lado["role"] == "medianera":
+                lado.update(role="gable", medianera=True)
+            else:
+                anterior = next(l for l in modelo["edges"] if l["id"] == lado["id"])
+                if anterior["role"] == "gable" and anterior.get("medianera"):
+                    lado.pop("medianera", None)
             if lado["role"] != "eave":
                 lado["slope"] = None
+            else:
+                lado["slope"] = valor_modelo(lado["slope"])
         else:
             # Pendiente y vuelo únicos; se conservan el papel y el arranque de
             # cada arista (no se tocan los piñones ni los lados manuales).
             if lado["role"] == "eave" and "pendiente_unica" in valores:
-                lado["slope"] = valores["pendiente_unica"]
+                lado["slope"] = valor_modelo(valores["pendiente_unica"])
             if "vuelo_unico" in valores:
                 lado["overhang"] = valores["vuelo_unico"]
     for capa in nuevo["layers"]:
@@ -156,6 +276,7 @@ def aplicar_campos(modelo, valores):
                 capa[clave] = valores[campo]
     if nuevo["mode"] == "manual" and not nuevo.get("manual_facets"):
         nuevo["manual_facets"] = deepcopy((modelo.get("solution") or {}).get("facets", []))
+    aplicar_representacion(nuevo, valores)
     return nuevo
 
 
@@ -245,10 +366,12 @@ def formulario(ctx, modelo):
         QComboBox,
         QDialogButtonBox,
         QFormLayout,
+        QHBoxLayout,
         QLabel,
         QLineEdit,
         QScrollArea,
         QSpinBox,
+        QTabWidget,
         QVBoxLayout,
         QWidget,
     )
@@ -261,20 +384,41 @@ def formulario(ctx, modelo):
     ficha, disposicion, botones = _dialog(
         ctx,
         "Arquitectura — Cubierta",
-        "Planta, sólido y mediciones proceden de la misma solución. Las coordenadas de paños son locales.",
+        "Planta, sólido y mediciones proceden de la misma solución. "
+        "Las coordenadas de paños son locales.",
     )
-    ficha.resize(760, 750)
-    area = QScrollArea()
-    area.setWidgetResizable(True)
-    cuerpo = QWidget()
-    vertical = QVBoxLayout(cuerpo)
-    formulario = QFormLayout()
-    vertical.addLayout(formulario)
-    area.setWidget(cuerpo)
-    disposicion.addWidget(area)
-    lista, datos = campos(modelo, load(require_document(ctx)))
+    from .cubiertas_esquema import crear_widget
+
+    ficha.resize(1140, 800)
+    cuerpo = QHBoxLayout()
+    disposicion.addLayout(cuerpo)
+    pestanas = QTabWidget()
+    cuerpo.addWidget(pestanas, 3)
+    formularios = {}
+    verticales = {}
+    for clave, titulo in (
+        ("general", "Cubierta"),
+        ("lados", "Lados"),
+        ("contorno", "Contorno y paños"),
+        ("dibujo", "Representación"),
+    ):
+        area = QScrollArea()
+        area.setWidgetResizable(True)
+        pagina = QWidget()
+        verticales[clave] = QVBoxLayout(pagina)
+        formularios[clave] = QFormLayout()
+        verticales[clave].addLayout(formularios[clave])
+        verticales[clave].addStretch()
+        area.setWidget(pagina)
+        pestanas.addTab(area, titulo)
+    vertical = verticales["contorno"]
+    esquema = crear_widget()
+    cuerpo.addWidget(esquema, 2)
+    catalogo = load(require_document(ctx))
+    lista, datos = campos(modelo, catalogo)
     controles = {}
     iniciales = {}
+    filas = {}
     for campo in lista:
         valor = datos[campo.clave]
         if campo.tipo == "opcion":
@@ -292,14 +436,27 @@ def formulario(ctx, modelo):
                 campo.minimo if campo.minimo is not None else -1e6,
                 campo.maximo if campo.maximo is not None else 1e6,
             )
+        elif campo.tipo == "pendiente":
+            control = QLineEdit(campo.mostrar(valor))
+            iniciales[campo.clave] = control.text()
         else:
             control = QLineEdit(str(valor))
         controles[campo.clave] = control
         if campo.tipo in ("numero", "real"):
             iniciales[campo.clave] = control.value()
+        if campo.clave.startswith("rep_"):
+            grupo = "dibujo"
+        elif campo.clave.endswith((".X", ".Y")):
+            grupo = "contorno"
+        elif campo.clave.endswith((".role", ".slope", ".start_offset", ".overhang")):
+            grupo = "lados"
+        else:
+            grupo = "general"
+        formulario = formularios[grupo]
         formulario.addRow(campo.titulo + ":", control)
+        filas[campo.clave] = formulario
     if incluye(perfil_activo(), BIM):
-        formulario.addRow("Clase IFC:", QLabel("IfcRoof"))
+        formularios["general"].addRow("Clase IFC:", QLabel("IfcRoof"))
     manuales = QWidget()
     manuales_layout = QFormLayout(manuales)
     cantidad = QSpinBox()
@@ -307,9 +464,10 @@ def formulario(ctx, modelo):
     cantidad.setValue(
         max(1, len(modelo.get("manual_facets") or (modelo.get("solution") or {}).get("facets", [])))
     )
-    vertical.addWidget(
-        QLabel("Paños manuales: contorno XY, punto XYZ, pendientes y lados de origen.")
+    titulo_manuales = QLabel(
+        "Paños manuales: contorno XY, punto XYZ, pendientes y lados de origen."
     )
+    vertical.addWidget(titulo_manuales)
     vertical.addWidget(cantidad)
     vertical.addWidget(manuales)
     estado = {"facetas": [], "controles": {}}
@@ -357,6 +515,12 @@ def formulario(ctx, modelo):
                     if control.value() == iniciales[campo.clave]
                     else control.value()
                 )
+            elif campo.tipo == "pendiente":
+                resultado[campo.clave] = (
+                    datos[campo.clave]
+                    if control.text() == iniciales[campo.clave]
+                    else control.text().strip()
+                )
             else:
                 resultado[campo.clave] = control.text().strip()
         return resultado
@@ -374,12 +538,16 @@ def formulario(ctx, modelo):
         for campo in lista:
             visible = campo.visible(actuales)
             controles[campo.clave].setVisible(visible)
-            formulario.labelForField(controles[campo.clave]).setVisible(visible)
+            filas[campo.clave].labelForField(controles[campo.clave]).setVisible(visible)
         es_manual = actuales["mode"] == "manual"
         manuales.setVisible(es_manual)
         cantidad.setVisible(es_manual)
+        titulo_manuales.setVisible(es_manual)
         try:
-            medicion = C.medir(leer())
+            resuelto = leer()
+            medicion = C.medir(resuelto)
+            nivel = next(n for n in catalogo["levels"] if n["id"] == resuelto["level_id"])
+            esquema.actualizar(resuelto, nivel["elevation"])
             longitudes = medicion.get("longitudes", {})
             orden = ("cumbrera", "limatesa", "limahoya", "alero", "piñon", "medianera", "quiebro")
             remates = "; ".join(
@@ -397,17 +565,43 @@ def formulario(ctx, modelo):
                         f"acero {estructura['masa_acero']:.3f} kg."
                     )
             aviso.setText(
-                f"Soporte: {medicion['area_soporte']:.3f} m²; planta: {medicion['area_planta']:.3f} m²; "
-                f"paños: {medicion['area_faldones']:.3f} m²; material: {medicion['volumen_material']:.3f} m³"
+                f"Soporte: {medicion['area_soporte']:.3f} m²; "
+                f"planta: {medicion['area_planta']:.3f} m²; "
+                f"paños: {medicion['area_faldones']:.3f} m²; "
+                f"material: {medicion['volumen_material']:.3f} m³"
                 + (f"\nLíneas (ml) — {remates}" if remates else "")
                 + resumen_estructura
             )
+            if actuales.get("rep_pluviales") and not resuelto.get("drainage", {}).get("enabled"):
+                aviso.setText(aviso.text() + "\nPluviales sin red configurada: use PLUVIALCUBIERTA.")
             valido = True
         except (ValueError, TypeError, KeyError, IndexError) as error:
             aviso.setText(str(error))
+            esquema.actualizar(None, error=str(error))
             valido = False
         botones.button(QDialogButtonBox.Ok).setEnabled(valido)
 
+    def presentar_pendientes(*_):
+        from .pendientes import mostrar
+
+        actuales = valores()
+        unidad = controles["rep_pendiente_unidad"].currentData()
+        for campo in lista:
+            if campo.tipo != "pendiente":
+                continue
+            try:
+                pendiente = valor_modelo(actuales[campo.clave])
+            except ValueError:
+                # Un texto que aún se está escribiendo no se sustituye por otro valor.
+                continue
+            control = controles[campo.clave]
+            bloqueado = control.blockSignals(True)
+            control.setText(mostrar(pendiente, unidad))
+            control.blockSignals(bloqueado)
+            datos[campo.clave] = pendiente
+            iniciales[campo.clave] = control.text()
+
+    controles["rep_pendiente_unidad"].currentIndexChanged.connect(presentar_pendientes)
     for control in controles.values():
         if isinstance(control, QComboBox):
             control.currentIndexChanged.connect(actualizar)
@@ -418,11 +612,14 @@ def formulario(ctx, modelo):
         else:
             control.valueChanged.connect(actualizar)
     cantidad.valueChanged.connect(actualizar)
+    presentar_pendientes()
     actualizar()
     ficha._arq_cubierta = {
         "campos": controles,
         "manuales": estado,
         "aviso": aviso,
         "cantidad": cantidad,
+        "esquema": esquema,
+        "pestanas": pestanas,
     }
     return ficha, leer

@@ -12,7 +12,7 @@ TIPOS = (
     'cama_individual', 'cama_doble', 'mesita', 'armario_exento', 'sofa_2', 'sofa_3',
     'sillon', 'mesa_centro', 'mesa_comedor', 'mueble_tv', 'encimera_recta',
     'encimera_l', 'fregadero', 'placa', 'horno', 'frigorifico', 'lavavajillas',
-    'inodoro', 'lavabo', 'bide', 'ducha', 'banera', 'coche', 'escritorio',
+    'inodoro', 'lavabo', 'bide', 'ducha', 'banera', 'escritorio',
     'estanteria', 'electrodomestico', 'silla',
 )
 

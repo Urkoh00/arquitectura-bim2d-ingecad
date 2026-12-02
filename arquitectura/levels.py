@@ -101,10 +101,12 @@ def catalog_steps(document,data):
             level=ground;new['level_offset']=float(m.get('base',0))-level['elevation']
             if m.get('level')and m['level']!=level['name']:new.setdefault('legacy_level',m['level'])
         new.update(level_id=level['id'],level=level['name'])
-        if new['kind']=='wall':
+        if new['kind'] in ('wall', 'column'):
             from .wall_constraints import resolve,validate_openings,openings_by_wall
             if index is None:index=openings_by_wall(document.doc)
-            new=resolve(new,data,document.doc);validate_openings(document.doc,new,index)
+            new=resolve(new,data,document.doc)
+            if new['kind'] == 'wall':
+                validate_openings(document.doc,new,index)
         if new!=m:
             if m['kind']=='slab':
                 from .slabs import read,EditSlab
@@ -115,13 +117,65 @@ def catalog_steps(document,data):
     return [StoreCatalog(data),*edits,SetArchitecturalDefaults(defaults)]
 
 
+
+class AplicarCatalogoPreparado(Command):
+    """Calcula las referencias después de aplicar los espesores, dentro del mismo diario."""
+    name = 'ARQ niveles con forjados propuestos'
+    needs_regen = True
+
+    def __init__(self, datos):
+        self.datos = copy.deepcopy(datos)
+        self.interno = None
+
+    def do(self, documento):
+        from .transactions import SafeArchitecturalCommand
+        if self.interno is None:
+            self.interno = SafeArchitecturalCommand(self.name, catalog_steps(documento, self.datos))
+        self.interno.do(documento)
+
+    def undo(self, documento):
+        if self.interno is not None:
+            self.interno.undo(documento)
+
+
+def _cambios_espesor(documento, espesores):
+    from .slabs import EditSlab, read
+
+    fuentes = {}
+    for entidad in documento.doc.modelspace():
+        registro = metadata(entidad) or {}
+        if registro.get('kind') == 'slab':
+            fuentes.setdefault(registro['id'], []).append(entidad)
+    cambios = []
+    for identificador, espesor in espesores.items():
+        candidatas = fuentes.get(identificador, [])
+        if len(candidatas) != 1:
+            raise ValueError('Forjado editado inexistente o con identidad duplicada')
+        entidad = candidatas[0]
+        registro = read(entidad)
+        superior = registro['base'] + registro['thickness']
+        cambios.append(EditSlab(entidad, {**registro, 'thickness': float(espesor),
+                                         'base': superior - float(espesor)}))
+    return cambios
+
 def apply(ctx,data):
     from .compat import require_document
     from .transactions import SafeArchitecturalCommand,apply_architectural_change
     document=require_document(ctx)
-    data=copy.deepcopy(data);old_catalog=load(document);was_managed=old_catalog.get('layer_managed',False);data['layer_managed']=True
+    data=copy.deepcopy(data)
+    espesores = data.pop('_forjados_espesores', {})
+    old_catalog = load(document)
+    was_managed = old_catalog.get('layer_managed', False)
+    data['layer_managed'] = True
     levels_changed={v['id']for v in old_catalog['levels']}!={v['id']for v in data['levels']}
     from .level_layers import RouteLevels
+    if espesores:
+        # La altura se prepara con la nueva cara inferior, nunca con el espesor viejo.
+        pasos = [*_cambios_espesor(document, espesores), AplicarCatalogoPreparado(data),
+                 RouteLevels()]
+        cambio = SafeArchitecturalCommand('ARQ niveles y espesores', pasos)
+        apply_architectural_change(ctx, cambio)
+        return
     steps=[*catalog_steps(document,data),RouteLevels()];change=SafeArchitecturalCommand('ARQ niveles y migración',steps)
     def base_changed(command):
         before=getattr(command,'old_record',getattr(command,'before',None))
@@ -152,6 +206,7 @@ def form(ctx,data):
     def row(v):
         i=table.rowCount();table.insertRow(i);item=QTableWidgetItem(v['name']);item.setData(Qt.UserRole,v['id']);table.setItem(i,0,item)
         z=QDoubleSpinBox();z.setRange(-1e6,1e6);z.setDecimals(4);z.setValue(v['elevation']);table.setCellWidget(i,1,z)
+        z.valueChanged.connect(lambda *_: dibujar())
     for v in data['levels']:row(v)
     refresh();table.itemChanged.connect(lambda *_:refresh())
     toolbar=QHBoxLayout();add=QPushButton('Añadir nivel');delete=QPushButton('Quitar nivel');toolbar.addWidget(add);toolbar.addWidget(delete);layout.addLayout(toolbar)
@@ -161,13 +216,109 @@ def form(ctx,data):
     def remove():
         if table.currentRow()>=0:table.removeRow(table.currentRow());refresh()
     add.clicked.connect(add_row);delete.clicked.connect(remove)
-    def read():return validate({'schema':1,'active':active.currentData(),'levels':[{'id':table.item(i,0).data(Qt.UserRole),'name':table.item(i,0).text(),'elevation':table.cellWidget(i,1).value()}for i in range(table.rowCount())]})
+    espesores = {}
+    def read():
+        datos = {**copy.deepcopy(data), 'schema': 1, 'active': active.currentData(),
+                 'levels': [{'id': table.item(i, 0).data(Qt.UserRole),
+                             'name': table.item(i, 0).text(),
+                             'elevation': table.cellWidget(i, 1).value()}
+                            for i in range(table.rowCount())]}
+        if espesores:
+            datos['_forjados_espesores'] = dict(espesores)
+            from .wall_constraints import resolve
+            from .frame import reconcile
+            documento_actual = document_of(ctx)
+            if documento_actual is not None:
+                for entidad in documento_actual.doc.modelspace():
+                    registro = metadata(entidad) or {}
+                    if (registro.get('kind') in ('wall', 'column')
+                            and registro.get('height_constraint') == 'level'):
+                        resolve(reconcile(entidad, registro), datos, documento_actual.doc)
+        return validate(datos)
     def accept():
         try:read()
         except ValueError as exc:QMessageBox.warning(dlg,'Niveles',str(exc));return
         dlg.accept()
     buttons.accepted.disconnect();buttons.accepted.connect(accept);layout.addWidget(buttons)
-    dlg._arq={'table':table,'active':active,'add':add,'remove':delete};dlg.resize(650,480)
+    from .compat import document_of
+    from .altura_ficha import forjados_disponibles
+    from .niveles_esquema import crear_widget, datos_esquema
+    from PySide6.QtWidgets import QFormLayout, QVBoxLayout
+
+    documento = document_of(ctx)
+    dibujo = documento.doc if documento is not None else None
+    panel = QHBoxLayout()
+    controles = QVBoxLayout()
+    formulario = QFormLayout()
+    selector = QComboBox()
+    espesor = QDoubleSpinBox()
+    espesor.setRange(.000001, 100000)
+    espesor.setDecimals(6)
+    espesor.setSuffix(' m')
+    formulario.addRow('Forjado real de la planta:', selector)
+    formulario.addRow('Espesor propuesto:', espesor)
+    controles.addLayout(formulario)
+    # La tabla existente mantiene sus identificadores y sus editores de cota.
+    layout.removeWidget(table)
+    controles.insertWidget(0, table)
+    panel.addLayout(controles, 1)
+    esquema = crear_widget(dlg)
+    panel.addWidget(esquema, 1)
+    layout.insertLayout(1, panel)
+
+    def dibujar(*_):
+        try:
+            fila = table.currentRow()
+            if fila < 0:
+                esquema.actualizar(error='Seleccione una planta de la tabla.')
+                return
+            identificador = table.item(fila, 0).data(Qt.UserRole)
+            datos = datos_esquema(dibujo, read(), identificador, selector.currentData())
+            esquema.actualizar(datos)
+            activo = datos['espesor'] is not None
+            espesor.setEnabled(activo)
+            bloqueado = espesor.blockSignals(True)
+            if activo:
+                espesor.setValue(datos['espesor'])
+            espesor.blockSignals(bloqueado)
+        except ValueError as error:
+            esquema.actualizar(error=str(error))
+
+    def seleccionar(*_):
+        fila = table.currentRow()
+        elegido = selector.currentData()
+        opciones = (forjados_disponibles(dibujo, table.item(fila, 0).data(Qt.UserRole))
+                    if fila >= 0 else [])
+        ids = {ident for _titulo, ident in opciones}
+        if elegido not in ids:
+            elegido = opciones[0][1] if len(opciones) == 1 else None
+        bloqueado = selector.blockSignals(True)
+        selector.clear()
+        selector.addItem('Sin forjado seleccionado', None)
+        for titulo, identificador in opciones:
+            selector.addItem(titulo, identificador)
+        selector.setCurrentIndex(max(0, selector.findData(elegido)))
+        selector.blockSignals(bloqueado)
+        dibujar()
+
+    def cambiar_espesor(valor):
+        identificador = selector.currentData()
+        if identificador is not None:
+            espesores[identificador] = valor
+            dibujar()
+
+    table.currentCellChanged.connect(seleccionar)
+    table.itemChanged.connect(dibujar)
+    active.currentIndexChanged.connect(dibujar)
+    selector.currentIndexChanged.connect(dibujar)
+    espesor.valueChanged.connect(cambiar_espesor)
+    inicial = next((i for i in range(table.rowCount())
+                    if table.item(i, 0).data(Qt.UserRole) == data['active']), 0)
+    table.setCurrentCell(inicial, 0)
+    seleccionar()
+    dlg._arq = {'table': table, 'active': active, 'add': add, 'remove': delete,
+                'esquema': esquema, 'forjado': selector, 'espesor_forjado': espesor}
+    dlg.resize(1000, 650)
     return dlg,read
 
 
@@ -218,10 +369,13 @@ def assign(ctx,entities,level_id,keep_absolute=True):
         if m['kind'] == 'furniture' and not keep_absolute:
             base = target['elevation'] + float(m.get('level_offset', 0))
         new={**m,'base':base,'level_id':target['id'],'level':target['name'],'level_offset':base-target['elevation']}
-        if m['kind']=='wall' and m.get('height_constraint') in ('level', 'roof'):
+        if m['kind'] in ('wall', 'column') and m.get('height_constraint') in ('level', 'roof'):
             from .wall_constraints import resolve,validate_openings,openings_by_wall
             if index is None:index=openings_by_wall(doc.doc)
-            new['base_offset']=base-target['elevation'];new=resolve(new,data,doc.doc);validate_openings(doc.doc,new,index)
+            new['base_offset']=base-target['elevation']
+            new=resolve(new,data,doc.doc)
+            if new['kind'] == 'wall':
+                validate_openings(doc.doc,new,index)
         changes.append(EditSlab(e,new)if m['kind']=='slab'else EditArchitecturalCommand(e,new))
     if not changes:raise ValueError('Seleccione fuentes BIM de muros, pilares, recintos o forjados')
     apply_architectural_change(ctx,SafeArchitecturalCommand('ARQ asignar nivel',changes))

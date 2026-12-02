@@ -154,7 +154,6 @@ CATALOGO = (
         True,
     ),
     ("banera", "Bañera", "Baño/aseo", 0.75, 1.7, 0.55, "IfcSanitaryTerminal", True),
-    ("coche", "Coche", "Garaje/otros", 1.8, 4.5, 1.5, "IfcBuildingElementProxy", False),
     ("escritorio", "Escritorio", "Garaje/otros", 1.2, 0.7, 0.75, "IfcFurniture", False),
     ("estanteria", "Estantería", "Garaje/otros", 1.0, 0.35, 1.8, "IfcFurniture", False),
     (

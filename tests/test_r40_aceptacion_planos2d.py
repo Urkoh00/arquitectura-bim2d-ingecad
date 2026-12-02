@@ -167,16 +167,16 @@ def test_cada_orden_publicada_resuelve_y_se_instancia(nombre):
             assert destino in SPEC.tools or destino in SPEC.commands, alias
 
 
-def test_perfil_publicado_no_ofrece_estructura_ni_pluviales():
-    # Se comprueba el límite de publicación, sin ejecutar esos motores.
-    for nombre in ("ESTRUCTURACUBIERTA", "PLUVIALCUBIERTA"):
+def test_perfil_publicado_no_ofrece_estructura_y_admite_trazado_de_pluviales():
+    for nombre in ("ESTRUCTURACUBIERTA",):
         assert nombre not in ORDENES, nombre
         assert "-" + nombre not in ORDENES, nombre
+    assert {"PLUVIALCUBIERTA", "-PLUVIALCUBIERTA"} <= set(ORDENES)
 
 
 def test_limite_de_publicacion_conserva_el_registro_en_el_perfil_ampliado():
     perfiles = modulo("perfiles")
-    for nombre in ("ESTRUCTURACUBIERTA", "PLUVIALCUBIERTA"):
+    for nombre in ("ESTRUCTURACUBIERTA",):
         assert not perfiles.disponible(nombre, perfiles.PLANOS)
         assert perfiles.disponible(nombre, perfiles.BIM)
 

@@ -61,9 +61,9 @@ NIVELES rechaza quitar un nivel que aún tiene cubiertas.
 | 01: 8 × 6, pendiente 0,5 | Automático: cumbrera z=1,5; integral local 27 m³ |
 | 02: pendientes 0,5 y 1, piñones | Automático: x=4, z=2; integral 48 m³ |
 | 03: planta L | Automático: encuentro (1,1,0,5); integral 14/3 m³ |
-| 04: patio | Manual: 84 m² y 31,5 m³, patio abierto. Automático rechazado con motivo |
+| 04: patio | Manual y automático: 84 m² y 31,5 m³, patio abierto |
 | 05: vuelo de 0,5 | Automático: soporte 48 m², planta 63 m², integral 245/6 m³ |
-| 06: arranques a distinta cota | Manual: x=4, z=2, integral 56 m³. Automático rechazado |
+| 06: arranques a distinta cota | Manual y automático: x=4, z=2, integral 56 m³ |
 | 07: dos piñones | Automático: dos paños y cierres de 4,5 m²; integral 36 m³ |
 | 08: tramo colineal | T/2 rechazado; 2T conserva ambos lados y la integral 27 m³ |
 
@@ -144,8 +144,12 @@ El frente se adapta directamente de **«Tejados y tejas» v1.3**, de **Pesi**,
 Se leyeron el frente y el recorrido completos antes de adaptarlos. La otra
 extensión citada confirma el crédito, pero no es la base de esta copia. El
 original perturba vértices para separar empates; se elimina esa perturbación.
-También rechaza los anillos horarios: admitir varios polígonos no acredita
-resolver patios. No se atribuye al original una capacidad que la prueba no muestra.
+El original rechaza los anillos horarios: admitir varios polígonos no acredita
+resolver patios. R53 P02 añade la fusión de frentes y la extinción simultánea de
+anillos; son mejoras de esta adaptación, no capacidades atribuidas al original.
+Los arranques distintos usan la intersección inicial de las rectas desplazadas
+y recorte al dominio real. Véase [R53_PARCIAL_02.md](R53_PARCIAL_02.md) para
+los límites demostrados y los rechazos que siguen vigentes.
 
 Las mejoras se preparan en un paquete separado para que Claude revise su posible
 ofrecimiento a los autores; no se envían. Se conserva la procedencia en el módulo,

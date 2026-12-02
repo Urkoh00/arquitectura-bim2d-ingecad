@@ -223,34 +223,11 @@ def aparatos(t, tipo):
 
 
 def exterior(t, tipo):
-    if tipo in ("coche", "coche_compacto"):
-        t.linea(
-            [
-                (0.12, 0),
-                (0.88, 0),
-                (1, 0.15),
-                (1, 0.88),
-                (0.87, 1),
-                (0.13, 1),
-                (0, 0.88),
-                (0, 0.15),
-            ],
-            True,
-        )
-        t.linea([(0.18, 0.25), (0.82, 0.25), (0.88, 0.7), (0.12, 0.7)], True)
-        t.linea([(0.12, 0.7), (0.2, 0.84), (0.8, 0.84), (0.88, 0.7)])
-        t.linea([(0.18, 0.25), (0.22, 0.15), (0.78, 0.15), (0.82, 0.25)])
-        t.linea([(0.04, 0.1), (0.96, 0.1)])
-    elif tipo in ("arbol", "arbusto", "macetero"):
+    if tipo in ("arbol", "arbusto", "macetero"):
         t.ovalo(0, 0, 1, 1, 16)
         t.ovalo(0.3, 0.3, 0.4, 0.4, 8)
         for a, b in (((0.5, 0.1), (0.5, 0.9)), ((0.1, 0.5), (0.9, 0.5))):
             t.linea([a, b])
-    elif tipo in ("moto", "bicicleta"):
-        t.ovalo(0.35, 0, 0.3, 0.25)
-        t.ovalo(0.35, 0.75, 0.3, 0.25)
-        t.linea([(0.5, 0.12), (0.3, 0.45), (0.7, 0.6), (0.5, 0.87), (0.5, 0.12)])
-        t.linea([(0, 0.75), (1, 0.75)])
     else:
         t.caja(0, 0, 1, 1)
         if tipo in ("cesped", "plaza_aparcamiento"):
@@ -365,10 +342,6 @@ def geometria(datos):
     ):
         aparatos(trazador, tipo)
     elif tipo in (
-        "coche",
-        "coche_compacto",
-        "moto",
-        "bicicleta",
         "arbol",
         "arbusto",
         "cesped",

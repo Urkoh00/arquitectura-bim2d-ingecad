@@ -850,3 +850,22 @@ Estas son las limitaciones conocidas de la versión 1.48.59-dev; cada versión a
 | 6-11-2026 | 1.6.2-dev | El muro se maneja como un objeto (grupos, sincronización) |
 
 El detalle técnico de cada versión está en `CHANGELOG.md`, dentro del ZIP y del repositorio.
+
+## Avisos de intercambio — R53
+Los límites virtuales se transfieren como referencias y no son editables en IngeTrazo.
+EXPORTARBIM informa de las clases declaradas de mobiliario y de su clase efectiva en el contrato;
+conservar una declaración no significa que el escritor IFC admita esa clase.
+
+### Propuesta R53: cubierta y carpintería
+
+La ficha de cubierta muestra planta y sección del modelo y permite elegir sus
+anotaciones. La pendiente admite %, grados y m/m con sufijo; un número sin sufijo
+siempre significa porcentaje. CUBEDIT edita una cubierta y CUBCSV escribe su
+cuadro en una ruta tecleada. Véase [el flujo de edición](r53/USO_CUBIERTA.md).
+
+Con tapajuntas, hasta 20 cm de muro el cerco ocupa todo el espesor y se muestran
+ambas caras; con más de 20 cm el cerco debe estar enrasado y se muestra una cara.
+Un retranqueo incompatible se rechaza para evitar piezas flotantes. La manilla
+se vincula a la hoja, su mano y su lado. El catálogo retira los vehículos y
+conserva el aparcabicicletas. Estas son propuestas para revisión, no una versión
+oficial nueva; [alcance y reservas](r53/INFORME_R53_PARCIAL_01.md).

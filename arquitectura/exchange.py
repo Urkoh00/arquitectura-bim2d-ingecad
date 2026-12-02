@@ -106,6 +106,10 @@ def read_model(drawing, tol=1e-5, strict=True, skip=(), *, avisos_recubrimiento=
                     m.pop("bulge", None)
             walls.append((ident, m))
         elif kind == "column":
+            if m.get('height_constraint') == 'level':
+                from .wall_constraints import resolve
+                from .levels import load
+                m = resolve(m, load(drawing), drawing)
             if e.dxftype() != "LWPOLYLINE":
                 continue
             m["polygon"] = _pts(e)
@@ -319,7 +323,9 @@ def build(drawing, project="Proyecto", generator="Arquitectura IngeCAD", problem
             el["params"].update(defense_type=DF.defense_type(m), void_ratio=voids)
         el["footprint"] = [[list(map(list, o)), [list(map(list, h)) for h in hs]]
                            for o, hs in geo["loops"]]
-        el["params"].update({k:m[k] for k in ("height_constraint","level_id","base_offset","top_level_id","top_offset","roof_id")if k in m})
+        el["params"].update({k: m[k] for k in (
+            "height_constraint", "level_id", "base_offset", "top_level_id", "top_offset",
+            "roof_id", "top_reference", "top_slab_id") if k in m})
         el["params"].update(a=list(spec.a), b=list(spec.b), thickness=spec.thickness,
                             reference=spec.reference)
         if spec.curved:
@@ -408,6 +414,9 @@ def build(drawing, project="Proyecto", generator="Arquitectura IngeCAD", problem
             # the CAD name and explicitly enrich only the export.
             el['params']['source_name']=el['name']
             el['name']+=' ['+el['params']['grid_link']['mark']+']'
+        el["params"].update({k: m[k] for k in (
+            "height_constraint", "level_id", "base_offset", "top_level_id", "top_offset",
+            "top_reference", "top_slab_id") if k in m})
         el["params"].update({k: m.get(k) for k in ("shape", "width", "depth", "radius",
                                                    "rotation", "center", "profile", "cover")})
         el["footprint"] = [[[list(p) for p in result.columns[ident]], []]]

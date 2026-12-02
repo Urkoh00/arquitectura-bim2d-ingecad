@@ -49,6 +49,8 @@ def campos_muro(ctx, datos):
     from .levels import load
     from .wall_categories import CATEGORIES
 
+    from .altura_ficha import campos_referencia
+
     tipos = load_defaults(require_document(ctx))["wall_types"]
     catalogo = load(require_document(ctx))
     niveles = [(nivel["name"], nivel["id"]) for nivel in catalogo["levels"]]
@@ -98,6 +100,7 @@ def campos_muro(ctx, datos):
         medida("base_offset", "Desfase de base (m)", -100000.0, cuando=ligada),
         opcion("top_level_id", "Nivel superior", niveles,
                lambda valores: valores['height_constraint'] == 'level'),
+        *campos_referencia(ctx, datos),
         medida("top_offset", "Desfase superior (m)", -100000.0,
                cuando=lambda valores: valores['height_constraint'] == 'level'),
         opcion(
@@ -157,11 +160,16 @@ def normalizar_muro(ctx, datos, tipos=None, catalogo=None):
                     salida[clave] = resuelto[clave]
         if salida['height_constraint'] == 'level':
             salida.pop('roof_id', None)
+            if salida.get('top_reference', 'level') == 'level':
+                salida.pop('top_slab_id', None)
         else:
             salida.pop('top_level_id', None)
             salida.pop('top_offset', None)
+            salida.pop('top_reference', None)
+            salida.pop('top_slab_id', None)
     else:
-        for clave in ("level_id", "top_level_id", "top_offset", "base_offset", 'roof_id'):
+        for clave in ("level_id", "top_level_id", "top_offset", "base_offset",
+                      'roof_id', 'top_reference', 'top_slab_id'):
             salida.pop(clave, None)
     if tipo:
         if "orden_capas" in tipo:
@@ -211,7 +219,7 @@ def tipos_de_pilar(ctx):
     return load_defaults(require_document(ctx))['wall_types']
 
 
-def campos_pilar(datos, enganche=True, tipos=None):
+def campos_pilar(datos, enganche=True, tipos=None, ctx=None):
     from .recubrimientos_pilar import normalizar, MODOS_AISLAMIENTO
     datos.update(normalizar(datos))
     datos.setdefault("profile", "HEB 160")
@@ -250,19 +258,28 @@ def campos_pilar(datos, enganche=True, tipos=None):
                cuando=lambda v: _perfil_termico() and v['insulation_mode'] == 'con'),
         texto('insulation_material', 'Material del aislamiento', lambda v: _perfil_termico() and v['insulation_mode'] == 'con'),
         Campo("rotation", "Rotación (grados)", "angulo", minimo=-360.0, maximo=360.0),
-        medida("height", "Altura (m)"),
-        medida("base", "Cota base (m)", -100000.0),
+        medida("height", "Altura (m)", cuando=lambda v: v.get('height_constraint', 'fixed') == 'fixed'),
+        medida("base", "Cota base (m)", -100000.0,
+               cuando=lambda v: v.get('height_constraint', 'fixed') == 'fixed'),
         *identidad(),
         texto("level", "Nivel descriptivo"),
     ]
+    if ctx is not None:
+        from .altura_ficha import campos_pilar as campos_altura
+        campos.extend(campos_altura(ctx, datos))
     if enganche:
         campos.append(Campo("anchor", "Enganche (1–9)", "entero", minimo=1, maximo=9))
     return campos
 
 
-def normalizar_pilar(datos, tipos=None):
+def normalizar_pilar(datos, tipos=None, ctx=None):
     from .recubrimientos_pilar import aplicar_tipo
     salida = aplicar_tipo(datos, tipos)
+    salida.setdefault('height_constraint', 'fixed')
+    if salida['height_constraint'] == 'fixed':
+        for clave in ('level_id', 'base_offset', 'top_level_id', 'top_offset',
+                      'top_reference', 'top_slab_id', 'roof_id'):
+            salida.pop(clave, None)
     salida["name"] = str(salida.get("name") or "").strip() or "Pilar"
     salida["type_name"] = str(salida.get("type_name") or "").strip() or "Pilar genérico"
     if salida["shape"] == "steel":
@@ -279,6 +296,12 @@ def normalizar_pilar(datos, tipos=None):
     from .sections import local_footprint
 
     local_footprint(salida)
+    if salida.get('height_constraint') == 'level':
+        from .compat import require_document
+        from .levels import load
+        from .wall_constraints import resolve
+        documento = require_document(ctx)
+        salida = resolve(salida, load(documento), documento.doc)
     return salida
 
 

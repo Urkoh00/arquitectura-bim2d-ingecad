@@ -50,7 +50,12 @@ def test_fusion_conserva_puerta_47_y_ambas_manillas_no_se_invierten(mano, lado, 
     )
     interior = json.loads(archivo_interior.read_text())[f"{mano}:{lado}:{giro}"]
     actual_interior = manillas[1 if lado > 0 else 0]
-    assert all(math.dist(a, b) < 1e-12 for a, b in zip(interior, actual_interior))
+    # R53 conserva la palanca aceptada. El vástago antiguo apuntaba hacia fuera:
+    # ahora alcanza la hoja, y el recorrido se invierte al cambiar la mano.
+    assert all(
+        min(math.dist(punto, actual) for actual in actual_interior[:2]) < 1e-12
+        for punto in interior[:2]
+    )
     longitudes = []
     for a, b, c in manillas:
         primer = (b[0] - a[0], b[1] - a[1])

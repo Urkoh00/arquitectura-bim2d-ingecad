@@ -166,12 +166,6 @@ def validar(modelo):
         for capa in modelo["layers"]:
             registrar(capa["id"])
     aleros = [lado for lado in modelo["edges"] if lado["role"] == "eave"]
-    if modelo["mode"] == "automatic" and aleros:
-        arranque = aleros[0]["start_offset"]
-        if any(abs(lado["start_offset"] - arranque) > TOLERANCIA for lado in aleros):
-            raise ValueError(
-                "El automático no admite todavía arranques a distinta cota; use paños manuales"
-            )
     solucion = modelo["solution"]
     if solucion is None:
         return {

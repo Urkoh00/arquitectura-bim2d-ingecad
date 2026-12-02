@@ -177,6 +177,9 @@
           "overhang": {
             "type": "number",
             "minimum": 0
+          },
+          "medianera": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -956,6 +959,60 @@
         "table_insert",
         "table_include_bim"
       ],
+      "additionalProperties": false
+    },
+    "representation": {
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "curvas": {
+          "type": "boolean"
+        },
+        "flechas": {
+          "type": "boolean"
+        },
+        "cotas": {
+          "type": "boolean"
+        },
+        "nombres": {
+          "type": "boolean"
+        },
+        "cuadro": {
+          "type": "boolean"
+        },
+        "pluviales": {
+          "type": "boolean"
+        },
+        "equidistancia": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "pendiente_unidad": {
+          "enum": [
+            "%",
+            "grados",
+            "°",
+            "m/m"
+          ]
+        },
+        "cuadro_insert": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 2,
+              "items": {
+                "type": "number"
+              }
+            }
+          ]
+        }
+      },
       "additionalProperties": false
     }
   },

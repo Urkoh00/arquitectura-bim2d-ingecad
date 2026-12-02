@@ -19,11 +19,16 @@ def column_command(center,values):
     values = normalizar(values)
     points=column_points(center,values)
     props={k:v for k,v in values.items() if k in ('shape','width','depth','radius','rotation','profile','cover','height','base','name','type_name','material','level','grid_link')}
+    from .wall_constraints import KEYS
+    props.update({clave: values[clave] for clave in KEYS if clave in values})
     props.update({campo: values[campo] for campo in CAMPOS if campo in values})
     rec={'kind':'column','schema':2,'id':uuid.uuid4().hex,'ifc_class':'IfcColumn',
          'center':list(map(float,center[:2])),**props}
     def factory(msp):
-        return _xdata(msp,msp.add_lwpolyline(points,close=True),rec)
+        from .levels import bind, load
+        from .wall_constraints import resolve
+        resuelto = resolve(bind(msp.doc, rec), load(msp.doc), msp.doc)
+        return _xdata(msp,msp.add_lwpolyline(points,close=True),resuelto)
     from .level_layers import tagged
     return tagged(AddEntityCommand('ARQ PILAR',factory,layer=PILLAR_LAYER),rec)
 
@@ -80,6 +85,13 @@ class EditColumnCommand:
         self.after.update({k: v for k,v in values.items() if k in (
             'shape','width','depth','radius','rotation','profile','cover','height','base','name',
             'type_name','material','level','grid_link')})
+        from .wall_constraints import KEYS, resolve
+        from .levels import load
+        self.after.update({clave: values[clave] for clave in KEYS if clave in values})
+        if values.get('height_constraint') == 'fixed':
+            for clave in ('top_level_id', 'top_offset', 'top_reference', 'top_slab_id'):
+                self.after.pop(clave, None)
+        self.after = resolve(self.after, load(entity.doc), entity.doc)
         from .recubrimientos_pilar import normalizar, CAMPOS
         self.after.update({campo: values[campo] for campo in CAMPOS if campo in values})
         self.after = normalizar(self.after)

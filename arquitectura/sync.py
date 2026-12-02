@@ -75,7 +75,7 @@ def sync_changes(drawing, tol=1e-9, notes=None, marcos=None):
             new["copied_from"] = m["id"]
             if m['kind']=='slab':new['hole_ids']=[uuid.uuid4().hex for _ in range(max(0,len(e.paths)-1))]
             changed = True
-        if new.get('kind')=='wall' and new.get('height_constraint')=='level':
+        if new.get('kind') in ('wall', 'column') and new.get('height_constraint')=='level':
             from .wall_constraints import resolve
             from .levels import load
             if catalogo is None:
@@ -83,6 +83,9 @@ def sync_changes(drawing, tol=1e-9, notes=None, marcos=None):
             try:
                 resolved=resolve(new,catalogo,drawing)
             except ValueError as error:
+                if (new.get('top_reference') == 'slab_underside'
+                        or new.get('kind') == 'column'):
+                    raise
                 # p. ej. un muro pegado desde otro dibujo, con niveles que aquí
                 # no existen: no debe impedir regenerar el resto del dibujo.
                 # Conserva su base y su altura actuales y pasa a altura fija,

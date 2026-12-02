@@ -96,15 +96,31 @@ def _velocidad(recta_izquierda, recta_derecha):
     )
 
 
-def esqueleto(poligonos, velocidades, tiempo_inicial=0.0, tiempo_final=None, margen_evento=1e-09):
+
+def _interseccion_inicial(izquierda, derecha, tiempo):
+    """Nodo de dos rectas con su propia cota de arranque, calculado analíticamente."""
+    a, b = izquierda.normal
+    c, d = derecha.normal
+    determinante = a * d - b * c
+    if abs(determinante) < 1e-12:
+        raise ErrorEsqueleto('Arranques distintos con lados colineales incompatibles')
+    valor_izquierdo = izquierda.desfase(tiempo)
+    valor_derecho = derecha.desfase(tiempo)
+    return ((valor_izquierdo * d - b * valor_derecho) / determinante,
+            (a * valor_derecho - valor_izquierdo * c) / determinante)
+
+def esqueleto(poligonos, velocidades, tiempo_inicial=0.0, tiempo_final=None,
+              margen_evento=1e-09, *, arranques=None):
     """Contrae el frente ponderado; no modifica los puntos para separar empates."""
-    return _esqueleto(poligonos, velocidades, tiempo_inicial, tiempo_final, margen_evento)
+    return _esqueleto(poligonos, velocidades, tiempo_inicial, tiempo_final, margen_evento,
+                      arranques=arranques)
 
 
 def _esqueleto(
-    poligonos, velocidades, tiempo_inicial=0.0, tiempo_final=None, margen_evento=1e-09, intento=0
+    poligonos, velocidades, tiempo_inicial=0.0, tiempo_final=None, margen_evento=1e-09, intento=0,
+    arranques=None
 ):
-    """Eventos de colapso y separación sobre anillos independientes, sin patios."""
+    """Eventos de colapso, separación y fusión de anillos exteriores e interiores."""
     rectas = {}
     segmentos = []
     frentes = []
@@ -113,26 +129,27 @@ def _esqueleto(
         n = len(puntos)
         if n < 3:
             continue
-        if _area(puntos) < 0:
-            raise ErrorEsqueleto(
-                "El esqueleto automático no admite todavía patios: requiere anillos antihorarios independientes"
-            )
         for i in range(n):
             etiqueta = etiquetas[i]
             recta = _Recta(
-                puntos[i], puntos[(i + 1) % n], float(velocidades[etiqueta]), tiempo_inicial
+                puntos[i], puntos[(i + 1) % n], float(velocidades[etiqueta]),
+                tiempo_inicial if arranques is None else arranques[etiqueta]
             )
             clave = (etiqueta, i, id(puntos))
             rectas[clave] = recta
-            a, b = (puntos[i], puntos[(i + 1) % n])
-            segmentos.append(
-                ((a[0], a[1], tiempo_inicial), (b[0], b[1], tiempo_inicial), {etiqueta})
-            )
         vertices = []
         for i in range(n):
             eL = (etiquetas[i - 1], (i - 1) % n, id(puntos))
             eR = (etiquetas[i], i, id(puntos))
-            vertices.append(_Vertice(puntos[i], tiempo_inicial, eL, eR))
+            punto = puntos[i]
+            if arranques is not None:
+                punto = _interseccion_inicial(rectas[eL], rectas[eR], tiempo_inicial)
+            vertices.append(_Vertice(punto, tiempo_inicial, eL, eR))
+        for i, vertice in enumerate(vertices):
+            a = vertice.punto_inicial
+            b = vertices[(i + 1) % n].punto_inicial
+            segmentos.append(((a[0], a[1], tiempo_inicial),
+                              (b[0], b[1], tiempo_inicial), {etiquetas[i]}))
         frente = {"vertices": vertices}
         for i, v in enumerate(vertices):
             v.anterior = vertices[i - 1]
@@ -196,6 +213,35 @@ def _esqueleto(
         d2 = rectas[v.lado_derecho].direccion
         return d1[0] * d2[1] - d1[1] * d2[0] < -1e-12
 
+    def encuentro_total(frente, otro, desde):
+        """Detecta anillos opuestos que se extinguen juntos, sin separar sus empates."""
+        cadena = miembros(frente)
+        contraria = miembros(otro)
+        if len(cadena) != len(contraria):
+            return None
+        primero = cadena[0]
+        for inicio, segundo in enumerate(contraria):
+            velocidades = [primero.velocidad[i] - segundo.velocidad[i] for i in range(2)]
+            eje = max(range(2), key=lambda i: abs(velocidades[i]))
+            if abs(velocidades[eje]) <= 1e-12:
+                continue
+            a = primero.punto_inicial[eje] - primero.velocidad[eje] * primero.tiempo_inicial
+            b = segundo.punto_inicial[eje] - segundo.velocidad[eje] * segundo.tiempo_inicial
+            tiempo = (b - a) / velocidades[eje]
+            if tiempo < desde - margen_evento:
+                continue
+            tiempo = max(tiempo, desde)
+            iguales = all(math.dist(v.posicion(tiempo),
+                                    contraria[(inicio - i) % len(cadena)].posicion(tiempo)) <= 1e-7
+                          for i, v in enumerate(cadena))
+            opuestos = all(sum(rectas[v.lado_derecho].normal[j] *
+                               rectas[contraria[(inicio - i - 1) % len(cadena)].lado_derecho]
+                               .normal[j] for j in range(2)) < -1 + 1e-10
+                           for i, v in enumerate(cadena))
+            if iguales and opuestos:
+                return tiempo
+        return None
+
     ahora = tiempo_inicial
     activos = [l for l in frentes]
     iteraciones = 0
@@ -204,6 +250,12 @@ def _esqueleto(
         if iteraciones > 20000:
             raise ErrorEsqueleto("El esqueleto no converge para este contorno")
         evento = None
+        candidatos = [m for f in activos for m in miembros(f)]
+        for indice, frente in enumerate(activos):
+            for otro in activos[indice + 1:]:
+                instante = encuentro_total(frente, otro, ahora)
+                if instante is not None and (evento is None or instante < evento[0]):
+                    evento = (instante, 2, (frente, otro))
         for frente in activos:
             cadena = miembros(frente)
             for primero in cadena:
@@ -234,7 +286,7 @@ def _esqueleto(
             for vertice in cadena:
                 if not entrante(vertice):
                     continue
-                for extremo_inicial in cadena:
+                for extremo_inicial in candidatos:
                     extremo_final = extremo_inicial.siguiente
                     if extremo_inicial is vertice or extremo_final is vertice:
                         continue
@@ -279,6 +331,13 @@ def _esqueleto(
         if tiempo_final is not None and t > tiempo_final + margen_evento:
             break
         ahora = t
+        if tipo == 2:
+            # El patio y el exterior coinciden por completo: ambos dejan sus
+            # trazas sobre la misma cumbrera cerrada y no queda un frente activo.
+            for frente in datos:
+                finalizar(frente, t)
+                activos.remove(frente)
+            continue
         if tipo == 0:
             primero, segundo = datos
             frente = primero.frente
@@ -339,11 +398,17 @@ def _esqueleto(
             nuevo_derecho.anterior, nuevo_derecho.siguiente = (extremo_inicial, vertice.siguiente)
             extremo_inicial.siguiente = nuevo_derecho
             vertice.siguiente.anterior = nuevo_derecho
+            otro_frente = extremo_inicial.frente
+            fusion = otro_frente is not frente
             activos.remove(frente)
+            if fusion:
+                activos.remove(otro_frente)
             for nuevo in (nuevo_izquierdo, nuevo_derecho):
                 nuevo.velocidad = _velocidad(
                     rectas[nuevo.lado_izquierdo], rectas[nuevo.lado_derecho]
                 )
+            inicios = (nuevo_izquierdo,) if fusion else (nuevo_izquierdo, nuevo_derecho)
+            for nuevo in inicios:
                 nuevo_frente = {"inicio": nuevo}
                 cadena = miembros(nuevo_frente)
                 for m in cadena:

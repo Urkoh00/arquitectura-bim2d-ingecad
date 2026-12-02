@@ -63,6 +63,26 @@ def _choose_path(ctx):
         return None
 
 
+def avisos_limitaciones(datos):
+    """Describe la capacidad efectiva del contrato sin modificar los elementos."""
+    avisos = []
+    if datos.get("virtual_partitions"):
+        avisos.append("Los límites virtuales son referencias y no son editables en IngeTrazo.")
+    declarados = [
+        elemento for elemento in datos.get("elements", [])
+        if elemento.get("psets", {}).get("ARQ_Mobiliario", {}).get("ClaseIFCDeclarada")
+        not in (None, "", "IfcBuildingElementProxy")
+    ]
+    if declarados:
+        clases = sorted({e["psets"]["ARQ_Mobiliario"]["ClaseIFCDeclarada"] for e in declarados})
+        efectivas = sorted({e["ifc_class"] for e in declarados})
+        avisos.append(
+            f"{len(declarados)} piezas de mobiliario declaran {', '.join(clases)}; "
+            f"en este contrato se transfieren como {', '.join(efectivas)}."
+        )
+    return avisos
+
+
 def exportar_bim(ctx, *args):
     from .exchange import write
     document = ctx.document
@@ -121,6 +141,8 @@ def exportar_bim(ctx, *args):
              f'volumen construido {vol:.3f} m³. Ábralo en IngeTrazo (extensión arquitectura_bim).')
     from .version_ingetrazo import detectar
     ctx.echo(aviso_ifc(detectar()))
+    for aviso in avisos_limitaciones(data):
+        ctx.echo("  Aviso: " + aviso)
     shown = {p['text'] for p in problems}
     for issue in data['issues']:
         if issue not in shown:

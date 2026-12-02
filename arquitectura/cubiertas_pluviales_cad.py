@@ -23,6 +23,8 @@ def punto_global(modelo, punto, elevacion):
 
 
 def dibujar(espacio, fuente, modelo, elevacion):
+    if not (modelo.get("representation") or {}).get("pluviales", True):
+        return []
     entidades = []
     for pieza in P.generar(modelo):
         a = punto_global(modelo, pieza["a"], elevacion)
@@ -31,9 +33,7 @@ def dibujar(espacio, fuente, modelo, elevacion):
         if pieza["role"] == "canalon":
             entidad = espacio.add_line(a, b, dxfattribs=atributos)
         else:
-            entidad = espacio.add_circle(
-                a, pieza["diameter_mm"] / 2000, dxfattribs=atributos
-            )
+            entidad = espacio.add_circle(a, pieza["diameter_mm"] / 2000, dxfattribs=atributos)
         registro = {
             "kind": RED,
             "schema": 1,
@@ -52,12 +52,8 @@ def dibujar(espacio, fuente, modelo, elevacion):
             a, b = colector["a"], colector["b"]
             largo = math.dist(a, b)
             punto = [
-                (a[0] + b[0]) / 2
-                - (b[1] - a[1]) / largo * 0.3
-                + modelo["origin_xy"][0],
-                (a[1] + b[1]) / 2
-                + (b[0] - a[0]) / largo * 0.3
-                + modelo["origin_xy"][1],
+                (a[0] + b[0]) / 2 - (b[1] - a[1]) / largo * 0.3 + modelo["origin_xy"][0],
+                (a[1] + b[1]) / 2 + (b[0] - a[0]) / largo * 0.3 + modelo["origin_xy"][1],
             ]
             entidad = espacio.add_text(
                 "C" + str(indice),
@@ -91,14 +87,17 @@ def dibujar(espacio, fuente, modelo, elevacion):
                 texto += f" | {fila['seccion']} DN {fila['diametro_mm']} | {fila['material']}"
             lineas.append(texto)
         if config["table_include_bim"]:
-            lineas.append(
-                f"i={config['intensity']:g} mm/h; preajuste {config['preset']}"
-            )
+            lineas.append(f"i={config['intensity']:g} mm/h; preajuste {config['preset']}")
             for indice, fila in enumerate(resumen["tributarias"], 1):
                 lineas.append(
                     f"C{indice} {fila['role']}: {fila['area']:.3f} m²; "
                     f"corregida {fila['area_corrected']:.3f} m²"
                 )
+        lineas.append(f"Pendiente de canalones: {config['slope_pct']:g}%")
+        bajantes = [p for p in P.generar(modelo) if p["role"] == "bajante"]
+        for numero, pieza in enumerate(bajantes, 1):
+            punto = punto_global(modelo, pieza["a"], elevacion)
+            lineas.append(f"B{numero}: X={punto[0]:.3f}; Y={punto[1]:.3f}; cota={punto[2]:+.3f} m")
         for indice, texto in enumerate(lineas):
             entidad = espacio.add_text(
                 texto,
@@ -139,9 +138,7 @@ def elementos(modelo, nivel):
         else:
             diametro = pieza["diameter_mm"]
             seccion = "circular"
-            caras, volumen = G.tubo(
-                a, b[2], diametro, pieza["wall"], papel == "cazoleta"
-            )
+            caras, volumen = G.tubo(a, b[2], diametro, pieza["wall"], papel == "cazoleta")
         largo = math.dist(a, b) if papel != "cazoleta" else 0.12
         registro = {
             "name": NOMBRES[papel],
@@ -193,9 +190,7 @@ def elementos(modelo, nivel):
             "Preajuste": config["preset"],
         }
         if papel == "cazoleta":
-            elemento["psets"]["ARQ_Pluviales"]["SuperficieFiltro"] = pieza[
-                "filter_area_m2"
-            ]
+            elemento["psets"]["ARQ_Pluviales"]["SuperficieFiltro"] = pieza["filter_area_m2"]
         resultado.append(elemento)
     return resultado
 
@@ -216,11 +211,32 @@ def escribir_csv(modelo, ruta):
         "superficie_corregida",
         "preajuste",
         "intensidad",
+        "x",
+        "y",
+        "cota_relativa",
+        "nivel_id",
+        "pendiente_pct",
+        "identificador",
     )
     from .escritura import abrir_atomico
+
     with abrir_atomico(ruta) as fichero:
         escritor = csv.DictWriter(fichero, fieldnames=columnas, delimiter=";")
         escritor.writeheader()
+        for numero, pieza in enumerate((p for p in P.generar(modelo) if p["role"] == "bajante"), 1):
+            punto = punto_global(modelo, pieza["a"], 0)
+            escritor.writerow(
+                {
+                    "registro": "posicion_bajante",
+                    "colector": f"B{numero}",
+                    "identificador": pieza["id"],
+                    "nivel_id": modelo["level_id"],
+                    "x": punto[0],
+                    "y": punto[1],
+                    "cota_relativa": punto[2],
+                    "pendiente_pct": modelo["drainage"]["slope_pct"],
+                }
+            )
         for fila in medicion["despiece"]:
             escritor.writerow({"registro": "pieza", **fila})
         for indice, fila in enumerate(medicion["tributarias"], 1):

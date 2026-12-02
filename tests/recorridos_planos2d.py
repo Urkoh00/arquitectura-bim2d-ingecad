@@ -13,10 +13,10 @@ from tests.escenarios_r27 import RESPUESTAS
 # Esto describe recorridos, no decide qué órdenes publica el perfil. El inventario
 # de aceptación contrasta cada herramienta publicada con estos casos y falla si
 # se añade una herramienta sin declarar cómo se ensaya.
-CONSULTAS = {"AYUDAARQ", "ELEMENTOS", "SELATRIB", "HIPERVINCULO", "URL", "LISTATEXTOS"}
+CONSULTAS = {"AYUDAARQ", "ELEMENTOS", "SELATRIB", "HIPERVINCULO", "URL", "LISTATEXTOS", "CUBCSV"}
 CONFIGURACION = {"NIVELES", "PARAMETROSARQ", "TIPOSMURO", "NIVELASIGNAR"}
 ESPECIALES = {
-    "CUBIERTAARQ", "CURVAMURO", "MOVERCARP", "MEMORIACARP", "UNIRMURO",
+    "CUBIERTAARQ", "CUBEDIT", "PLUVIALCUBIERTA", "CURVAMURO", "MOVERCARP", "MEMORIACARP", "UNIRMURO",
     "EDITARARQ", "PROPIEDADESARQ", "EDITAREJE", "EDITARCOTA", "BORRARREJILLA",
     "BORRATRAMO", "ESTIRAMURO",
     "PIVOTAMURO", "SUPERFICIES", "LEYENDAARQ",
@@ -65,11 +65,37 @@ def preparar(spec, nombre):
         sesion.contorno = sesion.document.doc.modelspace().add_lwpolyline(
             [(20, 20), (26, 20), (26, 26), (20, 26)], close=True
         )
+    if base in {"CUBEDIT", "PLUVIALCUBIERTA"}:
+        niveles = modulo("levels").load(sesion.document)
+        modelo = modulo("cubiertas").crear_fuente(
+            [(20, 20), (26, 20), (26, 26), (20, 26)],
+            nivel_id=niveles["active"], desfase=3,
+        )
+        cambio = modulo("cubiertas_cad").crear(modelo)
+        modulo("transactions").apply_architectural_change(sesion.ctx, cambio, kind="roof")
+        sesion.cubierta = cambio.entity
     return sesion
 
 
 def ejecutar(sesion, nombre, monkeypatch):
     base = nombre.lstrip("-")
+    if base in {"CUBEDIT", "PLUVIALCUBIERTA"}:
+        herramienta = sesion.herramienta(nombre)
+        if nombre == base:
+            ficha = modulo("cubiertas_ficha" if base == "CUBEDIT" else "cubiertas_pluviales_tools")
+
+            def formulario(ctx, datos):
+                if base == "CUBEDIT":
+                    nuevo = dict(datos, base_offset=4)
+                    resultado = modulo("cubiertas").resolver(nuevo)
+                else:
+                    _lista, resultado = ficha.campos(datos)
+                return SimpleNamespace(exec=lambda: 1), lambda: resultado
+
+            monkeypatch.setattr(ficha, "formulario", formulario)
+        herramienta.on_selection([sesion.cubierta])
+        responder(herramienta, {"pendiente_unica": "32"})
+        return
     if base == "CUBIERTAARQ":
         herramienta = sesion.herramienta(nombre)
         if nombre == base:

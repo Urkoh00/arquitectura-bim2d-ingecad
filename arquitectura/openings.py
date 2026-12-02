@@ -34,6 +34,7 @@ from __future__ import annotations
 import math
 
 from .he_huecos import CLAVES as CLAVES_HE
+from .geom.soldadura import TOLERANCIA
 
 TYPES = ("door", "window", "gap")
 NAMES = {"door": "Puerta", "window": "Ventana", "gap": "Hueco"}
@@ -279,6 +280,17 @@ def frame_band(spec, rec):
     if depth > t + 1e-9:
         raise ValueError("El cerco no cabe en el espesor disponible")
     face = rec.get("face", "centrada")
+    if _puerta_con_tapajuntas(rec):
+        # Con molduras, una partición fina lleva el cerco de cara a cara.
+        # En un muro grueso el centrado automático se sustituye por el enrase interior.
+        if t <= 0.20 + TOLERANCIA:
+            if face == "distancia":
+                retranqueo = float(rec.get("setback", 0))
+                if not math.isfinite(retranqueo) or not 0 <= retranqueo <= TOLERANCIA:
+                    raise ValueError("El cerco con tapajuntas debe estar enrasado, sin retranqueo")
+            return spec.lo, spec.hi
+        if face == "centrada":
+            face = "interior"
     if face == "distancia":
         setback = float(rec.get("setback", 0.0))
         ref = rec.get("setback_from", "exterior")
@@ -438,7 +450,7 @@ def plan_symbol(spec, rec):
     f0, f1 = frame_band(spec, rec)
     fw = float(rec.get("frame_width") or 0.0)
     sg = rec["side"]
-    lt = float(rec.get("leaf_thickness") or LEAF_THICKNESS)
+    lt = min(float(rec.get("leaf_thickness") or LEAF_THICKNESS), f1 - f0)
     if rec["type"] == "door":
         h = f1 if sg > 0 else f0            # the face of the frame it opens to
         if fw > 0:
@@ -494,12 +506,17 @@ def plan_symbol(spec, rec):
                     continue
                 vistas.add(firma)
                 medio = (p + q) / 2
-                # Cada vástago termina en la cara alejada del eje de la hoja.
-                # Elegir siempre el mismo extremo dibujaba dos L paralelas.
-                extremo = p if medio < h - sg * lt / 2 else q
-                out.append(('poly', [at(direction * (a - sh), sg * (h - medio)),
-                                     at(direction * (b - sh), sg * (h - medio)),
-                                     at(direction * (b - sh), sg * (h - extremo))], False))
+                # El vástago alcanza la cara próxima a la hoja, no la alejada.
+                # Su extremo longitudinal sigue el cierre al invertir la mano.
+                extremo = q if medio < h - sg * lt / 2 else p
+                inicio, cierre = (a, b) if direction > 0 else (b, a)
+                out.append((
+                    'poly',
+                    [at(direction * (inicio - sh), sg * (h - medio)),
+                     at(direction * (cierre - sh), sg * (h - medio)),
+                     at(direction * (cierre - sh), sg * (h - extremo))],
+                    False,
+                ))
         return out
     # window: frame jambs, the leaves (profiles with their glass), the mark
     # where two leaves meet, the sill on the exterior face closing the hole
@@ -705,6 +722,37 @@ def alturas_manillas(registro, base=0.0):
     return alturas
 
 
+def _puerta_con_tapajuntas(registro):
+    return (
+        registro.get("type") == "door"
+        and not registro.get("cabinet")
+        and not registro.get("_cabinet_front")
+        and float(registro.get("tapajuntas_ancho", 0)) > 0
+        and float(registro.get("tapajuntas_espesor", 0.018)) > 0
+        and registro.get("tapajuntas_caras", "ambas") != "ninguna"
+    )
+
+
+def caras_tapajuntas(spec, registro):
+    """Caras construibles; una moldura no puede quedar separada del cerco."""
+    pedido = registro.get("tapajuntas_caras", "ambas")
+    if not _puerta_con_tapajuntas(registro):
+        return ("interior", "exterior") if pedido == "ambas" else (pedido,)
+    if spec.hi - spec.lo <= 0.20 + TOLERANCIA:
+        return ("interior", "exterior")
+    inferior, superior = frame_band(spec, registro)
+    cara = registro.get("face", "centrada")
+    if cara == "distancia":
+        cara = registro.get("setback_from", "exterior")
+    if cara == "centrada":
+        cara = "interior"
+    hacia_arriba = (registro["side"] > 0) == (cara == "interior")
+    distancia = abs(superior - spec.hi) if hacia_arriba else abs(inferior - spec.lo)
+    if distancia > TOLERANCIA:
+        raise ValueError("El tapajuntas requiere un cerco enrasado; revise cara y retranqueo")
+    return (cara,)
+
+
 def _con_tapajuntas(piezas, registro, base, spec):
     """Montantes y cabeceros separados, sobre las caras reales del muro."""
     ancho = float(registro.get('tapajuntas_ancho', 0))
@@ -717,8 +765,9 @@ def _con_tapajuntas(piezas, registro, base, spec):
     z0 = base + float(registro['sill'])
     z1 = z0 + float(registro['height'])
     lado = registro['side']
+    efectivas = caras_tapajuntas(spec, registro)
     for signo, nombre in ((lado, 'interior'), (-lado, 'exterior')):
-        if caras not in ('ambas', nombre):
+        if nombre not in efectivas:
             continue
         cara = spec.hi if signo > 0 else spec.lo
         # La holgura del resto de piezas evita caras compartidas y sólidos abiertos.

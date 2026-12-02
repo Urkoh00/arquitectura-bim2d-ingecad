@@ -101,15 +101,14 @@ def test_vuelo_amplia_la_cubierta_sin_cambiar_el_soporte():
     assert modelo == antes
 
 
-def test_arranques_distintos_tienen_referencia_manual_y_rechazo_automatico():
-    modelo = cargar(6)["model"]
-    assert comprobador.validar(modelo)["volumen_bajo_cota_cero_local"] == pytest.approx(56.0)
-    modelo["mode"] = "automatic"
-    refrescar(modelo)
-    antes = deepcopy(modelo)
-    with pytest.raises(ValueError, match="arranques a distinta cota"):
-        comprobador.validar(modelo)
-    assert modelo == antes
+def test_arranques_distintos_conservan_la_referencia_geometrica_en_ambos_modos():
+    for modo in ('manual', 'automatic'):
+        modelo = cargar(6)["model"]
+        modelo["mode"] = modo
+        refrescar(modelo)
+        antes = deepcopy(modelo)
+        assert comprobador.validar(modelo)["volumen_bajo_cota_cero_local"] == pytest.approx(56)
+        assert modelo == antes
 
 
 def test_pinones_no_generan_faldon_y_definen_dos_triangulos_de_cierre():

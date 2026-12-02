@@ -127,6 +127,9 @@ def definir(muro, registro):
     if registro.get('tapajuntas_ancho', 0):
         for clave in ('tapajuntas_ancho', 'tapajuntas_espesor', 'tapajuntas_caras'):
             definicion[clave] = registro[clave]
+        plano, trasladado = openings.proxy(muro, registro)
+        caras = openings.caras_tapajuntas(plano, trasladado)
+        definicion["tapajuntas_caras"] = "ambas" if len(caras) == 2 else caras[0]
     if registro["leaves"] == 2:
         definicion["main_leaf"] = registro["main_leaf"]
     if registro["type"] != "gap" and registro["operation"] != "FIXED":

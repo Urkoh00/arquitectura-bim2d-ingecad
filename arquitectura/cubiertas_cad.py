@@ -11,8 +11,9 @@ from .architectural import _xdata, metadata, reenlazar
 from .geom.soldadura import TOLERANCIA
 from .cubiertas_estructura_cad import DERIVADOS as DERIVADOS_ESTRUCTURA
 from .cubiertas_pluviales_cad import RED, CUADRO, ETIQUETA
+from .cubiertas_representacion_cad import DERIVADOS as DERIVADOS_REPRESENTACION
 
-DERIVADOS = (*DERIVADOS_ESTRUCTURA, RED, CUADRO, ETIQUETA)
+DERIVADOS = (*DERIVADOS_ESTRUCTURA, RED, CUADRO, ETIQUETA, *DERIVADOS_REPRESENTACION)
 
 PREFIJO_GRUPO = "CUBIERTA_ARQ_"
 
@@ -220,6 +221,7 @@ class ActualizarCubiertas(Command):
         self.ids_copias = {}
         self.capa_creada = False
         self.propiedades = {}
+        self.capas_representacion = None
 
     def referencias_destruidas(self):
         return any(not entidad.is_alive for entidad, *_resto in self.cambios or ())
@@ -340,6 +342,23 @@ class ActualizarCubiertas(Command):
         if not self.cambios and not self.anteriores:
             return
         try:
+            if primero:
+                from core.layers import NewLayerCommand
+                from .cubiertas_representacion_cad import capas_activas
+
+                necesarias = {}
+                for _entidad, _antes, modelo, _puntos, _marco in self.cambios:
+                    if modelo["kind"] == "roof":
+                        necesarias.update(capas_activas(modelo))
+                # Solo se poseen las capas ausentes: una capa del usuario conserva
+                # sus atributos y no se retira al deshacer esta regeneración.
+                self.capas_representacion = [
+                    NewLayerCommand(nombre, color=color)
+                    for nombre, color in necesarias.items()
+                    if nombre not in documento.doc.layers
+                ]
+            for orden in self.capas_representacion or ():
+                orden.do(documento)
             if C.CAPA not in documento.doc.layers:
                 documento.doc.layers.add(C.CAPA, color=2)
                 self.capa_creada = True
@@ -496,6 +515,9 @@ class ActualizarCubiertas(Command):
         for nombre, (grupo, miembros) in self.grupos.items():
             documento.doc.rootdict["ACAD_GROUP"][nombre] = grupo
             grupo.set_data([e for e in miembros if e.is_alive and e.dxf.owner is not None])
+        for orden in reversed(self.capas_representacion or ()):
+            if not any(e.dxf.layer == orden.layer_name for e in espacio):
+                orden.undo(documento)
         if (
             self.capa_creada
             and C.CAPA in documento.doc.layers

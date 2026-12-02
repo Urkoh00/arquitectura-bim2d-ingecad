@@ -22,6 +22,7 @@ OBJETIVOS = (
     "contadores",
     "electrodomestico",
 )
+RETIRADOS_R53 = {"coche", "coche_compacto", "moto", "bicicleta"}
 BASE = json.loads((Path(__file__).parent / "fixtures/r51_base_14851.json").read_text())
 
 
@@ -35,6 +36,12 @@ def firma(valor):
 # Los tipos añadidos tienen sus propias pruebas; se mantiene sellada la base R51.
 @pytest.mark.parametrize("tipo", tuple(t for t in BASE if t != "inodoro_accesible"))
 def test_catalogo_identico_y_solo_cambian_las_siete_geometrias(tipo):
+    # La instantánea R51 permanece sellada; R53 retira expresamente estos tipos.
+    # Se comprueba su rechazo en lugar de exigir su resurrección o saltar el caso.
+    if tipo in RETIRADOS_R53:
+        with pytest.raises(ValueError, match="Tipo de mobiliario desconocido"):
+            CATALOGO.definicion(tipo)
+        return
     datos = CATALOGO.definicion(tipo)
     assert datos == BASE[tipo]["datos"]
     geometria = CATALOGO.geometria(datos)

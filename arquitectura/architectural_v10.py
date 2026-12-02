@@ -57,7 +57,11 @@ def create_wall(a, b, thickness=0.15, height=3.0, base=0.0, reference='eje', bul
     rec={'kind':'wall','schema':2,'id':uuid.uuid4().hex,'a':list(map(float,a[:2])),
          'b':list(map(float,b[:2])),'thickness':float(thickness),
          'height':height,'base':base,'reference':reference,
-         'ifc_class':'IfcWall',**{k:v for k,v in bim.items() if k in ('name','type_name','material','level','layers','wall_role','wall_category','height_constraint','top_level_id','top_offset','base_offset','level_id','defense_type','void_ratio','orden_capas','cara_exterior','roof_id')}}
+         'ifc_class':'IfcWall', **{k: v for k, v in bim.items() if k in (
+             'name', 'type_name', 'material', 'level', 'layers', 'wall_role', 'wall_category',
+             'height_constraint', 'top_level_id', 'top_offset', 'base_offset', 'level_id',
+             'defense_type', 'void_ratio', 'orden_capas', 'cara_exterior', 'roof_id',
+             'top_reference', 'top_slab_id')}}
     from .capas_envolvente import validar_orden_y_cara
     validar_orden_y_cara(rec)
     from .wall_categories import category
@@ -218,9 +222,12 @@ class EditArchitecturalCommand:
         self.entity.dxf.invisible=self.old_invisible
 
 
-def edit_wall(entity,*,thickness=None,height=None,base=None,reference=None,
-              name=None,type_name=None,material=None,level=None,layers=None,wall_category=None,height_constraint=None,top_level_id=None,top_offset=None,base_offset=None,level_id=None,
-              defense_type=None,void_ratio=None,orden_capas=None,cara_exterior=None,roof_id=None):
+def edit_wall(entity, *, thickness=None, height=None, base=None, reference=None,
+              name=None, type_name=None, material=None, level=None, layers=None,
+              wall_category=None, height_constraint=None, top_level_id=None, top_offset=None,
+              base_offset=None, level_id=None, defense_type=None, void_ratio=None,
+              orden_capas=None, cara_exterior=None, roof_id=None,
+              top_reference=None, top_slab_id=None):
     d=metadata(entity)
     if not d or d.get('kind')!='wall':raise ValueError('Entidad no es un muro ARQ')
     d=copy.deepcopy(d)
@@ -230,10 +237,17 @@ def edit_wall(entity,*,thickness=None,height=None,base=None,reference=None,
     if orden_capas is not None:
         d['orden_capas'] = orden_capas
     validar_orden_y_cara(d)
-    for key,value in (('height_constraint',height_constraint),('top_level_id',top_level_id),('top_offset',top_offset),('base_offset',base_offset),('level_id',level_id),('roof_id',roof_id)):
-        if value is not None:d[key]=value
-    if height_constraint=='fixed':
-        for key in ('top_level_id','top_offset','base_offset','roof_id'):d.pop(key,None)
+    for key, value in (
+        ('height_constraint', height_constraint), ('top_level_id', top_level_id),
+        ('top_offset', top_offset), ('base_offset', base_offset), ('level_id', level_id),
+        ('roof_id', roof_id), ('top_reference', top_reference), ('top_slab_id', top_slab_id),
+    ):
+        if value is not None:
+            d[key] = value
+    if height_constraint == 'fixed':
+        for key in ('top_level_id', 'top_offset', 'base_offset', 'roof_id',
+                    'top_reference', 'top_slab_id'):
+            d.pop(key, None)
     if wall_category is not None:
         from .wall_categories import category
         d['wall_category']=category({'wall_category':wall_category})

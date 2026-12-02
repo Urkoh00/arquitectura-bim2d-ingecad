@@ -12,7 +12,7 @@ from .geom.esqueleto_cubierta import ErrorEsqueleto, esqueleto, panos_de_segment
 from .geom.soldadura import TOLERANCIA
 
 ESQUEMA = "arq.cubierta/v1"
-ALGORITMO = {"name": "Tejados y tejas / Pesi: frente ponderado adaptado", "version": "1.3+arq.1"}
+ALGORITMO = {"name": "Tejados y tejas / Pesi: frente ponderado adaptado", "version": "1.3+arq.3"}
 CAPA = "ARQ-CUBIERTAS"
 
 
@@ -283,8 +283,8 @@ def plano_lado(modelo, anillo, indice):
     }
 
 
-def _frente(modelo, exterior):
-    lados = lados_ordenados(modelo, modelo["outer"])
+def _frente(modelo, exterior, anillo=None):
+    lados = lados_ordenados(modelo, anillo or modelo["outer"])
     grupos = [
         {"punto": punto, "ids": [lado["id"]], "lado": lado} for punto, lado in zip(exterior, lados)
     ]
@@ -350,20 +350,32 @@ def resolver(modelo, *, panos_manuales=None):
         if not aleros or any(lado["role"] == "manual" for lado in modelo["edges"]):
             raise ValueError("El automático requiere aleros y, opcionalmente, piñones")
         arranque = aleros[0]["start_offset"]
-        if any(abs(lado["start_offset"] - arranque) > TOLERANCIA for lado in aleros):
-            raise ValueError(
-                "El automático no admite arranques a distinta cota; use paños manuales"
-            )
-        if patios:
-            raise ValueError("El esqueleto reutilizado no resuelve patios: use paños manuales")
-        grupos = _frente(modelo, exterior)
+        desniveles = any(abs(lado["start_offset"] - arranque) > TOLERANCIA for lado in aleros)
+        if desniveles:
+            if patios or any(D.cruz(a, b, exterior[(i + 2) % len(exterior)]) < -TOLERANCIA**2
+                             for i, (a, b) in enumerate(D.segmentos(exterior))):
+                raise ValueError('Arranques distintos: se requiere contorno convexo sin patios')
+        grupos = []
+        poligonos = []
+        for anillo, puntos in zip([modelo["outer"], *modelo["holes"]], [exterior, *patios]):
+            locales = _frente(modelo, puntos, anillo)
+            for grupo in locales:
+                grupo["anillo"] = anillo
+            grupos.extend(locales)
+            poligonos.append(([g["punto"] for g in locales], [g["ids"][0] for g in locales]))
         etiquetas = [g["ids"][0] for g in grupos]
         velocidades = {
             g["ids"][0]: 1 / g["lado"]["slope"] if g["lado"]["role"] == "eave" else 0.0
             for g in grupos
         }
         try:
-            trazas, _frentes = esqueleto([([g["punto"] for g in grupos], etiquetas)], velocidades)
+            if desniveles:
+                inicio = min(lado['start_offset'] for lado in aleros)
+                arranques = {g['ids'][0]: g['lado']['start_offset'] for g in grupos}
+                trazas, _frentes = esqueleto(poligonos, velocidades, tiempo_inicial=inicio,
+                                             arranques=arranques)
+            else:
+                trazas, _frentes = esqueleto(poligonos, velocidades)
             encontrados = panos_de_segmentos(trazas, etiquetas, tol=TOLERANCIA)
         except ErrorEsqueleto as error:
             raise ValueError("Cubierta automática no resuelta: " + str(error)) from error
@@ -378,9 +390,15 @@ def resolver(modelo, *, panos_manuales=None):
             contorno = D.limpiar([p[:2] for p in anillos[0]])
             if D.area(contorno) < 0:
                 contorno.reverse()
+            if desniveles:
+                # El frente inicial puede prolongar las rectas de un alero alto.
+                # Se recorta el paño al dominio real, sin ampliar la cubierta.
+                contorno = D.interseccion(contorno, exterior)
+                if len(contorno) < 3:
+                    raise ValueError('El arranque deja un alero sin superficie dentro del dominio')
             indice = next(
                 i
-                for i, l in enumerate(lados_ordenados(modelo, modelo["outer"]))
+                for i, l in enumerate(lados_ordenados(modelo, grupo["anillo"]))
                 if l["id"] == grupo["ids"][0]
             )
             facetas.append(
@@ -389,9 +407,20 @@ def resolver(modelo, *, panos_manuales=None):
                     "source_edge_ids": grupo["ids"],
                     "outer": contorno,
                     "holes": [],
-                    "plane": plano_lado(modelo, modelo["outer"], indice),
+                    "plane": plano_lado(modelo, grupo["anillo"], indice),
                 }
             )
+        if desniveles:
+            for i, grupo in enumerate(grupos):
+                if grupo['lado']['role'] != 'eave':
+                    continue
+                puntos = [grupo['punto'], grupos[(i + 1) % len(grupos)]['punto']]
+                for punto in puntos:
+                    visibles = [f for f in facetas if D.contiene(punto, f['outer'])]
+                    if not visibles or any(abs(cota(f['plane'], punto)
+                                               - grupo['lado']['start_offset']) > TOLERANCIA
+                                           for f in visibles):
+                        raise ValueError('Arranques incompatibles en un vértice entre aleros')
         algoritmo = dict(ALGORITMO)
     modelo["solution"] = {
         "algorithm": algoritmo,
@@ -701,10 +730,10 @@ def _rol_borde(modelo, source_edge_ids):
         roles.append(lado["role"])
         if lado.get("medianera"):
             medianera = True
-    if "gable" in roles:
-        return "piñon"
     if medianera:
         return "medianera"
+    if "gable" in roles:
+        return "piñon"
     return "alero"
 
 

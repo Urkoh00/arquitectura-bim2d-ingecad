@@ -284,6 +284,8 @@ class PluvialCubiertaTool(Tool):
             return
         self.nuevo = deepcopy(self.modelo)
         self.nuevo["drainage"] = configurar(self.modelo, valores)
+        if "representation" in self.nuevo:
+            self.nuevo["representation"]["pluviales"] = self.nuevo["drainage"]["enabled"]
         if valores["action"] == "cuadro":
             self.pendiente_cuadro = True
             self.prompt("PLUVIALCUBIERTA: punto de inserción del cuadro:")

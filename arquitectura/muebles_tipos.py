@@ -356,36 +356,6 @@ NUEVOS = (
     ),
     ("consola", "Consola", "Salón-comedor", 1.1, 0.35, 0.8, "IfcFurniture", False),
     (
-        "coche_compacto",
-        "Coche compacto",
-        "Garaje/otros",
-        1.65,
-        3.8,
-        0,
-        "IfcBuildingElementProxy",
-        False,
-    ),
-    (
-        "moto",
-        "Motocicleta",
-        "Garaje/otros",
-        0.8,
-        2.1,
-        0,
-        "IfcBuildingElementProxy",
-        False,
-    ),
-    (
-        "bicicleta",
-        "Bicicleta",
-        "Garaje/otros",
-        0.65,
-        1.8,
-        0,
-        "IfcBuildingElementProxy",
-        False,
-    ),
-    (
         "plaza_aparcamiento",
         "Plaza de aparcamiento",
         "Garaje/otros",
@@ -547,7 +517,7 @@ NUEVOS = (
     ),
 )
 
-SOLO_2D = frozenset(fila[0] for fila in NUEVOS if fila[5] == 0) | {"coche"}
+SOLO_2D = frozenset(fila[0] for fila in NUEVOS if fila[5] == 0)
 EN_L = frozenset(("encimera_l", "sofa_l"))
 ANCLAJES = {
     "superior_izquierda": (0, 1),

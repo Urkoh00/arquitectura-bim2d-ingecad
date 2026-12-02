@@ -44,12 +44,16 @@ _SECCIONES_BASE = (
             "Sus carpinterías conservan su ancho real y su posición relativa",
             "En un muro curvo las puertas y ventanas son planas, sobre la cuerda entre sus "
             "jambas radiales; su ancho es el de la carpintería (la cuerda)")),
-        (("CUBIERTAARQ", "-CUBIERTAARQ"), "Cubierta por contorno cerrado", (
+        (("CUBIERTAARQ", "-CUBIERTAARQ", "CUBEDIT", "-CUBEDIT"), "Cubierta por contorno cerrado", (
             "Designe una polilínea cerrada o una cubierta para editar",
             "Aleros con pendiente y vuelo; piñones sin paño; paños manuales editables",
             "La variante con guion pregunta los mismos datos sin abrir cuadros",
             "Muro: restricción Hasta cubierta, hasta su superficie inferior",
             "El automático admite las referencias convexas y L; rechaza patios y arranques desfasados")),
+        (("CUBCSV", "-CUBCSV"), "Cuadro de superficies de cubierta a CSV", (
+            "Designe una cubierta y escriba la ruta terminada en .csv",
+            "Faldones, pendientes y áreas reales y proyectadas proceden de la solución",
+            "La consulta no cambia la cubierta ni añade una marca de Deshacer")),
         (("ESTRUCTURAVERIFICAR", "-ESTRUCTURAVERIFICAR"), "Flexión y flecha de la subestructura", (
             "Verificar / Configurar / Proponer perfiles / Aplicar propuesta / CSV",
             "Esquema par-hilera: pares y limas; cumbrera solo con hastiales o pilares",
@@ -253,7 +257,7 @@ _SECCIONES_BASE = (
             "Mesa de comedor: ancho/fondo incluyen sillas; armario exento; empotrados con ARMARIOBIM",
             "Recinto: amuebla según su uso sin invadir límites, barridos conservadores ni otros muebles; un Deshacer. Objetos 3D para alzados y secciones; ayudas solo 2D")),
     )),
-    ("Herramientas antiguas (sin datos BIM; no se exportan)", (
+    ("Legado (sin datos BIM; no se exportan)", (
         (("PUERTA", "VENTANA"), "Puerta o ventana como bloque", ()),
         (("ARMARIO",), "Armario (pendiente)", ()),
         (("SUPERFICIE",), "Área en m² con etiqueta", ()),

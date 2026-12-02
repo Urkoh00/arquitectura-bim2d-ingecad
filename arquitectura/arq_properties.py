@@ -20,6 +20,12 @@ def resolve_arch_entity(doc, picked):
     data=metadata(picked) or {}
     if data.get('kind') in ('wall','column','opening','space','slab','roof','arq_view'):
         return picked, ''
+    if str(data.get("kind", "")).startswith("roof_") and data.get("roof_id"):
+        for entidad in doc.doc.modelspace():
+            registro = metadata(entidad) or {}
+            if registro.get("kind") == "roof" and registro.get("id") == data["roof_id"]:
+                return entidad, ""
+        return None, "No se encuentra la cubierta propietaria de esta representación."
     if data.get('kind') in ('opening_symbol','opening_mark','column_detail','space_label','roof_edge','arq_view_detail'):
         key,want={'opening_symbol':('opening_id','opening'),'opening_mark':('opening_id','opening'),'column_detail':('column_id','column'),
                   'space_label':('space_id','space'),'roof_edge':('roof_id','roof'),
@@ -104,7 +110,7 @@ def cambio_propiedades(ctx, entity, values):
         keys = ('thickness', 'height', 'base', 'reference', 'name', 'type_name',
                 'material', 'level', 'layers', 'wall_category', 'height_constraint',
                 'top_level_id', 'top_offset', 'base_offset', 'level_id',
-                'defense_type', 'void_ratio', 'orden_capas', 'cara_exterior', 'roof_id')
+                'defense_type', 'void_ratio', 'orden_capas', 'cara_exterior', 'roof_id', 'top_reference', 'top_slab_id')
         return edit_wall(entity, **{key: values[key] for key in keys if key in values})
     if kind == 'roof':
         from .cubiertas_cad import editar
