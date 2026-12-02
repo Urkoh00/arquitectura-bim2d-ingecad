@@ -2,6 +2,26 @@
 
 Fecha: 5-11-2026. Base: v1.5.1. Distribución de ensayo: no sustituye la versión de trabajo.
 
+## 1.48.61-dev — 2026-12-02
+
+**Correcciones de auditoría (001–009) y edición de propiedades a varios elementos (B2). Todo por Claude, con prueba que falla primero.**
+
+Nueve incidencias verificadas y reparadas, de nuestro propio código:
+
+- **006** `wall_network`: el espejo (`hinge`) de una carpintería en muro curvo se decide contra la **tangente local** `host.tangent(s)`, no contra la cuerda `host.u`, que cerca de los extremos de un barrido >180° la volteaba sin motivo. Ayudante `_hueco_espejado`.
+- **007** `geom/curves`: `_wrap` por reducción modular segura (`atan2`), que rechaza ángulos no finitos en vez de colgarse; `_line_circle`/`_circle_circle` devuelven **un único punto** en tangencia, no dos idénticos.
+- **005** `sync`: el `level_offset` recalculado del mobiliario se marca como cambio **solo cuando difiere** (antes se recalculaba pero no se marcaba y se perdía). Ayudante `_mueble_level_offset`.
+- **004** `catalogo_constructivo`: el analizador STEP usa `ValueError` (capturado), no `assert` ni `AttributeError`, ante `(` ausente o referencia `#` malformada → aísla la entidad ilegible en vez de abortar toda la importación.
+- **003** `TRAMA`: patrones reales (nombres ACAD válidos o `user_def` por ángulo), no nombres inexistentes (`U10_45_135`/`HORIZONTAL`/`VERTICAL`/`DIAGONAL`).
+- **008** `vendor/walldetect`: con `$INSUNITS=0` se veta la unidad por el tamaño del dibujo (no asume mm a ciegas y no escala ×1000 un plano en metros).
+- **002** `ingetrazo_ext/_arq_edit`: aplicar/guardar un tipo de muro conserva `wall_category` y propaga `orden_capas` (no reclasifica a 'fachada' una partición/medianera). Ayudantes `aplicar_tipo`/`entrada_muro`.
+- **001** `ingetrazo_ext/_arq_edit`: exportar cambios valida el modelo editable con un error claro **antes** de pedir la ruta, en vez de un `KeyError` técnico. Ayudante `estado_editable`.
+- **009** `roundtrip_model`: `preview_contract` regenera el cuerpo (`-cuerpo`) del armario en modo **'tabique'**, no solo 'adosado'. Copia de `arq_shared` byte-idéntica y `MANIFEST.json` al día.
+
+Además, **B2** (edición ágil): `arq_properties.cambio_propiedades_multiple` aplica los mismos valores a **varios elementos** seleccionados en un solo Deshacer, informando de los incompatibles sin frenar al resto.
+
+Batería: **3660 correctas, 7 omitidas**; 60 fallos preexistentes del anfitrión, 0 nuevos.
+
 ## 1.48.60-dev — 2026-12-02
 
 **Integración de R53 (parciales 01 y 02) — Codex, auditado e integrado por Claude.**

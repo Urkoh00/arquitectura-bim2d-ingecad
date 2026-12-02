@@ -1,12 +1,12 @@
-# Manual de Arquitectura para IngeCAD — versión 1.48.60-dev
+# Manual de Arquitectura para IngeCAD — versión 1.48.61-dev
 
-Versión 1.48.60-dev · 02-12-2026
+Versión 1.48.61-dev · 02-12-2026
 
 > Copia del manual publicado como documento en claude.ai; se regenera con cada versión.
 
 ## Qué es
 
-Arquitectura es un plugin de IngeCAD para dibujar plantas en 2D en las que cada muro, pilar, puerta, ventana y recinto es desde el principio un objeto BIM, que se lleva a IngeTrazo y se exporta a IFC sin redibujar nada. Este manual corresponde a la versión **1.48.60-dev** y se actualiza con cada versión.
+Arquitectura es un plugin de IngeCAD para dibujar plantas en 2D en las que cada muro, pilar, puerta, ventana y recinto es desde el principio un objeto BIM, que se lleva a IngeTrazo y se exporta a IFC sin redibujar nada. Este manual corresponde a la versión **1.48.61-dev** y se actualiza con cada versión.
 
 ## Perfiles de trabajo
 
@@ -39,7 +39,7 @@ El plugin se instala copiando una carpeta en IngeCAD, y la extensión copiando t
 
 **En IngeCAD**
 
-1. Descomprima el ZIP de la versión, por ejemplo `Arquitectura_IngeCAD_v1.48.60-dev.zip`.
+1. Descomprima el ZIP de la versión, por ejemplo `Arquitectura_IngeCAD_v1.48.61-dev.zip`.
 2. Copie la carpeta `arquitectura` en la carpeta de plugins de IngeCAD.
 3. Reinicie IngeCAD. Aparece el menú *Arquitectura* y su barra de herramientas.
 4. Escriba `ARQDIAG` en la línea de órdenes para comprobar que la versión cargada es la que acaba de copiar.
@@ -725,7 +725,7 @@ Consulte [el manual R50](r50/MANUAL_R50.md).
 
 ## Limitaciones conocidas
 
-Estas son las limitaciones conocidas de la versión 1.48.60-dev; cada versión actualiza esta lista.
+Estas son las limitaciones conocidas de la versión 1.48.61-dev; cada versión actualiza esta lista.
 
 - **Plataforma:** las pruebas automáticas se ejecutan en Linux con la última versión oficial de IngeCAD y de IngeTrazo, pero sin pantalla. Solo se prueba con la última versión de cada programa, porque ambos publican casi cada semana.
 - **Muros curvos:** cada muro llega como mucho a 350° (un muro redondo son dos o más). La elección automática de cara de MURO y ESTIRAMURO hasta una cara curva solo conocen muros rectos: con un muro curvo, elija la cara a mano. DIVIDEMURO divide el arco entre los dos puntos designados; para dividir un arco entero, designe sus dos extremos.
@@ -739,6 +739,7 @@ Estas son las limitaciones conocidas de la versión 1.48.60-dev; cada versión a
 
 | Fecha | Versión | Novedades |
 | --- | --- | --- |
+| 1.48.61-dev | 02-12-2026 | **Correcciones de auditoría (Claude) y propiedades a varios elementos.** Se reparan nueve incidencias verificadas: el espejo de una carpintería en **muro curvo** se decide por la tangente local (no por la cuerda); `_wrap` seguro ante valores no finitos y tangencias que devuelven un único punto; el `level_offset` del mobiliario se marca como cambio solo cuando difiere; el analizador **STEP** aísla la entidad malformada en vez de abortar la importación; los patrones de **`TRAMA`** son reales (ACAD o por ángulo), no nombres inexistentes; el reconocimiento de muros no asume milímetros a ciegas con `$INSUNITS=0`; aplicar/guardar un **tipo de muro** conserva su categoría y orden de capas; **exportar cambios** a IngeCAD valida antes con un aviso claro; y la previsualización regenera el **cuerpo del armario en tabique**. Además, `PROPIEDADESARQ` gana la **edición de varios elementos** a la vez, en un solo Deshacer (B2). Todo con prueba que falla primero. |
 | 1.48.60-dev | 02-12-2026 | **Integración de R53 (parciales 01 y 02, Codex).** *Alturas vinculadas:* muros y pilares toman su altura de la cota nominal de la planta o de la **cara inferior de un forjado real** (elegido por identidad); al cambiar el espesor del forjado, bajan con él. *Figura acotada de niveles y forjados* con vista previa de espesor y edición conjunta en un solo Deshacer. *Cubierta real:* pendiente con unidad y porcentaje, cotas, rótulos (nombre + pendiente), medianeras sin faldón, edición `CUBEDIT` y exportación del cuadro; **pluviales** (canalones y bajantes) en Planos 2D. *Carpintería:* manillas vinculadas y cerco/tapajuntas ajustados a las caras construidas. *Patios y arranques de cubierta automáticos* en los casos geométricos comprobados (los casos con desniveles o incompatibles se rechazan con motivo, no se inventan). *Biblioteca:* se retiran los vehículos mal definidos y se conserva el aparcabicicletas. Todo con pruebas; identidad `Urkoh00`. |
 | 1.48.59-dev | 02-12-2026 | **Documentación al dibujo (B4) y ARQVALIDAR que localiza y selecciona (Claude).** *Cuadro de superficies por planta:* `SUPERFICIES` gana la opción **P (Por planta)** — agrupa los recintos por su nivel, ordenados por cota, con subtotal por planta y una fila **TOTAL EDIFICIO**; es el mismo cuadro presentado por plantas (no recalcula). *Leyenda de capas y materiales:* nueva orden **`LEYENDAARQ`** (abreviatura `LY`) que dibuja en la planta las capas `ARQ-` con contenido (con su descripción y su muestra de color real) y los materiales constructivos en uso con su clase; en la capa `ARQ-LEYENDA`, se actualiza en su sitio y se deshace en un paso. *ARQVALIDAR localiza:* numera las incidencias que señalan un elemento y, con **`ARQVALIDAR N`**, va a la incidencia N y la **selecciona y encuadra** en el dibujo (reutiliza la selección oficial de IngeCAD); sigue siendo de solo lectura. Pruebas nuevas que fallan sin cada cambio; sin `round()` de identidad. |
 | 1.48.58-dev | 02-12-2026 | **Abreviaturas de orden editables, al estilo del PGP de IngeCAD (Claude).** Se amplía el juego de abreviaturas por defecto de 11 a **27**, para las órdenes más usadas (p. ej. `MU`→`MURO`, `PI`→`PILAR`, `CA`→`CARPINTERIA`, `RC`→`RECINTO`, `UA`→`UNIONESARQ`, `CM`→`CURVAMURO`, `EM`→`ESTIRAMURO`, `CT`→`COTAMUROS`, `CU`→`CUBIERTAARQ`, `EB`→`EXPORTARBIM`). Se escriben en la **misma mesa del PGP** que IngeCAD (sintaxis de AutoCAD, `MU, *MURO`), de modo que cualquiera puede adaptarlas o añadir las suyas en `~/.config/IngeCAD/acad.pgp` y **su definición manda** sobre la del plugin; no todas las órdenes llevan abreviatura, solo las más usadas, y **sin solape** con las que IngeCAD ya ocupa (si chocaran, el anfitrión las ignora). Se filtran por perfil activo (`planos`/`bim`/`termico`). Nueva sección «Abreviaturas de orden» en este manual. Prueba nueva que falla sin el cambio. **Sin combinaciones de teclas** (Ctrl/Alt/AltGr/Mayús). |
