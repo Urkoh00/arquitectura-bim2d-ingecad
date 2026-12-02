@@ -126,6 +126,30 @@ def cambio_propiedades(ctx, entity, values):
     return edit_change(ctx, entity, values)
 
 
+def cambio_propiedades_multiple(ctx, entidades, values):
+    """Aplica los mismos ``values`` (propiedades comunes) a varias entidades BIM
+    en un solo Deshacer, respetando por tipo las claves admitidas (vía
+    ``cambio_propiedades``). Devuelve ``(aplicadas, incompatibles)``: ``aplicadas``
+    es la lista de ids a los que se aplicó; ``incompatibles`` es ``[(id, motivo)]``
+    de los que no admiten el cambio, que no frenan al resto. No ejecuta nada si
+    ningún elemento admite el cambio."""
+    comandos, aplicadas, incompatibles = [], [], []
+    for entidad in entidades:
+        registro = metadata(entidad) or {}
+        if 'kind' not in registro:
+            incompatibles.append((registro.get('id'), 'No es un elemento del plugin Arquitectura'))
+            continue
+        try:
+            comandos.append(cambio_propiedades(ctx, entidad, values))
+            aplicadas.append(registro.get('id'))
+        except (ValueError, KeyError, TypeError) as exc:
+            incompatibles.append((registro.get('id'), str(exc)))
+    if comandos:
+        from .transactions import SafeArchitecturalCommand
+        ctx.execute(SafeArchitecturalCommand('ARQ PROPIEDADES (varios elementos)', comandos))
+    return aplicadas, incompatibles
+
+
 def editar_propiedades(contexto, entidad):
     """Atiende la ficha propia, incluso al cancelar; sin Qt devuelve False."""
     from . import bim_dialogs
