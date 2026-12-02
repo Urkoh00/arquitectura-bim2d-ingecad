@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Crea dist/Arquitectura_IngeCAD_<version>.zip listo para instalar en IngeCAD.
+"""Crea dist/Arquitectura_Ingecad_<version>.zip listo para instalar en IngeCAD.
 
 Uso:  python scripts/empaquetar.py
 """
@@ -11,7 +11,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 version = re.search(r'_VERSION\s*=\s*"([^"]+)"', (ROOT / "arquitectura" / "__init__.py").read_text(encoding="utf-8")).group(1)
-out = ROOT / "dist" / f"Arquitectura_IngeCAD_v{version}.zip"
+out = ROOT / "dist" / f"Arquitectura_Ingecad_v{version}.zip"
 out.parent.mkdir(exist_ok=True)
 sys.path.insert(0, str(ROOT / "scripts"))
 from bundle_roundtrip import bundle  # noqa: E402
