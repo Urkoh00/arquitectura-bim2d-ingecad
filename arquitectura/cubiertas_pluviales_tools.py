@@ -190,7 +190,12 @@ def formulario(ctx, modelo):
             valores = leer()
             if accion == "csv" and not valores["path"].strip():
                 raise ValueError("Indique la ruta escrita del CSV")
-            aviso.setText("")
+            propuesta = deepcopy(modelo)
+            propuesta["drainage"] = configurar(modelo, valores)
+            from .cubiertas import resolver
+            resumen = P.medir(resolver(propuesta))
+            aviso.setText("Pendiente de resolver: " + " | ".join(resumen["avisos"])
+                          if resumen["estado"] == "pendiente" else "")
             valido = True
         except (ValueError, TypeError, KeyError) as error:
             aviso.setText(str(error))
@@ -311,6 +316,8 @@ class PluvialCubiertaTool(Tool):
             self.ctx, CAD.editar(self.entidad, self.nuevo), kind="roof"
         )
         resumen = P.medir(CAD.leer(self.entidad))
+        if resumen["estado"] == "pendiente":
+            self.ctx.echo("Pluviales pendientes de resolver: " + " | ".join(resumen["avisos"]))
         self.ctx.echo(
             f"Pluviales: {resumen['bajantes']} bajantes; {resumen['cazoletas']} cazoletas."
         )

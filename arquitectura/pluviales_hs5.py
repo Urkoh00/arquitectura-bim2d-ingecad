@@ -26,6 +26,10 @@ BAJANTES = (
 )
 
 
+class CapacidadFueraDeTabla(ValueError):
+    """Los datos son válidos, pero no existe una dimensión tabulada suficiente."""
+
+
 def positivo(valor, nombre):
     if type(valor) not in (int, float) or not math.isfinite(valor) or valor <= 0:
         raise ValueError(nombre + " debe ser positivo y finito")
@@ -67,7 +71,7 @@ def canalon(area, intensidad, pendiente, seccion="semicircular"):
                 if seccion == "rectangular"
                 else diametro / 2000.0,
             }
-    raise ValueError("Tabla 4.7 superada: subdivida la superficie entre más bajantes")
+    raise CapacidadFueraDeTabla("Tabla 4.7 superada: subdivida la superficie entre más bajantes")
 
 
 def bajante(area, intensidad):
@@ -75,7 +79,7 @@ def bajante(area, intensidad):
     for diametro, capacidad in BAJANTES:
         if corregida <= capacidad:
             return diametro
-    raise ValueError("Tabla 4.8 superada: se necesitan más bajantes")
+    raise CapacidadFueraDeTabla("Tabla 4.8 superada: se necesitan más bajantes")
 
 
 def minimo_sumideros(area):

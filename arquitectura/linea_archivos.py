@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 
 from tools.base import Tool
+
 from .compat import require_document
 from .linea_campos import Campo, ContextoLinea, PreguntasTexto
 from .linea_fichas import opcion, texto
@@ -17,8 +18,8 @@ class ArchivoTexto(PreguntasTexto, Tool):
         self.ctx = ContextoLinea(self.ctx)
         self._campos_texto = None
         if self.orden_original == "AYUDAARQ":
-            from .ayuda import mostrar_ayuda
             from . import _VERSION
+            from .ayuda import mostrar_ayuda
 
             mostrar_ayuda(self.ctx, _VERSION)
             self.ctx.finish()
@@ -29,6 +30,10 @@ class ArchivoTexto(PreguntasTexto, Tool):
 
             self._problemas = audit(documento.doc)
             campos = [texto("ruta", "Archivo de destino .arqbim")]
+            if int(documento.doc.header.get('$INSUNITS', 0)) == 4:
+                campos.append(Campo('escalar_mm',
+                                    'Confirmar escalado ×0,001 y exportar una copia en metros',
+                                    'logico'))
             if self._problemas:
                 for problema in self._problemas:
                     self.ctx.echo(problema["text"])
@@ -85,7 +90,7 @@ class ArchivoTexto(PreguntasTexto, Tool):
         if not valores["ruta"].strip():
             raise ValueError("Indique un archivo de destino")
         try:
-            exportar_bim(self.ctx, valores["ruta"])
+            exportar_bim(self.ctx, valores["ruta"], escalar_mm=valores.get("escalar_mm", False))
         except OSError as error:
             self.ctx.echo("EXPORTARBIM: " + str(error))
             return self.start()

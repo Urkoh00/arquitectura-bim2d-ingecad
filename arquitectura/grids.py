@@ -56,7 +56,10 @@ def distances(text):
 def axes(drawing):
     return [(e,metadata(e)) for e in drawing.modelspace() if (metadata(e)or{}).get('kind')=='grid_axis']
 
-def endpoints(entity):return [tuple(map(float,p)) for p in entity.get_points('xy')]
+def endpoints(entity):
+    from .rejilla_trazo import extremos
+
+    return extremos(entity, metadata(entity) or {})
 
 def intersect(e,f):
     from .geom.drafting import line_intersection
@@ -124,11 +127,14 @@ def validate_axes(drawing):
 class SetAxis(Command):
     name='ARQ EDITAR EJE';needs_regen=True
     def __init__(self,entity,points=None,**changes):
-        self.handle=entity.dxf.handle;self.old=copy.deepcopy(metadata(entity));self.before=endpoints(entity)
+        self.handle=entity.dxf.handle;self.old=copy.deepcopy(metadata(entity));self.before=[tuple(p) for p in entity.get_points('xy')]
         if not self.old or self.old.get('kind')!='grid_axis':raise ValueError('Seleccione un eje de rejilla')
-        self.new={**self.old,**changes,'id':self.old['id']};self.after=points or self.before
+        self.new={**self.old,**changes,'id':self.old['id']};self.after=points or endpoints(entity)
         if len(self.after)!=2 or not all(math.isfinite(float(x)) for p in self.after for x in p):raise ValueError('Extremos no válidos')
         if math.dist(*self.after)<1e-6:raise ValueError('Eje de longitud nula')
+        from .rejilla_trazo import preparar
+
+        self.new, self.after = preparar(self.new, self.after)
     def apply(self,doc,rec,points):
         e=doc.doc.entitydb.get(self.handle);e.set_points(points);_xdata(doc.doc.modelspace(),e,rec);doc.dirty=True
     def do(self,doc):self.apply(doc,self.new,self.after)
@@ -190,8 +196,10 @@ def create_grid(origin,values):
                  'ends':[bool(values.get('start',True)),bool(values.get('end',True))],
                  'dimensions':bool(values.get('dimensions',True))}
             def factory(msp,a=a,b=b,rec=rec):
-                return _xdata(msp,msp.add_lwpolyline([a,b],dxfattribs={'linetype':'DASHDOT',
-                    'ltscale':linetype_scale(msp.doc,rec['scale']),'color':8,'lineweight':13}),rec)
+                from .rejilla_trazo import preparar
+                preparado, trazo = preparar(rec, [a, b])
+                return _xdata(msp,msp.add_lwpolyline(trazo,dxfattribs={'linetype':'DASHDOT',
+                    'ltscale':linetype_scale(msp.doc,rec['scale']),'color':8,'lineweight':13}),preparado)
             commands.append(AddEntityCommand('ARQ EJE',factory,layer=LAYER))
     from core.linetypes import LoadLinetypesCommand
     return SafeArchitecturalCommand('ARQ REJILLA',[LoadLinetypesCommand(['DASHDOT']),CrearCapaRejilla(),*commands,RegenerateGrid()])
@@ -214,6 +222,12 @@ class RegenerateGrid(Command):
         # Dimensions own anonymous blocks, so use native EraseCommand only
         # on this plugin's derived entities. Other annotations are untouched.
         if generated:commands.append(EraseCommand(generated))
+        from .rejilla_trazo import preparar
+        for entidad, registro in aa:
+            preparado, trazo = preparar(registro, endpoints(entidad))
+            visibles = [tuple(p) for p in entidad.get_points('xy')]
+            if preparado != registro or visibles != trazo:
+                commands.append(SetAxis(entidad, endpoints(entidad)))
         for entity in list(msp):
             m=metadata(entity)or{}
             if m.get('kind')!='column' or not m.get('grid_link'):continue

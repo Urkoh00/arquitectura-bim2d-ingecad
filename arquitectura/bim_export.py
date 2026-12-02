@@ -47,7 +47,7 @@ def _choose_path(ctx):
     from .compat import dialog_parent
     window = dialog_parent(ctx)
     try:
-        from PySide6.QtWidgets import QApplication,QFileDialog
+        from PySide6.QtWidgets import QApplication, QFileDialog
         if QApplication.instance() is None:
             ctx.echo('EXPORTARBIM: el selector requiere una ventana; indique una ruta o use -EXPORTARBIM.')
             return None
@@ -83,17 +83,46 @@ def avisos_limitaciones(datos):
     return avisos
 
 
-def exportar_bim(ctx, *args):
+def _confirmar_milimetros(ctx, ayuda):
+    from .bim_dialogs import _dialog, available
+    if not available(ctx):
+        return False
+    from PySide6.QtWidgets import QCheckBox, QDialog, QDialogButtonBox
+    dialogo, disposicion, botones = _dialog(ctx, 'Exportar una copia en metros', ayuda)
+    aceptar = QCheckBox('Confirmo: escalar ×0,001 y exportar una copia de todo el modelo')
+    disposicion.addWidget(aceptar)
+    disposicion.addWidget(botones)
+    botones.button(QDialogButtonBox.Ok).setEnabled(False)
+    aceptar.toggled.connect(botones.button(QDialogButtonBox.Ok).setEnabled)
+    return dialogo.exec() == QDialog.DialogCode.Accepted and aceptar.isChecked()
+
+
+def exportar_bim(ctx, *args, escalar_mm=False):
     from .exchange import write
     document = ctx.document
     if document is None:
         ctx.echo('No hay un dibujo activo.')
         return None
     units = int(document.doc.header.get('$INSUNITS', 0))
+    if args and str(args[-1]).casefold() == '--escalar-mm':
+        args = args[:-1]
+        escalar_mm = True
     if units not in (0, 6):
-        ctx.echo(f'EXPORTARBIM: el dibujo está en unidades $INSUNITS={units}; '
-                 'el contrato exige metros (6). No se convierte nada en silencio.')
-        return None
+        ayuda = ('El contrato exige metros. Consulte UNITS (alias UN) y la ayuda de '
+                 'unidades de IngeCAD. Para milímetros puede confirmar «escalar ×0,001 '
+                 'y exportar» sobre una copia; el dibujo original queda intacto.')
+        ctx.echo(f'EXPORTARBIM: $INSUNITS={units}. ' + ayuda)
+        if units != 4 or (not escalar_mm and not _confirmar_milimetros(ctx, ayuda)):
+            return None
+        from types import SimpleNamespace
+
+        from .unidades_exportacion import copia_en_metros
+        try:
+            document = SimpleNamespace(doc=copia_en_metros(document.doc),
+                                       path=getattr(document, 'path', None))
+        except (ValueError, TypeError, ArithmeticError) as error:
+            ctx.echo('EXPORTARBIM: conversión rechazada: ' + str(error))
+            return None
     dest = Path(' '.join(map(str, args))).expanduser().resolve() if args else _choose_path(ctx)
     if dest is None:
         ctx.echo('EXPORTARBIM cancelado.')

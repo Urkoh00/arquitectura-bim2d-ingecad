@@ -436,7 +436,7 @@ si se cambia de geometría; la validación y el facetado siguen en
 
 Esta guía es para quien vaya a **leer, estudiar o mantener** el código. No sustituye al manual de uso (`docs/MANUAL.md`). Explica cómo está organizado el plugin, qué recorrido hace un elemento desde el clic hasta el IFC y dónde buscar cada cosa.
 
-Versión de referencia: **1.48.59-dev**, con 94 módulos y unas 31 600 líneas en `arquitectura/`, más la extensión de IngeTrazo en `ingetrazo_ext/`.
+Versión de referencia: **1.48.61-dev**, con 94 módulos y unas 31 600 líneas en `arquitectura/`, más la extensión de IngeTrazo en `ingetrazo_ext/`.
 
 ---
 
@@ -1654,3 +1654,32 @@ Las pruebas nuevas están en `test_r53p02_*.py`, con referencias analíticas. El
 comprobador B0 conserva los controles físicos y elimina únicamente su antigua
 prohibición de modo automático con arranques distintos. El manual de este parcial
 explica la base 1.48.59, su requisito previo y lo que se reserva al parcial 03.
+
+### R53 parcial 03: referencia de rejilla y exportación con unidades coherentes
+
+`rejilla_trazo.py` conserva la referencia lógica y el trazo nativo del mismo eje.
+No crea una línea invisible alternativa. `grids.endpoints` es la lectura única
+para cruces, pilares, cotas, contrato y reactor; el testigo permite reconstruir
+la referencia después de una transformación nativa. El diario conserva puntos
+y XDATA exactos al deshacer. No se sustituye ninguna fábrica interna del anfitrión.
+
+`unidades_exportacion.py` convierte una copia profunda, no el original. Su registro
+explícito de campos dimensionales distingue longitudes, coordenadas, áreas,
+volúmenes y datos adimensionales; al añadir un campo físico hay que declararlo y
+probar su conversión. Los DN en mm y las tolerancias SI no son coordenadas del
+modelo. Las cantidades se recalculan con exchange, no con otro medidor. El GUID
+documental de la copia evita retornos en metros al dibujo original en mm; los UUID
+BIM y de los niveles se mantienen, incluso con catálogo inicialmente implícito.
+La ficha exige casilla marcada; la variante de línea usa la misma función y un
+campo lógico con No predeterminado. No introduce atajos con modificadores.
+
+`pluviales_hs5.CapacidadFueraDeTabla` tipa únicamente el exceso de capacidad.
+`cubiertas_pluviales.descriptores` no convierte cualquier ValueError en pendiente.
+No hay DN o sección de sustitución ni red parcial que parezca resuelta. El estado
+se deriva de nuevo en cada resolución y se persiste en la fuente; las referencias
+de la última solución válida se retienen sin dibujar sus piezas mientras el estado
+sea pendiente. Ficha, cuadro, CSV y contrato consumen ese mismo cálculo.
+
+Uso y límites en [R53_PARCIAL_03.md](R53_PARCIAL_03.md). Las pruebas están en
+`test_r53p03_*.py`, incluyendo transformación y persistencia de rejilla, edición
+por lado con pilares, copia completa en mm, errores de entrada y red pendiente.

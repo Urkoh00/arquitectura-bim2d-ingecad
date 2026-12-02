@@ -231,7 +231,7 @@ def _normal_exterior(fila, faceta):
     raise ValueError("No se encuentra la cara exterior del colector")
 
 
-def descriptores(modelo):
+def _descriptores_completos(modelo):
     from . import cubiertas as C
 
     config = modelo.get("drainage")
@@ -258,22 +258,13 @@ def descriptores(modelo):
         cantidad = max(
             1, math.ceil(largo / config["max_run"]), math.ceil(minimo / len(filas))
         )
-        while True:
-            if cantidad > 4096:
-                raise ValueError("Demasiados puntos de recogida en un colector")
-            areas = [
-                superficie_tramo(fila, j / cantidad, (j + 1) / cantidad)
-                for j in range(cantidad)
-            ]
-            try:
-                medidas = [
-                    HS.canalon(a, config["intensity"], config["slope_pct"], seccion)
-                    for a in areas
-                ]
-                diametros = [HS.bajante(a, config["intensity"]) for a in areas]
-                break
-            except ValueError:
-                cantidad *= 2
+        if cantidad > 4096:
+            raise ValueError("Demasiados puntos de recogida en un colector")
+        areas = [superficie_tramo(fila, j / cantidad, (j + 1) / cantidad)
+                 for j in range(cantidad)]
+        medidas = [HS.canalon(a, config["intensity"], config["slope_pct"], seccion)
+                   for a in areas]
+        diametros = [HS.bajante(a, config["intensity"]) for a in areas]
         plano = facetas[fila["facet_ids"][0]]["plane"]
         patio = bool(bordes_patio.intersection(fila["source_edge_ids"]))
         referencia = fila["reference"]
@@ -423,12 +414,38 @@ def descriptores(modelo):
     return piezas, colectores
 
 
+def descriptores(modelo):
+    """Solo una capacidad excedida deja pendiente la red; los demás errores se propagan."""
+    try:
+        return _descriptores_completos(modelo)
+    except HS.CapacidadFueraDeTabla as error:
+        config = modelo["drainage"]
+        filas = []
+        for original in tributarias(modelo):
+            filas.append({**original, "role": original["rol"], "segments": [],
+                          "area_corrected": HS.superficie_corregida(
+                              original["area"], config["intensity"]),
+                          "state": "pendiente", "reason": str(error)})
+        # Una red parcialmente dimensionada parecería completa. No se generan
+        # sólidos ni DN mientras quede sin resolver alguna recogida del conjunto.
+        return [], filas
+
+
+def estado(colectores, config):
+    avisos = sorted({fila["reason"] for fila in colectores if fila.get("state") == "pendiente"})
+    valor = "pendiente" if avisos else "resuelto" if config.get("enabled") else "sin-red"
+    return {"state": valor, "issues": avisos}
+
+
 def sincronizar_identidades(modelo):
     config = modelo.get("drainage")
     if config is None:
         return
     previas = {clave_referencia(r["reference"]): r["id"] for r in config["identities"]}
-    piezas, _colectores = descriptores(modelo)
+    piezas, colectores = descriptores(modelo)
+    config["sizing_status"] = estado(colectores, config)
+    if config["sizing_status"]["state"] == "pendiente":
+        return
     claves = [clave_referencia(p["reference"]) for p in piezas]
     if len(claves) != len(set(claves)):
         raise ValueError("Referencias de pluviales ambiguas")
@@ -476,7 +493,10 @@ def medir(modelo):
         if pieza["role"] != "cazoleta":
             fila["longitud"] += math.dist(pieza["a"], pieza["b"])
     config = modelo.get("drainage") or configuracion()
+    resultado_estado = estado(colectores, config)
     return {
+        "estado": resultado_estado["state"],
+        "avisos": resultado_estado["issues"],
         "despiece": [grupos[k] for k in sorted(grupos)],
         "tributarias": colectores,
         "superficie_proyectada": math.fsum(f["area"] for f in colectores),

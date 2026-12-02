@@ -941,6 +941,29 @@
         },
         "table_include_bim": {
           "type": "boolean"
+        },
+        "sizing_status": {
+          "type": "object",
+          "properties": {
+            "state": {
+              "enum": [
+                "pendiente",
+                "resuelto",
+                "sin-red"
+              ]
+            },
+            "issues": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "state",
+            "issues"
+          ],
+          "additionalProperties": false
         }
       },
       "required": [

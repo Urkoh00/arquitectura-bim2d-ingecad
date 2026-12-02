@@ -81,6 +81,9 @@ def dibujar(espacio, fuente, modelo, elevacion):
         resumen = P.medir(modelo)
         x, y = [modelo["origin_xy"][i] + config["table_insert"][i] for i in range(2)]
         lineas = ["EVACUACIÓN DE PLUVIALES", "Papel | piezas | longitud real (m)"]
+        if resumen["estado"] == "pendiente":
+            lineas.append("PENDIENTE DE RESOLVER — sin DN ni sección dimensionada")
+            lineas.extend(resumen["avisos"])
         for fila in resumen["despiece"]:
             texto = f"{fila['papel']} | {fila['piezas']} | {fila['longitud']:.3f}"
             if config["table_include_bim"]:
@@ -223,6 +226,8 @@ def escribir_csv(modelo, ruta):
     with abrir_atomico(ruta) as fichero:
         escritor = csv.DictWriter(fichero, fieldnames=columnas, delimiter=";")
         escritor.writeheader()
+        if medicion["estado"] == "pendiente":
+            escritor.writerow({"registro": "pendiente", "referencia": " | ".join(medicion["avisos"])})
         for numero, pieza in enumerate((p for p in P.generar(modelo) if p["role"] == "bajante"), 1):
             punto = punto_global(modelo, pieza["a"], 0)
             escritor.writerow(
