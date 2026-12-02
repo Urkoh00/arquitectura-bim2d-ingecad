@@ -63,7 +63,12 @@ class CreacionTexto(PreguntasTexto):
             if not valores.get("layers"):
                 valores.pop("layers", None)
                 self.bim.pop("layers", None)
-            self.bim.update(valores)
+            # La normalización retira claves al cambiar de modo o de tipo.
+            # Un update conservaría las antiguas aunque ya no estén en valores.
+            nivel = self.bim.get('level')
+            self.bim = deepcopy(valores)
+            if 'level' not in self.bim and nivel is not None:
+                self.bim['level'] = nivel
             self.ctx.echo(f"Altura resultante: {self.height:g} m")
             self._reprompt()
         elif familia == "pilar":
