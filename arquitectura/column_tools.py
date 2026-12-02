@@ -25,6 +25,7 @@ plan regenerated (walls cut by the column, rooms go round it).
 from __future__ import annotations
 
 import math
+from copy import deepcopy
 
 from tools.base import Tool
 
@@ -77,10 +78,17 @@ class PilarTool(Tool):
         from .double_click import preset
         taken = preset("PILAR")
         if taken:
-            # a double-click on a column: its section, no sheet
-            self.values.update({k: taken[k] for k in ("shape", "width", "depth", "radius", "rotation",
-                                                      "profile", "cover", "height", "base", "name",
-                                                      "type_name", "material", "level") if k in taken})
+            from .wall_constraints import KEYS
+            from .recubrimientos_pilar import CAMPOS
+
+            # Repetir un pilar conserva su definición, sin copiar su identidad,
+            # centro ni vínculos a los ejes de la posición anterior.
+            claves = (
+                'shape', 'width', 'depth', 'radius', 'rotation', 'profile', 'cover',
+                'height', 'base', 'name', 'type_name', 'material', 'level',
+                *KEYS, *CAMPOS,
+            )
+            self.values.update({clave: deepcopy(taken[clave]) for clave in claves if clave in taken})
             self.ctx.echo("PILAR: con la sección de " + (taken.get("name") or "el pilar") + ".")
             self._prompt()
             return

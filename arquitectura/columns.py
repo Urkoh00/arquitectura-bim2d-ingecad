@@ -89,7 +89,8 @@ class EditColumnCommand:
         from .levels import load
         self.after.update({clave: values[clave] for clave in KEYS if clave in values})
         if values.get('height_constraint') == 'fixed':
-            for clave in ('top_level_id', 'top_offset', 'top_reference', 'top_slab_id'):
+            for clave in ('top_level_id', 'top_offset', 'base_offset', 'roof_id',
+                          'top_reference', 'top_slab_id'):
                 self.after.pop(clave, None)
         self.after = resolve(self.after, load(entity.doc), entity.doc)
         from .recubrimientos_pilar import normalizar, CAMPOS
