@@ -2,6 +2,20 @@
 
 Fecha: 5-11-2026. Base: v1.5.1. Distribución de ensayo: no sustituye la versión de trabajo.
 
+## 1.48.59-dev — 2026-12-02
+
+**Documentación al dibujo (bloque B4) y ARQVALIDAR que localiza y selecciona (Claude).**
+
+Todo asumido por Claude, sin cuota de Codex, reutilizando lo que ya existía.
+
+*Cuadro de superficies por planta* (`arquitectura/superficies.py`): `SUPERFICIES` gana la opción **P (Por planta)**. `table()` lleva ahora la planta (`level`) de cada recinto; `agrupar_por_planta()` agrupa y subtotaliza por planta ordenada por cota (de `levels.load`), con total de edificio, y `layout_por_planta()` apila un sub-cuadro por planta con su rótulo y una fila **TOTAL EDIFICIO**. Es presentación del mismo cuadro: no recalcula geometría ni usa `round()` para decidir la planta. No se duplicó el cuadro por recinto, que ya existía.
+
+*Leyenda de capas y materiales* (`arquitectura/leyenda_cad.py`, nueva orden `LEYENDAARQ`, abreviatura `LY`): dibuja en la planta, derivado del propio dibujo, las capas `ARQ-` **con contenido** (descripción legible curada; las no catalogadas se humanizan) con su **muestra de color** (segmento con el color ACI real de la capa) y los **materiales constructivos en uso** (de los tipos de muro y del catálogo) con su clase. En la capa `ARQ-LEYENDA`; se actualiza en su sitio (A), cambia la altura de texto (T) y se deshace en un paso. Abreviatura `LY` sin choque con IngeCAD, filtrada por perfil. Registrada en la ayuda y con recorrido en el arnés R40.
+
+*ARQVALIDAR localiza y selecciona* (`arquitectura/quality.py`): `audit_architecture` devuelve `localizables` —cada aviso ligado a un elemento con sus `handles` (para seleccionarlo) y su `id` BIM, deduplicados por texto— conservando los handles que `integrity.audit` ya daba y añadiéndolos en los sitios por-elemento (muro: eje/parámetros/altura hasta cubierta; pilar: centro; cubierta; XDATA>255). `incidencias` (texto) se mantiene igual para los consumidores. `validar_arq` numera las incidencias localizables y **`ARQVALIDAR N`** va a la Nª y la **selecciona y encuadra** reutilizando `integrity.highlight` (IngeCAD 0.8 `select_entities` + `zoom_to_window`). Sigue siendo de solo lectura.
+
+Pruebas nuevas que fallan sin cada cambio. Batería **3531 correctas, 7 omitidas**; los 60 fallos restantes son preexistentes del anfitrión, ajenos a estos cambios.
+
 ## 1.48.58-dev — 2026-12-02
 
 **Abreviaturas de orden editables, en la mesa del PGP de IngeCAD (Claude).**
