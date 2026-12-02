@@ -2,6 +2,20 @@
 
 Fecha: 5-11-2026. Base: v1.5.1. Distribución de ensayo: no sustituye la versión de trabajo.
 
+## 1.48.63-dev — 2026-12-02
+
+**Mejoras de la segunda auditoría del propietario (las que asume Claude). Cada una con prueba que falla primero.**
+
+- **Abreviaturas a las órdenes BIM** (`__init__.py`, `_alias_cortos`): `PT`→`PUERTAARQ` (no `PUERTA`, bloque sin datos), `SU`→`SUPERFICIES` (no `SUPERFICIE`, etiqueta suelta); se retira `ES` hasta que exista una escalera con datos BIM. El alias del usuario en `acad.pgp` sigue ganando. Manual y `test_abreviaturas` actualizados.
+- **`EXPORTARBIM` resume lo que no viaja** (`bim_export.avisos_limitaciones`): número de **límites virtuales** omitidos por IngeTrazo y **piezas de mobiliario** cuya clase declarada (`ClaseIFCDeclarada`) difiere de la transferida. No bloquea; mismo texto en `-EXPORTARBIM`.
+- **Procedencia de unidades** (`exchange.build`, `bim_export`): tras convertir mm→m sobre una copia, el contrato recuerda el origen con `source_insunits`; sin conversión no aparece.
+- **`CUBIERTAARQ` anuncia su límite** (`cubiertas_tools`): al empezar la orden, un eco explica que el automático admite patios con los aleros a igual cota, que con desnivel exige contorno convexo sin patios y que en los demás casos se definen paños manuales —antes el aviso llegaba cuando el algoritmo ya había fallado.
+- **Menú «Legado» depurado** (`__init__.py`): se retiran del menú visible las órdenes que la ayuda marca «todavía no» (`ELEMENTOS`, `SELATRIB`, `HIPERVINCULO`, `LISTATEXTOS`, `ARMARIO`); siguen registradas como órdenes para no romper scripts.
+
+Pendientes de esta auditoría: reparto de bajantes y puente de partición virtual (encargados a Codex); parche de `Matrix44` en IngeCAD (upstream, lo prepara Claude). Los hallazgos 005 (mm→m) y 006 (distinción fuera de tabla) ya estaban resueltos por el parcial 03.
+
+Batería: **3688 correctas, 7 omitidas**; 60 fallos preexistentes del anfitrión, 0 nuevos.
+
 ## 1.48.62-dev — 2026-12-02
 
 **Integración de R53 parcial 03 (Codex) — auditado e integrado por Claude.**
