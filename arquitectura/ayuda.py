@@ -175,6 +175,9 @@ _SECCIONES_BASE = (
             "Con la cota total (O la quita); T altura del texto",
             "Capa ARQ-COTAS, estilo ARQ (cotas normales de IngeCAD)")),
         (("CAPASARQ",), "Crea las capas ARQ-*", ()),
+        (("LEYENDAARQ",), "Leyenda de capas y materiales (LY)", (
+            "Dibuja en la planta las capas ARQ con contenido, con su color, y los materiales en uso",
+            "A actualiza la existente; T altura del texto; capa ARQ-LEYENDA")),
         (("CAPASAUTO",), "Distribuye lo seleccionado en las capas ARQ-*", ()),
     )),
     ("Datos BIM y comprobación", (

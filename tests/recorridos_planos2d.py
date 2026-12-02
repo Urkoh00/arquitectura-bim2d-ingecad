@@ -19,7 +19,7 @@ ESPECIALES = {
     "CUBIERTAARQ", "CURVAMURO", "MOVERCARP", "MEMORIACARP", "UNIRMURO",
     "EDITARARQ", "PROPIEDADESARQ", "EDITAREJE", "EDITARCOTA", "BORRARREJILLA",
     "BORRATRAMO", "ESTIRAMURO",
-    "PIVOTAMURO", "SUPERFICIES",
+    "PIVOTAMURO", "SUPERFICIES", "LEYENDAARQ",
     "SECCIONARQ", "ALZADOARQ",
 }
 RECORRIDOS = (set(RESPUESTAS) | ESPECIALES) - CONSULTAS
@@ -165,6 +165,7 @@ def ejecutar(sesion, nombre, monkeypatch):
         "PIVOTAMURO": ["9.5,0.15", "12,1", ""],
         "SUPERFICIES": ["20,20"],
         "MEMORIACARP": ["30,30"],
+        "LEYENDAARQ": ["30,30"],
     }.get(base, RESPUESTAS.get(base))
     assert respuestas is not None, nombre
     entregar(herramienta, respuestas)
