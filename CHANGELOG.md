@@ -2,6 +2,25 @@
 
 Fecha: 5-11-2026. Base: v1.5.1. Distribución de ensayo: no sustituye la versión de trabajo.
 
+## 1.48.68-dev — 2026-12-03
+
+**Auditoría 3 — Parte 4: robustez de consola, entrada de texto y niveles.**
+
+- **005:** BLOQUE/-BLOQUE reciben «posterior izquierda» como texto literal y reconocen nombres visibles e identificadores sin distinguir mayúsculas al cambiar de tipo.
+- **008:** la vinculación inicial elige el nivel más próximo a cota cero sin depender de su nombre y conserva la posición mediante el desfase. Se rechazan identificadores inexistentes antes de editar el catálogo.
+- **010:** BORRARREJILLA termina con un aviso si la única rejilla está bloqueada, sin pregunta vacía ni cambios de modelo/historial.
+- **007 y Mejora 4:** los errores de campo se pueden corregir; los fallos operativos de CSV y las cubiertas modificadas durante el cuestionario informan una vez y terminan. Una extensión CSV incorrecta repite solo la ruta. Los valores derivados de un intento rechazado no se conservan.
+
+Batería completa: **3854 correctas, 5 omitidas, 0 fallos, 0 errores**.
+Base v1.48.67: **3833 correctas, 5 omitidas, 0 fallos**. 21 casos nuevos rojo→verde,
+ninguna prueba retirada y ninguna omisión nueva. Los 60 fallos citados en el encargo
+no se reproducen en este entorno y no se atribuye su corrección a esta entrega.
+Recorrido en ventana nativa: entrada literal, cambio de tipo, Deshacer/Rehacer y
+cierres controlados de rejilla y CSV. No se modifican IngeCAD ni IngeTrazo.
+Detalle del contrato de errores: `docs/AUDITORIA3_PARTE4.md`.
+La batería funcional precede al cambio de versión; después se repiten `test_spec`
+y las pruebas de paquete, y se valida el ZIP aislado con ambos anfitriones.
+
 ## 1.48.67-dev — 2026-12-03
 
 **Auditoría 3 — Parte 3: conversión mm→m e inventario dimensional. Integración de Codex durante la ausencia de Claude.**

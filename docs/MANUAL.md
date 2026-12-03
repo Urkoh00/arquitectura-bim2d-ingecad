@@ -1,12 +1,12 @@
-# Manual de Arquitectura para IngeCAD — versión 1.48.67-dev
+# Manual de Arquitectura para IngeCAD — versión 1.48.68-dev
 
-Versión 1.48.67-dev · 03-12-2026
+Versión 1.48.68-dev · 03-12-2026
 
 > Copia del manual publicado como documento en claude.ai; se regenera con cada versión.
 
 ## Qué es
 
-Arquitectura es un plugin de IngeCAD para dibujar plantas en 2D en las que cada muro, pilar, puerta, ventana y recinto es desde el principio un objeto BIM, que se lleva a IngeTrazo y se exporta a IFC sin redibujar nada. Este manual corresponde a la versión **1.48.67-dev** y se actualiza con cada versión.
+Arquitectura es un plugin de IngeCAD para dibujar plantas en 2D en las que cada muro, pilar, puerta, ventana y recinto es desde el principio un objeto BIM, que se lleva a IngeTrazo y se exporta a IFC sin redibujar nada. Este manual corresponde a la versión **1.48.68-dev** y se actualiza con cada versión.
 
 ## Perfiles de trabajo
 
@@ -39,7 +39,7 @@ El plugin se instala copiando una carpeta en IngeCAD, y la extensión copiando t
 
 **En IngeCAD**
 
-1. Descomprima el ZIP de la versión, por ejemplo `Arquitectura_Ingecad_v1.48.67-dev.zip`.
+1. Descomprima el ZIP de la versión, por ejemplo `Arquitectura_Ingecad_v1.48.68-dev.zip`.
 2. Copie la carpeta `arquitectura` en la carpeta de plugins de IngeCAD.
 3. Reinicie IngeCAD. Aparece el menú *Arquitectura* y su barra de herramientas.
 4. Escriba `ARQDIAG` en la línea de órdenes para comprobar que la versión cargada es la que acaba de copiar.
@@ -105,7 +105,7 @@ Es la forma más rápida de seguir dibujando «como ese». También lo hacen la 
 
 ## Órdenes sin cuadros de diálogo (-ORDEN)
 
-Las órdenes que abren una ficha tienen también una variante con un guion delante del nombre, que es **la misma orden sin cuadros de diálogo**: pregunta todo por la línea de órdenes. Sirve para trabajar solo con el teclado, para repetir una secuencia y para las órdenes que necesitan argumentos con espacios. Son: `-MURO`, `-PILAR`, `-PILARESENEJES`, `-CARPINTERIA`, `-PUERTAARQ`, `-VENTANAARQ`, `-HUECOARQ`, `-ARMARIOBIM`, `-FORJADO`, `-RECINTO`, `-EJES`, `-REJILLA`, `-PARAMETROSARQ`, `-USOSARQ`, `-TIPOSMURO`, `-NIVELES`, `-NIVELASIGNAR`, `-PROPIEDADESARQ`, `-EDITARARQ`, `-EDITAREJE`, `-LINEASAMURO`, `-EXPORTARBIM`, `-SINCRONIZARARQ`, `-MEMORIACARP`, `-BIBLIOTECAHE` y `-AYUDAARQ`. `MUROCURVO`, `DEFENSA` y `ARQDIAG` no la tienen porque no abren ninguna ficha.
+Las órdenes que abren una ficha tienen también una variante con un guion delante del nombre, que es **la misma orden sin cuadros de diálogo**: pregunta todo por la línea de órdenes. Sirve para trabajar solo con el teclado, para repetir una secuencia y para las órdenes que necesitan argumentos con espacios. Una entrada de campo inválida permite corregir ese campo. Un fallo operativo (por ejemplo, un CSV que no se puede escribir o una cubierta modificada durante la verificación) informa una vez y termina la orden; hay que iniciarla de nuevo sobre el estado actual. Son: `-MURO`, `-PILAR`, `-PILARESENEJES`, `-CARPINTERIA`, `-PUERTAARQ`, `-VENTANAARQ`, `-HUECOARQ`, `-ARMARIOBIM`, `-FORJADO`, `-RECINTO`, `-EJES`, `-REJILLA`, `-PARAMETROSARQ`, `-USOSARQ`, `-TIPOSMURO`, `-NIVELES`, `-NIVELASIGNAR`, `-PROPIEDADESARQ`, `-EDITARARQ`, `-EDITAREJE`, `-LINEASAMURO`, `-EXPORTARBIM`, `-SINCRONIZARARQ`, `-MEMORIACARP`, `-BIBLIOTECAHE` y `-AYUDAARQ`. `MUROCURVO`, `DEFENSA` y `ARQDIAG` no la tienen porque no abren ninguna ficha.
 
 **Cómo se responde.** Cada pregunta muestra el valor actual entre `<>`, e `Intro` lo acepta. `Anterior` vuelve a la pregunta previa y `Esc` cancela la orden. Las longitudes admiten coma o punto y `m`, `cm` o `mm`; los ángulos van en grados. Si dos opciones se llaman igual, escriba `#` y el número que se muestra. Un texto que coincida con la palabra `Anterior` se escribe entre comillas, y `""` lo deja vacío. Las preguntas que dependen de otra solo aparecen cuando hacen falta, y la identidad BIM de un elemento no se puede cambiar.
 
@@ -635,7 +635,7 @@ Para poder editarlos, los modelos exportados con versiones anteriores deben expo
 
 ## Niveles y forjados
 
-`NIVELES` abre el catálogo de plantas (nombre y elevación en metros) y permite elegir el **nivel activo**, que reciben los muros, pilares y forjados nuevos. La primera vez que se confirma, los elementos existentes pasan a «Planta baja» sin cambiar sus cotas ni sus identificadores; abrir o leer un dibujo no lo cambia. `NIVELES MIGRAR` hace esa asignación sin diálogo. Renombrar un nivel conserva su identidad; cambiar su elevación desplaza los elementos asociados. No se puede eliminar una planta que tenga elementos. El nivel activo no oculta las demás plantas. `NIVELASIGNAR` pasa la selección a otro nivel, conservando su cota absoluta o alineándola con el nivel; las puertas siguen a su muro.
+`NIVELES` abre el catálogo de plantas (nombre y elevación en metros) y permite elegir el **nivel activo**, que reciben los muros, pilares y forjados nuevos. La primera vez que se confirma, los elementos sin vínculo pasan al nivel más próximo a cota cero sin cambiar sus cotas ni sus identificadores (en empate, a la elevación inferior); abrir o leer un dibujo no lo cambia. `NIVELES MIGRAR` hace esa asignación sin diálogo. Renombrar un nivel conserva su identidad; cambiar su elevación desplaza los elementos asociados. No se puede eliminar una planta que tenga elementos. El nivel activo no oculta las demás plantas. `NIVELASIGNAR` pasa la selección a otro nivel, conservando su cota absoluta o alineándola con el nivel; las puertas siguen a su muro.
 
 **Cota de un nivel.** La elevación de cada nivel es la **cara superior de su forjado estructural**, con el criterio habitual de los programas de cálculo de estructuras y de energía: la altura de planta es la distancia entre las caras superiores de los forjados de dos plantas seguidas. El forjado o la solera de un nivel queda por debajo de su cota (por ejemplo, una solera de 0,40 m en «Planta baja» va de −0,40 a 0,00), y los muros, pilares y recintos arrancan en ella. Los solados no se modelan: la cota no es la del suelo terminado.
 
@@ -649,7 +649,7 @@ Con niveles o forjados, el intercambio usa `.arqbim` v3 y necesita la extensión
 
 **Ficha de la rejilla (desde la 1.22.2).** Indique primero cuántos ejes hay en X y en Y; aparece una tabla con la distancia de cada vano, que puede ser distinta en cada uno, con el total de cada dirección y el botón «Todas iguales». Al aceptar, la malla completa sigue al cursor: pulse el punto de inserción (con referencias a objetos o escribiendo coordenadas) y, si lo desea, dé el giro. En `EDITAREJE`, la opción «Separaciones» cambia la distancia de un vano y desplaza los ejes siguientes junto con sus pilares, en un solo `Deshacer`.
 
-**EDITARCOTA (desde la 1.48.45)** edita una sola **cota** de la rejilla: designe los dos ejes contiguos que la limitan, teclee la nueva separación en metros y elija **a qué lado** afecta el cambio: `Siguiente` mueve el eje posterior y los que le siguen (el valor por defecto), `Anterior` mueve el eje anterior y los previos hacia el otro lado, y `Repartir` mantiene fijos los dos extremos de la rejilla y reparte el cambio entre los demás vanos. Todo en un solo `Deshacer`, con burbujas, ejes y cotas regeneradas. **BORRARREJILLA (desde la 1.48.45)** borra la rejilla completa de una vez, sin designar eje por eje: retira todas las entidades de la capa `ARQ-EJES` en un solo `Deshacer`, sin tocar otras capas ni los pilares (que están en su propia capa). Si hay varias rejillas, designe un eje de la que quiere borrar o elija «Todas».
+**EDITARCOTA (desde la 1.48.45)** edita una sola **cota** de la rejilla: designe los dos ejes contiguos que la limitan, teclee la nueva separación en metros y elija **a qué lado** afecta el cambio: `Siguiente` mueve el eje posterior y los que le siguen (el valor por defecto), `Anterior` mueve el eje anterior y los previos hacia el otro lado, y `Repartir` mantiene fijos los dos extremos de la rejilla y reparte el cambio entre los demás vanos. Todo en un solo `Deshacer`, con burbujas, ejes y cotas regeneradas. **BORRARREJILLA (desde la 1.48.45)** borra la rejilla completa de una vez, sin designar eje por eje: retira todas las entidades de la capa `ARQ-EJES` en un solo `Deshacer`, sin tocar otras capas ni los pilares (que están en su propia capa). Si hay varias rejillas, designe un eje de la que quiere borrar o elija «Todas». Si la única rejilla está bloqueada, la orden informa y termina sin modificarla.
 
 **EDITAREJE** mueve un eje, cambia sus extremos y su burbuja o renumera desde él. **PILARESENEJES** coloca pilares de la sección elegida en todas las intersecciones o en las de una zona, en un solo `Deshacer`. Un pilar colocado en una intersección guarda su **marca** (por ejemplo `B-3`), que se ve en su ficha y se exporta; al mover el eje, sus pilares lo siguen. Si mueve ejes con órdenes genéricas de IngeCAD y algún pilar no los sigue, `ACTUALIZAEJES` los pone al día. IngeTrazo no admite todavía rejillas en el IFC: viajan como datos en el `.arqbim` y la marca del pilar aparece en su nombre (`[B-3]`).
 
@@ -703,7 +703,7 @@ medidas, alto, planta y cuatro esquinas de inserción en el suelo
 sin dibujarla en el documento. El montaje del cuerpo se mide sobre el suelo.
 Los muebles de cocina incluyen puertas y tiradores frontales físicos.
 Se rehacen también las 27 piezas previas.
-`-BLOQUE` comparte catálogo y validación por texto, sin cuadros de diálogo.
+`-BLOQUE` comparte catálogo y validación por texto, sin cuadros de diálogo. La opción `Punto` recibe nombres completos como «posterior izquierda». Para cambiar de tipo también se admite su nombre visible o su identificador en mayúsculas.
 Cada pieza sigue siendo un bloque CAD nativo en ARQ-MOBILIARIO, editable con
 las órdenes de IngeCAD y con identidad propia. `Recinto` permite amueblar por
 uso sin ocupar límites, otras piezas ni reservas conservadoras de puertas,
@@ -725,7 +725,7 @@ Consulte [el manual R50](r50/MANUAL_R50.md).
 
 ## Limitaciones conocidas
 
-Estas son las limitaciones conocidas de la versión 1.48.67-dev; cada versión actualiza esta lista.
+Estas son las limitaciones conocidas de la versión 1.48.68-dev; cada versión actualiza esta lista.
 
 - **Plataforma:** las pruebas automáticas se ejecutan en Linux con la última versión oficial de IngeCAD y de IngeTrazo, pero sin pantalla. Solo se prueba con la última versión de cada programa, porque ambos publican casi cada semana.
 - **Muros curvos:** cada muro llega como mucho a 350° (un muro redondo son dos o más). La elección automática de cara de MURO y ESTIRAMURO hasta una cara curva solo conocen muros rectos: con un muro curvo, elija la cara a mano. DIVIDEMURO divide el arco entre los dos puntos designados; para dividir un arco entero, designe sus dos extremos.
@@ -739,6 +739,7 @@ Estas son las limitaciones conocidas de la versión 1.48.67-dev; cada versión a
 
 | Fecha | Versión | Novedades |
 | --- | --- | --- |
+| 1.48.68-dev | 03-12-2026 | **Auditoría 3 — Parte 4: consola, texto y niveles.** BLOQUE acepta anclajes con espacios y nombres de catálogo; vinculación de niveles sin nombres reservados; BORRARREJILLA y CSV finalizan limpiamente ante error operativo. 21 pruebas nuevas rojo→verde. |
 | 1.48.67-dev | 03-12-2026 | **Auditoría 3 — Parte 3: conversión mm→m.** Cámaras de vistas y profundidad en metros; escala coherente de perfiles de catálogo. Inventario dimensional por esquema, excepciones SI documentadas y modelo completo con muro curvo, cubierta estructurada, pluviales y parámetros. 17 pruebas nuevas rojo→verde. |
 | 1.48.66-dev | 03-12-2026 | **Auditoría 3 — Parte 2: carpinterías, armarios y cubiertas.** Carpintería rechaza armarios y explica su orden; la tabla de armarios resuelve el maletero hasta el techo y conserva la altura de puertas. CUBIERTAARQ acepta muros designados por encuentros; CUBCSV controla fuentes inválidas. -PROPIEDADESARQ remite las cubiertas a -CUBEDIT. 15 regresiones rojo→verde y 2 comprobaciones de paridad de ficha. |
 | 1.48.65-dev | 03-12-2026 | **Auditoría 3 — Parte 1: integridad de muros y pilares al editar (Codex, auditado e integrado por Claude).** Al **partir o borrar tramos de muro** (`PARTEMURO`/`BORRATRAMO`), el segundo tramo conserva ya **capas, restricciones de altura, rol y datos de defensa** (`layers`, `wall_role`, `height_constraint`, `level_id`, `top_level_id`/`top_offset`/`base_offset`, `roof_id`, `top_reference`, `top_slab_id`, `defense_type`, `void_ratio`), no solo tipo y material (hallazgo 009). **`-MURO` por texto** reconstruye el estado limpio al cambiar de modo o de tipo: ya no arrastra `top_level_id`/`roof_id`/`top_slab_id`/`orden_capas` obsoletos (006). Al fijar un **pilar** a altura libre se purgan también `base_offset` y `roof_id`, y al **repetir** un pilar (doble clic) se conservan sus restricciones y su recubrimiento/aislamiento (013). Los **muros curvos** conservan su clasificación (rol, categoría y capa) tanto en la conversión directa como al **combinar rangos de espesor** (019). 21 pruebas nuevas rojo→verde. |
