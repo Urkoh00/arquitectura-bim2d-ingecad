@@ -8,6 +8,8 @@ from copy import deepcopy
 # vectores normales y datos que declaran mm o unidades físicas propias no cambian.
 LONGITUDES = frozenset(
     [
+        "he_voladizo_vuelo",
+        "he_voladizo_separacion",
         "profundidad",
         "facet_sagitta",
         "paralelismo",
@@ -123,11 +125,11 @@ def escalar_datos(valor, factor=0.001):
         return [escalar_datos(v, factor) for v in valor]
     if not isinstance(valor, dict):
         return deepcopy(valor)
+    from .magnitudes_modelo import unidad_propia
+
     resultado = {}
     for clave, dato in valor.items():
-        if clave == "facet_sagitta" and valor.get("kind") == "opening":
-            # La ficha y normalise fijan este ajuste en metros, con límites SI;
-            # no es una longitud guardada en las unidades del dibujo.
+        if unidad_propia(valor, clave):
             resultado[clave] = deepcopy(dato)
         elif clave in LONGITUDES and type(dato) in (int, float):
             resultado[clave] = dato * factor
