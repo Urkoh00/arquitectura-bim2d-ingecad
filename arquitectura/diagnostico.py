@@ -12,7 +12,8 @@ from .architectural import metadata
 from .compat import dialog_parent, document_of
 
 
-TIPOS = {'column': 'Pilares', 'space': 'Recintos', 'virtual_partition': 'Particiones virtuales'}
+TIPOS = {'column': 'Pilares', 'space': 'Recintos', 'virtual_partition': 'Particiones virtuales',
+         'furniture': 'Mobiliario', 'roof': 'Cubiertas inclinadas', 'arq_view': 'Vistas derivadas'}
 TIPOS_HUECO = {'door': 'Puertas', 'window': 'Ventanas', 'gap': 'Huecos'}
 TIPOS_FORJADO = {'forjado': 'Forjados', 'solera': 'Soleras', 'cubierta': 'Cubiertas planas'}
 TIPOS_AVISO = (
