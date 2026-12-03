@@ -158,19 +158,12 @@ def normalizar_muro(ctx, datos, tipos=None, catalogo=None):
             for clave in ('base', 'height', 'level', 'level_offset'):
                 if clave in resuelto:
                     salida[clave] = resuelto[clave]
-        if salida['height_constraint'] == 'level':
-            salida.pop('roof_id', None)
-            if salida.get('top_reference', 'level') == 'level':
-                salida.pop('top_slab_id', None)
-        else:
-            salida.pop('top_level_id', None)
-            salida.pop('top_offset', None)
-            salida.pop('top_reference', None)
-            salida.pop('top_slab_id', None)
-    else:
-        for clave in ("level_id", "top_level_id", "top_offset", "base_offset",
-                      'roof_id', 'top_reference', 'top_slab_id'):
-            salida.pop(clave, None)
+    from .esquemas_modelo import limpiar
+    salida = limpiar({'kind': 'wall', **salida})
+    salida.pop('kind', None)
+    if salida.get('height_constraint', 'fixed') == 'fixed':
+        # En creación por texto el nivel se vincula después a la planta activa.
+        salida.pop('level_id', None)
     if tipo:
         if "orden_capas" in tipo:
             salida["orden_capas"] = tipo["orden_capas"]

@@ -22,7 +22,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "arquitectura"
 # módulos sin dependencias del anfitrión que usa la extensión (directa o
 # indirectamente, desde exchange.py y roundtrip_model.py)
-FILES = ["escritura.py", "perfiles.py", "version_ingetrazo.py", "he_huecos.py", "higrotermia.py", "biblioteca_termica.py", "estructura_enlaces.py", "estructura_calculo.py", "estructura_catalogo.py", "estructura_secciones.py", "estructura_modelo.py", "cubiertas.py", "cubiertas_estructura.py", "cubiertas_pluviales.py", "cubiertas_reparto.py", "pluviales_hs5.py", "roundtrip_model.py", "architectural.py", "exchange.py", "openings.py", "cabinets.py",
+FILES = ["esquemas_modelo.py", "escritura.py", "perfiles.py", "version_ingetrazo.py", "he_huecos.py", "higrotermia.py", "biblioteca_termica.py", "estructura_enlaces.py", "estructura_calculo.py", "estructura_catalogo.py", "estructura_secciones.py", "estructura_modelo.py", "cubiertas.py", "cubiertas_estructura.py", "cubiertas_pluviales.py", "cubiertas_reparto.py", "pluviales_hs5.py", "roundtrip_model.py", "architectural.py", "exchange.py", "openings.py", "cabinets.py",
          "curved_carpentry.py", "wall_categories.py", "capas_envolvente.py", "defensas.py", "particiones_virtuales.py",
          "recubrimientos_pilar.py", "sections.py", "profiles.py", "materiales_constructivos.py"]
 

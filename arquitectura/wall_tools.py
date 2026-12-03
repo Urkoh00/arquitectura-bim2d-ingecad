@@ -1432,17 +1432,8 @@ def _wall_frame(m):
     return D.Frame(m["a"], m["b"], float(m["thickness"]), m.get("reference", "eje"))
 
 
-def _props(m):
-    # El segundo tramo es un muro nuevo con la misma definición constructiva;
-    # solo cambian su identidad y su geometría, no sus restricciones o capas.
-    claves = (
-        'name', 'type_name', 'material', 'level', 'wall_category', 'orden_capas',
-        'cara_exterior', 'layers', 'wall_role', 'height_constraint', 'level_id',
-        'top_level_id', 'top_offset', 'base_offset', 'roof_id', 'top_reference',
-        'top_slab_id', 'defense_type', 'void_ratio',
-    )
-    return {clave: copy.deepcopy(m[clave]) for clave in claves
-            if clave in m and m[clave] is not None}
+# El clonado pertenece al esquema, no a cada orden que parte un muro.
+from .esquemas_modelo import propiedades_clonado_muro as _props
 
 
 def _rehost(opening, new_wall_cmd, offset, reversed_=False):

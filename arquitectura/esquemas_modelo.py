@@ -1,0 +1,212 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Resumen: declara campos, variantes y magnitudes del modelo sin depender de un anfitrión.
+from copy import deepcopy
+from dataclasses import dataclass
+from types import MappingProxyType
+
+# Lista dimensional explícita: identificadores, conteos, pendientes, giros,
+# vectores normales y datos que declaran mm o unidades físicas propias no cambian.
+LONGITUDES = frozenset(
+    [
+        "he_voladizo_vuelo",
+        "he_voladizo_separacion",
+        "profundidad",
+        "facet_sagitta",
+        "paralelismo",
+        "length",
+        "width",
+        "depth",
+        "height",
+        "asiento_altura",
+        "lavabo_altura",
+        "diametro_barra",
+        "thickness",
+        "base",
+        "elevation",
+        "radius",
+        "offset",
+        "level_offset",
+        "base_offset",
+        "top_offset",
+        "start_offset",
+        "overhang",
+        "sill",
+        "leaf",
+        "leaf2",
+        "frame_width",
+        "frame_depth",
+        "leaf_thickness",
+        "chord",
+        "setback",
+        "niche_depth",
+        "handle_height",
+        "tapajuntas_ancho",
+        "tapajuntas_espesor",
+        "tamano_hoja",
+        "altura_division",
+        "longitud_maxima",
+        "altura_puertas",
+        "cover",
+        "insulation_thickness",
+        "insulation_resolved_thickness",
+        "spacing_s",
+        "spacing_d",
+        "max_run",
+        "ground_offset",
+        "wall",
+        "extension",
+        "text_height",
+        "dim_text_height",
+        "text_size",
+        "equidistancia",
+        "z0",
+        "z1",
+        "z",
+        "ancho",
+        "fondo",
+        "alto",
+        "espesor",
+        "radio",
+        "altura",
+        "longitud",
+        "distancia",
+        "separacion",
+        "altura_libre",
+        "ceiling_height",
+        "ceiling_thickness",
+        "cota_minima",
+    ]
+)
+PUNTOS = frozenset(
+    [
+        "p",
+        "q",
+        "lado",
+        "a",
+        "b",
+        "center",
+        "position",
+        "seed",
+        "ref_vertex",
+        "origin_xy",
+        "offset",
+        "xy",
+        "point",
+        "points",
+        "polygon",
+        "boundary",
+        "islands",
+        "outer",
+        "holes",
+        "drawn",
+        "start",
+        "end",
+        "insert",
+        "table_insert",
+        "cuadro_insert",
+        "tramo_armario",
+    ]
+)
+AREAS = frozenset(("area", "gross_area", "plan_area"))
+VOLUMENES = frozenset(("volume", "net_volume", "gross_volume"))
+
+
+@dataclass(frozen=True)
+class Variante:
+    campo: str
+    valores: tuple
+    exclusivos: frozenset
+
+
+@dataclass(frozen=True)
+class Esquema:
+    obligatorios: frozenset
+    opcionales: frozenset
+    variantes: tuple = ()
+    unidades_propias: tuple = ()
+    clonables: frozenset = frozenset()
+
+
+RESTRICCIONES = (
+    Variante('height_constraint', ('level',), frozenset(('top_level_id', 'top_offset', 'top_reference', 'top_slab_id'))),
+    Variante('height_constraint', ('roof',), frozenset(('roof_id',))),
+    Variante('height_constraint', ('level', 'roof'), frozenset(('base_offset',))),
+)
+CAMPOS_CLONADO_MURO = frozenset((
+    'name', 'type_name', 'material', 'level', 'wall_category', 'orden_capas',
+    'cara_exterior', 'layers', 'wall_role', 'height_constraint', 'level_id',
+    'top_level_id', 'top_offset', 'base_offset', 'roof_id', 'top_reference',
+    'top_slab_id', 'defense_type', 'void_ratio',
+))
+COMUNES = frozenset(('name', 'type_name', 'material', 'level', 'level_id', 'level_offset'))
+
+
+def _esquema(obligatorios, opcionales, variantes=(), unidades_propias=(), clonables=frozenset()):
+    necesarios = frozenset(('id', 'kind')) | frozenset(obligatorios.split())
+    posibles = COMUNES | frozenset(opcionales.split()) | clonables
+    return Esquema(necesarios, posibles - necesarios, variantes, unidades_propias, clonables)
+
+
+# Los campos adicionales se conservan: esta declaración no es una migración ni
+# un segundo validador geométrico. Cada motor mantiene su validación física.
+ESQUEMAS = MappingProxyType({
+    'wall': _esquema('a b thickness height base', 'reference bulge openings',
+                     RESTRICCIONES + (Variante('wall_category', ('defensa',),
+                                              frozenset(('defense_type', 'void_ratio'))),),
+                     clonables=CAMPOS_CLONADO_MURO),
+    'column': _esquema('center shape height base',
+                       'width depth radius rotation profile cover grid_link height_constraint '
+                       'top_level_id top_offset base_offset roof_id top_reference top_slab_id '
+                       'insulation_thickness insulation_material partition_thickness', RESTRICCIONES),
+    'opening': _esquema('wall_id offset width height sill type',
+                        'cabinet cabinet_mode maletero altura_division altura_puertas niche_depth '
+                        'leaf leaf2 leaves side hinge main_leaf frame_width frame_depth leaf_thickness '
+                        'handles handles_mode handle_height handle_material operation curve_mode '
+                        'facet_sagitta width_reference tapajuntas_ancho tapajuntas_espesor tapajuntas_caras',
+                        (Variante('cabinet', (True,), frozenset(('cabinet_mode', 'maletero',
+                                  'altura_division', 'altura_puertas', 'tramo_armario', 'tramo_posicion',
+                                  'longitud_maxima', 'tamano_hoja', 'forzar_par'))),),
+                        (('facet_sagitta', 'm'),)),
+    'space': _esquema('seed height', 'boundary islands number use enclosure ceiling height_mode cte'),
+    'slab': _esquema('boundary thickness base', 'islands slab_kind openings'),
+    'roof': _esquema('outer', 'holes edges slope thickness origin_xy drainage structure'),
+    'arq_view': _esquema('p q lado', 'depth insert name scale version'),
+    'furniture': _esquema('furniture_type width depth height base',
+                          'anchor rotation modules chairs solo_2d ifc_class detalle_escala'),
+    'parameters_arq': _esquema('', 'general defaults wall_types'),
+})
+
+
+def faltantes(registro):
+    tipo = registro.get('kind')
+    if tipo not in ESQUEMAS:
+        raise ValueError('Esquema desconocido: ' + str(tipo))
+    return sorted(ESQUEMAS[tipo].obligatorios - registro.keys())
+
+
+def limpiar(registro):
+    """Copia las extensiones y retira solo campos de variantes inactivas conocidas."""
+    resultado = deepcopy(registro)
+    esquema = ESQUEMAS.get(registro.get('kind'))
+    if esquema is None:
+        return resultado
+    for variante in esquema.variantes:
+        if variante.campo == 'height_constraint':
+            valor = registro.get(variante.campo, 'fixed')
+            if valor not in ('fixed', 'level', 'roof'):
+                continue
+        else:
+            valor = registro.get(variante.campo)
+        if valor not in variante.valores:
+            for campo in variante.exclusivos:
+                resultado.pop(campo, None)
+    if registro.get('height_constraint') == 'level' and registro.get('top_reference', 'level') == 'level':
+        resultado.pop('top_slab_id', None)
+    return resultado
+
+
+def propiedades_clonado_muro(registro):
+    """Solo argumentos constructivos de create_wall, sin identidad ni geometría nueva."""
+    limpio = limpiar({**registro, 'kind': 'wall'})
+    return {campo: limpio[campo] for campo in ESQUEMAS['wall'].clonables
+            if campo in limpio and limpio[campo] is not None}

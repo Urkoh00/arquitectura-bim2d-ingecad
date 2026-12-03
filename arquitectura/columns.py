@@ -88,10 +88,8 @@ class EditColumnCommand:
         from .wall_constraints import KEYS, resolve
         from .levels import load
         self.after.update({clave: values[clave] for clave in KEYS if clave in values})
-        if values.get('height_constraint') == 'fixed':
-            for clave in ('top_level_id', 'top_offset', 'base_offset', 'roof_id',
-                          'top_reference', 'top_slab_id'):
-                self.after.pop(clave, None)
+        from .esquemas_modelo import limpiar
+        self.after = limpiar(self.after)
         self.after = resolve(self.after, load(entity.doc), entity.doc)
         from .recubrimientos_pilar import normalizar, CAMPOS
         self.after.update({campo: values[campo] for campo in CAMPOS if campo in values})

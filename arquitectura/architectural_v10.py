@@ -244,10 +244,6 @@ def edit_wall(entity, *, thickness=None, height=None, base=None, reference=None,
     ):
         if value is not None:
             d[key] = value
-    if height_constraint == 'fixed':
-        for key in ('top_level_id', 'top_offset', 'base_offset', 'roof_id',
-                    'top_reference', 'top_slab_id'):
-            d.pop(key, None)
     if wall_category is not None:
         from .wall_categories import category
         d['wall_category']=category({'wall_category':wall_category})
@@ -257,8 +253,8 @@ def edit_wall(entity, *, thickness=None, height=None, base=None, reference=None,
     if d.get('wall_category')=='defensa':
         from . import defensas
         d['defense_type']=defensas.defense_type(d);d['void_ratio']=defensas.void_ratio(d)
-    else:
-        d.pop('defense_type',None);d.pop('void_ratio',None)
+    from .esquemas_modelo import limpiar
+    d = limpiar(d)
     if thickness is not None:d['thickness']=finite(thickness,True)
     if height is not None:d['height']=finite(height,True)
     if base is not None:d['base']=finite(base)

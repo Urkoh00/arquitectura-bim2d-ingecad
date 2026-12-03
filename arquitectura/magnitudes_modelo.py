@@ -1,14 +1,10 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Resumen: clasifica magnitudes persistidas y detecta números sin declaración de unidad.
-from .unidades_exportacion import AREAS, LONGITUDES, PUNTOS, VOLUMENES
+from .esquemas_modelo import AREAS, ESQUEMAS as MODELOS, LONGITUDES, PUNTOS, VOLUMENES
 
 # Los campos comunes tienen una sola declaración. Los esquemas aportan las
 # excepciones: una medida explícita SI no cambia al cambiar la unidad del CAD.
-ESQUEMAS = {tipo: {} for tipo in (
-    'wall', 'column', 'opening', 'space', 'slab', 'roof',
-    'arq_view', 'furniture', 'parameters_arq',
-)}
-ESQUEMAS['opening'] = {'facet_sagitta': 'm'}
+ESQUEMAS = {tipo: dict(esquema.unidades_propias) for tipo, esquema in MODELOS.items()}
 
 ADIMENSIONALES = frozenset((
     'he_clase_aire', 'he_fraccion_vidrio', 'he_g_vidrio', 'he_g_protegido', 'he_fsh',
