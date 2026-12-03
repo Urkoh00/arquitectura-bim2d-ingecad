@@ -3,6 +3,17 @@
 from .muebles_tipos import ANCLAJES
 
 
+def _zona_asiento(puntos, x0, y0, x1, y1):
+    """Recorta una zona en los ejes físicos del asiento, sin conservar cierres de bucle."""
+    origen = puntos[0]
+    lateral = tuple(puntos[1][i] - origen[i] for i in range(2))
+    fondo = tuple(puntos[3][i] - origen[i] for i in range(2))
+    return [
+        tuple(origen[i] + x * lateral[i] + y * fondo[i] for i in range(2))
+        for x, y in ((x0, y0), (x1, y0), (x1, y1), (x0, y1))
+    ]
+
+
 def construir(datos, trazos):
     """Muebles esquemáticos de arquitectura, no modelos de fabricación.
 
@@ -233,17 +244,7 @@ def construir(datos, trazos):
                 # El orden del perfil conserva frente, lateral y fondo después
                 # de orientar la silla; la caja de ejes perdería ese marco.
                 puntos = trazo['points']
-                origen = puntos[0]
-                lateral = tuple(puntos[1][i] - origen[i] for i in range(2))
-                fondo_asiento = tuple(puntos[3][i] - origen[i] for i in range(2))
-
-                def zona_asiento(x0, y0, x1, y1):
-                    return [
-                        tuple(origen[i] + x * lateral[i] + y * fondo_asiento[i] for i in range(2))
-                        for x, y in ((x0, y0), (x1, y0), (x1, y1), (x0, y1))
-                    ]
-
-                perfil_respaldo = zona_asiento(0, 0.9, 1, 1)
+                perfil_respaldo = _zona_asiento(puntos, 0, 0.9, 1, 1)
                 agregar(
                     "Respaldo de silla",
                     perfil_respaldo,
@@ -251,7 +252,7 @@ def construir(datos, trazos):
                     1,
                     "Tapizado",
                 )
-                perfil_pata = zona_asiento(0, 0, 0.12, 0.12)
+                perfil_pata = _zona_asiento(puntos, 0, 0, 0.12, 0.12)
                 agregar("Soporte de silla", perfil_pata, 0, 0.55 - separacion_z)
     elif tipo in ("inodoro", "inodoro_suspendido"):
         taza = trazos[1]["points"]

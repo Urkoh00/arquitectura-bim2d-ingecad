@@ -20,7 +20,6 @@ import textwrap
 from .muebles_catalogo import tipos as tipos_mobiliario
 from .muebles_tipos import ANCLAJES
 
-
 #: aviso general que encabeza la ayuda
 INTRODUCCION = (
     "Las órdenes de IngeCAD mover, girar, escalar, simetría y copiar valen para los "
@@ -278,11 +277,11 @@ _SECCIONES_BASE = (
 )
 
 
-from .linea_fichas import CREACION
-from .linea_configuracion import NOMBRES_CONFIGURACION
-from .linea_edicion import NOMBRES_EDICION
 from .linea_archivos import NOMBRES_ARCHIVOS
+from .linea_configuracion import NOMBRES_CONFIGURACION
 from .linea_conversion import NOMBRES_CONVERSION
+from .linea_edicion import NOMBRES_EDICION
+from .linea_fichas import CREACION
 
 SECCIONES = _SECCIONES_BASE + (("Órdenes sin cuadros de diálogo", tuple(
     (("-" + nombre,), "La misma orden sin cuadros de diálogo",
@@ -351,10 +350,20 @@ def _detalle_html(titulo, nombres, resumen, opciones):
 def dialogo(ctx, version: str):
     """Cuadro de ayuda: buscador, árbol por secciones y detalle de la orden elegida."""
     from PySide6.QtCore import Qt
-    from PySide6.QtWidgets import (QDialog, QDialogButtonBox, QLabel, QLineEdit, QSplitter,
-                                   QTextBrowser, QTreeWidget, QTreeWidgetItem, QVBoxLayout)
-    from .compat import dialog_parent
+    from PySide6.QtWidgets import (
+        QDialog,
+        QDialogButtonBox,
+        QLabel,
+        QLineEdit,
+        QSplitter,
+        QTextBrowser,
+        QTreeWidget,
+        QTreeWidgetItem,
+        QVBoxLayout,
+    )
+
     from .ayuda_panel import PanelEsquema
+    from .compat import dialog_parent
 
     dlg = QDialog(dialog_parent(ctx))
     dlg.setWindowTitle(f"Ayuda de Arquitectura {version}")
