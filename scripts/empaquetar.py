@@ -93,5 +93,23 @@ def dosier_fuentes():
     return destino
 
 
+def fuentes_zip():
+    """El árbol de fuentes del repositorio (código, pruebas, scripts, docs) en un
+    ZIP, sin la extensión ya ensamblada del dev, sin dist/ ni cachés. Es lo que se
+    entrega a Codex para trabajar: la misma disposición que el repositorio, con la
+    extensión de IngeTrazo en su única copia (`ingetrazo_ext/`)."""
+    destino = ROOT / "dist" / f"Arquitectura_Ingecad_fuentes_v{version}.zip"
+    excluir = {".git", "dist", "__pycache__", ".pytest_cache", ".mypy_cache"}
+    with zipfile.ZipFile(destino, "w", zipfile.ZIP_DEFLATED) as z:
+        for f in sorted(ROOT.rglob("*")):
+            rel = f.relative_to(ROOT)
+            if any(parte in excluir for parte in rel.parts):
+                continue
+            if f.is_file() and f.suffix not in (".pyc",) and not rel.name.endswith(".egg-info"):
+                z.write(f, rel.as_posix())
+    return destino
+
+
 dosier_fuentes()
+fuentes_zip()
 print(out)

@@ -47,3 +47,25 @@ def test_empaquetar_emite_dosier_de_fuentes_del_nucleo():
     assert "## `ingetrazo_ext/" in texto                    # extensión incluida
     assert "## `tests/" not in texto                        # nunca las pruebas
     assert "```python" in texto
+
+
+def test_empaquetar_emite_zip_de_fuentes():
+    """Cada empaquetado deja junto al dev un Arquitectura_Ingecad_fuentes_v<ver>.zip
+    con el árbol de fuentes del repositorio (código, pruebas, scripts, docs), sin
+    la extensión duplicada del dev, sin dist/ ni cachés. Es lo que se entrega a
+    Codex para trabajar (v1.48.66)."""
+    subprocess.run([sys.executable, str(ROOT / "scripts" / "empaquetar.py")],
+                   capture_output=True, text=True, check=True)
+    version = re.search(r'_VERSION\s*=\s*"([^"]+)"',
+                        (ROOT / "arquitectura" / "__init__.py").read_text(encoding="utf-8")).group(1)
+    fuentes = ROOT / "dist" / f"Arquitectura_Ingecad_fuentes_v{version}.zip"
+    assert fuentes.is_file(), "falta el zip de fuentes"
+    with zipfile.ZipFile(fuentes) as z:
+        names = set(z.namelist())
+    assert "arquitectura/wall_tools.py" in names          # núcleo
+    assert "ingetrazo_ext/__init__.py" in names           # extensión (fuente única)
+    assert "tests/test_paquete.py" in names               # pruebas
+    assert "scripts/empaquetar.py" in names               # tooling
+    assert not any(n.startswith("arquitectura_ingetrazo/") for n in names)   # sin duplicar
+    assert not any(n.startswith("dist/") for n in names)                     # sin artefactos
+    assert not any("__pycache__" in n or n.endswith(".pyc") for n in names)  # sin cachés
