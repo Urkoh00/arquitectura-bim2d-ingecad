@@ -32,6 +32,23 @@ CAMPOS = {
 }
 
 
+def _tipo_catalogo(entrada):
+    texto = entrada.strip().casefold()
+    if texto.isdigit() and 1 <= int(texto) <= len(ORDEN_TIPOS):
+        tipo = ORDEN_TIPOS[int(texto) - 1]
+    else:
+        tipo = next(
+            (
+                tipo
+                for tipo in ORDEN_TIPOS
+                if texto
+                in (tipo, muebles_catalogo.definicion(tipo)["name"].casefold())
+            ),
+            None,
+        )
+    return tipo
+
+
 class BloqueTool(Tool):
     name = "BLOQUE"
     solo_texto = False
@@ -101,19 +118,7 @@ class BloqueTool(Tool):
         self._pregunta()
 
     def _elegir(self, entrada):
-        texto = entrada.strip().casefold()
-        if texto.isdigit() and 1 <= int(texto) <= len(ORDEN_TIPOS):
-            tipo = ORDEN_TIPOS[int(texto) - 1]
-        else:
-            tipo = next(
-                (
-                    tipo
-                    for tipo in ORDEN_TIPOS
-                    if texto
-                    in (tipo, muebles_catalogo.definicion(tipo)["name"].casefold())
-                ),
-                None,
-            )
+        tipo = _tipo_catalogo(entrada)
         if tipo is None:
             raise ValueError("Elija un tipo del catálogo")
         conservar = {
@@ -219,7 +224,7 @@ class BloqueTool(Tool):
                     self.prompt("BLOQUE: indique " + opcion + ":")
                     return True
                 self._respuesta(opcion, partes[1])
-            elif not self.elegido or entrada in ORDEN_TIPOS or entrada.isdigit():
+            elif not self.elegido or _tipo_catalogo(entrada) is not None or entrada.isdigit():
                 self._elegir(entrada)
             else:
                 return False
@@ -257,7 +262,7 @@ class BloqueTool(Tool):
         self.ctx.finish()
 
     def wants_raw_text(self):
-        return self.pendiente in ("tipo", "planta")
+        return self.pendiente in ("tipo", "planta", "punto")
 
     def ortho_applies(self):
         return False
