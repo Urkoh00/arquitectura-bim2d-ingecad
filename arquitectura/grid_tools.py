@@ -309,8 +309,15 @@ class GridDeleteTool(Tool):
     def start(self):
         ids=G.grid_ids(require_document(self.ctx).doc)
         if not ids:self.ctx.echo('BORRARREJILLA: no hay ninguna rejilla que borrar.');self.ctx.finish();return
-        if len(ids)==1:
-            apply_architectural_change(self.ctx,G.delete_grid(require_document(self.ctx).doc),kind='column');self.ctx.finish();return
+        if len(ids) == 1:
+            # No hay una fase de selección a la que volver si falla el borrado inicial.
+            try:
+                cambio = G.delete_grid(require_document(self.ctx).doc)
+                apply_architectural_change(self.ctx, cambio, kind='column')
+            except (ValueError, OverflowError) as error:
+                self.ctx.echo(f"{type(self).name}: {error}")
+            self.ctx.finish()
+            return
         self.prompt('BORRARREJILLA: designe un eje de la rejilla a borrar o [Todas]:')
     @_entrada_segura
     def on_point(self,p):
