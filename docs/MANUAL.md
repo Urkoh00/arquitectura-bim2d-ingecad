@@ -1,12 +1,12 @@
-# Manual de Arquitectura para IngeCAD — versión 1.48.68-dev
+# Manual de Arquitectura para IngeCAD — versión 1.48.69-dev
 
-Versión 1.48.68-dev · 03-12-2026
+Versión 1.48.69-dev · 03-12-2026
 
 > Copia del manual publicado como documento en claude.ai; se regenera con cada versión.
 
 ## Qué es
 
-Arquitectura es un plugin de IngeCAD para dibujar plantas en 2D en las que cada muro, pilar, puerta, ventana y recinto es desde el principio un objeto BIM, que se lleva a IngeTrazo y se exporta a IFC sin redibujar nada. Este manual corresponde a la versión **1.48.68-dev** y se actualiza con cada versión.
+Arquitectura es un plugin de IngeCAD para dibujar plantas en 2D en las que cada muro, pilar, puerta, ventana y recinto es desde el principio un objeto BIM, que se lleva a IngeTrazo y se exporta a IFC sin redibujar nada. Este manual corresponde a la versión **1.48.69-dev** y se actualiza con cada versión.
 
 ## Perfiles de trabajo
 
@@ -39,7 +39,7 @@ El plugin se instala copiando una carpeta en IngeCAD, y la extensión copiando t
 
 **En IngeCAD**
 
-1. Descomprima el ZIP de la versión, por ejemplo `Arquitectura_Ingecad_v1.48.68-dev.zip`.
+1. Descomprima el ZIP de la versión, por ejemplo `Arquitectura_Ingecad_v1.48.69-dev.zip`.
 2. Copie la carpeta `arquitectura` en la carpeta de plugins de IngeCAD.
 3. Reinicie IngeCAD. Aparece el menú *Arquitectura* y su barra de herramientas.
 4. Escriba `ARQDIAG` en la línea de órdenes para comprobar que la versión cargada es la que acaba de copiar.
@@ -725,7 +725,7 @@ Consulte [el manual R50](r50/MANUAL_R50.md).
 
 ## Limitaciones conocidas
 
-Estas son las limitaciones conocidas de la versión 1.48.68-dev; cada versión actualiza esta lista.
+Estas son las limitaciones conocidas de la versión 1.48.69-dev; cada versión actualiza esta lista.
 
 - **Plataforma:** las pruebas automáticas se ejecutan en Linux con la última versión oficial de IngeCAD y de IngeTrazo, pero sin pantalla. Solo se prueba con la última versión de cada programa, porque ambos publican casi cada semana.
 - **Muros curvos:** cada muro llega como mucho a 350° (un muro redondo son dos o más). La elección automática de cara de MURO y ESTIRAMURO hasta una cara curva solo conocen muros rectos: con un muro curvo, elija la cara a mano. DIVIDEMURO divide el arco entre los dos puntos designados; para dividir un arco entero, designe sus dos extremos.
@@ -735,10 +735,24 @@ Estas son las limitaciones conocidas de la versión 1.48.68-dev; cada versión a
 - **Edificio:** la planta múltiple (NIVELES), los forjados (FORJADO) y las barandillas (DEFENSA) ya existen. La **escalera** es todavía una herramienta antigua **sin datos BIM**: SUPERFICIES no comprueba el Decreto 10/2019 sobre ella y no se descuenta como recinto. Las cotas de COTAMUROS no son asociativas: si se mueve un muro, hay que volver a acotar. Una simetría de un muro respecto de su propio eje no cambia su lado; para eso use la cara (I o F5) o su ficha.
 - **IFC con IngeTrazo oficial:** ver *Exportación a IngeTrazo e IFC*.
 
+## Protección de archivos y del catálogo de niveles
+
+Los contratos .arqbim y los JSON de catálogos se guardan mediante un temporal
+propio y sustitución atómica; un fallo no trunca el archivo anterior. Los CSV
+conservan su codificación. Los JSON se escriben en UTF-8 sin BOM.
+
+Si ARQVALIDAR detecta un catálogo de niveles corrupto, informa una sola incidencia
+del documento. Las comprobaciones que necesitan elevaciones fiables quedan
+pendientes. EXPORTARBIM cancela antes de escribir y -EXPORTARBIM termina antes
+de pedir ruta: no se ofrece omitir entidades ni se inventan alturas. Restaure
+una copia válida del catálogo o del dibujo antes de exportar. No hay reparación
+automática ni cambios del modelo al diagnosticar.
+
 ## Novedades por versión
 
 | Fecha | Versión | Novedades |
 | --- | --- | --- |
+| 1.48.69-dev | 03-12-2026 | **Auditoría 3 — Parte 5: persistencia y catálogo.** Guardado atómico de contratos y catálogos, temporales propios y JSON sin BOM; el catálogo corrupto se diagnostica una vez y exige restauración antes de exportar. 35 pruebas nuevas rojo→verde. |
 | 1.48.68-dev | 03-12-2026 | **Auditoría 3 — Parte 4: consola, texto y niveles.** BLOQUE acepta anclajes con espacios y nombres de catálogo; vinculación de niveles sin nombres reservados; BORRARREJILLA y CSV finalizan limpiamente ante error operativo. 21 pruebas nuevas rojo→verde. |
 | 1.48.67-dev | 03-12-2026 | **Auditoría 3 — Parte 3: conversión mm→m.** Cámaras de vistas y profundidad en metros; escala coherente de perfiles de catálogo. Inventario dimensional por esquema, excepciones SI documentadas y modelo completo con muro curvo, cubierta estructurada, pluviales y parámetros. 17 pruebas nuevas rojo→verde. |
 | 1.48.66-dev | 03-12-2026 | **Auditoría 3 — Parte 2: carpinterías, armarios y cubiertas.** Carpintería rechaza armarios y explica su orden; la tabla de armarios resuelve el maletero hasta el techo y conserva la altura de puertas. CUBIERTAARQ acepta muros designados por encuentros; CUBCSV controla fuentes inválidas. -PROPIEDADESARQ remite las cubiertas a -CUBEDIT. 15 regresiones rojo→verde y 2 comprobaciones de paridad de ficha. |

@@ -2,6 +2,26 @@
 
 Fecha: 5-11-2026. Base: v1.5.1. Distribución de ensayo: no sustituye la versión de trabajo.
 
+## 1.48.69-dev — 2026-12-03
+
+**Auditoría 3 — Parte 5: persistencia atómica y catálogo de niveles corrupto.**
+
+- **018 y Mejora 3:** contratos .arqbim y JSON de catálogos usan abrir_atomico, con temporales únicos en el mismo directorio y limpieza incluso si falla el cierre o la sustitución. Los CSV conservan UTF-8 con BOM; JSON usa UTF-8 sin BOM y LF. Se incluye el escritor en arq_shared.
+- EXPORTARBIM no construye un segundo temporal ad hoc y exige elementos antes de abrir el destino.
+- **020:** catálogo inválido como problema de documento, una sola incidencia y sin cascada de falsos datos o huérfanos. Se mantienen los diagnósticos independientes. La exportación exige restaurar un catálogo válido; no hay reparación automática, ni omisión por el primer handle, ni alturas inventadas.
+- La lectura diagnóstica conserva las últimas alturas guardadas; las API estrictas rechazan la corrupción con CatalogoNivelesInvalido y una indicación de reparación.
+
+Batería completa: **3889 correctas, 5 omitidas, 0 fallos, 0 errores**.
+Base v1.48.68: **3854 correctas, 5 omitidas, 0 fallos**. 35 casos nuevos rojo→verde.
+Ninguna prueba retirada y ninguna omisión nueva. Se adapta la carga aislada de la
+biblioteca al paquete de datos y la expectativa antigua de exportación vacía ante
+corrupción documental a la reparación explícita elegida en este encargo.
+Los 60 fallos citados en instrucciones no se reproducen en este entorno.
+Recorrido en ventana nativa: diagnóstico/cancelación sin cambiar el catálogo,
+fallo real de sustitución sin temporal y contrato válido sin BOM.
+Detalle: docs/AUDITORIA3_PARTE5.md. La batería precede a la versión; después pasan
+test_spec, las pruebas de paquete y la carga del ZIP aislado con ambos anfitriones.
+
 ## 1.48.68-dev — 2026-12-03
 
 **Auditoría 3 — Parte 4: robustez de consola, entrada de texto y niveles.**
