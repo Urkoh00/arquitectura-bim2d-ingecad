@@ -76,7 +76,11 @@ def catalog_steps(document,data):
     from .architectural_v10 import EditArchitecturalCommand
     from .parameters_arq import load_defaults,SetArchitecturalDefaults
     data=validate(data);old=load(document.doc);oldids={v['id']:v for v in old['levels']};newids={v['id']:v for v in data['levels']}
-    ground=next((v for v in data['levels']if v['name']=='Planta baja'),None)
+    # La adopción inicial usa el nivel más próximo a cota cero, sin nombres reservados.
+    nivel_adopcion = min(
+        data['levels'],
+        key=lambda nivel: (abs(nivel['elevation']), nivel['elevation'], nivel['id']),
+    )
     edits=[];index=None
     for e in document.doc.modelspace():
         m=metadata(e)or{}
@@ -97,8 +101,9 @@ def catalog_steps(document,data):
             level=newids[ident];offset=float(m.get('base',0))-oldids[ident]['elevation']
             new.update(base=level['elevation']+offset,level_offset=offset)
         else:
-            if ground is None:raise ValueError('La migración inicial necesita Planta baja')
-            level=ground;new['level_offset']=float(m.get('base',0))-level['elevation']
+            level = nivel_adopcion
+            # Vincular un elemento sin nivel nunca cambia su cota absoluta.
+            new['level_offset'] = float(m.get('base', 0)) - level['elevation']
             if m.get('level')and m['level']!=level['name']:new.setdefault('legacy_level',m['level'])
         new.update(level_id=level['id'],level=level['name'])
         if new['kind'] in ('wall', 'column'):
@@ -196,7 +201,7 @@ def form(ctx,data):
     from PySide6.QtWidgets import QTableWidget,QTableWidgetItem,QDoubleSpinBox,QComboBox,QPushButton,QHBoxLayout,QMessageBox
     from .bim_dialogs import _dialog
     dlg,layout,buttons=_dialog(ctx,'Arquitectura — Niveles',
-        'Al aceptar se vinculan los elementos antiguos a Planta baja sin moverlos. Cambiar una cota desplaza solo sus elementos asociados. El nivel activo configura los nuevos muros y pilares.')
+        'Al aceptar se vinculan los elementos sin nivel al nivel más próximo a cota cero sin moverlos. Cambiar una cota desplaza solo sus elementos asociados. El nivel activo configura los nuevos muros y pilares.')
     table=QTableWidget(0,2);table.setHorizontalHeaderLabels(['Nombre','Cota nominal (m)']);layout.addWidget(table)
     active=QComboBox();layout.addWidget(active)
     def refresh():

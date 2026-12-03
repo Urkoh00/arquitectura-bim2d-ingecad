@@ -363,6 +363,8 @@ class ConfiguracionTexto(PreguntasTexto, Tool):
         else:
             datos = deepcopy(self._catalogo)
             nivel = next((n for n in datos["levels"] if n["id"] == valores["nivel"]), None)
+            if accion != "crear" and nivel is None:
+                raise ValueError("El nivel seleccionado es inexistente")
             if accion == "crear":
                 nivel = {
                     "id": uuid.uuid4().hex,
