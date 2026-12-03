@@ -1,33 +1,39 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Resumen: escritura atómica de ficheros de texto. Se escribe en un temporal del
-#   mismo directorio y solo se sustituye el destino cuando todo termina bien, de
-#   modo que un error a mitad de escritura (medición, verificación, disco) nunca
-#   deja el fichero anterior truncado ni destruido.
+# Resumen: escritura atómica con temporales propios; CSV y JSON conservan su codificación.
 import os
+import tempfile
 from contextlib import contextmanager
 from pathlib import Path
 
 
 @contextmanager
-def abrir_atomico(ruta, encoding="utf-8-sig", newline=""):
-    """Abre un fichero de texto para escritura atómica.
+def abrir_atomico(ruta, encoding="utf-8-sig", newline="", *, modo_json=False):
+    """Sustituye el destino solo después de escribir y cerrar el temporal completo.
 
-    Entrega un objeto fichero que escribe en «<ruta>.tmp»; al salir sin error el
-    temporal sustituye al destino en una sola operación (os.replace). Si el
-    bloque lanza una excepción, el destino previo permanece intacto y el
-    temporal se elimina.
+    CSV conserva utf-8-sig y newline vacío. El modo JSON usa utf-8 sin BOM y
+    saltos LF. Cada operación reserva un nombre único en el mismo directorio:
+    no pisa temporales ajenos ni comparte el fichero con otra escritura.
     """
     ruta = Path(ruta)
-    tmp = ruta.with_name(ruta.name + ".tmp")
-    fichero = open(tmp, "w", encoding=encoding, newline=newline)
+    if modo_json:
+        encoding = "utf-8"
+        newline = "\n"
+    fichero = None
+    temporal = None
     try:
+        fichero = tempfile.NamedTemporaryFile(
+            mode="w", encoding=encoding, newline=newline,
+            dir=ruta.parent, prefix=f".{ruta.name}.", suffix=".tmp", delete=False,
+        )
+        temporal = Path(fichero.name)
         yield fichero
         fichero.close()
-        os.replace(tmp, ruta)
-    except BaseException:
-        fichero.close()
+        os.replace(temporal, ruta)
+    finally:
+        # También se intenta limpiar si el cierre o la sustitución fallan.
         try:
-            tmp.unlink()
-        except OSError:
-            pass
-        raise
+            if fichero is not None:
+                fichero.close()
+        finally:
+            if temporal is not None:
+                temporal.unlink(missing_ok=True)

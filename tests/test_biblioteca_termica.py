@@ -12,6 +12,8 @@ import importlib.util
 import io
 import json
 import os
+import sys
+from types import ModuleType
 import zipfile
 from pathlib import Path
 
@@ -76,8 +78,12 @@ BDL = '''$ catálogo sintético de prueba
 
 
 def _modulo():
+    # La biblioteca y su escritor se cargan como paquete de datos, sin registrar IngeCAD.
+    paquete = ModuleType("biblioteca_termica_prueba")
+    paquete.__path__ = [str(RAIZ / "arquitectura")]
+    sys.modules[paquete.__name__] = paquete
     spec = importlib.util.spec_from_file_location(
-        "biblioteca_termica_prueba", RAIZ / "arquitectura" / "biblioteca_termica.py")
+        paquete.__name__ + ".biblioteca_termica", RAIZ / "arquitectura" / "biblioteca_termica.py")
     modulo = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(modulo)
     return modulo

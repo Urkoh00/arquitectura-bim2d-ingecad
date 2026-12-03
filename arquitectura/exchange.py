@@ -878,8 +878,12 @@ def _element(ident, cls, m, faces, volume, plan_area, level):
     }
 
 
-def write(drawing, path, **kw):
+def write(drawing, path, *, exigir_elementos=False, **kw):
+    from .escritura import abrir_atomico
+
     data = build(drawing, **kw)
-    with open(path, "w", encoding="utf-8") as f:
-        json.dump(data, f, ensure_ascii=False, separators=(",", ":"))
+    if exigir_elementos and not data['elements']:
+        raise ValueError('No hay muros ni pilares BIM que exportar.')
+    with abrir_atomico(path, modo_json=True) as fichero:
+        json.dump(data, fichero, ensure_ascii=False, separators=(",", ":"))
     return data

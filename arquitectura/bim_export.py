@@ -150,14 +150,11 @@ def exportar_bim(ctx, *args, escalar_mm=False):
             for p in problems:
                 ctx.echo('  · ' + p['text'])
     try:
-        tmp = dest.with_suffix('.arqbim.tmp')
         name = Path(getattr(document, 'path', '') or 'Proyecto').stem
-        data = write(document.doc, tmp, project=name, problems=problems, source_insunits=origen_mm)
-        if not data['elements']:
-            tmp.unlink(missing_ok=True)
-            ctx.echo('No hay muros ni pilares BIM que exportar.')
-            return None
-        tmp.replace(dest)                       # never leave a half-written file
+        data = write(
+            document.doc, dest, exigir_elementos=True,
+            project=name, problems=problems, source_insunits=origen_mm,
+        )
     except (ValueError, OSError) as exc:
         ctx.echo(f'EXPORTARBIM: {exc}')
         return None

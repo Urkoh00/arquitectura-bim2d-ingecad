@@ -221,9 +221,10 @@ def ruta_usuario() -> Path:
 def guardar(bib: dict, ruta=None) -> Path:
     destino = Path(ruta) if ruta else ruta_usuario()
     destino.parent.mkdir(parents=True, exist_ok=True)
-    temporal = destino.with_suffix(".tmp")
-    temporal.write_text(json.dumps(bib, ensure_ascii=False, indent=1), encoding="utf-8")
-    temporal.replace(destino)       # escritura atómica: nunca queda una biblioteca a medias
+    from .escritura import abrir_atomico
+
+    with abrir_atomico(destino, modo_json=True) as fichero:
+        json.dump(bib, fichero, ensure_ascii=False, indent=1)
     return destino
 
 
