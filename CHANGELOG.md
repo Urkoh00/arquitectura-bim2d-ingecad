@@ -2,6 +2,27 @@
 
 Fecha: 5-11-2026. Base: v1.5.1. Distribución de ensayo: no sustituye la versión de trabajo.
 
+## 1.48.70-dev — 2026-12-03
+
+**Auditoría 3 — Parte 6: mobiliario, anclajes, módulos y conservación del marco nativo.**
+
+- **001:** retira la rama inalcanzable de termo; conserva sus cuatro trazos canónicos.
+- **002:** asientos rectangulares en su marco físico; respaldos y soportes orientados hacia fuera, también en mesas redondas y ovaladas. Volúmenes analíticos y símbolos de hasta 80 vértices. Se actualiza la caché de miniaturas.
+- **003:** cuatro esquinas en el suelo y un valor por defecto compartido: posterior izquierda, conforme al criterio del propietario. La ayuda describe el catálogo real de 138 entradas.
+- **004:** capacidad de módulos común para ficha, validación y línea: 12 en muebles con frente, 24 en librería/estantería y 4 en los equipos modulares juveniles. Se habilitan todos los tipos con frente.
+- **Adicional:** el testigo de INSERT reconoce la geometría restaurada tras simetría y Deshacer sin ocultar transformaciones reales sobre el anclaje o en Z. No se modifica IngeCAD.
+
+Batería completa: **3938 correctas, 5 omitidas, 0 fallos, 0 errores**.
+Base v1.48.69: **3889 correctas, 5 omitidas, 0 fallos**. 49 casos nuevos:
+43 regresiones rojo→verde y 6 de paridad; ninguna prueba retirada ni omisión nueva.
+La instantánea R51 permanece sellada; su prueba declara las tres mesas corregidas
+como excepciones adicionales y sigue exigiendo cambios de sus huellas geométricas.
+Los 60 fallos citados en instrucciones no se reproducen en este entorno.
+Detalle: docs/AUDITORIA3_PARTE6.md. Batería anterior al cambio de versión;
+después pasan test_spec, las pruebas de paquete y la carga del ZIP aislado.
+Recorrido en ventana nativa del perfil Planos 2D con vistas, anclajes, módulos y
+simetría/Deshacer. No se añaden dependencias externas.
+
 ## 1.48.69-dev — 2026-12-03
 
 **Auditoría 3 — Parte 5: persistencia atómica y catálogo de niveles corrupto.**

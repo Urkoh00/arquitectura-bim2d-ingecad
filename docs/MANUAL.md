@@ -1,12 +1,12 @@
-# Manual de Arquitectura para IngeCAD — versión 1.48.69-dev
+# Manual de Arquitectura para IngeCAD — versión 1.48.70-dev
 
-Versión 1.48.69-dev · 03-12-2026
+Versión 1.48.70-dev · 03-12-2026
 
 > Copia del manual publicado como documento en claude.ai; se regenera con cada versión.
 
 ## Qué es
 
-Arquitectura es un plugin de IngeCAD para dibujar plantas en 2D en las que cada muro, pilar, puerta, ventana y recinto es desde el principio un objeto BIM, que se lleva a IngeTrazo y se exporta a IFC sin redibujar nada. Este manual corresponde a la versión **1.48.69-dev** y se actualiza con cada versión.
+Arquitectura es un plugin de IngeCAD para dibujar plantas en 2D en las que cada muro, pilar, puerta, ventana y recinto es desde el principio un objeto BIM, que se lleva a IngeTrazo y se exporta a IFC sin redibujar nada. Este manual corresponde a la versión **1.48.70-dev** y se actualiza con cada versión.
 
 ## Perfiles de trabajo
 
@@ -39,7 +39,7 @@ El plugin se instala copiando una carpeta en IngeCAD, y la extensión copiando t
 
 **En IngeCAD**
 
-1. Descomprima el ZIP de la versión, por ejemplo `Arquitectura_Ingecad_v1.48.69-dev.zip`.
+1. Descomprima el ZIP de la versión, por ejemplo `Arquitectura_Ingecad_v1.48.70-dev.zip`.
 2. Copie la carpeta `arquitectura` en la carpeta de plugins de IngeCAD.
 3. Reinicie IngeCAD. Aparece el menú *Arquitectura* y su barra de herramientas.
 4. Escriba `ARQDIAG` en la línea de órdenes para comprobar que la versión cargada es la que acaba de copiar.
@@ -696,8 +696,8 @@ Con niveles o forjados, el intercambio usa `.arqbim` v3 y necesita la extensión
 | `ALZADOARQ` | Alzado desde el modelo, sin cortar; Actualizar | No |
 | `ARQDIAG` / `AYUDAARQ` | Diagnóstico y ayuda | No |
 
-**Biblioteca de amueblado — propuesta R52 sobre v1.48.53.** `BLOQUE` ofrece
-142 entradas genéricas (127 físicas y 15 ayudas solo 2D), con galería de miniaturas, búsqueda,
+**Biblioteca de amueblado — Planos 2D.** `BLOQUE` ofrece
+138 entradas genéricas (127 físicas y 11 ayudas solo 2D), con galería de miniaturas, búsqueda,
 medidas, alto, planta y cuatro esquinas de inserción en el suelo
 (posterior izquierda por defecto). El aspa roja marca la inserción en la imagen,
 sin dibujarla en el documento. El montaje del cuerpo se mide sobre el suelo.
@@ -725,7 +725,7 @@ Consulte [el manual R50](r50/MANUAL_R50.md).
 
 ## Limitaciones conocidas
 
-Estas son las limitaciones conocidas de la versión 1.48.69-dev; cada versión actualiza esta lista.
+Estas son las limitaciones conocidas de la versión 1.48.70-dev; cada versión actualiza esta lista.
 
 - **Plataforma:** las pruebas automáticas se ejecutan en Linux con la última versión oficial de IngeCAD y de IngeTrazo, pero sin pantalla. Solo se prueba con la última versión de cada programa, porque ambos publican casi cada semana.
 - **Muros curvos:** cada muro llega como mucho a 350° (un muro redondo son dos o más). La elección automática de cara de MURO y ESTIRAMURO hasta una cara curva solo conocen muros rectos: con un muro curvo, elija la cara a mano. DIVIDEMURO divide el arco entre los dos puntos designados; para dividir un arco entero, designe sus dos extremos.
@@ -748,10 +748,28 @@ de pedir ruta: no se ofrece omitir entidades ni se inventan alturas. Restaure
 una copia válida del catálogo o del dibujo antes de exportar. No hay reparación
 automática ni cambios del modelo al diagnosticar.
 
+## Mobiliario: anclajes, sillas y módulos
+
+El punto de inserción se elige entre cuatro esquinas del suelo, con preferencia
+por la posterior izquierda. La ficha y la línea comparten ese valor por defecto.
+El aspa roja de la miniatura señala el punto de inserción.
+
+Las sillas miran hacia fuera en las mesas rectangulares, redondas y ovaladas;
+respaldo y soporte siguen el marco del asiento en planta y en 3D. Las miniaturas
+anteriores se regeneran una vez al actualizar para mostrar este cambio.
+
+Módulos se ofrece según la capacidad de la pieza: los muebles con frente admiten
+hasta 12 por lado; librerías y estanterías, 24; mesas de ordenadores y racks de
+bobinas, 4. Al cambiar de tipo, el control actualiza su máximo y cantidad de
+partida. -BLOQUE usa el mismo validador e informa si la pieza no admite módulos.
+La edición mediante órdenes nativas conserva la identidad y la planta, y el
+contrato vuelve a su estado anterior al deshacer una simetría.
+
 ## Novedades por versión
 
 | Fecha | Versión | Novedades |
 | --- | --- | --- |
+| 1.48.70-dev | 03-12-2026 | **Auditoría 3 — Parte 6: mobiliario.** Definición única de termo, sillas orientadas, cuatro anclajes coherentes y módulos desde capacidades comunes. Marco de INSERT restaurado tras simetría y Deshacer. 49 casos nuevos: 43 regresiones y 6 de paridad. |
 | 1.48.69-dev | 03-12-2026 | **Auditoría 3 — Parte 5: persistencia y catálogo.** Guardado atómico de contratos y catálogos, temporales propios y JSON sin BOM; el catálogo corrupto se diagnostica una vez y exige restauración antes de exportar. 35 pruebas nuevas rojo→verde. |
 | 1.48.68-dev | 03-12-2026 | **Auditoría 3 — Parte 4: consola, texto y niveles.** BLOQUE acepta anclajes con espacios y nombres de catálogo; vinculación de niveles sin nombres reservados; BORRARREJILLA y CSV finalizan limpiamente ante error operativo. 21 pruebas nuevas rojo→verde. |
 | 1.48.67-dev | 03-12-2026 | **Auditoría 3 — Parte 3: conversión mm→m.** Cámaras de vistas y profundidad en metros; escala coherente de perfiles de catálogo. Inventario dimensional por esquema, excepciones SI documentadas y modelo completo con muro curvo, cubierta estructurada, pluviales y parámetros. 17 pruebas nuevas rojo→verde. |
