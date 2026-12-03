@@ -22,6 +22,7 @@ OBJETIVOS = (
     "contadores",
     "electrodomestico",
 )
+CORREGIDOS_P6 = {"mesa_comedor", "mesa_redonda", "mesa_ovalada"}
 RETIRADOS_R53 = {"coche", "coche_compacto", "moto", "bicicleta"}
 BASE = json.loads((Path(__file__).parent / "fixtures/r51_base_14851.json").read_text())
 
@@ -48,7 +49,8 @@ def test_catalogo_identico_y_solo_cambian_las_siete_geometrias(tipo):
     solido = modulo("muebles_modelo").solido(
         {**datos, "position": (0, 0), "mirrored": False}
     )
-    if tipo in OBJETIVOS:
+    # La instantánea sigue sellada: Parte 6 corrige solo las tres mesas con sillas.
+    if tipo in OBJETIVOS or tipo in CORREGIDOS_P6:
         assert firma(geometria) != BASE[tipo]["geometria_sha256"]
         assert firma(solido) != BASE[tipo]["solido_sha256"]
     else:

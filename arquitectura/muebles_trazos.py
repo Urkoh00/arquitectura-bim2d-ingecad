@@ -19,6 +19,31 @@ class Trazador:
             [(x, y), (x + ancho, y), (x + ancho, y + fondo), (x, y + fondo)], True
         )
 
+    def silla(self, datos, x, y, ancho, fondo, direccion, guia=False):
+        """Los vértices van de frente a respaldo en un marco físico ortogonal.
+
+        Se dibuja en metros antes de normalizar: una mesa ovalada no debe
+        deformar cada silla como si fuera parte de la elipse.
+        """
+        magnitud = math.hypot(*direccion)
+        atras = tuple(v / magnitud for v in direccion)
+        derecha = (atras[1], -atras[0])
+        centro = (x * datos['width'], y * datos['depth'])
+        puntos = [
+            tuple(
+                (centro[i] + a * ancho * derecha[i] + b * fondo * atras[i])
+                / datos[('width', 'depth')[i]]
+                for i in range(2)
+            )
+            for a, b in ((-0.5, -0.5), (0.5, -0.5), (0.5, 0.5), (-0.5, 0.5))
+        ]
+        self.linea(puntos, True)
+        if guia:
+            self.linea([
+                tuple((puntos[0][i] + puntos[3][i]) / 2 for i in range(2)),
+                tuple((puntos[1][i] + puntos[2][i]) / 2 for i in range(2)),
+            ])
+
     def ovalo(self, x, y, ancho, fondo, lados=12):
         self.linea(
             [
@@ -90,7 +115,9 @@ def mesas(t, tipo, datos):
         for i in range(cantidad):
             angulo = i * math.tau / cantidad
             x, y = 0.5 + 0.43 * math.cos(angulo), 0.5 + 0.43 * math.sin(angulo)
-            t.caja(x - 0.06, y - 0.06, 0.12, 0.12)
+            lado = 0.12 * min(datos['width'], datos['depth'])
+            radial = (datos['width'] * math.cos(angulo), datos['depth'] * math.sin(angulo))
+            t.silla(datos, x, y, lado, lado, radial)
         return
     if tipo == "mesa_comedor":
         t.caja(0.16, 0.24, 0.68, 0.52)
@@ -99,11 +126,15 @@ def mesas(t, tipo, datos):
             centro = 0.16 + (i + 0.5) * 0.68 / cantidad
             ancho = min(0.24, 0.54 / cantidad)
             for y in (0, 0.8):
-                t.caja(centro - ancho / 2, y, ancho, 0.2)
-                t.linea([(centro - ancho / 2, y + 0.1), (centro + ancho / 2, y + 0.1)])
+                t.silla(
+                    datos, centro, y + 0.1, ancho * datos['width'], 0.2 * datos['depth'],
+                    (0, -1 if y == 0 else 1), guia=True,
+                )
         for x in (0, 0.87):
-            t.caja(x, 0.35, 0.13, 0.3)
-            t.linea([(x + 0.065, 0.35), (x + 0.065, 0.65)])
+            t.silla(
+                datos, x + 0.065, 0.5, 0.3 * datos['depth'], 0.13 * datos['width'],
+                (-1 if x == 0 else 1, 0), guia=True,
+            )
         return
     t.contenedor()
     if tipo == "mesa_jardin":

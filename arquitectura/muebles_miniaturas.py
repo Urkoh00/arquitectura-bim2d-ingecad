@@ -10,7 +10,7 @@ from pathlib import Path
 
 # Se sube cuando cambia el *dibujo* de las miniaturas (colores, trazos…), para
 # invalidar las imágenes cacheadas de versiones anteriores.
-RENDER_VERSION = "1"
+RENDER_VERSION = "2"
 
 _memoria = {}
 
