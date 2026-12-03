@@ -294,6 +294,10 @@ def edit_opening(entity,*,offset=None,width=None,sill=None,height=None,
     if 'mark' in v3 and v3['mark'] != (d or {}).get('mark', ''):
         v3['mark_manual'] = bool(v3['mark'])
     if not d or d.get('kind')!='opening':raise ValueError('Entidad no es una carpintería ARQ')
+    if d.get('cabinet') and 'type' in v3 and not v3.get('cabinet'):
+        # Una sustitución genérica no convierte un armario ni hereda sus
+        # banderas; su edición explícita sigue usando la misma API.
+        raise ValueError('Edite el armario con ARMARIOBIM o PROPIEDADESARQ')
     wall=next((e for e in entity.doc.modelspace() if (metadata(e) or {}).get('id')==d['wall_id']),None)
     if wall is None:raise ValueError('No se encuentra el muro asociado')
     rec,pt=opening_record(wall,offset if offset is not None else d['offset'],

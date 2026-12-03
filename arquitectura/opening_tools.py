@@ -493,6 +493,8 @@ class CarpinteriaTool(Tool):
     def _replace(self, entity):
         """Current model on an existing opening: same identity and centre."""
         m = metadata(entity)
+        if m.get('cabinet'):
+            raise ValueError('Edite el armario con ARMARIOBIM o PROPIEDADESARQ')
         spec = self._model()[0].get(m.get("wall_id"))
         width = (OP.span_of(spec, self._width(), self.v, m.get("side",1)) if spec is not None else self._width()) \
             if (self.width_given or m.get("type") != self.v["type"]) else float(m["width"])
@@ -511,6 +513,8 @@ class CarpinteriaTool(Tool):
         if picked is None:
             return None
         ent, _ = resolve_arch_entity(_document(self.ctx), picked)
+        if ent is not None and (metadata(ent) or {}).get('cabinet'):
+            raise ValueError('Edite el armario con ARMARIOBIM o PROPIEDADESARQ')
         return ent if ent is not None and (metadata(ent) or {}).get("kind") == "opening" else None
 
     # --- temporary dimensions ---------------------------------------------------------
