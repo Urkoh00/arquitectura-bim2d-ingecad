@@ -143,7 +143,9 @@ def dimension_problems(rec):
 def normalise(rec):
     """A copy of ``rec`` with every schema-3 field (older records: defaults
     that keep their hole: a schema-2 door keeps its width as the hole)."""
-    out = dict(rec)
+    from .esquemas_modelo import limpiar
+
+    out = limpiar(rec, tipo='opening')
     out.setdefault('tapajuntas_ancho', 0.0)
     out.setdefault('tapajuntas_espesor', .018)
     out.setdefault('tapajuntas_caras', 'ambas')
