@@ -5,7 +5,9 @@
 """Wall vertical constraints; every consumer receives the same resolved record."""
 import math
 
-from .esquemas_modelo import CAMPOS_RESTRICCION as KEYS
+from .esquemas_modelo import CAMPOS_RESTRICCION
+
+KEYS = CAMPOS_RESTRICCION
 
 
 def resolve(record, catalog, drawing=None):

@@ -728,10 +728,8 @@ class ElementosTool(ArchitectureTool):
         self.ctx.finish()
 
 
-from .memoria_tools import MemoriaCarpTexto as MemoriaCarpTexto
-from .memoria_tools import MemoriaCarpTool as MemoriaCarpTool
-from .muebles_tools import BloqueTextoTool as BloqueTextoTool
-from .muebles_tools import BloqueTool as BloqueTool
+from .memoria_tools import MemoriaCarpTexto, MemoriaCarpTool
+from .muebles_tools import BloqueTextoTool, BloqueTool
 from .vistas_arq import crear_herramientas as _vistas
 
 SeccionArqTool, AlzadoArqTool = _vistas(Tool)
@@ -1432,3 +1430,54 @@ class AyudaArqTool(ArchitectureTool):
 
         mostrar_ayuda(self.ctx, _VERSION)
         self.ctx.finish()
+
+# Reexportaciones deliberadas: conservan las referencias de las órdenes existentes.
+__all__ = [
+    'LAYERS',
+    'AlzadoArqTool',
+    'ArchitectureTool',
+    'ArmarioTool',
+    'AyudaArqTool',
+    'BloqueTextoTool',
+    'BloqueTool',
+    'CamaraTool',
+    'CapasArqTool',
+    'CapasAutoTool',
+    'Curvas3DTool',
+    'ElementosTool',
+    'EscaleraTool',
+    'HiperVinculoTool',
+    'ListaTextosTool',
+    'MemoriaCarpTexto',
+    'MemoriaCarpTool',
+    'MuroTool',
+    'PilarTool',
+    'PuertaTool',
+    'SeccionArqTool',
+    'SelAtribTool',
+    'SuperficieTool',
+    'Tool',
+    'TramaTool',
+    'UrlTool',
+    'VentanaTool',
+    'VertPolyTool',
+    'VerticesTool',
+    '_ContextoPregunta',
+    '_add_arc_approx',
+    '_add_circle',
+    '_add_line',
+    '_add_rect',
+    '_add_text',
+    '_centroid',
+    '_dist',
+    '_ensure_layers',
+    '_execute_entity',
+    '_mid',
+    '_offset_point',
+    '_perp',
+    '_poly_area',
+    '_unit',
+    '_vistas',
+    'math',
+    'os',
+]
