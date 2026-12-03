@@ -1,5 +1,5 @@
 # Resumen: Registro del plugin en IngeCAD: órdenes, menú, barra y capas estándar. Contiene además las
-#   herramientas heredadas de la v1.5 (menú «Herramientas antiguas»). Guía:
+#   herramientas heredadas mediante legacy_tools (menú «Herramientas antiguas»). Guía:
 #   docs/GUIA_DEL_CODIGO.md.
 #   (Guía del código: docs/GUIA_DEL_CODIGO.md)
 # -*- coding: utf-8 -*-

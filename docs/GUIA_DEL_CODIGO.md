@@ -1777,3 +1777,22 @@ sigue siendo una transformación del objeto completo.
 Use ANCLAJE_PREDETERMINADO para el valor omitido y limites_modulos para habilitar
 y validar el control de módulos. No mantenga listas divergentes en ficha y
 línea. Los tipos con frente se derivan de su registro, no de otra lista de UI.
+
+### Auditoría 3, Parte 7: esquema y límites de módulos
+
+`esquemas_modelo` declara campos, variantes, argumentos de clonado y magnitudes;
+no importa anfitriones. `limpiar` copia y conserva campos desconocidos. No usarlo
+para deducir una geometría, cambiar una planta o purgar datos según el perfil.
+`faltantes` audita presencia; los motores siguen validando las magnitudes.
+El módulo viaja en arq_shared porque lo usa la carpintería compartida.
+
+`legacy_tools` contiene las clases antiguas y `legacy_support` sus operaciones
+geométricas y capas. El registro mantiene alias a las mismas clases. Las órdenes
+vigentes de muro comparten `wall_operaciones`, sin duplicar transacciones.
+Use `propiedades_clonado_muro` para copiar definición; nunca copie identidad o
+geometría nueva desde una lista local de cada orden.
+
+Los datos inválidos recuperables se capturan con tipos concretos y se registran
+en `incidencias_ejecucion`; ARQDIAG los muestra. El diario es acotado y de sesión,
+sin persistencia en el modelo. Un defecto de programación no se convierte en un
+resultado vacío. Los detalles de cobertura están en [Parte 7](AUDITORIA3_PARTE7.md).

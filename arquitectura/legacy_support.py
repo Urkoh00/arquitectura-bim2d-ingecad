@@ -9,26 +9,26 @@ from .compat import require_document
 # ---------------------------------------------------------------------------
 
 LAYERS = {
-    "ARQ-MUROS":         {"color": 8,  "linetype": "Continuous"},
-    "ARQ-PARTICIONES":   {"color": 8,  "linetype": "Continuous"},
-    "ARQ-MEDIANERAS":    {"color": 8,  "linetype": "Continuous"},
-    "ARQ-SOTANO":        {"color": 8,  "linetype": "Continuous"},
-    "ARQ-DEFENSAS":      {"color": 8,  "linetype": "Continuous"},
+    "ARQ-MUROS": {"color": 8, "linetype": "Continuous"},
+    "ARQ-PARTICIONES": {"color": 8, "linetype": "Continuous"},
+    "ARQ-MEDIANERAS": {"color": 8, "linetype": "Continuous"},
+    "ARQ-SOTANO": {"color": 8, "linetype": "Continuous"},
+    "ARQ-DEFENSAS": {"color": 8, "linetype": "Continuous"},
     "ARQ-PARTICIONES-VIRTUALES": {"color": 8, "linetype": "DASHED"},
-    "ARQ-PILARES":       {"color": 4,  "linetype": "Continuous"},
-    "ARQ-PUERTAS":       {"color": 3,  "linetype": "Continuous"},
-    "ARQ-VENTANAS":      {"color": 5,  "linetype": "Continuous"},
-    "ARQ-ARMARIOS":      {"color": 6,  "linetype": "Continuous"},
-    "ARQ-ESCALERAS":     {"color": 1,  "linetype": "Continuous"},
-    "ARQ-CAMARAS":       {"color": 2,  "linetype": "DASHED"},
-    "ARQ-AREAS":         {"color": 1,  "linetype": "Continuous"},
-    "ARQ-COTAS":         {"color": 2,  "linetype": "Continuous"},
-    "ARQ-TEXTOS":        {"color": 7,  "linetype": "Continuous"},
-    "ARQ-MOBILIARIO":    {"color": 6,  "linetype": "Continuous"},
-    "ARQ-TRAMAS":        {"color": 8,  "linetype": "Continuous"},
-    "ARQ-MEMORIA":       {"color": 7,  "linetype": "Continuous"},
-    "ARQ-CURVAS3D":      {"color": 2,  "linetype": "Continuous"},
-    "ARQ-COORD":         {"color": 3,  "linetype": "Continuous"},  # vértices / coordenadas
+    "ARQ-PILARES": {"color": 4, "linetype": "Continuous"},
+    "ARQ-PUERTAS": {"color": 3, "linetype": "Continuous"},
+    "ARQ-VENTANAS": {"color": 5, "linetype": "Continuous"},
+    "ARQ-ARMARIOS": {"color": 6, "linetype": "Continuous"},
+    "ARQ-ESCALERAS": {"color": 1, "linetype": "Continuous"},
+    "ARQ-CAMARAS": {"color": 2, "linetype": "DASHED"},
+    "ARQ-AREAS": {"color": 1, "linetype": "Continuous"},
+    "ARQ-COTAS": {"color": 2, "linetype": "Continuous"},
+    "ARQ-TEXTOS": {"color": 7, "linetype": "Continuous"},
+    "ARQ-MOBILIARIO": {"color": 6, "linetype": "Continuous"},
+    "ARQ-TRAMAS": {"color": 8, "linetype": "Continuous"},
+    "ARQ-MEMORIA": {"color": 7, "linetype": "Continuous"},
+    "ARQ-CURVAS3D": {"color": 2, "linetype": "Continuous"},
+    "ARQ-COORD": {"color": 3, "linetype": "Continuous"},  # vértices / coordenadas
 }
 
 LAYER_ALIASES = {
@@ -43,13 +43,18 @@ def _layer_name(name: str) -> str:
 def _ensure_layers(ctx):
     """Crear capas mediante comandos deshacibles del núcleo vigente."""
     from core.layers import NewLayerCommand
+
     doc = require_document(ctx)
-    from .wall_categories import LEGACY_LAYERS, LAYERS as CAPAS_MURO
+    from .wall_categories import LAYERS as CAPAS_MURO
+    from .wall_categories import LEGACY_LAYERS
+
     anteriores = {CAPAS_MURO[c]: vieja for c, vieja in LEGACY_LAYERS.items()}
     for name, props in LAYERS.items():
         # un dibujo sin migrar conserva ARQ-TABIQUES: no se le crea la nueva
         anterior = anteriores.get(name)
-        if name not in doc.doc.layers and (anterior is None or anterior not in doc.doc.layers):
+        if name not in doc.doc.layers and (
+            anterior is None or anterior not in doc.doc.layers
+        ):
             ctx.execute(NewLayerCommand(name, color=props["color"]))
 
 
@@ -57,11 +62,12 @@ def _set_layer(ctx, name: str):
     """Asegurar la capa sin modificar la capa de trabajo del usuario."""
     name = _layer_name(name)
     _ensure_layers(ctx)
-    if name=="ARQ-HIPERVINCULOS":
-        doc=require_document(ctx)
+    if name == "ARQ-HIPERVINCULOS":
+        doc = require_document(ctx)
         if name not in doc.doc.layers:
             from core.layers import NewLayerCommand
-            ctx.execute(NewLayerCommand(name,color=6))
+
+            ctx.execute(NewLayerCommand(name, color=6))
     return name
 
 
@@ -75,6 +81,7 @@ def _execute_entity(ctx, command, layer):
 # ---------------------------------------------------------------------------
 # Helpers geométricos
 # ---------------------------------------------------------------------------
+
 
 def _dist(a, b):
     return math.hypot(b[0] - a[0], b[1] - a[1])
@@ -106,8 +113,7 @@ def _angle(a, b):
 def _rotate(p, origin, ang):
     cos_a, sin_a = math.cos(ang), math.sin(ang)
     dx, dy = p[0] - origin[0], p[1] - origin[1]
-    return (origin[0] + dx * cos_a - dy * sin_a,
-            origin[1] + dx * sin_a + dy * cos_a)
+    return (origin[0] + dx * cos_a - dy * sin_a, origin[1] + dx * sin_a + dy * cos_a)
 
 
 def _poly_area(pts):
@@ -133,16 +139,19 @@ def _centroid(pts):
 
 def _add_line(ctx, p1, p2, layer=None):
     from core import actions
+
     _execute_entity(ctx, actions.add_line(p1, p2), layer)
 
 
 def _add_circle(ctx, center, radius, layer=None):
     from core import actions
+
     _execute_entity(ctx, actions.add_circle(center, radius), layer)
 
 
 def _add_text(ctx, pos, text, height=0.25, layer=None):
     from core import actions
+
     _execute_entity(ctx, actions.add_text(pos, str(text), height), layer)
 
 
@@ -160,8 +169,7 @@ def _add_arc_approx(ctx, center, radius, start_ang, end_ang, layer=None, segment
     pts = []
     for i in range(segments + 1):
         a = start_ang + i * da
-        pts.append((center[0] + radius * math.cos(a),
-                    center[1] + radius * math.sin(a)))
+        pts.append((center[0] + radius * math.cos(a), center[1] + radius * math.sin(a)))
     for a, b in zip(pts[:-1], pts[1:]):
         _add_line(ctx, a, b, layer)
 
@@ -170,4 +178,3 @@ def _add_arc_approx(ctx, center, radius, start_ang, end_ang, layer=None, segment
 # Puente para la API Tool de IngeCAD vigente (start/on_option/on_point).
 # No modifica ni sustituye las herramientas nativas del programa.
 # ---------------------------------------------------------------------------
-

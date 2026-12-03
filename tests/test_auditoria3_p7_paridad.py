@@ -13,78 +13,103 @@ from tests.test_auditoria3_p3_modelo_completo import modelo_completo
 from tests.test_wall_tools import Session
 
 plugin = integracion.plugin
-BASE = json.loads((Path(__file__).parent / 'datos/auditoria3_v70_inventario.json').read_text())
+BASE = json.loads(
+    (Path(__file__).parent / "datos/auditoria3_v70_inventario.json").read_text()
+)
 
 
 def test_ordenes_ayuda_y_perfiles_conservan_el_inventario(plugin):
     ordenes = set(plugin.tools) | set(plugin.commands)
-    assert sorted(ordenes) == BASE['ordenes']
-    assert sorted(modulo(plugin, 'ayuda').ordenes()) == BASE['ayuda']
-    assert set(BASE['ayuda']) == ordenes
-    perfiles = modulo(plugin, 'perfiles')
+    assert sorted(ordenes) == BASE["ordenes"]
+    assert sorted(modulo(plugin, "ayuda").ordenes()) == BASE["ayuda"]
+    assert set(BASE["ayuda"]) == ordenes
+    perfiles = modulo(plugin, "perfiles")
     for perfil in perfiles.ORDEN:
-        herramientas, comandos = perfiles.filtrar_ordenes(plugin.tools, plugin.commands, perfil)
-        assert sorted(set(herramientas) | set(comandos)) == BASE['perfiles'][perfil]
-    edicion = modulo(plugin, 'linea_edicion')
-    assert set(edicion.TIPOS_EDITABLES) == set(BASE['tipos_edicion'])
+        herramientas, comandos = perfiles.filtrar_ordenes(
+            plugin.tools, plugin.commands, perfil
+        )
+        assert sorted(set(herramientas) | set(comandos)) == BASE["perfiles"][perfil]
+    edicion = modulo(plugin, "linea_edicion")
+    assert set(edicion.TIPOS_EDITABLES) == set(BASE["tipos_edicion"])
     arbol = ast.parse(Path(edicion.__file__).read_text())
-    comparados = {n.value for n in ast.walk(arbol) if isinstance(n, ast.Constant)
-                  and isinstance(n.value, str)}
+    comparados = {
+        n.value
+        for n in ast.walk(arbol)
+        if isinstance(n, ast.Constant) and isinstance(n.value, str)
+    }
     assert set(edicion.TIPOS_EDITABLES) <= comparados
 
 
 def test_campos_obligatorios_cubren_fuentes_reales_y_roundtrip(plugin):
     sesion = modelo_completo(plugin)
-    esquemas = modulo(plugin, 'esquemas_modelo')
-    unidades = modulo(plugin, 'unidades_exportacion')
+    esquemas = modulo(plugin, "esquemas_modelo")
+    unidades = modulo(plugin, "unidades_exportacion")
     vistos = set()
     for entidad in sesion.document.doc.modelspace():
         datos = sesion.meta(entidad)
-        if not datos or datos.get('kind') not in esquemas.ESQUEMAS:
+        if not datos or datos.get("kind") not in esquemas.ESQUEMAS:
             continue
-        assert not esquemas.faltantes(datos), (datos['kind'], esquemas.faltantes(datos))
-        vistos.add(datos['kind'])
+        assert not esquemas.faltantes(datos), (datos["kind"], esquemas.faltantes(datos))
+        vistos.add(datos["kind"])
         original = deepcopy(datos)
-        recuperado = unidades.escalar_datos(unidades.escalar_datos(datos, .001), 1000)
+        recuperado = unidades.escalar_datos(unidades.escalar_datos(datos, 0.001), 1000)
         assert datos == original
-        assert recuperado['id'] == datos['id']
-        for clave in ('width', 'height', 'thickness', 'base'):
+        assert recuperado["id"] == datos["id"]
+        for clave in ("width", "height", "thickness", "base"):
             if clave in datos:
                 assert recuperado[clave] == pytest.approx(datos[clave])
-    assert {'wall', 'column', 'opening', 'space', 'slab', 'roof', 'arq_view', 'furniture'} <= vistos
+    assert {
+        "wall",
+        "column",
+        "opening",
+        "space",
+        "slab",
+        "roof",
+        "arq_view",
+        "furniture",
+    } <= vistos
 
 
 def test_todos_los_derivados_de_cubierta_resuelven_su_fuente(plugin):
     sesion = modelo_completo(plugin)
-    cad = modulo(plugin, 'cubiertas_cad')
-    resolver = modulo(plugin, 'arq_properties').resolve_arch_entity
-    entidad = next(e for e in sesion.document.doc.modelspace() if (sesion.meta(e) or {}).get('kind') == 'roof')
+    cad = modulo(plugin, "cubiertas_cad")
+    resolver = modulo(plugin, "arq_properties").resolve_arch_entity
+    entidad = next(
+        e
+        for e in sesion.document.doc.modelspace()
+        if (sesion.meta(e) or {}).get("kind") == "roof"
+    )
     for tipo in cad.DERIVADOS:
         derivada = sesion.document.doc.modelspace().add_point((0, 0))
-        modulo(plugin, 'architectural')._xdata(sesion.document.doc.modelspace(), derivada,
-            {'kind': tipo, 'roof_id': sesion.meta(entidad)['id']})
-        assert resolver(sesion.document, derivada) == (entidad, '')
+        modulo(plugin, "architectural")._xdata(
+            sesion.document.doc.modelspace(),
+            derivada,
+            {"kind": tipo, "roof_id": sesion.meta(entidad)["id"]},
+        )
+        assert resolver(sesion.document, derivada) == (entidad, "")
 
 
-@pytest.mark.parametrize('tipo', ('wall', 'column'))
+@pytest.mark.parametrize("tipo", ("wall", "column"))
 def test_tres_ciclos_de_edicion_conservan_identidad_y_xdata(plugin, tipo):
     sesion = Session(plugin)
-    arq = modulo(plugin, 'architectural_v10')
-    if tipo == 'wall':
-        orden = arq.create_wall((0, 0), (4, 0), .2, 3)
+    arq = modulo(plugin, "architectural_v10")
+    if tipo == "wall":
+        orden = arq.create_wall((0, 0), (4, 0), 0.2, 3)
     else:
-        orden = modulo(plugin, 'columns').column_command((6, 0),
-            {'shape': 'rect', 'width': .3, 'depth': .4, 'height': 3, 'base': 0})
+        orden = modulo(plugin, "columns").column_command(
+            (6, 0),
+            {"shape": "rect", "width": 0.3, "depth": 0.4, "height": 3, "base": 0},
+        )
     sesion.history.execute(orden)
     entidad = orden.entity
     antes = deepcopy(sesion.meta(entidad))
-    if tipo == 'wall':
+    if tipo == "wall":
         cambio = arq.edit_wall(entidad, height=3.5)
     else:
-        cambio = modulo(plugin, 'columns').EditColumnCommand(entidad, {'height': 3.5})
+        cambio = modulo(plugin, "columns").EditColumnCommand(entidad, {"height": 3.5})
     sesion.history.execute(cambio)
     despues = deepcopy(sesion.meta(entidad))
-    assert despues['id'] == antes['id'] and despues['height'] == 3.5
+    assert despues["id"] == antes["id"] and despues["height"] == 3.5
     for _ in range(3):
         sesion.history.undo()
         assert sesion.meta(entidad) == antes

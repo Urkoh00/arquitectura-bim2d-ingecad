@@ -4,14 +4,27 @@ from __future__ import annotations
 
 import math
 import os
-from collections import defaultdict
-from pathlib import Path
 
 from tools.base import Tool
-from .compat import require_document
+
 from .legacy_support import (
-    _layer_name, _ensure_layers, _set_layer, _execute_entity, _dist, _mid, _unit, _perp, _offset_point, _angle, _rotate, _poly_area, _centroid, _add_line, _add_circle, _add_text, _add_rect, _add_arc_approx, LAYERS, LAYER_ALIASES,
+    LAYERS,
+    _add_arc_approx,
+    _add_circle,
+    _add_line,
+    _add_rect,
+    _add_text,
+    _centroid,
+    _dist,
+    _ensure_layers,
+    _execute_entity,
+    _mid,
+    _offset_point,
+    _perp,
+    _poly_area,
+    _unit,
 )
+
 
 class _ContextoPregunta:
     """Contexto de las herramientas antiguas: sus preguntas son avisos.
@@ -32,6 +45,7 @@ class _ContextoPregunta:
         if self._historial is None:
             # Session entrega History.execute directamente; la ventana usa su controlador.
             from core.commands import History
+
             propietario = getattr(ctx.execute, "__self__", None)
             if isinstance(propietario, History):
                 self._historial = propietario
@@ -42,6 +56,7 @@ class _ContextoPregunta:
 
     def execute(self, orden):
         from .transactions import SafeArchitecturalCommand
+
         try:
             self._ctx.execute(SafeArchitecturalCommand(orden.name, [orden]))
         except Exception:
@@ -79,7 +94,9 @@ class ArchitectureTool(Tool):
 
     def start(self):
         self.name = type(self).name
-        contexto = self.ctx._ctx if isinstance(self.ctx, _ContextoPregunta) else self.ctx
+        contexto = (
+            self.ctx._ctx if isinstance(self.ctx, _ContextoPregunta) else self.ctx
+        )
         self.ctx = _ContextoPregunta(contexto, self.name)
         self._arq_mode = "point"
         self._arq_keywords = set()
@@ -97,12 +114,21 @@ class ArchitectureTool(Tool):
                 except Exception:
                     self.ctx.revertir_fallo()
                     raise
+
             return evento
 
-        if getattr(self, '_eventos_protegidos', False):
+        if getattr(self, "_eventos_protegidos", False):
             return
-        for nombre in ('on_start', 'on_point', 'on_number', 'on_keyword',
-                       'on_option', 'on_enter', 'on_cancel', 'on_selection'):
+        for nombre in (
+            "on_start",
+            "on_point",
+            "on_number",
+            "on_keyword",
+            "on_option",
+            "on_enter",
+            "on_cancel",
+            "on_selection",
+        ):
             accion = getattr(self, nombre, None)
             if accion is not None:
                 setattr(self, nombre, proteger(accion))
@@ -110,7 +136,7 @@ class ArchitectureTool(Tool):
 
     def wants_raw_text(self):
         # Los nombres y las rutas del menú pueden contener espacios.
-        return getattr(self, '_arq_mode', None) == 'keyword'
+        return getattr(self, "_arq_mode", None) == "keyword"
 
     def add_keyword(self, value):
         self._arq_keywords.add(str(value).casefold())
@@ -137,10 +163,14 @@ class ArchitectureTool(Tool):
                 return True
             try:
                 from .linea_campos import numero
-                es_longitud = self.name not in ('SELATRIB', 'TRAMA') and getattr(self, '_waiting', None) != 'n'
+
+                es_longitud = (
+                    self.name not in ("SELATRIB", "TRAMA")
+                    and getattr(self, "_waiting", None) != "n"
+                )
                 number = numero(raw, unidades=es_longitud)
             except ValueError as error:
-                self.ctx.echo('Indique un número válido: ' + str(error))
+                self.ctx.echo("Indique un número válido: " + str(error))
                 return True
             handler = getattr(self, "on_number", None)
             if handler is None:
@@ -157,9 +187,11 @@ class ArchitectureTool(Tool):
             return True
         return False
 
+
 # ---------------------------------------------------------------------------
 # Herramientas
 # ---------------------------------------------------------------------------
+
 
 class CapasArqTool(ArchitectureTool):
     name = "CAPASARQ"
@@ -190,6 +222,7 @@ class MuroTool(ArchitectureTool):
     """Muro de doble línea — flujo continuo con menú contextual.
     Palabras clave: espesor | puerta / p  (inserta carpintería y sigue).
     """
+
     name = "MURO"
 
     def on_start(self):
@@ -201,7 +234,9 @@ class MuroTool(ArchitectureTool):
         self.add_keyword("puerta")
         self.add_keyword("p")
         self.add_keyword("fin")
-        self.ctx.echo(f"MURO — espesor = {self.thickness:.3f} m  |  'espesor' cambia  |  'P' inserta puerta")
+        self.ctx.echo(
+            f"MURO — espesor = {self.thickness:.3f} m  |  'espesor' cambia  |  'P' inserta puerta"
+        )
         self.ctx.echo("Indique primer punto del muro:")
         self.request_point()
 
@@ -214,12 +249,20 @@ class MuroTool(ArchitectureTool):
             return
         if key in ("puerta", "p"):
             if self.last_segment is None:
-                self.ctx.echo("No hay un tramo de muro completo. Marque el segundo punto antes de insertar la puerta.")
-                self.ctx.echo("Indique el punto final del muro:" if self.pts else "Indique primer punto del muro:")
+                self.ctx.echo(
+                    "No hay un tramo de muro completo. Marque el segundo punto antes de insertar la puerta."
+                )
+                self.ctx.echo(
+                    "Indique el punto final del muro:"
+                    if self.pts
+                    else "Indique primer punto del muro:"
+                )
                 self.request_point()
                 return
             self._door_mode = True
-            self.ctx.echo("PUERTA en muro — indique punto de inserción sobre el tramo (o Enter = centro del último):")
+            self.ctx.echo(
+                "PUERTA en muro — indique punto de inserción sobre el tramo (o Enter = centro del último):"
+            )
             self.request_point()
             return
         if key == "fin":
@@ -243,18 +286,24 @@ class MuroTool(ArchitectureTool):
         if self._door_mode:
             self._insert_door_at(pt)
             self._door_mode = False
-            self.ctx.echo("Puerta insertada. Continúe el muro (siguiente punto) o Enter / 'fin':")
+            self.ctx.echo(
+                "Puerta insertada. Continúe el muro (siguiente punto) o Enter / 'fin':"
+            )
             self.request_point()
             return
         if not self.pts:
             self.pts.append(pt)
-            self.ctx.echo("Marque el SEGUNDO punto con el ratón para dibujar el muro (Intro no dibuja el tramo):")
+            self.ctx.echo(
+                "Marque el SEGUNDO punto con el ratón para dibujar el muro (Intro no dibuja el tramo):"
+            )
             self.request_point()
             return
         p0 = self.pts[-1]
         p1 = pt
         if _dist(p0, p1) < 1e-8:
-            self.ctx.echo("El segundo punto coincide con el anterior; indique otro punto para definir la longitud del muro.")
+            self.ctx.echo(
+                "El segundo punto coincide con el anterior; indique otro punto para definir la longitud del muro."
+            )
             self.request_point()
             return
         self._draw_wall_segment(p0, p1)
@@ -272,11 +321,13 @@ class MuroTool(ArchitectureTool):
             self.request_point()
             return
         if len(self.pts) == 1:
-            self.ctx.echo("No se ha dibujado el muro: falta el segundo punto. Haga clic en el extremo del tramo; 'fin' o ESC cancela.")
+            self.ctx.echo(
+                "No se ha dibujado el muro: falta el segundo punto. Haga clic en el extremo del tramo; 'fin' o ESC cancela."
+            )
             self.request_point()
             return
         if len(self.pts) >= 2:
-            self.ctx.echo(f"Tramo de muro cerrado ({len(self.pts)-1} segmentos).")
+            self.ctx.echo(f"Tramo de muro cerrado ({len(self.pts) - 1} segmentos).")
         else:
             self.ctx.echo("Todavía no hay puntos definidos.")
         self.pts = []
@@ -308,9 +359,15 @@ class MuroTool(ArchitectureTool):
         half_w = width / 2.0
         p_a = _offset_point(pt, u, -half_w)
         p_b = _offset_point(pt, u, half_w)
-        _add_line(self.ctx, p_a, _offset_point(p_a, n, self.thickness * 0.6), "ARQ-PUERTAS")
-        _add_line(self.ctx, p_b, _offset_point(p_b, n, self.thickness * 0.6), "ARQ-PUERTAS")
-        _add_arc_approx(self.ctx, p_a, width, 0.0, math.pi / 2, "ARQ-PUERTAS", segments=8)
+        _add_line(
+            self.ctx, p_a, _offset_point(p_a, n, self.thickness * 0.6), "ARQ-PUERTAS"
+        )
+        _add_line(
+            self.ctx, p_b, _offset_point(p_b, n, self.thickness * 0.6), "ARQ-PUERTAS"
+        )
+        _add_arc_approx(
+            self.ctx, p_a, width, 0.0, math.pi / 2, "ARQ-PUERTAS", segments=8
+        )
         _add_text(self.ctx, (pt[0], pt[1] + 0.25), "P", 0.18, "ARQ-PUERTAS")
         self.ctx.echo(f"Puerta 1 hoja ({width:.2f} m) insertada.")
 
@@ -371,7 +428,12 @@ class PilarTool(ArchitectureTool):
     def on_point(self, pt):
         if self.shape == "rect":
             hw, hh = self.w / 2, self.h / 2
-            _add_rect(self.ctx, (pt[0] - hw, pt[1] - hh), (pt[0] + hw, pt[1] + hh), "ARQ-PILARES")
+            _add_rect(
+                self.ctx,
+                (pt[0] - hw, pt[1] - hh),
+                (pt[0] + hw, pt[1] + hh),
+                "ARQ-PILARES",
+            )
             self.ctx.echo(f"Pilar rect {self.w:.2f}×{self.h:.2f}")
         else:
             _add_circle(self.ctx, pt, self.r, "ARQ-PILARES")
@@ -389,7 +451,9 @@ class PuertaTool(ArchitectureTool):
         self.add_keyword("1")
         self.add_keyword("2")
         self.add_keyword("ancho")
-        self.ctx.echo("PUERTA — 1 hoja (default) o 2. 'ancho' cambia. Indique punto de inserción:")
+        self.ctx.echo(
+            "PUERTA — 1 hoja (default) o 2. 'ancho' cambia. Indique punto de inserción:"
+        )
         self.request_point()
 
     def on_keyword(self, key: str):
@@ -457,9 +521,21 @@ class VentanaTool(ArchitectureTool):
     def on_point(self, pt):
         w = self.width
         half = w / 2
-        _add_line(self.ctx, (pt[0] - half, pt[1]), (pt[0] + half, pt[1]), "ARQ-VENTANAS")
-        _add_line(self.ctx, (pt[0] - half, pt[1] + 0.04), (pt[0] + half, pt[1] + 0.04), "ARQ-VENTANAS")
-        _add_line(self.ctx, (pt[0] - half, pt[1] - 0.04), (pt[0] + half, pt[1] - 0.04), "ARQ-VENTANAS")
+        _add_line(
+            self.ctx, (pt[0] - half, pt[1]), (pt[0] + half, pt[1]), "ARQ-VENTANAS"
+        )
+        _add_line(
+            self.ctx,
+            (pt[0] - half, pt[1] + 0.04),
+            (pt[0] + half, pt[1] + 0.04),
+            "ARQ-VENTANAS",
+        )
+        _add_line(
+            self.ctx,
+            (pt[0] - half, pt[1] - 0.04),
+            (pt[0] + half, pt[1] - 0.04),
+            "ARQ-VENTANAS",
+        )
         _add_text(self.ctx, (pt[0], pt[1] + 0.25), "V", 0.18, "ARQ-VENTANAS")
         self.ctx.echo(f"Ventana {w:.2f} m")
         self.request_point()
@@ -523,7 +599,9 @@ class CamaraTool(ArchitectureTool):
         self.offset = 0.05
         self.add_keyword("offset")
         self.pts = []
-        self.ctx.echo("CAMARA — indique puntos del eje (Enter termina). 'offset' cambia separación:")
+        self.ctx.echo(
+            "CAMARA — indique puntos del eje (Enter termina). 'offset' cambia separación:"
+        )
         self.request_point()
 
     def on_keyword(self, key: str):
@@ -565,7 +643,9 @@ class EscaleraTool(ArchitectureTool):
         self.add_keyword("peldaños")
         self.add_keyword("huella")
         self.add_keyword("contrahuella")
-        self.ctx.echo("ESCALERA — indique origen (esquina inferior). Keywords: peldaños / huella / contrahuella")
+        self.ctx.echo(
+            "ESCALERA — indique origen (esquina inferior). Keywords: peldaños / huella / contrahuella"
+        )
         self.request_point()
 
     def on_keyword(self, key: str):
@@ -596,7 +676,9 @@ class EscaleraTool(ArchitectureTool):
         elif w == "h":
             self.step_h = max(0.10, value)
         self._waiting = None
-        self.ctx.echo(f"Peldaños={self.n_steps}  huella={self.step_w:.3f}  contrahuella={self.step_h:.3f}")
+        self.ctx.echo(
+            f"Peldaños={self.n_steps}  huella={self.step_w:.3f}  contrahuella={self.step_h:.3f}"
+        )
         self.request_point()
 
     def on_point(self, pt):
@@ -628,7 +710,9 @@ class ElementosTool(ArchitectureTool):
     }
 
     def on_start(self):
-        self.ctx.echo("ELEMENTOS — consulta grupos y capas; todavía no activa ni desactiva sus estados (número):")
+        self.ctx.echo(
+            "ELEMENTOS — consulta grupos y capas; todavía no activa ni desactiva sus estados (número):"
+        )
         for k, (label, layer) in self.GROUPS.items():
             self.ctx.echo(f"  {k} = {label} ({layer})")
         self.request_keyword()
@@ -636,35 +720,38 @@ class ElementosTool(ArchitectureTool):
     def on_keyword(self, key: str):
         if key in self.GROUPS:
             label, layer = self.GROUPS[key]
-            self.ctx.echo(f"Grupo «{label}» → capa {layer}. Use el administrador de capas para on/off.")
+            self.ctx.echo(
+                f"Grupo «{label}» → capa {layer}. Use el administrador de capas para on/off."
+            )
         else:
             self.ctx.echo("Número no válido.")
         self.ctx.finish()
 
 
-from .muebles_tools import BloqueTool, BloqueTextoTool
-
-
-from .memoria_tools import MemoriaCarpTool, MemoriaCarpTexto
+from .memoria_tools import MemoriaCarpTexto as MemoriaCarpTexto
+from .memoria_tools import MemoriaCarpTool as MemoriaCarpTool
+from .muebles_tools import BloqueTextoTool as BloqueTextoTool
+from .muebles_tools import BloqueTool as BloqueTool
 from .vistas_arq import crear_herramientas as _vistas
+
 SeccionArqTool, AlzadoArqTool = _vistas(Tool)
 
 
 class SelAtribTool(ArchitectureTool):
-    """Selección por Atributos/Elementos mediante un árbol jerárquico de tipos.
-    """
+    """Selección por Atributos/Elementos mediante un árbol jerárquico de tipos."""
+
     name = "SELATRIB"
 
     ELEMENTOS = {
-        "1":  ("Arcos", None),
-        "2":  ("Bloques", ["ARQ-MOBILIARIO"]),
-        "3":  ("Carpinterías", ["ARQ-PUERTAS", "ARQ-VENTANAS", "ARQ-ARMARIOS"]),
-        "4":  ("Círculos", None),
-        "5":  ("Cotas", ["ARQ-COTAS"]),
-        "6":  ("Curvas por puntos", None),
-        "7":  ("Elipses", None),
-        "8":  ("Particiones curvas", ["ARQ-MUROS"]),
-        "9":  ("Particiones rectas", ["ARQ-MUROS", "ARQ-PARTICIONES", "ARQ-TABIQUES"]),
+        "1": ("Arcos", None),
+        "2": ("Bloques", ["ARQ-MOBILIARIO"]),
+        "3": ("Carpinterías", ["ARQ-PUERTAS", "ARQ-VENTANAS", "ARQ-ARMARIOS"]),
+        "4": ("Círculos", None),
+        "5": ("Cotas", ["ARQ-COTAS"]),
+        "6": ("Curvas por puntos", None),
+        "7": ("Elipses", None),
+        "8": ("Particiones curvas", ["ARQ-MUROS"]),
+        "9": ("Particiones rectas", ["ARQ-MUROS", "ARQ-PARTICIONES", "ARQ-TABIQUES"]),
         "10": ("Pilares", ["ARQ-PILARES"]),
         "11": ("Polígonos", None),
         "12": ("Polilíneas", None),
@@ -677,13 +764,23 @@ class SelAtribTool(ArchitectureTool):
     }
 
     COLORES = {
-        "1": "Rojo", "2": "Amarillo", "3": "Verde", "4": "Cian",
-        "5": "Azul", "6": "Magenta", "7": "Blanco", "8": "Color 8 (gris)",
-        "71": "Color 71", "251": "Color 251", "252": "Color 252",
+        "1": "Rojo",
+        "2": "Amarillo",
+        "3": "Verde",
+        "4": "Cian",
+        "5": "Azul",
+        "6": "Magenta",
+        "7": "Blanco",
+        "8": "Color 8 (gris)",
+        "71": "Color 71",
+        "251": "Color 251",
+        "252": "Color 252",
     }
 
     def on_start(self):
-        self.ctx.echo("SELATRIB — consulta criterios; todavía no selecciona entidades en el dibujo.")
+        self.ctx.echo(
+            "SELATRIB — consulta criterios; todavía no selecciona entidades en el dibujo."
+        )
         self.ctx.echo("  E = Elementos     C = Capas")
         self.ctx.echo("  O = Colores       T = Tipos de línea")
         self.ctx.echo("  G = Grueso de línea")
@@ -705,7 +802,9 @@ class SelAtribTool(ArchitectureTool):
             self.ctx.echo("Elementos:")
             for k, (label, _) in self.ELEMENTOS.items():
                 self.ctx.echo(f"  {k:>2}  {label}")
-            self.ctx.echo("Indique el número del tipo a seleccionar (ej. 3 = Carpinterías):")
+            self.ctx.echo(
+                "Indique el número del tipo a seleccionar (ej. 3 = Carpinterías):"
+            )
             self._mode = "elem"
             self.request_number()
             return
@@ -727,20 +826,32 @@ class SelAtribTool(ArchitectureTool):
             self.request_number()
             return
         if key in ("t", "tipos"):
-            self.ctx.echo("Tipos de línea habituales: Continuous, DASHED, CENTER, HIDDEN, PHANTOM…")
-            self.ctx.echo("Filtro informativo. Use el administrador de tipos de línea de IngeCAD.")
+            self.ctx.echo(
+                "Tipos de línea habituales: Continuous, DASHED, CENTER, HIDDEN, PHANTOM…"
+            )
+            self.ctx.echo(
+                "Filtro informativo. Use el administrador de tipos de línea de IngeCAD."
+            )
             self.ctx.finish()
             return
         if key in ("g", "grueso"):
-            self.ctx.echo("Gruesos de línea: 0.00  0.13  0.18  0.25  0.35  0.50  0.70  1.00")
-            self.ctx.echo("Filtro informativo. Ajuste el grueso en propiedades de entidad.")
+            self.ctx.echo(
+                "Gruesos de línea: 0.00  0.13  0.18  0.25  0.35  0.50  0.70  1.00"
+            )
+            self.ctx.echo(
+                "Filtro informativo. Ajuste el grueso en propiedades de entidad."
+            )
             self.ctx.finish()
             return
         if getattr(self, "_mode", None) == "capa":
             layer = key.strip()
             self.ctx.echo(f"Filtro por capa «{layer}».")
-            self.ctx.echo("En IngeCAD: use el filtro de capas o selección por atributo nativo.")
-            self.ctx.echo("Si es una capa ARQ-*, las entidades de esa capa quedan resaltadas conceptualmente.")
+            self.ctx.echo(
+                "En IngeCAD: use el filtro de capas o selección por atributo nativo."
+            )
+            self.ctx.echo(
+                "Si es una capa ARQ-*, las entidades de esa capa quedan resaltadas conceptualmente."
+            )
             self.ctx.finish()
             return
         self.ctx.echo("Opción no reconocida. Use E / C / O / T / G.")
@@ -755,10 +866,16 @@ class SelAtribTool(ArchitectureTool):
                 self.ctx.echo(f"→ Seleccionado: {label}")
                 if layers:
                     self.ctx.echo(f"  Capas asociadas: {', '.join(layers)}")
-                    self.ctx.echo("  Las entidades de esas capas se consideran seleccionadas.")
-                    self.ctx.echo("  Aplique el filtro nativo de IngeCAD si es necesario.")
+                    self.ctx.echo(
+                        "  Las entidades de esas capas se consideran seleccionadas."
+                    )
+                    self.ctx.echo(
+                        "  Aplique el filtro nativo de IngeCAD si es necesario."
+                    )
                 else:
-                    self.ctx.echo("  Tipo geométrico — filtre por tipo de entidad en el selector de IngeCAD.")
+                    self.ctx.echo(
+                        "  Tipo geométrico — filtre por tipo de entidad en el selector de IngeCAD."
+                    )
             else:
                 self.ctx.echo("Número de elemento no válido (1-18).")
             self.ctx.finish()
@@ -766,7 +883,9 @@ class SelAtribTool(ArchitectureTool):
         if mode == "color":
             aci = int(value)
             name = self.COLORES.get(str(aci), f"ACI {aci}")
-            self.ctx.echo(f"→ Color {name}. Aplique este color a la selección actual o filtre por él.")
+            self.ctx.echo(
+                f"→ Color {name}. Aplique este color a la selección actual o filtre por él."
+            )
             self.ctx.finish()
             return
         self.ctx.finish()
@@ -813,7 +932,9 @@ class TramaTool(ArchitectureTool):
         if key in self.PATTERNS:
             self.pattern = self.PATTERNS[key]
             self._spec = self._SPEC[key]
-            self.ctx.echo(f"Patrón = {self.pattern}. Indique escala (número) o puntos del contorno:")
+            self.ctx.echo(
+                f"Patrón = {self.pattern}. Indique escala (número) o puntos del contorno:"
+            )
             self.request_number()
             self._waiting_scale = True
             return
@@ -824,7 +945,9 @@ class TramaTool(ArchitectureTool):
         if getattr(self, "_waiting_scale", False):
             self.scale = max(0.01, value)
             self._waiting_scale = False
-            self.ctx.echo(f"Escala = {self.scale}. Indique vértices del contorno (Enter cierra):")
+            self.ctx.echo(
+                f"Escala = {self.scale}. Indique vértices del contorno (Enter cierra):"
+            )
             self.request_point()
             return
         self.request_point()
@@ -841,12 +964,17 @@ class TramaTool(ArchitectureTool):
             return
         try:
             from core import actions
+
             # La API recibe una colección de contornos, no una lista de vértices sueltos.
             nombre, user = getattr(self, "_spec", self._SPEC["2"])
             if user is not None:
                 angulo, doble = user
-                orden = actions.add_hatch([self.pts], pattern="ANSI31", scale=self.scale,
-                                          user_def=(angulo, self.scale, doble))
+                orden = actions.add_hatch(
+                    [self.pts],
+                    pattern="ANSI31",
+                    scale=self.scale,
+                    user_def=(angulo, self.scale, doble),
+                )
             else:
                 orden = actions.add_hatch([self.pts], pattern=nombre, scale=self.scale)
             _execute_entity(self.ctx, orden, "ARQ-TRAMAS")
@@ -871,8 +999,8 @@ class TramaTool(ArchitectureTool):
 
 
 class HiperVinculoTool(ArchitectureTool):
-    """Hipervínculo / URL — inserción de enlace a fichero externo (PDF, etc.)
-    """
+    """Hipervínculo / URL — inserción de enlace a fichero externo (PDF, etc.)"""
+
     name = "HIPERVINCULO"
 
     def on_start(self):
@@ -880,7 +1008,9 @@ class HiperVinculoTool(ArchitectureTool):
         self.add_keyword("ejemplo")
         self.add_keyword("archivo")
         self.add_keyword("descartar")
-        self.ctx.echo("HIPERVINCULO / URL — dibuja un marcador con la ruta; todavía no abre el fichero enlazado.")
+        self.ctx.echo(
+            "HIPERVINCULO / URL — dibuja un marcador con la ruta; todavía no abre el fichero enlazado."
+        )
         self.ctx.echo("Introduzca la ruta completa del fichero, o:")
         self.ctx.echo("  ejemplo  → ficha de producto de ejemplo")
         self.ctx.echo("  archivo  → (simula diálogo Abrir archivo)")
@@ -915,13 +1045,19 @@ class HiperVinculoTool(ArchitectureTool):
                 label = base[:22]
         except Exception:
             pass
-        _add_text(self.ctx, (pt[0] + 0.25, pt[1] + 0.12), label, 0.16, "ARQ-HIPERVINCULOS")
+        _add_text(
+            self.ctx, (pt[0] + 0.25, pt[1] + 0.12), label, 0.16, "ARQ-HIPERVINCULOS"
+        )
         short = self.path
         if len(short) > 55:
             short = "…" + short[-52:]
-        _add_text(self.ctx, (pt[0] + 0.25, pt[1] - 0.18), short, 0.11, "ARQ-HIPERVINCULOS")
+        _add_text(
+            self.ctx, (pt[0] + 0.25, pt[1] - 0.18), short, 0.11, "ARQ-HIPERVINCULOS"
+        )
         self.ctx.echo(f"Hipervínculo creado → {self.path}")
-        self.ctx.echo("El marcador es solo documentación gráfica; no crea un enlace activable.")
+        self.ctx.echo(
+            "El marcador es solo documentación gráfica; no crea un enlace activable."
+        )
         self.ctx.echo("El marcador muestra la ruta de la ficha de producto.")
         self.ctx.finish()
 
@@ -935,6 +1071,7 @@ class Curvas3DTool(ArchitectureTool):
     Flujo: indicar altura base → incremento de altura → dibujar curvas
     en orden; se elevan con Z = base + i * paso.
     """
+
     name = "CURVAS3D"
 
     def on_start(self):
@@ -980,7 +1117,9 @@ class Curvas3DTool(ArchitectureTool):
         if self._phase == "paso":
             self.step = value if abs(value) > 1e-9 else 1.0
             self.ctx.echo(f"Incremento = {self.step:.2f}")
-            self.ctx.echo("Indique los puntos de cada curva de nivel (orden de menor a mayor cota).")
+            self.ctx.echo(
+                "Indique los puntos de cada curva de nivel (orden de menor a mayor cota)."
+            )
             self.ctx.echo("Enter cierra una curva. Escriba 'fin' cuando termine.")
             self._phase = "curvas"
             self.request_point()
@@ -993,7 +1132,9 @@ class Curvas3DTool(ArchitectureTool):
             self.request_number()
             return
         self.current.append(pt)
-        self.ctx.echo(f"  punto {len(self.current)} — siguiente o Enter (cierra curva):")
+        self.ctx.echo(
+            f"  punto {len(self.current)} — siguiente o Enter (cierra curva):"
+        )
         self.request_point()
 
     def on_enter(self):
@@ -1008,14 +1149,18 @@ class Curvas3DTool(ArchitectureTool):
             if self._phase == "paso":
                 self.step = 1.0
                 self.ctx.echo("Incremento = 1.00 (por defecto)")
-                self.ctx.echo("Indique puntos de las curvas (Enter cierra / 'fin' genera 3D):")
+                self.ctx.echo(
+                    "Indique puntos de las curvas (Enter cierra / 'fin' genera 3D):"
+                )
                 self._phase = "curvas"
                 self.request_point()
                 return
         if len(self.current) >= 2:
             self.curves.append(list(self.current))
             z_est = self.base + (len(self.curves) - 1) * self.step
-            self.ctx.echo(f"Curva {len(self.curves)} registrada ({len(self.current)} pts) → Z≈{z_est:.2f}")
+            self.ctx.echo(
+                f"Curva {len(self.curves)} registrada ({len(self.current)} pts) → Z≈{z_est:.2f}"
+            )
         self.current = []
         self.ctx.echo("Nueva curva o escriba 'fin' para elevar a 3D:")
         self.request_point()
@@ -1027,26 +1172,37 @@ class Curvas3DTool(ArchitectureTool):
             self.ctx.echo("No se han definido curvas. Comando cancelado.")
             self.ctx.finish()
             return
-        self.ctx.echo(f"Elevando {len(self.curves)} curvas  (base={self.base:.2f}  paso={self.step:.2f})…")
+        self.ctx.echo(
+            f"Elevando {len(self.curves)} curvas  (base={self.base:.2f}  paso={self.step:.2f})…"
+        )
         for i, pts in enumerate(self.curves):
             z = self.base + i * self.step
             for a, b in zip(pts[:-1], pts[1:]):
                 _add_line(self.ctx, a, b, "ARQ-CURVAS3D")
             c = _centroid(pts)
-            _add_text(self.ctx, (c[0], c[1]), f"Z={z:.2f}", height=0.30, layer="ARQ-CURVAS3D")
+            _add_text(
+                self.ctx, (c[0], c[1]), f"Z={z:.2f}", height=0.30, layer="ARQ-CURVAS3D"
+            )
             try:
                 from core import actions
+
                 pts3d = [(p[0], p[1], z) for p in pts]
-                self.ctx.execute(actions.AddEntityCommand("ARQ-CURVAS3D",
-                    lambda msp, vertices=pts3d: msp.add_polyline3d(vertices),
-                    layer="ARQ-CURVAS3D"))
+                self.ctx.execute(
+                    actions.AddEntityCommand(
+                        "ARQ-CURVAS3D",
+                        lambda msp, vertices=pts3d: msp.add_polyline3d(vertices),
+                        layer="ARQ-CURVAS3D",
+                    )
+                )
             except Exception as exc:
                 self.ctx.echo(f"No se pudo crear la polilínea 3D: {exc}")
                 step = max(1, len(pts) // 10)
                 for p in pts[::step]:
                     _add_circle(self.ctx, p, 0.06, "ARQ-CURVAS3D")
-        self.ctx.echo("Curvas procesadas: polilíneas 3D y rótulos Z= en la CAPA ARQ-CURVAS3D "
-                      "(no es una orden).")
+        self.ctx.echo(
+            "Curvas procesadas: polilíneas 3D y rótulos Z= en la CAPA ARQ-CURVAS3D "
+            "(no es una orden)."
+        )
         self.ctx.echo("Para ver el relieve, use la vista 3D u órbita de IngeCAD.")
         self.ctx.finish()
 
@@ -1060,11 +1216,12 @@ class VertPolyTool(ArchitectureTool):
       3. Indicar punto de inserción del listado de coordenadas.
       4. Se numeran los vértices (1,2,3…) y se genera la tabla X/Y/Z.
     """
+
     name = "VERTPOLY"
 
     def on_start(self):
         self.pts = []
-        self._mode = "collect"   # collect | insert
+        self._mode = "collect"  # collect | insert
         self.ctx.echo("VERTPOLY — vértices de polilínea / coordenadas de parcela")
         self.ctx.echo("Indique los vértices de la polilínea (Enter cierra):")
         self.add_keyword("c")
@@ -1095,7 +1252,9 @@ class VertPolyTool(ArchitectureTool):
             self.ctx.echo("Se necesitan al menos 2 puntos.")
             self.ctx.finish()
             return
-        self.ctx.echo(f"Polilínea con {len(self.pts)} vértices. Indique punto de inserción del listado:")
+        self.ctx.echo(
+            f"Polilínea con {len(self.pts)} vértices. Indique punto de inserción del listado:"
+        )
         self._mode = "insert"
         self.request_point()
 
@@ -1136,12 +1295,24 @@ class VertPolyTool(ArchitectureTool):
 
         x0, y0 = insert_pt
         line_h = 0.32
-        _add_text(self.ctx, (x0, y0 + line_h), "Nº     X         Y         Z", height=0.22, layer="ARQ-COORD")
+        _add_text(
+            self.ctx,
+            (x0, y0 + line_h),
+            "Nº     X         Y         Z",
+            height=0.22,
+            layer="ARQ-COORD",
+        )
         for i, txt in enumerate(lines):
-            _add_text(self.ctx, (x0, y0 - i * line_h), txt, height=0.22, layer="ARQ-COORD")
+            _add_text(
+                self.ctx, (x0, y0 - i * line_h), txt, height=0.22, layer="ARQ-COORD"
+            )
 
-        self.ctx.echo(f"Generados {len(verts)} vértices numerados + listado de coordenadas.")
-        self.ctx.echo("Capa ARQ-COORD. Puede copiar el listado al portapapeles (nativo) o a Calc/Writer.")
+        self.ctx.echo(
+            f"Generados {len(verts)} vértices numerados + listado de coordenadas."
+        )
+        self.ctx.echo(
+            "Capa ARQ-COORD. Puede copiar el listado al portapapeles (nativo) o a Calc/Writer."
+        )
         self.ctx.finish()
 
 
@@ -1158,10 +1329,13 @@ class ListaTextosTool(ArchitectureTool):
         (ejemplo realista) o se invita a usar textos ya existentes.
       - El contenido está formateado para pegar en Writer/Calc y convertir a tabla.
     """
+
     name = "LISTATEXTOS"
 
     def on_start(self):
-        self.ctx.echo("LISTATEXTOS — genera ejemplos o una plantilla; todavía no copia textos reales al portapapeles.")
+        self.ctx.echo(
+            "LISTATEXTOS — genera ejemplos o una plantilla; todavía no copia textos reales al portapapeles."
+        )
         self.ctx.echo("LISTATEXTOS — listado de textos / superficies")
         self.ctx.echo("Opciones:")
         self.ctx.echo("  E = Ejemplo de recintos (COCINA, SALON…)")
@@ -1187,10 +1361,18 @@ class ListaTextosTool(ArchitectureTool):
             self.request_point()
         else:
             self.ctx.echo("=== Cómo copiar textos al portapapeles ===")
-            self.ctx.echo("1. Seleccione los textos del dibujo (nombres de recintos + áreas).")
-            self.ctx.echo("2. Edición → Copiar texto al portapapeles (si está disponible).")
-            self.ctx.echo("3. Pegue (Ctrl+V) en un procesador de textos o en Texto multilínea.")
-            self.ctx.echo("4. En Writer: Tabla → Convertir → Texto a tabla (separador espacio o ;).")
+            self.ctx.echo(
+                "1. Seleccione los textos del dibujo (nombres de recintos + áreas)."
+            )
+            self.ctx.echo(
+                "2. Edición → Copiar texto al portapapeles (si está disponible)."
+            )
+            self.ctx.echo(
+                "3. Pegue (Ctrl+V) en un procesador de textos o en Texto multilínea."
+            )
+            self.ctx.echo(
+                "4. En Writer: Tabla → Convertir → Texto a tabla (separador espacio o ;)."
+            )
             self.ctx.echo("5. Puede llevar la tabla a una hoja de cálculo.")
             self.ctx.echo("Use LISTATEXTOS E para generar un ejemplo listo.")
             self.ctx.finish()
@@ -1210,17 +1392,33 @@ class ListaTextosTool(ArchitectureTool):
                 ("DORMITORIO 2", "12.87 m²"),
                 ("SUP. TOTAL CONSTRUIDA", "117.64 m²"),
             ]
-            _add_text(self.ctx, (x0, y0 + line_h), "RECINTO                  SUPERFICIE", height=0.22, layer="ARQ-TEXTOS")
+            _add_text(
+                self.ctx,
+                (x0, y0 + line_h),
+                "RECINTO                  SUPERFICIE",
+                height=0.22,
+                layer="ARQ-TEXTOS",
+            )
             for i, (name, area) in enumerate(items):
                 txt = f"{name:<22} {area}"
-                _add_text(self.ctx, (x0, y0 - i * line_h), txt, height=0.22, layer="ARQ-TEXTOS")
+                _add_text(
+                    self.ctx,
+                    (x0, y0 - i * line_h),
+                    txt,
+                    height=0.22,
+                    layer="ARQ-TEXTOS",
+                )
             self.ctx.echo("Listado de ejemplo generado (capa ARQ-TEXTOS).")
-            self.ctx.echo("Seleccione los textos y use 'Copiar texto al portapapeles' si está disponible,")
+            self.ctx.echo(
+                "Seleccione los textos y use 'Copiar texto al portapapeles' si está disponible,"
+            )
             self.ctx.echo("o transcriba / exporte para formar la tabla en Writer/Calc.")
         else:
             header = "Nº     X         Y         Z"
             _add_text(self.ctx, (x0, y0), header, height=0.22, layer="ARQ-COORD")
-            self.ctx.echo("Plantilla de coordenadas colocada. Use VERTPOLY para rellenarla.")
+            self.ctx.echo(
+                "Plantilla de coordenadas colocada. Use VERTPOLY para rellenarla."
+            )
         self.ctx.finish()
 
 
@@ -1229,8 +1427,8 @@ class AyudaArqTool(ArchitectureTool):
 
     def on_start(self):
         # cuadro ordenado por temas con buscador; sin ventana, el mismo texto ordenado
-        from .ayuda import mostrar_ayuda
         from . import _VERSION
+        from .ayuda import mostrar_ayuda
+
         mostrar_ayuda(self.ctx, _VERSION)
         self.ctx.finish()
-

@@ -6,23 +6,32 @@ import copy
 import math
 
 from core.commands import DeferredCommand
+
 from .architectural import metadata
-from .architectural_v10 import EditArchitecturalCommand, edit_opening, _find_openings
+from .architectural_v10 import EditArchitecturalCommand, _find_openings, edit_opening
 from .geom import curved_drafting as CD
 from .geom import drafting as D
 from .transactions import SafeArchitecturalCommand as CompositeCommand
+
 
 def walls_in(drawing):
     """({id: (a, b, thickness, reference)}, {id: entity}) of the drawing's walls."""
     geo, ents = {}, {}
     for e in drawing.modelspace():
         m = metadata(e) or {}
-        if m.get("kind") != "wall" or e.dxftype() != "LWPOLYLINE" or e.closed or len(e) != 2:
+        if (
+            m.get("kind") != "wall"
+            or e.dxftype() != "LWPOLYLINE"
+            or e.closed
+            or len(e) != 2
+        ):
             continue
         from .level_layers import target_available
-        if not target_available(drawing,m):continue
+
+        if not target_available(drawing, m):
+            continue
         if float(m.get("bulge") or 0.0):
-            continue                      # curved: not a straight reference for the drawing aids
+            continue  # curved: not a straight reference for the drawing aids
         a, b = [tuple(map(float, p)) for p in e.get_points("xy")]
         geo[m["id"]] = (a, b, float(m["thickness"]), m.get("reference", "eje"))
         ents[m["id"]] = e
@@ -34,6 +43,7 @@ def wall_from_pick(ctx, point):
     contour line or on its axis; (None, None) otherwise."""
     from .arq_properties import resolve_arch_entity
     from .compat import require_document
+
     services = getattr(ctx, "services", None)
     picked = services.pick_entity(point) if services else None
     if picked is None:
@@ -48,7 +58,9 @@ def refuse_curved(ctx, tool, entity):
     """True (and a message) when ``entity`` is a curved wall, which this
     tool does not handle yet."""
     if entity is not None and float((metadata(entity) or {}).get("bulge") or 0.0):
-        ctx.echo(f"{tool}: aún no trabaja con muros curvos (use CURVAMURO con 0 para enderezarlo).")
+        ctx.echo(
+            f"{tool}: aún no trabaja con muros curvos (use CURVAMURO con 0 para enderezarlo)."
+        )
         return True
     return False
 
@@ -59,7 +71,10 @@ def line_of(entity, point=None):
         return None
     t = entity.dxftype()
     if t == "LINE":
-        return ((entity.dxf.start.x, entity.dxf.start.y), (entity.dxf.end.x, entity.dxf.end.y))
+        return (
+            (entity.dxf.start.x, entity.dxf.start.y),
+            (entity.dxf.end.x, entity.dxf.end.y),
+        )
     if t == "LWPOLYLINE":
         pts = [tuple(map(float, p)) for p in entity.get_points("xy")]
         segs = list(zip(pts, pts[1:] + (pts[:1] if entity.closed else [])))
@@ -83,6 +98,7 @@ def _dist_seg(p, a, b):
 def spec_of(m):
     """The junction-engine wall (straight or curved) of a wall record."""
     from .geom import junctions as J
+
     return J.walls_from_records([(m["id"], m)])[0]
 
 
@@ -100,15 +116,21 @@ def specs_in(drawing):
     specs, ents = {}, {}
     for e in drawing.modelspace():
         m = metadata(e) or {}
-        if m.get("kind") != "wall" or e.dxftype() != "LWPOLYLINE" or e.closed or len(e) != 2:
+        if (
+            m.get("kind") != "wall"
+            or e.dxftype() != "LWPOLYLINE"
+            or e.closed
+            or len(e) != 2
+        ):
             continue
         from .level_layers import target_available
+
         if not target_available(drawing, m):
             continue
         try:
             specs[m["id"]] = spec_of(m)
         except ValueError:
-            continue                      # a wall that cannot be built is reported by ARQVALIDAR
+            continue  # a wall that cannot be built is reported by ARQVALIDAR
         ents[m["id"]] = e
     return specs, ents
 
@@ -118,6 +140,7 @@ def reshape_wall(entity, a, b, end_moved, bulge=None):
     ``bulge``, when given) keeping its identity, and move its openings so
     they keep their distance from the fixed end."""
     from .architectural_v10 import axis_points, check_curve
+
     m = copy.deepcopy(metadata(entity))
     old_len = spec_of(m).length
     m["a"], m["b"] = list(a), list(b)
@@ -130,26 +153,37 @@ def reshape_wall(entity, a, b, end_moved, bulge=None):
     new_len = spec_of(m).length
     ops = _find_openings(entity.doc, m["id"])
     ds = (old_len - new_len) if end_moved == 0 else 0.0
-    shifted = D.shift_openings(ops, ds, new_len)          # raises if one falls out
+    shifted = D.shift_openings(ops, ds, new_len)  # raises if one falls out
     commands = [EditArchitecturalCommand(entity, m, points=axis_points(m))]
     by_id = {o["id"]: o for o in shifted}
     for e in entity.doc.modelspace():
         rec = metadata(e) or {}
-        if rec.get("kind") == "opening" and rec.get("wall_id") == m["id"] and rec["id"] in by_id:
+        if (
+            rec.get("kind") == "opening"
+            and rec.get("wall_id") == m["id"]
+            and rec["id"] in by_id
+        ):
             new_off = by_id[rec["id"]]["offset"]
-            if abs(new_off - float(rec["offset"])) > 1e-12 or e.dxftype() == "LWPOLYLINE":
-                commands.append(DeferredCommand(
-                    "ARQ hueco", lambda _doc, e=e, off=new_off: edit_opening(e, offset=off)))
+            if (
+                abs(new_off - float(rec["offset"])) > 1e-12
+                or e.dxftype() == "LWPOLYLINE"
+            ):
+                commands.append(
+                    DeferredCommand(
+                        "ARQ hueco",
+                        lambda _doc, e=e, off=new_off: edit_opening(e, offset=off),
+                    )
+                )
     return commands
 
 
 def apply(ctx, name, commands, kind="wall"):
     from .transactions import apply_architectural_change
+
     return apply_architectural_change(ctx, CompositeCommand(name, commands), kind=kind)
 
 
 def _document(ctx):
     from .compat import require_document
+
     return require_document(ctx)
-
-

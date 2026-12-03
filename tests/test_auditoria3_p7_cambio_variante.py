@@ -9,12 +9,31 @@ plugin = integracion.plugin
 
 
 def test_normalizar_puerta_retira_datos_exclusivos_del_armario(plugin):
-    datos = dict(type='door', width=0.9, height=2.1, sill=0, cabinet=False,
-                 cabinet_mode='tabique', maletero=True, altura_puertas=2.1,
-                 altura_division=2.1, tamano_hoja=.4, forzar_par=True)
+    datos = {
+        "type": "door",
+        "width": 0.9,
+        "height": 2.1,
+        "sill": 0,
+        "cabinet": False,
+        "cabinet_mode": "tabique",
+        "maletero": True,
+        "altura_puertas": 2.1,
+        "altura_division": 2.1,
+        "tamano_hoja": 0.4,
+        "forzar_par": True,
+    }
     antes = deepcopy(datos)
-    resultado = modulo(plugin, 'openings').normalise(datos)
+    resultado = modulo(plugin, "openings").normalise(datos)
     assert datos == antes
-    assert not {'cabinet_mode', 'maletero', 'altura_puertas', 'altura_division',
-                'tamano_hoja', 'forzar_par'} & resultado.keys()
-    assert resultado['type'] == 'door' and resultado['width'] == 0.9
+    assert (
+        not {
+            "cabinet_mode",
+            "maletero",
+            "altura_puertas",
+            "altura_division",
+            "tamano_hoja",
+            "forzar_par",
+        }
+        & resultado.keys()
+    )
+    assert resultado["type"] == "door" and resultado["width"] == 0.9

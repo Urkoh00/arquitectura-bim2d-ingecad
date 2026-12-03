@@ -124,92 +124,184 @@ class Esquema:
     opcionales: frozenset
     variantes: tuple = ()
     unidades_propias: tuple = ()
-    clonables: frozenset = frozenset()
+    clonables: tuple = ()
 
+
+CAMPOS_RESTRICCION = (
+    "height_constraint",
+    "top_level_id",
+    "top_offset",
+    "base_offset",
+    "level_id",
+    "roof_id",
+    "top_reference",
+    "top_slab_id",
+)
 
 RESTRICCIONES = (
-    Variante('height_constraint', ('level',), frozenset(('top_level_id', 'top_offset', 'top_reference', 'top_slab_id'))),
-    Variante('height_constraint', ('roof',), frozenset(('roof_id',))),
-    Variante('height_constraint', ('level', 'roof'), frozenset(('base_offset',))),
+    Variante(
+        "height_constraint",
+        ("level",),
+        frozenset(("top_level_id", "top_offset", "top_reference", "top_slab_id")),
+    ),
+    Variante("height_constraint", ("roof",), frozenset(("roof_id",))),
+    Variante("height_constraint", ("level", "roof"), frozenset(("base_offset",))),
 )
-CAMPOS_CLONADO_MURO = frozenset((
-    'name', 'type_name', 'material', 'level', 'wall_category', 'orden_capas',
-    'cara_exterior', 'layers', 'wall_role', 'height_constraint', 'level_id',
-    'top_level_id', 'top_offset', 'base_offset', 'roof_id', 'top_reference',
-    'top_slab_id', 'defense_type', 'void_ratio',
-))
-COMUNES = frozenset(('name', 'type_name', 'material', 'level', 'level_id', 'level_offset'))
+CAMPOS_CLONADO_MURO = (
+    "name",
+    "type_name",
+    "material",
+    "level",
+    "wall_category",
+    "orden_capas",
+    "cara_exterior",
+    "layers",
+    "wall_role",
+    "height_constraint",
+    "level_id",
+    "top_level_id",
+    "top_offset",
+    "base_offset",
+    "roof_id",
+    "top_reference",
+    "top_slab_id",
+    "defense_type",
+    "void_ratio",
+)
+COMUNES = frozenset(
+    ("name", "type_name", "material", "level", "level_id", "level_offset")
+)
 
 
-def _esquema(obligatorios, opcionales, variantes=(), unidades_propias=(), clonables=frozenset()):
-    necesarios = frozenset(('id', 'kind')) | frozenset(obligatorios.split())
-    posibles = COMUNES | frozenset(opcionales.split()) | clonables
-    return Esquema(necesarios, posibles - necesarios, variantes, unidades_propias, clonables)
+def _esquema(obligatorios, opcionales, variantes=(), unidades_propias=(), clonables=()):
+    necesarios = frozenset(("id", "kind")) | frozenset(obligatorios.split())
+    campos_variantes = frozenset(
+        campo for variante in variantes for campo in variante.exclusivos
+    )
+    posibles = (
+        COMUNES
+        | frozenset(opcionales.split())
+        | frozenset(clonables)
+        | campos_variantes
+    )
+    return Esquema(
+        necesarios, posibles - necesarios, variantes, unidades_propias, clonables
+    )
 
 
 # Los campos adicionales se conservan: esta declaración no es una migración ni
 # un segundo validador geométrico. Cada motor mantiene su validación física.
-ESQUEMAS = MappingProxyType({
-    'wall': _esquema('a b thickness height base', 'reference bulge openings',
-                     RESTRICCIONES + (Variante('wall_category', ('defensa',),
-                                              frozenset(('defense_type', 'void_ratio'))),),
-                     clonables=CAMPOS_CLONADO_MURO),
-    'column': _esquema('center shape height base',
-                       'width depth radius rotation profile cover grid_link height_constraint '
-                       'top_level_id top_offset base_offset roof_id top_reference top_slab_id '
-                       'insulation_thickness insulation_material partition_thickness', RESTRICCIONES),
-    'opening': _esquema('wall_id offset width height sill type',
-                        'cabinet cabinet_mode maletero altura_division altura_puertas niche_depth '
-                        'leaf leaf2 leaves side hinge main_leaf frame_width frame_depth leaf_thickness '
-                        'handles handles_mode handle_height handle_material operation curve_mode '
-                        'facet_sagitta width_reference tapajuntas_ancho tapajuntas_espesor tapajuntas_caras',
-                        (Variante('cabinet', (True,), frozenset(('cabinet_mode', 'maletero',
-                                  'altura_division', 'altura_puertas', 'tramo_armario', 'tramo_posicion',
-                                  'longitud_maxima', 'tamano_hoja', 'forzar_par'))),),
-                        (('facet_sagitta', 'm'),)),
-    'space': _esquema('seed height', 'boundary islands number use enclosure ceiling height_mode cte'),
-    'slab': _esquema('outer thickness base', 'holes slab_kind openings'),
-    'roof': _esquema('outer', 'holes edges slope thickness origin_xy drainage structure'),
-    'arq_view': _esquema('p q lado', 'profundidad insert nombre tipo version schema'),
-    'furniture': _esquema('furniture_type width depth height base',
-                          'anclaje rotation modules chairs solo_2d ifc_class detalle_escala'),
-    'parameters_arq': _esquema('', 'general defaults wall_types'),
-})
+ESQUEMAS = MappingProxyType(
+    {
+        "wall": _esquema(
+            "a b thickness height base",
+            "reference bulge openings",
+            RESTRICCIONES
+            + (
+                Variante(
+                    "wall_category",
+                    ("defensa",),
+                    frozenset(("defense_type", "void_ratio")),
+                ),
+            ),
+            clonables=CAMPOS_CLONADO_MURO,
+        ),
+        "column": _esquema(
+            "center shape height base",
+            "width depth radius rotation profile cover grid_link height_constraint "
+            "top_level_id top_offset base_offset roof_id top_reference top_slab_id "
+            "cover_type cover_material insulation_mode insulation_thickness insulation_material insulation_resolved_thickness insulation_resolved_material",
+            RESTRICCIONES,
+        ),
+        "opening": _esquema(
+            "wall_id offset width height sill type",
+            "cabinet cabinet_mode maletero altura_division altura_puertas niche_depth "
+            "leaf leaf2 leaves side hinge main_leaf frame_width frame_depth leaf_thickness "
+            "handles handles_mode handle_height handle_material operation curve_mode "
+            "facet_sagitta width_reference tapajuntas_ancho tapajuntas_espesor tapajuntas_caras",
+            (
+                Variante(
+                    "cabinet",
+                    (True,),
+                    frozenset(
+                        (
+                            "cabinet_mode",
+                            "maletero",
+                            "altura_division",
+                            "altura_puertas",
+                            "tramo_armario",
+                            "tramo_posicion",
+                            "longitud_maxima",
+                            "tamano_hoja",
+                            "forzar_par",
+                        )
+                    ),
+                ),
+            ),
+            (("facet_sagitta", "m"),),
+        ),
+        "space": _esquema(
+            "seed height",
+            "boundary islands number use enclosure ceiling height_mode cte",
+        ),
+        "slab": _esquema("outer thickness base", "holes slab_kind openings"),
+        "roof": _esquema(
+            "outer", "holes edges slope thickness origin_xy drainage structure"
+        ),
+        "arq_view": _esquema(
+            "p q lado", "profundidad insert nombre tipo version schema"
+        ),
+        "furniture": _esquema(
+            "furniture_type width depth height base",
+            "anclaje rotation modules chairs solo_2d ifc_class detalle_escala",
+        ),
+        "parameters_arq": _esquema("", "general defaults wall_types"),
+    }
+)
 
 
 def faltantes(registro):
-    tipo = registro.get('kind')
+    tipo = registro.get("kind")
     if tipo not in ESQUEMAS:
-        raise ValueError('Esquema desconocido: ' + str(tipo))
+        raise ValueError("Esquema desconocido: " + str(tipo))
     return sorted(ESQUEMAS[tipo].obligatorios - registro.keys())
 
 
 def limpiar(registro, *, tipo=None):
     """Copia las extensiones y retira solo campos de variantes inactivas conocidas."""
     resultado = deepcopy(registro)
-    esquema = ESQUEMAS.get(tipo or registro.get('kind'))
+    esquema = ESQUEMAS.get(tipo or registro.get("kind"))
     if esquema is None:
         return resultado
     for variante in esquema.variantes:
-        if variante.campo == 'height_constraint':
-            valor = registro.get(variante.campo, 'fixed')
-            if valor not in ('fixed', 'level', 'roof'):
+        if variante.campo == "height_constraint":
+            valor = registro.get(variante.campo, "fixed")
+            if valor not in ("fixed", "level", "roof"):
                 continue
         else:
             valor = registro.get(variante.campo)
         if valor not in variante.valores:
             for campo in variante.exclusivos:
                 resultado.pop(campo, None)
-    if registro.get('height_constraint') == 'level' and registro.get('top_reference', 'level') == 'level':
-        resultado.pop('top_slab_id', None)
+    if (
+        registro.get("height_constraint") == "level"
+        and registro.get("top_reference", "level") == "level"
+    ):
+        resultado.pop("top_slab_id", None)
     return resultado
 
 
 def propiedades_clonado_muro(registro):
     """Solo argumentos constructivos de create_wall, sin identidad ni geometría nueva."""
-    limpio = limpiar({**registro, 'kind': 'wall'})
-    return {campo: limpio[campo] for campo in ESQUEMAS['wall'].clonables
-            if campo in limpio and limpio[campo] is not None}
+    limpio = limpiar({**registro, "kind": "wall"})
+    return {
+        campo: limpio[campo]
+        for campo in ESQUEMAS["wall"].clonables
+        if campo in limpio and limpio[campo] is not None
+    }
+
 
 # La edición de mobiliario conserva su ficha propia; no se deriva a forjados.
-TIPOS_EDITABLES = tuple(tipo for tipo in ESQUEMAS if tipo not in ('furniture', 'parameters_arq'))
+TIPOS_EDITABLES = tuple(
+    tipo for tipo in ESQUEMAS if tipo not in ("furniture", "parameters_arq")
+)
