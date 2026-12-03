@@ -61,4 +61,4 @@ jobs:
         shell: bash
         run: |
           python scripts/empaquetar.py
-          python scripts/comprobar_paquete.py dist/*.zip --ingecad "$INGECAD_SRC" --ingetrazo "$INGETRAZO_SRC"
+          python scripts/comprobar_paquete.py dist/Arquitectura_Ingecad_v*.zip --ingecad "$INGECAD_SRC" --ingetrazo "$INGETRAZO_SRC"
