@@ -2,6 +2,22 @@
 
 Fecha: 5-11-2026. Base: v1.5.1. Distribución de ensayo: no sustituye la versión de trabajo.
 
+## 1.48.67-dev — 2026-12-03
+
+**Auditoría 3 — Parte 3: conversión mm→m e inventario dimensional. Integración de Codex durante la ausencia de Claude.**
+
+- **017:** convierte cámaras `p`, `q`, `lado` y `profundidad`, y tolerancia de paralelismo. Los perfiles de catálogo convierten `section_scale`, incluido su valor implícito, junto con ancho/canto.
+- **Mejora 2:** declara magnitudes por esquema y detecta números sin clasificación. Distingue dimensiones CAD de ajustes SI, conteos, pendientes, normales y unidades de papel.
+- Convierte las medidas declaradas de voladizo térmico sin alterar prestaciones. Conserva la precisión SI de carpinterías y los ajustes SI de pluviales, conforme a sus validadores actuales.
+- Modelo sintético completo: muro recto/curvo, puerta/ventana, pilar, recinto, forjado, cubierta con catálogo y pluviales, vista, mueble y parámetros. Contrato y DXF reabierto coinciden; origen e historial permanecen intactos.
+
+Batería completa: **3833 correctas, 5 omitidas, 0 fallos, 0 errores**.
+Base v1.48.66 en este entorno: **3816 correctas, 5 omitidas, 0 fallos**; 0 fallos nuevos y ninguna prueba retirada.
+Los 60 fallos preexistentes citados por Claude no se reproducen aquí; no se atribuye su corrección a esta entrega.
+17 casos nuevos rojo→verde y sección regenerada en ventana nativa tras convertir.
+Detalle, criterios SI y límites del escenario mm: `docs/AUDITORIA3_PARTE3.md`.
+La batería completa precede al cambio de versión; se repiten `test_spec` y las pruebas de paquete después.
+
 ## 1.48.66-dev — 2026-12-03
 
 **Auditoría 3 — Parte 2: carpinterías, armarios y cubiertas. Preparada para revisión e integración de Claude.**
