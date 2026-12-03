@@ -17,6 +17,10 @@ from __future__ import annotations
 import html
 import textwrap
 
+from .muebles_catalogo import tipos as tipos_mobiliario
+from .muebles_tipos import ANCLAJES
+
+
 #: aviso general que encabeza la ayuda
 INTRODUCCION = (
     "Las órdenes de IngeCAD mover, girar, escalar, simetría y copiar valen para los "
@@ -249,8 +253,8 @@ _SECCIONES_BASE = (
     )),
     ("Amueblado 2D", (
         (("BLOQUE", "-BLOQUE"), "Biblioteca paramétrica de mobiliario", (
-            "91 piezas: vivienda, cocina, baño, lavandería, instalaciones, exterior y ayudas gráficas",
-            "Galería por familias, búsqueda y nueve anclajes; por defecto esquina inferior izquierda",
+            f"{len(tipos_mobiliario())} piezas: vivienda, cocina, baño, lavandería, instalaciones, exterior y ayudas gráficas",
+            f"Galería por familias, búsqueda y {len(ANCLAJES)} esquinas de inserción en el suelo; por defecto posterior izquierda",
             "Tipo / Ancho / Fondo / Alto / Giro / Cota / Punto / Sillas / Modulos / Recinto / Ficha",
             "La variante con guion usa el mismo catálogo y motor, sin abrir cuadros",
             "Mueva, gire, escale y copie con las órdenes nativas; una pieza = un bloque",

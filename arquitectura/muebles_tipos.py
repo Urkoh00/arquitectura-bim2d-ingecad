@@ -525,3 +525,6 @@ ANCLAJES = {
     "inferior_izquierda": (0, 0),
     "inferior_derecha": (1, 0),
 }
+
+# Las cuatro esquinas están en el suelo; se prefiere la posterior para acercarse al muro.
+ANCLAJE_PREDETERMINADO = "superior_izquierda"

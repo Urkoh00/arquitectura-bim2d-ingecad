@@ -1,8 +1,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Resumen: catálogo y trazos locales de mobiliario 2D desde una definición paramétrica.
-"""Medidas en metros; origen en la esquina inferior izquierda de la huella.
+"""Medidas en metros; origen en la esquina del suelo elegida para insertar.
 
-El ancho sigue X local y el fondo Y local. En la mesa de comedor las medidas
+Por defecto se usa la esquina posterior izquierda. El ancho sigue X local y el fondo Y local. En la mesa de comedor las medidas
 incluyen las sillas: la huella declarada nunca oculta un vuelo del símbolo.
 Los perfiles y piezas físicas comparten definición, sin depender del anfitrión.
 """
@@ -10,7 +10,7 @@ Los perfiles y piezas físicas comparten definición, sin depender del anfitrió
 import math
 
 from .geom.soldadura import TOLERANCIA
-from .muebles_tipos import NUEVOS, SOLO_2D, ANCLAJES
+from .muebles_tipos import NUEVOS, SOLO_2D, ANCLAJES, ANCLAJE_PREDETERMINADO
 
 
 # Tipo, nombre, familia, ancho, fondo, alto físico, clase declarada y pieza húmeda.
@@ -214,7 +214,7 @@ def definicion(tipo):
         "solo_2d": tipo in SOLO_2D,
         "version_simbolo": 2,
         "detalle_escala": [1.0, 1.0, 1.0],
-        "punto_insercion": "superior_izquierda",
+        "punto_insercion": ANCLAJE_PREDETERMINADO,
     }
     if datos["solo_2d"]:
         datos["height"] = 0.0
@@ -257,7 +257,7 @@ def validar(datos):
         ):
             raise ValueError("Ancho, fondo y alto deben ser mayores que la tolerancia")
         salida[clave] = numero
-    salida.setdefault("punto_insercion", "inferior_izquierda")
+    salida.setdefault("punto_insercion", ANCLAJE_PREDETERMINADO)
     if salida["punto_insercion"] not in ANCLAJES:
         raise ValueError("Punto de inserción desconocido")
     if salida["solo_2d"] and salida["height"] != 0:

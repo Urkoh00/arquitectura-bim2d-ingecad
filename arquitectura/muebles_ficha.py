@@ -25,7 +25,7 @@ def formulario(ctx, valores):
     )
     from .bim_dialogs import _dialog
     from .muebles_miniaturas import icono_cacheado
-    from .muebles_tipos import ANCLAJES
+    from .muebles_tipos import ANCLAJES, ANCLAJE_PREDETERMINADO
     from .levels import load
     from .compat import require_document
 
@@ -116,7 +116,7 @@ def formulario(ctx, valores):
             clave,
         )
     anclaje.setCurrentIndex(
-        anclaje.findData(valores.get("punto_insercion", "superior_izquierda"))
+        anclaje.findData(valores.get("punto_insercion", ANCLAJE_PREDETERMINADO))
     )
     ficha.addRow("Punto de inserción", anclaje)
     cantidad_sillas = QSpinBox()
