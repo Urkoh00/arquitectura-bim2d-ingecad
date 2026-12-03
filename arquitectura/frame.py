@@ -35,6 +35,14 @@ MAX_WITNESS = 16
 
 def _vertices(entity):
     try:
+        if entity.dxftype() == "INSERT":
+            # El origen solo no detecta una simetría sobre el propio anclaje.
+            # Dos puntos de sus ejes añaden el sentido real del bloque.
+            matriz = entity.matrix44()
+            return [
+                tuple(matriz.transform(punto))[:2]
+                for punto in ((0, 0, 0), (1, 0, 0), (0, 1, 0))
+            ]
         if entity.dxftype() == "LWPOLYLINE":
             return [tuple(map(float, p)) for p in entity.get_points("xy")][:MAX_WITNESS]
     except Exception:
@@ -79,7 +87,11 @@ def read_frame(entity):
         return None
     nums = [float(t.value) for t in tags if t.code == 1040]
     count = next((int(t.value) for t in tags if t.code == 1070), 0)
-    if count and len(nums) == 2 * count and moved(tuple(pts)):
+    testigo_en_planta = True
+    if entity.dxftype() == 'INSERT':
+        # Un testigo XY no permite descartar un movimiento o escala real en Z.
+        testigo_en_planta = abs(pts[0][2]) <= TOL and math.dist(pts[3], (0, 0, 1)) <= TOL
+    if testigo_en_planta and count and len(nums) == 2 * count and moved(tuple(pts)):
         witness = [(nums[2 * i], nums[2 * i + 1]) for i in range(count)]
         now = _vertices(entity)
         if now is not None and len(now) == len(witness) and all(
