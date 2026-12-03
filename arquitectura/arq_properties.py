@@ -12,6 +12,7 @@ from __future__ import annotations
 from .incidencias_ejecucion import ERRORES_DATOS, registrar
 from tools.base import Tool
 from .architectural import metadata
+from .esquemas_modelo import TIPOS_EDITABLES
 from .compat import require_document
 
 
@@ -20,7 +21,7 @@ def resolve_arch_entity(doc, picked):
     if picked is None:
         return None, 'No se ha seleccionado una entidad.'
     data=metadata(picked) or {}
-    if data.get('kind') in ('wall','column','opening','space','slab','roof','arq_view'):
+    if data.get('kind') in TIPOS_EDITABLES:
         return picked, ''
     if str(data.get("kind", "")).startswith("roof_") and data.get("roof_id"):
         for entidad in doc.doc.modelspace():

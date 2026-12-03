@@ -168,11 +168,11 @@ ESQUEMAS = MappingProxyType({
                                   'longitud_maxima', 'tamano_hoja', 'forzar_par'))),),
                         (('facet_sagitta', 'm'),)),
     'space': _esquema('seed height', 'boundary islands number use enclosure ceiling height_mode cte'),
-    'slab': _esquema('boundary thickness base', 'islands slab_kind openings'),
+    'slab': _esquema('outer thickness base', 'holes slab_kind openings'),
     'roof': _esquema('outer', 'holes edges slope thickness origin_xy drainage structure'),
-    'arq_view': _esquema('p q lado', 'depth insert name scale version'),
+    'arq_view': _esquema('p q lado', 'profundidad insert nombre tipo version schema'),
     'furniture': _esquema('furniture_type width depth height base',
-                          'anchor rotation modules chairs solo_2d ifc_class detalle_escala'),
+                          'anclaje rotation modules chairs solo_2d ifc_class detalle_escala'),
     'parameters_arq': _esquema('', 'general defaults wall_types'),
 })
 
@@ -184,10 +184,10 @@ def faltantes(registro):
     return sorted(ESQUEMAS[tipo].obligatorios - registro.keys())
 
 
-def limpiar(registro):
+def limpiar(registro, *, tipo=None):
     """Copia las extensiones y retira solo campos de variantes inactivas conocidas."""
     resultado = deepcopy(registro)
-    esquema = ESQUEMAS.get(registro.get('kind'))
+    esquema = ESQUEMAS.get(tipo or registro.get('kind'))
     if esquema is None:
         return resultado
     for variante in esquema.variantes:
@@ -210,3 +210,6 @@ def propiedades_clonado_muro(registro):
     limpio = limpiar({**registro, 'kind': 'wall'})
     return {campo: limpio[campo] for campo in ESQUEMAS['wall'].clonables
             if campo in limpio and limpio[campo] is not None}
+
+# La edición de mobiliario conserva su ficha propia; no se deriva a forjados.
+TIPOS_EDITABLES = tuple(tipo for tipo in ESQUEMAS if tipo not in ('furniture', 'parameters_arq'))

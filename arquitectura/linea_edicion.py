@@ -4,6 +4,7 @@ from copy import deepcopy
 
 from tools.base import Tool
 from .architectural import metadata
+from .esquemas_modelo import TIPOS_EDITABLES
 from .compat import require_document
 from .linea_campos import Campo, ContextoLinea, PreguntasTexto
 from . import linea_fichas as F
@@ -34,6 +35,9 @@ class PropiedadesTexto(PreguntasTexto, Tool):
         self.entity = entidad
         datos = deepcopy(metadata(entidad))
         self._kind = datos["kind"]
+        if self._kind not in TIPOS_EDITABLES:
+            self.ctx.echo('La entidad no dispone de esta ficha de edición.')
+            return
         if self.orden_original == "EDITARARQ" and self._kind not in ("wall", "opening", "space"):
             self.ctx.echo("No se seleccionó una entidad ARQ editable.")
             return
