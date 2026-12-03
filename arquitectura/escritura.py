@@ -18,22 +18,16 @@ def abrir_atomico(ruta, encoding="utf-8-sig", newline="", *, modo_json=False):
     if modo_json:
         encoding = "utf-8"
         newline = "\n"
-    fichero = None
     temporal = None
     try:
-        fichero = tempfile.NamedTemporaryFile(
+        with tempfile.NamedTemporaryFile(
             mode="w", encoding=encoding, newline=newline,
             dir=ruta.parent, prefix=f".{ruta.name}.", suffix=".tmp", delete=False,
-        )
-        temporal = Path(fichero.name)
-        yield fichero
-        fichero.close()
+        ) as fichero:
+            temporal = Path(fichero.name)
+            yield fichero
         os.replace(temporal, ruta)
     finally:
         # También se intenta limpiar si el cierre o la sustitución fallan.
-        try:
-            if fichero is not None:
-                fichero.close()
-        finally:
-            if temporal is not None:
-                temporal.unlink(missing_ok=True)
+        if temporal is not None:
+            temporal.unlink(missing_ok=True)

@@ -1754,3 +1754,15 @@ repite el campo actual o el indicado por `clave`. Un error operativo de archivo,
 dominio o ejecución se informa una vez y cierra la orden; no debe reabrir el
 cuestionario con un modelo obsoleto. Las mutaciones conservan las transacciones
 arquitectónicas existentes y no deshacen operaciones previas al fallo.
+
+### Guardado de contratos y catálogos
+
+Use `escritura.abrir_atomico(ruta, modo_json=True)` para JSON (UTF-8 sin BOM,
+LF). Los CSV mantienen el modo predeterminado. No construya nombres `.tmp`
+ad hoc: cada operación reserva su temporal y solo sustituye al cerrar con éxito.
+El módulo también forma parte de arq_shared y no importa IngeCAD.
+
+Un catálogo de niveles inválido es un problema de documento (`scope=document`),
+no un motivo para omitir el primer handle. La auditoría conserva los datos y
+suspende comprobaciones que requieren elevaciones fiables. La exportación exige
+restaurar un catálogo válido; no persiste un catálogo de sustitución.
