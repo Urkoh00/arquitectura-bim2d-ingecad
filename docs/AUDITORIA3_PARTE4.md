@@ -27,7 +27,9 @@ Se conservan las partes 1–3 integradas. Esta parte no cambia los anfitriones.
 
 `linea_campos.ErrorValidacionCampo` es un ValueError específico para una
 entrada corregible. Conserva el campo actual; su parámetro opcional `clave`
-permite regresar al campo responsable de una validación cruzada. Los lectores
+permite regresar al campo responsable de una validación cruzada. Tras la
+validación final se vuelve al último campo visible; si ninguno es visible,
+la orden termina sin repetir la aceptación ni entrar en recursión. Los lectores
 numéricos, de opciones, intervalos y pendientes usan esta excepción. Un intento
 rechazado no conserva los valores derivados que haya calculado `cambiar`.
 

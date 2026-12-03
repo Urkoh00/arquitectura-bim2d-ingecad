@@ -168,3 +168,53 @@ def test_operacion_fallida_revierte_solo_sus_cambios_y_conserva_historial_previo
     assert sesion.history.depth == profundidad
     sesion.history.undo()
     assert not sesion.walls()
+
+
+def test_validacion_final_con_ultimo_campo_oculto_no_entra_en_bucle(plugin):
+    sesion = Session(plugin)
+    campos = modulo(plugin, 'linea_campos')
+
+    class Orden(campos.PreguntasTexto, Tool):
+        name = '-ENSAYO'
+
+    aceptados = []
+
+    def aceptar(valores):
+        if valores['ancho'] > 5:
+            raise campos.ErrorValidacionCampo('Corrija el ancho')
+        aceptados.append(valores)
+
+    herramienta = Orden(sesion.tool('MURO').ctx)
+    herramienta.preguntar(
+        [campos.Campo('ancho', 'Ancho', 'numero'),
+         campos.Campo('oculto', 'No se ofrece', cuando=lambda _valores: False)],
+        {'ancho': 1.0}, aceptar,
+    )
+    herramienta.on_option('8')
+    assert herramienta._campos_texto is not None
+    assert herramienta._campos_texto[herramienta._indice_texto].clave == 'ancho'
+    assert sum('Corrija el ancho' in texto for texto in sesion.out) == 1
+    herramienta.on_option('3')
+    assert aceptados == [{'ancho': 3.0}]
+
+def test_validacion_sin_campos_visibles_finaliza_una_sola_vez(plugin):
+    sesion = Session(plugin)
+    campos = modulo(plugin, 'linea_campos')
+
+    class Orden(campos.PreguntasTexto, Tool):
+        name = '-ENSAYO'
+
+    llamadas = []
+
+    def aceptar(_valores):
+        llamadas.append(True)
+        raise campos.ErrorValidacionCampo('No hay campos que corregir')
+
+    herramienta = Orden(sesion.tool('MURO').ctx)
+    herramienta.preguntar(
+        [campos.Campo('oculto', 'Oculto', cuando=lambda _valores: False)], {}, aceptar,
+    )
+    assert llamadas == [True]
+    assert herramienta._campos_texto is None
+    assert sesion.out.count('<fin>') == 1
+    assert sum('No hay campos que corregir' in texto for texto in sesion.out) == 1

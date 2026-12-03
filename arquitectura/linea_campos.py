@@ -221,19 +221,27 @@ class PreguntasTexto:
 
     def _repetir_campo(self, error):
         campos = list(self._lista_campos_anterior)
-        if not campos:
+        indice = min(self._indice_texto, len(campos) - 1)
+        if error.clave is not None:
+            indice = next(
+                (i for i, campo in enumerate(campos) if campo.clave == error.clave), -1
+            )
+        try:
+            # Tras la aceptación final no hay campo actual: se vuelve al último
+            # visible, nunca a uno oculto que ejecutaría la aceptación otra vez.
+            while indice >= 0 and not campos[indice].visible(self._valores_texto):
+                if error.clave is not None:
+                    indice = -1
+                    break
+                indice -= 1
+        except (OSError, RuntimeError, ValueError, TypeError, OverflowError) as fallo:
+            self._cerrar_error_texto(fallo)
+            return
+        if indice < 0:
             self._cerrar_error_texto(error)
             return
         self._campos_texto = campos
-        self._indice_texto = min(self._indice_texto, len(campos) - 1)
-        if error.clave is not None:
-            indice = next(
-                (i for i, campo in enumerate(campos) if campo.clave == error.clave), None
-            )
-            if indice is None:
-                self._cerrar_error_texto(error)
-                return
-            self._indice_texto = indice
+        self._indice_texto = indice
         self.ctx.echo(f"{type(self).name}: {error}")
         self._avanzar_texto()
 
