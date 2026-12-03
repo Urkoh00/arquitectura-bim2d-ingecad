@@ -1714,3 +1714,17 @@ del preset, conservando la creación de otra entidad con posición nueva.
 `conversion_plan.Plan.curved_roles` sigue las curvas también a través de
 `conversion_ranges`; la creación nunca sustituye su clasificación por un muro
 genérico. Véase [AUDITORIA3_PARTE1.md](AUDITORIA3_PARTE1.md).
+
+### Auditoría 3, Parte 2: edición de armarios y selección de cubiertas
+
+`CarpinteriaTool` rechaza armarios antes de sustituir su modelo; `edit_opening`
+conserva esa defensa para llamadas genéricas. La edición explícita de un armario
+sigue usando la misma API. `cabinets.aplicar_tabla` reutiliza `ajustar_frente`
+para resolver el maletero antes de modificar el dibujo; `opening_change` distingue
+la altura total resuelta de la altura de puertas que debe poder restaurarse.
+La ficha y el reactor conservan su resolvedor existente, sin otro cálculo de techo.
+
+`CubiertaTool` trabaja con la fuente que devuelve `resolve_arch_entity`, no con
+la arista derivada, y deduplica por handle. `CubCsvTool` controla el rechazo de
+la fuente antes de pedir destino. `PropiedadesTexto` remite las cubiertas a
+-CUBEDIT y no las trata como carpinterías. Véase [AUDITORIA3_PARTE2.md](AUDITORIA3_PARTE2.md).

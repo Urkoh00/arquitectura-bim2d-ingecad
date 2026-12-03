@@ -94,3 +94,24 @@ def test_division_invalida_no_edita_ningun_armario(plugin):
         )
     assert sesion.history.depth == profundidad
     assert modulo(plugin, "conversion_plan").fingerprint(sesion.document.doc) == antes
+
+
+@pytest.mark.parametrize('modo', ['adosado', 'nicho'])
+def test_ficha_comparte_el_resolvedor_de_altura_sin_usar_el_alto_de_puertas(plugin, modo):
+    from PySide6.QtWidgets import QApplication
+
+    aplicacion = QApplication.instance() or QApplication([])
+    sesion, armario = caso(plugin, modo)
+    dialogo, leer = modulo(plugin, 'cabinets').form(sesion.tool('MURO').ctx, sesion.meta(armario))
+    try:
+        dialogo._arq['maletero'].setChecked(True)
+        valores = leer()
+        assert valores['height'] == valores['altura_puertas'] == 2.1
+        cambio = modulo(plugin, 'arq_properties').opening_change(armario, valores)
+        modulo(plugin, 'transactions').apply_architectural_change(
+            sesion.tool('MURO').ctx, cambio, kind='opening')
+        assert sesion.meta(armario)['height'] == pytest.approx(2.8)
+        assert sesion.meta(armario)['altura_puertas'] == 2.1
+    finally:
+        dialogo.close()
+        aplicacion.processEvents()
