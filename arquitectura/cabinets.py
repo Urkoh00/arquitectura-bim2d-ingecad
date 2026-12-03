@@ -514,6 +514,7 @@ def aplicar_tabla(contexto, filas):
     from .transactions import SafeArchitecturalCommand, apply_architectural_change
 
     cambios = []
+    anfitriones = None
     for entidad, opciones in filas:
         registro = metadata(entidad)
         valores = dict(registro)
@@ -522,6 +523,22 @@ def aplicar_tabla(contexto, filas):
                 valores[clave] = opciones[clave]
         if not registro.get('cabinet'):
             raise ValueError('La tabla solo modifica armarios')
+        if registro.get('cabinet_mode') != 'tabique':
+            from .exchange import read_model
+            from .geom.junctions import walls_from_records
+
+            if anfitriones is None:
+                registros, _pilares, _huecos, _avisos = read_model(entidad.doc, strict=False)
+                anfitriones = {identidad: (datos, especificacion)
+                               for (identidad, datos), especificacion
+                               in zip(registros, walls_from_records(registros))}
+            if registro['wall_id'] not in anfitriones:
+                raise ValueError('No se encuentra el muro del armario')
+            muro, especificacion = anfitriones[registro['wall_id']]
+            # La tabla cambia opciones, no la altura manual de las puertas.
+            # Usa el mismo límite real que la ficha antes de preparar la edición.
+            valores = ajustar_frente(especificacion, valores, (), muro['height'],
+                                     dibujo=entidad.doc, muro=muro)
         cambios.append(opening_change(entidad, valores))
     if cambios:
         apply_architectural_change(

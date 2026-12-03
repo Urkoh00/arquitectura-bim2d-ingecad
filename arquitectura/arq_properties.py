@@ -65,7 +65,8 @@ def opening_change(entity, values):
     spec=J.walls_from_records([(w['id'],w)])[0]
     v=dict(values)
     if d.get('cabinet'):
-        if float(v.get('height', d['height'])) != float(d['height']):
+        altura_resuelta = v.get('maletero') and 'altura_puertas' in v
+        if not altura_resuelta and float(v.get('height', d['height'])) != float(d['height']):
             v['altura_puertas'] = float(v['height'])
         elif 'altura_puertas' not in d and (v.get('cabinet_mode') == 'tabique' or v.get('maletero')):
             v['altura_puertas'] = float(d['height'])
