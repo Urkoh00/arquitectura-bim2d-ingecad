@@ -37,6 +37,16 @@ class PropiedadesTexto(PreguntasTexto, Tool):
         if self.orden_original == "EDITARARQ" and self._kind not in ("wall", "opening", "space"):
             self.ctx.echo("No se seleccionó una entidad ARQ editable.")
             return
+        if self._kind == 'roof':
+            from .cubiertas_cad import leer
+
+            try:
+                leer(entidad)
+                self.ctx.echo(self.name + ': edite la cubierta por texto con -CUBEDIT.')
+            except ValueError as error:
+                self.ctx.echo(self.name + ': ' + str(error))
+            self.ctx.finish()
+            return
         if self._kind == 'arq_view':
             from .vistas_ficha import aplicar, campos
 
@@ -68,9 +78,9 @@ class PropiedadesTexto(PreguntasTexto, Tool):
             nivel = _nivel(catalogo, datos)
             datos["top_offset"] = datos["base"] + datos["thickness"] - nivel["elevation"]
             campos = F.campos_forjado(datos)
-        elif datos.get("cabinet"):
+        elif self._kind == 'opening' and datos.get("cabinet"):
             campos = F.campos_armario(datos)
-        else:
+        elif self._kind == 'opening':
             from . import openings
             from .geom.junctions import walls_from_records
 
@@ -88,6 +98,10 @@ class PropiedadesTexto(PreguntasTexto, Tool):
                 muro, datos["width"], datos, int(datos.get("side", 1))
             )
             campos, cambiar = F.campos_carpinteria(self.ctx, datos, editar=True)
+        else:
+            self.ctx.echo(self.name + ': este tipo no admite edición por texto.')
+            self.ctx.finish()
+            return
         self.preguntar(campos, datos, self._guardar, cambiar)
 
     def _guardar(self, datos):
