@@ -8,7 +8,9 @@ IngeTrazo 0.6.4.2, sin modificar esos anfitriones.
 
 `esquemas_modelo` es puro: no importa IngeCAD ni IngeTrazo. Declara campos
 obligatorios y opcionales para muro, pilar, carpintería, recinto, forjado,
-cubierta, vista y mueble. Las dataclasses y el registro son inmutables.
+cubierta, vista y mueble. Las dataclasses y el registro son inmutables. La variante de armario incluye
+su frente interno `_cabinet_front`: este descriptor mantiene el maletero sin
+reactivar `cabinet`, que volvería a generar el cuerpo de forma recursiva.
 Los campos de variantes activas tienen reglas declarativas: defensa, armario y
 altura fija, entre niveles o hasta cubierta. `limpiar` devuelve una copia
 profunda, conserva los campos adicionales y no modifica identidades ni plantas.

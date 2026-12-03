@@ -37,3 +37,20 @@ def test_normalizar_puerta_retira_datos_exclusivos_del_armario(plugin):
         & resultado.keys()
     )
     assert resultado["type"] == "door" and resultado["width"] == 0.9
+
+
+def test_frente_interno_conserva_maletero_sin_reactivar_el_armario(plugin):
+    datos = {
+        "type": "door",
+        "width": 0.9,
+        "height": 3.0,
+        "sill": 0,
+        "cabinet": False,
+        "_cabinet_front": True,
+        "maletero": True,
+        "altura_division": 2.1,
+        "cabinet_mode": "tabique",
+    }
+    resultado = modulo(plugin, "openings").normalise(datos)
+    assert resultado["maletero"] and resultado["altura_division"] == 2.1
+    assert resultado["cabinet"] is False and resultado["_cabinet_front"] is True

@@ -116,6 +116,7 @@ class Variante:
     campo: str
     valores: tuple
     exclusivos: frozenset
+    alternativa: str | None = None
 
 
 @dataclass(frozen=True)
@@ -236,6 +237,7 @@ ESQUEMAS = MappingProxyType(
                             "forzar_par",
                         )
                     ),
+                    alternativa="_cabinet_front",
                 ),
             ),
             (("facet_sagitta", "m"),),
@@ -280,7 +282,12 @@ def limpiar(registro, *, tipo=None):
                 continue
         else:
             valor = registro.get(variante.campo)
-        if valor not in variante.valores:
+        activa = valor in variante.valores
+        if variante.alternativa is not None:
+            # Un frente interno conserva las opciones del armario, sin activar
+            # otra vez cabinet y provocar una generación recursiva del cuerpo.
+            activa = activa or registro.get(variante.alternativa) in variante.valores
+        if not activa:
             for campo in variante.exclusivos:
                 resultado.pop(campo, None)
     if (
