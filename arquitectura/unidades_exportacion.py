@@ -8,6 +8,9 @@ from copy import deepcopy
 # vectores normales y datos que declaran mm o unidades físicas propias no cambian.
 LONGITUDES = frozenset(
     [
+        "profundidad",
+        "facet_sagitta",
+        "paralelismo",
         "length",
         "width",
         "depth",
@@ -74,6 +77,9 @@ LONGITUDES = frozenset(
 )
 PUNTOS = frozenset(
     [
+        "p",
+        "q",
+        "lado",
         "a",
         "b",
         "center",
@@ -119,7 +125,11 @@ def escalar_datos(valor, factor=0.001):
         return deepcopy(valor)
     resultado = {}
     for clave, dato in valor.items():
-        if clave in LONGITUDES and type(dato) in (int, float):
+        if clave == "facet_sagitta" and valor.get("kind") == "opening":
+            # La ficha y normalise fijan este ajuste en metros, con límites SI;
+            # no es una longitud guardada en las unidades del dibujo.
+            resultado[clave] = deepcopy(dato)
+        elif clave in LONGITUDES and type(dato) in (int, float):
             resultado[clave] = dato * factor
         elif clave in PUNTOS:
             resultado[clave] = _coordenadas(dato, factor)
@@ -140,6 +150,10 @@ def escalar_datos(valor, factor=0.001):
             resultado[clave] = {**deepcopy(dato), "value": dato["value"] * factor}
         else:
             resultado[clave] = escalar_datos(dato, factor)
+    if valor.get("catalogue_code"):
+        # La ficha nominal está en metros: su multiplicador debe cambiar junto
+        # a width/height para que la sección conserve su designación y forma.
+        resultado["section_scale"] = valor.get("section_scale", 1.0) * factor
     return resultado
 
 
