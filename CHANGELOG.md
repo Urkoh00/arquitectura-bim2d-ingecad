@@ -2,6 +2,29 @@
 
 Fecha: 5-11-2026. Base: v1.5.1. Distribución de ensayo: no sustituye la versión de trabajo.
 
+## 1.48.71-dev — 2026-12-03
+
+**Auditoría 3 — Parte 7: esquema canónico, desacople y trazabilidad.**
+
+- Esquema declarativo de los ocho tipos de modelo, limpieza común de variantes,
+  magnitudes y propiedades de clonado. Conserva extensiones, identidad y planta.
+- Herramientas heredadas en legacy_tools, geometría/capas en legacy_support y
+  operaciones de muro en wall_operaciones. Los alias conservan las mismas clases.
+- Los errores de datos recuperables dejan diagnóstico acotado en ARQDIAG;
+  los defectos de programación no se sustituyen por resultados vacíos.
+- Inventario congelado de 115 órdenes, ayuda y perfiles; fuentes reales,
+  derivados de cubierta, conversión y ciclos de edición/Deshacer/Rehacer.
+- CI selecciona solo el instalable aunque exista también el ZIP de fuentes.
+
+Batería completa: **3968 correctas, 5 omitidas,
+0 fallos, 0 errores**. Base v1.48.70: 3938 correctas, 5 omitidas, 0 fallos.
+30 casos nuevos: 26 regresiones rojo→verde y 4 comprobaciones de paridad.
+Ninguna prueba retirada ni omisión nueva. Los 60 fallos citados en instrucciones
+no se reproducen en este entorno. Ruff: 504→484 avisos, sin avisos nuevos
+al comparar código/mensaje independientemente del módulo trasladado.
+Detalle en docs/AUDITORIA3_PARTE7.md. Pruebas posteriores al cambio de versión:
+test_spec, paquete aislado y ventana nativa de Planos 2D. No se modifican anfitriones.
+
 ## 1.48.70-dev — 2026-12-03
 
 **Auditoría 3 — Parte 6: mobiliario, anclajes, módulos y conservación del marco nativo.**

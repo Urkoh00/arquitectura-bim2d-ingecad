@@ -1,12 +1,12 @@
-# Manual de Arquitectura para IngeCAD — versión 1.48.70-dev
+# Manual de Arquitectura para IngeCAD — versión 1.48.71-dev
 
-Versión 1.48.70-dev · 03-12-2026
+Versión 1.48.71-dev · 03-12-2026
 
 > Copia del manual publicado como documento en claude.ai; se regenera con cada versión.
 
 ## Qué es
 
-Arquitectura es un plugin de IngeCAD para dibujar plantas en 2D en las que cada muro, pilar, puerta, ventana y recinto es desde el principio un objeto BIM, que se lleva a IngeTrazo y se exporta a IFC sin redibujar nada. Este manual corresponde a la versión **1.48.70-dev** y se actualiza con cada versión.
+Arquitectura es un plugin de IngeCAD para dibujar plantas en 2D en las que cada muro, pilar, puerta, ventana y recinto es desde el principio un objeto BIM, que se lleva a IngeTrazo y se exporta a IFC sin redibujar nada. Este manual corresponde a la versión **1.48.71-dev** y se actualiza con cada versión.
 
 ## Perfiles de trabajo
 
@@ -39,7 +39,7 @@ El plugin se instala copiando una carpeta en IngeCAD, y la extensión copiando t
 
 **En IngeCAD**
 
-1. Descomprima el ZIP de la versión, por ejemplo `Arquitectura_Ingecad_v1.48.70-dev.zip`.
+1. Descomprima el ZIP de la versión, por ejemplo `Arquitectura_Ingecad_v1.48.71-dev.zip`.
 2. Copie la carpeta `arquitectura` en la carpeta de plugins de IngeCAD.
 3. Reinicie IngeCAD. Aparece el menú *Arquitectura* y su barra de herramientas.
 4. Escriba `ARQDIAG` en la línea de órdenes para comprobar que la versión cargada es la que acaba de copiar.
@@ -725,7 +725,7 @@ Consulte [el manual R50](r50/MANUAL_R50.md).
 
 ## Limitaciones conocidas
 
-Estas son las limitaciones conocidas de la versión 1.48.70-dev; cada versión actualiza esta lista.
+Estas son las limitaciones conocidas de la versión 1.48.71-dev; cada versión actualiza esta lista.
 
 - **Plataforma:** las pruebas automáticas se ejecutan en Linux con la última versión oficial de IngeCAD y de IngeTrazo, pero sin pantalla. Solo se prueba con la última versión de cada programa, porque ambos publican casi cada semana.
 - **Muros curvos:** cada muro llega como mucho a 350° (un muro redondo son dos o más). La elección automática de cara de MURO y ESTIRAMURO hasta una cara curva solo conocen muros rectos: con un muro curvo, elija la cara a mano. DIVIDEMURO divide el arco entre los dos puntos designados; para dividir un arco entero, designe sus dos extremos.
@@ -765,10 +765,23 @@ partida. -BLOQUE usa el mismo validador e informa si la pieza no admite módulos
 La edición mediante órdenes nativas conserva la identidad y la planta, y el
 contrato vuelve a su estado anterior al deshacer una simetría.
 
+## Diagnóstico de datos recuperables
+
+ARQDIAG incluye las incidencias recuperables recientes de la sesión, con su
+operación, entidad o identificador, tipo de error y ubicación. Permite copiar
+el informe para reproducir el problema. El diario conserva un máximo de 64
+avisos y no se guarda en el dibujo. Los avisos de una entidad se filtran por
+el dibujo activo; los cálculos sin entidad se identifican como avisos de sesión.
+
+La reorganización interna mantiene las órdenes, sus opciones, los perfiles y
+el agrupamiento de Deshacer/Rehacer. No exige convertir archivos ni cambiar
+la forma de dibujar. Véase docs/AUDITORIA3_PARTE7.md para los detalles técnicos.
+
 ## Novedades por versión
 
 | Fecha | Versión | Novedades |
 | --- | --- | --- |
+| 1.48.71-dev | 03-12-2026 | **Auditoría 3 — Parte 7: refactor transversal.** Esquema de datos y magnitudes común, limpieza de variantes, operaciones compartidas y herramientas heredadas separadas. Diagnósticos recuperables en ARQDIAG y selección correcta del ZIP en CI. Paridad de 115 órdenes y 30 casos nuevos. |
 | 1.48.70-dev | 03-12-2026 | **Auditoría 3 — Parte 6: mobiliario.** Definición única de termo, sillas orientadas, cuatro anclajes coherentes y módulos desde capacidades comunes. Marco de INSERT restaurado tras simetría y Deshacer. 49 casos nuevos: 43 regresiones y 6 de paridad. |
 | 1.48.69-dev | 03-12-2026 | **Auditoría 3 — Parte 5: persistencia y catálogo.** Guardado atómico de contratos y catálogos, temporales propios y JSON sin BOM; el catálogo corrupto se diagnostica una vez y exige restauración antes de exportar. 35 pruebas nuevas rojo→verde. |
 | 1.48.68-dev | 03-12-2026 | **Auditoría 3 — Parte 4: consola, texto y niveles.** BLOQUE acepta anclajes con espacios y nombres de catálogo; vinculación de niveles sin nombres reservados; BORRARREJILLA y CSV finalizan limpiamente ante error operativo. 21 pruebas nuevas rojo→verde. |
