@@ -1766,3 +1766,14 @@ Un catálogo de niveles inválido es un problema de documento (`scope=document`)
 no un motivo para omitir el primer handle. La auditoría conserva los datos y
 suspende comprobaciones que requieren elevaciones fiables. La exportación exige
 restaurar un catálogo válido; no persiste un catálogo de sustitución.
+
+### Mobiliario: marcos y capacidades
+
+En sillas, el perfil ordenado conserva frente, lateral y fondo. Construya
+respaldos y soportes en ese marco; una caja X/Y pierde su orientación. El diseño
+físico usa metros antes de normalizarlo para la planta; la escala CAD posterior
+sigue siendo una transformación del objeto completo.
+
+Use ANCLAJE_PREDETERMINADO para el valor omitido y limites_modulos para habilitar
+y validar el control de módulos. No mantenga listas divergentes en ficha y
+línea. Los tipos con frente se derivan de su registro, no de otra lista de UI.

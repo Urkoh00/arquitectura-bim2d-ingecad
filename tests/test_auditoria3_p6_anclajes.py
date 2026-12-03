@@ -2,12 +2,13 @@
 # Resumen: definición, ficha y ayuda comparten las cuatro esquinas de suelo y el anclaje posterior.
 from types import SimpleNamespace
 
+from tests import test_fichas as fichas
 from tests import test_ingecad_integration as integracion
 from tests.escenarios_r27 import modulo
-from tests.test_fichas import qt  # noqa: F401
 from tests.test_wall_tools import Session
 
 plugin = integracion.plugin
+qt = fichas.qt
 
 
 def test_catalogo_sin_anclaje_explicito_conserva_el_predeterminado_de_la_definicion(plugin):
