@@ -391,8 +391,15 @@ class EstructuraVerificarTool(Tool):
 
             ruta = Path(valores["path"])
             if not valores["path"].strip() or ruta.suffix.lower() != ".csv":
-                raise ValueError("Indique una ruta escrita terminada en .csv")
-            escribir_csv(self.modelo, ruta, self.apoyos)
+                from .linea_campos import ErrorValidacionCampo
+
+                raise ErrorValidacionCampo(
+                    "Indique una ruta escrita terminada en .csv", clave="path"
+                )
+            try:
+                escribir_csv(self.modelo, ruta, self.apoyos)
+            except OSError as error:
+                raise ValueError(f"No se pudo escribir el CSV '{ruta}': {error}") from error
         for linea in lineas(modelo_estructural.verificar(self.modelo, self.apoyos)):
             self.ctx.echo(linea)
         self.ctx.finish()

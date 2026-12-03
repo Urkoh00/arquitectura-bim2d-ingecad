@@ -10,21 +10,29 @@ import re
 _MEDIDA = re.compile(r"([+-]?(?:\d+(?:[.,]\d*)?|[.,]\d+)(?:[eE][+-]?\d+)?)\s*(mm|cm|m|°)?", re.I)
 
 
+
+class ErrorValidacionCampo(ValueError):
+    """Dato corregible por el usuario; clave permite volver al campo responsable."""
+
+    def __init__(self, mensaje, clave=None):
+        super().__init__(mensaje)
+        self.clave = clave
+
 def numero(texto, unidades=True, angular=False):
     """Las medidas de la orden se expresan en metros; los ángulos no llevan cm/mm."""
     coincidencia = _MEDIDA.fullmatch(str(texto).strip())
     if coincidencia is None:
-        raise ValueError("Indique un número finito, con coma o punto")
+        raise ErrorValidacionCampo("Indique un número finito, con coma o punto")
     valor = float(coincidencia[1].replace(",", "."))
     unidad = (coincidencia[2] or "").lower()
     if unidad == "°" and not angular:
-        raise ValueError("Este campo no es un ángulo")
+        raise ErrorValidacionCampo("Este campo no es un ángulo")
     if unidad in ("mm", "cm", "m"):
         if not unidades:
-            raise ValueError("Este campo no es una longitud")
+            raise ErrorValidacionCampo("Este campo no es una longitud")
         valor *= {"mm": 0.001, "cm": 0.01, "m": 1.0}[unidad]
     if not math.isfinite(valor):
-        raise ValueError("Indique un número finito")
+        raise ErrorValidacionCampo("Indique un número finito")
     return valor
 
 
@@ -38,14 +46,17 @@ def intervalos(texto):
         if len(factores) == 2:
             cantidad = numero(factores[0], unidades=False)
             if not cantidad.is_integer():
-                raise ValueError("El número de intervalos debe ser entero")
+                raise ErrorValidacionCampo("El número de intervalos debe ser entero")
             resultado.append(f"{int(cantidad)}x{numero(factores[1]):.6f}")
         elif len(factores) == 1:
             resultado.append(f"{numero(parte):.6f}")
         else:
-            raise ValueError("Use separaciones con ; o n x distancia")
+            raise ErrorValidacionCampo("Use separaciones con ; o n x distancia")
     salida = ";".join(resultado)
-    distances(salida)
+    try:
+        distances(salida)
+    except (ValueError, TypeError) as error:
+        raise ErrorValidacionCampo(str(error)) from error
     return salida
 
 
@@ -70,7 +81,10 @@ class Campo:
         if self.tipo == "pendiente":
             from .pendientes import leer
 
-            return leer(texto)
+            try:
+                return leer(texto)
+            except (ValueError, TypeError) as error:
+                raise ErrorValidacionCampo(str(error)) from error
         if self.tipo == "opcional" and str(texto).strip().casefold() == "sin_fijar":
             return None
         if self.tipo == "opcion":
@@ -87,15 +101,15 @@ class Campo:
             ]
             if coincidencias:
                 if any(valor != coincidencias[0] for valor in coincidencias):
-                    raise ValueError("Nombre ambiguo: indique # y el número de la opción")
+                    raise ErrorValidacionCampo("Nombre ambiguo: indique # y el número de la opción")
                 return coincidencias[0]
-            raise ValueError("Elija " + " / ".join(str(etiqueta) for etiqueta, _ in opciones))
+            raise ErrorValidacionCampo("Elija " + " / ".join(str(etiqueta) for etiqueta, _ in opciones))
         if self.tipo == "logico":
             if str(texto).casefold() in ("si", "sí", "s", "1", "true"):
                 return True
             if str(texto).casefold() in ("no", "n", "0", "false"):
                 return False
-            raise ValueError("Indique Sí o No")
+            raise ErrorValidacionCampo("Indique Sí o No")
         if self.tipo == "intervalos":
             return intervalos(texto)
         if self.tipo in ("numero", "angulo", "entero", "real", "papel", "opcional"):
@@ -106,12 +120,12 @@ class Campo:
                 valor *= 1000.0
             if self.tipo == "entero":
                 if not valor.is_integer():
-                    raise ValueError("Indique un número entero")
+                    raise ErrorValidacionCampo("Indique un número entero")
                 valor = int(valor)
             if self.minimo is not None and valor < self.minimo:
-                raise ValueError(f"El valor mínimo es {self.minimo:g}")
+                raise ErrorValidacionCampo(f"El valor mínimo es {self.minimo:g}")
             if self.maximo is not None and valor > self.maximo:
-                raise ValueError(f"El valor máximo es {self.maximo:g}")
+                raise ErrorValidacionCampo(f"El valor máximo es {self.maximo:g}")
             if self.tipo != "entero" and self.decimales is not None:
                 # Misma precisión que el control numérico de la ficha; no decide
                 # identidad geométrica ni soldadura de puntos.
@@ -200,7 +214,37 @@ class PreguntasTexto:
         # Durante una pregunta literal, un nombre como «Centro» no es un osnap.
         self._avanzar_texto()
 
+    def _cerrar_error_texto(self, error):
+        self._campos_texto = None
+        self.ctx.echo(f"{type(self).name}: {error}")
+        self.ctx.finish()
+
+    def _repetir_campo(self, error):
+        campos = list(self._lista_campos_anterior)
+        if not campos:
+            self._cerrar_error_texto(error)
+            return
+        self._campos_texto = campos
+        self._indice_texto = min(self._indice_texto, len(campos) - 1)
+        if error.clave is not None:
+            indice = next(
+                (i for i, campo in enumerate(campos) if campo.clave == error.clave), None
+            )
+            if indice is None:
+                self._cerrar_error_texto(error)
+                return
+            self._indice_texto = indice
+        self.ctx.echo(f"{type(self).name}: {error}")
+        self._avanzar_texto()
+
     def _avanzar_texto(self):
+        try:
+            self._mostrar_pregunta_texto()
+        except (OSError, RuntimeError, ValueError, TypeError, OverflowError) as error:
+            # Un fallo al preparar la pregunta no se arregla repitiendo el mismo dibujo.
+            self._cerrar_error_texto(error)
+
+    def _mostrar_pregunta_texto(self):
         while self._indice_texto < len(self._campos_texto):
             campo = self._campos_texto[self._indice_texto]
             if campo.visible(self._valores_texto):
@@ -223,11 +267,10 @@ class PreguntasTexto:
         self._campos_texto = None
         try:
             aceptar(valores)
-        except (ValueError, TypeError) as error:
-            self.ctx.echo(f"{type(self).name}: {error}")
-            self._campos_texto = list(self._lista_campos_anterior)
-            self._indice_texto = 0
-            self._avanzar_texto()
+        except ErrorValidacionCampo as error:
+            self._repetir_campo(error)
+        except (OSError, RuntimeError, ValueError, TypeError, OverflowError) as error:
+            self._cerrar_error_texto(error)
 
     def on_option(self, texto):
         if getattr(self, "_campos_texto", None) is not None:
@@ -247,9 +290,11 @@ class PreguntasTexto:
         try:
             valor = campo.leer(texto, self._valores_texto)
             self._guardar_valor(campo, valor)
-        except (ValueError, TypeError) as error:
-            self.ctx.echo(f"{type(self).name}: {error}")
-            self._avanzar_texto()
+        except ErrorValidacionCampo as error:
+            self._repetir_campo(error)
+            return True
+        except (OSError, RuntimeError, ValueError, TypeError, OverflowError) as error:
+            self._cerrar_error_texto(error)
             return True
         self._lista_campos_anterior = self._campos_texto
         self._indice_texto += 1
@@ -257,9 +302,12 @@ class PreguntasTexto:
         return True
 
     def _guardar_valor(self, campo, valor):
+        # Una validación cruzada rechazada tampoco conserva sus valores derivados.
+        candidata = deepcopy(self._valores_texto)
         if self._cambiar_texto is not None:
-            self._cambiar_texto(campo.clave, valor, self._valores_texto)
-        self._valores_texto[campo.clave] = valor
+            self._cambiar_texto(campo.clave, valor, candidata)
+        candidata[campo.clave] = valor
+        self._valores_texto = candidata
 
     def on_enter(self):
         if getattr(self, "_campos_texto", None) is not None:
@@ -270,7 +318,7 @@ class PreguntasTexto:
                 # opción, contener comillas literales o perder precisión al mostrarse.
                 if campo.tipo == "opcion":
                     if not any(valor == dato for _, dato in campo.opciones_de(self._valores_texto)):
-                        raise ValueError("El valor por defecto no pertenece a las opciones")
+                        raise ErrorValidacionCampo("El valor por defecto no pertenece a las opciones")
                 elif campo.tipo == "pendiente":
                     from .pendientes import valor_modelo
 
@@ -279,9 +327,11 @@ class PreguntasTexto:
                 elif campo.tipo != "texto" and valor is not None:
                     valor = campo.leer(str(valor), self._valores_texto)
                 self._guardar_valor(campo, valor)
-            except (ValueError, TypeError) as error:
-                self.ctx.echo(f"{type(self).name}: {error}")
-                self._avanzar_texto()
+            except ErrorValidacionCampo as error:
+                self._repetir_campo(error)
+                return True
+            except (OSError, RuntimeError, ValueError, TypeError, OverflowError) as error:
+                self._cerrar_error_texto(error)
                 return True
             self._lista_campos_anterior = self._campos_texto
             self._indice_texto += 1

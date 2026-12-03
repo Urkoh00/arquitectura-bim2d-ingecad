@@ -1745,3 +1745,12 @@ Los módulos son puros y no importan el anfitrión al cargarse.
 configuraciones y catálogo; los booleanos no son magnitudes. Una clave nueva
 requiere declaración y prueba. Las unidades propias y los límites del escenario
 mm se explican en [AUDITORIA3_PARTE3.md](AUDITORIA3_PARTE3.md).
+
+### Errores de las preguntas por texto
+
+Desde Auditoría 3, parte 4, una entrada corregible se señala mediante
+`linea_campos.ErrorValidacionCampo(mensaje, clave=None)`. El cuestionario
+repite el campo actual o el indicado por `clave`. Un error operativo de archivo,
+dominio o ejecución se informa una vez y cierra la orden; no debe reabrir el
+cuestionario con un modelo obsoleto. Las mutaciones conservan las transacciones
+arquitectónicas existentes y no deshacen operaciones previas al fallo.

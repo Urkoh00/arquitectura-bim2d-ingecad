@@ -6,7 +6,7 @@ from pathlib import Path
 from tools.base import Tool
 
 from .compat import require_document
-from .linea_campos import Campo, ContextoLinea, PreguntasTexto
+from .linea_campos import Campo, ContextoLinea, ErrorValidacionCampo, PreguntasTexto
 from .linea_fichas import opcion, texto
 
 NOMBRES_ARCHIVOS = ("EXPORTARBIM", "SINCRONIZARARQ", "BIBLIOTECAHE", "AYUDAARQ", "ARQIMPORTAPLANTAGEN")
@@ -93,7 +93,8 @@ class ArchivoTexto(PreguntasTexto, Tool):
             exportar_bim(self.ctx, valores["ruta"], escalar_mm=valores.get("escalar_mm", False))
         except OSError as error:
             self.ctx.echo("EXPORTARBIM: " + str(error))
-            return self.start()
+            self.ctx.finish()
+            return
         self.ctx.finish()
 
     def _biblioteca(self, valores):
@@ -117,13 +118,13 @@ class ArchivoTexto(PreguntasTexto, Tool):
         from .roundtrip import leer_cambios, snapshot
 
         if not valores["ruta"].strip():
-            raise ValueError("Indique un archivo de cambios")
+            raise ErrorValidacionCampo("Indique un archivo de cambios", clave="ruta")
         try:
             self._cambios, conflictos = leer_cambios(
                 valores["ruta"], require_document(self.ctx).doc
             )
-        except (OSError, ValueError, KeyError, TypeError) as error:
-            raise ValueError(str(error)) from error
+        except (ValueError, KeyError, TypeError) as error:
+            raise ErrorValidacionCampo(str(error), clave="ruta") from error
         actual = snapshot(require_document(self.ctx).doc)
         campos = []
         decisiones = {}
