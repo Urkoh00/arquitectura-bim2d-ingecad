@@ -7,6 +7,8 @@ Grid axes are references, never solid IFC proxies. Dimensions and symbols
 are derived, while user-created annotations are never erased here.
 """
 from __future__ import annotations
+
+from .incidencias_ejecucion import ERRORES_DATOS, registrar
 import copy,math,re,uuid
 from core.commands import Command
 from core.actions import AddEntityCommand,AddDimensionCommand,EraseCommand
@@ -59,7 +61,11 @@ def axes(drawing):
 def endpoints(entity):
     from .rejilla_trazo import extremos
 
-    return extremos(entity, metadata(entity) or {})
+    try:
+        return extremos(entity, metadata(entity) or {})
+    except ERRORES_DATOS as error:
+        registrar('grids.endpoints', error, entidad=entity)
+        raise
 
 def intersect(e,f):
     from .geom.drafting import line_intersection

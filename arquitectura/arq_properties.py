@@ -8,6 +8,8 @@ This tool therefore uses the same native BIM dialogs as creation and does
 not monkey-patch IngeCAD's PropertiesPanel.
 """
 from __future__ import annotations
+
+from .incidencias_ejecucion import ERRORES_DATOS, registrar
 from tools.base import Tool
 from .architectural import metadata
 from .compat import require_document
@@ -236,7 +238,8 @@ class ArqPropiedadesTool(Tool):
                 return
             if editar_propiedades(self.ctx, entity):
                 self.ctx.finish()
-        except Exception as exc:
+        except ERRORES_DATOS as exc:
+            registrar('PROPIEDADESARQ', exc, entidad=locals().get('entity'))
             self.ctx.echo(f'PROPIEDADESARQ: error ({type(exc).__name__}: {exc})')
 
     def on_enter(self):

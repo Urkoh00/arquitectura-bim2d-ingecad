@@ -25,6 +25,8 @@ art. 2.3 y 2.4):
 """
 from __future__ import annotations
 
+from .incidencias_ejecucion import ERRORES_DATOS, registrar
+
 CRITERIA = {
     "extremadura_2019": {
         "label": "Decreto 10/2019 de Extremadura, art. 2.3",
@@ -58,8 +60,8 @@ def small_columns(columns, crit=None):
         try:
             if abs(P.area([tuple(map(float, q[:2])) for q in m["polygon"]])) <= c["max_section_kept"] + 1e-12:
                 out.add(cid)
-        except Exception:  # noqa: BLE001
-            pass
+        except ERRORES_DATOS as error:
+            registrar('superficies.small_columns', error, identificador=cid)
     return out
 
 

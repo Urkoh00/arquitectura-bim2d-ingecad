@@ -199,6 +199,8 @@ def recoger(documento, version_plugin):
     informe = {'versiones': versiones(version_plugin), 'perfil': perfiles.NOMBRES[perfil],
                'extension': extension_instalada() if perfiles.incluye(perfil, perfiles.BIM) else None,
                'dibujo_activo': documento is not None, 'errores': {}}
+    from .incidencias_ejecucion import consultar
+    informe['incidencias_ejecucion'] = consultar(getattr(documento, 'doc', documento))
     if documento is None:
         return informe
     dibujo = getattr(documento, 'doc', documento)
@@ -231,6 +233,13 @@ def texto(informe):
             contratos = ', '.join(str(valor) for valor in copia['contratos']) if copia['contratos'] else 'no legibles'
             lineas.append(f"Localizada: {copia['ruta']} — contratos: {contratos}")
         lineas.extend(extension['avisos'])
+    incidencias = informe.get('incidencias_ejecucion', [])
+    if incidencias:
+        lineas.extend(('', 'Incidencias recuperables de la sesión (no guardadas en el dibujo)'))
+        for registro in incidencias:
+            origen = registro['handle'] or registro['identificador'] or 'sin entidad'
+            lineas.append(f"{registro['operacion']} [{origen}] {registro['tipo']}: "
+                          f"{registro['mensaje']} ({registro['ubicacion']})")
     if not informe['dibujo_activo']:
         lineas.extend(('', 'No hay un dibujo activo.'))
         return '\n'.join(lineas)

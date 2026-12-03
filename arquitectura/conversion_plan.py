@@ -8,6 +8,8 @@ No external recognizer is copied. INSERT contents are read virtually and never
 hidden; ambiguous/unsupported categories remain visible for manual processing.
 """
 from __future__ import annotations
+
+from .incidencias_ejecucion import ERRORES_DATOS, registrar
 import copy
 import math
 from dataclasses import dataclass, field
@@ -161,8 +163,8 @@ def layers_present(drawing):
             try:
                 for child in entity.virtual_entities():
                     walk(child, layer if layer != '0' else insert_layer, depth + 1)
-            except Exception:
-                pass
+            except ERRORES_DATOS as error:
+                registrar('conversion.layers_present', error, entidad=entity)
             return
         found.add(insert_layer if (layer == '0' and insert_layer) else layer)
 
@@ -256,8 +258,8 @@ def hidden_layers(drawing):
         try:
             if layer.is_off() or layer.is_frozen():
                 out.add(layer.dxf.name)
-        except Exception:
-            pass
+        except ERRORES_DATOS as error:
+            registrar('conversion.hidden_layers', error, entidad=layer)
     return out
 
 
@@ -281,8 +283,8 @@ def scale_check(leaves):
                     if abs(b) > 0.05:
                         chord = math.hypot(x1 - x0, y1 - y0)
                         radii.append(chord * (1 + b * b) / (4 * abs(b)))
-        except Exception:
-            continue
+        except ERRORES_DATOS as error:
+            registrar('conversion.scale_check', error, entidad=part)
     if len(radii) < 2:
         return
     radii.sort()
@@ -369,7 +371,8 @@ def analyse(drawing, lo, hi, classification, tmin=.07, tmax=.5, height=3.,
                 try:
                     for child in part.virtual_entities():
                         emit(child, source, here, forced, depth+1)
-                except Exception as exc:
+                except ERRORES_DATOS as exc:
+                    registrar('conversion.analyse', exc, entidad=part)
                     warnings.append('Bloque no legible: '+type(exc).__name__)
                 return
             if depth and not forced and part.dxf.layer in hidden:
@@ -498,7 +501,9 @@ def analyse(drawing, lo, hi, classification, tmin=.07, tmax=.5, height=3.,
                 box=bbox.extents([e]);p=box.center
                 if box.has_data and math.dist((p.x,p.y),center)<max(width,.5):
                     votes.add(VOTES[role])
-            except Exception:continue
+            except ERRORES_DATOS as error:
+                registrar('conversion.bbox_hueco', error, entidad=e)
+                continue
         evidence=reader.swings(center,width,((b[0]-a[0])/length,(b[1]-a[1])/length),_t) or reader.sliding(
             center,width,((b[0]-a[0])/length,(b[1]-a[1])/length),_t)
         attrs=recognition['attributes'][len(ops)+cabinet_vetoes]
@@ -577,7 +582,8 @@ def analyse(drawing, lo, hi, classification, tmin=.07, tmax=.5, height=3.,
                 distancia = math.dist((caja.center.x, caja.center.y), centro)
                 if cercano is None or distancia < cercano[0]:
                     cercano = (distancia, papel)
-            except Exception:
+            except ERRORES_DATOS as error:
+                registrar('conversion.bbox_muro', error, entidad=entidad)
                 continue
         return cercano[1] if cercano else 'muros'
 

@@ -1,0 +1,37 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Resumen: conserva diagnósticos acotados de sesión sin escribirlos en el modelo.
+import logging
+import traceback
+import weakref
+from collections import deque
+from copy import deepcopy
+
+from ezdxf.lldxf.const import DXFError
+
+MAX_INCIDENCIAS = 64
+ERRORES_DATOS = (ValueError, TypeError, KeyError, IndexError, AttributeError, ArithmeticError, DXFError)
+_REGISTROS = deque(maxlen=MAX_INCIDENCIAS)
+
+
+def registrar(operacion, error, *, entidad=None, identificador=None):
+    """Retiene texto y una referencia débil: nunca conserva excepciones ni dibujos."""
+    dibujo = getattr(entidad, 'doc', None)
+    referencia = weakref.ref(dibujo) if dibujo is not None else None
+    traza = traceback.extract_tb(error.__traceback__)
+    ubicacion = f'{traza[-1].name}:{traza[-1].lineno}' if traza else 'sin traza'
+    registro = {'operacion': operacion, 'tipo': type(error).__name__,
+                'mensaje': str(error), 'ubicacion': ubicacion,
+                'handle': getattr(getattr(entidad, 'dxf', None), 'handle', None),
+                'identificador': identificador}
+    _REGISTROS.append((referencia, registro))
+    logging.getLogger(__name__).warning('%s: %s: %s', operacion, type(error).__name__, error)
+
+
+def consultar(dibujo=None):
+    """Sin dibujo consulta la sesión; con dibujo no mezcla otras entidades abiertas."""
+    return [deepcopy(registro) for referencia, registro in _REGISTROS
+            if dibujo is None or referencia is None or referencia() is dibujo]
+
+
+def limpiar():
+    _REGISTROS.clear()
