@@ -39,15 +39,16 @@ class CubiertaTool(Tool):
         self.contornos_fuente = []
         cubiertas = {}
         contornos = {}
-        muros = []
+        muros = {}
         for entidad in entidades:
             original, _motivo = resolve_arch_entity(documento, entidad)
             if original is not None and (metadata(original) or {}).get("kind") == "roof":
                 cubiertas[original.dxf.handle] = original
             elif entidad.dxftype() == "LWPOLYLINE" and entidad.closed and not metadata(entidad):
                 contornos[entidad.dxf.handle] = entidad
-            elif (metadata(entidad) or {}).get("kind") == "wall":
-                muros.append(entidad)
+            elif original is not None and (metadata(original) or {}).get("kind") == "wall":
+                # Varias caras visibles pueden pertenecer al mismo eje BIM.
+                muros[original.dxf.handle] = original
         candidatas = cubiertas or contornos
         catalogo = load(documento)
         if not cubiertas and len(contornos) > 1:
@@ -72,7 +73,7 @@ class CubiertaTool(Tool):
             self._representacion_inicial()
             return
         if not candidatas and muros:
-            puntos = C.contorno_desde_muros(documento, muros)
+            puntos = C.contorno_desde_muros(documento, list(muros.values()))
             if C.D.area(puntos) < 0:
                 puntos.reverse()
             origen = puntos[0]
@@ -233,7 +234,12 @@ class CubCsvTool(PreguntasTexto, Tool):
             self.ctx.echo("CUBCSV: designe una única cubierta existente.")
             self.ctx.finish()
             return
-        self.modelo = CAD.leer(next(iter(fuentes.values())))
+        try:
+            self.modelo = CAD.leer(next(iter(fuentes.values())))
+        except ValueError as error:
+            self.ctx.echo(f'CUBCSV: {error}')
+            self.ctx.finish()
+            return
         self.preguntar(
             [Campo("path", "Ruta escrita del CSV de superficies")], {"path": ""}, self._guardar
         )
