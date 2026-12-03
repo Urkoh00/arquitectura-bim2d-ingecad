@@ -2,6 +2,22 @@
 
 Fecha: 5-11-2026. Base: v1.5.1. Distribución de ensayo: no sustituye la versión de trabajo.
 
+## 1.48.66-dev — 2026-12-03
+
+**Auditoría 3 — Parte 2: carpinterías, armarios y cubiertas. Preparada para revisión e integración de Claude.**
+
+- **011:** CARPINTERIA, PUERTAARQ y VENTANAARQ rechazan armarios y remiten a ARMARIOBIM o PROPIEDADESARQ, antes de sustituir datos.
+- **012:** la tabla y la modificación de selección resuelven el maletero con el techo real, conservan la altura de puertas y la restauran al desactivarlo. Validan la división antes de editar; la altura total resuelta se distingue de la altura escrita de puertas mediante un argumento explícito.
+- **014:** CUBIERTAARQ usa los muros originales designados por sus encuentros, sin duplicados. CUBCSV y -CUBCSV controlan la fuente inválida antes de pedir un archivo.
+- **016:** -PROPIEDADESARQ sobre una cubierta remite a -CUBEDIT sin cuadros ni acceso a `wall_id`.
+
+Batería funcional completa: **3816 correctas, 5 omitidas, 0 fallos, 0 errores**.
+Base v1.48.65 en este entorno: **3799 correctas, 5 omitidas, 0 fallos**; 0 fallos nuevos y ninguna prueba retirada.
+Los 60 fallos preexistentes citados por Claude no se reproducen en este entorno; no se atribuye su corrección a esta entrega.
+15 regresiones rojo→verde, 2 casos adicionales de paridad de ficha y recorrido automatizado en ventana nativa.
+Detalle y límites: `docs/AUDITORIA3_PARTE2.md`. La batería completa precede al cambio de versión;
+se repiten `test_spec` y las pruebas de paquete tras cambiar los cinco ficheros de versión.
+
 ## 1.48.65-dev — 2026-12-03
 
 **Auditoría 3 — Parte 1 (Codex). Integridad de muros y pilares al editar. Auditado e integrado por Claude.**
