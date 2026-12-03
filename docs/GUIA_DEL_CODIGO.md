@@ -1731,3 +1731,17 @@ La ficha y el reactor conservan su resolvedor existente, sin otro cálculo de te
 la arista derivada, y deduplica por handle. `CubCsvTool` controla el rechazo de
 la fuente antes de pedir destino. `PropiedadesTexto` remite las cubiertas a
 -CUBEDIT y no las trata como carpinterías. Véase [AUDITORIA3_PARTE2.md](AUDITORIA3_PARTE2.md).
+
+### Auditoría 3, Parte 3: clasificación dimensional y copia en metros
+
+`unidades_exportacion` conserva una sola lista de longitudes, puntos, áreas y
+volúmenes. `magnitudes_modelo` la reutiliza y añade excepciones explícitas por
+esquema y unidades físicas propias, sin adivinar por el tamaño del valor.
+`escalar_datos` consulta esas excepciones y convierte `section_scale` únicamente
+cuando existe `catalogue_code`; no altera la ficha nominal del catálogo.
+Los módulos son puros y no importan el anfitrión al cargarse.
+
+`campos_sin_clasificar` detecta valores numéricos no declarados en modelos,
+configuraciones y catálogo; los booleanos no son magnitudes. Una clave nueva
+requiere declaración y prueba. Las unidades propias y los límites del escenario
+mm se explican en [AUDITORIA3_PARTE3.md](AUDITORIA3_PARTE3.md).
