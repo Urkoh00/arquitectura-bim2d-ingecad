@@ -4,9 +4,9 @@ from copy import deepcopy
 
 import pytest
 
+from tests import test_ingecad_integration as integracion
 from tests.escenarios_r27 import modulo
 from tests.test_auditoria3_p2_maletero import caso
-from tests import test_ingecad_integration as integracion
 
 plugin = integracion.plugin
 
