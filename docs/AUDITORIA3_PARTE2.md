@@ -15,7 +15,8 @@ la rectificación del propietario. No publica esta propuesta en `main`.
   el límite real, incluido el intradós del forjado, sin confundir la altura total
   del maletero con `altura_puertas`. Desactivarlo restaura esa altura de puertas.
   Se valida la división antes de iniciar la edición. `opening_change` conserva
-  la altura de puertas cuando recibe la altura total ya resuelta.
+  la altura de puertas cuando recibe la altura total ya resuelta, mediante un argumento explícito que no viaja
+  al modelo. La edición por texto conserva su interpretación de la altura.
 - **014:** CUBIERTAARQ consulta los metadatos de los muros originales resueltos
   desde las aristas de encuentro; elimina repeticiones por handle, sin redondear
   coordenadas. CUBCSV y -CUBCSV informan de una cubierta inválida y terminan
@@ -26,9 +27,11 @@ la rectificación del propietario. No publica esta propuesta en `main`.
 
 ## Verificación y límites
 
-Hay 14 casos de regresión que fallan sobre la base y pasan con los cambios.
+Hay 15 casos de regresión que fallan sobre la base y pasan con los cambios.
 Se añaden además dos casos de paridad de la ficha de armario (adosado y nicho):
-ya pasan en la base y comprueban que no se rompe ese flujo. La ficha muestra la
+ya pasan en la base y comprueban que no se rompe ese flujo. Otro caso reproduce
+el efecto secundario detectado durante el desarrollo al editar altura por texto
+y pasa después de distinguir explícitamente la altura resuelta de la tabla. La ficha muestra la
 altura editable de puertas; el modelo y su vista previa usan la altura total.
 
 Las pruebas comprueban identidad, contrato, persistencia DXF y un único

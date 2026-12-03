@@ -1721,7 +1721,10 @@ genérico. Véase [AUDITORIA3_PARTE1.md](AUDITORIA3_PARTE1.md).
 conserva esa defensa para llamadas genéricas. La edición explícita de un armario
 sigue usando la misma API. `cabinets.aplicar_tabla` reutiliza `ajustar_frente`
 para resolver el maletero antes de modificar el dibujo; `opening_change` distingue
-la altura total resuelta de la altura de puertas que debe poder restaurarse.
+la altura total resuelta de la altura de puertas que debe poder restaurarse,
+mediante el argumento explícito `altura_resuelta` que solo pasa la tabla. No se
+deduce ese estado de la mera presencia de `maletero` o `altura_puertas`: también
+existen al editar por texto y allí debe respetarse la altura introducida.
 La ficha y el reactor conservan su resolvedor existente, sin otro cálculo de techo.
 
 `CubiertaTool` trabaja con la fuente que devuelve `resolve_arch_entity`, no con

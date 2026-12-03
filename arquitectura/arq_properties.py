@@ -49,7 +49,7 @@ def resolve_arch_entity(doc, picked):
     return None, 'No se encuentra el muro BIM original.'
 
 
-def opening_change(entity, values):
+def opening_change(entity, values, *, altura_resuelta=False):
     """The undoable edit of a carpentry from the values of its sheet: same
     identity; its model, size and position change (on a curved wall the
     width given is the planar one, the chord)."""
@@ -65,7 +65,8 @@ def opening_change(entity, values):
     spec=J.walls_from_records([(w['id'],w)])[0]
     v=dict(values)
     if d.get('cabinet'):
-        altura_resuelta = v.get('maletero') and 'altura_puertas' in v
+        # Solo la tabla indica que ya calculó la altura total; en una edición
+        # por texto, height sigue siendo la entrada de altura del usuario.
         if not altura_resuelta and float(v.get('height', d['height'])) != float(d['height']):
             v['altura_puertas'] = float(v['height'])
         elif 'altura_puertas' not in d and (v.get('cabinet_mode') == 'tabique' or v.get('maletero')):

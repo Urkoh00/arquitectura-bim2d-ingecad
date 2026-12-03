@@ -539,7 +539,9 @@ def aplicar_tabla(contexto, filas):
             # Usa el mismo límite real que la ficha antes de preparar la edición.
             valores = ajustar_frente(especificacion, valores, (), muro['height'],
                                      dibujo=entidad.doc, muro=muro)
-        cambios.append(opening_change(entidad, valores))
+        cambios.append(opening_change(
+            entidad, valores, altura_resuelta=registro.get('cabinet_mode') != 'tabique'
+        ))
     if cambios:
         apply_architectural_change(
             contexto, SafeArchitecturalCommand('ARQ tabla de armarios', cambios), kind='opening'
