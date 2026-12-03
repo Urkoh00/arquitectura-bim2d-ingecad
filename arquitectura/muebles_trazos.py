@@ -190,10 +190,6 @@ def aparatos(t, tipo):
         for i in range(1, 9):
             t.linea([(i / 10, 0.12), (i / 10, 0.88)])
         t.linea([(0.1, 0.5), (0.9, 0.5)])
-    elif tipo == "termo":
-        t.ovalo(0.08, 0.08, 0.84, 0.84, 16)
-        t.linea([(0.4, 0), (0.4, 0.12)])
-        t.linea([(0.6, 0), (0.6, 0.12)])
     elif tipo in ("televisor", "ordenador"):
         t.caja(0.06, 0.6, 0.88, 0.25)
         t.caja(0.35, 0.35, 0.3, 0.1)
