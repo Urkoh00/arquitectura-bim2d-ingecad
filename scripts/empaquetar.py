@@ -63,4 +63,35 @@ with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z, tempfile.TemporaryDir
             z.write(ROOT / f, f)
     z.write(ROOT / "docs" / "MANUAL.md", "MANUAL.md")        # the user manual of this version
     z.write(ROOT / "docs" / "MANUAL.md", f"MANUAL_v{version}.md")   # y con la versión en el nombre
+
+
+def dosier_fuentes():
+    """Un solo .md con SOLO el código a auditar (arquitectura/ e ingetrazo_ext/),
+    sin las pruebas y sin la extensión duplicada del ZIP, para entregarlo a las
+    IAs auditoras que no aceptan ZIP, sin pasar por conversores externos."""
+    ficheros = []
+    for carpeta in ("arquitectura", "ingetrazo_ext"):
+        ficheros += sorted((ROOT / carpeta).rglob("*.py"), key=lambda p: str(p))
+    lineas = [
+        f"# Arquitectura_Ingecad v{version} — Fuentes del núcleo para auditoría\n",
+        "Contiene **solo el código a auditar**: `arquitectura/` (núcleo) e "
+        "`ingetrazo_ext/` (extensión de IngeTrazo). No es el ZIP instalable (que "
+        "duplica la extensión ya ensamblada) ni incluye las pruebas. Cada fichero "
+        "va con su ruta como cabecera y su contenido en un bloque de código.\n",
+        f"**{len(ficheros)} ficheros .py.** Índice:\n",
+    ]
+    for p in ficheros:
+        lineas.append(f"- `{p.relative_to(ROOT).as_posix()}`")
+    lineas.append("\n---\n")
+    for p in ficheros:
+        lineas.append(f"\n## `{p.relative_to(ROOT).as_posix()}`\n")
+        lineas.append("```python")
+        lineas.append(p.read_text(encoding="utf-8").rstrip("\n"))
+        lineas.append("```")
+    destino = ROOT / "dist" / f"AUDITORIA_FUENTES_v{version}.md"
+    destino.write_text("\n".join(lineas), encoding="utf-8")
+    return destino
+
+
+dosier_fuentes()
 print(out)
