@@ -1,12 +1,12 @@
-# Manual de Arquitectura para IngeCAD — versión 1.48.64-dev
+# Manual de Arquitectura para IngeCAD — versión 1.48.65-dev
 
-Versión 1.48.64-dev · 03-12-2026
+Versión 1.48.65-dev · 03-12-2026
 
 > Copia del manual publicado como documento en claude.ai; se regenera con cada versión.
 
 ## Qué es
 
-Arquitectura es un plugin de IngeCAD para dibujar plantas en 2D en las que cada muro, pilar, puerta, ventana y recinto es desde el principio un objeto BIM, que se lleva a IngeTrazo y se exporta a IFC sin redibujar nada. Este manual corresponde a la versión **1.48.64-dev** y se actualiza con cada versión.
+Arquitectura es un plugin de IngeCAD para dibujar plantas en 2D en las que cada muro, pilar, puerta, ventana y recinto es desde el principio un objeto BIM, que se lleva a IngeTrazo y se exporta a IFC sin redibujar nada. Este manual corresponde a la versión **1.48.65-dev** y se actualiza con cada versión.
 
 ## Perfiles de trabajo
 
@@ -39,7 +39,7 @@ El plugin se instala copiando una carpeta en IngeCAD, y la extensión copiando t
 
 **En IngeCAD**
 
-1. Descomprima el ZIP de la versión, por ejemplo `Arquitectura_Ingecad_v1.48.64-dev.zip`.
+1. Descomprima el ZIP de la versión, por ejemplo `Arquitectura_Ingecad_v1.48.65-dev.zip`.
 2. Copie la carpeta `arquitectura` en la carpeta de plugins de IngeCAD.
 3. Reinicie IngeCAD. Aparece el menú *Arquitectura* y su barra de herramientas.
 4. Escriba `ARQDIAG` en la línea de órdenes para comprobar que la versión cargada es la que acaba de copiar.
@@ -725,7 +725,7 @@ Consulte [el manual R50](r50/MANUAL_R50.md).
 
 ## Limitaciones conocidas
 
-Estas son las limitaciones conocidas de la versión 1.48.64-dev; cada versión actualiza esta lista.
+Estas son las limitaciones conocidas de la versión 1.48.65-dev; cada versión actualiza esta lista.
 
 - **Plataforma:** las pruebas automáticas se ejecutan en Linux con la última versión oficial de IngeCAD y de IngeTrazo, pero sin pantalla. Solo se prueba con la última versión de cada programa, porque ambos publican casi cada semana.
 - **Muros curvos:** cada muro llega como mucho a 350° (un muro redondo son dos o más). La elección automática de cara de MURO y ESTIRAMURO hasta una cara curva solo conocen muros rectos: con un muro curvo, elija la cara a mano. DIVIDEMURO divide el arco entre los dos puntos designados; para dividir un arco entero, designe sus dos extremos.
@@ -739,6 +739,7 @@ Estas son las limitaciones conocidas de la versión 1.48.64-dev; cada versión a
 
 | Fecha | Versión | Novedades |
 | --- | --- | --- |
+| 1.48.65-dev | 03-12-2026 | **Auditoría 3 — Parte 1: integridad de muros y pilares al editar (Codex, auditado e integrado por Claude).** Al **partir o borrar tramos de muro** (`PARTEMURO`/`BORRATRAMO`), el segundo tramo conserva ya **capas, restricciones de altura, rol y datos de defensa** (`layers`, `wall_role`, `height_constraint`, `level_id`, `top_level_id`/`top_offset`/`base_offset`, `roof_id`, `top_reference`, `top_slab_id`, `defense_type`, `void_ratio`), no solo tipo y material (hallazgo 009). **`-MURO` por texto** reconstruye el estado limpio al cambiar de modo o de tipo: ya no arrastra `top_level_id`/`roof_id`/`top_slab_id`/`orden_capas` obsoletos (006). Al fijar un **pilar** a altura libre se purgan también `base_offset` y `roof_id`, y al **repetir** un pilar (doble clic) se conservan sus restricciones y su recubrimiento/aislamiento (013). Los **muros curvos** conservan su clasificación (rol, categoría y capa) tanto en la conversión directa como al **combinar rangos de espesor** (019). 21 pruebas nuevas rojo→verde. |
 | 1.48.64-dev | 03-12-2026 | **Integración de la segunda auditoría del propietario — reparto de pluviales y ayuda de partición virtual (Codex, auditado e integrado por Claude).** `PLUVIALCUBIERTA` propone el **reparto de bajantes** (número mínimo, DN y área real por bajante según las tablas 4.7 y 4.8 del DB-HS5) y ofrece «Aceptar el reparto propuesto» con **No** inicial; aceptar regenera recogidas, canalones, bajantes, mediciones, cuadro y contrato en un único Deshacer, sin diámetros extrapolados ni pendientes por debajo del 0,5 %; `-PLUVIALCUBIERTA` muestra la propuesta sin diálogos. En IngeTrazo, los **límites virtuales** (`virtual_partitions`) viajan como grupo de aristas editable en `ARQ-PARTICIONES-VIRTUALES`, sin caras, sin `group.ifc` y sin `IfcVirtualElement`: son una ayuda, no contaminan el IFC ni los recintos (que usan sus caras ya recortadas). La lectura rechaza ayudas inválidas (lista, identidad repetida, puntos, altura, nivel o clase) antes de crear la escena. *Caveats:* mover la ayuda virtual todavía **no** recalcula recintos en IngeTrazo; el recorrido completo hasta PDF sigue pendiente. Todo con prueba que falla primero. |
 | 1.48.63-dev | 02-12-2026 | **Mejoras de la segunda auditoría (Claude).** Las **abreviaturas** apuntan a las órdenes BIM: `PT`→`PUERTAARQ`, `SU`→`SUPERFICIES`; se retira `ES` (no hay escalera con datos BIM). **`EXPORTARBIM`** resume al terminar lo que no viaja (nº de límites virtuales omitidos por IngeTrazo y piezas cuya clase declarada difiere de la transferida), sin bloquear y con el mismo texto en `-EXPORTARBIM`; tras convertir mm→m, el contrato recuerda el origen (`source_insunits`). **`CUBIERTAARQ`** anuncia su límite automático (patios con aleros a igual cota; con desnivel, solo contorno convexo sin patios; si no, paños manuales) **al empezar**. Se retiran del menú «Legado» las órdenes que la ayuda marca «todavía no» (`ELEMENTOS`, `SELATRIB`, `HIPERVINCULO`, `LISTATEXTOS`, `ARMARIO`), que siguen invocables por su nombre. Todo con prueba que falla primero. |
 | 1.48.62-dev | 02-12-2026 | **Integración de R53 parcial 03 (Codex).** *Rejilla:* el eje se **recorta antes del círculo** de la burbuja, conservando su referencia, el vínculo pilar↔eje, las cotas y el lado de crecimiento, en un solo Deshacer; se reserva el espacio de los rótulos largos. *Unidades:* la exportación **mm→m** se hace sobre una **copia completa** del modelo (coordenadas, espesores, alturas internas, diámetros, niveles, desfases pilar-eje y referencias), dejando el original intacto, con **confirmación explícita** (y variante con guion sin diálogo). *Pluviales:* la capacidad **fuera de tabla** conserva la cubierta y registra el estado **pendiente** sin DN ni sección inventados. Todo con pruebas; identidad `Urkoh00`. |

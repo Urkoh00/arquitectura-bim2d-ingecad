@@ -2,6 +2,19 @@
 
 Fecha: 5-11-2026. Base: v1.5.1. Distribución de ensayo: no sustituye la versión de trabajo.
 
+## 1.48.65-dev — 2026-12-03
+
+**Auditoría 3 — Parte 1 (Codex). Integridad de muros y pilares al editar. Auditado e integrado por Claude.**
+
+Entrega de Codex sobre v1.48.64-dev (5 parches, identidad `Urkoh00`, `git am` sin conflictos, 21 pruebas nuevas rojo→verde). Auditoría: SHA-256 verificado, base idéntica al commit `4035fc8`/ZIP v1.48.64, sin `round()` de identidad, sin comerciales ni terceros en núcleo (los `import ezdxf` añadidos están en pruebas; ezdxf ya es base del núcleo).
+
+- **009 — Partir/borrar tramos de muro no pierde datos** (`wall_tools._props`): el segundo tramo conserva `layers`, `wall_role`, las `wall_constraints.KEYS` (`height_constraint`, `level_id`, `top_level_id`, `top_offset`, `base_offset`, `roof_id`, `top_reference`, `top_slab_id`) y `defense_type`/`void_ratio`, además de nombre, tipo, material, nivel, categoría, orden de capas y cara exterior. La curvatura se limpia cuando el tramo deja de ser curvo.
+- **006 — `-MURO` por texto reconstruye el estado limpio** (`linea_ordenes`): al cambiar de modo o de tipo ya no arrastra claves obsoletas (`top_level_id`, `roof_id`, `top_slab_id`, `orden_capas`) que `normalizar_muro` había retirado.
+- **013 — Pilares** (`columns`, `column_tools`): al fijar a altura libre se purgan también `base_offset` y `roof_id` (como en muros); al repetir un pilar con doble clic se copian sus `wall_constraints.KEYS` y su recubrimiento/aislamiento.
+- **019 — Muros curvos conservan su clasificación** (`conversion_plan`, `conversion_ranges`): se calcula y propaga el rol también a los curvos, en la conversión directa y al combinar rangos de espesor; dejan de caer siempre a `muro`/`ARQ-MUROS`.
+
+Batería: **3733 correctas, 9 omitidas**; 60 fallos preexistentes del anfitrión, 0 nuevos.
+
 ## 1.48.64-dev — 2026-12-03
 
 **Integración de la segunda auditoría del propietario (Codex) — reparto de pluviales (#7) y puente de partición virtual (#3). Auditado e integrado por Claude.**
