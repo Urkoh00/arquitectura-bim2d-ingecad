@@ -44,12 +44,9 @@ def opciones(tipo):
 
 
 def validar(datos):
-    if datos["furniture_type"] in ("mesa_ordenadores", "rack_bobinas"):
-        cantidad = datos.get("modules", opciones(datos["furniture_type"])["modules"])
-        if type(cantidad) is not int or not 1 <= cantidad <= 4:
-            raise ValueError(
-                "El número de módulos de esta pieza debe estar entre 1 y 4"
-            )
+    from .muebles_catalogo import validar_modulos
+
+    validar_modulos(datos)
 
 
 def geometria(datos):

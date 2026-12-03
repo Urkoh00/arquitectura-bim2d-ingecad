@@ -4,6 +4,8 @@ import math
 
 from .muebles_tipos import ANCLAJES
 
+MAX_MODULOS = 12
+
 TIPOS = frozenset(
     (
         "modulo_bajo",
@@ -47,12 +49,12 @@ def cantidad(datos):
         or datos["furniture_type"] in APARATOS
     ):
         return 1
-    return datos.get("modules", max(1, min(12, math.ceil(datos["width"] / 0.6))))
+    return datos.get("modules", max(1, min(MAX_MODULOS, math.ceil(datos["width"] / 0.6))))
 
 
 def lateral(datos):
     return datos.get(
-        "side_modules", max(1, min(12, math.ceil(datos["depth"] * 0.7 / 0.6)))
+        "side_modules", max(1, min(MAX_MODULOS, math.ceil(datos["depth"] * 0.7 / 0.6)))
     )
 
 

@@ -528,3 +528,11 @@ ANCLAJES = {
 
 # Las cuatro esquinas están en el suelo; se prefiere la posterior para acercarse al muro.
 ANCLAJE_PREDETERMINADO = "superior_izquierda"
+
+# Capacidades de piezas sin frentes; las piezas con frentes se derivan de su registro.
+LIMITES_MODULOS = {
+    "libreria": (1, 24),
+    "estanteria": (1, 24),
+    "mesa_ordenadores": (1, 4),
+    "rack_bobinas": (1, 4),
+}

@@ -272,7 +272,7 @@ def validar(datos):
     ):
         if abs(salida["width"] - salida["depth"]) > TOLERANCIA:
             raise ValueError("La pieza circular requiere ancho y fondo iguales")
-    for clave, minimo, maximo in (("chairs", 4, 10), ("modules", 1, 24)):
+    for clave, minimo, maximo in (("chairs", 4, 10),):
         if clave in salida:
             cantidad = salida[clave]
             if type(cantidad) is not int or not minimo <= cantidad <= maximo:
@@ -291,12 +291,11 @@ def validar(datos):
     ):
         raise ValueError("Escala de detalle no válida")
     salida["detalle_escala"] = [float(v) for v in factores]
-    from .muebles_frentes import TIPOS, cantidad, lateral
+    from .muebles_frentes import MAX_MODULOS, TIPOS, cantidad, lateral
 
-    if salida["furniture_type"] in TIPOS and salida.get("modules", 1) > 12:
-        raise ValueError("Los muebles con frentes admiten hasta 12 módulos por lado")
+    validar_modulos(salida)
     if "side_modules" in salida and (
-        type(salida["side_modules"]) is not int or not 1 <= salida["side_modules"] <= 12
+        type(salida["side_modules"]) is not int or not 1 <= salida["side_modules"] <= MAX_MODULOS
     ):
         raise ValueError("Número de módulos laterales no válido")
     if salida["furniture_type"] in TIPOS:
@@ -318,9 +317,35 @@ def sillas_mesa(datos):
     )
 
 
+def limites_modulos(tipo):
+    """Capacidad física compartida por ficha, línea y validadores."""
+    from .muebles_frentes import MAX_MODULOS, TIPOS
+    from .muebles_tipos import LIMITES_MODULOS
+
+    if tipo in TIPOS:
+        return 1, MAX_MODULOS
+    return LIMITES_MODULOS.get(tipo)
+
+
+def validar_modulos(datos):
+    if 'modules' not in datos:
+        return
+    minimo, maximo = limites_modulos(datos['furniture_type']) or (1, 24)
+    cantidad = datos['modules']
+    if type(cantidad) is not int or not minimo <= cantidad <= maximo:
+        raise ValueError(f'El número de módulos debe estar entre {minimo} y {maximo}')
+
+
 def modulos_encimera(datos):
     """La cantidad elegida al insertar se conserva al escalar con una orden CAD."""
-    return datos.get("modules", max(1, min(12, math.ceil(datos["width"] / 0.6))))
+    from .muebles_frentes import TIPOS, cantidad
+
+    if datos['furniture_type'] in TIPOS:
+        return cantidad(datos)
+    if 'modules' in datos:
+        return datos['modules']
+    minimo, maximo = limites_modulos(datos['furniture_type']) or (1, 12)
+    return max(minimo, min(maximo, math.ceil(datos['width'] / 0.6)))
 
 
 def simbolo(datos):

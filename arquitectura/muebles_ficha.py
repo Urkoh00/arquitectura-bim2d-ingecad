@@ -303,22 +303,9 @@ def formulario(ctx, valores):
         )
         cantidad_sillas.setValue(muebles_catalogo.sillas_mesa(datos))
         cantidad_sillas.setSingleStep(2 if tipo.currentData() == "mesa_comedor" else 1)
-        cantidad_modulos.setEnabled(
-            tipo.currentData()
-            in (
-                "encimera_recta",
-                "modulo_bajo",
-                "modulo_alto",
-                "isla_cocina",
-                "libreria",
-                "estanteria",
-                "mesa_ordenadores",
-                "rack_bobinas",
-            )
-        )
-        cantidad_modulos.setMaximum(
-            4 if tipo.currentData() in ("mesa_ordenadores", "rack_bobinas") else 24
-        )
+        limites = muebles_catalogo.limites_modulos(tipo.currentData())
+        cantidad_modulos.setEnabled(limites is not None)
+        cantidad_modulos.setRange(*(limites or (1, 1)))
         cantidad_modulos.setValue(
             datos.get("modules", muebles_catalogo.modulos_encimera(datos))
         )

@@ -133,6 +133,11 @@ class BloqueTool(Tool):
             self._elegir(texto)
         else:
             clave = CAMPOS[campo]
+            if (
+                clave == 'modules'
+                and muebles_catalogo.limites_modulos(self.valores['furniture_type']) is None
+            ):
+                raise ValueError('Esta pieza no admite módulos editables')
             from .muebles_r52_tipos import EDITABLES, opciones
 
             if clave in EDITABLES and clave not in opciones(
