@@ -17,6 +17,10 @@ def audit_architecture(document):
     columns = [(e, d) for e, d in records if d and d.get('kind') == 'column']
     outlines = [(e, d) for e, d in records if d and d.get('kind') == 'junction_edge']
     openings = [(e, d) for e, d in records if d and d.get('kind') == 'opening']
+    from .integrity import audit
+
+    problemas_integridad = audit(drawing)
+    catalogo_valido = not any(p['code'] == 'catalogo' for p in problemas_integridad)
     issues = []
     # Avisos que se pueden localizar: además del texto, el handle de la entidad
     # (para ir a ella y seleccionarla) y su id BIM. No sustituye a `issues`.
@@ -28,7 +32,7 @@ def audit_architecture(document):
                      'handles': [e.dxf.handle for e in entidades if e is not None],
                      'ids': [i for i in ids if i]})
     from .vistas_estado import estados as estados_vistas
-    diagnosticos = estados_vistas(drawing)
+    diagnosticos = estados_vistas(drawing) if catalogo_valido else []
     obsoletas = [estado for _entidad, _datos, estado in diagnosticos
                 if estado['estado'] == 'obsoleta']
     if obsoletas:
@@ -36,14 +40,14 @@ def audit_architecture(document):
         issues.extend(sorted({estado['motivo'] for estado in obsoletas if estado['motivo']}))
     from .cubiertas_cad import leer as leer_cubierta
     for entidad, datos in records:
-        if datos and datos.get('kind') == 'roof':
+        if catalogo_valido and datos and datos.get('kind') == 'roof':
             try:
                 leer_cubierta(entidad)
             except (ValueError, KeyError, TypeError) as error:
                 localizar(f'Cubierta {datos.get("id", "sin ID")}: {error}',
                           [entidad], [datos.get("id")])
     for _entidad, datos in sources:
-        if datos.get('height_constraint') == 'roof':
+        if catalogo_valido and datos.get('height_constraint') == 'roof':
             from .levels import load
             from .wall_constraints import resolve
             try:
@@ -71,9 +75,8 @@ def audit_architecture(document):
         return math.dist(tuple(map(float,a[:2])), tuple(map(float,b[:2]))) > geometry_tolerance
     # identities, unreadable data, orphan and misfit openings: the same
     # check EXPORTARBIM runs before exporting (integrity.audit)
-    from .integrity import audit
     wall_ids = {d.get('id') for _, d in sources}
-    for p in audit(drawing):
+    for p in problemas_integridad:
         issues.append(p['text'])
         locs.append({'text': p['text'], 'handles': list(p['handles']), 'ids': list(p['ids'])})
     for ent, d in sources:
@@ -116,12 +119,14 @@ def audit_architecture(document):
         for ident in owners:
             if ident not in wall_ids:
                 issues.append(f'Contorno referido a muro inexistente: {ident}')
-    issues += _outline_issues(drawing, sources, outlines)
+    if catalogo_valido:
+        issues += _outline_issues(drawing, sources, outlines)
     from .perfiles import TERMICO, incluye, perfil_activo
-    if incluye(perfil_activo(), TERMICO):
+    if catalogo_valido and incluye(perfil_activo(), TERMICO):
         # cara exterior y orden de capas solo importan al modelo térmico
         issues += _avisos_capas(drawing, sources)
-    issues += _space_issues(drawing)
+    if catalogo_valido:
+        issues += _space_issues(drawing)
     from .memoria_plano import avisos
     issues += avisos(drawing)
     if any(e.dxftype()=='LWPOLYLINE' and e.closed for e,_ in sources):
@@ -134,7 +139,7 @@ def audit_architecture(document):
         issues.append('Unidades DXF distintas de metros: el plugin trabaja en metros; normalice el dibujo')
     if drawing.header.get('$INSUNITS', 0) == 0:
         issues.append('Unidades DXF sin declarar: el modelo arquitectónico presupone metros')
-    if columns:
+    if catalogo_valido and columns:
         from .exchange import read_model
         from .recubrimientos_pilar import avisos_ocultos_por_perfil
         try:

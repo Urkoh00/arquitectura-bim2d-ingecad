@@ -29,6 +29,13 @@ class ArchivoTexto(PreguntasTexto, Tool):
             from .integrity import audit
 
             self._problemas = audit(documento.doc)
+            from .integrity import document_problems
+
+            problemas_documento = document_problems(self._problemas)
+            if problemas_documento:
+                self.ctx.echo(type(self).name + ': ' + problemas_documento[0]['text'])
+                self.ctx.finish()
+                return
             campos = [texto("ruta", "Archivo de destino .arqbim")]
             if int(documento.doc.header.get('$INSUNITS', 0)) == 4:
                 campos.append(Campo('escalar_mm',

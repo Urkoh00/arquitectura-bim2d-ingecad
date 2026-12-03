@@ -135,6 +135,11 @@ def exportar_bim(ctx, *args, escalar_mm=False):
         dest = dest.with_suffix('.arqbim')
     from . import integrity as IG
     problems = IG.audit(document.doc)
+    problemas_documento = IG.document_problems(problems)
+    if problemas_documento:
+        ctx.echo('EXPORTARBIM cancelado: ' + problemas_documento[0]['text'])
+        IG.highlight(ctx, [h for p in problemas_documento for h in p['handles']])
+        return None
     if problems:
         # never blocked, never silent: the operator sees them and decides
         from . import bim_dialogs as BD

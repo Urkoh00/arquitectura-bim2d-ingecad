@@ -66,6 +66,18 @@ def read_model(drawing, tol=1e-5, strict=True, skip=(), *, avisos_recubrimiento=
     msp = drawing.modelspace()
     from . import frame as FR
     walls, columns, openings, issues, seen = [], [], [], [], {}
+    from . import levels as LV
+
+    catalogo_valido = True
+    try:
+        catalogo = LV.load(drawing)
+    except LV.CatalogoNivelesInvalido as error:
+        if strict:
+            raise
+        # Solo el diagnóstico puede leer las últimas alturas guardadas.
+        catalogo_valido = False
+        catalogo = LV.default_catalog(drawing)
+        issues.append(str(error))
     for e in msp:
         if skip and e.dxf.handle in skip:
             continue
@@ -91,8 +103,8 @@ def read_model(drawing, tol=1e-5, strict=True, skip=(), *, avisos_recubrimiento=
         m = dict(m)
         if kind == "wall":
             from .wall_constraints import resolve
-            from .levels import load
-            m=resolve(m,load(drawing),drawing)
+            if catalogo_valido:
+                m = resolve(m, catalogo, drawing)
             if e.dxftype() == "LWPOLYLINE" and not e.closed and len(e) == 2:
                 a, b = _pts(e)
                 if math.dist(a, m["a"]) > tol or math.dist(b, m["b"]) > tol:
@@ -106,10 +118,9 @@ def read_model(drawing, tol=1e-5, strict=True, skip=(), *, avisos_recubrimiento=
                     m.pop("bulge", None)
             walls.append((ident, m))
         elif kind == "column":
-            if m.get('height_constraint') == 'level':
+            if catalogo_valido and m.get('height_constraint') == 'level':
                 from .wall_constraints import resolve
-                from .levels import load
-                m = resolve(m, load(drawing), drawing)
+                m = resolve(m, catalogo, drawing)
             if e.dxftype() != "LWPOLYLINE":
                 continue
             m["polygon"] = _pts(e)
@@ -253,6 +264,11 @@ def build(drawing, project="Proyecto", generator="Arquitectura IngeCAD", problem
     from . import integrity as IG
     if problems is None:
         problems = IG.audit(drawing)
+    problemas_documento = IG.document_problems(problems)
+    if problemas_documento:
+        from .levels import CatalogoNivelesInvalido
+
+        raise CatalogoNivelesInvalido(problemas_documento[0]['text'])
     skip = IG.omitted_handles(problems)
     walls, columns, openings, issues = read_model(drawing, skip=skip)
     issues = [p["text"] for p in problems] + issues

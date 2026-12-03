@@ -33,9 +33,23 @@ def validate(data):
     return data
 
 
+class CatalogoNivelesInvalido(ValueError):
+    """El documento necesita recuperar un catálogo válido antes de exportarse."""
+
+
 def load(drawing):
-    drawing=getattr(drawing,'doc',drawing);record=drawing.rootdict.get(KEY)
-    return validate(json.loads(''.join(str(t.value)for t in record.tags if t.code==1)))if record else default_catalog(drawing)
+    drawing = getattr(drawing, 'doc', drawing)
+    if KEY not in drawing.rootdict:
+        return default_catalog(drawing)
+    try:
+        record = drawing.rootdict.get(KEY)
+        texto = ''.join(str(tag.value) for tag in record.tags if tag.code == 1)
+        return validate(json.loads(texto))
+    except (ValueError, TypeError, KeyError, AttributeError, OverflowError) as error:
+        raise CatalogoNivelesInvalido(
+            f'Catálogo de niveles inválido: {error}. '
+            'Repare el catálogo restaurando una copia válida antes de exportar o modificar el modelo.'
+        ) from error
 
 
 def bind(drawing,record):

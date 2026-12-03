@@ -215,7 +215,9 @@ def test_invalid_registry_and_unregistered_name_reported_before_export(plugin,tm
     assert any(p['code']=='nivel'for p in module(s,'integrity').audit(s.document.doc))
     assert not s.export(tmp_path)['elements']
     s.document.doc.rootdict.get(L.KEY).reset([(1,'{malformado')])
-    data=s.export(tmp_path);assert not data['elements']and any('Catálogo'in p for p in data['issues'])
+    # Un catálogo de documento corrupto requiere reparación: no es una entidad omitible.
+    with pytest.raises(L.CatalogoNivelesInvalido, match='Repare'):
+        s.export(tmp_path)
 
 
 @pytest.mark.parametrize('angle',[0,37,90])

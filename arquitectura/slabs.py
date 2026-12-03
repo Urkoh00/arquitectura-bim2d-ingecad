@@ -74,7 +74,7 @@ def validate(record):
     return record
 
 
-def read(entity):
+def read(entity, *, vincular=True):
     m=metadata(entity)or{}
     if m.get('kind')!='slab'or entity.dxftype()!='HATCH':raise ValueError('Seleccione un forjado BIM')
     from . import frame as FR
@@ -91,7 +91,8 @@ def read(entity):
     if not loops or not zs or max(zs)-min(zs)>1e-7:raise ValueError('Forjado inclinado no admitido en esta etapa')
     geo=region(loops[0],loops[1:]);out={**m,'outer':geo['outer'],'holes':geo['holes'],'base':zs[0]-float(m['thickness'])}
     from .levels import bind
-    return bind(entity.doc,validate(out))
+    registro = validate(out)
+    return bind(entity.doc, registro) if vincular else registro
 
 
 def _geometry(entity,record):

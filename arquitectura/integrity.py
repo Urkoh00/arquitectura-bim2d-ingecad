@@ -102,16 +102,27 @@ def audit(drawing):
         valid.append((e, m))
 
     from . import levels as LV
-    if LV.KEY in drawing.rootdict:
-        try:
-            data=LV.load(drawing);catalog={v['id']:v for v in data['levels']}
-            for e,m in valid:
-                if m['kind']not in LV.KINDS:continue
-                lv=catalog.get(m.get('level_id'))
-                if lv is None or (m['kind'] != 'roof' and lv['name']!=m.get('level')) or m['id']in catalog:
-                    problems.append(_problem('nivel','Nivel no registrado o incoherente; use NIVELES/NIVELASIGNAR',[e],[m['id']]))
-        except (ValueError,TypeError,KeyError)as exc:
-            problems.append(_problem('catalogo','Catálogo de niveles inválido: '+str(exc),[e for e,m in valid]))
+    catalogo_valido = True
+    try:
+        data = LV.load(drawing)
+    except LV.CatalogoNivelesInvalido as error:
+        catalogo_valido = False
+        # Los handles sirven para localizar, no para omitir una entidad al azar.
+        problema = _problem('catalogo', str(error), [e for e, _m in valid])
+        problema['scope'] = 'document'
+        problems.append(problema)
+        data = LV.default_catalog(drawing)
+    if catalogo_valido and LV.KEY in drawing.rootdict:
+        catalog = {nivel['id']: nivel for nivel in data['levels']}
+        for e, m in valid:
+            if m['kind'] not in LV.KINDS:
+                continue
+            lv = catalog.get(m.get('level_id'))
+            if lv is None or (m['kind'] != 'roof' and lv['name'] != m.get('level')) or m['id'] in catalog:
+                problems.append(_problem(
+                    'nivel', 'Nivel no registrado o incoherente; use NIVELES/NIVELASIGNAR',
+                    [e], [m['id']],
+                ))
     # measures of every element
     walls = {}
     for e, m in valid:
@@ -120,12 +131,18 @@ def audit(drawing):
         if kind == 'roof':
             from .cubiertas_cad import leer
             try:
-                leer(e)
+                if catalogo_valido:
+                    leer(e, data)
+                else:
+                    from .cubiertas import validar_solucion
+
+                    # La solución se comprueba sin inventar una elevación para su nivel.
+                    validar_solucion(m)
             except (ValueError, TypeError, KeyError) as error:
                 bad.append(str(error))
         if kind=='slab':
             from .slabs import read
-            try:read(e)
+            try:read(e, vincular=False)
             except (ValueError,TypeError,KeyError)as exc:bad.append(str(exc))
         if kind in ("wall", "column", "space"):
             h = _num(m.get("height"))
@@ -135,9 +152,11 @@ def audit(drawing):
                 bad.append("cota")
         if kind == "wall":
             from .wall_constraints import resolve
-            from .levels import load
-            try:m=resolve(m,load(drawing),drawing)
-            except (ValueError,KeyError,TypeError)as exc:bad.append(str(exc))
+            if catalogo_valido:
+                try:
+                    m = resolve(m, data, drawing)
+                except (ValueError, KeyError, TypeError) as error:
+                    bad.append(str(error))
             t = _num(m.get("thickness"))
             if t is None or t <= 0:
                 bad.append("espesor")
@@ -221,9 +240,16 @@ def omitted_handles(problems):
     only mentioned as hosts are not left out)."""
     out = set()
     for p in problems:
+        if p.get('scope') == 'document' or p['code'] == 'catalogo':
+            continue
         if p["handles"]:
             out.add(p["handles"][0])
     return out
+
+
+def document_problems(problems):
+    """Los problemas de documento requieren reparación, no omisión por handle."""
+    return [p for p in problems if p.get('scope') == 'document' or p['code'] == 'catalogo']
 
 
 def summary(problems):
