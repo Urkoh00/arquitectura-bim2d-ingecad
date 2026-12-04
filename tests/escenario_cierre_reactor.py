@@ -1,7 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Resumen: ejecuta el observador en IngeTrazo real con historial, API y guardado IGZ.
 import faulthandler
-import importlib
 import json
 import os
 import sys
@@ -17,6 +16,7 @@ from core.history import MoveGroupCommand
 from core.scene import Scene
 from formats.igz import load_into, save_scene
 from PySide6.QtGui import QSurfaceFormat, QVector3D
+from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication
 from views.extension_api import ExtensionApp
 from views.main_window import MainWindow
@@ -155,6 +155,36 @@ else:
         api.check_scene(escena, nuevo)
     else:
         api.check_scene(escena, modelo["editing"]["contract"])
+    if "--visible" in sys.argv:
+        ventana.resize(1800, 1100)
+        ventana.show()
+        assert QTest.qWaitForWindowExposed(ventana, 10000)
+        extension.viewport.camera.perspective = False
+        extension.viewport.camera.set_view("top")
+        extension.viewport.camera.fit_to(
+            QVector3D(-0.3, -0.3, 0), QVector3D(8.3, 5.3, 3), margin=1.2
+        )
+        extension.viewport.update()
+        ventana.statusBar().showMessage(
+            "Partición x=4 m: dos recintos de 18,095 m² / 54,285 m³; Deshacer/Rehacer verificado"
+        )
+        QTest.qWait(900)
+        assert extension.viewport.gl_info.get("supported")
+        assert ventana.grab().save(str(carpeta / "particion_actualizada.png"))
+        (carpeta / "VENTANA_INGETRAZO.json").write_text(
+            json.dumps(
+                {
+                    "OpenGL": extension.viewport.gl_info,
+                    "volumenes": volumenes(),
+                    "ventana_visible": True,
+                    "pasos_deshacer_adicionales": 1,
+                    "tres_ciclos_deshacer_rehacer": True,
+                },
+                ensure_ascii=False,
+                indent=2,
+            )
+            + "\n"
+        )
 ventana.hide()
 app.processEvents()
 faulthandler.cancel_dump_traceback_later()

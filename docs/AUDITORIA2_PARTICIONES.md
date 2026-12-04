@@ -11,11 +11,14 @@ la definición del modelo de `scene.plugin_data`. El IGZ guarda esas referencias
 El desplazamiento topográfico es el mismo que el de los sólidos.
 
 No se envía IfcVirtualElement al escritor vigente ni se añade un prisma ficticio.
-El recinto usa sus caras ya recortadas: el importador no vuelve a calcularlas.
-La polilínea es una ayuda editable con las herramientas nativas del modelador;
-moverla **no recalcula recintos ni genera cambios de retorno** en esta entrega.
-`record` conserva la procedencia de la importación, no sustituye la geometría
-que el usuario edite posteriormente.
+Desde el cierre de la auditoría 3, mover el límite con las herramientas nativas
+recalcula los recintos asociativos y sus cantidades mediante el mismo motor
+del editor. Deshacer/Rehacer actualiza también esos derivados, sin añadir un
+paso al historial. El IGZ conserva la geometría, los identificadores y el
+contrato actualizado. Véase [AUDITORIA3_CIERRE.md](AUDITORIA3_CIERRE.md).
+Las caras originales solo se mantienen si el límite editado no puede resolver
+recintos válidos; en ese caso se muestra un aviso explícito de actualización pendiente.
+El retorno de geometría virtual mediante `.arqcambios` sigue fuera de este alcance.
 
 El punto de extensión `_crear_ayudas_virtuales` concentra la representación:
 cuando exista soporte en el escritor, se podrá cambiar esa representación

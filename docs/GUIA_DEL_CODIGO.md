@@ -1796,3 +1796,13 @@ Los datos inválidos recuperables se capturan con tipos concretos y se registran
 en `incidencias_ejecucion`; ARQDIAG los muestra. El diario es acotado y de sesión,
 sin persistencia en el modelo. Un defecto de programación no se convierte en un
 resultado vacío. Los detalles de cobertura están en [Parte 7](AUDITORIA3_PARTE7.md).
+# Cierre de la auditoría 3: cálculo de recintos compartido
+
+`recintos_modelo.crear_elemento` concentra propiedades y cantidades del recinto;
+`superficies_calculo` y `geom.regiones` no importan el anfitrión al cargarse.
+`recintos_virtuales.recalcular` prepara una copia validada con los motores del
+editor. `_arq_virtuales` deriva mallas mediante `on_document_changed`, sin añadir
+órdenes al historial nativo ni sustituir métodos internos. Los módulos nuevos
+son código del proyecto bajo GPL-3.0-or-later; no añaden bibliotecas externas.
+Detalle de invariantes y límites en `docs/AUDITORIA3_CIERRE.md`.
+
