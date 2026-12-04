@@ -411,11 +411,11 @@ def campos_carpinteria(ctx, datos, editar=False):
         ),
         medida("frame_width", "Anchura del cerco (m)", 0.0, cuando=con_marco),
         medida("frame_depth", "Fondo del cerco, 0 = automático (m)", 0.0, cuando=con_marco),
+        medida('tapajuntas_umbral', 'Límite de espesor para dos caras (m)', 0.0, cuando=con_marco),
         medida('tapajuntas_ancho', 'Ancho de tapajuntas (m)', 0.0, cuando=con_marco),
         medida('tapajuntas_espesor', 'Espesor de tapajuntas (m)', 0.0, cuando=con_marco),
         opcion('tapajuntas_caras', 'Caras de tapajuntas',
-               [('Ambas', 'ambas'), ('Cercana', 'interior'), ('Opuesta', 'exterior'),
-                ('Ninguna', 'ninguna')], cuando=con_marco),
+               [('Automáticas según cerco y espesor', 'ambas'), ('Ninguna', 'ninguna')], cuando=con_marco),
         opcion(
             "sill_kind",
             "Remate",
@@ -453,6 +453,10 @@ def campos_carpinteria(ctx, datos, editar=False):
                 "handle_material",
                 "handles_mode",
                 "handles",
+                "tapajuntas_ancho",
+                "tapajuntas_espesor",
+                "tapajuntas_caras",
+                "tapajuntas_umbral",
                 "leaf",
                 "leaf2",
                 "width",
@@ -471,8 +475,9 @@ def campos_carpinteria(ctx, datos, editar=False):
                 "sill_material",
             )
             from .he_huecos import validar as validar_he
-            valores.update(validar_he(elegido["values"]))
-            valores.update({k: deepcopy(v) for k, v in elegido["values"].items() if k in copiables})
+            definicion = OP.normalise({**elegido["values"], "type": elegido["type"]})
+            valores.update(validar_he(definicion))
+            valores.update({k: deepcopy(v) for k, v in definicion.items() if k in copiables})
             valores.update(type=elegido["type"], type_name=elegido["name"])
             valores["material"] = elegido["values"].get("material", "")
         if clave == "type" and valor != valores["type"]:

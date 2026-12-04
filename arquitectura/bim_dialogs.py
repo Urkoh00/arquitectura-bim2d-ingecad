@@ -986,7 +986,18 @@ def _int_spin(value, lo, hi):
 CARPENTRY_MATERIALS = ("Madera", "Aluminio", "PVC", "Acero", "Vidrio", "Vidrio laminar",
                        "Piedra", "Mármol", "Hormigón polímero")
 PREVIEW_COLORS = {"frame": (138, 90, 51), "leaf": (176, 122, 72), "glass": (158, 195, 230),
-                  "sill": (216, 210, 196), "handle": (140, 146, 153)}
+                  "sill": (216, 210, 196), "handle": (140, 146, 153), "trim": (138, 90, 51)}
+
+PREVIEW_PARTS = (("sill", "alféizar"), ("frame", "marco"), ("leaf", "hojas"),
+                 ("glass", "vidrio"), ("trim", "tapajuntas"), ("handle", "manilla"))
+
+
+def _papeles_carpinteria(piezas):
+    papeles = {pieza["role"] for pieza in piezas}
+    desconocidos = papeles - {papel for papel, _nombre in PREVIEW_PARTS}
+    if desconocidos:
+        raise ValueError("Papel de pieza no reconocido: " + ", ".join(sorted(desconocidos)))
+    return papeles
 
 
 MATERIAL_COLORS = (("vidrio", (158, 195, 230)), ("madera", (176, 122, 72)), ("alumin", (178, 183, 189)),
@@ -1037,6 +1048,7 @@ def carpentry_preview(get_record, wall_thickness=0.25):
             try:
                 spec, rec, width = self.sample()
                 pieces = OP.carpentry_parts(spec, rec, 0.0)
+                _papeles_carpinteria(pieces)
                 plan = OP.plan_symbol(spec, rec)
                 self.error = ""
             except Exception as exc:          # noqa: BLE001 - the sheet keeps working
@@ -1089,7 +1101,7 @@ def carpentry_preview(get_record, wall_thickness=0.25):
             qp.setBrush(QBrush(QColor(250, 250, 248)))
             qp.drawPolygon(QPolygonF([E(s0, z0), E(s1, z0), E(s1, z1), E(s0, z1)]))
             # its pieces, seen from the face it opens to
-            order = {"sill": 0, "frame": 1, "leaf": 2, "glass": 3, "handle": 4}
+            order = {papel: indice for indice, (papel, _nombre) in enumerate(PREVIEW_PARTS)}
             for part in sorted(pieces, key=lambda p: order[p["role"]]):
                 part=part.get("unrolled",part)
                 c = QColor(*_material_color(part["material"], part["role"]))
@@ -1219,9 +1231,13 @@ def carpentry_form(ctx, record, *, editing=False):
     frame_d = _spin(d.get("frame_depth") or 0.0)
     tapajuntas_ancho = _spin(d.get('tapajuntas_ancho', 0))
     tapajuntas_espesor = _spin(d.get('tapajuntas_espesor', .018))
-    tapajuntas_caras = _choice([('Ambas caras', 'ambas'), ('Cara interior', 'interior'),
-                               ('Cara exterior', 'exterior'), ('Sin tapajuntas', 'ninguna')],
-                              d.get('tapajuntas_caras', 'ambas'))
+    tapajuntas_umbral = _spin(d.get('tapajuntas_umbral', .20))
+    # Las caras las determina el cerco real; el selector no promete una opción
+    # que después se sustituya silenciosamente por la regla constructiva.
+    tapajuntas_caras = _choice([
+        ('Automáticas según cerco y espesor', 'ambas'), ('Sin tapajuntas', 'ninguna')
+    ], 'ninguna' if d.get('tapajuntas_caras') == 'ninguna' else 'ambas')
+
     sill_kind = _choice([("Alféizar", "alfeizar"), ("Vierteaguas", "vierteaguas"), ("Ventanal", "ventanal")],
                         d.get("sill_kind") or "alfeizar")
     hole = QLabel("")
@@ -1239,12 +1255,11 @@ def carpentry_form(ctx, record, *, editing=False):
     frame_box = QGroupBox("Cerco y remate", dlg)
     ff = QFormLayout(frame_box)
     for label, w in (("Ajuste del cerco:", face), ("Cara desde la que se mide:", setback_from), ("Retranqueo desde esa cara:", setback), ("Ancho de jamba:", frame_w),
-                     ("Profundidad (0 = automática):", frame_d), ("Ancho de tapajuntas:", tapajuntas_ancho), ("Espesor de tapajuntas:", tapajuntas_espesor), ("Caras de tapajuntas:", tapajuntas_caras), ("Remate inferior:", sill_kind)):
+                     ("Profundidad (0 = automática):", frame_d), ("Ancho de tapajuntas:", tapajuntas_ancho), ("Espesor de tapajuntas:", tapajuntas_espesor), ("Límite de espesor para dos caras (m):", tapajuntas_umbral), ("Caras de tapajuntas:", tapajuntas_caras), ("Remate inferior:", sill_kind)):
         ff.addRow(label, w)
     regla_tapajuntas = QLabel(
-        "Puertas con tapajuntas: hasta 20 cm, cerco de cara a cara y ambas molduras. "
-        "Con más de 20 cm, una moldura en la cara enrasada; el centrado se ajusta "
-        "a la cara hacia la que abre. Un retranqueo positivo requiere retirar los tapajuntas."
+        "Hasta el límite de espesor elegido, cerco de cara a cara y dos tapajuntas. "
+        "Por encima, uno en la cara enrasada. Sin enrase, retire las molduras."
     )
     regla_tapajuntas.setWordWrap(True)
     ff.addRow(regla_tapajuntas)
@@ -1326,7 +1341,7 @@ def carpentry_form(ctx, record, *, editing=False):
         operation.setCurrentIndex(pos if pos >= 0 else 0)
         operation.blockSignals(False)
 
-    def problems(v):
+    def evaluar(v):
         """Blocking problems of the values (a message each)."""
         out = [p[0].upper() + p[1:] + "." for p in OP.dimension_problems(v)]
         if v["type"] != "gap":
@@ -1341,15 +1356,29 @@ def carpentry_form(ctx, record, *, editing=False):
             try:
                 from .curved_carpentry import validate
                 validate(v)
-                OP.frame_band(_sample_spec(v), OP.normalise(v))
-            except ValueError as exc:
+                piezas = OP.carpentry_parts(_sample_spec(v), {**v, "offset": 0.4}, 0.0) if not out else []
+                _papeles_carpinteria(piezas)
+            except (ValueError, KeyError, TypeError) as exc:
                 out.append(str(exc))
-        return out
+                piezas = []
+        else:
+            piezas = []
+        return out, piezas
+
+    def problems(v):
+        return evaluar(v)[0]
+
+    def invalidar(mensaje):
+        status.setText(mensaje)
+        if panel_he is not None:
+            panel_he[4]['resultado'].setText('PENDIENTE · ' + mensaje)
+        buttons.button(buttons.StandardButton.Ok).setEnabled(False)
+        preview.update()
 
     def refresh(*_):
         kind = typ.currentData()
         door, window = kind == "door", kind == "window"
-        regla_tapajuntas.setVisible(door and tapajuntas_ancho.value() > 0)
+        regla_tapajuntas.setVisible(kind != "gap" and tapajuntas_ancho.value() > 0)
         # En una geometría plana este dato se conserva, pero no interviene.
         facet.setEnabled(curve_mode.currentData() == 'curva')
         show(operation, kind != "gap")
@@ -1381,37 +1410,35 @@ def carpentry_form(ctx, record, *, editing=False):
         try:
             v = read()
         except ValueError as exc:
-            # p. ej. una marca de otro tipo tras cambiarlo: se avisa y no se
-            # puede aceptar; antes el error escapaba de la señal de Qt
-            status.setText(str(exc) + ".")
-            if panel_he is not None:
-                # Al editar una prestación no debe seguir visible el veredicto anterior.
-                panel_he[4]['resultado'].setText('PENDIENTE · ' + str(exc))
-            ok = buttons.button(buttons.StandardButton.Ok)
-            if ok is not None:
-                ok.setEnabled(False)
+            invalidar(str(exc) + ".")
             return
         if door:
             hole.setText(f"{v['width']:.3f} m de ancho (hojas + cerco)".replace(".", ","))
-        notes = problems(v)
+        errores, pieces = evaluar(v)
+        notes = list(errores)
         if door and v.get('curve_mode')=='curva':
             notes.append('Paso libre en carpintería curva: comprobación específica pendiente; no certifica accesibilidad.')
-        elif door and not problems(v):
+        elif door and not errores:
             notes.append(OP.sua_text(v))
         if kind == "gap":
             notes.append("Hueco sin carpintería: en 3D, el vano abierto en el muro.")
         else:
-            pieces = [] if problems(v) else OP.carpentry_parts(_sample_spec(v), {**v, "offset": 0.4}, 0.0)
-            roles = {p["role"] for p in pieces}
-            names = [n for r, n in (("frame", "marco"), ("leaf", "hojas"), ("glass", "vidrio"),
-                                    ("sill", "alféizar"), ("handle", "manilla")) if r in roles]
-            notes.append("En 3D: " + ", ".join(names) + ".")
+            roles = _papeles_carpinteria(pieces)
+            names = [nombre for papel, nombre in PREVIEW_PARTS if papel in roles]
+            if names:
+                notes.append("En 3D: " + ", ".join(names) + ".")
+            if not errores and "trim" in roles:
+                caras = OP.caras_tapajuntas(_sample_spec(v), OP.normalise(v))
+                notes.append("Tapajuntas construidos: " + ", ".join(caras) + ".")
         status.setText("\n".join(n for n in notes if n))
         if panel_he is not None:
-            panel_he[2]({**record, **v})
+            if errores:
+                panel_he[4]['resultado'].setText('PENDIENTE · ' + "; ".join(errores))
+            else:
+                panel_he[2]({**record, **v})
         ok = buttons.button(buttons.StandardButton.Ok) if hasattr(buttons, "StandardButton") else None
         if ok is not None:
-            ok.setEnabled(not problems(v))
+            ok.setEnabled(not errores)
         preview.update()
 
     def _sample_spec(v):
@@ -1419,7 +1446,7 @@ def carpentry_form(ctx, record, *, editing=False):
         w = float(v.get("width") or 0.9)
         return J.walls_from_records([("muestra", {"id": "muestra", "kind": "wall", "a": [0.0, 0.0],
                                                   "b": [w + 0.8, 0.0], "thickness": float(record.get("_wall_thickness") or 0.25),
-                                                  "height": 3.0, "reference": "eje"})])[0]
+                                                  "height": 3.0, "reference": "eje", "bulge": .2 if v.get("curve_mode") == "curva" else 0.})])[0]
 
     def on_preset(*_):
         val = preset.currentData()
@@ -1441,7 +1468,7 @@ def carpentry_form(ctx, record, *, editing=False):
                       sill_kind=sill_kind.currentData(), frame_material=m_frame.currentText().strip(),
                       leaf_material=m_leaf.currentText().strip(), glass_material=m_glass.currentText().strip(),
                       sill_material=m_sill.currentText().strip())
-        values.update(tapajuntas_ancho=tapajuntas_ancho.value(),
+        values.update(tapajuntas_umbral=tapajuntas_umbral.value(), tapajuntas_ancho=tapajuntas_ancho.value(),
                       tapajuntas_espesor=tapajuntas_espesor.value(),
                       tapajuntas_caras=tapajuntas_caras.currentData())
         if values["type"] == "window" and values["operation"] == "TILTANDTURN":
@@ -1483,7 +1510,7 @@ def carpentry_form(ctx, record, *, editing=False):
         fill_operations()
         refresh()
     typ.currentIndexChanged.connect(kind_changed)
-    for w in (leaves, leaf, leaf2, frame_w, frame_d, width, height, sill, setback, altura_manilla, cantidad_manillas, tapajuntas_ancho, tapajuntas_espesor):
+    for w in (leaves, leaf, leaf2, frame_w, frame_d, width, height, sill, setback, altura_manilla, cantidad_manillas, tapajuntas_ancho, tapajuntas_espesor, tapajuntas_umbral):
         w.valueChanged.connect(refresh)
     ref_state={'curve_mode':d['curve_mode'],'width_reference':d['width_reference']}
     def reference_changed(*_):
@@ -1523,22 +1550,53 @@ def carpentry_form(ctx, record, *, editing=False):
     except (RuntimeError,ValueError,AttributeError):pass
     f.insertRow(0,'Tipo del dibujo:',catalog_choice)
     def select_catalog(*_):
-        item=catalog_choice.currentData()
-        if not item:return
-        v=item['values'];typ.setCurrentIndex(typ.findData(item['type']))
-        for key,control in [('height',height),('sill',sill),('leaves',leaves),('leaf',leaf),('leaf2',leaf2),('width',width),('frame_width',frame_w),('frame_depth',frame_d),('setback',setback),('handle_height',altura_manilla),('handles',cantidad_manillas)]:
-            if key in v:control.setValue(v[key])
-        for key,control in [('operation',operation),('main_leaf',principal),('handles_mode',hojas_manillas),('face',face),('sill_kind',sill_kind),('setback_from',setback_from),('curve_mode',curve_mode),('width_reference',width_reference)]:
-            if key in v:control.setCurrentIndex(control.findData(v[key]))
-        for key,control in [('frame_material',m_frame),('leaf_material',m_leaf),('glass_material',m_glass),('sill_material',m_sill),('handle_material',m_manilla)]:
-            if key in v:control.setCurrentText(v[key])
+        item = catalog_choice.currentData()
+        if not item:
+            return
+        valores = OP.normalise({**item['values'], 'type': item['type']})
+        valores['tapajuntas_caras'] = (
+            'ninguna' if valores.get('tapajuntas_caras') == 'ninguna' else 'ambas'
+        )
+        typ.setCurrentIndex(typ.findData(item['type']))
+        medidas = (
+            ('height', height), ('sill', sill), ('leaves', leaves), ('leaf', leaf),
+            ('leaf2', leaf2), ('width', width), ('frame_width', frame_w),
+            ('frame_depth', frame_d), ('setback', setback),
+            ('handle_height', altura_manilla), ('handles', cantidad_manillas),
+            ('tapajuntas_ancho', tapajuntas_ancho),
+            ('tapajuntas_espesor', tapajuntas_espesor),
+            ('tapajuntas_umbral', tapajuntas_umbral),
+        )
+        opciones = (
+            ('operation', operation), ('main_leaf', principal),
+            ('handles_mode', hojas_manillas), ('face', face),
+            ('sill_kind', sill_kind), ('setback_from', setback_from),
+            ('curve_mode', curve_mode), ('width_reference', width_reference),
+            ('tapajuntas_caras', tapajuntas_caras),
+        )
+        materiales = (
+            ('frame_material', m_frame), ('leaf_material', m_leaf),
+            ('glass_material', m_glass), ('sill_material', m_sill),
+            ('handle_material', m_manilla),
+        )
+        for clave, control in medidas:
+            if clave in valores:
+                control.setValue(valores[clave])
+        for clave, control in opciones:
+            if clave in valores:
+                control.setCurrentIndex(control.findData(valores[clave]))
+        for clave, control in materiales:
+            if clave in valores:
+                control.setCurrentText(valores[clave])
         if panel_he is not None:
-            panel_he[3](v)
+            panel_he[3](valores)
         else:
-            d.update(validar_he(v))
-        type_name.setText(item['name']);material.setText(v.get('material',''));refresh()
+            d.update(validar_he(valores))
+        type_name.setText(item['name'])
+        material.setText(valores.get('material', ''))
+        refresh()
     catalog_choice.currentIndexChanged.connect(select_catalog)
-    dlg._arq = dict(tapajuntas_ancho=tapajuntas_ancho, tapajuntas_espesor=tapajuntas_espesor, tapajuntas_caras=tapajuntas_caras, catalog_choice=catalog_choice,typ=typ, operation=operation, hinge=hinge, main_leaf=principal,
+    dlg._arq = dict(tapajuntas_umbral=tapajuntas_umbral, tapajuntas_ancho=tapajuntas_ancho, tapajuntas_espesor=tapajuntas_espesor, tapajuntas_caras=tapajuntas_caras, catalog_choice=catalog_choice,typ=typ, operation=operation, hinge=hinge, main_leaf=principal,
                     handle_height=altura_manilla, handle_material=m_manilla, handles_mode=hojas_manillas,
                     handles=cantidad_manillas, leaves=leaves, preset=preset, leaf=leaf, leaf2=leaf2,
                     width=width, height=height, sill=sill, face=face, sill_kind=sill_kind, name=name, mark=mark,
@@ -1548,6 +1606,18 @@ def carpentry_form(ctx, record, *, editing=False):
                     sill_material=m_sill, setback=setback, setback_from=setback_from, problems=problems)
     if panel_he is not None:
         dlg._arq['he_hueco'] = panel_he[4]
+    def aceptar():
+        try:
+            errores = problems(read())
+        except (ValueError, KeyError, TypeError) as error:
+            errores = [str(error)]
+        if errores:
+            invalidar("; ".join(errores))
+            return
+        dlg.accept()
+
+    buttons.accepted.disconnect(dlg.accept)
+    buttons.accepted.connect(aceptar)
     return dlg, read
 
 
