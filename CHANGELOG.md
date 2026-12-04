@@ -2,6 +2,33 @@
 
 Fecha: 5-11-2026. Base: v1.5.1. Distribución de ensayo: no sustituye la versión de trabajo.
 
+## 1.48.76-dev — 2026-12-04
+
+**Auditoría v1.48.72, fase 5: documentación y defensas de representación.**
+
+- Inventario generado desde las tres especificaciones reales: órdenes, variantes,
+  alias, menú, barra, catálogo y valores iniciales de carpintería. El manual y
+  su JSON se comprueban sin escribir mediante inventario_ordenes.py --comprobar.
+- LEYENDAARQ aparece en menú y barra con icono, manteniendo el alias LY.
+  El encabezado Capa y el espacio de los textos largos se corrigen tras
+  reproducir sus solapamientos en la ventana nativa.
+- Una miniatura vacía, degenerada o no finita muestra un aviso sin inventar
+  una extensión. Las 138 miniaturas válidas conservan exactamente sus píxeles.
+- Manual actualizado para cubiertas, particiones virtuales, carpetas de
+  instalación, parámetros iniciales y límites del IFC oficial 0.6.4.2.
+  Las filas históricas se conservan; las propuestas no se presentan como publicadas.
+- Referencias de API y documentos técnicos se incluyen para el siguiente auditor.
+  La guía remite al inventario exacto del dosier en lugar de cifras obsoletas.
+
+Batería completa: **4124 correctas, 5 omitidas, 0 fallos, 0 errores**.
+20 casos nuevos: 13 regresiones rojo→verde en la base exacta v1.48.75-dev
+más siete comprobaciones del inventario generado. Referencia anterior: 4104
+correctas y 5 omitidas en fase 3, seguida por las comprobaciones del cambio de versión.
+Ruff: 1958→1958 avisos, ninguno nuevo. Recorrido visible de leyenda y aviso
+con IngeCAD 0.8.0, perfil Planos 2D; solo se ensaya IngeTrazo 0.6.4.2.
+No se modifican los anfitriones. La fase 4 y el resto de la fase 6 quedan pendientes.
+Detalles en docs/AUDITORIA72_FASE5.md y docs/REFERENCIAS_API_AUDITORIA.md.
+
 ## 1.48.75-dev — 2026-12-04
 
 **Auditoría v1.48.72, fase 3: incidencia 009 y tres optimizaciones revisadas.**

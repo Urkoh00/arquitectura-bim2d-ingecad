@@ -1,12 +1,12 @@
-# Manual de Arquitectura para IngeCAD — versión 1.48.75-dev
+# Manual de Arquitectura para IngeCAD — versión 1.48.76-dev
 
-Versión 1.48.75-dev · 04-12-2026
+Versión 1.48.76-dev · 04-12-2026
 
 > Copia del manual publicado como documento en claude.ai; se regenera con cada versión.
 
 ## Qué es
 
-Arquitectura es un plugin de IngeCAD para dibujar plantas en 2D en las que cada muro, pilar, puerta, ventana y recinto es desde el principio un objeto BIM, que se lleva a IngeTrazo y se exporta a IFC sin redibujar nada. Este manual corresponde a la versión **1.48.75-dev** y se actualiza con cada versión.
+Arquitectura es un plugin de IngeCAD para dibujar plantas en 2D en las que cada muro, pilar, puerta, ventana y recinto es desde el principio un objeto BIM, que se lleva a IngeTrazo y se exporta a IFC sin redibujar nada. Este manual corresponde a la versión **1.48.76-dev** y se actualiza con cada versión.
 
 ## Perfiles de trabajo
 
@@ -39,7 +39,7 @@ El plugin se instala copiando una carpeta en IngeCAD, y la extensión copiando t
 
 **En IngeCAD**
 
-1. Descomprima el ZIP de la versión, por ejemplo `Arquitectura_Ingecad_v1.48.75-dev.zip`.
+1. Descomprima el ZIP de la versión, por ejemplo `Arquitectura_Ingecad_v1.48.76-dev.zip`.
 2. Copie la carpeta `arquitectura` en la carpeta de plugins de IngeCAD.
 3. Reinicie IngeCAD. Aparece el menú *Arquitectura* y su barra de herramientas.
 4. Escriba `ARQDIAG` en la línea de órdenes para comprobar que la versión cargada es la que acaba de copiar.
@@ -838,7 +838,7 @@ Consulte [el manual R50](r50/MANUAL_R50.md).
 
 ## Limitaciones conocidas
 
-Estas son las limitaciones conocidas de la versión 1.48.75-dev; cada versión actualiza esta lista.
+Estas son las limitaciones conocidas de la versión 1.48.76-dev; cada versión actualiza esta lista.
 
 - **Plataforma:** las pruebas automáticas se ejecutan en Linux con la última versión oficial de IngeCAD y de IngeTrazo, con pruebas sin ventana y recorridos en ventana nativa que se identifican en cada entrega. La cadena de esta versión usa IngeCAD 0.8.0 e IngeTrazo 0.6.4.2; no se ensayan versiones anteriores.
 - **Muros curvos:** cada muro llega como mucho a 350° (un muro redondo son dos o más). La elección automática de cara de MURO y ESTIRAMURO hasta una cara curva solo conocen muros rectos: con un muro curvo, elija la cara a mano. DIVIDEMURO divide el arco entre los dos puntos designados; para dividir un arco entero, designe sus dos extremos.
@@ -946,7 +946,7 @@ restablece sus valores iniciales cuando el tipo no las define.
 Las ventanas y puertas correderas dibujan en planta los mismos montantes
 que usan sus piezas, memoria y cantidades. En muros curvos se conserva la
 carpintería plana sobre su cuerda; no se añaden tapajuntas curvos.
-Detalles y límites en `docs/AUDITORIA72_FASE2.md`. Las fases 5 y 6 quedan pendientes.
+Detalles y límites en `docs/AUDITORIA72_FASE2.md`. La fase 5 queda incorporada en esta versión; la fase 4 y el resto de la fase 6 siguen pendientes.
 
 ## Amueblado por planta y cota real del suelo (fase 3)
 
@@ -964,13 +964,14 @@ Las superficies se miden por las caras interiores de muros y particiones.
 
 Se adaptan tres optimizaciones revisadas de amueblado sin cambiar las propuestas:
 lectura única de metadatos, cajas conservadas por propuesta y reutilización de
-piezas convexas. Esto no cierra la fase 6. La fase 5 queda pendiente.
+piezas convexas. Esto no cierra la fase 6. La fase 5 se incorpora en esta versión.
 Véanse `docs/AUDITORIA72_FASE3.md` y `docs/RENDIMIENTO_P6.md`.
 
 ## Novedades por versión
 
 | Fecha | Versión | Novedades |
 | --- | --- | --- |
+| 1.48.76-dev | 04-12-2026 | **Auditoría 72, fase 5.** Referencia de órdenes generada por perfil, leyenda en menú y barra con textos legibles, aviso para miniaturas incompletas, manual vigente y referencias de API para auditoría. |
 | 1.48.75-dev | 04-12-2026 | **Auditoría 72, fase 3.** Amueblado por identidad de planta, desfases de suelo, puertas a su cota real, colisiones de accesorios del baño y un único Deshacer. Tres optimizaciones de rendimiento verificadas. |
 | 1.48.74-dev | 04-12-2026 | **Auditoría 72, fase 2.** Ficha y catálogo de tapajuntas corregidos, límite de espesor configurable, ventanas sin molduras flotantes, planta coherente en ventanas y correderas, validación recuperable y DXF/Deshacer/Rehacer. |
 | 1.48.73-dev | 04-12-2026 | **Auditoría 72, fase 1.** Validación por muro sin silenciar otros huecos; altas y bajas de falsos techos en el editor y en IngeTrazo; actualización transaccional, grupos propios, Deshacer/Rehacer y guardado IGZ. |
