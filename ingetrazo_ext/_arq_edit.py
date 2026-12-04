@@ -63,7 +63,7 @@ def edit(app,key,ident,values,api,catalog=None):
         materials=scene.materials
     registro = current['records'][ident]
     familia = {ident}
-    if registro.get('cabinet') and registro.get('cabinet_mode') in ('adosado', 'tabique'):
+    if registro.get('cabinet'):
         # La propuesta pertenece al armario completo, aunque su geometría siga pendiente.
         familia.add(ident + '-cuerpo')
     state['current']=current;state['contract']=contract

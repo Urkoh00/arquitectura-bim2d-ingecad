@@ -176,7 +176,7 @@ if modo == "ventana":
         + "\n"
     )
 
-elif modo == "pendiente":
+elif modo in ("pendiente", "pendiente_nicho"):
     contrato = entrada["modelos"][0]
     registro = next(
         r for r in contrato["roundtrip"]["records"].values() if r.get("cabinet")
@@ -196,8 +196,11 @@ elif modo == "pendiente":
         (g, g.mesh, copy.deepcopy(g.ext), copy.deepcopy(g.ifc)) for g in familia
     ]
     pasos = len(historial.undo_stack)
+    valores = {"height": registro["height"] - 0.1}
+    if modo == "pendiente_nicho":
+        valores["cabinet_mode"] = "nicho"
     edicion.edit(
-        extension, "modelo_0", ident, {"height": registro["height"] - 0.1}, api
+        extension, "modelo_0", ident, valores, api
     )
     assert len(historial.undo_stack) == pasos + 1
     assert all(g.ext.get("arquitectura_pending") for g in familia)
