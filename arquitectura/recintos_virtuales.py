@@ -12,7 +12,7 @@ from .geom import junctions as J
 from .geom import polygon as P
 from .geom.bands import solve_records
 from .geom.regiones import region
-from .recintos_modelo import crear_elemento
+from .recintos_modelo import crear_elemento, vincular_nivel
 from .sections import column_geometry
 
 
@@ -36,6 +36,16 @@ def _combinar(anterior, nuevo):
     if nuevo["ifc_class"] == "IfcSpace" and "virtual_boundaries" not in nuevo["params"]:
         resultado["params"].pop("virtual_boundaries", None)
     return resultado
+
+
+def techo_generado(elemento, espacio_id):
+    """Solo el derivado propio puede darse de baja; otros recubrimientos se conservan."""
+    return (
+        elemento["id"] == espacio_id + "-techo"
+        and elemento["ifc_class"] == "IfcCovering"
+        and elemento.get("psets", {}).get("ARQ_IngeCAD", {}).get("Recinto")
+        == espacio_id
+    )
 
 
 def recalcular(contrato, snapshot, particiones):
@@ -148,7 +158,11 @@ def recalcular(contrato, snapshot, particiones):
                 elemento["level"],
                 envolvente["ceiling_cells"],
             )
-            nuevos[techo["id"]] = _combinar(originales[techo["id"]], techo)
+            vincular_nivel(techo, {nivel["name"]: nivel for nivel in salida["levels"]})
+            anterior = originales.get(techo["id"])
+            if anterior is not None and not techo_generado(anterior, identidad):
+                raise ValueError("El identificador del techo pertenece a otro elemento")
+            nuevos[techo["id"]] = _combinar(anterior, techo) if anterior else techo
     # Un límite que ya no separa las semillas no puede dejar dos recintos que
     # se midan dos veces. Se rechaza la propuesta antes de tocar la escena.
     piezas_actuales = {e["id"]: _piezas(e) for e in recintos}
@@ -167,6 +181,18 @@ def recalcular(contrato, snapshot, particiones):
                 raise ValueError(
                     "La partición deja recintos superpuestos; revise el límite y sus semillas"
                 )
-    salida["elements"] = [nuevos.get(e["id"], e) for e in salida["elements"]]
+    espacios = {recinto["id"] for recinto in recintos}
+    elementos = []
+    for anterior in salida["elements"]:
+        propietario = anterior.get("psets", {}).get("ARQ_IngeCAD", {}).get("Recinto")
+        if propietario in espacios and techo_generado(anterior, propietario):
+            continue
+        identidad = anterior["id"]
+        elementos.append(nuevos.get(identidad, anterior))
+        # La exportación del editor sitúa el techo junto a su recinto. Ese
+        # orden permite restituir exactamente el contrato al deshacer el límite.
+        if identidad in espacios and identidad + "-techo" in nuevos:
+            elementos.append(nuevos[identidad + "-techo"])
+    salida["elements"] = elementos
     salida["virtual_partitions"] = deepcopy(particiones)
     return salida

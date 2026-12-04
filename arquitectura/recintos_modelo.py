@@ -4,6 +4,16 @@ from . import cabinets as C
 from . import superficies_calculo as SU
 
 
+def vincular_nivel(elemento, niveles_por_nombre):
+    """La asignación del techo y del resto del contrato usa el mismo catálogo."""
+    nivel = niveles_por_nombre.get(elemento.get("level"))
+    if nivel and nivel.get("id"):
+        elemento["level_id"] = nivel["id"]
+        elemento["params"]["level_offset"] = (
+            float(elemento["params"].get("base", 0)) - nivel["elevation"]
+        )
+
+
 def crear_elemento(
     ident, m, room, envelope, room_u, obstacles, criterio_armarios, usos, by_use, issues
 ):

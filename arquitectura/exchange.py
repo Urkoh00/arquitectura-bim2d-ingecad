@@ -517,11 +517,11 @@ def build(drawing, project="Proyecto", generator="Arquitectura IngeCAD", problem
     references=grid_contract(drawing)
     extended=bool(references['grids']) or any(el.get('params',{}).get('curve_mode')=='curva' for el in elements)
     if catalog:
+        from .recintos_modelo import vincular_nivel
+
         byname={v['name']:v for v in catalog['levels']}
         for el in elements:
-            lv=byname.get(el.get('level'))
-            if lv:
-                el['level_id']=lv['id'];el['params']['level_offset']=float(el['params'].get('base',0))-lv['elevation']
+            vincular_nivel(el, byname)
         level_rows=[{**v,'guid':ifc_guid(v['id'])}for v in catalog['levels']]
     else:level_rows=[{'name':n,'elevation':z}for n,z in sorted(levels.items(),key=lambda kv:kv[1])]
     return {
