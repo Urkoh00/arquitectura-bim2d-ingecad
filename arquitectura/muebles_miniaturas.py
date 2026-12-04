@@ -1,10 +1,11 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Resumen: miniaturas ligeras del mismo símbolo y un aspa de inserción que nunca pasa al dibujo.
-# El render con QPainter de las ~142 piezas a la vez bloquea la biblioteca casi un
+# El render con QPainter del catálogo completo bloquea la biblioteca casi un
 # minuto; por eso se cachea cada miniatura en memoria y en disco (una sola vez por
 # pieza y versión de dibujo), y las siguientes aperturas son inmediatas.
 import hashlib
 import json
+import math
 import os
 from pathlib import Path
 
@@ -74,8 +75,28 @@ def _pixmap(datos, lado=112):
     from PySide6.QtGui import QPainter, QPainterPath, QPen, QPixmap, QColor
     from .muebles_vistas import proyectar
 
+    if lado <= 24:
+        raise ValueError("El lado de la miniatura debe ser mayor que 24 píxeles")
     trazos = proyectar(datos, "Planta" if datos["solo_2d"] else "Axonométrica")
     puntos = [p for trazo in trazos for p in trazo["points"]]
+    # La vista incompleta debe reconocerse como tal; no se inventa una extensión
+    # pequeña para hacer pasar una geometría ausente por una miniatura válida.
+    finitos = all(math.isfinite(valor) for punto in puntos for valor in punto)
+    completos = all(trazo["points"] and all(trazo.get("holes", ())) for trazo in trazos)
+    extension = (
+        max(max(p[i] for p in puntos) - min(p[i] for p in puntos) for i in (0, 1))
+        if puntos and finitos else 0
+    )
+    if not completos or not finitos or extension == 0:
+        imagen = QPixmap(lado, lado)
+        imagen.fill(QColor("#faf9f6"))
+        pintor = QPainter(imagen)
+        pintor.setPen(QColor("#704f42"))
+        aviso = "Geometría no disponible"
+        pintor.drawText(imagen.rect().adjusted(8, 8, -8, -8), Qt.AlignCenter | Qt.TextWordWrap, aviso)
+        pintor.end()
+        imagen._arq_aviso = aviso
+        return imagen
     izquierda = min(min(x for x, _ in puntos), 0)
     abajo = min(min(y for _, y in puntos), 0)
     derecha = max(max(x for x, _ in puntos), 0)
