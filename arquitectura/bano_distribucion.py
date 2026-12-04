@@ -224,6 +224,15 @@ def proponer(dibujo, entidad):
                     )
             if not valido:
                 continue
+            # Una reserva libre no garantiza que los accesorios queden fuera del
+            # barrido. Se comprueba también la huella de cada pieza antes de aceptar.
+            if any(
+                polygon.overlap_area(polygon.convex_parts(perfil), polygon.convex_parts(obstaculo))
+                > TOLERANCIA**2
+                for perfil in perfiles
+                for obstaculo in obstaculos
+            ):
+                continue
             # Suelo enrasado y apoyos prescritos no se tratan como armarios en
             # el área de transferencia. El resto de aparatos sí reserva su huella.
             for zona in reservas:

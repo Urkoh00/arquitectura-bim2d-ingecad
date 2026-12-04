@@ -233,3 +233,25 @@ def test_cambiar_elevacion_conserva_barrido_deshacer_y_rehacer():
         assert s.datos(hueco)["id"] == identificador
         assert auto.barridos(s.document.doc, cota) == esperado
         anterior = cota
+
+
+@pytest.mark.parametrize('uso,lado',[('Cocina',5),('Aseo accesible',4.3)])
+@pytest.mark.parametrize('cota',[3,6])
+@pytest.mark.parametrize('cara',[-1,1])
+def test_ninguna_pieza_propuesta_invade_el_barrido_en_planta_alta(uso,lado,cota,cara):
+    s,n,_ = sesion_niveles(cota)
+    entidad = espacio(s,n,uso,desfase=0.2,lado=lado)
+    pared = s.muro((0,0),(lado,0),base=cota,height=3,level=n['name'],level_id=n['id'])
+    cambio = modulo('architectural_v10').create_opening(pared,0.25,width=0.8,height=2.1,side=cara)
+    modulo('transactions').apply_architectural_change(s.ctx,cambio,kind='opening')
+    componente = modulo('bano_distribucion') if uso=='Aseo accesible' else modulo('muebles_auto')
+    obtener = componente.barridos_puertas if uso=='Aseo accesible' else componente.barridos
+    reservas = obtener(s.document.doc,cota+0.2)
+    assert reservas
+    propuesta = modulo('muebles_auto').proponer(s.document.doc,entidad)
+    assert propuesta['colocadas']
+    poligonos = modulo('geom.polygon')
+    for punto,datos in propuesta['colocadas']:
+        huella = modulo('muebles').puntos_planta({**datos,'position':punto},modulo('muebles_catalogo').contorno(datos))
+        for reserva in reservas:
+            assert poligonos.overlap_area(poligonos.convex_parts(huella),poligonos.convex_parts(reserva)) < 1e-7, datos['furniture_type']
