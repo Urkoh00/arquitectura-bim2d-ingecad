@@ -2,6 +2,33 @@
 
 Fecha: 5-11-2026. Base: v1.5.1. Distribución de ensayo: no sustituye la versión de trabajo.
 
+## 1.48.77-dev — 2026-12-04
+
+**Auditoría v1.48.72, fase 4: transacciones, entrada y avisos.**
+
+- Tab y Mayús+Tab conservan el texto cuando la herramienta devuelve False,
+  sin emitir cambios ni reconstruir la vista previa.
+- Las capas de contorno creadas por la regeneración participan en Deshacer y
+  Rehacer, conservando identidad y propiedades; las preexistentes se respetan.
+- EDITARARQ captura también los parámetros rechazados al leer la ficha o
+  construir la orden. Cancelar no modifica el dibujo ni el historial.
+- La propuesta de armario en IngeTrazo marca frente y cuerpo como pendientes,
+  incluso al proponer pasar a nicho, sin sustituir la geometría anterior.
+  Se conservan metadatos de terceros, Deshacer/Rehacer e IGZ.
+- Exportar cambios aplica el mismo criterio en botón y menú. La importación
+  interactiva fallida muestra un aviso, registra su traza y devuelve False.
+- La lectura CAD y la aceptación Qt de cubiertas se rechazan antes del cambio.
+  El resumen de pluviales se calcula antes de confirmar la transacción y una
+  pendiente corregible repite su pregunta conservando las demás respuestas.
+
+Batería completa: **4176 correctas, 5 omitidas, 0 fallos, 0 errores**.
+52 casos nuevos: 31 regresiones rojo→verde sobre la base exacta v1.48.76-dev
+más 21 controles. La referencia anterior es la batería documentada de fase 5:
+4124 correctas y 5 omitidas. Ruff: 1958→1958 avisos, ninguno nuevo.
+Recorridos visibles en IngeCAD 0.8.0 e IngeTrazo 0.6.4.2, sin modificarlos.
+La fase 4 queda cerrada; sigue pendiente el resto de la fase 6.
+Detalles en docs/AUDITORIA72_FASE4.md.
+
 ## 1.48.76-dev — 2026-12-04
 
 **Auditoría v1.48.72, fase 5: documentación y defensas de representación.**
