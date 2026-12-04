@@ -986,7 +986,7 @@ def _auxiliar_revision(nombre):
 
 
 def setup(app):
-    requeridos = ("_arq_virtuales.py", "_arqbim_sync.py", "_arq_edit.py", "_arq_metrado.py", "_arq_revision.py", "_arq_presentacion.py",
+    requeridos = ("_arqbim_sync.py", "_arq_virtuales.py", "_arq_edit.py", "_arq_metrado.py", "_arq_revision.py", "_arq_presentacion.py",
                   "arq_shared/perfiles.py")
     for nombre in requeridos:
         if not (Path(__file__).parent / nombre).is_file():
