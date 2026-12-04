@@ -730,6 +730,17 @@ def alturas_manillas(registro, base=0.0):
     return alturas
 
 
+def parametros_tapajuntas(registro):
+    """Completa solo las molduras; un tipo de catálogo no es un hueco ya colocado."""
+    return {
+        clave: registro.get(clave, defecto)
+        for clave, defecto in (
+            ("tapajuntas_ancho", 0.0), ("tapajuntas_espesor", 0.018),
+            ("tapajuntas_caras", "ambas"), ("tapajuntas_umbral", 0.20),
+        )
+    }
+
+
 def _umbral_tapajuntas(registro):
     """El límite constructivo lo fija el proyectista; no es una constante geométrica."""
     valor = float(registro.get("tapajuntas_umbral", 0.20))

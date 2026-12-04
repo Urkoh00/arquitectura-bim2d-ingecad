@@ -475,7 +475,8 @@ def campos_carpinteria(ctx, datos, editar=False):
                 "sill_material",
             )
             from .he_huecos import validar as validar_he
-            definicion = OP.normalise({**elegido["values"], "type": elegido["type"]})
+            definicion = dict(elegido["values"])
+            definicion.update(OP.parametros_tapajuntas(definicion))
             valores.update(validar_he(definicion))
             valores.update({k: deepcopy(v) for k, v in definicion.items() if k in copiables})
             valores.update(type=elegido["type"], type_name=elegido["name"])

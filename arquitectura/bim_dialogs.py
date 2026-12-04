@@ -1553,7 +1553,8 @@ def carpentry_form(ctx, record, *, editing=False):
         item = catalog_choice.currentData()
         if not item:
             return
-        valores = OP.normalise({**item['values'], 'type': item['type']})
+        valores = dict(item['values'])
+        valores.update(OP.parametros_tapajuntas(valores))
         valores['tapajuntas_caras'] = (
             'ninguna' if valores.get('tapajuntas_caras') == 'ninguna' else 'ambas'
         )
