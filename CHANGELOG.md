@@ -2,6 +2,33 @@
 
 Fecha: 5-11-2026. Base: v1.5.1. Distribución de ensayo: no sustituye la versión de trabajo.
 
+## 1.48.75-dev — 2026-12-04
+
+**Auditoría v1.48.72, fase 3: incidencia 009 y tres optimizaciones revisadas.**
+
+- BLOQUE selecciona el recinto por identidad de planta, admite desfases de suelo
+  y conserva planta, recinto, cota real y altura de montaje de cada pieza.
+- Los barridos y las capas de las puertas comparten la resolución de planta a
+  partir de la base del muro y el antepecho; no confunden plantas a igual cota.
+- Los pilares que atraviesan una planta conservan su efecto como obstáculos.
+  Las piezas del baño, incluidos accesorios, no invaden las reservas de puertas.
+- Una planta ambigua se rechaza sin cambios parciales. La aplicación conserva
+  un único Deshacer y los identificadores al Rehacer.
+- Se adaptan tres mejoras de la propuesta de Claude: lectura única de metadatos,
+  cajas precalculadas y reutilización de piezas convexas por propuesta.
+  Se conserva la propuesta exacta en 18 casos independientes. No se cierra la fase 6.
+
+Batería completa: **4104 correctas, 5 omitidas, 0 fallos, 0 errores**.
+55 casos nuevos: 38 regresiones rojo→verde sobre la base exacta v1.48.74-dev
+más 17 controles conservados. Referencia anterior: 4049 correctas y 5 omitidas
+en fase 2, seguida por las comprobaciones del cambio de versión a v1.48.74-dev.
+Ruff: 1960→1958 avisos; ninguno nuevo por archivo/código/mensaje.
+Recorrido visible de BLOQUE y ficha en IngeCAD 0.8.0, perfil Planos 2D:
+cocina a 3 m, baño a 6 m, desfase de suelo 0,20 m y Deshacer/Rehacer.
+Solo se prueban IngeCAD 0.8.0 e IngeTrazo 0.6.4.2, sin modificar sus fuentes.
+Las fases 4 y 5 y el resto de la fase 6 quedan pendientes.
+Detalles en docs/AUDITORIA72_FASE3.md y docs/RENDIMIENTO_P6.md.
+
 ## 1.48.74-dev — 2026-12-04
 
 **Auditoría v1.48.72, fase 2: incidencias 001 y 003.**
