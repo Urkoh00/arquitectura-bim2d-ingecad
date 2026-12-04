@@ -92,7 +92,10 @@ def install(ctx):
                 backwards = (event.key() == Qt.Key_Backtab
                              or bool(event.modifiers() & Qt.ShiftModifier))
                 try:
-                    press(tool, text, backwards)
+                    consumido = press(tool, text, backwards)
+                    if not consumido:
+                        # Si la herramienta cede Tab, Qt conserva el texto y su foco normal.
+                        return False
                 except Exception as exc:  # noqa: BLE001
                     # el texto tecleado se conserva para corregirlo
                     if line is not None:

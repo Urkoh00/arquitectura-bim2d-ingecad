@@ -250,6 +250,7 @@ def test_el_filtro_de_qt_lleva_tab_a_la_orden(plugin, monkeypatch):
 
         def on_tab(self, text, backwards=False):
             Tool.got = (text, backwards)
+            return True  # El doble declara que ha consumido Tab, como las órdenes reales.
 
     class Services:
         pass
