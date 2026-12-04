@@ -146,3 +146,14 @@ def test_catalogo_sin_molduras_restablece_sus_defectos(plugin, qapp):
         assert entrada["tapajuntas_umbral"] == pytest.approx(0.20)
     finally:
         dialogo.hide()
+
+
+@pytest.mark.parametrize("cara", ["interior", "exterior"])
+def test_texto_ofrece_el_mismo_modo_automatico_que_qt(plugin, qapp, cara):
+    sesion = Session(plugin)
+    _a, _m, datos = caso(plugin, tipo="door", tapajuntas_caras=cara)
+    campos = modulo(plugin, "linea_fichas")
+    lista, _cambiar = campos.campos_carpinteria(sesion.tool("MURO").ctx, datos)
+    selector = next(c for c in lista if c.clave == "tapajuntas_caras")
+    assert datos["tapajuntas_caras"] == "ambas"
+    assert datos["tapajuntas_caras"] in {v for _n, v in selector.opciones_de(datos)}

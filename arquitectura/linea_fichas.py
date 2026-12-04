@@ -307,6 +307,7 @@ def campos_carpinteria(ctx, datos, editar=False):
         t for t in load_defaults(require_document(ctx))["opening_types"] if not t.get("cabinet")
     ]
     datos.update(OP.normalise(datos))
+    datos.update(OP.parametros_tapajuntas(datos))
     datos.setdefault("_tipo_catalogo", None)
     datos.setdefault("leaf", 0.825)
     datos.setdefault("leaf2", 0.0)
