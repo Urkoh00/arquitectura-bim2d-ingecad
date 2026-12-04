@@ -191,10 +191,18 @@ def audit(drawing):
 
     # openings against their host
     from .geom.junctions import walls_from_records
-    try:
-        specs = {w.id: w for w in walls_from_records([(i, m) for i, (_e, m) in walls.items()])}
-    except Exception:
-        specs = {}
+    specs = {}
+    for identificador, (entidad, datos) in walls.items():
+        try:
+            especificaciones = walls_from_records([(identificador, datos)])
+        except (ValueError, TypeError, OverflowError) as error:
+            # Un muro dañado se señala por su entidad; los demás siguen
+            # validándose y no se convierte el proyecto entero en un falso verde.
+            problems.append(_problem(
+                "datos", f"{_label(datos)}: geometría no válida ({error}).",
+                [entidad], [identificador]))
+        else:
+            specs.update((muro.id, muro) for muro in especificaciones)
     by_host = {}
     for e, m in valid:
         if m["kind"] != "opening":
@@ -208,7 +216,9 @@ def audit(drawing):
         s, w, z, h = (_num(m.get(k)) for k in ("offset", "width", "sill", "height"))
         wall_e, wall_m = walls[host]
         why = None
-        if None in (s, w, z, h) or w <= 0 or h <= 0:
+        if host not in specs:
+            why = "la geometría del muro anfitrión no es válida"
+        elif None in (s, w, z, h) or w <= 0 or h <= 0:
             why = "medidas no válidas"
         elif s < -TOL or (host in specs and s + w > specs[host].length + 1e-6):
             why = "no cabe en la longitud del muro"
