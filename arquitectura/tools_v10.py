@@ -218,23 +218,18 @@ class EditarArqTool(Tool):
                 except ValueError as ex:self.ctx.echo('No se pudo editar: '+str(ex))
             self.ctx.finish();return
         if bim_dialogs.available(self.ctx):
-            if dat['kind']=='wall':
-                values=bim_dialogs.wall_properties(self.ctx,dat)
-                if values is not None:cmd=edit_wall(ent,**{k:v for k,v in values.items() if k!='ifc_class'})
-            else:
-                wall=next((e for e in ent.doc.modelspace() if (metadata(e) or {}).get('id')==dat['wall_id']),None)
-                if wall is None:self.ctx.echo('Muro anfitrión no encontrado.');self.ctx.finish();return
-                host=metadata(wall)
-                values=bim_dialogs.opening_properties(self.ctx,dat['type'],dat,
-                    math.dist(host['a'],host['b']),host['height'])
-                if values is not None:cmd=edit_opening(ent,**{k:v for k,v in values.items() if k!='ifc_class'})
-            if values is not None:
-                try:
+            try:
+                values = bim_dialogs.wall_properties(self.ctx, dat)
+                if values is not None:
                     from .transactions import apply_architectural_change
+                    # Construir también puede rechazar valores antes de crear la orden.
+                    cmd = edit_wall(ent, **{k: v for k, v in values.items() if k != 'ifc_class'})
                     apply_architectural_change(self.ctx, cmd, kind=dat['kind'])
                     self.ctx.echo('Propiedades BIM y encuentros actualizados en una operación.')
-                except ValueError as ex:self.ctx.echo('No se pudo editar: '+str(ex))
-            self.ctx.finish();return
+            except ValueError as error:
+                self.ctx.echo('No se pudo editar: ' + str(error))
+            self.ctx.finish()
+            return
         if dat['kind']=='wall':
             self.prompt('Propiedad [Espesor/Altura/Cota/Referencia]:')
         else:self.prompt('Propiedad [Desplazamiento/Anchura/Antepecho/Altura]:')
