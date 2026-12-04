@@ -28,6 +28,7 @@ run from an IngeTrazo source folder (or with it on PYTHONPATH).
 from __future__ import annotations
 
 import json
+import logging
 import math
 import tempfile
 from pathlib import Path
@@ -1039,13 +1040,16 @@ def setup(app):
                                               "", "Arquitectura BIM (*.arqbim)")
         if path:
             try:
-                open_arqbim(path)
+                return open_arqbim(path)
             except Exception as exc:  # noqa: BLE001  (tell the user, do not fail silently)
+                # El menú informa una vez; la traza técnica queda disponible sin relanzar a Qt.
+                logging.getLogger(__name__).exception("No se pudo importar %s", Path(path).name)
                 from PySide6.QtWidgets import QMessageBox
                 QMessageBox.warning(app.window, "Importar arquitectura IngeCAD",
                                     "No se pudo importar %s:\n\n%s: %s" % (Path(path).name,
                                                                            type(exc).__name__, exc))
-                raise
+                return False
+        return False
 
     import sys
     from types import SimpleNamespace
