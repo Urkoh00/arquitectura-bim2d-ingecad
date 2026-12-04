@@ -80,6 +80,8 @@ class RegenerateContoursCommand(Command):
         self.orden_capa_simbolos = None
         self.capa_simbolos_aplicada = False
         self.cubiertas = None
+        self.capas_contorno = {}
+        self.capas_contorno_aplicadas = []
 
     def do(self, document):
         from .cubiertas_cad import ActualizarCubiertas
@@ -374,7 +376,21 @@ class RegenerateContoursCommand(Command):
             _xdata(msp,t,{'kind':'space_label','schema':1,'space_id':m['id']})
             made.append(t)
         return made
-    def _new_lines(self,msp,segments,display_level_id=None):
+    def _asegurar_capa_contorno(self, document, nombre):
+        from core.layers import DeleteLayerCommand, NewLayerCommand
+
+        if nombre in document.doc.layers:
+            return
+        if nombre in self.capas_contorno:
+            # Rehacer enlaza la misma capa, con su identidad y propiedades.
+            self.capas_contorno[nombre].undo(document)
+        else:
+            NewLayerCommand(nombre, color=8).do(document)
+            self.capas_contorno[nombre] = DeleteLayerCommand(nombre)
+        self.capas_contorno_aplicadas.append(self.capas_contorno[nombre])
+
+    def _new_lines(self,document,segments,display_level_id=None):
+        msp = self.space(document)
         from .architectural import _xdata
         made=[]
         from .architectural import metadata
@@ -384,7 +400,7 @@ class RegenerateContoursCommand(Command):
             ids=item[5] if item[0]=='arc' else item[3]
             layers=sorted({layer_name(category(records.get(i,{})),msp.doc.layers) for i in ids}) or ['ARQ-MUROS']
             for layer in layers:
-                if layer not in msp.doc.layers:msp.doc.layers.add(layer,color=8)
+                self._asegurar_capa_contorno(document, layer)
             layer=layers[0]
             if item[0]=='arc':
                 _k,c,r,t0,t1,ids=item[:6]
@@ -610,12 +626,14 @@ class RegenerateContoursCommand(Command):
                 self.orden_capa_simbolos.do(document)
                 self.capa_simbolos_aplicada = True
             if first:
-                if self.level_segments is None:self.added=self._new_lines(msp,segments)
+                if self.level_segments is None:self.added=self._new_lines(document,segments)
                 else:
-                    for ident,items in self.level_segments:self._new_lines(msp,items,ident)
+                    for ident,items in self.level_segments:self._new_lines(document,items,ident)
                 self.added_labels=(self._new_labels(document)+self._new_details(document)
                                    +self._new_symbols(document)+crear_rotulos(document))
             else:
+                for nombre in self.capas_contorno:
+                    self._asegurar_capa_contorno(document, nombre)
                 for e in self.added+self.added_labels:
                     msp.add_entity(e)
             self._group_lines(document)
@@ -700,6 +718,10 @@ class RegenerateContoursCommand(Command):
         if self.sync:
             self._write_meta(document,'old')
         self.removed_handles=[e.dxf.handle for e in self.added if e.is_alive]
+        for retirar in reversed(self.capas_contorno_aplicadas):
+            if retirar.layer_name in document.doc.layers:
+                retirar.do(document)
+        self.capas_contorno_aplicadas = []
         document.dirty=True
     def undo(self,document):
         self._revert(document)
