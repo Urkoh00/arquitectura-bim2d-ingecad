@@ -33,5 +33,3 @@ def test_pendiente_corregible_repite_su_campo_y_conserva_los_otros_valores():
     herramienta.on_option("2")
     herramienta.on_enter()
     assert aceptados == [{**valores, "slope_pct": 2.0}]
-
-

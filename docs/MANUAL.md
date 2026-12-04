@@ -946,7 +946,7 @@ restablece sus valores iniciales cuando el tipo no las define.
 Las ventanas y puertas correderas dibujan en planta los mismos montantes
 que usan sus piezas, memoria y cantidades. En muros curvos se conserva la
 carpintería plana sobre su cuerda; no se añaden tapajuntas curvos.
-Detalles y límites en `docs/AUDITORIA72_FASE2.md`. La fase 5 queda incorporada en esta versión; la fase 4 y el resto de la fase 6 siguen pendientes.
+Detalles y límites en `docs/AUDITORIA72_FASE2.md`. Las fases 4 y 5 están incorporadas; el resto de la fase 6 sigue pendiente.
 
 ## Amueblado por planta y cota real del suelo (fase 3)
 
@@ -969,7 +969,23 @@ Véanse `docs/AUDITORIA72_FASE3.md` y `docs/RENDIMIENTO_P6.md`.
 
 ## Novedades por versión
 
-| Fecha | Versión | Novedades |
+| Fecha ### Auditoría 72, fase 4: corrección sin perder la entrada
+
+Tab conserva el texto si la herramienta no consume esa tecla. Las capas de
+contorno nuevas se retiran con Deshacer y recuperan su identidad con Rehacer;
+las preexistentes se conservan. Cancelar la edición del muro no cambia el dibujo.
+
+Una pendiente no tabulada de `-PLUVIALCUBIERTA` repite su pregunta para corregirla,
+sin perder las demás respuestas. Un contorno CAD alterado se rechaza antes de
+abrir la ficha: use Deshacer y edite la fuente con CUBIERTAARQ.
+
+En IngeTrazo, un armario pendiente se marca completo, cuerpo incluido. Con un
+único modelo editable, Exportar cambios funciona sin designar un elemento;
+con varios hay que elegir el modelo. Una importación rechazada muestra un solo
+aviso y conserva el trabajo anterior. La traza del error queda en el registro
+técnico para su diagnóstico. Los detalles están en `docs/AUDITORIA72_FASE4.md`.
+
+| Versión | Novedades |
 | --- | --- | --- |
 | 1.48.76-dev | 04-12-2026 | **Auditoría 72, fase 5.** Referencia de órdenes generada por perfil, leyenda en menú y barra con textos legibles, aviso para miniaturas incompletas, manual vigente y referencias de API para auditoría. |
 | 1.48.75-dev | 04-12-2026 | **Auditoría 72, fase 3.** Amueblado por identidad de planta, desfases de suelo, puertas a su cota real, colisiones de accesorios del baño y un único Deshacer. Tres optimizaciones de rendimiento verificadas. |

@@ -1,5 +1,20 @@
 # Guía del código del plugin Arquitectura
 
+### Auditoría 72, fase 4: entrada y transacciones
+
+`tabulador` respeta el booleano de consumo antes de borrar texto o emitir cambios.
+`wall_network` conserva en el comando las capas de contorno recién creadas y las
+restaura con las órdenes públicas de capas, sin apropiarse de las preexistentes.
+Las herramientas de cubierta y pluviales usan `incidencias_ejecucion` para datos
+rechazados; el resumen se prepara antes de aplicar el cambio. `PreguntasTexto`
+conserva las respuestas cuando una pendiente necesita corregirse.
+
+En IngeTrazo, `_arq_edit` trata frente y cuerpo como una familia pendiente y
+resuelve la exportación con `estado_editable`. El menú de importación informa
+una vez y registra la traza, sin cambiar la apertura programática.
+Las fichas y validadores existentes siguen siendo la única lógica de edición.
+Véase [alcance, pruebas y límites](AUDITORIA72_FASE4.md).
+
 ### Auditoría 72, fase 5: inventario y representación
 
 `scripts/inventario_ordenes.py` carga la especificación real para cada perfil,
