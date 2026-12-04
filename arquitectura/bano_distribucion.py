@@ -78,7 +78,7 @@ def barridos_puertas(dibujo, base, planta=None, altura=0):
     """Sector real del mismo giro; no reserva el círculo exterior al recinto."""
     from .amueblado_limites import cajas_puertas
 
-    registros = [metadata(e) for e in dibujo.modelspace() if metadata(e)]
+    registros = [registro for registro in map(metadata, dibujo.modelspace()) if registro]
     return cajas_puertas(dibujo, registros, base, planta, altura)
 
 
@@ -129,6 +129,7 @@ def proponer(dibujo, entidad):
             datos = resolve(reconcile(otra, datos), catalogo, dibujo)
             if solapa_altura(base, registro['height'], datos['base'], datos['height']):
                 obstaculos.append([tuple(p) for p in otra.get_points("xy")])
+    piezas_obstaculos = None
     for a, b in zip(exterior, exterior[1:] + exterior[:1]):
         largo = math.dist(a, b)
         if largo <= TOLERANCIA:
@@ -226,17 +227,20 @@ def proponer(dibujo, entidad):
                 continue
             # Una reserva libre no garantiza que los accesorios queden fuera del
             # barrido. Se comprueba también la huella de cada pieza antes de aceptar.
+            if piezas_obstaculos is None:
+                piezas_obstaculos = [polygon.convex_parts(perfil) for perfil in obstaculos]
+            piezas_perfiles = [polygon.convex_parts(perfil) for perfil in perfiles]
             if any(
-                polygon.overlap_area(polygon.convex_parts(perfil), polygon.convex_parts(obstaculo))
-                > TOLERANCIA**2
-                for perfil in perfiles
-                for obstaculo in obstaculos
+                polygon.overlap_area(piezas_perfil, piezas_obstaculo) > TOLERANCIA**2
+                for piezas_perfil in piezas_perfiles
+                for piezas_obstaculo in piezas_obstaculos
             ):
                 continue
             # Suelo enrasado y apoyos prescritos no se tratan como armarios en
             # el área de transferencia. El resto de aparatos sí reserva su huella.
             for zona in reservas:
-                for perfil, (_p, d) in zip(perfiles, propuestas):
+                piezas_zona = polygon.convex_parts(zona['points'])
+                for piezas_perfil, (_p, d) in zip(piezas_perfiles, propuestas):
                     if d["furniture_type"] == zona["aparato"] or d[
                         "furniture_type"
                     ] in (
@@ -247,23 +251,14 @@ def proponer(dibujo, entidad):
                         "griferia_ducha_accesible",
                     ):
                         continue
-                    if (
-                        polygon.overlap_area(
-                            polygon.convex_parts(zona["points"]),
-                            polygon.convex_parts(perfil),
-                        )
-                        > TOLERANCIA**2
-                    ):
+                    if polygon.overlap_area(piezas_zona, piezas_perfil) > TOLERANCIA**2:
                         valido = False
                         break
                 if not valido:
                     break
                 if any(
-                    polygon.overlap_area(
-                        polygon.convex_parts(zona["points"]), polygon.convex_parts(p)
-                    )
-                    > TOLERANCIA**2
-                    for p in obstaculos
+                    polygon.overlap_area(piezas_zona, piezas) > TOLERANCIA**2
+                    for piezas in piezas_obstaculos
                 ):
                     valido = False
                     break

@@ -39,7 +39,7 @@ def barridos(dibujo, base, planta=None, altura=0):
     """Reserva conservadora: círculo completo de giro y piezas de la hoja."""
     from .amueblado_limites import cajas_puertas
 
-    registros = [metadata(e) for e in dibujo.modelspace() if metadata(e)]
+    registros = [registro for registro in map(metadata, dibujo.modelspace()) if registro]
     return cajas_puertas(dibujo, registros, base, planta, altura, True, 0.04)
 
 
@@ -89,6 +89,7 @@ def proponer(dibujo, entidad):
             ocupadas.append(
                 polygon.convex_parts([tuple(p) for p in otra.get_points("xy")])
             )
+    cajas_ocupadas = [polygon.bbox(zona) for zona in ocupadas]
     x0 = min(p[0] for p in exterior)
     y0 = min(p[1] for p in exterior)
     x1 = max(p[0] for p in exterior)
@@ -143,13 +144,16 @@ def proponer(dibujo, entidad):
                     continue
                 # Se añade una separación de 2 cm entre muebles, sin atribuirle valor normativo.
                 reserva = polygon.convex_parts(caja(contorno, 0.02))
+                caja_reserva = polygon.bbox(reserva)
                 if any(
-                    polygon.overlap_area(reserva, zona) > TOLERANCIA
-                    for zona in ocupadas
+                    not polygon.boxes_apart(caja_reserva, caja_zona)
+                    and polygon.overlap_area(reserva, zona) > TOLERANCIA
+                    for zona, caja_zona in zip(ocupadas, cajas_ocupadas)
                 ):
                     continue
                 encontrada = (punto, dict(datos))
                 ocupadas.append(reserva)
+                cajas_ocupadas.append(caja_reserva)
                 break
             if encontrada:
                 break
