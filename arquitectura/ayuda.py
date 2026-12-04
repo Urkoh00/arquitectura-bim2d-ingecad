@@ -122,7 +122,7 @@ _SECCIONES_BASE = (
         (("PILARESENEJES",), "Pilares en las intersecciones de la rejilla", (
             "Primera esquina de la zona, o Todos",)),
         (("ACTUALIZAEJES",), "Actualiza las rejillas", (
-            "También las dibujadas con versiones 0.7",)),
+            "Actualiza ejes, burbujas, cotas y pilares vinculados",)),
     )),
     ("Puertas, ventanas y armarios", (
         (("CARPINTERIA",), "Puertas, ventanas y huecos en muros y particiones", (

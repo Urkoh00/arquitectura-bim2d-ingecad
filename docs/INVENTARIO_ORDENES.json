@@ -1,0 +1,4115 @@
+{
+  "schema": "arq.inventario-ordenes/v1",
+  "perfiles": [
+    {
+      "id": "planos",
+      "nombre": "Planos 2D",
+      "publicado": true
+    },
+    {
+      "id": "bim",
+      "nombre": "Modelo BIM",
+      "publicado": false
+    },
+    {
+      "id": "termico",
+      "nombre": "Modelo Térmico",
+      "publicado": false
+    }
+  ],
+  "ordenes": [
+    {
+      "orden": "-ALZADOARQ",
+      "variante_textual": true,
+      "perfil_minimo": "planos",
+      "perfiles": {
+        "planos": {
+          "disponible": true,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        },
+        "bim": {
+          "disponible": true,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        },
+        "termico": {
+          "disponible": true,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        }
+      }
+    },
+    {
+      "orden": "-ARMARIOBIM",
+      "variante_textual": true,
+      "perfil_minimo": "planos",
+      "perfiles": {
+        "planos": {
+          "disponible": true,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        },
+        "bim": {
+          "disponible": true,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        },
+        "termico": {
+          "disponible": true,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        }
+      }
+    },
+    {
+      "orden": "-ARQDIAG",
+      "variante_textual": true,
+      "perfil_minimo": "planos",
+      "perfiles": {
+        "planos": {
+          "disponible": true,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        },
+        "bim": {
+          "disponible": true,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        },
+        "termico": {
+          "disponible": true,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        }
+      }
+    },
+    {
+      "orden": "-ARQIMPORTAPLANTAGEN",
+      "variante_textual": true,
+      "perfil_minimo": "bim",
+      "perfiles": {
+        "planos": {
+          "disponible": false,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        },
+        "bim": {
+          "disponible": true,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        },
+        "termico": {
+          "disponible": true,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        }
+      }
+    },
+    {
+      "orden": "-AYUDAARQ",
+      "variante_textual": true,
+      "perfil_minimo": "planos",
+      "perfiles": {
+        "planos": {
+          "disponible": true,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        },
+        "bim": {
+          "disponible": true,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        },
+        "termico": {
+          "disponible": true,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        }
+      }
+    },
+    {
+      "orden": "-BIBLIOTECAHE",
+      "variante_textual": true,
+      "perfil_minimo": "termico",
+      "perfiles": {
+        "planos": {
+          "disponible": false,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        },
+        "bim": {
+          "disponible": false,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        },
+        "termico": {
+          "disponible": true,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        }
+      }
+    },
+    {
+      "orden": "-BLOQUE",
+      "variante_textual": true,
+      "perfil_minimo": "planos",
+      "perfiles": {
+        "planos": {
+          "disponible": true,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        },
+        "bim": {
+          "disponible": true,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        },
+        "termico": {
+          "disponible": true,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        }
+      }
+    },
+    {
+      "orden": "-CARPINTERIA",
+      "variante_textual": true,
+      "perfil_minimo": "planos",
+      "perfiles": {
+        "planos": {
+          "disponible": true,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        },
+        "bim": {
+          "disponible": true,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        },
+        "termico": {
+          "disponible": true,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        }
+      }
+    },
+    {
+      "orden": "-CUBCSV",
+      "variante_textual": true,
+      "perfil_minimo": "planos",
+      "perfiles": {
+        "planos": {
+          "disponible": true,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        },
+        "bim": {
+          "disponible": true,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        },
+        "termico": {
+          "disponible": true,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        }
+      }
+    },
+    {
+      "orden": "-CUBEDIT",
+      "variante_textual": true,
+      "perfil_minimo": "planos",
+      "perfiles": {
+        "planos": {
+          "disponible": true,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        },
+        "bim": {
+          "disponible": true,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        },
+        "termico": {
+          "disponible": true,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        }
+      }
+    },
+    {
+      "orden": "-CUBIERTAARQ",
+      "variante_textual": true,
+      "perfil_minimo": "planos",
+      "perfiles": {
+        "planos": {
+          "disponible": true,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        },
+        "bim": {
+          "disponible": true,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        },
+        "termico": {
+          "disponible": true,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        }
+      }
+    },
+    {
+      "orden": "-EDITARARQ",
+      "variante_textual": true,
+      "perfil_minimo": "planos",
+      "perfiles": {
+        "planos": {
+          "disponible": true,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        },
+        "bim": {
+          "disponible": true,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        },
+        "termico": {
+          "disponible": true,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        }
+      }
+    },
+    {
+      "orden": "-EDITAREJE",
+      "variante_textual": true,
+      "perfil_minimo": "planos",
+      "perfiles": {
+        "planos": {
+          "disponible": true,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        },
+        "bim": {
+          "disponible": true,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        },
+        "termico": {
+          "disponible": true,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        }
+      }
+    },
+    {
+      "orden": "-EJES",
+      "variante_textual": true,
+      "perfil_minimo": "planos",
+      "perfiles": {
+        "planos": {
+          "disponible": true,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        },
+        "bim": {
+          "disponible": true,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        },
+        "termico": {
+          "disponible": true,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        }
+      }
+    },
+    {
+      "orden": "-ESTRUCTURACUBIERTA",
+      "variante_textual": true,
+      "perfil_minimo": "bim",
+      "perfiles": {
+        "planos": {
+          "disponible": false,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        },
+        "bim": {
+          "disponible": true,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        },
+        "termico": {
+          "disponible": true,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        }
+      }
+    },
+    {
+      "orden": "-ESTRUCTURAVERIFICAR",
+      "variante_textual": true,
+      "perfil_minimo": "bim",
+      "perfiles": {
+        "planos": {
+          "disponible": false,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        },
+        "bim": {
+          "disponible": true,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        },
+        "termico": {
+          "disponible": true,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        }
+      }
+    },
+    {
+      "orden": "-EXPORTARBIM",
+      "variante_textual": true,
+      "perfil_minimo": "bim",
+      "perfiles": {
+        "planos": {
+          "disponible": false,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        },
+        "bim": {
+          "disponible": true,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        },
+        "termico": {
+          "disponible": true,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        }
+      }
+    },
+    {
+      "orden": "-FORJADO",
+      "variante_textual": true,
+      "perfil_minimo": "planos",
+      "perfiles": {
+        "planos": {
+          "disponible": true,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        },
+        "bim": {
+          "disponible": true,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        },
+        "termico": {
+          "disponible": true,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        }
+      }
+    },
+    {
+      "orden": "-HUECOARQ",
+      "variante_textual": true,
+      "perfil_minimo": "planos",
+      "perfiles": {
+        "planos": {
+          "disponible": true,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        },
+        "bim": {
+          "disponible": true,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        },
+        "termico": {
+          "disponible": true,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        }
+      }
+    },
+    {
+      "orden": "-LINEASAMURO",
+      "variante_textual": true,
+      "perfil_minimo": "planos",
+      "perfiles": {
+        "planos": {
+          "disponible": true,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        },
+        "bim": {
+          "disponible": true,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        },
+        "termico": {
+          "disponible": true,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        }
+      }
+    },
+    {
+      "orden": "-MEMORIACARP",
+      "variante_textual": true,
+      "perfil_minimo": "planos",
+      "perfiles": {
+        "planos": {
+          "disponible": true,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        },
+        "bim": {
+          "disponible": true,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        },
+        "termico": {
+          "disponible": true,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        }
+      }
+    },
+    {
+      "orden": "-MURO",
+      "variante_textual": true,
+      "perfil_minimo": "planos",
+      "perfiles": {
+        "planos": {
+          "disponible": true,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        },
+        "bim": {
+          "disponible": true,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        },
+        "termico": {
+          "disponible": true,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        }
+      }
+    },
+    {
+      "orden": "-NIVELASIGNAR",
+      "variante_textual": true,
+      "perfil_minimo": "planos",
+      "perfiles": {
+        "planos": {
+          "disponible": true,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        },
+        "bim": {
+          "disponible": true,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        },
+        "termico": {
+          "disponible": true,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        }
+      }
+    },
+    {
+      "orden": "-NIVELES",
+      "variante_textual": true,
+      "perfil_minimo": "planos",
+      "perfiles": {
+        "planos": {
+          "disponible": true,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        },
+        "bim": {
+          "disponible": true,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        },
+        "termico": {
+          "disponible": true,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        }
+      }
+    },
+    {
+      "orden": "-PARAMETROSARQ",
+      "variante_textual": true,
+      "perfil_minimo": "planos",
+      "perfiles": {
+        "planos": {
+          "disponible": true,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        },
+        "bim": {
+          "disponible": true,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        },
+        "termico": {
+          "disponible": true,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        }
+      }
+    },
+    {
+      "orden": "-PILAR",
+      "variante_textual": true,
+      "perfil_minimo": "planos",
+      "perfiles": {
+        "planos": {
+          "disponible": true,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        },
+        "bim": {
+          "disponible": true,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        },
+        "termico": {
+          "disponible": true,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        }
+      }
+    },
+    {
+      "orden": "-PILARESENEJES",
+      "variante_textual": true,
+      "perfil_minimo": "planos",
+      "perfiles": {
+        "planos": {
+          "disponible": true,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        },
+        "bim": {
+          "disponible": true,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        },
+        "termico": {
+          "disponible": true,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        }
+      }
+    },
+    {
+      "orden": "-PLUVIALCUBIERTA",
+      "variante_textual": true,
+      "perfil_minimo": "planos",
+      "perfiles": {
+        "planos": {
+          "disponible": true,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        },
+        "bim": {
+          "disponible": true,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        },
+        "termico": {
+          "disponible": true,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        }
+      }
+    },
+    {
+      "orden": "-PROPIEDADESARQ",
+      "variante_textual": true,
+      "perfil_minimo": "planos",
+      "perfiles": {
+        "planos": {
+          "disponible": true,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        },
+        "bim": {
+          "disponible": true,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        },
+        "termico": {
+          "disponible": true,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        }
+      }
+    },
+    {
+      "orden": "-PUERTAARQ",
+      "variante_textual": true,
+      "perfil_minimo": "planos",
+      "perfiles": {
+        "planos": {
+          "disponible": true,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        },
+        "bim": {
+          "disponible": true,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        },
+        "termico": {
+          "disponible": true,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        }
+      }
+    },
+    {
+      "orden": "-RECINTO",
+      "variante_textual": true,
+      "perfil_minimo": "planos",
+      "perfiles": {
+        "planos": {
+          "disponible": true,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        },
+        "bim": {
+          "disponible": true,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        },
+        "termico": {
+          "disponible": true,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        }
+      }
+    },
+    {
+      "orden": "-REJILLA",
+      "variante_textual": true,
+      "perfil_minimo": "planos",
+      "perfiles": {
+        "planos": {
+          "disponible": true,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        },
+        "bim": {
+          "disponible": true,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        },
+        "termico": {
+          "disponible": true,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        }
+      }
+    },
+    {
+      "orden": "-SECCIONARQ",
+      "variante_textual": true,
+      "perfil_minimo": "planos",
+      "perfiles": {
+        "planos": {
+          "disponible": true,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        },
+        "bim": {
+          "disponible": true,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        },
+        "termico": {
+          "disponible": true,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        }
+      }
+    },
+    {
+      "orden": "-SINCRONIZARARQ",
+      "variante_textual": true,
+      "perfil_minimo": "bim",
+      "perfiles": {
+        "planos": {
+          "disponible": false,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        },
+        "bim": {
+          "disponible": true,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        },
+        "termico": {
+          "disponible": true,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        }
+      }
+    },
+    {
+      "orden": "-TIPOSMURO",
+      "variante_textual": true,
+      "perfil_minimo": "planos",
+      "perfiles": {
+        "planos": {
+          "disponible": true,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        },
+        "bim": {
+          "disponible": true,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        },
+        "termico": {
+          "disponible": true,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        }
+      }
+    },
+    {
+      "orden": "-USOSARQ",
+      "variante_textual": true,
+      "perfil_minimo": "termico",
+      "perfiles": {
+        "planos": {
+          "disponible": false,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        },
+        "bim": {
+          "disponible": false,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        },
+        "termico": {
+          "disponible": true,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        }
+      }
+    },
+    {
+      "orden": "-VENTANAARQ",
+      "variante_textual": true,
+      "perfil_minimo": "planos",
+      "perfiles": {
+        "planos": {
+          "disponible": true,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        },
+        "bim": {
+          "disponible": true,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        },
+        "termico": {
+          "disponible": true,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        }
+      }
+    },
+    {
+      "orden": "ACTUALIZAEJES",
+      "variante_textual": false,
+      "perfil_minimo": "planos",
+      "perfiles": {
+        "planos": {
+          "disponible": true,
+          "menu": [
+            [
+              "Documentación",
+              "Actualizar rejillas"
+            ]
+          ],
+          "barra": [],
+          "alias": []
+        },
+        "bim": {
+          "disponible": true,
+          "menu": [
+            [
+              "Documentación",
+              "Actualizar rejillas"
+            ]
+          ],
+          "barra": [],
+          "alias": []
+        },
+        "termico": {
+          "disponible": true,
+          "menu": [
+            [
+              "Documentación",
+              "Actualizar rejillas"
+            ]
+          ],
+          "barra": [],
+          "alias": []
+        }
+      }
+    },
+    {
+      "orden": "ALZADOARQ",
+      "variante_textual": false,
+      "perfil_minimo": "planos",
+      "perfiles": {
+        "planos": {
+          "disponible": true,
+          "menu": [
+            [
+              "Documentación",
+              "Alzado desde el modelo"
+            ]
+          ],
+          "barra": [],
+          "alias": [
+            "AZ"
+          ]
+        },
+        "bim": {
+          "disponible": true,
+          "menu": [
+            [
+              "Documentación",
+              "Alzado desde el modelo"
+            ]
+          ],
+          "barra": [],
+          "alias": [
+            "AZ"
+          ]
+        },
+        "termico": {
+          "disponible": true,
+          "menu": [
+            [
+              "Documentación",
+              "Alzado desde el modelo"
+            ]
+          ],
+          "barra": [],
+          "alias": [
+            "AZ"
+          ]
+        }
+      }
+    },
+    {
+      "orden": "ARMARIO",
+      "variante_textual": false,
+      "perfil_minimo": "planos",
+      "perfiles": {
+        "planos": {
+          "disponible": true,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        },
+        "bim": {
+          "disponible": true,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        },
+        "termico": {
+          "disponible": true,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        }
+      }
+    },
+    {
+      "orden": "ARMARIOBIM",
+      "variante_textual": false,
+      "perfil_minimo": "planos",
+      "perfiles": {
+        "planos": {
+          "disponible": true,
+          "menu": [
+            [
+              "Armario (frente en partición, adosado o nicho)..."
+            ]
+          ],
+          "barra": [],
+          "alias": []
+        },
+        "bim": {
+          "disponible": true,
+          "menu": [
+            [
+              "Armario (frente en partición, adosado o nicho)..."
+            ]
+          ],
+          "barra": [],
+          "alias": []
+        },
+        "termico": {
+          "disponible": true,
+          "menu": [
+            [
+              "Armario (frente en partición, adosado o nicho)..."
+            ]
+          ],
+          "barra": [],
+          "alias": []
+        }
+      }
+    },
+    {
+      "orden": "ARQDIAG",
+      "variante_textual": false,
+      "perfil_minimo": "planos",
+      "perfiles": {
+        "planos": {
+          "disponible": true,
+          "menu": [
+            [
+              "Diagnóstico del plugin"
+            ]
+          ],
+          "barra": [],
+          "alias": []
+        },
+        "bim": {
+          "disponible": true,
+          "menu": [
+            [
+              "Diagnóstico del plugin"
+            ]
+          ],
+          "barra": [],
+          "alias": []
+        },
+        "termico": {
+          "disponible": true,
+          "menu": [
+            [
+              "Diagnóstico del plugin"
+            ]
+          ],
+          "barra": [],
+          "alias": []
+        }
+      }
+    },
+    {
+      "orden": "ARQIMPORTAPLANTAGEN",
+      "variante_textual": false,
+      "perfil_minimo": "bim",
+      "perfiles": {
+        "planos": {
+          "disponible": false,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        },
+        "bim": {
+          "disponible": true,
+          "menu": [
+            [
+              "Importar planta por contrato JSON..."
+            ]
+          ],
+          "barra": [],
+          "alias": []
+        },
+        "termico": {
+          "disponible": true,
+          "menu": [
+            [
+              "Importar planta por contrato JSON..."
+            ]
+          ],
+          "barra": [],
+          "alias": []
+        }
+      }
+    },
+    {
+      "orden": "ARQMIGRAR",
+      "variante_textual": false,
+      "perfil_minimo": "planos",
+      "perfiles": {
+        "planos": {
+          "disponible": true,
+          "menu": [
+            [
+              "Construcción",
+              "Convertir muros de versiones anteriores"
+            ]
+          ],
+          "barra": [],
+          "alias": []
+        },
+        "bim": {
+          "disponible": true,
+          "menu": [
+            [
+              "Construcción",
+              "Convertir muros de versiones anteriores"
+            ]
+          ],
+          "barra": [],
+          "alias": []
+        },
+        "termico": {
+          "disponible": true,
+          "menu": [
+            [
+              "Construcción",
+              "Convertir muros de versiones anteriores"
+            ]
+          ],
+          "barra": [],
+          "alias": []
+        }
+      }
+    },
+    {
+      "orden": "ARQVALIDAR",
+      "variante_textual": false,
+      "perfil_minimo": "planos",
+      "perfiles": {
+        "planos": {
+          "disponible": true,
+          "menu": [
+            [
+              "Construcción",
+              "Validar integridad CAD y BIM"
+            ]
+          ],
+          "barra": [
+            "Validar CAD y BIM"
+          ],
+          "alias": [
+            "AV"
+          ]
+        },
+        "bim": {
+          "disponible": true,
+          "menu": [
+            [
+              "Construcción",
+              "Validar integridad CAD y BIM"
+            ]
+          ],
+          "barra": [
+            "Validar CAD y BIM"
+          ],
+          "alias": [
+            "AV"
+          ]
+        },
+        "termico": {
+          "disponible": true,
+          "menu": [
+            [
+              "Construcción",
+              "Validar integridad CAD y BIM"
+            ]
+          ],
+          "barra": [
+            "Validar CAD y BIM"
+          ],
+          "alias": [
+            "AV"
+          ]
+        }
+      }
+    },
+    {
+      "orden": "AYUDAARQ",
+      "variante_textual": false,
+      "perfil_minimo": "planos",
+      "perfiles": {
+        "planos": {
+          "disponible": true,
+          "menu": [
+            [
+              "Ayuda Arquitectura"
+            ]
+          ],
+          "barra": [],
+          "alias": []
+        },
+        "bim": {
+          "disponible": true,
+          "menu": [
+            [
+              "Ayuda Arquitectura"
+            ]
+          ],
+          "barra": [],
+          "alias": []
+        },
+        "termico": {
+          "disponible": true,
+          "menu": [
+            [
+              "Ayuda Arquitectura"
+            ]
+          ],
+          "barra": [],
+          "alias": []
+        }
+      }
+    },
+    {
+      "orden": "BIBLIOTECAHE",
+      "variante_textual": false,
+      "perfil_minimo": "termico",
+      "perfiles": {
+        "planos": {
+          "disponible": false,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        },
+        "bim": {
+          "disponible": false,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        },
+        "termico": {
+          "disponible": true,
+          "menu": [
+            [
+              "Biblioteca térmica (importar el catálogo de la Herramienta Unificada)..."
+            ]
+          ],
+          "barra": [],
+          "alias": []
+        }
+      }
+    },
+    {
+      "orden": "BLOQUE",
+      "variante_textual": false,
+      "perfil_minimo": "planos",
+      "perfiles": {
+        "planos": {
+          "disponible": true,
+          "menu": [
+            [
+              "Biblioteca de amueblado 2D..."
+            ]
+          ],
+          "barra": [],
+          "alias": []
+        },
+        "bim": {
+          "disponible": true,
+          "menu": [
+            [
+              "Biblioteca de amueblado 2D..."
+            ]
+          ],
+          "barra": [],
+          "alias": []
+        },
+        "termico": {
+          "disponible": true,
+          "menu": [
+            [
+              "Biblioteca de amueblado 2D..."
+            ]
+          ],
+          "barra": [],
+          "alias": []
+        }
+      }
+    },
+    {
+      "orden": "BORRARREJILLA",
+      "variante_textual": false,
+      "perfil_minimo": "planos",
+      "perfiles": {
+        "planos": {
+          "disponible": true,
+          "menu": [
+            [
+              "Documentación",
+              "Borrar la rejilla completa"
+            ]
+          ],
+          "barra": [],
+          "alias": []
+        },
+        "bim": {
+          "disponible": true,
+          "menu": [
+            [
+              "Documentación",
+              "Borrar la rejilla completa"
+            ]
+          ],
+          "barra": [],
+          "alias": []
+        },
+        "termico": {
+          "disponible": true,
+          "menu": [
+            [
+              "Documentación",
+              "Borrar la rejilla completa"
+            ]
+          ],
+          "barra": [],
+          "alias": []
+        }
+      }
+    },
+    {
+      "orden": "BORRATRAMO",
+      "variante_textual": false,
+      "perfil_minimo": "planos",
+      "perfiles": {
+        "planos": {
+          "disponible": true,
+          "menu": [
+            [
+              "Construcción",
+              "Borrar un tramo de muro (entre cruces)"
+            ]
+          ],
+          "barra": [],
+          "alias": []
+        },
+        "bim": {
+          "disponible": true,
+          "menu": [
+            [
+              "Construcción",
+              "Borrar un tramo de muro (entre cruces)"
+            ]
+          ],
+          "barra": [],
+          "alias": []
+        },
+        "termico": {
+          "disponible": true,
+          "menu": [
+            [
+              "Construcción",
+              "Borrar un tramo de muro (entre cruces)"
+            ]
+          ],
+          "barra": [],
+          "alias": []
+        }
+      }
+    },
+    {
+      "orden": "CAMARA",
+      "variante_textual": false,
+      "perfil_minimo": "planos",
+      "perfiles": {
+        "planos": {
+          "disponible": true,
+          "menu": [
+            [
+              "Legado (sin datos BIM)",
+              "Cámara / Eje de muro"
+            ]
+          ],
+          "barra": [],
+          "alias": []
+        },
+        "bim": {
+          "disponible": true,
+          "menu": [
+            [
+              "Legado (sin datos BIM)",
+              "Cámara / Eje de muro"
+            ]
+          ],
+          "barra": [],
+          "alias": []
+        },
+        "termico": {
+          "disponible": true,
+          "menu": [
+            [
+              "Legado (sin datos BIM)",
+              "Cámara / Eje de muro"
+            ]
+          ],
+          "barra": [],
+          "alias": []
+        }
+      }
+    },
+    {
+      "orden": "CAPASARQ",
+      "variante_textual": false,
+      "perfil_minimo": "planos",
+      "perfiles": {
+        "planos": {
+          "disponible": true,
+          "menu": [
+            [
+              "Crear capas ARQ"
+            ]
+          ],
+          "barra": [],
+          "alias": []
+        },
+        "bim": {
+          "disponible": true,
+          "menu": [
+            [
+              "Crear capas ARQ"
+            ]
+          ],
+          "barra": [],
+          "alias": []
+        },
+        "termico": {
+          "disponible": true,
+          "menu": [
+            [
+              "Crear capas ARQ"
+            ]
+          ],
+          "barra": [],
+          "alias": []
+        }
+      }
+    },
+    {
+      "orden": "CAPASAUTO",
+      "variante_textual": false,
+      "perfil_minimo": "planos",
+      "perfiles": {
+        "planos": {
+          "disponible": true,
+          "menu": [
+            [
+              "Distribuir en capas"
+            ]
+          ],
+          "barra": [],
+          "alias": []
+        },
+        "bim": {
+          "disponible": true,
+          "menu": [
+            [
+              "Distribuir en capas"
+            ]
+          ],
+          "barra": [],
+          "alias": []
+        },
+        "termico": {
+          "disponible": true,
+          "menu": [
+            [
+              "Distribuir en capas"
+            ]
+          ],
+          "barra": [],
+          "alias": []
+        }
+      }
+    },
+    {
+      "orden": "CARPINTERIA",
+      "variante_textual": false,
+      "perfil_minimo": "planos",
+      "perfiles": {
+        "planos": {
+          "disponible": true,
+          "menu": [
+            [
+              "Construcción",
+              "Carpintería (puertas, ventanas, huecos)"
+            ]
+          ],
+          "barra": [
+            "Carpintería"
+          ],
+          "alias": [
+            "CA"
+          ]
+        },
+        "bim": {
+          "disponible": true,
+          "menu": [
+            [
+              "Construcción",
+              "Carpintería (puertas, ventanas, huecos)"
+            ]
+          ],
+          "barra": [
+            "Carpintería"
+          ],
+          "alias": [
+            "CA"
+          ]
+        },
+        "termico": {
+          "disponible": true,
+          "menu": [
+            [
+              "Construcción",
+              "Carpintería (puertas, ventanas, huecos)"
+            ]
+          ],
+          "barra": [
+            "Carpintería"
+          ],
+          "alias": [
+            "CA"
+          ]
+        }
+      }
+    },
+    {
+      "orden": "CATALOGOEC",
+      "variante_textual": false,
+      "perfil_minimo": "termico",
+      "perfiles": {
+        "planos": {
+          "disponible": false,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        },
+        "bim": {
+          "disponible": false,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        },
+        "termico": {
+          "disponible": true,
+          "menu": [
+            [
+              "Catálogo de elementos constructivos (importar IFC, tipos de muro)..."
+            ]
+          ],
+          "barra": [],
+          "alias": []
+        }
+      }
+    },
+    {
+      "orden": "COTAMUROS",
+      "variante_textual": false,
+      "perfil_minimo": "planos",
+      "perfiles": {
+        "planos": {
+          "disponible": true,
+          "menu": [
+            [
+              "Documentación",
+              "Cotas automáticas a través de los muros"
+            ]
+          ],
+          "barra": [
+            "Cotas de muros"
+          ],
+          "alias": [
+            "CT"
+          ]
+        },
+        "bim": {
+          "disponible": true,
+          "menu": [
+            [
+              "Documentación",
+              "Cotas automáticas a través de los muros"
+            ]
+          ],
+          "barra": [
+            "Cotas de muros"
+          ],
+          "alias": [
+            "CT"
+          ]
+        },
+        "termico": {
+          "disponible": true,
+          "menu": [
+            [
+              "Documentación",
+              "Cotas automáticas a través de los muros"
+            ]
+          ],
+          "barra": [
+            "Cotas de muros"
+          ],
+          "alias": [
+            "CT"
+          ]
+        }
+      }
+    },
+    {
+      "orden": "CUBCSV",
+      "variante_textual": false,
+      "perfil_minimo": "planos",
+      "perfiles": {
+        "planos": {
+          "disponible": true,
+          "menu": [
+            [
+              "Cuadro de superficies de cubierta a CSV"
+            ]
+          ],
+          "barra": [],
+          "alias": []
+        },
+        "bim": {
+          "disponible": true,
+          "menu": [
+            [
+              "Cuadro de superficies de cubierta a CSV"
+            ]
+          ],
+          "barra": [],
+          "alias": []
+        },
+        "termico": {
+          "disponible": true,
+          "menu": [
+            [
+              "Cuadro de superficies de cubierta a CSV"
+            ]
+          ],
+          "barra": [],
+          "alias": []
+        }
+      }
+    },
+    {
+      "orden": "CUBEDIT",
+      "variante_textual": false,
+      "perfil_minimo": "planos",
+      "perfiles": {
+        "planos": {
+          "disponible": true,
+          "menu": [
+            [
+              "Editar y regenerar cubierta"
+            ]
+          ],
+          "barra": [],
+          "alias": []
+        },
+        "bim": {
+          "disponible": true,
+          "menu": [
+            [
+              "Editar y regenerar cubierta"
+            ]
+          ],
+          "barra": [],
+          "alias": []
+        },
+        "termico": {
+          "disponible": true,
+          "menu": [
+            [
+              "Editar y regenerar cubierta"
+            ]
+          ],
+          "barra": [],
+          "alias": []
+        }
+      }
+    },
+    {
+      "orden": "CUBIERTAARQ",
+      "variante_textual": false,
+      "perfil_minimo": "planos",
+      "perfiles": {
+        "planos": {
+          "disponible": true,
+          "menu": [
+            [
+              "Cubierta"
+            ]
+          ],
+          "barra": [],
+          "alias": [
+            "CU"
+          ]
+        },
+        "bim": {
+          "disponible": true,
+          "menu": [
+            [
+              "Cubierta"
+            ]
+          ],
+          "barra": [],
+          "alias": [
+            "CU"
+          ]
+        },
+        "termico": {
+          "disponible": true,
+          "menu": [
+            [
+              "Cubierta"
+            ]
+          ],
+          "barra": [],
+          "alias": [
+            "CU"
+          ]
+        }
+      }
+    },
+    {
+      "orden": "CURVAMURO",
+      "variante_textual": false,
+      "perfil_minimo": "planos",
+      "perfiles": {
+        "planos": {
+          "disponible": true,
+          "menu": [
+            [
+              "Construcción",
+              "Curvar o enderezar un muro"
+            ]
+          ],
+          "barra": [],
+          "alias": [
+            "CM"
+          ]
+        },
+        "bim": {
+          "disponible": true,
+          "menu": [
+            [
+              "Construcción",
+              "Curvar o enderezar un muro"
+            ]
+          ],
+          "barra": [],
+          "alias": [
+            "CM"
+          ]
+        },
+        "termico": {
+          "disponible": true,
+          "menu": [
+            [
+              "Construcción",
+              "Curvar o enderezar un muro"
+            ]
+          ],
+          "barra": [],
+          "alias": [
+            "CM"
+          ]
+        }
+      }
+    },
+    {
+      "orden": "CURVAS3D",
+      "variante_textual": false,
+      "perfil_minimo": "planos",
+      "perfiles": {
+        "planos": {
+          "disponible": true,
+          "menu": [
+            [
+              "Legado (sin datos BIM)",
+              "Curvas de nivel a 3D"
+            ]
+          ],
+          "barra": [],
+          "alias": []
+        },
+        "bim": {
+          "disponible": true,
+          "menu": [
+            [
+              "Legado (sin datos BIM)",
+              "Curvas de nivel a 3D"
+            ]
+          ],
+          "barra": [],
+          "alias": []
+        },
+        "termico": {
+          "disponible": true,
+          "menu": [
+            [
+              "Legado (sin datos BIM)",
+              "Curvas de nivel a 3D"
+            ]
+          ],
+          "barra": [],
+          "alias": []
+        }
+      }
+    },
+    {
+      "orden": "DEFENSA",
+      "variante_textual": false,
+      "perfil_minimo": "planos",
+      "perfiles": {
+        "planos": {
+          "disponible": true,
+          "menu": [
+            [
+              "Construcción",
+              "Defensa (barandilla, balaustrada o antepecho)"
+            ]
+          ],
+          "barra": [],
+          "alias": []
+        },
+        "bim": {
+          "disponible": true,
+          "menu": [
+            [
+              "Construcción",
+              "Defensa (barandilla, balaustrada o antepecho)"
+            ]
+          ],
+          "barra": [],
+          "alias": []
+        },
+        "termico": {
+          "disponible": true,
+          "menu": [
+            [
+              "Construcción",
+              "Defensa (barandilla, balaustrada o antepecho)"
+            ]
+          ],
+          "barra": [],
+          "alias": []
+        }
+      }
+    },
+    {
+      "orden": "DIAGNOSTICOARQ",
+      "variante_textual": false,
+      "perfil_minimo": "planos",
+      "perfiles": {
+        "planos": {
+          "disponible": true,
+          "menu": [
+            [
+              "Construcción",
+              "Diagnosticar encuentros"
+            ]
+          ],
+          "barra": [],
+          "alias": []
+        },
+        "bim": {
+          "disponible": true,
+          "menu": [
+            [
+              "Construcción",
+              "Diagnosticar encuentros"
+            ]
+          ],
+          "barra": [],
+          "alias": []
+        },
+        "termico": {
+          "disponible": true,
+          "menu": [
+            [
+              "Construcción",
+              "Diagnosticar encuentros"
+            ]
+          ],
+          "barra": [],
+          "alias": []
+        }
+      }
+    },
+    {
+      "orden": "DIVIDEMURO",
+      "variante_textual": false,
+      "perfil_minimo": "planos",
+      "perfiles": {
+        "planos": {
+          "disponible": true,
+          "menu": [
+            [
+              "Construcción",
+              "Dividir un tramo en partes iguales con muros"
+            ]
+          ],
+          "barra": [],
+          "alias": [
+            "DM"
+          ]
+        },
+        "bim": {
+          "disponible": true,
+          "menu": [
+            [
+              "Construcción",
+              "Dividir un tramo en partes iguales con muros"
+            ]
+          ],
+          "barra": [],
+          "alias": [
+            "DM"
+          ]
+        },
+        "termico": {
+          "disponible": true,
+          "menu": [
+            [
+              "Construcción",
+              "Dividir un tramo en partes iguales con muros"
+            ]
+          ],
+          "barra": [],
+          "alias": [
+            "DM"
+          ]
+        }
+      }
+    },
+    {
+      "orden": "EDITARARQ",
+      "variante_textual": false,
+      "perfil_minimo": "planos",
+      "perfiles": {
+        "planos": {
+          "disponible": true,
+          "menu": [
+            [
+              "Construcción",
+              "Editar entidad arquitectónica"
+            ]
+          ],
+          "barra": [],
+          "alias": [
+            "EA"
+          ]
+        },
+        "bim": {
+          "disponible": true,
+          "menu": [
+            [
+              "Construcción",
+              "Editar entidad arquitectónica"
+            ]
+          ],
+          "barra": [],
+          "alias": [
+            "EA"
+          ]
+        },
+        "termico": {
+          "disponible": true,
+          "menu": [
+            [
+              "Construcción",
+              "Editar entidad arquitectónica"
+            ]
+          ],
+          "barra": [],
+          "alias": [
+            "EA"
+          ]
+        }
+      }
+    },
+    {
+      "orden": "EDITARCOTA",
+      "variante_textual": false,
+      "perfil_minimo": "planos",
+      "perfiles": {
+        "planos": {
+          "disponible": true,
+          "menu": [
+            [
+              "Documentación",
+              "Editar una cota de la rejilla (elegir lado)"
+            ]
+          ],
+          "barra": [],
+          "alias": []
+        },
+        "bim": {
+          "disponible": true,
+          "menu": [
+            [
+              "Documentación",
+              "Editar una cota de la rejilla (elegir lado)"
+            ]
+          ],
+          "barra": [],
+          "alias": []
+        },
+        "termico": {
+          "disponible": true,
+          "menu": [
+            [
+              "Documentación",
+              "Editar una cota de la rejilla (elegir lado)"
+            ]
+          ],
+          "barra": [],
+          "alias": []
+        }
+      }
+    },
+    {
+      "orden": "EDITAREJE",
+      "variante_textual": false,
+      "perfil_minimo": "planos",
+      "perfiles": {
+        "planos": {
+          "disponible": true,
+          "menu": [
+            [
+              "Documentación",
+              "Editar o renumerar eje"
+            ]
+          ],
+          "barra": [],
+          "alias": []
+        },
+        "bim": {
+          "disponible": true,
+          "menu": [
+            [
+              "Documentación",
+              "Editar o renumerar eje"
+            ]
+          ],
+          "barra": [],
+          "alias": []
+        },
+        "termico": {
+          "disponible": true,
+          "menu": [
+            [
+              "Documentación",
+              "Editar o renumerar eje"
+            ]
+          ],
+          "barra": [],
+          "alias": []
+        }
+      }
+    },
+    {
+      "orden": "EJES",
+      "variante_textual": false,
+      "perfil_minimo": "planos",
+      "perfiles": {
+        "planos": {
+          "disponible": true,
+          "menu": [
+            [
+              "Documentación",
+              "Rejilla estructural"
+            ]
+          ],
+          "barra": [],
+          "alias": []
+        },
+        "bim": {
+          "disponible": true,
+          "menu": [
+            [
+              "Documentación",
+              "Rejilla estructural"
+            ]
+          ],
+          "barra": [],
+          "alias": []
+        },
+        "termico": {
+          "disponible": true,
+          "menu": [
+            [
+              "Documentación",
+              "Rejilla estructural"
+            ]
+          ],
+          "barra": [],
+          "alias": []
+        }
+      }
+    },
+    {
+      "orden": "ELEMENTOS",
+      "variante_textual": false,
+      "perfil_minimo": "planos",
+      "perfiles": {
+        "planos": {
+          "disponible": true,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        },
+        "bim": {
+          "disponible": true,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        },
+        "termico": {
+          "disponible": true,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        }
+      }
+    },
+    {
+      "orden": "ESCALERA",
+      "variante_textual": false,
+      "perfil_minimo": "planos",
+      "perfiles": {
+        "planos": {
+          "disponible": true,
+          "menu": [
+            [
+              "Legado (sin datos BIM)",
+              "Escalera"
+            ]
+          ],
+          "barra": [],
+          "alias": []
+        },
+        "bim": {
+          "disponible": true,
+          "menu": [
+            [
+              "Legado (sin datos BIM)",
+              "Escalera"
+            ]
+          ],
+          "barra": [],
+          "alias": []
+        },
+        "termico": {
+          "disponible": true,
+          "menu": [
+            [
+              "Legado (sin datos BIM)",
+              "Escalera"
+            ]
+          ],
+          "barra": [],
+          "alias": []
+        }
+      }
+    },
+    {
+      "orden": "ESTIRAMURO",
+      "variante_textual": false,
+      "perfil_minimo": "planos",
+      "perfiles": {
+        "planos": {
+          "disponible": true,
+          "menu": [
+            [
+              "Construcción",
+              "Alargar o acortar muro hasta una línea"
+            ]
+          ],
+          "barra": [
+            "Alargar o acortar muro"
+          ],
+          "alias": [
+            "EM"
+          ]
+        },
+        "bim": {
+          "disponible": true,
+          "menu": [
+            [
+              "Construcción",
+              "Alargar o acortar muro hasta una línea"
+            ]
+          ],
+          "barra": [
+            "Alargar o acortar muro"
+          ],
+          "alias": [
+            "EM"
+          ]
+        },
+        "termico": {
+          "disponible": true,
+          "menu": [
+            [
+              "Construcción",
+              "Alargar o acortar muro hasta una línea"
+            ]
+          ],
+          "barra": [
+            "Alargar o acortar muro"
+          ],
+          "alias": [
+            "EM"
+          ]
+        }
+      }
+    },
+    {
+      "orden": "ESTRUCTURACUBIERTA",
+      "variante_textual": false,
+      "perfil_minimo": "bim",
+      "perfiles": {
+        "planos": {
+          "disponible": false,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        },
+        "bim": {
+          "disponible": true,
+          "menu": [
+            [
+              "Subestructura de cubierta"
+            ]
+          ],
+          "barra": [],
+          "alias": []
+        },
+        "termico": {
+          "disponible": true,
+          "menu": [
+            [
+              "Subestructura de cubierta"
+            ]
+          ],
+          "barra": [],
+          "alias": []
+        }
+      }
+    },
+    {
+      "orden": "ESTRUCTURAVERIFICAR",
+      "variante_textual": false,
+      "perfil_minimo": "bim",
+      "perfiles": {
+        "planos": {
+          "disponible": false,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        },
+        "bim": {
+          "disponible": true,
+          "menu": [
+            [
+              "Verificar subestructura"
+            ]
+          ],
+          "barra": [],
+          "alias": []
+        },
+        "termico": {
+          "disponible": true,
+          "menu": [
+            [
+              "Verificar subestructura"
+            ]
+          ],
+          "barra": [],
+          "alias": []
+        }
+      }
+    },
+    {
+      "orden": "EXPORTARBIM",
+      "variante_textual": false,
+      "perfil_minimo": "bim",
+      "perfiles": {
+        "planos": {
+          "disponible": false,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        },
+        "bim": {
+          "disponible": true,
+          "menu": [
+            [
+              "Intercambio BIM",
+              "Exportar modelo BIM para IngeTrazo (.arqbim)"
+            ]
+          ],
+          "barra": [
+            "Exportar BIM"
+          ],
+          "alias": [
+            "EB"
+          ]
+        },
+        "termico": {
+          "disponible": true,
+          "menu": [
+            [
+              "Intercambio BIM",
+              "Exportar modelo BIM para IngeTrazo (.arqbim)"
+            ]
+          ],
+          "barra": [
+            "Exportar BIM"
+          ],
+          "alias": [
+            "EB"
+          ]
+        }
+      }
+    },
+    {
+      "orden": "FORJADO",
+      "variante_textual": false,
+      "perfil_minimo": "planos",
+      "perfiles": {
+        "planos": {
+          "disponible": true,
+          "menu": [
+            [
+              "Forjado horizontal con huecos..."
+            ]
+          ],
+          "barra": [],
+          "alias": [
+            "FO"
+          ]
+        },
+        "bim": {
+          "disponible": true,
+          "menu": [
+            [
+              "Forjado horizontal con huecos..."
+            ]
+          ],
+          "barra": [],
+          "alias": [
+            "FO"
+          ]
+        },
+        "termico": {
+          "disponible": true,
+          "menu": [
+            [
+              "Forjado horizontal con huecos..."
+            ]
+          ],
+          "barra": [],
+          "alias": [
+            "FO"
+          ]
+        }
+      }
+    },
+    {
+      "orden": "HIPERVINCULO",
+      "variante_textual": false,
+      "perfil_minimo": "planos",
+      "perfiles": {
+        "planos": {
+          "disponible": true,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        },
+        "bim": {
+          "disponible": true,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        },
+        "termico": {
+          "disponible": true,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        }
+      }
+    },
+    {
+      "orden": "HUECOARQ",
+      "variante_textual": false,
+      "perfil_minimo": "planos",
+      "perfiles": {
+        "planos": {
+          "disponible": true,
+          "menu": [
+            [
+              "Construcción",
+              "Hueco (vano)"
+            ]
+          ],
+          "barra": [
+            "Hueco"
+          ],
+          "alias": [
+            "HU"
+          ]
+        },
+        "bim": {
+          "disponible": true,
+          "menu": [
+            [
+              "Construcción",
+              "Hueco (vano)"
+            ]
+          ],
+          "barra": [
+            "Hueco"
+          ],
+          "alias": [
+            "HU"
+          ]
+        },
+        "termico": {
+          "disponible": true,
+          "menu": [
+            [
+              "Construcción",
+              "Hueco (vano)"
+            ]
+          ],
+          "barra": [
+            "Hueco"
+          ],
+          "alias": [
+            "HU"
+          ]
+        }
+      }
+    },
+    {
+      "orden": "HUECOFORJADO",
+      "variante_textual": false,
+      "perfil_minimo": "planos",
+      "perfiles": {
+        "planos": {
+          "disponible": true,
+          "menu": [
+            [
+              "Añadir hueco a forjado"
+            ]
+          ],
+          "barra": [],
+          "alias": []
+        },
+        "bim": {
+          "disponible": true,
+          "menu": [
+            [
+              "Añadir hueco a forjado"
+            ]
+          ],
+          "barra": [],
+          "alias": []
+        },
+        "termico": {
+          "disponible": true,
+          "menu": [
+            [
+              "Añadir hueco a forjado"
+            ]
+          ],
+          "barra": [],
+          "alias": []
+        }
+      }
+    },
+    {
+      "orden": "LEYENDAARQ",
+      "variante_textual": false,
+      "perfil_minimo": "planos",
+      "perfiles": {
+        "planos": {
+          "disponible": true,
+          "menu": [
+            [
+              "Documentación",
+              "Leyenda de capas y materiales"
+            ]
+          ],
+          "barra": [
+            "Leyenda"
+          ],
+          "alias": [
+            "LY"
+          ]
+        },
+        "bim": {
+          "disponible": true,
+          "menu": [
+            [
+              "Documentación",
+              "Leyenda de capas y materiales"
+            ]
+          ],
+          "barra": [
+            "Leyenda"
+          ],
+          "alias": [
+            "LY"
+          ]
+        },
+        "termico": {
+          "disponible": true,
+          "menu": [
+            [
+              "Documentación",
+              "Leyenda de capas y materiales"
+            ]
+          ],
+          "barra": [
+            "Leyenda"
+          ],
+          "alias": [
+            "LY"
+          ]
+        }
+      }
+    },
+    {
+      "orden": "LINEASAMURO",
+      "variante_textual": false,
+      "perfil_minimo": "planos",
+      "perfiles": {
+        "planos": {
+          "disponible": true,
+          "menu": [
+            [
+              "Convertir líneas de un plano en muros y huecos"
+            ]
+          ],
+          "barra": [
+            "Convertir líneas en muros"
+          ],
+          "alias": [
+            "LM"
+          ]
+        },
+        "bim": {
+          "disponible": true,
+          "menu": [
+            [
+              "Convertir líneas de un plano en muros y huecos"
+            ]
+          ],
+          "barra": [
+            "Convertir líneas en muros"
+          ],
+          "alias": [
+            "LM"
+          ]
+        },
+        "termico": {
+          "disponible": true,
+          "menu": [
+            [
+              "Convertir líneas de un plano en muros y huecos"
+            ]
+          ],
+          "barra": [
+            "Convertir líneas en muros"
+          ],
+          "alias": [
+            "LM"
+          ]
+        }
+      }
+    },
+    {
+      "orden": "LISTATEXTOS",
+      "variante_textual": false,
+      "perfil_minimo": "planos",
+      "perfiles": {
+        "planos": {
+          "disponible": true,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        },
+        "bim": {
+          "disponible": true,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        },
+        "termico": {
+          "disponible": true,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        }
+      }
+    },
+    {
+      "orden": "MEMORIACARP",
+      "variante_textual": false,
+      "perfil_minimo": "planos",
+      "perfiles": {
+        "planos": {
+          "disponible": true,
+          "menu": [
+            [
+              "Documentación",
+              "Plano de carpintería (fichas, cotas y tabla)"
+            ]
+          ],
+          "barra": [],
+          "alias": []
+        },
+        "bim": {
+          "disponible": true,
+          "menu": [
+            [
+              "Documentación",
+              "Plano de carpintería (fichas, cotas y tabla)"
+            ]
+          ],
+          "barra": [],
+          "alias": []
+        },
+        "termico": {
+          "disponible": true,
+          "menu": [
+            [
+              "Documentación",
+              "Plano de carpintería (fichas, cotas y tabla)"
+            ]
+          ],
+          "barra": [],
+          "alias": []
+        }
+      }
+    },
+    {
+      "orden": "MOVERCARP",
+      "variante_textual": false,
+      "perfil_minimo": "planos",
+      "perfiles": {
+        "planos": {
+          "disponible": true,
+          "menu": [
+            [
+              "Construcción",
+              "Mover carpintería con cotas temporales"
+            ]
+          ],
+          "barra": [],
+          "alias": []
+        },
+        "bim": {
+          "disponible": true,
+          "menu": [
+            [
+              "Construcción",
+              "Mover carpintería con cotas temporales"
+            ]
+          ],
+          "barra": [],
+          "alias": []
+        },
+        "termico": {
+          "disponible": true,
+          "menu": [
+            [
+              "Construcción",
+              "Mover carpintería con cotas temporales"
+            ]
+          ],
+          "barra": [],
+          "alias": []
+        }
+      }
+    },
+    {
+      "orden": "MURO",
+      "variante_textual": false,
+      "perfil_minimo": "planos",
+      "perfiles": {
+        "planos": {
+          "disponible": true,
+          "menu": [
+            [
+              "Construcción",
+              "Muro 2D arquitectónico"
+            ]
+          ],
+          "barra": [
+            "Muro"
+          ],
+          "alias": [
+            "MU"
+          ]
+        },
+        "bim": {
+          "disponible": true,
+          "menu": [
+            [
+              "Construcción",
+              "Muro 2D arquitectónico"
+            ]
+          ],
+          "barra": [
+            "Muro"
+          ],
+          "alias": [
+            "MU"
+          ]
+        },
+        "termico": {
+          "disponible": true,
+          "menu": [
+            [
+              "Construcción",
+              "Muro 2D arquitectónico"
+            ]
+          ],
+          "barra": [
+            "Muro"
+          ],
+          "alias": [
+            "MU"
+          ]
+        }
+      }
+    },
+    {
+      "orden": "MUROCURVO",
+      "variante_textual": false,
+      "perfil_minimo": "planos",
+      "perfiles": {
+        "planos": {
+          "disponible": true,
+          "menu": [
+            [
+              "Construcción",
+              "Muro curvo (inicio, fin y punto de paso)"
+            ]
+          ],
+          "barra": [
+            "Muro curvo"
+          ],
+          "alias": [
+            "MC"
+          ]
+        },
+        "bim": {
+          "disponible": true,
+          "menu": [
+            [
+              "Construcción",
+              "Muro curvo (inicio, fin y punto de paso)"
+            ]
+          ],
+          "barra": [
+            "Muro curvo"
+          ],
+          "alias": [
+            "MC"
+          ]
+        },
+        "termico": {
+          "disponible": true,
+          "menu": [
+            [
+              "Construcción",
+              "Muro curvo (inicio, fin y punto de paso)"
+            ]
+          ],
+          "barra": [
+            "Muro curvo"
+          ],
+          "alias": [
+            "MC"
+          ]
+        }
+      }
+    },
+    {
+      "orden": "MUROPARALELO",
+      "variante_textual": false,
+      "perfil_minimo": "planos",
+      "perfiles": {
+        "planos": {
+          "disponible": true,
+          "menu": [
+            [
+              "Construcción",
+              "Muro paralelo a una cara"
+            ]
+          ],
+          "barra": [
+            "Muro paralelo"
+          ],
+          "alias": [
+            "MP"
+          ]
+        },
+        "bim": {
+          "disponible": true,
+          "menu": [
+            [
+              "Construcción",
+              "Muro paralelo a una cara"
+            ]
+          ],
+          "barra": [
+            "Muro paralelo"
+          ],
+          "alias": [
+            "MP"
+          ]
+        },
+        "termico": {
+          "disponible": true,
+          "menu": [
+            [
+              "Construcción",
+              "Muro paralelo a una cara"
+            ]
+          ],
+          "barra": [
+            "Muro paralelo"
+          ],
+          "alias": [
+            "MP"
+          ]
+        }
+      }
+    },
+    {
+      "orden": "NIVELASIGNAR",
+      "variante_textual": false,
+      "perfil_minimo": "planos",
+      "perfiles": {
+        "planos": {
+          "disponible": true,
+          "menu": [
+            [
+              "Asignar selección a nivel..."
+            ]
+          ],
+          "barra": [],
+          "alias": []
+        },
+        "bim": {
+          "disponible": true,
+          "menu": [
+            [
+              "Asignar selección a nivel..."
+            ]
+          ],
+          "barra": [],
+          "alias": []
+        },
+        "termico": {
+          "disponible": true,
+          "menu": [
+            [
+              "Asignar selección a nivel..."
+            ]
+          ],
+          "barra": [],
+          "alias": []
+        }
+      }
+    },
+    {
+      "orden": "NIVELES",
+      "variante_textual": false,
+      "perfil_minimo": "planos",
+      "perfiles": {
+        "planos": {
+          "disponible": true,
+          "menu": [
+            [
+              "Niveles y planta activa..."
+            ]
+          ],
+          "barra": [],
+          "alias": [
+            "NI"
+          ]
+        },
+        "bim": {
+          "disponible": true,
+          "menu": [
+            [
+              "Niveles y planta activa..."
+            ]
+          ],
+          "barra": [],
+          "alias": [
+            "NI"
+          ]
+        },
+        "termico": {
+          "disponible": true,
+          "menu": [
+            [
+              "Niveles y planta activa..."
+            ]
+          ],
+          "barra": [],
+          "alias": [
+            "NI"
+          ]
+        }
+      }
+    },
+    {
+      "orden": "PARAMETROSARQ",
+      "variante_textual": false,
+      "perfil_minimo": "planos",
+      "perfiles": {
+        "planos": {
+          "disponible": true,
+          "menu": [
+            [
+              "Opciones generales y parámetros iniciales..."
+            ]
+          ],
+          "barra": [],
+          "alias": []
+        },
+        "bim": {
+          "disponible": true,
+          "menu": [
+            [
+              "Opciones generales y parámetros iniciales..."
+            ]
+          ],
+          "barra": [],
+          "alias": []
+        },
+        "termico": {
+          "disponible": true,
+          "menu": [
+            [
+              "Opciones generales y parámetros iniciales..."
+            ]
+          ],
+          "barra": [],
+          "alias": []
+        }
+      }
+    },
+    {
+      "orden": "PARTEMURO",
+      "variante_textual": false,
+      "perfil_minimo": "planos",
+      "perfiles": {
+        "planos": {
+          "disponible": true,
+          "menu": [
+            [
+              "Construcción",
+              "Abrir un vano en un muro (partirlo)"
+            ]
+          ],
+          "barra": [],
+          "alias": [
+            "PM"
+          ]
+        },
+        "bim": {
+          "disponible": true,
+          "menu": [
+            [
+              "Construcción",
+              "Abrir un vano en un muro (partirlo)"
+            ]
+          ],
+          "barra": [],
+          "alias": [
+            "PM"
+          ]
+        },
+        "termico": {
+          "disponible": true,
+          "menu": [
+            [
+              "Construcción",
+              "Abrir un vano en un muro (partirlo)"
+            ]
+          ],
+          "barra": [],
+          "alias": [
+            "PM"
+          ]
+        }
+      }
+    },
+    {
+      "orden": "PARTICIONVIRTUAL",
+      "variante_textual": false,
+      "perfil_minimo": "planos",
+      "perfiles": {
+        "planos": {
+          "disponible": true,
+          "menu": [
+            [
+              "Construcción",
+              "Partición virtual (límite de recinto sin muro)"
+            ]
+          ],
+          "barra": [],
+          "alias": [
+            "PV"
+          ]
+        },
+        "bim": {
+          "disponible": true,
+          "menu": [
+            [
+              "Construcción",
+              "Partición virtual (límite de recinto sin muro)"
+            ]
+          ],
+          "barra": [],
+          "alias": [
+            "PV"
+          ]
+        },
+        "termico": {
+          "disponible": true,
+          "menu": [
+            [
+              "Construcción",
+              "Partición virtual (límite de recinto sin muro)"
+            ]
+          ],
+          "barra": [],
+          "alias": [
+            "PV"
+          ]
+        }
+      }
+    },
+    {
+      "orden": "PILAR",
+      "variante_textual": false,
+      "perfil_minimo": "planos",
+      "perfiles": {
+        "planos": {
+          "disponible": true,
+          "menu": [
+            [
+              "Construcción",
+              "Pilar BIM"
+            ]
+          ],
+          "barra": [
+            "Pilar"
+          ],
+          "alias": [
+            "PI"
+          ]
+        },
+        "bim": {
+          "disponible": true,
+          "menu": [
+            [
+              "Construcción",
+              "Pilar BIM"
+            ]
+          ],
+          "barra": [
+            "Pilar"
+          ],
+          "alias": [
+            "PI"
+          ]
+        },
+        "termico": {
+          "disponible": true,
+          "menu": [
+            [
+              "Construcción",
+              "Pilar BIM"
+            ]
+          ],
+          "barra": [
+            "Pilar"
+          ],
+          "alias": [
+            "PI"
+          ]
+        }
+      }
+    },
+    {
+      "orden": "PILARESENEJES",
+      "variante_textual": false,
+      "perfil_minimo": "planos",
+      "perfiles": {
+        "planos": {
+          "disponible": true,
+          "menu": [
+            [
+              "Documentación",
+              "Pilares en intersecciones"
+            ]
+          ],
+          "barra": [],
+          "alias": []
+        },
+        "bim": {
+          "disponible": true,
+          "menu": [
+            [
+              "Documentación",
+              "Pilares en intersecciones"
+            ]
+          ],
+          "barra": [],
+          "alias": []
+        },
+        "termico": {
+          "disponible": true,
+          "menu": [
+            [
+              "Documentación",
+              "Pilares en intersecciones"
+            ]
+          ],
+          "barra": [],
+          "alias": []
+        }
+      }
+    },
+    {
+      "orden": "PIVOTAMURO",
+      "variante_textual": false,
+      "perfil_minimo": "planos",
+      "perfiles": {
+        "planos": {
+          "disponible": true,
+          "menu": [
+            [
+              "Construcción",
+              "Mover un extremo de muro"
+            ]
+          ],
+          "barra": [],
+          "alias": []
+        },
+        "bim": {
+          "disponible": true,
+          "menu": [
+            [
+              "Construcción",
+              "Mover un extremo de muro"
+            ]
+          ],
+          "barra": [],
+          "alias": []
+        },
+        "termico": {
+          "disponible": true,
+          "menu": [
+            [
+              "Construcción",
+              "Mover un extremo de muro"
+            ]
+          ],
+          "barra": [],
+          "alias": []
+        }
+      }
+    },
+    {
+      "orden": "PLUVIALCUBIERTA",
+      "variante_textual": false,
+      "perfil_minimo": "planos",
+      "perfiles": {
+        "planos": {
+          "disponible": true,
+          "menu": [
+            [
+              "Pluviales de cubierta"
+            ]
+          ],
+          "barra": [],
+          "alias": []
+        },
+        "bim": {
+          "disponible": true,
+          "menu": [
+            [
+              "Pluviales de cubierta"
+            ]
+          ],
+          "barra": [],
+          "alias": []
+        },
+        "termico": {
+          "disponible": true,
+          "menu": [
+            [
+              "Pluviales de cubierta"
+            ]
+          ],
+          "barra": [],
+          "alias": []
+        }
+      }
+    },
+    {
+      "orden": "PROPIEDADESARQ",
+      "variante_textual": false,
+      "perfil_minimo": "planos",
+      "perfiles": {
+        "planos": {
+          "disponible": true,
+          "menu": [
+            [
+              "Construcción",
+              "Propiedades BIM del elemento"
+            ]
+          ],
+          "barra": [
+            "Propiedades BIM"
+          ],
+          "alias": []
+        },
+        "bim": {
+          "disponible": true,
+          "menu": [
+            [
+              "Construcción",
+              "Propiedades BIM del elemento"
+            ]
+          ],
+          "barra": [
+            "Propiedades BIM"
+          ],
+          "alias": []
+        },
+        "termico": {
+          "disponible": true,
+          "menu": [
+            [
+              "Construcción",
+              "Propiedades BIM del elemento"
+            ]
+          ],
+          "barra": [
+            "Propiedades BIM"
+          ],
+          "alias": []
+        }
+      }
+    },
+    {
+      "orden": "PUERTA",
+      "variante_textual": false,
+      "perfil_minimo": "planos",
+      "perfiles": {
+        "planos": {
+          "disponible": true,
+          "menu": [
+            [
+              "Legado (sin datos BIM)",
+              "Puerta (bloque)"
+            ]
+          ],
+          "barra": [],
+          "alias": []
+        },
+        "bim": {
+          "disponible": true,
+          "menu": [
+            [
+              "Legado (sin datos BIM)",
+              "Puerta (bloque)"
+            ]
+          ],
+          "barra": [],
+          "alias": []
+        },
+        "termico": {
+          "disponible": true,
+          "menu": [
+            [
+              "Legado (sin datos BIM)",
+              "Puerta (bloque)"
+            ]
+          ],
+          "barra": [],
+          "alias": []
+        }
+      }
+    },
+    {
+      "orden": "PUERTAARQ",
+      "variante_textual": false,
+      "perfil_minimo": "planos",
+      "perfiles": {
+        "planos": {
+          "disponible": true,
+          "menu": [
+            [
+              "Construcción",
+              "Puerta vinculada"
+            ]
+          ],
+          "barra": [
+            "Puerta"
+          ],
+          "alias": [
+            "PT"
+          ]
+        },
+        "bim": {
+          "disponible": true,
+          "menu": [
+            [
+              "Construcción",
+              "Puerta vinculada"
+            ]
+          ],
+          "barra": [
+            "Puerta"
+          ],
+          "alias": [
+            "PT"
+          ]
+        },
+        "termico": {
+          "disponible": true,
+          "menu": [
+            [
+              "Construcción",
+              "Puerta vinculada"
+            ]
+          ],
+          "barra": [
+            "Puerta"
+          ],
+          "alias": [
+            "PT"
+          ]
+        }
+      }
+    },
+    {
+      "orden": "RECINTO",
+      "variante_textual": false,
+      "perfil_minimo": "planos",
+      "perfiles": {
+        "planos": {
+          "disponible": true,
+          "menu": [
+            [
+              "Construcción",
+              "Recinto (espacio BIM) por clic"
+            ]
+          ],
+          "barra": [
+            "Recinto"
+          ],
+          "alias": [
+            "RC"
+          ]
+        },
+        "bim": {
+          "disponible": true,
+          "menu": [
+            [
+              "Construcción",
+              "Recinto (espacio BIM) por clic"
+            ]
+          ],
+          "barra": [
+            "Recinto"
+          ],
+          "alias": [
+            "RC"
+          ]
+        },
+        "termico": {
+          "disponible": true,
+          "menu": [
+            [
+              "Construcción",
+              "Recinto (espacio BIM) por clic"
+            ]
+          ],
+          "barra": [
+            "Recinto"
+          ],
+          "alias": [
+            "RC"
+          ]
+        }
+      }
+    },
+    {
+      "orden": "REJILLA",
+      "variante_textual": false,
+      "perfil_minimo": "planos",
+      "perfiles": {
+        "planos": {
+          "disponible": true,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        },
+        "bim": {
+          "disponible": true,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        },
+        "termico": {
+          "disponible": true,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        }
+      }
+    },
+    {
+      "orden": "SECCIONARQ",
+      "variante_textual": false,
+      "perfil_minimo": "planos",
+      "perfiles": {
+        "planos": {
+          "disponible": true,
+          "menu": [
+            [
+              "Documentación",
+              "Sección desde el modelo"
+            ]
+          ],
+          "barra": [],
+          "alias": [
+            "SX"
+          ]
+        },
+        "bim": {
+          "disponible": true,
+          "menu": [
+            [
+              "Documentación",
+              "Sección desde el modelo"
+            ]
+          ],
+          "barra": [],
+          "alias": [
+            "SX"
+          ]
+        },
+        "termico": {
+          "disponible": true,
+          "menu": [
+            [
+              "Documentación",
+              "Sección desde el modelo"
+            ]
+          ],
+          "barra": [],
+          "alias": [
+            "SX"
+          ]
+        }
+      }
+    },
+    {
+      "orden": "SELATRIB",
+      "variante_textual": false,
+      "perfil_minimo": "planos",
+      "perfiles": {
+        "planos": {
+          "disponible": true,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        },
+        "bim": {
+          "disponible": true,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        },
+        "termico": {
+          "disponible": true,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        }
+      }
+    },
+    {
+      "orden": "SINCRONIZARARQ",
+      "variante_textual": false,
+      "perfil_minimo": "bim",
+      "perfiles": {
+        "planos": {
+          "disponible": false,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        },
+        "bim": {
+          "disponible": true,
+          "menu": [
+            [
+              "Intercambio BIM",
+              "Sincronizar cambios de IngeTrazo"
+            ]
+          ],
+          "barra": [],
+          "alias": []
+        },
+        "termico": {
+          "disponible": true,
+          "menu": [
+            [
+              "Intercambio BIM",
+              "Sincronizar cambios de IngeTrazo"
+            ]
+          ],
+          "barra": [],
+          "alias": []
+        }
+      }
+    },
+    {
+      "orden": "SUPERFICIE",
+      "variante_textual": false,
+      "perfil_minimo": "planos",
+      "perfiles": {
+        "planos": {
+          "disponible": true,
+          "menu": [
+            [
+              "Legado (sin datos BIM)",
+              "Superficie / Área"
+            ]
+          ],
+          "barra": [],
+          "alias": []
+        },
+        "bim": {
+          "disponible": true,
+          "menu": [
+            [
+              "Legado (sin datos BIM)",
+              "Superficie / Área"
+            ]
+          ],
+          "barra": [],
+          "alias": []
+        },
+        "termico": {
+          "disponible": true,
+          "menu": [
+            [
+              "Legado (sin datos BIM)",
+              "Superficie / Área"
+            ]
+          ],
+          "barra": [],
+          "alias": []
+        }
+      }
+    },
+    {
+      "orden": "SUPERFICIES",
+      "variante_textual": false,
+      "perfil_minimo": "planos",
+      "perfiles": {
+        "planos": {
+          "disponible": true,
+          "menu": [
+            [
+              "Documentación",
+              "Cuadro de superficies útiles"
+            ]
+          ],
+          "barra": [
+            "Cuadro de superficies"
+          ],
+          "alias": [
+            "SU"
+          ]
+        },
+        "bim": {
+          "disponible": true,
+          "menu": [
+            [
+              "Documentación",
+              "Cuadro de superficies útiles"
+            ]
+          ],
+          "barra": [
+            "Cuadro de superficies"
+          ],
+          "alias": [
+            "SU"
+          ]
+        },
+        "termico": {
+          "disponible": true,
+          "menu": [
+            [
+              "Documentación",
+              "Cuadro de superficies útiles"
+            ]
+          ],
+          "barra": [
+            "Cuadro de superficies"
+          ],
+          "alias": [
+            "SU"
+          ]
+        }
+      }
+    },
+    {
+      "orden": "TIPOSMURO",
+      "variante_textual": false,
+      "perfil_minimo": "planos",
+      "perfiles": {
+        "planos": {
+          "disponible": true,
+          "menu": [
+            [
+              "Tipos de muro (espesor total y capas)..."
+            ]
+          ],
+          "barra": [],
+          "alias": [
+            "TM"
+          ]
+        },
+        "bim": {
+          "disponible": true,
+          "menu": [
+            [
+              "Tipos de muro (espesor total y capas)..."
+            ]
+          ],
+          "barra": [],
+          "alias": [
+            "TM"
+          ]
+        },
+        "termico": {
+          "disponible": true,
+          "menu": [
+            [
+              "Tipos de muro (espesor total y capas)..."
+            ]
+          ],
+          "barra": [],
+          "alias": [
+            "TM"
+          ]
+        }
+      }
+    },
+    {
+      "orden": "TRAMA",
+      "variante_textual": false,
+      "perfil_minimo": "planos",
+      "perfiles": {
+        "planos": {
+          "disponible": true,
+          "menu": [
+            [
+              "Legado (sin datos BIM)",
+              "Trama / Hatch"
+            ]
+          ],
+          "barra": [],
+          "alias": []
+        },
+        "bim": {
+          "disponible": true,
+          "menu": [
+            [
+              "Legado (sin datos BIM)",
+              "Trama / Hatch"
+            ]
+          ],
+          "barra": [],
+          "alias": []
+        },
+        "termico": {
+          "disponible": true,
+          "menu": [
+            [
+              "Legado (sin datos BIM)",
+              "Trama / Hatch"
+            ]
+          ],
+          "barra": [],
+          "alias": []
+        }
+      }
+    },
+    {
+      "orden": "UNIONESARQ",
+      "variante_textual": false,
+      "perfil_minimo": "planos",
+      "perfiles": {
+        "planos": {
+          "disponible": true,
+          "menu": [
+            [
+              "Construcción",
+              "Regenerar uniones de muros y pilares"
+            ]
+          ],
+          "barra": [
+            "Regenerar uniones"
+          ],
+          "alias": [
+            "UA"
+          ]
+        },
+        "bim": {
+          "disponible": true,
+          "menu": [
+            [
+              "Construcción",
+              "Regenerar uniones de muros y pilares"
+            ]
+          ],
+          "barra": [
+            "Regenerar uniones"
+          ],
+          "alias": [
+            "UA"
+          ]
+        },
+        "termico": {
+          "disponible": true,
+          "menu": [
+            [
+              "Construcción",
+              "Regenerar uniones de muros y pilares"
+            ]
+          ],
+          "barra": [
+            "Regenerar uniones"
+          ],
+          "alias": [
+            "UA"
+          ]
+        }
+      }
+    },
+    {
+      "orden": "UNIRMURO",
+      "variante_textual": false,
+      "perfil_minimo": "planos",
+      "perfiles": {
+        "planos": {
+          "disponible": true,
+          "menu": [
+            [
+              "Construcción",
+              "Unir dos muros alineados"
+            ]
+          ],
+          "barra": [],
+          "alias": []
+        },
+        "bim": {
+          "disponible": true,
+          "menu": [
+            [
+              "Construcción",
+              "Unir dos muros alineados"
+            ]
+          ],
+          "barra": [],
+          "alias": []
+        },
+        "termico": {
+          "disponible": true,
+          "menu": [
+            [
+              "Construcción",
+              "Unir dos muros alineados"
+            ]
+          ],
+          "barra": [],
+          "alias": []
+        }
+      }
+    },
+    {
+      "orden": "URL",
+      "variante_textual": false,
+      "perfil_minimo": "planos",
+      "perfiles": {
+        "planos": {
+          "disponible": true,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        },
+        "bim": {
+          "disponible": true,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        },
+        "termico": {
+          "disponible": true,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        }
+      }
+    },
+    {
+      "orden": "USOSARQ",
+      "variante_textual": false,
+      "perfil_minimo": "termico",
+      "perfiles": {
+        "planos": {
+          "disponible": false,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        },
+        "bim": {
+          "disponible": false,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        },
+        "termico": {
+          "disponible": true,
+          "menu": [
+            [
+              "Usos del edificio (certificado energético, DB-HE, DB-SI)..."
+            ]
+          ],
+          "barra": [],
+          "alias": []
+        }
+      }
+    },
+    {
+      "orden": "VENTANA",
+      "variante_textual": false,
+      "perfil_minimo": "planos",
+      "perfiles": {
+        "planos": {
+          "disponible": true,
+          "menu": [
+            [
+              "Legado (sin datos BIM)",
+              "Ventana (bloque)"
+            ]
+          ],
+          "barra": [],
+          "alias": []
+        },
+        "bim": {
+          "disponible": true,
+          "menu": [
+            [
+              "Legado (sin datos BIM)",
+              "Ventana (bloque)"
+            ]
+          ],
+          "barra": [],
+          "alias": []
+        },
+        "termico": {
+          "disponible": true,
+          "menu": [
+            [
+              "Legado (sin datos BIM)",
+              "Ventana (bloque)"
+            ]
+          ],
+          "barra": [],
+          "alias": []
+        }
+      }
+    },
+    {
+      "orden": "VENTANAARQ",
+      "variante_textual": false,
+      "perfil_minimo": "planos",
+      "perfiles": {
+        "planos": {
+          "disponible": true,
+          "menu": [
+            [
+              "Construcción",
+              "Ventana vinculada"
+            ]
+          ],
+          "barra": [
+            "Ventana"
+          ],
+          "alias": []
+        },
+        "bim": {
+          "disponible": true,
+          "menu": [
+            [
+              "Construcción",
+              "Ventana vinculada"
+            ]
+          ],
+          "barra": [
+            "Ventana"
+          ],
+          "alias": []
+        },
+        "termico": {
+          "disponible": true,
+          "menu": [
+            [
+              "Construcción",
+              "Ventana vinculada"
+            ]
+          ],
+          "barra": [
+            "Ventana"
+          ],
+          "alias": []
+        }
+      }
+    },
+    {
+      "orden": "VERTICES",
+      "variante_textual": false,
+      "perfil_minimo": "planos",
+      "perfiles": {
+        "planos": {
+          "disponible": true,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        },
+        "bim": {
+          "disponible": true,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        },
+        "termico": {
+          "disponible": true,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        }
+      }
+    },
+    {
+      "orden": "VERTPOLY",
+      "variante_textual": false,
+      "perfil_minimo": "planos",
+      "perfiles": {
+        "planos": {
+          "disponible": true,
+          "menu": [
+            [
+              "Legado (sin datos BIM)",
+              "Vértices y coordenadas"
+            ]
+          ],
+          "barra": [],
+          "alias": []
+        },
+        "bim": {
+          "disponible": true,
+          "menu": [
+            [
+              "Legado (sin datos BIM)",
+              "Vértices y coordenadas"
+            ]
+          ],
+          "barra": [],
+          "alias": []
+        },
+        "termico": {
+          "disponible": true,
+          "menu": [
+            [
+              "Legado (sin datos BIM)",
+              "Vértices y coordenadas"
+            ]
+          ],
+          "barra": [],
+          "alias": []
+        }
+      }
+    }
+  ],
+  "catalogo": {
+    "total": 138,
+    "fisicas": 127,
+    "ayudas_2d": 11
+  },
+  "valores_iniciales": {
+    "door": {
+      "width": 0.9,
+      "height": 2.1,
+      "sill": 0.0
+    },
+    "window": {
+      "width": 1.2,
+      "height": 1.2,
+      "sill": 1.0
+    }
+  }
+}

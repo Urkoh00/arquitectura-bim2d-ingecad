@@ -105,7 +105,9 @@ Es la forma más rápida de seguir dibujando «como ese». También lo hacen la 
 
 ## Órdenes sin cuadros de diálogo (-ORDEN)
 
-Las órdenes que abren una ficha tienen también una variante con un guion delante del nombre, que es **la misma orden sin cuadros de diálogo**: pregunta todo por la línea de órdenes. Sirve para trabajar solo con el teclado, para repetir una secuencia y para las órdenes que necesitan argumentos con espacios. Una entrada de campo inválida permite corregir ese campo. Un fallo operativo (por ejemplo, un CSV que no se puede escribir o una cubierta modificada durante la verificación) informa una vez y termina la orden; hay que iniciarla de nuevo sobre el estado actual. Son: `-MURO`, `-PILAR`, `-PILARESENEJES`, `-CARPINTERIA`, `-PUERTAARQ`, `-VENTANAARQ`, `-HUECOARQ`, `-ARMARIOBIM`, `-FORJADO`, `-RECINTO`, `-EJES`, `-REJILLA`, `-PARAMETROSARQ`, `-USOSARQ`, `-TIPOSMURO`, `-NIVELES`, `-NIVELASIGNAR`, `-PROPIEDADESARQ`, `-EDITARARQ`, `-EDITAREJE`, `-LINEASAMURO`, `-EXPORTARBIM`, `-SINCRONIZARARQ`, `-MEMORIACARP`, `-BIBLIOTECAHE` y `-AYUDAARQ`. `MUROCURVO`, `DEFENSA` y `ARQDIAG` no la tienen porque no abren ninguna ficha.
+Las órdenes que abren una ficha tienen también una variante con un guion delante del nombre, que es **la misma orden sin cuadros de diálogo**: pregunta todo por la línea de órdenes. Sirve para trabajar solo con el teclado, para repetir una secuencia y para las órdenes que necesitan argumentos con espacios. Una entrada de campo inválida permite corregir ese campo. Un fallo operativo (por ejemplo, un CSV que no se puede escribir o una cubierta modificada durante la verificación) informa una vez y termina la orden; hay que iniciarla de nuevo sobre el estado actual. La tabla de «Referencia rápida de órdenes» se genera desde el plugin cargado:
+allí se enumeran las variantes realmente disponibles en cada perfil, incluida
+`-ARQDIAG`. `MUROCURVO` y `DEFENSA` ya trabajan por la línea de órdenes.
 
 **Cómo se responde.** Cada pregunta muestra el valor actual entre `<>`, e `Intro` lo acepta. `Anterior` vuelve a la pregunta previa y `Esc` cancela la orden. Las longitudes admiten coma o punto y `m`, `cm` o `mm`; los ángulos van en grados. Si dos opciones se llaman igual, escriba `#` y el número que se muestra. Un texto que coincida con la palabra `Anterior` se escribe entre comillas, y `""` lo deja vacío. Las preguntas que dependen de otra solo aparecen cuando hacen falta, y la identidad BIM de un elemento no se puede cambiar.
 
@@ -119,18 +121,9 @@ Las órdenes que abren una ficha tienen también una variante con un guion delan
 
 Las órdenes más usadas tienen una **abreviatura corta**, para escribirlas sin teclear el nombre entero y **sin combinaciones de teclas**. Se usa la misma mesa de alias de IngeCAD (el fichero `acad.pgp`, como en AutoCAD): escriba la abreviatura y pulse Intro. Las que trae el plugin por defecto, elegidas para que **no choquen** con las de IngeCAD, son:
 
-| Abrev. | Orden | Abrev. | Orden | Abrev. | Orden |
-|---|---|---|---|---|---|
-| `MU` | MURO | `MP` | MUROPARALELO | `MC` | MUROCURVO |
-| `CM` | CURVAMURO | `EM` | ESTIRAMURO | `PM` | PARTEMURO |
-| `DM` | DIVIDEMURO | `UA` | UNIONESARQ | `PI` | PILAR |
-| `CA` | CARPINTERIA | `PT` | PUERTAARQ | `HU` | HUECOARQ |
-| `RC` | RECINTO | `FO` | FORJADO | `NI` | NIVELES |
-| `CU` | CUBIERTAARQ | `CT` | COTAMUROS | `TM` | TIPOSMURO |
-| `LM` | LINEASAMURO | `EB` | EXPORTARBIM | `AV` | ARQVALIDAR |
-| `EA` | EDITARARQ | `PV` | PARTICIONVIRTUAL | | |
-| `AZ` | ALZADOARQ | `SX` | SECCIONARQ | `SU` | SUPERFICIES |
-| `LY` | LEYENDAARQ | | | | |
+Las abreviaturas vigentes figuran junto a cada orden en el inventario generado
+de «Referencia rápida de órdenes». Se obtienen de la especificación del plugin,
+con los mismos filtros de perfil que aplica IngeCAD.
 
 **Personalizarlas.** No todas las órdenes necesitan abreviatura: solo las habituales. Puede **añadir las suyas o cambiar estas** en su fichero PGP de usuario, `~/.config/IngeCAD/acad.pgp` (en Windows, bajo su carpeta de configuración de IngeCAD), con la misma sintaxis de AutoCAD, una línea por abreviatura:
 
@@ -146,7 +139,10 @@ Lo que escriba en su PGP **manda** sobre las abreviaturas por defecto del plugin
 
 Los valores por defecto, el catálogo de tipos de muro y los usos se guardan dentro del propio DXF; cambiarlos no modifica los elementos ya dibujados.
 
-**PARAMETROSARQ** abre una ficha con los valores de partida: espesor 0,30 m, altura 3,00 m, cota 0 y referencia por el eje para los muros; pilar de 0,30 × 0,30 m; puerta de 2,10 m de altura; ventana de 1,20 × 1,20 m con antepecho de 1,00 m. Se deshace con `Deshacer`.
+**PARAMETROSARQ** abre la ficha de valores de partida de muros, pilares,
+puertas y ventanas. Los valores numéricos de carpintería se generan en la
+referencia rápida desde los parámetros del programa. Los cambios se guardan
+en el dibujo y se deshacen; no modifican por sí solos elementos existentes.
 
 **Opciones generales.** La pestaña *General* de la misma ficha elige la forma de trabajar con el dibujo:
 
@@ -311,7 +307,7 @@ Un muro curvo es el mismo muro BIM que uno recto: sus caras son arcos concéntri
 
 **Cuadro de clasificación (desde la 1.20).** Al lanzar `LINEASAMURO` se abre un cuadro con las capas del plano. Asigne cada capa a muros, medianeras, particiones, pilares, puertas, ventanas, vanos, rejas, barandillas o escaleras, o déjela sin convertir. Con «Designar gráficamente en el plano» puede asignar objetos sueltos con clics (pulse Intro para volver al cuadro); esas asignaciones prevalecen sobre la capa. Después enmarque la zona: verá los ejes previstos y el recuento de muros, huecos y pilares sin que el dibujo cambie. Intro o «Confirmar» aplica la conversión; «Cancelar» la descarta. También se leen rellenos y rayados simples y la geometría de los bloques, sin explotarlos. Rejas, barandillas y escaleras se clasifican pero todavía no se convierten. La opción «Diálogo» vuelve a abrir el cuadro.
 
-**Carpintería en una sola capa (desde la 1.20.1).** Si puertas y ventanas están en la misma capa, asígnela a **«Carpintería (puerta o ventana según el dibujo)»**: cada hueco se lee por lo que tiene dibujado. Un giro (arco o polilínea con curva) hace una puerta, de una o dos hojas, con su mano y su cara de apertura; las líneas de marco y vidrio dentro del espesor del muro hacen una ventana; sin nada dibujado, es un vano. No hace falta separar puertas y ventanas en capas. Asignar la capa a «Puertas» o a «Ventanas» es una orden: convierte **todos** sus huecos en ese tipo. Las excepciones que el dibujo no distingue (puertas correderas o balconeras sin arco, que se leerían como ventanas) se corrigen con «Designar gráficamente», asignando esas líneas a «Puertas». La primera vez, el cuadro propone la categoría de cada capa por su nombre (*pared*, *pilar*, *carp*, *escal*…; las de *cámara* y *cota* quedan sin convertir), y lista también las capas de las entidades que están dentro de bloques: si la planta es un bloque, cada línea se clasifica por su propia capa. La altura de las puertas (2,10 m) y la de las ventanas (1,20 m con antepecho de 0,90 m) son valores por defecto: ajústelas después con `PROPIEDADESARQ`.
+**Carpintería en una sola capa (desde la 1.20.1).** Si puertas y ventanas están en la misma capa, asígnela a **«Carpintería (puerta o ventana según el dibujo)»**: cada hueco se lee por lo que tiene dibujado. Un giro (arco o polilínea con curva) hace una puerta, de una o dos hojas, con su mano y su cara de apertura; las líneas de marco y vidrio dentro del espesor del muro hacen una ventana; sin nada dibujado, es un vano. No hace falta separar puertas y ventanas en capas. Asignar la capa a «Puertas» o a «Ventanas» es una orden: convierte **todos** sus huecos en ese tipo. Las excepciones que el dibujo no distingue (puertas correderas o balconeras sin arco, que se leerían como ventanas) se corrigen con «Designar gráficamente», asignando esas líneas a «Puertas». La primera vez, el cuadro propone la categoría de cada capa por su nombre (*pared*, *pilar*, *carp*, *escal*…; las de *cámara* y *cota* quedan sin convertir), y lista también las capas de las entidades que están dentro de bloques: si la planta es un bloque, cada línea se clasifica por su propia capa. En LINEASAMURO, la altura de puertas (2,10 m) y la de ventanas (1,20 m con antepecho de 0,90 m) son valores iniciales de la conversión, distintos del antepecho de 1,00 m de CARPINTERIA en un dibujo nuevo: ajústelas después con `PROPIEDADESARQ`.
 
 **Antes de convertir (desde la 1.20.2).** El plano debe estar **a escala real y en metros**: un muro de 25 cm debe medir 0,25. Muchos planos antiguos están dibujados a otra escala (1/4, 1/5…). Si los giros de las puertas miden menos de 0,35, `LINEASAMURO` se detiene sin tocar el dibujo y propone el factor; escale el dibujo con `ESCALA` desde un punto y repita. Las capas **apagadas o inutilizadas no se leen**: apague las de mobiliario, textos, sanitarios, escaleras o referencias en lugar de borrarlas. En «Designar gráficamente» puede pulsar objetos uno a uno o, pulsando en vacío, abrir una **ventana**: hacia la derecha toma lo que queda dentro; hacia la izquierda, lo que toca. También se reconocen huecos en muros curvos (dos arcos concéntricos interrumpidos), con carpintería plana en la cuerda.
 
@@ -461,7 +457,7 @@ En planta, el símbolo (hoja y giro, cerco, vidrio, alféizar) se dibuja en la c
 
 **Capas.** `ARQ-VISTA-CORTE`, `ARQ-VISTA-RELLENO`, `ARQ-VISTA-VISTO`, `ARQ-VISTA-TIERRA`, `ARQ-VISTA-NIVELES`, `ARQ-VISTA-TEXTOS` y `ARQ-VISTA-MARCAS`. Los petos y barandillas de cubierta salen cortados y vistos como cualquier otro elemento del modelo.
 
-**Límites de esta versión.** Los muros curvos se ven en proyección, no desarrollados. Entre dos muros o forjados que forman un mismo paramento no se dibuja la junta. Las cubiertas inclinadas y las escaleras llegarán a las vistas cuando existan en el modelo.
+**Límites de esta versión.** Los muros curvos se ven en proyección, no desarrollados. Entre dos muros o forjados que forman un mismo paramento no se dibuja la junta. Las cubiertas inclinadas existentes se proyectan desde sus piezas reales. ESCALERA sigue siendo una utilidad heredada sin modelo BIM paramétrico.
 
 ## Plano de carpintería: MEMORIACARP
 
@@ -511,7 +507,13 @@ Si cambia la elevación de un nivel, se recalculan los muros, forjados y recinto
 
 **Iconos y ficha de carpintería.** Todas las órdenes del menú tienen icono, y `LINEASAMURO` está justo antes de «Intercambio BIM». En la ficha de carpintería, la planta y el alzado se dibujan a la misma escala, sin solaparse, con las medidas al pie.
 
-**Límite del IFC de IngeTrazo.** Desde IngeTrazo 0.6.3, el IFC oficial ya lleva el norte, identificadores estables, los recintos dentro de su planta, el tipo de cada muro (PARTITIONING, o USERDEFINED con EXTERNALWALL, PARTYWALL o BASEMENTWALL), el de cada forjado (solera, cubierta…), la marca de puertas y ventanas, el material, si el elemento es exterior y sus cantidades, y da 0 errores en el validador. Falta todavía: una planta por nivel (escribe una sola «Storey»), las capas de material de muros y forjados, los tipos compartidos, el hueco de cada puerta y ventana y los grupos de propiedades propios del plugin (`ARQ_Recinto` y demás). El fichero de IngeTrazo conserva todos esos datos; las mejoras se proponen a IngeTrazo de una en una y este apartado cambiará con cada versión.
+**Límite del IFC de IngeTrazo.** La referencia vigente es IngeTrazo 0.6.4.2,
+con una planta por nombre y medición por eje/lado/losa. Las relaciones de huecos,
+las fronteras de espacio y las capas de IfcWall siguen teniendo los límites
+indicados en «Exportación a IngeTrazo e IFC». El contrato y el IGZ conservan
+información que el escritor oficial puede no trasladar a IFC. Las propuestas
+preparadas para el anfitrión no se consideran funciones ya publicadas.
+Contraste las cantidades y relaciones en la aplicación que vaya a recibirlo.
 
 ## Recintos y superficies útiles
 
@@ -606,9 +608,11 @@ Si encuentra alguno, abre un cuadro con la lista. Al seleccionar un problema, su
 3. Guarde en IGZ: la definición arquitectónica completa viaja dentro del archivo y se conserva al volver a abrirlo.
 4. Exporte a IFC desde IngeTrazo.
 
-**Qué contiene el IFC.**
+**Datos del contrato y límites de su IFC.** La tabla describe las clases
+previstas y los datos del `.arqbim`; el escritor IFC oficial no conserva todos
+ellos. Compruebe los límites indicados debajo, especialmente los huecos.
 
-| Elemento | Clase | Datos destacados |
+| Elemento | Clase declarada | Datos del contrato |
 | --- | --- | --- |
 | Muro | IfcWall | Longitud (desarrollada si es curvo), altura, espesor, volumen; capas del tipo; si es exterior (calculado) |
 | Pilar | IfcColumn | Sección, perfil metálico y masa |
@@ -617,7 +621,17 @@ Si encuentra alguno, abre un cuadro con la lista. Al seleccionar un problema, su
 | Recinto | IfcSpace | Superficie útil y computable, si es habitable, usos |
 | Falso techo | IfcCovering | Placa de 15 mm bajo el techo del recinto |
 
-**Estado.** Con IngeTrazo 0.6.3.2 los modelos de prueba dan 0 errores en IfcOpenShell. Todos los muros, forjados, puertas y ventanas salen con su tipo, su material, sus propiedades comunes y sus cantidades, y los recintos dentro de la planta. Si la versión de IngeTrazo instalada no admite alguna clase (los armarios, por ejemplo), ese elemento se exporta sin esos datos para no impedir la exportación del resto. Quedan pendientes las plantas por nivel, las capas de material, los tipos compartidos y la relación de cada puerta o ventana con su hueco (ver *Límite del IFC de IngeTrazo*). La extensión valida el fichero completo antes de importarlo. Los modelos a más de 100 km del origen (coordenadas UTM) se desplazan cerca del origen con la misma regla que IngeTrazo aplica a cualquier fichero, y se avisa del desplazamiento.
+**Estado vigente — IngeTrazo 0.6.4.2.** Escribe una planta por nombre de
+planta y mide muros por eje/lado y forjados por losa. Las capas de material de
+IfcWall se conservan en IGZ, pero el validador del escritor oficial aún las
+rechaza para IFC. Las relaciones de huecos (`IfcOpeningElement`, `RelVoids` y
+`RelFills`) y las fronteras de espacio siguen pendientes. Las clases no
+admitidas, como ciertas piezas de mobiliario o pluviales, usan proxy explícito.
+La comparación del contrato con el metrado nativo y el IFC permite detectar
+diferencias; un archivo sin errores EXPRESS no acredita su aptitud para cálculo.
+Las propuestas aisladas se distinguen del escritor oficial en el registro.
+La extensión valida el contrato antes de importarlo. Las coordenadas muy alejadas
+del origen siguen la regla de desplazamiento de IngeTrazo, con aviso.
 
 **Volver a importar (desde la 1.20).** Si cambia el plano en IngeCAD, exporte de nuevo el `.arqbim` y vuelva a abrirlo en IngeTrazo: el modelo se **actualiza** en lugar de duplicarse. Los elementos se reconocen por su identificador BIM; los cambiados se sustituyen, los nuevos se añaden y los borrados se retiran, todo en un solo `Deshacer`. Tenga instalada en la carpeta de plugins de IngeTrazo la carpeta `arquitectura_ingetrazo`. Los modelos importados con versiones anteriores no se actualizan solos: bórrelos antes de la primera reimportación.
 
@@ -639,9 +653,9 @@ Para poder editarlos, los modelos exportados con versiones anteriores deben expo
 
 **Cota de un nivel.** La elevación de cada nivel es la **cara superior de su forjado estructural**, con el criterio habitual de los programas de cálculo de estructuras y de energía: la altura de planta es la distancia entre las caras superiores de los forjados de dos plantas seguidas. El forjado o la solera de un nivel queda por debajo de su cota (por ejemplo, una solera de 0,40 m en «Planta baja» va de −0,40 a 0,00), y los muros, pilares y recintos arrancan en ella. Los solados no se modelan: la cota no es la del suelo terminado.
 
-`FORJADO` crea un forjado **horizontal**: indique nombre, material, espesor y desfase de la **cara superior** respecto al nivel activo (el espesor crece hacia abajo). Dibuje el contorno en planta y pulse Intro; con la opción `Hueco` dibuje cada hueco y ciérrelo con Intro; otro Intro confirma todo. Esc cancela; `Retroceder` o `U` quita el último punto. Se admiten contornos cóncavos con huecos interiores que no se corten. `HUECOFORJADO` añade un hueco a un forjado existente. Desde la 1.34 cada forjado tiene clase: forjado entre plantas (se exporta como IfcSlab FLOOR), solera apoyada en el terreno (BASESLAB, exterior y en contacto con el terreno) o cubierta plana (ROOF, exterior); se elige en la ficha o, antes del primer punto, con las opciones Forjado, Solera o Cubierta. Las propiedades (nombre, material, clase, espesor, desfase, quitar huecos) se cambian con `PROPIEDADESARQ`. El sombreado del forjado guarda su contorno real: no lo borre como si fuera auxiliar. Los forjados inclinados, la cubierta y el falso techo llegarán más adelante.
+`FORJADO` crea un forjado **horizontal**: indique nombre, material, espesor y desfase de la **cara superior** respecto al nivel activo (el espesor crece hacia abajo). Dibuje el contorno en planta y pulse Intro; con la opción `Hueco` dibuje cada hueco y ciérrelo con Intro; otro Intro confirma todo. Esc cancela; `Retroceder` o `U` quita el último punto. Se admiten contornos cóncavos con huecos interiores que no se corten. `HUECOFORJADO` añade un hueco a un forjado existente. Desde la 1.34 cada forjado tiene clase: forjado entre plantas (se exporta como IfcSlab FLOOR), solera apoyada en el terreno (BASESLAB, exterior y en contacto con el terreno) o cubierta plana (ROOF, exterior); se elige en la ficha o, antes del primer punto, con las opciones Forjado, Solera o Cubierta. Las propiedades (nombre, material, clase, espesor, desfase, quitar huecos) se cambian con `PROPIEDADESARQ`. El sombreado del forjado guarda su contorno real: no lo borre como si fuera auxiliar. FORJADO sigue siendo horizontal; la cubierta inclinada se crea con CUBIERTAARQ. El falso techo se define en el recinto y se representa y exporta desde ese límite superior.
 
-Con niveles o forjados, el intercambio usa `.arqbim` v3 y necesita la extensión de IngeTrazo actualizada. IngeTrazo conserva los niveles y los identificadores en el IGZ, pero su IFC todavía escribe una sola planta «Storey» y no relaciona los huecos de forjado.
+Con niveles o forjados, el intercambio usa `.arqbim` v3 y necesita la extensión de IngeTrazo actualizada. IngeTrazo conserva niveles e identificadores en IGZ. Su escritor IFC vigente crea una planta por nombre; las relaciones de huecos siguen pendientes y deben verificarse aparte.
 
 ## Ejes estructurales (rejillas) y carpintería curva
 
@@ -659,45 +673,142 @@ Con niveles o forjados, el intercambio usa `.arqbim` v3 y necesita la extensión
 
 `AYUDAARQ` abre un cuadro con todas las órdenes agrupadas por tema, un buscador y, al elegir una orden, sus opciones. Si no hay ventana, escribe la misma lista, ordenada, en la línea de órdenes.
 
-| Orden | Para qué | Barra |
-| --- | --- | --- |
-| `MURO` | Muros rectos encadenados | Sí |
-| `MUROCURVO` | Muro curvo por tres puntos o flecha; `O` circular | Sí |
-| `CURVAMURO` | Curvar o enderezar un muro | No |
-| `MUROPARALELO` | Muro paralelo a una cara o línea | Sí |
-| `ESTIRAMURO` | Alargar o acortar un muro | Sí |
-| `PIVOTAMURO` | Mover un extremo de muro | No |
-| `DIVIDEMURO` | Dividir un espacio con muros iguales | No |
-| `BORRATRAMO` | Borrar un tramo entre cruces | No |
-| `PARTEMURO` | Abrir un vano y partir el muro | No |
-| `UNIRMURO` | Unir dos muros alineados o de la misma circunferencia | No |
-| `LINEASAMURO` | Convertir un plano de líneas | Sí |
-| `PILAR` | Pilares de hormigón o metálicos | Sí |
-| `CARPINTERIA` | Puertas, ventanas y huecos | Sí |
-| `PUERTAARQ` / `VENTANAARQ` / `HUECOARQ` | CARPINTERIA con ese tipo | Sí |
-| `RECINTO` | Espacio BIM con un clic | Sí |
-| `SUPERFICIES` | Cuadro de superficies útiles (por recinto o por planta) | Sí |
-| `LEYENDAARQ` | Leyenda de capas y materiales (`LY`) | Sí |
-| `COTAMUROS` | Cotas automáticas a través de los muros o de una fachada | Sí |
-| `PROPIEDADESARQ` | Ficha BIM del elemento | Sí |
-| `EDITARARQ` | Editar datos por línea de órdenes | No |
-| `PARAMETROSARQ` | Valores de partida | No |
-| `TIPOSMURO` | Catálogo de tipos de muro | No |
-| `USOSARQ` | Usos del edificio | No |
-| `BIBLIOTECAHE` | Biblioteca térmica: importar el catálogo de la Herramienta Unificada, buscar materiales y U de composiciones | No |
-| `CATALOGOEC` | Catálogo de elementos constructivos: importar IFC, buscar, ver con el contraste del Ministerio y crear tipos de muro | No |
-| `UNIONESARQ` | Sincronizar y regenerar | Sí |
-| `ARQVALIDAR` | Validar el dibujo | Sí |
-| `DIAGNOSTICOARQ` | Listar encuentros | No |
-| `ARQMIGRAR` | Convertir dibujos de versiones anteriores | No |
-| `EXPORTARBIM` | Exportar a IngeTrazo (.arqbim) | Sí |
-| `MEMORIACARP` | Plano de carpintería: fichas acotadas, tabla y marcas | No |
-| `SECCIONARQ` | Sección desde el modelo: corte relleno, lo visto sin líneas ocultas, niveles y marca en planta; Actualizar | No |
-| `ALZADOARQ` | Alzado desde el modelo, sin cortar; Actualizar | No |
-| `ARQDIAG` / `AYUDAARQ` | Diagnóstico y ayuda | No |
+<!-- INICIO_INVENTARIO_ORDENES -->
+
+Esta tabla se genera desde las especificaciones cargadas en IngeCAD.
+«Menú + barra», «Menú» y «Línea» indican el acceso real de cada perfil.
+«—» significa que la orden solo informa de que ese perfil no la ofrece.
+Las órdenes heredadas conservan las limitaciones que detalla AYUDAARQ.
+Solo Planos 2D está publicado; BIM y Térmico son perfiles de desarrollo.
+
+| Orden | Alias | Planos 2D | Modelo BIM | Modelo Térmico |
+| --- | --- | --- | --- | --- |
+| `-ALZADOARQ` |  | Línea | Línea | Línea |
+| `-ARMARIOBIM` |  | Línea | Línea | Línea |
+| `-ARQDIAG` |  | Línea | Línea | Línea |
+| `-ARQIMPORTAPLANTAGEN` |  | — | Línea | Línea |
+| `-AYUDAARQ` |  | Línea | Línea | Línea |
+| `-BIBLIOTECAHE` |  | — | — | Línea |
+| `-BLOQUE` |  | Línea | Línea | Línea |
+| `-CARPINTERIA` |  | Línea | Línea | Línea |
+| `-CUBCSV` |  | Línea | Línea | Línea |
+| `-CUBEDIT` |  | Línea | Línea | Línea |
+| `-CUBIERTAARQ` |  | Línea | Línea | Línea |
+| `-EDITARARQ` |  | Línea | Línea | Línea |
+| `-EDITAREJE` |  | Línea | Línea | Línea |
+| `-EJES` |  | Línea | Línea | Línea |
+| `-ESTRUCTURACUBIERTA` |  | — | Línea | Línea |
+| `-ESTRUCTURAVERIFICAR` |  | — | Línea | Línea |
+| `-EXPORTARBIM` |  | — | Línea | Línea |
+| `-FORJADO` |  | Línea | Línea | Línea |
+| `-HUECOARQ` |  | Línea | Línea | Línea |
+| `-LINEASAMURO` |  | Línea | Línea | Línea |
+| `-MEMORIACARP` |  | Línea | Línea | Línea |
+| `-MURO` |  | Línea | Línea | Línea |
+| `-NIVELASIGNAR` |  | Línea | Línea | Línea |
+| `-NIVELES` |  | Línea | Línea | Línea |
+| `-PARAMETROSARQ` |  | Línea | Línea | Línea |
+| `-PILAR` |  | Línea | Línea | Línea |
+| `-PILARESENEJES` |  | Línea | Línea | Línea |
+| `-PLUVIALCUBIERTA` |  | Línea | Línea | Línea |
+| `-PROPIEDADESARQ` |  | Línea | Línea | Línea |
+| `-PUERTAARQ` |  | Línea | Línea | Línea |
+| `-RECINTO` |  | Línea | Línea | Línea |
+| `-REJILLA` |  | Línea | Línea | Línea |
+| `-SECCIONARQ` |  | Línea | Línea | Línea |
+| `-SINCRONIZARARQ` |  | — | Línea | Línea |
+| `-TIPOSMURO` |  | Línea | Línea | Línea |
+| `-USOSARQ` |  | — | — | Línea |
+| `-VENTANAARQ` |  | Línea | Línea | Línea |
+| `ACTUALIZAEJES` |  | Menú | Menú | Menú |
+| `ALZADOARQ` | AZ | Menú | Menú | Menú |
+| `ARMARIO` |  | Línea | Línea | Línea |
+| `ARMARIOBIM` |  | Menú | Menú | Menú |
+| `ARQDIAG` |  | Menú | Menú | Menú |
+| `ARQIMPORTAPLANTAGEN` |  | — | Menú | Menú |
+| `ARQMIGRAR` |  | Menú | Menú | Menú |
+| `ARQVALIDAR` | AV | Menú + barra | Menú + barra | Menú + barra |
+| `AYUDAARQ` |  | Menú | Menú | Menú |
+| `BIBLIOTECAHE` |  | — | — | Menú |
+| `BLOQUE` |  | Menú | Menú | Menú |
+| `BORRARREJILLA` |  | Menú | Menú | Menú |
+| `BORRATRAMO` |  | Menú | Menú | Menú |
+| `CAMARA` |  | Menú | Menú | Menú |
+| `CAPASARQ` |  | Menú | Menú | Menú |
+| `CAPASAUTO` |  | Menú | Menú | Menú |
+| `CARPINTERIA` | CA | Menú + barra | Menú + barra | Menú + barra |
+| `CATALOGOEC` |  | — | — | Menú |
+| `COTAMUROS` | CT | Menú + barra | Menú + barra | Menú + barra |
+| `CUBCSV` |  | Menú | Menú | Menú |
+| `CUBEDIT` |  | Menú | Menú | Menú |
+| `CUBIERTAARQ` | CU | Menú | Menú | Menú |
+| `CURVAMURO` | CM | Menú | Menú | Menú |
+| `CURVAS3D` |  | Menú | Menú | Menú |
+| `DEFENSA` |  | Menú | Menú | Menú |
+| `DIAGNOSTICOARQ` |  | Menú | Menú | Menú |
+| `DIVIDEMURO` | DM | Menú | Menú | Menú |
+| `EDITARARQ` | EA | Menú | Menú | Menú |
+| `EDITARCOTA` |  | Menú | Menú | Menú |
+| `EDITAREJE` |  | Menú | Menú | Menú |
+| `EJES` |  | Menú | Menú | Menú |
+| `ELEMENTOS` |  | Línea | Línea | Línea |
+| `ESCALERA` |  | Menú | Menú | Menú |
+| `ESTIRAMURO` | EM | Menú + barra | Menú + barra | Menú + barra |
+| `ESTRUCTURACUBIERTA` |  | — | Menú | Menú |
+| `ESTRUCTURAVERIFICAR` |  | — | Menú | Menú |
+| `EXPORTARBIM` | EB | — | Menú + barra | Menú + barra |
+| `FORJADO` | FO | Menú | Menú | Menú |
+| `HIPERVINCULO` |  | Línea | Línea | Línea |
+| `HUECOARQ` | HU | Menú + barra | Menú + barra | Menú + barra |
+| `HUECOFORJADO` |  | Menú | Menú | Menú |
+| `LEYENDAARQ` | LY | Menú + barra | Menú + barra | Menú + barra |
+| `LINEASAMURO` | LM | Menú + barra | Menú + barra | Menú + barra |
+| `LISTATEXTOS` |  | Línea | Línea | Línea |
+| `MEMORIACARP` |  | Menú | Menú | Menú |
+| `MOVERCARP` |  | Menú | Menú | Menú |
+| `MURO` | MU | Menú + barra | Menú + barra | Menú + barra |
+| `MUROCURVO` | MC | Menú + barra | Menú + barra | Menú + barra |
+| `MUROPARALELO` | MP | Menú + barra | Menú + barra | Menú + barra |
+| `NIVELASIGNAR` |  | Menú | Menú | Menú |
+| `NIVELES` | NI | Menú | Menú | Menú |
+| `PARAMETROSARQ` |  | Menú | Menú | Menú |
+| `PARTEMURO` | PM | Menú | Menú | Menú |
+| `PARTICIONVIRTUAL` | PV | Menú | Menú | Menú |
+| `PILAR` | PI | Menú + barra | Menú + barra | Menú + barra |
+| `PILARESENEJES` |  | Menú | Menú | Menú |
+| `PIVOTAMURO` |  | Menú | Menú | Menú |
+| `PLUVIALCUBIERTA` |  | Menú | Menú | Menú |
+| `PROPIEDADESARQ` |  | Menú + barra | Menú + barra | Menú + barra |
+| `PUERTA` |  | Menú | Menú | Menú |
+| `PUERTAARQ` | PT | Menú + barra | Menú + barra | Menú + barra |
+| `RECINTO` | RC | Menú + barra | Menú + barra | Menú + barra |
+| `REJILLA` |  | Línea | Línea | Línea |
+| `SECCIONARQ` | SX | Menú | Menú | Menú |
+| `SELATRIB` |  | Línea | Línea | Línea |
+| `SINCRONIZARARQ` |  | — | Menú | Menú |
+| `SUPERFICIE` |  | Menú | Menú | Menú |
+| `SUPERFICIES` | SU | Menú + barra | Menú + barra | Menú + barra |
+| `TIPOSMURO` | TM | Menú | Menú | Menú |
+| `TRAMA` |  | Menú | Menú | Menú |
+| `UNIONESARQ` | UA | Menú + barra | Menú + barra | Menú + barra |
+| `UNIRMURO` |  | Menú | Menú | Menú |
+| `URL` |  | Línea | Línea | Línea |
+| `USOSARQ` |  | — | — | Menú |
+| `VENTANA` |  | Menú | Menú | Menú |
+| `VENTANAARQ` |  | Menú + barra | Menú + barra | Menú + barra |
+| `VERTICES` |  | Línea | Línea | Línea |
+| `VERTPOLY` |  | Menú | Menú | Menú |
+
+**Catálogo actual:** 138 entradas (127 físicas y 11 ayudas solo 2D).
+
+**Parámetros iniciales de dibujo (m):** puerta 0,90 × 2,10; ventana 1,20 × 1,20, antepecho 1,00. LINEASAMURO conserva sus valores iniciales propios de conversión.
+
+**Variantes textuales disponibles (perfil Térmico):** `-ALZADOARQ`, `-ARMARIOBIM`, `-ARQDIAG`, `-ARQIMPORTAPLANTAGEN`, `-AYUDAARQ`, `-BIBLIOTECAHE`, `-BLOQUE`, `-CARPINTERIA`, `-CUBCSV`, `-CUBEDIT`, `-CUBIERTAARQ`, `-EDITARARQ`, `-EDITAREJE`, `-EJES`, `-ESTRUCTURACUBIERTA`, `-ESTRUCTURAVERIFICAR`, `-EXPORTARBIM`, `-FORJADO`, `-HUECOARQ`, `-LINEASAMURO`, `-MEMORIACARP`, `-MURO`, `-NIVELASIGNAR`, `-NIVELES`, `-PARAMETROSARQ`, `-PILAR`, `-PILARESENEJES`, `-PLUVIALCUBIERTA`, `-PROPIEDADESARQ`, `-PUERTAARQ`, `-RECINTO`, `-REJILLA`, `-SECCIONARQ`, `-SINCRONIZARARQ`, `-TIPOSMURO`, `-USOSARQ`, `-VENTANAARQ`.
+
+<!-- FIN_INVENTARIO_ORDENES -->
 
 **Biblioteca de amueblado — Planos 2D.** `BLOQUE` ofrece
-138 entradas genéricas (127 físicas y 11 ayudas solo 2D), con galería de miniaturas, búsqueda,
+el catálogo genérico cuyo recuento vigente se genera en el inventario, con galería de miniaturas, búsqueda,
 medidas, alto, planta y cuatro esquinas de inserción en el suelo
 (posterior izquierda por defecto). El aspa roja marca la inserción en la imagen,
 sin dibujarla en el documento. El montaje del cuerpo se mide sobre el suelo.
@@ -713,7 +824,7 @@ la misma definición. En IngeTrazo usan proxy explícito con su clase declarada
 conservada; IFC sigue experimental. Las ayudas solo 2D no se extruyen.
 Consulte [el manual R49](r49/MANUAL_R49.md) y [la ampliación R52](r52/MANUAL_R52.md).
 
-**Órdenes heredadas.** El submenú «Herramientas antiguas (sin datos BIM)» reúne utilidades de versiones antiguas que dibujan geometría sin datos BIM y no se exportan al modelo: PUERTA, VENTANA, ARMARIO, CAMARA, ESCALERA, SUPERFICIE, TRAMA, VERTPOLY, LISTATEXTOS, SELATRIB, ELEMENTOS, HIPERVINCULO, CURVAS3D. Para el modelo BIM use las órdenes de la tabla.
+**Órdenes heredadas.** El submenú «Legado (sin datos BIM)» ofrece PUERTA, VENTANA, CAMARA, ESCALERA, SUPERFICIE, TRAMA, VERTPOLY y CURVAS3D. ARMARIO, LISTATEXTOS, SELATRIB, ELEMENTOS e HIPERVINCULO/URL siguen registradas por texto, con las limitaciones que indica AYUDAARQ; no se ofrecen como funciones BIM completas. Para el modelo BIM use las órdenes del inventario.
 
 **Propuesta R50 sobre 1.48.47-dev.** Con IngeTrazo 0.6.4.2, el perfil Modelo BIM
 permite comparar el contrato con el metrado nativo, seleccionar por GlobalId y
@@ -727,7 +838,7 @@ Consulte [el manual R50](r50/MANUAL_R50.md).
 
 Estas son las limitaciones conocidas de la versión 1.48.75-dev; cada versión actualiza esta lista.
 
-- **Plataforma:** las pruebas automáticas se ejecutan en Linux con la última versión oficial de IngeCAD y de IngeTrazo, pero sin pantalla. Solo se prueba con la última versión de cada programa, porque ambos publican casi cada semana.
+- **Plataforma:** las pruebas automáticas se ejecutan en Linux con la última versión oficial de IngeCAD y de IngeTrazo, con pruebas sin ventana y recorridos en ventana nativa que se identifican en cada entrega. La cadena de esta versión usa IngeCAD 0.8.0 e IngeTrazo 0.6.4.2; no se ensayan versiones anteriores.
 - **Muros curvos:** cada muro llega como mucho a 350° (un muro redondo son dos o más). La elección automática de cara de MURO y ESTIRAMURO hasta una cara curva solo conocen muros rectos: con un muro curvo, elija la cara a mano. DIVIDEMURO divide el arco entre los dos puntos designados; para dividir un arco entero, designe sus dos extremos.
 - **Carpinterías:** en muros curvos se admiten modelos planos y, curvos, la ventana fija, la ventana corredera y la puerta corredera; las oscilobatientes son siempre planas. Faltan el catálogo de modelos, los lucernarios y borrar la carpintería dejando el vano. MEMORIACARP no da todavía una U con puente térmico lineal (ψ): es una estimación, no una certificación.
 - **LINEASAMURO:** los huecos en muros curvos necesitan jambas radiales y se convierten con carpintería plana; no se leen los de menos de 0,30 m ni los de más de 2,40 m de arco. Un anillo con huecos se reparte en varios muros, cortando siempre en muro macizo. Dos arcos concéntricos de más de media circunferencia siguen dándose como dos muros. En las medianeras, revise el espesor cuando LINEASAMURO avise de un empate.
@@ -986,8 +1097,8 @@ Véanse `docs/AUDITORIA72_FASE3.md` y `docs/RENDIMIENTO_P6.md`.
 
 El detalle técnico de cada versión está en `CHANGELOG.md`, dentro del ZIP y del repositorio.
 
-## Avisos de intercambio — R53
-Los límites virtuales se transfieren como referencias y no son editables en IngeTrazo.
+## Antecedentes de intercambio R53 y estado integrado
+Los límites virtuales se transfieren como referencias editables: al moverlos en IngeTrazo se recalculan sus recintos asociativos y el IGZ conserva el resultado. Su retorno geométrico por .arqcambios no está incluido.
 EXPORTARBIM informa de las clases declaradas de mobiliario y de su clase efectiva en el contrato;
 conservar una declaración no significa que el escritor IFC admita esa clase.
 
@@ -1003,5 +1114,5 @@ y se muestran ambas caras; por encima se enrasa y se muestra una cara. El límit
 inicial de 0,20 m es configurable por el proyectista, también para ventanas.
 Un retranqueo incompatible se rechaza para evitar piezas flotantes. La manilla
 se vincula a la hoja, su mano y su lado. El catálogo retira los vehículos y
-conserva el aparcabicicletas. Estas son propuestas para revisión, no una versión
-oficial nueva; [alcance y reservas](r53/INFORME_R53_PARCIAL_01.md).
+conserva el aparcabicicletas. Estos cambios de R53 ya están integrados; la documentación original conserva
+su carácter de propuesta revisada; [alcance y reservas](r53/INFORME_R53_PARCIAL_01.md).
