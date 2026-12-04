@@ -813,6 +813,8 @@ medidas, alto, planta y cuatro esquinas de inserción en el suelo
 (posterior izquierda por defecto). El aspa roja marca la inserción en la imagen,
 sin dibujarla en el documento. El montaje del cuerpo se mide sobre el suelo.
 Los muebles de cocina incluyen puertas y tiradores frontales físicos.
+Una miniatura con datos geométricos incompletos muestra «Geometría no disponible»;
+no representa una pieza válida ni modifica su dibujo.
 Se rehacen también las 27 piezas previas.
 `-BLOQUE` comparte catálogo y validación por texto, sin cuadros de diálogo. La opción `Punto` recibe nombres completos como «posterior izquierda». Para cambiar de tipo también se admite su nombre visible o su identificador en mayúsculas.
 Cada pieza sigue siendo un bloque CAD nativo en ARQ-MOBILIARIO, editable con

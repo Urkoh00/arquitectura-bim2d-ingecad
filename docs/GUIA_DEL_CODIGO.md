@@ -1,5 +1,20 @@
 # Guía del código del plugin Arquitectura
 
+### Auditoría 72, fase 5: inventario y representación
+
+`scripts/inventario_ordenes.py` carga la especificación real para cada perfil,
+restaura el entorno y genera el bloque de referencia del manual y su JSON.
+No mantiene una segunda mesa de órdenes. `--comprobar` permite contrastarlos
+sin escribir. Las pruebas verifican también alias, menús y barras.
+
+`muebles_miniaturas` muestra un aviso cuando la proyección no ofrece una
+extensión representable. No cambia ni inventa la geometría del componente;
+las miniaturas válidas conservan sus píxeles. La leyenda sigue usando la misma
+herramienta al ejecutarla desde la barra. Referencias y alcance en
+[AUDITORIA72_FASE5.md](AUDITORIA72_FASE5.md) y
+[REFERENCIAS_API_AUDITORIA.md](REFERENCIAS_API_AUDITORIA.md).
+
+
 ### R52: baño accesible y equipos juveniles
 
 `muebles_r52_tipos` y `muebles_juveniles` registran opciones y clasificación;

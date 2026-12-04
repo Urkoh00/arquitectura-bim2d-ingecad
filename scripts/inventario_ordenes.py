@@ -140,14 +140,14 @@ def main():
     bloque = tabla(datos)
     ruta = RAIZ / 'docs/INVENTARIO_ORDENES.json'
     manual = RAIZ / 'docs/MANUAL.md'
-    actualizado = actualizar_manual(manual.read_text(), bloque)
+    actualizado = actualizar_manual(manual.read_text(encoding='utf-8'), bloque)
     if argumentos.comprobar:
-        if not ruta.is_file() or ruta.read_text() != documento or manual.read_text() != actualizado:
+        if not ruta.is_file() or ruta.read_text(encoding='utf-8') != documento or manual.read_text(encoding='utf-8') != actualizado:
             raise SystemExit('Inventario o manual desactualizados; ejecute scripts/inventario_ordenes.py')
         print('Inventario y manual coinciden con las tres especificaciones cargadas.')
     else:
-        ruta.write_text(documento)
-        manual.write_text(actualizado)
+        ruta.write_text(documento, encoding='utf-8')
+        manual.write_text(actualizado, encoding='utf-8')
         print(f'Inventario generado: {len(datos["ordenes"])} órdenes registradas.')
 
 
