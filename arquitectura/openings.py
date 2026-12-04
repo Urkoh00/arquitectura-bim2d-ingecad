@@ -42,7 +42,7 @@ IFC = {"door": "IfcDoor", "window": "IfcWindow", "gap": "IfcOpeningElement"}
 FACES = ("interior", "centrada", "exterior", "distancia")
 SILLS = ("alfeizar", "vierteaguas", "ventanal")
 SYMBOL_LAYER = "ARQ-CARPINTERIA"
-V3_KEYS = ("tapajuntas_ancho", "tapajuntas_espesor", "tapajuntas_caras", "leaves", "leaf", "leaf2", "frame_width", "frame_depth", "side", "hinge",
+V3_KEYS = ("tapajuntas_umbral", "tapajuntas_ancho", "tapajuntas_espesor", "tapajuntas_caras", "leaves", "leaf", "leaf2", "frame_width", "frame_depth", "side", "hinge",
            "angle", "face", "setback", "setback_from", "sill_kind", "operation", "leaf_thickness",
            "frame_material", "leaf_material", "glass_material", "sill_material",
            "curve_mode", "facet_sagitta", "width_reference", "cabinet", "niche_depth", "cabinet_mode", "body_material", "mark", "mark_manual", "main_leaf", "handle_height", "handle_material", "handles_mode", "handles",
@@ -107,7 +107,7 @@ def dimension_problems(rec):
     (opening_record) y ARQVALIDAR: un registro antiguo con una medida
     imposible se señala, pero no se corrige en silencio."""
     out = []
-    for clave in ('tapajuntas_ancho', 'tapajuntas_espesor'):
+    for clave in ('tapajuntas_ancho', 'tapajuntas_espesor', 'tapajuntas_umbral'):
         if clave in rec:
             try:
                 valor = float(rec[clave])
@@ -146,6 +146,7 @@ def normalise(rec):
     from .esquemas_modelo import limpiar
 
     out = limpiar(rec, tipo='opening')
+    out.setdefault('tapajuntas_umbral', 0.20)
     out.setdefault('tapajuntas_ancho', 0.0)
     out.setdefault('tapajuntas_espesor', .018)
     out.setdefault('tapajuntas_caras', 'ambas')
@@ -282,10 +283,10 @@ def frame_band(spec, rec):
     if depth > t + 1e-9:
         raise ValueError("El cerco no cabe en el espesor disponible")
     face = rec.get("face", "centrada")
-    if _puerta_con_tapajuntas(rec):
+    if _carpinteria_con_tapajuntas(rec):
         # Con molduras, una partición fina lleva el cerco de cara a cara.
         # En un muro grueso el centrado automático se sustituye por el enrase interior.
-        if t <= 0.20 + TOLERANCIA:
+        if t <= _umbral_tapajuntas(rec) + TOLERANCIA:
             if face == "distancia":
                 retranqueo = float(rec.get("setback", 0))
                 if not math.isfinite(retranqueo) or not 0 <= retranqueo <= TOLERANCIA:
@@ -453,6 +454,16 @@ def plan_symbol(spec, rec):
     fw = float(rec.get("frame_width") or 0.0)
     sg = rec["side"]
     lt = min(float(rec.get("leaf_thickness") or LEAF_THICKNESS), f1 - f0)
+    # La planta usa los mismos montantes que las piezas: también en ventanas
+    # y correderas, que antes retornaban sin dibujar sus molduras.
+    piezas = carpentry_parts(spec, rec, 0) if (
+        _carpinteria_con_tapajuntas(rec)
+        or (rec["type"] == "door" and rec["operation"] != "SLIDING")
+    ) else []
+    for pieza in piezas:
+        if pieza['role'] == 'trim' and pieza.get('trim_part') == 'jamb':
+            a, b, p, q, _lo, _hi = pieza['box']
+            out.append(('poly', [pt(a, p), pt(b, p), pt(b, q), pt(a, q)], True))
     if rec["type"] == "door":
         h = f1 if sg > 0 else f0            # the face of the frame it opens to
         if fw > 0:
@@ -473,11 +484,6 @@ def plan_symbol(spec, rec):
                 tip = b if direction > 0 else a
                 out.append(("line", pt((a + b) / 2, h + d + sg * 0.01), pt(tip, h + d + sg * 0.01)))
             return out
-        piezas = carpentry_parts(spec, rec, 0)
-        for pieza in piezas:
-            if pieza['role'] == 'trim' and pieza.get('trim_part') == 'jamb':
-                a, b, p, q, _lo, _hi = pieza['box']
-                out.append(('poly', [pt(a, p), pt(b, p), pt(b, q), pt(a, q)], True))
         ang = math.radians(float(rec.get("angle") or 90.0))
         leaves = []
         if rec["leaves"] == 1:
@@ -724,9 +730,17 @@ def alturas_manillas(registro, base=0.0):
     return alturas
 
 
-def _puerta_con_tapajuntas(registro):
+def _umbral_tapajuntas(registro):
+    """El límite constructivo lo fija el proyectista; no es una constante geométrica."""
+    valor = float(registro.get("tapajuntas_umbral", 0.20))
+    if not math.isfinite(valor) or valor < 0:
+        raise ValueError("Umbral de espesor para tapajuntas no válido")
+    return valor
+
+
+def _carpinteria_con_tapajuntas(registro):
     return (
-        registro.get("type") == "door"
+        registro.get("type") in ("door", "window")
         and not registro.get("cabinet")
         and not registro.get("_cabinet_front")
         and float(registro.get("tapajuntas_ancho", 0)) > 0
@@ -738,9 +752,9 @@ def _puerta_con_tapajuntas(registro):
 def caras_tapajuntas(spec, registro):
     """Caras construibles; una moldura no puede quedar separada del cerco."""
     pedido = registro.get("tapajuntas_caras", "ambas")
-    if not _puerta_con_tapajuntas(registro):
+    if not _carpinteria_con_tapajuntas(registro):
         return ("interior", "exterior") if pedido == "ambas" else (pedido,)
-    if spec.hi - spec.lo <= 0.20 + TOLERANCIA:
+    if spec.hi - spec.lo <= _umbral_tapajuntas(registro) + TOLERANCIA:
         return ("interior", "exterior")
     inferior, superior = frame_band(spec, registro)
     cara = registro.get("face", "centrada")

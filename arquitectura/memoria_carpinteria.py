@@ -125,7 +125,7 @@ def definir(muro, registro):
         }
     )
     if registro.get('tapajuntas_ancho', 0):
-        for clave in ('tapajuntas_ancho', 'tapajuntas_espesor', 'tapajuntas_caras'):
+        for clave in ('tapajuntas_ancho', 'tapajuntas_espesor', 'tapajuntas_caras', 'tapajuntas_umbral'):
             definicion[clave] = registro[clave]
         plano, trasladado = openings.proxy(muro, registro)
         caras = openings.caras_tapajuntas(plano, trasladado)
