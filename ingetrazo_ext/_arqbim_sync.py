@@ -35,8 +35,9 @@ def prepare(scene, incoming, data, model_key, definition):
         raise ValueError('Clave de modelo vacía')
     if getattr(scene, 'edit_group', None):
         raise ValueError('Cierre el grupo en edición antes de reimportar')
-    ids = [e['id'] for e in data['elements']]
-    guids = [e['guid'] for e in data['elements']]
+    fuentes = [*data['elements'], *data.get('virtual_partitions', [])]
+    ids = [e['id'] for e in fuentes]
+    guids = [e['guid'] for e in fuentes]
     if len(set(ids)) != len(ids) or len(set(guids)) != len(guids):
         raise ValueError('Identidades repetidas en el modelo')
     owners = [g for g in scene.groups if marker(g).get('model_key') == model_key]
@@ -59,7 +60,7 @@ def prepare(scene, incoming, data, model_key, definition):
         return None
     old = {((g.ext or {}).get('arquitectura') or {}).get('source_id'): g
            for g in (root.children or [])} if root else {}
-    items = {e['id']: e for e in data['elements']}
+    items = {e['id']: e for e in fuentes}
     children = []
     updates = []
     for g in incoming.groups:

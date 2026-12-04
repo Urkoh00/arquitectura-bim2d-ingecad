@@ -842,14 +842,24 @@ def build_scene(data, offset=None):
     return scene
 
 
+def _grupos(grupos):
+    """También recorre los contenedores de una importación sincronizada."""
+    for grupo in grupos:
+        yield grupo
+        yield from _grupos(grupo.children or [])
+
+
 def check_scene(scene, data):
     """Identity and quantity checks after the official reader."""
     from core.bim import collect_objects
     want = {el["id"]: el for el in data["elements"]}
     got = {}
-    for g in scene.groups:
+    grupos = list(_grupos(scene.groups))
+    for g in grupos:
         info = (getattr(g, "ext", None) or {}).get("arquitectura") or {}
         uid = info.get("source_id")
+        if uid is None:
+            continue
         if info.get('kind') == 'virtual_partition':
             continue
         if uid in got:
@@ -858,7 +868,7 @@ def check_scene(scene, data):
     if set(got) != set(want):
         raise RuntimeError("El IGZ no conserva los elementos: faltan %s" % sorted(set(want) - set(got)))
     esperadas = {p['id']: p for p in data.get('virtual_partitions', [])}
-    ayudas = [g for g in scene.groups
+    ayudas = [g for g in grupos
               if ((getattr(g, 'ext', None) or {}).get('arquitectura') or {}).get('kind')
               == 'virtual_partition']
     identificadores = [g.ext['arquitectura']['source_id'] for g in ayudas]
