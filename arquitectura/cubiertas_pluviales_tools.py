@@ -11,7 +11,7 @@ from . import pluviales_hs5 as HS
 from .architectural import metadata
 from .compat import require_document
 from .incidencias_ejecucion import ERRORES_DATOS, registrar
-from .linea_campos import Campo, PreguntasTexto
+from .linea_campos import Campo, ErrorValidacionCampo, PreguntasTexto
 
 
 def campos(modelo):
@@ -106,7 +106,11 @@ def cambiar(clave, valor, valores):
     if clave == "preset" and valores.get(clave) != valor:
         valores["intensity"] = HS.PREAJUSTES[valor]
     if clave == 'slope_pct':
-        HS.columna_pendiente(valor)
+        try:
+            HS.columna_pendiente(valor)
+        except ValueError as error:
+            # Es un dato corregible: no cancela el resto del cuestionario.
+            raise ErrorValidacionCampo(str(error), clave=clave) from error
 
 
 def configurar(modelo, valores):
