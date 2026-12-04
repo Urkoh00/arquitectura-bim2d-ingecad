@@ -97,17 +97,20 @@ def _registro(grupo, vigente, original, offset, tolerancia):
     }
 
 
-def actualizar(app, api):
+def actualizar(app, api, reserva=None):
     """Derivación de la edición nativa: no añade otro paso al historial."""
     escena = app.scene
     datos = app.document_data({}) or {}
+    if reserva is None:
+        reserva = {}
     offset = tuple(datos.get("survey_offset") or (0, 0, 0))
     aplicados = []
     for clave, modelo in datos.get("models", {}).items():
         raices = [
             g
             for g in escena.groups
-            if (g.ext or {}).get("arquitectura_import", {}).get("model_key") == clave
+            if ((g.ext or {}).get("arquitectura_import") or {}).get("model_key")
+            == clave
         ]
         if len(raices) != 1:
             continue
@@ -127,7 +130,8 @@ def actualizar(app, api):
         ayudas = [
             g
             for g in grupos
-            if (g.ext or {}).get("arquitectura", {}).get("kind") == "virtual_partition"
+            if ((g.ext or {}).get("arquitectura") or {}).get("kind")
+            == "virtual_partition"
         ]
         try:
             nuevos = []
@@ -157,7 +161,7 @@ def actualizar(app, api):
                     "Hay cambios de Arquitectura pendientes; resuélvalos antes de mover el límite"
                 )
             for grupo in grupos:
-                info = (grupo.ext or {}).get("arquitectura", {})
+                info = (grupo.ext or {}).get("arquitectura") or {}
                 if (
                     info.get("kind") != "virtual_partition"
                     and info.get("virtual_geometry")
@@ -183,12 +187,18 @@ def actualizar(app, api):
             preparados = api.build_scene(
                 {**calculado, "elements": list(modificados.values())}, offset=offset
             )
-            por_id = {g.ext["arquitectura"]["source_id"]: g for g in preparados.groups}
-            reemplazos = [
-                (grupo, por_id[grupo.ext["arquitectura"]["source_id"]])
-                for grupo in grupos
-                if grupo.ext.get("arquitectura", {}).get("source_id") in modificados
-            ]
+            plan = api.escena.preparar(
+                escena,
+                raiz,
+                grupos,
+                anteriores,
+                elementos,
+                preparados,
+                ayudas,
+                nuevos,
+                reserva,
+                api.digest,
+            )
             actualizado = {
                 **modelo,
                 **api.definition(calculado, modelo.get("source", "")),
@@ -196,26 +206,10 @@ def actualizar(app, api):
             actualizado["virtual_partitions_origen"] = deepcopy(list(origen.values()))
             actualizado["editing"] = {**deepcopy(edicion), "contract": calculado}
             actualizado.pop("virtual_partitions_error", None)
-            # Todo el cálculo y la lectura se validan antes de sustituir un
-            # recinto. Los grupos permanecen: selección, UUID y referencias.
-            for grupo, preparado in reemplazos:
-                grupo.mesh, grupo.ifc = preparado.mesh, preparado.ifc
-                grupo.ext = {**grupo.ext, **preparado.ext}
-                grupo.ext.setdefault("arquitectura_import", {})["signature"] = (
-                    api.digest(elementos[grupo.ext["arquitectura"]["source_id"]])
-                )
-            for grupo, registro in zip(ayudas, nuevos):
-                grupo.ext["arquitectura"]["record"] = deepcopy(registro)
-                grupo.ext.setdefault("arquitectura_import", {})["signature"] = (
-                    api.digest(registro)
-                )
-            for grupo in grupos:
-                grupo.ext.pop("arquitectura_virtual_pending", None)
-            for nombre, material in preparados.materials.items():
-                escena.materials.setdefault(nombre, material)
+            api.escena.aplicar(escena, plan, reserva)
             datos["models"][clave] = actualizado
             aplicados.append(clave)
-        except (ValueError, KeyError, TypeError) as error:
+        except (ValueError, KeyError, TypeError, RuntimeError) as error:
             mensaje = str(error)
             if modelo.get("virtual_partitions_error") == mensaje:
                 continue
@@ -236,16 +230,19 @@ def instalar(app, api):
         return
     app._arquitectura_virtuales_instalado = True
     ocupado = [False]
+    reservas = {}
 
     def refrescar():
         if ocupado[0]:
             return
         ocupado[0] = True
         try:
-            if actualizar(app, api):
+            reserva = reservas.setdefault(app.scene.document_id, {})
+            if actualizar(app, api, reserva):
                 app.viewport.notify_scene_changed()
         finally:
             ocupado[0] = False
 
     app.on_document_changed(refrescar)
+    app.on_document_closed(lambda escena: reservas.pop(escena.document_id, None))
     refrescar()

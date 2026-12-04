@@ -986,7 +986,7 @@ def _auxiliar_revision(nombre):
 
 
 def setup(app):
-    requeridos = ("_arqbim_sync.py", "_arq_virtuales.py", "_arq_edit.py", "_arq_metrado.py", "_arq_revision.py", "_arq_presentacion.py",
+    requeridos = ("_arqbim_sync.py", "_arq_virtuales.py", "_arq_virtuales_escena.py", "_arq_edit.py", "_arq_metrado.py", "_arq_revision.py", "_arq_presentacion.py",
                   "arq_shared/perfiles.py")
     for nombre in requeridos:
         if not (Path(__file__).parent / nombre).is_file():
@@ -1061,7 +1061,8 @@ def setup(app):
         _auxiliar_revision('_arq_virtuales').instalar(app, SimpleNamespace(
             build_scene=build_scene, definition=definition,
             recalcular=calculo_virtual.recalcular, digest=sincronizador.digest,
-            recorrer=_grupos, tolerancia=soldadura.TOLERANCIA))
+            recorrer=_grupos, tolerancia=soldadura.TOLERANCIA,
+            escena=_auxiliar_revision('_arq_virtuales_escena')))
     app.add_file_opener(SUFFIX, open_arqbim)
     app.add_menu_action("Importar arquitectura IngeCAD (.arqbim)…", ask_and_open)
     import importlib
