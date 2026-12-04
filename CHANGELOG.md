@@ -2,6 +2,32 @@
 
 Fecha: 5-11-2026. Base: v1.5.1. Distribución de ensayo: no sustituye la versión de trabajo.
 
+## 1.48.72-dev — 2026-12-04
+
+**Cierre de auditoría 3: ARQDIAG, particiones virtuales y PDF.**
+
+- Contador por planta de mobiliario, cubiertas inclinadas y vistas fuente;
+  excluye las piezas de representación para evitar duplicidades.
+- Importación sincronizada de ayudas virtuales y comprobación de contenedores.
+- Motor de recintos compartido: mover el límite en IngeTrazo recalcula áreas,
+  volúmenes y falsos techos. Mide hasta las caras interiores de los muros y
+  particiones físicos. Conserva IDs, grupos y mallas de otras plantas.
+- API pública de documento, un solo paso nativo de Deshacer, tres ciclos de
+  Deshacer/Rehacer, persistencia IGZ y aviso explícito ante una edición inválida.
+- Recorrido automático visible en Planos 2D: dos plantas, muros, huecos, pilares,
+  muebles, recintos, forjados, cubierta, cotas, sección, alzado y memoria;
+  guardado de cuatro PDF A3 mediante el diálogo y el selector reales.
+
+Batería completa: **3987 correctas, 5 omitidas,
+0 fallos, 0 errores**. Base v1.48.71: 3968 correctas, 5 omitidas, 0 fallos.
+19 casos nuevos: 18 regresiones rojo→verde y 1 recorrido de aceptación PDF.
+No se retiran pruebas ni se añaden omisiones. Ruff, misma invocación sobre
+ambas bases: 541→539 avisos, sin avisos nuevos por código/mensaje.
+Detalle y límites en docs/AUDITORIA3_CIERRE.md. Comprobaciones posteriores a
+la versión: test_spec y paquete, carga aislada y recorrido visible hasta PDF.
+No se modifican IngeCAD ni IngeTrazo. No se amplía el retorno .arqcambios a
+geometría virtual: las ediciones virtuales se conservan en IGZ.
+
 ## 1.48.71-dev — 2026-12-03
 
 **Auditoría 3 — Parte 7: esquema canónico, desacople y trazabilidad.**
