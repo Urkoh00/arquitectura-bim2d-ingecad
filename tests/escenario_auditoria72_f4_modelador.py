@@ -137,7 +137,9 @@ if modo == "ventana":
     def resolver_dialogo():
         dialogo = app.activeModalWidget()
         if isinstance(dialogo, QFileDialog):
-            dialogo.selectFile(str(ruta))
+            from PySide6.QtWidgets import QLineEdit
+
+            dialogo.findChild(QLineEdit, "fileNameEdit").setText(str(ruta))
             dialogo.accept()
             atendidos.append("ruta")
         elif isinstance(dialogo, QMessageBox):
@@ -199,9 +201,7 @@ elif modo in ("pendiente", "pendiente_nicho"):
     valores = {"height": registro["height"] - 0.1}
     if modo == "pendiente_nicho":
         valores["cabinet_mode"] = "nicho"
-    edicion.edit(
-        extension, "modelo_0", ident, valores, api
-    )
+    edicion.edit(extension, "modelo_0", ident, valores, api)
     assert len(historial.undo_stack) == pasos + 1
     assert all(g.ext.get("arquitectura_pending") for g in familia)
     assert all(g.mesh is mesh for g, mesh, _, _ in respaldos)

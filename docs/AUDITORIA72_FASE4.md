@@ -24,7 +24,7 @@ están integradas. El resto de la fase 6 sigue pendiente; esta entrega no lo inc
   vez y no crean un paso de historial. Se elimina una rama de apertura de ficha
   de carpintería que era inalcanzable, pues esa categoría ya se atendía antes.
 - **Armarios en IngeTrazo.** La propuesta pendiente marca el frente y, en los
-  modos adosado y frente en partición, también `id-cuerpo`. La geometría no se
+  modos adosado y frente en partición, también `id-cuerpo`, incluso al proponer pasar a nicho. La geometría no se
   sustituye mientras el cambio requiera resolver la planta en IngeCAD. Se
   conservan las propiedades IFC, los datos de terceros, el identificador y los
   grupos sin metadatos. Deshacer/Rehacer e IGZ conservan el estado de toda la familia.
@@ -51,8 +51,8 @@ No se sustituye ninguna factoría interna del anfitrión ni se modifica IngeCAD 
 
 ## Evidencia y límites
 
-Los **51 casos nuevos** se ejecutan sobre la base exacta y la corrección:
-**30 fallan antes y pasan después; 21 son controles que ya pasaban**. No hay
+Los **52 casos nuevos** se ejecutan sobre la base exacta y la corrección:
+**31 fallan antes y pasan después; 21 son controles que ya pasaban**. No hay
 omisiones ni errores de preparación en esta reproducción definitiva. Las
 pruebas de valores rechazados inducidos se distinguen de la prueba de un
 contorno DXF realmente alterado. Los ensayos intermedios con problemas de
