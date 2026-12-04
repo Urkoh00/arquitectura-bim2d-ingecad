@@ -10,6 +10,7 @@ from . import cubiertas_pluviales as P
 from . import pluviales_hs5 as HS
 from .architectural import metadata
 from .compat import require_document
+from .incidencias_ejecucion import ERRORES_DATOS, registrar
 from .linea_campos import Campo, PreguntasTexto
 
 
@@ -274,6 +275,14 @@ class PluvialCubiertaTool(Tool):
             self.ctx.finish()
             return
         self.entidad = fuentes[0]
+        try:
+            self._preparar_opciones()
+        except ERRORES_DATOS as error:
+            registrar(self.name, error, entidad=self.entidad)
+            self.ctx.echo(f"{self.name}: {error}")
+            self.ctx.finish()
+
+    def _preparar_opciones(self):
         self.modelo = CAD.leer(self.entidad)
         if self.sin_dialogos:
             from . import cubiertas_reparto as R
@@ -286,11 +295,7 @@ class PluvialCubiertaTool(Tool):
             return
         cuadro, leer = formulario(self.ctx, self.modelo)
         if cuadro.exec() == 1:
-            try:
-                self._aceptar(leer())
-            except ValueError as error:
-                self.ctx.echo(str(error))
-                self.ctx.finish()
+            self._aceptar(leer())
         else:
             self.ctx.finish()
 
@@ -335,10 +340,9 @@ class PluvialCubiertaTool(Tool):
     def _aplicar(self):
         from .transactions import apply_architectural_change
 
-        apply_architectural_change(
-            self.ctx, CAD.editar(self.entidad, self.nuevo), kind="roof"
-        )
-        resumen = P.medir(CAD.leer(self.entidad))
+        cambio = CAD.editar(self.entidad, self.nuevo)
+        resumen = P.medir(cambio.new_record)
+        apply_architectural_change(self.ctx, cambio, kind="roof")
         if resumen["estado"] == "pendiente":
             self.ctx.echo("Pluviales pendientes de resolver: " + " | ".join(resumen["avisos"]))
         self.ctx.echo(

@@ -7,6 +7,7 @@ from . import cubiertas_cad as CAD
 from . import cubiertas_ficha as F
 from .architectural import metadata
 from .compat import require_document
+from .incidencias_ejecucion import ERRORES_DATOS, registrar
 from .linea_campos import Campo, PreguntasTexto
 
 
@@ -130,8 +131,9 @@ class CubiertaTool(Tool):
         documento = require_document(self.ctx)
         try:
             self._preparar_fuente(documento, entidades)
-        except ValueError as error:
-            self.ctx.echo(f"CUBIERTAARQ: {error}")
+        except ERRORES_DATOS as error:
+            registrar(self.name, error, entidad=getattr(self, 'entidad', None))
+            self.ctx.echo(f"{self.name}: {error}")
             self.ctx.finish()
             return
         from .levels import load
@@ -141,10 +143,15 @@ class CubiertaTool(Tool):
             lista, datos = F.campos(self.modelo, catalogo)
             self.preguntar(lista, datos, self._aceptar_basicos)
             return
-        ficha, leer = F.formulario(self.ctx, self.modelo)
-        if ficha.exec() == 1:
-            self._aplicar(leer())
-        else:
+        try:
+            ficha, leer = F.formulario(self.ctx, self.modelo)
+            if ficha.exec() == 1:
+                self._aplicar(leer())
+            else:
+                self.ctx.finish()
+        except ERRORES_DATOS as error:
+            registrar(self.name, error, entidad=getattr(self, 'entidad', None))
+            self.ctx.echo(f"{self.name}: {error}")
             self.ctx.finish()
 
     def _aceptar_basicos(self, valores):
