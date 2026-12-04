@@ -135,7 +135,9 @@ def layout_leyenda(datos, origin, h=0.20):
     """Líneas, muestras de color y textos de la leyenda, esquina superior
     izquierda en ``origin``. Devuelve ``(lines, swatches, texts)`` donde
     ``swatches`` es ``[((a, b), color_aci)]`` (la muestra de color de cada capa)."""
-    unit = 0.55 * h
+    # La altura nominal CAD no es el ancho medio de una letra. Se deja aire
+    # para los nombres largos; esto solo dimensiona el cuadro, no el modelo.
+    unit = h
     rh = 1.8 * h
     x0, y0 = float(origin[0]), float(origin[1])
     texts = [("LEYENDA DE CAPAS Y MATERIALES", (x0, y0 + 0.9 * h), 1.25 * h, "left")]
@@ -148,7 +150,7 @@ def layout_leyenda(datos, origin, h=0.20):
         anchos_cap = [col_muestra,
                       max(len("Capa"), *(len(r["capa"]) for r in capas)) * unit + h,
                       max(len("Descripción"), *(len(r["descripcion"]) for r in capas)) * unit + h]
-        filas = [["Capa", "", "Descripción"]] + [["", r["capa"], r["descripcion"]] for r in capas]
+        filas = [["", "Capa", "Descripción"]] + [["", r["capa"], r["descripcion"]] for r in capas]
         ln, tx, y = _rejilla(filas, anchos_cap, x0, y, h, rh)
         lines += ln
         texts += tx
