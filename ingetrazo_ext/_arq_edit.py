@@ -61,6 +61,11 @@ def edit(app,key,ident,values,api,catalog=None):
         scene=api.build_scene(contract,offset=stored.get('survey_offset'))
         replacements={g.ext['arquitectura']['source_id']:g for g in scene.groups if g.ext['arquitectura']['source_id']in(ident,ident+'-cuerpo')}
         materials=scene.materials
+    registro = current['records'][ident]
+    familia = {ident}
+    if registro.get('cabinet') and registro.get('cabinet_mode') in ('adosado', 'tabique'):
+        # La propuesta pertenece al armario completo, aunque su geometría siga pendiente.
+        familia.add(ident + '-cuerpo')
     state['current']=current;state['contract']=contract
     if pending and ident not in state['pending']:state['pending'].append(ident)
     from core.history import Command
@@ -72,7 +77,7 @@ def edit(app,key,ident,values,api,catalog=None):
                 if len(roots)!=1:raise ValueError('Contenedor de origen ausente o duplicado')
                 for g in walk(roots):
                     source=((g.ext or {}).get('arquitectura')or{}).get('source_id')
-                    if source in replacements or source==ident or (current['records'][ident]['kind']=='opening'and source==current['records'][ident]['wall_id']):
+                    if source in replacements or source in familia or (registro['kind']=='opening'and source==registro['wall_id']):
                         self.groups.append((g,g.mesh,copy.deepcopy(g.ext),g.ifc))
                         if source in replacements:
                             new=replacements[source];g.mesh=new.mesh;g.ifc=new.ifc;g.ext={**g.ext,**new.ext}
