@@ -26,7 +26,7 @@ def outline(record, result, entity=None):
         base = float(record.get('base', 0))
         segs = segments_at(getattr(result, 'virtual_partitions', ()), base)
         return SP.space_at(SP.network_at(result, base), record['seed'], partitions=segs)
-    from .slabs import region
+    from .geom.regiones import region
     if entity is None:
         points = record['boundary']
     else:

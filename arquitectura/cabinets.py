@@ -478,13 +478,18 @@ def banda_cuerpo(especificacion, registro):
 
 def red_recintos(resultado, dibujo):
     """Solo la detección de recintos ve el paso del frente; los sólidos no cambian."""
-    from copy import copy
-
     from .architectural import metadata
-    from .geom import polygon as P
 
     frentes = [metadata(e) for e in dibujo.modelspace()
                if (metadata(e) or {}).get('cabinet_mode') == 'tabique']
+    return red_recintos_desde_registros(resultado, frentes)
+
+
+def red_recintos_desde_registros(resultado, frentes):
+    """El mismo paso de los frentes para lectores sin un documento del editor."""
+    from copy import copy
+    from .geom import polygon as P
+
     if not frentes:
         return resultado
     salida = copy(resultado)
@@ -503,7 +508,7 @@ def red_recintos(resultado, dibujo):
         del salida._components
     redes = getattr(resultado, 'vertical_networks', None)
     if redes is not None:
-        salida.vertical_networks = [(cotas, red_recintos(red, dibujo)) for cotas, red in redes]
+        salida.vertical_networks = [(cotas, red_recintos_desde_registros(red, frentes)) for cotas, red in redes]
     return salida
 
 

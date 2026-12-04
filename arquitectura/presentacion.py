@@ -9,6 +9,9 @@ _HOLGURA = 1e-6
 
 
 def decimales(documento=None):
+    if documento is None:
+        # Un cálculo compartido sin dibujo usa la precisión de partida en cm.
+        return 2
     from .parameters_arq import general_options
 
     return 3 if general_options(documento).get("precision_medidas", "cm") == "mm" else 2

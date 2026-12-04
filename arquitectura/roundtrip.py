@@ -31,7 +31,8 @@ def snapshot(drawing):
             catalog['opening'].append({'name':name,'type':r['type'],'cabinet':bool(r.get('cabinet')),
               'values':{k:r[k]for k in M.OPEN_FIELDS if k in r}});known.add(name)
     return {'schema':1,'source_id':str(drawing.header.get('$FINGERPRINTGUID','')),
-            'levels':load(drawing),'records':records,'catalog':catalog}
+            'levels':load(drawing),'records':records,'catalog':catalog,
+            'options':copy.deepcopy(defaults['general'])}
 
 
 def conflicts(drawing,data):

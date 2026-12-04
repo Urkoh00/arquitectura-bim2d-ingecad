@@ -479,56 +479,12 @@ def build(drawing, project="Proyecto", generator="Arquitectura IngeCAD", problem
         m = SE.effective(m, envelope)
         base, height = m["base"], m["height"]
         faces, volume = envelope["faces"], envelope["volume"]
-        el = _element(ident, "IfcSpace", m, faces, volume, room["area"], level)
+        from .recintos_modelo import crear_elemento
+
         room_u = SE.outline(m, res_u, ent)[0] if res_u is not None else None
-        criterio_armarios=general_options(drawing).get("armarios_superficie_util","computan")
-        room_u=C.useful_by_criterion(room_u or room,obstacles,criterio_armarios)
-        ev = SU.evaluate(m, room, room_u, by_use=by_use)
-        exterior = (m.get("enclosure") or "interior") != "interior"
-        # tipo IFC del recinto: INTERNAL, o EXTERNAL para terrazas y porches
-        el["enums"] = {"PredefinedType": "EXTERNAL" if exterior else "INTERNAL"}
-        usos = _usos(drawing)
-        el["psets"] = {"ARQ_Usos": {k: v for k, v in usos.items() if k != "TipoDeEdificio"},
-                       "Pset_SpaceCommon": {k: v for k, v in (("Reference", m.get("number") or None),
-                                                               ("IsExternal", exterior)) if v is not None},
-                       "ARQ_Recinto": {k: v for k, v in (("Uso", m.get("use") or None),
-                                                         ("Acondicionado", m.get("conditioned")),
-                                                         ("SourceId", ident),
-                                                         ("NetVolume", volume),
-                                                         ("NetFloorArea", net_room["area"]),
-                                                         ("Height", height),
-                                                         ("CriterioAltura", "máxima libre"),
-                                                         ("CriterioSuperficie", ev["criterion"]),
-                                                         ("SuperficieUtil", round(ev["useful"], 4)),
-                                                         ("CoeficienteComputo", ev["factor"]),
-                                                         ("SuperficieArmarios", round(C.occupied_area(room,obstacles),4)),
-                                                         ("ArmariosEnSuperficieUtil", criterio_armarios),
-                                                         ("SuperficieComputable", round(ev["computable"], 4)),
-                                                         ("Habitable", ev["habitable"]),
-                                                         ("Clase", m.get("enclosure") or "interior"),
-                                                         ("Techo", m["upper_limit"]),
-                                                         ("LimitantesSuperiores", ", ".join(m["upper_limit_ids"])),
-                                                         ("LimitantesInferiores", ", ".join(m["lower_limit_ids"])))
-                                       if v is not None}}
-        try:
-            from .cte_usos import pset as _cte_pset
-            cte = _cte_pset(m.get("cte"))
-        except ValueError as exc:
-            issues.append(f"Recinto {name}: clasificación normativa no válida ({exc}); se omite")
-            cte = {}
-        if cte:
-            el["psets"]["ARQ_ClasificacionCTE"] = cte
-        el["params"].update(seed=list(map(float, m["seed"])))
-        el["footprint"] = [[[list(q) for q in room["outer"]], [[list(q) for q in h] for h in room["holes"]]]]
-        if room.get("virtual_boundaries"):
-            # particiones virtuales que lo limitan (contrato: virtual_partitions)
-            el["params"]["virtual_boundaries"] = list(room["virtual_boundaries"])
-        el["quantities"] = {"Height": height, "GrossFloorArea": room["area"], "NetFloorArea": net_room["area"],
-                            "GrossPerimeter": room["perimeter"], "NetPerimeter": net_room["perimeter"],
-                            "GrossVolume": gross_volume, "NetVolume": volume}
-        if envelope["ceiling_cells"]:
-            # the room is the air below the false ceiling (Qto_SpaceBaseQuantities)
-            el["quantities"]["FinishCeilingHeight"] = height
+        criterio_armarios = general_options(drawing).get('armarios_superficie_util', 'computan')
+        el = crear_elemento(ident, m, room, envelope, room_u, obstacles,
+                            criterio_armarios, _usos(drawing), by_use, issues)
         for furniture in elements:
             cid=furniture.get('params',{}).get('cabinet_id') or (furniture.get('id') if furniture.get('params',{}).get('cabinet_mode')=='adosado' else None)
             if cid and any(o[3]==cid for o in obstacles):

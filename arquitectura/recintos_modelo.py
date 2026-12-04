@@ -1,0 +1,92 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Resumen: genera el mismo recinto y sus cantidades para la exportación y la revisión en el modelador.
+from . import cabinets as C
+from . import superficies_calculo as SU
+
+
+def crear_elemento(
+    ident, m, room, envelope, room_u, obstacles, criterio_armarios, usos, by_use, issues
+):
+    from .exchange import _element
+
+    name = m.get("name") or "Recinto"
+    level = m.get("level") or "Planta baja"
+    height = m["height"]
+    volume = gross_volume = envelope["volume"]
+    faces = envelope["faces"]
+    net_room = room
+    el = _element(ident, "IfcSpace", m, faces, volume, room["area"], level)
+    room_u = C.useful_by_criterion(room_u or room, obstacles, criterio_armarios)
+    ev = SU.evaluate(m, room, room_u, by_use=by_use)
+    exterior = (m.get("enclosure") or "interior") != "interior"
+    # tipo IFC del recinto: INTERNAL, o EXTERNAL para terrazas y porches
+    el["enums"] = {"PredefinedType": "EXTERNAL" if exterior else "INTERNAL"}
+    el["psets"] = {
+        "ARQ_Usos": {k: v for k, v in usos.items() if k != "TipoDeEdificio"},
+        "Pset_SpaceCommon": {
+            k: v
+            for k, v in (
+                ("Reference", m.get("number") or None),
+                ("IsExternal", exterior),
+            )
+            if v is not None
+        },
+        "ARQ_Recinto": {
+            k: v
+            for k, v in (
+                ("Uso", m.get("use") or None),
+                ("Acondicionado", m.get("conditioned")),
+                ("SourceId", ident),
+                ("NetVolume", volume),
+                ("NetFloorArea", net_room["area"]),
+                ("Height", height),
+                ("CriterioAltura", "máxima libre"),
+                ("CriterioSuperficie", ev["criterion"]),
+                ("SuperficieUtil", round(ev["useful"], 4)),
+                ("CoeficienteComputo", ev["factor"]),
+                ("SuperficieArmarios", round(C.occupied_area(room, obstacles), 4)),
+                ("ArmariosEnSuperficieUtil", criterio_armarios),
+                ("SuperficieComputable", round(ev["computable"], 4)),
+                ("Habitable", ev["habitable"]),
+                ("Clase", m.get("enclosure") or "interior"),
+                ("Techo", m["upper_limit"]),
+                ("LimitantesSuperiores", ", ".join(m["upper_limit_ids"])),
+                ("LimitantesInferiores", ", ".join(m["lower_limit_ids"])),
+            )
+            if v is not None
+        },
+    }
+    try:
+        from .cte_usos import pset as _cte_pset
+
+        cte = _cte_pset(m.get("cte"))
+    except ValueError as exc:
+        issues.append(
+            f"Recinto {name}: clasificación normativa no válida ({exc}); se omite"
+        )
+        cte = {}
+    if cte:
+        el["psets"]["ARQ_ClasificacionCTE"] = cte
+    el["params"].update(seed=list(map(float, m["seed"])))
+    el["footprint"] = [
+        [
+            [list(q) for q in room["outer"]],
+            [[list(q) for q in h] for h in room["holes"]],
+        ]
+    ]
+    if room.get("virtual_boundaries"):
+        # particiones virtuales que lo limitan (contrato: virtual_partitions)
+        el["params"]["virtual_boundaries"] = list(room["virtual_boundaries"])
+    el["quantities"] = {
+        "Height": height,
+        "GrossFloorArea": room["area"],
+        "NetFloorArea": net_room["area"],
+        "GrossPerimeter": room["perimeter"],
+        "NetPerimeter": net_room["perimeter"],
+        "GrossVolume": gross_volume,
+        "NetVolume": volume,
+    }
+    if envelope["ceiling_cells"]:
+        # the room is the air below the false ceiling (Qto_SpaceBaseQuantities)
+        el["quantities"]["FinishCeilingHeight"] = height
+    return el
