@@ -2,6 +2,7 @@
 # Resumen: recalcula recintos asociativos desde registros con los motores del editor.
 import math
 from copy import deepcopy
+from itertools import pairwise
 
 from . import cabinets as C
 from . import space_envelope as SE
@@ -61,7 +62,7 @@ def recalcular(contrato, snapshot, particiones):
             len(p) != 2 or not all(math.isfinite(x) for x in p) for p in puntos
         ):
             raise ValueError("Puntos de partición virtual no válidos")
-        if any(math.dist(a, b) <= 1e-8 for a, b in zip(puntos, puntos[1:])):
+        if any(math.dist(a, b) <= 1e-8 for a, b in pairwise(puntos)):
             raise ValueError("Tramo degenerado de partición virtual")
     registros = snapshot["records"]
     muros = [(i, r) for i, r in registros.items() if r["kind"] == "wall"]

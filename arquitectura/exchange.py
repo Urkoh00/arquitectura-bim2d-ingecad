@@ -467,7 +467,6 @@ def build(drawing, project="Proyecto", generator="Arquitectura IngeCAD", problem
             continue
         envelope = SE.resolve(m, room, limits)
         from . import cabinets as C
-        gross_volume=envelope["volume"]
         # Criterio de los programas de cálculo para el IfcSpace (19-11-2026): el armario es
         # mobiliario y no limita el espacio. El sólido y las cantidades IFC
         # llegan a las caras de los muros; el generador del modelo analítico
@@ -475,7 +474,6 @@ def build(drawing, project="Proyecto", generator="Arquitectura IngeCAD", problem
         # armario las haría ininterpretables. La planta de los armarios solo
         # afecta a la superficie útil, según el criterio del proyecto.
         obstacles=C.obstacles(drawing,SE.effective(m,envelope),room,cabinet_items)
-        net_room=room
         m = SE.effective(m, envelope)
         base, height = m["base"], m["height"]
         faces, volume = envelope["faces"], envelope["volume"]

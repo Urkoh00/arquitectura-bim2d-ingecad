@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Resumen: la partición cambia recintos con el mismo motor, cantidades e identidades.
 from copy import deepcopy
+from itertools import pairwise
 
 import pytest
 
@@ -38,7 +39,7 @@ def caso(plugin, tmp_path, techo=False, planta=False):
         ctx = sesion.tool("MURO").ctx
         lv.apply(ctx, catalogo)
         puntos = [(0, 0), (8, 0), (8, 5), (0, 5), (0, 0)]
-        for a, b in zip(puntos, puntos[1:]):
+        for a, b in pairwise(puntos):
             sesion.history.execute(
                 modulo(plugin, "architectural_v10").create_wall(
                     a, b, 0.3, 3, base=3, level_id="alta", level="Alta"
@@ -70,7 +71,7 @@ def caso(plugin, tmp_path, techo=False, planta=False):
 def test_areas_y_volumenes_analiticos_y_sin_tocar_otros_elementos(
     plugin, tmp_path, techo
 ):
-    sesion, contrato = caso(plugin, tmp_path, techo)
+    _sesion, contrato = caso(plugin, tmp_path, techo)
     recalcular = modulo(plugin, "recintos_virtuales").recalcular
     antes = deepcopy(contrato)
     virtuales = deepcopy(contrato["virtual_partitions"])
@@ -116,6 +117,29 @@ def test_recalcular_sin_cambio_y_restituir_la_geometria_es_idempotente(
         recalcular(nuevo, contrato["roundtrip"], contrato["virtual_partitions"])
         == contrato
     )
+
+
+def test_recintos_hasta_cara_interior_de_muro_y_particion_real(plugin, tmp_path):
+    sesion, _ = caso(plugin, tmp_path)
+    sesion.history.execute(
+        modulo(plugin, "architectural_v10").create_wall((0, 4), (8, 4), 0.2, 3)
+    )
+    contrato = sesion.export(tmp_path)
+    virtuales = deepcopy(contrato["virtual_partitions"])
+    virtuales[0]["points"] = [[4, 0], [4, 5]]
+    nuevo = modulo(plugin, "recintos_virtuales").recalcular(
+        contrato, contrato["roundtrip"], virtuales
+    )
+    recintos = [e for e in nuevo["elements"] if e["ifc_class"] == "IfcSpace"]
+    assert len(recintos) == 2
+    for recinto in recintos:
+        # Muro exterior de 30 cm y partición real de 20 cm: se descuenta
+        # su semiespesor desde los ejes. El límite virtual no resta superficie.
+        assert recinto["plan_area"] == pytest.approx((4 - 0.15) * (4 - 0.15 - 0.10))
+        assert recinto["quantities"]["NetVolume"] == pytest.approx(14.4375 * 3)
+        puntos = [p for exterior, _ in recinto["footprint"] for p in exterior]
+        assert min(p[1] for p in puntos) == pytest.approx(0.15)
+        assert max(p[1] for p in puntos) == pytest.approx(3.90)
 
 
 def test_particion_que_deja_recintos_superpuestos_se_rechaza_sin_mutar(

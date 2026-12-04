@@ -153,13 +153,14 @@ def actualizar(app, api):
                 )
             for grupo in grupos:
                 info = (grupo.ext or {}).get("arquitectura", {})
-                if info.get("kind") != "virtual_partition" and info.get(
-                    "virtual_geometry"
+                if (
+                    info.get("kind") != "virtual_partition"
+                    and info.get("virtual_geometry")
+                    and firma_geometria(grupo) != info["virtual_geometry"]
                 ):
-                    if firma_geometria(grupo) != info["virtual_geometry"]:
-                        raise ValueError(
-                            "Un elemento dependiente se editó manualmente; revise el modelo antes de recalcular"
-                        )
+                    raise ValueError(
+                        "Un elemento dependiente se editó manualmente; revise el modelo antes de recalcular"
+                    )
             calculado = api.recalcular(contrato, edicion["current"], nuevos)
             elementos = {e["id"]: e for e in calculado["elements"]}
             anteriores = {e["id"]: e for e in contrato["elements"]}

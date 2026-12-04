@@ -38,6 +38,7 @@ def test_edicion_nativa_y_estado_coherente(plugin, tmp_path, modo):
             str(tmp_path),
         ],
         env=entorno,
+        check=False,
         capture_output=True,
         text=True,
         timeout=180,

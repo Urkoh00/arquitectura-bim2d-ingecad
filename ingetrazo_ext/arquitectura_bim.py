@@ -679,11 +679,12 @@ def _crear_ayudas_virtuales(escena, registros, local):
     todavía no escribir esta clase IFC. No se asigna etiqueta ni sólido ficticio.
     """
     from copy import deepcopy
+    from itertools import pairwise
 
-    from PySide6.QtGui import QVector3D
     from core.group import Group
     from core.layers import Layer
     from core.mesh import Mesh
+    from PySide6.QtGui import QVector3D
 
     if not registros:
         return
@@ -693,7 +694,7 @@ def _crear_ayudas_virtuales(escena, registros, local):
         malla = Mesh()
         puntos = [QVector3D(*local([*punto, registro['base']]))
                   for punto in registro['points']]
-        for inicio, final in zip(puntos, puntos[1:]):
+        for inicio, final in pairwise(puntos):
             malla.add_edge(inicio, final)
         grupo = Group(malla, name='Partición virtual')
         grupo.layer = capa

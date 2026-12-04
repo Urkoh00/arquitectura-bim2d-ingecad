@@ -50,6 +50,7 @@ print('Importación y Deshacer/Rehacer correctos')
             str(Path(__file__).parents[1]),
             str(ruta),
         ],
+        check=False,
         capture_output=True,
         text=True,
         timeout=90,

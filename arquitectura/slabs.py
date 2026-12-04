@@ -7,7 +7,7 @@ import copy,math,uuid
 from core.commands import Command
 from core.actions import AddEntityCommand
 from .architectural import metadata,_xdata
-from .geom import polygon as P,solids as S
+from .geom import solids as S
 
 LAYER='ARQ-FORJADOS'
 
