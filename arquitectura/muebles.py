@@ -46,9 +46,15 @@ def puntos_planta(datos, puntos):
 
 
 def recinto_anfitrion(dibujo, datos):
-    """Asocia solo una huella enteramente contenida a la misma cota, sin adivinar."""
+    """Asocia una huella contenida y su altura a un recinto de su misma planta."""
+    from .amueblado_limites import nivel_id
     from .geom import polygon
+    from .levels import load
 
+    catalogo = load(dibujo)
+    planta = nivel_id(dibujo, datos, catalogo)
+    if planta is None:
+        return None
     contorno = muebles_catalogo.contorno(datos)
     huella = puntos_planta(datos, contorno)
     piezas = polygon.convex_parts(huella)
@@ -57,6 +63,8 @@ def recinto_anfitrion(dibujo, datos):
     for entidad in dibujo.modelspace():
         registro = metadata(entidad) or {}
         if registro.get("kind") != "space" or entidad.dxftype() != "LWPOLYLINE":
+            continue
+        if nivel_id(dibujo, registro, catalogo) != planta:
             continue
         suelo = float(registro.get("base", 0))
         techo = suelo + float(registro.get("height", 0))

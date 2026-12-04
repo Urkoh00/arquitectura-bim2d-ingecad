@@ -74,64 +74,12 @@ def giro_libre(centro, exterior, islas, obstaculos):
     )
 
 
-def barridos_puertas(dibujo, base):
-    """Caja conservadora del sector real, no del círculo completo de una puerta exterior."""
-    from .geom.junctions import walls_from_records
-    from . import openings
+def barridos_puertas(dibujo, base, planta=None, altura=0):
+    """Sector real del mismo giro; no reserva el círculo exterior al recinto."""
+    from .amueblado_limites import cajas_puertas
 
     registros = [metadata(e) for e in dibujo.modelspace() if metadata(e)]
-    muros = {
-        m.id: m
-        for m in walls_from_records(
-            [(r["id"], r) for r in registros if r.get("kind") == "wall"]
-        )
-    }
-    cajas = []
-    for r in registros:
-        if r.get("kind") != "opening" or r.get("type") != "door":
-            continue
-        if (
-            not float(r.get("base", 0)) - TOLERANCIA
-            <= base
-            < float(r.get("base", 0)) + float(r["height"]) - TOLERANCIA
-        ):
-            continue
-        muro = muros.get(r.get("wall_id"))
-        if muro is None:
-            raise ValueError(
-                "Hay una puerta sin muro: revise el modelo antes de amueblar"
-            )
-        for figura in openings.plan_symbol(muro, r):
-            if figura[0] != "arc":
-                continue
-            _, centro, radio, inicio, final = figura
-            amplitud = (final - inicio) % 360
-            angulos = [
-                inicio,
-                final,
-                *[a for a in (0, 90, 180, 270) if (a - inicio) % 360 <= amplitud],
-            ]
-            puntos = [
-                centro,
-                *[
-                    (
-                        centro[0] + radio * math.cos(math.radians(a)),
-                        centro[1] + radio * math.sin(math.radians(a)),
-                    )
-                    for a in angulos
-                ],
-            ]
-            xs, ys = zip(*puntos)
-            if max(xs) - min(xs) > TOLERANCIA and max(ys) - min(ys) > TOLERANCIA:
-                cajas.append(
-                    [
-                        (min(xs), min(ys)),
-                        (max(xs), min(ys)),
-                        (max(xs), max(ys)),
-                        (min(xs), max(ys)),
-                    ]
-                )
-    return cajas
+    return cajas_puertas(dibujo, registros, base, planta, altura)
 
 
 def proponer(dibujo, entidad):
@@ -144,18 +92,27 @@ def proponer(dibujo, entidad):
     for isla in islas:
         dominio = polygon.subtract(dominio, isla)
     base = float(registro.get("base", 0))
+    from .amueblado_limites import nivel_id as identificar_nivel, solapa_altura
+    from .frame import reconcile
     from .levels import load
+    from .wall_constraints import resolve
 
-    niveles = load(dibujo)["levels"]
-    nivel_id = registro.get("level_id") or next(
-        (n["id"] for n in niveles if abs(n["elevation"] - base) <= TOLERANCIA), None
-    )
+    catalogo = load(dibujo)
+    nivel_id = identificar_nivel(dibujo, registro, catalogo)
     if nivel_id is None:
         raise ValueError("El recinto no tiene una planta identificable")
-    obstaculos = barridos_puertas(dibujo, base)
+    obstaculos = barridos_puertas(dibujo, base, nivel_id, registro['height'])
     for otra in dibujo.modelspace():
         datos = metadata(otra) or {}
-        if datos.get("kind") == "furniture" and datos.get("space_id") == registro["id"]:
+        if datos.get('kind') == 'furniture':
+            if identificar_nivel(dibujo, datos, catalogo) != nivel_id:
+                continue
+            datos = reconcile(otra, datos)
+            if not solapa_altura(base, registro['height'], datos['base'], datos['height']):
+                continue
+            if datos.get('space_id') != registro['id']:
+                obstaculos.append(muebles.puntos_planta(datos, muebles_catalogo.contorno(datos)))
+                continue
             return {
                 "recinto_id": registro["id"],
                 "colocadas": [],
@@ -169,10 +126,8 @@ def proponer(dibujo, entidad):
                 "avisos": [],
             }
         if datos.get("kind") == "column" and otra.dxftype() == "LWPOLYLINE":
-            if (
-                float(datos.get("base", 0)) <= base + registro["height"]
-                and float(datos.get("base", 0)) + float(datos.get("height", 0)) >= base
-            ):
+            datos = resolve(reconcile(otra, datos), catalogo, dibujo)
+            if solapa_altura(base, registro['height'], datos['base'], datos['height']):
                 obstaculos.append([tuple(p) for p in otra.get_points("xy")])
     for a, b in zip(exterior, exterior[1:] + exterior[:1]):
         largo = math.dist(a, b)

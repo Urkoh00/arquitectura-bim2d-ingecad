@@ -35,45 +35,12 @@ def caja(puntos, margen=0):
     return [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
 
 
-def barridos(dibujo, base):
-    """Cajas conservadoras del giro completo: pueden dejar más espacio, nunca menos."""
-    from .geom.junctions import walls_from_records
-    from . import openings
+def barridos(dibujo, base, planta=None, altura=0):
+    """Reserva conservadora: círculo completo de giro y piezas de la hoja."""
+    from .amueblado_limites import cajas_puertas
 
     registros = [metadata(e) for e in dibujo.modelspace() if metadata(e)]
-    muros = [(r["id"], r) for r in registros if r.get("kind") == "wall"]
-    anfitriones = {m.id: m for m in walls_from_records(muros)}
-    zonas = []
-    for registro in registros:
-        if registro.get("kind") != "opening" or registro.get("type") != "door":
-            continue
-        anfitrion = anfitriones.get(registro.get("wall_id"))
-        if anfitrion is None:
-            raise ValueError(
-                "Hay una puerta sin muro: revise el modelo antes de amueblar"
-            )
-        suelo = float(registro.get("base", 0))
-        if (
-            not suelo - TOLERANCIA
-            <= base
-            < suelo + float(registro["height"]) - TOLERANCIA
-        ):
-            continue
-        for figura in openings.plan_symbol(anfitrion, registro):
-            if figura[0] == "arc":
-                _, centro, radio, _inicio, _final = figura
-                zonas.append(
-                    caja(
-                        [
-                            (centro[0] - radio, centro[1] - radio),
-                            (centro[0] + radio, centro[1] + radio),
-                        ],
-                        0.04,
-                    )
-                )
-            elif figura[0] == "poly":
-                zonas.append(caja(figura[1], 0.04))
-    return zonas
+    return cajas_puertas(dibujo, registros, base, planta, altura, True, 0.04)
 
 
 def proponer(dibujo, entidad):
@@ -89,16 +56,29 @@ def proponer(dibujo, entidad):
     for isla in registro.get("islands", ()):
         interior = polygon.subtract(interior, isla)
     base = float(registro.get("base", 0))
-    ocupadas = [polygon.convex_parts(zona) for zona in barridos(dibujo, base)]
+    from .amueblado_limites import nivel_id, solapa_altura
+    from .frame import reconcile
+    from .levels import load
+    from .wall_constraints import resolve
+
+    catalogo = load(dibujo)
+    planta = nivel_id(dibujo, registro, catalogo)
+    if planta is None:
+        raise ValueError("El recinto no tiene una planta identificable")
+    nivel = next(n for n in catalogo['levels'] if n['id'] == planta)
+    ocupadas = [polygon.convex_parts(zona) for zona in barridos(dibujo, base, planta, registro["height"])]
     existentes = set()
     for otra in dibujo.modelspace():
         datos = metadata(otra) or {}
+        if datos.get('kind') == 'furniture':
+            if nivel_id(dibujo, datos, catalogo) != planta:
+                continue
+            datos = reconcile(otra, datos)
+        elif datos.get('kind') == 'column':
+            datos = resolve(reconcile(otra, datos), catalogo, dibujo)
         cota = float(datos.get("base", 0))
         altura = float(datos.get("height", 0))
-        if (
-            cota >= base + registro["height"] - TOLERANCIA
-            or cota + altura < base - TOLERANCIA
-        ):
+        if not solapa_altura(base, registro['height'], cota, altura):
             continue
         if datos.get("kind") == "furniture":
             contorno = muebles.puntos_planta(datos, muebles_catalogo.contorno(datos))
@@ -120,7 +100,8 @@ def proponer(dibujo, entidad):
             omitidas.append((tipo, "Ya existe en el recinto"))
             continue
         elevacion = 0.9 if tipo == "placa_vitro" else 1.2 if tipo == "termo" else 0
-        datos = {**muebles_catalogo.definicion(tipo), "base": base + elevacion}
+        datos = {**muebles_catalogo.definicion(tipo), "base": base + elevacion,
+                 "level_id": planta, "level": nivel['name']}
         if elevacion + datos["height"] > registro["height"] + TOLERANCIA:
             omitidas.append((tipo, "No cabe en la altura del recinto"))
             continue
@@ -197,7 +178,8 @@ def amueblar(ctx, punto):
         datos = metadata(entidad) or {}
         if datos.get("kind") != "space" or entidad.dxftype() != "LWPOLYLINE":
             continue
-        if abs(float(datos.get("base", 0)) - nivel["elevation"]) > TOLERANCIA:
+        from .amueblado_limites import nivel_id
+        if nivel_id(documento.doc, datos, catalogo) != nivel['id']:
             continue
         contorno = [tuple(p) for p in entidad.get_points("xy")]
         if polygon.point_in_polygon(punto, contorno) and not any(

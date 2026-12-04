@@ -355,5 +355,5 @@ def opening_level(drawing,record,wall):
     from .wall_constraints import resolve
     data=load(drawing);wall=resolve(wall,data,drawing)
     z=float(wall.get('base',0))+float(record.get('sill',0))
-    below=[lv for lv in data['levels']if lv['elevation']<=z+1e-8]
-    return max(below,key=lambda lv:lv['elevation'])if below else min(data['levels'],key=lambda lv:lv['elevation'])
+    from .amueblado_limites import nivel_hueco
+    return nivel_hueco(drawing, wall, z, data)
