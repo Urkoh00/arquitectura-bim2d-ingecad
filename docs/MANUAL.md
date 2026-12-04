@@ -1,12 +1,12 @@
-# Manual de Arquitectura para IngeCAD — versión 1.48.73-dev
+# Manual de Arquitectura para IngeCAD — versión 1.48.74-dev
 
-Versión 1.48.73-dev · 04-12-2026
+Versión 1.48.74-dev · 04-12-2026
 
 > Copia del manual publicado como documento en claude.ai; se regenera con cada versión.
 
 ## Qué es
 
-Arquitectura es un plugin de IngeCAD para dibujar plantas en 2D en las que cada muro, pilar, puerta, ventana y recinto es desde el principio un objeto BIM, que se lleva a IngeTrazo y se exporta a IFC sin redibujar nada. Este manual corresponde a la versión **1.48.73-dev** y se actualiza con cada versión.
+Arquitectura es un plugin de IngeCAD para dibujar plantas en 2D en las que cada muro, pilar, puerta, ventana y recinto es desde el principio un objeto BIM, que se lleva a IngeTrazo y se exporta a IFC sin redibujar nada. Este manual corresponde a la versión **1.48.74-dev** y se actualiza con cada versión.
 
 ## Perfiles de trabajo
 
@@ -39,7 +39,7 @@ El plugin se instala copiando una carpeta en IngeCAD, y la extensión copiando t
 
 **En IngeCAD**
 
-1. Descomprima el ZIP de la versión, por ejemplo `Arquitectura_Ingecad_v1.48.73-dev.zip`.
+1. Descomprima el ZIP de la versión, por ejemplo `Arquitectura_Ingecad_v1.48.74-dev.zip`.
 2. Copie la carpeta `arquitectura` en la carpeta de plugins de IngeCAD.
 3. Reinicie IngeCAD. Aparece el menú *Arquitectura* y su barra de herramientas.
 4. Escriba `ARQDIAG` en la línea de órdenes para comprobar que la versión cargada es la que acaba de copiar.
@@ -725,7 +725,7 @@ Consulte [el manual R50](r50/MANUAL_R50.md).
 
 ## Limitaciones conocidas
 
-Estas son las limitaciones conocidas de la versión 1.48.73-dev; cada versión actualiza esta lista.
+Estas son las limitaciones conocidas de la versión 1.48.74-dev; cada versión actualiza esta lista.
 
 - **Plataforma:** las pruebas automáticas se ejecutan en Linux con la última versión oficial de IngeCAD y de IngeTrazo, pero sin pantalla. Solo se prueba con la última versión de cada programa, porque ambos publican casi cada semana.
 - **Muros curvos:** cada muro llega como mucho a 350° (un muro redondo son dos o más). La elección automática de cara de MURO y ESTIRAMURO hasta una cara curva solo conocen muros rectos: con un muro curvo, elija la cara a mano. DIVIDEMURO divide el arco entre los dos puntos designados; para dividir un arco entero, designe sus dos extremos.
@@ -813,13 +813,33 @@ de muros y particiones físicos. Los límites virtuales no tienen espesor.
 
 Instale la carpeta completa de la extensión: esta versión añade el compañero
 `_arq_virtuales_escena.py`. Detalles, pruebas y límites en
-`docs/AUDITORIA72_FASE1.md`. Los tapajuntas se revisarán en la fase siguiente:
-el proyectista podrá determinar el umbral de espesor, sin imponer 0,20 m.
+`docs/AUDITORIA72_FASE1.md`. La fase 2 descrita a continuación incorpora
+el límite de espesor configurable para los tapajuntas.
+
+## Tapajuntas, cerco y validación de la ficha (fase 2)
+
+Puertas y ventanas usan el mismo criterio constructivo. El campo «Límite de
+espesor para dos caras (m)» lo determina el proyectista: 0,20 m es el valor
+inicial. Con 0,35 m puede disponer dos caras en un muro de 0,30 m. Se guarda
+por ejemplar o por tipo de catálogo y admite Deshacer/Rehacer.
+
+La ficha ofrece caras automáticas según el cerco o sin tapajuntas, y muestra
+las caras realmente construidas. Por encima del límite, el cerco se enrasa a
+una cara. Un retranqueo positivo incompatible explica el motivo y deshabilita
+Aceptar; se puede corregir sin cerrar la ficha. Un papel de pieza desconocido
+se diagnostica. El catálogo carga todos los parámetros de las molduras y
+restablece sus valores iniciales cuando el tipo no las define.
+
+Las ventanas y puertas correderas dibujan en planta los mismos montantes
+que usan sus piezas, memoria y cantidades. En muros curvos se conserva la
+carpintería plana sobre su cuerda; no se añaden tapajuntas curvos.
+Detalles y límites en `docs/AUDITORIA72_FASE2.md`. Las fases 5 y 6 quedan pendientes.
 
 ## Novedades por versión
 
 | Fecha | Versión | Novedades |
 | --- | --- | --- |
+| 1.48.74-dev | 04-12-2026 | **Auditoría 72, fase 2.** Ficha y catálogo de tapajuntas corregidos, límite de espesor configurable, ventanas sin molduras flotantes, planta coherente en ventanas y correderas, validación recuperable y DXF/Deshacer/Rehacer. |
 | 1.48.73-dev | 04-12-2026 | **Auditoría 72, fase 1.** Validación por muro sin silenciar otros huecos; altas y bajas de falsos techos en el editor y en IngeTrazo; actualización transaccional, grupos propios, Deshacer/Rehacer y guardado IGZ. |
 | 1.48.72-dev | 04-12-2026 | **Cierre de auditoría 3.** ARQDIAG cuenta mobiliario, cubiertas y vistas; los límites virtuales actualizan recintos en IngeTrazo con el mismo motor y Deshacer/Rehacer; recorrido completo de dos plantas hasta cuatro PDF A3. Medición por caras interiores. |
 | 1.48.71-dev | 03-12-2026 | **Auditoría 3 — Parte 7: refactor transversal.** Esquema de datos y magnitudes común, limpieza de variantes, operaciones compartidas y herramientas heredadas separadas. Diagnósticos recuperables en ARQDIAG y selección correcta del ZIP en CI. Paridad de 115 órdenes y 30 casos nuevos. |
@@ -958,8 +978,9 @@ anotaciones. La pendiente admite %, grados y m/m con sufijo; un número sin sufi
 siempre significa porcentaje. CUBEDIT edita una cubierta y CUBCSV escribe su
 cuadro en una ruta tecleada. Véase [el flujo de edición](r53/USO_CUBIERTA.md).
 
-Con tapajuntas, hasta 20 cm de muro el cerco ocupa todo el espesor y se muestran
-ambas caras; con más de 20 cm el cerco debe estar enrasado y se muestra una cara.
+Con tapajuntas, hasta el límite de espesor elegido el cerco ocupa la banda disponible
+y se muestran ambas caras; por encima se enrasa y se muestra una cara. El límite
+inicial de 0,20 m es configurable por el proyectista, también para ventanas.
 Un retranqueo incompatible se rechaza para evitar piezas flotantes. La manilla
 se vincula a la hoja, su mano y su lado. El catálogo retira los vehículos y
 conserva el aparcabicicletas. Estas son propuestas para revisión, no una versión

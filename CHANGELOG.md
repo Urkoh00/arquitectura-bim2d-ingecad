@@ -2,6 +2,33 @@
 
 Fecha: 5-11-2026. Base: v1.5.1. Distribución de ensayo: no sustituye la versión de trabajo.
 
+## 1.48.74-dev — 2026-12-04
+
+**Auditoría v1.48.72, fase 2: incidencias 001 y 003.**
+
+- Puertas y ventanas comparten cerco enrasado y caras automáticas. El proyectista
+  elige el límite de espesor; 0,20 m es un valor inicial, no una obligación.
+- Ventanas y puertas correderas dibujan sus tapajuntas en planta desde las piezas.
+- La vista previa incluye orden, color y nombre de las molduras; un papel
+  desconocido se diagnostica. La actualización y Aceptar usan la misma validación.
+- Un retranqueo incompatible se explica y bloquea Aceptar; la ficha permite
+  corregirlo y retira el veredicto térmico anterior mientras existe el error.
+- Catálogo Qt y texto cargan todos los parámetros de molduras, incluidos sus
+  valores iniciales cuando el tipo no los define. No se normaliza un tipo parcial
+  como si fuera un hueco ya colocado.
+- Memoria, DXF, contrato y Deshacer/Rehacer conservan el límite elegido y la
+  identidad del elemento. No se introducen tapajuntas curvos.
+
+Batería completa: **4049 correctas, 5 omitidas,
+0 fallos, 0 errores**. Referencia anterior: 4000 correctas y 5 omitidas en fase 1,
+seguida por las comprobaciones del cambio de versión a v1.48.73-dev.
+49 casos nuevos: 47 regresiones rojo→verde sobre la base exacta v1.48.73 y
+2 controles de comportamiento conservado. No se retiran pruebas ni se añaden
+omisiones. Ruff: 1960→1960 avisos, ninguno nuevo por archivo/código/mensaje.
+Recorrido visible en IngeCAD y lectura IGZ oficial de IngeTrazo. Se prueban solo
+IngeCAD 0.8.0 e IngeTrazo 0.6.4.2, sin modificar sus fuentes.
+Las fases 5 y 6 quedan expresamente pendientes. Detalles en docs/AUDITORIA72_FASE2.md.
+
 ## 1.48.73-dev — 2026-12-04
 
 **Auditoría v1.48.72, fase 1: incidencias 004 y 002.**
