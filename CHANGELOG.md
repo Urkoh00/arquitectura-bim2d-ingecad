@@ -2,6 +2,29 @@
 
 Fecha: 5-11-2026. Base: v1.5.1. Distribución de ensayo: no sustituye la versión de trabajo.
 
+## 1.48.73-dev — 2026-12-04
+
+**Auditoría v1.48.72, fase 1: incidencias 004 y 002.**
+
+- Cada muro se valida de forma independiente. Una curva inválida no silencia
+  los huecos incorrectos de otros muros; su propia carpintería queda identificada
+  y se omite con el anfitrión inválido al exportar.
+- Altas y bajas de falsos techos con la misma asignación de planta del editor,
+  preservando el orden del contrato y otros recubrimientos.
+- IngeTrazo conserva los grupos propios sin metadatos y con el espacio de nombres
+  de Arquitectura vacío; aplicación transaccional con restauración ante fallo.
+- Deshacer/Rehacer nativo, identidades estables de grupos y techos, recursos nuevos
+  sin uso retirados al deshacer, guardado IGZ y reimportación.
+- Manual actualizado y decisión registrada para la fase 2: el umbral de espesor
+  de los tapajuntas será configurable por el proyectista; 0,20 m no es una obligación.
+
+Batería completa: **4000 correctas, 5 omitidas,
+0 fallos, 0 errores**. Base v1.48.72: 3987 correctas, 5 omitidas, 0 fallos.
+13 regresiones nuevas rojo→verde. No se retiran pruebas ni se añaden omisiones.
+Ruff sobre las mismas carpetas: 1961→1960 avisos, sin avisos nuevos por código/mensaje.
+Se comprueban IngeCAD 0.8.0 e IngeTrazo 0.6.4.2 sin modificar los anfitriones.
+Detalles y límites en docs/AUDITORIA72_FASE1.md.
+
 ## 1.48.72-dev — 2026-12-04
 
 **Cierre de auditoría 3: ARQDIAG, particiones virtuales y PDF.**

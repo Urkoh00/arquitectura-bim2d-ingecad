@@ -1,12 +1,12 @@
-# Manual de Arquitectura para IngeCAD — versión 1.48.72-dev
+# Manual de Arquitectura para IngeCAD — versión 1.48.73-dev
 
-Versión 1.48.72-dev · 04-12-2026
+Versión 1.48.73-dev · 04-12-2026
 
 > Copia del manual publicado como documento en claude.ai; se regenera con cada versión.
 
 ## Qué es
 
-Arquitectura es un plugin de IngeCAD para dibujar plantas en 2D en las que cada muro, pilar, puerta, ventana y recinto es desde el principio un objeto BIM, que se lleva a IngeTrazo y se exporta a IFC sin redibujar nada. Este manual corresponde a la versión **1.48.72-dev** y se actualiza con cada versión.
+Arquitectura es un plugin de IngeCAD para dibujar plantas en 2D en las que cada muro, pilar, puerta, ventana y recinto es desde el principio un objeto BIM, que se lleva a IngeTrazo y se exporta a IFC sin redibujar nada. Este manual corresponde a la versión **1.48.73-dev** y se actualiza con cada versión.
 
 ## Perfiles de trabajo
 
@@ -35,11 +35,11 @@ El plugin calcula una sola vez la huella final de cada elemento, con los encuent
 
 El plugin se instala copiando una carpeta en IngeCAD, y la extensión copiando todo el contenido de su carpeta en IngeTrazo. No hace falta instalar Python aparte.
 
-**Requisitos.** La última versión publicada de IngeCAD y de IngeTrazo; hoy, IngeCAD 0.8.0 e IngeTrazo 0.6.3.2. Los dos programas publican versiones nuevas casi cada semana, con muchos cambios en cada una, así que el plugin solo se desarrolla y se prueba con la última de cada uno: no use versiones anteriores.
+**Requisitos.** La última versión publicada de IngeCAD y de IngeTrazo; hoy, IngeCAD 0.8.0 e IngeTrazo 0.6.4.2. Los dos programas publican versiones nuevas casi cada semana, con muchos cambios en cada una, así que el plugin solo se desarrolla y se prueba con la última de cada uno: no use versiones anteriores.
 
 **En IngeCAD**
 
-1. Descomprima el ZIP de la versión, por ejemplo `Arquitectura_Ingecad_v1.48.72-dev.zip`.
+1. Descomprima el ZIP de la versión, por ejemplo `Arquitectura_Ingecad_v1.48.73-dev.zip`.
 2. Copie la carpeta `arquitectura` en la carpeta de plugins de IngeCAD.
 3. Reinicie IngeCAD. Aparece el menú *Arquitectura* y su barra de herramientas.
 4. Escriba `ARQDIAG` en la línea de órdenes para comprobar que la versión cargada es la que acaba de copiar.
@@ -725,7 +725,7 @@ Consulte [el manual R50](r50/MANUAL_R50.md).
 
 ## Limitaciones conocidas
 
-Estas son las limitaciones conocidas de la versión 1.48.72-dev; cada versión actualiza esta lista.
+Estas son las limitaciones conocidas de la versión 1.48.73-dev; cada versión actualiza esta lista.
 
 - **Plataforma:** las pruebas automáticas se ejecutan en Linux con la última versión oficial de IngeCAD y de IngeTrazo, pero sin pantalla. Solo se prueba con la última versión de cada programa, porque ambos publican casi cada semana.
 - **Muros curvos:** cada muro llega como mucho a 350° (un muro redondo son dos o más). La elección automática de cara de MURO y ESTIRAMURO hasta una cara curva solo conocen muros rectos: con un muro curvo, elija la cara a mano. DIVIDEMURO divide el arco entre los dos puntos designados; para dividir un arco entero, designe sus dos extremos.
@@ -798,10 +798,29 @@ La tabla nativa monochrome.ctb ayuda a que cotas y textos de colores se lean sob
 de prueba entrega plantas, alzado, sección y memoria mediante el diálogo y el
 selector de archivos reales. Detalles en docs/AUDITORIA3_CIERRE.md.
 
+## Correcciones de integridad y falsos techos (fase 1)
+
+ARQVALIDAR comprueba cada muro de forma independiente. Una curva inválida no
+oculta los errores de otras carpinterías. Los huecos del anfitrión inválido
+se identifican y se omiten con él al exportar; los elementos válidos se conservan.
+
+En IngeTrazo, mover un límite virtual puede crear o retirar el falso techo
+que corresponda. Se conservan las identidades y los grupos propios dentro
+del modelo, incluso si no tienen metadatos de Arquitectura. Si falla la aplicación,
+se restaura la escena y se avisa de actualización pendiente. Deshacer/Rehacer
+acompaña al movimiento nativo. Las superficies se miden por las caras interiores
+de muros y particiones físicos. Los límites virtuales no tienen espesor.
+
+Instale la carpeta completa de la extensión: esta versión añade el compañero
+`_arq_virtuales_escena.py`. Detalles, pruebas y límites en
+`docs/AUDITORIA72_FASE1.md`. Los tapajuntas se revisarán en la fase siguiente:
+el proyectista podrá determinar el umbral de espesor, sin imponer 0,20 m.
+
 ## Novedades por versión
 
 | Fecha | Versión | Novedades |
 | --- | --- | --- |
+| 1.48.73-dev | 04-12-2026 | **Auditoría 72, fase 1.** Validación por muro sin silenciar otros huecos; altas y bajas de falsos techos en el editor y en IngeTrazo; actualización transaccional, grupos propios, Deshacer/Rehacer y guardado IGZ. |
 | 1.48.72-dev | 04-12-2026 | **Cierre de auditoría 3.** ARQDIAG cuenta mobiliario, cubiertas y vistas; los límites virtuales actualizan recintos en IngeTrazo con el mismo motor y Deshacer/Rehacer; recorrido completo de dos plantas hasta cuatro PDF A3. Medición por caras interiores. |
 | 1.48.71-dev | 03-12-2026 | **Auditoría 3 — Parte 7: refactor transversal.** Esquema de datos y magnitudes común, limpieza de variantes, operaciones compartidas y herramientas heredadas separadas. Diagnósticos recuperables en ARQDIAG y selección correcta del ZIP en CI. Paridad de 115 órdenes y 30 casos nuevos. |
 | 1.48.70-dev | 03-12-2026 | **Auditoría 3 — Parte 6: mobiliario.** Definición única de termo, sillas orientadas, cuatro anclajes coherentes y módulos desde capacidades comunes. Marco de INSERT restaurado tras simetría y Deshacer. 49 casos nuevos: 43 regresiones y 6 de paridad. |
