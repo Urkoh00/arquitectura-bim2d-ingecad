@@ -1051,13 +1051,17 @@ def setup(app):
     from types import SimpleNamespace
     if hasattr(app,"add_panel") and Path(__file__).with_name("_arq_edit.py").is_file():
         __import_edit().setup(app,SimpleNamespace(build_scene=build_scene))
-    paquete_compartido = __import_edit().shared().__package__
-    import importlib
-    calculo_virtual = importlib.import_module(paquete_compartido + '.recintos_virtuales')
-    sincronizador = _auxiliar_revision('_arqbim_sync')
-    _auxiliar_revision('_arq_virtuales').instalar(app, SimpleNamespace(
-        build_scene=build_scene, definition=definition,
-        recalcular=calculo_virtual.recalcular, digest=sincronizador.digest, recorrer=_grupos))
+        # El observador pertenece a la integración interactiva, igual que el
+        # panel. La consulta de menús y metadatos no carga el núcleo del modelador.
+        paquete_compartido = __import_edit().shared().__package__
+        import importlib
+        calculo_virtual = importlib.import_module(paquete_compartido + '.recintos_virtuales')
+        soldadura = importlib.import_module(paquete_compartido + '.geom.soldadura')
+        sincronizador = _auxiliar_revision('_arqbim_sync')
+        _auxiliar_revision('_arq_virtuales').instalar(app, SimpleNamespace(
+            build_scene=build_scene, definition=definition,
+            recalcular=calculo_virtual.recalcular, digest=sincronizador.digest,
+            recorrer=_grupos, tolerancia=soldadura.TOLERANCIA))
     app.add_file_opener(SUFFIX, open_arqbim)
     app.add_menu_action("Importar arquitectura IngeCAD (.arqbim)…", ask_and_open)
     import importlib

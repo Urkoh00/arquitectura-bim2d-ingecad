@@ -58,7 +58,7 @@ def _cadena(grupo):
     return resultado
 
 
-def _coincide(puntos, registro, offset):
+def _coincide(puntos, registro, offset, tolerancia_soldadura):
     from PySide6.QtGui import QVector3D
 
     if len(puntos) != len(registro["points"]):
@@ -71,10 +71,9 @@ def _coincide(puntos, registro, offset):
     ]
     # La representación nativa es float32. La tolerancia se mide en las
     # coordenadas locales, nunca sobre las grandes coordenadas topográficas.
-    from _arquitectura_shared.geom.soldadura import TOLERANCIA
-
     tolerancia = max(
-        TOLERANCIA, 4 * 2**-23 * max(1.0, *(abs(x) for p in esperados for x in p))
+        tolerancia_soldadura,
+        4 * 2**-23 * max(1.0, *(abs(x) for p in esperados for x in p)),
     )
     return any(
         all(math.dist(a, b) <= tolerancia for a, b in zip(puntos, orden))
@@ -82,12 +81,12 @@ def _coincide(puntos, registro, offset):
     )
 
 
-def _registro(grupo, vigente, original, offset):
+def _registro(grupo, vigente, original, offset, tolerancia):
     puntos = _cadena(grupo)
     if any(not all(math.isfinite(x) for x in p) for p in puntos):
         raise ValueError("La partición contiene coordenadas no finitas")
     for referencia in (original, vigente):
-        if referencia is not None and _coincide(puntos, referencia, offset):
+        if referencia is not None and _coincide(puntos, referencia, offset, tolerancia):
             return deepcopy(referencia)
     if max(p[2] for p in puntos) - min(p[2] for p in puntos) > 1e-6:
         raise ValueError("La partición virtual debe permanecer horizontal")
@@ -141,7 +140,13 @@ def actualizar(app, api):
                     )
                 vistos.add(identidad)
                 nuevos.append(
-                    _registro(grupo, vigentes[identidad], origen.get(identidad), offset)
+                    _registro(
+                        grupo,
+                        vigentes[identidad],
+                        origen.get(identidad),
+                        offset,
+                        api.tolerancia,
+                    )
                 )
             if nuevos == modelo.get("virtual_partitions", []) and not modelo.get(
                 "virtual_partitions_error"
