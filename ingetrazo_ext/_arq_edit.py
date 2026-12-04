@@ -198,7 +198,15 @@ def setup(app,api):
         if token==last[0]:return
         last[0]=token;active[:]=[key,ident];st=state();element.blockSignals(True);element.clear()
         valid=bool(st and ident in st['current']['records']and st['current']['records'][ident]['kind']in('wall','opening'))
-        for b in(apply,save_type,export):b.setEnabled(valid)
+        for boton in (apply, save_type):
+            boton.setEnabled(valid)
+        # Exportar resuelve un modelo completo; no requiere designar uno de sus elementos.
+        try:
+            estado_editable(app, key)
+        except ValueError:
+            export.setEnabled(False)
+        else:
+            export.setEnabled(True)
         if valid:
             r=st['current']['records'][ident];choices=[ident]
             if r['kind']=='wall':choices += [i for i,v in st['current']['records'].items()if v.get('wall_id')==ident]
