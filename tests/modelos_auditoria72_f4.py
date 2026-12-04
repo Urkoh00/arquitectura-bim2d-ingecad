@@ -58,6 +58,7 @@ def ejecutar(tmp_path, modo, modelos):
             "INGETRAZO_CATEGORIES_DB": str(tmp_path / "categorias.sqlite"),
             "INGETRAZO_AI_REGISTRY": str(tmp_path / "registro_ai.json"),
         },
+        check=False,
         capture_output=True,
         text=True,
         timeout=120,
