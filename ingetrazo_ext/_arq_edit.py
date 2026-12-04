@@ -199,7 +199,15 @@ def setup(app,api):
             if r['kind']=='wall':choices += [i for i,v in st['current']['records'].items()if v.get('wall_id')==ident]
             for i in choices:
                 v=st['current']['records'][i];element.addItem(v.get('name')or v.get('type')or 'Muro',i)
-        else:status.setText('Seleccione un muro o carpintería importados con la extensión actualizada.')
+        else:
+            modelo = (app.document_data({}) or {}).get('models', {}).get(key, {})
+            error_virtual = modelo.get('virtual_partitions_error')
+            if error_virtual:
+                status.setText('Recintos pendientes: ' + error_virtual)
+            elif any(p['id'] == ident for p in modelo.get('virtual_partitions', [])):
+                status.setText('Límite virtual: al moverlo o editar sus vértices se actualizan sus recintos.')
+            else:
+                status.setText('Seleccione un muro o carpintería importados con la extensión actualizada.')
         element.blockSignals(False)
         if valid:populate()
     def choose(*_):

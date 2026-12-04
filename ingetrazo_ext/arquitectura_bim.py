@@ -316,6 +316,7 @@ def definition(data, source=""):
             "levels": data.get("levels"), "active_level_id":data.get('active_level_id'), "source": str(source), "elements": elements,
             "reference_grids":data.get("reference_grids",{}),
             "virtual_partitions": data.get("virtual_partitions", []),
+            "virtual_partitions_origen": json.loads(json.dumps(data.get("virtual_partitions", []))),
             "editing": __import_edit().initialise(data)}
 
 
@@ -835,6 +836,12 @@ def build_scene(data, offset=None):
         g.ext = {"arquitectura": {"schema": 3, "source_id": el["id"], **record}}
         scene.groups.append(g)
     _crear_ayudas_virtuales(scene, data.get('virtual_partitions', []), local)
+    if data.get('virtual_partitions'):
+        monitor = _auxiliar_revision('_arq_virtuales')
+        for grupo in scene.groups:
+            info = grupo.ext.get('arquitectura', {})
+            if info.get('kind') != 'virtual_partition':
+                info['virtual_geometry'] = monitor.firma_geometria(grupo)
     stored = {"models": {data.get("project", {}).get("name") or "modelo": definition(data)}}
     if offset:
         stored["survey_offset"] = list(offset)
@@ -978,7 +985,7 @@ def _auxiliar_revision(nombre):
 
 
 def setup(app):
-    requeridos = ("_arqbim_sync.py", "_arq_edit.py", "_arq_metrado.py", "_arq_revision.py", "_arq_presentacion.py",
+    requeridos = ("_arq_virtuales.py", "_arqbim_sync.py", "_arq_edit.py", "_arq_metrado.py", "_arq_revision.py", "_arq_presentacion.py",
                   "arq_shared/perfiles.py")
     for nombre in requeridos:
         if not (Path(__file__).parent / nombre).is_file():
@@ -1043,6 +1050,13 @@ def setup(app):
     from types import SimpleNamespace
     if hasattr(app,"add_panel") and Path(__file__).with_name("_arq_edit.py").is_file():
         __import_edit().setup(app,SimpleNamespace(build_scene=build_scene))
+    paquete_compartido = __import_edit().shared().__package__
+    import importlib
+    calculo_virtual = importlib.import_module(paquete_compartido + '.recintos_virtuales')
+    sincronizador = _auxiliar_revision('_arqbim_sync')
+    _auxiliar_revision('_arq_virtuales').instalar(app, SimpleNamespace(
+        build_scene=build_scene, definition=definition,
+        recalcular=calculo_virtual.recalcular, digest=sincronizador.digest, recorrer=_grupos))
     app.add_file_opener(SUFFIX, open_arqbim)
     app.add_menu_action("Importar arquitectura IngeCAD (.arqbim)…", ask_and_open)
     import importlib
