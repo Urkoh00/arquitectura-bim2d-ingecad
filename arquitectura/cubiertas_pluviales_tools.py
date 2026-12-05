@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Resumen: ofrece el trazado o el dimensionado de pluviales por ficha y por texto.
 from copy import deepcopy
+import math
 from pathlib import Path
 
 from tools.base import Tool
@@ -330,16 +331,45 @@ class PluvialCubiertaTool(Tool):
         self._aplicar()
 
     def on_point(self, punto):
-        if self.pendiente_cuadro:
-            self.nuevo["drainage"]["table_insert"] = [
-                float(punto[i]) - self.modelo["origin_xy"][i] for i in range(2)
-            ]
-            try:
-                self._aplicar()
-                self.pendiente_cuadro = False
-            except ValueError as error:
-                self.ctx.echo(str(error))
-                self.prompt("PLUVIALCUBIERTA: punto de inserción del cuadro:")
+        if not self.pendiente_cuadro:
+            return
+        try:
+            coordenadas = [float(punto[indice]) for indice in range(2)]
+            if not all(math.isfinite(valor) for valor in coordenadas):
+                raise ValueError("El punto debe tener dos coordenadas finitas")
+        except ERRORES_DATOS as error:
+            self._rechazar_cuadro(error, reintentar=True)
+            return
+        anterior = self.nuevo
+        try:
+            propuesta = deepcopy(anterior)
+            posicion = [valor - self.modelo["origin_xy"][indice]
+                        for indice, valor in enumerate(coordenadas)]
+            if not all(math.isfinite(valor) for valor in posicion):
+                raise ValueError("El punto relativo a la cubierta no es finito")
+            propuesta["drainage"]["table_insert"] = posicion
+            self.nuevo = propuesta
+            self._aplicar()
+        except ERRORES_DATOS as error:
+            self.nuevo = anterior
+            self._rechazar_cuadro(error, reintentar=isinstance(error, ValueError))
+        except (OSError, RuntimeError) as error:
+            self.nuevo = anterior
+            # Un fallo de restauración no se arregla pidiendo otra coordenada.
+            if isinstance(error, RuntimeError):
+                self.ctx.echo("Operación interrumpida: revise el estado del dibujo con ARQDIAG.")
+            self._rechazar_cuadro(error, reintentar=False)
+        else:
+            self.pendiente_cuadro = False
+
+    def _rechazar_cuadro(self, error, *, reintentar):
+        registrar(self.name, error, entidad=self.entidad)
+        self.ctx.echo(f"{self.name}: {error}")
+        if reintentar:
+            self.prompt("PLUVIALCUBIERTA: punto de inserción del cuadro:")
+        else:
+            self.pendiente_cuadro = False
+            self.ctx.finish()
 
     def _aplicar(self):
         from .transactions import apply_architectural_change
