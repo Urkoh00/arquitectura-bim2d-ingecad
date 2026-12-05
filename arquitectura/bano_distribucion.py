@@ -83,6 +83,36 @@ def barridos_puertas(dibujo, base, planta=None, altura=0, *, registros=None):
     return cajas_puertas(dibujo, registros, base, planta, altura)
 
 
+def _pilar_resuelto(dibujo, entidad, datos, catalogo):
+    from .architectural import finite
+    from .esquemas_modelo import faltantes
+    from .frame import reconcile
+    from .incidencias_ejecucion import ERRORES_DATOS, registrar
+    from .sections import column_geometry
+    from .wall_constraints import resolve
+
+    try:
+        resuelto = resolve(reconcile(entidad, datos), catalogo, dibujo)
+        ausentes = faltantes(resuelto)
+        if ausentes:
+            raise ValueError("Faltan datos: " + ", ".join(ausentes))
+        # La altura derivada se calcula primero; una altura ausente no equivale a cero.
+        resuelto["base"] = finite(resuelto["base"])
+        resuelto["height"] = finite(resuelto["height"], positive=True)
+        geometria = column_geometry(resuelto["center"], resuelto)
+        for punto in geometria["footprint"]:
+            for coordenada in punto:
+                finite(coordenada)
+    except ERRORES_DATOS as error:
+        identificador = datos.get("id") or "sin identificador BIM"
+        registrar("Amueblado de baño", error, entidad=entidad, identificador=identificador)
+        raise ValueError(
+            f"Pilar {identificador} (entidad {entidad.dxf.handle}) no válido "
+            f"para distribuir el baño: {error}. Revise el pilar antes de amueblar."
+        ) from error
+    return resuelto
+
+
 def proponer(dibujo, entidad):
     registro = metadata(entidad) or {}
     exterior = [tuple(p) for p in entidad.get_points("xy")]
@@ -96,7 +126,6 @@ def proponer(dibujo, entidad):
     from .amueblado_limites import nivel_id as identificar_nivel, solapa_altura
     from .frame import reconcile
     from .levels import load
-    from .wall_constraints import resolve
 
     catalogo = load(dibujo)
     nivel_id = identificar_nivel(dibujo, registro, catalogo)
@@ -130,7 +159,7 @@ def proponer(dibujo, entidad):
                 "avisos": [],
             }
         if datos.get("kind") == "column" and otra.dxftype() == "LWPOLYLINE":
-            datos = resolve(reconcile(otra, datos), catalogo, dibujo)
+            datos = _pilar_resuelto(dibujo, otra, datos, catalogo)
             if solapa_altura(base, registro['height'], datos['base'], datos['height']):
                 obstaculos.append([tuple(p) for p in otra.get_points("xy")])
     piezas_obstaculos = None
