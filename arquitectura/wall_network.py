@@ -154,6 +154,17 @@ class RegenerateContoursCommand(Command):
     def _current(self,msp,kind='junction_edge'):
         from .architectural import metadata
         return [e for e in msp if (metadata(e) or {}).get('kind')==kind]
+    def _por_tipos(self, espacio, tipos):
+        from .architectural import metadata
+
+        # Los detalles se devuelven en el mismo orden por categorías que antes.
+        grupos = {tipo: [] for tipo in tipos}
+        for entidad in espacio:
+            tipo = (metadata(entidad) or {}).get('kind')
+            if tipo in grupos:
+                grupos[tipo].append(entidad)
+        return [entidad for tipo in tipos for entidad in grupos[tipo]]
+
     def _plan_spaces(self,document,result):
         """Space outlines/areas from their seeds (first do only)."""
         import copy
@@ -163,7 +174,8 @@ class RegenerateContoursCommand(Command):
         from . import cabinets as C
         cabinet_items=C.placed(document.doc)
         vistos = []
-        for e in self._current(document.doc.modelspace(),'space'):
+        espacios = self._current(document.doc.modelspace(), 'space')
+        for e in espacios:
             m=metadata(e)
             label=m.get('name') or 'Recinto'
             room,why=SE.outline(m,result,e)
@@ -208,7 +220,7 @@ class RegenerateContoursCommand(Command):
             old_pts=[tuple(map(float,q)) for q in e.get_points('xy')]
             if new!=m or old_pts!=pts:
                 self.space_edits.append((e,copy.deepcopy(m),new,old_pts,pts))
-        self.space_count=len(self._current(document.doc.modelspace(),'space'))
+        self.space_count = len(espacios)
     def _plan_openings(self,document,records):
         """Carrier of every door/window true to its wall (first do only).
 
@@ -543,8 +555,8 @@ class RegenerateContoursCommand(Command):
                 if identidad is not None:
                     nuevo.update(copy.deepcopy(identidad))
             SY.vincular_copias(self.sync)
-            self.removed_labels=(self._current(msp,'space_label')+self._current(msp,'column_detail')
-                                 +self._current(msp,'opening_symbol')+self._current(msp,'opening_mark'))
+            self.removed_labels = self._por_tipos(
+                msp, ('space_label', 'column_detail', 'opening_symbol', 'opening_mark'))
             from .architectural import OPENING_LAYER
             self.old_opening_layer_off=(document.doc.layers.get(OPENING_LAYER).is_off()
                                         if OPENING_LAYER in document.doc.layers else None)
