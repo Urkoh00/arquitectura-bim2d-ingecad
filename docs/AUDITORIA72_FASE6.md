@@ -37,7 +37,9 @@ incluye Deshacer para volver al mismo modelo; se identifica así en el JSON.
 
 Las **12 salidas JSON son idénticas byte a byte** a la base, incluidos registros,
 identificadores, posiciones, omisiones, contornos y vistas. Los SHA-256 de los
-DXF y salidas, muestras de tiempo y contadores se incluyen en la entrega.
+DXF y las huellas canónicas de salida (sin el salto de línea final), muestras
+de tiempo y contadores se incluyen en la entrega. SHA256SUMS verifica los bytes
+exactos de cada archivo, incluido ese salto de línea.
 En el caso mayor, las propuestas mantienen 32 intersecciones en autoamueblado
 y 332 en baño: la mejora nueva elimina lectura repetida, sin alterar sus
 criterios de colisión ni atribuirse la poda ya integrada en fase 3.

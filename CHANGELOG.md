@@ -2,6 +2,31 @@
 
 Fecha: 5-11-2026. Base: v1.5.1. Distribución de ensayo: no sustituye la versión de trabajo.
 
+## 1.48.78-dev — 2026-12-05
+
+**Auditoría v1.48.72, fase 6: rendimiento y separación de responsabilidades.**
+
+- Una lectura de entidades compartida por propuesta y barridos en amueblado
+  y baño. La regeneración agrupa las lecturas de detalles sin cambiar su orden.
+- Las vistas reutilizan sus coordenadas locales por llamada y descartan
+  conservadoramente sólidos fuera del alcance antes del recorte exacto.
+  No se añade una caché persistente ni un nuevo índice espacial global.
+- Configuración: lectura de controles separada y validación sobre una copia,
+  con el mismo validador y persistencia. Un rechazo no altera la entrada.
+- Huella de vistas: serializador separado, mismos bytes canónicos, esquema,
+  identificadores y rechazo de no finitos; sin migraciones ni redondeo geométrico.
+- Banco reproducible de cuatro flujos con DXF reutilizados, cinco muestras,
+  contadores y SHA-256 de las salidas. Las pruebas no dependen de segundos.
+
+Batería completa: **4207 correctas, 5 omitidas, 0 fallos, 0 errores**.
+31 casos nuevos: 15 fallan sobre v1.48.77-dev y pasan ahora, más 16 controles.
+La referencia anterior es la batería documentada de fase 4: 4176 correctas
+más 5 omitidas, seguida de cuatro pruebas de versión/paquete.
+Ruff: 1958→1957 avisos, ninguno nuevo. Recorrido nativo de amueblado, baño,
+parámetros, regeneración y vistas con Deshacer/Rehacer y DXF sin errores.
+Solo IngeCAD 0.8.0 e IngeTrazo 0.6.4.2; sin cambios en los anfitriones.
+Se cierra la fase 6 del plan aceptado. Detalles en docs/AUDITORIA72_FASE6.md.
+
 ## 1.48.77-dev — 2026-12-04
 
 **Auditoría v1.48.72, fase 4: transacciones, entrada y avisos.**
