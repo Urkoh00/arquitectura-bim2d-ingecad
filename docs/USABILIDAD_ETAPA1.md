@@ -14,6 +14,8 @@ inicio, fin y centro. El centro traslada el muro; cada extremo deja fijo el
 opuesto. Se admiten las referencias y la entrada de puntos del anfitrión.
 Durante el gesto se anticipa en amarillo el segmento de referencia; al confirmar
 se reconstruyen las caras y símbolos del muro. Esc cancela la previsualización.
+En un dibujo cuyos contornos se generaron antes de instalar esta versión,
+ejecute `UNIONESARQ` para regenerar los portadores de los agarres.
 
 El propietario del muro conserva su identidad, tipo, espesor, altura y planta.
 Las carpinterías conservan la distancia al extremo fijo. Al trasladar el muro

@@ -988,6 +988,8 @@ y el punto central traslada el muro con sus puertas y ventanas. Las esquinas
 compartidas con muros rectos de su planta se conservan; los recintos se miden
 por las caras interiores. Durante el gesto se anticipa el segmento de referencia
 en amarillo; Esc cancela y cada cambio confirmado se deshace en un paso.
+Si los contornos proceden de una sesión anterior a esta instalación y no aparecen
+los agarres, ejecute `UNIONESARQ` para regenerarlos.
 
 La paleta de propiedades incluye una sección Arquitectura con los datos frecuentes
 del muro o la carpintería. Varias caras del mismo muro se editan una sola vez.

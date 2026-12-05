@@ -96,7 +96,9 @@ ventana.regen_in_memory()
 esperar()
 ventana.toggle_properties_panel()
 agarres = seleccionar(muro.entity)
-assert ventana.grab().save(str(salida / '01_tres_agarres_y_paleta.png'))
+assert aplicacion.primaryScreen().grabWindow(ventana.winId()).save(
+    str(salida / '01_tres_agarres_y_paleta.png')
+)
 antes = huella(ventana.document.doc)
 from ezdxf.lldxf.tagwriter import TagCollector
 
@@ -106,7 +108,9 @@ centro = next(agarre for agarre in agarres if agarre[2] == 'center')
 ventana.tools.begin_grip_drag(centro)
 ventana.tools.update_grip_drag(3, 2)
 QTest.qWait(100)
-assert ventana.grab().save(str(salida / '02_previsualizacion.png'))
+assert aplicacion.primaryScreen().grabWindow(ventana.winId()).save(
+    str(salida / '02_previsualizacion.png')
+)
 ventana.tools.cancel()
 esperar()
 assert huella(ventana.document.doc) == antes
@@ -143,7 +147,9 @@ esperar()
 assert ventana.history.depth == profundidad + 1
 assert metadatos(muro.entity)['b'] == [7, 1]
 ventana._properties_panel.refresh()
-assert ventana.grab().save(str(salida / '03_longitud_editada.png'))
+assert aplicacion.primaryScreen().grabWindow(ventana.winId()).save(
+    str(salida / '03_longitud_editada.png')
+)
 
 ids = metadatos(muro.entity)['id'], metadatos(puerta.entity)['id']
 documento = salida / 'muros_agarres_y_paleta.dxf'
