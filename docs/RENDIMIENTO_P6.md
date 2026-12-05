@@ -1,5 +1,8 @@
 # Optimización parcial del amueblado después de la fase 3
 
+**Antecedente conservado.** La fase 6 se completa en v1.48.78-dev; véase
+[AUDITORIA72_FASE6.md](AUDITORIA72_FASE6.md) para medidas y alcance vigentes.
+
 Se adaptan tres optimizaciones del parche `rendimiento_p6.patch`, aportado por
 otra instancia de Claude. El ZIP recibido tiene SHA-256
 `1268be271c083970b3377f9d392c388ef4d4de7f06c0a97379bbc37a85602e79`;

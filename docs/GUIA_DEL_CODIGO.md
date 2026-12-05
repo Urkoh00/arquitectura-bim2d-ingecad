@@ -1,5 +1,23 @@
 # Guía del código del plugin Arquitectura
 
+### Auditoría 72, fase 6: lecturas locales y responsabilidades
+
+Las propuestas comparten su lectura de entidades con los barridos. La lista
+vive solo durante esa llamada. La regeneración agrupa los detalles sin guardar
+un índice entre órdenes. `geom.vistas._Proyeccion` reutiliza coordenadas por
+llamada y descarta conservadoramente sólidos fuera de los semiespacios; el
+motor exacto y la rejilla de ocultaciones siguen decidiendo la geometría.
+No se invalida una caché persistente porque no se añade ninguna.
+
+`configuracion_ficha` lee controles y valida una copia mediante el validador
+existente. `parameters_arq` conserva validación y persistencia. `vistas_huella`
+serializa la entrada ya seleccionada por `vistas_estado`; no calcula geometría
+ni importa Qt. El esquema y los bytes canónicos se conservan.
+
+`scripts/medir_fase6.py` reutiliza DXF sintéticos y registra contadores,
+medianas y huellas de las cuatro salidas. Las pruebas no dependen de segundos.
+Véanse [medidas y límites](AUDITORIA72_FASE6.md).
+
 ### Auditoría 72, fase 4: entrada y transacciones
 
 `tabulador` respeta el booleano de consumo antes de borrar texto o emitir cambios.
