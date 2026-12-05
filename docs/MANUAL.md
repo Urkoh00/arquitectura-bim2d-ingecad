@@ -1,12 +1,12 @@
-# Manual de Arquitectura para IngeCAD — versión 1.48.78-dev
+# Manual de Arquitectura para IngeCAD — versión 1.48.79-dev
 
-Versión 1.48.78-dev · 05-12-2026
+Versión 1.48.79-dev · 05-12-2026
 
 > Copia del manual publicado como documento en claude.ai; se regenera con cada versión.
 
 ## Qué es
 
-Arquitectura es un plugin de IngeCAD para dibujar plantas en 2D en las que cada muro, pilar, puerta, ventana y recinto es desde el principio un objeto BIM, que se lleva a IngeTrazo y se exporta a IFC sin redibujar nada. Este manual corresponde a la versión **1.48.78-dev** y se actualiza con cada versión.
+Arquitectura es un plugin de IngeCAD para dibujar plantas en 2D en las que cada muro, pilar, puerta, ventana y recinto es desde el principio un objeto BIM, que se lleva a IngeTrazo y se exporta a IFC sin redibujar nada. Este manual corresponde a la versión **1.48.79-dev** y se actualiza con cada versión.
 
 ## Perfiles de trabajo
 
@@ -39,7 +39,7 @@ El plugin se instala copiando una carpeta en IngeCAD, y la extensión copiando t
 
 **En IngeCAD**
 
-1. Descomprima el ZIP de la versión, por ejemplo `Arquitectura_Ingecad_v1.48.78-dev.zip`.
+1. Descomprima el ZIP de la versión, por ejemplo `Arquitectura_Ingecad_v1.48.79-dev.zip`.
 2. Copie la carpeta `arquitectura` en la carpeta de plugins de IngeCAD.
 3. Reinicie IngeCAD. Aparece el menú *Arquitectura* y su barra de herramientas.
 4. Escriba `ARQDIAG` en la línea de órdenes para comprobar que la versión cargada es la que acaba de copiar.
@@ -838,7 +838,7 @@ Consulte [el manual R50](r50/MANUAL_R50.md).
 
 ## Limitaciones conocidas
 
-Estas son las limitaciones conocidas de la versión 1.48.78-dev; cada versión actualiza esta lista.
+Estas son las limitaciones conocidas de la versión 1.48.79-dev; cada versión actualiza esta lista.
 
 - **Plataforma:** las pruebas automáticas se ejecutan en Linux con la última versión oficial de IngeCAD y de IngeTrazo, con pruebas sin ventana y recorridos en ventana nativa que se identifican en cada entrega. La cadena de esta versión usa IngeCAD 0.8.0 e IngeTrazo 0.6.4.2; no se ensayan versiones anteriores.
 - **Muros curvos:** cada muro llega como mucho a 350° (un muro redondo son dos o más). La elección automática de cara de MURO y ESTIRAMURO hasta una cara curva solo conocen muros rectos: con un muro curvo, elija la cara a mano. DIVIDEMURO divide el arco entre los dos puntos designados; para dividir un arco entero, designe sus dos extremos.
@@ -981,6 +981,21 @@ el estado de las vistas existentes, sus identidades y el funcionamiento de
 Actualizar. Las cifras del banco son orientativas: no garantizan un tiempo
 máximo para cualquier proyecto. Véase `docs/AUDITORIA72_FASE6.md`.
 
+### Usabilidad, etapa 1: agarres y paleta de Arquitectura
+
+Seleccione un muro recto por su contorno: los extremos modifican su referencia
+y el punto central traslada el muro con sus puertas y ventanas. Las esquinas
+compartidas con muros rectos de su planta se conservan; los recintos se miden
+por las caras interiores. Durante el gesto se anticipa el segmento de referencia
+en amarillo; Esc cancela y cada cambio confirmado se deshace en un paso.
+
+La paleta de propiedades incluye una sección Arquitectura con los datos frecuentes
+del muro o la carpintería. Varias caras del mismo muro se editan una sola vez.
+Las alturas derivadas y el espesor de tipos con capas aparecen en lectura. Las
+fichas completas siguen disponibles para las operaciones específicas. Los
+encuentros en T y los controles de muros curvos se amplían en la siguiente etapa.
+Véase `docs/USABILIDAD_ETAPA1.md` para los límites y la convención del ancho.
+
 ## Novedades por versión
 
 | Fecha ### Auditoría 72, fase 4: corrección sin perder la entrada
@@ -1001,6 +1016,7 @@ técnico para su diagnóstico. Los detalles están en `docs/AUDITORIA72_FASE4.md
 
 | Versión | Fecha | Novedades |
 | --- | --- | --- |
+| 1.48.79-dev | 05-12-2026 | **Usabilidad, etapa 1.** Tres agarres en muros rectos, esquinas y carpinterías conservadas, paleta nativa y restitución exacta de visibilidad DXF al Deshacer. |
 | 1.48.78-dev | 05-12-2026 | **Auditoría 72, fase 6.** Lecturas compartidas en amueblado y baño, regeneración con menos lecturas, proyección local y poda conservadora en vistas, validación de parámetros sobre copia y huella separada. Banco reproducible y resultados equivalentes. |
 | 1.48.77-dev | 04-12-2026 | **Auditoría 72, fase 4.** Tab conserva la entrada, capas de contorno con Deshacer/Rehacer, edición y pluviales rechazados sin cambios parciales, familia de armario pendiente y exportación/importación coherentes en IngeTrazo. |
 | 1.48.76-dev | 04-12-2026 | **Auditoría 72, fase 5.** Referencia de órdenes generada por perfil, leyenda en menú y barra con textos legibles, aviso para miniaturas incompletas, manual vigente y referencias de API para auditoría. |

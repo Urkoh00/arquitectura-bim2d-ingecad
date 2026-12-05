@@ -2,6 +2,23 @@
 
 Fecha: 5-11-2026. Base: v1.5.1. Distribución de ensayo: no sustituye la versión de trabajo.
 
+## 1.48.79-dev — 2026-12-05
+
+**Usabilidad, etapa 1: muros y paleta contextual.**
+
+- Tres agarres de referencia para cada muro recto, sin duplicar los de sus
+  contornos. Traslado con carpinterías y conservación de las esquinas de muros
+  rectos de su planta; recintos calculados por caras interiores.
+- Previsualización del segmento de referencia y cancelación nativa; un único
+  Deshacer/Rehacer por cambio confirmado. Se conservan identidades y datos.
+- Paleta pública de muros y carpinterías con las operaciones de sus fichas,
+  edición de selección homogénea validada antes de ejecutar y datos derivados
+  en lectura. Los agarres de ejes y los de entidades ajenas se conservan.
+- Corrección independiente de Deshacer: no añadir el atributo DXF de visibilidad
+  cuando originalmente no existía.
+- Límites y recorrido nativo en docs/USABILIDAD_ETAPA1.md. Las etapas 2–4 siguen
+  pendientes; la perspectiva geométrica está autorizada y el fotorrealismo se excluye.
+
 ## 1.48.78-dev — 2026-12-05
 
 **Auditoría v1.48.72, fase 6: rendimiento y separación de responsabilidades.**

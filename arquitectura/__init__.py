@@ -37,7 +37,7 @@ import os
 from collections import defaultdict
 from pathlib import Path
 
-_VERSION = "1.48.78-dev"
+_VERSION = "1.48.79-dev"
 
 from core.plugins import SEPARATOR, MenuItem, PluginSpec, Submenu, ToolbarItem
 from tools.base import Tool
@@ -159,8 +159,14 @@ def _spec_kwargs() -> dict:
         from .double_click import on_double_click
         extra["on_double_click"] = on_double_click
     from .grid_tools import GridTool,RejillaTool,GridEditTool,GridColumnsTool,GridSpacingSideTool,GridDeleteTool
-    from .grids import update,GridGrips
-    if "grip_handlers" in fields:extra["grip_handlers"]={"LWPOLYLINE":GridGrips()}
+    from .grids import update
+    from .muros_agarres import AgarresArquitectura
+    agarres = AgarresArquitectura()
+    extra['grip_handlers'] = {
+        tipo: agarres for tipo in ('LWPOLYLINE', 'LINE', 'ARC')
+    }
+    from .paleta_arq import secciones
+    extra['properties_sections'] = secciones
     if "on_regen_done" in fields:
         def al_regenerar(ctx, *args):
             install_level_toolbar(ctx, *args)

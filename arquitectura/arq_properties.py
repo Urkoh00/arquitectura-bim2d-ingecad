@@ -3,9 +3,9 @@
 #   (Guía del código: docs/GUIA_DEL_CODIGO.md)
 """Select architectural objects through their 2D representation.
 
-The official IngeCAD plugin API (2026-11) has no property-panel providers.
-This tool therefore uses the same native BIM dialogs as creation and does
-not monkey-patch IngeCAD's PropertiesPanel.
+La paleta pública de IngeCAD 0.8 usa paleta_arq para los datos frecuentes.
+Esta orden conserva la ficha completa y las mismas operaciones de cambio;
+ninguna de ellas sustituye funciones internas del panel del anfitrión.
 """
 from __future__ import annotations
 

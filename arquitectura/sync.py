@@ -278,6 +278,20 @@ def build_wall_groups(drawing, lines_by_wall, handles=None):
         name = GROUP_PREFIX + str(axis.dxf.handle).upper()
         m = metadata(axis) or {}
         label = m.get("name") or "Muro"
+        # El índice de selección de IngeCAD no incluye el eje de una capa apagada.
+        # Un contorno visible presta sus agarres al propietario, nunca su geometría.
+        if not m.get('bulge'):
+            portador = next((e for e in lines_by_wall.get(ident, [])
+                             if e.dxftype() == 'LINE'
+                             and drawing.layers.get(e.dxf.layer).is_on()
+                             and not drawing.layers.get(e.dxf.layer).is_frozen()), None)
+            if portador is not None:
+                from .architectural import _xdata
+                datos_portador = metadata(portador)
+                propietarios = set(datos_portador.get('grip_sources', []))
+                propietarios.add(axis.dxf.handle)
+                datos_portador['grip_sources'] = sorted(propietarios)
+                _xdata(drawing.modelspace(), portador, datos_portador)
         create_group(drawing, name, [axis, *lines_by_wall.get(ident, [])],
                      f"{label} BIM {ident[:8]} (Arquitectura)", handle=(handles or {}).get(name))
         names.append(name)

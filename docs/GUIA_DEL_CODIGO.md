@@ -1,5 +1,26 @@
 # Guía del código del plugin Arquitectura
 
+### Usabilidad, etapa 1: agarres y paleta públicos
+
+`muros_agarres` despacha los agarres de los muros rectos y conserva `GridGrips`.
+`sync.build_wall_groups` señala un portador visible porque IngeCAD no indexa el
+eje de una capa apagada. El portador solo presta su selección: al confirmar se
+edita el eje propietario con `reshape_wall`, se conservan las esquinas de los
+muros rectos de su planta y se regeneran los dependientes en una transacción.
+La previsualización es el segmento de referencia del portador; no modifica
+los datos ni las superficies. Esc utiliza la instantánea del anfitrión.
+
+`paleta_arq` resuelve y deduplica propietarios, ofrece las filas públicas `Row`
+y prepara toda la selección antes de ejecutar. Comparte `cambio_propiedades`
+con las fichas y `comandos_extremos` con los agarres. No mantiene otro modelo
+ni sustituye métodos del anfitrión. Los espesores definidos por capas y las
+alturas derivadas aparecen en lectura, sin convertir el modo de los elementos.
+Los encuentros en T y el control de curvas se amplían en la etapa siguiente.
+
+`EditArchitecturalCommand.undo` conserva también la ausencia del atributo DXF
+`invisible`; añadir un cero equivalente visualmente invalidaba la huella exacta.
+Véase `docs/USABILIDAD_ETAPA1.md` para el alcance y las pruebas.
+
 ### Auditoría 72, fase 6: lecturas locales y responsabilidades
 
 Las propuestas comparten su lectura de entidades con los barridos. La lista
@@ -484,7 +505,7 @@ si se cambia de geometría; la validación y el facetado siguen en
 
 Esta guía es para quien vaya a **leer, estudiar o mantener** el código. No sustituye al manual de uso (`docs/MANUAL.md`). Explica cómo está organizado el plugin, qué recorrido hace un elemento desde el clic hasta el IFC y dónde buscar cada cosa.
 
-Versión de referencia: **1.48.78-dev**. El dosier `AUDITORIA_FUENTES` del paquete ofrece el inventario exacto de módulos del núcleo y de la extensión; el ZIP de fuentes conserva el árbol versionado completo.
+Versión de referencia: **1.48.79-dev**. El dosier `AUDITORIA_FUENTES` del paquete ofrece el inventario exacto de módulos del núcleo y de la extensión; el ZIP de fuentes conserva el árbol versionado completo.
 
 ---
 
