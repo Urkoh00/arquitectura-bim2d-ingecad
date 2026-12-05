@@ -1,5 +1,15 @@
 # Guía del código del plugin Arquitectura
 
+### Auditoría 78, fase 3: fuentes válidas antes de derivar
+
+`bano_distribucion._pilar_resuelto` resuelve primero los vínculos a niveles y
+valida después los campos requeridos, las cotas y la sección; informa identidad
+BIM y entidad sin sustituir una altura ausente por cero. La propuesta solo lee.
+`memoria_carpinteria._altura_manillas` valida las cajas producidas por el mismo
+motor de carpintería y añade contexto al error antes de preparar marcas o plano.
+No se guardan tipos incompletos. Huecos y fijas conservan su ausencia de manilla.
+Véanse [alcance y pruebas](AUDITORIA78_FASE3.md) y el índice de APIs y documentos.
+
 ### Auditoría 78, fase 2: recuperación y valores de creación
 
 `CubCsvTool` reutiliza `ErrorValidacionCampo(path)` y la escritura atómica: solo
@@ -525,7 +535,7 @@ si se cambia de geometría; la validación y el facetado siguen en
 
 Esta guía es para quien vaya a **leer, estudiar o mantener** el código. No sustituye al manual de uso (`docs/MANUAL.md`). Explica cómo está organizado el plugin, qué recorrido hace un elemento desde el clic hasta el IFC y dónde buscar cada cosa.
 
-Versión de referencia: **1.48.81-dev**. El dosier `AUDITORIA_FUENTES` del paquete ofrece el inventario exacto de módulos del núcleo y de la extensión; el ZIP de fuentes conserva el árbol versionado completo.
+Versión de referencia: **1.48.82-dev**. El dosier `AUDITORIA_FUENTES` del paquete ofrece el inventario exacto de módulos del núcleo y de la extensión; el ZIP de fuentes conserva el árbol versionado completo.
 
 ---
 

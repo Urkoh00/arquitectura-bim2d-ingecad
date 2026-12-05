@@ -2,6 +2,21 @@
 
 Fecha: 5-11-2026. Base: v1.5.1. Distribución de ensayo: no sustituye la versión de trabajo.
 
+## 1.48.82-dev — 2026-12-05
+
+**Auditoría v1.48.78, fase 3: datos incompletos y documentación contrastada.**
+
+- Pilares usados como obstáculos del baño: resolución de niveles y validación
+  previa, con identidad BIM y manejador en el rechazo; no se inventa altura cero.
+- Memoria de carpintería: manillas ausentes o con cajas inválidas se identifican
+  antes de guardar marcas, catálogo o plano. Huecos y fijas siguen sin manillas.
+- 36 casos nuevos: 29 fallaban sin las correcciones y 7 son controles. Cada
+  corrección tiene su commit con prueba; recorrido nativo y alcance documentados.
+- Manual: recintos bajo forjados horizontales parciales, oferta de pluviales por
+  perfil, recuperación CSV, cabecera e historial; manifiesto de documentos reales.
+- Se conservan las fases anteriores, los agarres, la paleta y las áreas por caras
+  interiores. No se modifican los anfitriones ni se inicia la fase 4.
+
 ## 1.48.81-dev — 2026-12-05
 
 **Auditoría v1.48.78, fase 2: comandos y ventanas nuevas.**

@@ -1,8 +1,17 @@
-# Manual de Arquitectura para IngeCAD — versión 1.48.81-dev
+# Manual de Arquitectura para IngeCAD — versión 1.48.82-dev
 
-Versión 1.48.81-dev · 05-12-2026
+Versión 1.48.82-dev · 05-12-2026
 
 > Copia del manual publicado como documento en claude.ai; se regenera con cada versión.
+
+## Diagnóstico de datos y documentación en v1.48.82
+
+El amueblado de baño rechaza un pilar incompleto o inválido e indica su identidad
+antes de proponer muebles. La memoria identifica la carpintería si faltan piezas
+de manilla o su geometría no es válida; no asigna una altura cero ni guarda
+marcas, catálogos o planos parciales. Los huecos y las ventanas fijas no necesitan
+manillas. Una vez corregida la fuente, se utilizan las mismas órdenes y el
+mismo Deshacer/Rehacer. Véase [alcance y pruebas](AUDITORIA78_FASE3.md).
 
 ## Correcciones de comandos y ventanas en v1.48.81
 
@@ -22,7 +31,7 @@ Los agarres y la paleta de la versión anterior se mantienen.
 
 ## Qué es
 
-Arquitectura es un plugin de IngeCAD para dibujar plantas en 2D en las que cada muro, pilar, puerta, ventana y recinto es desde el principio un objeto BIM, que se lleva a IngeTrazo y se exporta a IFC sin redibujar nada. Este manual corresponde a la versión **1.48.81-dev** y se actualiza con cada versión.
+Arquitectura es un plugin de IngeCAD para dibujar plantas en 2D en las que cada muro, pilar, puerta, ventana y recinto es desde el principio un objeto BIM, que se lleva a IngeTrazo y se exporta a IFC sin redibujar nada. Este manual corresponde a la versión **1.48.82-dev** y se actualiza con cada versión.
 
 ## Perfiles de trabajo
 
@@ -121,7 +130,7 @@ Es la forma más rápida de seguir dibujando «como ese». También lo hacen la 
 
 ## Órdenes sin cuadros de diálogo (-ORDEN)
 
-Las órdenes que abren una ficha tienen también una variante con un guion delante del nombre, que es **la misma orden sin cuadros de diálogo**: pregunta todo por la línea de órdenes. Sirve para trabajar solo con el teclado, para repetir una secuencia y para las órdenes que necesitan argumentos con espacios. Una entrada de campo inválida permite corregir ese campo. Un fallo operativo (por ejemplo, un CSV que no se puede escribir o una cubierta modificada durante la verificación) informa una vez y termina la orden; hay que iniciarla de nuevo sobre el estado actual. La tabla de «Referencia rápida de órdenes» se genera desde el plugin cargado:
+Las órdenes que abren una ficha tienen también una variante con un guion delante del nombre, que es **la misma orden sin cuadros de diálogo**: pregunta todo por la línea de órdenes. Sirve para trabajar solo con el teclado, para repetir una secuencia y para las órdenes que necesitan argumentos con espacios. Una entrada de campo inválida permite corregir ese campo. En `CUBCSV`, una ruta incorrecta o un fallo de escritura permiten volver a escribir la ruta, conservando las respuestas y el CSV anterior. Una fuente incoherente o modificada durante la verificación se diagnostica y termina la orden; hay que corregirla o reiniciar sobre el estado actual. Si falla la restauración de una operación, se avisa de revisar el dibujo. La tabla de «Referencia rápida de órdenes» se genera desde el plugin cargado:
 allí se enumeran las variantes realmente disponibles en cada perfil, incluida
 `-ARQDIAG`. `MUROCURVO` y `DEFENSA` ya trabajan por la línea de órdenes.
 
@@ -852,15 +861,20 @@ Son funciones de desarrollo BIM: Planos 2D y los datos del modelo no cambian.
 La comparación no corrige el IFC ni acredita sus relaciones pendientes.
 Consulte [el manual R50](r50/MANUAL_R50.md).
 
+En **Planos 2D**, `PLUVIALCUBIERTA` dibuja la red y permite editar su
+representación. Los campos de dimensionado por intensidad y pendiente, el cuadro con
+datos hidráulicos y el CSV hidráulico se ofrecen en **Modelo BIM**. `CUBCSV` exporta superficies
+de cubierta y es una orden distinta. Cambiar de perfil no altera ni borra la red.
+
 ## Limitaciones conocidas
 
-Estas son las limitaciones conocidas de la versión 1.48.81-dev; cada versión actualiza esta lista.
+Estas son las limitaciones conocidas de la versión 1.48.82-dev; cada versión actualiza esta lista.
 
 - **Plataforma:** las pruebas automáticas se ejecutan en Linux con la última versión oficial de IngeCAD y de IngeTrazo, con pruebas sin ventana y recorridos en ventana nativa que se identifican en cada entrega. La cadena de esta versión usa IngeCAD 0.8.0 e IngeTrazo 0.6.4.2; no se ensayan versiones anteriores.
 - **Muros curvos:** cada muro llega como mucho a 350° (un muro redondo son dos o más). La elección automática de cara de MURO y ESTIRAMURO hasta una cara curva solo conocen muros rectos: con un muro curvo, elija la cara a mano. DIVIDEMURO divide el arco entre los dos puntos designados; para dividir un arco entero, designe sus dos extremos.
 - **Carpinterías:** en muros curvos se admiten modelos planos y, curvos, la ventana fija, la ventana corredera y la puerta corredera; las oscilobatientes son siempre planas. Faltan el catálogo de modelos, los lucernarios y borrar la carpintería dejando el vano. MEMORIACARP no da todavía una U con puente térmico lineal (ψ): es una estimación, no una certificación.
 - **LINEASAMURO:** los huecos en muros curvos necesitan jambas radiales y se convierten con carpintería plana; no se leen los de menos de 0,30 m ni los de más de 2,40 m de arco. Un anillo con huecos se reparte en varios muros, cortando siempre en muro macizo. Dos arcos concéntricos de más de media circunferencia siguen dándose como dos muros. En las medianeras, revise el espesor cuando LINEASAMURO avise de un empate.
-- **Recintos:** una sola altura por recinto (no calcula descuelgues parciales); las escaleras no se descuentan todavía.
+- **Recintos:** se miden por las caras interiores de muros y particiones. En modo automático, el volumen integra las distintas alturas bajo forjados horizontales parciales y sus huecos; la altura mostrada es la máxima libre. Sin límite superior se usa la altura manual, y el modo manual conserva la indicada. Este cálculo no resuelve techos inclinados ni un elemento independiente de falso techo; las escaleras no se descuentan todavía.
 - **Edificio:** la planta múltiple (NIVELES), los forjados (FORJADO) y las barandillas (DEFENSA) ya existen. La **escalera** es todavía una herramienta antigua **sin datos BIM**: SUPERFICIES no comprueba el Decreto 10/2019 sobre ella y no se descuenta como recinto. Las cotas de COTAMUROS no son asociativas: si se mueve un muro, hay que volver a acotar. Una simetría de un muro respecto de su propio eje no cambia su lado; para eso use la cara (I o F5) o su ficha.
 - **IFC con IngeTrazo oficial:** ver *Exportación a IngeTrazo e IFC*.
 
@@ -1016,7 +1030,7 @@ Véase `docs/USABILIDAD_ETAPA1.md` para los límites y la convención del ancho.
 
 ## Novedades por versión
 
-| Fecha ### Auditoría 72, fase 4: corrección sin perder la entrada
+### Auditoría 72, fase 4: corrección sin perder la entrada
 
 Tab conserva el texto si la herramienta no consume esa tecla. Las capas de
 contorno nuevas se retiran con Deshacer y recuperan su identidad con Rehacer;
@@ -1032,8 +1046,12 @@ con varios hay que elegir el modelo. Una importación rechazada muestra un solo
 aviso y conserva el trabajo anterior. La traza del error queda en el registro
 técnico para su diagnóstico. Los detalles están en `docs/AUDITORIA72_FASE4.md`.
 
+Las cifras de piezas y funciones del historial corresponden a su fecha. Para el
+catálogo y las órdenes vigentes, consulte las tablas generadas de este manual.
+
 | Versión | Fecha | Novedades |
 | --- | --- | --- |
+| 1.48.82-dev | 05-12-2026 | **Auditoría 78, fase 3.** Pilares y memoria incoherentes con diagnóstico contextual y rechazo sin cambios parciales; manual y manifiesto de revisión contrastados con las fuentes. |
 | 1.48.81-dev | 05-12-2026 | **Auditoría 78, fase 2.** Reintento de ruta CSV, control del punto de pluviales y ventanas nuevas con las medidas guardadas del dibujo. |
 | 1.48.80-dev | 05-12-2026 | **Auditoría 78, fase 1.** Capas de recubrimiento registradas al generar los contornos; identidad y propiedades conservadas en Deshacer/Rehacer. |
 | 1.48.79-dev | 05-12-2026 | **Usabilidad, etapa 1.** Tres agarres en muros rectos, esquinas y carpinterías conservadas, paleta nativa y restitución exacta de visibilidad DXF al Deshacer. |

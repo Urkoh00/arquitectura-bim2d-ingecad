@@ -1,6 +1,6 @@
 # Referencias de API y documentos para la siguiente auditoría
 
-Cadena comprobada el 04-12-2026: **IngeCAD 0.8.0** e **IngeTrazo 0.6.4.2**.
+Cadena comprobada el 05-12-2026: **IngeCAD 0.8.0** e **IngeTrazo 0.6.4.2**.
 No se han ensayado instalaciones anteriores ni se incorporan sus fuentes al plugin.
 Los perfiles deciden la oferta, nunca modifican los datos del modelo.
 
@@ -20,8 +20,11 @@ no se convierten en una promesa de compatibilidad futura.
 ## Documentos incluidos
 
 El ZIP instalable y las fuentes incluyen `docs/`, `CHANGELOG.md` y los scripts.
-La entrega de revisión añade una copia de estos documentos, junto al inventario
-de órdenes y a este índice, para que el auditor no tenga que deducirlos del dosier:
+El dosier `AUDITORIA_FUENTES` reúne código: no sustituye al ZIP de fuentes ni al
+manual. La entrega de la fase 3 añade `MANIFIESTO_REVISION.json` con los nombres,
+tamaños y SHA-256 de los cuatro artefactos, y la presencia y huella de cada
+documento en los ZIP de fuentes e instalable. Permite distinguir una omisión
+de la entrada del auditor de un archivo ausente en la distribución:
 
 - `docs/GUIA_DEL_CODIGO.md`: convenciones y responsabilidades de módulos.
 - `CHANGELOG.md`: antecedentes por versión, que no se reescriben como estado actual.
@@ -30,8 +33,11 @@ de órdenes y a este índice, para que el auditor no tenga que deducirlos del do
 - `docs/ESTRUCTURA_CUBIERTA_R34.md` y `docs/PLUVIALES_R35.md`: alcance de esos cálculos.
 - `docs/R47_HUECOS_DBHE.md`: alcance térmico experimental.
 - `docs/ENTRADA_REVISADA.md` y `docs/ARMARIOS_R41.md`: contratos y armarios.
-- `docs/AUDITORIA72_FASE1.md`, `FASE2.md` y `FASE3.md` (con el mismo prefijo):
-  correcciones ya integradas; no se reaplican sus parches sobre el main actual.
+- `docs/AUDITORIA72_FASE1.md` a `docs/AUDITORIA72_FASE6.md` y
+  `docs/AUDITORIA78_FASE1.md` a `docs/AUDITORIA78_FASE3.md`: correcciones
+  integradas; no se reaplican sus parches sobre el main actual.
+- `docs/MANUAL.md`: estado actual y límites; sus tablas generadas prevalecen
+  sobre cifras de entradas históricas del registro de versiones.
 - `docs/INVENTARIO_ORDENES.json` y el bloque generado de `docs/MANUAL.md`:
   órdenes disponibles, variantes, alias y acceso por perfil.
 
