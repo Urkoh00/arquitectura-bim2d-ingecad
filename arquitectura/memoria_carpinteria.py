@@ -89,6 +89,33 @@ def medir(muro, registro):
     }
 
 
+def _altura_manillas(medidas):
+    registro = medidas["registro"]
+    try:
+        cajas = [pieza["box"] for pieza in medidas["plantillas"] if pieza["role"] == "handle"]
+        if not cajas:
+            raise ValueError("Faltan las piezas de manilla de una carpintería móvil")
+        alturas = []
+        for caja in cajas:
+            if not isinstance(caja, (list, tuple)) or len(caja) != 6:
+                raise ValueError("La caja de una manilla debe tener seis coordenadas")
+            caja = tuple(float(valor) for valor in caja)
+            if (not all(math.isfinite(valor) for valor in caja)
+                    or any(caja[fin] <= caja[inicio] for inicio, fin in ((0, 1), (2, 3), (4, 5)))):
+                raise ValueError("La geometría de una manilla no es finita o tiene tamaño nulo")
+            alturas.append((caja[4] + caja[5]) / 2)
+        altura = (min(alturas) + max(alturas)) / 2
+        if not math.isfinite(altura):
+            raise ValueError("La altura de las manillas no es finita")
+    except (ValueError, TypeError, KeyError, IndexError, ArithmeticError) as error:
+        identificador = registro.get("id") or registro.get("mark") or "sin identificador BIM"
+        # Una definición incompleta no debe recibir una altura inventada ni una marca guardada.
+        raise ValueError(
+            f"Carpintería {identificador}: no se puede formar su memoria; {error}"
+        ) from error
+    return altura
+
+
 def definir(muro, registro):
     medidas = medir(muro, registro)
     registro = medidas["registro"]
@@ -133,9 +160,7 @@ def definir(muro, registro):
     if registro["leaves"] == 2:
         definicion["main_leaf"] = registro["main_leaf"]
     if registro["type"] != "gap" and registro["operation"] != "FIXED":
-        alturas = [(pieza["box"][4] + pieza["box"][5]) / 2
-                   for pieza in medidas["plantillas"] if pieza["role"] == "handle"]
-        definicion["handle_height"] = (min(alturas) + max(alturas)) / 2
+        definicion["handle_height"] = _altura_manillas(medidas)
         definicion["handles_mode"] = (
             registro["handles_mode"] if registro["type"] == "door"
             and registro["operation"] == "SWINGING" and registro["leaves"] == 2 else "activa"
