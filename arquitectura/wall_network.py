@@ -161,7 +161,8 @@ class RegenerateContoursCommand(Command):
         grupos = {tipo: [] for tipo in tipos}
         for entidad in espacio:
             tipo = (metadata(entidad) or {}).get('kind')
-            if tipo in grupos:
+            # La pertenencia por igualdad tampoco interpreta tipos ajenos no hashables.
+            if tipo in tipos:
                 grupos[tipo].append(entidad)
         return [entidad for tipo in tipos for entidad in grupos[tipo]]
 

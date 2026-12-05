@@ -87,8 +87,8 @@ masivo de formato ni se reescriben los motores para satisfacer una métrica.
 
 ## Verificación
 
-**28 casos nuevos:** 15 fallan en la base exacta y pasan con el cambio;
-13 son controles que ya pasaban. Incluyen contadores en tamaños crecientes,
+**31 casos nuevos:** 15 fallan en la base exacta y pasan con el cambio;
+16 son controles que ya pasaban. Incluyen contadores en tamaños crecientes,
 giros de 0°, 30° y 90°, secciones/alzados frente al camino sin optimizar,
 reutilización de cámara con otra geometría, lectura de fichas sin mutar su
 entrada, y huella canónica. El banco se ensaya dos veces con el mismo DXF.
@@ -97,6 +97,8 @@ La copia CAD real de mobiliario, su reidentificación al regenerar, el borrado
 y tres ciclos de Deshacer/Rehacer comprueban que cada propuesta lee el estado
 actual y conserva los identificadores. Se comprueba también la regeneración
 con tres ciclos, metadatos de recintos y áreas interiores sin cambios.
+La lectura agrupada ignora tipos ajenos aunque no sean hashables y conserva
+sus metadatos. Esta defensa se añade antes de reiniciar la batería definitiva.
 
 El recorrido visible usa IngeCAD 0.8.0, Planos 2D: BLOQUE con cocina y baño
 elevados, cuatro y catorce piezas respectivamente, PARAMETROSARQ, UNIONESARQ,
