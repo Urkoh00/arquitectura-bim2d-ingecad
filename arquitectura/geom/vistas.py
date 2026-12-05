@@ -92,6 +92,47 @@ class Camara:
         return out
 
 
+class _Proyeccion(Camara):
+    """Coordenadas locales reutilizadas solo mientras se calcula una vista."""
+
+    def __init__(self, camara):
+        self.p = camara.p
+        self.u = camara.u
+        self.d = camara.d
+        self.largo = camara.largo
+        self.seccion = camara.seccion
+        self.profundidad = camara.profundidad
+        self._camara = camara
+        self._coordenadas = {}
+
+    def local(self, punto):
+        clave = (punto[0], punto[1], punto[2])
+        if clave not in self._coordenadas:
+            self._coordenadas[clave] = self._camara.local(punto)
+        return self._coordenadas[clave]
+
+    def normal_local(self, anillo):
+        return self._camara.normal_local(anillo)
+
+
+def _en_alcance(elemento, camara):
+    """Descarta solo si todo el sólido queda fuera de un mismo semiespacio.
+
+    Es una prueba conservadora de envolventes. El recorte exacto sigue decidiendo
+    los elementos candidatos, incluidos los que atraviesan la franja sin vértices dentro.
+    """
+    puntos = []
+    for cara in elemento['faces']:
+        if isinstance(cara, dict):
+            anillos = [cara['outer'], *cara.get('holes', [])]
+        else:
+            anillos = [cara[0], *cara[1]]
+        puntos.extend(camara.local(punto) for anillo in anillos for punto in anillo)
+    return bool(puntos) and all(
+        any(signo * (punto[eje] - valor) >= -EPS for punto in puntos)
+        for eje, valor, signo in camara.planos())
+
+
 def _recortar(loop, eje, valor, signo):
     """Sutherland-Hodgman de un anillo 3D contra un semiespacio."""
     out = []
@@ -488,6 +529,9 @@ def _puntos(rectas):
 def vista(elementos, cam):
     """{'cortes': [...], 'vistos': [...], 'largo', 'cotas'}: la vista completa."""
     elementos = [e for e in elementos if e.get("ifc_class") in CLASES and e.get("faces")]
+    # Nada de este contexto se conserva en la cámara recibida ni entre órdenes.
+    cam = _Proyeccion(cam)
+    elementos = [elemento for elemento in elementos if _en_alcance(elemento, cam)]
     cortados = cortes(elementos, cam)
     segs = vistos(elementos, cam, cortados)
     zs = [v[1] for c in cortados for r in c["anillos"] for v in r] + \
