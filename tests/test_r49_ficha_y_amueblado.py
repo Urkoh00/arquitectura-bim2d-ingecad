@@ -120,7 +120,7 @@ def test_autoamueblado_no_ocupa_islas_ni_barridos(monkeypatch):
     crear_recinto(sesion, "Cocina", islas=[[(0, 0), (2, 0), (2, 1), (0, 1)]])
     reserva = [(2.1, 0), (4, 0), (4, 1.8), (2.1, 1.8)]
     auto = modulo("muebles_auto")
-    monkeypatch.setattr(auto, "barridos", lambda *_: [reserva])
+    monkeypatch.setattr(auto, "barridos", lambda *_, **_opciones: [reserva])
     informe = auto.amueblar(sesion.ctx, (3, 3))
     assert informe["colocadas"]
     for punto, datos in informe["colocadas"]:
