@@ -27,7 +27,7 @@ def fuentes(contexto, seleccion):
                 continue
             return []
         datos = metadata(fuente)
-        if datos.get('kind') not in ('wall', 'opening') or datos.get('cabinet'):
+        if datos.get('kind') not in ('wall', 'opening', 'furniture') or datos.get('cabinet'):
             return []
         resultado[datos['id']] = fuente
     if any(not set(propietarios).intersection(resultado) for propietarios in ambiguos):
@@ -52,21 +52,74 @@ def _medida_hueco(entidad, datos):
 
 def _valor(entidad, clave):
     datos = metadata(entidad)
+    if datos['kind'] == 'furniture':
+        from .muebles_edicion import datos_actuales
+        datos = datos_actuales(entidad)
+    if clave == 'level_id':
+        from .levels import load
+        catalogo = load(entidad.doc)
+        return datos.get('level_id') or catalogo['active']
+    if clave == 'level' and datos['kind'] == 'opening':
+        from .level_layers import opening_level
+        anfitrion = next(metadata(e) for e in entidad.doc.modelspace()
+                         if (metadata(e) or {}).get('id') == datos['wall_id'])
+        return opening_level(entidad.doc, datos, anfitrion)['name']
+    if clave == 'type_name' and datos['kind'] == 'wall':
+        return datos.get('type_name', '') if datos.get('layers') else ''
     if clave == 'longitud':
         from .wall_operaciones import spec_of
         return spec_of(datos).length
     if clave in ('centro_x', 'centro_y'):
         indice = 0 if clave == 'centro_x' else 1
         return (datos['a'][indice] + datos['b'][indice]) / 2
-    if clave == 'width':
+    if clave == 'width' and datos['kind'] == 'opening':
         return _medida_hueco(entidad, datos)
     return datos.get(clave, '')
 
 
 def _cambio(entidad, clave, valor, contexto):
     datos = metadata(entidad)
+    if datos['kind'] == 'furniture':
+        return [cambio_propiedades(contexto, entidad, {clave: valor})]
+    if clave == 'level_id':
+        from .levels import load
+        catalogo = load(entidad.doc)
+        nivel = next((n for n in catalogo['levels'] if n['id'] == valor), None)
+        if nivel is None:
+            raise ValueError('Elija una planta existente')
+        actual = next((n for n in catalogo['levels'] if n['id'] == datos.get('level_id')),
+                      catalogo['levels'][0])
+        desfase = datos.get('base_offset', datos['base'] - actual['elevation'])
+        valores = {'level_id': nivel['id'], 'level': nivel['name'],
+                   'base': nivel['elevation'] + desfase, 'base_offset': desfase}
+        return [cambio_propiedades(contexto, entidad, valores)]
+    if clave == 'type_name':
+        from .parameters_arq import load_defaults, normalise_type
+        from .linea_fichas import normalizar_muro
+        tipos = [normalise_type(t) for t in load_defaults(require_document(contexto))['wall_types']]
+        tipo = next((t for t in tipos if t['name'] == valor), None)
+        if valor and tipo is None:
+            if valor == datos.get('type_name'):
+                return []
+            raise ValueError('El tipo ya no existe en el catálogo del dibujo')
+        candidata = {**datos, '_tipo_elegido': valor, '_resolucion': 'catalog'}
+        if tipo:
+            candidata.update(thickness=tipo['thickness'], material=tipo.get('material', ''),
+                             wall_category=tipo['wall_category'])
+        else:
+            candidata.update(type_name='', layers=[])
+        valores = normalizar_muro(contexto, candidata, tipos=tipos)
+        if tipo:
+            valores['orden_capas'] = tipo.get('orden_capas', 'cara-dibujada')
+        return [cambio_propiedades(contexto, entidad, valores)]
     if datos['kind'] == 'opening':
         valores = {**datos, 'width': _medida_hueco(entidad, datos), clave: valor}
+        if clave == 'leaf':
+            from .architectural import finite
+            from .openings import door_width
+            valores['leaf'] = finite(valor, True)
+            valores['width'] = door_width(valores['leaf'], datos['leaves'],
+                                         datos.get('leaf2', 0), datos['frame_width'])
         return [cambio_propiedades(contexto, entidad, valores)]
     if clave in ('longitud', 'centro_x', 'centro_y'):
         numero = float(valor)
@@ -95,9 +148,14 @@ def aplicar(contexto, entidades, clave, valor):
         documento = require_document(contexto)
         comandos = []
         for entidad in entidades:
-            if not entidad.is_alive or entidad.doc is not documento.doc:
+            if (not entidad.is_alive or entidad.doc is not documento.doc
+                    or entidad.dxf.owner != documento.doc.modelspace().block_record_handle):
                 raise ValueError('La selección ya no pertenece al dibujo activo')
+            from .level_layers import require_unlocked
+            require_unlocked(documento, entidad)
             comandos.extend(_cambio(entidad, clave, valor, contexto))
+        if not comandos:
+            return True
         contexto.execute(SafeArchitecturalCommand(
             'ARQ propiedades de selección', [*comandos, ArchitecturalRegeneration()]
         ))
@@ -115,6 +173,8 @@ def secciones(contexto, seleccion):
     if len(tipos) != 1:
         return []
     if tipos == {'opening'}:
+        if len({metadata(e)['type'] for e in entidades}) != 1:
+            return []
         try:
             for entidad in entidades:
                 _medida_hueco(entidad, metadata(entidad))
@@ -131,13 +191,20 @@ def secciones(contexto, seleccion):
 
         accion = None
         if editable:
-            accion = lambda valor: aplicar(contexto, entidades, clave, valor)
+            def accion(valor):
+                return aplicar(contexto, entidades, clave, valor)
         filas.append(Row(etiqueta, tipo if editable else 'ro', leer,
                          apply=accion, items=opciones))
 
-    fila('Nombre', 'name')
-    fila('Planta', 'level', editable=False)
-    fila('Tipo', 'type_name', editable=False)
+    fila('Nombre', 'name', editable=tipos != {'furniture'})
+    if tipos in ({'wall'}, {'furniture'}):
+        from .levels import load
+        opciones_nivel = [(n['name'], n['id']) for n in load(documento)['levels']]
+        fila('Planta', 'level_id', 'combo', opciones=opciones_nivel)
+    else:
+        fila('Planta', 'level', editable=False)
+    if tipos != {'wall'}:
+        fila('Tipo', 'furniture_type' if tipos == {'furniture'} else 'type_name', editable=False)
     if tipos == {'wall'}:
         registros = [metadata(entidad) for entidad in entidades]
         editables = all(disponible(entidad) for entidad in entidades)
@@ -146,6 +213,15 @@ def secciones(contexto, seleccion):
         fija = editables and all(
             datos.get('height_constraint', 'fixed') == 'fixed' for datos in registros
         )
+        from .parameters_arq import load_defaults, normalise_type, sort_types
+        tipos_muro = sort_types([normalise_type(t) for t in load_defaults(documento)['wall_types']])
+        opciones_tipo = [('Genérico · espesor libre', '')]
+        opciones_tipo.extend((t['name'], t['name']) for t in tipos_muro)
+        for registro in registros:
+            nombre = registro.get('type_name')
+            if registro.get('layers') and nombre and nombre not in [v for _, v in opciones_tipo]:
+                opciones_tipo.append((nombre + ' · tipo local', nombre))
+        fila('Tipo', 'type_name', 'combo', editables, opciones_tipo)
         fila('Longitud (m)', 'longitud', 'num', rectos)
         fila('Centro X (m)', 'centro_x', 'num', rectos)
         fila('Centro Y (m)', 'centro_y', 'num', rectos)
@@ -154,12 +230,20 @@ def secciones(contexto, seleccion):
         fila('Referencia', 'reference', 'combo', editables,
              [('Eje', 'eje'), ('Cuerpo a la izquierda', 'izquierda'),
               ('Cuerpo a la derecha', 'derecha')])
+    elif tipos == {'furniture'}:
+        for etiqueta, clave in (('Ancho (m)', 'width'), ('Fondo (m)', 'depth'),
+                                ('Alto (m)', 'height'), ('Giro (°)', 'rotation'),
+                                ('Altura sobre suelo (m)', 'level_offset')):
+            fila(etiqueta, clave, 'num')
     else:
-        fila('Ancho de referencia (m)', 'width', 'num')
+        puerta = metadata(entidades[0])['type'] == 'door'
+        fila('Ancho de hoja (m)' if puerta else 'Ancho (m)', 'leaf' if puerta else 'width', 'num')
         fila('Posición en muro (m)', 'offset', 'num')
         fila('Altura (m)', 'height', 'num')
         fila('Antepecho (m)', 'sill', 'num')
-        fila('Bisagra', 'hinge', 'combo', True, [('Inicial', 0), ('Final', 1)])
-        fila('Apertura hacia', 'side', 'combo', True,
-             [('Izquierda del eje', 1), ('Derecha del eje', -1)])
+        if puerta:
+            fila('Mano', 'hinge', 'combo', True,
+                 [('Izquierda · jamba inicial', 0), ('Derecha · jamba final', 1)])
+            fila('Apertura hacia', 'side', 'combo', True,
+                 [('Dentro · izquierda del eje', 1), ('Fuera · derecha del eje', -1)])
     return [('Arquitectura · selección', filas)]
