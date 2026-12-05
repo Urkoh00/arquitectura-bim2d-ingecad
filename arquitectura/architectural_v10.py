@@ -190,7 +190,7 @@ class EditArchitecturalCommand:
         self.new_position=position
         self.old_record=copy.deepcopy(metadata(entity))
         self.old_layer=entity.dxf.layer
-        self.old_invisible=entity.dxf.get('invisible',0)
+        self.old_invisible = entity.dxf.get('invisible') if entity.dxf.hasattr('invisible') else None
         if self.old_record is None:raise ValueError('Entidad sin datos ARQ')
         self.old_points=list(entity.get_points('xyb')) if entity.dxftype()=='LWPOLYLINE' else None
         self.old_position=tuple(entity.dxf.location) if entity.dxftype()=='POINT' else None
@@ -219,7 +219,10 @@ class EditArchitecturalCommand:
         if self.old_insert_z is not None:
             self.entity.dxf.insert = (self.entity.dxf.insert.x, self.entity.dxf.insert.y, self.old_insert_z)
         self.entity.dxf.layer=self.old_layer
-        self.entity.dxf.invisible=self.old_invisible
+        if self.old_invisible is None:
+            self.entity.dxf.discard('invisible')
+        else:
+            self.entity.dxf.invisible = self.old_invisible
 
 
 def edit_wall(entity, *, thickness=None, height=None, base=None, reference=None,
