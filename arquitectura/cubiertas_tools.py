@@ -8,7 +8,7 @@ from . import cubiertas_ficha as F
 from .architectural import metadata
 from .compat import require_document
 from .incidencias_ejecucion import ERRORES_DATOS, registrar
-from .linea_campos import Campo, PreguntasTexto
+from .linea_campos import Campo, ErrorValidacionCampo, PreguntasTexto
 
 
 class CubiertaTool(Tool):
@@ -241,10 +241,12 @@ class CubCsvTool(PreguntasTexto, Tool):
             self.ctx.echo("CUBCSV: designe una única cubierta existente.")
             self.ctx.finish()
             return
+        self.entidad = next(iter(fuentes.values()))
         try:
-            self.modelo = CAD.leer(next(iter(fuentes.values())))
-        except ValueError as error:
-            self.ctx.echo(f'CUBCSV: {error}')
+            self.modelo = CAD.leer(self.entidad)
+        except ERRORES_DATOS as error:
+            registrar(self.name, error, entidad=self.entidad)
+            self.ctx.echo(f'{self.name}: {error}')
             self.ctx.finish()
             return
         self.preguntar(
@@ -258,11 +260,17 @@ class CubCsvTool(PreguntasTexto, Tool):
 
         ruta = Path(valores["path"])
         if ruta.suffix.lower() != ".csv":
-            raise ValueError("Indique una ruta que termine en .csv")
+            raise ErrorValidacionCampo("Indique una ruta que termine en .csv", clave="path")
         try:
             escribir_csv(self.modelo, ruta)
         except OSError as error:
-            raise ValueError("No se pudo guardar el CSV: " + str(error)) from error
+            # La selección y las respuestas siguen siendo válidas: solo se pide otra ruta.
+            raise ErrorValidacionCampo(
+                "No se pudo guardar el CSV: " + str(error), clave="path"
+            ) from error
+        except ERRORES_DATOS as error:
+            registrar(self.name, error, entidad=self.entidad)
+            raise ValueError("No se pudo preparar el cuadro: " + str(error)) from error
         self.ctx.echo("Cuadro de superficies guardado en " + str(ruta))
         self.ctx.finish()
 
