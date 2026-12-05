@@ -6,9 +6,6 @@ No se persiste una bandera de obsolescencia: comparar las entradas permite que
 Deshacer del modelo recupere también el estado, sin un segundo historial.
 """
 
-import hashlib
-import json
-
 from .architectural import metadata
 from .geom import vistas as geometria
 
@@ -90,25 +87,9 @@ def entrada(dibujo, datos, lectura=None, resultado=None):
         ),
         key=lambda nivel: nivel["id"],
     )
-    instantanea = {
-        "schema": "arq.vista.entrada/v1",
-        "camara": {clave: datos.get(clave) for clave in ("tipo", "p", "q", "lado", "profundidad")},
-        "fuentes": fuentes,
-        "elementos": [
-            {"id": elemento["id"], "ifc_class": elemento["ifc_class"], "faces": elemento["faces"]}
-            for elemento in elementos
-        ],
-        "niveles": niveles,
-    }
-    canonico = json.dumps(
-        instantanea, sort_keys=True, ensure_ascii=False, allow_nan=False, separators=(",", ":")
-    ).encode("utf-8")
-    niveles_ids = [nivel["id"] for nivel in niveles]
-    return {
-        "input_fingerprint": hashlib.sha256(canonico).hexdigest(),
-        "dependency_ids": sorted(identificadores | set(niveles_ids)),
-        "scope": {"element_ids": sorted(identificadores), "level_ids": niveles_ids},
-    }
+    from .vistas_huella import resumir
+
+    return resumir(datos, elementos, fuentes, niveles)
 
 
 def estado(dibujo, datos, lectura=None):
