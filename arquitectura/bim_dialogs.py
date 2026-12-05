@@ -944,31 +944,9 @@ def architectural_defaults_dialog(ctx, current):
 
 
 def read_defaults_dialog(data,editors,numeric=('thickness','height','base','width','depth','radius','rotation','sill')):
-    data.setdefault('general',{})
-    for (kind,key),editor in editors.items():
-        if key in ('zona_cte', 'severidad_verano'):
-            data[kind][key] = editor.currentData()
-        elif key == 'g_objetivo':
-            from .he_fichas import campos_proyecto
-            campo = next(campo for campo in campos_proyecto() if campo.clave == key)
-            data[kind][key] = campo.leer(editor.text()) if editor.text().strip() else None
-        elif kind == 'materiales':
-            clases = data['general'].setdefault('materiales_constructivos', {})
-            valor = editor.currentData()
-            if valor:
-                clases[key] = valor
-            else:
-                clases.pop(key, None)
-        elif key=='usar_usos': data[kind][key]=editor.isChecked()
-        elif key in ('cover', 'insulation_thickness'): data[kind][key]=editor.value()
-        elif key == 'insulation_mode': data[kind][key]=editor.currentData()
-        elif key in ('cota_minima','norte'): data[kind][key]=editor.value()
-        elif key in numeric: data[kind][key]=editor.value()
-        elif key in ('reference','shape','armarios_superficie_util','escala','precision_medidas','vista_relleno',
-                     'vista_color','grosor_corte','grosor_tierra','grosor_visto'):data[kind][key]=editor.currentData()
-        else:data[kind][key]=editor.text().strip()
-    from .parameters_arq import validate_defaults
-    return validate_defaults(data)
+    from .configuracion_ficha import leer
+
+    return leer(data, editors, numeric)
 
 
 # --- carpentry (doors, windows, plain holes) ---------------------------------
