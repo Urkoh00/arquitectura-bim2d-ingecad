@@ -21,7 +21,7 @@ no se convierten en una promesa de compatibilidad futura.
 
 El ZIP instalable y las fuentes incluyen `docs/`, `CHANGELOG.md` y los scripts.
 El dosier `AUDITORIA_FUENTES` reúne código: no sustituye al ZIP de fuentes ni al
-manual. La entrega de la fase 3 añade `MANIFIESTO_REVISION.json` con los nombres,
+manual. La entrega de la fase 4 añade `MANIFIESTO_REVISION.json` con los nombres,
 tamaños y SHA-256 de los cuatro artefactos, y la presencia y huella de cada
 documento en los ZIP de fuentes e instalable. Permite distinguir una omisión
 de la entrada del auditor de un archivo ausente en la distribución:
@@ -34,7 +34,7 @@ de la entrada del auditor de un archivo ausente en la distribución:
 - `docs/R47_HUECOS_DBHE.md`: alcance térmico experimental.
 - `docs/ENTRADA_REVISADA.md` y `docs/ARMARIOS_R41.md`: contratos y armarios.
 - `docs/AUDITORIA72_FASE1.md` a `docs/AUDITORIA72_FASE6.md` y
-  `docs/AUDITORIA78_FASE1.md` a `docs/AUDITORIA78_FASE3.md`: correcciones
+  `docs/AUDITORIA78_FASE1.md` a `docs/AUDITORIA78_FASE4.md`: correcciones
   integradas; no se reaplican sus parches sobre el main actual.
 - `docs/MANUAL.md`: estado actual y límites; sus tablas generadas prevalecen
   sobre cifras de entradas históricas del registro de versiones.

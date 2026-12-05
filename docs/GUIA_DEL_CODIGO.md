@@ -1,5 +1,16 @@
 # Guía del código del plugin Arquitectura
 
+### Auditoría 78, fase 4: código auxiliar compartido
+
+`arquitectura_bim._paquete_auxiliares` crea una identidad privada por carpeta
+resuelta. No ejecuta su `__init__` ni guarda aplicaciones o escenas. La carga
+usa `importlib.import_module`: Python registra los submódulos, serializa su
+inicialización y retira una carga fallida. Edición, sincronización y revisión
+reutilizan ese código. Cada `setup(app)` conserva sus widgets y observadores
+por ventana; no se cachean modelos, propuestas, capas ni resultados de cálculo.
+La actualización de archivos se aplica al reiniciar IngeTrazo. Véanse
+[alcance, medidas y pruebas](AUDITORIA78_FASE4.md).
+
 ### Auditoría 78, fase 3: fuentes válidas antes de derivar
 
 `bano_distribucion._pilar_resuelto` resuelve primero los vínculos a niveles y
@@ -535,7 +546,7 @@ si se cambia de geometría; la validación y el facetado siguen en
 
 Esta guía es para quien vaya a **leer, estudiar o mantener** el código. No sustituye al manual de uso (`docs/MANUAL.md`). Explica cómo está organizado el plugin, qué recorrido hace un elemento desde el clic hasta el IFC y dónde buscar cada cosa.
 
-Versión de referencia: **1.48.82-dev**. El dosier `AUDITORIA_FUENTES` del paquete ofrece el inventario exacto de módulos del núcleo y de la extensión; el ZIP de fuentes conserva el árbol versionado completo.
+Versión de referencia: **1.48.83-dev**. El dosier `AUDITORIA_FUENTES` del paquete ofrece el inventario exacto de módulos del núcleo y de la extensión; el ZIP de fuentes conserva el árbol versionado completo.
 
 ---
 

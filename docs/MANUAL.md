@@ -1,8 +1,18 @@
-# Manual de Arquitectura para IngeCAD — versión 1.48.82-dev
+# Manual de Arquitectura para IngeCAD — versión 1.48.83-dev
 
-Versión 1.48.82-dev · 05-12-2026
+Versión 1.48.83-dev · 05-12-2026
 
 > Copia del manual publicado como documento en claude.ai; se regenera con cada versión.
+
+## Carga de auxiliares en v1.48.83
+
+En IngeTrazo se reutiliza el código de los auxiliares de Arquitectura. Cada
+ventana mantiene su escena, panel, observadores e historial; el modelo no se
+comparte por activar esta mejora. Una carga fallida puede reintentarse y no
+se conserva un módulo incompleto. Tras sustituir los archivos de la extensión,
+reinicie IngeTrazo para cargar la versión nueva. La medición de esta entrega
+corresponde a la carga de código auxiliar y no al arranque completo.
+Véanse [medidas y comprobaciones](AUDITORIA78_FASE4.md).
 
 ## Diagnóstico de datos y documentación en v1.48.82
 
@@ -31,7 +41,7 @@ Los agarres y la paleta de la versión anterior se mantienen.
 
 ## Qué es
 
-Arquitectura es un plugin de IngeCAD para dibujar plantas en 2D en las que cada muro, pilar, puerta, ventana y recinto es desde el principio un objeto BIM, que se lleva a IngeTrazo y se exporta a IFC sin redibujar nada. Este manual corresponde a la versión **1.48.82-dev** y se actualiza con cada versión.
+Arquitectura es un plugin de IngeCAD para dibujar plantas en 2D en las que cada muro, pilar, puerta, ventana y recinto es desde el principio un objeto BIM, que se lleva a IngeTrazo y se exporta a IFC sin redibujar nada. Este manual corresponde a la versión **1.48.83-dev** y se actualiza con cada versión.
 
 ## Perfiles de trabajo
 
@@ -868,7 +878,7 @@ de cubierta y es una orden distinta. Cambiar de perfil no altera ni borra la red
 
 ## Limitaciones conocidas
 
-Estas son las limitaciones conocidas de la versión 1.48.82-dev; cada versión actualiza esta lista.
+Estas son las limitaciones conocidas de la versión 1.48.83-dev; cada versión actualiza esta lista.
 
 - **Plataforma:** las pruebas automáticas se ejecutan en Linux con la última versión oficial de IngeCAD y de IngeTrazo, con pruebas sin ventana y recorridos en ventana nativa que se identifican en cada entrega. La cadena de esta versión usa IngeCAD 0.8.0 e IngeTrazo 0.6.4.2; no se ensayan versiones anteriores.
 - **Muros curvos:** cada muro llega como mucho a 350° (un muro redondo son dos o más). La elección automática de cara de MURO y ESTIRAMURO hasta una cara curva solo conocen muros rectos: con un muro curvo, elija la cara a mano. DIVIDEMURO divide el arco entre los dos puntos designados; para dividir un arco entero, designe sus dos extremos.
@@ -1051,6 +1061,7 @@ catálogo y las órdenes vigentes, consulte las tablas generadas de este manual.
 
 | Versión | Fecha | Novedades |
 | --- | --- | --- |
+| 1.48.83-dev | 05-12-2026 | **Auditoría 78, fase 4.** Auxiliares del modelador reutilizados mediante la importación de Python; carga fallida recuperable, dos ventanas independientes y medición antes/después. |
 | 1.48.82-dev | 05-12-2026 | **Auditoría 78, fase 3.** Pilares y memoria incoherentes con diagnóstico contextual y rechazo sin cambios parciales; manual y manifiesto de revisión contrastados con las fuentes. |
 | 1.48.81-dev | 05-12-2026 | **Auditoría 78, fase 2.** Reintento de ruta CSV, control del punto de pluviales y ventanas nuevas con las medidas guardadas del dibujo. |
 | 1.48.80-dev | 05-12-2026 | **Auditoría 78, fase 1.** Capas de recubrimiento registradas al generar los contornos; identidad y propiedades conservadas en Deshacer/Rehacer. |

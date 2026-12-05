@@ -2,6 +2,22 @@
 
 Fecha: 5-11-2026. Base: v1.5.1. Distribución de ensayo: no sustituye la versión de trabajo.
 
+## 1.48.83-dev — 2026-12-05
+
+**Auditoría v1.48.78, fase 4: auxiliares del modelador.**
+
+- Edición, observador, reimportación y revisión reutilizan el código auxiliar
+  bajo un paquete privado por carpeta. La carga y sus fallos los gestiona Python.
+- Los paneles y reservas de cada ventana siguen siendo propios de su aplicación;
+  no se cachean escenas ni datos del modelo. Un módulo fallido se puede reintentar.
+- 17 casos nuevos: 16 fallaban en la base y uno es control. Incluyen concurrencia,
+  identidades de código, carpetas, dos ventanas, Deshacer/Rehacer y reapertura IGZ.
+- Medición reproducible de siete auxiliares antes/después, sin extrapolar sus
+  resultados al arranque de la aplicación. No se añaden guardas Qt sin reproducir
+  un fallo accesible; se vuelven a comprobar los límites y la validación vigentes.
+- Se conservan las fases anteriores, los agarres, la paleta y las áreas por caras
+  interiores. Anfitriones intactos. Detalle en docs/AUDITORIA78_FASE4.md.
+
 ## 1.48.82-dev — 2026-12-05
 
 **Auditoría v1.48.78, fase 3: datos incompletos y documentación contrastada.**
