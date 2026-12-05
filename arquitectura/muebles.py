@@ -84,6 +84,20 @@ def recinto_anfitrion(dibujo, datos):
     return candidatos[0] if len(candidatos) == 1 else None
 
 
+def nombre_bloque(datos):
+    """El recurso se comparte por su geometría, sin confundirlo con la identidad BIM."""
+    contenido = json.dumps(muebles_catalogo.simbolo(datos), sort_keys=True,
+                           separators=(",", ":"), allow_nan=False).encode('utf-8')
+    return 'ARQ_MOB_' + hashlib.sha256(contenido).hexdigest()
+
+
+def dibujar_bloque(bloque, datos):
+    """Inserción y edición usan exactamente los mismos trazos del catálogo."""
+    for trazo in muebles_catalogo.simbolo(datos):
+        bloque.add_lwpolyline(trazo['points'], close=trazo['closed'],
+                             dxfattribs={'layer': '0', 'color': 0})
+
+
 class CrearMueble(AddEntityCommand):
     """El diario nativo conserva la entidad; el bloque se retira si deja de usarse."""
 
@@ -123,13 +137,7 @@ class CrearMueble(AddEntityCommand):
         # La identidad de la pieza sigue siendo un UUID. Esta huella exacta
         # solo comparte un recurso de dibujo; no identifica objetos ni aproxima
         # puntos. Posición, giro, cota y alto no duplican una geometría 2D igual.
-        contenido = json.dumps(
-            muebles_catalogo.simbolo(self.datos),
-            sort_keys=True,
-            separators=(",", ":"),
-            allow_nan=False,
-        ).encode("utf-8")
-        self.nombre_bloque = "ARQ_MOB_" + hashlib.sha256(contenido).hexdigest()
+        self.nombre_bloque = nombre_bloque(self.datos)
         self.bloque_creado = False
         super().__init__("ARQ insertar mobiliario", self._crear_referencia, layer=CAPA)
 
@@ -138,12 +146,7 @@ class CrearMueble(AddEntityCommand):
             return
         bloque = dibujo.blocks.new(self.nombre_bloque)
         self.bloque_creado = True
-        for trazo in muebles_catalogo.simbolo(self.datos):
-            bloque.add_lwpolyline(
-                trazo["points"],
-                close=trazo["closed"],
-                dxfattribs={"layer": "0", "color": 0},
-            )
+        dibujar_bloque(bloque, self.datos)
 
     def _crear_referencia(self, espacio):
         from .levels import load
