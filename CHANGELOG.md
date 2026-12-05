@@ -2,6 +2,21 @@
 
 Fecha: 5-11-2026. Base: v1.5.1. Distribución de ensayo: no sustituye la versión de trabajo.
 
+## 1.48.81-dev — 2026-12-05
+
+**Auditoría v1.48.78, fase 2: comandos y ventanas nuevas.**
+
+- CUBCSV y -CUBCSV conservan la cubierta y el archivo previo al corregir una
+  ruta o un fallo de escritura; los errores de fuente se diagnostican.
+- El cuadro de pluviales valida el punto sobre una copia y distingue el
+  reintento de un fallo de restauración, que interrumpe con aviso explícito.
+- Ventanas nuevas con ancho, altura y antepecho del dibujo en herramienta,
+  ficha y texto; los modelos y elementos existentes conservan sus medidas.
+- Se elimina el valor inicial de antepecho duplicado: 0,90 m sin configuración
+  guardada, conservando cualquier valor que el proyectista haya guardado.
+- 52 casos nuevos: 48 fallaban antes y 4 son controles. Cada corrección tiene
+  su commit; alcance y recorrido nativo en docs/AUDITORIA78_FASE2.md.
+
 ## 1.48.80-dev — 2026-12-05
 
 **Auditoría v1.48.78, fase 1: integridad de capas de recubrimiento.**

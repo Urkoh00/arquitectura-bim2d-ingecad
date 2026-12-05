@@ -1,5 +1,16 @@
 # Guía del código del plugin Arquitectura
 
+### Auditoría 78, fase 2: recuperación y valores de creación
+
+`CubCsvTool` reutiliza `ErrorValidacionCampo(path)` y la escritura atómica: solo
+los errores recuperables de archivo vuelven al campo. Los de fuente se registran
+y terminan. `PluvialCubiertaTool` prepara el punto sobre una copia y distingue
+el reintento de datos del fallo de restauración; conserva la transacción común.
+`parameters_arq` toma los valores iniciales de ventana de `openings.DEFAULTS`.
+Herramienta, ficha Qt y variante textual leen `load_defaults` al crear o cambiar
+de familia; los catálogos y las ediciones explícitas conservan sus medidas.
+Véanse [alcance y pruebas](AUDITORIA78_FASE2.md).
+
 ### Auditoría 78, fase 1: un único diario de capas derivadas
 
 `wall_network._new_details` garantiza cada capa al generar sus contornos mediante
@@ -514,7 +525,7 @@ si se cambia de geometría; la validación y el facetado siguen en
 
 Esta guía es para quien vaya a **leer, estudiar o mantener** el código. No sustituye al manual de uso (`docs/MANUAL.md`). Explica cómo está organizado el plugin, qué recorrido hace un elemento desde el clic hasta el IFC y dónde buscar cada cosa.
 
-Versión de referencia: **1.48.80-dev**. El dosier `AUDITORIA_FUENTES` del paquete ofrece el inventario exacto de módulos del núcleo y de la extensión; el ZIP de fuentes conserva el árbol versionado completo.
+Versión de referencia: **1.48.81-dev**. El dosier `AUDITORIA_FUENTES` del paquete ofrece el inventario exacto de módulos del núcleo y de la extensión; el ZIP de fuentes conserva el árbol versionado completo.
 
 ---
 
