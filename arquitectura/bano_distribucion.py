@@ -74,11 +74,12 @@ def giro_libre(centro, exterior, islas, obstaculos):
     )
 
 
-def barridos_puertas(dibujo, base, planta=None, altura=0):
+def barridos_puertas(dibujo, base, planta=None, altura=0, *, registros=None):
     """Sector real del mismo giro; no reserva el círculo exterior al recinto."""
     from .amueblado_limites import cajas_puertas
 
-    registros = [registro for registro in map(metadata, dibujo.modelspace()) if registro]
+    if registros is None:
+        registros = [registro for registro in map(metadata, dibujo.modelspace()) if registro]
     return cajas_puertas(dibujo, registros, base, planta, altura)
 
 
@@ -101,9 +102,12 @@ def proponer(dibujo, entidad):
     nivel_id = identificar_nivel(dibujo, registro, catalogo)
     if nivel_id is None:
         raise ValueError("El recinto no tiene una planta identificable")
-    obstaculos = barridos_puertas(dibujo, base, nivel_id, registro['height'])
-    for otra in dibujo.modelspace():
-        datos = metadata(otra) or {}
+    # Comparte la lectura con los barridos, sin conservar registros entre propuestas.
+    entidades = [(otra, metadata(otra) or {}) for otra in dibujo.modelspace()]
+    registros = [datos for _otra, datos in entidades if datos]
+    obstaculos = barridos_puertas(
+        dibujo, base, nivel_id, registro['height'], registros=registros)
+    for otra, datos in entidades:
         if datos.get('kind') == 'furniture':
             if identificar_nivel(dibujo, datos, catalogo) != nivel_id:
                 continue

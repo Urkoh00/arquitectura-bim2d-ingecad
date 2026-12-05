@@ -35,11 +35,12 @@ def caja(puntos, margen=0):
     return [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
 
 
-def barridos(dibujo, base, planta=None, altura=0):
+def barridos(dibujo, base, planta=None, altura=0, *, registros=None):
     """Reserva conservadora: círculo completo de giro y piezas de la hoja."""
     from .amueblado_limites import cajas_puertas
 
-    registros = [registro for registro in map(metadata, dibujo.modelspace()) if registro]
+    if registros is None:
+        registros = [registro for registro in map(metadata, dibujo.modelspace()) if registro]
     return cajas_puertas(dibujo, registros, base, planta, altura, True, 0.04)
 
 
@@ -66,10 +67,13 @@ def proponer(dibujo, entidad):
     if planta is None:
         raise ValueError("El recinto no tiene una planta identificable")
     nivel = next(n for n in catalogo['levels'] if n['id'] == planta)
-    ocupadas = [polygon.convex_parts(zona) for zona in barridos(dibujo, base, planta, registro["height"])]
+    # La instantánea pertenece a esta propuesta; otra orden vuelve a leer el dibujo actual.
+    entidades = [(otra, metadata(otra) or {}) for otra in dibujo.modelspace()]
+    registros = [datos for _otra, datos in entidades if datos]
+    ocupadas = [polygon.convex_parts(zona) for zona in barridos(
+        dibujo, base, planta, registro["height"], registros=registros)]
     existentes = set()
-    for otra in dibujo.modelspace():
-        datos = metadata(otra) or {}
+    for otra, datos in entidades:
         if datos.get('kind') == 'furniture':
             if nivel_id(dibujo, datos, catalogo) != planta:
                 continue
