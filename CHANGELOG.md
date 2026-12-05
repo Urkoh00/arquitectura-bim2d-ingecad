@@ -2,6 +2,19 @@
 
 Fecha: 5-11-2026. Base: v1.5.1. Distribución de ensayo: no sustituye la versión de trabajo.
 
+## 1.48.80-dev — 2026-12-05
+
+**Auditoría v1.48.78, fase 1: integridad de capas de recubrimiento.**
+
+- UNIONESARQ registra las capas de partición y aislamiento antes de añadir sus
+  contornos, también desde un dibujo que solo contiene los elementos fuente.
+- Un único diario reversible conserva las identidades de capas nuevas; no se
+  alteran las propiedades de las preexistentes ni se crean capas vacías.
+- 15 pruebas nuevas: 10 fallaban en la base y 5 son controles; DXF, tres ciclos
+  de historial y restauración ante fallo inducido. Recorrido de ventana nativa.
+- Los agarres y la paleta de v1.48.79 se conservan. Alcance y pendientes en
+  docs/AUDITORIA78_FASE1.md.
+
 ## 1.48.79-dev — 2026-12-05
 
 **Usabilidad, etapa 1: muros y paleta contextual.**

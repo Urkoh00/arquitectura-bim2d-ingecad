@@ -1,5 +1,14 @@
 # Guía del código del plugin Arquitectura
 
+### Auditoría 78, fase 1: un único diario de capas derivadas
+
+`wall_network._new_details` garantiza cada capa al generar sus contornos mediante
+`_asegurar_capa_contorno`, igual que los contornos de muros. Se elimina la lista
+paralela que solo preparaba el aislamiento. Las órdenes públicas de capas permiten
+retirar y reincorporar el mismo objeto con sus propiedades y manejador, sin
+apropiarse de capas preexistentes. El perfil no cambia el modelo y no se crean
+capas sin dibujo. Véase [alcance y pruebas](AUDITORIA78_FASE1.md).
+
 ### Usabilidad, etapa 1: agarres y paleta públicos
 
 `muros_agarres` despacha los agarres de los muros rectos y conserva `GridGrips`.
@@ -505,7 +514,7 @@ si se cambia de geometría; la validación y el facetado siguen en
 
 Esta guía es para quien vaya a **leer, estudiar o mantener** el código. No sustituye al manual de uso (`docs/MANUAL.md`). Explica cómo está organizado el plugin, qué recorrido hace un elemento desde el clic hasta el IFC y dónde buscar cada cosa.
 
-Versión de referencia: **1.48.79-dev**. El dosier `AUDITORIA_FUENTES` del paquete ofrece el inventario exacto de módulos del núcleo y de la extensión; el ZIP de fuentes conserva el árbol versionado completo.
+Versión de referencia: **1.48.80-dev**. El dosier `AUDITORIA_FUENTES` del paquete ofrece el inventario exacto de módulos del núcleo y de la extensión; el ZIP de fuentes conserva el árbol versionado completo.
 
 ---
 

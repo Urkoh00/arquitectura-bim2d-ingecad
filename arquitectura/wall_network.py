@@ -75,8 +75,6 @@ class RegenerateContoursCommand(Command):
         self.memoria_change = None
         self.memoria_applied = False
         self.column_edits = []
-        self.cover_layer_commands = []
-        self.cover_layers_applied = []
         self.orden_capa_simbolos = None
         self.capa_simbolos_aplicada = False
         self.cubiertas = None
@@ -93,20 +91,6 @@ class RegenerateContoursCommand(Command):
         except Exception:
             self.cubiertas.undo(document)
             raise
-
-    def _plan_cover_layers(self, document, columns, result):
-        """La existencia de geometría decide la capa, con independencia del perfil."""
-        from core.layers import NewLayerCommand
-        from .recubrimientos_pilar import capas_geometricas
-
-        if 'ARQ-AISLAMIENTOS' in document.doc.layers:
-            return
-        for _identificador, pilar in columns:
-            if float(pilar.get('insulation_resolved_thickness') or 0) <= 0:
-                continue
-            if capas_geometricas(pilar, result)['INSULATION']:
-                self.cover_layer_commands.append(NewLayerCommand('ARQ-AISLAMIENTOS', color=3))
-                break
 
     def _plan_columns(self, document, columns):
         """Guarda ambos estados para que el recálculo forme parte del mismo Deshacer."""
@@ -389,7 +373,7 @@ class RegenerateContoursCommand(Command):
             _xdata(msp,t,{'kind':'space_label','schema':1,'space_id':m['id']})
             made.append(t)
         return made
-    def _asegurar_capa_contorno(self, document, nombre):
+    def _asegurar_capa_contorno(self, document, nombre, color=8):
         from core.layers import DeleteLayerCommand, NewLayerCommand
 
         if nombre in document.doc.layers:
@@ -398,7 +382,7 @@ class RegenerateContoursCommand(Command):
             # Rehacer enlaza la misma capa, con su identidad y propiedades.
             self.capas_contorno[nombre].undo(document)
         else:
-            NewLayerCommand(nombre, color=8).do(document)
+            NewLayerCommand(nombre, color=color).do(document)
             self.capas_contorno[nombre] = DeleteLayerCommand(nombre)
         self.capas_contorno_aplicadas.append(self.capas_contorno[nombre])
 
@@ -511,6 +495,10 @@ class RegenerateContoursCommand(Command):
                     capa = 'ARQ-AISLAMIENTOS' if papel == 'INSULATION' else 'ARQ-PARTICIONES'
                     for exterior, huecos in poligonos.merge(franja['pieces']):
                         for contorno in [exterior, *huecos]:
+                            # El DXF puede traer solo los portadores. Cada capa nace
+                            # al dibujarla y comparte el diario reversible de contornos.
+                            color = 3 if papel == 'INSULATION' else 8
+                            self._asegurar_capa_contorno(document, capa, color=color)
                             detalle = msp.add_lwpolyline(contorno, close=True, dxfattribs={'layer': capa})
                             _xdata(msp, detalle, {'kind': 'column_detail', 'schema': 1,
                                                 'column_id': m['id'], 'cover_role': papel,
@@ -583,7 +571,6 @@ class RegenerateContoursCommand(Command):
                 self.issues = issues + result.warnings + getattr(self,'sync_notes',[])
                 self.result = result
                 self._plan_columns(document, columns)
-                self._plan_cover_layers(document, columns, result)
                 walls = [w for w in result.walls.values() if w["area"] > 0]
                 self._plan_openings(document,records)
                 segments = J.plan_items(result, self._opening_cuts())
@@ -604,9 +591,6 @@ class RegenerateContoursCommand(Command):
                     raise ValueError('No se obtuvo contorno exterior: se conserva la geometría original')
                 self.has_walls = bool(walls)
             self._apply_columns(document, 'new')
-            for command in self.cover_layer_commands:
-                command.do(document)
-                self.cover_layers_applied.append(command)
             from . import sync as SY
             SY.vaciar_grupos(document.doc)
             for e in self.removed:
@@ -682,7 +666,6 @@ class RegenerateContoursCommand(Command):
                         document.doc.entitydb.delete_entity(entity)
                 self.added=[];self.added_labels=[]
                 self.removed=None
-                self.cover_layer_commands = []
             raise
     def _revert(self,document):
         from .architectural import WALL_LAYER
@@ -700,9 +683,6 @@ class RegenerateContoursCommand(Command):
         if self.capa_simbolos_aplicada:
             self.orden_capa_simbolos.undo(document)
             self.capa_simbolos_aplicada = False
-        for command in reversed(self.cover_layers_applied):
-            command.undo(document)
-        self.cover_layers_applied = []
         for e in (self.removed or [])+getattr(self,'removed_labels',[]):
             if e.is_alive and e.dxf.owner is None:
                 msp.add_entity(e)
