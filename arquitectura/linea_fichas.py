@@ -483,6 +483,8 @@ def campos_carpinteria(ctx, datos, editar=False):
             valores.update(type=elegido["type"], type_name=elegido["name"])
             valores["material"] = elegido["values"].get("material", "")
         if clave == "type" and valor != valores["type"]:
+            if not editar and valor == "window":
+                valores.update(load_defaults(require_document(ctx))["window"])
             valores["operation"] = OP.OPERATIONS[valor][0]
             valores["leaves"] = 1 if valor != "gap" else 0
         if clave == "leaves" and valores["type"] == "door" and valor not in (1, 2):

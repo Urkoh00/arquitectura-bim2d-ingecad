@@ -14,6 +14,7 @@ import math
 import csv
 import shlex
 from core.commands import Command
+from . import openings as OP
 
 KEY = 'ARQUITECTURA_PARAMETROS'
 TIPOS_EDIFICIO_CEE = ('ViviendaUnifamiliar', 'BloqueDeViviendaCompleto', 'ViviendaIndividualEnBloque',
@@ -44,7 +45,7 @@ DEFAULTS = {
     #     never deduced from the other two.
     'usos': {'tipo_edificio_cee': 'ViviendaUnifamiliar', 'uso_dbhe': 'residencial privado',
              'carga_dbhe': '', 'horario_dbhe': '', 'uso_dbsi': 'Residencial Vivienda'},
-    'window': {'width': 1.20, 'height': 1.20, 'sill': 1.00},
+    'window': {clave: OP.DEFAULTS['window'][clave] for clave in ('width', 'height', 'sill')},
     # General options: the way of working (user, 9-11-2026).
     #   usar_usos: True = rooms are classified by their «Uso» (the name is
     #     free text and does not change the classification); False = by

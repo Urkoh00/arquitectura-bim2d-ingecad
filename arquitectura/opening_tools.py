@@ -147,9 +147,13 @@ class CarpinteriaTool(Tool):
         self.width_given = True
 
     # --- settings ------------------------------------------------------------
-    @staticmethod
-    def _defaults(kind):
+    def _defaults(self, kind):
         v = {"type": kind, **copy.deepcopy(OP.DEFAULTS[kind]), "operation": OP.OPERATIONS[kind][0], "mark": "", "mark_manual": False}
+        if kind == "window":
+            from .parameters_arq import load_defaults
+
+            # Solo inicializa una ventana nueva; el modelo o catálogo explícito prevalece después.
+            v.update(load_defaults(_document(self.ctx))["window"])
         if kind == "door":
             v["width"] = OP.door_width(v["leaf"], 1, 0.0, v["frame_width"])
         return v

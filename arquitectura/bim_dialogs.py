@@ -1481,6 +1481,17 @@ def carpentry_form(ctx, record, *, editing=False):
     def kind_changed(*_):
         # a material still at the old kind's usual value takes the new one's
         old, new = last["kind"], typ.currentData()
+        if not editing and new == "window":
+            from .parameters_arq import load_defaults
+            from .compat import document_of
+
+            # Al cambiar de familia se ofrecen los valores del dibujo, como en la variante textual.
+            # La misma ficha también sirve como muestra independiente, sin dibujo activo.
+            documento = document_of(ctx)
+            ventana = (OP.DEFAULTS["window"] if documento is None
+                       else load_defaults(documento)["window"])
+            for clave, control in (("width", width), ("height", height), ("sill", sill)):
+                control.setValue(ventana[clave])
         for box, role in ((m_frame, "frame"), (m_leaf, "leaf"), (m_glass, "glass"), (m_sill, "sill")):
             if box.currentText().strip() in ("", OP.MATERIALS.get(old, {}).get(role, "")):
                 box.setCurrentText(OP.MATERIALS.get(new, {}).get(role, ""))
