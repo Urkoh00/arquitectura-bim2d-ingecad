@@ -31,6 +31,7 @@ import json
 import logging
 import math
 import tempfile
+from functools import cache
 from pathlib import Path
 
 SUFFIX = ".arqbim"
@@ -969,21 +970,38 @@ def _soldador():
     return importlib.import_module("_arquitectura_shared.geom.soldadura").Soldador()
 
 
-def __import_edit():
+@cache
+def _paquete_auxiliares():
+    """Una identidad de código por carpeta, independiente del nombre de instalación."""
+    import hashlib
     import importlib.util
-    spec=importlib.util.spec_from_file_location("_arq_edit",Path(__file__).with_name("_arq_edit.py"))
-    module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module);return module
+    import sys
+    from importlib.machinery import ModuleSpec
+
+    carpeta = Path(__file__).resolve().parent
+    huella = hashlib.sha256(str(carpeta).encode('utf-8')).hexdigest()
+    nombre = '_arquitectura_aux_' + huella
+    especificacion = ModuleSpec(nombre, loader=None, is_package=True)
+    especificacion.submodule_search_locations = [str(carpeta)]
+    paquete = importlib.util.module_from_spec(especificacion)
+    # El paquete solo identifica la carpeta: no conserva ventanas ni modelos.
+    sys.modules.setdefault(nombre, paquete)
+    return nombre
+
+
+def __import_edit():
+    return _auxiliar_revision('_arq_edit')
 
 
 def _auxiliar_revision(nombre):
-    """Carga solo un compañero de esta extensión, sin depender de su nombre de instalación."""
-    import importlib.util
+    """Reutiliza el código; Python serializa su carga y retira los módulos fallidos."""
+    from importlib import import_module
 
-    ruta = Path(__file__).with_name(nombre + ".py")
-    spec = importlib.util.spec_from_file_location("_arquitectura" + nombre, ruta)
-    modulo = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(modulo)
-    return modulo
+    if not isinstance(nombre, str) or not nombre.isidentifier():
+        raise ValueError('El auxiliar debe ser un módulo compañero de esta extensión')
+    # El importador nativo mantiene sys.modules y su cerrojo. No se cachean
+    # resultados de escena ni errores; una carga fallida se puede reintentar.
+    return import_module('.' + nombre, _paquete_auxiliares())
 
 
 def setup(app):
@@ -1008,12 +1026,8 @@ def setup(app):
             tmp = Path(directory) / (Path(path).stem + ".igz")
             data, scene, _report = to_igz(path, tmp, offset=tuple(previous) if previous else "auto")
             offset = ((scene.plugin_data or {}).get(DATA_KEY) or {}).get("survey_offset")
-            # Auxiliary module is shipped beside this extension, not in host core.
-            import importlib.util
-            module_path = Path(__file__).with_name("_arqbim_sync.py")
-            spec = importlib.util.spec_from_file_location("_arqbim_sync", module_path)
-            sync = importlib.util.module_from_spec(spec)
-            spec.loader.exec_module(sync)
+            # La reimportación usa el mismo código que la instalación del observador.
+            sync = _auxiliar_revision('_arqbim_sync')
             command = sync.prepare(app.scene, scene, data, Path(path).name,
                                    definition(data, Path(path).name))
             if command is not None:
