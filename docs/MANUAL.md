@@ -196,7 +196,8 @@ sin cuadros de diálogo. Las ayudas de dibujo solo 2D no ofrecen altura física.
 
 Seleccione el elemento y lea el aviso de la sección Arquitectura, o ejecute
 `ARQVALIDAR` y designe su incidencia numerada. El aviso identifica el campo y
-el manejador de la entidad. El diagnóstico no modifica la fuente ni añade
+el manejador de la entidad. Si una carpintería apunta a un muro incompleto, revise primero los datos del
+muro: su vínculo no ha desaparecido. El diagnóstico no modifica la fuente ni añade
 Deshacer. La paleta general de IngeCAD conserva sus propiedades CAD.
 
 | Campo del aviso | Significado |

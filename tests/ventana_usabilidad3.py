@@ -166,6 +166,8 @@ assert app.activeModalWidget() is None
 assert ventana.history.depth == profundidad_error
 assert modulo(spec, 'conversion_plan').fingerprint(ventana.document.doc) == antes_error
 escribir('ARQVALIDAR')
+informe = modulo(spec, 'quality').audit_architecture(ventana.document)
+assert not any('no existe' in texto for texto in informe['incidencias'])
 assert modulo(spec, 'conversion_plan').fingerprint(ventana.document.doc) == antes_error
 modulo(spec, 'architectural')._xdata(ventana.document.doc.modelspace(), pared.entity, original)
 ventana.regen_in_memory()

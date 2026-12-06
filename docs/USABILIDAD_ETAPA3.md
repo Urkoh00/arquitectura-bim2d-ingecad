@@ -17,6 +17,8 @@ incluidos booleanos. Los motores conservan sus validadores físicos y los campos
 opcionales. La paleta muestra un aviso de lectura con campo y manejador; ficha,
 doble clic, texto y Crear similar no abren otra definición con valores supuestos.
 ARQVALIDAR informa de muebles incompletos y permite localizar vistas dañadas.
+Una carpintería con muro incompleto conserva su vínculo: el aviso remite a
+los datos de ese muro y lo distingue de un anfitrión inexistente.
 No se cambia un identificador ni se registra Deshacer al leer o rechazar.
 
 El diagnóstico no proporciona reparación automática. Una altura manual perdida
@@ -45,7 +47,7 @@ huella de caras del contrato para advertir el cambio geométrico.
 
 ## Comprobaciones y límites
 
-- `test_usabilidad3_datos.py`: 39 casos de obligatorios, valores nulos y formatos,
+- `test_usabilidad3_datos.py`: 41 casos de obligatorios, valores nulos y formatos,
   avisos de paleta, doble clic, texto, lectura sin escritura y localización.
 - `test_usabilidad3_manillas.py`: 19 casos de dimensiones, ortogonalidad,
   material real, contrato, planta, memoria y rigidez en hojas curvas.
