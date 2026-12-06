@@ -41,8 +41,12 @@ def resolver(dibujo, datos, lectura=None):
     guia = nuevos['guia_cara']
     if not isinstance(guia, dict) or guia.get('side') not in ('lo', 'hi'):
         raise ValueError('Cara del alzado no válida; vuelva a designarla')
-    distancia = float(guia.get('distancia', 0))
-    if not math.isfinite(distancia) or distancia <= TOLERANCIA:
+    for campo in ('wall_id', 'level_id'):
+        if not isinstance(guia.get(campo), str) or not guia[campo].strip():
+            raise ValueError('La guía necesita identidades válidas de muro y planta')
+    distancia = guia.get('distancia')
+    if (isinstance(distancia, bool) or not isinstance(distancia, (int, float))
+            or not math.isfinite(distancia) or distancia <= TOLERANCIA):
         raise ValueError('El alcance debe ser una distancia positiva y finita')
     registro = _muro(dibujo, guia.get('wall_id'), lectura)
     spec, = walls_from_records([(registro['id'], registro)])

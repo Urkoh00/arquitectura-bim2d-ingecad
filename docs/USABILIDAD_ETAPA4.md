@@ -47,7 +47,8 @@ calculados, sin reconstruir el modelo ni crear entidades temporales.
 
 Actualizar sigue la misma cara y planta con su identidad. Una fuente borrada
 o inválida no se sustituye por el muro más próximo. Se rechaza la operación
-atómicamente, se avisa y se pide volver a designar. La ficha muestra guía,
+atómicamente, se avisa y se pide volver a designar. Una guía dañada se muestra
+como aviso de lectura; no se interpretan sus campos para rellenar la ficha. La ficha muestra guía,
 planta y alcance en lectura. Las notas independientes se conservan; solo se
 sustituyen los detalles generados de esa vista. Crear/Actualizar se deshacen
 en una operación; Deshacer/Rehacer conserva identificadores y referencias.

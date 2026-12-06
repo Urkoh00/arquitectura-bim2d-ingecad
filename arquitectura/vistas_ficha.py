@@ -20,7 +20,9 @@ def campos(ctx, entidad):
         "motivo": diagnostico["motivo"],
     }
     guia = datos.get('guia_cara')
-    if guia:
+    # El diagnóstico ya validó la guía. Si está dañada, se muestra su aviso
+    # de lectura sin volver a interpretar los campos que causaron el rechazo.
+    if guia and not diagnostico['motivo']:
         from .levels import load
         catalogo = load(require_document(ctx).doc)
         planta = next((n['name'] for n in catalogo['levels']

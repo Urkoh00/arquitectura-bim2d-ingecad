@@ -213,6 +213,22 @@ ventana.regen_in_memory()
 esperar()
 capturar('04_alzado_actualizado.png')
 
+# Una guía dañada conserva el dibujo y presenta el motivo en su ficha.
+guardada = deepcopy(meta(ancla))
+danada = deepcopy(guardada)
+danada['guia_cara']['distancia'] = None
+modulo(spec, 'architectural')._xdata(ventana.document.doc.modelspace(), ancla, danada)
+profundidad = ventana.history.depth
+ficha_vista, leer_vista = modulo(spec, 'vistas_ficha').formulario(ctx, ancla)
+ficha_vista.show()
+QTest.qWait(120)
+assert ficha_vista._arq['estado'].text() == 'obsoleta'
+assert 'alcance' not in ficha_vista._arq and leer_vista() == {'accion': 'conservar'}
+assert ficha_vista.grab().save(str(salida / '04b_guia_danada.png'))
+ficha_vista.reject()
+assert ventana.history.depth == profundidad
+modulo(spec, 'architectural')._xdata(ventana.document.doc.modelspace(), ancla, guardada)
+
 ruta = salida / 'biblioteca_y_alzado_cara.dxf'
 contrato = modulo(spec, 'exchange').build(ventana.document.doc)
 identidad_vista = deepcopy(meta(ancla))
@@ -244,6 +260,7 @@ resultado = {'version': spec.version, 'perfil': os.environ['ARQ_PERFIL'],
              'ultimo_sin_dialogos_ni_insercion': True, 'seleccion_cara_con_clic_nativo': True,
              'previsualizacion_sin_historial': True, 'alzado_recortado_por_planta': True,
              'actualizacion_vinculada': True, 'notas_conservadas': True,
+             'guia_danada_aviso_sin_mutacion': True,
              'un_deshacer_rehacer': True, 'dxf_reabierto': True,
              'dxf_documento_distinto': True, 'errores_qt': errores}
 (salida / 'RESULTADO.json').write_text(json.dumps(resultado, ensure_ascii=False, indent=2) + '\n')

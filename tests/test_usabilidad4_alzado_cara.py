@@ -262,3 +262,40 @@ def test_planta_borrada_rechaza_guia_sin_cambiar_el_modelo(plugin):
     with pytest.raises(ValueError, match='planta'):
         modulo(plugin, 'vistas_cara').resolver(s.document.doc, datos)
     assert modulo(plugin, 'exchange').build(s.document.doc) == antes
+
+
+@pytest.mark.parametrize('danado', ['sin-guia', {'distancia': None}])
+def test_ficha_guia_danada_muestra_aviso_sin_interpretar_sus_campos(plugin, danado):
+    s, muro, spec = caso(plugin)
+    ancla = crear(s, spec)
+    datos = s.meta(ancla)
+    if isinstance(danado, dict):
+        datos['guia_cara'].update(danado)
+    else:
+        datos['guia_cara'] = danado
+    modulo(plugin, 'architectural')._xdata(s.document.doc.modelspace(), ancla, datos)
+    profundidad = s.history.depth
+    _campos, valores, informacion = modulo(plugin, 'vistas_ficha').campos(
+        s.tool('ALZADOARQ').ctx, ancla)
+    assert informacion['estado'] == 'obsoleta' and informacion['motivo']
+    assert 'alcance' not in informacion
+    assert valores == {'accion': 'conservar'} and s.history.depth == profundidad
+    assert s.meta(ancla) == datos
+
+
+@pytest.mark.parametrize('clave, valor', [('distancia', None), ('distancia', True),
+                                        ('distancia', {}), ('distancia', 'dato'),
+                                        ('wall_id', [])])
+def test_actualizar_guia_danada_rechaza_con_valor_y_sin_perder_detalles(plugin, clave, valor):
+    s, muro, spec = caso(plugin)
+    ancla = crear(s, spec)
+    datos = s.meta(ancla)
+    datos['guia_cara'][clave] = valor
+    modulo(plugin, 'architectural')._xdata(s.document.doc.modelspace(), ancla, datos)
+    detalles = [e.dxf.handle for e in _detalles(s)]
+    profundidad = s.history.depth
+    with pytest.raises(ValueError):
+        modulo(plugin, 'vistas_arq').actualizar(s.tool('ALZADOARQ').ctx)
+    assert s.history.depth == profundidad
+    assert [e.dxf.handle for e in _detalles(s)] == detalles
+    assert s.meta(ancla) == datos
