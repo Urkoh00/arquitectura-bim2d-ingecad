@@ -24,6 +24,18 @@ def _punto(valor):
             and all(_numero(coordenada) for coordenada in valor))
 
 
+def _contorno(tipo, valor):
+    if tipo == 'roof':
+        # La cubierta conserva identidades de vértice; no es la lista XY del forjado.
+        if not isinstance(valor, dict):
+            return False
+        vertices = valor.get('vertices')
+        return (isinstance(vertices, (list, tuple)) and len(vertices) >= 3
+                and all(isinstance(v, dict) and _punto(v.get('xy')) for v in vertices))
+    return (isinstance(valor, (list, tuple)) and len(valor) >= 3
+            and all(_punto(punto) for punto in valor))
+
+
 def problemas(registro):
     """El esquema decide presencia; los motores conservan la validación geométrica."""
     if not isinstance(registro, dict) or registro.get('kind') not in ESQUEMAS:
@@ -37,9 +49,7 @@ def problemas(registro):
             errores.append(campo + ': se requiere una medida finita')
         elif campo in PUNTOS and not _punto(valor):
             errores.append(campo + ': se requiere un punto con coordenadas finitas')
-        elif campo == 'outer' and not (
-                isinstance(valor, (list, tuple)) and len(valor) >= 3
-                and all(_punto(punto) for punto in valor)):
+        elif campo == 'outer' and not _contorno(registro['kind'], valor):
             errores.append(campo + ': se requiere un contorno con al menos tres puntos')
         elif campo in ('id', 'kind', 'wall_id', 'type', 'shape', 'furniture_type') and not (
                 isinstance(valor, str) and valor.strip()):

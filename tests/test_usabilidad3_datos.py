@@ -16,7 +16,9 @@ CASOS = {
                  'sill': 0, 'type': 'door'}, 'width'),
     'space': ({'seed': [1, 1], 'height': 3}, 'seed'),
     'slab': ({'outer': [[0, 0], [3, 0], [3, 3]], 'thickness': .2, 'base': 0}, 'outer'),
-    'roof': ({'outer': [[0, 0], [3, 0], [3, 3]]}, 'outer'),
+    'roof': ({'outer': {'id': 'anillo', 'vertices': [
+        {'id': 'a', 'xy': [0, 0]}, {'id': 'b', 'xy': [3, 0]},
+        {'id': 'c', 'xy': [3, 3]}]}}, 'outer'),
     'arq_view': ({'p': [0, 0], 'q': [3, 0], 'lado': [1, 2]}, 'p'),
     'furniture': ({'furniture_type': 'modulo_bajo', 'width': .6, 'depth': .6,
                    'height': .9, 'base': 0}, 'height'),
@@ -135,3 +137,12 @@ def test_lectura_valida_conserva_los_campos_opcionales_sin_inventarlos(plugin, t
     antes = deepcopy(registro)
     assert modulo(plugin, 'validacion_fuentes').exigir(registro) == antes
     assert registro == antes and 'name' not in registro
+
+
+def test_cubierta_con_anillo_identificado_usa_su_formato_real(plugin):
+    from tests.test_r30_cubiertas_cad import crear_caso
+
+    sesion, entidad = crear_caso(plugin, numero=1)
+    registro = sesion.meta(entidad)
+    assert modulo(plugin, 'validacion_fuentes').exigir(registro) == registro
+    assert modulo(plugin, 'integrity').audit(sesion.document.doc) == []
