@@ -2,6 +2,21 @@
 
 Fecha: 5-11-2026. Base: v1.5.1. Distribución de ensayo: no sustituye la versión de trabajo.
 
+## 1.48.85-dev — 2026-12-06
+
+**Usabilidad, mejora 3: datos incompletos y manual.**
+
+- Guarda común del esquema antes de fichas, paleta, texto y Crear similar;
+  avisos con campo, identidad y entidad, sin valores de creación supuestos.
+- ARQVALIDAR localiza mobiliario y vistas incompletos. No se reparan ni se
+  regraban los registros por seleccionarlos o consultarlos.
+- Manillas en L: ejes de 5 y 12 cm, sección de 12 mm, pares reflejados, planta
+  y volumen del material real. Herraje rígido tangente en hojas curvas.
+- Correderas y ventanas comparten la proyección; se conserva un solo elemento
+  de carpintería en el contrato. Memoria en representación 5 con Actualizar.
+- Manual revisado: avisos, procedimiento de recuperación, medidas de manillas
+  y actualización de planos. Detalle en docs/USABILIDAD_ETAPA3.md.
+
 ## 1.48.84-dev — 2026-12-06
 
 **Usabilidad, etapa 2: selección y edición.**

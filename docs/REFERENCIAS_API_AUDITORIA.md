@@ -64,3 +64,11 @@ una herramienta ofrecida. Las utilidades heredadas conservan sus limitaciones.
   anfitrión. El producto no sustituye métodos internos del anfitrión.
 - Núcleo del plugin: `paleta_arq.py`, `muebles_edicion.py`, `crear_similar.py`,
   `double_click.py`; validadores compartidos con fichas y variantes textuales.
+
+## Usabilidad, mejora 3 — v1.48.85-dev
+
+- [Alcance y pruebas](USABILIDAD_ETAPA3.md): fuentes incompletas y manillas.
+- `esquemas_modelo` define los obligatorios; `validacion_fuentes` comprueba su
+  presencia y formato. Los motores existentes validan medidas y geometría.
+- `manillas`, `openings`, `curved_carpentry` y `exchange` comparten ejes y cuerpos;
+  las proyecciones no se utilizan para inventar cantidades.

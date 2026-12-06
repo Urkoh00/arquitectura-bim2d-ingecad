@@ -1,8 +1,22 @@
-# Manual de Arquitectura para IngeCAD — versión 1.48.84-dev
+# Manual de Arquitectura para IngeCAD — versión 1.48.85-dev
 
-Versión 1.48.84-dev · 06-12-2026
+Versión 1.48.85-dev · 06-12-2026
 
 > Copia del manual publicado como documento en claude.ai; se regenera con cada versión.
+
+## Datos incompletos y manillas en v1.48.85
+
+La sección Arquitectura de la paleta identifica los registros incompletos y
+muestra un aviso de lectura con el campo y la entidad. La ficha, el doble clic,
+la edición textual y Crear similar comprueban los campos obligatorios antes de
+interpretar sus medidas. Un dato ausente no se rellena con las medidas de una
+pieza nueva. ARQVALIDAR localiza también muebles y vistas incompletos.
+
+Las manillas tienen forma de L, con **brazo corto de 5 cm y largo de 12 cm**.
+Se comparten entre planta, vistas y sólido; en puertas siguen reflejadas entre
+las dos caras y sobre hojas curvas conservan la forma rígida. La memoria pasa
+a representación 5 y los planos anteriores requieren Actualizar.
+Véanse [alcance y comprobaciones](USABILIDAD_ETAPA3.md).
 
 ## Paleta de selección y edición en v1.48.84
 
@@ -49,7 +63,7 @@ Los agarres y la paleta de la versión anterior se mantienen.
 
 ## Qué es
 
-Arquitectura es un plugin de IngeCAD para dibujar plantas en 2D en las que cada muro, pilar, puerta, ventana y recinto es desde el principio un objeto BIM, que se lleva a IngeTrazo y se exporta a IFC sin redibujar nada. Este manual corresponde a la versión **1.48.84-dev** y se actualiza con cada versión.
+Arquitectura es un plugin de IngeCAD para dibujar plantas en 2D en las que cada muro, pilar, puerta, ventana y recinto es desde el principio un objeto BIM, que se lleva a IngeTrazo y se exporta a IFC sin redibujar nada. Este manual corresponde a la versión **1.48.85-dev** y se actualiza con cada versión.
 
 ## Perfiles de trabajo
 
@@ -82,7 +96,7 @@ El plugin se instala copiando una carpeta en IngeCAD, y la extensión copiando t
 
 **En IngeCAD**
 
-1. Descomprima el ZIP de la versión, por ejemplo `Arquitectura_Ingecad_v1.48.84-dev.zip`.
+1. Descomprima el ZIP de la versión, por ejemplo `Arquitectura_Ingecad_v1.48.85-dev.zip`.
 2. Copie la carpeta `arquitectura` en la carpeta de plugins de IngeCAD.
 3. Reinicie IngeCAD. Aparece el menú *Arquitectura* y su barra de herramientas.
 4. Escriba `ARQDIAG` en la línea de órdenes para comprobar que la versión cargada es la que acaba de copiar.
@@ -126,7 +140,7 @@ Cada elemento es un objeto BIM con identidad propia; las líneas que se ven en p
 - lado del muro y cara hacia la que abre la puerta en una simetría;
 - punto interior de los recintos.
 
-Nada se rechaza. Si algo no se puede representar exactamente, se avisa: por ejemplo, un perfil metálico escalado pasa a sección rectangular genérica. Una copia recibe un identificador nuevo y el original conserva el suyo.
+Las transformaciones válidas se conservan. Si algo no se puede representar exactamente, se avisa: por ejemplo, un perfil metálico escalado pasa a sección rectangular genérica. Una copia recibe un identificador nuevo y el original conserva el suyo.
 
 **El ajuste es inmediato.** Tras la orden de IngeCAD, el plugin regenera el plano en el mismo paso de deshacer, sin necesidad de `UNIONESARQ`, y un solo `Deshacer` lo devuelve todo a como estaba.
 
@@ -177,6 +191,31 @@ sin cuadros de diálogo. Las ayudas de dibujo solo 2D no ofrecen altura física.
 **Selección.** Cada muro forma un grupo con su eje y sus líneas de contorno: al designar cualquiera de sus líneas se designa el muro entero. No borre ni mueva solo las líneas del contorno; `ARQVALIDAR` avisa si quedan líneas sin muro.
 
 **Una sola geometría.** La planta, los recintos, el sólido 3D y el IFC salen de la misma huella calculada. Un encuentro correcto en planta es también correcto en 3D.
+
+## Qué hacer ante datos incompletos
+
+Seleccione el elemento y lea el aviso de la sección Arquitectura, o ejecute
+`ARQVALIDAR` y designe su incidencia numerada. El aviso identifica el campo y
+el manejador de la entidad. El diagnóstico no modifica la fuente ni añade
+Deshacer. La paleta general de IngeCAD conserva sus propiedades CAD.
+
+| Campo del aviso | Significado |
+| --- | --- |
+| `id` | Identidad BIM; no se escribe otra al editar. |
+| `height` / `base` | Altura / cota base. |
+| `width` / `depth` / `thickness` | Ancho / fondo / espesor. |
+| `a`, `b`, `center`, `seed` | Extremos del muro, centro del pilar o punto del recinto. |
+| `wall_id` | Muro al que pertenece una carpintería. |
+| `outer` | Contorno de forjado o cubierta. |
+| `p`, `q`, `lado` | Línea y lado de observación de una vista. |
+
+Un campo obligatorio ausente, nulo, no numérico o no finito impide abrir la
+ficha con valores supuestos. Restaure los datos desde una copia correcta o
+vuelva a crear el elemento con su orden. `UNIONESARQ` regenera representaciones;
+no reconstruye una altura manual que se haya perdido. Los campos opcionales
+conservan las reglas de sus motores, y las comprobaciones físicas de medidas,
+encuentros y solapes siguen siendo las mismas de las fichas. Un aviso no es
+una reparación automática ni una comprobación normativa.
 
 ## Órdenes sin cuadros de diálogo (-ORDEN)
 
@@ -510,7 +549,7 @@ Cada pilar es un solo paso de `Deshacer`, con los muros y recintos ya actualizad
 
 En planta, el símbolo (hoja y giro, cerco, vidrio, alféizar) se dibuja en la capa ARQ-CARPINTERIA y se agrupa con la carpintería.
 
-**Manillas.** En las puertas abatibles, cada hoja activa lleva manillas por las dos caras. En las puertas de dos hojas, la opción «Hojas con manillas por ambas caras» permite ponerlas solo en la hoja activa (por defecto) o en las dos; la hoja principal se conserva. En las ventanas abatibles y oscilobatientes se elige una o dos manillas interiores en la hoja principal. Con dos, la altura que se escriba es la del centro de la pareja; con 0 se reparten a tercios de la hoja. Si no caben, la ficha lo dice y no acepta esas medidas. Las correderas llevan un tirador. Las mismas opciones están en `-CARPINTERIA`, `-PUERTAARQ` y `-VENTANAARQ`. Las manillas aparecen también en las secciones, los alzados y el modelo 3D.
+**Manillas.** En las puertas abatibles, cada hoja activa lleva manillas por las dos caras. En las puertas de dos hojas, la opción «Hojas con manillas por ambas caras» permite ponerlas solo en la hoja activa (por defecto) o en las dos; la hoja principal se conserva. En las ventanas abatibles y oscilobatientes se elige una o dos manillas interiores en la hoja principal. Con dos, la altura que se escriba es la del centro de la pareja; con 0 se reparten a tercios de la hoja. Si no caben, la ficha lo dice y no acepta esas medidas. Las correderas conservan un solo herraje, también representado con la L compartida. Las mismas opciones están en `-CARPINTERIA`, `-PUERTAARQ` y `-VENTANAARQ`. Las manillas aparecen también en las secciones, los alzados y el modelo 3D. Los brazos de 5 y 12 cm se miden sobre el eje de la L; la sección cuadrada es de 12 mm. La caja que la rodea es mayor y solo sirve de referencia: su volumen no se utiliza como volumen de material. La manilla conserva las medidas de sus brazos; si no cabe en la hoja, se rechaza la combinación y se explica el motivo. El modelo mantiene la palanca horizontal, vinculada a su hoja, sin simular el giro de accionamiento. En las hojas curvas, la L se coloca en su tangente y no se curva con el marco.
 
 **Precisión de la curva.** «Precisión de la curva (flecha máxima)» es la separación admitida entre el arco y los segmentos que lo representan. Solo se activa, o se pregunta por la línea de órdenes, al elegir geometría curva; no afecta a una carpintería plana.
 
@@ -560,7 +599,7 @@ Después indique el punto superior izquierdo del plano. Si en lugar de pulsar In
 
 **Por la línea de órdenes.** `-MEMORIACARP` pregunta las mismas opciones sin cuadros de diálogo, y `-MEMORIACARP Actualizar` no pregunta nada.
 
-**Planos de versiones anteriores.** Desde la versión 1.48.13 el plano dibuja también las manillas. Si el dibujo tiene un plano hecho con una versión anterior, `ARQVALIDAR` lo avisa; `MEMORIACARP Actualizar` lo rehace en su sitio, con la misma identidad.
+**Actualizar las manillas del plano.** La representación actual de MEMORIACARP es la 5. Si el dibujo tiene un plano con una representación anterior —incluida la 4—, `ARQVALIDAR` lo avisa; `MEMORIACARP Actualizar` lo rehace en su sitio, con la misma identidad.
 
 **Ventana oscilobatiente.** Desde esta versión, `VENTANAARQ` (y `-VENTANAARQ`) ofrece la apertura Oscilobatiente, con mano izquierda o derecha. La planta y el alzado muestran sus dos aperturas; en 3D la ventana se ve cerrada.
 
@@ -919,7 +958,7 @@ de cubierta y es una orden distinta. Cambiar de perfil no altera ni borra la red
 
 ## Limitaciones conocidas
 
-Estas son las limitaciones conocidas de la versión 1.48.84-dev; cada versión actualiza esta lista.
+Estas son las limitaciones conocidas de la versión 1.48.85-dev; cada versión actualiza esta lista.
 
 - **Plataforma:** las pruebas automáticas se ejecutan en Linux con la última versión oficial de IngeCAD y de IngeTrazo, con pruebas sin ventana y recorridos en ventana nativa que se identifican en cada entrega. La cadena de esta versión usa IngeCAD 0.8.0 e IngeTrazo 0.6.4.2; no se ensayan versiones anteriores.
 - **Muros curvos:** cada muro llega como mucho a 350° (un muro redondo son dos o más). La elección automática de cara de MURO y ESTIRAMURO hasta una cara curva solo conocen muros rectos: con un muro curvo, elija la cara a mano. DIVIDEMURO divide el arco entre los dos puntos designados; para dividir un arco entero, designe sus dos extremos.
@@ -1102,6 +1141,7 @@ catálogo y las órdenes vigentes, consulte las tablas generadas de este manual.
 
 | Versión | Fecha | Novedades |
 | --- | --- | --- |
+| 1.48.85-dev | 06-12-2026 | **Usabilidad, mejora 3.** Datos incompletos localizables antes de editar; manillas en L de 5 y 12 cm, rígidas en hojas curvas, volumen real y memoria 5. Manual revisado. |
 | 1.48.84-dev | 06-12-2026 | **Usabilidad, etapa 2.** Paleta de muros, puertas, ventanas y muebles; doble clic para editar y Crear similar independiente. Validación conjunta, identidad, Deshacer/Rehacer y reapertura DXF. |
 | 1.48.83-dev | 05-12-2026 | **Auditoría 78, fase 4.** Auxiliares del modelador reutilizados mediante la importación de Python; carga fallida recuperable, dos ventanas independientes y medición antes/después. |
 | 1.48.82-dev | 05-12-2026 | **Auditoría 78, fase 3.** Pilares y memoria incoherentes con diagnóstico contextual y rechazo sin cambios parciales; manual y manifiesto de revisión contrastados con las fuentes. |

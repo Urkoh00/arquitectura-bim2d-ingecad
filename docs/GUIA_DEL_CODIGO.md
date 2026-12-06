@@ -1,5 +1,31 @@
 # Guía del código del plugin Arquitectura
 
+### Usabilidad, mejora 3: presencia, formato y geometría compartida
+
+`validacion_fuentes` consulta los obligatorios de `esquemas_modelo`: no completa
+registros ni sustituye los validadores físicos. Comprueba presencia, nulos,
+representación de puntos y medidas finitas antes de construir controles o
+interpretar una plantilla. La paleta ofrece un aviso de lectura; el doble clic
+consume el evento sin abrir una ficha incompleta. Edición textual, operación
+común, editor de mobiliario y Crear similar comparten esa guarda. `integrity`
+la usa al auditar fuentes e incluye mobiliario; `quality` localiza además las
+vistas incompletas sin convertirlas en elementos físicos del contrato.
+
+`manillas` define una L por su eje de 0,12 y 0,05 m y dos cajas de material sin
+solape. `box` conserva solo la envolvente para las proyecciones frontales y las
+alturas existentes; `boxes` y `axis` derivan el material y su trazo en planta.
+`exchange` une las celdas y suma su volumen real, sin llenar el rincón de la L.
+El conjunto sigue siendo una sola IfcDoor/IfcWindow, con piezas de material.
+La hoja curva sitúa el herraje rígido en una tangente y obtiene la sección desde
+sus caras finales, para no dibujar aristas internas entre las dos cajas.
+Traslaciones de frentes de armario conservan también cajas y ejes. El módulo
+puro viaja mediante `bundle_roundtrip`; no importa IngeCAD en IngeTrazo.
+
+MEMORIACARP pasa a representación 5: una memoria con 4 se diagnostica obsoleta
+y Actualizar mantiene su identidad e inserción. Las vistas comparan las caras
+del contrato en su huella existente, por lo que reconocen el cambio geométrico.
+Véanse [alcance, pruebas y límites](USABILIDAD_ETAPA3.md).
+
 ### Usabilidad, etapa 2: una definición y dos intenciones explícitas
 
 `paleta_arq` aporta únicamente filas públicas `Row` mediante
@@ -575,7 +601,7 @@ si se cambia de geometría; la validación y el facetado siguen en
 
 Esta guía es para quien vaya a **leer, estudiar o mantener** el código. No sustituye al manual de uso (`docs/MANUAL.md`). Explica cómo está organizado el plugin, qué recorrido hace un elemento desde el clic hasta el IFC y dónde buscar cada cosa.
 
-Versión de referencia: **1.48.84-dev**. El dosier `AUDITORIA_FUENTES` del paquete ofrece el inventario exacto de módulos del núcleo y de la extensión; el ZIP de fuentes conserva el árbol versionado completo.
+Versión de referencia: **1.48.85-dev**. El dosier `AUDITORIA_FUENTES` del paquete ofrece el inventario exacto de módulos del núcleo y de la extensión; el ZIP de fuentes conserva el árbol versionado completo.
 
 ---
 
@@ -1167,12 +1193,13 @@ si ahora se divide en dos principales distintas, la otra recibe una marca
 nueva. Una vez escrito el catálogo nuevo, las comparaciones son estrictas.
 La ficha y la tabla de memoria muestran la principal y el contrato la conserva.
 
-`openings._con_manilla` añade una única palanca cerrada a la hoja activa,
-también en correderas. Las fijas y los vanos no la tienen. La altura automática
+`openings._con_manilla` usa las L de `manillas`: puertas por ambas caras de
+las hojas elegidas, ventanas por dentro y correderas con un solo herraje.
+Las fijas y los vanos no lo tienen. La altura automática
 es 1,05 m desde el suelo en puertas y el centro de la hoja en ventanas; una
 altura explícita fuera de la hoja se rechaza. Se admite `handle_height` y
-`handle_material` en ficha y texto. Las manillas curvas reutilizan la
-transformación de las piezas planas de `curved_carpentry`, sin otro generador.
+`handle_material` en ficha y texto. En hojas curvas el herraje conserva su L rígida en la tangente local; el
+marco y las hojas mantienen el facetado compartido de `curved_carpentry`.
 
 La manilla es una parte `handle` del mismo IfcDoor/IfcWindow; no se crea otro
 elemento BIM. La vista previa y la memoria proyectan esa misma pieza. La
@@ -1182,8 +1209,8 @@ descripción de la pieza. La exportación IFC depende del escritor del anfitrió
 el informe de entrega distingue las comprobaciones geométricas de las
 limitaciones de asociación de materiales de ese escritor.
 
-En planta se mantiene el símbolo habitual. Se propone una marca de manilla
-solo a 1:20 como opción futura; no se impone ahora. El recorrido real de R29
+En planta la L procede del eje de la pieza. No se usa un dibujo distinto
+para suplir una pieza ausente del sólido. El recorrido real de R29
 amplía el ayudante QTest de R27 para teclear controles numéricos y materiales
 editables; no modifica la interacción del producto ni al anfitrión.
 
