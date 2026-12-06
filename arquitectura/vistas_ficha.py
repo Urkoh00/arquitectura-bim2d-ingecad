@@ -29,6 +29,16 @@ def campos(ctx, entidad):
                        if n['id'] == guia['level_id']), 'Planta inexistente')
         informacion.update(modo='Por cara de muro', muro=guia['wall_id'],
                            planta=planta, alcance=f"{guia['distancia']:g} m")
+    if datos['tipo'] == 'perspectiva' and not diagnostico['motivo']:
+        from .levels import load
+        opciones = datos['perspectiva']
+        planta = next(n['name'] for n in load(require_document(ctx).doc)['levels']
+                      if n['id'] == opciones['level_id'])
+        informacion.update(modo='Perspectiva central · sin escala', planta=planta,
+                           alcance=f"{opciones['alcance']:g} m",
+                           ojo=f"{opciones['altura_ojo']:g} m sobre el suelo",
+                           objetivo=f"{opciones['altura_objetivo']:g} m sobre el suelo",
+                           angulo=f"{opciones['angulo']:g}°")
     return [Campo("accion", "Acción", "opcion", ACCIONES)], {"accion": "conservar"}, informacion
 
 
@@ -68,7 +78,9 @@ def formulario(ctx, entidad):
         formulario_datos.addRow(titulo, control)
         controles[clave] = control
     for clave, titulo in (('modo', 'Modo'), ('muro', 'Muro de referencia'),
-                          ('planta', 'Planta'), ('alcance', 'Alcance desde la cara')):
+                          ('planta', 'Planta'), ('alcance', 'Alcance'),
+                          ('ojo', 'Altura del observador'),
+                          ('objetivo', 'Altura del objetivo'), ('angulo', 'Ángulo de visión')):
         if clave in informacion:
             control = QLineEdit(informacion[clave])
             control.setReadOnly(True)

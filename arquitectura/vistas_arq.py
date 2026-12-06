@@ -64,7 +64,7 @@ GROSORES = (0.13, 0.18, 0.25, 0.35, 0.50, 0.70, 1.00)
 RAYADO_MM = 2.0
 #: altura de los textos de la vista, en metros de dibujo (≈ 2,5 mm a 1:50)
 TEXTO = 0.125
-TIPOS = {"seccion": "SECCIÓN", "alzado": "ALZADO"}
+TIPOS = {"seccion": "SECCIÓN", "alzado": "ALZADO", "perspectiva": "PERSPECTIVA"}
 
 
 def centesimas(mm):
@@ -106,15 +106,17 @@ def _insercion(ancla, datos):
 def calcular(dibujo, datos):
     """La previsualización y el dibujo definitivo comparten contrato, cámara y proyector."""
     from .exchange import build
-    from .geom.vistas import vista
-    from .vistas_cara import resolver
-    from .vistas_estado import camara, contexto, entrada
+    if datos['tipo'] == 'perspectiva':
+        from .perspectiva_modelo import resolver
+    else:
+        from .vistas_cara import resolver
+    from .vistas_estado import camara, contexto, entrada, proyectar
 
     modelo = build(dibujo)
     lectura = contexto(dibujo, modelo)
     resueltos = resolver(dibujo, datos, lectura)
     cam = camara(resueltos)
-    resultado = vista(modelo['elements'], cam)
+    resultado = proyectar(modelo['elements'], cam)
     huella = entrada(dibujo, resueltos, lectura, resultado)
     return resueltos, cam, resultado, huella
 
@@ -195,6 +197,10 @@ class VistaArq(Command):
         for a, b, _ident in resultado["vistos"]:
             self._detalle(espacio, espacio.add_line(
                 xy(*a), xy(*b), dxfattribs={"layer": "ARQ-VISTA-VISTO"}), "visto")
+        if d['tipo'] == 'perspectiva':
+            self._encuadre(espacio, cam, xy)
+            self.resumen = {'cortados': 0, 'lineas': len(resultado['vistos']), 'niveles': 0}
+            return
         zmin, zmax = resultado["cotas"]
         catalogo = niveles(dibujo)
         n_niveles = 0
@@ -228,6 +234,15 @@ class VistaArq(Command):
             self._marca(espacio, cam)
         self.resumen = {"cortados": len(resultado["cortes"]),
                         "lineas": len(resultado["vistos"]), "niveles": n_niveles}
+
+    def _encuadre(self, espacio, cam, xy):
+        self._detalle(espacio, espacio.add_lwpolyline(
+            [xy(0, 0), xy(cam.ancho, 0), xy(cam.ancho, cam.alto), xy(0, cam.alto)],
+            close=True, dxfattribs={'layer': 'ARQ-VISTA-VISTO'}), 'marco')
+        titulo = f"PERSPECTIVA {self.datos['nombre']} · SIN ESCALA"
+        self._detalle(espacio, espacio.add_text(
+            titulo, dxfattribs={'layer': 'ARQ-VISTA-TEXTOS', 'height': 2 * TEXTO,
+                                'insert': xy(0, -6 * TEXTO)}), 'titulo')
 
     def _marca(self, espacio, cam):
         """Línea de corte en planta: tramos gruesos en los extremos, flechas
@@ -292,7 +307,8 @@ class VistaArq(Command):
                                          "profundidad", "insert")},
                                      "resumen": self.resumen, **self.entrada}
                 from .vistas_cara import CAMPOS
-                self.datos_nuevos.update({k: self.datos[k] for k in CAMPOS if k in self.datos})
+                self.datos_nuevos.update({k: self.datos[k] for k in (*CAMPOS, 'perspectiva')
+                                         if k in self.datos})
                 if self.ancla is None:
                     self.ancla = espacio.add_point(
                         (*self.datos["insert"], 0.0),

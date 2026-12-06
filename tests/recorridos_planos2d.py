@@ -20,7 +20,7 @@ ESPECIALES = {
     "EDITARARQ", "PROPIEDADESARQ", "EDITAREJE", "EDITARCOTA", "BORRARREJILLA",
     "BORRATRAMO", "ESTIRAMURO",
     "PIVOTAMURO", "SUPERFICIES", "LEYENDAARQ",
-    "SECCIONARQ", "ALZADOARQ", "CREARSIMILARARQ",
+    "SECCIONARQ", "ALZADOARQ", "PERSPECTIVAARQ", "CREARSIMILARARQ",
 }
 RECORRIDOS = (set(RESPUESTAS) | ESPECIALES) - CONSULTAS
 
@@ -138,6 +138,9 @@ def ejecutar(sesion, nombre, monkeypatch):
         ))
     herramienta = sesion.herramienta(nombre)
     responder(herramienta)
+    if base == 'PERSPECTIVAARQ':
+        puntos(herramienta, (-8, -8), (3, 2), (20, 0))
+        return
     if base in {"SECCIONARQ", "ALZADOARQ"}:
         puntos(herramienta, (-1, -2), (11, -2), (5, 4), (20, -10))
         return

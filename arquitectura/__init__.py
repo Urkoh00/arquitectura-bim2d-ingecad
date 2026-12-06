@@ -95,7 +95,8 @@ from .opening_tools import (CarpinteriaTool as CarpinteriaArqTool, PuertaTool as
 TOOL_CLASSES = tuple(MuroCarasTool if t.name == "MURO" else PilarPerfilesTool if t.name == "PILAR" else t for t in TOOL_CLASSES) + (SuperficiesTool, CotaMurosTool, LineasAMuroTool, MuroCurvoTool, CurvaMuroTool, CarpinteriaArqTool, PuertaArqTool, VentanaArqTool2, HuecoArqTool, EditarArqTool, ArqPropiedadesTool, MuroParaleloTool, EstiraMuroTool, PivotaMuroTool, RecintoTool, DivideMuroTool, BorraTramoTool, ParteMuroTool, UnirMuroTool, MoverCarpinteriaTool, DefensaTool, ParticionVirtualTool, LeyendaTool)
 
 from .crear_similar import CrearSimilarTool
-TOOL_CLASSES += (CrearSimilarTool,)
+from .perspectiva_tools import PerspectivaTool
+TOOL_CLASSES += (CrearSimilarTool, PerspectivaTool,)
 
 from .roundtrip import sincronizar_arq
 from .biblioteca_termica import biblioteca_he
@@ -285,6 +286,8 @@ def _spec_kwargs() -> dict:
                 MenuItem("Plano de carpintería (fichas, cotas y tabla)", "MEMORIACARP", icon=glyph / "carpinteria.svg"),
                 MenuItem("Sección desde el modelo", "SECCIONARQ", icon=glyph / "seccionarq.svg"),
                 MenuItem("Alzado desde el modelo", "ALZADOARQ", icon=glyph / "alzadoarq.svg"),
+                MenuItem("Perspectiva geométrica", "PERSPECTIVAARQ",
+                         icon=glyph / "perspectivaarq.svg"),
                 MenuItem("Rejilla estructural", "EJES", icon=glyph / "ejes.svg"),
                 MenuItem("Editar o renumerar eje", "EDITAREJE", icon=glyph / "editareje.svg"),
                 MenuItem("Editar una cota de la rejilla (elegir lado)", "EDITARCOTA", icon=glyph / "editareje.svg"),
@@ -357,6 +360,7 @@ __all__ = [
     'TOOL_CLASSES',
     '_VERSION',
     'AlzadoArqTool',
+    'PerspectivaTool',
     'ArchitectureTool',
     'ArmarioTool',
     'ArqPropiedadesTool',

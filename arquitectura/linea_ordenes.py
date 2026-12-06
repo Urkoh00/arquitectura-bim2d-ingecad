@@ -131,7 +131,7 @@ def crear_variantes(herramientas, comandos):
     variantes = {}
     # Las vistas ya preguntan por texto. Sus variantes usan el mismo flujo,
     # incluida la actualización selectiva; no abren ninguna ficha.
-    for nombre in ('SECCIONARQ', 'ALZADOARQ'):
+    for nombre in ('SECCIONARQ', 'ALZADOARQ', 'PERSPECTIVAARQ'):
         original = herramientas[nombre]
         variante = type(original.__name__ + 'PorLinea', (original,),
                         {'name': '-' + nombre, '__module__': __name__})

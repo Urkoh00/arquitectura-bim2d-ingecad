@@ -25,6 +25,9 @@ def contexto(dibujo, modelo=None):
 
 
 def camara(datos):
+    if datos['tipo'] == 'perspectiva':
+        from .perspectiva_modelo import camara as conica
+        return conica(datos)
     return geometria.Camara(
         datos["p"],
         datos["q"],
@@ -44,6 +47,8 @@ def dentro_del_alcance(elemento, cam):
     La selección usa las caras reales, no las coordenadas de inserción de su
     entidad ni la proximidad a la marca dibujada de la vista.
     """
+    if getattr(cam, 'conica', False):
+        return cam.contiene(elemento)
     if elemento.get("ifc_class") not in geometria.CLASES:
         return False
     for cara in elemento.get("faces", []):
@@ -61,7 +66,10 @@ def dentro_del_alcance(elemento, cam):
 def entrada(dibujo, datos, lectura=None, resultado=None):
     """Fuente canónica y dependencias actuales; un elemento nuevo también cuenta."""
     lectura = contexto(dibujo) if lectura is None else lectura
-    from .vistas_cara import resolver
+    if datos['tipo'] == 'perspectiva':
+        from .perspectiva_modelo import resolver
+    else:
+        from .vistas_cara import resolver
     datos = resolver(dibujo, datos, lectura)
     cam = camara(datos)
     elementos = sorted(
@@ -78,7 +86,7 @@ def entrada(dibujo, datos, lectura=None, resultado=None):
     # exactamente la misma visibilidad que al dibujarlas, incluidos los niveles
     # sin elementos propios cuya cota aparece entre los extremos del alzado.
     if resultado is None:
-        resultado = geometria.vista(elementos, cam)
+        resultado = proyectar(elementos, cam)
     minimo, maximo = resultado["cotas"]
     hay_geometria = bool(resultado["vistos"] or resultado["cortes"])
     nombres = {elemento.get("level") for elemento in elementos}
@@ -94,7 +102,15 @@ def entrada(dibujo, datos, lectura=None, resultado=None):
     )
     from .vistas_huella import resumir
 
+    if datos['tipo'] == 'perspectiva':
+        niveles = [n for n in lectura['niveles'] if n['id'] == datos['perspectiva']['level_id']]
     return resumir(datos, elementos, fuentes, niveles)
+
+
+def proyectar(elementos, cam):
+    if getattr(cam, 'conica', False):
+        return cam.vista(elementos)
+    return geometria.vista(elementos, cam)
 
 
 def estado(dibujo, datos, lectura=None):

@@ -78,6 +78,12 @@ LONGITUDES = frozenset(
         "cota_minima",
         "cota_maxima",
         "recorte_cercano",
+        "altura_ojo",
+        "altura_objetivo",
+        "ancho_marco",
+        "alto_marco",
+        "cercano",
+        "alcance",
     ]
 )
 PUNTOS = frozenset(
@@ -92,6 +98,7 @@ PUNTOS = frozenset(
         "seed",
         "ref_vertex",
         "origin_xy",
+        "objetivo_xy",
         "offset",
         "xy",
         "point",
@@ -255,7 +262,7 @@ ESQUEMAS = MappingProxyType(
         ),
         "arq_view": _esquema(
             "p q lado", "profundidad insert nombre tipo version schema guia_cara "
-            "recorte_cercano cota_minima cota_maxima"
+            "recorte_cercano cota_minima cota_maxima perspectiva"
         ),
         "furniture": _esquema(
             "furniture_type width depth height base",

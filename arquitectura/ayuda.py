@@ -243,6 +243,11 @@ _SECCIONES_BASE = (
             "Obsoletas: actualiza solo las vistas pendientes, en un Deshacer",
             "PROPIEDADESARQ y su variante con guion muestran el estado de la vista",
             "Las variantes con guion usan las mismas preguntas, sin ventanas")),
+        (("PERSPECTIVAARQ", "-PERSPECTIVAARQ"), "Perspectiva geométrica del modelo, sin escala", (
+            "Observador en planta, objetivo e inserción; previsualización sin alterar el modelo",
+            "Ojo y Objetivo: altura sobre Planta; Angulo, Alcance y Marco regulan el encuadre",
+            "Nombre, Actualizar y Obsoletas comparten transacción con secciones y alzados",
+            "La variante con guion pregunta por texto, sin ventanas ni selectores")),
         (("ALZADOARQ", "-ALZADOARQ"), "Alzado desde el modelo BIM, sin cortar", (
             "Línea del alzado, lado hacia el que se mira e inserción; mismas opciones",
             "Cara: designe una cara longitudinal recta; Alcance limita desde dónde se mira",
