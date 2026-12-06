@@ -67,8 +67,39 @@ def pieces(spec,rec,base):
         n=max(1,math.ceil((b-a)/step))
         stations.extend(a+(b-a)*i/n for i in range(n))
     if edges:stations.append(edges[-1])
+    def manilla_plana(fuente):
+        # La hoja sigue la curva; el herraje conserva su L rígida en la tangente.
+        abscisa, fondo = fuente['axis'][-1]
+        origen = spec.point(abscisa, fondo)
+        tangente = spec.tangent(abscisa)
+        normal = (-tangente[1], tangente[0])
+
+        def punto(s, off):
+            return tuple(origen[i] + (s - abscisa) * tangente[i] + (off - fondo) * normal[i]
+                         for i in range(2))
+
+        celdas = []
+        volumen = 0.0
+        for a, b, p, q, z0, z1 in fuente['boxes']:
+            poligono = P.ccw([punto(a, p), punto(b, p), punto(b, q), punto(a, q)])
+            celdas.append((poligono, (z0, z1)))
+            volumen += (b - a) * (q - p) * (z1 - z0)
+        caras = S.boundary(celdas)
+        z0, z1 = fuente['box'][4:]
+        secciones = [{'polygon': [(p[0], p[1]) for p in exterior],
+                      'base': z0, 'height': z1 - z0}
+                     for exterior, _patios in caras
+                     if all(abs(p[2] - z0) < 1e-9 for p in exterior)]
+        return {'name': fuente['name'], 'role': fuente['role'], 'material': fuente['material'],
+                'faces': caras, 'volume': volumen, 'sections': secciones,
+                'axis': tuple(punto(*p) for p in fuente['axis']),
+                'stations': stations, 'unrolled': fuente}
+
     result=[]
     for source,group in zip(template,boxes):
+        if source['role'] == 'handle' and 'boxes' in source:
+            result.append(manilla_plana(source))
+            continue
         cells=[];sections=[]
         for a,b,p,q,z0,z1 in group:
             if min(b-a,q-p,z1-z0)<=1e-8:continue

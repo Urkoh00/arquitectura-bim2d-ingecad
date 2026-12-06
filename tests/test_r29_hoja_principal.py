@@ -32,7 +32,9 @@ def test_solo_la_principal_bascula_y_ambas_hojas_pueden_girar(plugin, principal,
     assert (centro < 1.6) == izquierda_en_eje
     planta = aberturas.plan_symbol(muro, datos)
     assert len([g for g in planta if g[0] == "arc"]) == 2
-    assert len([g for g in planta if g[0] == "poly" and not g[2] and len(g[1]) == 3]) == 1
+    # La V tiene extremos en la misma cara; la L de la manilla no es otra V.
+    assert len([g for g in planta if g[0] == "poly" and not g[2] and len(g[1]) == 3
+                and abs(g[1][0][1] - g[1][2][1]) < 1e-9]) == 1
 
 
 def test_la_principal_separa_tipos_y_la_mano_sigue_sin_separarlos(plugin):

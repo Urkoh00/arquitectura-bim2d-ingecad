@@ -86,3 +86,21 @@ def test_plano_v4_avisa_y_actualiza_las_manillas_sin_moverse(plugin):
     assert actualizado['id'] == datos['id'] and actualizado['insert'] == datos['insert']
     assert actualizado['version'] == plano.VERSION
     assert not plano.avisos(sesion.document.doc)
+
+
+@pytest.mark.parametrize('lado', [-1, 1])
+@pytest.mark.parametrize('radio', [1.5, 8.0])
+def test_hoja_curva_no_dobla_los_brazos_de_la_manilla(plugin, lado, radio):
+    api, _, registro = modelo(plugin, 'window', lado=lado)
+    registro.update(operation='SLIDING', curve_mode='curva', width_reference='eje')
+    muro = modulo(plugin, 'geom.junctions').Wall(
+        'm', (radio, 0), (0, radio), .2, bulge=math.tan(math.pi / 8))
+    piezas = [p for p in api.carpentry_parts(muro, registro, 0) if p['role'] == 'handle']
+    assert piezas
+    for pieza in piezas:
+        a, b, c = pieza['axis']
+        assert math.dist(a, b) == pytest.approx(.12)
+        assert math.dist(b, c) == pytest.approx(.05)
+        assert sum((b[i] - a[i]) * (c[i] - b[i]) for i in range(2)) == pytest.approx(0)
+        assert abs(modulo(plugin, 'geom.solids').face_volume(pieza['faces'])) == pytest.approx(
+            pieza['volume'])
