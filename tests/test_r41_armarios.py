@@ -116,7 +116,7 @@ def test_maletero_comparte_piezas_alzado_contrato_y_volumen(plugin, maletero):
     contrato = modulo(plugin, 'exchange').build(sesion.document.doc)
     frentes = [e for e in contrato['elements'] if e['id'] == registro['id']]
     assert len(frentes) == 1
-    volumen = sum((b-a)*(d-c)*(z1-z0) for p in piezas for a,b,c,d,z0,z1 in [p['box']])
+    volumen = sum((b-a)*(d-c)*(z1-z0) for p in piezas for a,b,c,d,z0,z1 in p.get('boxes', [p['box']]))
     assert frentes[0]['volume'] == pytest.approx(volumen)
     assert registro['height'] == pytest.approx(3.0 if maletero else 2.1)
     unidad = next(modulo(plugin, 'memoria_carpinteria').unidades(geometria, registro))

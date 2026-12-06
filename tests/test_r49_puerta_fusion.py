@@ -45,17 +45,11 @@ def test_fusion_conserva_puerta_47_y_ambas_manillas_no_se_invierten(mano, lado, 
         if figura[0] == "poly" and not figura[2] and len(figura[1]) == 3
     ]
     assert len(manillas) == 2
-    archivo_interior = (
-        Path(__file__).parent / "fixtures/r49_manilla_interior_aceptada.json"
-    )
-    interior = json.loads(archivo_interior.read_text())[f"{mano}:{lado}:{giro}"]
     actual_interior = manillas[1 if lado > 0 else 0]
-    # R53 conserva la palanca aceptada. El vástago antiguo apuntaba hacia fuera:
-    # ahora alcanza la hoja, y el recorrido se invierte al cambiar la mano.
-    assert all(
-        min(math.dist(punto, actual) for actual in actual_interior[:2]) < 1e-12
-        for punto in interior[:2]
-    )
+    # La orden del 6-12 sustituye las medidas de la manilla de referencia:
+    # se conservan puerta, mano y simetría, con brazos de 12 y 5 cm.
+    assert math.dist(*actual_interior[:2]) == pytest.approx(0.12)
+    assert math.dist(*actual_interior[1:]) == pytest.approx(0.05)
     longitudes = []
     for a, b, c in manillas:
         primer = (b[0] - a[0], b[1] - a[1])

@@ -458,7 +458,7 @@ def plan_symbol(spec, rec):
     # y correderas, que antes retornaban sin dibujar sus molduras.
     piezas = carpentry_parts(spec, rec, 0) if (
         _carpinteria_con_tapajuntas(rec)
-        or (rec["type"] == "door" and rec["operation"] != "SLIDING")
+        or rec["operation"] != "FIXED"
     ) else []
     for pieza in piezas:
         if pieza['role'] == 'trim' and pieza.get('trim_part') == 'jamb':
@@ -508,23 +508,12 @@ def plan_symbol(spec, rec):
             for pieza in piezas:
                 if pieza['role'] != 'handle' or pieza['name'] != f'Manilla {indice + 1}':
                     continue
-                a, b, p, q, _z0, _z1 = pieza['box']
-                firma = (a, b, p, q)
+                firma = pieza['axis']
                 if firma in vistas:
                     continue
                 vistas.add(firma)
-                medio = (p + q) / 2
-                # El vástago alcanza la cara próxima a la hoja, no la alejada.
-                # Su extremo longitudinal sigue el cierre al invertir la mano.
-                extremo = q if medio < h - sg * lt / 2 else p
-                inicio, cierre = (a, b) if direction > 0 else (b, a)
-                out.append((
-                    'poly',
-                    [at(direction * (inicio - sh), sg * (h - medio)),
-                     at(direction * (cierre - sh), sg * (h - medio)),
-                     at(direction * (cierre - sh), sg * (h - extremo))],
-                    False,
-                ))
+                out.append(('poly', [at(direction * (abscisa - sh), sg * (h - fondo))
+                                     for abscisa, fondo in firma], False))
         return out
     # window: frame jambs, the leaves (profiles with their glass), the mark
     # where two leaves meet, the sill on the exterior face closing the hole
@@ -582,6 +571,11 @@ def plan_symbol(spec, rec):
         a, b = s0 - SILL_OVERHANG, s1 + SILL_OVERHANG
         out.append(("poly", [pt(a, ext), pt(a, ext + e * proj), pt(b, ext + e * proj),
                              pt(b, ext)], True))
+    vistas_manilla = set()
+    for pieza in piezas:
+        if pieza['role'] == 'handle' and pieza['axis'] not in vistas_manilla:
+            vistas_manilla.add(pieza['axis'])
+            out.append(('poly', [pt(s, fondo) for s, fondo in pieza['axis']], False))
     return out
 
 
@@ -838,30 +832,15 @@ def _con_manilla(piezas, registro, base, spec=None):
     if enfrentadas and registro.get("handles_mode", "activa") == "ambas":
         indices = list(range(len(ordenadas)))
     for indice in indices:
-        a, b, p, q, inferior, superior = ordenadas[indice]
-        margen = min(0.06, (b - a) * 0.15)
-        largo = min(0.10, (b - a) * 0.4)
         bisagra = (registro["hinge"] + indice) % 2
         if registro["type"] == "door" and len(ordenadas) == 2:
             bisagra = indice
-        if bisagra == 0:
-            inicio, final = b - margen - largo, b - margen
-        else:
-            inicio, final = a + margen, a + margen + largo
-        caras = [(p - 0.025, p - PART_GAP), (q + PART_GAP, q + 0.025)]
-        if not enfrentadas:
-            caras = [caras[0] if registro["side"] > 0 else caras[1]]
+        from .manillas import piezas as piezas_manilla
         for altura in alturas:
-            semialtura = min(0.006, (altura - inferior) / 2, (superior - altura) / 2)
-            if semialtura <= 0:
-                raise ValueError("La manilla queda fuera de la hoja")
-            for bajo, alto_fondo in caras:
-                piezas.append({
-                    "name": f"Manilla {indice + 1}", "role": "handle",
-                    "material": part_material(registro, "handle"),
-                    "box": (inicio, final, bajo, alto_fondo,
-                            altura - semialtura, altura + semialtura),
-                })
+            piezas.extend(piezas_manilla(
+                ordenadas[indice], bisagra, altura, nombre=f'Manilla {indice + 1}',
+                material=part_material(registro, 'handle'), ambas=enfrentadas,
+                lado=registro['side'], separacion=PART_GAP))
     return piezas
 
 

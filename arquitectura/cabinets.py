@@ -181,6 +181,10 @@ def _niche_parts(spec,rec,base):
             piece=dict(piece);a,b,lo,hi,z0,z1=piece['box'];shift=front['_track']
             nombre = piece['name'] if piece['name'].startswith('Maletero:') else OP.PART_NAMES[piece['role']]
             piece['box'] = (a, b, lo + shift, hi + shift, z0, z1)
+            if 'boxes' in piece:
+                piece['boxes'] = [(a, b, p + shift, q + shift, z0, z1)
+                                  for a, b, p, q, z0, z1 in piece['boxes']]
+                piece['axis'] = tuple((s, fondo + shift) for s, fondo in piece['axis'])
             piece['name'] = nombre + f' {i+1}'
             result.append(piece)
     return result
@@ -384,7 +388,12 @@ def parts(spec, rec, base):
             out.append({**part,'prism':(outer,holes,p+delta,q+delta)})
         else:
             a,b,p,q,z0,z1=part['box']
-            out.append({**part,'box':(a,b,p+delta,q+delta,z0,z1)})
+            trasladada = {**part, 'box': (a, b, p + delta, q + delta, z0, z1)}
+            if 'boxes' in part:
+                trasladada['boxes'] = [(a, b, p + delta, q + delta, z0, z1)
+                                       for a, b, p, q, z0, z1 in part['boxes']]
+                trasladada['axis'] = tuple((s, fondo + delta) for s, fondo in part['axis'])
+            out.append(trasladada)
     return out
 
 

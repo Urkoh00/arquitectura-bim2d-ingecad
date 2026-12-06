@@ -37,6 +37,9 @@ def pieces(spec,rec,base):
             part['box']=(a,b,p,q,z0-O.PART_GAP,z1-O.PART_GAP)
     boxes=[]
     for part in template:
+        if 'boxes' in part:
+            boxes.append(part['boxes'])
+            continue
         if 'box' in part:
             boxes.append([part['box']]);continue
         outer,holes,lo,hi=part['prism']
