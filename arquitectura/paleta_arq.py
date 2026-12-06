@@ -79,7 +79,7 @@ def _valor(entidad, clave):
     return datos.get(clave, '')
 
 
-def _cambio(entidad, clave, valor, contexto):
+def preparar_cambio(entidad, clave, valor, contexto):
     datos = metadata(entidad)
     if datos['kind'] == 'furniture':
         return [cambio_propiedades(contexto, entidad, {clave: valor})]
@@ -177,7 +177,7 @@ def aplicar(contexto, entidades, clave, valor):
             from .level_layers import require_unlocked
             require_unlocked(documento, entidad)
             if _valor(entidad, clave) != valor:
-                comandos.extend(_cambio(entidad, clave, valor, contexto))
+                comandos.extend(preparar_cambio(entidad, clave, valor, contexto))
         validar_conjunto(documento, comandos)
         if not comandos:
             return True

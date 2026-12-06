@@ -37,7 +37,7 @@ import os
 from collections import defaultdict
 from pathlib import Path
 
-_VERSION = "1.48.87-dev"
+_VERSION = "1.48.88-dev"
 
 from core.plugins import SEPARATOR, MenuItem, PluginSpec, Submenu, ToolbarItem
 from tools.base import Tool
@@ -171,13 +171,22 @@ def _spec_kwargs() -> dict:
     }
     from .paleta_arq import secciones
     extra['properties_sections'] = secciones
+    from .cotas_seleccion import instalar as instalar_cotas, antes as cancelar_cota
+    extra['on_selection_changed'] = instalar_cotas
+    def al_abrir(ctx, *args):
+        install_level_toolbar(ctx, *args)
+        instalar_cotas(ctx)
     if "on_regen_done" in fields:
         def al_regenerar(ctx, *args):
             install_level_toolbar(ctx, *args)
             from .cubiertas_cad import notificar_pendientes
             notificar_pendientes(ctx)
+            instalar_cotas(ctx)
         extra["on_regen_done"] = al_regenerar
-    if "on_before" in fields:extra["on_before"]=level_before_command
+    def antes_de_orden(ctx, evento):
+        cancelar_cota(ctx, evento)
+        return level_before_command(ctx, evento)
+    extra["on_before"] = antes_de_orden
     from .cubiertas_tools import CubiertaTool, CubiertaTexto
     herramientas = {tool.name: tool for tool in (*TOOL_CLASSES, SlabTool,SlabHoleTool,CabinetTool,GridTool,RejillaTool,GridEditTool,GridColumnsTool,GridSpacingSideTool,GridDeleteTool,CubiertaTool,CubiertaTexto)}
     from .cubiertas_tools import CubEditarTool, CubEditarTexto, CubCsvTool, CubCsvTexto
@@ -224,7 +233,7 @@ def _spec_kwargs() -> dict:
              if c in _disponibles and perfiles.disponible(c, perfil)}
     return dict(
         **extra,
-        on_document_open=install_level_toolbar,
+        on_document_open=al_abrir,
         version=_VERSION,
         description="Dibujo arquitectónico 2D con objetos BIM: muros, pilares, carpinterías, recintos, secciones y alzados",
         tools=herramientas,
