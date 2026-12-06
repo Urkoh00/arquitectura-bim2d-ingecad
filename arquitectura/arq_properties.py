@@ -109,6 +109,8 @@ def space_change(entity, values):
 
 def cambio_propiedades(ctx, entity, values):
     """Una única selección de operación para las fichas y sus variantes de texto."""
+    from .validacion_fuentes import exigir
+    exigir(metadata(entity), entidad=entity.dxf.handle)
     kind = metadata(entity)['kind']
     if kind == 'wall':
         from .architectural_v10 import edit_wall
@@ -163,6 +165,12 @@ def editar_propiedades(contexto, entidad):
     from . import bim_dialogs
 
     registro = metadata(entidad)
+    from .validacion_fuentes import exigir
+    try:
+        exigir(registro, entidad=entidad.dxf.handle)
+    except ValueError as error:
+        contexto.echo(str(error))
+        return True
     if not bim_dialogs.available(contexto):
         contexto.echo('Ficha BIM no disponible en este entorno; entidad ' + str(registro.get('id')))
         return False

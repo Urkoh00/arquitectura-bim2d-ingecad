@@ -27,8 +27,8 @@ import math
 
 from .architectural import APPID, metadata
 
-KINDS = ("wall", "column", "opening", "space", "slab", "roof")
-NAMES = {"wall": "Muro", "column": "Pilar", "opening": "Carpintería", "space": "Recinto", "slab":"Forjado", "roof":"Cubierta"}
+KINDS = ("wall", "column", "opening", "space", "slab", "roof", "furniture")
+NAMES = {"wall": "Muro", "column": "Pilar", "opening": "Carpintería", "space": "Recinto", "slab":"Forjado", "roof":"Cubierta", "furniture":"Mueble"}
 TOL = 1e-6
 
 
@@ -99,6 +99,12 @@ def audit(drawing):
                 "suele ser una COPIA. Se omite la copia; UNIONESARQ le da identidad propia.", [e], [ident]))
             continue
         seen[ident] = e
+        from .validacion_fuentes import problemas
+        errores_fuente = problemas(m)
+        if errores_fuente:
+            problems.append(_problem('datos', f'{_label(m)}: ' + '; '.join(errores_fuente),
+                                     [e], [ident]))
+            continue
         valid.append((e, m))
 
     from . import levels as LV

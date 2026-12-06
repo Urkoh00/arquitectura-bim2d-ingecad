@@ -30,6 +30,8 @@ def crear_similar(ctx, entity):
     fuente, motivo = resolve_arch_entity(require_document(ctx), entity)
     if fuente is None:
         raise ValueError(motivo)
+    from .validacion_fuentes import exigir
+    exigir(metadata(fuente), entidad=fuente.dxf.handle)
     datos = deepcopy(reconcile(fuente, metadata(fuente)))
     tipo = datos['kind']
     herramienta = {'wall': 'MURO', 'opening': 'CARPINTERIA',

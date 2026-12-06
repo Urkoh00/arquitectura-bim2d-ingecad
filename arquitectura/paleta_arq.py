@@ -29,7 +29,7 @@ def fuentes(contexto, seleccion):
         datos = metadata(fuente)
         if datos.get('kind') not in ('wall', 'opening', 'furniture') or datos.get('cabinet'):
             return []
-        resultado[datos['id']] = fuente
+        resultado[datos.get('id') or '@' + fuente.dxf.handle] = fuente
     if any(not set(propietarios).intersection(resultado) for propietarios in ambiguos):
         return []
     return list(resultado.values())
@@ -46,6 +46,8 @@ def _medida_hueco(entidad, datos):
     )
     if muro is None:
         raise ValueError('No se encuentra el muro anfitrión; revise la carpintería con ARQVALIDAR')
+    from .validacion_fuentes import exigir
+    exigir(muro)
     especificacion = walls_from_records([(muro['id'], muro)])[0]
     return measure_of(especificacion, datos['width'], datos, int(datos.get('side', 1)))
 
@@ -167,6 +169,8 @@ def aplicar(contexto, entidades, clave, valor):
         documento = require_document(contexto)
         comandos = []
         for entidad in entidades:
+            from .validacion_fuentes import exigir
+            exigir(metadata(entidad), entidad=entidad.dxf.handle)
             if (not entidad.is_alive or entidad.doc is not documento.doc
                     or entidad.dxf.owner != documento.doc.modelspace().block_record_handle):
                 raise ValueError('La selección ya no pertenece al dibujo activo')
@@ -190,6 +194,13 @@ def secciones(contexto, seleccion):
     entidades = fuentes(contexto, seleccion)
     if not entidades:
         return []
+    from .validacion_fuentes import exigir
+    try:
+        for entidad in entidades:
+            exigir(metadata(entidad), entidad=entidad.dxf.handle)
+    except ValueError as error:
+        mensaje = str(error)
+        return [('Arquitectura · selección', [Row('Aviso', 'ro', lambda _e: mensaje)])]
     tipos = {metadata(entidad)['kind'] for entidad in entidades}
     if len(tipos) != 1:
         return []

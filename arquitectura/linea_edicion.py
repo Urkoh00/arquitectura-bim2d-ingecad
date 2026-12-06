@@ -32,6 +32,12 @@ class PropiedadesTexto(PreguntasTexto, Tool):
         if entidad is None:
             self.ctx.echo(self.name + ": " + error)
             return
+        from .validacion_fuentes import exigir
+        try:
+            exigir(metadata(entidad), entidad=entidad.dxf.handle)
+        except ValueError as error:
+            self.ctx.echo(self.name + ': ' + str(error))
+            return
         self.entity = entidad
         datos = deepcopy(metadata(entidad))
         self._kind = datos["kind"]

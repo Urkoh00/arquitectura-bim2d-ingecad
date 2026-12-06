@@ -31,6 +31,12 @@ def audit_architecture(document):
         locs.append({'text': texto,
                      'handles': [e.dxf.handle for e in entidades if e is not None],
                      'ids': [i for i in ids if i]})
+    from .validacion_fuentes import problemas as problemas_fuente
+    for entidad, datos in records:
+        if datos and datos.get('kind') == 'arq_view':
+            errores = problemas_fuente(datos)
+            if errores:
+                localizar('Vista: ' + '; '.join(errores), [entidad], [datos.get('id')])
     from .vistas_estado import estados as estados_vistas
     diagnosticos = estados_vistas(drawing) if catalogo_valido else []
     obsoletas = [estado for _entidad, _datos, estado in diagnosticos

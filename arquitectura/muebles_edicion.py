@@ -12,6 +12,8 @@ from .levels import load
 
 def datos_actuales(entidad):
     registro = metadata(entidad) or {}
+    from .validacion_fuentes import exigir
+    exigir(registro, entidad=entidad.dxf.handle)
     if registro.get('kind') != 'furniture' or entidad.dxftype() != 'INSERT':
         raise ValueError('Seleccione una pieza de mobiliario de Arquitectura')
     normal = entidad.dxf.extrusion
