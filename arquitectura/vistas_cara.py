@@ -80,7 +80,7 @@ def resolver(dibujo, datos, lectura=None):
     return nuevos
 
 
-def desde_cara(dibujo, entidad, punto, distancia=2.0):
+def cara_recta(dibujo, entidad):
     """Solo una cara longitudinal con un único propietario da una dirección inequívoca."""
     if entidad is None or entidad.dxftype() != 'LINE':
         raise ValueError('Designe una cara longitudinal recta del muro')
@@ -97,6 +97,12 @@ def desde_cara(dibujo, entidad, punto, distancia=2.0):
                  if all(abs(p[1] - getattr(spec, clave)) <= TOLERANCIA for p in extremos)), None)
     if lado is None or abs(extremos[0][0] - extremos[1][0]) <= TOLERANCIA:
         raise ValueError('Designe la cara longitudinal, no la testa ni el eje del muro')
+    return registro, spec, lado, tuple(sorted(p[0] for p in extremos))
+
+
+def desde_cara(dibujo, entidad, punto, distancia=2.0):
+    """La vista y la colocación de muebles leen la misma cara física."""
+    registro, spec, lado, _tramo = cara_recta(dibujo, entidad)
     # La elección se guarda por identidad; cambiar la planta activa después no
     # debe trasladar una vista existente a otra planta.
     guia = {'wall_id': registro['id'], 'side': lado,

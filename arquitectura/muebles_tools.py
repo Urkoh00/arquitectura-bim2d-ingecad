@@ -71,6 +71,10 @@ class BloqueTool(Tool):
         self.terminada = False
         self.pendiente = None
         self.repetir = False
+        self.por_cara = False
+        self.guia_pared = None
+        self.separacion = 0.0
+        self._cache_simbolo = None
         from .double_click import preset
         tomado = preset('BLOQUE')
         if tomado:
@@ -92,6 +96,10 @@ class BloqueTool(Tool):
         self._pregunta()
 
     def _pregunta(self):
+        if self.por_cara and self.guia_pared is None:
+            self.prompt('BLOQUE: designe una cara longitudinal visible de pared '
+                        'o [Libre/Ficha/Fin]:')
+            return
         if self.valores.get("auto_recinto"):
             self.prompt(
                 "BLOQUE: punto interior del recinto para amueblar según su uso o [Tipo/Fin]:"
@@ -103,7 +111,7 @@ class BloqueTool(Tool):
                 f"{datos['name']}: punto base [{datos['width']:g} × {datos['depth']:g} m; "
                 f"giro {datos['rotation']:g}°] o [Tipo/Ancho/Fondo/Alto/Giro/Cota/Punto/"
                 "Sillas/Modulos/Planta/Montaje/Longitud/Lado/Diametro/Asiento/Borde/"
-                "Inclinacion/Recinto/Ficha/Repetir/Ultimo/Fin]:"
+                "Inclinacion/Cara/Libre/Separacion/Recinto/Ficha/Repetir/Ultimo/Fin]:"
             )
         else:
             self.prompt(
@@ -117,6 +125,10 @@ class BloqueTool(Tool):
         from .muebles_ficha import formulario
 
         dialogo, leer = formulario(self.ctx, self.valores)
+        controles = getattr(dialogo, '_arq', {})
+        if 'modo_pared' in controles:
+            controles['modo_pared'].setCurrentIndex(1 if self.por_cara else 0)
+            controles['separacion_pared'].setValue(self.separacion)
         if not dialogo.exec():
             if not self.elegido:
                 self.on_cancel()
@@ -127,6 +139,11 @@ class BloqueTool(Tool):
         propiedad = getattr(dialogo, 'property', lambda _clave: None)('arq_colocacion_continua')
         if propiedad is not None:
             self.repetir = bool(propiedad)
+        modo = getattr(dialogo, 'property', lambda _clave: None)('arq_por_cara')
+        if modo is not None:
+            self.por_cara = bool(modo)
+            self.guia_pared = None
+            self.separacion = float(dialogo.property('arq_separacion') or 0)
         self.elegido = True
         self._pregunta()
 
@@ -142,6 +159,15 @@ class BloqueTool(Tool):
         self.elegido = True
 
     def _respuesta(self, campo, texto):
+        if campo == 'separacion':
+            import math
+            valor = numero(texto, unidades=True)
+            if not math.isfinite(valor) or valor < 0:
+                raise ValueError('La separación debe ser finita y no negativa')
+            self.separacion = valor
+            return
+        if campo == 'giro' and self.por_cara:
+            raise ValueError('La cara determina el giro; elija Libre para girar manualmente')
         if campo == "tipo":
             self._elegir(texto)
         else:
@@ -230,6 +256,10 @@ class BloqueTool(Tool):
             elif opcion in ("fin", "cancelar"):
                 self.on_cancel()
                 return True
+            elif opcion in ('cara', 'libre'):
+                self.por_cara = opcion == 'cara'
+                self.guia_pared = None
+                self.valores['auto_recinto'] = False
             elif opcion == 'repetir':
                 self.repetir = not self.repetir
                 estado = 'activada' if self.repetir else 'desactivada'
@@ -241,12 +271,14 @@ class BloqueTool(Tool):
                     raise ValueError('Todavía no hay tipos recientes')
                 self._elegir(recientes[0])
             elif opcion == "recinto":
+                self.por_cara = False
+                self.guia_pared = None
                 self.valores["auto_recinto"] = True
                 self.elegido = True
             elif opcion == "ficha":
                 self._ficha()
                 return True
-            elif opcion in ("tipo", *CAMPOS):
+            elif opcion in ("tipo", "separacion", *CAMPOS):
                 if len(partes) == 1:
                     self.pendiente = opcion
                     self.prompt("BLOQUE: indique " + opcion + ":")
@@ -280,8 +312,23 @@ class BloqueTool(Tool):
                 self.terminada = True
                 self.ctx.finish()
                 return
-            muebles.insertar(self.ctx, punto, self.valores)
+            if self.por_cara and self.guia_pared is None:
+                from .muebles_pared import designar
+                self.guia_pared = designar(self.ctx, self.ctx.services.pick_entity(punto))
+                self._pregunta()
+                return
+            datos = self._colocacion(punto)
+            muebles.insertar(self.ctx, datos['position'], datos)
+            if self.guia_pared is not None:
+                # Solo nuestra inserción renueva la revisión de la guía.
+                self.guia_pared['revision'] = require_document(self.ctx).revision
         except ValueError as error:
+            if self.guia_pared is not None:
+                documento = require_document(self.ctx)
+                if (documento is not self.guia_pared['documento']
+                        or documento.revision != self.guia_pared['revision']
+                        or not self.guia_pared['entidad'].is_alive):
+                    self.guia_pared = None
             self.ctx.echo(str(error))
             self._pregunta()
             return
@@ -301,12 +348,28 @@ class BloqueTool(Tool):
     def ortho_applies(self):
         return False
 
+    def _colocacion(self, punto):
+        if self.por_cara:
+            from .muebles_pared import colocar
+            if self.guia_pared is None:
+                raise ValueError('Designe primero Cara')
+            return colocar(self.ctx, self.guia_pared, self.valores, punto, self.separacion)
+        return {**self.valores, 'position': list(punto[:2])}
+
     def preview_segments(self, cursor):
         if not self.elegido or self.terminada or self.valores.get("auto_recinto"):
             return []
-        datos = {**self.valores, "position": cursor}
+        try:
+            datos = self._colocacion(cursor)
+        except ValueError:
+            return []
+        # La geometría local se conserva entre movimientos del ratón.
+        from copy import deepcopy
+        firma = {k: v for k, v in datos.items() if k not in ('position', 'rotation')}
+        if self._cache_simbolo is None or self._cache_simbolo[0] != firma:
+            self._cache_simbolo = (deepcopy(firma), muebles_catalogo.simbolo(datos))
         segmentos = []
-        for trazo in muebles_catalogo.simbolo(datos):
+        for trazo in self._cache_simbolo[1]:
             puntos = muebles.puntos_planta(datos, trazo["points"])
             if trazo["closed"]:
                 puntos.append(puntos[0])

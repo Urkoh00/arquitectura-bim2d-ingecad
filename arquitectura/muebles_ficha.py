@@ -192,6 +192,33 @@ def formulario(ctx, valores, *, editar=False):
     dialogo.setProperty('arq_colocacion_continua', False)
     colocacion_continua.toggled.connect(
         lambda activa: dialogo.setProperty('arq_colocacion_continua', activa))
+    modo_pared = QComboBox()
+    modo_pared.addItem('Colocación libre', False)
+    modo_pared.addItem('Ajustar trasera a una cara de pared', True)
+    modo_pared.setToolTip('Después de aceptar, designe la cara y el punto; respeta huecos y esquinas.')
+    layout.addWidget(modo_pared)
+    separacion_pared = QDoubleSpinBox()
+    separacion_pared.setDecimals(3)
+    separacion_pared.setRange(0, 100)
+    separacion_pared.setSuffix(' m de separación a la pared')
+    separacion_pared.setEnabled(False)
+    layout.addWidget(separacion_pared)
+    dialogo.setProperty('arq_por_cara', False)
+    dialogo.setProperty('arq_separacion', 0.0)
+    def cambiar_colocacion():
+        activa = bool(modo_pared.currentData())
+        dialogo.setProperty('arq_por_cara', activa)
+        separacion_pared.setEnabled(activa)
+        if activa:
+            auto_recinto.setChecked(False)
+    modo_pared.currentIndexChanged.connect(cambiar_colocacion)
+    separacion_pared.valueChanged.connect(
+        lambda valor: dialogo.setProperty('arq_separacion', valor))
+    auto_recinto.toggled.connect(
+        lambda activa: modo_pared.setCurrentIndex(0) if activa else None)
+    if editar:
+        modo_pared.hide()
+        separacion_pared.hide()
     actualizando = False
 
     def factor_parametro(clave):
@@ -426,6 +453,8 @@ def formulario(ctx, valores, *, editar=False):
         "coleccion": coleccion,
         "favorito": favorito,
         "colocacion_continua": colocacion_continua,
+        "modo_pared": modo_pared,
+        "separacion_pared": separacion_pared,
         "buscar": buscar,
         "anclaje": anclaje,
         "sillas": cantidad_sillas,
