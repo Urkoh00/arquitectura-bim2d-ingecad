@@ -164,3 +164,11 @@ def test_no_se_edita_un_mueble_bloqueado(plugin):
     tabla = filas(plugin, contexto, [entidad])
     assert tabla['Ancho (m)'].apply(1.3) is False
     assert modulo(plugin, 'conversion_plan').fingerprint(sesion.document.doc) == antes
+
+
+def test_aceptar_un_valor_sin_cambios_no_anade_historial(plugin):
+    sesion, contexto, muro, _ = escenario(plugin)
+    tabla = filas(plugin, contexto, [muro])
+    profundidad = sesion.history.depth
+    assert tabla['Longitud (m)'].apply(6)
+    assert sesion.history.depth == profundidad

@@ -172,7 +172,8 @@ def aplicar(contexto, entidades, clave, valor):
                 raise ValueError('La selección ya no pertenece al dibujo activo')
             from .level_layers import require_unlocked
             require_unlocked(documento, entidad)
-            comandos.extend(_cambio(entidad, clave, valor, contexto))
+            if _valor(entidad, clave) != valor:
+                comandos.extend(_cambio(entidad, clave, valor, contexto))
         validar_conjunto(documento, comandos)
         if not comandos:
             return True
