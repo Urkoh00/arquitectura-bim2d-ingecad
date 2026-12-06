@@ -20,7 +20,7 @@ ESPECIALES = {
     "EDITARARQ", "PROPIEDADESARQ", "EDITAREJE", "EDITARCOTA", "BORRARREJILLA",
     "BORRATRAMO", "ESTIRAMURO",
     "PIVOTAMURO", "SUPERFICIES", "LEYENDAARQ",
-    "SECCIONARQ", "ALZADOARQ",
+    "SECCIONARQ", "ALZADOARQ", "CREARSIMILARARQ",
 }
 RECORRIDOS = (set(RESPUESTAS) | ESPECIALES) - CONSULTAS
 
@@ -79,6 +79,30 @@ def preparar(spec, nombre):
 
 def ejecutar(sesion, nombre, monkeypatch):
     base = nombre.lstrip("-")
+    if base == "CREARSIMILARARQ":
+        fuente = sesion.entidades("wall")[0]
+        original = sesion.datos(fuente)
+        cantidad = len(sesion.entidades("wall"))
+        profundidad = sesion.history.depth
+        creadas = []
+
+        def activar(nombre_herramienta):
+            assert nombre_herramienta == "MURO"
+            creadas.append(sesion.herramienta(nombre_herramienta))
+
+        monkeypatch.setattr(sesion.servicios.window, "tools",
+                            SimpleNamespace(start_tool=activar), raising=False)
+        herramienta = sesion.herramienta(nombre)
+        herramienta.on_selection([fuente])
+        assert len(creadas) == 1 and sesion.history.depth == profundidad
+        assert sesion.datos(fuente) == original
+        puntos(creadas[0], (30, 30), (34, 30))
+        assert len(sesion.entidades("wall")) == cantidad + 1
+        nueva = sesion.datos(sesion.entidades("wall")[-1])
+        assert nueva["id"] != original["id"]
+        for clave in ("thickness", "height", "reference"):
+            assert nueva[clave] == original[clave]
+        return
     if base in {"CUBEDIT", "PLUVIALCUBIERTA"}:
         herramienta = sesion.herramienta(nombre)
         if nombre == base:
