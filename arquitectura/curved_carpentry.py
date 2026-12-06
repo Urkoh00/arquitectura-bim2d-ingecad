@@ -85,14 +85,12 @@ def pieces(spec,rec,base):
             celdas.append((poligono, (z0, z1)))
             volumen += (b - a) * (q - p) * (z1 - z0)
         caras = S.boundary(celdas)
-        z0, z1 = fuente['box'][4:]
-        secciones = [{'polygon': [(p[0], p[1]) for p in exterior],
-                      'base': z0, 'height': z1 - z0}
-                     for exterior, _patios in caras
-                     if all(abs(p[2] - z0) < 1e-9 for p in exterior)]
+        secciones = [{'polygon': poligono, 'base': cotas[0], 'height': cotas[1] - cotas[0]}
+                     for poligono, cotas in celdas]
         return {'name': fuente['name'], 'role': fuente['role'], 'material': fuente['material'],
                 'faces': caras, 'volume': volumen, 'sections': secciones,
                 'axis': tuple(punto(*p) for p in fuente['axis']),
+                'axis3': tuple((*punto(s, fondo), z) for s, fondo, z in fuente.get('axis3', ())),
                 'stations': stations, 'unrolled': fuente}
 
     result=[]

@@ -160,6 +160,9 @@ def definir(muro, registro):
     if registro["leaves"] == 2:
         definicion["main_leaf"] = registro["main_leaf"]
     if registro["type"] != "gap" and registro["operation"] != "FIXED":
+        if registro['type'] == 'window':
+            # La posición de la palanca distingue un herraje cerrado de uno abierto.
+            definicion['manilla_vertical'] = abs(float(registro['angle'])) <= 1e-9
         definicion["handle_height"] = _altura_manillas(medidas)
         definicion["handles_mode"] = (
             registro["handles_mode"] if registro["type"] == "door"

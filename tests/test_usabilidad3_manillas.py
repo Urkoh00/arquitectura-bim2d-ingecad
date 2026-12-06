@@ -16,6 +16,7 @@ def modelo(plugin, tipo='door', mano=0, lado=1, **cambios):
     registro = ventana(type=tipo, hinge=mano, side=lado, operation='SWINGING',
                        width=1.2, height=2.1, sill=0, **cambios)
     registro.update(id='carpinteria', wall_id='m')
+    registro.setdefault('angle', 90)  # Estos casos miden la L proyectada de una hoja abierta.
     return api, muro, registro
 
 

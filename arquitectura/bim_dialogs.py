@@ -1199,6 +1199,10 @@ def carpentry_form(ctx, record, *, editing=False):
     cantidad_manillas.setRange(1, 2)
     cantidad_manillas.setValue(d['handles'])
     cantidad_manillas.setToolTip('Manillas en la cara interior de la hoja principal de la ventana.')
+    angulo_apertura = _spin(d['angle'])
+    angulo_apertura.setRange(0, 180)
+    angulo_apertura.setSuffix('°')
+    angulo_apertura.setToolTip('0 = cerrada; la manilla de ventana queda vertical.')
     altura_manilla = _spin(d['handle_height'])
     altura_manilla.setRange(0.0, 1000.0)
     altura_manilla.setToolTip('Desde el suelo del nivel; 0 = 1,05 m en puertas y centro de la hoja en ventanas. '
@@ -1224,7 +1228,8 @@ def carpentry_form(ctx, record, *, editing=False):
             ("Hueco resultante:", hole), ("Altura:", height), ("Antepecho:", sill),
             ("Hojas con manillas por ambas caras:", hojas_manillas),
             ("Manillas interiores en la hoja principal:", cantidad_manillas),
-            ("Altura de manilla (m; 0 = automática):", altura_manilla)]
+            ("Altura de manilla (m; 0 = automática):", altura_manilla),
+            ("Ángulo de apertura (0 = cerrada):", angulo_apertura)]
     for label, w in rows:
         f.addRow(label, w)
     if not editing:
@@ -1365,6 +1370,8 @@ def carpentry_form(ctx, record, *, editing=False):
         show(leaves, kind != "gap")
         principal.setEnabled(kind != "gap" and leaves.value() == 2)
         con_manilla = kind != "gap" and operation.currentData() != "FIXED"
+        show(angulo_apertura, con_manilla and operation.currentData() in (
+            "SWINGING", "SIDEHUNG", "TILTANDTURN"))
         show(altura_manilla, con_manilla)
         show(hojas_manillas, door and operation.currentData() == 'SWINGING' and leaves.value() == 2)
         show(cantidad_manillas, window and operation.currentData() not in ('FIXED', 'SLIDING'))
@@ -1440,7 +1447,8 @@ def carpentry_form(ctx, record, *, editing=False):
                       setback_from=setback_from.currentData(), frame_width=frame_w.value(),
                       frame_depth=frame_d.value(), name=name.text().strip(), mark=mark.text().strip(),
                       type_name=type_name.text().strip(), material=material.text().strip(),
-                      leaves=leaves.value(), main_leaf=principal.currentData(), handle_height=altura_manilla.value(),
+                      leaves=leaves.value(), main_leaf=principal.currentData(),
+                      handle_height=altura_manilla.value(), angle=angulo_apertura.value(),
                       handles_mode=hojas_manillas.currentData(), handles=cantidad_manillas.value(),
                       handle_material=m_manilla.currentText().strip(), leaf=leaf.value(), leaf2=leaf2.value(), width=width.value(),
                       sill_kind=sill_kind.currentData(), frame_material=m_frame.currentText().strip(),
@@ -1499,7 +1507,9 @@ def carpentry_form(ctx, record, *, editing=False):
         fill_operations()
         refresh()
     typ.currentIndexChanged.connect(kind_changed)
-    for w in (leaves, leaf, leaf2, frame_w, frame_d, width, height, sill, setback, altura_manilla, cantidad_manillas, tapajuntas_ancho, tapajuntas_espesor, tapajuntas_umbral):
+    for w in (leaves, leaf, leaf2, frame_w, frame_d, width, height, sill, setback,
+              altura_manilla, angulo_apertura, cantidad_manillas, tapajuntas_ancho,
+              tapajuntas_espesor, tapajuntas_umbral):
         w.valueChanged.connect(refresh)
     ref_state={'curve_mode':d['curve_mode'],'width_reference':d['width_reference']}
     def reference_changed(*_):
@@ -1552,7 +1562,7 @@ def carpentry_form(ctx, record, *, editing=False):
             ('height', height), ('sill', sill), ('leaves', leaves), ('leaf', leaf),
             ('leaf2', leaf2), ('width', width), ('frame_width', frame_w),
             ('frame_depth', frame_d), ('setback', setback),
-            ('handle_height', altura_manilla), ('handles', cantidad_manillas),
+            ('handle_height', altura_manilla), ('angle', angulo_apertura), ('handles', cantidad_manillas),
             ('tapajuntas_ancho', tapajuntas_ancho),
             ('tapajuntas_espesor', tapajuntas_espesor),
             ('tapajuntas_umbral', tapajuntas_umbral),
@@ -1587,7 +1597,8 @@ def carpentry_form(ctx, record, *, editing=False):
         refresh()
     catalog_choice.currentIndexChanged.connect(select_catalog)
     dlg._arq = dict(tapajuntas_umbral=tapajuntas_umbral, tapajuntas_ancho=tapajuntas_ancho, tapajuntas_espesor=tapajuntas_espesor, tapajuntas_caras=tapajuntas_caras, catalog_choice=catalog_choice,typ=typ, operation=operation, hinge=hinge, main_leaf=principal,
-                    handle_height=altura_manilla, handle_material=m_manilla, handles_mode=hojas_manillas,
+                    angle=angulo_apertura, handle_height=altura_manilla,
+                    handle_material=m_manilla, handles_mode=hojas_manillas,
                     handles=cantidad_manillas, leaves=leaves, preset=preset, leaf=leaf, leaf2=leaf2,
                     width=width, height=height, sill=sill, face=face, sill_kind=sill_kind, name=name, mark=mark,
                     clear=status, status=status, ifc=ifc, preview=preview, frame_width=frame_w,

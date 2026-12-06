@@ -78,7 +78,7 @@ DEFAULTS = {
              "side": 1, "hinge": 0, "angle": 90.0, "face": "interior", "sill": 0.0,
              "height": 2.10, "sill_kind": ""},
     "window": {"tapajuntas_ancho": 0.0, "tapajuntas_espesor": .018, "tapajuntas_caras": "ambas", "leaves": 2, "leaf": 0.0, "leaf2": 0.0, "frame_width": 0.05, "frame_depth": 0.0,
-               "side": 1, "hinge": 0, "angle": 90.0, "face": "interior", "sill": 0.90,
+               "side": 1, "hinge": 0, "angle": 0.0, "face": "interior", "sill": 0.90,
                "height": 1.20, "width": 1.20, "sill_kind": "alfeizar"},
     "gap": {"tapajuntas_ancho": 0.0, "tapajuntas_espesor": .018, "tapajuntas_caras": "ambas", "leaves": 0, "leaf": 0.0, "leaf2": 0.0, "frame_width": 0.0, "frame_depth": 0.0,
             "side": 1, "hinge": 0, "angle": 0.0, "face": "centrada", "sill": 0.0,
@@ -132,6 +132,13 @@ def dimension_problems(rec):
             continue
         if not math.isfinite(v) or v < 0:
             out.append(f"{name} negativo o no válido ({rec[key]})")
+    if 'angle' in rec:
+        try:
+            angulo = float(rec['angle'])
+            if not math.isfinite(angulo) or not 0 <= angulo <= 180:
+                out.append('Ángulo de apertura fuera de 0 a 180 grados')
+        except (ValueError, TypeError):
+            out.append('Ángulo de apertura no numérico')
     if not out and "height" in rec and "width" in rec:
         try:
             alturas_manillas(rec)
@@ -486,7 +493,7 @@ def plan_symbol(spec, rec):
             from .manillas import simbolos as simbolos_manilla
             out.extend(simbolos_manilla(piezas, pt))
             return out
-        ang = math.radians(float(rec.get("angle") or 90.0))
+        ang = math.radians(float(rec.get("angle", 90.0)))
         leaves = []
         if rec["leaves"] == 1:
             if rec["hinge"] == 0:
@@ -508,14 +515,17 @@ def plan_symbol(spec, rec):
             out.append(_arc(spec, pt(sh, h), length, (direction, 0.0), (dx, dy)))
             vistas = set()
             for pieza in piezas:
-                if pieza['role'] != 'handle' or pieza['name'] != f'Manilla {indice + 1}':
+                hoja_herraje = pieza.get('leaf_index')
+                if hoja_herraje is None and pieza['name'] == f'Manilla {indice + 1}':
+                    hoja_herraje = indice
+                if pieza['role'] != 'handle' or hoja_herraje != indice:
                     continue
                 firma = pieza['axis']
                 if firma in vistas:
                     continue
                 vistas.add(firma)
                 out.append(('poly', [at(direction * (abscisa - sh), sg * (h - fondo))
-                                     for abscisa, fondo in firma], False))
+                                     for abscisa, fondo in dict.fromkeys(firma)], False))
         return out
     # window: frame jambs, the leaves (profiles with their glass), the mark
     # where two leaves meet, the sill on the exterior face closing the hole
@@ -549,10 +559,10 @@ def plan_symbol(spec, rec):
         for k in range(1, n):
             sk = c0 + k * step
             out.append(("line", pt(sk, f0 - 0.03), pt(sk, f1 + 0.03)))   # where two leaves meet
-    if rec["operation"] == "TILTANDTURN":
+    if rec["operation"] in ("SIDEHUNG", "TILTANDTURN") and float(rec["angle"]) > 1e-9:
         # El giro lateral y la V distinguen la doble apertura; el sólido permanece cerrado.
         cara = f1 if sg > 0 else f0
-        angulo = math.radians(float(rec.get("angle") or 90.0))
+        angulo = math.radians(float(rec.get("angle", 90.0)))
         paso = (c1 - c0) / n
         for indice in range(n):
             inicio = c0 + indice * paso
@@ -565,6 +575,19 @@ def plan_symbol(spec, rec):
             out.append(("line", pt(apoyo, cara), extremo))
             out.append(_arc(spec, pt(apoyo, cara), paso, (sentido, 0.0), direccion))
             if indice == indice_hoja_principal(rec):
+                vistos = set()
+                for pieza in piezas:
+                    if pieza['role'] != 'handle' or pieza['axis'] in vistos:
+                        continue
+                    vistos.add(pieza['axis'])
+                    proyectados = []
+                    for abscisa, fondo in pieza['axis']:
+                        u = sentido * (abscisa - apoyo)
+                        v = sg * (cara - fondo)
+                        proyectados.append(pt(apoyo + direccion[0] * u + sentido * math.sin(angulo) * v,
+                                              cara + direccion[1] * u - sg * math.cos(angulo) * v))
+                    out.append(('poly', proyectados, False))
+            if rec['operation'] == 'TILTANDTURN' and indice == indice_hoja_principal(rec):
                 out.append(("poly", [pt(inicio, cara), pt((inicio + final) / 2, cara + sg * paso * 0.18),
                                       pt(final, cara)], False))
     proj = SILL_PROJECTION.get(rec.get("sill_kind"), 0.0)
@@ -574,7 +597,8 @@ def plan_symbol(spec, rec):
         out.append(("poly", [pt(a, ext), pt(a, ext + e * proj), pt(b, ext + e * proj),
                              pt(b, ext)], True))
     from .manillas import simbolos as simbolos_manilla
-    out.extend(simbolos_manilla(piezas, pt))
+    if not (rec['operation'] in ('SIDEHUNG', 'TILTANDTURN') and float(rec['angle']) > 1e-9):
+        out.extend(simbolos_manilla(piezas, pt))
     return out
 
 
@@ -710,15 +734,19 @@ def alturas_manillas(registro, base=0.0):
     cantidad = registro.get("handles", 1) if registro["type"] == "window" else 1
     if registro.get("operation") == "SLIDING":
         cantidad = 1
+    vertical = registro['type'] == 'window' and abs(float(registro.get('angle', 0))) <= 1e-9
+    caida = 0.126 if vertical else 0.006
     if cantidad == 1:
+        if altura - caida < inferior - TOLERANCIA or altura + .006 > superior + TOLERANCIA:
+            raise ValueError('No cabe la manilla dentro de la hoja libre del marco')
         return [altura]
     # Las dos palancas conservan su tamaño: no se encogen para hacerlas caber.
     # El valor pedido es el centro de la pareja; sin petición quedan a tercios.
     separacion = (superior - inferior) / 3
     alturas = [altura - separacion / 2, altura + separacion / 2]
-    if (alturas[0] - 0.006 < inferior - TOLERANCIA
+    if (alturas[0] - caida < inferior - TOLERANCIA
             or alturas[1] + 0.006 > superior + TOLERANCIA
-            or separacion < 0.012 + PART_GAP - TOLERANCIA):
+            or separacion < caida + 0.006 + PART_GAP - TOLERANCIA):
         raise ValueError("No caben dos manillas dentro de la hoja libre del marco")
     return alturas
 
@@ -835,11 +863,20 @@ def _con_manilla(piezas, registro, base, spec=None):
         if registro["type"] == "door" and len(ordenadas) == 2:
             bisagra = indice
         from .manillas import piezas as piezas_manilla
+        opciones = {'vertical': registro['type'] == 'window' and abs(float(registro['angle'])) <= 1e-9}
+        nombre = f'Manilla {indice + 1}'
+        if registro.get('_cabinet_front'):
+            from .manillas import tiradores as piezas_manilla
+            opciones = {'horizontal': bool(registro.get('_pull_horizontal'))}
+            nombre = f'Tirador {indice + 1}'
         for altura in alturas:
-            piezas.extend(piezas_manilla(
-                ordenadas[indice], bisagra, altura, nombre=f'Manilla {indice + 1}',
+            herrajes = piezas_manilla(
+                ordenadas[indice], bisagra, altura, nombre=nombre,
                 material=part_material(registro, 'handle'), ambas=enfrentadas,
-                lado=registro['side'], separacion=PART_GAP))
+                lado=registro['side'], separacion=PART_GAP, **opciones)
+            for pieza in herrajes:
+                pieza['leaf_index'] = indice
+            piezas.extend(herrajes)
     return piezas
 
 

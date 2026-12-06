@@ -19,6 +19,7 @@ def ventana(**cambios):
     return {
         "type": "window",
         "operation": "TILTANDTURN",
+        "angle": 90.0,  # Los casos históricos de esta ayuda representan hojas abiertas.
         "width": 1.2,
         "height": 1.2,
         "sill": 0.9,

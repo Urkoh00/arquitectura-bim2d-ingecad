@@ -179,12 +179,15 @@ def _niche_parts(spec,rec,base):
     for i,front in enumerate(fronts(spec,rec)):
         for piece in OP.carpentry_parts(spec,front,base):
             piece=dict(piece);a,b,lo,hi,z0,z1=piece['box'];shift=front['_track']
-            nombre = piece['name'] if piece['name'].startswith('Maletero:') else OP.PART_NAMES[piece['role']]
+            nombre = piece['name'] if piece['name'].startswith('Maletero:') else (
+                'Tirador' if piece['role'] == 'handle' else OP.PART_NAMES[piece['role']])
             piece['box'] = (a, b, lo + shift, hi + shift, z0, z1)
             if 'boxes' in piece:
                 piece['boxes'] = [(a, b, p + shift, q + shift, z0, z1)
                                   for a, b, p, q, z0, z1 in piece['boxes']]
                 piece['axis'] = tuple((s, fondo + shift) for s, fondo in piece['axis'])
+                if 'axis3' in piece:
+                    piece['axis3'] = tuple((s, fondo + shift, z) for s, fondo, z in piece['axis3'])
             piece['name'] = nombre + f' {i+1}'
             result.append(piece)
     return result
@@ -393,6 +396,8 @@ def parts(spec, rec, base):
                 trasladada['boxes'] = [(a, b, p + delta, q + delta, z0, z1)
                                        for a, b, p, q, z0, z1 in part['boxes']]
                 trasladada['axis'] = tuple((s, fondo + delta) for s, fondo in part['axis'])
+                if 'axis3' in part:
+                    trasladada['axis3'] = tuple((s, fondo + delta, z) for s, fondo, z in part['axis3'])
             out.append(trasladada)
     return out
 
@@ -404,7 +409,7 @@ def piezas_con_maletero(especificacion, registro, base):
     if not 0.06 < division < altura - 0.06:
         raise ValueError('La división del maletero no cabe en el frente')
     inferior = dict(registro, maletero=False, height=division - 0.01)
-    superior = dict(registro, maletero=False, height=altura - division - 0.01,
+    superior = dict(registro, maletero=False, _pull_horizontal=True, height=altura - division - 0.01,
                     sill=float(registro['sill']) + division + 0.01)
     piezas = OP.carpentry_parts(especificacion, inferior, base)
     altas = OP.carpentry_parts(especificacion, superior, base)
