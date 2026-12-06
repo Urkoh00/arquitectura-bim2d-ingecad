@@ -70,6 +70,7 @@ class BloqueTool(Tool):
         self.elegido = False
         self.terminada = False
         self.pendiente = None
+        self.repetir = False
         from .double_click import preset
         tomado = preset('BLOQUE')
         if tomado:
@@ -100,7 +101,9 @@ class BloqueTool(Tool):
             datos = self.valores
             self.prompt(
                 f"{datos['name']}: punto base [{datos['width']:g} × {datos['depth']:g} m; "
-                f"giro {datos['rotation']:g}°] o [Tipo/Ancho/Fondo/Alto/Giro/Cota/Punto/Sillas/Modulos/Planta/Montaje/Longitud/Lado/Diametro/Asiento/Borde/Inclinacion/Recinto/Ficha/Fin]:"
+                f"giro {datos['rotation']:g}°] o [Tipo/Ancho/Fondo/Alto/Giro/Cota/Punto/"
+                "Sillas/Modulos/Planta/Montaje/Longitud/Lado/Diametro/Asiento/Borde/"
+                "Inclinacion/Recinto/Ficha/Repetir/Ultimo/Fin]:"
             )
         else:
             self.prompt(
@@ -121,6 +124,9 @@ class BloqueTool(Tool):
                 self._pregunta()
             return
         self.valores = muebles_catalogo.validar(leer())
+        propiedad = getattr(dialogo, 'property', lambda _clave: None)('arq_colocacion_continua')
+        if propiedad is not None:
+            self.repetir = bool(propiedad)
         self.elegido = True
         self._pregunta()
 
@@ -224,6 +230,16 @@ class BloqueTool(Tool):
             elif opcion in ("fin", "cancelar"):
                 self.on_cancel()
                 return True
+            elif opcion == 'repetir':
+                self.repetir = not self.repetir
+                estado = 'activada' if self.repetir else 'desactivada'
+                self.ctx.echo('Colocación continua ' + estado)
+            elif opcion in ('ultimo', 'último'):
+                from .muebles_preferencias import leer
+                recientes = leer()['recientes']
+                if not recientes:
+                    raise ValueError('Todavía no hay tipos recientes')
+                self._elegir(recientes[0])
             elif opcion == "recinto":
                 self.valores["auto_recinto"] = True
                 self.elegido = True
@@ -270,8 +286,14 @@ class BloqueTool(Tool):
             self._pregunta()
             return
         self.ctx.echo(self.valores["name"] + " insertado.")
-        self.terminada = True
-        self.ctx.finish()
+        from .muebles_preferencias import registrar
+        if not registrar(self.valores['furniture_type']):
+            self.ctx.echo('Pieza insertada; no se pudieron guardar las preferencias de biblioteca')
+        if self.repetir:
+            self._pregunta()
+        else:
+            self.terminada = True
+            self.ctx.finish()
 
     def wants_raw_text(self):
         return self.pendiente in ("tipo", "planta", "punto")

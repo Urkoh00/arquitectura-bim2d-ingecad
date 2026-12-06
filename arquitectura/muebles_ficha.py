@@ -22,6 +22,7 @@ def formulario(ctx, valores, *, editar=False):
         QVBoxLayout,
         QSpinBox,
         QCheckBox,
+        QToolButton,
     )
     from .bim_dialogs import _dialog
     from .muebles_miniaturas import icono_cacheado
@@ -54,6 +55,13 @@ def formulario(ctx, valores, *, editar=False):
     buscar.setPlaceholderText("Buscar una pieza…")
     panel_catalogo.addWidget(familia)
     panel_catalogo.addWidget(buscar)
+    coleccion = QComboBox()
+    for etiqueta, valor in (('Catálogo completo', 'catalogo'), ('Favoritos', 'favoritos'),
+                            ('Tipos recientes', 'recientes')):
+        coleccion.addItem(etiqueta, valor)
+    panel_catalogo.addWidget(coleccion)
+    from . import muebles_preferencias
+    preferencias = muebles_preferencias.leer() if not editar else {'favoritos': [], 'recientes': []}
     galeria = QListWidget()
     galeria.setViewMode(QListWidget.IconMode)
     galeria.setResizeMode(QListWidget.Adjust)
@@ -82,6 +90,11 @@ def formulario(ctx, valores, *, editar=False):
         tipo.addItem(nombre, identificador)
     tipo.setCurrentIndex(tipo.findData(valores["furniture_type"]))
     ficha.addRow("Pieza", tipo)
+    favorito = QToolButton()
+    favorito.setText('Favorita ★')
+    favorito.setCheckable(True)
+    favorito.setToolTip('Guardar este tipo en favoritos; no modifica el dibujo')
+    ficha.addRow('Acceso rápido', favorito)
     planta = QComboBox()
     for nivel in catalogo_niveles["levels"]:
         planta.addItem(f"{nivel['name']} · {nivel['elevation']:g} m", nivel["id"])
@@ -173,6 +186,12 @@ def formulario(ctx, valores, *, editar=False):
     panel_datos.addWidget(diagnostico)
     auto_recinto = QCheckBox("Amueblar un recinto por su uso al señalarlo")
     layout.addWidget(auto_recinto)
+    colocacion_continua = QCheckBox('Colocación continua: repetir hasta Esc')
+    colocacion_continua.setToolTip('Cada pieza tiene su propio Deshacer')
+    layout.addWidget(colocacion_continua)
+    dialogo.setProperty('arq_colocacion_continua', False)
+    colocacion_continua.toggled.connect(
+        lambda activa: dialogo.setProperty('arq_colocacion_continua', activa))
     actualizando = False
 
     def factor_parametro(clave):
@@ -288,6 +307,9 @@ def formulario(ctx, valores, *, editar=False):
         nonlocal actualizando
         actualizando = True
         datos = muebles_catalogo.definicion(tipo.currentData())
+        favorito.blockSignals(True)
+        favorito.setChecked(tipo.currentData() in preferencias['favoritos'])
+        favorito.blockSignals(False)
         for clave in ("width", "depth", "height"):
             controles[clave].setValue(datos[clave])
         controles["height"].setEnabled(not datos["solo_2d"])
@@ -338,18 +360,46 @@ def formulario(ctx, valores, *, editar=False):
             tipo.setCurrentIndex(tipo.findData(item.data(Qt.UserRole)))
 
     def filtrar():
+        orden_catalogo = [fila[0] for fila in muebles_catalogo.CATALOGO]
+        elegida = coleccion.currentData()
+        orden = preferencias['recientes'] if elegida == 'recientes' else orden_catalogo
+        orden = orden + [valor for valor in orden_catalogo if valor not in orden]
+        elementos = {}
+        galeria.blockSignals(True)
+        while galeria.count():
+            item = galeria.takeItem(0)
+            elementos[item.data(Qt.UserRole)] = item
+        for identificador in orden:
+            if identificador in elementos:
+                galeria.addItem(elementos[identificador])
         visibles = 0
         for indice in range(galeria.count()):
             item = galeria.item(indice)
-            visible = (
-                not familia.currentData()
-                or item.data(Qt.UserRole + 1) == familia.currentData()
-            )
+            identificador = item.data(Qt.UserRole)
+            visible = (elegida == 'catalogo' or identificador in preferencias[elegida])
+            visible = visible and (not familia.currentData()
+                                   or item.data(Qt.UserRole + 1) == familia.currentData())
             visible = visible and buscar.text().casefold() in item.text().casefold()
             item.setHidden(not visible)
             visibles += visible
+        actual = elementos.get(tipo.currentData())
+        if actual is not None and not actual.isHidden():
+            galeria.setCurrentItem(actual)
+        galeria.blockSignals(False)
         cuenta.setText(f"{visibles} piezas · aspa roja: punto de inserción")
 
+    def marcar_favorito(activo):
+        if muebles_preferencias.favorito(tipo.currentData(), activo):
+            preferencias.update(muebles_preferencias.leer())
+            filtrar()
+        else:
+            favorito.blockSignals(True)
+            favorito.setChecked(tipo.currentData() in preferencias['favoritos'])
+            favorito.blockSignals(False)
+            diagnostico.setText('No se pudieron guardar las preferencias de biblioteca')
+
+    favorito.toggled.connect(marcar_favorito)
+    coleccion.currentIndexChanged.connect(filtrar)
     tipo.currentIndexChanged.connect(cambiar_tipo)
     galeria.currentItemChanged.connect(lambda actual, _anterior: elegir(actual))
     familia.currentIndexChanged.connect(filtrar)
@@ -373,6 +423,9 @@ def formulario(ctx, valores, *, editar=False):
         "vista": vista,
         "galeria": galeria,
         "familia": familia,
+        "coleccion": coleccion,
+        "favorito": favorito,
+        "colocacion_continua": colocacion_continua,
         "buscar": buscar,
         "anclaje": anclaje,
         "sillas": cantidad_sillas,
@@ -384,7 +437,7 @@ def formulario(ctx, valores, *, editar=False):
     }
     dialogo.resize(1080, 780)
     cambiar_tipo()
-    # Al editar una selección previa, se conservan sus medidas y opciones hasta que se cambie de tipo.
+    # Al editar se conservan sus medidas y opciones hasta que se cambie de tipo.
     actualizando = True
     for clave in controles:
         controles[clave].setValue(
@@ -404,6 +457,10 @@ def formulario(ctx, valores, *, editar=False):
     filtrar()
     dibujar()
     if editar:
+        coleccion.hide()
+        favorito.hide()
+        ficha.labelForField(favorito).hide()
+        colocacion_continua.hide()
         dialogo.setWindowTitle('Arquitectura — Editar mobiliario')
         auto_recinto.setChecked(False)
         auto_recinto.hide()
