@@ -30,8 +30,9 @@ geométrica y la edición de fuentes son las existentes, sin otra implementació
 Para esta interacción directa se preservan además los contactos que ya reconoce
 el motor de encuentros: nodos, T a eje o cara y cruces. Si un cambio los pierde,
 se rechaza y se pide ajustar explícitamente los muros involucrados. No se cambia
-el trazado de un ramal para hacerle seguir una cota por inferencia. Los muros de
-otras plantas no aportan contactos falsos. Las curvas conservan sus herramientas.
+el trazado de un ramal para hacerle seguir una cota por inferencia. La comprobación se separa por bandas de altura con solape físico: un muro
+pasante conserva sus contactos en la planta superior y dos muros a distinta
+altura sin solape no aportan contactos falsos. Las curvas conservan sus herramientas.
 
 Una aceptación ejecuta un solo comando arquitectónico con regeneración.
 Deshacer/Rehacer conserva identificadores, carpinterías, contornos y recintos.

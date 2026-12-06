@@ -233,3 +233,52 @@ def test_otro_nivel_no_impone_un_encuentro_falso(plugin):
           base=3, level_id='alta', level='Alta')
     cotas(plugin).aplicar(ctx, datos(plugin, s, ctx, muro), 'longitud', '4')
     assert s.meta(muro)['b'] == [4, 0]
+
+
+def test_una_t_en_planta_alta_esta_unida_al_muro_pasante(plugin):
+    s, ctx, muro, _ = escenario(plugin)
+    t = modulo(plugin, 'transactions')
+    a = modulo(plugin, 'architectural_v10')
+    t.apply_architectural_change(ctx, a.edit_wall(muro, height=6))
+    niveles = modulo(plugin, 'levels')
+    catalogo = niveles.load(s.document)
+    catalogo['levels'].append({'id': 'alta', 'name': 'Alta', 'elevation': 3})
+    s.history.execute(niveles.StoreCatalog(catalogo))
+    crear(plugin, s, ctx, (4.5, 0), (4.5, 2), thickness=.1,
+          base=3, level_id='alta', level='Alta')
+    d = datos(plugin, s, ctx, muro)
+    profundidad = s.history.depth
+    with pytest.raises(ValueError, match='encuentro'):
+        cotas(plugin).aplicar(ctx, d, 'longitud', '4')
+    assert s.history.depth == profundidad and s.meta(muro)['b'] == [6, 0]
+    cotas(plugin).aplicar(ctx, d, 'longitud', '7')
+    assert s.meta(muro)['b'] == [7, 0]
+
+
+def test_muros_superpuestos_sin_solape_vertical_no_crean_enlaces(plugin):
+    api = modulo(plugin, 'cotas_muro_modelo')
+    registros = [
+        {'id': 'bajo', 'a': [0, 0], 'b': [6, 0], 'thickness': .2,
+         'base': 0, 'height': 3, 'reference': 'eje'},
+        {'id': 'alto', 'a': [3, 0], 'b': [3, 2], 'thickness': .2,
+         'base': 3, 'height': 3, 'reference': 'eje'},
+    ]
+    assert not api._enlaces(registros)
+    registros[0]['height'] = 6
+    assert frozenset(('bajo', 'alto')) in api._enlaces(registros)
+
+
+def test_vecino_pasante_no_pierde_contactos_al_girar_su_esquina(plugin):
+    s, ctx, muro, _ = escenario(plugin)
+    crear(plugin, s, ctx, (6, 0), (6, 4), thickness=.2, height=6)
+    niveles = modulo(plugin, 'levels')
+    catalogo = niveles.load(s.document)
+    catalogo['levels'].append({'id': 'alta', 'name': 'Alta', 'elevation': 3})
+    s.history.execute(niveles.StoreCatalog(catalogo))
+    crear(plugin, s, ctx, (6, 2), (4, 2), thickness=.1,
+          base=3, level_id='alta', level='Alta')
+    d = datos(plugin, s, ctx, muro)
+    profundidad = s.history.depth
+    with pytest.raises(ValueError, match='encuentro'):
+        cotas(plugin).aplicar(ctx, d, 'longitud', '7')
+    assert s.history.depth == profundidad and s.meta(muro)['b'] == [6, 0]

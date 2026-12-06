@@ -182,6 +182,21 @@ assert not controlador.botones['longitud'].isVisible()
 editar(controlador, 'hoja', '88,5cm')
 assert abs(meta(puerta)['leaf'] - .885) < 1e-9
 capturar('04_puerta_sin_regresion.png')
+# El muro pasante también protege un ramal que nace en la planta superior.
+transacciones.apply_architectural_change(ctx, api.edit_wall(paredes[0], height=6))
+niveles = modulo(spec, 'levels')
+catalogo = niveles.load(ventana.document)
+catalogo['levels'].append({'id': 'alta', 'name': 'Alta', 'elevation': 3})
+ctx.execute(niveles.StoreCatalog(catalogo))
+transacciones.apply_architectural_change(ctx, api.create_wall(
+    (6.5, 0), (6.5, 2), .1, 3, 3, 'eje', level_id='alta', level='Alta'))
+esperar()
+controlador = seleccionar(paredes[0])
+profundidad = ventana.history.depth
+editar(controlador, 'longitud', '6')
+assert ventana.history.depth == profundidad and meta(paredes[0])['b'] == [7, 0]
+assert controlador.editor.isVisible()
+QTest.keyClick(controlador.editor, Qt.Key_Escape)
 # Tipo con capas: mismo valor físico y control solo informativo.
 transacciones.apply_architectural_change(ctx, api.edit_wall(
     paredes[0], layers=[[.08, 'hoja'], [.12, 'hoja']], type_name='Tipo de ensayo'))
@@ -214,7 +229,7 @@ capturar('05_dxf_reabierto.png')
 resultado = {'version': spec.version, 'perfil': os.environ['ARQ_PERFIL'],
              'qt': app.platformName(), 'opengl_valido': ventana.viewport.isValid(),
              'clics_en_cotas': True, 'longitud_y_espesor': True,
-             'encuentros_y_carpinterias': True, 'recintos_por_caras_interiores': True,
+             'encuentros_y_carpinterias': True, 'muro_pasante_protegido': True, 'recintos_por_caras_interiores': True,
              'un_deshacer_rehacer': True, 'identidades_conservadas': True,
              'escape_sin_cambios': True, 'rechazo_sin_cambios': True,
              'tipo_con_capas_solo_lectura': True, 'puerta_sin_regresion': True,

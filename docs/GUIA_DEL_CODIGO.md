@@ -2078,13 +2078,16 @@ longitudinales, ya recortados por vanos, y se elige un tramo común. Si no exist
 no se crea un testigo ficticio. Los tipos con capas solo informan el espesor.
 No se deduce una medida de una caja XY ni se cambia la referencia del muro.
 
-Antes de aplicar se comparan los contactos entre muros del mismo nivel y base:
+Antes de aplicar se comparan los contactos entre muros por bandas de altura
+con solape físico, no por el nombre del nivel:
 `geom.junctions.solve` informa nodos, T a eje/cara y solapes de cruces. Se rechaza
 perder un contacto con un muro afectado, sin mover ramales por inferencia. Este
 control es propio de la edición directa por cota; las operaciones explícitas de
 reorganización del dibujo conservan su flujo. El análisis solo ocurre al medir
 el modelo y al aceptar, nunca al mover el ratón o hacer zoom. No se cambia el
 motor de encuentros compartido ni se añade código del anfitrión al paquete 3D.
+Un muro pasante conserva también sus contactos en plantas superiores. Los
+conjuntos de muros activos idénticos se resuelven una sola vez por propuesta.
 
 Los controles generales despachan la familia medida y vuelven a seleccionar sus
 contornos nuevos, manteniendo el propietario. Cambio de selección/revisión,

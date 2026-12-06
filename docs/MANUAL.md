@@ -18,6 +18,8 @@ operación de los agarres. Las carpinterías conservan sus identificadores y la
 distancia al extremo fijo. Si una esquina vecina gira, sus huecos siguen la
 misma regla respecto a su extremo fijo. Un cambio que dejara un hueco fuera o
 desconectara una T o un cruce se rechaza; no se desplaza el ramal en silencio.
+En muros que atraviesan plantas se comprueban también los encuentros de las
+plantas superiores, según su solape real de altura.
 
 El espesor se mide entre dos caras enfrentadas en un tramo físico del muro,
 fuera de puertas y ventanas. Conserva la referencia de dibujo: eje, cuerpo a

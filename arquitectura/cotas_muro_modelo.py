@@ -63,18 +63,19 @@ def medir(ctx, entidad):
     if not contornos:
         raise ValueError('El muro no tiene contorno visible de propietario inequívoco')
     muros = []
+    identidades = set()
     for elemento in dibujo.modelspace():
         muro = metadata(elemento) or {}
-        if muro.get('kind') != 'wall' or muro.get('level_id') != registro.get('level_id'):
+        if muro.get('kind') != 'wall':
             continue
         # Validar antes de restar cotas evita fallos Qt repetidos con una fuente dañada.
         exigir(muro, entidad=elemento.dxf.handle)
-        if abs(muro['base'] - registro['base']) <= TOLERANCIA:
-            muros.append(deepcopy(muro))
-    if len({m['id'] for m in muros}) != len(muros):
-        raise ValueError('Hay una identidad de muro duplicada; revise con ARQVALIDAR')
-    specs = J.walls_from_records([(m['id'], m) for m in muros])
-    spec = next(w for w in specs if w.id == registro['id'])
+        if muro['id'] in identidades:
+            raise ValueError('Hay una identidad de muro duplicada; revise con ARQVALIDAR')
+        identidades.add(muro['id'])
+        # Un vecino que gira también puede ser pasante y tener contactos más arriba.
+        muros.append(deepcopy(muro))
+    spec = J.walls_from_records([(registro['id'], registro)])[0]
     seccion = _seccion(spec, contornos)
     valores = {'longitud': spec.length}
     editables = ['longitud']
@@ -106,16 +107,31 @@ def dimensiones(datos, pixel, documento):
     return cotas
 
 
-def _enlaces(registros):
-    """La topología se consulta al motor existente, incluidas T a cara y cruces."""
-    resultado = J.solve(J.walls_from_records([(m['id'], m) for m in registros]))
+def _enlaces(registros, afectados=None):
+    """Resuelve cada banda física; las plantas no son un filtro de contacto."""
+    specs = {w.id: w for w in J.walls_from_records([(m['id'], m) for m in registros])}
+    cotas = sorted({z for m in registros for z in (m['base'], m['base'] + m['height'])})
+    resueltas = set()
     enlaces = set()
-    for nodo in resultado.nodes:
-        enlaces.update(frozenset(par) for par in combinations(nodo['walls'], 2))
-    for encuentro in resultado.tees:
-        enlaces.add(frozenset((encuentro['wall'], encuentro['host'])))
-    for cruce in resultado.clips:
-        enlaces.add(frozenset((cruce['loser'], cruce['winner'])))
+    for inferior, superior in zip(cotas, cotas[1:]):
+        if superior - inferior <= TOLERANCIA:
+            continue
+        altura = (inferior + superior) / 2
+        activos = tuple(m['id'] for m in registros
+                        if m['base'] < altura < m['base'] + m['height'])
+        if afectados is not None and not afectados.intersection(activos):
+            continue
+        if len(activos) < 2 or activos in resueltas:
+            continue
+        # Mismo conjunto de muros, mismo resultado: no repetir por cada cota auxiliar.
+        resueltas.add(activos)
+        resultado = J.solve([specs[identidad] for identidad in activos])
+        for nodo in resultado.nodes:
+            enlaces.update(frozenset(par) for par in combinations(nodo['walls'], 2))
+        for encuentro in resultado.tees:
+            enlaces.add(frozenset((encuentro['wall'], encuentro['host'])))
+        for cruce in resultado.clips:
+            enlaces.add(frozenset((cruce['loser'], cruce['winner'])))
     return enlaces
 
 
@@ -124,7 +140,8 @@ def _conservar_encuentros(actual, comandos):
               if hasattr(c, 'new_record') and c.new_record.get('kind') == 'wall'}
     registros = actual['muros']
     propuestos = [nuevos.get(m['id'], m) for m in registros]
-    perdidos = _enlaces(registros) - _enlaces(propuestos)
+    afectados = set(nuevos)
+    perdidos = _enlaces(registros, afectados) - _enlaces(propuestos, afectados)
     if any(par.intersection(nuevos) for par in perdidos):
         raise ValueError('La medida desconectaría un encuentro existente; ajuste primero sus muros')
 
