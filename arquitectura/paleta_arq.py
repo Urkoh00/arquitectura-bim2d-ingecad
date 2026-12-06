@@ -142,6 +142,25 @@ def _cambio(entidad, clave, valor, contexto):
     return [cambio_propiedades(contexto, entidad, {clave: valor})]
 
 
+def validar_conjunto(documento, comandos):
+    """Cada orden se preparó contra el estado inicial: se comprueban también juntas."""
+    from .wall_constraints import openings_by_wall, validate_openings
+
+    propuestas = {c.new_record['id']: c.new_record for c in comandos
+                  if hasattr(c, 'new_record') and c.new_record.get('kind') == 'opening'}
+    if not propuestas:
+        return
+    indice = openings_by_wall(documento.doc)
+    afectados = {v['wall_id'] for v in propuestas.values()}
+    for identidad in afectados:
+        indice[identidad] = [propuestas.get(v['id'], v) for v in indice.get(identidad, [])]
+        muro = next((metadata(e) for e in documento.doc.modelspace()
+                     if (metadata(e) or {}).get('id') == identidad), None)
+        if muro is None:
+            raise ValueError('No se encuentra el muro anfitrión')
+        validate_openings(documento.doc, muro, indice)
+
+
 def aplicar(contexto, entidades, clave, valor):
     """Valida la selección completa antes de ejecutar; ningún cambio parcial."""
     try:
@@ -154,6 +173,7 @@ def aplicar(contexto, entidades, clave, valor):
             from .level_layers import require_unlocked
             require_unlocked(documento, entidad)
             comandos.extend(_cambio(entidad, clave, valor, contexto))
+        validar_conjunto(documento, comandos)
         if not comandos:
             return True
         contexto.execute(SafeArchitecturalCommand(
@@ -200,7 +220,8 @@ def secciones(contexto, seleccion):
     if tipos in ({'wall'}, {'furniture'}):
         from .levels import load
         opciones_nivel = [(n['name'], n['id']) for n in load(documento)['levels']]
-        fila('Planta', 'level_id', 'combo', opciones=opciones_nivel)
+        editar_nivel = tipos == {'furniture'} or all(disponible(e) for e in entidades)
+        fila('Planta', 'level_id', 'combo', editar_nivel, opciones_nivel)
     else:
         fila('Planta', 'level', editable=False)
     if tipos != {'wall'}:
@@ -208,7 +229,8 @@ def secciones(contexto, seleccion):
     if tipos == {'wall'}:
         registros = [metadata(entidad) for entidad in entidades]
         editables = all(disponible(entidad) for entidad in entidades)
-        rectos = editables and not any(datos.get('bulge') for datos in registros)
+        rectos = (len(entidades) == 1 and editables
+                  and not any(datos.get('bulge') for datos in registros))
         genericos = editables and not any(datos.get('layers') for datos in registros)
         fija = editables and all(
             datos.get('height_constraint', 'fixed') == 'fixed' for datos in registros
@@ -234,7 +256,8 @@ def secciones(contexto, seleccion):
         for etiqueta, clave in (('Ancho (m)', 'width'), ('Fondo (m)', 'depth'),
                                 ('Alto (m)', 'height'), ('Giro (°)', 'rotation'),
                                 ('Altura sobre suelo (m)', 'level_offset')):
-            fila(etiqueta, clave, 'num')
+            editable = clave != 'height' or not any(metadata(e).get('solo_2d') for e in entidades)
+            fila(etiqueta, clave, 'num', editable)
     else:
         puerta = metadata(entidades[0])['type'] == 'door'
         fila('Ancho de hoja (m)' if puerta else 'Ancho (m)', 'leaf' if puerta else 'width', 'num')

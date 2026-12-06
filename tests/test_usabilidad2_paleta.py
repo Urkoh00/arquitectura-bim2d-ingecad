@@ -132,3 +132,35 @@ def test_planta_no_existente_rechaza_toda_la_seleccion(plugin):
     antes = modulo(plugin, 'conversion_plan').fingerprint(sesion.document.doc)
     assert tabla['Planta'].apply('no existe') is False
     assert modulo(plugin, 'conversion_plan').fingerprint(sesion.document.doc) == antes
+
+
+def test_dos_posiciones_que_colisionan_rechazan_la_operacion_completa(plugin):
+    sesion, contexto, muro, puerta = escenario(plugin)
+    orden = modulo(plugin, 'architectural_v10').create_opening(muro, 4, .9, 0, 2.1, kind='door')
+    modulo(plugin, 'transactions').apply_architectural_change(contexto, orden)
+    tabla = filas(plugin, contexto, [puerta, orden.entity])
+    antes = modulo(plugin, 'conversion_plan').fingerprint(sesion.document.doc)
+    profundidad = sesion.history.depth
+    assert tabla['Posición en muro (m)'].apply(3) is False
+    assert modulo(plugin, 'conversion_plan').fingerprint(sesion.document.doc) == antes
+    assert sesion.history.depth == profundidad
+
+
+def test_geometria_multiple_es_lectura_y_los_datos_comunes_siguen_editables(plugin):
+    sesion, contexto, muro, _ = escenario(plugin)
+    orden = modulo(plugin, 'architectural_v10').create_wall((6, 0), (6, 5), .2, 3)
+    modulo(plugin, 'transactions').apply_architectural_change(contexto, orden)
+    tabla = filas(plugin, contexto, [muro, orden.entity])
+    for etiqueta in ('Longitud (m)', 'Centro X (m)', 'Centro Y (m)'):
+        assert tabla[etiqueta].kind == 'ro' and tabla[etiqueta].apply is None
+    assert tabla['Nombre'].apply('Selección revisada')
+    assert sesion.meta(muro)['name'] == sesion.meta(orden.entity)['name']
+
+
+def test_no_se_edita_un_mueble_bloqueado(plugin):
+    sesion, contexto, entidad = caso(plugin)
+    sesion.document.doc.layers.get(entidad.dxf.layer).lock()
+    antes = modulo(plugin, 'conversion_plan').fingerprint(sesion.document.doc)
+    tabla = filas(plugin, contexto, [entidad])
+    assert tabla['Ancho (m)'].apply(1.3) is False
+    assert modulo(plugin, 'conversion_plan').fingerprint(sesion.document.doc) == antes

@@ -97,7 +97,7 @@ def test_un_elemento_invalido_impide_cambiar_toda_la_seleccion(plugin):
     module(sesion, 'transactions').apply_architectural_change(contexto, segundo)
     antes = copy.deepcopy(sesion.meta(segundo.entity)), copy.deepcopy(sesion.meta(muro))
     tabla = filas(plugin, contexto, [segundo.entity, muro])
-    assert tabla['Longitud (m)'].apply(1.5) is False
+    assert tabla['Altura (m)'].apply(1.5) is False
     assert (sesion.meta(segundo.entity), sesion.meta(muro)) == antes
 
 
