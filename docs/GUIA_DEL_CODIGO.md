@@ -2118,3 +2118,10 @@ a la tangente y conserva las secciones de cada cuerpo. El campo interno `role`
 `handle` se mantiene para los dos herrajes, con nombre Tirador y hardware_kind
 cuando corresponde. Los perfiles no alteran estas geometrías. Memoria v6 y su
 igualdad de tipos recogen el estado de la manilla de ventana.
+
+La unión de cajas de herrajes se calcula en coordenadas propias con
+`manillas.solido` y se transforma después al muro. Así no se comparan planos
+casi coplanares ya rotados en coordenadas UTM. La sección de un herraje
+horizontal procede de su frontera unida, sin esquinas internas de cajas.
+La altura de accionamiento en memoria se lee del pivote `axis3`, tras validar
+la caja, en lugar de tomar el centro de la envolvente de la L vertical.

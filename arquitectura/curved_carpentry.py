@@ -84,9 +84,18 @@ def pieces(spec,rec,base):
             poligono = P.ccw([punto(a, p), punto(b, p), punto(b, q), punto(a, q)])
             celdas.append((poligono, (z0, z1)))
             volumen += (b - a) * (q - p) * (z1 - z0)
-        caras = S.boundary(celdas)
+        from .manillas import solido
+        caras = solido(fuente['boxes'], punto)
         secciones = [{'polygon': poligono, 'base': cotas[0], 'height': cotas[1] - cotas[0]}
                      for poligono, cotas in celdas]
+        if len({cotas for _poligono, cotas in celdas}) == 1:
+            # Un eje horizontal tiene una sola sección en L, sin las esquinas
+            # internas de las cajas que la unión ha eliminado del sólido.
+            z0, z1 = celdas[0][1]
+            secciones = [{'polygon': [(p[0], p[1]) for p in exterior],
+                          'base': z0, 'height': z1 - z0}
+                         for exterior, _patios in caras
+                         if all(abs(p[2] - z0) < 1e-9 for p in exterior)]
         return {'name': fuente['name'], 'role': fuente['role'], 'material': fuente['material'],
                 'faces': caras, 'volume': volumen, 'sections': secciones,
                 'axis': tuple(punto(*p) for p in fuente['axis']),

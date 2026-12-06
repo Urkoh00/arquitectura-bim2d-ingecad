@@ -686,14 +686,10 @@ def _filling(o, spec, wall_meta, level, void_guid, wall_id):
         if 'faces' in piece:
             box,vol=piece['faces'],piece['volume']
         elif 'boxes' in piece:
-            celdas = []
-            vol = 0.0
-            for a, b, p, q, lo, hi in piece['boxes']:
-                poligono = P.ccw([spec.point(a, p), spec.point(b, p),
-                                  spec.point(b, q), spec.point(a, q)])
-                celdas.append((poligono, (lo, hi)))
-                vol += (b - a) * (q - p) * (hi - lo)
-            box = S.boundary(celdas)
+            from .manillas import solido
+            vol = math.fsum((b - a) * (q - p) * (hi - lo)
+                            for a, b, p, q, lo, hi in piece['boxes'])
+            box = solido(piece['boxes'], spec.point)
         elif "prism" in piece:
             outline, holes, p, q = piece["prism"]
             box = _wall_prism(spec, outline, holes, p, q)

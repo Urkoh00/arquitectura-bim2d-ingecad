@@ -112,3 +112,21 @@ def tiradores(hoja, bisagra, altura, *, nombre, material, ambas, lado, separacio
              'axis': tuple((s, fondo) for s, fondo, _z in eje3), 'boxes': cajas,
              'box': (s0 - radio, s1 + radio, min(cercana, fondo0), max(cercana, fondo1),
                      z0 - radio, z1 + radio)}]
+
+
+def solido(cajas, punto):
+    """Une en coordenadas del herraje y solo después lo coloca en el edificio.
+
+    Transformar primero cada caja deja caras casi coplanares distintas en UTM.
+    La unión local conserva las incidencias, incluso en la palanca vertical.
+    """
+    from .geom import solids as S
+    celdas = [([(a, p), (b, p), (b, q), (a, q)], (z0, z1))
+              for a, b, p, q, z0, z1 in cajas]
+    locales = S.boundary(celdas)
+
+    def transformar(lazo):
+        return [(*punto(s, fondo), z) for s, fondo, z in lazo]
+
+    return [(transformar(exterior), [transformar(patio) for patio in patios])
+            for exterior, patios in locales]

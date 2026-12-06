@@ -92,18 +92,28 @@ def medir(muro, registro):
 def _altura_manillas(medidas):
     registro = medidas["registro"]
     try:
-        cajas = [pieza["box"] for pieza in medidas["plantillas"] if pieza["role"] == "handle"]
+        piezas = [pieza for pieza in medidas["plantillas"] if pieza["role"] == "handle"]
+        cajas = [pieza["box"] for pieza in piezas]
         if not cajas:
             raise ValueError("Faltan las piezas de manilla de una carpintería móvil")
         alturas = []
-        for caja in cajas:
+        for pieza, caja in zip(piezas, cajas):
             if not isinstance(caja, (list, tuple)) or len(caja) != 6:
                 raise ValueError("La caja de una manilla debe tener seis coordenadas")
             caja = tuple(float(valor) for valor in caja)
             if (not all(math.isfinite(valor) for valor in caja)
                     or any(caja[fin] <= caja[inicio] for inicio, fin in ((0, 1), (2, 3), (4, 5)))):
                 raise ValueError("La geometría de una manilla no es finita o tiene tamaño nulo")
-            alturas.append((caja[4] + caja[5]) / 2)
+            eje = pieza.get('axis3')
+            if eje and pieza.get('hardware_kind') != 'tirador':
+                # Altura de accionamiento: el pivote, no el centro de la caja
+                # de una palanca vertical que se prolonga 12 cm hacia abajo.
+                altura_eje = float(eje[-1][2])
+                if not math.isfinite(altura_eje) or not caja[4] <= altura_eje <= caja[5]:
+                    raise ValueError('El eje de la manilla queda fuera de su geometría')
+                alturas.append(altura_eje)
+            else:
+                alturas.append((caja[4] + caja[5]) / 2)
         altura = (min(alturas) + max(alturas)) / 2
         if not math.isfinite(altura):
             raise ValueError("La altura de las manillas no es finita")
