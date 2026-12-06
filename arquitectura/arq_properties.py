@@ -166,10 +166,16 @@ def editar_propiedades(contexto, entidad):
     if not bim_dialogs.available(contexto):
         contexto.echo('Ficha BIM no disponible en este entorno; entidad ' + str(registro.get('id')))
         return False
-    if registro['kind'] == 'arq_view':
+    if registro['kind'] == 'furniture':
+        from .muebles_edicion import datos_actuales
+        from .muebles_ficha import formulario
+        registro = datos_actuales(entidad)
+        ficha, leer = formulario(contexto, registro, editar=True)
+        valores = leer() if ficha.exec() == 1 else None
+    elif registro['kind'] == 'arq_view':
         from .vistas_ficha import mostrar
         return mostrar(contexto, entidad)
-    if registro['kind'] == 'roof':
+    elif registro['kind'] == 'roof':
         from .cubiertas_cad import leer as leer_cubierta
         from .cubiertas_ficha import formulario
         registro = leer_cubierta(entidad)

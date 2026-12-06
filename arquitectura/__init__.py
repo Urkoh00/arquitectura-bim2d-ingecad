@@ -94,6 +94,9 @@ from .opening_tools import (CarpinteriaTool as CarpinteriaArqTool, PuertaTool as
                             VentanaTool as VentanaArqTool2, HuecoTool as HuecoArqTool, MoverCarpinteriaTool)
 TOOL_CLASSES = tuple(MuroCarasTool if t.name == "MURO" else PilarPerfilesTool if t.name == "PILAR" else t for t in TOOL_CLASSES) + (SuperficiesTool, CotaMurosTool, LineasAMuroTool, MuroCurvoTool, CurvaMuroTool, CarpinteriaArqTool, PuertaArqTool, VentanaArqTool2, HuecoArqTool, EditarArqTool, ArqPropiedadesTool, MuroParaleloTool, EstiraMuroTool, PivotaMuroTool, RecintoTool, DivideMuroTool, BorraTramoTool, ParteMuroTool, UnirMuroTool, MoverCarpinteriaTool, DefensaTool, ParticionVirtualTool, LeyendaTool)
 
+from .crear_similar import CrearSimilarTool
+TOOL_CLASSES += (CrearSimilarTool,)
+
 from .roundtrip import sincronizar_arq
 from .biblioteca_termica import biblioteca_he
 from .catalogo_constructivo import catalogo_ec
@@ -271,6 +274,8 @@ def _spec_kwargs() -> dict:
                 MenuItem("Recinto (espacio BIM) por clic", "RECINTO", icon=glyph / "recinto.svg"),
                 MenuItem("Editar entidad arquitectónica", "EDITARARQ", icon=glyph / "editar.svg"),
                 MenuItem("Propiedades BIM del elemento", "PROPIEDADESARQ", icon=glyph / "propiedades.svg"),
+                MenuItem("Crear similar al elemento", "CREARSIMILARARQ",
+                         icon=glyph / "propiedades.svg"),
                 MenuItem("Regenerar uniones de muros y pilares", "UNIONESARQ", icon=glyph / "uniones.svg"),
                 MenuItem("Diagnosticar encuentros", "DIAGNOSTICOARQ", icon=glyph / "diagnostico.svg"),
                 MenuItem("Validar integridad CAD y BIM", "ARQVALIDAR", icon=glyph / "validar.svg"),
@@ -329,6 +334,7 @@ def _spec_kwargs() -> dict:
             ToolbarItem("Cuadro de superficies", "SUPERFICIES", icon=glyph / "superficies.svg"),
             ToolbarItem("Leyenda", "LEYENDAARQ", icon=glyph / "leyenda.svg"),
             ToolbarItem("Propiedades BIM", "PROPIEDADESARQ", icon=glyph / "propiedades.svg"),
+            ToolbarItem("Crear similar", "CREARSIMILARARQ", icon=glyph / "propiedades.svg"),
             ToolbarItem("Regenerar uniones", "UNIONESARQ", icon=glyph / "uniones.svg"),
             ToolbarItem("Validar CAD y BIM", "ARQVALIDAR", icon=glyph / "validar.svg"),
             ToolbarItem("Exportar BIM", "EXPORTARBIM", icon=glyph / "exportarbim.svg"),

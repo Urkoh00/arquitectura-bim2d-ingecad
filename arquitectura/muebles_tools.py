@@ -70,6 +70,13 @@ class BloqueTool(Tool):
         self.elegido = False
         self.terminada = False
         self.pendiente = None
+        from .double_click import preset
+        tomado = preset('BLOQUE')
+        if tomado:
+            self.valores = muebles_catalogo.validar(tomado)
+            self.elegido = True
+            self._pregunta()
+            return
         if not self.solo_texto and available(self.ctx):
             self._ficha()
         else:

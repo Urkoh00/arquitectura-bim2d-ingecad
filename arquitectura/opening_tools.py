@@ -99,10 +99,8 @@ class CarpinteriaTool(Tool):
         from .double_click import preset
         taken = preset(self.name)
         if taken:
-            # a double-click on a carpentry: its model, no sheet (D opens it)
-            keys = ("type", "operation", "leaves", "leaf", "leaf2", "width", "height", "sill", "face",
-                    "curve_mode", "facet_sagitta", "width_reference", "frame_width", "frame_depth", "setback", "setback_from", "sill_kind", "name", "type_name", "material",
-                    "leaf_thickness", "frame_material", "leaf_material", "glass_material", "sill_material")
+            # Crear similar conserva el modelo completo, incluidas manillas y tapajuntas.
+            keys = ('type', 'width', 'height', 'sill', 'name', 'type_name', 'material', *OP.V3_KEYS)
             self.apply_sheet({k: taken[k] for k in keys if k in taken})
             self.ctx.echo(f"{self.name}: con el modelo de {taken.get('name') or 'la carpintería'}.")
         elif not self._sheet(first=True):

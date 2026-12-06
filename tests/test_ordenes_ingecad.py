@@ -215,9 +215,8 @@ def test_con_reactores_la_simetria_se_sincroniza_al_momento():
 from tests.test_ingecad_integration import plugin  # noqa: E402,F401  (fixture)
 
 
-def test_doble_clic_arranca_la_orden_con_sus_propiedades(plugin):
-    """IngeCAD 0.8 on_double_click: a wall's outline line -> MURO with its
-    thickness and type; a carpentry symbol -> CARPINTERIA with its model."""
+def test_crear_similar_arranca_la_orden_con_sus_propiedades(plugin):
+    """La acción explícita conserva el modelo y consume su definición al activarse."""
     from tests.test_recintos import _vivienda
     from tests.test_wall_tools import Session
     from importlib import import_module
@@ -227,23 +226,29 @@ def test_doble_clic_arranca_la_orden_con_sus_propiedades(plugin):
     p.on_point((2, 0.15))
     p.on_point((3, 0.15))
     dc = import_module(s.plugin.tools['PILAR'].__module__.rsplit('.', 1)[0] + '.double_click')
-    started = []
-    ctx = type('C', (), {'document': s.document, 'start_tool': lambda self, n: started.append(n)})()
-    edge = next(e for e in s.document.doc.modelspace() if (s.meta(e) or {}).get('kind') == 'junction_edge'
+    iniciadas, herramientas = [], []
+
+    def activar(nombre):
+        iniciadas.append(nombre)
+        herramientas.append(s.tool(nombre))
+
+    ctx = type('C', (), {'document': s.document,
+                        'start_tool': lambda self, n: activar(n)})()
+    edge = next(e for e in s.document.doc.modelspace()
+                if (s.meta(e) or {}).get('kind') == 'junction_edge'
                 and len((s.meta(e) or {}).get('wall_ids') or []) == 1)
-    assert dc.on_double_click(ctx, edge) and started == ['MURO']
-    wall_meta = dc.preset('MURO')
-    assert wall_meta['kind'] == 'wall'
-    symbol = next(e for e in s.document.doc.modelspace() if (s.meta(e) or {}).get('kind') == 'opening_symbol')
-    assert dc.on_double_click(ctx, symbol) and started[-1] == 'CARPINTERIA'
-    dc._PRESETS['MURO'] = wall_meta                       # the tool reads it at start
-    t = s.tool('MURO')
-    assert t.thickness == pytest.approx(wall_meta['thickness'])
-    assert dc.preset('MURO') is None                      # taken once
-    t2 = s.tool('CARPINTERIA')                            # with the door's model
-    assert t2.v['type'] == 'door'
-    other = s.document.doc.modelspace().add_line((50, 50), (51, 50))
-    assert not dc.on_double_click(ctx, other)             # IngeCAD's own double-click
+    propietario = next(e for e in s.document.doc.modelspace()
+                      if (s.meta(e) or {}).get('id') == s.meta(edge)['wall_ids'][0])
+    assert dc.crear_similar(ctx, edge) and iniciadas == ['MURO']
+    assert herramientas[0].thickness == pytest.approx(s.meta(propietario)['thickness'])
+    assert dc.preset('MURO') is None
+    simbolo = next(e for e in s.document.doc.modelspace()
+                   if (s.meta(e) or {}).get('kind') == 'opening_symbol')
+    assert dc.crear_similar(ctx, simbolo) and iniciadas[-1] == 'CARPINTERIA'
+    assert herramientas[-1].v['type'] == 'door'
+    assert dc.preset('CARPINTERIA') is None
+    ajena = s.document.doc.modelspace().add_line((50, 50), (51, 50))
+    assert not dc.on_double_click(ctx, ajena)
 
 
 def test_simetria_perpendicular_al_muro_lleva_la_puerta_a_su_imagen():

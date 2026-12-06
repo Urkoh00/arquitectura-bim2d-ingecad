@@ -52,12 +52,23 @@ class MuroCurvoTool(Tool):
     name = "MUROCURVO"
 
     def start(self):
+        self.name = type(self).name
         from .compat import require_document
         from .parameters_arq import load_defaults
         d = load_defaults(require_document(self.ctx))["wall"]
         self.thickness, self.height = float(d["thickness"]), float(d["height"])
         self.base, self.reference = float(d["base"]), d["reference"]
         self.bim = {k: d[k] for k in ("name", "type_name", "material", "level")}
+        from .double_click import preset
+        tomado = preset('MUROCURVO')
+        if tomado:
+            self.thickness, self.height = float(tomado['thickness']), float(tomado['height'])
+            self.base = float(tomado.get('base', 0))
+            self.reference = tomado.get('reference', 'eje')
+            from .wall_constraints import KEYS
+            claves = ('name', 'type_name', 'material', 'level', 'layers', 'wall_category',
+                      'cara_exterior', 'orden_capas', *KEYS)
+            self.bim = {k: tomado[k] for k in claves if k in tomado}
         self.a = self.b = None
         self.circle = None              # None | "centre" | "radius"
         self.centre = None

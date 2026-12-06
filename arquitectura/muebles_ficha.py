@@ -3,7 +3,7 @@
 from . import muebles_catalogo
 
 
-def formulario(ctx, valores):
+def formulario(ctx, valores, *, editar=False):
     """Solo devuelve datos: elegir o cancelar nunca inserta bloques ni cambia el documento."""
     from PySide6.QtCore import Qt, QSize, QRectF
     from PySide6.QtGui import QPainterPath, QPen, QBrush, QColor
@@ -215,6 +215,8 @@ def formulario(ctx, valores):
                     if clave == "lado"
                     else control.value() / factor_parametro(clave)
                 )
+        if editar:
+            datos['mirrored'] = valores.get('mirrored', False)
         datos["auto_recinto"] = auto_recinto.isChecked()
         return muebles_catalogo.validar(datos)
 
@@ -401,4 +403,14 @@ def formulario(ctx, valores):
     actualizando = False
     filtrar()
     dibujar()
+    if editar:
+        dialogo.setWindowTitle('Arquitectura — Editar mobiliario')
+        auto_recinto.setChecked(False)
+        auto_recinto.hide()
+        tipo.setEnabled(False)
+        for control in (familia, buscar, galeria, cuenta):
+            control.hide()
+        cuerpo.setStretch(0, 0)
+        cuerpo.setStretch(1, 1)
+        dialogo.resize(720, 780)
     return dialogo, leer

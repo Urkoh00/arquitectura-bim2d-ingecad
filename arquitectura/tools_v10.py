@@ -28,7 +28,7 @@ class MuroTool(Tool):
         from .double_click import preset
         taken=preset('MURO')
         if taken:
-            # a double-click on a wall: its properties, no sheet
+            # Crear similar sobre un muro: its properties, no sheet
             self.thickness=float(taken['thickness']);self.height=float(taken['height'])
             self.base=float(taken.get('base',0.0));self.reference=taken.get('reference',self.reference)
             self.bim={k:taken.get(k,self.bim.get(k,'')) for k in ('name','type_name','material','level','wall_category')}

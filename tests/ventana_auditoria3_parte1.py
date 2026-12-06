@@ -155,7 +155,7 @@ pilar = ejecutar(
 )
 from types import SimpleNamespace
 
-assert mod("double_click").on_double_click(
+assert mod("double_click").crear_similar(
     SimpleNamespace(document=ventana.document, start_tool=ventana.tools.start_tool),
     pilar,
 )

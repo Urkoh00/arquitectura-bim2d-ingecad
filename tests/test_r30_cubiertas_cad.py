@@ -258,7 +258,7 @@ def test_tomar_propiedades_de_un_muro_conserva_su_restriccion_superior(plugin):
     contexto = SimpleNamespace(
         document=sesion.document, start_tool=lambda nombre: herramientas.append(sesion.tool(nombre))
     )
-    assert modulo(plugin, "double_click").on_double_click(contexto, muro)
+    assert modulo(plugin, "double_click").crear_similar(contexto, muro)
     assert herramientas[0].bim["height_constraint"] == "roof"
     assert herramientas[0].bim["roof_id"] == sesion.meta(cubierta)["id"]
 

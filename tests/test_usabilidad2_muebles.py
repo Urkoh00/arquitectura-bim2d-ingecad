@@ -117,3 +117,18 @@ def test_fallo_al_dibujar_recupera_entidad_recursos_y_datos(plugin, monkeypatch)
         cambiar(plugin, contexto, entidad, {'width': 1.3})
     assert modulo(plugin, 'conversion_plan').fingerprint(sesion.document.doc) == antes
     assert sesion.history.depth == profundidad
+
+
+def test_edicion_reflejada_coincide_con_el_bloque_nativo(plugin):
+    from core.actions import mirror_entities
+
+    sesion, contexto, entidad = caso(plugin, 'encimera_l')
+    modulo(plugin, 'transactions').apply_architectural_change(
+        contexto, mirror_entities([entidad], (0, 0), (1, 0), False))
+    antes = estado(plugin, sesion.document)
+    cambiar(plugin, contexto, entidad, {'width': 2.8})
+    assert sesion.meta(entidad)['mirrored'] and entidad.dxf.yscale == -1
+    actuales = modulo(plugin, 'muebles_edicion').datos_actuales(entidad)
+    assert actuales['width'] == 2.8 and actuales['mirrored']
+    sesion.history.undo()
+    assert estado(plugin, sesion.document) == antes

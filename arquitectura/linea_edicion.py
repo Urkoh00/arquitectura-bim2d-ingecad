@@ -35,7 +35,7 @@ class PropiedadesTexto(PreguntasTexto, Tool):
         self.entity = entidad
         datos = deepcopy(metadata(entidad))
         self._kind = datos["kind"]
-        if self._kind not in TIPOS_EDITABLES:
+        if self._kind not in (*TIPOS_EDITABLES, 'furniture'):
             self.ctx.echo('La entidad no dispone de esta ficha de edición.')
             return
         if self.orden_original == "EDITARARQ" and self._kind not in ("wall", "opening", "space"):
@@ -64,6 +64,19 @@ class PropiedadesTexto(PreguntasTexto, Tool):
                 self.ctx.finish()
 
             self.preguntar(lista, valores, aceptar_vista)
+            return
+        if self._kind == 'furniture':
+            from .levels import load
+            from .muebles_edicion import datos_actuales
+            datos = datos_actuales(entidad)
+            opciones = [(n['name'], n['id']) for n in load(entidad.doc)['levels']]
+            campos = [Campo(clave, etiqueta, 'numero', decimales=None,
+                            cuando=lambda v, k=clave: k != 'height' or not v.get('solo_2d'))
+                      for clave, etiqueta in (('width', 'Ancho (m)'), ('depth', 'Fondo (m)'),
+                                              ('height', 'Alto (m)'), ('rotation', 'Giro (°)'),
+                                              ('level_offset', 'Altura sobre suelo (m)'))]
+            campos.append(Campo('level_id', 'Planta', 'opcion', opciones))
+            self.preguntar(campos, datos, self._guardar)
             return
         cambiar = None
         if self._kind == "wall":

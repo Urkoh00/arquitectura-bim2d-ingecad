@@ -109,7 +109,7 @@ class CrearMueble(AddEntityCommand):
             schema=1,
             id=uuid.uuid4().hex,
             position=posicion(punto),
-            mirrored=False,
+            mirrored=bool(self.datos.get("mirrored", False)),
         )
         # ESCALA cambia el tamaño de lo dibujado, no añade componentes. Guardar
         # esta decisión permite reconstruir exactamente la misma pieza después.
@@ -163,10 +163,13 @@ class CrearMueble(AddEntityCommand):
             level_offset=self.datos["base"] - nivel["elevation"],
         )
         self.datos["space_id"] = recinto_anfitrion(espacio.doc, self.datos)
+        atributos = {'rotation': self.datos['rotation']}
+        if self.datos.get('mirrored'):
+            atributos['yscale'] = -1
         entidad = espacio.add_blockref(
             self.nombre_bloque,
             (*self.datos["position"], nivel["elevation"]),
-            dxfattribs={"rotation": self.datos["rotation"]},
+            dxfattribs=atributos,
         )
         return _xdata(espacio, entidad, self.datos)
 

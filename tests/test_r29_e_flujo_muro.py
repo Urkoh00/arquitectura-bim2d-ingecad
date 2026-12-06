@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Resumen: MURO lleva al tramo creado el orden y la cara elegidos en ficha o por doble clic.
+# Resumen: MURO lleva al tramo creado el orden y la cara elegidos en ficha o por Crear similar.
 from copy import deepcopy
 from types import SimpleNamespace
 
@@ -11,12 +11,13 @@ from tests.test_wall_tools import Session
 from tests.escenarios_r27 import modulo
 
 
-@pytest.mark.parametrize("flujo", ["ficha", "doble_clic"])
+@pytest.mark.parametrize("flujo", ["ficha", "crear_similar"])
 def test_crear_muro_conserva_la_envolvente_del_modelo_o_de_su_ficha(plugin, qapp, monkeypatch, flujo):
     sesion = Session(plugin)
     datos = {**modulo(plugin, "parameters_arq").load_defaults(sesion.document)["wall"],
              "layers": [[0.05, "Acabado"], [0.25, "Hoja"]], "type_name": "Ensayo",
              "cara_exterior": "izquierda", "orden_capas": "exterior-interior"}
+    tomadas = []
     if flujo == "ficha":
         fichas = modulo(plugin, "bim_dialogs")
         monkeypatch.setattr(fichas, "available", lambda contexto: True)
@@ -25,9 +26,10 @@ def test_crear_muro_conserva_la_envolvente_del_modelo_o_de_su_ficha(plugin, qapp
         arquitectura = modulo(plugin, "architectural_v10")
         origen = arquitectura.create_wall((0, 0), (5, 0), **datos)
         modulo(plugin, "transactions").apply_architectural_change(sesion.tool("MURO").ctx, origen)
-        contexto = SimpleNamespace(document=sesion.document, start_tool=lambda nombre: None)
-        assert modulo(plugin, "double_click").on_double_click(contexto, origen.entity)
-    herramienta = sesion.tool("MURO")
+        contexto = SimpleNamespace(document=sesion.document,
+                                  start_tool=lambda nombre: tomadas.append(sesion.tool(nombre)))
+        assert modulo(plugin, "double_click").crear_similar(contexto, origen.entity)
+    herramienta = tomadas[0] if tomadas else sesion.tool("MURO")
     herramienta.on_point((0, 2))
     herramienta.on_point((5, 2))
     herramienta.on_enter()

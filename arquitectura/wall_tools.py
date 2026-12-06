@@ -717,7 +717,7 @@ class DefensaTool(MuroCarasTool):
         kind = DF.defense_type(taken) if taken else DF.DEFAULT_TYPE
         self._set_defense(kind)
         if taken:
-            # doble clic sobre una defensa: sus medidas y propiedades
+            # Crear similar sobre una defensa: sus medidas y propiedades
             self.thickness, self.height = float(taken["thickness"]), float(taken["height"])
             self.base = float(taken.get("base", 0.0))
             self.bim["void_ratio"] = DF.void_ratio(taken)

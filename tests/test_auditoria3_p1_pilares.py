@@ -81,7 +81,7 @@ def test_editar_pilar_a_fijo_retira_todos_los_desfases_y_limites(plugin, tmp_pat
     assert sesion.meta(pilar) == despues
 
 
-def test_doble_clic_repite_recubrimiento_y_restriccion_sin_reutilizar_identidad(plugin):
+def test_crear_similar_repite_recubrimiento_y_restriccion_sin_reutilizar_identidad(plugin):
     sesion, pilar = pilar_de_prueba(plugin)
     antes = deepcopy(sesion.meta(pilar))
     herramientas = []
@@ -90,7 +90,7 @@ def test_doble_clic_repite_recubrimiento_y_restriccion_sin_reutilizar_identidad(
         start_tool=lambda nombre: herramientas.append(sesion.tool(nombre)),
     )
     doble = modulo(plugin, "double_click")
-    assert doble.on_double_click(contexto, pilar)
+    assert doble.crear_similar(contexto, pilar)
     herramienta = herramientas[0]
     claves = (
         *modulo(plugin, "wall_constraints").KEYS,
