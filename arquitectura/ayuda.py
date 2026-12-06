@@ -245,6 +245,8 @@ _SECCIONES_BASE = (
             "Las variantes con guion usan las mismas preguntas, sin ventanas")),
         (("ALZADOARQ", "-ALZADOARQ"), "Alzado desde el modelo BIM, sin cortar", (
             "Línea del alzado, lado hacia el que se mira e inserción; mismas opciones",
+            "Cara: designe una cara longitudinal recta; Alcance limita desde dónde se mira",
+            "El alzado por cara conserva muro y planta; Linea vuelve a los cuatro puntos",
             "Obsoletas: actualiza solo las vistas pendientes, en un Deshacer")),
     )),
     ("Configuración y ayuda", (
@@ -259,6 +261,8 @@ _SECCIONES_BASE = (
             f"{len(tipos_mobiliario())} piezas: vivienda, cocina, baño, lavandería, instalaciones, exterior y ayudas gráficas",
             f"Galería por familias, búsqueda y {len(ANCLAJES)} esquinas de inserción en el suelo; por defecto posterior izquierda",
             "Tipo / Ancho / Fondo / Alto / Giro / Cota / Punto / Sillas / Modulos / Recinto / Ficha",
+            "Favoritos y recientes filtran la galería; Repetir permite colocar varias piezas",
+            "Ultimo recupera el último tipo, sin copiar su planta o posición anterior",
             "La variante con guion usa el mismo catálogo y motor, sin abrir cuadros",
             "Mueva, gire, escale y copie con las órdenes nativas; una pieza = un bloque",
             "Mesa de comedor: ancho/fondo incluyen sillas; armario exento; empotrados con ARMARIOBIM",

@@ -2,6 +2,18 @@
 
 Fecha: 5-11-2026. Base: v1.5.1. Distribución de ensayo: no sustituye la versión de trabajo.
 
+## 1.48.86-dev — 2026-12-06
+
+**Usabilidad, mejora 4: qué aprovechar de bloques y vistas.**
+
+- Biblioteca: favoritos y doce tipos recientes, filtros sin regenerar miniaturas.
+- Colocación continua opcional y Ultimo, con la planta actual y UUID/Undo propios.
+- ALZADOARQ Cara: dirección desde cara real, alcance configurable y recorte por planta.
+- Previsualización sin entidades temporales; actualización vinculada al mismo muro
+  y planta, rechazos explícitos y conservación de anotaciones independientes.
+- Se mantienen los sólidos físicos compartidos, las vistas de catálogo y el aspa
+  roja de inserción. Perspectiva geométrica en entrega posterior; sin fotorrealismo.
+
 ## 1.48.85-dev — 2026-12-06
 
 **Usabilidad, mejora 3: datos incompletos y manual.**

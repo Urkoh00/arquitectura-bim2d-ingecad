@@ -72,3 +72,10 @@ una herramienta ofrecida. Las utilidades heredadas conservan sus limitaciones.
   presencia y formato. Los motores existentes validan medidas y geometría.
 - `manillas`, `openings`, `curved_carpentry` y `exchange` comparten ejes y cuerpos;
   las proyecciones no se utilizan para inventar cantidades.
+
+## Usabilidad, mejora 4 — v1.48.86-dev
+
+`Tool.preview_segments` y `Tool.overlay` son las vías públicas de previsualización.
+Las preferencias de catálogo usan QSettings en un espacio propio; las inserciones
+usan `muebles.insertar`, y los alzados `SafeArchitecturalCommand`/`VistaArq`.
+La guía no importa librerías ni código de OpenCalque y no modifica los anfitriones.

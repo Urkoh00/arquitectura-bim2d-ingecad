@@ -601,7 +601,7 @@ si se cambia de geometría; la validación y el facetado siguen en
 
 Esta guía es para quien vaya a **leer, estudiar o mantener** el código. No sustituye al manual de uso (`docs/MANUAL.md`). Explica cómo está organizado el plugin, qué recorrido hace un elemento desde el clic hasta el IFC y dónde buscar cada cosa.
 
-Versión de referencia: **1.48.85-dev**. El dosier `AUDITORIA_FUENTES` del paquete ofrece el inventario exacto de módulos del núcleo y de la extensión; el ZIP de fuentes conserva el árbol versionado completo.
+Versión de referencia: **1.48.86-dev**. El dosier `AUDITORIA_FUENTES` del paquete ofrece el inventario exacto de módulos del núcleo y de la extensión; el ZIP de fuentes conserva el árbol versionado completo.
 
 ---
 
@@ -1972,3 +1972,26 @@ editor. `_arq_virtuales` deriva mallas mediante `on_document_changed`, sin añad
 órdenes al historial nativo ni sustituir métodos internos. Los módulos nuevos
 son código del proyecto bajo GPL-3.0-or-later; no añaden bibliotecas externas.
 Detalle de invariantes y límites en `docs/AUDITORIA3_CIERRE.md`.
+
+### Usabilidad, mejora 4: biblioteca y alzado por cara
+
+`muebles_preferencias` guarda solo identificadores de tipos conocidos en un
+QSettings propio (`IngeCAD/Arquitectura`). La lectura normaliza preferencias
+locales mal formadas; nunca reescribe fuentes BIM. La galería filtra sus mismos
+items y miniaturas. La colocación continua es estado de herramienta; pasa de la
+ficha por una propiedad Qt, sin entrar en el contrato. Cada inserción usa
+`muebles.insertar`, conserva un UUID propio y registra su Undo independiente.
+
+`vistas_cara` valida una LINE `junction_edge` de un único muro y sus offsets
+reales. Guarda muro/cara lo-hi/planta/distancia; sigue la normal izquierda del
+eje dirigido. Resuelve altura con `wall_constraints`, recorta por las cotas
+reales de planta y rechaza propietario ausente, curva, testa o ambigüedad.
+`vistas_arq.calcular` sirve a previsualización y dibujo definitivo desde el
+mismo contrato y proyector. No hay contratos nuevos ni cálculos del modelo en
+cada movimiento de ratón. `geom.vistas.Camara` añade recortes opcionales cercano
+y verticales; sus valores por defecto conservan las vistas libres existentes.
+`vistas_estado` resuelve la guía actual para detectar obsolescencia y la huella
+incluye sus campos solo cuando existen. `vistas_huella` sigue siendo puro y no
+importa IngeCAD al viajar a IngeTrazo. Actualizar reutiliza la transacción y
+conserva notas independientes; no se sustituye `_factory` ni otra API interna.
+Véase [USABILIDAD_ETAPA4](USABILIDAD_ETAPA4.md).

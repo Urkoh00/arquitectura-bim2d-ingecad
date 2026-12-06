@@ -1,6 +1,6 @@
-# Manual de Arquitectura para IngeCAD — versión 1.48.85-dev
+# Manual de Arquitectura para IngeCAD — versión 1.48.86-dev
 
-Versión 1.48.85-dev · 06-12-2026
+Versión 1.48.86-dev · 06-12-2026
 
 > Copia del manual publicado como documento en claude.ai; se regenera con cada versión.
 
@@ -63,7 +63,7 @@ Los agarres y la paleta de la versión anterior se mantienen.
 
 ## Qué es
 
-Arquitectura es un plugin de IngeCAD para dibujar plantas en 2D en las que cada muro, pilar, puerta, ventana y recinto es desde el principio un objeto BIM, que se lleva a IngeTrazo y se exporta a IFC sin redibujar nada. Este manual corresponde a la versión **1.48.85-dev** y se actualiza con cada versión.
+Arquitectura es un plugin de IngeCAD para dibujar plantas en 2D en las que cada muro, pilar, puerta, ventana y recinto es desde el principio un objeto BIM, que se lleva a IngeTrazo y se exporta a IFC sin redibujar nada. Este manual corresponde a la versión **1.48.86-dev** y se actualiza con cada versión.
 
 ## Perfiles de trabajo
 
@@ -96,7 +96,7 @@ El plugin se instala copiando una carpeta en IngeCAD, y la extensión copiando t
 
 **En IngeCAD**
 
-1. Descomprima el ZIP de la versión, por ejemplo `Arquitectura_Ingecad_v1.48.85-dev.zip`.
+1. Descomprima el ZIP de la versión, por ejemplo `Arquitectura_Ingecad_v1.48.86-dev.zip`.
 2. Copie la carpeta `arquitectura` en la carpeta de plugins de IngeCAD.
 3. Reinicie IngeCAD. Aparece el menú *Arquitectura* y su barra de herramientas.
 4. Escriba `ARQDIAG` en la línea de órdenes para comprobar que la versión cargada es la que acaba de copiar.
@@ -566,7 +566,24 @@ En planta, el símbolo (hoja y giro, cerco, vidrio, alféizar) se dibuja en la c
 
 **Opciones.** `Nombre` cambia la letra o el número que se propone. `Profundidad` limita lo que se ve detrás de la línea, en metros (`Todo`, por defecto, lo ve todo).
 
-**Actualizar.** La vista no cambia sola al editar el edificio. La opción `Actualizar` de cualquiera de las dos órdenes regenera **todas** las secciones y alzados desde el modelo, en su sitio (también si los ha movido) y en un solo `Deshacer`. Lo que se dibuje a mano encima de una vista no se conserva al actualizar: dibújelo en otra capa.
+**Alzado por cara.** En `ALZADOARQ`, escriba `Cara`, designe una cara longitudinal
+recta del muro y coloque la vista después de ver su previsualización. El alcance
+inicial es 2 m: `Alcance` admite otra distancia positiva en metros. Se mira desde
+esa distancia hacia la cara, a lo largo de todo el muro y solo entre el suelo
+de la planta activa y la planta siguiente. Si no hay planta superior, el límite
+es la coronación real del muro. Los objetos que quedan delante de la posición
+del observador o detrás del espesor del muro no entran. El recorte es una
+franja de observación; no es una selección automática de recinto.
+
+La dirección se deduce de la cara elegida, con el espesor y la referencia
+reales. La vista conserva el identificador del muro y la planta elegida; cambiar
+la planta activa después no cambia su ámbito. `Actualizar` recalcula esa misma
+cara desde el modelo. Si desaparece su muro o su planta, se avisa y se rechaza
+la actualización sin reasignarlos. Para una cara curva, use el alzado por línea:
+no se calcula un desarrollo. `Linea` devuelve el flujo habitual de cuatro
+puntos. `-ALZADOARQ` ofrece las mismas opciones sin ventanas ni selectores.
+
+**Actualizar.** La vista no cambia sola al editar el edificio. La opción `Actualizar` de cualquiera de las dos órdenes regenera **todas** las secciones y alzados desde el modelo, en su sitio (también si los ha movido) y en un solo `Deshacer`. Solo se sustituyen los detalles generados que pertenecen a la vista. Las notas y líneas independientes añadidas por el usuario se conservan; conviene separarlas en su propia capa.
 
 **Aspecto.** En PARAMETROSARQ > General se elige cómo se rellena lo cortado: **color completo** en una gama de grises (muy claro, claro —por defecto—, medio, oscuro o casi negro) o **rayado** diagonal o cruzado, que se escala para quedar a 2 mm en el papel a la escala de documentación. También se eligen tres grosores: lo **cortado** (0,50 mm por defecto), la **línea de tierra** (0,70 mm), que es la cota ±0,00 y sobresale de la vista, y lo **visto** (0,18 mm). Las líneas de nivel van a 0,13 mm. Las opciones se aplican al generar o actualizar las vistas.
 
@@ -923,6 +940,21 @@ Solo Planos 2D está publicado; BIM y Térmico son perfiles de desarrollo.
 
 <!-- FIN_INVENTARIO_ORDENES -->
 
+**Favoritos, recientes y colocación continua.** La ficha de `BLOQUE` permite
+filtrar por Catálogo completo, Favoritos o Tipos recientes. Marque el botón
+«Favorita» junto al tipo; los recientes se ordenan por la última inserción
+correcta, con un máximo de doce. Son preferencias locales: guardan solo el
+tipo de catálogo y no transportan medidas, planta, posición ni identidades del
+dibujo. No añaden Deshacer al documento. Los filtros reutilizan las miniaturas.
+
+Active «Colocación continua» en la ficha, o escriba `Repetir` en `BLOQUE` o
+`-BLOQUE`, para colocar varias piezas hasta terminar con Intro/Esc. Cada
+inserción tiene identidad propia y su propio Deshacer. El modo inicial sigue
+siendo una pieza. `Ultimo` elige el último tipo insertado y sus medidas de
+partida; conserva la planta, el giro y la altura de montaje actuales. No copia
+la posición de una pieza anterior. La ficha de edición conserva sus controles
+breves y no abre la galería. Véase [alcance y límites](USABILIDAD_ETAPA4.md).
+
 **Biblioteca de amueblado — Planos 2D.** `BLOQUE` ofrece
 el catálogo genérico cuyo recuento vigente se genera en el inventario, con galería de miniaturas, búsqueda,
 medidas, alto, planta y cuatro esquinas de inserción en el suelo
@@ -959,7 +991,7 @@ de cubierta y es una orden distinta. Cambiar de perfil no altera ni borra la red
 
 ## Limitaciones conocidas
 
-Estas son las limitaciones conocidas de la versión 1.48.85-dev; cada versión actualiza esta lista.
+Estas son las limitaciones conocidas de la versión 1.48.86-dev; cada versión actualiza esta lista.
 
 - **Plataforma:** las pruebas automáticas se ejecutan en Linux con la última versión oficial de IngeCAD y de IngeTrazo, con pruebas sin ventana y recorridos en ventana nativa que se identifican en cada entrega. La cadena de esta versión usa IngeCAD 0.8.0 e IngeTrazo 0.6.4.2; no se ensayan versiones anteriores.
 - **Muros curvos:** cada muro llega como mucho a 350° (un muro redondo son dos o más). La elección automática de cara de MURO y ESTIRAMURO hasta una cara curva solo conocen muros rectos: con un muro curvo, elija la cara a mano. DIVIDEMURO divide el arco entre los dos puntos designados; para dividir un arco entero, designe sus dos extremos.
@@ -1142,6 +1174,7 @@ catálogo y las órdenes vigentes, consulte las tablas generadas de este manual.
 
 | Versión | Fecha | Novedades |
 | --- | --- | --- |
+| 1.48.86-dev | 06-12-2026 | **Usabilidad, mejora 4.** Biblioteca con favoritos, recientes y colocación continua; alzado por cara con alcance y planta, previsualización y Actualizar. |
 | 1.48.85-dev | 06-12-2026 | **Usabilidad, mejora 3.** Datos incompletos localizables antes de editar; manillas en L de 5 y 12 cm, rígidas en hojas curvas, volumen real y memoria 5. Manual revisado. |
 | 1.48.84-dev | 06-12-2026 | **Usabilidad, etapa 2.** Paleta de muros, puertas, ventanas y muebles; doble clic para editar y Crear similar independiente. Validación conjunta, identidad, Deshacer/Rehacer y reapertura DXF. |
 | 1.48.83-dev | 05-12-2026 | **Auditoría 78, fase 4.** Auxiliares del modelador reutilizados mediante la importación de Python; carga fallida recuperable, dos ventanas independientes y medición antes/después. |
