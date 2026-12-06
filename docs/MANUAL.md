@@ -1,8 +1,37 @@
-# Manual de Arquitectura para IngeCAD — versión 1.48.87-dev
+# Manual de Arquitectura para IngeCAD — versión 1.48.88-dev
 
-Versión 1.48.87-dev · 06-12-2026
+Versión 1.48.88-dev · 06-12-2026
 
 > Copia del manual publicado como documento en claude.ai; se regenera con cada versión.
+
+## Cotas editables al seleccionar (v1.48.88)
+
+Al seleccionar una puerta o ventana de un muro recto aparecen cotas temporales:
+**Libre inicio**, **Libre fin** y **Hueco**. Las distancias libres se miden sobre
+la cara de apertura del muro hasta la esquina o jamba vecina real. Inicio y fin
+siguen el eje dirigido del muro; no significan izquierda y derecha de pantalla.
+
+Pulse el número que quiera cambiar, escriba la medida y pulse **Enter**.
+Admite coma o punto decimal, metros y sufijo `cm` (por ejemplo, `88,5cm`).
+**Esc** o salir del campo cancela. El valor íntegro se conserva en el editor,
+aunque la etiqueta muestre los decimales configurados para el dibujo.
+
+En puertas, **Hueco** es informativo e incluye el cerco. **Hoja principal** es
+el ancho nominal de la hoja; al editarlo se recalcula el hueco con la regla de
+la ficha. En ventanas, se edita directamente **Hueco**. Los cambios de ancho
+conservan la **jamba inicial**; Libre inicio y Libre fin desplazan el hueco
+completo sin cambiar su ancho. Se rechazan solapes y encuentros invadidos en
+cualquiera de las dos caras. Cada cambio aceptado tiene un solo Deshacer y
+Rehacer. Seleccionar o cancelar no añade nada al historial ni al DXF.
+
+Las cotas se ocultan al deseleccionar, ejecutar otra orden, cambiar de dibujo o
+entrar en papel. No se ofrecen para armarios, muros curvos, selecciones mixtas
+o elementos no disponibles. Esos casos conservan la paleta y las fichas.
+Las superficies de recintos se siguen midiendo por las **caras interiores**.
+La apariencia toma como referencia las etiquetas de medida de IngeTrazo:
+línea fina, texto destacado con fondo claro y tono cálido al editar.
+
+Véase [alcance y pruebas](USABILIDAD_COTAS_SELECCION.md).
 
 ## Datos incompletos y manillas en v1.48.85
 
@@ -63,7 +92,7 @@ Los agarres y la paleta de la versión anterior se mantienen.
 
 ## Qué es
 
-Arquitectura es un plugin de IngeCAD para dibujar plantas en 2D en las que cada muro, pilar, puerta, ventana y recinto es desde el principio un objeto BIM, que se lleva a IngeTrazo y se exporta a IFC sin redibujar nada. Este manual corresponde a la versión **1.48.87-dev** y se actualiza con cada versión.
+Arquitectura es un plugin de IngeCAD para dibujar plantas en 2D en las que cada muro, pilar, puerta, ventana y recinto es desde el principio un objeto BIM, que se lleva a IngeTrazo y se exporta a IFC sin redibujar nada. Este manual corresponde a la versión **1.48.88-dev** y se actualiza con cada versión.
 
 ## Perfiles de trabajo
 
@@ -90,14 +119,14 @@ El plugin calcula una sola vez la huella final de cada elemento, con los encuent
 
 ## Instalación
 
-El plugin se instala copiando una carpeta en IngeCAD, y la extensión copiando todo el contenido de su carpeta en IngeTrazo. No hace falta instalar Python aparte.
+Cada programa recibe una sola carpeta del ZIP instalable: `arquitectura_ingecad` para IngeCAD y `arquitectura_ingetrazo` para IngeTrazo. No hace falta instalar Python aparte.
 
 **Requisitos.** La última versión publicada de IngeCAD y de IngeTrazo; hoy, IngeCAD 0.8.0 e IngeTrazo 0.6.4.2. Los dos programas publican versiones nuevas casi cada semana, con muchos cambios en cada una, así que el plugin solo se desarrolla y se prueba con la última de cada uno: no use versiones anteriores.
 
 **En IngeCAD**
 
-1. Descomprima el ZIP de la versión, por ejemplo `Arquitectura_Ingecad_v1.48.87-dev.zip`.
-2. Copie la carpeta `arquitectura` en la carpeta de plugins de IngeCAD.
+1. Descomprima el ZIP de la versión, por ejemplo `Arquitectura_Ingecad_v1.48.88-dev.zip`.
+2. Copie la carpeta `arquitectura_ingecad` en la carpeta de plugins de IngeCAD.
 3. Reinicie IngeCAD. Aparece el menú *Arquitectura* y su barra de herramientas.
 4. Escriba `ARQDIAG` en la línea de órdenes para comprobar que la versión cargada es la que acaba de copiar.
 
@@ -107,7 +136,7 @@ El plugin se instala copiando una carpeta en IngeCAD, y la extensión copiando t
 2. Copie en ella la carpeta **`arquitectura_ingetrazo`** del ZIP: **una sola carpeta**, con `arquitectura_bim.py`, los módulos `_arq_*` y la subcarpeta `arq_shared` dentro (desde la 1.48.53 la instalación es de una sola carpeta, como el plugin de IngeCAD). Si falta algo, la importación se detiene y avisa. No la descomprima dentro de otra subcarpeta: debe quedar `…/plugins/arquitectura_ingetrazo/__init__.py`.
 3. Reinicie IngeTrazo. Aparece la orden *Importar arquitectura IngeCAD (.arqbim)…*.
 
-**Para actualizar**, sustituya la carpeta `arquitectura` y el contenido de la extensión por los de la versión nueva. Mientras el plugin esté en desarrollo no se garantiza que los dibujos hechos con versiones anteriores del plugin se lean igual: guarde antes una copia y, si alguno se ve desactualizado, ejecute `UNIONESARQ`.
+**Para actualizar**, cierre los programas y sustituya sus carpetas instaladas. Retire las copias anteriores del mismo complemento (`arquitectura` o `ingetrazo_ext`, si las había instalado), para no cargarlo dos veces. Conserve los dibujos y las bibliotecas personales. El ZIP de fuentes conserva las rutas internas del repositorio para desarrollar; no se instala como complemento. Mientras el plugin esté en desarrollo no se garantiza que los dibujos hechos con versiones anteriores del plugin se lean igual: guarde antes una copia y, si alguno se ve desactualizado, ejecute `UNIONESARQ`.
 
 El plugin es experimental: no lo use todavía en proyectos reales sin guardar antes una copia.
 
@@ -1043,7 +1072,7 @@ de cubierta y es una orden distinta. Cambiar de perfil no altera ni borra la red
 
 ## Limitaciones conocidas
 
-Estas son las limitaciones conocidas de la versión 1.48.87-dev; cada versión actualiza esta lista.
+Estas son las limitaciones conocidas de la versión 1.48.88-dev; cada versión actualiza esta lista.
 
 - **Plataforma:** las pruebas automáticas se ejecutan en Linux con la última versión oficial de IngeCAD y de IngeTrazo, con pruebas sin ventana y recorridos en ventana nativa que se identifican en cada entrega. La cadena de esta versión usa IngeCAD 0.8.0 e IngeTrazo 0.6.4.2; no se ensayan versiones anteriores.
 - **Muros curvos:** cada muro llega como mucho a 350° (un muro redondo son dos o más). La elección automática de cara de MURO y ESTIRAMURO hasta una cara curva solo conocen muros rectos: con un muro curvo, elija la cara a mano. DIVIDEMURO divide el arco entre los dos puntos designados; para dividir un arco entero, designe sus dos extremos.
@@ -1226,7 +1255,7 @@ catálogo y las órdenes vigentes, consulte las tablas generadas de este manual.
 
 | Versión | Fecha | Novedades |
 | --- | --- | --- |
-| 1.48.87-dev | 06-12-2026 | **Usabilidad: perspectiva geométrica.** Cámara en planta con alturas, campo de visión y alcance; líneas ocultas, previsualización, variante textual y actualización transaccional. Imagen sin escala. |
+| 1.48.88-dev | 06-12-2026 | **Usabilidad: perspectiva geométrica.** Cámara en planta con alturas, campo de visión y alcance; líneas ocultas, previsualización, variante textual y actualización transaccional. Imagen sin escala. |
 | 1.48.86-dev | 06-12-2026 | **Usabilidad, mejora 4.** Biblioteca con favoritos, recientes y colocación continua; alzado por cara con alcance y planta, previsualización y Actualizar. |
 | 1.48.85-dev | 06-12-2026 | **Usabilidad, mejora 3.** Datos incompletos localizables antes de editar; manillas en L de 5 y 12 cm, rígidas en hojas curvas, volumen real y memoria 5. Manual revisado. |
 | 1.48.84-dev | 06-12-2026 | **Usabilidad, etapa 2.** Paleta de muros, puertas, ventanas y muebles; doble clic para editar y Crear similar independiente. Validación conjunta, identidad, Deshacer/Rehacer y reapertura DXF. |

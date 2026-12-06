@@ -40,7 +40,7 @@ contorno en planta, el sólido estanco y las cantidades. IngeTrazo no recalcula 
 ## Instalación en IngeCAD
 
 1. Descargue el ZIP de la última versión (o genérelo con `python scripts/empaquetar.py`).
-2. Copie la carpeta `arquitectura` en la carpeta de plugins de IngeCAD y reinicie.
+2. Copie solo `arquitectura_ingecad/` del ZIP instalable en la carpeta de plugins de IngeCAD y reinicie. Retire las copias antiguas del mismo complemento para evitar duplicados.
 3. Para IngeTrazo: copie la carpeta `arquitectura_ingetrazo/` (incluida en el ZIP) en la carpeta de plugins de
    IngeTrazo —una sola carpeta, con `arq_shared/` dentro—; aparecerá *Importar arquitectura IngeCAD (.arqbim)…*.
 

@@ -601,7 +601,7 @@ si se cambia de geometría; la validación y el facetado siguen en
 
 Esta guía es para quien vaya a **leer, estudiar o mantener** el código. No sustituye al manual de uso (`docs/MANUAL.md`). Explica cómo está organizado el plugin, qué recorrido hace un elemento desde el clic hasta el IFC y dónde buscar cada cosa.
 
-Versión de referencia: **1.48.87-dev**. El dosier `AUDITORIA_FUENTES` del paquete ofrece el inventario exacto de módulos del núcleo y de la extensión; el ZIP de fuentes conserva el árbol versionado completo.
+Versión de referencia: **1.48.88-dev**. El dosier `AUDITORIA_FUENTES` del paquete ofrece el inventario exacto de módulos del núcleo y de la extensión; el ZIP de fuentes conserva el árbol versionado completo.
 
 ---
 
@@ -2030,3 +2030,36 @@ La ficha muestra ajustes en lectura y reutiliza Actualizar. No duplica la
 validación del motor. El cambio de cámara se hace creando otra perspectiva;
 no se introduce edición asociativa de objetos desde sus líneas proyectadas.
 Véase [USABILIDAD_PERSPECTIVA](USABILIDAD_PERSPECTIVA.md).
+
+
+### Cotas de selección y carpetas instalables (v1.48.88)
+
+`cotas_seleccion_modelo` lee los paramentos actuales mediante `opening_tools.analyse`
+y `openings.free_span`, y las jambas mediante `temp_dims.references`. Dibuja la
+cara designada; limita la edición a la intersección útil de ambas caras. No crea
+otra geometría ni redondea para comparar. Reutiliza `paleta_arq.preparar_cambio`,
+`arq_properties` y las validaciones de creación/edición, con regeneración en una
+sola transacción. La firma de edición invalida referencias antiguas.
+
+`cotas_seleccion` integra controles Qt hijos del viewport público de IngeCAD
+0.8 y los hooks de selección, documento y regeneración de PluginSpec. No
+sustituye métodos ni lee atributos privados del anfitrión. La caché es local a
+la selección y se invalida con revisión, selección y capas; mover la vista solo
+reproyecta. Un temporizador propiedad de Qt también oculta los controles durante
+otras herramientas y al desactivar el plugin. Enter se consume en el editor,
+para que no repita la última orden del CAD. La vista es temporal, no persistente.
+
+La morfología se contrastó con `_draw_length_label` y `_draw_dimensions` de
+IngeTrazo 0.6.4.2 (commit `65e2ed8`): tipografía destacada, halo claro, líneas
+finas y resaltado cálido al escribir. Es una implementación propia de la
+presentación Qt; no modifica IngeTrazo ni sus cálculos.
+
+El instalable publica solo `arquitectura_ingecad/` y `arquitectura_ingetrazo/`.
+La fuente conserva `arquitectura/` e `ingetrazo_ext/`, una copia por programa.
+IngeCAD exige que `PluginSpec.id` coincida con la carpeta: el empaquetador genera
+una entrada de registro con id `arquitectura_ingecad` y guarda la entrada original
+literal en `_plugin.py`. El resto del código se copia sin transformar. El módulo
+`identidad_plugin` obtiene el nombre del paquete para su barra y controles.
+El verificador carga esas carpetas aisladas con ambos anfitriones; el manifiesto
+comprueba por SHA-256 las 58 copias compartidas. Las pruebas se ejecutan desde
+el ZIP de fuentes, no desde el instalable.

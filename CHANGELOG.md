@@ -1,5 +1,16 @@
 # Arquitectura para IngeCAD v1.6.0-dev — motor de nodos y huella única 2D/3D (EXPERIMENTAL)
 
+
+## 1.48.88-dev — 06-12-2026
+
+- Cotas temporales editables para puertas y ventanas seleccionadas en muro recto;
+  hoja y hueco diferenciados, distancias a paramentos/jambas reales, coma y cm.
+- Validación compartida con la paleta, jamba inicial fija al variar ancho,
+  un Deshacer/Rehacer y cancelación sin cambios; zoom no vuelve a analizar el modelo.
+- Presentación ligera inspirada en las medidas de IngeTrazo, con resaltado al editar.
+- Instalable con solo `arquitectura_ingecad` y `arquitectura_ingetrazo`, sin
+  duplicar la extensión; instrucciones de sustitución y carga aislada verificable.
+
 Fecha: 5-11-2026. Base: v1.5.1. Distribución de ensayo: no sustituye la versión de trabajo.
 
 ## 1.48.87-dev — 2026-12-06
