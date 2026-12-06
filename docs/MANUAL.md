@@ -1,8 +1,48 @@
-# Manual de Arquitectura para IngeCAD — versión 1.48.89-dev
+# Manual de Arquitectura para IngeCAD — versión 1.48.90-dev
 
-Versión 1.48.89-dev · 06-12-2026
+Versión 1.48.90-dev · 06-12-2026
 
 > Copia del manual publicado como documento en claude.ai; se regenera con cada versión.
+
+## Muebles ajustados a paredes y herrajes (v1.48.90)
+
+En **BLOQUE**, elija la pieza en la biblioteca y seleccione **Ajustar trasera a una
+cara de pared**. Acepte la ficha, señale una cara longitudinal visible y después
+el punto de colocación. La trasera se apoya en esa cara, no en el eje del muro;
+el frontal queda hacia el espacio designado. Puede indicar una separación en
+metros, por ejemplo 0,02 m para un rodapié. El aspa roja sigue señalando la esquina
+de inserción elegida en el suelo local del objeto.
+
+En **-BLOQUE**, el mismo recorrido se hace con `Cara`, el clic en la cara y el
+punto. `Separacion 2cm` establece el margen. `Libre` recupera el giro manual;
+`Cara` permite elegir otra pared. `Repetir` mantiene la ayuda entre inserciones:
+cada pieza tiene identidad propia y su propio Deshacer. Se conservan la planta
+y la altura de montaje. La ayuda no crea una unión permanente con el muro.
+
+La previsualización desaparece si la pieza no cabe en el tramo libre entre un
+hueco y un encuentro o si invade otra pared o pilar a su altura; al confirmar se
+explica el motivo y no se cambia el dibujo. No se recorta ni desplaza la pieza.
+El ajuste admite caras rectas de propietario único; en paredes curvas, testas,
+ejes y encuentros compartidos use colocación libre. Una capa de referencia
+bloqueada se puede consultar, mientras la capa de destino debe ser editable.
+Si cambia el dibujo, vuelva a designar la cara. La comprobación de otras paredes
+es conservadora: no aprovecha sus vanos como espacio para meter un mueble.
+No se certifican distancias de uso ni accesibilidad.
+
+Las **manillas** mantienen su L de **5 cm y 12 cm**. Las de puerta apuntan hacia
+el interior de la hoja, perpendiculares a su canto libre; las dos caras son
+simétricas. Las ventanas nuevas se representan **cerradas (0°)**. La palanca queda
+vertical en 3D y alzado; en planta se ve su proyección, sin dibujar un brazo de
+12 cm que no existe en ese plano. Al abrir la ventana, la palanca queda como la
+de puerta y su símbolo gira con la hoja. El ángulo se edita en ficha y variante
+textual. El sólido de referencia de la carpintería conserva la hoja cerrada para
+medirla; el ángulo indica su apertura en planta y la posición del herraje.
+
+Los armarios y sus maleteros llevan **tiradores de barra con dos apoyos**, no
+manillas: verticales en el frente inferior y horizontales en el maletero. Planta,
+alzado, sección y contrato salen de esas piezas. MEMORIACARP pasa a representación
+**v6**; ARQVALIDAR avisa si una memoria previa necesita Actualizar. Una ventana
+abierta y una cerrada se distinguen en la igualdad de tipos por su herraje.
 
 ## Cotas editables de muros (v1.48.89)
 
@@ -122,7 +162,7 @@ Los agarres y la paleta de la versión anterior se mantienen.
 
 ## Qué es
 
-Arquitectura es un plugin de IngeCAD para dibujar plantas en 2D en las que cada muro, pilar, puerta, ventana y recinto es desde el principio un objeto BIM, que se lleva a IngeTrazo y se exporta a IFC sin redibujar nada. Este manual corresponde a la versión **1.48.89-dev** y se actualiza con cada versión.
+Arquitectura es un plugin de IngeCAD para dibujar plantas en 2D en las que cada muro, pilar, puerta, ventana y recinto es desde el principio un objeto BIM, que se lleva a IngeTrazo y se exporta a IFC sin redibujar nada. Este manual corresponde a la versión **1.48.90-dev** y se actualiza con cada versión.
 
 ## Perfiles de trabajo
 
@@ -155,7 +195,7 @@ Cada programa recibe una sola carpeta del ZIP instalable: `arquitectura_ingecad`
 
 **En IngeCAD**
 
-1. Descomprima el ZIP de la versión, por ejemplo `Arquitectura_Ingecad_v1.48.89-dev.zip`.
+1. Descomprima el ZIP de la versión, por ejemplo `Arquitectura_Ingecad_v1.48.90-dev.zip`.
 2. Copie la carpeta `arquitectura_ingecad` en la carpeta de plugins de IngeCAD.
 3. Reinicie IngeCAD y active *Arquitectura* en el gestor de complementos. Active también su barra si desea mostrarla. El identificador de instalación es `arquitectura_ingecad`.
 4. Escriba `ARQDIAG` en la línea de órdenes para comprobar que la versión cargada es la que acaba de copiar.
@@ -1102,7 +1142,7 @@ de cubierta y es una orden distinta. Cambiar de perfil no altera ni borra la red
 
 ## Limitaciones conocidas
 
-Estas son las limitaciones conocidas de la versión 1.48.89-dev; cada versión actualiza esta lista.
+Estas son las limitaciones conocidas de la versión 1.48.90-dev; cada versión actualiza esta lista.
 
 - **Plataforma:** las pruebas automáticas se ejecutan en Linux con la última versión oficial de IngeCAD y de IngeTrazo, con pruebas sin ventana y recorridos en ventana nativa que se identifican en cada entrega. La cadena de esta versión usa IngeCAD 0.8.0 e IngeTrazo 0.6.4.2; no se ensayan versiones anteriores.
 - **Muros curvos:** cada muro llega como mucho a 350° (un muro redondo son dos o más). La elección automática de cara de MURO y ESTIRAMURO hasta una cara curva solo conocen muros rectos: con un muro curvo, elija la cara a mano. DIVIDEMURO divide el arco entre los dos puntos designados; para dividir un arco entero, designe sus dos extremos.
@@ -1285,7 +1325,7 @@ catálogo y las órdenes vigentes, consulte las tablas generadas de este manual.
 
 | Versión | Fecha | Novedades |
 | --- | --- | --- |
-| 1.48.89-dev | 06-12-2026 | **Cotas editables de muros rectos.** Longitud de referencia y espesor entre caras físicas, protección de encuentros, capas en lectura, recintos interiores y una transacción por cambio. |
+| 1.48.90-dev | 06-12-2026 | **Cotas editables de muros rectos.** Longitud de referencia y espesor entre caras físicas, protección de encuentros, capas en lectura, recintos interiores y una transacción por cambio. |
 | 1.48.88-dev | 06-12-2026 | **Cotas editables al seleccionar.** Puertas y ventanas en muros rectos, hoja y hueco diferenciados, distancias a jambas y encuentros reales, un Deshacer/Rehacer y cancelación sin cambios. Instalable con solo `arquitectura_ingecad` y `arquitectura_ingetrazo`, sin duplicados. |
 | 1.48.87-dev | 06-12-2026 | **Usabilidad: perspectiva geométrica.** Cámara en planta con alturas, campo de visión y alcance; líneas ocultas, previsualización, variante textual y actualización transaccional. Imagen sin escala. |
 | 1.48.86-dev | 06-12-2026 | **Usabilidad, mejora 4.** Biblioteca con favoritos, recientes y colocación continua; alzado por cara con alcance y planta, previsualización y Actualizar. |

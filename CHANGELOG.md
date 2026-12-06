@@ -1,6 +1,18 @@
 # Arquitectura para IngeCAD v1.6.0-dev — motor de nodos y huella única 2D/3D (EXPERIMENTAL)
 
 
+## 1.48.90-dev — 06-12-2026
+
+- BLOQUE y -BLOQUE: ajuste de trasera a cara física recta, separación, cuatro
+  anclajes, planta y montaje, previsualización común e inserción continua.
+- Rechazo sin cambios si no cabe en el tramo o invade otra pared/pilar a su altura;
+  guía caducada al cambiar el documento. La guía no se guarda como restricción.
+- Ventanas nuevas cerradas, ángulo en ficha/texto y manilla vertical real;
+  ventanas abiertas con palanca como la puerta. Puertas con herrajes enfrentados.
+- Tiradores de barra para armarios y maleteros; proyecciones y volumen desde
+  piezas cerradas. MEMORIACARP v6 avisa de planos desactualizados.
+- Se conservan las carpetas instalables arquitectura_ingecad y arquitectura_ingetrazo.
+
 ## 1.48.89-dev — 06-12-2026
 
 - Cotas editables para un muro recto seleccionado: longitud de referencia y

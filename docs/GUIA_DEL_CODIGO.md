@@ -601,7 +601,7 @@ si se cambia de geometría; la validación y el facetado siguen en
 
 Esta guía es para quien vaya a **leer, estudiar o mantener** el código. No sustituye al manual de uso (`docs/MANUAL.md`). Explica cómo está organizado el plugin, qué recorrido hace un elemento desde el clic hasta el IFC y dónde buscar cada cosa.
 
-Versión de referencia: **1.48.89-dev**. El dosier `AUDITORIA_FUENTES` del paquete ofrece el inventario exacto de módulos del núcleo y de la extensión; el ZIP de fuentes conserva el árbol versionado completo.
+Versión de referencia: **1.48.90-dev**. El dosier `AUDITORIA_FUENTES` del paquete ofrece el inventario exacto de módulos del núcleo y de la extensión; el ZIP de fuentes conserva el árbol versionado completo.
 
 ---
 
@@ -2093,3 +2093,28 @@ Los controles generales despachan la familia medida y vuelven a seleccionar sus
 contornos nuevos, manteniendo el propietario. Cambio de selección/revisión,
 capas, documento o herramienta invalida el editor existente, como en carpintería.
 Véase [USABILIDAD_COTAS_MUROS](USABILIDAD_COTAS_MUROS.md).
+
+### Mobiliario por cara y estado de herrajes (v1.48.90)
+
+`vistas_cara.cara_recta` lee la misma cara física para alzados y mobiliario.
+`muebles_pared.designar` conserva documento/revisión y obstáculos por franjas
+reales de altura de `geom.bands`; `colocar` valida la huella y devuelve la única
+transformación que usan preview e inserción. No escribe en el dibujo ni guarda
+una restricción: `muebles.insertar` sigue siendo la transacción nativa. Una
+inserción propia renueva la guía; otras revisiones requieren designarla de nuevo.
+Se permiten referencias bloqueadas, nunca destinos bloqueados. Los vanos solo
+delimitan el tramo de la cara elegida; otros muros se comprueban conservadoramente.
+
+La ficha guarda el modo de colocación en propiedades Qt transitorias, no en el
+registro BIM. La variante textual no abre diálogos. El símbolo local se conserva
+entre movimientos y cambia solo al editar sus parámetros.
+
+`manillas.piezas` conserva `axis` como proyección XY y añade `axis3` para la L real;
+las cajas de los brazos no se solapan. Ventana con ángulo cero: palanca vertical;
+abierta: palanca longitudinal en el sólido de referencia cerrado y proyección
+girada con la hoja. `manillas.tiradores` genera barras de armarios, sin palancas.
+`cabinets` traslada cajas y ambos ejes; la carpintería curva lleva la pieza rígida
+a la tangente y conserva las secciones de cada cuerpo. El campo interno `role`
+`handle` se mantiene para los dos herrajes, con nombre Tirador y hardware_kind
+cuando corresponde. Los perfiles no alteran estas geometrías. Memoria v6 y su
+igualdad de tipos recogen el estado de la manilla de ventana.
