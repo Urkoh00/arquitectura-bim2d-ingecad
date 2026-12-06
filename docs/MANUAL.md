@@ -1255,7 +1255,8 @@ catálogo y las órdenes vigentes, consulte las tablas generadas de este manual.
 
 | Versión | Fecha | Novedades |
 | --- | --- | --- |
-| 1.48.88-dev | 06-12-2026 | **Usabilidad: perspectiva geométrica.** Cámara en planta con alturas, campo de visión y alcance; líneas ocultas, previsualización, variante textual y actualización transaccional. Imagen sin escala. |
+| 1.48.88-dev | 06-12-2026 | **Cotas editables al seleccionar.** Puertas y ventanas en muros rectos, hoja y hueco diferenciados, distancias a jambas y encuentros reales, un Deshacer/Rehacer y cancelación sin cambios. Instalable con solo `arquitectura_ingecad` y `arquitectura_ingetrazo`, sin duplicados. |
+| 1.48.87-dev | 06-12-2026 | **Usabilidad: perspectiva geométrica.** Cámara en planta con alturas, campo de visión y alcance; líneas ocultas, previsualización, variante textual y actualización transaccional. Imagen sin escala. |
 | 1.48.86-dev | 06-12-2026 | **Usabilidad, mejora 4.** Biblioteca con favoritos, recientes y colocación continua; alzado por cara con alcance y planta, previsualización y Actualizar. |
 | 1.48.85-dev | 06-12-2026 | **Usabilidad, mejora 3.** Datos incompletos localizables antes de editar; manillas en L de 5 y 12 cm, rígidas en hojas curvas, volumen real y memoria 5. Manual revisado. |
 | 1.48.84-dev | 06-12-2026 | **Usabilidad, etapa 2.** Paleta de muros, puertas, ventanas y muebles; doble clic para editar y Crear similar independiente. Validación conjunta, identidad, Deshacer/Rehacer y reapertura DXF. |
