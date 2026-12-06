@@ -155,6 +155,11 @@ capturar('01_biblioteca_insertada.png')
 # Selección de la cara visible mediante clic nativo y vista previa del alzado.
 escribir('ALZADOARQ')
 escribir('Cara')
+escribir('Nombre')
+escribir('Alcance')
+assert ventana.tools.tool.nombre == 'Alcance'
+escribir('Nombre')
+escribir('Cocina')
 escribir('Alcance')
 escribir('1.5')
 xy = ventana.viewport.view.world_to_screen(7, .15)
@@ -261,6 +266,7 @@ resultado = {'version': spec.version, 'perfil': os.environ['ARQ_PERFIL'],
              'previsualizacion_sin_historial': True, 'alzado_recortado_por_planta': True,
              'actualizacion_vinculada': True, 'notas_conservadas': True,
              'guia_danada_aviso_sin_mutacion': True,
+             'nombre_literal_sin_confundir_opciones': True,
              'un_deshacer_rehacer': True, 'dxf_reabierto': True,
              'dxf_documento_distinto': True, 'errores_qt': errores}
 (salida / 'RESULTADO.json').write_text(json.dumps(resultado, ensure_ascii=False, indent=2) + '\n')

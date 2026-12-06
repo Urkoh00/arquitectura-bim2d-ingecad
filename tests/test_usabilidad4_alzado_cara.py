@@ -299,3 +299,15 @@ def test_actualizar_guia_danada_rechaza_con_valor_y_sin_perder_detalles(plugin, 
     assert s.history.depth == profundidad
     assert [e.dxf.handle for e in _detalles(s)] == detalles
     assert s.meta(ancla) == datos
+
+
+@pytest.mark.parametrize('nombre', ['Cara', 'Linea', 'Alcance'])
+def test_respuesta_del_nombre_no_se_interpreta_como_otra_opcion(plugin, nombre):
+    s, muro, spec = caso(plugin)
+    t = s.tool('ALZADOARQ')
+    assert t.on_option('Cara')
+    assert t.on_option('Nombre')
+    assert t.on_option(nombre)
+    assert t.nombre == nombre and t.esperando is None
+    assert t.por_cara and t.guia is None
+    assert not _anclas(s)

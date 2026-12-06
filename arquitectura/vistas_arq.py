@@ -453,7 +453,10 @@ def crear_herramientas(Tool):
                     self._preparar_cara()
                 self._pedir()
                 return True
-            if self.tipo == 'alzado' and clave in ('cara', 'linea', 'línea', 'alcance'):
+            # Una respuesta a Nombre puede llamarse Cara, Linea o Alcance.
+            # Las opciones solo se interpretan cuando no hay una respuesta pendiente.
+            if (self.tipo == 'alzado' and self.esperando is None
+                    and clave in ('cara', 'linea', 'línea', 'alcance')):
                 if clave == 'alcance':
                     self.esperando = 'alcance_cara'
                     self.prompt(f'{self.name}: alcance desde la cara <{self.alcance_cara:g}> m:')
