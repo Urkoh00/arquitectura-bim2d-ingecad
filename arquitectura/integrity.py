@@ -209,12 +209,18 @@ def audit(drawing):
                 [entidad], [identificador]))
         else:
             specs.update((muro.id, muro) for muro in especificaciones)
+    fuentes_muro = {m.get('id'): e for e, m in tagged if m.get('kind') == 'wall'}
     by_host = {}
     for e, m in valid:
         if m["kind"] != "opening":
             continue
         host = m.get("wall_id")
         if host not in walls:
+            if host in fuentes_muro:
+                problems.append(_problem(
+                    'anfitrion', f'{_label(m)}: revise los datos del muro anfitrión '
+                    f'{host}; se conserva el vínculo.', [e, fuentes_muro[host]], [m['id'], host]))
+                continue
             problems.append(_problem(
                 "huerfano", f"{_label(m)} sin muro anfitrión (el muro {str(host)[:8]} no existe): "
                 "no se puede exportar; bórrela o vuelva a colocarla en un muro.", [e], [m["id"]]))

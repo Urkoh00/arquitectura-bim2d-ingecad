@@ -146,3 +146,20 @@ def test_cubierta_con_anillo_identificado_usa_su_formato_real(plugin):
     registro = sesion.meta(entidad)
     assert modulo(plugin, 'validacion_fuentes').exigir(registro) == registro
     assert modulo(plugin, 'integrity').audit(sesion.document.doc) == []
+
+
+@pytest.mark.parametrize('nulo', [False, True])
+def test_muro_incompleto_no_convierte_su_carpinteria_en_huerfana(plugin, nulo):
+    sesion, _, muro, puerta = escenario(plugin)
+    corromper(plugin, sesion, muro, 'height')
+    if nulo:
+        registro = sesion.meta(muro)
+        registro['height'] = None
+        modulo(plugin, 'architectural')._xdata(sesion.document.doc.modelspace(), muro, registro)
+    antes = modulo(plugin, 'conversion_plan').fingerprint(sesion.document.doc)
+    problemas = modulo(plugin, 'integrity').audit(sesion.document.doc)
+    dependientes = [p for p in problemas if p['handles'][0] == puerta.dxf.handle]
+    assert dependientes and all(p['code'] == 'anfitrion' for p in dependientes)
+    assert all('no existe' not in p['text'] and 'bórrela' not in p['text'] for p in dependientes)
+    assert muro.dxf.handle in dependientes[0]['handles']
+    assert modulo(plugin, 'conversion_plan').fingerprint(sesion.document.doc) == antes
