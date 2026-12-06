@@ -1,5 +1,34 @@
 # Guía del código del plugin Arquitectura
 
+### Usabilidad, etapa 2: una definición y dos intenciones explícitas
+
+`paleta_arq` aporta únicamente filas públicas `Row` mediante
+`PluginSpec.properties_sections`. Resuelve contornos a propietarios y usa
+`cambio_propiedades`, `normalizar_muro`, `opening_change` y los validadores
+existentes. `validar_conjunto` comprueba además las posiciones finales de todas
+las carpinterías preparadas, antes de ejecutar la transacción; no basta con
+validar cada una frente al estado anterior de sus vecinas. Los cambios de
+longitud/centro se ofrecen solo a un muro recto para no sobrescribir encuentros
+con órdenes independientes preparadas sobre el mismo estado previo.
+
+`muebles_edicion` comparte `muebles_catalogo.validar` con la ficha y las variantes
+textuales; `muebles.nombre_bloque` y `dibujar_bloque` sirven a creación y edición.
+Mantiene INSERT, manejador e identidad BIM, toma las transformaciones nativas
+a través de `frame.reconcile` y normaliza la escala del INSERT para no aplicarla
+dos veces. El comando conserva atributos presentes/ausentes y testigo de marco
+para Deshacer, respeta bloques compartidos y retira solo sus recursos nuevos
+sin uso. Cambiar de planta conserva el montaje. No se toca el objeto original
+antes de ejecutar. La ficha de edición no genera miniaturas del catálogo.
+
+`double_click.on_double_click` siempre delega en la edición de la fuente.
+`crear_similar.CrearSimilarTool` usa `PluginContext` público y la activación
+síncrona de la herramienta original. La definición temporal se consume una vez
+y se limpia también si el anfitrión rechaza el arranque. No guarda contextos ni
+modelos entre documentos. La nueva identidad se crea por el camino normal de
+inserción. La prueba nativa usa controles reales del panel y eventos de ratón;
+los accesos a widgets del anfitrión se limitan a ese recorrido de prueba.
+Véanse [alcance y pruebas](USABILIDAD_ETAPA2.md).
+
 ### Auditoría 78, fase 4: código auxiliar compartido
 
 `arquitectura_bim._paquete_auxiliares` crea una identidad privada por carpeta
@@ -546,7 +575,7 @@ si se cambia de geometría; la validación y el facetado siguen en
 
 Esta guía es para quien vaya a **leer, estudiar o mantener** el código. No sustituye al manual de uso (`docs/MANUAL.md`). Explica cómo está organizado el plugin, qué recorrido hace un elemento desde el clic hasta el IFC y dónde buscar cada cosa.
 
-Versión de referencia: **1.48.83-dev**. El dosier `AUDITORIA_FUENTES` del paquete ofrece el inventario exacto de módulos del núcleo y de la extensión; el ZIP de fuentes conserva el árbol versionado completo.
+Versión de referencia: **1.48.84-dev**. El dosier `AUDITORIA_FUENTES` del paquete ofrece el inventario exacto de módulos del núcleo y de la extensión; el ZIP de fuentes conserva el árbol versionado completo.
 
 ---
 

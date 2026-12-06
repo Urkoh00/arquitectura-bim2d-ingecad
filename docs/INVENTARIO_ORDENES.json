@@ -1684,6 +1684,52 @@
       }
     },
     {
+      "orden": "CREARSIMILARARQ",
+      "variante_textual": false,
+      "perfil_minimo": "planos",
+      "perfiles": {
+        "planos": {
+          "disponible": true,
+          "menu": [
+            [
+              "Construcción",
+              "Crear similar al elemento"
+            ]
+          ],
+          "barra": [
+            "Crear similar"
+          ],
+          "alias": []
+        },
+        "bim": {
+          "disponible": true,
+          "menu": [
+            [
+              "Construcción",
+              "Crear similar al elemento"
+            ]
+          ],
+          "barra": [
+            "Crear similar"
+          ],
+          "alias": []
+        },
+        "termico": {
+          "disponible": true,
+          "menu": [
+            [
+              "Construcción",
+              "Crear similar al elemento"
+            ]
+          ],
+          "barra": [
+            "Crear similar"
+          ],
+          "alias": []
+        }
+      }
+    },
+    {
       "orden": "CUBCSV",
       "variante_textual": false,
       "perfil_minimo": "planos",

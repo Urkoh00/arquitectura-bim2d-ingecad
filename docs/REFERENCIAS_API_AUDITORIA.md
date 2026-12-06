@@ -55,3 +55,12 @@ especificación real de cada perfil y restaura el entorno al terminar. No toca
 el dibujo ni simula otro registro de órdenes. Una orden registrada pero fuera
 del perfil figura como no disponible; no se cuenta su mensaje de aviso como
 una herramienta ofrecida. Las utilidades heredadas conservan sus limitaciones.
+
+## Usabilidad, etapa 2 — v1.48.84-dev
+
+- [Alcance y pruebas](USABILIDAD_ETAPA2.md): paleta, doble clic y Crear similar.
+- API de IngeCAD 0.8.0: `core/plugins.py` (`Row`, `PluginSpec.properties_sections`,
+  `PluginContext`), `ui/properties_panel.py` y el despacho de doble clic del
+  anfitrión. El producto no sustituye métodos internos del anfitrión.
+- Núcleo del plugin: `paleta_arq.py`, `muebles_edicion.py`, `crear_similar.py`,
+  `double_click.py`; validadores compartidos con fichas y variantes textuales.

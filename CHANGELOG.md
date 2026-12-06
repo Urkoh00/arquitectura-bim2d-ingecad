@@ -2,6 +2,22 @@
 
 Fecha: 5-11-2026. Base: v1.5.1. Distribución de ensayo: no sustituye la versión de trabajo.
 
+## 1.48.84-dev — 2026-12-06
+
+**Usabilidad, etapa 2: selección y edición.**
+
+- Paleta pública para planta y tipo de muro, ancho de hoja, mano y apertura de
+  puerta, medidas y antepecho de ventana y dimensiones, giro y montaje del mueble.
+- Doble clic abre la ficha propia. Crear similar se ofrece por separado en menú,
+  barra y CREARSIMILARARQ, conservando la definición y creando otra identidad.
+- Edición de INSERT paramétrico con referencias compartidas, escalas CAD,
+  simetrías, validación de catálogo y restitución de atributos al Deshacer.
+- Validación conjunta antes de mover varias carpinterías; geometría de varias
+  paredes en lectura. Aceptar un valor igual no crea historial; editar un mueble
+  no carga miniaturas de catálogo. Cada corrección incluye su prueba.
+- 50 casos nuevos fallan en la base v1.48.83 y pasan con el cambio. Recorrido de
+  ventana nativa, DXF y contrato documentados en docs/USABILIDAD_ETAPA2.md.
+
 ## 1.48.83-dev — 2026-12-05
 
 **Auditoría v1.48.78, fase 4: auxiliares del modelador.**
