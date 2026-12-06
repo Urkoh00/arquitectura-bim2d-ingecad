@@ -311,8 +311,18 @@ assert actuales == identidades
 ruta = salida / 'paleta_y_edicion.dxf'
 contrato = modulo(spec, 'exchange').build(ventana.document.doc)
 ventana.document.save_as(ruta)
+documento_guardado = ventana.document
+assert not documento_guardado.dirty
+assert ventana.close_document()
 ventana.open_path(ruta)
+limite_apertura = time.monotonic() + 40
+while getattr(ventana, '_open_thread', None) is not None:
+    app.processEvents()
+    QTest.qWait(20)
+    assert time.monotonic() < limite_apertura, 'No termina la lectura del DXF desde disco'
 esperar()
+assert ventana.document is not documento_guardado
+assert ventana.document.path.resolve() == ruta.resolve()
 assert modulo(spec, 'exchange').build(ventana.document.doc) == contrato
 assert not errores
 (salida / 'CONSOLA.txt').write_text(ventana.command_line.history.toPlainText())
@@ -323,7 +333,8 @@ resultado = {'version': spec.version, 'perfil': os.environ['ARQ_PERFIL'],
     'manillas_5_y_12_cm': True, 'edicion_desde_controles_nativos': True,
              'doble_clic_ficha_propia': llamadas, 'cancelar_sin_cambios': True,
              'crear_similar_explicito': True, 'un_deshacer_rehacer': True,
-             'identidades_conservadas': True, 'dxf_reabierto': True, 'errores_qt': errores}
+             'identidades_conservadas': True, 'dxf_reabierto': True,
+             'dxf_documento_distinto': True, 'errores_qt': errores}
 (salida / 'RESULTADO.json').write_text(json.dumps(resultado, ensure_ascii=False, indent=2) + '\n')
 ventana.document.dirty = False
 ventana.close()
