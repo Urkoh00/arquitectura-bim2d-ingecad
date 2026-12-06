@@ -5,11 +5,13 @@ from types import SimpleNamespace
 
 import pytest
 from tests import test_ingecad_integration as integracion
+from tests import test_fichas_tipos_usos as fichas_integracion
 from tests.escenarios_r27 import modulo
 from tests.test_usabilidad1_agarres import escenario
 from tests.test_usabilidad2_muebles import caso
 
 plugin = integracion.plugin
+qapp = fichas_integracion.qapp
 
 
 @pytest.mark.parametrize('familia', ['muro', 'puerta', 'ventana', 'mueble', 'pilar'])
@@ -167,3 +169,20 @@ def test_activacion_rechazada_sin_excepcion_no_contamina_la_creacion_siguiente(p
     ctx = SimpleNamespace(document=sesion.document, start_tool=lambda _: None)
     assert modulo(plugin, 'double_click').crear_similar(ctx, muro)
     assert not modulo(plugin, 'double_click')._PRESETS
+
+
+
+def test_ficha_edicion_no_carga_miniaturas_y_conserva_parametros(plugin, qapp, monkeypatch):
+    sesion, contexto, entidad = caso(plugin)
+
+    def no_renderizar(*_):
+        raise AssertionError('Editar una pieza no debe cargar el catálogo de miniaturas')
+
+    monkeypatch.setattr(modulo(plugin, 'muebles_miniaturas'), 'icono_cacheado', no_renderizar)
+    ficha, leer = modulo(plugin, 'muebles_ficha').formulario(
+        contexto, sesion.meta(entidad), editar=True)
+    assert ficha._arq['galeria'].isHidden() and ficha._arq['galeria'].count() == 0
+    assert ficha._arq['auto_recinto'].isHidden()
+    assert not ficha._arq['tipo'].isEnabled()
+    assert leer()['width'] == sesion.meta(entidad)['width']
+    ficha.reject()

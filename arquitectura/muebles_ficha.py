@@ -64,7 +64,7 @@ def formulario(ctx, valores, *, editar=False):
     galeria.setSpacing(6)
     galeria.setMinimumWidth(470)
     panel_catalogo.addWidget(galeria, 1)
-    for identificador, nombre, grupo, *_ in muebles_catalogo.CATALOGO:
+    for identificador, nombre, grupo, *_ in (() if editar else muebles_catalogo.CATALOGO):
         datos = muebles_catalogo.definicion(identificador)
         item = QListWidgetItem(icono_cacheado(datos, identificador), nombre)
         item.setData(Qt.UserRole, identificador)
