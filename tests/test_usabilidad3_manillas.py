@@ -39,11 +39,13 @@ def test_piezas_conservan_dos_brazos_ortogonales_de_medida_real(plugin, tipo, ma
 
 
 @pytest.mark.parametrize('tipo', ['door', 'window'])
-def test_planta_dibuja_la_L_con_las_mismas_medidas(plugin, tipo):
+@pytest.mark.parametrize('operacion', ['SWINGING', 'SLIDING'])
+def test_planta_dibuja_la_L_con_las_mismas_medidas(plugin, tipo, operacion):
     api, muro, registro = modelo(plugin, tipo)
+    registro['operation'] = operacion
     lineas = [g[1] for g in api.plan_symbol(muro, registro)
               if g[0] == 'poly' and not g[2] and len(g[1]) == 3]
-    assert len(lineas) == (2 if tipo == 'door' else 1)
+    assert len(lineas) == (2 if tipo == 'door' and operacion == 'SWINGING' else 1)
     for a, b, c in lineas:
         assert math.dist(a, b) == pytest.approx(.12)
         assert math.dist(b, c) == pytest.approx(.05)

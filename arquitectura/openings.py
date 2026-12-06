@@ -483,6 +483,8 @@ def plan_symbol(spec, rec):
                                      pt(a, h + d + sg * 0.02)], True))
                 tip = b if direction > 0 else a
                 out.append(("line", pt((a + b) / 2, h + d + sg * 0.01), pt(tip, h + d + sg * 0.01)))
+            from .manillas import simbolos as simbolos_manilla
+            out.extend(simbolos_manilla(piezas, pt))
             return out
         ang = math.radians(float(rec.get("angle") or 90.0))
         leaves = []
@@ -571,11 +573,8 @@ def plan_symbol(spec, rec):
         a, b = s0 - SILL_OVERHANG, s1 + SILL_OVERHANG
         out.append(("poly", [pt(a, ext), pt(a, ext + e * proj), pt(b, ext + e * proj),
                              pt(b, ext)], True))
-    vistas_manilla = set()
-    for pieza in piezas:
-        if pieza['role'] == 'handle' and pieza['axis'] not in vistas_manilla:
-            vistas_manilla.add(pieza['axis'])
-            out.append(('poly', [pt(s, fondo) for s, fondo in pieza['axis']], False))
+    from .manillas import simbolos as simbolos_manilla
+    out.extend(simbolos_manilla(piezas, pt))
     return out
 
 

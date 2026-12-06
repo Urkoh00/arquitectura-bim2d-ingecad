@@ -41,3 +41,15 @@ def piezas(hoja, bisagra, altura, *, nombre, material, ambas, lado, separacion):
             'box': (minimo, maximo, min(fondo0, vastago0), max(fondo1, vastago1), cota0, cota1),
         })
     return resultado
+
+
+
+def simbolos(piezas, punto):
+    """Una sola proyección por eje: dos alturas iguales en planta no duplican líneas."""
+    vistos = set()
+    resultado = []
+    for pieza in piezas:
+        if pieza['role'] == 'handle' and pieza['axis'] not in vistos:
+            vistos.add(pieza['axis'])
+            resultado.append(('poly', [punto(s, fondo) for s, fondo in pieza['axis']], False))
+    return resultado

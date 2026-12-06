@@ -116,7 +116,7 @@ def test_ventana_a_distancia_fija_centrada_y_maxima(plugin):
     # una ventana de dos hojas: dos jambas del marco y dos hojas (perfiles), el vidrio de
     # cada hoja, la marca donde se encuentran y el alféizar exterior que cierra el hueco
     kinds = sorted(e.dxftype() for e in _symbols(s, by_x[xs[0]]['id']))
-    assert kinds == ['LINE'] * 3 + ['LWPOLYLINE'] * 5
+    assert kinds == ['LINE'] * 3 + ['LWPOLYLINE'] * 6  # Incluye la L de la manilla.
     assert not [i for i in s.issues() if 'Contorno' in i]
 
 
@@ -248,8 +248,8 @@ def test_exporta_puerta_que_rellena_su_hueco(plugin):
     frame = (0.885 * 2.10 - (0.885 - 0.06) * (2.10 - 0.03 - 0.005)) * 0.15
     leaf = (0.885 - 0.06 - 2 * g) * 0.04 * (2.10 - 0.03 - g - 0.005 - g)
     assert door['parts'][0]['volume'] == pytest.approx(frame)
-    # Palanca de 100 × 12 mm, con fondo de 25 mm menos la junta de 0,5 mm.
-    manilla = 0.10 * 0.012 * (0.025 - g)
+    # Dos brazos sin solape: ejes de 120 y 50 mm, sección de 12 mm.
+    manilla = (0.12 + 0.012) * 0.012 ** 2 + (0.05 - 0.006) * 0.012 ** 2
     assert door['parts'][2]['volume'] == pytest.approx(manilla)
     assert door['parts'][3]['volume'] == pytest.approx(manilla)
     assert door['volume'] == pytest.approx(frame + leaf + 2 * manilla)
@@ -291,7 +291,7 @@ def test_hojas_normalizadas_apertura_e_insercion_por_el_centro(plugin):
     assert m['offset'] + m['width'] / 2 == pytest.approx(0.15 + 1.00)    # centro a 1 m de la esquina
     sym = _symbols(s, m['id'])
     assert not [e for e in sym if e.dxftype() == 'ARC']                   # corredera: sin arco de giro
-    assert len([e for e in sym if e.dxftype() == 'LWPOLYLINE']) == 3      # 2 jambas + hoja
+    assert len([e for e in sym if e.dxftype() == 'LWPOLYLINE']) == 4  # Jambas, hoja y manilla.
     t.on_option('v')
     t.on_option('t')
     t.on_option('f')                    # ventana fija: una hoja
