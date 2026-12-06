@@ -644,6 +644,31 @@
       }
     },
     {
+      "orden": "-PERSPECTIVAARQ",
+      "variante_textual": true,
+      "perfil_minimo": "planos",
+      "perfiles": {
+        "planos": {
+          "disponible": true,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        },
+        "bim": {
+          "disponible": true,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        },
+        "termico": {
+          "disponible": true,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        }
+      }
+    },
+    {
       "orden": "-PILAR",
       "variante_textual": true,
       "perfil_minimo": "planos",
@@ -3175,6 +3200,46 @@
           "alias": [
             "PV"
           ]
+        }
+      }
+    },
+    {
+      "orden": "PERSPECTIVAARQ",
+      "variante_textual": false,
+      "perfil_minimo": "planos",
+      "perfiles": {
+        "planos": {
+          "disponible": true,
+          "menu": [
+            [
+              "Documentación",
+              "Perspectiva geométrica"
+            ]
+          ],
+          "barra": [],
+          "alias": []
+        },
+        "bim": {
+          "disponible": true,
+          "menu": [
+            [
+              "Documentación",
+              "Perspectiva geométrica"
+            ]
+          ],
+          "barra": [],
+          "alias": []
+        },
+        "termico": {
+          "disponible": true,
+          "menu": [
+            [
+              "Documentación",
+              "Perspectiva geométrica"
+            ]
+          ],
+          "barra": [],
+          "alias": []
         }
       }
     },

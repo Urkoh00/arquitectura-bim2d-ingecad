@@ -601,7 +601,7 @@ si se cambia de geometría; la validación y el facetado siguen en
 
 Esta guía es para quien vaya a **leer, estudiar o mantener** el código. No sustituye al manual de uso (`docs/MANUAL.md`). Explica cómo está organizado el plugin, qué recorrido hace un elemento desde el clic hasta el IFC y dónde buscar cada cosa.
 
-Versión de referencia: **1.48.86-dev**. El dosier `AUDITORIA_FUENTES` del paquete ofrece el inventario exacto de módulos del núcleo y de la extensión; el ZIP de fuentes conserva el árbol versionado completo.
+Versión de referencia: **1.48.87-dev**. El dosier `AUDITORIA_FUENTES` del paquete ofrece el inventario exacto de módulos del núcleo y de la extensión; el ZIP de fuentes conserva el árbol versionado completo.
 
 ---
 
@@ -1995,3 +1995,38 @@ incluye sus campos solo cuando existen. `vistas_huella` sigue siendo puro y no
 importa IngeCAD al viajar a IngeTrazo. Actualizar reutiliza la transacción y
 conserva notas independientes; no se sustituye `_factory` ni otra API interna.
 Véase [USABILIDAD_ETAPA4](USABILIDAD_ETAPA4.md).
+
+### Perspectiva central — v1.48.87-dev
+
+`geom/perspectiva.py` recibe las caras originales del contrato. La cámara forma
+una base derecha/arriba/frente desde observador y objetivo; admite inclinación.
+Recorta cada anillo contra el volumen de visión antes de dividir por profundidad.
+Proyecta a `x = ancho/2 + focal*s/t`, `y = alto/2 + focal*z/t`,
+`profundidad = -focal/t`. La profundidad recíproca es monótona y mantiene planos;
+la permutación a XYZ conserva la orientación de las caras. Así se reutiliza el
+mismo eliminador de líneas ocultas `geom.vistas`, sin muestrear aristas ni
+cambiar la malla física. Se mantienen los huecos y las partes de material.
+El módulo puro se incluye automáticamente en las copias literales para la
+extensión; no importa IngeCAD ni Qt.
+
+`perspectiva_modelo` resuelve alturas sobre el nivel con identidad persistente.
+La definición canónica conserva observador XY (`lado`), objetivo XY y ajustes;
+p/q son extremos derivados del plano de imagen, compatibles con el esquema de
+vistas. El objetivo explícito evita deriva numérica por promediar repetidamente
+los extremos derivados. La base del nivel se resuelve en cada lectura; falta,
+null, booleano, campo no finito y doble definición con guía de cara se rechazan.
+Los nuevos campos dimensionales figuran en `esquemas_modelo`; ángulo no se escala.
+
+`perspectiva_tools` ofrece la misma clase a ambas órdenes y solo prepara la
+proyección al aceptar puntos o ajustes. El ratón desplaza segmentos ya
+calculados por `Tool.preview_segments`; `Tool.overlay` dibuja el encuadre en
+planta, sin añadir entidades. `vistas_arq` conserva la transacción, grupos,
+identidades y limpieza de fallos; la perspectiva añade marco y título sin
+cotas métricas. `vistas_estado` selecciona dependencias con ese mismo volumen
+y `vistas_huella` incluye la configuración solo cuando existe. Las vistas
+ortogonales y su huella conservan el comportamiento anterior.
+
+La ficha muestra ajustes en lectura y reutiliza Actualizar. No duplica la
+validación del motor. El cambio de cámara se hace creando otra perspectiva;
+no se introduce edición asociativa de objetos desde sus líneas proyectadas.
+Véase [USABILIDAD_PERSPECTIVA](USABILIDAD_PERSPECTIVA.md).

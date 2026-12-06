@@ -1,6 +1,6 @@
-# Manual de Arquitectura para IngeCAD — versión 1.48.86-dev
+# Manual de Arquitectura para IngeCAD — versión 1.48.87-dev
 
-Versión 1.48.86-dev · 06-12-2026
+Versión 1.48.87-dev · 06-12-2026
 
 > Copia del manual publicado como documento en claude.ai; se regenera con cada versión.
 
@@ -63,7 +63,7 @@ Los agarres y la paleta de la versión anterior se mantienen.
 
 ## Qué es
 
-Arquitectura es un plugin de IngeCAD para dibujar plantas en 2D en las que cada muro, pilar, puerta, ventana y recinto es desde el principio un objeto BIM, que se lleva a IngeTrazo y se exporta a IFC sin redibujar nada. Este manual corresponde a la versión **1.48.86-dev** y se actualiza con cada versión.
+Arquitectura es un plugin de IngeCAD para dibujar plantas en 2D en las que cada muro, pilar, puerta, ventana y recinto es desde el principio un objeto BIM, que se lleva a IngeTrazo y se exporta a IFC sin redibujar nada. Este manual corresponde a la versión **1.48.87-dev** y se actualiza con cada versión.
 
 ## Perfiles de trabajo
 
@@ -96,7 +96,7 @@ El plugin se instala copiando una carpeta en IngeCAD, y la extensión copiando t
 
 **En IngeCAD**
 
-1. Descomprima el ZIP de la versión, por ejemplo `Arquitectura_Ingecad_v1.48.86-dev.zip`.
+1. Descomprima el ZIP de la versión, por ejemplo `Arquitectura_Ingecad_v1.48.87-dev.zip`.
 2. Copie la carpeta `arquitectura` en la carpeta de plugins de IngeCAD.
 3. Reinicie IngeCAD. Aparece el menú *Arquitectura* y su barra de herramientas.
 4. Escriba `ARQDIAG` en la línea de órdenes para comprobar que la versión cargada es la que acaba de copiar.
@@ -591,6 +591,56 @@ puntos. `-ALZADOARQ` ofrece las mismas opciones sin ventanas ni selectores.
 
 **Límites de esta versión.** Los muros curvos se ven en proyección, no desarrollados. Entre dos muros o forjados que forman un mismo paramento no se dibuja la junta. Las cubiertas inclinadas existentes se proyectan desde sus piezas reales. ESCALERA sigue siendo una utilidad heredada sin modelo BIM paramétrico.
 
+## Perspectiva geométrica: PERSPECTIVAARQ
+
+En Arquitectura > Documentación, «Perspectiva geométrica» dibuja una imagen de
+líneas del modelo físico, con las aristas ocultas eliminadas. Puertas,
+ventanas, muebles y cubiertas se proyectan desde sus piezas reales. No se
+reconstruyen los objetos a partir de sus símbolos de planta. La imagen se
+coloca en el dibujo dentro de un marco rotulado **SIN ESCALA**: las medidas
+aparentes cambian con la distancia y no sirven para medir el edificio.
+
+1. Ejecute `PERSPECTIVAARQ`.
+2. Indique en planta la posición del observador.
+3. Indique el punto hacia el que mira; debe ser distinto en planta.
+4. Revise la imagen previa junto al cursor y coloque la perspectiva.
+
+Las opciones se pueden fijar antes o después de los dos puntos. Cambiarlas
+recalcula la vista previa; mover el ratón solo desplaza los trazos calculados.
+Intro o Esc termina sin insertar. Las preferencias de una cámara no alteran
+los niveles, las piezas, sus medidas ni las superficies útiles del dibujo.
+
+| Opción | Significado y valor inicial |
+| --- | --- |
+| `Ojo` | Altura del observador sobre el suelo de su planta: 1,60 m, positiva. |
+| `Objetivo` | Altura del punto al que mira sobre ese suelo: 1,60 m; admite cero. |
+| `Angulo` | Campo horizontal de visión: 60°, entre 10° y 120°. |
+| `Alcance` | Distancia máxima en la dirección de la mirada: 100 m; mayor que 0,05 m. |
+| `Marco` | Ancho de la imagen en unidades del dibujo: 10 m; proporción fija 4:3. |
+| `Planta` | Referencia para las alturas de cámara; inicialmente la planta activa. |
+| `Nombre` | Título de esta perspectiva. |
+
+Por ejemplo, para mirar una vivienda desde arriba, use `Ojo` 6 m y `Objetivo`
+1,20 m y designe el observador fuera del edificio. Para una vista interior,
+desígnelo dentro de una estancia libre de sólidos, con altura de ojo 1,60 m.
+La planta sirve de referencia a la cámara: **se ve el conjunto que entra en
+su encuadre**, no solo los elementos de esa planta. No desaparecen paredes ni
+cubiertas para mostrar el interior. Las ayudas de catálogo solo 2D no se
+inventan como sólidos. El recorte cercano de 0,05 m evita proyectar objetos
+detrás del observador; recortar un sólido muy próximo puede dejarlo abierto.
+
+`-PERSPECTIVAARQ` usa las mismas preguntas, sin cuadros ni selectores. La ficha
+de la vista muestra cámara, planta, alturas y ángulo en lectura; permite
+Actualizar. Para cambiar el encuadre o sus ajustes, defina otra perspectiva.
+`Actualizar` y `Obsoletas` comparten la regeneración de secciones y alzados,
+en el mismo lugar, conservando identidades y notas independientes, con un
+solo Deshacer. La perspectiva conserva su planta de referencia aunque después
+se active otra. Si desaparece esa planta o la cámara está dañada, se avisa y
+se rechaza la actualización sin perder los detalles anteriores.
+
+No hay generación de imágenes fotorrealistas ni certificación normativa.
+Véanse [alcance y comprobaciones](USABILIDAD_PERSPECTIVA.md).
+
 ## Plano de carpintería: MEMORIACARP
 
 `MEMORIACARP` (menú Arquitectura > Documentación) dibuja el plano de carpintería a partir de las puertas, ventanas, huecos y frentes de armario BIM del dibujo. No hay que preparar nada: lee las mismas piezas con las que se construye el 3D, de modo que las medidas del plano y las del modelo son siempre las mismas.
@@ -840,6 +890,7 @@ Solo Planos 2D está publicado; BIM y Térmico son perfiles de desarrollo.
 | `-NIVELASIGNAR` |  | Línea | Línea | Línea |
 | `-NIVELES` |  | Línea | Línea | Línea |
 | `-PARAMETROSARQ` |  | Línea | Línea | Línea |
+| `-PERSPECTIVAARQ` |  | Línea | Línea | Línea |
 | `-PILAR` |  | Línea | Línea | Línea |
 | `-PILARESENEJES` |  | Línea | Línea | Línea |
 | `-PLUVIALCUBIERTA` |  | Línea | Línea | Línea |
@@ -907,6 +958,7 @@ Solo Planos 2D está publicado; BIM y Térmico son perfiles de desarrollo.
 | `PARAMETROSARQ` |  | Menú | Menú | Menú |
 | `PARTEMURO` | PM | Menú | Menú | Menú |
 | `PARTICIONVIRTUAL` | PV | Menú | Menú | Menú |
+| `PERSPECTIVAARQ` |  | Menú | Menú | Menú |
 | `PILAR` | PI | Menú + barra | Menú + barra | Menú + barra |
 | `PILARESENEJES` |  | Menú | Menú | Menú |
 | `PIVOTAMURO` |  | Menú | Menú | Menú |
@@ -936,7 +988,7 @@ Solo Planos 2D está publicado; BIM y Térmico son perfiles de desarrollo.
 
 **Parámetros iniciales de dibujo (m):** puerta 0,90 × 2,10; ventana 1,20 × 1,20, antepecho 0,90. LINEASAMURO conserva sus valores iniciales propios de conversión.
 
-**Variantes textuales disponibles (perfil Térmico):** `-ALZADOARQ`, `-ARMARIOBIM`, `-ARQDIAG`, `-ARQIMPORTAPLANTAGEN`, `-AYUDAARQ`, `-BIBLIOTECAHE`, `-BLOQUE`, `-CARPINTERIA`, `-CUBCSV`, `-CUBEDIT`, `-CUBIERTAARQ`, `-EDITARARQ`, `-EDITAREJE`, `-EJES`, `-ESTRUCTURACUBIERTA`, `-ESTRUCTURAVERIFICAR`, `-EXPORTARBIM`, `-FORJADO`, `-HUECOARQ`, `-LINEASAMURO`, `-MEMORIACARP`, `-MURO`, `-NIVELASIGNAR`, `-NIVELES`, `-PARAMETROSARQ`, `-PILAR`, `-PILARESENEJES`, `-PLUVIALCUBIERTA`, `-PROPIEDADESARQ`, `-PUERTAARQ`, `-RECINTO`, `-REJILLA`, `-SECCIONARQ`, `-SINCRONIZARARQ`, `-TIPOSMURO`, `-USOSARQ`, `-VENTANAARQ`.
+**Variantes textuales disponibles (perfil Térmico):** `-ALZADOARQ`, `-ARMARIOBIM`, `-ARQDIAG`, `-ARQIMPORTAPLANTAGEN`, `-AYUDAARQ`, `-BIBLIOTECAHE`, `-BLOQUE`, `-CARPINTERIA`, `-CUBCSV`, `-CUBEDIT`, `-CUBIERTAARQ`, `-EDITARARQ`, `-EDITAREJE`, `-EJES`, `-ESTRUCTURACUBIERTA`, `-ESTRUCTURAVERIFICAR`, `-EXPORTARBIM`, `-FORJADO`, `-HUECOARQ`, `-LINEASAMURO`, `-MEMORIACARP`, `-MURO`, `-NIVELASIGNAR`, `-NIVELES`, `-PARAMETROSARQ`, `-PERSPECTIVAARQ`, `-PILAR`, `-PILARESENEJES`, `-PLUVIALCUBIERTA`, `-PROPIEDADESARQ`, `-PUERTAARQ`, `-RECINTO`, `-REJILLA`, `-SECCIONARQ`, `-SINCRONIZARARQ`, `-TIPOSMURO`, `-USOSARQ`, `-VENTANAARQ`.
 
 <!-- FIN_INVENTARIO_ORDENES -->
 
@@ -991,7 +1043,7 @@ de cubierta y es una orden distinta. Cambiar de perfil no altera ni borra la red
 
 ## Limitaciones conocidas
 
-Estas son las limitaciones conocidas de la versión 1.48.86-dev; cada versión actualiza esta lista.
+Estas son las limitaciones conocidas de la versión 1.48.87-dev; cada versión actualiza esta lista.
 
 - **Plataforma:** las pruebas automáticas se ejecutan en Linux con la última versión oficial de IngeCAD y de IngeTrazo, con pruebas sin ventana y recorridos en ventana nativa que se identifican en cada entrega. La cadena de esta versión usa IngeCAD 0.8.0 e IngeTrazo 0.6.4.2; no se ensayan versiones anteriores.
 - **Muros curvos:** cada muro llega como mucho a 350° (un muro redondo son dos o más). La elección automática de cara de MURO y ESTIRAMURO hasta una cara curva solo conocen muros rectos: con un muro curvo, elija la cara a mano. DIVIDEMURO divide el arco entre los dos puntos designados; para dividir un arco entero, designe sus dos extremos.
@@ -1174,6 +1226,7 @@ catálogo y las órdenes vigentes, consulte las tablas generadas de este manual.
 
 | Versión | Fecha | Novedades |
 | --- | --- | --- |
+| 1.48.87-dev | 06-12-2026 | **Usabilidad: perspectiva geométrica.** Cámara en planta con alturas, campo de visión y alcance; líneas ocultas, previsualización, variante textual y actualización transaccional. Imagen sin escala. |
 | 1.48.86-dev | 06-12-2026 | **Usabilidad, mejora 4.** Biblioteca con favoritos, recientes y colocación continua; alzado por cara con alcance y planta, previsualización y Actualizar. |
 | 1.48.85-dev | 06-12-2026 | **Usabilidad, mejora 3.** Datos incompletos localizables antes de editar; manillas en L de 5 y 12 cm, rígidas en hojas curvas, volumen real y memoria 5. Manual revisado. |
 | 1.48.84-dev | 06-12-2026 | **Usabilidad, etapa 2.** Paleta de muros, puertas, ventanas y muebles; doble clic para editar y Crear similar independiente. Validación conjunta, identidad, Deshacer/Rehacer y reapertura DXF. |

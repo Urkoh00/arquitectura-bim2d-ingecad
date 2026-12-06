@@ -79,3 +79,11 @@ una herramienta ofrecida. Las utilidades heredadas conservan sus limitaciones.
 Las preferencias de catálogo usan QSettings en un espacio propio; las inserciones
 usan `muebles.insertar`, y los alzados `SafeArchitecturalCommand`/`VistaArq`.
 La guía no importa librerías ni código de OpenCalque y no modifica los anfitriones.
+
+## Perspectiva geométrica — v1.48.87-dev
+
+Tool.preview_segments/overlay, registro de herramientas y MenuItem en la API
+pública de IngeCAD 0.8.0. No se sustituye ningún atributo interno del anfitrión.
+La cámara y la ocultación son geometría pura; la persistencia y el historial
+reutilizan VistaArq y SafeArchitecturalCommand. Las copias compartidas se
+generan por bundle_roundtrip y cargan sin IngeCAD en IngeTrazo 0.6.4.2.

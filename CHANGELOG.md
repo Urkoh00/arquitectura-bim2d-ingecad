@@ -2,6 +2,20 @@
 
 Fecha: 5-11-2026. Base: v1.5.1. Distribución de ensayo: no sustituye la versión de trabajo.
 
+## 1.48.87-dev — 2026-12-06
+
+**Usabilidad: perspectiva geométrica del conjunto.**
+
+- PERSPECTIVAARQ y -PERSPECTIVAARQ: observador, objetivo, alturas sobre planta,
+  ángulo horizontal, alcance y marco 4:3. Previsualización sin alterar el modelo.
+- Proyección central de caras físicas con recorte previo a la división,
+  ocultación geométrica, huecos y cámara inclinada; sin imágenes fotorrealistas.
+- Imagen en el dibujo rotulada SIN ESCALA. Conserva Actualizar/Obsoletas,
+  notas independientes, identidad y una transacción de Deshacer/Rehacer.
+- Cámara vinculada a la planta por identidad; ausencia o datos dañados avisan
+  y rechazan la actualización sin perder la vista anterior.
+- Manual y aceptación ampliados para las dos órdenes; no se modifican anfitriones.
+
 ## 1.48.86-dev — 2026-12-06
 
 **Usabilidad, mejora 4: qué aprovechar de bloques y vistas.**
