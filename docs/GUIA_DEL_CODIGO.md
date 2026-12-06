@@ -601,7 +601,7 @@ si se cambia de geometría; la validación y el facetado siguen en
 
 Esta guía es para quien vaya a **leer, estudiar o mantener** el código. No sustituye al manual de uso (`docs/MANUAL.md`). Explica cómo está organizado el plugin, qué recorrido hace un elemento desde el clic hasta el IFC y dónde buscar cada cosa.
 
-Versión de referencia: **1.48.88-dev**. El dosier `AUDITORIA_FUENTES` del paquete ofrece el inventario exacto de módulos del núcleo y de la extensión; el ZIP de fuentes conserva el árbol versionado completo.
+Versión de referencia: **1.48.89-dev**. El dosier `AUDITORIA_FUENTES` del paquete ofrece el inventario exacto de módulos del núcleo y de la extensión; el ZIP de fuentes conserva el árbol versionado completo.
 
 ---
 
@@ -2063,3 +2063,30 @@ literal en `_plugin.py`. El resto del código se copia sin transformar. El módu
 El verificador carga esas carpetas aisladas con ambos anfitriones; el manifiesto
 comprueba por SHA-256 las 58 copias compartidas. Las pruebas se ejecutan desde
 el ZIP de fuentes, no desde el instalable.
+
+
+### Cotas de muros rectos (v1.48.89)
+
+`cotas_muro_modelo` amplía el mismo controlador de selección, sin otra paleta ni
+otro motor de edición. Reutiliza `paleta_arq.preparar_cambio`, `reshape_wall`,
+la validación de huecos y `ArchitecturalRegeneration`. El extremo inicial se
+conserva. Los vecinos coincidentes y sus huecos siguen la operación de agarres.
+
+La longitud usa a/b, que son la línea de referencia dirigida. El espesor usa
+caras reales de contornos de propietario inequívoco: se intersectan sus tramos
+longitudinales, ya recortados por vanos, y se elige un tramo común. Si no existe,
+no se crea un testigo ficticio. Los tipos con capas solo informan el espesor.
+No se deduce una medida de una caja XY ni se cambia la referencia del muro.
+
+Antes de aplicar se comparan los contactos entre muros del mismo nivel y base:
+`geom.junctions.solve` informa nodos, T a eje/cara y solapes de cruces. Se rechaza
+perder un contacto con un muro afectado, sin mover ramales por inferencia. Este
+control es propio de la edición directa por cota; las operaciones explícitas de
+reorganización del dibujo conservan su flujo. El análisis solo ocurre al medir
+el modelo y al aceptar, nunca al mover el ratón o hacer zoom. No se cambia el
+motor de encuentros compartido ni se añade código del anfitrión al paquete 3D.
+
+Los controles generales despachan la familia medida y vuelven a seleccionar sus
+contornos nuevos, manteniendo el propietario. Cambio de selección/revisión,
+capas, documento o herramienta invalida el editor existente, como en carpintería.
+Véase [USABILIDAD_COTAS_MUROS](USABILIDAD_COTAS_MUROS.md).

@@ -1,6 +1,17 @@
 # Arquitectura para IngeCAD v1.6.0-dev — motor de nodos y huella única 2D/3D (EXPERIMENTAL)
 
 
+## 1.48.89-dev — 06-12-2026
+
+- Cotas editables para un muro recto seleccionado: longitud de referencia y
+  espesor entre caras físicas, conservando el aspecto introducido en v1.48.88.
+- Reutiliza la paleta y los agarres, conserva el inicio del muro, sus esquinas,
+  carpinterías e identidades. Rechaza desconectar encuentros o dejar huecos fuera.
+- Espesor de tipos con capas en lectura; los recintos se recalculan por sus caras
+  interiores. Un solo Deshacer/Rehacer, sin cambios al cancelar o rechazar.
+- Conserva las carpetas instalables arquitectura_ingecad y arquitectura_ingetrazo.
+
+
 ## 1.48.88-dev — 06-12-2026
 
 - Cotas temporales editables para puertas y ventanas seleccionadas en muro recto;
