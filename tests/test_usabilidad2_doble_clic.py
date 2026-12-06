@@ -89,6 +89,7 @@ def test_similar_no_deja_preseleccion_si_no_arranca_la_herramienta(plugin):
 
 def test_accion_independiente_esta_registrada(plugin):
     assert 'CREARSIMILARARQ' in plugin.tools
+    assert 'CREARSIMILARARQ' in modulo(plugin, 'ayuda').ordenes()
 
 
 def test_mueble_ficha_y_texto_editan_sin_insertar_otro(plugin, monkeypatch):

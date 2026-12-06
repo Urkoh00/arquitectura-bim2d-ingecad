@@ -20,15 +20,17 @@ BASE = json.loads(
 
 def test_ordenes_ayuda_y_perfiles_conservan_el_inventario(plugin):
     ordenes = set(plugin.tools) | set(plugin.commands)
-    assert sorted(ordenes) == BASE["ordenes"]
-    assert sorted(modulo(plugin, "ayuda").ordenes()) == BASE["ayuda"]
-    assert set(BASE["ayuda"]) == ordenes
+    # La orden nueva se añade sin perder ni renombrar las de la auditoría histórica.
+    nuevas = {"CREARSIMILARARQ"}
+    assert ordenes == set(BASE["ordenes"]) | nuevas
+    assert modulo(plugin, "ayuda").ordenes() == set(BASE["ayuda"]) | nuevas
+    assert modulo(plugin, "ayuda").ordenes() == ordenes
     perfiles = modulo(plugin, "perfiles")
     for perfil in perfiles.ORDEN:
         herramientas, comandos = perfiles.filtrar_ordenes(
             plugin.tools, plugin.commands, perfil
         )
-        assert sorted(set(herramientas) | set(comandos)) == BASE["perfiles"][perfil]
+        assert set(herramientas) | set(comandos) == set(BASE["perfiles"][perfil]) | nuevas
     edicion = modulo(plugin, "linea_edicion")
     assert set(edicion.TIPOS_EDITABLES) == set(BASE["tipos_edicion"])
     arbol = ast.parse(Path(edicion.__file__).read_text())

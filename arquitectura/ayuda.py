@@ -188,8 +188,12 @@ _SECCIONES_BASE = (
         (("CAPASAUTO",), "Distribuye lo seleccionado en las capas ARQ-*", ()),
     )),
     ("Datos BIM y comprobación", (
-        (("PROPIEDADESARQ",), "Ficha BIM de muros, pilares, carpinterías y recintos", (
-            "Designe su contorno, su símbolo o su rótulo",)),
+        (("PROPIEDADESARQ",), "Ficha del elemento de Arquitectura, incluido mobiliario", (
+            "Designe su contorno, su símbolo o su rótulo; doble clic abre la misma ficha",)),
+        (("CREARSIMILARARQ",), "Crea otro elemento desde la definición del seleccionado", (
+            "Muro recto o curvo, defensa, pilar, puerta, ventana o mueble",
+            "Designe un solo propietario o use la selección previa; la fuente no cambia",
+            "Sin cuadros: coloque con la herramienta original o cancele con Esc",)),
         (("EDITARARQ",), "Edita una entidad arquitectónica", ()),
         (("UNIONESARQ",), "Regenera las uniones de muros y pilares", (
             "Actualiza los datos BIM después de mover, girar, copiar... con órdenes de IngeCAD",)),
