@@ -20,8 +20,8 @@ BASE = json.loads(
 
 def test_ordenes_ayuda_y_perfiles_conservan_el_inventario(plugin):
     ordenes = set(plugin.tools) | set(plugin.commands)
-    # La orden nueva se añade sin perder ni renombrar las de la auditoría histórica.
-    nuevas = {"CREARSIMILARARQ"}
+    # Las órdenes autorizadas se añaden sin perder las de la auditoría histórica.
+    nuevas = {"CREARSIMILARARQ", "PERSPECTIVAARQ", "-PERSPECTIVAARQ"}
     assert ordenes == set(BASE["ordenes"]) | nuevas
     assert modulo(plugin, "ayuda").ordenes() == set(BASE["ayuda"]) | nuevas
     assert modulo(plugin, "ayuda").ordenes() == ordenes
