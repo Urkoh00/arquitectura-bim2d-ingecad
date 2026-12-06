@@ -5,7 +5,7 @@
 """IngeTrazo extension: open ``.arqbim`` files written by the IngeCAD
 Arquitectura plugin.
 
-Install: copy the complete ingetrazo_ext folder contents to IngeTrazo's plugins folder (Extensions > Open
+Install: copy the arquitectura_ingetrazo package folder to IngeTrazo's plugins folder (Extensions > Open
 plugins folder). It runs inside IngeTrazo's own interpreter, so it works
 with the installed or portable IngeTrazo: no Python, no source checkout and
 no CONFIGIGZ on the user's side.
@@ -1009,16 +1009,16 @@ def setup(app):
                   "arq_shared/perfiles.py")
     for nombre in requeridos:
         if not (Path(__file__).parent / nombre).is_file():
-            raise RuntimeError("Falta " + nombre + ". Copie todo ingetrazo_ext y reinicie IngeTrazo.")
+            raise RuntimeError("Falta " + nombre + ". Copie la carpeta arquitectura_ingetrazo completa y reinicie IngeTrazo.")
     app.key = DATA_KEY              # our data under our own key, whatever file loaded us
 
     def open_arqbim(path):
         if not Path(__file__).with_name("_arqbim_sync.py").is_file():
             raise RuntimeError("Falta _arqbim_sync.py junto a arquitectura_bim.py en la carpeta de "
                                "extensiones de IngeTrazo. Copie todos los ficheros y subcarpetas "
-                               "de la carpeta ingetrazo_ext del ZIP.")
+                               "de la carpeta arquitectura_ingetrazo del ZIP.")
         if any(not Path(__file__).with_name(name).exists() for name in ("_arq_edit.py","arq_shared")):
-            raise RuntimeError("Instale todo ingetrazo_ext, incluidos _arq_edit.py y arq_shared, y reinicie IngeTrazo.")
+            raise RuntimeError("Instale arquitectura_ingetrazo completa, incluidos _arq_edit.py y arq_shared.")
         stored = app.document_data({}) or {}
         # a second model goes where the first one went (same offset)
         previous = stored.get("survey_offset")

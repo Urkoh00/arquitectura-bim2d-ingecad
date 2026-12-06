@@ -59,7 +59,7 @@ def test_rechaza_un_instalable_incompleto_o_desactualizado(paquete, defecto):
             if defecto == "falta_manifiesto" and nombre.endswith("MANIFEST.json"):
                 continue
             datos = fuente.read(nombre)
-            if defecto == "copia_alterada" and nombre == "ingetrazo_ext/arq_shared/openings.py":
+            if defecto == "copia_alterada" and nombre == "arquitectura_ingetrazo/arq_shared/openings.py":
                 datos += b"\n# copia obsoleta\n"
             destino.writestr(nombre, datos)
     contenido.seek(0)

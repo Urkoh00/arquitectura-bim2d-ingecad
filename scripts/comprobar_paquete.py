@@ -14,14 +14,14 @@ def comprobar_contenido(archivo):
     nombres = archivo.namelist()
     if len(nombres) != len(set(nombres)):
         raise ValueError("El paquete tiene rutas duplicadas")
-    obligatorios = ("arquitectura/__init__.py", "ingetrazo_ext/arquitectura_bim.py",
-                    "ingetrazo_ext/arq_shared/MANIFEST.json", ".coveragerc",
-                    # carpeta única lista para instalar en IngeTrazo
-                    "arquitectura_ingetrazo/__init__.py",
+    obligatorios = ("arquitectura_ingecad/__init__.py",
                     "arquitectura_ingetrazo/arquitectura_bim.py",
-                    "arquitectura_ingetrazo/arq_shared/MANIFEST.json")
+                    "arquitectura_ingetrazo/arq_shared/MANIFEST.json", ".coveragerc",
+                    "arquitectura_ingetrazo/__init__.py", "INSTALAR.md")
+    if any(n.startswith(("arquitectura/", "ingetrazo_ext/")) for n in nombres):
+        raise ValueError("El instalable contiene carpetas de desarrollo duplicadas")
     if not all(nombre in nombres for nombre in obligatorios):
-        raise ValueError("Falta el plugin, la extensión, la carpeta instalable, sus copias o la cobertura")
+        raise ValueError("Falta el plugin, la extensión, su manifiesto o las instrucciones")
     for nombre in nombres:
         ruta = Path(nombre)
         if ruta.is_absolute() or ".." in ruta.parts:
@@ -30,18 +30,10 @@ def comprobar_contenido(archivo):
     if not manifiesto:
         raise ValueError("El manifiesto compartido está vacío")
     for nombre, esperado in manifiesto.items():
-        fuente = archivo.read("arquitectura/" + nombre)
-        copia = archivo.read("ingetrazo_ext/arq_shared/" + nombre)
+        fuente = archivo.read("arquitectura_ingecad/" + nombre)
+        copia = archivo.read("arquitectura_ingetrazo/arq_shared/" + nombre)
         if fuente != copia or hashlib.sha256(copia).hexdigest() != esperado:
             raise ValueError("Copia compartida desactualizada: " + nombre)
-    # la carpeta instalable no puede divergir de la fuente de la extensión
-    for nombre in nombres:
-        if nombre.startswith("arquitectura_ingetrazo/") and not nombre.endswith("/"):
-            equivalente = "ingetrazo_ext/" + nombre[len("arquitectura_ingetrazo/"):]
-            if equivalente not in nombres or archivo.read(nombre) != archivo.read(equivalente):
-                raise ValueError("La carpeta instalable difiere de la extensión: " + nombre)
-    if "arquitectura_ingetrazo/arq_shared/MANIFEST.json" not in nombres:
-        raise ValueError("La carpeta instalable no anida arq_shared")
     if archivo.testzip() is not None:
         raise ValueError("El paquete tiene un error de integridad")
     return len(manifiesto)
@@ -53,17 +45,21 @@ from pathlib import Path
 raiz, anfitrion = map(Path, sys.argv[1:])
 sys.path[:0] = [str(anfitrion)]
 from core.plugins import load_plugin
-plugin = load_plugin(raiz / 'arquitectura', bundled=False)
+plugin = load_plugin(raiz / 'arquitectura_ingecad', bundled=False)
 assert plugin.available, plugin.reason
 assert plugin.spec.tools and plugin.spec.commands
-assert plugin.spec.id == 'arquitectura'
+assert plugin.spec.id == 'arquitectura_ingecad'
+from importlib import import_module
+identidad = import_module(plugin.spec.tools['MURO'].__module__.rsplit('.', 1)[0]
+                          + '.identidad_plugin')
+assert identidad.IDENTIFICADOR == plugin.spec.id
 """
 
 CARGAR_EXTENSION = """
 import sys
 from pathlib import Path
 raiz, anfitrion = map(Path, sys.argv[1:])
-sys.path[:0] = [str(raiz / 'ingetrazo_ext'), str(anfitrion)]
+sys.path[:0] = [str(raiz / 'arquitectura_ingetrazo'), str(anfitrion)]
 import arquitectura_bim
 import arq_shared.estructura_modelo
 import arq_shared.roundtrip_model

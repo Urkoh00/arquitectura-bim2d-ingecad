@@ -22,10 +22,10 @@ def test_zip_lleva_la_guia_con_su_version_y_el_codigo_compartido(tmp_path):
         assert f"MANUAL_v{version}.md" in names       # el manual, con la versión en el nombre
         for name in (f"GUIA_DEL_CODIGO_v{version}.md", "docs/GUIA_DEL_CODIGO.md"):
             assert f"Versión de referencia: **{version}**" in z.read(name).decode("utf-8")
-        manifest = json.loads(z.read("ingetrazo_ext/arq_shared/MANIFEST.json"))
+        manifest = json.loads(z.read("arquitectura_ingetrazo/arq_shared/MANIFEST.json"))
         assert "defensas.py" in manifest and "particiones_virtuales.py" in manifest
         for name, sha in manifest.items():
-            data = z.read(f"ingetrazo_ext/arq_shared/{name}")
+            data = z.read(f"arquitectura_ingetrazo/arq_shared/{name}")
             assert data == (ROOT / "arquitectura" / name).read_bytes()
             assert hashlib.sha256(data).hexdigest() == sha
         assert "MANUAL.md" in names

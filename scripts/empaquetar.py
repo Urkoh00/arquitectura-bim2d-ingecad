@@ -29,31 +29,47 @@ def guide_text():
 
 
 with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z, tempfile.TemporaryDirectory() as tmp:
-    # the plugin, the IngeTrazo extension and, so whoever installs from the
-    # ZIP can reproduce the checks, the tests, this script and the docs
-    for base in ("arquitectura", "ingetrazo_ext", "tests", "scripts", "docs"):
-        for f in sorted((ROOT / base).rglob("*")):
-            if f.is_file() and "__pycache__" not in f.parts and "arq_shared" not in f.parts \
-                    and f != GUIDE:
-                z.write(f, f.relative_to(ROOT))
-    # el código compartido con la extensión, copiado ahora de su fuente
+    # El instalable tiene UNA carpeta por anfitrión. Las rutas de desarrollo
+    # solo viajan en el ZIP de fuentes; no se instala dos veces la extensión.
+    destinos = {"arquitectura": "arquitectura_ingecad",
+                "ingetrazo_ext": "arquitectura_ingetrazo", "docs": "docs"}
+    # El cargador exige id == nombre de carpeta. El adaptador solo cambia ese
+    # registro; la implementación original se conserva literalmente en _plugin.py.
+    entrada = """# SPDX-License-Identifier: GPL-3.0-or-later
+# Resumen: entrada instalable de Arquitectura para IngeCAD.
+from core.plugins import PluginSpec
+from ._plugin import _spec_kwargs, _VERSION
+
+PLUGIN = PluginSpec(id="arquitectura_ingecad", name="Arquitectura", **_spec_kwargs())
+
+def plugin_spec():
+    return PLUGIN
+"""
+    z.writestr("arquitectura_ingecad/__init__.py", entrada)
+    for origen, destino in destinos.items():
+        for f in sorted((ROOT / origen).rglob("*")):
+            if (f.is_file() and "__pycache__" not in f.parts
+                    and "arq_shared" not in f.parts and f != GUIDE):
+                relativa = f.relative_to(ROOT / origen)
+                if origen == "arquitectura" and relativa.as_posix() == "__init__.py":
+                    relativa = Path("_plugin.py")
+                z.write(f, Path(destino) / relativa)
     shared = Path(tmp) / "arq_shared"
     bundle(shared)
     for f in sorted(shared.rglob("*")):
         if f.is_file():
-            z.write(f, Path("ingetrazo_ext") / "arq_shared" / f.relative_to(shared))
-    # carpeta lista para instalar en IngeTrazo: UNA sola carpeta-paquete
-    # (`arquitectura_ingetrazo/`) con los módulos de la extensión y `arq_shared/`
-    # anidado dentro. El usuario la copia tal cual en la carpeta de plugins de
-    # IngeTrazo, igual que copia `arquitectura/` en IngeCAD. Es una copia de la
-    # misma fuente generada en esta misma ejecución, sin posibilidad de deriva.
-    INSTALABLE = Path("arquitectura_ingetrazo")
-    for f in sorted((ROOT / "ingetrazo_ext").glob("*")):
-        if f.is_file() and f.suffix == ".py":          # módulos sueltos de la extensión
-            z.write(f, INSTALABLE / f.name)
-    for f in sorted(shared.rglob("*")):
-        if f.is_file():
-            z.write(f, INSTALABLE / "arq_shared" / f.relative_to(shared))
+            z.write(f, Path("arquitectura_ingetrazo/arq_shared") / f.relative_to(shared))
+    z.writestr("INSTALAR.md", f"""# Arquitectura {version} — instalación
+
+- IngeCAD: copie solo `arquitectura_ingecad/` en su carpeta de complementos.
+- IngeTrazo: copie solo `arquitectura_ingetrazo/` en su carpeta de extensiones.
+- Cierre los programas antes de sustituir la versión. Retire las copias anteriores
+  del mismo plugin (`arquitectura/`, `ingetrazo_ext/` o el paquete ya instalado),
+  para evitar cargarlo dos veces. No borre dibujos ni bibliotecas personales.
+- El identificador instalable es `arquitectura_ingecad`, como exige el cargador.
+- El ZIP de fuentes conserva `arquitectura/` e `ingetrazo_ext/` para desarrollar
+  y reproducir las pruebas; sus carpetas no son otra instalación necesaria.
+""")
     # la guía del código, con la versión de este paquete, en docs/ y en la raíz
     z.writestr("docs/GUIA_DEL_CODIGO.md", guide_text())
     z.writestr(f"GUIA_DEL_CODIGO_v{version}.md", guide_text())
@@ -76,7 +92,8 @@ def dosier_fuentes():
         f"# Arquitectura_Ingecad v{version} — Fuentes del núcleo para auditoría\n",
         "Contiene **solo el código a auditar**: `arquitectura/` (núcleo) e "
         "`ingetrazo_ext/` (extensión de IngeTrazo). No es el ZIP instalable (que "
-        "duplica la extensión ya ensamblada) ni incluye las pruebas. Cada fichero "
+        "usa los nombres arquitectura_ingecad y arquitectura_ingetrazo) ni incluye las pruebas. "
+        "Cada fichero "
         "va con su ruta como cabecera y su contenido en un bloque de código.\n",
         f"**{len(ficheros)} ficheros .py.** Índice:\n",
     ]

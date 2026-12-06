@@ -9,6 +9,7 @@ import json
 from core.commands import Command
 from .architectural import metadata
 from .levels import load
+from .identidad_plugin import IDENTIFICADOR
 
 
 def suffix(ident):
@@ -205,7 +206,7 @@ def install_toolbar(ctx, *_):
     getter=getattr(ctx,'toolbar',None)
     if not callable(getter):return
     _monitor_toolbar(ctx)
-    try:bar=getter('arquitectura')
+    try:bar=getter(IDENTIFICADOR)
     except (AttributeError,TypeError):return
     if bar is None or bar.property('arq_levels_installed'):return
     from PySide6.QtCore import QTimer
