@@ -18,7 +18,8 @@ from .identidad_plugin import IDENTIFICADOR
 
 NOMBRE = 'arq_cotas_seleccion'
 TITULOS = {'inicio': 'Libre inicio', 'fin': 'Libre fin',
-           'hueco': 'Hueco', 'hoja': 'Hoja principal'}
+           'hueco': 'Hueco', 'hoja': 'Hoja principal',
+           'longitud': 'Longitud de referencia', 'espesor': 'Espesor'}
 
 
 class Lienzo(QWidget):
@@ -178,9 +179,16 @@ class CotasSeleccion(QObject):
             editable = rol in self.datos['editables']
             boton.setText(f'{TITULOS[rol]}: {TD.fmt(valor, ctx.document)} m'
                           + (' ✎' if editable else ''))
-            boton.setToolTip('Pulse para editar. Enter aplica; Esc cancela. '
-                             'Los anchos conservan la jamba inicial.' if editable
-                             else 'Medida real del hueco con cerco. Edite Hoja principal.')
+            ayuda = ('Pulse para editar. Enter aplica; Esc cancela. '
+                     'Los anchos conservan la jamba inicial.' if editable
+                     else 'Medida real del hueco con cerco. Edite Hoja principal.')
+            if rol == 'longitud':
+                ayuda = ('Distancia entre los extremos de la línea de referencia. '
+                         'Se conserva el inicio; cambian el final y sus esquinas conectadas.')
+            if rol == 'espesor':
+                ayuda = self.datos.get('motivos', {}).get(rol,
+                    'Espesor entre caras del muro. Se conserva su referencia de dibujo.')
+            boton.setToolTip(ayuda)
             boton.setFocusPolicy(Qt.StrongFocus if editable else Qt.NoFocus)
             # Un botón informativo no roba el clic al plano.
             boton.setAttribute(Qt.WA_TransparentForMouseEvents, not editable)
@@ -255,11 +263,7 @@ class CotasSeleccion(QObject):
         self.cancelar()
         if cambiado:
             # La regeneración sustituye los trazos, pero conserva la fuente y su identidad.
-            identificador = modelo.metadata(fuente)['id']
-            simbolos = [e for e in ctx.document.doc.modelspace()
-                        if (modelo.metadata(e) or {}).get('kind') == 'opening_symbol'
-                        and (modelo.metadata(e) or {}).get('opening_id') == identificador]
-            ctx.select(simbolos)
+            ctx.select(modelo.representantes(ctx, fuente))
         self.clave = None
         self.refrescar()
         self.viewport.setFocus()

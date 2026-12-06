@@ -32,6 +32,8 @@ def seleccion(ctx, entidades):
     if len(propietarios) != 1:
         return None
     registro = metadata(propietarios[0]) or {}
+    if registro.get('kind') == 'wall':
+        return medir(ctx, propietarios[0])
     if registro.get('kind') != 'opening' or registro.get('type') not in ('door', 'window'):
         return None
     if registro.get('cabinet'):
@@ -40,6 +42,9 @@ def seleccion(ctx, entidades):
 
 
 def medir(ctx, entidad):
+    if (metadata(entidad) or {}).get('kind') == 'wall':
+        from .cotas_muro_modelo import medir as medir_muro
+        return medir_muro(ctx, entidad)
     documento = require_document(ctx)
     dibujo = documento.doc
     if (not entidad.is_alive or entidad.doc is not dibujo
@@ -105,6 +110,9 @@ def medir(ctx, entidad):
 
 
 def dimensiones(datos, unidades_por_pixel, documento):
+    if datos.get('familia') == 'wall':
+        from .cotas_muro_modelo import dimensiones as dimensiones_muro
+        return dimensiones_muro(datos, unidades_por_pixel, documento)
     registro = datos['registro']
     inicio, fin = datos['referencias']
     dimensiones = TD.carpentry_dims(datos['spec'], registro.get('side', 1), registro['offset'],
@@ -115,6 +123,9 @@ def dimensiones(datos, unidades_por_pixel, documento):
 
 
 def aplicar(ctx, anterior, rol, texto):
+    if anterior.get('familia') == 'wall':
+        from .cotas_muro_modelo import aplicar as aplicar_muro
+        return aplicar_muro(ctx, anterior, rol, texto)
     documento = require_document(ctx)
     if documento is not anterior['documento'] or documento.revision != anterior['revision']:
         raise ValueError('El dibujo ha cambiado; vuelva a seleccionar la cota')
@@ -141,3 +152,13 @@ def aplicar(ctx, anterior, rol, texto):
     ctx.execute(SafeArchitecturalCommand('ARQ cota de selección',
                                         [*comandos, ArchitecturalRegeneration()]))
     return True
+
+
+def representantes(ctx, fuente):
+    datos = metadata(fuente)
+    if datos.get('kind') == 'wall':
+        from .cotas_muro_modelo import representantes as contornos
+        return contornos(require_document(ctx).doc, datos['id'])
+    return [e for e in require_document(ctx).doc.modelspace()
+            if (metadata(e) or {}).get('kind') == 'opening_symbol'
+            and (metadata(e) or {}).get('opening_id') == datos['id']]
