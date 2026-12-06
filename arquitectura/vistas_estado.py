@@ -31,6 +31,9 @@ def camara(datos):
         datos["lado"],
         seccion=datos["tipo"] == "seccion",
         profundidad=datos.get("profundidad"),
+        cercano=datos.get("recorte_cercano"),
+        cota_minima=datos.get("cota_minima"),
+        cota_maxima=datos.get("cota_maxima"),
     )
 
 
@@ -58,6 +61,8 @@ def dentro_del_alcance(elemento, cam):
 def entrada(dibujo, datos, lectura=None, resultado=None):
     """Fuente canónica y dependencias actuales; un elemento nuevo también cuenta."""
     lectura = contexto(dibujo) if lectura is None else lectura
+    from .vistas_cara import resolver
+    datos = resolver(dibujo, datos, lectura)
     cam = camara(datos)
     elementos = sorted(
         (elemento for elemento in lectura["elementos"] if dentro_del_alcance(elemento, cam)),

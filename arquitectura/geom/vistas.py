@@ -50,7 +50,8 @@ CELDA = 1.0         # m: rejilla para buscar las caras que pueden tapar una aris
 class Camara:
     """Cámara ortográfica horizontal (ver el resumen del módulo)."""
 
-    def __init__(self, p, q, lado, seccion=True, profundidad=None):
+    def __init__(self, p, q, lado, seccion=True, profundidad=None, *,
+                 cercano=None, cota_minima=None, cota_maxima=None):
         p, q, lado = (tuple(map(float, v[:2])) for v in (p, q, lado))
         largo = math.dist(p, q)
         if not largo > EPS:
@@ -64,6 +65,16 @@ class Camara:
             d = (-d[0], -d[1])
         if profundidad is not None and not (math.isfinite(profundidad) and profundidad > 0):
             raise ValueError("La profundidad debe ser positiva")
+        for valor in (cercano, cota_minima, cota_maxima):
+            if valor is not None and not math.isfinite(valor):
+                raise ValueError("El recorte de la vista debe ser finito")
+        if cercano is not None and profundidad is not None and cercano >= profundidad:
+            raise ValueError("El recorte cercano debe preceder a la profundidad")
+        if cota_minima is not None and cota_maxima is not None and cota_minima >= cota_maxima:
+            raise ValueError("La cota superior debe superar a la inferior")
+        self.cercano = cercano
+        self.cota_minima = cota_minima
+        self.cota_maxima = cota_maxima
         self.p, self.u, self.d, self.largo = p, u, d, largo
         self.seccion = bool(seccion)
         self.profundidad = None if profundidad is None else float(profundidad)
@@ -85,10 +96,14 @@ class Camara:
         """Semiespacios ``(eje, valor, signo)`` que acotan lo visible:
         ``signo * (coord[eje] - valor) >= 0``."""
         out = [(0, 0.0, 1), (0, self.largo, -1)]
-        if self.seccion:
-            out.append((2, 0.0, 1))
+        if self.seccion or self.cercano is not None:
+            out.append((2, 0.0 if self.cercano is None else self.cercano, 1))
         if self.profundidad is not None:
             out.append((2, self.profundidad, -1))
+        if self.cota_minima is not None:
+            out.append((1, self.cota_minima, 1))
+        if self.cota_maxima is not None:
+            out.append((1, self.cota_maxima, -1))
         return out
 
 
@@ -102,6 +117,9 @@ class _Proyeccion(Camara):
         self.largo = camara.largo
         self.seccion = camara.seccion
         self.profundidad = camara.profundidad
+        self.cercano = camara.cercano
+        self.cota_minima = camara.cota_minima
+        self.cota_maxima = camara.cota_maxima
         self._camara = camara
         self._coordenadas = {}
 

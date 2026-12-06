@@ -19,6 +19,14 @@ def campos(ctx, entidad):
         "estado": diagnostico["estado"],
         "motivo": diagnostico["motivo"],
     }
+    guia = datos.get('guia_cara')
+    if guia:
+        from .levels import load
+        catalogo = load(require_document(ctx).doc)
+        planta = next((n['name'] for n in catalogo['levels']
+                       if n['id'] == guia['level_id']), 'Planta inexistente')
+        informacion.update(modo='Por cara de muro', muro=guia['wall_id'],
+                           planta=planta, alcance=f"{guia['distancia']:g} m")
     return [Campo("accion", "Acción", "opcion", ACCIONES)], {"accion": "conservar"}, informacion
 
 
@@ -57,6 +65,13 @@ def formulario(ctx, entidad):
         control.setObjectName("vista_" + clave)
         formulario_datos.addRow(titulo, control)
         controles[clave] = control
+    for clave, titulo in (('modo', 'Modo'), ('muro', 'Muro de referencia'),
+                          ('planta', 'Planta'), ('alcance', 'Alcance desde la cara')):
+        if clave in informacion:
+            control = QLineEdit(informacion[clave])
+            control.setReadOnly(True)
+            formulario_datos.addRow(titulo, control)
+            controles[clave] = control
     accion = QComboBox()
     for etiqueta, valor in lista[0].opciones:
         accion.addItem(etiqueta, valor)

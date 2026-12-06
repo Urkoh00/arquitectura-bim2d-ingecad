@@ -16,8 +16,8 @@ Aquí solo se dibuja y se guarda:
   de su vista y todos forman un grupo, para moverlos juntos.
 
 Regenerar sustituye todos los detalles de la vista en un solo Deshacer. La
-vista no es asociativa: lo que el usuario dibuje encima no se conserva al
-actualizar (las cotas de nivel se generan con la vista).
+vista no es asociativa: los detalles generados se sustituyen al actualizar.
+Las anotaciones independientes que añada el usuario se conservan.
 
 Aspecto (PARAMETROSARQ > General, v1.48.3): lo cortado se rellena con un gris
 de la gama (por defecto, claro) o se raya en diagonal o cruzado; tres grosores
@@ -103,6 +103,22 @@ def _insercion(ancla, datos):
         return tuple(map(float, datos["insert"][:2]))
 
 
+def calcular(dibujo, datos):
+    """La previsualización y el dibujo definitivo comparten contrato, cámara y proyector."""
+    from .exchange import build
+    from .geom.vistas import vista
+    from .vistas_cara import resolver
+    from .vistas_estado import camara, contexto, entrada
+
+    modelo = build(dibujo)
+    lectura = contexto(dibujo, modelo)
+    resueltos = resolver(dibujo, datos, lectura)
+    cam = camara(resueltos)
+    resultado = vista(modelo['elements'], cam)
+    huella = entrada(dibujo, resueltos, lectura, resultado)
+    return resueltos, cam, resultado, huella
+
+
 class VistaArq(Command):
     """Crea o regenera una vista (sección o alzado) como una transacción."""
     name = "ARQ VISTA"
@@ -146,23 +162,14 @@ class VistaArq(Command):
         return entidad
 
     def _dibujar(self, documento):
-        from .exchange import build
-        from .geom import vistas as G
         from .levels import load as niveles
 
         dibujo = documento.doc
         espacio = dibujo.modelspace()
         d = self.datos
         opciones = self.opciones
-        modelo = build(dibujo)
-        cam = G.Camara(d["p"], d["q"], d["lado"], seccion=d["tipo"] == "seccion",
-                       profundidad=d.get("profundidad"))
-        resultado = G.vista(modelo["elements"], cam)
-        from .vistas_estado import contexto, entrada
-        # El contrato ya calculado es el mismo que se dibuja. No se genera una
-        # segunda geometría para decidir el estado de esta vista.
-        lectura = contexto(dibujo, modelo)
-        self.entrada = entrada(dibujo, d, lectura, resultado)
+        d, cam, resultado, self.entrada = calcular(dibujo, d)
+        self.datos = d
         x0, y0 = d["insert"]
 
         def xy(s, z):
@@ -191,9 +198,11 @@ class VistaArq(Command):
         zmin, zmax = resultado["cotas"]
         catalogo = niveles(dibujo)
         n_niveles = 0
-        # línea de tierra: la cota ±0,00, más ancha que la vista
+        # En el alzado por cara la referencia es el suelo de su planta; no se
+        # añade una línea del nivel cero fuera del recorte de una planta alta.
+        suelo = d.get('cota_minima', 0.0)
         self._detalle(espacio, espacio.add_line(
-            xy(-1.0, 0.0), xy(cam.largo + 1.0, 0.0),
+            xy(-1.0, suelo), xy(cam.largo + 1.0, suelo),
             dxfattribs={"layer": "ARQ-VISTA-TIERRA"}), "tierra")
         for nivel in catalogo.get("levels", []):
             z = float(nivel.get("elevation", 0.0))
@@ -214,7 +223,7 @@ class VistaArq(Command):
             titulo = f"{TIPOS['seccion']} {d['nombre']}-{d['nombre']}'"
         self._detalle(espacio, espacio.add_text(
             titulo, dxfattribs={"layer": "ARQ-VISTA-TEXTOS", "height": 2 * TEXTO,
-                                "insert": xy(0.0, min(zmin, 0.0) - 6 * TEXTO)}), "titulo")
+                                "insert": xy(0.0, min(zmin, suelo) - 6 * TEXTO)}), "titulo")
         if d["tipo"] == "seccion":
             self._marca(espacio, cam)
         self.resumen = {"cortados": len(resultado["cortes"]),
@@ -282,6 +291,8 @@ class VistaArq(Command):
                                          "id", "tipo", "nombre", "p", "q", "lado",
                                          "profundidad", "insert")},
                                      "resumen": self.resumen, **self.entrada}
+                from .vistas_cara import CAMPOS
+                self.datos_nuevos.update({k: self.datos[k] for k in CAMPOS if k in self.datos})
                 if self.ancla is None:
                     self.ancla = espacio.add_point(
                         (*self.datos["insert"], 0.0),
@@ -399,14 +410,27 @@ def crear_herramientas(Tool):
             self.profundidad = None
             self.nombre = nombre_libre(self.dibujo, self.tipo)
             self.esperando = None
+            self.por_cara = False
+            self.alcance_cara = 2.0
+            self.guia = None
+            self.proyeccion = []
             self._pedir()
 
         def _pedir(self):
+            if self.por_cara:
+                if self.guia is None:
+                    self.prompt(f"{self.name}: designe una cara longitudinal recta "
+                                f"[Alcance/Linea/Nombre] <alcance {self.alcance_cara:g} m>:")
+                else:
+                    self.prompt(f"{self.name}: punto de inserción del alzado "
+                                "[Alcance/Cara/Linea/Nombre]:")
+                return
             n = len(self.puntos)
             linea = "la línea de corte" if self.tipo == "seccion" else "la línea del alzado"
             if n == 0:
+                extra = "/Cara/Alcance" if self.tipo == 'alzado' else ""
                 self.prompt(f"{self.name} {self.nombre}: primer punto de {linea} "
-                            "[Nombre/Profundidad/Actualizar/Obsoletas]:")
+                            f"[Nombre/Profundidad/Actualizar/Obsoletas{extra}]:")
             elif n == 1:
                 self.prompt(f"{self.name}: segundo punto de {linea}:")
             elif n == 2:
@@ -417,6 +441,29 @@ def crear_herramientas(Tool):
         def on_option(self, texto):
             palabra = str(texto).strip()
             clave = palabra.casefold()
+            if self.esperando == 'alcance_cara':
+                valor = _texto_numero(palabra)
+                if valor is None or valor <= 1e-6:
+                    self.ctx.echo('El alcance debe ser una distancia positiva y finita')
+                    return True
+                self.esperando = None
+                self.alcance_cara = valor
+                if self.guia is not None:
+                    self.guia['guia_cara']['distancia'] = valor
+                    self._preparar_cara()
+                self._pedir()
+                return True
+            if self.tipo == 'alzado' and clave in ('cara', 'linea', 'línea', 'alcance'):
+                if clave == 'alcance':
+                    self.esperando = 'alcance_cara'
+                    self.prompt(f'{self.name}: alcance desde la cara <{self.alcance_cara:g}> m:')
+                else:
+                    self.por_cara = clave == 'cara'
+                    self.puntos = []
+                    self.guia = None
+                    self.proyeccion = []
+                    self._pedir()
+                return True
             if self.esperando == "nombre":
                 self.esperando = None
                 if palabra:
@@ -461,6 +508,9 @@ def crear_herramientas(Tool):
             if self.esperando:
                 self.ctx.echo("Responda antes a la pregunta")
                 return
+            if self.por_cara:
+                self._punto_cara(punto)
+                return
             self.puntos.append(tuple(map(float, punto[:2])))
             if len(self.puntos) == 2 and math.dist(*self.puntos) < 1e-6:
                 self.puntos.pop()
@@ -486,6 +536,60 @@ def crear_herramientas(Tool):
                           f"{r.get('lineas', 0)} líneas vistas. «Actualizar» la regenera "
                           "desde el modelo.")
             self.ctx.finish()
+
+        def _preparar_cara(self):
+            try:
+                self.guia, _cam, resultado, _huella = calcular(self.dibujo, self.guia)
+                self.proyeccion = [(a, b) for a, b, _ident in resultado['vistos']]
+                return True
+            except (ValueError, RuntimeError) as error:
+                self.ctx.echo(f'{self.name}: {error}')
+                self.guia = None
+                self.proyeccion = []
+                return False
+
+        def _punto_cara(self, punto):
+            try:
+                if self.guia is None:
+                    from .vistas_cara import desde_cara
+                    entidad = self.ctx.services.pick_entity(punto)
+                    self.guia = desde_cara(self.dibujo, entidad, punto, self.alcance_cara)
+                    self.guia.update(tipo='alzado', nombre=self.nombre)
+                    self._preparar_cara()
+                else:
+                    datos = dict(self.guia, nombre=self.nombre, insert=list(punto[:2]))
+                    cambio = generar(self.ctx, datos)
+                    self.ctx.echo(f"{self.name}: {cambio.resumen['lineas']} líneas vistas; "
+                                  'Actualizar conserva el vínculo con la cara y su planta.')
+                    self.guia = None
+                    self.proyeccion = []
+                    self.ctx.finish()
+                    return
+            except (ValueError, RuntimeError) as error:
+                self.ctx.echo(f'{self.name}: {error}')
+                self.guia = None
+                self.proyeccion = []
+            self._pedir()
+
+        def overlay(self, cursor):
+            if not self.por_cara or self.guia is None:
+                return {}
+            from .vistas_estado import camara
+            cam = camara(self.guia)
+            p = cam.p
+            q = (p[0] + cam.u[0] * cam.largo, p[1] + cam.u[1] * cam.largo)
+            fin = tuple(p[i] + cam.d[i] * cam.profundidad for i in (0, 1))
+            fin_q = tuple(q[i] + cam.d[i] * cam.profundidad for i in (0, 1))
+            medio = tuple((p[i] + q[i]) / 2 for i in (0, 1))
+            flecha = tuple(medio[i] + cam.d[i] * min(.5, cam.profundidad) for i in (0, 1))
+            return {'chosen': [(p, q), (p, fin), (q, fin_q), (fin, fin_q), (medio, flecha)]}
+
+        def preview_segments(self, cursor):
+            # No se reconstruye el contrato durante el movimiento del ratón.
+            if not self.por_cara or self.guia is None:
+                return []
+            return [((a[0] + cursor[0], a[1] + cursor[1]),
+                     (b[0] + cursor[0], b[1] + cursor[1])) for a, b in self.proyeccion]
 
         def on_enter(self):
             self.ctx.finish()

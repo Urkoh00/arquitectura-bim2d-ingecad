@@ -76,6 +76,8 @@ LONGITUDES = frozenset(
         "ceiling_height",
         "ceiling_thickness",
         "cota_minima",
+        "cota_maxima",
+        "recorte_cercano",
     ]
 )
 PUNTOS = frozenset(
@@ -252,7 +254,8 @@ ESQUEMAS = MappingProxyType(
             "outer", "holes edges slope thickness origin_xy drainage structure"
         ),
         "arq_view": _esquema(
-            "p q lado", "profundidad insert nombre tipo version schema"
+            "p q lado", "profundidad insert nombre tipo version schema guia_cara "
+            "recorte_cercano cota_minima cota_maxima"
         ),
         "furniture": _esquema(
             "furniture_type width depth height base",
