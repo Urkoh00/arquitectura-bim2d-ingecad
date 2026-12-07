@@ -49,7 +49,10 @@ def colocar(ctx, guia, valores, punto, separacion=0.0):
     datos = muebles_catalogo.validar(valores)
     base = float(datos['base'])
     muro = guia['registro']
-    if (base + datos['height'] <= muro['base'] + TOLERANCIA
+    # Una ayuda solo 2D (altura 0) ocupa el plano de su cota: a la cota base del
+    # muro es válida; se le da un grosor mínimo para las comprobaciones de altura.
+    alto = 2 * TOLERANCIA if datos.get('solo_2d') else datos['height']
+    if (base + alto <= muro['base'] + TOLERANCIA
             or base >= muro['base'] + muro['height'] - TOLERANCIA):
         raise ValueError('La cara no atraviesa la altura de la planta y montaje elegidos')
     spec = guia['spec']
@@ -74,7 +77,7 @@ def colocar(ctx, guia, valores, punto, separacion=0.0):
         raise ValueError('El mueble no cabe en este tramo libre de pared; '
                          'elija otra posición o medida')
     for inferior, superior, poligono in guia['obstaculos']:
-        if base + datos['height'] <= inferior + TOLERANCIA or base >= superior - TOLERANCIA:
+        if base + alto <= inferior + TOLERANCIA or base >= superior - TOLERANCIA:
             continue
         for pieza in P.triangulate(P.ccw(huella)):
             for obstaculo in P.triangulate(poligono):

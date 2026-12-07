@@ -59,7 +59,11 @@ def geometria_hueco(registro, muro, especificacion, lado, norte):
     signo = 1 if lado == "izquierda" else -1
     orientacion = orientacion_fachada((-dy * signo, dx * signo), norte)
     normalizado = openings.normalise(registro)
-    piezas = openings.carpentry_parts(especificacion, normalizado, 0)
+    try:
+        piezas = openings.carpentry_parts(especificacion, normalizado, 0)
+    except ValueError as error:
+        # Una carpintería que no se puede formar no detiene la tabla de toda la envolvente.
+        return {"orientacion": orientacion, "motivo": str(error)}
     centros = [
         (pieza["box"][2] + pieza["box"][3]) / 2 for pieza in piezas if pieza["role"] == "glass"
     ]

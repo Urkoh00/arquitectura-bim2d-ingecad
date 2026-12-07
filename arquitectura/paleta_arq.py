@@ -63,8 +63,10 @@ def _valor(entidad, clave):
         return datos.get('level_id') or catalogo['active']
     if clave == 'level' and datos['kind'] == 'opening':
         from .level_layers import opening_level
-        anfitrion = next(metadata(e) for e in entidad.doc.modelspace()
-                         if (metadata(e) or {}).get('id') == datos['wall_id'])
+        anfitrion = next((metadata(e) for e in entidad.doc.modelspace()
+                          if (metadata(e) or {}).get('id') == datos['wall_id']), None)
+        if anfitrion is None:
+            raise ValueError('No se encuentra el muro anfitrión; revise la carpintería con ARQVALIDAR')
         return opening_level(entidad.doc, datos, anfitrion)['name']
     if clave == 'type_name' and datos['kind'] == 'wall':
         return datos.get('type_name', '') if datos.get('layers') else ''

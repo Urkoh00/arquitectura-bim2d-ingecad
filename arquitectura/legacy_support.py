@@ -49,13 +49,18 @@ def _ensure_layers(ctx):
     from .wall_categories import LEGACY_LAYERS
 
     anteriores = {CAPAS_MURO[c]: vieja for c, vieja in LEGACY_LAYERS.items()}
+    pendientes = []
     for name, props in LAYERS.items():
         # un dibujo sin migrar conserva ARQ-TABIQUES: no se le crea la nueva
         anterior = anteriores.get(name)
         if name not in doc.doc.layers and (
             anterior is None or anterior not in doc.doc.layers
         ):
-            ctx.execute(NewLayerCommand(name, color=props["color"]))
+            pendientes.append(NewLayerCommand(name, color=props["color"]))
+    if pendientes:
+        # Una sola entrada del historial para todas las capas que faltan.
+        from .transactions import SafeArchitecturalCommand
+        ctx.execute(SafeArchitecturalCommand("ARQ capas", pendientes))
 
 
 def _set_layer(ctx, name: str):

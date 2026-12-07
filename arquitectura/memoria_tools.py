@@ -100,7 +100,10 @@ class MemoriaCarpTool(PreguntasTexto, Tool):
     def _aceptar(self, valores):
         self.configuracion = normalizar_memoria(self.ctx, valores)
         if self.configuracion["accion"] == "actualizar":
-            memoria_plano.actualizar(self.ctx)
+            try:
+                memoria_plano.actualizar(self.ctx)
+            except (ValueError, RuntimeError) as error:
+                self.ctx.echo(f"MEMORIACARP: {error}")
             self.ctx.finish()
             return
         self.preparado = True

@@ -280,7 +280,12 @@ class Dibujante:
             textos.insert(1, "Hoja principal: " + principal(fila))
         manilla = next((p for p in medidas["plantillas"] if p["role"] == "handle"), None)
         if manilla:
-            altura_manilla = (manilla["box"][4] + manilla["box"][5]) / 2
+            # La misma altura que la memoria (eje de giro de la manilla, no el
+            # centro de su caja: una manilla vertical se prolonga 12 cm hacia abajo).
+            altura_manilla = fila["definicion"].get("handle_height")
+            if altura_manilla is None:
+                from .memoria_carpinteria import _altura_manillas
+                altura_manilla = _altura_manillas(medidas)
             textos.append("Manilla: " + materiales["handle"] + " · altura " + self.longitud(altura_manilla) + " m")
         cuerpo = self.texto(
             (x + self.altura, siguiente), "\n".join(textos), ancho_tarjeta - 2 * self.altura

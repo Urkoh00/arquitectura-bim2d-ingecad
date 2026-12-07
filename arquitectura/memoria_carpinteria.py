@@ -45,7 +45,11 @@ def validar_marca(marca, letra):
 def medir(muro, registro):
     """Medidas y plantillas del mismo generador utilizado por las piezas 3D."""
     registro = openings.normalise(registro)
-    partes = openings.carpentry_parts(muro, registro, 0.0)
+    try:
+        partes = openings.carpentry_parts(muro, registro, 0.0)
+    except ValueError as error:
+        identificador = registro.get("mark") or registro.get("id") or "sin identificar"
+        raise ValueError(f"Carpintería {identificador}: no se puede formar su memoria; {error}") from error
     plantillas = [deepcopy(parte.get("unrolled", parte)) for parte in partes]
     plano, trasladado = openings.proxy(muro, registro)
     fondo_inicial, fondo_final = openings.frame_band(plano, trasladado)
