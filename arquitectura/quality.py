@@ -363,23 +363,35 @@ def _space_issues(drawing):
 
 def _avisos_capas(drawing, sources):
     """Comprueba el orden y el exterior sin modificar ni regrabar el modelo."""
-    if not any(registro.get('layers') for _entidad, registro in sources):
+    from .capas_envolvente import es_de_envolvente
+    if not any(registro.get('layers') or (registro.get('kind') == 'wall' and es_de_envolvente(registro))
+               for _entidad, registro in sources):
         return []
     try:
         from .exchange import read_model, read_spaces
         from .geom.bands import solve_records
         from .geom.junctions import walls_from_records
-        from .capas_envolvente import colocar, lados_del_modelo
+        from .capas_envolvente import colocar, diagnostico_lados, lados_para_capas
         from .particiones_virtuales import read
 
         muros, pilares, _huecos, _avisos = read_model(drawing, strict=False)
         resultado = solve_records(muros, pilares, read(drawing))
-        lados = lados_del_modelo(resultado, read_spaces(drawing))
+        recintos = read_spaces(drawing)
+        diagnostico = diagnostico_lados(resultado, recintos, muros)
+        lados = lados_para_capas(resultado, recintos, muros, diagnostico)
         especificaciones = {muro.id: muro for muro in walls_from_records(muros)}
         avisos = []
+        sin_resolver = set()
+        for identificador, fila in diagnostico.items():
+            if fila['lado'] is None:
+                sin_resolver.add(identificador)
+                avisos.append(f"Muro {identificador}: cara exterior sin resolver ({fila['motivo']}); "
+                              "fíjela con CARAEXTERIOR")
         for identificador, registro in muros:
             _capas, problemas = colocar(registro, especificaciones[identificador], lados)
-            avisos.extend(problemas)
+            # El diagnóstico ya explica por qué no se resuelve: no se repite el aviso genérico.
+            avisos.extend(p for p in problemas
+                          if not (identificador in sin_resolver and 'cara exterior indeterminada' in p))
         return list(dict.fromkeys(avisos))
     except (ValueError, TypeError, KeyError) as error:
         return ['No se pudo comprobar el orden de capas: ' + str(error)]

@@ -601,7 +601,7 @@ si se cambia de geometría; la validación y el facetado siguen en
 
 Esta guía es para quien vaya a **leer, estudiar o mantener** el código. No sustituye al manual de uso (`docs/MANUAL.md`). Explica cómo está organizado el plugin, qué recorrido hace un elemento desde el clic hasta el IFC y dónde buscar cada cosa.
 
-Versión de referencia: **1.49.01-dev**. El dosier `AUDITORIA_FUENTES` del paquete ofrece el inventario exacto de módulos del núcleo y de la extensión; el ZIP de fuentes conserva el árbol versionado completo.
+Versión de referencia: **1.49.02-dev**. El dosier `AUDITORIA_FUENTES` del paquete ofrece el inventario exacto de módulos del núcleo y de la extensión; el ZIP de fuentes conserva el árbol versionado completo.
 
 ---
 
@@ -2125,6 +2125,29 @@ casi coplanares ya rotados en coordenadas UTM. La sección de un herraje
 horizontal procede de su frontera unida, sin esquinas internas de cajas.
 La altura de accionamiento en memoria se lee del pivote `axis3`, tras validar
 la caja, en lugar de tomar el centro de la envolvente de la L vertical.
+
+### Datos de partida y cara exterior (v1.49.02)
+
+- `zonas_climaticas` (sin Qt): `TABLA` de la tabla B.1 del Anejo B del DB-HE,
+  por provincia, con tramos de altitud. `provincia(texto)` admite tildes y
+  nombres cooficiales; `zona(provincia, altitud)` devuelve la zona («C4»);
+  `separar`/`unir` la convierten al par `(zona_cte, severidad_verano)`.
+- `datos_partida` (sin Qt): `general['emplazamiento']` con `origen_zona`
+  `"tabla"` o `"manual"`. `aplicar` fija emplazamiento, zona, norte y usos;
+  `validar` rechaza una zona «de la tabla» que no coincide; `marcar_manual` la
+  degrada a manual cuando otra orden la cambia; `pendientes` lista lo que falta.
+- `bim_dialogs.proyecto_form`/`proyecto_dialog` y `proyecto_arq` (PROYECTOARQ,
+  `resumen`); `linea_configuracion` para `-PROYECTOARQ`. `_grupos_usos` comparte
+  los controles de usos con USOSARQ.
+- `capas_envolvente.diagnostico_lados(resultado, recintos, registros)` devuelve
+  por muro `lado`, `metodo` (`explicita`, `geometria`, `recintos` o `None`) y
+  `motivo`. Los recintos se prueban a `SONDA_RECINTO` de cada cara en
+  `ESTACIONES` del eje, por franjas de altura. `lados_para_capas` es la única
+  entrada para colocar capas (`exchange.build`) y orientar el HE
+  (`he_envolvente.preparar`); `lados_del_modelo` sigue decidiendo `IsExternal`.
+- `quality._avisos_capas` avisa de los muros sin resolver; `cara_exterior`
+  (`diagnosticar`, `recuento`, `cambios_fijar`, `CaraExteriorTool`) los lista y
+  los fija con `edit_wall` en un solo `apply`.
 
 ### Consolidación y fichas de forjado/cubierta (v1.49.01)
 

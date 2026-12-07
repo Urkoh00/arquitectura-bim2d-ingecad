@@ -1,8 +1,45 @@
-# Manual de Arquitectura para IngeCAD — versión 1.49.01-dev
+# Manual de Arquitectura para IngeCAD — versión 1.49.02-dev
 
-Versión 1.49.01-dev · 07-12-2026
+Versión 1.49.02-dev · 07-12-2026
 
 > Copia del manual publicado como documento en claude.ai; se regenera con cada versión.
+
+## Datos de partida y cara exterior de los muros (v1.49.02)
+
+**PROYECTOARQ** (menú *Datos de partida del proyecto*) reúne en una ficha lo que
+el resto de comprobaciones del Código Técnico da por supuesto:
+
+- **Emplazamiento**: provincia, municipio y altitud en metros. La zona climática
+  de invierno y la severidad de verano salen de la tabla B.1 del Anejo B del
+  DB-HE y se muestran al momento. Si la comunidad autónoma publica una zona
+  distinta para el municipio, marque *Zona fijada a mano* y elíjala; el proyecto
+  recuerda que la zona es manual.
+- **Norte** del dibujo y **usos** del edificio para el certificado energético,
+  el DB-HE y el DB-SI.
+
+Al aceptar, la línea de órdenes resume el emplazamiento, la zona y su origen, y
+lista lo que falta: zona sin fijar, emplazamiento sin indicar, norte y usos sin
+revisar, y el número de muros con cara exterior sin resolver. `-PROYECTOARQ`
+pregunta lo mismo por texto. Si después se cambia la zona en PARAMETROSARQ,
+ZONACTE o VERANOCTE, deja de constar como «de la tabla».
+
+La **cara exterior** de cada muro de envolvente (fachada, medianera, sótano o
+con capas exterior-interior) decide dónde van sus capas y su orientación en el
+DB-HE. Se resuelve así:
+
+1. la fijada en la ficha del muro (*Cara exterior*);
+2. la que da al exterior del contorno del edificio;
+3. si el muro no toca el contorno, la que no da a un recinto, cuando la otra sí.
+
+Si nada de eso la decide, **ARQVALIDAR** avisa «cara exterior sin resolver» con
+el motivo (las dos caras al exterior, las dos a recintos —quizá es una
+partición—, ningún lado reconocible o una cara distinta según la planta) y no se
+colocan capas en ese muro.
+
+**CARAEXTERIOR** lista los muros sin resolver. Designe un muro y pulse en su lado
+exterior para fijarla; `Auto` la devuelve a automática; `Lista` repite la lista;
+`Fijar` convierte en fijadas todas las caras resueltas automáticamente, con un
+solo Deshacer, para que no cambien si se modifica el contorno.
 
 ## Muros paralelos, ventanas, forjados y cubiertas (v1.49.01)
 
@@ -200,7 +237,7 @@ Los agarres y la paleta de la versión anterior se mantienen.
 
 ## Qué es
 
-Arquitectura es un plugin de IngeCAD para dibujar plantas en 2D en las que cada muro, pilar, puerta, ventana y recinto es desde el principio un objeto BIM, que se lleva a IngeTrazo y se exporta a IFC sin redibujar nada. Este manual corresponde a la versión **1.48.90-dev** y se actualiza con cada versión.
+Arquitectura es un plugin de IngeCAD para dibujar plantas en 2D en las que cada muro, pilar, puerta, ventana y recinto es desde el principio un objeto BIM, que se lleva a IngeTrazo y se exporta a IFC sin redibujar nada. Este manual corresponde a la versión **1.49.02-dev** y se actualiza con cada versión.
 
 ## Perfiles de trabajo
 
@@ -1363,6 +1400,7 @@ catálogo y las órdenes vigentes, consulte las tablas generadas de este manual.
 
 | Versión | Fecha | Novedades |
 | --- | --- | --- |
+| 1.49.02-dev | 07-12-2026 | **Datos de partida y cara exterior.** PROYECTOARQ con zona climática por provincia y altitud (Anejo B del DB-HE), norte y usos; cara exterior por recintos adyacentes, dudas en ARQVALIDAR y orden CARAEXTERIOR. |
 | 1.49.01-dev | 07-12-2026 | **Consolidación de auditorías y fichas.** Ficha de MUROPARALELO; ventanas con manilla al interior y hoja abierta con espesor; forjados y cubiertas planas e inclinadas en PARAMETROSARQ; cubiertas en metros; contrato `.arqbim` con estanqueidad comprobada. |
 | 1.48.90-dev | 06-12-2026 | **Cotas editables de muros rectos.** Longitud de referencia y espesor entre caras físicas, protección de encuentros, capas en lectura, recintos interiores y una transacción por cambio. |
 | 1.48.88-dev | 06-12-2026 | **Cotas editables al seleccionar.** Puertas y ventanas en muros rectos, hoja y hueco diferenciados, distancias a jambas y encuentros reales, un Deshacer/Rehacer y cancelación sin cambios. Instalable con solo `arquitectura_ingecad` y `arquitectura_ingetrazo`, sin duplicados. |

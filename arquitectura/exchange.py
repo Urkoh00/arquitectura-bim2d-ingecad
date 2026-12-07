@@ -278,9 +278,11 @@ def build(drawing, project="Proyecto", generator="Arquitectura IngeCAD", problem
     partitions = VP.read(drawing)
     result = solve_records(walls, columns, partitions)   # by height bands (0002)
     issues += result.warnings
-    from .capas_envolvente import lados_del_modelo
-    lados_exteriores = lados_del_modelo(result, read_spaces(drawing, skip=skip))
-    external = set(lados_exteriores)
+    from .capas_envolvente import lados_del_modelo, lados_para_capas
+    recintos_modelo = read_spaces(drawing, skip=skip)
+    # IsExternal sigue la cara expuesta; las capas, además, los recintos contiguos.
+    external = set(lados_del_modelo(result, recintos_modelo))
+    lados_exteriores = lados_para_capas(result, recintos_modelo, walls)
     by_wall = {}
     for o in openings:
         by_wall.setdefault(o.get("wall_id"), []).append(o)

@@ -77,7 +77,7 @@ def geometria_hueco(registro, muro, especificacion, lado, norte):
 
 
 def preparar(dibujo):
-    from .capas_envolvente import lados_del_modelo
+    from .capas_envolvente import lados_para_capas
     from .exchange import read_model, read_spaces
     from .geom.bands import solve_records
     from .geom.junctions import walls_from_records
@@ -85,7 +85,7 @@ def preparar(dibujo):
     muros, pilares, huecos, avisos = read_model(dibujo)
     if avisos:
         raise ValueError("Revise ARQVALIDAR antes del informe térmico: " + "; ".join(avisos))
-    lados = lados_del_modelo(solve_records(muros, pilares), read_spaces(dibujo)) if muros else {}
+    lados = lados_para_capas(solve_records(muros, pilares), read_spaces(dibujo), muros) if muros else {}
     return {
         "muros": dict(muros),
         "especificaciones": {m.id: m for m in walls_from_records(muros)},

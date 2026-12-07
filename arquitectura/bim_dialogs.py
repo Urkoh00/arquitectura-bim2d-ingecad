@@ -543,15 +543,11 @@ CEE_NAMES = {'ViviendaUnifamiliar': 'Vivienda unifamiliar',
              'LocalUsoTerciario': 'Local de uso terciario'}
 
 
-def usos_form(ctx, usos):
-    """(dialog, read) of USOSARQ: the three classifications of the building,
-    each on its own (they are never deduced from one another)."""
-    QDialog,_,_,QFormLayout,QGroupBox,_,QComboBox,_,QLabel=_widgets()
+def _grupos_usos(dlg, layout, usos):
+    """Los tres grupos de usos (certificado, DB-HE, DB-SI) en ``layout``; devuelve (leer, controles)."""
+    _QDialog,_,_,QFormLayout,QGroupBox,_,QComboBox,_,QLabel=_widgets()
     from .parameters_arq import TIPOS_EDIFICIO_CEE
     u=dict(usos or {})
-    dlg,layout,buttons=_dialog(ctx,'Arquitectura — Usos del edificio (USOSARQ)',
-        'Tres clasificaciones independientes del Código Técnico y del certificado energético. '
-        'Se guardan en el dibujo y se exportan al proyecto IFC y a cada espacio.')
     g1=QGroupBox('Certificado de eficiencia energética',dlg);f1=QFormLayout(g1)
     cee=_choice([(CEE_NAMES.get(t,t),t) for t in TIPOS_EDIFICIO_CEE],u.get('tipo_edificio_cee','ViviendaUnifamiliar'))
     f1.addRow('Tipo de edificio:',cee);layout.addWidget(g1)
@@ -571,7 +567,7 @@ def usos_form(ctx, usos):
     dbsi.setCurrentText(str(u.get('uso_dbsi') or 'Residencial Vivienda'))
     f3.addRow('Uso:',dbsi)
     note=QLabel('Puede escribir otro uso si el proyecto lo requiere.');note.setWordWrap(True)
-    f3.addRow(note);layout.addWidget(g3);layout.addWidget(buttons)
+    f3.addRow(note);layout.addWidget(g3)
 
     def read():
         other=dbhe.currentData()=='otros usos'
@@ -579,7 +575,18 @@ def usos_form(ctx, usos):
                 'carga_dbhe':carga.currentData() if other else '',
                 'horario_dbhe':horario.currentData() if other else '',
                 'uso_dbsi':dbsi.currentText().strip() or 'Residencial Vivienda'}
-    dlg._arq={'cee':cee,'dbhe':dbhe,'carga':carga,'horario':horario,'dbsi':dbsi}
+    return read,{'cee':cee,'dbhe':dbhe,'carga':carga,'horario':horario,'dbsi':dbsi}
+
+
+def usos_form(ctx, usos):
+    """(dialog, read) of USOSARQ: the three classifications of the building,
+    each on its own (they are never deduced from one another)."""
+    dlg,layout,buttons=_dialog(ctx,'Arquitectura — Usos del edificio (USOSARQ)',
+        'Tres clasificaciones independientes del Código Técnico y del certificado energético. '
+        'Se guardan en el dibujo y se exportan al proyecto IFC y a cada espacio.')
+    read,controles=_grupos_usos(dlg,layout,usos)
+    layout.addWidget(buttons)
+    dlg._arq=controles
     return dlg,read
 
 
@@ -1908,3 +1915,107 @@ def parallel_walls_dialog(ctx, valores, types=None):
     if dlg.exec() != QDialog.Accepted:
         return None
     return leer()
+
+
+
+# --- PROYECTOARQ: datos de partida ------------------------------------------
+
+def proyecto_form(ctx, valores):
+    """(diálogo, leer) del asistente PROYECTOARQ: emplazamiento y zona climática
+    (Anejo B del DB-HE o fijada a mano), norte y usos del edificio.
+
+    ``leer()`` devuelve el PARAMETROSARQ completo con los datos aplicados
+    (``datos_partida.aplicar``), ya validado."""
+    QDialog,_,_,QFormLayout,QGroupBox,_,QComboBox,QLineEdit,QLabel=_widgets()
+    from PySide6.QtWidgets import QCheckBox
+    from . import datos_partida as DP
+    from . import zonas_climaticas as Z
+    from .higrotermia import ZONAS
+    general = valores['general']
+    sitio = DP.emplazamiento(general)
+    dlg, layout, buttons = _dialog(
+        ctx, 'Arquitectura — Datos de partida del proyecto (PROYECTOARQ)',
+        'Emplazamiento, zona climática, norte y usos: los datos de los que dependen las '
+        'comprobaciones del CTE. Se guardan en el dibujo con un solo Deshacer.')
+    g1 = QGroupBox('Emplazamiento y zona climática', dlg)
+    f1 = QFormLayout(g1)
+    provincia = QComboBox()
+    provincia.addItem('— Elija la provincia —', '')
+    for nombre in Z.provincias():
+        provincia.addItem(nombre, nombre)
+    provincia.setCurrentIndex(max(0, provincia.findData(sitio['provincia'])))
+    municipio = QLineEdit(sitio['municipio'])
+    municipio.setPlaceholderText('Informativo (memoria e informe)')
+    altitud = _spin(sitio['altitud'] if sitio['altitud'] is not None else 0.0)
+    altitud.setRange(-500.0, 4000.0)
+    altitud.setDecimals(0)
+    altitud.setSuffix(' m')
+    altitud.setToolTip('Altitud del emplazamiento sobre el nivel del mar (no la de la capital).')
+    resultado = QLabel('')
+    resultado.setWordWrap(True)
+    manual = QCheckBox('Fijar la zona a mano (documento reconocido de la comunidad autónoma)')
+    manual.setChecked(sitio['origen_zona'] == 'manual')
+    zona = _choice([(z if z != 'alfa' else 'α', z) for z in ZONAS], general.get('zona_cte') or 'C')
+    verano = _choice([('Sin fijar', None)] + [(str(n), n) for n in range(1, 5)],
+                     general.get('severidad_verano'))
+    for etiqueta, control in (('Provincia:', provincia), ('Municipio:', municipio),
+                              ('Altitud:', altitud), ('Zona (Anejo B):', resultado), ('', manual),
+                              ('Zona de invierno:', zona), ('Severidad de verano:', verano)):
+        f1.addRow(etiqueta, control)
+    layout.addWidget(g1)
+    g2 = QGroupBox('Orientación', dlg)
+    f2 = QFormLayout(g2)
+    norte = _spin(general.get('norte', 0.0))
+    norte.setRange(-360.0, 360.0)
+    norte.setSuffix(' °')
+    norte.setToolTip('Norte geográfico en grados, en sentido horario desde el eje +Y del dibujo '
+                     '(0 = norte arriba). Decide la orientación de cada fachada.')
+    f2.addRow('Norte:', norte)
+    layout.addWidget(g2)
+    leer_usos, controles_usos = _grupos_usos(dlg, layout, valores.get('usos'))
+    pendientes = QLabel('')
+    pendientes.setWordWrap(True)
+    layout.addWidget(pendientes)
+    layout.addWidget(buttons)
+
+    def actualizar(*_):
+        a_mano = manual.isChecked()
+        zona.setEnabled(a_mano)
+        verano.setEnabled(a_mano)
+        if provincia.currentData():
+            calculada = Z.zona(provincia.currentData(), altitud.value())
+            resultado.setText(f'{calculada}  ({Z.FUENTE})' + ('  — no se usa: zona fijada a mano' if a_mano else ''))
+        else:
+            resultado.setText('Elija la provincia para obtener la zona.')
+        ok = a_mano or bool(provincia.currentData())
+        buttons.button(_widgets()[1].Ok).setEnabled(ok)
+        pendientes.setText('' if ok else 'Falta la provincia (o fije la zona a mano).')
+    for senal in (provincia.currentIndexChanged, altitud.valueChanged, manual.toggled):
+        senal.connect(actualizar)
+    actualizar()
+
+    def leer():
+        a_mano = manual.isChecked()
+        return DP.aplicar(
+            valores, provincia=provincia.currentData() or '', municipio=municipio.text(),
+            altitud=altitud.value() if provincia.currentData() else None,
+            zona_manual=zona.currentData() if a_mano else None,
+            severidad_manual=verano.currentData() if a_mano else None,
+            norte=norte.value(), usos=leer_usos())
+    dlg._arq = {'provincia': provincia, 'municipio': municipio, 'altitud': altitud,
+                'resultado': resultado, 'manual': manual, 'zona': zona, 'verano': verano,
+                'norte': norte, 'pendientes': pendientes, **controles_usos}
+    return dlg, leer
+
+
+def proyecto_dialog(ctx, valores):
+    """PARAMETROSARQ con los datos de partida aplicados, o None si se cancela."""
+    QDialog = _widgets()[0]
+    dlg, leer = proyecto_form(ctx, valores)
+    while dlg.exec() == QDialog.Accepted:
+        try:
+            return leer()
+        except ValueError as error:
+            from PySide6.QtWidgets import QMessageBox
+            QMessageBox.warning(dlg, 'PROYECTOARQ', str(error))
+    return None

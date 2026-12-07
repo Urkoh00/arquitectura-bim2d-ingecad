@@ -37,7 +37,7 @@ import os
 from collections import defaultdict
 from pathlib import Path
 
-_VERSION = "1.49.01-dev"
+_VERSION = "1.49.02-dev"
 
 from core.plugins import SEPARATOR, MenuItem, PluginSpec, Submenu, ToolbarItem
 from tools.base import Tool
@@ -96,6 +96,8 @@ TOOL_CLASSES = tuple(MuroCarasTool if t.name == "MURO" else PilarPerfilesTool if
 from .crear_similar import CrearSimilarTool
 from .perspectiva_tools import PerspectivaTool
 TOOL_CLASSES += (CrearSimilarTool, PerspectivaTool,)
+from .cara_exterior import CaraExteriorTool
+TOOL_CLASSES += (CaraExteriorTool,)
 
 from .roundtrip import sincronizar_arq
 from .biblioteca_termica import biblioteca_he
@@ -201,6 +203,8 @@ def _spec_kwargs() -> dict:
     comandos = {"SINCRONIZARARQ":sincronizar_arq,"NIVELES":niveles,"NIVELASIGNAR":asignar_nivel,"ACTUALIZAEJES":update,"EXPORTARBIM": exportar_bim, "DIAGNOSTICOARQ": diagnostico_arq, "ARQDIAG": arqdiag, "UNIONESARQ": unionesarq, "ARQVALIDAR": validar_arq, "ARQMIGRAR": migrar_arq, "PARAMETROSARQ": parametros_arq, "TIPOSMURO": tipos_muro, "USOSARQ": usos_arq, "BIBLIOTECAHE": biblioteca_he, "CATALOGOEC": catalogo_ec}
     from .importar_plantagen import orden as importar_planta
     comandos['ARQIMPORTAPLANTAGEN'] = importar_planta
+    from .proyecto_arq import proyecto_arq
+    comandos['PROYECTOARQ'] = proyecto_arq
     comandos['-ARQDIAG'] = arqdiag_texto
     from .linea_ordenes import crear_variantes
     herramientas.update(crear_variantes(herramientas, comandos))
@@ -243,7 +247,9 @@ def _spec_kwargs() -> dict:
         menu=perfiles.filtrar_menu((
             MenuItem("Opciones generales y parámetros iniciales...", "PARAMETROSARQ", icon=glyph / "parametros.svg"),
             MenuItem("Tipos de muro (espesor total y capas)...", "TIPOSMURO", icon=glyph / "tiposmuro.svg"),
+            MenuItem("Datos de partida del proyecto (emplazamiento, zona, norte, usos)...", "PROYECTOARQ", icon=glyph / "usos.svg"),
             MenuItem("Usos del edificio (certificado energético, DB-HE, DB-SI)...", "USOSARQ", icon=glyph / "usos.svg"),
+            MenuItem("Cara exterior de los muros de envolvente...", "CARAEXTERIOR", icon=glyph / "validar.svg"),
             MenuItem("Biblioteca térmica (importar el catálogo de la Herramienta Unificada)...", "BIBLIOTECAHE", icon=glyph / "bibliotecahe.svg"),
             MenuItem("Catálogo de elementos constructivos (importar IFC, tipos de muro)...", "CATALOGOEC", icon=glyph / "catalogoec.svg"),
             MenuItem("Importar planta por contrato JSON...", "ARQIMPORTAPLANTAGEN", icon=glyph / "lineasamuro.svg"),

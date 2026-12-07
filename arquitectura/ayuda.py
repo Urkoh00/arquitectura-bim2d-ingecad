@@ -173,8 +173,16 @@ _SECCIONES_BASE = (
         (("SUPERFICIES",), "Cuadro de superficies útiles (Decreto 10/2019 de Extremadura)", (
             "Lo escribe y lo dibuja en la planta donde se indique",
             "A actualiza el existente; T altura del texto")),
+        (("PROYECTOARQ",), "Datos de partida del proyecto", (
+            "Provincia y altitud: zona climática por la tabla del Anejo B del DB-HE",
+            "O zona fijada a mano (documento reconocido autonómico)",
+            "Norte y usos del edificio; al terminar lista lo que falta",)),
         (("USOSARQ",), "Usos del edificio", (
             "Certificado energético, DB-HE y DB-SI, por separado",)),
+        (("CARAEXTERIOR",), "Cara exterior de los muros de envolvente", (
+            "Lista los muros sin resolver y el motivo",
+            "Muro y clic en su lado exterior; Auto la devuelve a automática",
+            "Fijar convierte las caras automáticas en fijadas, con un solo Deshacer",)),
     )),
     ("Cotas y capas", (
         (("COTAMUROS",), "Cotas automáticas a través de los muros", (

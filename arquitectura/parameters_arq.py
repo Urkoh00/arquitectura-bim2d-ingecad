@@ -87,6 +87,10 @@ DEFAULTS = {
     'general': {'escala': 50, 'precision_medidas': 'cm', 'usar_usos': False, 'cota_minima': 0.05, 'norte': 0.0,
                 'zona_cte': '',
                 'severidad_verano': None,
+                # Datos de partida de PROYECTOARQ (v1.49.02): emplazamiento y
+                # origen de la zona (Anejo B o manual); véase datos_partida.py.
+                'emplazamiento': {'provincia': '', 'municipio': '', 'altitud': None, 'origen_zona': ''},
+                'datos_partida_confirmados': False,
                 'g_objetivo': None,
                 'materiales_constructivos': {},
                 'armarios_superficie_util': 'computan',
@@ -263,6 +267,8 @@ def validate_defaults(values):
     nt = g.get('norte', 0.0)
     if isinstance(nt, bool) or not isinstance(nt, (int, float)) or not math.isfinite(nt):
         raise ValueError('general.norte: ángulo en grados')
+    from .datos_partida import validar as validar_partida
+    validar_partida(g)
     from .higrotermia import ZONAS
     if g.get('zona_cte', '') not in ('',) + tuple(ZONAS):
         raise ValueError('general.zona_cte: vacío (sin fijar) o alfa, A, B, C, D o E')
@@ -490,6 +496,8 @@ def guardar_verano(ctx, severidad, objetivo):
     from .compat import require_document
 
     valores = load_defaults(require_document(ctx))
+    from .datos_partida import marcar_manual
+    marcar_manual(valores['general'], severidad=severidad)
     valores['general'].update(severidad_verano=severidad, g_objetivo=objetivo)
     validate_defaults(valores)
     ctx.execute(SetArchitecturalDefaults(valores))
@@ -513,6 +521,8 @@ def guardar_zona(ctx, zona):
     from .compat import require_document
     z = _normaliza_zona(zona)
     valores = load_defaults(require_document(ctx))
+    from .datos_partida import marcar_manual
+    marcar_manual(valores['general'], zona=z)
     valores['general']['zona_cte'] = z
     ctx.execute(SetArchitecturalDefaults(valores))
     return z

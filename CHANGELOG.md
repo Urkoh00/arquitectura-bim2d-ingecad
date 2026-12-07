@@ -1,6 +1,25 @@
 # Arquitectura para IngeCAD v1.6.0-dev — motor de nodos y huella única 2D/3D (EXPERIMENTAL)
 
 
+## 1.49.02-dev — 07-12-2026
+
+- PROYECTOARQ (y `-PROYECTOARQ`): datos de partida del proyecto en una sola
+  ficha. Provincia y altitud dan la zona climática por la tabla B.1 del Anejo B
+  del DB-HE (`zonas_climaticas`, transcrita de la edición de junio de 2022 del
+  Código Técnico); se admite una zona fijada a mano (documento autonómico) y se
+  registra su origen. Norte y usos (CEE, DB-HE, DB-SI) en la misma ficha. Al
+  terminar lista los datos que faltan y los muros con cara exterior sin resolver.
+- Una zona guardada como «de la tabla» que no coincide con la tabla se rechaza al
+  cargar; cambiarla en PARAMETROSARQ, ZONACTE o VERANOCTE la marca como manual.
+- Cara exterior de los muros de envolvente: si la geometría no la decide (muro
+  que no toca el contorno), se resuelve por los recintos adyacentes. Los casos
+  dudosos (dos caras exteriores, dos recintos interiores, ningún lado
+  reconocible, cara distinta según la planta) se listan en ARQVALIDAR con el
+  motivo, sin colocar capas en ellos.
+- CARAEXTERIOR: lista los muros sin resolver, fija la cara con un clic en su lado
+  exterior, `Auto` la devuelve a automática y `Fijar` convierte en fijadas todas
+  las resueltas automáticamente, con un solo Deshacer.
+
 ## 1.49.01-dev — 07-12-2026
 
 - Consolidación de las auditorías 1 a 6 (`auditoria/PLAN_CONSOLIDACION.md`). El

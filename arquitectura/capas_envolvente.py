@@ -135,3 +135,145 @@ def lados_del_modelo(resultado, recintos=()):
     # La colocación única solo es válida si las franjas son coherentes.
     return {identificador: next(iter(opciones)) if len(opciones) == 1 else None
             for identificador, opciones in candidatos.items()}
+
+
+# --- Cara exterior: resolución con motivo (v1.49.02) --------------------------
+
+#: Distancia de las sondas a cada cara del muro (m): dentro de un recinto
+#: contiguo y fuera del grueso de cualquier revestimiento razonable.
+SONDA_RECINTO = 0.05
+#: Posiciones relativas a lo largo del muro donde se sondean sus dos caras.
+ESTACIONES = (0.25, 0.5, 0.75)
+
+METODOS = {"explicita": "fijada en el muro", "geometria": "por la geometría (cara expuesta)",
+           "recintos": "por los recintos contiguos"}
+
+
+def es_de_envolvente(registro):
+    """Muro cuya cara exterior importa: categoría de envolvente o capas ordenadas
+    desde el exterior."""
+    return (category(registro) in ENVOLVENTES
+            or (bool(registro.get("layers")) and registro.get("orden_capas") == "exterior-interior"))
+
+
+def _regiones(recintos, resultado, exteriores):
+    from .space_envelope import outline
+
+    salida = []
+    for _identificador, registro, entidad in recintos:
+        es_exterior = registro.get('enclosure') in ('exterior_cubierto', 'exterior_descubierto')
+        if es_exterior != exteriores:
+            continue
+        try:
+            region, _motivo = outline(registro, resultado, entidad)
+        except ValueError:
+            continue
+        if region is not None:
+            base = float(registro.get('base', 0))
+            salida.append((base, base + float(registro['height']), region))
+    return salida
+
+
+def _en_region(punto, region):
+    from .geom.spaces import _inside
+
+    return _inside(punto, region['outer']) and not any(
+        _inside(punto, isla) for isla in region.get('holes', ()))
+
+
+def _lado_por_recintos(muro, interiores):
+    """'izquierda'/'derecha' (la cara exterior) si solo una cara da a un recinto
+    interior; si no, (None, motivo)."""
+    caras = {}
+    for lado, desplazamiento in (("izquierda", muro.hi + SONDA_RECINTO),
+                                 ("derecha", muro.lo - SONDA_RECINTO)):
+        caras[lado] = any(_en_region(muro.point(muro.length * f, desplazamiento), region)
+                          for f in ESTACIONES for region in interiores)
+    if caras["izquierda"] and not caras["derecha"]:
+        return "derecha", ""
+    if caras["derecha"] and not caras["izquierda"]:
+        return "izquierda", ""
+    if caras["izquierda"]:
+        return None, "las dos caras dan a recintos interiores (¿es una partición?)"
+    return None, "ninguna cara da al exterior ni a un recinto interior"
+
+
+def _solapa(inferior, superior, base, cima):
+    return inferior < cima - TOLERANCIA and superior > base + TOLERANCIA
+
+
+def diagnostico_lados(resultado, recintos, registros):
+    """{id: {'lado', 'metodo', 'motivo'}} de cada muro de envolvente.
+
+    Orden de decisión: valor fijado en el muro; cara expuesta al exterior (la
+    misma regla que ``lados_del_modelo``); recintos contiguos (solo una cara
+    da a un recinto interior: la otra es la exterior, p. ej. una medianera).
+    Se resuelve por franjas de altura; si las franjas no coinciden o alguna no
+    decide, el muro queda sin resolver con el motivo. Nunca escribe en el dibujo."""
+    from .geom import spaces as espacios
+
+    objetivo = {identificador: registro for identificador, registro in registros
+                if es_de_envolvente(registro)}
+    salida = {}
+    for identificador, registro in objetivo.items():
+        cara = registro.get("cara_exterior", "auto")
+        if cara in ("izquierda", "derecha"):
+            salida[identificador] = {"lado": cara, "metodo": "explicita", "motivo": ""}
+    pendientes = set(objetivo) - set(salida)
+    if not pendientes:
+        return salida
+    exteriores = _regiones(recintos, resultado, True)
+    interiores = _regiones(recintos, resultado, False)
+    franjas = getattr(resultado, 'vertical_networks', None)
+    if franjas is None:
+        franjas = [((-math.inf, math.inf), resultado)]
+    opciones = {identificador: [] for identificador in pendientes}
+    for (base, cima), parcial in franjas:
+        lados = espacios.external_walls(
+            parcial, exteriores=[r for i, s, r in exteriores if _solapa(i, s, base, cima)],
+            con_lados=True)
+        cercanos = [r for i, s, r in interiores if _solapa(i, s, base, cima)]
+        especificaciones = getattr(parcial, 'specs', {})
+        for identificador in pendientes:
+            muro = especificaciones.get(identificador)
+            if muro is None:
+                continue
+            lado = lados.get(identificador)
+            if lado is not None:
+                opciones[identificador].append((lado, "geometria", ""))
+                continue
+            por_recintos, motivo = _lado_por_recintos(muro, cercanos)
+            if por_recintos is not None:
+                opciones[identificador].append((por_recintos, "recintos", ""))
+            elif identificador in lados:
+                opciones[identificador].append((None, None, "las dos caras están expuestas al exterior"))
+            else:
+                opciones[identificador].append((None, None, motivo))
+    for identificador in pendientes:
+        lista = opciones[identificador]
+        fallo = next((motivo for lado, _m, motivo in lista if lado is None), None)
+        distintos = {lado for lado, _m, _x in lista if lado is not None}
+        if not lista:
+            salida[identificador] = {"lado": None, "metodo": None, "motivo": "el muro no se ha podido analizar"}
+        elif fallo is not None:
+            salida[identificador] = {"lado": None, "metodo": None, "motivo": fallo}
+        elif len(distintos) > 1:
+            salida[identificador] = {"lado": None, "metodo": None,
+                                     "motivo": "la cara exterior cambia según la planta"}
+        else:
+            metodo = "geometria" if all(m == "geometria" for _l, m, _x in lista) else "recintos"
+            salida[identificador] = {"lado": distintos.pop(), "metodo": metodo, "motivo": ""}
+    return salida
+
+
+def lados_para_capas(resultado, recintos, registros, diagnostico=None):
+    """Lados de ``lados_del_modelo`` completados con los recintos contiguos de los
+    muros de envolvente. Sirve para colocar capas y orientar huecos; el carácter
+    exterior del muro (IsExternal) sigue saliendo solo de ``lados_del_modelo``."""
+    lados = dict(lados_del_modelo(resultado, recintos))
+    if diagnostico is None:
+        diagnostico = diagnostico_lados(resultado, recintos, registros)
+    for identificador, fila in diagnostico.items():
+        if fila["metodo"] in ("geometria", "recintos") and lados.get(identificador) is None:
+            lados[identificador] = fila["lado"]
+    return lados

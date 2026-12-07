@@ -9,7 +9,7 @@ from .linea_campos import Campo, ContextoLinea, PreguntasTexto
 from .linea_fichas import _perfil_termico, medida, opcion, texto
 from .compat import require_document
 
-NOMBRES_CONFIGURACION = ("PARAMETROSARQ", "USOSARQ", "TIPOSMURO", "NIVELES", "NIVELASIGNAR")
+NOMBRES_CONFIGURACION = ("PARAMETROSARQ", "PROYECTOARQ", "USOSARQ", "TIPOSMURO", "NIVELES", "NIVELASIGNAR")
 
 
 def campos_parametros(valores):
@@ -166,6 +166,8 @@ class ConfiguracionTexto(PreguntasTexto, Tool):
         if self.orden_original == "PARAMETROSARQ":
             campos, valores = campos_parametros(self._configuracion)
             self.preguntar(campos, valores, self._guardar_parametros)
+        elif self.orden_original == "PROYECTOARQ":
+            self._preguntar_proyecto()
         elif self.orden_original == "USOSARQ":
             self._preguntar_usos()
         elif self.orden_original == "TIPOSMURO":
@@ -188,19 +190,73 @@ class ConfiguracionTexto(PreguntasTexto, Tool):
                 else:
                     clases.pop(clave, None)
             else:
+                if ruta in ("general.zona_cte", "general.severidad_verano"):
+                    from .datos_partida import marcar_manual
+                    marcar_manual(nuevo["general"], **{("zona" if clave == "zona_cte" else "severidad"): valor})
                 nuevo[grupo][clave] = valor
         guardar_parametros(self.ctx, nuevo)
         self.ctx.finish()
 
-    def _preguntar_usos(self):
-        from .parameters_arq import TIPOS_EDIFICIO_CEE
-        from .bim_dialogs import CEE_NAMES
+    def _preguntar_proyecto(self):
+        from . import datos_partida as DP
+        from . import zonas_climaticas as Z
+        from .higrotermia import ZONAS
 
+        general = self._configuracion["general"]
+        sitio = DP.emplazamiento(general)
         valores = deepcopy(self._configuracion["usos"])
         valores["carga_dbhe"] = valores.get("carga_dbhe") or "media"
         valores["horario_dbhe"] = str(valores.get("horario_dbhe") or "12")
-        otros = lambda v: v["uso_dbhe"] == "otros usos"
+        valores.update(provincia=sitio["provincia"], municipio=sitio["municipio"],
+                       altitud=sitio["altitud"] if sitio["altitud"] is not None else 0.0,
+                       manual=sitio["origen_zona"] == "manual",
+                       zona=general.get("zona_cte") or "C", verano=general.get("severidad_verano"),
+                       norte=general.get("norte", 0.0))
+        a_mano = lambda v: bool(v["manual"])
         campos = [
+            opcion("provincia", "Provincia (Anejo B del DB-HE)",
+                   [("Sin indicar", "")] + [(p, p) for p in Z.provincias()]),
+            texto("municipio", "Municipio (informativo)"),
+            medida("altitud", "Altitud sobre el nivel del mar (m)", -500.0, 4000.0,
+                   cuando=lambda v: bool(v["provincia"])),
+            Campo("manual", "Fijar la zona a mano (documento reconocido autonómico)", "logico"),
+            opcion("zona", "Zona de invierno", [("α" if z == "alfa" else z, z) for z in ZONAS], a_mano),
+            opcion("verano", "Severidad de verano",
+                   [("Sin fijar", None)] + [(str(n), n) for n in range(1, 5)], a_mano),
+            Campo("norte", "Norte (grados, horario desde +Y)", "angulo", minimo=-360.0, maximo=360.0),
+        ] + self._campos_usos()
+        self.preguntar(campos, valores, self._guardar_proyecto)
+
+    def _guardar_proyecto(self, valores):
+        from .datos_partida import aplicar
+        from .parameters_arq import guardar_parametros
+        from .proyecto_arq import resumen
+
+        usos = {k: valores[k] for k in ("tipo_edificio_cee", "uso_dbhe", "carga_dbhe",
+                                         "horario_dbhe", "uso_dbsi")}
+        if usos["uso_dbhe"] == "residencial privado":
+            usos.update(carga_dbhe="", horario_dbhe="")
+        try:
+            nuevo = aplicar(self._configuracion, provincia=valores["provincia"],
+                            municipio=valores["municipio"],
+                            altitud=valores["altitud"] if valores["provincia"] else None,
+                            zona_manual=valores["zona"] if valores["manual"] else None,
+                            severidad_manual=valores["verano"] if valores["manual"] else None,
+                            norte=valores["norte"], usos=usos)
+        except ValueError as error:
+            self.ctx.echo(f"-PROYECTOARQ: {error}")
+            self.ctx.finish()
+            return
+        guardar_parametros(self.ctx, nuevo)
+        resumen(self.ctx, nuevo)
+        self.ctx.finish()
+
+    def _campos_usos(self):
+        from .parameters_arq import TIPOS_EDIFICIO_CEE
+        from .bim_dialogs import CEE_NAMES
+
+        otros = lambda v: v["uso_dbhe"] == "otros usos"
+        return [
             opcion(
                 "tipo_edificio_cee",
                 "Tipo de edificio del certificado",
@@ -222,6 +278,12 @@ class ConfiguracionTexto(PreguntasTexto, Tool):
             ),
             texto("uso_dbsi", "Uso DB-SI / DB-SUA"),
         ]
+
+    def _preguntar_usos(self):
+        valores = deepcopy(self._configuracion["usos"])
+        valores["carga_dbhe"] = valores.get("carga_dbhe") or "media"
+        valores["horario_dbhe"] = str(valores.get("horario_dbhe") or "12")
+        campos = self._campos_usos()
         self.preguntar(campos, valores, self._guardar_usos)
 
     def _guardar_usos(self, valores):

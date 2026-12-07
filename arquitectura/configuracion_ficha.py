@@ -45,7 +45,10 @@ def leer(data, editores, numericos=NUMERICOS):
     valores.setdefault("general", {})
     for (tipo, clave), editor in editores.items():
         if clave in ("zona_cte", "severidad_verano"):
-            valores[tipo][clave] = editor.currentData()
+            from .datos_partida import marcar_manual
+            nuevo = editor.currentData()
+            marcar_manual(valores[tipo], **{("zona" if clave == "zona_cte" else "severidad"): nuevo})
+            valores[tipo][clave] = nuevo
         elif clave == "g_objetivo":
             from .he_fichas import campos_proyecto
 
