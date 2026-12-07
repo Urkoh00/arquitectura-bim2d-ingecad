@@ -866,6 +866,28 @@ class ParticionVirtualTool(Tool):
         self.points, self.last_point = [], None
         self.prompt("PARTICIONVIRTUAL: primer punto de otra partición (Intro: terminar):")
 
+def _max_paralelos():
+    from .bim_dialogs import MAX_PARALELOS
+    return MAX_PARALELOS
+
+
+def parallel_wall_lines(p, q, distance, side_point, thickness, body_point, count=1):
+    """Líneas de referencia de ``count`` muros paralelos a p-q (sin Qt).
+
+    El primero es ``D.parallel_wall``; cada siguiente se traslada
+    ``distance + thickness`` hacia el lado de ``side_point``, de modo que entre
+    caras de muros consecutivos queda siempre ``distance``."""
+    a, b, ref = D.parallel_wall(p, q, distance, side_point, thickness, body_point=body_point)
+    ux, uy = q[0] - p[0], q[1] - p[1]
+    largo = math.hypot(ux, uy)
+    nx, ny = -uy / largo, ux / largo
+    if (side_point[0] - p[0]) * nx + (side_point[1] - p[1]) * ny < 0:
+        nx, ny = -nx, -ny
+    paso = distance + thickness
+    return [((a[0] + nx * paso * i, a[1] + ny * paso * i),
+             (b[0] + nx * paso * i, b[1] + ny * paso * i), ref) for i in range(int(count))]
+
+
 class MuroParaleloTool(WallTypeChoice, Tool):
     """Wall parallel to a line: distance, base line, side, thickness side.
     After a wall, a click on empty space (no line) is the side of the next
@@ -877,7 +899,7 @@ class MuroParaleloTool(WallTypeChoice, Tool):
     def entity_picker(self):
         fase = getattr(self, 'stage', 'face')
         # Elegir la referencia es selección; el lado y el cuerpo necesitan rastreo.
-        return (self.wants_raw_text() or fase == 'thickness'
+        return (self.wants_raw_text() or fase in ("thickness", "count")
                 or (fase == 'face' and getattr(self, 'last', None) is None))
 
     def start(self):
@@ -891,14 +913,45 @@ class MuroParaleloTool(WallTypeChoice, Tool):
         self.side = None
         self.last = None            # (a, b, ref) of the last wall made
         self.last_spec = None       # the same wall as a junctions.Wall (curved or not)
+        self.count = 1              # muros a la vez (ficha o opción N)
         self.stage = "face"
+        if not self._ficha(inicio=True):
+            return
         self._ask_face()
+
+    def _ficha(self, inicio=False):
+        """Ficha «Muros paralelos» (tipo, espesor, distancia, número, altura y cota).
+        Sin interfaz gráfica no hace nada; cancelar al empezar termina la orden."""
+        from . import bim_dialogs
+        if not bim_dialogs.available(self.ctx):
+            return True
+        valores = {'type_name': self.bim.get('type_name') if self.bim.get('layers') else None,
+                   'thickness': self.thickness, 'distancia': self.distance, 'numero': self.count,
+                   'height': self.height, 'base': self.base}
+        try:
+            v = bim_dialogs.parallel_walls_dialog(self.ctx, valores, self._types())
+        except ValueError as exc:
+            self.ctx.echo(f"MUROPARALELO: {exc}")
+            v = None
+        if v is None:
+            if inicio:
+                self.ctx.finish()
+            return False
+        if v['tipo'] is not None:
+            self._apply_type(v['tipo'])
+        else:
+            self._generic(v['thickness'])
+        self.height, self.base = v['height'], v['base']
+        self.distance = type(self)._last_distance = v['distancia']
+        self.count = v['numero']
+        return True
 
     def _ask_face(self):
         self.stage = "face"
         txt = "línea base o lado de paralela" if self.last else "línea base (cara, eje, línea o arco)"
-        self.prompt(f"MUROPARALELO ({self._type_label()}; distancia {self.distance:g} m): "
-                    f"indique {txt}; o teclee [distancia/Espesor/Tipo]:")
+        n = f"; {self.count} muros" if self.count > 1 else ""
+        self.prompt(f"MUROPARALELO ({self._type_label()}; distancia {self.distance:g} m{n}): "
+                    f"indique {txt}; o teclee [distancia/Espesor/Tipo/Número/Ficha]:")
 
     def on_option(self, text):
         raw = str(text).strip()
@@ -924,6 +977,25 @@ class MuroParaleloTool(WallTypeChoice, Tool):
         if txt in ("t", "tipo"):
             self._ask_type()
             return True
+        if self.stage == "count":
+            self.stage = "face"
+            try:
+                n = int(txt)
+                if not 1 <= n <= _max_paralelos():
+                    raise ValueError
+                self.count = n
+            except ValueError:
+                self.ctx.echo(f"Número de muros entre 1 y {_max_paralelos()}.")
+            self._ask_face()
+            return True
+        if txt in ("n", "numero", "número"):
+            self.stage = "count"
+            self.prompt(f"Número de muros paralelos (1 a {_max_paralelos()}) <{self.count}>:")
+            return True
+        if txt in ("f", "ficha"):
+            self._ficha()
+            self._ask_face()
+            return True
         try:
             v = float(txt)
             if not (math.isfinite(v) and v >= 0):
@@ -940,7 +1012,7 @@ class MuroParaleloTool(WallTypeChoice, Tool):
             self.type_candidates, self.choosing_type = None, False
             self._ask_face()
             return
-        if self.stage in ("side", "body", "thickness"):
+        if self.stage in ("side", "body", "thickness", "count"):
             self._ask_face()
             return
         self.ctx.finish()
@@ -1065,15 +1137,19 @@ class MuroParaleloTool(WallTypeChoice, Tool):
             return
         if self.stage == "body":
             try:
-                a, b, ref = D.parallel_wall(self.face[0], self.face[1], self.distance, self.side,
-                                            self.thickness, body_point=p)
+                lineas = parallel_wall_lines(self.face[0], self.face[1], self.distance, self.side,
+                                             self.thickness, p, self.count)
                 specs, _ents = specs_in(_document(self.ctx).doc)     # straight AND curved neighbours
-                a, b = CD.extend_line_to_faces(a, b, specs, max_gap=self.distance + self.thickness + 0.5)
-                cmd = create_wall(a, b, self.thickness, self.height, self.base, ref, **self.bim)
-                apply(self.ctx, "ARQ MURO PARALELO", [cmd])
+                cmds, a, b, ref = [], None, None, None
+                for i, (a, b, ref) in enumerate(lineas):
+                    a, b = CD.extend_line_to_faces(
+                        a, b, specs, max_gap=(i + 1) * (self.distance + self.thickness) + 0.5)
+                    cmds.append(create_wall(a, b, self.thickness, self.height, self.base, ref, **self.bim))
+                apply(self.ctx, "ARQ MURO PARALELO", cmds)
                 self.last, self.last_thickness = (a, b, ref), self.thickness
                 self.last_spec = None
-                self.ctx.echo(f"MUROPARALELO: muro de {self.thickness:g} m a {self.distance:g} m "
+                cuantos = f"{len(cmds)} muros" if len(cmds) > 1 else "muro"
+                self.ctx.echo(f"MUROPARALELO: {cuantos} de {self.thickness:g} m a {self.distance:g} m "
                               f"de la línea base ({math.dist(a, b):.3f} m de longitud).")
             except Exception as exc:  # noqa: BLE001
                 self.ctx.echo(f"MUROPARALELO: {type(exc).__name__}: {exc}")
@@ -1087,10 +1163,12 @@ class MuroParaleloTool(WallTypeChoice, Tool):
             if self.stage == "side" and self.face is not None:
                 return [D.parallel_line(self.face[0], self.face[1], self.distance, cursor)]
             if self.stage == "body" and self.face is not None:
-                a, b, ref = D.parallel_wall(self.face[0], self.face[1], self.distance, self.side,
-                                            self.thickness, body_point=cursor)
-                c = wall_corners(a, b, self.thickness, ref)
-                return list(zip(c, c[1:] + c[:1]))
+                segs = []
+                for a, b, ref in parallel_wall_lines(self.face[0], self.face[1], self.distance,
+                                                     self.side, self.thickness, cursor, self.count):
+                    c = wall_corners(a, b, self.thickness, ref)
+                    segs += list(zip(c, c[1:] + c[:1]))
+                return segs
         except ValueError:
             return []
         return []

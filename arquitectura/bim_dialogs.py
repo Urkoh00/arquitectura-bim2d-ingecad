@@ -1784,3 +1784,110 @@ def problems_dialog(ctx, problems):
     QDialog = _widgets()[0]
     dlg, _lst = problems_form(ctx, problems)
     return dlg.exec() == QDialog.Accepted
+
+
+# --- MUROPARALELO ------------------------------------------------------------
+
+#: Número máximo de muros paralelos que crea una sola designación.
+MAX_PARALELOS = 50
+
+
+def validar_muros_paralelos(valores):
+    """Valores de la ficha de muros paralelos comprobados (sin Qt: también -ORDEN).
+
+    ``distancia`` ≥ 0 m entre la línea base y el primer muro (y entre muros
+    consecutivos, de cara a cara); ``numero`` de muros (1 a MAX_PARALELOS);
+    ``thickness``, ``height`` positivos y ``base`` finita, en metros."""
+    import math
+    out = dict(valores)
+    for clave in ("distancia", "thickness", "height", "base"):
+        out[clave] = float(out[clave])
+        if not math.isfinite(out[clave]):
+            raise ValueError("Valor no finito: " + clave)
+    if out["distancia"] < 0:
+        raise ValueError("La distancia no puede ser negativa")
+    if out["thickness"] <= 0 or out["height"] <= 0:
+        raise ValueError("Espesor y altura deben ser positivos")
+    out["numero"] = int(out.get("numero", 1))
+    if not 1 <= out["numero"] <= MAX_PARALELOS:
+        raise ValueError(f"Número de muros entre 1 y {MAX_PARALELOS}")
+    return out
+
+
+def parallel_walls_form(ctx, valores, types=None):
+    """(diálogo, leer) de la ficha «Muros paralelos» de MUROPARALELO.
+
+    Fija antes de designar la línea base: tipo de muro del catálogo (o
+    genérico con su espesor), distancia a la línea base, número de muros
+    (cada uno a la misma distancia de la cara exterior del anterior), altura
+    y cota base. ``leer()`` devuelve los valores validados."""
+    QDialog, _, _, QFormLayout, QGroupBox, _, QComboBox, _, QLabel = _widgets()
+    from PySide6.QtWidgets import QSpinBox
+    from .parameters_arq import normalise_type, sort_types, _num
+    tipos = [normalise_type(t) for t in _types_of(ctx, types)]
+    dlg, layout, buttons = _dialog(
+        ctx, 'Arquitectura — Muros paralelos',
+        'Defina los muros antes de designar la línea base (cara de muro, eje, línea o arco). '
+        'Con varios muros, cada uno se coloca a la distancia indicada de la cara del anterior. '
+        'Todas las medidas en metros.')
+    grupo_tipo = QGroupBox('Tipo de muro', dlg)
+    ftipo = QFormLayout(grupo_tipo)
+    tipo = QComboBox()
+    tipo.addItem('Genérico (espesor libre)', None)
+    for t in sort_types(tipos):
+        tipo.addItem(f"{_num(t['thickness'])} m — {t['name']}", t['name'])
+    pos = tipo.findData(valores.get('type_name')) if valores.get('type_name') else -1
+    tipo.setCurrentIndex(pos if pos >= 0 else 0)
+    espesor = _spin(valores.get('thickness', 0.15), positive=True)
+    ftipo.addRow('Tipo:', tipo)
+    ftipo.addRow('Espesor:', espesor)
+    layout.addWidget(grupo_tipo)
+    grupo = QGroupBox('Distribución', dlg)
+    form = QFormLayout(grupo)
+    distancia = _spin(valores.get('distancia', 1.0))
+    distancia.setMinimum(0.0)
+    numero = QSpinBox()
+    numero.setRange(1, MAX_PARALELOS)
+    numero.setValue(int(valores.get('numero', 1)))
+    altura = _spin(valores.get('height', 3.0), positive=True)
+    cota = _spin(valores.get('base', 0.0))
+    resumen = QLabel('')
+    for etiqueta, control in (('Distancia a la línea base:', distancia), ('Número de muros:', numero),
+                              ('Altura:', altura), ('Cota base:', cota), ('', resumen)):
+        form.addRow(etiqueta, control)
+    layout.addWidget(grupo)
+    layout.addWidget(buttons)
+
+    def por_nombre(nombre):
+        return next((t for t in tipos if t['name'] == nombre), None)
+
+    def actualizar(*_):
+        t = por_nombre(tipo.currentData())
+        espesor.setEnabled(t is None)
+        if t is not None:
+            espesor.setValue(float(t['thickness']))
+        n = numero.value()
+        ancho = n * espesor.value() + n * distancia.value()
+        resumen.setText(f"{n} muro(s); franja total desde la línea base: {_num(ancho)} m")
+    for senal in (tipo.currentIndexChanged, numero.valueChanged, distancia.valueChanged,
+                  espesor.valueChanged):
+        senal.connect(actualizar)
+    actualizar()
+
+    def leer():
+        return validar_muros_paralelos({
+            'type_name': tipo.currentData(), 'tipo': por_nombre(tipo.currentData()),
+            'thickness': espesor.value(), 'distancia': distancia.value(),
+            'numero': numero.value(), 'height': altura.value(), 'base': cota.value()})
+    dlg._arq = {'tipo': tipo, 'thickness': espesor, 'distancia': distancia, 'numero': numero,
+                'height': altura, 'base': cota, 'resumen': resumen}
+    return dlg, leer
+
+
+def parallel_walls_dialog(ctx, valores, types=None):
+    """Valores validados de la ficha de muros paralelos, o None si se cancela."""
+    QDialog = _widgets()[0]
+    dlg, leer = parallel_walls_form(ctx, valores, types)
+    if dlg.exec() != QDialog.Accepted:
+        return None
+    return leer()
