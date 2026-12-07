@@ -35,6 +35,14 @@ def campos_parametros(valores):
         'insulation_mode': 'Aislamiento del pilar',
         'insulation_thickness': 'Espesor de aislamiento',
         'insulation_material': 'Material del aislamiento',
+        'top_offset': 'Cara superior sobre el nivel',
+        'slab_kind': 'Clase',
+        'roof_mode': 'Cubierta por defecto',
+        'base_offset': 'Cota de aleros sobre el nivel',
+        'slope': 'Pendiente inclinada (tanto por uno)',
+        'overhang': 'Vuelo inclinada',
+        'flat_thickness': 'Espesor plana',
+        'flat_overhang': 'Vuelo plana',
     }
     campos = []
     planos = {}
@@ -43,6 +51,8 @@ def campos_parametros(valores):
         ("column", "Pilares"),
         ("door", "Puertas"),
         ("window", "Ventanas"),
+        ("slab", "Forjados"),
+        ("roof", "Cubiertas"),
     ]:
         for clave, valor in valores[grupo].items():
             ruta = grupo + "." + clave
@@ -53,6 +63,18 @@ def campos_parametros(valores):
                     medida(ruta, etiqueta + " (m)", -1e6 if clave in ("base", "sill") else 0.0 if clave == 'cover' else 0.001,
                            cuando=(lambda _v: _perfil_termico()) if clave.startswith('insulation_') else None)
                 )
+            elif clave in ("top_offset", "base_offset"):
+                campos.append(medida(ruta, etiqueta + " (m)", -1e6))
+            elif clave in ("overhang", "flat_overhang"):
+                campos.append(medida(ruta, etiqueta + " (m)", 0.0))
+            elif clave in ("slope", "flat_thickness"):
+                campos.append(medida(ruta, etiqueta + ("" if clave == "slope" else " (m)"), 0.001))
+            elif clave == "slab_kind":
+                from .slabs import KINDS
+                campos.append(opcion(ruta, etiqueta, [(e, k) for k, (e, *_r) in KINDS.items()]))
+            elif clave == "roof_mode":
+                from .parameters_arq import MODOS_CUBIERTA
+                campos.append(opcion(ruta, etiqueta, list(MODOS_CUBIERTA)))
             elif clave == "rotation":
                 campos.append(
                     Campo(ruta, etiqueta + " (grados)", "angulo", minimo=-360.0, maximo=360.0)

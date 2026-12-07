@@ -46,6 +46,17 @@ DEFAULTS = {
     'usos': {'tipo_edificio_cee': 'ViviendaUnifamiliar', 'uso_dbhe': 'residencial privado',
              'carga_dbhe': '', 'horario_dbhe': '', 'uso_dbsi': 'Residencial Vivienda'},
     'window': {clave: OP.DEFAULTS['window'][clave] for clave in ('width', 'height', 'sill')},
+    # Forjados (FORJADO, v1.49.01): espesor y cara superior respecto del nivel,
+    # en metros; la clase decide el tipo IFC (forjado, solera o cubierta plana).
+    'slab': {'thickness': 0.20, 'top_offset': 0.0, 'name': 'Forjado', 'material': 'Sin definir',
+             'slab_kind': 'forjado'},
+    # Cubiertas (CUBIERTAARQ, v1.49.01), en metros: «inclinada» genera faldones
+    # con la pendiente (tanto por uno: 0,50 = 50 %) y el vuelo de los aleros;
+    # «plana» genera una cubierta de pendiente cero con su propio espesor y
+    # vuelo. ``base_offset`` es la cota de los aleros sobre el nivel.
+    'roof': {'roof_mode': 'inclinada', 'name': 'Cubierta', 'material': 'Sin definir',
+             'base_offset': 3.0, 'slope': 0.50, 'overhang': 0.0, 'thickness': 0.20,
+             'flat_thickness': 0.35, 'flat_overhang': 0.0},
     # General options: the way of working (user, 9-11-2026).
     #   usar_usos: True = rooms are classified by their «Uso» (the name is
     #     free text and does not change the classification); False = by
@@ -138,7 +149,7 @@ def load_defaults(document):
         payload = json.loads(saved)
         if not isinstance(payload, dict):
             raise ValueError('Configuración ARQ mal formada')
-        for key in ('wall','column','door','window','usos','general'):
+        for key in ('wall','column','door','window','slab','roof','usos','general'):
             data = payload.get(key, {})
             if isinstance(data,dict):
                 result[key].update({k:v for k,v in data.items() if k in result[key]})
@@ -161,6 +172,52 @@ def general_options(document):
         return dict(load_defaults(document)['general'])
     except Exception:
         return dict(DEFAULTS['general'])
+
+
+#: Clases de cubierta de PARAMETROSARQ: (etiqueta, valor).
+MODOS_CUBIERTA = (('Inclinada (faldones)', 'inclinada'), ('Plana', 'plana'))
+
+
+def _finito(valor, ruta, minimo=None, estricto=False):
+    if isinstance(valor, bool) or not isinstance(valor, (int, float)) or not math.isfinite(valor):
+        raise ValueError(f'{ruta}: número finito en metros')
+    if minimo is not None and (valor <= minimo if estricto else valor < minimo):
+        raise ValueError(f"{ruta}: debe ser {'mayor que' if estricto else 'al menos'} {minimo:g}")
+
+
+def _validar_forjado_y_cubierta(values):
+    from .slabs import KINDS
+    forjado = values.get('slab') or DEFAULTS['slab']
+    _finito(forjado['thickness'], 'slab.thickness', 0.0, True)
+    _finito(forjado['top_offset'], 'slab.top_offset')
+    if forjado['slab_kind'] not in KINDS:
+        raise ValueError('slab.slab_kind: ' + ', '.join(KINDS))
+    cubierta = values.get('roof') or DEFAULTS['roof']
+    if cubierta['roof_mode'] not in [v for _n, v in MODOS_CUBIERTA]:
+        raise ValueError('roof.roof_mode: inclinada o plana')
+    _finito(cubierta['base_offset'], 'roof.base_offset')
+    _finito(cubierta['slope'], 'roof.slope', 0.0, True)
+    for clave in ('thickness', 'flat_thickness'):
+        _finito(cubierta[clave], 'roof.' + clave, 0.0, True)
+    for clave in ('overhang', 'flat_overhang'):
+        _finito(cubierta[clave], 'roof.' + clave, 0.0)
+
+
+def parametros_forjado(defaults):
+    """Valores iniciales de la ficha de FORJADO (copia)."""
+    return dict(defaults.get('slab') or DEFAULTS['slab'])
+
+
+def parametros_cubierta(defaults):
+    """Argumentos de ``cubiertas.crear_fuente`` según PARAMETROSARQ (sin nivel ni geometría)."""
+    r = {**DEFAULTS['roof'], **(defaults.get('roof') or {})}
+    plana = r['roof_mode'] == 'plana'
+    return {'desfase': float(r['base_offset']),
+            'pendiente': 0.0 if plana else float(r['slope']),
+            'vuelo': float(r['flat_overhang'] if plana else r['overhang']),
+            'espesor': float(r['flat_thickness'] if plana else r['thickness']),
+            'nombre': r['name'] or 'Cubierta', 'material': r['material'] or 'Sin definir',
+            'modo': 'flat' if plana else 'automatic'}
 
 
 def validate_defaults(values):
@@ -188,6 +245,7 @@ def validate_defaults(values):
             raise ValueError('Referencia de muro no válida')
         if d.get('shape','rect') not in ('rect','circ','hex','oct'):
             raise ValueError('Sección de pilar no válida')
+    _validar_forjado_y_cubierta(values)
     from .materiales_constructivos import validar
     from .recubrimientos_pilar import normalizar
     normalizar(values['column'])

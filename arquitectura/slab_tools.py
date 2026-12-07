@@ -15,12 +15,12 @@ def _nivel(data,rec):
                 next(v for v in data['levels']if v['id']==data['active']))
 
 
-def form(ctx,record=None):
+def form(ctx,record=None,inicial=None):
     from PySide6.QtWidgets import QFormLayout,QLineEdit,QDoubleSpinBox,QCheckBox,QLabel
     from .bim_dialogs import _dialog
     from .compat import require_document
     from .levels import load
-    data=load(require_document(ctx));rec=record or{}
+    data=load(require_document(ctx));rec=record or inicial or{}
     lv=_nivel(data,rec)
     dlg,layout,buttons=_dialog(ctx,'Arquitectura — Forjado horizontal',
         'El contorno y los huecos se dibujan en planta. La cara superior se mide respecto del nivel; el espesor crece hacia abajo.')
@@ -31,7 +31,7 @@ def form(ctx,record=None):
     for key,(label,*_rest) in S.KINDS.items():kind.addItem(label,key)
     kind.setCurrentIndex(max(0,kind.findData(rec.get('slab_kind',S.DEFAULT_KIND))));fields.addRow('Clase',kind)
     thick=QDoubleSpinBox();thick.setDecimals(4);thick.setRange(.001,100);thick.setValue(rec.get('thickness',.2));fields.addRow('Espesor (m)',thick)
-    top=QDoubleSpinBox();top.setDecimals(4);top.setRange(-1e6,1e6);top.setValue(rec.get('base',lv['elevation']-.2)+rec.get('thickness',.2)-lv['elevation']);fields.addRow('Cara superior / nivel (m)',top)
+    top=QDoubleSpinBox();top.setDecimals(4);top.setRange(-1e6,1e6);top.setValue(rec['top_offset']if'top_offset'in rec else rec.get('base',lv['elevation']-.2)+rec.get('thickness',.2)-lv['elevation']);fields.addRow('Cara superior / nivel (m)',top)
     fields.addRow('Nivel',QLabel(lv['name']));layout.insertLayout(1,fields)
     clear=QCheckBox('Quitar todos los huecos (se puede deshacer)');clear.setVisible(bool(record));layout.addWidget(clear);layout.addWidget(buttons)
     def read():
@@ -56,10 +56,13 @@ class SlabTool(Tool):
     name='FORJADO'
     def start(self):
         self.name=type(self).name;self.outer=None;self.holes=[];self.points=[];self.phase='outer';self.finished=False
-        self.values={'thickness':.2,'top_offset':0.,'name':'Forjado','material':'Sin definir','slab_kind':S.DEFAULT_KIND}
+        # Valores iniciales de PARAMETROSARQ (pestaña Forjados), en metros.
+        from .compat import require_document
+        from .parameters_arq import load_defaults,parametros_forjado
+        self.values=parametros_forjado(load_defaults(require_document(self.ctx)))
         from .bim_dialogs import available
         if available(self.ctx):
-            dlg,read=form(self.ctx)
+            dlg,read=form(self.ctx,inicial=self.values)
             if dlg.exec()!=1:self.on_cancel();return
             self.values=read();self.values.pop('clear_holes',None)
         self._prompt()

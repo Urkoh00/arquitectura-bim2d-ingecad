@@ -830,7 +830,8 @@ def architectural_defaults_dialog(ctx, current):
     info.setWordWrap(True);main.addWidget(info)
     tabs=QTabWidget(dlg);main.addWidget(tabs)
     numeric={'thickness','height','base','width','depth','radius','rotation','sill',
-             'cover', 'insulation_thickness'}
+             'cover', 'insulation_thickness', 'top_offset', 'base_offset', 'slope', 'overhang',
+             'flat_thickness', 'flat_overhang'}
     labels={'thickness':'Espesor (m)','height':'Altura (m)','base':'Cota base (m)',
             'reference':'Referencia','name':'Nombre','type_name':'Tipo',
             'material':'Material','level':'Nivel','shape':'Sección',
@@ -838,20 +839,36 @@ def architectural_defaults_dialog(ctx, current):
             'sill':'Antepecho (m)', 'cover':'Partición de recubrimiento (m)',
             'cover_type':'Tipo de partición (vacío = manual)', 'cover_material':'Material de partición',
             'insulation_mode':'Aislamiento', 'insulation_thickness':'Espesor de aislamiento (m)',
-            'insulation_material':'Material del aislamiento'}
+            'insulation_material':'Material del aislamiento',
+            'top_offset':'Cara superior sobre el nivel (m)','slab_kind':'Clase',
+            'roof_mode':'Cubierta por defecto','base_offset':'Cota de aleros sobre el nivel (m)',
+            'slope':'Pendiente inclinada (m/m; 0,30 = 30 %)','overhang':'Vuelo inclinada (m)',
+            'flat_thickness':'Espesor plana (m)','flat_overhang':'Vuelo plana (m)'}
     editors={}
-    for kind,title in [('wall','Muros'),('column','Pilares'),('door','Puertas'),('window','Ventanas')]:
+    for kind,title in [('wall','Muros'),('column','Pilares'),('door','Puertas'),('window','Ventanas'),
+                       ('slab','Forjados'),('roof','Cubiertas')]:
         widget=QWidget();form=QFormLayout(widget)
         for key,value in data[kind].items():
             from .perfiles import TERMICO, incluye, perfil_activo
             if key.startswith('insulation_') and not incluye(perfil_activo(), TERMICO):
                 continue
             if key in numeric:
-                editor=_spin(value,positive=key not in ('base','sill','rotation','cover'))
+                editor=_spin(value,positive=key not in ('base','sill','rotation','cover','top_offset',
+                                                        'base_offset','overhang','flat_overhang'))
+                if key in ('top_offset','base_offset'):
+                    editor.setRange(-1e6,1e6)
+                elif key in ('overhang','flat_overhang'):
+                    editor.setMinimum(0.0)
                 if key=='rotation':
                     editor.setSuffix(' °');editor.setRange(-360,360);editor.setSingleStep(15)
             elif key=='reference':
                 editor=_choice([('Eje','eje'),('Izquierda','izquierda'),('Derecha','derecha')],value)
+            elif key=='slab_kind':
+                from .slabs import KINDS
+                editor=_choice([(etiqueta,clave) for clave,(etiqueta,*_r) in KINDS.items()],value)
+            elif key=='roof_mode':
+                from .parameters_arq import MODOS_CUBIERTA
+                editor=_choice(list(MODOS_CUBIERTA),value)
             elif key=='shape':
                 editor=_choice([('Rectangular','rect'),('Circular','circ'),('Hexagonal regular','hex'),('Octogonal regular','oct')],value)
             elif key == 'insulation_mode':

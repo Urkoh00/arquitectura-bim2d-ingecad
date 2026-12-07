@@ -11,8 +11,16 @@ NUMERICOS = (
     "radius",
     "rotation",
     "sill",
+    "top_offset",
+    "base_offset",
+    "slope",
+    "overhang",
+    "flat_thickness",
+    "flat_overhang",
 )
 COMBINACIONES = (
+    "slab_kind",
+    "roof_mode",
     "zona_cte",
     "severidad_verano",
     "insulation_mode",

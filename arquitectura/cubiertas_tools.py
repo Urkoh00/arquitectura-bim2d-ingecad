@@ -55,7 +55,7 @@ class CubiertaTool(Tool):
         candidatas = cubiertas or contornos
         catalogo = load(documento)
         if not cubiertas and len(contornos) > 1:
-            self._preparar_patios(list(contornos.values()), catalogo)
+            self._preparar_patios(list(contornos.values()), catalogo, documento)
             return
         if len(candidatas) == 1:
             self.entidad = next(iter(candidatas.values()))
@@ -71,7 +71,7 @@ class CubiertaTool(Tool):
             origen = puntos[0]
             locales = [[p[i] - origen[i] for i in range(2)] for p in puntos]
             self.modelo = C.crear_fuente(
-                locales, nivel_id=catalogo["active"], origen=origen, desfase=3.0
+                locales, nivel_id=catalogo["active"], origen=origen, **self._parametros(documento)
             )
             self._representacion_inicial()
             return
@@ -82,7 +82,7 @@ class CubiertaTool(Tool):
             origen = puntos[0]
             locales = [[p[i] - origen[i] for i in range(2)] for p in puntos]
             self.modelo = C.crear_fuente(
-                locales, nivel_id=catalogo["active"], origen=origen, desfase=3.0
+                locales, nivel_id=catalogo["active"], origen=origen, **self._parametros(documento)
             )
             self._representacion_inicial()
             self.entidad = None
@@ -91,7 +91,13 @@ class CubiertaTool(Tool):
             return
         raise ValueError("Designe un único contorno cerrado, una cubierta o los muros exteriores.")
 
-    def _preparar_patios(self, entidades, catalogo):
+    @staticmethod
+    def _parametros(documento):
+        """Cubierta inicial (plana o inclinada) de PARAMETROSARQ, en metros."""
+        from .parameters_arq import load_defaults, parametros_cubierta
+        return parametros_cubierta(load_defaults(documento))
+
+    def _preparar_patios(self, entidades, catalogo, documento=None):
         """Clasifica anillos cerrados por contención; la validación común rechaza islas y cruces."""
         anillos = []
         for entidad in entidades:
@@ -114,7 +120,7 @@ class CubiertaTool(Tool):
         origen = exterior[0]
         local = lambda anillo: [[p[i] - origen[i] for i in range(2)] for p in anillo]
         self.modelo = C.crear_fuente(local(exterior), patios=[local(p) for p in patios],
-                                    nivel_id=catalogo["active"], origen=origen, desfase=3.0)
+                                    nivel_id=catalogo["active"], origen=origen, **(self._parametros(documento) if documento is not None else {"desfase": 3.0}))
         self.entidad = entidades[indice]
         self.contornos_fuente = list(entidades)
         self.existente = False
