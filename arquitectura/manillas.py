@@ -27,7 +27,9 @@ def piezas(hoja, bisagra, altura, *, nombre, material, ambas, lado, separacion, 
         raise ValueError('La manilla queda fuera de la hoja')
     caras = [(cara0 - separacion, -1), (cara1 + separacion, 1)]
     if not ambas:
-        caras = [caras[0] if lado > 0 else caras[1]]
+        # ``lado`` es el lado hacia el que abre la hoja (el interior del recinto
+        # en una ventana): la manilla queda en esa cara, nunca hacia el hueco exterior.
+        caras = [caras[1] if lado > 0 else caras[0]]
     resultado = []
     for cercana, signo in caras:
         alejada = cercana + signo * BRAZO_CORTO

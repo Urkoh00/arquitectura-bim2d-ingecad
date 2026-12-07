@@ -527,20 +527,34 @@ class CarpinteriaTool(Tool):
             self._ops_cache = ops
         return self._ops_cache
 
+    def _side_at(self, wall, spec, offset):
+        """Lado hacia el que abre la carpintería (+1: cara izquierda del eje).
+
+        Por defecto es el lado del cursor. Una ventana en un muro con la cara
+        exterior fijada (izquierda o derecha) abre siempre hacia el interior,
+        donde queda la manilla, sea cual sea el lado en que se pulse."""
+        if self.v.get("type") == "window" and wall is not None:
+            cara = (metadata(wall) or {}).get("cara_exterior")
+            if cara == "izquierda":
+                return -1
+            if cara == "derecha":
+                return 1
+        return 1 if offset >= (spec.lo + spec.hi) / 2 else -1
+
     def _placement(self, cursor):
         """(wall, spec, side, s0, hinge, width, left, right) under the cursor,
         or None: the same solution the click would give."""
         if self.first is not None:
             wall, spec, s, side = self.first
             sq, oq = spec.local(cursor)
-            side = 1 if oq >= (spec.lo + spec.hi) / 2 else -1
+            side = self._side_at(wall, spec, oq)
             s0, hinge, width = self._solve(spec, s, side, 1 if sq >= s else -1)
         else:
             wall, spec = self._wall_at(cursor)
             if spec is None:
                 return None
             s, off = spec.local(cursor)
-            side = 1 if off >= (spec.lo + spec.hi) / 2 else -1
+            side = self._side_at(wall, spec, off)
             s0, hinge, width = self._solve(spec, s, side)
         _specs, segs, _r = self._model()
         _span, _other, usable = OP.free_span(spec, segs.get(spec.id, []), s0 + width / 2, side)
@@ -754,7 +768,7 @@ class CarpinteriaTool(Tool):
                 self.first = None
                 sq, oq = spec.local(p)
                 toward = 1 if sq >= s else -1
-                side = 1 if oq >= (spec.lo + spec.hi) / 2 else -1
+                side = self._side_at(wall, spec, oq)
                 s0, hinge, width = self._solve(spec, s, side, toward)
                 self._create(wall, spec, s0, hinge, width, side)
                 return
@@ -768,7 +782,7 @@ class CarpinteriaTool(Tool):
                               "para sustituir su modelo).")
                 return
             s, off = spec.local(p)
-            side = 1 if off >= (spec.lo + spec.hi) / 2 else -1
+            side = self._side_at(wall, spec, off)
             if self.mode == "libre":
                 self._solve(spec, s, side)             # fits at least one way?
                 self.first = (wall, spec, s, side)
@@ -816,14 +830,14 @@ class CarpinteriaTool(Tool):
             elif self.first is not None:
                 wall, spec, s, side = self.first
                 sq, oq = spec.local(cursor)
-                side = 1 if oq >= (spec.lo + spec.hi) / 2 else -1
+                side = self._side_at(wall, spec, oq)
                 s0, hinge, width = self._solve(spec, s, side, 1 if sq >= s else -1)
             else:
                 wall, spec = self._wall_at(cursor)
                 if spec is None:
                     return []
                 s, off = spec.local(cursor)
-                side = 1 if off >= (spec.lo + spec.hi) / 2 else -1
+                side = self._side_at(wall, spec, off)
                 s0, hinge, width = self._solve(spec, s, side)
         except Exception:  # noqa: BLE001
             return []

@@ -565,6 +565,7 @@ def plan_symbol(spec, rec):
     if rec["operation"] in ("SIDEHUNG", "TILTANDTURN") and float(rec["angle"]) > 1e-9:
         # El giro lateral y la V distinguen la doble apertura; el sólido permanece cerrado.
         cara = f1 if sg > 0 else f0
+        grueso_hoja = min(0.045, (f1 - f0) * 0.8)
         angulo = math.radians(float(rec.get("angle", 90.0)))
         paso = (c1 - c0) / n
         for indice in range(n):
@@ -574,8 +575,14 @@ def plan_symbol(spec, rec):
             apoyo = inicio if bisagra == 0 else final
             sentido = 1 if bisagra == 0 else -1
             direccion = (sentido * math.cos(angulo), sg * math.sin(angulo))
-            extremo = pt(apoyo + direccion[0] * paso, cara + direccion[1] * paso)
-            out.append(("line", pt(apoyo, cara), extremo))
+            # La hoja abierta conserva su espesor (perfil de la hoja), como en las puertas.
+            normal = (sentido * math.sin(angulo), -sg * math.cos(angulo))
+
+            def girada(u, v, apoyo=apoyo, direccion=direccion, normal=normal):
+                return pt(apoyo + direccion[0] * u + normal[0] * v,
+                          cara + direccion[1] * u + normal[1] * v)
+            out.append(("poly", [girada(0, 0), girada(paso, 0), girada(paso, grueso_hoja),
+                                 girada(0, grueso_hoja)], True))
             out.append(_arc(spec, pt(apoyo, cara), paso, (sentido, 0.0), direccion))
             if indice == indice_hoja_principal(rec):
                 vistos = set()
