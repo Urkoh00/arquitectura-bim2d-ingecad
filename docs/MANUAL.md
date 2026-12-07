@@ -233,7 +233,7 @@ Cada programa recibe una sola carpeta del ZIP instalable: `arquitectura_ingecad`
 
 **En IngeCAD**
 
-1. Descomprima el ZIP de la versión, por ejemplo `Arquitectura_Ingecad_v1.48.90-dev.zip`.
+1. Descomprima el ZIP de la versión, por ejemplo `Arquitectura_Ingecad_v1.49.01-dev.zip`.
 2. Copie la carpeta `arquitectura_ingecad` en la carpeta de plugins de IngeCAD.
 3. Reinicie IngeCAD y active *Arquitectura* en el gestor de complementos. Active también su barra si desea mostrarla. El identificador de instalación es `arquitectura_ingecad`.
 4. Escriba `ARQDIAG` en la línea de órdenes para comprobar que la versión cargada es la que acaba de copiar.
@@ -392,7 +392,7 @@ Lo que escriba en su PGP **manda** sobre las abreviaturas por defecto del plugin
 Los valores por defecto, el catálogo de tipos de muro y los usos se guardan dentro del propio DXF; cambiarlos no modifica los elementos ya dibujados.
 
 **PARAMETROSARQ** abre la ficha de valores de partida de muros, pilares,
-puertas y ventanas. Los valores numéricos de carpintería se generan en la
+puertas, ventanas, forjados y cubiertas (planas e inclinadas). Los valores numéricos de carpintería se generan en la
 referencia rápida desde los parámetros del programa. Los cambios se guardan
 en el dibujo y se deshacen; no modifican por sí solos elementos existentes.
 
@@ -513,7 +513,7 @@ Una defensa va en la capa `ARQ-DEFENSAS` y no admite carpinterías. Es un muro c
 
 | Orden | Qué hace |
 | --- | --- |
-| `MUROPARALELO` | Muro paralelo a una cara, una línea o un arco: distancia, línea base, lado de la paralela y lado del espesor. Sobre un muro curvo, un ARC o un CIRCLE crea un muro concéntrico (un círculo da dos medias circunferencias), y sus extremos llegan a las caras de los muros vecinos, rectos o curvos. Un clic en vacío encadena otro paralelo desde la cara alejada del último |
+| `MUROPARALELO` | Muro paralelo a una cara, una línea o un arco: distancia, línea base, lado de la paralela y lado del espesor. Sobre un muro curvo, un ARC o un CIRCLE crea un muro concéntrico (un círculo da dos medias circunferencias), y sus extremos llegan a las caras de los muros vecinos, rectos o curvos. Un clic en vacío encadena otro paralelo desde la cara alejada del último. Desde la 1.49.01 abre la ficha «Muros paralelos» (tipo, espesor, distancia, número de muros, altura y cota base); por texto, `Número` y `Ficha` |
 | `ESTIRAMURO` | Alarga o acorta el extremo designado hasta un punto, una línea o la cara de otro muro (T o L) |
 | `PIVOTAMURO` | Mueve un extremo; el otro queda fijo |
 | `DIVIDEMURO` | Divide el espacio entre dos puntos en N partes iguales con muros perpendiculares (radiales, si los dos puntos están en la misma cara o eje de un muro curvo); con `L` fija su longitud, sin ella llegan al muro de enfrente |
@@ -972,7 +972,7 @@ Para poder editarlos, los modelos exportados con versiones anteriores deben expo
 
 **Cota de un nivel.** La elevación de cada nivel es la **cara superior de su forjado estructural**, con el criterio habitual de los programas de cálculo de estructuras y de energía: la altura de planta es la distancia entre las caras superiores de los forjados de dos plantas seguidas. El forjado o la solera de un nivel queda por debajo de su cota (por ejemplo, una solera de 0,40 m en «Planta baja» va de −0,40 a 0,00), y los muros, pilares y recintos arrancan en ella. Los solados no se modelan: la cota no es la del suelo terminado.
 
-`FORJADO` crea un forjado **horizontal**: indique nombre, material, espesor y desfase de la **cara superior** respecto al nivel activo (el espesor crece hacia abajo). Dibuje el contorno en planta y pulse Intro; con la opción `Hueco` dibuje cada hueco y ciérrelo con Intro; otro Intro confirma todo. Esc cancela; `Retroceder` o `U` quita el último punto. Se admiten contornos cóncavos con huecos interiores que no se corten. `HUECOFORJADO` añade un hueco a un forjado existente. Desde la 1.34 cada forjado tiene clase: forjado entre plantas (se exporta como IfcSlab FLOOR), solera apoyada en el terreno (BASESLAB, exterior y en contacto con el terreno) o cubierta plana (ROOF, exterior); se elige en la ficha o, antes del primer punto, con las opciones Forjado, Solera o Cubierta. Las propiedades (nombre, material, clase, espesor, desfase, quitar huecos) se cambian con `PROPIEDADESARQ`. El sombreado del forjado guarda su contorno real: no lo borre como si fuera auxiliar. FORJADO sigue siendo horizontal; la cubierta inclinada se crea con CUBIERTAARQ. El falso techo se define en el recinto y se representa y exporta desde ese límite superior.
+`FORJADO` crea un forjado **horizontal**: indique nombre, material, espesor y desfase de la **cara superior** respecto al nivel activo (el espesor crece hacia abajo). Dibuje el contorno en planta y pulse Intro; con la opción `Hueco` dibuje cada hueco y ciérrelo con Intro; otro Intro confirma todo. Esc cancela; `Retroceder` o `U` quita el último punto. Se admiten contornos cóncavos con huecos interiores que no se corten. `HUECOFORJADO` añade un hueco a un forjado existente. Desde la 1.34 cada forjado tiene clase: forjado entre plantas (se exporta como IfcSlab FLOOR), solera apoyada en el terreno (BASESLAB, exterior y en contacto con el terreno) o cubierta plana (ROOF, exterior); se elige en la ficha o, antes del primer punto, con las opciones Forjado, Solera o Cubierta. Las propiedades (nombre, material, clase, espesor, desfase, quitar huecos) se cambian con `PROPIEDADESARQ`. El sombreado del forjado guarda su contorno real: no lo borre como si fuera auxiliar. FORJADO sigue siendo horizontal; la cubierta inclinada se crea con CUBIERTAARQ. El falso techo se define en el recinto y se representa y exporta desde ese límite superior. Desde la 1.49.01 la ficha de FORJADO se abre con los valores de PARAMETROSARQ > Forjados, y CUBIERTAARQ crea la cubierta plana o inclinada según PARAMETROSARQ > Cubiertas.
 
 Con niveles o forjados, el intercambio usa `.arqbim` v3 y necesita la extensión de IngeTrazo actualizada. IngeTrazo conserva niveles e identificadores en IGZ. Su escritor IFC vigente crea una planta por nombre; las relaciones de huecos siguen pendientes y deben verificarse aparte.
 
@@ -1180,7 +1180,7 @@ de cubierta y es una orden distinta. Cambiar de perfil no altera ni borra la red
 
 ## Limitaciones conocidas
 
-Estas son las limitaciones conocidas de la versión 1.48.90-dev; cada versión actualiza esta lista.
+Estas son las limitaciones conocidas de la versión 1.49.01-dev; cada versión actualiza esta lista.
 
 - **Plataforma:** las pruebas automáticas se ejecutan en Linux con la última versión oficial de IngeCAD y de IngeTrazo, con pruebas sin ventana y recorridos en ventana nativa que se identifican en cada entrega. La cadena de esta versión usa IngeCAD 0.8.0 e IngeTrazo 0.6.4.2; no se ensayan versiones anteriores.
 - **Muros curvos:** cada muro llega como mucho a 350° (un muro redondo son dos o más). La elección automática de cara de MURO y ESTIRAMURO hasta una cara curva solo conocen muros rectos: con un muro curvo, elija la cara a mano. DIVIDEMURO divide el arco entre los dos puntos designados; para dividir un arco entero, designe sus dos extremos.
@@ -1363,6 +1363,7 @@ catálogo y las órdenes vigentes, consulte las tablas generadas de este manual.
 
 | Versión | Fecha | Novedades |
 | --- | --- | --- |
+| 1.49.01-dev | 07-12-2026 | **Consolidación de auditorías y fichas.** Ficha de MUROPARALELO; ventanas con manilla al interior y hoja abierta con espesor; forjados y cubiertas planas e inclinadas en PARAMETROSARQ; cubiertas en metros; contrato `.arqbim` con estanqueidad comprobada. |
 | 1.48.90-dev | 06-12-2026 | **Cotas editables de muros rectos.** Longitud de referencia y espesor entre caras físicas, protección de encuentros, capas en lectura, recintos interiores y una transacción por cambio. |
 | 1.48.88-dev | 06-12-2026 | **Cotas editables al seleccionar.** Puertas y ventanas en muros rectos, hoja y hueco diferenciados, distancias a jambas y encuentros reales, un Deshacer/Rehacer y cancelación sin cambios. Instalable con solo `arquitectura_ingecad` y `arquitectura_ingetrazo`, sin duplicados. |
 | 1.48.87-dev | 06-12-2026 | **Usabilidad: perspectiva geométrica.** Cámara en planta con alturas, campo de visión y alcance; líneas ocultas, previsualización, variante textual y actualización transaccional. Imagen sin escala. |
