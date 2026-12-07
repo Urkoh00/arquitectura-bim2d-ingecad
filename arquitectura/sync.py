@@ -87,7 +87,8 @@ def sync_changes(drawing, tol=1e-9, notes=None, marcos=None):
             new = copy.deepcopy(m)
             m_ref = m
             changed = False
-        if m["id"] in seen:
+        es_copia = m["id"] in seen
+        if es_copia:
             new["id"] = uuid.uuid4().hex
             new["copied_from"] = m["id"]
             if m['kind']=='slab':new['hole_ids']=[uuid.uuid4().hex for _ in range(max(0,len(e.paths)-1))]
@@ -165,6 +166,19 @@ def sync_changes(drawing, tol=1e-9, notes=None, marcos=None):
                 if objetivo is not None and cambia:
                     new['level_offset'] = objetivo
                     changed = True
+        if new.get('kind') == 'column' and new.get('grid_link') and changed:
+            # Un pilar movido o copiado a otra intersección se vincula a ella; una
+            # copia fuera de la rejilla queda libre (TAREA 4, A2). Un ajuste pequeño
+            # junto a su propia intersección conserva el vínculo y su desfase.
+            from .grids import binding
+            enlace = binding(drawing, new['center'])
+            previo = new['grid_link']
+            if enlace and (enlace['u'], enlace['v']) != (previo['u'], previo['v']):
+                new['grid_link'] = enlace
+            elif enlace is None and es_copia:
+                new.pop('grid_link')
+                if notes is not None:
+                    notes.append(f"{new.get('name') or 'Pilar'}: copia fuera de la rejilla; sin vínculo")
         if changed:
             changes.append((e, new))
     return changes

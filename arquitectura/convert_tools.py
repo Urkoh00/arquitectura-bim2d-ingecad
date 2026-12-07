@@ -100,6 +100,10 @@ def _hint(name, hints):
     return any(h in n for h in hints)
 
 
+#: Bloques que no se pudieron descomponer en la última lectura (se avisan).
+OMITIDOS: list = []
+
+
 def _entities(drawing):
     """(entity, from_block) of the model space and of the blocks inserted in
     it (their entities as placed, read only: a block is never changed)."""
@@ -108,7 +112,10 @@ def _entities(drawing):
             return
         try:
             parts = list(insert.virtual_entities())
-        except Exception:  # noqa: BLE001  (an unreadable block is skipped)
+        except Exception as exc:  # noqa: BLE001  (un bloque ilegible se omite, y se avisa)
+            aviso = f"Bloque {insert.dxf.name} ({insert.dxf.handle}) no leído: {exc}"
+            if aviso not in OMITIDOS:
+                OMITIDOS.append(aviso)
             return
         for v in parts:
             if es_capa_revisada(v.dxf.layer):
@@ -351,6 +358,7 @@ def detect(drawing, lo, hi, tmin=0.07, tmax=0.50, wall_layers=None, column_layer
 def detect_all(drawing, lo, hi, tmin=0.07, tmax=0.50, wall_layers=None, column_layers=(),
                carpentry_layers=(), parallel=None, recognition=None):
     """(walls, openings, sources, curved, columns, unpaired faces, entities in blocks)."""
+    OMITIDOS.clear()
     from .vendor import walldetect as WD
     faces, context, sources, arcs, columns, in_blocks, others = collect(
         drawing, lo, hi, wall_layers, column_layers, carpentry_layers)
@@ -390,7 +398,8 @@ def detect_all(drawing, lo, hi, tmin=0.07, tmax=0.50, wall_layers=None, column_l
         walls = list(walls) + extra
         unpaired = [f for f in unpaired if f not in used_faces]
     if recognition is not None:
-        recognition.update(attributes=reader.attributes(walls,openings),warnings=sorted(reader.warnings))
+        recognition.update(attributes=reader.attributes(walls,openings),
+                           warnings=sorted(set(reader.warnings) | set(OMITIDOS)))
     return walls, openings, sources, curved, columns, unpaired, in_blocks
 
 
@@ -867,13 +876,20 @@ class LineasAMuroTool(Tool):
         if win_sill + win_h > self.height:
             win_sill = max(0.0, self.height - win_h)
 
+        import uuid
+        # Identidades reservadas fuera de la fábrica: DeferredCommand la vuelve a
+        # construir en cada Rehacer y los huecos deben conservar su GlobalId
+        # (como conversion_plan.commit; TAREA 4, M1).
+        opening_ids = [uuid.uuid4().hex for _ in openings]
+
         def openings_cmd(_document):
             cmds = []
             for index,(k, pos, width, kind, hinge, face) in enumerate(openings):
                 wall = wall_cmds[k].entity
                 if wall is None:
-                    continue
+                    raise ValueError("Un muro reconocido no se creó; no se colocan sus huecos")
                 extra = {"side": 1 if face >= 0 else -1, "hinge": 1 if hinge > 0 else 0,
+                         "existing": opening_ids[index],
                          **recognition["attributes"][index]}
                 if kind == "door":
                     cmds.append(create_opening(wall, pos - width / 2, width, 0.0, door_h, kind="door", **extra))

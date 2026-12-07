@@ -150,14 +150,22 @@ def read(path) -> dict:
 
     for e in doc.modelspace():
         _safe(emit, e, None, 0)
-    return {"segs": segs, "unit": unit}
+    omitidas, _OMITIDAS[:] = list(_OMITIDAS), []
+    return {"segs": segs, "unit": unit, "skipped": omitidas}
+
+
+#: Entidades omitidas en la última lectura (``read`` las devuelve en "skipped").
+_OMITIDAS: list = []
 
 
 def _safe(fn, *args) -> None:
     try:
         fn(*args)
-    except Exception:  # noqa: BLE001 — one bad entity never stops the read
-        pass
+    except Exception as exc:  # noqa: BLE001 — one bad entity never stops the read, but is reported
+        entidad = args[0] if args else None
+        tipo = entidad.dxftype() if hasattr(entidad, "dxftype") else "?"
+        manejador = getattr(getattr(entidad, "dxf", None), "handle", "?")
+        _OMITIDAS.append(f"{tipo} {manejador}: {exc}")
 
 
 def placed(data: dict) -> dict:

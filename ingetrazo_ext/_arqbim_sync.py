@@ -44,6 +44,13 @@ def prepare(scene, incoming, data, model_key, definition):
     if len(owners) > 1:
         raise ValueError('Varios contenedores con la misma clave')
     root = owners[0] if owners else None
+    previo = ((scene.plugin_data.get('arquitectura') or {}).get('models') or {}).get(model_key) or {}
+    edicion = previo.get('editing') or {}
+    antes = (edicion.get('origin') or {}).get('source_id')
+    ahora = (data.get('roundtrip') or {}).get('source_id')
+    if root is not None and antes and ahora and antes != ahora:
+        raise ValueError('Ya hay otro proyecto importado como ' + model_key +
+                         '; renombre el .arqbim para importarlo como modelo distinto')
     def walk(groups):
         for g in groups:
             yield g
@@ -71,7 +78,8 @@ def prepare(scene, incoming, data, model_key, definition):
         else:
             # Preserve foreign namespaces, but the source owns architecture/IFC.
             if previous:
-                g.ext = {**copy.deepcopy(previous.ext or {}), **g.ext}
+                g.ext = {k: v for k, v in {**copy.deepcopy(previous.ext or {}), **g.ext}.items()
+                         if k not in ('arquitectura_pending', 'arquitectura_virtual_pending')}
             g.ext[KEY] = {'signature': sig}
             if previous:
                 updates.append((previous,g))
@@ -105,10 +113,10 @@ class SyncCommand(Command):
         self.before = (list(scene.groups), list(self.root.children or []),
                        self.root.ext, self.root.xform, copy.deepcopy(scene.plugin_data),
                        list(scene.layers), dict(scene.materials), set(scene.selection),
-                       [(g,g.mesh,g.ext,g.ifc,g.layer) for g,_new in self.updates])
+                       [(g,g.mesh,g.ext,g.ifc,g.layer,g.name) for g,_new in self.updates])
         try:
             for group,new in self.updates:
-                group.mesh,group.ext,group.ifc,group.layer = new.mesh,new.ext,new.ifc,new.layer
+                group.mesh,group.ext,group.ifc,group.layer,group.name = new.mesh,new.ext,new.ifc,new.layer,new.name
             self.root.adopt(self.children)
             self.root.ext = self.ext
             if self.root not in scene.groups:
@@ -128,8 +136,8 @@ class SyncCommand(Command):
 
     def undo(self, scene):
         groups, kids, ext, pose, pdata, layers, mats, selection, states = self.before
-        for g,mesh,gext,ifc,layer in states:
-            g.mesh,g.ext,g.ifc,g.layer=mesh,gext,ifc,layer
+        for g,mesh,gext,ifc,layer,name in states:
+            g.mesh,g.ext,g.ifc,g.layer,g.name=mesh,gext,ifc,layer,name
         scene.groups[:] = groups
         self.root.children = kids
         self.root.ext, self.root.xform = ext, pose

@@ -327,17 +327,29 @@ class AreaTableCommand:
             return
         tag = {"kind": TABLE_KIND, "schema": 1, "table_id": uuid.uuid4().hex}
         self.made = []
-        for a, b in self.lines:
-            e = msp.add_line(a, b, dxfattribs={"layer": TABLE_LAYER})
-            _xdata(msp, e, tag)
-            self.made.append(e)
-        from ezdxf.enums import TextEntityAlignment as A
-        align = {"left": A.MIDDLE_LEFT, "right": A.MIDDLE_RIGHT}
-        for text, p, h, al in self.texts:
-            t = msp.add_text(text, dxfattribs={"layer": TABLE_LAYER, "height": h})
-            t.set_placement(p, align=align[al])
-            _xdata(msp, t, tag)
-            self.made.append(t)
+        try:
+            for a, b in self.lines:
+                e = msp.add_line(a, b, dxfattribs={"layer": TABLE_LAYER})
+                self.made.append(e)
+                _xdata(msp, e, tag)
+            from ezdxf.enums import TextEntityAlignment as A
+            align = {"left": A.MIDDLE_LEFT, "right": A.MIDDLE_RIGHT}
+            for text, p, h, al in self.texts:
+                t = msp.add_text(text, dxfattribs={"layer": TABLE_LAYER, "height": h})
+                self.made.append(t)
+                t.set_placement(p, align=align[al])
+                _xdata(msp, t, tag)
+        except Exception:
+            # Un fallo a medias no deja entidades sueltas ni el cuadro anterior borrado (TAREA 4, B7).
+            for entidad in self.made:
+                if entidad.is_alive:
+                    msp.delete_entity(entidad)
+            self.made = []
+            if self.erase is not None:
+                self.erase.undo(document)
+            if self.orden_capa is not None:
+                self.orden_capa.undo(document)
+            raise
         self.creada = True
 
     def undo(self, document):

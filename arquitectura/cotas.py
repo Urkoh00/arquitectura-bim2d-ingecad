@@ -209,16 +209,28 @@ class _StyleCommand:
             for k, v in self.made_style.items():
                 if v is not None:
                     st.dxf.set(k, v)
-        elif self.made_style is True and DIM_STYLE in d.dimstyles:
+        elif self.made_style is True and DIM_STYLE in d.dimstyles and not _en_uso(d, 'dimstyle', DIM_STYLE):
             try:
                 d.dimstyles.remove(DIM_STYLE)
-            except Exception:
-                pass
-        if self.made_layer and DIM_LAYER in d.layers:
+            except (ValueError, KeyError) as exc:
+                import logging
+                logging.getLogger(__name__).warning('Estilo de cota %s no retirado: %s', DIM_STYLE, exc)
+        if self.made_layer and DIM_LAYER in d.layers and not _en_uso(d, 'layer', DIM_LAYER):
             try:
                 d.layers.remove(DIM_LAYER)
-            except Exception:
-                pass
+            except (ValueError, KeyError) as exc:
+                import logging
+                logging.getLogger(__name__).warning('Capa de cota %s no retirada: %s', DIM_LAYER, exc)
+
+
+def _en_uso(dibujo, atributo, nombre):
+    """True si alguna entidad del modelo, de un bloque o del papel usa ese estilo o capa:
+    entonces Deshacer no los borra (una cota del usuario quedaría huérfana)."""
+    for bloque in dibujo.blocks:
+        for entidad in bloque:
+            if entidad.dxf.get(atributo) == nombre:
+                return True
+    return False
 
 
 def chain(points, p, q, offset=0.0, total_offset=None):

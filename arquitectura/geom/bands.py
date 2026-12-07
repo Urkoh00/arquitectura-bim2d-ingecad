@@ -37,7 +37,10 @@ def column_inputs(columns, elevation=None):
                 from ..sections import column_geometry
                 core = column_geometry(m['center'], {**m, 'cover': 0.0,
                                                      'insulation_resolved_thickness': 0.0})['footprint']
-        except Exception:  # noqa: BLE001  (an old record: the footprint is all)
+        except (KeyError, TypeError, ValueError) as exc:   # registro antiguo: la huella es todo
+            import logging
+            logging.getLogger(__name__).warning(
+                "Pilar %s: recubrimiento no interpretable (%s); se usa su huella completa", cid, exc)
             core, cover = None, 0.0
         out.append((cid, m['polygon'], core, cover))
     return out

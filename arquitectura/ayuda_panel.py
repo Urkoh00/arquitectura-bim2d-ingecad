@@ -1,5 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Resumen: panel de AYUDAARQ con el resultado real, clics numerados y parámetros del ejemplo.
+# Importa PySide6 en cabecera: impórtelo solo dentro de funciones protegidas por
+# bim_dialogs.available() (AYUDAARQ/-AYUDAARQ deben funcionar sin ventana).
 import html
 
 from PySide6.QtCore import QPointF, QRectF, Qt

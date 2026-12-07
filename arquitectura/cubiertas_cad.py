@@ -18,11 +18,9 @@ DERIVADOS = (*DERIVADOS_ESTRUCTURA, RED, CUADRO, ETIQUETA, *DERIVADOS_REPRESENTA
 PREFIJO_GRUPO = "CUBIERTA_ARQ_"
 
 
-def nivel(modelo, catalogo):
-    encontrado = next((n for n in catalogo["levels"] if n["id"] == modelo["level_id"]), None)
-    if encontrado is None:
-        raise ValueError("La cubierta referencia un nivel inexistente")
-    return encontrado
+#: El nivel de una cubierta lo resuelve el motor puro (cubiertas.py); se reexporta aquí
+#: por compatibilidad con los módulos que lo importaban de cubiertas_cad.
+nivel = C.nivel
 
 
 def _transformar(modelo, afin, catalogo):
@@ -159,7 +157,9 @@ def crear(modelo):
 
     def fabrica(espacio):
         from .levels import load
+        from .unidades_exportacion import exigir_metros
 
+        exigir_metros(espacio.doc, "CUBIERTAARQ")
         catalogo = load(espacio.doc)
         nivel(preparado, catalogo)
         puntos = [
@@ -174,7 +174,9 @@ def crear(modelo):
 
 def editar(entidad, modelo):
     from .architectural_v10 import EditArchitecturalCommand
+    from .unidades_exportacion import exigir_metros
 
+    exigir_metros(entidad.doc, "CUBIERTAARQ")
     anterior = leer(entidad)
     modelo = deepcopy(modelo)
     modelo["id"] = anterior["id"]
@@ -248,7 +250,8 @@ class ActualizarCubiertas(Command):
         vistas = set()
         modelos = {}
         cambios = []
-        for entidad, anterior in fuentes:
+        # El manejador más antiguo conserva la identidad; la copia (más reciente) estrena ids.
+        for entidad, anterior in sorted(fuentes, key=lambda f: int(f[0].dxf.handle, 16)):
             modelo = leer(entidad, catalogo)
             identidad = self.identidades.get(entidad.dxf.handle, {})
             if modelo["id"] in vistas:
@@ -396,6 +399,7 @@ class ActualizarCubiertas(Command):
                     set_frame(entidad)
                     lineas = C.aristas(modelo)
                     multiplicidad = {}
+                    vistos_clave = {}
                     for linea in lineas:
                         clave = _clave_arista(linea)
                         multiplicidad[clave] = multiplicidad.get(clave, 0) + 1
@@ -410,10 +414,13 @@ class ActualizarCubiertas(Command):
                         ):
                             continue
                         clave = _clave_arista(linea)
+                        # Ordinal estable dentro de la clave: las aristas salen ordenadas de
+                        # C.aristas y las anteriores en orden de creación.
+                        ordinal = vistos_clave[clave] = vistos_clave.get(clave, -1) + 1
                         candidatos = anteriores.get(clave, [])
                         identificador = (
-                            candidatos[0]
-                            if len(candidatos) == 1 and multiplicidad[clave] == 1
+                            candidatos[ordinal]
+                            if len(candidatos) == multiplicidad[clave]
                             else uuid.uuid4().hex
                         )
                         a, b = [

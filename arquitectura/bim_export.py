@@ -45,12 +45,13 @@ def aviso_ifc(version):
 
 def _choose_path(ctx):
     from .compat import dialog_parent
+    from .bim_dialogs import available
+    if not available(ctx):
+        ctx.echo('EXPORTARBIM: el selector requiere una ventana; indique una ruta o use -EXPORTARBIM.')
+        return None
     window = dialog_parent(ctx)
     try:
-        from PySide6.QtWidgets import QApplication, QFileDialog
-        if QApplication.instance() is None:
-            ctx.echo('EXPORTARBIM: el selector requiere una ventana; indique una ruta o use -EXPORTARBIM.')
-            return None
+        from PySide6.QtWidgets import QFileDialog
         suggested = 'arquitectura.arqbim'
         doc_path = getattr(getattr(ctx, 'document', None), 'path', None)
         if doc_path:
@@ -68,8 +69,8 @@ def avisos_limitaciones(datos):
     avisos = []
     virtuales = datos.get("virtual_partitions") or []
     if virtuales:
-        avisos.append(f"{len(virtuales)} límites virtuales son referencias y no son "
-                      "editables en IngeTrazo (se omiten como objeto).")
+        avisos.append(f"{len(virtuales)} límites virtuales viajan como referencia: si se "
+                      "mueven en IngeTrazo, el cambio no vuelve por SINCRONIZARARQ.")
     declarados = [
         elemento for elemento in datos.get("elements", [])
         if elemento.get("psets", {}).get("ARQ_Mobiliario", {}).get("ClaseIFCDeclarada")
@@ -107,6 +108,8 @@ def exportar_bim(ctx, *args, escalar_mm=False):
         return None
     units = int(document.doc.header.get('$INSUNITS', 0))
     origen_mm = None
+    if units == 0:
+        ctx.echo('EXPORTARBIM: $INSUNITS=0 (sin unidades): se interpreta como metros.')
     if args and str(args[-1]).casefold() == '--escalar-mm':
         args = args[:-1]
         escalar_mm = True

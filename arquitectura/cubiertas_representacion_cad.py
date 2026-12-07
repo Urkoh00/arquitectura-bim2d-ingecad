@@ -4,7 +4,6 @@
 #   faldón y cuadro de superficies) como entidades derivadas y etiquetadas, al
 #   estilo del LISP. Solo actúa cuando el modelo las tiene activadas; así no
 #   cambia el dibujo de las cubiertas que no las piden.
-import math
 
 from . import cubiertas as C
 from . import cubiertas_representacion as R
@@ -67,11 +66,10 @@ def _mundo(modelo, punto):
 
 
 def _texto_pendiente(pct, unidad):
-    if unidad == "%":
-        return f"{pct:.0f}%"
-    if unidad in ("grados", "°"):
-        return f"{math.degrees(math.atan(pct / 100.0)):.1f}°"
-    return f"{pct / 100.0:.3f} m/m"
+    from .pendientes import mostrar
+
+    # Una sola presentación de la pendiente (ficha, esquema y plano); el rótulo es corto.
+    return mostrar(pct / 100.0, unidad, cifras=3)
 
 
 def dibujar(espacio, fuente, modelo, elevacion):

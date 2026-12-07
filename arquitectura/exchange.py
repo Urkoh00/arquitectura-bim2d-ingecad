@@ -416,7 +416,8 @@ def build(drawing, project="Proyecto", generator="Arquitectura IngeCAD", problem
         try:
             from .sections import column_geometry
             sections = column_geometry(m["center"], m)["sections"]
-        except Exception:  # noqa: BLE001  (older records: the polygon is the section)
+        except (ValueError, KeyError, TypeError) as exc:  # registros antiguos: el polígono es la sección
+            issues.append(f"Pilar {m.get('name') or ident[:8]}: perfil ilegible ({exc}); se exporta su contorno")
             sections = [footprint]
         from .geom import polygon as P
         sec_pieces = [pc for sec in sections for pc in P.convex_parts(sec)]
@@ -443,8 +444,8 @@ def build(drawing, project="Proyecto", generator="Arquitectura IngeCAD", problem
             from . import profiles as PR
             prof = PR.parse(m.get("profile", ""))
             el["psets"]["ARQ_Perfil"] = {"Perfil": PR.designation(prof),
-                                         "AreaNominal_cm2": round(PR.nominal_area(prof) * 1e4, 2),
-                                         "Masa_kg_m": round(PR.mass_per_metre(prof), 1)}
+                                         "AreaNominal_cm2": PR.nominal_area(prof) * 1e4,
+                                         "Masa_kg_m": PR.mass_per_metre(prof)}
             el["quantities"]["NetWeight"] = PR.mass_per_metre(prof) * height
         elements.append(el)
         elements.extend(_recubrimientos_pilar(ident, m, result, level))
@@ -501,7 +502,12 @@ def build(drawing, project="Proyecto", generator="Arquitectura IngeCAD", problem
     catalog=None
     if LV.KEY in drawing.rootdict or any(el['ifc_class'] in ('IfcSlab', 'IfcRoof') for el in elements):
         try:catalog=LV.load(drawing)
-        except (ValueError,TypeError,KeyError):issues.append('Catálogo de niveles inválido: consulte el diagnóstico')
+        except (ValueError,TypeError,KeyError) as exc:
+            if any(el['ifc_class'] in ('IfcSlab', 'IfcRoof') for el in elements):
+                # Sin catálogo el contrato baja a v1/v2 y la extensión lo rechaza («contrato v3»).
+                raise ValueError('Catálogo de niveles inválido con forjados o cubiertas: '
+                                 'repárelo con NIVELES antes de exportar ('+str(exc)+')') from exc
+            issues.append('Catálogo de niveles inválido: consulte el diagnóstico')
     # last guard: one identity, one GlobalId, also for the derived objects
     # (holes, false ceilings); a repeat is never written to the contract
     ids, kept = set(), []
@@ -525,7 +531,8 @@ def build(drawing, project="Proyecto", generator="Arquitectura IngeCAD", problem
         level_rows=[{**v,'guid':ifc_guid(v['id'])}for v in catalog['levels']]
     else:level_rows=[{'name':n,'elevation':z}for n,z in sorted(levels.items(),key=lambda kv:kv[1])]
     return {
-        "roundtrip": __import__(__package__+".roundtrip",fromlist=["export_snapshot"]).export_snapshot(drawing),
+        # Una copia escalada desde mm no es el origen editable (otra huella): sin edición de vuelta.
+        "roundtrip": None if source_insunits else __import__(__package__+".roundtrip",fromlist=["export_snapshot"]).export_snapshot(drawing),
         "reference_grids": references,
         "format": FORMAT, "version": 3 if catalog else 2 if extended else VERSION, "units": "m",
         # Procedencia de las unidades: si el dibujo estaba en milímetros y se
@@ -567,7 +574,9 @@ def wall_type_data(el, record, thickness, issues=None, *, lados=None):
     if layers:
         total=sum(float(t) for t,_ in layers)
         if abs(total-thickness)>5e-4:issues.append('Muro '+record['id']+': las capas no suman el espesor')
-        el['material_layers']=[{'thickness':float(t),'material':mat}for t,mat in layers]
+        if el.get('ifc_class','IfcWall')=='IfcWall':
+            # IfcRailing/IfcCovering no admiten apilado de capas en el contrato (ONLY_FOR)
+            el['material_layers']=[{'thickness':float(t),'material':mat}for t,mat in layers]
         el['psets']['ARQ_Capas']={f'Capa {i}':f'{float(t):.3f} m {mat}'.strip()for i,(t,mat)in enumerate(layers,1)}
     from .capas_envolvente import colocar, lado_exterior
     parametros = el['params']
@@ -622,7 +631,9 @@ def _usos(drawing):
     try:
         from .parameters_arq import load_defaults
         u = load_defaults(drawing)["usos"]
-    except Exception:  # noqa: BLE001
+    except (ValueError, KeyError, TypeError):
+        import logging
+        logging.getLogger(__name__).warning("USOSARQ ilegible: el proyecto se exporta sin usos", exc_info=True)
         return {}
     out = {"TipoDeEdificio": u["tipo_edificio_cee"], "UsoDBHE": u["uso_dbhe"], "UsoDBSI": u["uso_dbsi"]}
     if u["uso_dbhe"] == "otros usos":
@@ -764,12 +775,12 @@ def _filling(o, spec, wall_meta, level, void_guid, wall_id):
     arq["Ajuste"] = {"centrada": "medio"}.get(o.get("face"), o.get("face"))
     if o["type"] == "door" and not o.get('cabinet'):
         frame, opened = OP.clear_width(o)
-        arq.update({"PasoLibreMarco": round(frame, 4), "PasoLibreAbierta": round(opened, 4),
+        arq.update({"PasoLibreMarco": frame, "PasoLibreAbierta": opened,
                     "ItinerarioAccesibleSUA": OP.sua_accessible(o)})
-        arq.update({"Hojas": o["leaves"], "Hoja": round(o["leaf"], 4),
-                    "Cerco": round(float(o["frame_width"]), 4)})
+        arq.update({"Hojas": o["leaves"], "Hoja": o["leaf"],
+                    "Cerco": float(o["frame_width"])})
         if o["leaves"] == 2:
-            arq["Hoja2"] = round(o["leaf2"], 4)
+            arq["Hoja2"] = o["leaf2"]
     elif o['type']=='window':
         arq.update({"Hojas": o["leaves"], "Antepecho": float(o["sill"]),
                     "Remate": o.get("sill_kind") or ""})
@@ -853,12 +864,35 @@ def _element(ident, cls, m, faces, volume, plan_area, level):
     }
 
 
+def comprobar_estanqueidad(data):
+    """Antes de escribir: cada sólido (y cada hueco) es estanco con el mismo criterio
+    que el validador de IngeTrazo. Así el fallo se ve en IngeCAD, con el elemento
+    nombrado, y no como un rechazo del contrato completo al importarlo."""
+    from .geom.soldadura import es_estanco
+
+    malos = []
+    for el in data.get('elements', []):
+        quien = f"{el.get('ifc_class')} {el.get('name') or el.get('id')}"
+        for nombre, caras in [(quien, el.get('faces') or [])] + [
+                ('Hueco de ' + quien, op.get('faces') or []) for op in el.get('openings', [])]:
+            if not caras:
+                continue
+            cerrado, aristas = es_estanco(caras)
+            if not cerrado:
+                malos.append(f'{nombre} ({aristas} aristas)')
+    if malos:
+        raise ValueError('Sólidos no estancos; no se exporta: ' + '; '.join(malos[:5])
+                         + (f' y {len(malos) - 5} más' if len(malos) > 5 else '')
+                         + '. ARQVALIDAR localiza los elementos.')
+
+
 def write(drawing, path, *, exigir_elementos=False, **kw):
     from .escritura import abrir_atomico
 
     data = build(drawing, **kw)
     if exigir_elementos and not data['elements']:
         raise ValueError('No hay muros ni pilares BIM que exportar.')
+    comprobar_estanqueidad(data)
     with abrir_atomico(path, modo_json=True) as fichero:
         json.dump(data, fichero, ensure_ascii=False, separators=(",", ":"))
     return data

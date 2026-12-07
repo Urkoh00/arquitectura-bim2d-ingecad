@@ -16,14 +16,34 @@ holes clockwise.
 """
 from __future__ import annotations
 
+import logging
 import math
 
+from .soldadura import TOLERANCIA, Soldador
+
 EPS_AREA = 1e-12   # m2: pieces smaller than this are numerical dust
-KEY = 9            # decimals used to identify coincident points (1 nm)
+
+
+def mismo_punto(p, q):
+    """Dos puntos 2D coinciden si distan como mucho TOLERANCIA (sin round())."""
+    return math.dist((p[0], p[1]), (q[0], q[1])) <= TOLERANCIA
+
+
+class Claves:
+    """Identidad de vértices por soldadura, sin fronteras de redondeo: una
+    instancia por operación (boundary_edges, loops_from_edges)."""
+
+    def __init__(self):
+        self._soldador = Soldador()
+
+    def __call__(self, p):
+        return self._soldador.indice((float(p[0]), float(p[1]), 0.0))
 
 
 def key(p):
-    return (round(p[0], KEY) + 0.0, round(p[1], KEY) + 0.0)
+    """Compatibilidad: clave estable de un punto aislado. El núcleo ya no la usa
+    para identificar vértices (usa ``Claves``/``mismo_punto``)."""
+    return (float(p[0]), float(p[1]))
 
 
 def cross(a, b):
@@ -66,9 +86,9 @@ def dedupe(poly):
     """Drop repeated consecutive points and collinear middle points."""
     pts = []
     for p in poly:
-        if not pts or key(p) != key(pts[-1]):
+        if not pts or not mismo_punto(p, pts[-1]):
             pts.append(p)
-    if len(pts) > 1 and key(pts[0]) == key(pts[-1]):
+    if len(pts) > 1 and mismo_punto(pts[0], pts[-1]):
         pts.pop()
     changed = True
     while changed and len(pts) >= 3:
@@ -278,10 +298,10 @@ def _split_edges(edges, points):
         cuts.sort()
         prev = a
         for _t, p in cuts:
-            if key(p) != key(prev):
+            if not mismo_punto(p, prev):
                 out.append((prev, p))
             prev = p
-        if key(b) != key(prev):
+        if not mismo_punto(b, prev):
             out.append((prev, b))
     return out
 
@@ -292,6 +312,7 @@ def boundary_edges(pieces, tags=None):
     ``tags`` (one per piece) travel with each edge; an edge shared by two
     pieces cancels whatever their tags. Returns [(a, b, tag), ...]."""
     tags = tags if tags is not None else [None] * len(pieces)
+    key = Claves()
     allpts = {key(p): p for pc in pieces for p in pc}
     pts = list(allpts.values())
     edges = {}
@@ -310,6 +331,7 @@ def boundary_edges(pieces, tags=None):
 
 def loops_from_edges(edges):
     """Chain directed edges into closed loops (each edge used once)."""
+    key = Claves()
     nxt = {}
     for a, b, *_ in edges:
         nxt.setdefault(key(a), []).append((a, b))
@@ -327,6 +349,9 @@ def loops_from_edges(edges):
             loop.append(cur)
             cand = nxt.get(key(cur))
             if not cand:
+                # Antes se cerraba en silencio: queda constancia del contorno abierto.
+                logging.getLogger(__name__).warning(
+                    "Contorno abierto al unir piezas: vértice sin continuación en %r", cur)
                 break
             # at a vertex used twice, take the sharpest left turn
             if len(cand) > 1:

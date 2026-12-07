@@ -23,7 +23,6 @@ import math
 from . import polygon as P
 from .soldadura import Soldador
 
-R = 9
 
 
 def _cells(pieces, wall_frame, base, height, openings, spec=None):
@@ -115,14 +114,14 @@ def _prism_faces(reg, z0, z1):
         t1 = e1[0] * q[0] + e1[1] * q[1]
         lo, hi = sorted((t0, t1))
         rect = [(lo, z0), (hi, z0), (hi, z1), (lo, z1)]
-        out.append((("v", round(nx, R), round(ny, R), round(c, R), nx, ny, c), sign, rect))
+        out.append((("v", nx, ny, c), sign, rect))
     return out
 
 
 def _to3d(plane, pt):
     if plane[0] == "z":
         return (pt[0], pt[1], plane[1])
-    _v, _kx, _ky, _kc, nx, ny, c = plane
+    _v, nx, ny, c = plane
     e1 = (-ny, nx)
     return (nx * c + e1[0] * pt[0], ny * c + e1[1] * pt[0], pt[1])
 
@@ -168,13 +167,14 @@ def _boundary_local(cells):
             if plane[0] == "z":
                 k = ("z", horizontal.indice((plane[1], 0.0, 0.0)))
             else:
-                k = ("v", vertical.indice(plane[4:7]))
+                k = ("v", vertical.indice(plane[1:4]))
             exact.setdefault(k, plane)            # first exact plane wins
             planes.setdefault(k, ([], []))[0 if sign > 0 else 1].append(P.ccw(poly))
     faces = []
     # vértices iguales calculados por dos caminos: se unen con tolerancia, no
     # por redondeo (geom/soldadura.py explica por qué round() no basta)
-    canon = Soldador().punto
+    # La misma tolerancia que _snap: lo que se unió en planta se une en 3D (TAREA 2, A2).
+    canon = Soldador(SNAP).punto
     for k, (plus, minus) in planes.items():
         plane = exact[k]
         net_p = plus
@@ -227,7 +227,7 @@ def _fix_tjunctions(faces):
     for outer, holes in faces:
         for loop in (outer, *holes):
             for v in loop:
-                verts[tuple(round(c, R) for c in v)] = v
+                verts[v] = v                # ya soldados por canon: el valor exacto basta
     vlist = list(verts.values())
 
     def refine(loop):
@@ -249,7 +249,7 @@ def _fix_tjunctions(faces):
                 cx = w[1] * d[2] - w[2] * d[1]
                 cy = w[2] * d[0] - w[0] * d[2]
                 cz = w[0] * d[1] - w[1] * d[0]
-                if (cx * cx + cy * cy + cz * cz) / ll < 1e-18:
+                if (cx * cx + cy * cy + cz * cz) / ll < SNAP * SNAP:
                     mids.append((t, v))
             out.extend(v for _t, v in sorted(mids))
         return out
@@ -316,21 +316,77 @@ def _snap(cells, tol=SNAP):
     return out
 
 
+LEJOS_DEL_ORIGEN = 1000.0   # m: a partir de aquí se calcula en un origen local
+
+
+def _origen_local(pieces):
+    """Origen entero junto a la huella. Restarlo es exacto en double y deja los
+    recortes en coordenadas pequeñas: en UTM el ruido pasa de ~1e-9 m a ~1e-15 m
+    y los recortes coplanares ya no dejan astillas (sólidos estancos)."""
+    xs = [q[0] for pc in pieces for q in pc]
+    ys = [q[1] for pc in pieces for q in pc]
+    if not xs:
+        return (0, 0)
+    o = (math.floor(min(xs)), math.floor(min(ys)))
+    # Cerca del origen el ruido ya es despreciable: el cálculo no cambia.
+    return o if max(abs(o[0]), abs(o[1])) >= LEJOS_DEL_ORIGEN else (0, 0)
+
+
+def _desplazar(q, o):
+    return (q[0] - o[0], q[1] - o[1])
+
+
+def _spec_local(spec, o):
+    """El mismo muro (recto o curvo) expresado en el origen local ``o``."""
+    if spec is None or not (o[0] or o[1]):
+        return spec
+    from .junctions import Wall
+    local = Wall(spec.id, _desplazar(spec.a, o), _desplazar(spec.b, o), spec.thickness,
+                 spec.reference, spec.priority, spec.order, spec.bulge)
+    local.lo, local.hi = spec.lo, spec.hi          # conserva una banda ajustada (proxy)
+    return local
+
+
+def _a_absolutas(faces, o):
+    """Devuelve las caras a coordenadas absolutas. Un mismo vértice (identidad) da
+    siempre el mismo resultado, para que la soldadura posterior siga siendo exacta."""
+    if not (o[0] or o[1]):
+        return faces
+    vuelta = {}
+
+    def absoluta(v):
+        clave = id(v)
+        if clave not in vuelta:
+            vuelta[clave] = (v[0] + o[0], v[1] + o[1], v[2])
+        return vuelta[clave]
+    return [([absoluta(v) for v in outer], [[absoluta(v) for v in h] for h in holes])
+            for outer, holes in faces]
+
+
 def wall_solid(pieces, a, u, base, height, openings=(), spec=None):
-    """(faces, exact_volume) of one wall from its junction footprint."""
-    cells = _snap(_cells(pieces, (a, u), float(base), float(height), list(openings), spec))
+    """(faces, exact_volume) of one wall from its junction footprint.
+
+    Se calcula en un origen local entero (``_origen_local``) y las caras vuelven a
+    absolutas al final: los proyectos en UTM dan sólidos estancos."""
+    o = _origen_local(pieces)
+    local = [[_desplazar(q, o) for q in pc] for pc in pieces]
+    cells = _snap(_cells(local, (_desplazar(a, o), u), float(base), float(height),
+                         list(openings), _spec_local(spec, o)))
     vol = sum(P.area(reg) * (z1 - z0) for reg, (z0, z1) in cells)
-    return boundary(cells), vol
+    return _a_absolutas(boundary(cells), o), vol
 
 
 def layered_wall_solid(bands, spec, base, openings=()):
-    """Boundary of one element with piecewise-constant sections in Z."""
+    """Boundary of one element with piecewise-constant sections in Z (origen local)."""
+    o = _origen_local([pc for _lo, _hi, g in bands for pc in g['pieces']])
+    sl = _spec_local(spec, o)
     cells=[]
     for lo,hi,geometry in bands:
-        shifted=[dict(o,sill=float(base)+float(o['sill'])-lo) for o in openings]
-        cells.extend(_cells(geometry['pieces'],(spec.a,spec.u),lo,hi-lo,shifted,spec))
+        shifted=[dict(op,sill=float(base)+float(op['sill'])-lo) for op in openings]
+        piezas=[[_desplazar(q, o) for q in pc] for pc in geometry['pieces']]
+        cells.extend(_cells(piezas,(sl.a,sl.u),lo,hi-lo,shifted,sl))
     cells=_snap(cells)
-    return boundary(cells),math.fsum(P.area(poly)*(hi-lo) for poly,(lo,hi) in cells)
+    return _a_absolutas(boundary(cells),o),math.fsum(P.area(poly)*(hi-lo) for poly,(lo,hi) in cells)
 
 
 def prism_solid(polygon, base, height):

@@ -33,10 +33,13 @@ def valor_modelo(valor):
     return valor
 
 
-def mostrar(valor, unidad="%"):
+def mostrar(valor, unidad="%", cifras=10):
+    """Texto de una pendiente (m/m) en la unidad pedida; ``cifras`` solo afecta a la
+    presentación (el rótulo del plano usa 3), nunca al valor guardado."""
     valor = valor_modelo(valor)
+    formato = f".{int(cifras)}g"
     if unidad in ("°", "grados"):
-        return f"{math.degrees(math.atan(valor)):.10g}°"
+        return f"{format(math.degrees(math.atan(valor)), formato)}°"
     if unidad == "m/m":
-        return f"{valor:.10g} m/m"
-    return f"{valor * 100:.10g}%"
+        return f"{format(valor, formato)} m/m"
+    return f"{format(valor * 100, formato)}%"

@@ -279,7 +279,10 @@ def formulario(ctx, modelo):
 
 
 def seleccionar(ctx, entidades):
+    from .unidades_exportacion import exigir_metros
+
     dibujo = require_document(ctx).doc
+    exigir_metros(dibujo, "Estructura de cubierta")
     candidatas = {}
     for entidad in entidades:
         datos = metadata(entidad) or {}

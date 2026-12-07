@@ -10,10 +10,13 @@ All dimensions are in metres in this experimental version.
 """
 from __future__ import annotations
 
+import copy
 import json
 import math
 import uuid
 from pathlib import Path
+
+from .geom.soldadura import TOLERANCIA
 
 APPID = 'ARQINGECAD'
 WALL_LAYER = 'ARQ-MUROS3D'
@@ -35,6 +38,10 @@ def reenlazar(espacio, entidad):
         espacio.add_entity(entidad)
 
 
+#: Tamaño máximo del JSON de un elemento en XDATA (bytes).
+MAX_XDATA = 15000
+
+
 def _xdata(msp, entity, obj):
     doc = msp.doc
     if not entity.has_xdata(APPID):
@@ -45,9 +52,15 @@ def _xdata(msp, entity, obj):
     # El grupo 1000 permite como máximo 255 bytes. ensure_ascii mantiene
     # cada fragmento en ASCII (también cuando hay nombres con acentos).
     payload = json.dumps(obj, ensure_ascii=True, separators=(',', ':'))
+    # Límite DXF de XDATA por entidad (~16 KiB, todas las APPID): margen para ARQMARCO.
+    if len(payload) > MAX_XDATA:
+        raise ValueError(f"Datos BIM de {obj.get('kind')} {obj.get('id', '')} demasiado grandes "
+                         f"para XDATA ({len(payload)} bytes): simplifique el contorno")
     parts = [payload[i:i+200] for i in range(0, len(payload), 200)]
-    entity.set_xdata(APPID, [(1000, part) for part in parts])
+    target=None
     if obj.get('kind')=='wall' and obj.get('wall_category'):
+        # Capa de destino antes de escribir nada: si el catálogo de niveles es
+        # inválido, load() falla sin dejar el XDATA escrito a medias (TAREA 1, M5).
         from .wall_categories import category,layer_name
         target=layer_name(category(obj),doc.layers)
         from .levels import load
@@ -55,6 +68,8 @@ def _xdata(msp, entity, obj):
             from .level_layers import suffix
             full=target+suffix(obj['level_id'])
             if full in doc.layers:target=full
+    entity.set_xdata(APPID, [(1000, part) for part in parts])
+    if target is not None:
         if target in doc.layers:entity.dxf.layer=target
         if entity.dxftype()=='LWPOLYLINE' and not entity.closed:
             entity.dxf.invisible=1
@@ -78,6 +93,35 @@ def metadata(entity):
     except (ValueError, TypeError, KeyError):
         pass
     return None
+
+
+def ilegible(entity):
+    """True si la entidad lleva XDATA ARQINGECAD que no se puede interpretar.
+    Distingue «dato dañado» de «entidad CAD sin datos BIM» (TAREA 1, A1)."""
+    try:
+        return bool(entity.has_xdata(APPID)) and metadata(entity) is None
+    except (AttributeError, TypeError):
+        return False
+
+
+def marco_guardado(entity):
+    """Copia del marco ARQMARCO de la entidad (o None), para restaurarlo al deshacer."""
+    from .frame import FRAME_APPID
+    try:
+        return [(t.code, copy.deepcopy(t.value)) for t in entity.get_xdata(FRAME_APPID)] \
+            if entity.has_xdata(FRAME_APPID) else None
+    except (AttributeError, TypeError):
+        return None
+
+
+def restaurar_marco(entity, marco):
+    """Deja el marco ARQMARCO exactamente como ``marco_guardado`` lo copió."""
+    from .frame import FRAME_APPID
+    if marco is None:
+        if entity.has_xdata(FRAME_APPID):
+            entity.discard_xdata(FRAME_APPID)
+    else:
+        entity.set_xdata(FRAME_APPID, marco)
 
 
 def collect(document):
@@ -124,14 +168,14 @@ def validate_wall(w):
             if o.get('cabinet_mode')==prev_o.get('cabinet_mode')=='adosado' and o.get('side')!=prev_o.get('side'):continue
             overlap=min(o['offset']+o['width'],prev_o['offset']+prev_o['width'])-max(o['offset'],prev_o['offset'])
             vertical=min(o['sill']+o['height'],prev_o['sill']+prev_o['height'])-max(o['sill'],prev_o['sill'])
-            if overlap>1e-8 and vertical>1e-8:raise ValueError('Armario solapado con otra carpintería o armario')
+            if overlap>TOLERANCIA and vertical>TOLERANCIA:raise ValueError('Armario solapado con otra carpintería o armario')
         existing.append(o)
         x=finite(o['offset']); width=finite(o['width'],True)
         sill=finite(o['sill']); height=finite(o['height'],True)
         furniture=o.get('cabinet_mode')=='adosado'
-        if (not furniture and x < prev-1e-8) or x < -1e-8 or x+width>length+1e-8:
+        if (not furniture and x < prev-TOLERANCIA) or x < -TOLERANCIA or x+width>length+TOLERANCIA:
             raise ValueError('Huecos solapados o fuera del muro '+str(w['id']))
-        if sill < 0 or sill+height>w['height']+1e-8:
+        if sill < -TOLERANCIA or sill+height>w['height']+TOLERANCIA:
             raise ValueError('Hueco fuera de altura '+str(o['id']))
         if not furniture:prev=x+width
 

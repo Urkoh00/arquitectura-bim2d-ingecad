@@ -16,10 +16,17 @@ class MigrateLegacyWalls(Command):
     needs_regen=True
     def __init__(self):
         self.before=None
-        self.new_handles=[]
+        self.new_entities=[]
         self.count=0
     def do(self, document):
         msp=document.doc.modelspace()
+        from .architectural import reenlazar
+        if self.new_entities:
+            # Rehacer: las mismas entidades (mismos manejadores), no ejes nuevos.
+            for e in self.before or []:
+                if e.is_alive and e.dxf.owner is not None:msp.unlink_entity(e)
+            for e in self.new_entities:reenlazar(msp,e)
+            document.dirty=True;return
         legacy=[e for e in msp if (metadata(e) or {}).get('kind')=='wall' and
                 (e.dxftype()=='POINT' or (e.dxftype()=='LWPOLYLINE' and e.closed))]
         # Las entidades originales se retiran del espacio (no se borran) y el
@@ -28,21 +35,20 @@ class MigrateLegacyWalls(Command):
         # (x, y) y un contorno curvo volvía recto (revisión del 24-11).
         self.before=legacy
         from .architectural_v10 import axis_points
-        self.new_handles=[]
         for e in legacy:
             rec=metadata(e)
             # el eje conserva la curva del muro (su bulge), como al dibujarlo
             axis=msp.add_lwpolyline(axis_points(rec),format='xyb',dxfattribs={'layer':WALL_LAYER})
             _xdata(msp,axis,rec)
-            self.new_handles.append(axis.dxf.handle)
+            self.new_entities.append(axis)
             msp.unlink_entity(e)
         self.count=len(legacy)
         document.dirty=True
     def undo(self,document):
         msp=document.doc.modelspace()
-        for h in self.new_handles:
-            e=document.doc.entitydb.get(h)
-            if e is not None and e.is_alive:msp.delete_entity(e)
+        for e in self.new_entities:
+            # Se retiran (no se borran): un Rehacer devuelve los mismos ejes.
+            if e.is_alive and e.dxf.owner is not None:msp.unlink_entity(e)
         from .architectural import reenlazar
         for e in self.before or []:
             reenlazar(msp, e)
@@ -117,6 +123,8 @@ def migrar_arq(ctx,*args):
         if particiones.skipped:ctx.echo('ARQ-PARTICIONES ya existe: revise '+', '.join(particiones.skipped))
         if layers.count:ctx.echo(f'ARQ-PILARES: {layers.count} entidades conservadas en la capa normalizada; mismo Deshacer.')
     except Exception as exc:
+        import logging
+        logging.getLogger(__name__).exception('ARQMIGRAR')
         ctx.echo(f'ARQMIGRAR: error ({type(exc).__name__}: {exc})')
 
 

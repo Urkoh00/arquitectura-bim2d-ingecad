@@ -189,6 +189,8 @@ class EditArchitecturalCommand:
         self.new_points=copy.deepcopy(points)
         self.new_position=position
         self.old_record=copy.deepcopy(metadata(entity))
+        from .architectural import marco_guardado
+        self.old_frame=marco_guardado(entity)     # _xdata lo sustituye: se restaura al deshacer
         self.old_layer=entity.dxf.layer
         self.old_invisible = entity.dxf.get('invisible') if entity.dxf.hasattr('invisible') else None
         if self.old_record is None:raise ValueError('Entidad sin datos ARQ')
@@ -215,7 +217,9 @@ class EditArchitecturalCommand:
         require_unlocked(document,self.entity)
         self._apply(document,self.new_record,self.new_points,self.new_position)
     def undo(self,document):
+        from .architectural import restaurar_marco
         self._apply(document,self.old_record,self.old_points,self.old_position)
+        restaurar_marco(self.entity,self.old_frame)
         if self.old_insert_z is not None:
             self.entity.dxf.insert = (self.entity.dxf.insert.x, self.entity.dxf.insert.y, self.old_insert_z)
         self.entity.dxf.layer=self.old_layer
@@ -233,7 +237,8 @@ def edit_wall(entity, *, thickness=None, height=None, base=None, reference=None,
               top_reference=None, top_slab_id=None):
     d=metadata(entity)
     if not d or d.get('kind')!='wall':raise ValueError('Entidad no es un muro ARQ')
-    d=copy.deepcopy(d)
+    from .frame import reconcile
+    d=copy.deepcopy(reconcile(entity,d))      # un DESPLAZA pendiente no se revierte (TAREA 1, A2)
     from .capas_envolvente import validar_orden_y_cara
     if cara_exterior is not None:
         d['cara_exterior'] = cara_exterior
@@ -289,7 +294,9 @@ def edit_wall(entity, *, thickness=None, height=None, base=None, reference=None,
 def edit_opening(entity,*,offset=None,width=None,sill=None,height=None,
                  name=None,type_name=None,material=None,operation=None,**v3):
     from . import openings as OP
+    from .frame import reconcile
     d=metadata(entity)
+    d=reconcile(entity,d) if d else d
     if 'mark' in v3 and v3['mark'] != (d or {}).get('mark', ''):
         v3['mark_manual'] = bool(v3['mark'])
     if not d or d.get('kind')!='opening':raise ValueError('Entidad no es una carpintería ARQ')

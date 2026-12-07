@@ -14,7 +14,7 @@ ADIMENSIONALES = frozenset((
     'slope', 'slope_pct', 'gradient', 'normal', 'direction', 'eje_s', 'eje_d',
     'u', 'v', 'ex', 'ey', 'ez', 'detalle_escala', 'severidad_verano', 'g_objetivo',
     'vista_color', 'deflection_ratio', 'void_ratio', 'glass_fraction',
-    'frame_fraction', 'color', 'index', 'row', 'column', 'station',
+    'frame_fraction', 'color', 'index', 'row', 'column', 'station', 'arm', 'division',
 ))
 UNIDADES_PROPIAS = {
     'density': 'kg/m3', 'densidad': 'kg/m3', 'intensity': 'mm/h',

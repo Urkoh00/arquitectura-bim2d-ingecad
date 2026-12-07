@@ -29,7 +29,7 @@ from .architectural import APPID, metadata
 
 KINDS = ("wall", "column", "opening", "space", "slab", "roof", "furniture")
 NAMES = {"wall": "Muro", "column": "Pilar", "opening": "Carpintería", "space": "Recinto", "slab":"Forjado", "roof":"Cubierta", "furniture":"Mueble"}
-TOL = 1e-6
+from .geom.soldadura import TOLERANCIA as TOL   # una sola tolerancia geométrica
 
 
 def _num(value):

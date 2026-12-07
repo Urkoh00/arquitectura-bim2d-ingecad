@@ -67,6 +67,9 @@ def install(ctx):
     app = QApplication.instance()
     if app is None:
         return False
+    previo = getattr(app, "_arq_tab_filter", None)
+    if previo is not None and previo is not _FILTER:
+        app.removeEventFilter(previo)          # recarga del plugin: un solo filtro vivo
     if _FILTER is not None:
         _FILTER.services = services
         return True
@@ -117,4 +120,5 @@ def install(ctx):
     _FILTER = _TabFilter()
     _FILTER.services = services
     app.installEventFilter(_FILTER)
+    app._arq_tab_filter = _FILTER
     return True

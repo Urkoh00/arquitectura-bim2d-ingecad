@@ -382,10 +382,13 @@ def carrier_points(spec, rec):
     return [spec.point(s0, mid), spec.point(s0 + float(rec["width"]), mid)]
 
 
-def cut_polygon(spec, rec, extra=1e-3):
+def cut_polygon(spec, rec, extra=None):
     """Canonical plan cut: full thickness, or the cabinet's partial band.
     Curved ordinary openings retain their radial jambs and arc faces.
     """
+    if extra is None:
+        from .geom.curves import CHORD
+        extra = 2 * CHORD      # mayor que la flecha de cuerda: la jamba nunca roza la cara facetada
     s0 = float(rec["offset"])
     s1 = s0 + float(rec["width"])
     lo,hi=cut_band(spec,rec)

@@ -1,7 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Resumen: acredita contacto de extremos de cumbrera con hastiales o pilares del dibujo.
 from . import cubiertas as C
-from . import cubiertas_cad as CAD
 from . import cubiertas_estructura_cad as EC
 from . import estructura_secciones as secciones
 from .geom import dominio_cubierta as D
@@ -43,14 +42,16 @@ def _cotas_material(elemento, punto):
 def resolver(dibujo, modelo):
     from .exchange import build
     from .levels import load
+    from .unidades_exportacion import exigir_metros
 
+    exigir_metros(dibujo, "Comprobación previa de estructura")
     elementos = [
         e
         for e in build(dibujo)["elements"]
         if e["ifc_class"] in ("IfcWall", "IfcColumn")
     ]
     return desde_elementos(
-        modelo, CAD.nivel(modelo, load(dibujo))["elevation"], elementos
+        modelo, C.nivel(modelo, load(dibujo))["elevation"], elementos
     )
 
 

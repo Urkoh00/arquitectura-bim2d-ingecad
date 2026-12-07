@@ -13,6 +13,7 @@ geom.junctions were removed; nothing used them.)
 from __future__ import annotations
 from core.commands import Command
 from .geom.soldadura import TOLERANCIA
+from .architectural import marco_guardado, restaurar_marco
 
 
 def _hueco_espejado(host, s, pts):
@@ -65,10 +66,10 @@ class RegenerateContoursCommand(Command):
         self.avisos_recubrimiento = []
         self.new_count=0
         self.removed_handles=[]
-        self.space_edits=[]     # [(entity, old_meta, new_meta, old_pts, new_pts)]
+        self.space_edits=[]     # [(entity, old_meta, new_meta, old_pts, new_pts, old_frame)]
         self.added_labels=[]
         self.space_count=0
-        self.opening_edits=[]   # [(entity, old_meta, new_meta, old_pts, new_pts)]
+        self.opening_edits=[]   # [(entity, old_meta, new_meta, old_pts, new_pts, old_frame)]
         self.orphans=[]         # openings whose wall was erased (unlinked)
         self.old_opening_layer_off=None
         self.layer_routes=None
@@ -204,7 +205,7 @@ class RegenerateContoursCommand(Command):
             pts=[tuple(q) for q in room['outer']]
             old_pts=[tuple(map(float,q)) for q in e.get_points('xy')]
             if new!=m or old_pts!=pts:
-                self.space_edits.append((e,copy.deepcopy(m),new,old_pts,pts))
+                self.space_edits.append((e,copy.deepcopy(m),new,old_pts,pts,marco_guardado(e)))
         self.space_count = len(espacios)
     def _plan_openings(self,document,records):
         """Carrier of every door/window true to its wall (first do only).
@@ -222,13 +223,27 @@ class RegenerateContoursCommand(Command):
         from . import openings as OP
         specs={w.id:w for w in J.walls_from_records(records)}
         olds={}
+        sin_estado_previo=set()
         for e,old,new,_fr in self.sync or []:
             if (old or {}).get('kind')=='wall' and old.get('id')==new.get('id'):
                 try:
                     olds[old['id']]=J.walls_from_records([(old['id'],old)])[0]
-                except Exception:
-                    pass
+                except (ValueError, TypeError, KeyError) as exc:
+                    # Sin geometría anterior no se puede distinguir «muro movido» de
+                    # «carpintería movida»: sus carpinterías conservan su posición.
+                    sin_estado_previo.add(old['id'])
+                    self.issues.append(f'Muro {old["id"][:8]}: geometría anterior no válida ({exc}); '
+                                       'sus carpinterías conservan su posición en el muro')
         self.opening_specs=specs
+        # Un anfitrión ilegible no es un muro borrado: no se retiran sus huecos (TAREA 1, A1).
+        from .architectural import ilegible
+        hay_ilegibles=any(ilegible(x) for x in document.doc.modelspace())
+        def _orfana(e,label):
+            if hay_ilegibles:
+                self.issues.append(f'{label}: su muro tiene datos BIM ilegibles; '
+                                   'se conserva sin regenerar (ARQVALIDAR)')
+            else:
+                self.orphans.append(e)
         news={}
         for e in self._current(document.doc.modelspace(),'opening'):
             m=metadata(e)
@@ -238,13 +253,14 @@ class RegenerateContoursCommand(Command):
             if e.dxftype()=='LWPOLYLINE' and int(m.get('schema') or 2)>=3 and len(e)==2 and not e.closed:
                 pts=[tuple(map(float,q)) for q in e.get_points('xy')]
             if host is None and pts is None:
-                self.orphans.append(e)
+                _orfana(e,label)
                 continue
             new=OP.normalise(copy.deepcopy(m))
             width=float(new['width'])
             if pts is not None:
                 before=olds.get(new['wall_id'],host)
-                same=before is not None and all(math.dist(p,q)<1e-6 for p,q in zip(pts,OP.carrier_points(before,new)))
+                same=(new['wall_id'] in sin_estado_previo) or (
+                    before is not None and all(math.dist(p,q)<1e-6 for p,q in zip(pts,OP.carrier_points(before,new))))
                 if not same:
                     best=None
                     for w in specs.values():
@@ -259,7 +275,7 @@ class RegenerateContoursCommand(Command):
                                 best=(key,w,s)
                     if best is None:
                         if host is None:
-                            self.orphans.append(e)
+                            _orfana(e,label)
                             continue
                         self.issues.append(f'{label}: quedó fuera de su muro; vuelve a su posición')
                     else:
@@ -269,7 +285,7 @@ class RegenerateContoursCommand(Command):
                         if _hueco_espejado(host, s, pts):
                             new['hinge']=1-int(new.get('hinge') or 0)     # mirrored
             if host is None:
-                self.orphans.append(e)
+                _orfana(e,label)
                 continue
             if new.get('cabinet') and (new.get('cabinet_mode') == 'tabique' or new.get('maletero')):
                 from .cabinets import ajustar_frente
@@ -279,14 +295,14 @@ class RegenerateContoursCommand(Command):
                 new = ajustar_frente(host, new, segmentos, altura,
                                      dibujo=document.doc, muro=dict(records)[host.id])
                 width = float(new['width'])
-            if new['offset']<-1e-9 or new['offset']+width>host.length+1e-9:
+            if new['offset']<-TOLERANCIA or new['offset']+width>host.length+TOLERANCIA:
                 self.issues.append(f'{label}: no cabe en su muro; se ajusta a su longitud')
                 new['offset']=min(max(0.0,new['offset']),max(0.0,host.length-width))
             new_pts=OP.carrier_points(host,new)
             old_pts=[tuple(map(float,q)) for q in e.get_points('xy')] if e.dxftype()=='LWPOLYLINE' else None
             news.setdefault(new['wall_id'],[]).append(new)
             if new!=m or old_pts!=new_pts:
-                self.opening_edits.append((e,copy.deepcopy(m),new,old_pts,new_pts))
+                self.opening_edits.append((e,copy.deepcopy(m),new,old_pts,new_pts,marco_guardado(e)))
         for wid,ops in news.items():
             ops.sort(key=lambda o:float(o['offset']))
             for a,b in zip(ops,ops[1:]):
@@ -301,7 +317,7 @@ class RegenerateContoursCommand(Command):
         from .architectural import _xdata
         msp=document.doc.modelspace()
         items=self.opening_edits if which=='new' else list(reversed(self.opening_edits))
-        for e,old,new,old_pts,new_pts in items:
+        for e,old,new,old_pts,new_pts,marco in items:
             if not e.is_alive:
                 continue
             pts=new_pts if which=='new' else old_pts
@@ -310,6 +326,8 @@ class RegenerateContoursCommand(Command):
                 if which=='new':
                     e.closed=False
             _xdata(msp,e,new if which=='new' else old)
+            if which=='old':
+                restaurar_marco(e,marco)        # _xdata escribe un marco identidad
     def _opening_cuts(self):
         from . import openings as OP
         ops=[o for lst in getattr(self,'opening_records',{}).values() for o in lst]
@@ -350,12 +368,14 @@ class RegenerateContoursCommand(Command):
         from .architectural import _xdata
         msp=document.doc.modelspace()
         items=self.space_edits if which=='new' else list(reversed(self.space_edits))
-        for e,old,new,old_pts,new_pts in items:
+        for e,old,new,old_pts,new_pts,marco in items:
             if not e.is_alive:
                 continue
             e.set_points(new_pts if which=='new' else old_pts,format='xy')
             e.closed=True
             _xdata(msp,e,new if which=='new' else old)
+            if which=='old':
+                restaurar_marco(e,marco)
     def _new_labels(self,document):
         from .architectural import metadata,_xdata
         msp=document.doc.modelspace()
@@ -479,7 +499,8 @@ class RegenerateContoursCommand(Command):
                 continue
             try:
                 secs=column_geometry(m['center'],m)['sections']
-            except Exception:
+            except (ValueError, KeyError, TypeError) as exc:
+                self.issues.append(f"Pilar {m.get('name') or m['id'][:8]}: sin detalle en planta ({exc})")
                 continue
             for sec in secs:
                 d=msp.add_lwpolyline(sec,close=True,dxfattribs={'layer':e.dxf.layer})
@@ -654,12 +675,16 @@ class RegenerateContoursCommand(Command):
                         and entity not in self.added_labels):
                     self.added_labels.append(entity)
             self._revert(document)
+            fallos_capas=[]
             for layer in list(document.doc.layers):
                 if layer.dxf.name not in baseline_layers:
                     try:
                         document.doc.layers.remove(layer.dxf.name)
-                    except Exception:
-                        pass
+                    except Exception as exc:  # noqa: BLE001  (se informa abajo, sin ocultar el error original)
+                        fallos_capas.append(f'{layer.dxf.name}: {exc}')
+            if fallos_capas:
+                import logging
+                logging.getLogger(__name__).warning('Capas no retiradas al revertir: %s', '; '.join(fallos_capas))
             if first:
                 for entity in self.added+self.added_labels:
                     if entity.is_alive and entity.dxf.get('owner') is None:

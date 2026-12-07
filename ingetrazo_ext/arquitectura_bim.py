@@ -315,6 +315,7 @@ def definition(data, source=""):
         elements.append(rec)
     return {"schema": 1, "format": data.get("format"), "version": data.get("version"),
             "generator": data.get("generator"), "project": data.get("project"),
+            "units": data.get("units"), "source_insunits": data.get("source_insunits"),
             "levels": data.get("levels"), "active_level_id":data.get('active_level_id'), "source": str(source), "elements": elements,
             "reference_grids":data.get("reference_grids",{}),
             "virtual_partitions": data.get("virtual_partitions", []),
@@ -425,7 +426,7 @@ def _reglas_entrega():
     try:
         from core.turkiye_delivery import rules
         return rules()["classes"]
-    except Exception:  # noqa: BLE001  (IngeTrazo anterior a 0.6.3)
+    except ImportError:  # IngeTrazo anterior a 0.6.3
         return None
 
 
@@ -1020,6 +1021,12 @@ def setup(app):
         if any(not Path(__file__).with_name(name).exists() for name in ("_arq_edit.py","arq_shared")):
             raise RuntimeError("Instale arquitectura_ingetrazo completa, incluidos _arq_edit.py y arq_shared.")
         stored = app.document_data({}) or {}
+        avisos = []
+        anterior = ((stored.get("models") or {}).get(Path(path).name) or {}).get("editing") or {}
+        if anterior and anterior.get("current") != anterior.get("origin"):
+            # La reimportación sustituye la revisión: las propuestas solo vuelven con Deshacer.
+            avisos.append("Las propuestas de " + Path(path).name + " no exportadas a .arqcambios se "
+                          "descartan con la reimportación (Deshacer las recupera).")
         # a second model goes where the first one went (same offset)
         previous = stored.get("survey_offset")
         with tempfile.TemporaryDirectory(prefix="arqbim_") as directory:
@@ -1039,8 +1046,10 @@ def setup(app):
                     notify()
                 app.viewport.update()
         if offset:
-            note = ("Modelo desplazado cerca del origen (coordenadas lejanas, regla de IngeTrazo): "
-                    "desplazamiento %.0f, %.0f, %.0f m" % tuple(offset))
+            avisos.append("Modelo desplazado cerca del origen (coordenadas lejanas, regla de IngeTrazo): "
+                          "desplazamiento %.0f, %.0f, %.0f m" % tuple(offset))
+        if avisos:
+            note = " ".join(avisos)
             try:
                 app.window.statusBar().showMessage(note, 10000)
             except Exception:

@@ -59,7 +59,10 @@ def bind(drawing,record):
     if record.get('kind')not in KINDS or KEY not in drawing.rootdict:return record
     data=load(drawing);byid={v['id']:v for v in data['levels']}
     level=byid.get(record.get('level_id'))
-    if level is None:level=next((v for v in data['levels']if v['name']==record.get('level')),None)
+    if level is None:
+        # validate() exige nombres únicos sin distinguir mayúsculas: la búsqueda, igual.
+        nombre=str(record.get('level','')).casefold()
+        level=next((v for v in data['levels']if v['name'].casefold()==nombre),None)
     if level is None and not record.get('level'):level=byid[data['active']]
     if level:
         record={**record,'level_id':level['id'],'level':level['name'],
@@ -351,8 +354,8 @@ def niveles(ctx,*args):
         if len(args)!=4:raise ValueError('NIVELES ESTADO id on|frozen|locked 0|1')
         set_state(ctx,str(args[1]),str(args[2]).lower(),str(args[3])=='1');return
     if args and str(args[0]).upper()=='MIGRAR':apply(ctx,load(document));return
-    from PySide6.QtWidgets import QApplication
-    if QApplication.instance() is None:
+    from .bim_dialogs import available
+    if not available(ctx):
         ctx.echo('NIVELES: la ficha requiere una ventana; use -NIVELES para responder por texto.')
         return
     dlg,read=form(ctx,load(document))
@@ -403,10 +406,11 @@ def assign(ctx,entities,level_id,keep_absolute=True):
 def asignar(ctx,*args):
     from .compat import require_document
     from .bim_dialogs import _dialog
-    from PySide6.QtWidgets import QApplication,QComboBox,QCheckBox
-    if QApplication.instance() is None:
+    from .bim_dialogs import available
+    if not available(ctx):
         ctx.echo('NIVELASIGNAR: la ficha requiere una ventana; use -NIVELASIGNAR para responder por texto.')
         return
+    from PySide6.QtWidgets import QComboBox,QCheckBox
     data=load(require_document(ctx));selection=getattr(ctx,'selection',None)
     if callable(selection):selection=selection()
     if selection is None:

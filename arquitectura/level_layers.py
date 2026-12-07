@@ -225,7 +225,12 @@ def install_toolbar(ctx, *_):
     def refresh():
         doc=ctx.document
         if doc is None:widget.setEnabled(False);return
-        widget.setEnabled(True);data=load(doc)
+        from .levels import CatalogoNivelesInvalido
+        try:data=load(doc)
+        except CatalogoNivelesInvalido as exc:
+            # Sin traza cada 500 ms: la barra se desactiva y dice por qué.
+            widget.setEnabled(False);widget.setToolTip(str(exc));return
+        widget.setEnabled(True);widget.setToolTip('')
         from core.layers import current_layer_name
         current_layer.setText('Capa: '+current_layer_name(doc))
         wanted=[(lv['name'],lv['id'])for lv in data['levels']]

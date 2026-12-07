@@ -70,15 +70,14 @@ from .cabinet_tools import CabinetTool
 from .arq_properties import ArqPropiedadesTool
 
 def diagnostico_arq(ctx, *args):
-    from .architectural import collect
-    from .architectural_v10 import junction_report
+    # Misma lectura que UNIONESARQ y EXPORTARBIM (exchange.read_model): una sola
+    # definición del modelo; la cadena heredada collect/junction_report queda retirada.
+    from .exchange import read_model
     try:
-        model=collect(ctx.document)
-        joints=junction_report(model['walls'])
-        ctx.echo(f"ARQ: {len(model['walls'])} muros y {sum(len(w['openings']) for w in model['walls'])} huecos; encuentros detectados: {len(joints)}")
-        for j in joints:
-            ctx.echo(f"  {j['type']} entre {j['a'][:8]} y {j['b'][:8]} en ({j['point'][0]:.3f}, {j['point'][1]:.3f})")
-        if joints: ctx.echo('Encuentros en planta: la capa ARQ-MUROS contiene la unión 2D. La unión 3D/IFC sigue pendiente.')
+        muros, pilares, huecos, avisos = read_model(require_document(ctx).doc, strict=False)
+        ctx.echo(f"ARQ: {len(muros)} muros, {len(pilares)} pilares y {len(huecos)} huecos")
+        for aviso in avisos:
+            ctx.echo('  Aviso: '+str(aviso))
     except (ValueError,KeyError,TypeError) as err:
         ctx.echo('DIAGNOSTICOARQ: '+str(err))
 
@@ -137,6 +136,8 @@ def unionesarq(ctx,*args):
             if 'duplicado' not in issue and issue not in ocultos:
                 ctx.echo('  Aviso: ' + issue)
     except Exception as exc:
+        import logging
+        logging.getLogger(__name__).exception('UNIONESARQ')
         ctx.echo(f'UNIONESARQ: {type(exc).__name__}: {exc}')
 
 def _spec_kwargs() -> dict:

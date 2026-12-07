@@ -123,7 +123,9 @@ def current_link(drawing,record,ejes=None):
 def validate_axes(drawing):
     seen=set();labels=set()
     for e,m in axes(drawing):
-        if m['id'] in seen:raise ValueError('Identidad de eje duplicada; no copie ejes sin crear otra rejilla')
+        if m['id'] in seen:
+            raise ValueError(f"Eje {m.get('label')} copiado con la misma identidad: deshaga la copia "
+                             "(o bórrela) y añada ejes con EJE/REJILLAEDIT; una rejilla nueva se crea con REJILLA")
         seen.add(m['id']);key=(m['grid_id'],m['family'],m['label'])
         if key in labels:raise ValueError('Etiqueta repetida en la familia de rejilla')
         labels.add(key)
@@ -242,7 +244,11 @@ class RegenerateGrid(Command):
             # del pilar ya transformado; el guardado puede ser anterior a DESPLAZA.
             link = (copy.deepcopy(rec['grid_link']) if self.before_axes
                     else current_link(doc.doc, rec, byid))
-            if link['u'] not in byid or link['v'] not in byid:continue
+            if link['u'] not in byid or link['v'] not in byid:
+                # Eje borrado: el pilar queda libre en su sitio (Deshacer lo revincula).
+                libre={k:v for k,v in rec.items() if k!='grid_link'}
+                if libre!=m:commands.append(SetColumn(entity,libre))
+                continue
             e,mu=byid[link['u']];f,mv=byid[link['v']];p=intersect(e,f)
             if p is None:continue
             offset=link.get('offset',[0.,0.])
@@ -327,7 +333,8 @@ def delete_grid(drawing,grid_id=None):
     if not ids:raise ValueError('No hay ninguna rejilla que borrar')
     if grid_id is None or (len(ids)==1 and grid_id in ids):
         objetivo=[e for e in list(msp) if e.dxf.layer==LAYER]
-        return SafeArchitecturalCommand('ARQ BORRAR REJILLA',[EraseCommand(objetivo)])
+        # Los pilares vinculados pierden el vínculo en el mismo Deshacer (TAREA 4, A1).
+        return SafeArchitecturalCommand('ARQ BORRAR REJILLA',[EraseCommand(objetivo),RegenerateGrid(snapshot(drawing))])
     if grid_id not in ids:raise ValueError('La rejilla designada no existe')
     before=snapshot(drawing)
     objetivo=[e for e in list(msp) if (metadata(e)or{}).get('grid_id')==grid_id]

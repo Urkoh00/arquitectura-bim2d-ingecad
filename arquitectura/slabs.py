@@ -60,9 +60,29 @@ def read(entity, *, vincular=True):
         loops.append(pts)
     if not loops or not zs or max(zs)-min(zs)>1e-7:raise ValueError('Forjado inclinado no admitido en esta etapa')
     geo=region(loops[0],loops[1:]);out={**m,'outer':geo['outer'],'holes':geo['holes'],'base':zs[0]-float(m['thickness'])}
+    # Identidad por geometría soldada, no por la posición del contorno en el sombreado.
+    out['hole_ids']=_heredar_huecos(m.get('holes',[]),m.get('hole_ids',[]),geo['holes'],m.get('id'))
     from .levels import bind
     registro = validate(out)
     return bind(entity.doc, registro) if vincular else registro
+
+
+def _heredar_huecos(anteriores, ids, nuevos, base=None):
+    """Cada contorno conserva el id del contorno idéntico (soldado); los demás, id nuevo:
+    determinista (uuid5 del forjado y su posición) si se da ``base``, para que dos lecturas
+    del mismo sombreado sin guardar den el mismo GlobalId."""
+    from .geom.soldadura import Soldador
+    soldador = Soldador()
+    def clave(h):
+        return frozenset(soldador.indice((float(x), float(y), 0.0)) for x, y in h)
+    previos = {clave(h): i for h, i in zip(anteriores, ids)} if len(anteriores) == len(ids) else {}
+    usados = set(previos.values())
+    def nuevo(i):
+        if base is None:
+            return uuid.uuid4().hex
+        ident = uuid.uuid5(uuid.NAMESPACE_URL, base + ':hole:' + str(i)).hex
+        return ident if ident not in usados else uuid.uuid4().hex
+    return [previos.pop(clave(h), None) or nuevo(i) for i, h in enumerate(nuevos)]
 
 
 def _geometry(entity,record):
@@ -86,10 +106,11 @@ def create(outer,holes=(),*,thickness=.2,top=0.,level_id=None,level=None,name='F
 class EditSlab(Command):
     name='ARQ EDITAR FORJADO';needs_regen=True
     def __init__(self,entity,record):
+        from .architectural import marco_guardado
         self.entity=entity;self.before=read(entity);self.old_metadata=copy.deepcopy(metadata(entity));record=copy.deepcopy(record)
+        self.old_frame=marco_guardado(entity)
         if len(record.get('hole_ids',[]))!=len(record.get('holes',[])):
-            old={tuple(map(tuple,h)):ident for h,ident in zip(self.before['holes'],self.before['hole_ids'])}
-            record['hole_ids']=[old.get(tuple(map(tuple,h)),uuid.uuid4().hex)for h in record.get('holes',[])]
+            record['hole_ids']=_heredar_huecos(self.before['holes'],self.before['hole_ids'],record.get('holes',[]))
         self.after=validate(record)
         self.after['id']=self.before['id']
     def do(self,document):
@@ -97,7 +118,10 @@ class EditSlab(Command):
         require_unlocked(document,self.entity)
         from .levels import bind
         _geometry(self.entity,self.after);_xdata(document.doc.modelspace(),self.entity,bind(document.doc,self.after));document.dirty=True
-    def undo(self,document):_geometry(self.entity,self.before);_xdata(document.doc.modelspace(),self.entity,self.old_metadata);document.dirty=True
+    def undo(self,document):
+        from .architectural import restaurar_marco
+        _geometry(self.entity,self.before);_xdata(document.doc.modelspace(),self.entity,self.old_metadata)
+        restaurar_marco(self.entity,self.old_frame);document.dirty=True
 
 
 def apply_new(ctx,outer,holes=(),**values):

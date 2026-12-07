@@ -192,7 +192,10 @@ def filas(dibujo):
     from .biblioteca_termica import cargar
     from .cubiertas_cad import leer
     from .parameters_arq import general_options
+    from .unidades_exportacion import exigir_metros
 
+    # U = 1/(Rsi + Σ e/λ + Rse) exige espesores en metros: en mm daría U≈0 y «CUMPLE».
+    exigir_metros(dibujo, "BIBLIOTECAHE envolvente")
     general = general_options(dibujo)
     modelo = preparar(dibujo)
     biblioteca = cargar()

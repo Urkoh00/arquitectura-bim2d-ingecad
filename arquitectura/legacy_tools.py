@@ -977,7 +977,7 @@ class TramaTool(ArchitectureTool):
                 orden = actions.add_hatch([self.pts], pattern=nombre, scale=self.scale)
             _execute_entity(self.ctx, orden, "ARQ-TRAMAS")
             self.ctx.echo(f"Hatch '{self.pattern}' aplicado.")
-        except Exception:
+        except (AttributeError, TypeError, NotImplementedError):   # API de sombreado ausente
             self.ctx.echo("API hatch no disponible — generando relleno aproximado.")
             self._approx_fill()
         self.ctx.finish()
@@ -1037,12 +1037,9 @@ class HiperVinculoTool(ArchitectureTool):
         _add_circle(self.ctx, pt, 0.10, "ARQ-HIPERVINCULOS")
         _add_circle(self.ctx, pt, 0.04, "ARQ-HIPERVINCULOS")
         label = "URL"
-        try:
-            base = os.path.basename(self.path.replace("\\", "/"))
-            if base:
-                label = base[:22]
-        except Exception:
-            pass
+        base = os.path.basename(str(self.path).replace("\\", "/"))
+        if base:
+            label = base[:22]
         _add_text(
             self.ctx, (pt[0] + 0.25, pt[1] + 0.12), label, 0.16, "ARQ-HIPERVINCULOS"
         )

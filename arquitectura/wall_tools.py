@@ -483,7 +483,9 @@ class MuroCarasTool(WallTypeChoice, _MuroV10):
             return self.reference
         try:
             geo, _ents = walls_in(_document(self.ctx).doc)
-        except Exception:  # noqa: BLE001
+        except (ValueError, KeyError, TypeError) as exc:
+            # Decide la geometría creada: se avisa en vez de caer en silencio (TAREA 4, B4).
+            self.ctx.echo(f"MURO: cara automática no disponible ({exc}); se usa la referencia «{self.reference}».")
             return self.reference
         if not D.face_at(geo, self.startpoint, FACE_TOL):
             return self.reference
@@ -1467,6 +1469,18 @@ class ParteMuroTool(Tool):
         self.prompt("PARTEMURO: designe otro muro o Intro para terminar:")
 
 
+def _exigir_mismas_propiedades(m1, m2):
+    """UNIRMURO deja un solo muro con los datos del primero: si el segundo tiene
+    otra altura, base, nivel, restricción, tipo o capas, se perderían sin avisar
+    (TAREA 4, M4). Se pide igualarlos antes."""
+    from .esquemas_modelo import propiedades_clonado_muro as propiedades
+    claves = (set(propiedades(m1)) | set(propiedades(m2)) | {"height", "base", "reference"}) - {"name"}
+    distintas = sorted(k for k in claves if m1.get(k) != m2.get(k))
+    if distintas:
+        raise ValueError("Los muros difieren en " + ", ".join(distintas)
+                         + "; iguale sus propiedades antes de unirlos")
+
+
 class UnirMuroTool(Tool):
     """Join two walls lying on the same axis with the same thickness into
     one (closing the gap between them). The first keeps its identity and
@@ -1498,6 +1512,7 @@ class UnirMuroTool(Tool):
                 self._join_curved(first, entity, m1, m2)
                 self.prompt("UNIRMURO: designe el primer muro de otra pareja o Intro para terminar:")
                 return
+            _exigir_mismas_propiedades(m1, m2)
             f1, f2 = _wall_frame(m1), _wall_frame(m2)
             if abs(f1.t - f2.t) > 1e-6:
                 raise ValueError("Los muros tienen distinto espesor")
@@ -1537,6 +1552,7 @@ class UnirMuroTool(Tool):
         from core.actions import EraseCommand
         from .architectural_v10 import axis_points
         try:
+            _exigir_mismas_propiedades(m1, m2)
             f1, f2 = spec_of(m1), spec_of(m2)
             if not (f1.curved and f2.curved):
                 raise ValueError("Un muro recto y uno curvo no se pueden unir")

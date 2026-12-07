@@ -122,7 +122,7 @@ def elementos(dibujo, omitir=()):
                 "guid": ifc_guid(datos["id"]),
                 "ifc_class": "IfcBuildingElementProxy",
                 "name": datos["name"],
-                "level": datos.get("level", "Planta Baja"),
+                "level": datos.get("level", "Planta baja"),
                 "material": partes[0]["material"],
                 "type_name": datos["furniture_type"],
                 "params": dict(datos),

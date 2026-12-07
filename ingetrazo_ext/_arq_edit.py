@@ -133,7 +133,15 @@ def estado_editable(app,key):
     editing=(models[key]or{}).get('editing')
     if not editing:
         raise ValueError('Ese modelo no tiene cambios de Arquitectura que exportar.')
+    if _virtuales_movidas(models[key]):
+        raise ValueError('Hay límites virtuales movidos en IngeTrazo y .arqcambios no los '
+                         'transporta. Reprodúzcalos en IngeCAD antes de exportar los cambios.')
     return editing
+
+
+def _virtuales_movidas(modelo):
+    """Los límites virtuales movidos en IngeTrazo no tienen campo en arqcambios v1."""
+    return (modelo.get('virtual_partitions') or []) != (modelo.get('virtual_partitions_origen') or [])
 
 
 def export_changes(app,key,path):

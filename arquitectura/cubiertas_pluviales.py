@@ -46,7 +46,7 @@ def validar(config):
         HS.positivo(config.get(clave), clave)
     HS.columna_pendiente(config["slope_pct"])
     if config["wall"] >= 0.01:
-        raise ValueError("Espesor de pared fuera del intervalo admitido (0 a 10 mm)")
+        raise ValueError("Espesor de pared fuera del intervalo admitido (0 a 0,01 m)")
     if config.get("section") not in ("semicircular", "rectangular"):
         raise ValueError("Sección de canalón no válida")
     if not isinstance(config.get("material"), str) or not config["material"].strip():

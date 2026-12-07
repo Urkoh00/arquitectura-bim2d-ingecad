@@ -180,7 +180,7 @@ def importar(ruta) -> dict:
         elif b["tipo"] == "GLASS-TYPE":
             sc = _num(c, "SHADING-COEF")
             bib["vidrios"][nombre] = {"grupo": grupo, "u": _num(c, "GLASS-CONDUCTANCE"),
-                                      "g": None if sc is None else round(sc * FACTOR_G, 6)}
+                                      "g": None if sc is None else sc * FACTOR_G}
         elif b["tipo"] == "NAME-FRAME":
             bib["marcos"][nombre] = {"grupo": grupo, "u": _num(c, "FRAME-CONDUCT"),
                                      "absortividad": _num(c, "FRAME-ABS"),
@@ -288,9 +288,10 @@ def u_opaco(bib: dict, capas, posicion: str = "vertical") -> float:
 
 def _elegir_fichero(ctx):
     try:
-        from PySide6.QtWidgets import QApplication,QFileDialog
-        if QApplication.instance() is None:
+        from .bim_dialogs import available
+        if not available(ctx):
             return None
+        from PySide6.QtWidgets import QFileDialog
         from .compat import dialog_parent
         inicio = next((str(p.parent) for p in catalogos_instalados()), "")
         nombre, _f = QFileDialog.getOpenFileName(
@@ -380,7 +381,7 @@ def biblioteca_he(ctx, *args):
             try:
                 from .compat import require_document
                 doc = require_document(ctx)
-            except Exception:
+            except (RuntimeError, ValueError, AttributeError):
                 doc = None
             if resto:
                 try:

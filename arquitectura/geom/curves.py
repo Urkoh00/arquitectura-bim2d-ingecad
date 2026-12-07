@@ -19,6 +19,8 @@ from __future__ import annotations
 
 import math
 
+from .soldadura import TOLERANCIA
+
 CHORD = 0.001            # m: greatest distance from a chord to its arc
 MAX_SWEEP = math.radians(350.0)   # a wall may sweep up to 350° (a full circle is two or three walls)
 MAX_BULGE = math.tan(MAX_SWEEP / 4.0)   # 22.9; one half circle is 1.0
@@ -115,6 +117,10 @@ def _circle_circle(f, g):
     (_k, c0, r0), (_k2, c1, r1) = f, g
     dx, dy = c1[0] - c0[0], c1[1] - c0[1]
     dd = math.hypot(dx, dy)
+    # Dos caras del mismo círculo (centros calculados por dos caminos): no se
+    # cortan; la esquina cae en el corte radial de sus extremos (TAREA 2, A1).
+    if dd <= 10 * TOLERANCIA and abs(r0 - r1) <= 10 * TOLERANCIA:
+        return []
     if dd < 1e-12 or dd > r0 + r1 + 1e-9 or dd < abs(r0 - r1) - 1e-9:
         return []
     a = (r0 * r0 - r1 * r1 + dd * dd) / (2 * dd)
@@ -141,6 +147,8 @@ def arcs_in(segments, circles, chord=CHORD, tol=1e-6):
     Returns [("line", a, b, ids) | ("arc", centre, r, start°, end°, ids, a, b)]
     with the arc counter-clockwise from start° to end° (DXF ARC)."""
     out, pending = [], {}
+    from .soldadura import Soldador
+    circulos = Soldador(1e-6)       # mismo círculo calculado por dos caminos (sin round)
     for a, b, ids in segments:
         hit = None
         if len(ids) == 1:
@@ -154,7 +162,7 @@ def arcs_in(segments, circles, chord=CHORD, tol=1e-6):
         if hit is None:
             out.append(("line", a, b, ids))
         else:
-            k = (ids[0], round(hit[0][0], 6), round(hit[0][1], 6), round(hit[1], 6))
+            k = (ids[0], circulos.indice((hit[0][0], hit[0][1], hit[1])))
             pending.setdefault(k, (hit, ids, []))[2].append((a, b))
     for (_wid, *_c), ((c, r), ids, segs) in pending.items():
         for chain in _chains(segs):
@@ -181,8 +189,11 @@ def _wrap(t):
 
 def _chains(segs):
     """Undirected segments → ordered point chains (open or closed)."""
+    from .soldadura import Soldador
+    soldador = Soldador()
+
     def k(p):
-        return (round(p[0], 7), round(p[1], 7))
+        return soldador.indice((p[0], p[1], 0.0))
     adj = {}
     for a, b in segs:
         adj.setdefault(k(a), []).append((a, b))

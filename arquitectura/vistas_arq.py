@@ -380,6 +380,14 @@ def actualizar(ctx, solo_obsoletas=False, identificadores=None):
     from .transactions import SafeArchitecturalCommand
     documento = require_document(ctx)
     existentes = vistas(documento.doc)
+    vistos = set()
+    for _ancla, datos in sorted(existentes, key=lambda z: int(z[0].dxf.handle, 16)):
+        # Una vista copiada con COPIA conserva la identidad: actualizar las dos
+        # borraría el dibujo de una de ellas (TAREA 4, M3).
+        if datos['id'] in vistos:
+            raise ValueError(f"La vista «{datos.get('nombre') or datos['id'][:8]}» está copiada con la "
+                             "misma identidad; borre la copia y créela con SECCIONARQ/ALZADOARQ")
+        vistos.add(datos['id'])
     if identificadores is not None:
         seleccion = set(identificadores)
         existentes = [(ancla, datos) for ancla, datos in existentes if datos['id'] in seleccion]

@@ -659,9 +659,11 @@ def plan_outline(result, cuts=None):
     networks=getattr(result,'vertical_networks',None)
     if networks is not None:
         edges={}
+        from .soldadura import Soldador
+        soldar=Soldador()
         for _z,part in networks:
             for a,b,owners in plan_outline(part,cuts):
-                k=(tuple(round(v,7) for v in a),tuple(round(v,7) for v in b),tuple(owners))
+                k=(soldar.indice((a[0],a[1],0.0)),soldar.indice((b[0],b[1],0.0)),tuple(owners))
                 edges[k]=(a,b,owners)
         return list(edges.values())
     pieces, tags = [], []
@@ -680,6 +682,8 @@ def plan_outline(result, cuts=None):
     edges = [e for e in P.boundary_edges(pieces, tags) if e[2][0] == "wall"]
     # merge collinear contiguous edges with the same owner
     groups = {}
+    from .soldadura import Soldador
+    rectas = {}         # por propietario: misma recta (dirección y distancia) con tolerancia
     for a, b, tag in edges:
         d = P.sub(b, a)
         ln = math.hypot(*d)
@@ -687,8 +691,7 @@ def plan_outline(result, cuts=None):
         if u[0] < -1e-12 or (abs(u[0]) <= 1e-12 and u[1] < 0):
             u = (-u[0], -u[1])
             a, b = b, a
-        off = round(P.cross(u, a), 7)
-        k = (tag, round(u[0], 7), round(u[1], 7), off)
+        k = (tag, rectas.setdefault(tag, Soldador()).indice((u[0], u[1], P.cross(u, a))))
         groups.setdefault(k, []).append((P.dot(a, u), P.dot(b, u), a, b))
     out = []
     for (tag, *_), segs in groups.items():

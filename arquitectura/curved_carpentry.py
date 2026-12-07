@@ -55,7 +55,9 @@ def pieces(spec,rec,base):
     if min([spec.r]+[spec.r-spec.d*x for x in offsets])<=1e-6:
         raise ValueError('Radio insuficiente para las piezas de carpintería')
     edges=sorted({x for group in boxes for a,b,p,q,z0,z1 in group for x in (a,b)})
-    sag=min(float(rec.get('facet_sagitta',.005)),.002)
+    from .geom.curves import CHORD
+    # La misma flecha que el muro (CHORD): las caras del cerco y del muro coinciden en IFC.
+    sag=min(float(rec.get('facet_sagitta',.005)),CHORD)
     step=2*math.acos(max(-1.,1-sag/rmax))*spec.r
     if not step>1e-12:
         # radio tan grande que la flecha no se distingue: un tramo por pieza

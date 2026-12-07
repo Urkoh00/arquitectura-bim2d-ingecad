@@ -63,3 +63,27 @@ class Soldador:
 
     def punto(self, v):
         return self.representantes[self.indice(v)]
+
+
+def es_estanco(caras, tolerancia=TOLERANCIA):
+    """Criterio único de hermeticidad (exportador y pruebas; el validador de la
+    extensión aplica el mismo): cada arista soldada con dos usos y orientaciones
+    opuestas. ``caras`` = [(exterior, [huecos])] o [{"outer":…, "holes":…}].
+    Devuelve (estanco, número de aristas incorrectas)."""
+    from collections import Counter
+
+    soldador = Soldador(tolerancia)
+    usos, sentido = Counter(), Counter()
+    for cara in caras:
+        exterior, huecos = ((cara.get("outer"), cara.get("holes") or [])
+                            if isinstance(cara, dict) else cara)
+        for lazo in (exterior, *huecos):
+            claves = [soldador.indice(tuple(p)) for p in lazo]
+            for a, b in zip(claves, claves[1:] + claves[:1]):
+                if a == b:
+                    continue
+                arista = (min(a, b), max(a, b))
+                usos[arista] += 1
+                sentido[arista] += 1 if a < b else -1
+    malas = sum(1 for arista, n in usos.items() if n != 2 or sentido[arista])
+    return malas == 0, malas

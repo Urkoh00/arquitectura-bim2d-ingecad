@@ -58,15 +58,18 @@ class ArchivoTexto(PreguntasTexto, Tool):
                 opcion(
                     "accion",
                     "Biblioteca térmica",
-                    [(t.capitalize(), t) for t in ("estado", "importar", "buscar", "u")],
+                    [(t.capitalize(), t) for t in ("estado", "importar", "buscar", "u",
+                                                   "he", "zona", "verano", "envolvente")],
                 ),
-                texto("ruta", "Ruta del catálogo", lambda v: v["accion"] == "importar"),
-                texto("consulta", "Texto o composición", lambda v: v["accion"] in ("buscar", "u")),
+                texto("ruta", "Ruta del catálogo o del CSV",
+                      lambda v: v["accion"] in ("importar", "envolvente")),
+                texto("consulta", "Texto, composición o zona",
+                      lambda v: v["accion"] in ("buscar", "u", "he", "zona")),
                 opcion(
                     "posicion",
                     "Posición de la composición",
                     [("Vertical", ""), ("Techo", "techo"), ("Suelo", "suelo")],
-                    lambda v: v["accion"] == "u",
+                    lambda v: v["accion"] in ("u", "he"),
                 ),
             ]
             self.preguntar(
@@ -108,15 +111,17 @@ class ArchivoTexto(PreguntasTexto, Tool):
         from .biblioteca_termica import biblioteca_he
 
         accion = valores["accion"]
-        if accion == "importar":
+        if accion in ("importar", "envolvente"):
             if not valores["ruta"].strip():
-                raise ValueError("Indique la ruta del catálogo")
+                raise ValueError("Indique la ruta")
             biblioteca_he(self.ctx, accion, valores["ruta"])
-        elif accion in ("buscar", "u"):
+        elif accion in ("buscar", "u", "he", "zona"):
             consulta = valores["consulta"]
-            if accion == "u" and valores["posicion"]:
+            if accion in ("u", "he") and valores["posicion"]:
                 consulta += " / " + valores["posicion"]
-            biblioteca_he(self.ctx, accion, consulta)
+            biblioteca_he(self.ctx, accion, *([consulta] if consulta.strip() else []))
+        elif accion == "verano":
+            biblioteca_he(self.ctx, accion)
         else:
             biblioteca_he(self.ctx)
         self.ctx.finish()

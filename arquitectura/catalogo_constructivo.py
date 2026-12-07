@@ -367,8 +367,24 @@ def _conjunto_capas(ent, ref):
     return a if tipo == "IFCMATERIALLAYERSET" else None
 
 
+_PREFIJOS_LONGITUD = {None: 1.0, "MILLI": 1e-3, "CENTI": 1e-2, "DECI": 1e-1, "KILO": 1e3}
+
+
+def _factor_longitud(ent):
+    """Factor a metros de la LENGTHUNIT del fichero IFC; metros si no se declara."""
+    for tipo, a in ent.values():
+        if tipo == "IFCSIUNIT" and len(a) > 3 and str(a[1]) == "LENGTHUNIT":
+            prefijo = str(a[2]) if a[2] not in (None, "$") else None
+            if prefijo not in _PREFIJOS_LONGITUD:
+                raise ValueError(f"Unidad de longitud IFC no admitida: {prefijo}")
+            return _PREFIJOS_LONGITUD[prefijo]
+    return 1.0
+
+
 def soluciones_de(entidades, origen, avisos):
     """Soluciones (por código) de las entidades de un fichero."""
+    # LayerThickness está en la unidad de longitud del proyecto IFC (a menudo mm).
+    factor = _factor_longitud(entidades)
     props_material = _materiales(entidades)
     material_de = {}
     for tipo, a in entidades.values():
@@ -399,6 +415,7 @@ def soluciones_de(entidades, origen, avisos):
             _tm, mat = entidades.get(c[0], ("", []))
             nombre_mat = " ".join(str(mat[0]).split()) if mat else ""
             espesor = _numero(c[1])
+            espesor = None if espesor is None else espesor * factor
             if espesor is None or espesor <= 0:
                 avisos.append(f"{codigo}: capa «{nombre_mat}» sin espesor válido")
                 continue
@@ -684,9 +701,10 @@ def _cargar_termica():
 
 def _elegir_ficheros(ctx):
     try:
-        from PySide6.QtWidgets import QApplication, QFileDialog
-        if QApplication.instance() is None:
+        from .bim_dialogs import available
+        if not available(ctx):
             return None
+        from PySide6.QtWidgets import QFileDialog
         from .compat import dialog_parent
         nombres, _f = QFileDialog.getOpenFileNames(
             dialog_parent(ctx), "Importar soluciones del catálogo de elementos constructivos", "",

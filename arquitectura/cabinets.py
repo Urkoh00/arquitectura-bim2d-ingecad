@@ -536,6 +536,10 @@ def aplicar_tabla(contexto, filas):
     anfitriones = None
     for entidad, opciones in filas:
         registro = metadata(entidad)
+        if all(registro.get(k) == v or (k == 'altura_division' and isinstance(v, (int, float))
+                                         and abs(v - float(registro.get(k) or 0)) <= 5e-7)
+               for k, v in opciones.items()):
+            continue            # fila sin cambios: no se reescribe ni se reajusta su frente (TAREA 4, B3)
         valores = dict(registro)
         for clave in ('operation', 'maletero', 'altura_division'):
             if clave in opciones:
@@ -651,25 +655,6 @@ def occupied_area(room, obstacles):
     """Planta de los armarios dentro del recinto (m²), sin contar dos veces
     los que se tocan o se solapan."""
     return room['area'] - useful_room(room, obstacles)['area'] if obstacles else 0.0
-
-
-def clip_air(envelope, obstacles):
-    """Remove occupied envelopes using the same cell boundary engine as R16-3."""
-    from .geom import polygon as P
-    from .geom import solids as S
-    if not obstacles:return envelope
-    cells=envelope['cells']
-    for poly,z0,z1,_ in obstacles:
-        out=[]
-        for piece,(lo,hi) in cells:
-            inter=P.convex_intersection(piece,poly)
-            if not inter or z1<=lo or z0>=hi:out.append((piece,(lo,hi)));continue
-            out.extend((p,(lo,hi))for p in P.convex_difference(piece,poly))
-            out.extend((inter,interval)for interval in S._minus([(lo,hi)],z0,z1))
-        cells=out
-    if not cells:raise ValueError('El armario ocupa todo el volumen del recinto')
-    return {**envelope,'cells':cells,'faces':S.boundary(cells),
-            'volume':sum(P.area(p)*(hi-lo)for p,(lo,hi)in cells)}
 
 
 def __getattr__(name):

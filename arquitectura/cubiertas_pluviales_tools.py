@@ -262,7 +262,10 @@ class PluvialCubiertaTool(Tool):
         return "Designe una cubierta resuelta o un elemento de su red de pluviales:"
 
     def on_selection(self, entidades):
+        from .unidades_exportacion import exigir_metros
+
         dibujo = require_document(self.ctx).doc
+        exigir_metros(dibujo, "Pluviales DB-HS 5")
         ids = {
             (metadata(e) or {}).get("id")
             if (metadata(e) or {}).get("kind") == "roof"

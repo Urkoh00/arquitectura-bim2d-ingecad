@@ -164,6 +164,15 @@ def railing_solid(geometry, spec, base, height, voids):
     from .geom import polygon as P
     from .geom import solids as S
 
+    # Origen local entero (como geom.solids.wall_solid): en UTM los recortes en
+    # absolutas dejaban astillas y la defensa girada salía abierta (TAREA 2, C1).
+    origen = S._origen_local(geometry["pieces"])
+    if origen[0] or origen[1]:
+        local = {**geometry, "pieces": [[S._desplazar(q, origen) for q in pc]
+                                         for pc in geometry["pieces"]]}
+        faces, volume = railing_solid(local, S._spec_local(spec, origen), base, height, voids)
+        return S._a_absolutas(faces, origen), volume
+
     t = spec.thickness
     rail = min(RAIL_HEIGHT, height / 4.0)
     post_h = height - rail

@@ -16,6 +16,14 @@ ALGORITMO = {"name": "Tejados y tejas / Pesi: frente ponderado adaptado", "versi
 CAPA = "ARQ-CUBIERTAS"
 
 
+def nivel(modelo, catalogo):
+    """El nivel del catálogo al que pertenece la cubierta (``level_id``)."""
+    encontrado = next((n for n in catalogo["levels"] if n["id"] == modelo["level_id"]), None)
+    if encontrado is None:
+        raise ValueError("La cubierta referencia un nivel inexistente")
+    return encontrado
+
+
 def huella_entrada(modelo):
     # «solution» es el resultado; «representation» es presentación (curvas,
     # flechas, cotas, nombres, cuadro): ninguno es entrada geométrica, así que

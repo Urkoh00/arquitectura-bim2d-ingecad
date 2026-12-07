@@ -44,6 +44,7 @@ class SafeArchitecturalCommand(CompositeCommand):
         from .respaldo_creacion import RespaldoCreacion
         respaldo = RespaldoCreacion(document)
         applied = []
+        followups = set()       # solo se deshacen los seguimientos que llegaron a aplicarse
         try:
             for command in self.commands:
                 command.do(document)
@@ -51,6 +52,7 @@ class SafeArchitecturalCommand(CompositeCommand):
                 followup = getattr(command, 'dimassoc_followup', None)
                 if followup is not None:
                     followup.do(document)
+                    followups.add(id(command))
             check_locked(document,locked)
             for e in (document.doc.modelspace() if managed else ()):
                 m=metadata(e)or{}
@@ -60,7 +62,7 @@ class SafeArchitecturalCommand(CompositeCommand):
             for command in reversed(applied):
                 try:
                     followup = getattr(command, 'dimassoc_followup', None)
-                    if followup is not None:
+                    if followup is not None and id(command) in followups:
                         followup.undo(document)
                     command.undo(document)
                 except Exception as exc:

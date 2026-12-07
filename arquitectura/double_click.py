@@ -44,6 +44,7 @@ def crear_similar(ctx, entity):
     if tipo == 'opening':
         if datos.get('cabinet'):
             raise ValueError('El armario se define e inserta con ARMARIOBIM')
+        herramienta = {'door': 'PUERTAARQ', 'window': 'VENTANAARQ'}.get(datos.get('type'), 'CARPINTERIA')
         from .paleta_arq import _medida_hueco
         datos['width'] = _medida_hueco(fuente, datos)
     if herramienta is None:

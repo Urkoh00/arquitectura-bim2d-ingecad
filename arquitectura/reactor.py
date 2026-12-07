@@ -27,7 +27,7 @@ from .frame import FRAME_APPID
 
 KINDS = ("wall", "column", "space", "opening", "virtual_partition", "slab", "roof", "furniture")
 #: entidades que llevan un elemento BIM: los forjados son sombreados (HATCH)
-TIPOS = ("LWPOLYLINE", "HATCH", "INSERT")
+TIPOS = ("LWPOLYLINE", "HATCH", "INSERT", "POINT")   # POINT: registros v1.2.4 sin migrar
 
 
 def _geometria(e):
@@ -36,6 +36,8 @@ def _geometria(e):
     if e.dxftype() == "INSERT":
         return (e.dxf.name, tuple(e.dxf.insert), e.dxf.rotation,
                 e.dxf.xscale, e.dxf.yscale, e.dxf.zscale, tuple(e.dxf.extrusion))
+    if e.dxftype() == "POINT":
+        return (tuple(e.dxf.location),)
     if e.dxftype() == "LWPOLYLINE":
         return tuple(tuple(p) for p in e.get_points("xyb")) + (e.closed,)
     caminos = []
@@ -43,16 +45,28 @@ def _geometria(e):
         if hasattr(camino, "vertices"):
             caminos.append(tuple(tuple(v) for v in camino.vertices))
         else:
-            caminos.append(tuple((tuple(a.start), tuple(a.end)) for a in camino.edges
-                                 if hasattr(a, "start") and hasattr(a, "end")))
+            caminos.append(tuple(_arista(a) for a in camino.edges))
     return tuple(caminos)
+
+
+def _arista(a):
+    """Huella exacta de una arista de sombreado: recta, arco, elipse o spline."""
+    if hasattr(a, "start") and hasattr(a, "end"):
+        return ("L", tuple(a.start), tuple(a.end))
+    if hasattr(a, "radius"):
+        return ("A", tuple(a.center), a.radius, a.start_angle, a.end_angle, a.ccw)
+    if hasattr(a, "major_axis"):
+        return ("E", tuple(a.center), tuple(a.major_axis), a.ratio, a.start_angle, a.end_angle, a.ccw)
+    if hasattr(a, "control_points"):
+        return ("S", tuple(tuple(p) for p in a.control_points), tuple(a.knot_values))
+    return (type(a).__name__,)
 
 
 def _fingerprint(e):
     try:
         pts = _geometria(e)
-    except Exception:  # noqa: BLE001
-        return None
+    except (AttributeError, TypeError, ValueError):
+        return object()     # huella única: fuerza la sincronización en vez de ocultar el cambio
     try:
         frame = tuple((t.code, tuple(t.value) if hasattr(t.value, "__len__") else t.value)
                       for t in e.get_xdata(FRAME_APPID)) if e.has_xdata(FRAME_APPID) else None

@@ -29,7 +29,7 @@ def snapshot(drawing):
         name=r.get('type_name')
         if r['kind']=='opening' and name and name not in known:
             catalog['opening'].append({'name':name,'type':r['type'],'cabinet':bool(r.get('cabinet')),
-              'values':{k:r[k]for k in M.OPEN_FIELDS if k in r}});known.add(name)
+              'values':{k:r[k]for k in M.OPEN_FIELDS if k in r},'derivado':True});known.add(name)
     return {'schema':1,'source_id':str(drawing.header.get('$FINGERPRINTGUID','')),
             'levels':load(drawing),'records':records,'catalog':catalog,
             'options':copy.deepcopy(defaults['general'])}
@@ -64,7 +64,9 @@ def _steps(document,data,decisions):
         command.do(document);edits.append(command)
     if decisions.get('catalog')!='keep' and data['catalog']['new']!=data['catalog']['old']:
         values=load_defaults(document.doc);cat=data['catalog']['new']
-        values['wall_types']=cat['wall'];values['opening_types']=cat['opening']
+        values['wall_types']=cat['wall']
+        # Los tipos «derivado» los sintetiza snapshot a partir de los ejemplares: no son del catálogo.
+        values['opening_types']=[{k:v for k,v in t.items()if k!='derivado'}for t in cat['opening']if not t.get('derivado')]
         command=SetArchitecturalDefaults(values);command.do(document);edits.append(command)
     return edits
 
@@ -128,8 +130,11 @@ def terminar_sincronizacion(ctx,data,decisions):
 def sincronizar_arq(ctx,*args):
     from pathlib import Path
     from .compat import require_document,dialog_parent
-    from PySide6.QtWidgets import QApplication,QFileDialog,QMessageBox,QDialog,QVBoxLayout,QTableWidget,QTableWidgetItem,QComboBox,QDialogButtonBox
-    hay_ventana = QApplication.instance() is not None
+    from .bim_dialogs import available
+    hay_ventana = available(ctx)
+    if hay_ventana:
+        # PySide6 solo si hay ventana: SINCRONIZARARQ ruta funciona sin Qt (TAREA 5, B1).
+        from PySide6.QtWidgets import QFileDialog,QMessageBox,QDialog,QVBoxLayout,QTableWidget,QTableWidgetItem,QComboBox,QDialogButtonBox
     if not args and not hay_ventana:
         ctx.echo('SINCRONIZARARQ: indique una ruta o use -SINCRONIZARARQ por texto, sin selector.')
         return None

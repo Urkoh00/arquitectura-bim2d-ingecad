@@ -6,6 +6,17 @@ from copy import deepcopy
 
 from .esquemas_modelo import AREAS, LONGITUDES, PUNTOS, VOLUMENES
 
+#: Valores de $INSUNITS que el plugin acepta como metros (0 = sin unidades).
+UNIDADES_METRO = (0, 6)
+
+
+def exigir_metros(dibujo, orden):
+    """Cubiertas, pluviales, estructura y DB-HE trabajan en metros (datos, tablas y
+    valores por defecto). Un dibujo en otra unidad se convierte explícitamente (UNITS)
+    antes de modelar; solo EXPORTARBIM admite una copia escalada desde milímetros."""
+    if int(dibujo.header.get("$INSUNITS", 0)) not in UNIDADES_METRO:
+        raise ValueError(orden + " exige metros; convierta las unidades del dibujo explícitamente (UNITS)")
+
 
 def _coordenadas(valor, factor):
     if type(valor) in (int, float):

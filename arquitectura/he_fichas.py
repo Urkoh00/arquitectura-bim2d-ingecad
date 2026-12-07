@@ -114,6 +114,9 @@ def construir(ctx, registro):
     if documento is not None:
         general = general_options(documento)
         try:
+            from .unidades_exportacion import exigir_metros
+
+            exigir_metros(documento.doc, "Ficha DB-HE")
             modelo = he_envolvente.preparar(documento.doc)
         except ValueError as error:
             motivo = str(error)

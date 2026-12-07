@@ -6,7 +6,11 @@ import weakref
 from collections import deque
 from copy import deepcopy
 
-from ezdxf.lldxf.const import DXFError
+try:
+    from ezdxf.lldxf.const import DXFError
+except ImportError:  # copia arq_shared en IngeTrazo: sin ezdxf no hay errores DXF
+    class DXFError(Exception):
+        """Marcador: en IngeTrazo nunca se lanza."""
 
 MAX_INCIDENCIAS = 64
 ERRORES_DATOS = (

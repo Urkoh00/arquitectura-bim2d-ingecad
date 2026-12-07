@@ -35,7 +35,9 @@ class CubiertaTool(Tool):
         ``ValueError`` si la designación no es válida."""
         from .arq_properties import resolve_arch_entity
         from .levels import load
+        from .unidades_exportacion import exigir_metros
 
+        exigir_metros(documento.doc, "CUBIERTAARQ")   # aviso temprano, antes de la ficha
         self.desde_muros = False
         self.contornos_fuente = []
         cubiertas = {}

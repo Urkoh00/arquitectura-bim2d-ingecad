@@ -198,7 +198,7 @@ def proponer(dibujo, entidad):
                 **opciones,
                 "base": base,
                 "level_id": nivel_id,
-                "level": registro.get("level", "Planta Baja"),
+                "level": registro.get("level", "Planta baja"),
             }
             local = {**datos, "position": (0, 0), "rotation": giro}
             huella = muebles.puntos_planta(local, muebles_catalogo.contorno(local))
