@@ -1,8 +1,46 @@
-# Manual de Arquitectura para IngeCAD — versión 1.48.90-dev
+# Manual de Arquitectura para IngeCAD — versión 1.49.01-dev
 
-Versión 1.48.90-dev · 06-12-2026
+Versión 1.49.01-dev · 07-12-2026
 
 > Copia del manual publicado como documento en claude.ai; se regenera con cada versión.
+
+## Muros paralelos, ventanas, forjados y cubiertas (v1.49.01)
+
+**MUROPARALELO** abre la ficha **Muros paralelos** antes de designar la línea
+base. En ella se elige el tipo de muro del catálogo (o *Genérico* con su
+espesor), la **distancia** a la línea base, el **número de muros**, la altura y
+la cota base. Con varios muros, cada uno queda a la distancia indicada de la cara
+del anterior; la ficha muestra el ancho total de la franja. Después se designa
+la línea base (cara, eje, línea o arco), el lado y el lado del espesor. Por
+texto, `Número` fija cuántos muros se crean y `Ficha` vuelve a abrir la ficha.
+Sobre una base curva se crea un solo muro por designación.
+
+Las **ventanas** nuevas se dibujan **cerradas**, con la **manilla hacia el
+interior del recinto**, es decir, en la cara hacia la que abre la hoja. Si el
+muro tiene fijada su *Cara exterior* (izquierda o derecha), la ventana abre
+siempre hacia el interior, sin importar el lado en que se pulse. Al abrirla
+(ángulo mayor que 0), la hoja se dibuja en planta con su **espesor**, como en
+las puertas.
+
+**PARAMETROSARQ** incluye dos pestañas nuevas, también disponibles en
+`-PARAMETROSARQ`:
+
+- **Forjados**: espesor, cara superior sobre el nivel, clase (forjado, solera o
+  cubierta plana), nombre y material. FORJADO abre su ficha con estos valores.
+- **Cubiertas**: tipo por defecto (**inclinada** o **plana**), cota de los aleros
+  sobre el nivel, nombre y material. Para la inclinada, pendiente (tanto por
+  uno: 0,50 = 50 %), vuelo y espesor; para la plana, espesor y vuelo.
+  CUBIERTAARQ crea la cubierta con estos valores, y después se ajusta en su ficha.
+
+Todas las medidas de cubiertas, forjados y muros están en **metros**. Si el
+dibujo usa otra unidad, las órdenes de cubierta, pluviales y estructura se
+detienen y lo explican. El doble clic sobre un forjado o una cubierta abre su
+ficha propia, como en los muros.
+
+Los **alzados** (ALZADOARQ) dibujan las aristas verticales en las esquinas
+exteriores e interiores y en los escalonamientos de fachada. En las tarjetas
+de MEMORIACARP, la altura de la manilla es la del eje de giro, la misma que en
+la memoria.
 
 ## Muebles ajustados a paredes y herrajes (v1.48.90)
 

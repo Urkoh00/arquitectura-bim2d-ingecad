@@ -601,7 +601,7 @@ si se cambia de geometría; la validación y el facetado siguen en
 
 Esta guía es para quien vaya a **leer, estudiar o mantener** el código. No sustituye al manual de uso (`docs/MANUAL.md`). Explica cómo está organizado el plugin, qué recorrido hace un elemento desde el clic hasta el IFC y dónde buscar cada cosa.
 
-Versión de referencia: **1.48.90-dev**. El dosier `AUDITORIA_FUENTES` del paquete ofrece el inventario exacto de módulos del núcleo y de la extensión; el ZIP de fuentes conserva el árbol versionado completo.
+Versión de referencia: **1.49.01-dev**. El dosier `AUDITORIA_FUENTES` del paquete ofrece el inventario exacto de módulos del núcleo y de la extensión; el ZIP de fuentes conserva el árbol versionado completo.
 
 ---
 
@@ -2125,3 +2125,32 @@ casi coplanares ya rotados en coordenadas UTM. La sección de un herraje
 horizontal procede de su frontera unida, sin esquinas internas de cajas.
 La altura de accionamiento en memoria se lee del pivote `axis3`, tras validar
 la caja, en lugar de tomar el centro de la envolvente de la L vertical.
+
+### Consolidación y fichas de forjado/cubierta (v1.49.01)
+
+El plan `auditoria/PLAN_CONSOLIDACION.md` recoge los hallazgos de las tareas 1 a 6
+y su estado real. Piezas nuevas o cambiadas:
+
+- `unidades_exportacion.exigir_metros(dibujo, orden)`: única puerta de unidades
+  de cubiertas, pluviales, estructura y HE. `cubiertas.nivel` es la única
+  resolución del nivel de una cubierta; `cubiertas_cad.nivel` lo reexporta.
+- `geom/soldadura.es_estanco` y `exchange.comprobar_estanqueidad`: `write()` no
+  escribe sólidos abiertos. `geom/solids` trabaja en un origen local a partir de
+  `LEJOS_DEL_ORIGEN` (coordenadas UTM). `geom/polygon.Claves` y `mismo_punto`
+  sustituyen a `round()` como identidad de vértices.
+- `architectural.marco_guardado`/`restaurar_marco`: las ediciones de muro y de
+  forjado devuelven el marco al deshacer.
+- `bim_dialogs.parallel_walls_form`/`parallel_walls_dialog` y
+  `validar_muros_paralelos` (sin Qt). `wall_tools.parallel_wall_lines` calcula
+  las N líneas de referencia sin Qt; MUROPARALELO extiende cada una a las caras
+  vecinas y crea todos los muros en un solo `apply`.
+- `manillas.piezas`: con `ambas=False` la manilla va a la cara del lado `lado`
+  (hacia la que abre la hoja). `openings.plan_symbol` dibuja la hoja de ventana
+  abierta como rectángulo de `min(0,045, 0,8·banda)`. `opening_tools._side_at`
+  fija el lado interior de una ventana cuando el muro declara `cara_exterior`.
+- `parameters_arq.DEFAULTS['slab']` y `['roof']`, `MODOS_CUBIERTA`,
+  `parametros_forjado` y `parametros_cubierta` (argumentos de
+  `cubiertas.crear_fuente`). `configuracion_ficha` y `linea_configuracion`
+  leen los campos nuevos; `slab_tools.form(..., inicial=)` los muestra.
+- `memoria_dibujo` toma `definicion['handle_height']` (o
+  `memoria_carpinteria._altura_manillas`) para la tarjeta.

@@ -42,14 +42,14 @@ Notación: `T<n>-<id>` es la tarea de origen y el identificador del hallazgo en 
 | A-02 | T1-A2 · T2-B6 (D2) | `EditArchitecturalCommand`/`EditSlab` no restauran `ARQMARCO` al deshacer; `edit_wall`/`edit_opening` editan sin conciliar el marco | `architectural.py`, `slabs.py` | Guardar y restaurar `FRAME_APPID`; `frame.reconcile` antes de editar | ✅ |
 | A-03 | T2-A1 | El encuentro de dos arcos del mismo círculo es inestable (error de área de hasta 0,43 m²) | `geom/curves._circle_circle` | Si los centros y radios coinciden dentro de `10·TOL`, devolver `[]` | ✅ |
 | A-04 | T2-A2 · T1-M8 (D3) | Tolerancias incoherentes en `solids` y en el núcleo | `geom/solids._boundary_local`, `_fix_tjunctions`; `validate_wall`, `integrity`, `wall_network` | `Soldador(SNAP)`, umbral `SNAP²`, `TOLERANCIA` importada | ✅ |
-| A-05 | T2-A3 (D3) | `round()` como identidad de vértices (invariante 1) | `geom/polygon.key`, `junctions.plan_outline`, `geom/curves` | Claves por `Soldador`; `loops_from_edges` lanza un error si un bucle queda abierto | ◐ |
+| A-05 | T2-A3 (D3) | `round()` como identidad de vértices (invariante 1) | `geom/polygon.key`, `junctions.plan_outline`, `geom/curves` | Claves por `Soldador` (`Claves`, `mismo_punto`); un bucle abierto se registra como aviso (no se lanza error para no romper lecturas antiguas) | ◐ |
 | A-06 | T3-A1 (D1) | Cubiertas, pluviales y estructura calculan en unidades de dibujo con tablas métricas | `cubiertas_cad.crear/editar`, `cubiertas_tools._preparar_fuente`, `estructura_apoyos.resolver`, `pluviales_hs5` | `exigir_metros(dibujo, orden)` | ✅ |
 | A-07 | T3-A2 (D1) | `BIBLIOTECAHE envolvente` da «CUMPLE» falsos en dibujos en mm | `he_envolvente.filas`, `he_fichas` | `exigir_metros` | ✅ |
 | A-08 | T4-A1 | Borrar la rejilla o un eje deja pilares con vínculos colgantes y bloquea EXPORTARBIM | `grids.delete_grid`, `RegenerateGrid.build` | Retirar el `grid_link` en la misma transacción | ✅ |
 | A-09 | T4-A2 (D6) | Un pilar movido o copiado conserva la marca de su intersección original | `sync.sync_changes` | Revincular con `grids.binding`, o soltar el vínculo si la copia queda fuera de la rejilla | ✅ |
 | A-10 | T6-A1 (D7) | `arq_shared` exige `ezdxf`; sin él, la extensión de IngeTrazo no se registra | `incidencias_ejecucion.py:9` | Importación condicional (`DXFError` de reserva) | ✅ |
 | A-11 | T6-A2 | Una defensa con capas se exporta como `IfcRailing` con `material_layers` e IngeTrazo rechaza el contrato entero | `exchange.wall_type_data` | `material_layers` solo para `IfcWall` | ✅ |
-| A-12 | T2-M1 → ALTO por D4 | IngeCAD exporta sin comprobar la hermeticidad | `exchange._element` | `soldadura.es_estanco(caras)` antes de escribir; el mismo comprobador en la extensión | ✅ |
+| A-12 | T2-M1 → ALTO por D4 | IngeCAD exporta sin comprobar la hermeticidad | `exchange._element` | `soldadura.es_estanco(caras)` en `exchange.write` (`comprobar_estanqueidad`); la extensión conserva su validador propio | ◐ |
 
 ### MEDIO
 
@@ -58,16 +58,16 @@ Notación: `T<n>-<id>` es la tarea de origen y el identificador del hallazgo en 
 | M-01 | T1-M1 | `SafeArchitecturalCommand` deshace seguimientos que no llegaron a aplicarse | `transactions.py` | Conjunto `followups` con los seguimientos aplicados | ✅ |
 | M-02 | T1-M2 | El reactor no ve ediciones nativas de elementos sobre `POINT` | `reactor.TIPOS`, `_geometria` | Añadir `POINT` | ✅ |
 | M-03 | T1-M3 (D5) | `except Exception: pass` en `_plan_openings` desplaza carpinterías | `wall_network._plan_openings` | Incidencia + conjunto `sin_estado_previo` | ✅ |
-| M-04 | T1-M4 | `MigrateLegacyWalls.undo` destruye los ejes nuevos; Rehacer crea otros manejadores | `migration.py` | Conservar `new_entities`; desenlazar y reenlazar en lugar de borrar | ⏳ requiere la API `unlink`/`relink` de IngeCAD (no disponible en este entorno) |
+| M-04 | T1-M4 | `MigrateLegacyWalls.undo` destruye los ejes nuevos; Rehacer crea otros manejadores | `migration.py` | Conservar `new_entities`; desenlazar y reenlazar en lugar de borrar | ✅ `unlink_entity` + `reenlazar` (ezdxf); Rehacer reutiliza los mismos manejadores |
 | M-05 | T1-M5 | `_xdata` escribe a medias con un catálogo de niveles inválido; la barra de niveles lanza un error cada 500 ms | `architectural._xdata`, `level_layers.refresh` | Calcular capa y nivel antes de `set_xdata`; capturar `CatalogoNivelesInvalido` | ✅ |
 | M-06 | T1-M6 | Sin límite de tamaño de XDATA | `architectural._xdata` | Error si el registro supera 15 000 bytes | ✅ |
-| M-07 | T1-M7 (D9) | Cadena de lectura heredada duplicada | `diagnostico_arq` | Usar `exchange.read_model` | ◐ marcada como obsoleta; se retirará en 1.50 |
-| M-08 | T2-M2 · T2-B5 · T3-M2 (D8) | El núcleo de cálculo depende de módulos de órdenes | `geom/*`, `slabs.py`, `estructura_apoyos` | Mover `nivel()` a `cubiertas.py`; `estructura_apoyos` sin `cubiertas_cad` | ✅ (cubiertas) · ◐ (`cut_band`, `slabs_modelo`) |
+| M-07 | T1-M7 (D9) | Cadena de lectura heredada duplicada | `diagnostico_arq` | Usar `exchange.read_model` | ◐ `diagnostico_arq` ya usa `read_model`; `collect`/`junction_report` se conservan para otros llamadores |
+| M-08 | T2-M2 · T2-B5 · T3-M2 (D8) | El núcleo de cálculo depende de módulos de órdenes | `geom/*`, `slabs.py`, `estructura_apoyos` | Mover `nivel()` a `cubiertas.py`; `estructura_apoyos` sin `cubiertas_cad` | ✅ (cubiertas) · ⏳ (`cut_band`, `slabs_modelo` no se han movido) |
 | M-09 | T2-M3 (D5) | `except Exception` en `bands.column_inputs` | `geom/bands.py` | Capturar `ValueError`/`KeyError` y avisar | ✅ |
 | M-10 | T3-M1 (D6) | Los pares y correas cambian de identidad al editar el contorno | `estructura_*` | Estaciones ancladas a `start_vertex_id` | ⏳ cambia la numeración de barras existentes; requiere migración |
 | M-11 | T3-M3 (D1) | `catalogo_constructivo` importa espesores IFC sin leer la unidad del fichero | `catalogo_constructivo.py` | Factor de `IFCSIUNIT` `LENGTHUNIT` | ✅ |
 | M-12 | T4-M1 (D6) | LINEASAMURO crea huecos con UUID nuevo en cada Rehacer y descarta huecos sin avisar | `convert_tools._convert` | Reservar los `opening_ids` fuera de la fábrica; error si falta el muro | ✅ |
-| M-13 | T4-M2 (D6) | Copiar un eje duplica su identidad; la rejilla deja de regenerarse | `grids.RegenerateGrid` | Guarda: un aviso claro en lugar del bloqueo, y `grid_axis` en `sync.KINDS` | ◐ |
+| M-13 | T4-M2 (D6) | Copiar un eje duplica su identidad; la rejilla deja de regenerarse | `grids.RegenerateGrid` | Guarda: un aviso claro en lugar del bloqueo | ◐ solo el aviso; `grid_axis` no se ha añadido a `sync.KINDS` |
 | M-14 | T4-M3 (D6) | Copiar una vista duplica su identidad; ACTUALIZAR destruye una | `vistas_arq.actualizar` | Guarda de identidad duplicada antes de actualizar | ✅ |
 | M-15 | T4-M4 | UNIRMURO pierde las propiedades del segundo muro | `wall_tools.UnirMuroTool` | Rechazar la unión si las propiedades difieren | ✅ |
 | M-16 | T4-M5 (D5) | El reconocimiento de planos se salta bloques sin avisar | `vendor/walldetect._safe`, `convert_tools._entities` | Contar y avisar en `recognition["warnings"]` | ✅ |
@@ -87,7 +87,7 @@ Notación: `T<n>-<id>` es la tarea de origen y el identificador del hallazgo en 
 |---|---|---|---|
 | B-01 | T1-B1 · T1-B2 · T1-B4 · T1-B6 · T3-B1 · T4-B4 · T4-B5 · T4-B6 · T6-B6 (D5) | Capturas `except Exception` silenciosas en `wall_network`, `reactor`, `__init__`, `migration`, `biblioteca_termica`, `wall_tools`, `cotas`, `legacy_tools` y `exchange` | ✅ acotadas en `wall_network`, `biblioteca_termica`, `wall_tools`, `legacy_tools` y `exchange`; ◐ resto con `logging` |
 | B-02 | T1-B3 | El reactor ignora las aristas de arco de un HATCH | ✅ |
-| B-03 | T1-B5 · T4-B1 (D9) | Nombres muertos; `_spec_kwargs()` dos veces | ✅ `plugin_spec()` devuelve `PLUGIN`; `clip_air` retirado |
+| B-03 | T1-B5 · T4-B1 (D9) | Nombres muertos; `_spec_kwargs()` dos veces | ◐ `clip_air` retirado; `plugin_spec()` se mantiene (las pruebas necesitan una especificación por perfil) |
 | B-04 | T1-B7 | `levels.bind` distingue mayúsculas | ✅ `casefold()` |
 | B-05 | T1-B8 | `RouteLevels.ensure` fuera del `try` | ⏳ depende de `core.history` |
 | B-06 | T1-B9 | Siete listas de tipos BIM; claves en inglés y español | ◐ claves documentadas en `esquemas_modelo`; listas pendientes |
@@ -107,7 +107,7 @@ Notación: `T<n>-<id>` es la tarea de origen y el identificador del hallazgo en 
 | B-20 | T5-B2 | Filtro global del tabulador sin desinstalar | ✅ |
 | B-21 | T5-B3 | «Crear similar» de puerta o ventana arranca CARPINTERIA | ✅ |
 | B-22 | T6-B1 | `arquitectura_pending` sobrevive a la reimportación | ✅ |
-| B-23 | T6-B2 | La reimportación descarta propuestas sin aviso | ✅ aviso |
+| B-23 | T6-B2 | La reimportación descarta propuestas sin aviso | ✅ aviso en `open_arqbim` (no se rechaza la reimportación) |
 | B-24 | T6-B8 | La reimportación no actualiza el nombre del grupo | ✅ |
 | B-25 | T6-B9 | «Planta Baja» con mayúscula | ✅ |
 
@@ -134,9 +134,36 @@ Cada bloque depende solo de los anteriores. Así, el flujo es exportable al term
 | Fichas propias de forjado y cubierta | Doble clic sobre un forjado o una cubierta abre su ficha, como la de los muros |
 | Parámetros iniciales | PARAMETROSARQ incluye forjado (canto, cota, tipo) y cubierta plana e inclinada (espesor, pendiente, vuelo, tipo) |
 
+### 4.1 Estado real de las peticiones
+
+- **MUROPARALELO**: ficha «Muros paralelos» (`bim_dialogs.parallel_walls_dialog`) con tipo del catálogo o genérico, espesor, distancia, número de muros (1–50), altura y cota base. Opciones de texto `N/Número` y `F/Ficha`. Las bases curvas siguen creando un solo muro por designación.
+- **Ventanas**: siguen cerradas por defecto (ángulo 0). La manilla pasa a la cara hacia la que abre la hoja (el interior); antes quedaba hacia el hueco exterior. Si el muro tiene `cara_exterior` fijada, la ventana abre hacia el interior sin importar el lado pulsado. La hoja abierta se dibuja en planta como un rectángulo con su espesor.
+- **Alzados**: comprobado que ALZADOARQ ya dibuja esquinas exteriores, interiores y escalonamientos (`tests/test_v14901_alzado_esquinas.py`). No ha hecho falta cambiar el código.
+- **Fichas de forjado y cubierta**: ya existían, tanto con doble clic como al crear. Ahora toman sus valores iniciales de PARAMETROSARQ.
+- **PARAMETROSARQ**: nuevas pestañas «Forjados» (espesor, cara superior, clase, nombre y material) y «Cubiertas» (tipo por defecto, plana o inclinada; cota de aleros; pendiente, vuelo y espesor de cada tipo). También están en `-PARAMETROSARQ`. Los valores por defecto conservan los anteriores (forjado de 0,20 m; cubierta del 50 % sin vuelo y de 0,20 m).
+
+### 4.2 Parches externos sobre 1.48.90 (evaluados)
+
+| # | Gravedad declarada | Veredicto | Estado |
+|---|---|---|---|
+| 1 | CRÍTICO, doble `undo()` en cubiertas | No reproducible. `RegenerateContoursCommand.do` llama a `cubiertas.do` fuera de su `try`, y `SafeArchitecturalCommand` solo deshace las órdenes completadas | No aplicado |
+| 2 | ALTO, no restaurar tras un `undo` fallido | Empeoraría el estado. `RespaldoCreacion.restaurar` es la red de seguridad (capas, grupos, espacio modelo), y el error se sigue lanzando | No aplicado |
+| 3 | MEDIO, MEMORIACARP Actualizar | Real | ✅ |
+| 4 | MEDIO, `geometria_hueco` | Real: una carpintería sin formar detenía toda la tabla HE | ✅ |
+| 5 | MEDIO, `memoria_carpinteria.medir` | Real (mensaje) | ✅ |
+| 6 | MEDIO, `paleta_arq._valor` | Real: lanzaba `StopIteration` si falta el anfitrión | ✅ |
+| 7 | MEDIO, `muebles_pared` solo 2D | Real: una pieza de altura 0 a la cota base del muro se rechazaba | ✅ |
+| 8 | BAJO, `_ensure_layers` | Real (una entrada de historial por capa) | ✅ |
+
+Además, las tarjetas de MEMORIACARP (`memoria_dibujo`) usan la misma altura de manilla que la memoria: el eje de giro, no el centro de la caja de la manilla vertical (unos 6 cm de diferencia).
+
+### 4.3 Hallazgos no aplicados en esta versión
+
+T3-M1, T3-B6, T3-B8 (orden de UUID), T1-B8, T1-B9, T4-B2 y T2-B2 pasan a 1.50.
+
 ## 5. Pendiente de verificar con el host
 
-- Las pruebas de `tests/` que importan IngeCAD (`INGECAD_SRC`) no se han podido ejecutar en este entorno.
+- Las pruebas de `tests/` que cargan el complemento en IngeCAD no se han podido ejecutar con el anfitrión real. Se ha usado un núcleo simulado: 938 pruebas superadas, igual que la línea base, sin fallos nuevos. Los 537 fallos y 492 errores restantes se deben al núcleo simulado.
 - Los parches se han comprobado con compilación y con pruebas sin IngeCAD (`geom`, `exchange`, `arq_shared`, diálogos *offscreen*).
 - Antes de publicar, hay que ejecutar la batería completa con el anfitrión.
 

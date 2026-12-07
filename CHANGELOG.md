@@ -1,6 +1,26 @@
 # Arquitectura para IngeCAD v1.6.0-dev — motor de nodos y huella única 2D/3D (EXPERIMENTAL)
 
 
+## 1.49.01-dev — 07-12-2026
+
+- Consolidación de las auditorías 1 a 6 (`auditoria/PLAN_CONSOLIDACION.md`). El
+  puente `.arqbim` comprueba la estanqueidad antes de escribir y rechaza un
+  `source_id` ajeno. Las unidades se exigen en metros en cubiertas, pluviales,
+  estructura y HE. Sólidos con origen local lejos del origen (UTM). Claves de
+  vértice por `Soldador`. El marco se guarda y restaura en EditSlab y en las
+  ediciones de muro. Las ventanas de archivo caen a texto sin interfaz gráfica.
+- MUROPARALELO: ficha «Muros paralelos» con tipo, espesor, distancia, número de
+  muros, altura y cota base; opciones `Número` y `Ficha` por texto.
+- Ventanas: la manilla queda en la cara hacia la que abre la hoja (el interior
+  del recinto). Con `cara_exterior` fijada en el muro, la ventana abre siempre
+  hacia el interior. La hoja abierta se dibuja en planta con su espesor.
+- PARAMETROSARQ: pestañas Forjados y Cubiertas (plana e inclinada). FORJADO y
+  CUBIERTAARQ arrancan con esos valores; también en `-PARAMETROSARQ`.
+- ALZADOARQ: prueba de regresión de esquinas y escalonamientos.
+- MEMORIACARP: la tarjeta usa la altura de eje de la manilla de la memoria;
+  Actualizar informa de errores. HE, paleta, muebles solo 2D y capas heredadas:
+  errores legibles en lugar de excepciones.
+
 ## 1.48.90-dev — 06-12-2026
 
 - BLOQUE y -BLOQUE: ajuste de trasera a cara física recta, separación, cuatro
