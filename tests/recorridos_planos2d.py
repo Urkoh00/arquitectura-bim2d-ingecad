@@ -21,7 +21,7 @@ ESPECIALES = {
     "BORRATRAMO", "ESTIRAMURO",
     "PIVOTAMURO", "SUPERFICIES", "LEYENDAARQ",
     "SECCIONARQ", "ALZADOARQ", "PERSPECTIVAARQ", "CREARSIMILARARQ",
-    "FASEARQ", "VISTAFASESARQ", "VERTPOLY", "VERTICES", "CURVAS3D",
+    "FASEARQ", "VISTAFASESARQ", "VERTPOLY", "VERTICES", "CURVAS3D", "FORMATO", "SOLAR",
 }
 RECORRIDOS = (set(RESPUESTAS) | ESPECIALES) - CONSULTAS
 
@@ -132,6 +132,14 @@ def ejecutar(sesion, nombre, monkeypatch):
             "referencia": "9872023VH5797S", "epsg": 25830, "superficie_catastral": 20.0,
             "cuadro": True, "dibujar_catastrales": []})
         sesion.herramienta(nombre).on_selection([sesion.parcela])
+        return
+    if nombre == "FORMATO":
+        herramienta = sesion.herramienta(nombre)
+        herramienta.on_point((80.0, 0.0))
+        herramienta.on_enter()
+        return
+    if nombre == "SOLAR":
+        entregar(sesion.herramienta(nombre), ["N", "80,0", "4", "", "5", "3", "80,1"])
         return
     if nombre == "CURVAS3D":
         herramientas = modulo("curvas_tools")

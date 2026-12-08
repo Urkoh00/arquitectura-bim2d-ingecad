@@ -63,13 +63,14 @@ class AsegurarCapa(Command):
 
     name = "ARQ capa de parcelario"
 
-    def __init__(self, capa):
+    def __init__(self, capa, color=None):
         self.capa = capa
+        self.color = COLORES.get(capa, 7) if color is None else color
         self.creada = False
 
     def do(self, document):
         if self.capa not in document.doc.layers:
-            document.doc.layers.new(self.capa, dxfattribs={"color": COLORES.get(self.capa, 7)})
+            document.doc.layers.new(self.capa, dxfattribs={"color": self.color})
             self.creada = True
 
     def undo(self, document):

@@ -1464,6 +1464,7 @@ Solo Planos 2D está publicado; BIM y Térmico son perfiles de desarrollo.
 | `EXPORTARBIM` | EB | — | Menú + barra | Menú + barra |
 | `FASEARQ` |  | Menú | Menú | Menú |
 | `FORJADO` | FO | Menú + barra | Menú + barra | Menú + barra |
+| `FORMATO` | FP | Menú | Menú | Menú |
 | `HEGLOBAL` |  | — | — | Menú |
 | `HIPERVINCULO` |  | Línea | Línea | Línea |
 | `HUECOARQ` | HU | Línea | Línea | Línea |
@@ -1494,6 +1495,7 @@ Solo Planos 2D está publicado; BIM y Térmico son perfiles de desarrollo.
 | `SECCIONARQ` | SX | Menú | Menú | Menú |
 | `SELATRIB` |  | Línea | Línea | Línea |
 | `SINCRONIZARARQ` |  | — | Menú | Menú |
+| `SOLAR` | SL | Menú | Menú | Menú |
 | `SUPERFICIES` | SU | Menú + barra | Menú + barra | Menú + barra |
 | `TIPOLOGIAS` |  | Menú | Menú | Menú |
 | `TIPOSMURO` | TM | Menú | Menú | Menú |

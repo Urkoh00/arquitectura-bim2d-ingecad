@@ -2103,7 +2103,7 @@
           "disponible": true,
           "menu": [
             [
-              "Parcela y terreno",
+              "Utilidades",
               "Curvas de nivel y perspectiva del terreno..."
             ]
           ],
@@ -2114,7 +2114,7 @@
           "disponible": true,
           "menu": [
             [
-              "Parcela y terreno",
+              "Utilidades",
               "Curvas de nivel y perspectiva del terreno..."
             ]
           ],
@@ -2125,7 +2125,7 @@
           "disponible": true,
           "menu": [
             [
-              "Parcela y terreno",
+              "Utilidades",
               "Curvas de nivel y perspectiva del terreno..."
             ]
           ],
@@ -2744,6 +2744,52 @@
           ],
           "alias": [
             "FO"
+          ]
+        }
+      }
+    },
+    {
+      "orden": "FORMATO",
+      "variante_textual": false,
+      "perfil_minimo": "planos",
+      "perfiles": {
+        "planos": {
+          "disponible": true,
+          "menu": [
+            [
+              "Utilidades",
+              "Hoja DIN a escala (formato de papel)..."
+            ]
+          ],
+          "barra": [],
+          "alias": [
+            "FP"
+          ]
+        },
+        "bim": {
+          "disponible": true,
+          "menu": [
+            [
+              "Utilidades",
+              "Hoja DIN a escala (formato de papel)..."
+            ]
+          ],
+          "barra": [],
+          "alias": [
+            "FP"
+          ]
+        },
+        "termico": {
+          "disponible": true,
+          "menu": [
+            [
+              "Utilidades",
+              "Hoja DIN a escala (formato de papel)..."
+            ]
+          ],
+          "barra": [],
+          "alias": [
+            "FP"
           ]
         }
       }
@@ -3946,6 +3992,52 @@
       }
     },
     {
+      "orden": "SOLAR",
+      "variante_textual": false,
+      "perfil_minimo": "planos",
+      "perfiles": {
+        "planos": {
+          "disponible": true,
+          "menu": [
+            [
+              "Utilidades",
+              "Solar: triangulación con cinta métrica"
+            ]
+          ],
+          "barra": [],
+          "alias": [
+            "SL"
+          ]
+        },
+        "bim": {
+          "disponible": true,
+          "menu": [
+            [
+              "Utilidades",
+              "Solar: triangulación con cinta métrica"
+            ]
+          ],
+          "barra": [],
+          "alias": [
+            "SL"
+          ]
+        },
+        "termico": {
+          "disponible": true,
+          "menu": [
+            [
+              "Utilidades",
+              "Solar: triangulación con cinta métrica"
+            ]
+          ],
+          "barra": [],
+          "alias": [
+            "SL"
+          ]
+        }
+      }
+    },
+    {
       "orden": "SUPERFICIES",
       "variante_textual": false,
       "perfil_minimo": "planos",
@@ -4282,7 +4374,7 @@
           "disponible": true,
           "menu": [
             [
-              "Parcela y terreno",
+              "Utilidades",
               "Parcela: vértices, coordenadas y validación gráfica..."
             ]
           ],
@@ -4293,7 +4385,7 @@
           "disponible": true,
           "menu": [
             [
-              "Parcela y terreno",
+              "Utilidades",
               "Parcela: vértices, coordenadas y validación gráfica..."
             ]
           ],
@@ -4304,7 +4396,7 @@
           "disponible": true,
           "menu": [
             [
-              "Parcela y terreno",
+              "Utilidades",
               "Parcela: vértices, coordenadas y validación gráfica..."
             ]
           ],

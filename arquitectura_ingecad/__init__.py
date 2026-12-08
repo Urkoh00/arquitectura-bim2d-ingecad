@@ -20,6 +20,7 @@ Comandos:
   HIPERVINCULO / URL    — hipervínculo a fichero externo
   CURVAS3D              — elevar curvas de nivel a 3D
   VERTPOLY / VERTICES   — vértices de polilínea + coordenadas (parcelas)
+  FORMATO / SOLAR       — hoja DIN a escala; triangulación con cinta (Utilidades)
   LISTATEXTOS           — listado de textos / áreas listo para portapapeles
   AYUDAARQ              — lista de comandos
 
@@ -33,7 +34,7 @@ import os
 from collections import defaultdict
 from pathlib import Path
 
-_VERSION = "1.49.13-dev"
+_VERSION = "1.49.14-dev"
 
 from core.plugins import SEPARATOR, MenuItem, PluginSpec, Submenu, ToolbarItem
 from tools.base import Tool
@@ -106,6 +107,8 @@ TOOL_CLASSES += (FaseTool, VistaFasesTool)
 from .parcelario_tools import ParcelaTool, VerticesParcelaTool
 from .curvas_tools import CurvasNivelTool
 TOOL_CLASSES += (ParcelaTool, VerticesParcelaTool, CurvasNivelTool)
+from .utilidades_tools import FormatoTool, SolarTool
+TOOL_CLASSES += (FormatoTool, SolarTool)
 
 from .roundtrip import sincronizar_arq
 from .biblioteca_termica import biblioteca_he
@@ -238,6 +241,8 @@ def _spec_kwargs() -> dict:
         "EA": "EDITARARQ", "PV": "PARTICIONVIRTUAL",
         "AZ": "ALZADOARQ", "SX": "SECCIONARQ", "SU": "SUPERFICIES",
         "LY": "LEYENDAARQ",
+        # Los nombres de las rutinas LISP del usuario que traducen.
+        "FP": "FORMATO", "SL": "SOLAR",
     }
     _disponibles = set(herramientas) | set(comandos)
     # Solo se ofrece la abreviatura si su orden está **disponible en el perfil
@@ -339,15 +344,21 @@ def _spec_kwargs() -> dict:
                 MenuItem("Sincronizar cambios de IngeTrazo", "SINCRONIZARARQ", icon=glyph / "exportarbim.svg"),
                 MenuItem("Exportar modelo BIM para IngeTrazo (.arqbim)", "EXPORTARBIM", icon=glyph / "exportarbim.svg"),
             )),
-            # Parcela y terreno: órdenes con su ficha (VERTPOLY y CURVAS3D). Las
+            # Utilidades: parcela y terreno con su ficha (VERTPOLY y CURVAS3D) y
+            # las rutinas del usuario FORMATO (hoja a escala) y SOLAR. Las
             # heredadas que la ayuda marca «todavía no» (ELEMENTOS, SELATRIB,
             # HIPERVINCULO, LISTATEXTOS, ARMARIO) siguen fuera del menú pero
             # registradas, igual que -VERTPOLY y -CURVAS3D (auditoría 2-12).
-            Submenu("Parcela y terreno", (
+            Submenu("Utilidades", (
                 MenuItem("Parcela: vértices, coordenadas y validación gráfica...", "VERTPOLY",
                          icon=glyph / "parcela.svg"),
                 MenuItem("Curvas de nivel y perspectiva del terreno...", "CURVAS3D",
                          icon=glyph / "curvas.svg"),
+                SEPARATOR,
+                MenuItem("Hoja DIN a escala (formato de papel)...", "FORMATO",
+                         icon=glyph / "formato.svg"),
+                MenuItem("Solar: triangulación con cinta métrica", "SOLAR",
+                         icon=glyph / "solar.svg"),
             )),
             SEPARATOR,
             MenuItem("Diagnóstico del plugin", "ARQDIAG", icon=glyph / "arqdiag.svg"),

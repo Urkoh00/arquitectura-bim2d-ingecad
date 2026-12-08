@@ -309,7 +309,7 @@ _SECCIONES_BASE = (
             "Mesa de comedor: ancho/fondo incluyen sillas; armario exento; empotrados con ARMARIOBIM",
             "Recinto: amuebla según su uso sin invadir límites, barridos conservadores ni otros muebles; un Deshacer. Objetos 3D para alzados y secciones; ayudas solo 2D")),
     )),
-    ("Parcela y terreno (sin datos BIM; no se exportan)", (
+    ("Utilidades: parcela, terreno, hojas y solar (sin datos BIM; no se exportan)", (
         (("VERTPOLY", "VERTICES"), "Parcela: vértices, coordenadas y validación gráfica", (
             "Designe la polilínea cerrada de la parcela y, si quiere, las colindantes",
             "Ficha: tabla de vértices editable (X, Y y lado), figura y validación gráfica",
@@ -323,6 +323,20 @@ _SECCIONES_BASE = (
             "Perspectiva axonométrica o cónica, azimut, altura de la mirada y exageración vertical",
             "Eleva las curvas, rotula Z= y dibuja la perspectiva en 2D junto al plano; un Deshacer",
             "Vista de alambre: no oculta las curvas que quedan detrás")),
+        (("FORMATO",), "Hoja DIN a escala, alias FP (A4 a A0 o personalizada)", (
+            "Ficha: escala 1:E, formato, orientación, inserción por esquina o centro",
+            "Recuadro de márgenes UNE-EN ISO 5457 (20 mm encuadernación, 10 mm) y rótulo «A3 · E 1:500»",
+            "Punto de inserción y giro con el ratón o en grados, con vista previa",
+            "Varias hojas seguidas; capa ARQ-FORMATO; cada hoja, un Deshacer",
+            "Opciones en la línea: Escala, Formato, Orientación, Referencia, Márgenes, Texto, Diálogo")),
+        (("SOLAR",), "Solar: triangulación con cinta métrica, alias SL", (
+            "Designe la línea base (A = extremo más próximo) o Nueva: punto, longitud y dirección",
+            "Escriba la distancia medida de A y la de B al nuevo vértice; admite operaciones (2,5+3,10)",
+            "Elija el lado con el ratón (vista previa) o Izquierda / Derecha",
+            "Rotula las medidas y la superficie; avisa si el triángulo es poco fiable (ángulo < 20°)",
+            "1 y 2 encadenan el siguiente triángulo sobre los lados nuevos; Deshacer quita el último",
+            "Control: compara la distancia entre dos vértices con la medida en obra",
+            "Intro: superficie total y, si quiere, su rótulo; capa ARQ-SOLAR")),
     )),
     ("Legado (sin datos BIM; no se exportan)", (
         (("ARMARIO",), "Armario (pendiente)", ()),
