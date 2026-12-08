@@ -11,6 +11,10 @@ import math
 from .incidencias_ejecucion import ERRORES_ORDEN
 
 
+#: Tipo de la ficha de carpintería que entrega la orden a ARMARIOBIM.
+ARMARIO = "cabinet"
+
+
 def _parent(ctx):
     """The window a sheet hangs from: a tool's context reaches it through
     its services, a command's (PluginContext) is the host itself."""
@@ -1197,7 +1201,11 @@ def carpentry_form(ctx, record, *, editing=False):
     body.addLayout(left, 3)
     model = QGroupBox("Modelo y medidas", dlg)
     f = QFormLayout(model)
-    typ = _choice([("Puerta", "door"), ("Ventana", "window"), ("Hueco (sin carpintería)", "gap")], d["type"])
+    tipos = [("Puerta", "door"), ("Ventana", "window"), ("Hueco (sin carpintería)", "gap")]
+    if not editing:
+        # El armario es otra familia de carpintería: su ficha es la de ARMARIOBIM.
+        tipos.append(("Armario (frente en partición, adosado o nicho)", ARMARIO))
+    typ = _choice(tipos, d["type"])
     operation = _choice([], None)
     hinge = _choice([("En la jamba del inicio", 0), ("En la jamba del final", 1)], d.get("hinge", 0))
     leaves = _int_spin(d.get("leaves") or 1, 1, 6)
@@ -1510,10 +1518,16 @@ def carpentry_form(ctx, record, *, editing=False):
     body.addWidget(rightw, 2)
     fill_operations()
     last = {"kind": d["type"]}
+    armario = {"elegido": False}
 
     def kind_changed(*_):
         # a material still at the old kind's usual value takes the new one's
         old, new = last["kind"], typ.currentData()
+        if new == ARMARIO:
+            # Se cierra la ficha y la orden pasa a ARMARIOBIM, que tiene la suya.
+            armario["elegido"] = True
+            dlg.accept()
+            return
         if not editing and new == "window":
             from .parameters_arq import load_defaults
             from .compat import document_of
@@ -1644,7 +1658,10 @@ def carpentry_form(ctx, record, *, editing=False):
 
     buttons.accepted.disconnect(dlg.accept)
     buttons.accepted.connect(aceptar)
-    return dlg, read
+
+    def leer():
+        return {"type": ARMARIO} if armario["elegido"] else read()
+    return dlg, leer
 
 
 def carpentry_properties(ctx, record, *, editing=False):

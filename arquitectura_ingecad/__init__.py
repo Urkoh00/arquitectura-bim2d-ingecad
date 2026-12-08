@@ -11,7 +11,7 @@ Comandos:
   CAPASARQ / CAPASAUTO  — crear capas y distribuir elementos
   MURO                  — muro de doble línea (flujo continuo + puerta)
   PILAR                 — pilares rectangulares o circulares
-  PUERTAARQ / VENTANAARQ / CARPINTERIA — carpinterías BIM
+  CARPINTERIA / ARMARIOBIM — carpinterías y armarios BIM
   ELEMENTOS             — activar / desactivar tipos
   BLOQUE                — insertar bloque de mobiliario
   MEMORIACARP           — memoria de carpintería
@@ -263,20 +263,32 @@ def _spec_kwargs() -> dict:
             MenuItem("Importar planta por contrato JSON...", "ARQIMPORTAPLANTAGEN", icon=glyph / "lineasamuro.svg"),
             MenuItem("Niveles y planta activa...", "NIVELES", icon=glyph / "niveles.svg"),
             MenuItem("Asignar selección a nivel...", "NIVELASIGNAR", icon=glyph / "nivelasignar.svg"),
-            MenuItem("Forjado horizontal con huecos...", "FORJADO", icon=glyph / "forjado.svg"),
+            Submenu("Forjados y cubiertas", (
+                MenuItem("Forjado horizontal con huecos...", "FORJADO", icon=glyph / "forjado.svg"),
+                MenuItem("Añadir hueco a forjado", "HUECOFORJADO", icon=glyph / "huecoforjado.svg"),
+                SEPARATOR,
                 MenuItem("Cubierta", "CUBIERTAARQ", icon=glyph / "cubierta.svg"),
                 MenuItem("Editar y regenerar cubierta", "CUBEDIT", icon=glyph / "cubierta.svg"),
                 MenuItem("Cuadro de superficies de cubierta a CSV", "CUBCSV",
                          icon=glyph / "cubierta.svg"),
-                MenuItem("Verificar subestructura", "ESTRUCTURAVERIFICAR", icon=glyph / "estructura_cubierta.svg"),
                 MenuItem("Subestructura de cubierta", "ESTRUCTURACUBIERTA", icon=glyph / "estructura_cubierta.svg"),
+                MenuItem("Verificar subestructura", "ESTRUCTURAVERIFICAR", icon=glyph / "estructura_cubierta.svg"),
                 MenuItem("Pluviales de cubierta", "PLUVIALCUBIERTA", icon=glyph / "pluvial_cubierta.svg"),
-            MenuItem("Añadir hueco a forjado", "HUECOFORJADO", icon=glyph / "huecoforjado.svg"),
+            )),
             MenuItem("Crear capas ARQ", "CAPASARQ", icon=glyph / "capasarq.svg"),
-            MenuItem("Armario (frente en partición, adosado o nicho)...", "ARMARIOBIM", icon=glyph / "armariobim.svg"),
             MenuItem("Biblioteca de amueblado 2D...", "BLOQUE", icon=glyph / "mobiliario.svg"),
             MenuItem("Distribuir en capas", "CAPASAUTO", icon=glyph / "capasauto.svg"),
             SEPARATOR,
+            # Una sola orden de carpintería: puerta, ventana, hueco o armario se
+            # eligen en su ficha. PUERTAARQ, VENTANAARQ y HUECOARQ siguen
+            # registradas (atajos y guiones), pero no se repiten en el menú.
+            Submenu("Carpinterías y armarios", (
+                MenuItem("Carpintería (puerta, ventana, hueco o armario)...", "CARPINTERIA",
+                         icon=glyph / "carpinteria.svg"),
+                MenuItem("Armario (frente en partición, adosado o nicho)...", "ARMARIOBIM",
+                         icon=glyph / "armariobim.svg"),
+                MenuItem("Mover carpintería con cotas temporales", "MOVERCARP", icon=glyph / "movercarp.svg"),
+            )),
             Submenu("Construcción", (
                 MenuItem("Muro 2D arquitectónico", "MURO", icon=glyph / "muro.svg"),
                 MenuItem("Muro curvo (inicio, fin y punto de paso)", "MUROCURVO", icon=glyph / "murocurvo.svg"),
@@ -292,11 +304,6 @@ def _spec_kwargs() -> dict:
                 MenuItem("Unir dos muros alineados", "UNIRMURO", icon=glyph / "unirmuro.svg"),
                 MenuItem("Pilar BIM", "PILAR", icon=glyph / "pilar.svg"),
                 MenuItem("Escalera BIM (recta, en L o en U)", "ESCALERAARQ", icon=glyph / "escalera.svg"),
-                MenuItem("Carpintería (puertas, ventanas, huecos)", "CARPINTERIA", icon=glyph / "carpinteria.svg"),
-                MenuItem("Puerta vinculada", "PUERTAARQ", icon=glyph / "puerta.svg"),
-                MenuItem("Ventana vinculada", "VENTANAARQ", icon=glyph / "ventana.svg"),
-                MenuItem("Hueco (vano)", "HUECOARQ", icon=glyph / "hueco.svg"),
-                MenuItem("Mover carpintería con cotas temporales", "MOVERCARP", icon=glyph / "movercarp.svg"),
                 MenuItem("Recinto (espacio BIM) por clic", "RECINTO", icon=glyph / "recinto.svg"),
                 MenuItem("Editar entidad arquitectónica", "EDITARARQ", icon=glyph / "editar.svg"),
                 MenuItem("Propiedades BIM del elemento", "PROPIEDADESARQ", icon=glyph / "propiedades.svg"),
@@ -349,9 +356,9 @@ def _spec_kwargs() -> dict:
             ToolbarItem("Convertir líneas en muros", "LINEASAMURO", icon=glyph / "lineasamuro.svg"),
             ToolbarItem("Pilar", "PILAR", icon=glyph / "pilar.svg"),
             ToolbarItem("Carpintería", "CARPINTERIA", icon=glyph / "carpinteria.svg"),
-            ToolbarItem("Puerta", "PUERTAARQ", icon=glyph / "puerta.svg"),
-            ToolbarItem("Ventana", "VENTANAARQ", icon=glyph / "ventana.svg"),
-            ToolbarItem("Hueco", "HUECOARQ", icon=glyph / "hueco.svg"),
+            ToolbarItem("Armario", "ARMARIOBIM", icon=glyph / "armariobim.svg"),
+            ToolbarItem("Forjado", "FORJADO", icon=glyph / "forjado.svg"),
+            ToolbarItem("Cubierta", "CUBIERTAARQ", icon=glyph / "cubierta.svg"),
             ToolbarItem("Recinto", "RECINTO", icon=glyph / "recinto.svg"),
             ToolbarItem("Cotas de muros", "COTAMUROS", icon=glyph / "cotamuros.svg"),
             ToolbarItem("Cuadro de superficies", "SUPERFICIES", icon=glyph / "superficies.svg"),

@@ -110,7 +110,8 @@ class CarpinteriaTool(Tool):
 
     def _sheet(self, first=False):
         """The carpentry sheet (as MURO and PILAR have theirs). False when it
-        was cancelled at the start: the command ends, as MURO does."""
+        was cancelled at the start (the command ends, as MURO does) or when
+        the cabinet kind was chosen (the command passes to ARMARIOBIM)."""
         from . import bim_dialogs
         try:
             if not bim_dialogs.available(self.ctx):
@@ -126,8 +127,22 @@ class CarpinteriaTool(Tool):
                 self.ctx.finish()
                 return False
             return True
+        if values.get("type") == bim_dialogs.ARMARIO:
+            self._armario()
+            return False
         self.apply_sheet(values)
         return True
+
+    def _armario(self):
+        """The cabinet is one more kind of carpentry: CARPINTERIA hands the
+        command over to ARMARIOBIM, which has its own sheet and placement."""
+        arrancar = getattr(self.ctx.services, "start_tool", None)
+        if arrancar is None:            # anfitrión sin controlador de órdenes
+            self.ctx.echo("CARPINTERIA: el armario se define e inserta con ARMARIOBIM.")
+            self.ctx.finish()
+            return
+        self.ctx.echo("CARPINTERIA: el armario se define e inserta con ARMARIOBIM; se abre su ficha.")
+        arrancar("ARMARIOBIM")
 
     def apply_sheet(self, values):
         values = dict(values)
@@ -196,7 +211,7 @@ class CarpinteriaTool(Tool):
         fixed = "".join(f"; {TD.FIELD_NAMES[k]} fijada {TD.fmt(v)}" for k, v in self.tab_locks.items())
         self.prompt(f"CARPINTERIA ({self._summary()}{fixed}): clic en la cara del muro hacia la que abre, "
                     f"o escriba la distancia de la cota activa ({act}, a la {ref}; Tab: siguiente) "
-                    "[Puerta/Ventana/Hueco/aNcho/Hojas/Tipo de apertura/aLtura/Antepecho/Modo/"
+                    "[Puerta/Ventana/Hueco/ARmario/aNcho/Hojas/Tipo de apertura/aLtura/Antepecho/Modo/"
                     "punto de Inserción/ajuste Cerco/cErco/Remate/Bisagra/Sentido/COta (F6)/EJe (F4)/"
                     "D ficha/Fin]:")
 
@@ -210,6 +225,9 @@ class CarpinteriaTool(Tool):
             except (ValueError, TypeError) as exc:
                 self.ctx.echo(f"CARPINTERIA: {exc}")
             self._prompt()
+            return True
+        if t in ("ar", "armario"):
+            self._armario()
             return True
         kind = OP.kind_of(t)
         if kind is not None:
@@ -250,8 +268,8 @@ class CarpinteriaTool(Tool):
             self._flip("hinge" if t[0] == "b" else "side")
             return True
         if t in ("d", "ficha", "dialogo", "diálogo"):
-            self._sheet()
-            self._prompt()
+            if self._sheet():
+                self._prompt()
             return True
         if t in ("f", "fin"):
             self.ctx.finish()

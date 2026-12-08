@@ -142,8 +142,9 @@ _SECCIONES_BASE = (
             "Actualiza ejes, burbujas, cotas y pilares vinculados",)),
     )),
     ("Puertas, ventanas y armarios", (
-        (("CARPINTERIA",), "Puertas, ventanas y huecos en muros y particiones", (
+        (("CARPINTERIA",), "Puertas, ventanas, huecos y armarios en muros y particiones", (
             "Clic en la cara hacia la que abre",
+            "AR o el tipo Armario de la ficha pasan a ARMARIOBIM",
             "P/V/H tipo; un número o N = ancho de hoja (puerta; 62/72/82/92 = hojas "
             "normalizadas) o de hueco",
             "Hojas 1/2 (2 0,625), T apertura abatible/corredera/fija/oscilobatiente, I punto de inserción "
@@ -160,7 +161,8 @@ _SECCIONES_BASE = (
             "Pinchar una carpintería sustituye su modelo (misma identidad)",
             "Al empezar se abre su ficha (modelo, hojas, cerco, remate, identificación); "
             "D la vuelve a abrir")),
-        (("PUERTAARQ", "VENTANAARQ", "HUECOARQ"), "CARPINTERIA con ese tipo de partida", ()),
+        (("PUERTAARQ", "VENTANAARQ", "HUECOARQ"), "Atajos: CARPINTERIA empezando por puerta, "
+         "ventana o hueco (no están en el menú)", ()),
         (("MOVERCARP",), "Mueve una puerta, ventana o hueco con cotas temporales", (
             "Un número la coloca a esa distancia de la cota activa; F6 o Tab pasan a la otra",
             "Un valor y Tab la mueve y activa la otra cota")),
