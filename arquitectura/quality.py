@@ -136,7 +136,7 @@ def audit_architecture(document):
     from .memoria_plano import avisos
     issues += avisos(drawing)
     if any(e.dxftype()=='LWPOLYLINE' and e.closed for e,_ in sources):
-        issues.append('Hay muros de versiones antiguas con geometría duplicada; ejecutar ARQMIGRAR')
+        issues.append('Hay muros de versiones antiguas (contorno cerrado): se leen, pero conviene redibujarlos con MURO')
     if sources and not outlines:
         issues.append('Hay muros BIM, pero no existe contorno regenerado visible')
     if sources and WALL_LAYER in drawing.layers and drawing.layers.get(WALL_LAYER).is_off() and not outlines:

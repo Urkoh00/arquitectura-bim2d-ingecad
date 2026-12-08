@@ -17,8 +17,8 @@ CREADORES = (
     'VENTANAARQ', 'HUECOARQ', 'ARMARIOBIM', 'FORJADO', 'CUBIERTAARQ', 'RECINTO',
     'PARTICIONVIRTUAL', 'DEFENSA', 'LINEASAMURO', 'EJES', 'REJILLA',
     'PILARESENEJES', 'MEMORIACARP', 'SUPERFICIES', 'SECCIONARQ', 'ALZADOARQ',
-    'COTAMUROS', 'HUECOFORJADO', 'ESCALERA', 'PUERTA', 'VENTANA', 'ARMARIO',
-    'CAMARA', 'SUPERFICIE', 'BLOQUE', 'TRAMA', 'VERTPOLY', 'VERTICES', 'CURVAS3D',
+    'COTAMUROS', 'HUECOFORJADO', 'ARMARIO',
+    'CAMARA', 'SUPERFICIE', 'BLOQUE', 'VERTPOLY', 'VERTICES', 'CURVAS3D',
 )
 
 CREADORES = tuple(sorted(set(CREADORES) | {
@@ -64,7 +64,7 @@ def test_creador_revierte_fallo_parcial(nombre, posicion, monkeypatch):
     profundidad = sesion.history.depth
     # BLOQUE añade un solo INSERT al espacio modelo; los fallos dentro de su
     # definición se inyectan aparte en test_r46_modelo, también tras el tercer trazo.
-    objetivo = 1 if nombre.lstrip('-') in {'SUPERFICIE', 'CURVAS3D', 'CAMARA', 'TRAMA', 'LISTATEXTOS', 'BLOQUE'} else posicion
+    objetivo = 1 if nombre.lstrip('-') in {'SUPERFICIE', 'CURVAS3D', 'CAMARA', 'LISTATEXTOS', 'BLOQUE'} else posicion
     contador = inyectar(monkeypatch, sesion, objetivo)
     try:
         recorridos.ejecutar(sesion, nombre, monkeypatch)
@@ -81,8 +81,8 @@ def test_error_despues_de_dibujar_revierte_toda_la_orden_heredada(monkeypatch):
     import sys
 
     monkeypatch.setenv('ARQ_PERFIL', 'planos')
-    sesion = recorridos.preparar(SPEC, 'ESCALERA')
-    paquete = sys.modules[SPEC.tools['ESCALERA'].__module__]
+    sesion = recorridos.preparar(SPEC, 'ARMARIO')
+    paquete = sys.modules[SPEC.tools['ARMARIO'].__module__]
     dibujar = paquete._add_line
     antes = estado(sesion)
     profundidad = sesion.history.depth
@@ -93,7 +93,7 @@ def test_error_despues_de_dibujar_revierte_toda_la_orden_heredada(monkeypatch):
 
     monkeypatch.setattr(paquete, '_add_line', fallar_despues)
     with pytest.raises(FalloInyectado):
-        recorridos.ejecutar(sesion, 'ESCALERA', monkeypatch)
+        recorridos.ejecutar(sesion, 'ARMARIO', monkeypatch)
     assert sesion.history.depth == profundidad
     assert not sesion.history.can_redo
     assert estado(sesion) == antes
@@ -172,7 +172,7 @@ def test_muro_circular_revierte_tambien_el_primer_semicirculo(monkeypatch):
     assert estado(sesion) == antes
 
 
-@pytest.mark.parametrize('orden', ('ACTUALIZAEJES', 'ARQMIGRAR'))
+@pytest.mark.parametrize('orden', ('ACTUALIZAEJES',))
 def test_regeneradores_con_modelo_actual_revierten_su_creacion(orden, monkeypatch):
     sesion = recorridos.preparar(SPEC, 'EJES')
     antes = estado(sesion)

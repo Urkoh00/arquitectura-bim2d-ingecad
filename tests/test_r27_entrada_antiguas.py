@@ -5,7 +5,7 @@ from tests.test_ingecad_integration import plugin  # noqa: F401
 from tests.test_wall_tools import Session
 
 
-@pytest.mark.parametrize('orden', ['ARMARIO', 'PUERTA', 'VENTANA', 'ESCALERA', 'SUPERFICIE', 'CAMARA', 'VERTPOLY'])
+@pytest.mark.parametrize('orden', ['ARMARIO', 'SUPERFICIE', 'CAMARA', 'VERTPOLY'])
 def test_coordenada_escrita_no_es_una_palabra_clave(plugin, orden):
     sesion = Session(plugin)
     herramienta = sesion.tool(orden)
@@ -15,10 +15,10 @@ def test_coordenada_escrita_no_es_una_palabra_clave(plugin, orden):
 
 def test_medida_con_unidad_y_reintento_en_orden_antigua(plugin):
     sesion = Session(plugin)
-    herramienta = sesion.tool('VENTANA')
-    herramienta.on_option('ancho')
+    herramienta = sesion.tool('CAMARA')
+    herramienta.on_option('offset')
     herramienta.on_option('texto incorrecto')
     assert herramienta._arq_mode == 'number'
     herramienta.on_option('125cm')
-    assert herramienta.width == 1.25
+    assert herramienta.offset == 1.25
     assert herramienta._arq_mode == 'point'

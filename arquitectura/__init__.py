@@ -11,16 +11,14 @@ Comandos:
   CAPASARQ / CAPASAUTO  — crear capas y distribuir elementos
   MURO                  — muro de doble línea (flujo continuo + puerta)
   PILAR                 — pilares rectangulares o circulares
-  PUERTA / VENTANA / ARMARIO — carpinterías
+  PUERTAARQ / VENTANAARQ / CARPINTERIA — carpinterías BIM
   SUPERFICIE            — cálculo y etiquetado de áreas
   CAMARA                — cámara / eje de muro
-  ESCALERA              — escalera en alzado
   ELEMENTOS             — activar / desactivar tipos
   BLOQUE                — insertar bloque de mobiliario
   MEMORIACARP           — memoria de carpintería
   SECCIONARQ / ALZADOARQ — secciones y alzados desde el modelo BIM
   SELATRIB              — selección por atributos (árbol de elementos)
-  TRAMA                 — tramas / hatch
   HIPERVINCULO / URL    — hipervínculo a fichero externo
   CURVAS3D              — elevar curvas de nivel a 3D
   VERTPOLY / VERTICES   — vértices de polilínea + coordenadas (parcelas)
@@ -37,7 +35,7 @@ import os
 from collections import defaultdict
 from pathlib import Path
 
-_VERSION = "1.49.06-dev"
+_VERSION = "1.49.07-dev"
 
 from core.plugins import SEPARATOR, MenuItem, PluginSpec, Submenu, ToolbarItem
 from tools.base import Tool
@@ -48,14 +46,14 @@ from .legacy_support import (
     _layer_name, _ensure_layers, _set_layer, _execute_entity, _dist, _mid, _unit, _perp, _offset_point, _angle, _rotate, _poly_area, _centroid, _add_line, _add_circle, _add_text, _add_rect, _add_arc_approx, LAYERS, LAYER_ALIASES,
 )
 from .legacy_tools import (
-    _ContextoPregunta, ArchitectureTool, CapasArqTool, CapasAutoTool, MuroTool, PilarTool, PuertaTool, VentanaTool, ArmarioTool, SuperficieTool, CamaraTool, EscaleraTool, ElementosTool, SelAtribTool, TramaTool, HiperVinculoTool, UrlTool, Curvas3DTool, VertPolyTool, VerticesTool, ListaTextosTool, AyudaArqTool, BloqueTool, BloqueTextoTool, MemoriaCarpTool, MemoriaCarpTexto, SeccionArqTool, AlzadoArqTool,
+    _ContextoPregunta, ArchitectureTool, CapasArqTool, CapasAutoTool, MuroTool, PilarTool, ArmarioTool, SuperficieTool, CamaraTool, ElementosTool, SelAtribTool, HiperVinculoTool, UrlTool, Curvas3DTool, VertPolyTool, VerticesTool, ListaTextosTool, AyudaArqTool, BloqueTool, BloqueTextoTool, MemoriaCarpTool, MemoriaCarpTexto, SeccionArqTool, AlzadoArqTool,
 )
 
 
 TOOL_CLASSES = (
-    CapasArqTool, CapasAutoTool, MuroTool, PilarTool, PuertaTool,
-    VentanaTool, ArmarioTool, SuperficieTool, CamaraTool, EscaleraTool,
-    ElementosTool, BloqueTool, BloqueTextoTool, MemoriaCarpTool, MemoriaCarpTexto, SeccionArqTool, AlzadoArqTool, SelAtribTool, TramaTool,
+    CapasArqTool, CapasAutoTool, MuroTool, PilarTool,
+    ArmarioTool, SuperficieTool, CamaraTool,
+    ElementosTool, BloqueTool, BloqueTextoTool, MemoriaCarpTool, MemoriaCarpTexto, SeccionArqTool, AlzadoArqTool, SelAtribTool,
     HiperVinculoTool, UrlTool, Curvas3DTool, VertPolyTool, VerticesTool,
     ListaTextosTool, AyudaArqTool,
 )
@@ -151,7 +149,6 @@ def _spec_kwargs() -> dict:
     """Datos del PluginSpec salvo ``id`` y ``name``, que van literales en
     ``PLUGIN = PluginSpec(...)``: el catálogo de complementos de IngeCAD los
     lee del código sin ejecutarlo."""
-    from .migration import migrar_arq
     from .parameters_arq import parametros_arq, tipos_muro
     from pathlib import Path
     glyph = Path(__file__).parent / "icons"
@@ -205,7 +202,7 @@ def _spec_kwargs() -> dict:
     herramientas.update({tool.name: tool for tool in (EstructuraVerificarTool, EstructuraVerificarTexto)})
     from .cubiertas_pluviales_tools import PluvialCubiertaTool, PluvialCubiertaTexto
     herramientas.update({tool.name: tool for tool in (PluvialCubiertaTool, PluvialCubiertaTexto)})
-    comandos = {"SINCRONIZARARQ":sincronizar_arq,"NIVELES":niveles,"NIVELASIGNAR":asignar_nivel,"ACTUALIZAEJES":update,"EXPORTARBIM": exportar_bim, "DIAGNOSTICOARQ": diagnostico_arq, "ARQDIAG": arqdiag, "UNIONESARQ": unionesarq, "ARQVALIDAR": validar_arq, "ARQMIGRAR": migrar_arq, "PARAMETROSARQ": parametros_arq, "TIPOSMURO": tipos_muro, "USOSARQ": usos_arq, "BIBLIOTECAHE": biblioteca_he, "CATALOGOEC": catalogo_ec}
+    comandos = {"SINCRONIZARARQ":sincronizar_arq,"NIVELES":niveles,"NIVELASIGNAR":asignar_nivel,"ACTUALIZAEJES":update,"EXPORTARBIM": exportar_bim, "DIAGNOSTICOARQ": diagnostico_arq, "ARQDIAG": arqdiag, "UNIONESARQ": unionesarq, "ARQVALIDAR": validar_arq, "PARAMETROSARQ": parametros_arq, "TIPOSMURO": tipos_muro, "USOSARQ": usos_arq, "BIBLIOTECAHE": biblioteca_he, "CATALOGOEC": catalogo_ec}
     from .importar_plantagen import orden as importar_planta
     comandos['ARQIMPORTAPLANTAGEN'] = importar_planta
     from .proyecto_arq import proyecto_arq
@@ -304,7 +301,6 @@ def _spec_kwargs() -> dict:
                 MenuItem("Regenerar uniones de muros y pilares", "UNIONESARQ", icon=glyph / "uniones.svg"),
                 MenuItem("Diagnosticar encuentros", "DIAGNOSTICOARQ", icon=glyph / "diagnostico.svg"),
                 MenuItem("Validar integridad CAD y BIM", "ARQVALIDAR", icon=glyph / "validar.svg"),
-                MenuItem("Convertir muros de versiones anteriores", "ARQMIGRAR", icon=glyph / "arqmigrar.svg"),
             )),
             Submenu("Documentación", (
                 MenuItem("Plano de carpintería (fichas, cotas y tabla)", "MEMORIACARP", icon=glyph / "carpinteria.svg"),
@@ -332,12 +328,8 @@ def _spec_kwargs() -> dict:
             # HIPERVINCULO, LISTATEXTOS, ARMARIO) se retiran del menú pero siguen
             # registradas como órdenes, para no romper scripts (auditoría 2-12).
             Submenu("Legado (sin datos BIM)", (
-                MenuItem("Puerta (bloque)", "PUERTA", icon=glyph / "heredado.svg"),
-                MenuItem("Ventana (bloque)", "VENTANA", icon=glyph / "heredado.svg"),
                 MenuItem("Cámara / Eje de muro", "CAMARA", icon=glyph / "heredado.svg"),
-                MenuItem("Escalera", "ESCALERA", icon=glyph / "heredado.svg"),
                 MenuItem("Superficie / Área", "SUPERFICIE", icon=glyph / "heredado.svg"),
-                MenuItem("Trama / Hatch", "TRAMA", icon=glyph / "heredado.svg"),
                 MenuItem("Vértices y coordenadas", "VERTPOLY", icon=glyph / "heredado.svg"),
                 MenuItem("Curvas de nivel a 3D", "CURVAS3D", icon=glyph / "heredado.svg"),
             )),
@@ -405,7 +397,6 @@ __all__ = [
     'DivideMuroTool',
     'EditarArqTool',
     'ElementosTool',
-    'EscaleraTool',
     'EstiraMuroTool',
     'HiperVinculoTool',
     'HuecoArqTool',
@@ -430,7 +421,6 @@ __all__ = [
     'PivotaMuroTool',
     'PluginSpec',
     'PuertaArqTool',
-    'PuertaTool',
     'RecintoTool',
     'SeccionArqTool',
     'SelAtribTool',
@@ -441,12 +431,10 @@ __all__ = [
     'SuperficiesTool',
     'Tool',
     'ToolbarItem',
-    'TramaTool',
     'UnirMuroTool',
     'UrlTool',
     'VentanaArqTool',
     'VentanaArqTool2',
-    'VentanaTool',
     'VertPolyTool',
     'VerticesTool',
     '_ContextoPregunta',

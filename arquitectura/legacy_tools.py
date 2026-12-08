@@ -17,7 +17,6 @@ from .legacy_support import (
     _centroid,
     _dist,
     _ensure_layers,
-    _execute_entity,
     _mid,
     _offset_point,
     _perp,
@@ -164,10 +163,7 @@ class ArchitectureTool(Tool):
             try:
                 from .linea_campos import numero
 
-                es_longitud = (
-                    self.name not in ("SELATRIB", "TRAMA")
-                    and getattr(self, "_waiting", None) != "n"
-                )
+                es_longitud = self.name != "SELATRIB"
                 number = numero(raw, unidades=es_longitud)
             except ValueError as error:
                 self.ctx.echo("Indique un número válido: " + str(error))
@@ -442,105 +438,6 @@ class PilarTool(ArchitectureTool):
         self.request_point()
 
 
-class PuertaTool(ArchitectureTool):
-    name = "PUERTA"
-
-    def on_start(self):
-        self.width = 0.80
-        self.hojas = 1
-        self.add_keyword("1")
-        self.add_keyword("2")
-        self.add_keyword("ancho")
-        self.ctx.echo(
-            "PUERTA — 1 hoja (default) o 2. 'ancho' cambia. Indique punto de inserción:"
-        )
-        self.request_point()
-
-    def on_keyword(self, key: str):
-        key = key.lower()
-        if key == "1":
-            self.hojas = 1
-            self.ctx.echo("1 hoja. Indique punto:")
-        elif key == "2":
-            self.hojas = 2
-            self.ctx.echo("2 hojas. Indique punto:")
-        elif key == "ancho":
-            self.ctx.echo("Ancho (m):")
-            self.request_number()
-            return
-        self.request_point()
-
-    def on_number(self, value: float):
-        if value > 0.1:
-            self.width = value
-            self.ctx.echo(f"Ancho = {self.width:.3f}")
-        self.request_point()
-
-    def on_point(self, pt):
-        w = self.width
-        u = (1.0, 0.0)
-        n = (0.0, 1.0)
-        half = w / 2
-        pa = _offset_point(pt, u, -half)
-        pb = _offset_point(pt, u, half)
-        _add_line(self.ctx, pa, _offset_point(pa, n, 0.12), "ARQ-PUERTAS")
-        _add_line(self.ctx, pb, _offset_point(pb, n, 0.12), "ARQ-PUERTAS")
-        if self.hojas == 1:
-            _add_arc_approx(self.ctx, pa, w, 0, math.pi / 2, "ARQ-PUERTAS", 8)
-        else:
-            _add_arc_approx(self.ctx, pa, w / 2, 0, math.pi / 2, "ARQ-PUERTAS", 6)
-            _add_arc_approx(self.ctx, pb, w / 2, math.pi / 2, math.pi, "ARQ-PUERTAS", 6)
-        _add_text(self.ctx, (pt[0], pt[1] + 0.3), f"P{self.hojas}", 0.18, "ARQ-PUERTAS")
-        self.ctx.echo(f"Puerta {self.hojas} hoja(s) {w:.2f} m")
-        self.ctx.echo("Siguiente punto o ESC:")
-        self.request_point()
-
-
-class VentanaTool(ArchitectureTool):
-    name = "VENTANA"
-
-    def on_start(self):
-        self.width = 1.20
-        self.add_keyword("ancho")
-        self.ctx.echo("VENTANA — indique punto de inserción ('ancho' para cambiar):")
-        self.request_point()
-
-    def on_keyword(self, key: str):
-        if key.lower() == "ancho":
-            self.ctx.echo("Ancho (m):")
-            self.request_number()
-            return
-        self.request_point()
-
-    def on_number(self, value: float):
-        if value > 0.1:
-            self.width = value
-            self.ctx.echo(f"Ancho = {self.width:.3f}")
-        self.request_point()
-
-    def on_point(self, pt):
-        w = self.width
-        half = w / 2
-        _add_line(
-            self.ctx, (pt[0] - half, pt[1]), (pt[0] + half, pt[1]), "ARQ-VENTANAS"
-        )
-        _add_line(
-            self.ctx,
-            (pt[0] - half, pt[1] + 0.04),
-            (pt[0] + half, pt[1] + 0.04),
-            "ARQ-VENTANAS",
-        )
-        _add_line(
-            self.ctx,
-            (pt[0] - half, pt[1] - 0.04),
-            (pt[0] + half, pt[1] - 0.04),
-            "ARQ-VENTANAS",
-        )
-        _add_text(self.ctx, (pt[0], pt[1] + 0.25), "V", 0.18, "ARQ-VENTANAS")
-        self.ctx.echo(f"Ventana {w:.2f} m")
-        self.request_point()
-
-
 class ArmarioTool(ArchitectureTool):
     name = "ARMARIO"
 
@@ -630,66 +527,6 @@ class CamaraTool(ArchitectureTool):
 
     def on_enter(self):
         self.ctx.echo("Cámara / eje terminado.")
-        self.ctx.finish()
-
-
-class EscaleraTool(ArchitectureTool):
-    name = "ESCALERA"
-
-    def on_start(self):
-        self.n_steps = 12
-        self.step_h = 0.175
-        self.step_w = 0.28
-        self.add_keyword("peldaños")
-        self.add_keyword("huella")
-        self.add_keyword("contrahuella")
-        self.ctx.echo(
-            "ESCALERA — indique origen (esquina inferior). Keywords: peldaños / huella / contrahuella"
-        )
-        self.request_point()
-
-    def on_keyword(self, key: str):
-        key = key.lower()
-        if key == "peldaños":
-            self.ctx.echo("Nº peldaños:")
-            self._waiting = "n"
-            self.request_number()
-            return
-        if key == "huella":
-            self.ctx.echo("Huella (m):")
-            self._waiting = "w"
-            self.request_number()
-            return
-        if key == "contrahuella":
-            self.ctx.echo("Contrahuella (m):")
-            self._waiting = "h"
-            self.request_number()
-            return
-        self.request_point()
-
-    def on_number(self, value: float):
-        w = getattr(self, "_waiting", None)
-        if w == "n":
-            self.n_steps = max(2, int(value))
-        elif w == "w":
-            self.step_w = max(0.15, value)
-        elif w == "h":
-            self.step_h = max(0.10, value)
-        self._waiting = None
-        self.ctx.echo(
-            f"Peldaños={self.n_steps}  huella={self.step_w:.3f}  contrahuella={self.step_h:.3f}"
-        )
-        self.request_point()
-
-    def on_point(self, pt):
-        x0, y0 = pt
-        for i in range(self.n_steps + 1):
-            x = x0 + i * self.step_w
-            y = y0 + i * self.step_h
-            _add_line(self.ctx, (x, y0), (x, y), "ARQ-ESCALERAS")
-            if i < self.n_steps:
-                _add_line(self.ctx, (x, y), (x + self.step_w, y), "ARQ-ESCALERAS")
-        self.ctx.echo(f"Escalera {self.n_steps} peldaños generada.")
         self.ctx.finish()
 
 
@@ -887,113 +724,6 @@ class SelAtribTool(ArchitectureTool):
             self.ctx.finish()
             return
         self.ctx.finish()
-
-
-class TramaTool(ArchitectureTool):
-    name = "TRAMA"
-
-    # Etiqueta visible de cada opción.
-    PATTERNS = {
-        "1": "Inclinado (ANGLE)",
-        "2": "Diagonal 45 (ANSI31)",
-        "3": "Cruzado 45/135 (ANSI37)",
-        "4": "Macizo (SOLID)",
-        "5": "Horizontal",
-        "6": "Vertical",
-        "7": "Diagonal",
-    }
-    # Resolución real: (nombre de patrón ACAD, None) o (None, (ángulo, doble))
-    # para líneas definidas por el usuario (user_def). Ningún nombre inexistente.
-    _SPEC = {
-        "1": ("ANGLE", None),
-        "2": ("ANSI31", None),
-        "3": ("ANSI37", None),
-        "4": ("SOLID", None),
-        "5": (None, (0.0, False)),
-        "6": (None, (90.0, False)),
-        "7": (None, (45.0, False)),
-    }
-
-    def on_start(self):
-        self.ctx.echo("TRAMA — elija patrón:")
-        for k, name in self.PATTERNS.items():
-            self.ctx.echo(f"  {k} = {name}")
-        for k in self.PATTERNS:
-            self.add_keyword(k)
-        self.request_keyword()
-        self.pts = []
-        self.pattern = "Diagonal 45 (ANSI31)"
-        self._spec = self._SPEC["2"]
-        self.scale = 1.0
-
-    def on_keyword(self, key: str):
-        if key in self.PATTERNS:
-            self.pattern = self.PATTERNS[key]
-            self._spec = self._SPEC[key]
-            self.ctx.echo(
-                f"Patrón = {self.pattern}. Indique escala (número) o puntos del contorno:"
-            )
-            self.request_number()
-            self._waiting_scale = True
-            return
-        self.ctx.echo("Patrón no válido.")
-        self.ctx.finish()
-
-    def on_number(self, value: float):
-        if getattr(self, "_waiting_scale", False):
-            self.scale = max(0.01, value)
-            self._waiting_scale = False
-            self.ctx.echo(
-                f"Escala = {self.scale}. Indique vértices del contorno (Enter cierra):"
-            )
-            self.request_point()
-            return
-        self.request_point()
-
-    def on_point(self, pt):
-        self.pts.append(pt)
-        self.ctx.echo(f"Vértice {len(self.pts)}. Siguiente o Enter:")
-        self.request_point()
-
-    def on_enter(self):
-        if len(self.pts) < 3:
-            self.ctx.echo("Contorno insuficiente.")
-            self.ctx.finish()
-            return
-        try:
-            from core import actions
-
-            # La API recibe una colección de contornos, no una lista de vértices sueltos.
-            nombre, user = getattr(self, "_spec", self._SPEC["2"])
-            if user is not None:
-                angulo, doble = user
-                orden = actions.add_hatch(
-                    [self.pts],
-                    pattern="ANSI31",
-                    scale=self.scale,
-                    user_def=(angulo, self.scale, doble),
-                )
-            else:
-                orden = actions.add_hatch([self.pts], pattern=nombre, scale=self.scale)
-            _execute_entity(self.ctx, orden, "ARQ-TRAMAS")
-            self.ctx.echo(f"Hatch '{self.pattern}' aplicado.")
-        except (AttributeError, TypeError, NotImplementedError):   # API de sombreado ausente
-            self.ctx.echo("API hatch no disponible — generando relleno aproximado.")
-            self._approx_fill()
-        self.ctx.finish()
-
-    def _approx_fill(self):
-        xs = [p[0] for p in self.pts]
-        ys = [p[1] for p in self.pts]
-        xmin, xmax = min(xs), max(xs)
-        ymin, ymax = min(ys), max(ys)
-        step = max((xmax - xmin), (ymax - ymin)) / 12.0 * self.scale
-        if step < 1e-6:
-            return
-        y = ymin
-        while y <= ymax:
-            _add_line(self.ctx, (xmin, y), (xmax, y), "ARQ-TRAMAS")
-            y += step
 
 
 class HiperVinculoTool(ArchitectureTool):
@@ -1442,21 +1172,17 @@ __all__ = [
     'CapasAutoTool',
     'Curvas3DTool',
     'ElementosTool',
-    'EscaleraTool',
     'HiperVinculoTool',
     'ListaTextosTool',
     'MemoriaCarpTexto',
     'MemoriaCarpTool',
     'MuroTool',
     'PilarTool',
-    'PuertaTool',
     'SeccionArqTool',
     'SelAtribTool',
     'SuperficieTool',
     'Tool',
-    'TramaTool',
     'UrlTool',
-    'VentanaTool',
     'VertPolyTool',
     'VerticesTool',
     '_ContextoPregunta',
@@ -1468,7 +1194,6 @@ __all__ = [
     '_centroid',
     '_dist',
     '_ensure_layers',
-    '_execute_entity',
     '_mid',
     '_offset_point',
     '_perp',

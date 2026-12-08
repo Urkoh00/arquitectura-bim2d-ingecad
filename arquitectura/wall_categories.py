@@ -17,7 +17,7 @@ ROLES = {'muros':'fachada', 'particiones':'particion', 'tabiques':'particion',
          'medianeras':'medianera'}
 # v1.48.1: «Tabique» pasa a llamarse «Partición», como en el catálogo de
 # elementos constructivos. Los dibujos anteriores guardan «tabique» y tienen
-# la capa ARQ-TABIQUES: se leen igual y conservan su capa hasta ARQMIGRAR.
+# la capa ARQ-TABIQUES: se leen igual y conservan su capa.
 ALIASES = {'tabique': 'particion'}
 LEGACY_LAYERS = {'particion': 'ARQ-TABIQUES'}
 
@@ -78,21 +78,3 @@ def ifc_type(cat):
     """(PredefinedType, ObjectType o None) del muro de categoría ``cat``."""
     return IFC_TYPES.get(ALIASES.get(cat, cat), ('STANDARD', None))
 
-
-def migrate_steps(document):
-    from .architectural import metadata
-    from .architectural_v10 import edit_wall
-    from .exchange import read_model
-    from .geom.bands import solve_records
-    from .geom.spaces import external_walls
-    records, columns, _, _ = read_model(document.doc, strict=False)
-    result = solve_records(records, columns)
-    external = set().union(*(external_walls(part) for _, part in result.vertical_networks))
-    changes = []
-    for e in document.doc.modelspace():
-        m = metadata(e) or {}
-        if m.get('kind') != 'wall' or m.get('wall_category'): continue
-        value = category_of_layer(e.dxf.layer)
-        value = value or category(m, m['id'] in external)
-        changes.append(edit_wall(e, wall_category=value))
-    return changes

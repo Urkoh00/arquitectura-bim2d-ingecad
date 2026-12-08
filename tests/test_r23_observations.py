@@ -90,16 +90,6 @@ def test_category_in_wall_and_type_sheets(plugin, qt):
     assert read()[0]['wall_category']=='sotano';dlg.close()
 
 
-def test_legacy_category_migration_explicit_reversible(plugin):
-    s=Session(plugin);wall=make_wall(s,wall_role='medianeras');A=module(s,'architectural')
-    rec=s.meta(wall);rec.pop('wall_category');rec['wall_role']='medianeras';wall.dxf.layer='ARQ-MUROS3D'
-    A._xdata(s.document.doc.modelspace(),wall,rec)
-    before=s.meta(wall)
-    module(s,'migration').migrar_arq(_cmd_ctx(s))
-    assert s.meta(wall)['wall_category']=='medianera' and wall.dxf.layer=='ARQ-MEDIANERAS'
-    assert any('Categorías' in text for text in s.out)
-    s.history.undo();assert s.meta(wall)==before and wall.dxf.layer=='ARQ-MUROS3D'
-
 
 def catalog(s, upper=3.2):
     import uuid

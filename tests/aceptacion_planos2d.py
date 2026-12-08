@@ -181,6 +181,12 @@ def estado(sesion):
             ) == (0, 0, 1):
                 continue
             valor = str(etiqueta.value)
+            if (etiqueta.code == 360 and entidad.has_extension_dict
+                    and valor == entidad.get_extension_dict().dictionary.dxf.handle):
+                # Diccionario de extensión (continuación del dato BIM): su contenido.
+                valor = json.dumps({clave: [(t.code, str(t.value)) for t in objeto.tags]
+                                    for clave, objeto in entidad.get_extension_dict().items()},
+                                   sort_keys=True)
             if entidad.dxftype() == "DIMENSION" and etiqueta.code == 2 and valor.startswith("*D"):
                 valor = json.dumps([etiquetas(pieza) for pieza in dibujo.blocks[valor]])
             valores.append((etiqueta.code, valor))

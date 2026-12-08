@@ -601,7 +601,7 @@ si se cambia de geometría; la validación y el facetado siguen en
 
 Esta guía es para quien vaya a **leer, estudiar o mantener** el código. No sustituye al manual de uso (`docs/MANUAL.md`). Explica cómo está organizado el plugin, qué recorrido hace un elemento desde el clic hasta el IFC y dónde buscar cada cosa.
 
-Versión de referencia: **1.49.06-dev**. El dosier `AUDITORIA_FUENTES` del paquete ofrece el inventario exacto de módulos del núcleo y de la extensión; el ZIP de fuentes conserva el árbol versionado completo.
+Versión de referencia: **1.49.07-dev**. El dosier `AUDITORIA_FUENTES` del paquete ofrece el inventario exacto de módulos del núcleo y de la extensión; el ZIP de fuentes conserva el árbol versionado completo.
 
 ---
 
@@ -700,7 +700,6 @@ Se puede probar sin IngeCAD. Es la parte más delicada y la mejor probada.
 | `superficies.py` | Superficie útil según criterio normativo y tabla de superficies. |
 | `reactor.py`, `frame.py`, `sync.py` | Ediciones hechas con órdenes de IngeCAD: detección, traducción y resincronización. |
 | `integrity.py`, `quality.py` | Comprobaciones antes de exportar (ARQVALIDAR) que informan sin bloquear. |
-| `migration.py` | Migración de dibujos antiguos (ARQMIGRAR). |
 
 ### 3.4 Intercambio con IngeTrazo
 | Módulo | Qué hace |
@@ -735,9 +734,9 @@ Las órdenes solo interactúan: piden puntos, leen opciones y crean las órdenes
 | `superficies.py` | SUPERFICIES |
 | `arq_properties.py`, `tools_v10.py`, `double_click.py` | PROPIEDADESARQ, EDITARARQ, doble clic |
 | `parameters_arq.py` | PARAMETROSARQ, TIPOSMURO, USOSARQ |
-| `quality.py`, `migration.py`, `bim_export.py` | ARQVALIDAR, ARQMIGRAR, EXPORTARBIM |
+| `quality.py`, `bim_export.py` | ARQVALIDAR, EXPORTARBIM |
 | `bim_dialogs.py`, `element_sheets.py`, `conversion_dialog.py` | Fichas (ventanas de propiedades) |
-| `__init__.py` | Registro del plugin, menú y barra. Además, las **herramientas heredadas** de la v1.5 (PUERTA, VENTANA, ARMARIO, ESCALERA, CAPASARQ, URL, VERTICES…), en el menú «Herramientas antiguas». |
+| `__init__.py` | Registro del plugin, menú y barra. Además, las **herramientas heredadas** de la v1.5 (ARMARIO, CAMARA, CAPASARQ, URL, VERTICES…), en el menú «Herramientas antiguas». |
 
 ### 3.6 Utilidades
 `compat.py` (adaptación a la API de IngeCAD), `cte_usos.py` (clasificación normativa de recintos), `vendor/` (copias de bibliotecas que IngeCAD no instala).
@@ -965,8 +964,8 @@ v1.48.1. La categoría `particion` sustituye a `tabique` y la capa
 `ARQ-PARTICIONES` a `ARQ-TABIQUES`. Compatibilidad: `wall_categories.ALIASES`
 lee `tabique`; `conversion_plan.role_name` lee el papel `tabiques`;
 `layer_name(cat, capas)` devuelve ARQ-TABIQUES si el dibujo solo tiene esa,
-y `_ensure_layers` no crea la nueva en él. `ARQMIGRAR` (`PartitionLayers`)
-renombra ARQ-TABIQUES y sus capas por nivel, en el mismo Deshacer. Pruebas:
+y `_ensure_layers` no crea la nueva en él (desde la 1.49.07 no hay orden
+que la renombre). Pruebas:
 `tests/test_particiones_nombre.py`.
 
 ### R26-P4: huecos y medidas reales en el IFC
@@ -2125,6 +2124,22 @@ casi coplanares ya rotados en coordenadas UTM. La sección de un herraje
 horizontal procede de su frontera unida, sin esquinas internas de cajas.
 La altura de accionamiento en memoria se lee del pivote `axis3`, tras validar
 la caja, en lugar de tomar el centro de la envolvente de la L vertical.
+
+### Continuación del dato BIM y órdenes retiradas (v1.49.07)
+
+- `architectural._xdata`: el JSON va en fragmentos de 200 caracteres
+  (grupo 1000). Caben `MAX_XDATA // 200` en el XDATA; el resto va a un
+  XRECORD `ARQINGECAD` del diccionario de extensión de la entidad (grupo 1),
+  y el XDATA añade `(1071, total de fragmentos)`. `metadata` une ambos y
+  devuelve None (dato ilegible) si el total no cuadra. Al encoger, el XRECORD
+  se retira y, si el diccionario queda vacío, también el diccionario.
+  ezdxf copia el diccionario con `entity.copy()` (las copias nativas de
+  IngeCAD lo conservan) y no lo añade al dibujo hasta que la copia se añade.
+- `tests/aceptacion_planos2d.estado` compara el contenido del diccionario de
+  extensión, no su manejador interno (cambia al deshacer y rehacer).
+- Retirados `migration.py` (ARQMIGRAR), `wall_categories.migrate_steps` y
+  las herramientas heredadas `PuertaTool`, `VentanaTool`, `EscaleraTool` y
+  `TramaTool` de `legacy_tools`.
 
 ### Contextos reales de IngeCAD (v1.49.06)
 

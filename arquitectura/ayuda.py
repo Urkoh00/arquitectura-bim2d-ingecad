@@ -223,7 +223,6 @@ _SECCIONES_BASE = (
         (("ARQVALIDAR",), "Valida la integridad CAD y BIM del dibujo", (
             "Numera las incidencias que señalan un elemento",
             "ARQVALIDAR N va a la incidencia N y la selecciona (IngeCAD la encuadra)")),
-        (("ARQMIGRAR",), "Convierte muros de versiones anteriores del plugin", ()),
         (("ARQDIAG", "-ARQDIAG"), "Informe de versiones, dibujo y comprobaciones", (
             "ARQDIAG abre la ficha; Copiar informe lo lleva al portapapeles",
             "-ARQDIAG escribe el mismo informe sin cuadros; -ARQDIAG copiar también lo copia")),
@@ -296,14 +295,11 @@ _SECCIONES_BASE = (
             "Recinto: amuebla según su uso sin invadir límites, barridos conservadores ni otros muebles; un Deshacer. Objetos 3D para alzados y secciones; ayudas solo 2D")),
     )),
     ("Legado (sin datos BIM; no se exportan)", (
-        (("PUERTA", "VENTANA"), "Puerta o ventana como bloque", ()),
         (("ARMARIO",), "Armario (pendiente)", ()),
         (("SUPERFICIE",), "Área en m² con etiqueta", ()),
         (("CAMARA",), "Eje o cámara de muro", ()),
-        (("ESCALERA",), "Escalera en alzado", ()),
         (("ELEMENTOS",), "Consulta grupos; todavía no activa ni desactiva capas", ()),
         (("SELATRIB",), "Consulta criterios; todavía no selecciona entidades", ()),
-        (("TRAMA",), "Tramas (hatch)", ()),
         (("HIPERVINCULO", "URL"), "Marcador con ruta; todavía no abre el fichero enlazado", ()),
         (("CURVAS3D",), "Eleva curvas de nivel a 3D", ()),
         (("VERTPOLY", "VERTICES"), "Vértices y coordenadas de parcela", ()),

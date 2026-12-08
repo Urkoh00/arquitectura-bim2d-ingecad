@@ -1,8 +1,21 @@
-# Manual de Arquitectura para IngeCAD — versión 1.49.06-dev
+# Manual de Arquitectura para IngeCAD — versión 1.49.07-dev
 
-Versión 1.49.06-dev · 08-12-2026
+Versión 1.49.07-dev · 08-12-2026
 
 > Copia del manual publicado como documento en claude.ai; se regenera con cada versión.
+
+## Cubiertas grandes y órdenes retiradas (v1.49.07)
+
+- **Cubiertas con estructura**: una cubierta con correas, pares y limas ya no
+  se rechaza por «datos demasiado grandes». La parte de sus datos que no cabe
+  en el XDATA de la polilínea se guarda en un registro de la propia entidad
+  (diccionario de extensión), que viaja con ella al guardar, copiar y deshacer.
+- **ARQMIGRAR** se ha retirado. Los muros de versiones muy antiguas se siguen
+  leyendo; si ARQVALIDAR los señala, redibújelos con MURO.
+- **PUERTA, VENTANA, ESCALERA y TRAMA** (legado sin datos BIM) se han retirado.
+  Use **PUERTAARQ**, **VENTANAARQ** o **CARPINTERIA** para las carpinterías y
+  el HATCH de IngeCAD para las tramas. La escalera BIM llegará como objeto
+  propio.
 
 ## Correcciones con IngeCAD real (v1.49.06)
 
@@ -352,7 +365,7 @@ Los agarres y la paleta de la versión anterior se mantienen.
 
 ## Qué es
 
-Arquitectura es un plugin de IngeCAD para dibujar plantas en 2D en las que cada muro, pilar, puerta, ventana y recinto es desde el principio un objeto BIM, que se lleva a IngeTrazo y se exporta a IFC sin redibujar nada. Este manual corresponde a la versión **1.49.06-dev** y se actualiza con cada versión.
+Arquitectura es un plugin de IngeCAD para dibujar plantas en 2D en las que cada muro, pilar, puerta, ventana y recinto es desde el principio un objeto BIM, que se lleva a IngeTrazo y se exporta a IFC sin redibujar nada. Este manual corresponde a la versión **1.49.07-dev** y se actualiza con cada versión.
 
 ## Perfiles de trabajo
 
@@ -721,7 +734,7 @@ Un muro curvo es el mismo muro BIM que uno recto: sus caras son arcos concéntri
 
 **Zona de lectura visible (desde la 1.22.2).** Al elegir la zona, se dibuja el rectángulo desde la primera esquina y se resaltan las líneas de las capas clasificadas que se van a leer: hacia la derecha, las que quedan dentro; hacia la izquierda, las que toca. En `TIPOSMURO` se ve el **espesor total** de cada tipo, suma de sus capas; la ficha del muro avisa si su espesor no coincide con el del tipo.
 
-**Ventanas, correderas y armarios (desde la 1.22.3).** De cada ventana se lee el marco entre las jambas: profundidad y retranqueo respecto a la cara. El lado exterior sale del contorno del edificio o de un alféizar claro. Los arcos de giro reconocidos se retiran del dibujo original con la conversión. Las correderas de dos hojas aparcadas por fuera del muro se detectan, pero hay que confirmarlas como «Puertas». Los **armarios empotrados** tienen categoría propia (`ARQ-ARMARIOS`): por ahora su dibujo se conserva y en su zona no se corta el muro de lado a lado; el nicho BIM llegará más adelante. Las **escaleras** clasificadas se conservan como dibujo, con un aviso de cuántos objetos hay, hasta que exista la orden ESCALERA. En dibujos nuevos conviene separar capas: `ARQ-MUROS`, `ARQ-PARTICIONES`, `ARQ-PUERTAS`, `ARQ-VENTANAS` y `ARQ-ARMARIOS`, que el cuadro reconoce; las particiones se exportan como particiones (`IfcWall` PARTITIONING). La capa de pilares se llama `ARQ-PILARES`, y `ARQMIGRAR` renombra la antigua `ARQ-PILAres`.
+**Ventanas, correderas y armarios (desde la 1.22.3).** De cada ventana se lee el marco entre las jambas: profundidad y retranqueo respecto a la cara. El lado exterior sale del contorno del edificio o de un alféizar claro. Los arcos de giro reconocidos se retiran del dibujo original con la conversión. Las correderas de dos hojas aparcadas por fuera del muro se detectan, pero hay que confirmarlas como «Puertas». Los **armarios empotrados** tienen categoría propia (`ARQ-ARMARIOS`): por ahora su dibujo se conserva y en su zona no se corta el muro de lado a lado; el nicho BIM llegará más adelante. Las **escaleras** clasificadas se conservan como dibujo, con un aviso de cuántos objetos hay, hasta que exista la orden ESCALERA. En dibujos nuevos conviene separar capas: `ARQ-MUROS`, `ARQ-PARTICIONES`, `ARQ-PUERTAS`, `ARQ-VENTANAS` y `ARQ-ARMARIOS`, que el cuadro reconoce; las particiones se exportan como particiones (`IfcWall` PARTITIONING). La capa de pilares se llama `ARQ-PILARES`.
 
 **Frente en partición con ARMARIOBIM (R41).** Es el modo inicial: designe la cara frontal para llenar el tramo libre entre mochetas con hojas iguales. El tamaño objetivo determina cuántas hojas caben; puede forzar número par. «Longitud máxima» limita el ancho desde el extremo más próximo al clic, sin mover las mochetas: el sobrante sigue siendo partición. El maletero añade una fila hasta la coronación del muro, con división inicial a 2,10 m, y conserva un único recinto con el dormitorio. Ficha y `-ARMARIOBIM` ofrecen las mismas opciones. Para cambiar apertura o maletero de varios objetos, use «Modificar selección»; `MEMORIACARP` → «Armarios» permite editarlos en tabla y después actualizar el plano. Los modos Adosado y Nicho se conservan. Véase [ARMARIOS_R41.md](ARMARIOS_R41.md) para el criterio de altura y los límites de la propuesta.
 
@@ -966,7 +979,7 @@ Después indique el punto superior izquierdo del plano. Si en lugar de pulsar In
 
 Las capas de cada nivel llevan `@` y una clave fija del nivel; su descripción tiene el nombre, que se puede cambiar sin afectarlas. Esta organización se activa desde `NIVELES`; abrir un dibujo no cambia sus capas. Con la barra oculta se usa la orden `NIVELES ESTADO <id> on|frozen|locked 0|1`.
 
-**Categoría del muro.** `MURO`, su ficha y `TIPOSMURO` ofrecen **Fachada**, **Partición**, **Medianera** y **Muro de sótano**, que van a las capas `ARQ-MUROS`, `ARQ-PARTICIONES`, `ARQ-MEDIANERAS` y `ARQ-SOTANO`. Cambiar la categoría cambia la capa y conserva la identidad BIM. Al exportar, la partición es `IfcWall` PARTITIONING; la fachada, USERDEFINED con ObjectType EXTERNALWALL; la medianera, USERDEFINED con PARTYWALL; y el muro de sótano, USERDEFINED con BASEMENTWALL, como los escribe un modelador IFC de referencia y como los piden los programas de cálculo energético. Fachada, medianera y sótano son exteriores (`IsExternal`), y medianera y sótano llevan su marca (medianera, contacto con el terreno). `LINEASAMURO` usa las mismas categorías. `ARQMIGRAR` asigna categoría a los muros antiguos y avisa para revisar medianeras y sótanos. Desde la 1.48.1, «Tabique» se llama «Partición» y su capa es ARQ-PARTICIONES. Los dibujos anteriores se leen igual y conservan su capa ARQ-TABIQUES (también las de cada nivel) hasta que ARQMIGRAR la renombra, en el mismo Deshacer. MURO sigue aceptando la palabra «tabique».
+**Categoría del muro.** `MURO`, su ficha y `TIPOSMURO` ofrecen **Fachada**, **Partición**, **Medianera** y **Muro de sótano**, que van a las capas `ARQ-MUROS`, `ARQ-PARTICIONES`, `ARQ-MEDIANERAS` y `ARQ-SOTANO`. Cambiar la categoría cambia la capa y conserva la identidad BIM. Al exportar, la partición es `IfcWall` PARTITIONING; la fachada, USERDEFINED con ObjectType EXTERNALWALL; la medianera, USERDEFINED con PARTYWALL; y el muro de sótano, USERDEFINED con BASEMENTWALL, como los escribe un modelador IFC de referencia y como los piden los programas de cálculo energético. Fachada, medianera y sótano son exteriores (`IsExternal`), y medianera y sótano llevan su marca (medianera, contacto con el terreno). `LINEASAMURO` usa las mismas categorías. Desde la 1.48.1, «Tabique» se llama «Partición» y su capa es ARQ-PARTICIONES. Los dibujos anteriores se leen igual y conservan su capa ARQ-TABIQUES (también las de cada nivel). MURO sigue aceptando la palabra «tabique».
 
 **Muro hasta un nivel.** Por defecto, el muro tiene **altura fija**, como siempre. En su ficha se puede elegir **Hasta un nivel**, con nivel base, nivel superior y un desfase en cada uno; la altura resultante se muestra sin poder editarla:
 
@@ -1047,7 +1060,6 @@ Antes de exportar, ejecute `ARQVALIDAR`; si avisa de algo, `UNIONESARQ` suele re
 | `ARQVALIDAR` | Cuenta muros, pilares, huecos y segmentos y avisa de incidencias: líneas de contorno sin muro BIM (copiadas o movidas solas), contorno desactualizado, datos dañados | No |
 | `UNIONESARQ` | Lee el dibujo, da identidad nueva a las copias, actualiza los datos BIM desde la geometría CAD y regenera contornos, símbolos y recintos | Sí, en un paso de `Deshacer` |
 | `DIAGNOSTICOARQ` | Lista los encuentros L, T y X entre ejes de muros | No |
-| `ARQMIGRAR` | Convierte muros de versiones anteriores del plugin a ejes BIM y regenera | Sí, en un paso de `Deshacer` |
 | `ARQDIAG` | Muestra la versión cargada y el estado del plugin | No |
 
 Que `ARQVALIDAR` no avise de nada no garantiza que el 3D o el IFC sean válidos: comprueba la integridad del dibujo y de sus datos, no la geometría final en IngeTrazo.
@@ -1202,7 +1214,6 @@ Solo Planos 2D está publicado; BIM y Térmico son perfiles de desarrollo.
 | `ARMARIOBIM` |  | Menú | Menú | Menú |
 | `ARQDIAG` |  | Menú | Menú | Menú |
 | `ARQIMPORTAPLANTAGEN` |  | — | Menú | Menú |
-| `ARQMIGRAR` |  | Menú | Menú | Menú |
 | `ARQVALIDAR` | AV | Menú + barra | Menú + barra | Menú + barra |
 | `AYUDAARQ` |  | Menú | Menú | Menú |
 | `BIBLIOTECAHE` |  | — | — | Menú |
@@ -1231,7 +1242,6 @@ Solo Planos 2D está publicado; BIM y Térmico son perfiles de desarrollo.
 | `EDITAREJE` |  | Menú | Menú | Menú |
 | `EJES` |  | Menú | Menú | Menú |
 | `ELEMENTOS` |  | Línea | Línea | Línea |
-| `ESCALERA` |  | Menú | Menú | Menú |
 | `ESTIRAMURO` | EM | Menú + barra | Menú + barra | Menú + barra |
 | `ESTRUCTURACUBIERTA` |  | — | Menú | Menú |
 | `ESTRUCTURAVERIFICAR` |  | — | Menú | Menú |
@@ -1261,7 +1271,6 @@ Solo Planos 2D está publicado; BIM y Térmico son perfiles de desarrollo.
 | `PLUVIALCUBIERTA` |  | Menú | Menú | Menú |
 | `PROPIEDADESARQ` |  | Menú + barra | Menú + barra | Menú + barra |
 | `PROYECTOARQ` |  | — | — | Menú |
-| `PUERTA` |  | Menú | Menú | Menú |
 | `PUERTAARQ` | PT | Menú + barra | Menú + barra | Menú + barra |
 | `RECINTO` | RC | Menú + barra | Menú + barra | Menú + barra |
 | `REJILLA` |  | Línea | Línea | Línea |
@@ -1272,12 +1281,10 @@ Solo Planos 2D está publicado; BIM y Térmico son perfiles de desarrollo.
 | `SUPERFICIES` | SU | Menú + barra | Menú + barra | Menú + barra |
 | `TIPOLOGIAS` |  | Menú | Menú | Menú |
 | `TIPOSMURO` | TM | Menú | Menú | Menú |
-| `TRAMA` |  | Menú | Menú | Menú |
 | `UNIONESARQ` | UA | Menú + barra | Menú + barra | Menú + barra |
 | `UNIRMURO` |  | Menú | Menú | Menú |
 | `URL` |  | Línea | Línea | Línea |
 | `USOSARQ` |  | — | — | Menú |
-| `VENTANA` |  | Menú | Menú | Menú |
 | `VENTANAARQ` |  | Menú + barra | Menú + barra | Menú + barra |
 | `VERTICES` |  | Línea | Línea | Línea |
 | `VERTPOLY` |  | Menú | Menú | Menú |
@@ -1324,7 +1331,7 @@ la misma definición. En IngeTrazo usan proxy explícito con su clase declarada
 conservada; IFC sigue experimental. Las ayudas solo 2D no se extruyen.
 Consulte [el manual R49](r49/MANUAL_R49.md) y [la ampliación R52](r52/MANUAL_R52.md).
 
-**Órdenes heredadas.** El submenú «Legado (sin datos BIM)» ofrece PUERTA, VENTANA, CAMARA, ESCALERA, SUPERFICIE, TRAMA, VERTPOLY y CURVAS3D. ARMARIO, LISTATEXTOS, SELATRIB, ELEMENTOS e HIPERVINCULO/URL siguen registradas por texto, con las limitaciones que indica AYUDAARQ; no se ofrecen como funciones BIM completas. Para el modelo BIM use las órdenes del inventario.
+**Órdenes heredadas.** El submenú «Legado (sin datos BIM)» ofrece CAMARA, SUPERFICIE, VERTPOLY y CURVAS3D. Desde la 1.49.07 ya no existen PUERTA, VENTANA, ESCALERA ni TRAMA heredadas: las carpinterías se dibujan con PUERTAARQ, VENTANAARQ o CARPINTERIA, y las tramas con el HATCH de IngeCAD. ARMARIO, LISTATEXTOS, SELATRIB, ELEMENTOS e HIPERVINCULO/URL siguen registradas por texto, con las limitaciones que indica AYUDAARQ; no se ofrecen como funciones BIM completas. Para el modelo BIM use las órdenes del inventario.
 
 **Propuesta R50 sobre 1.48.47-dev.** Con IngeTrazo 0.6.4.2, el perfil Modelo BIM
 permite comparar el contrato con el metrado nativo, seleccionar por GlobalId y
@@ -1524,6 +1531,7 @@ catálogo y las órdenes vigentes, consulte las tablas generadas de este manual.
 
 | Versión | Fecha | Novedades |
 | --- | --- | --- |
+| 1.49.07-dev | 08-12-2026 | **Cubiertas grandes y órdenes retiradas.** El dato BIM que no cabe en XDATA continúa en el diccionario de extensión; fuera ARQMIGRAR y las heredadas PUERTA, VENTANA, ESCALERA y TRAMA. |
 | 1.49.06-dev | 08-12-2026 | **Correcciones con IngeCAD real.** Selección en TIPOLOGIAS, salto al elemento en CUMPLIMIENTOCTE, aviso de cara exterior solo con capas e inventario de órdenes. |
 | 1.49.05-dev | 08-12-2026 | **Panel de cumplimiento del CTE.** CUMPLIMIENTOCTE: semáforo por exigencia (HE 1, SUA 1, HS 5; SI, HS 3 y SUA 9 como no comprobados) con salto al elemento. |
 | 1.49.04-dev | 08-12-2026 | **Tipologías de elementos constructivos.** TIPOLOGIAS: muros, huecos, pilares, forjados y cubiertas definidos antes de modelar, vinculados a sus elementos y reutilizables entre proyectos. |

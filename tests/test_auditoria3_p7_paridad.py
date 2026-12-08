@@ -26,15 +26,18 @@ def test_ordenes_ayuda_y_perfiles_conservan_el_inventario(plugin):
     # perfil térmico, pero filtrar_ordenes conserva su nombre en los demás (explica por qué no corren).
     nuevas_todas = nuevas | {"PROYECTOARQ", "-PROYECTOARQ", "CARAEXTERIOR", "HEGLOBAL", "-HEGLOBAL",
                              "CUMPLIMIENTOCTE", "-CUMPLIMIENTOCTE"}
-    assert ordenes == set(BASE["ordenes"]) | nuevas_todas
-    assert modulo(plugin, "ayuda").ordenes() == set(BASE["ayuda"]) | nuevas_todas
+    # v1.49.07: se retiran ARQMIGRAR y las heredadas sin datos BIM PUERTA, VENTANA, ESCALERA y TRAMA.
+    retiradas = {"ARQMIGRAR", "PUERTA", "VENTANA", "ESCALERA", "TRAMA"}
+    assert ordenes == (set(BASE["ordenes"]) - retiradas) | nuevas_todas
+    assert modulo(plugin, "ayuda").ordenes() == (set(BASE["ayuda"]) - retiradas) | nuevas_todas
     assert modulo(plugin, "ayuda").ordenes() == ordenes
     perfiles = modulo(plugin, "perfiles")
     for perfil in perfiles.ORDEN:
         herramientas, comandos = perfiles.filtrar_ordenes(
             plugin.tools, plugin.commands, perfil
         )
-        assert set(herramientas) | set(comandos) == set(BASE["perfiles"][perfil]) | nuevas_todas
+        esperadas = (set(BASE["perfiles"][perfil]) - retiradas) | nuevas_todas
+        assert set(herramientas) | set(comandos) == esperadas
     edicion = modulo(plugin, "linea_edicion")
     assert set(edicion.TIPOS_EDITABLES) == set(BASE["tipos_edicion"])
     arbol = ast.parse(Path(edicion.__file__).read_text())

@@ -115,18 +115,6 @@ def test_grid_dimension_size_is_editable_in_native_sheet(plugin):
     dlg.close()
 
 
-def test_old_pillar_layer_native_migration_and_undo(plugin):
-    s=Session(plugin);d=s.document.doc
-    if 'ARQ-PILAres' not in d.layers:d.layers.new('ARQ-PILAres')
-    old=d.layers.get('ARQ-PILAres').dxf.name
-    if old!='ARQ-PILAres':
-        d.layers.rename(old,'TEMP');d.layers.rename('TEMP','ARQ-PILAres')
-    e=d.modelspace().add_circle((1,2),.2,dxfattribs={'layer':'ARQ-PILAres'})
-    M=module(s,'migration');s.history.execute(M.CanonicalPillarLayer())
-    assert d.layers.get('ARQ-PILARES').dxf.name=='ARQ-PILARES' and e.dxf.layer=='ARQ-PILARES'
-    s.history.undo();assert d.layers.get('ARQ-PILAres').dxf.name=='ARQ-PILAres' and e.dxf.layer=='ARQ-PILAres'
-    s.history.redo();assert e.dxf.layer=='ARQ-PILARES'
-
 
 def test_hyperlink_layer_is_lazy_and_existing_entities_untouched(plugin):
     import importlib

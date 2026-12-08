@@ -135,12 +135,12 @@ def test_reference_contract_rejects_damaged_links(plugin,tmp_path,damage):
     with pytest.raises(ValueError):bridge().validate_contract(d)
 
 def test_curve_width_reference_and_legacy_migration(plugin):
-    s=Session(plugin);O=module(s,'openings');J=module(s,'geom.junctions');M=module(s,'migration')
+    s=Session(plugin);O=module(s,'openings');J=module(s,'geom.junctions')
     spec=J.Wall('s',(4,0),(0,4),.4,'eje',bulge=math.tan(math.pi/8))
     assert O.span_of(spec,1.,{'curve_mode':'curva','width_reference':'interior'},1)==pytest.approx(4/3.8)
     old={'type':'window','offset':.3,'width':1.,'height':1.2,'sill':.9,'face':'exterior'}
-    assert M.migrate_opening_position(old)['curve_mode']=='plana'
-    assert O.plan_symbol(spec,O.normalise(old))==O.plan_symbol(spec,M.migrate_opening_position(old))
+    assert O.normalise(dict(old))['curve_mode']=='plana'
+    assert O.plan_symbol(spec,O.normalise(old))==O.plan_symbol(spec,O.normalise(dict(old)))
 
 def test_curvamuro_with_curved_carpentry_preserves_identity(plugin):
     s=Session(plugin);A=module(s,'architectural_v10');T=module(s,'transactions');ctx=s.tool('MURO').ctx

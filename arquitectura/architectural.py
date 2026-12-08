@@ -38,8 +38,35 @@ def reenlazar(espacio, entidad):
         espacio.add_entity(entidad)
 
 
-#: Tamaño máximo del JSON de un elemento en XDATA (bytes).
+#: Bytes del JSON de un elemento que caben en su XDATA. Lo que pasa de ahí
+#: (la estructura de una cubierta con sus barras) sigue en un XRECORD del
+#: diccionario de extensión de la propia entidad, con la misma APPID.
 MAX_XDATA = 15000
+#: Código XDATA con el número total de fragmentos cuando el dato continúa.
+_CODIGO_TOTAL = 1071
+
+
+def _continuacion(entity, partes):
+    """Escribe (o retira, si ``partes`` está vacío) el XRECORD de continuación."""
+    if entity.has_extension_dict:
+        diccionario = entity.get_extension_dict()
+        if APPID in diccionario:
+            diccionario.discard(APPID)
+        if not partes and len(diccionario) == 0:
+            # Sin continuación ni datos de otros: la entidad vuelve a ser como
+            # antes de crecer (el Deshacer la deja idéntica).
+            entity.discard_extension_dict()
+    if partes:
+        diccionario = (entity.get_extension_dict() if entity.has_extension_dict
+                       else entity.new_extension_dict())
+        diccionario.add_xrecord(APPID).reset([(1, parte) for parte in partes])
+
+
+def _partes_continuacion(entity):
+    if not entity.has_extension_dict:
+        return []
+    registro = entity.get_extension_dict().get(APPID)
+    return [] if registro is None else [t.value for t in registro.tags if t.code == 1]
 
 
 def _xdata(msp, entity, obj):
@@ -52,11 +79,11 @@ def _xdata(msp, entity, obj):
     # El grupo 1000 permite como máximo 255 bytes. ensure_ascii mantiene
     # cada fragmento en ASCII (también cuando hay nombres con acentos).
     payload = json.dumps(obj, ensure_ascii=True, separators=(',', ':'))
-    # Límite DXF de XDATA por entidad (~16 KiB, todas las APPID): margen para ARQMARCO.
-    if len(payload) > MAX_XDATA:
-        raise ValueError(f"Datos BIM de {obj.get('kind')} {obj.get('id', '')} demasiado grandes "
-                         f"para XDATA ({len(payload)} bytes): simplifique el contorno")
     parts = [payload[i:i+200] for i in range(0, len(payload), 200)]
+    # Límite DXF de XDATA por entidad (~16 KiB, todas las APPID): margen para
+    # ARQMARCO. El resto del JSON continúa en el diccionario de extensión.
+    en_xdata = parts[:MAX_XDATA // 200]
+    resto = parts[len(en_xdata):]
     target=None
     if obj.get('kind')=='wall' and obj.get('wall_category'):
         # Capa de destino antes de escribir nada: si el catálogo de niveles es
@@ -68,7 +95,11 @@ def _xdata(msp, entity, obj):
             from .level_layers import suffix
             full=target+suffix(obj['level_id'])
             if full in doc.layers:target=full
-    entity.set_xdata(APPID, [(1000, part) for part in parts])
+    etiquetas = [(1000, part) for part in en_xdata]
+    if resto:
+        etiquetas.append((_CODIGO_TOTAL, len(parts)))
+    _continuacion(entity, resto)
+    entity.set_xdata(APPID, etiquetas)
     if target is not None:
         if target in doc.layers:entity.dxf.layer=target
         if entity.dxftype()=='LWPOLYLINE' and not entity.closed:
@@ -85,6 +116,11 @@ def metadata(entity):
     try:
         tags = entity.get_xdata(APPID)
         parts = [tag.value for tag in tags if tag.code == 1000]
+        total = next((tag.value for tag in tags if tag.code == _CODIGO_TOTAL), None)
+        if total is not None:
+            parts += _partes_continuacion(entity)
+            if len(parts) != total:
+                return None     # continuación perdida o ajena: dato ilegible
         if parts:
             # Lectura retrocompatible: acepta JSON anterior en un único 1000
             # y JSON fragmentado en varios registros consecutivos.

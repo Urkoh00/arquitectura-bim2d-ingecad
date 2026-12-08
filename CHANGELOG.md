@@ -1,6 +1,24 @@
 # Arquitectura para IngeCAD v1.6.0-dev — motor de nodos y huella única 2D/3D (EXPERIMENTAL)
 
 
+## 1.49.07-dev — 08-12-2026
+
+- Cubiertas con subestructura: el dato BIM que no cabe en XDATA (unos
+  15 000 bytes; la lista de barras de una cubierta con correas y pares
+  ocupa más) continúa en un XRECORD del diccionario de extensión de la
+  propia entidad, con la misma APPID. Se guarda, se relee, se copia con las
+  órdenes de IngeCAD y se deshace entero; si el dato vuelve a caber, el
+  diccionario se retira. Ya no aparece «demasiado grandes para XDATA:
+  simplifique el contorno». Probado con IngeCAD 0.8.0: 40 pruebas de
+  cubiertas y estructura que fallaban vuelven a pasar.
+- Retirada la orden ARQMIGRAR («Convertir muros de versiones anteriores»).
+  Los muros antiguos (contorno cerrado o punto) se siguen leyendo; ARQVALIDAR
+  avisa de que conviene redibujarlos con MURO. Las capas ARQ-TABIQUES se
+  conservan como están.
+- Retiradas las órdenes heredadas sin datos BIM PUERTA, VENTANA, ESCALERA y
+  TRAMA: use PUERTAARQ, VENTANAARQ o CARPINTERIA, y el HATCH de IngeCAD.
+  El submenú «Legado» conserva CAMARA, SUPERFICIE, VERTPOLY y CURVAS3D.
+
 ## 1.49.06-dev — 08-12-2026
 
 Pruebas contra las fuentes reales de IngeCAD (0.8.0) e IngeTrazo.

@@ -1287,46 +1287,6 @@
       }
     },
     {
-      "orden": "ARQMIGRAR",
-      "variante_textual": false,
-      "perfil_minimo": "planos",
-      "perfiles": {
-        "planos": {
-          "disponible": true,
-          "menu": [
-            [
-              "Construcción",
-              "Convertir muros de versiones anteriores"
-            ]
-          ],
-          "barra": [],
-          "alias": []
-        },
-        "bim": {
-          "disponible": true,
-          "menu": [
-            [
-              "Construcción",
-              "Convertir muros de versiones anteriores"
-            ]
-          ],
-          "barra": [],
-          "alias": []
-        },
-        "termico": {
-          "disponible": true,
-          "menu": [
-            [
-              "Construcción",
-              "Convertir muros de versiones anteriores"
-            ]
-          ],
-          "barra": [],
-          "alias": []
-        }
-      }
-    },
-    {
       "orden": "ARQVALIDAR",
       "variante_textual": false,
       "perfil_minimo": "planos",
@@ -2427,46 +2387,6 @@
         "termico": {
           "disponible": true,
           "menu": [],
-          "barra": [],
-          "alias": []
-        }
-      }
-    },
-    {
-      "orden": "ESCALERA",
-      "variante_textual": false,
-      "perfil_minimo": "planos",
-      "perfiles": {
-        "planos": {
-          "disponible": true,
-          "menu": [
-            [
-              "Legado (sin datos BIM)",
-              "Escalera"
-            ]
-          ],
-          "barra": [],
-          "alias": []
-        },
-        "bim": {
-          "disponible": true,
-          "menu": [
-            [
-              "Legado (sin datos BIM)",
-              "Escalera"
-            ]
-          ],
-          "barra": [],
-          "alias": []
-        },
-        "termico": {
-          "disponible": true,
-          "menu": [
-            [
-              "Legado (sin datos BIM)",
-              "Escalera"
-            ]
-          ],
           "barra": [],
           "alias": []
         }
@@ -3675,46 +3595,6 @@
       }
     },
     {
-      "orden": "PUERTA",
-      "variante_textual": false,
-      "perfil_minimo": "planos",
-      "perfiles": {
-        "planos": {
-          "disponible": true,
-          "menu": [
-            [
-              "Legado (sin datos BIM)",
-              "Puerta (bloque)"
-            ]
-          ],
-          "barra": [],
-          "alias": []
-        },
-        "bim": {
-          "disponible": true,
-          "menu": [
-            [
-              "Legado (sin datos BIM)",
-              "Puerta (bloque)"
-            ]
-          ],
-          "barra": [],
-          "alias": []
-        },
-        "termico": {
-          "disponible": true,
-          "menu": [
-            [
-              "Legado (sin datos BIM)",
-              "Puerta (bloque)"
-            ]
-          ],
-          "barra": [],
-          "alias": []
-        }
-      }
-    },
-    {
       "orden": "PUERTAARQ",
       "variante_textual": false,
       "perfil_minimo": "planos",
@@ -4122,46 +4002,6 @@
       }
     },
     {
-      "orden": "TRAMA",
-      "variante_textual": false,
-      "perfil_minimo": "planos",
-      "perfiles": {
-        "planos": {
-          "disponible": true,
-          "menu": [
-            [
-              "Legado (sin datos BIM)",
-              "Trama / Hatch"
-            ]
-          ],
-          "barra": [],
-          "alias": []
-        },
-        "bim": {
-          "disponible": true,
-          "menu": [
-            [
-              "Legado (sin datos BIM)",
-              "Trama / Hatch"
-            ]
-          ],
-          "barra": [],
-          "alias": []
-        },
-        "termico": {
-          "disponible": true,
-          "menu": [
-            [
-              "Legado (sin datos BIM)",
-              "Trama / Hatch"
-            ]
-          ],
-          "barra": [],
-          "alias": []
-        }
-      }
-    },
-    {
       "orden": "UNIONESARQ",
       "variante_textual": false,
       "perfil_minimo": "planos",
@@ -4300,46 +4140,6 @@
           "menu": [
             [
               "Usos del edificio (certificado energético, DB-HE, DB-SI)..."
-            ]
-          ],
-          "barra": [],
-          "alias": []
-        }
-      }
-    },
-    {
-      "orden": "VENTANA",
-      "variante_textual": false,
-      "perfil_minimo": "planos",
-      "perfiles": {
-        "planos": {
-          "disponible": true,
-          "menu": [
-            [
-              "Legado (sin datos BIM)",
-              "Ventana (bloque)"
-            ]
-          ],
-          "barra": [],
-          "alias": []
-        },
-        "bim": {
-          "disponible": true,
-          "menu": [
-            [
-              "Legado (sin datos BIM)",
-              "Ventana (bloque)"
-            ]
-          ],
-          "barra": [],
-          "alias": []
-        },
-        "termico": {
-          "disponible": true,
-          "menu": [
-            [
-              "Legado (sin datos BIM)",
-              "Ventana (bloque)"
             ]
           ],
           "barra": [],

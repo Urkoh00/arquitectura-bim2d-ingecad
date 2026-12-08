@@ -32,9 +32,8 @@ def test_curved_positions_use_effective_chord_band(side):
 
 
 def test_legacy_migration_keeps_geometry():
-    from arquitectura.migration import migrate_opening_position
     spec=Wall('wall',(0,0),(5,0),.3,'eje');old={'type':'door','offset':1.,'width':.9,'sill':0.,'height':2.1,'face':'exterior','side':-1}
-    before=O.frame_band(spec,O.normalise(old));new=migrate_opening_position(old)
+    before=O.frame_band(spec,O.normalise(old));new=O.normalise(dict(old))
     assert O.frame_band(spec,new)==before and new['face']==old['face'] and 'setback' not in old
 
 
