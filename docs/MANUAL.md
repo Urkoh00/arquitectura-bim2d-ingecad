@@ -1,8 +1,13 @@
-# Manual de Arquitectura para IngeCAD — versión 1.49.10-dev
+# Manual de Arquitectura para IngeCAD — versión 1.49.11-dev
 
-Versión 1.49.10-dev · 08-12-2026
+Versión 1.49.11-dev · 08-12-2026
 
 > Copia del manual publicado como documento en claude.ai; se regenera con cada versión.
+
+## Interferencias y validación del IFC (v1.49.11)
+
+- **ARQVALIDAR** avisa de las **interferencias**: pilares que invaden puertas, ventanas o huecos, muebles dentro de muros o sobre escaleras, y escaleras o huecos que atraviesan un forjado. Con `ARQVALIDAR N` se seleccionan los dos elementos.
+- **Validación del IFC**: `scripts/validar_ifc.py` comprueba con IfcOpenShell el IFC que sale de IngeTrazo: esquema, plantas, geometría, volúmenes y que estén todos los elementos del modelo.
 
 ## Escaleras BIM (v1.49.10)
 
@@ -425,7 +430,7 @@ Los agarres y la paleta de la versión anterior se mantienen.
 
 ## Qué es
 
-Arquitectura es un plugin de IngeCAD para dibujar plantas en 2D en las que cada muro, pilar, puerta, ventana y recinto es desde el principio un objeto BIM, que se lleva a IngeTrazo y se exporta a IFC sin redibujar nada. Este manual corresponde a la versión **1.49.10-dev** y se actualiza con cada versión.
+Arquitectura es un plugin de IngeCAD para dibujar plantas en 2D en las que cada muro, pilar, puerta, ventana y recinto es desde el principio un objeto BIM, que se lleva a IngeTrazo y se exporta a IFC sin redibujar nada. Este manual corresponde a la versión **1.49.11-dev** y se actualiza con cada versión.
 
 ## Perfiles de trabajo
 
@@ -1170,14 +1175,40 @@ Antes de exportar, ejecute `ARQVALIDAR`; si avisa de algo, `UNIONESARQ` suele re
 
 `ARQVALIDAR` **localiza** las incidencias que señalan un elemento concreto (muro, pilar, hueco, cubierta, contorno): las **numera** al final del listado y, escribiendo `ARQVALIDAR N`, va a la incidencia N y **selecciona** su elemento en el dibujo (IngeCAD lo encuadra), para no tener que buscarlo a mano. Sigue siendo una lectura: no modifica nada.
 
+**Interferencias (desde la 1.49.11).** `ARQVALIDAR` busca también elementos que ocupan el mismo sitio, con la geometría que se exporta (los muros ya recortados por los pilares). Dos elementos chocan si se solapan en planta (más de 1 mm²) y también en altura; tocarse no es un choque. Se revisan estos casos:
+
+- un **pilar** que invade una puerta, una ventana o un hueco, o que se solapa con otro pilar, con un mueble o con una escalera;
+- un **mueble** que invade un muro, otro mueble, una escalera o una puerta o ventana;
+- una **escalera** que invade un muro o un hueco;
+- un **forjado** que atraviesa una puerta, ventana o hueco, o que cruza una escalera: falta el hueco de forjado.
+
+Cada interferencia dice los dos elementos, el área común en planta y su lado aproximado, y se localiza con `ARQVALIDAR N`, que selecciona los dos. El recuento sale en la primera línea. No se comparan muros entre sí (sus encuentros los resuelve el plugin), ni pilares con muros o forjados, ni recintos, cubiertas o armarios.
+
 | Orden | Qué hace | ¿Modifica el dibujo? |
 | --- | --- | --- |
-| `ARQVALIDAR` | Cuenta muros, pilares, huecos y segmentos y avisa de incidencias: líneas de contorno sin muro BIM (copiadas o movidas solas), contorno desactualizado, datos dañados | No |
+| `ARQVALIDAR` | Cuenta muros, pilares, huecos, segmentos e interferencias y avisa de incidencias: líneas de contorno sin muro BIM (copiadas o movidas solas), contorno desactualizado, datos dañados, elementos que se solapan | No |
 | `UNIONESARQ` | Lee el dibujo, da identidad nueva a las copias, actualiza los datos BIM desde la geometría CAD y regenera contornos, símbolos y recintos | Sí, en un paso de `Deshacer` |
 | `DIAGNOSTICOARQ` | Lista los encuentros L, T y X entre ejes de muros | No |
 | `ARQDIAG` | Muestra la versión cargada y el estado del plugin | No |
 
 Que `ARQVALIDAR` no avise de nada no garantiza que el 3D o el IFC sean válidos: comprueba la integridad del dibujo y de sus datos, no la geometría final en IngeTrazo.
+
+**Validación del IFC (desde la 1.49.11).** Para comprobar el fichero IFC final hay un programa aparte, `scripts/validar_ifc.py`, en el ZIP de fuentes. Usa IfcOpenShell, que no necesitan ni IngeCAD ni IngeTrazo (`pip install ifcopenshell`):
+
+```bash
+python scripts/validar_ifc.py casa.arqbim
+```
+
+Con el `.arqbim` que guarda EXPORTARBIM y las fuentes de IngeTrazo (variable `INGETRAZO_SRC`), genera el IFC como lo haría IngeTrazo y lo valida. También se puede validar un IFC ya hecho: `python scripts/validar_ifc.py casa.ifc --contrato casa.arqbim`. Comprueba:
+
+- el esquema IFC y sus reglas;
+- que no se repitan los identificadores (GlobalId);
+- que cada elemento esté en una planta;
+- que su geometría se construya, con los huecos restados;
+- que su volumen coincida con sus cantidades y con el del modelo del plugin;
+- que estén todos los elementos del modelo, con su clase.
+
+Escribe un informe y termina con error si algo falla. Avisa, sin darlo por error, de los elementos sin tipo: el escritor de IngeTrazo no escribe tipos (IfcWallType…).
 
 ## Exportación a IngeTrazo e IFC
 
@@ -1645,6 +1676,7 @@ catálogo y las órdenes vigentes, consulte las tablas generadas de este manual.
 
 | Versión | Fecha | Novedades |
 | --- | --- | --- |
+| 1.49.11-dev | 08-12-2026 | **Interferencias y validación del IFC.** ARQVALIDAR detecta pilares, muebles, escaleras y forjados que chocan; `scripts/validar_ifc.py` valida el IFC con IfcOpenShell. |
 | 1.49.10-dev | 08-12-2026 | **Escaleras BIM.** ESCALERAARQ (recta, en L y en U) con comprobación DB-SUA 1, 4, fila en CUMPLIMIENTOCTE y exportación como IfcStair; sin capturas genéricas de excepciones. |
 | 1.49.09-dev | 08-12-2026 | **Informe del CTE y planos antiguos.** Exportar la justificación del CTE en HTML o CSV; LINEASAMURO lee la POLYLINE de los dibujos R12 y avisa de planos en centímetros o milímetros; fuera CAMARA y SUPERFICIE. |
 | 1.49.08-dev | 08-12-2026 | **Capas de nivel legibles y carpetas renombradas.** Capas `ARQ-MUROS@P00`, `@P01`, `@S01`… (las antiguas se renombran solas); fuentes en `arquitectura_ingecad` y `arquitectura_ingetrazo`. |

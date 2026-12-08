@@ -601,7 +601,7 @@ si se cambia de geometría; la validación y el facetado siguen en
 
 Esta guía es para quien vaya a **leer, estudiar o mantener** el código. No sustituye al manual de uso (`docs/MANUAL.md`). Explica cómo está organizado el plugin, qué recorrido hace un elemento desde el clic hasta el IFC y dónde buscar cada cosa.
 
-Versión de referencia: **1.49.10-dev**. El dosier `AUDITORIA_FUENTES` del paquete ofrece el inventario exacto de módulos del núcleo y de la extensión; el ZIP de fuentes conserva el árbol versionado completo.
+Versión de referencia: **1.49.11-dev**. El dosier `AUDITORIA_FUENTES` del paquete ofrece el inventario exacto de módulos del núcleo y de la extensión; el ZIP de fuentes conserva el árbol versionado completo.
 
 ---
 
@@ -2124,6 +2124,29 @@ casi coplanares ya rotados en coordenadas UTM. La sección de un herraje
 horizontal procede de su frontera unida, sin esquinas internas de cajas.
 La altura de accionamiento en memoria se lee del pivote `axis3`, tras validar
 la caja, en lugar de tomar el centro de la envolvente de la L vertical.
+
+### Interferencias y validación del IFC (v1.49.11)
+
+- `interferencias` (sin Qt): `piezas_del_modelo(contrato)` toma del contrato
+  de `exchange.build` las piezas comparables por categoría (`pilar`, `muro`,
+  `escalera`, `forjado`, `mueble`, `hueco`): huella en planta en piezas
+  convexas (`footprint`, o `_envolvente` de las caras en puertas y ventanas,
+  que no la llevan) y cotas de sus caras. Los huecos sin carpintería usan las
+  caras inferiores de su vacío. `detectar(contrato)` compara los pares de
+  `PARES` con caja previa, solape de cotas > `TOLERANCIA` y
+  `polygon.overlap_area` > `AREA_MINIMA` (1 mm²); el texto usa coma decimal.
+- `quality.audit_architecture` llama a `detectar(build(dibujo,
+  problems=…))` si el catálogo de niveles es válido; cada choque es una
+  incidencia localizable con los dos handles e ids. El recuento va en
+  `interferencias`. Un modelo que no se puede construir se informa
+  (`ERRORES_ORDEN`) y la auditoría sigue.
+- `scripts/validar_ifc.py`: `generar_ifc(arqbim, ifc)` (escena, IGZ,
+  relectura y `save_ifc` de IngeTrazo; guarda la correspondencia
+  GlobalId del contrato → GlobalId de IngeTrazo, que usa `stable_guid` del
+  grupo, en `<ifc>.correspondencia.json`) y `validar(ifc, contrato,
+  correspondencia, tolerancia_float32)`, que devuelve el informe con
+  `errores` y `avisos`. La tolerancia frente al contrato es la del float32
+  de la extensión más el redondeo STEP, como en la verificación de r35.
 
 ### Escaleras BIM y excepciones (v1.49.10)
 

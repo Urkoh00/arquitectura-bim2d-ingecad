@@ -164,7 +164,22 @@ def audit_architecture(document):
                     issues.append(f'Pilar {identificador}: recubrimiento desactualizado; ejecute UNIONESARQ')
         except (ValueError, TypeError, KeyError) as error:
             issues.append(f'No se pudieron revisar los recubrimientos: {error}')
+    interferencias = 0
+    if catalogo_valido:
+        from .exchange import build
+        from .interferencias import detectar
+        try:
+            choques = detectar(build(drawing, problems=problemas_integridad))
+        except ERRORES_ORDEN as error:
+            # ARQVALIDAR es de solo lectura: un modelo que no se exporta se informa, no se rompe.
+            issues.append(f'No se pudieron revisar las interferencias: {error}')
+            choques = []
+        por_id = {d['id']: e for e, d in records if d and d.get('id')}
+        for choque in choques:
+            localizar(choque['texto'], [por_id.get(i) for i in choque['ids']], choque['ids'])
+        interferencias = len(choques)
     return {'muros': len(sources), 'pilares': len(columns), 'huecos': len(openings),
+            'interferencias': interferencias,
             'segmentos': len(outlines), 'incidencias': sorted(set(issues)),
             'localizables': _dedup_localizables(locs)}
 
@@ -213,7 +228,8 @@ def validar_arq(ctx, *args):
         ctx.echo(f'ARQVALIDAR: no hay incidencia localizable número {args[0]} (hay {len(locs)}).')
         return report
     ctx.echo('ARQVALIDAR — lectura del DXF sin modificar el dibujo')
-    ctx.echo('Muros: {muros}; pilares: {pilares}; huecos: {huecos}; segmentos: {segmentos}'.format(**report))
+    ctx.echo('Muros: {muros}; pilares: {pilares}; huecos: {huecos}; segmentos: {segmentos}; '
+             'interferencias: {interferencias}'.format(**report))
     if report['incidencias']:
         for issue in report['incidencias']:
             ctx.echo('  AVISO: ' + issue)

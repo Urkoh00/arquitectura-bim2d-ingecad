@@ -227,7 +227,8 @@ _SECCIONES_BASE = (
         (("DIAGNOSTICOARQ",), "Diagnostica los encuentros de muros", ()),
         (("ARQVALIDAR",), "Valida la integridad CAD y BIM del dibujo", (
             "Numera las incidencias que señalan un elemento",
-            "ARQVALIDAR N va a la incidencia N y la selecciona (IngeCAD la encuadra)")),
+            "ARQVALIDAR N va a la incidencia N y la selecciona (IngeCAD la encuadra)",
+            "Interferencias: pilares en huecos, muebles en muros o escaleras, forjados sin hueco")),
         (("ARQDIAG", "-ARQDIAG"), "Informe de versiones, dibujo y comprobaciones", (
             "ARQDIAG abre la ficha; Copiar informe lo lleva al portapapeles",
             "-ARQDIAG escribe el mismo informe sin cuadros; -ARQDIAG copiar también lo copia")),

@@ -1,6 +1,25 @@
 # Arquitectura para IngeCAD v1.6.0-dev — motor de nodos y huella única 2D/3D (EXPERIMENTAL)
 
 
+## 1.49.11-dev — 08-12-2026
+
+- ARQVALIDAR detecta interferencias con la geometría que se exporta: pilar
+  con puerta, ventana o hueco, con otro pilar, con un mueble o con una
+  escalera; mueble con muro, mueble, escalera o carpintería; escalera con
+  muro o hueco; forjado que atraviesa una carpintería o una escalera (falta
+  el hueco de forjado). Cada una dice los dos elementos y el área común, y
+  `ARQVALIDAR N` los selecciona.
+- Nuevo `scripts/validar_ifc.py`: validación independiente con IfcOpenShell
+  del IFC que escribe IngeTrazo (esquema y reglas EXPRESS, GlobalId únicos,
+  elementos en planta, geometría con huecos, volumen frente a cantidades y
+  frente al contrato, y presencia de todos los elementos del contrato). Desde
+  un `.arqbim` genera antes el IFC por la escena y el IGZ de IngeTrazo. La
+  integración continua lo ejecuta en la cadena IFC obligatoria con un modelo
+  completo, uno de cubiertas con estructura y otro de pluviales. Sustituye a
+  `tests/validate_ifc.py`, que no usaba ninguna prueba.
+- Hallazgo: el escritor IFC de IngeTrazo no escribe tipos (IfcWallType y
+  demás) aunque el contrato lleva `type_name`; el validador lo avisa.
+
 ## 1.49.10-dev — 08-12-2026
 
 - Nueva orden ESCALERAARQ: escalera BIM recta, en L (meseta en esquina) o
