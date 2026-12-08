@@ -8,6 +8,8 @@ carencias de ambos programas, con o sin parche, está en [`../REGISTRO_UPSTREAM.
 
 | Proyecto | Incidencia | Tema | Parche | Estado |
 |---|---|---|---|---|
+| IngeTrazo | [#1850](https://github.com/ingelibre/ingetrazo/issues/1850) | T-22: `Pset_StairCommon` estándar (contrahuellas, huellas, medidas) desde `tag["psets"]`, fuera de la tabla de entrega turca | `ingetrazo/0008-…`, `T22_IngeTrazo.zip` | Abierta, 8-12-2026 |
+| IngeCAD | [#175](https://github.com/ingelibre/ingecad/issues/175) | C-19: errores de la herramienta de un complemento en `on_point`, `on_option` y `preview_segments` (rompía el pintado) | `ingecad/0002-…`, `C19_IngeCAD.zip` | Abierta, 8-12-2026 |
 | IngeTrazo | — (pendiente) | Capas de muro con marco por eje; capas opcionales en losas y cubiertas | `ingetrazo/0005-ifc-layered-wall-material-frames.patch` | R48B, contra 0.6.4.1; probado, sin presentar |
 | IngeTrazo | [#1221](https://github.com/ingelibre/ingetrazo/issues/1221) | Volumen BIM impreciso lejos del origen (`core.bim.face_set_volume`, float32) | `ingetrazo/` (parte `core/bim.py`) | Abierta, 5-11-2026 |
 | IngeTrazo | [#1222](https://github.com/ingelibre/ingetrazo/issues/1222) | El exportador IFC usa las claves extra de `group.ifc` (guid, planta, Psets, material, tipo, cantidades, huecos) | `ingetrazo/` (parte `formats/ifc.py`) | Abierta, 5-11-2026 |

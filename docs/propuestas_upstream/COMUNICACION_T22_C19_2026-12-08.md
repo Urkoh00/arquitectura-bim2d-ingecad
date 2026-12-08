@@ -1,4 +1,9 @@
-# T-22 (IngeTrazo) y C-19 (IngeCAD): incidencias preparadas — 08-12-2026
+# T-22 (IngeTrazo) y C-19 (IngeCAD): incidencias publicadas — 08-12-2026
+
+**Publicadas por el propietario el 08-12-2026:** T-22 →
+[ingelibre/ingetrazo#1850](https://github.com/ingelibre/ingetrazo/issues/1850);
+C-19 → [ingelibre/ingecad#175](https://github.com/ingelibre/ingecad/issues/175).
+Adjuntos: `T22_IngeTrazo.zip` y `C19_IngeCAD.zip`.
 
 Preparadas por Claude para que el propietario (`Urkoh00`) las publique. Son las
 dos aportaciones de la semana (tope de 1–2 por semana; E13, B.1). Cada una lleva
