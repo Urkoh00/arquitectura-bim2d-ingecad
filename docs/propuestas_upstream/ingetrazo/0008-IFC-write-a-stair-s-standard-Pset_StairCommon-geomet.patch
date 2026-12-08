@@ -1,0 +1,264 @@
+From 032866f2390ed7fea0262ac7086aace1abe8e491 Mon Sep 17 00:00:00 2001
+From: Urkoh00 <343099309+Urkoh00@users.noreply.github.com>
+Date: Tue, 8 Dec 2026 10:01:54 +0000
+Subject: [PATCH] IFC: write a stair's standard Pset_StairCommon geometry from
+ its tag
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+A BIM tag may carry tag["psets"]["Pset_StairCommon"] with the IFC4
+NumberOfRiser, NumberOfTreads (IfcCountMeasure), RiserHeight,
+TreadLength and WaistThickness (IfcPositiveLengthMeasure). Until now the
+writer took properties only from the delivery profile, whose table admits
+FireRating and FireExit for IfcStair, so an authoring tool that knows the
+stair's geometry exactly could not hand it on.
+
+Only the listed IFC4 properties are read; other sets in the tag are not
+written. A delivery profile's value for the same property wins. A count
+that is not a non-negative integer, or a length that is not positive and
+finite, fails the export before the file is written, as a bad status
+does. The Türkiye delivery table is untouched.
+---
+ core/ifc_common_properties.py             |  70 ++++++++++++++
+ formats/ifc.py                            |   8 +-
+ tests/test_ifc_stair_common_properties.py | 110 ++++++++++++++++++++++
+ 3 files changed, 187 insertions(+), 1 deletion(-)
+ create mode 100644 core/ifc_common_properties.py
+ create mode 100644 tests/test_ifc_stair_common_properties.py
+
+diff --git a/core/ifc_common_properties.py b/core/ifc_common_properties.py
+new file mode 100644
+index 00000000..cad99184
+--- /dev/null
++++ b/core/ifc_common_properties.py
+@@ -0,0 +1,70 @@
++# SPDX-License-Identifier: GPL-3.0-or-later
++# Copyright (C) 2026 IngeTrazo contributors.
++"""Standard IFC4 common properties a BIM tag may carry (``tag["psets"]``).
++
++The writer otherwise takes properties only from a delivery profile. These
++are the buildingSMART IFC4 definitions of ``Pset_StairCommon`` that describe
++the stair's own geometry: an authoring tool knows them exactly, and a
++receiving tool (quantity take-off, code checking) reads them by name.
++
++Only the listed properties are read; any other entry of ``tag["psets"]`` is
++left alone, so producers can keep their own sets in the tag. A listed
++property with a wrong value fails the export before the file is written,
++as a bad ``status`` does.
++"""
++from __future__ import annotations
++
++import math
++
++#: class -> property set -> property -> IFC measure (IFC4 ADD2 TC1).
++COMMON_PROPERTIES = {
++    "IfcStair": {
++        "Pset_StairCommon": {
++            "NumberOfRiser": "IfcCountMeasure",
++            "NumberOfTreads": "IfcCountMeasure",
++            "RiserHeight": "IfcPositiveLengthMeasure",
++            "TreadLength": "IfcPositiveLengthMeasure",
++            "WaistThickness": "IfcPositiveLengthMeasure",
++        },
++    },
++}
++
++
++def _tag(obj):
++    group = obj.get("group")
++    if group is not None:
++        return group.ifc
++    return obj["faces"][0].attrs.get("ifc") if obj.get("faces") else None
++
++
++def _valid(kind, value):
++    if type(value) is bool:
++        return False
++    if kind == "IfcCountMeasure":
++        return type(value) is int and value >= 0
++    return type(value) in (int, float) and math.isfinite(value) and value > 0
++
++
++def common_property_values(obj, cls):
++    """``(pset, name, kind, value)`` of the listed properties in the tag.
++
++    Raises ValueError for a listed property whose value does not fit its
++    measure (a count must be a non-negative integer, a length positive)."""
++    wanted = COMMON_PROPERTIES.get(cls)
++    tag = _tag(obj)
++    if not wanted or not isinstance(tag, dict) or not isinstance(tag.get("psets"), dict):
++        return []
++    values = []
++    for pset, props in wanted.items():
++        given = tag["psets"].get(pset)
++        if not isinstance(given, dict):
++            continue
++        for name, kind in props.items():
++            value = given.get(name)
++            if value is None:
++                continue
++            if not _valid(kind, value):
++                raise ValueError(f"{obj.get('name') or cls}: {pset}.{name} {value!r} "
++                                 f"is not a valid {kind}")
++            values.append((pset, name, kind, value))
++    return values
+diff --git a/formats/ifc.py b/formats/ifc.py
+index 4d107f53..6d67cc94 100644
+--- a/formats/ifc.py
++++ b/formats/ifc.py
+@@ -23,6 +23,7 @@ from pathlib import Path
+ 
+ from core.bim import (IFC_CLASSES, class_quantities, collect_objects,
+                       face_set_volume, object_faces)
++from core.ifc_common_properties import common_property_values
+ from core.ifc_identity import compressed_guid, element_guids, stable_guid
+ from core.ifc_identity import _CHARS as _GUID_CHARS
+ from core.sun import north_vector_xy, scene_north_deg
+@@ -335,7 +336,8 @@ def _properties(w, owner, guid, owner_guid, values):
+             prop = w.add("IFCPROPERTYLISTVALUE", _s(name), "$", vals, "$")
+         else:
+             encoded = (".T." if value else ".F.") if kind == "IfcBoolean" else (
+-                _s(value) if kind in ("IfcLabel", "IfcIdentifier", "IfcText") else format(value, ".15E"))
++                _s(value) if kind in ("IfcLabel", "IfcIdentifier", "IfcText") else
++                str(value) if kind == "IfcCountMeasure" else format(value, ".15E"))
+             prop = w.add("IFCPROPERTYSINGLEVALUE", _s(name), "$",
+                          f"{kind.upper()}({encoded})", "$")
+         sets.setdefault(pset, []).append(prop)
+@@ -382,6 +384,7 @@ def save_ifc(scene, path, project_name: str = "IngeTrazo project", *,
+         raise ValueError("Project information must contain text values")
+     for obj in objects:
+         element_status(obj)        # a bad status fails before the file is written
++        common_property_values(obj, obj["class"])   # so does a bad common property
+         issues = object_issues(obj, schema, required=False)
+         if issues:
+             raise ValueError(str(issues))
+@@ -518,6 +521,9 @@ def save_ifc(scene, path, project_name: str = "IngeTrazo project", *,
+         elem = w.add(cls.upper(), *attrs)
+         from core.turkiye_delivery import property_values
+         values = list(property_values(cls, data))
++        # Standard common properties of the tag; a delivery profile's own wins.
++        given = {(v[0], v[1]) for v in values}
++        values += [v for v in common_property_values(obj, cls) if (v[0], v[1]) not in given]
+         status = element_status(obj)
+         if status and cls in _STATUS_PSET:
+             pset = _STATUS_PSET[cls]
+diff --git a/tests/test_ifc_stair_common_properties.py b/tests/test_ifc_stair_common_properties.py
+new file mode 100644
+index 00000000..71859d63
+--- /dev/null
++++ b/tests/test_ifc_stair_common_properties.py
+@@ -0,0 +1,110 @@
++# SPDX-License-Identifier: GPL-3.0-or-later
++# Copyright (C) 2026 IngeTrazo contributors.
++"""Standard Pset_StairCommon properties carried by a stair's BIM tag.
++
++The stair's own geometry (risers, treads, riser height, tread length) is
++written with its IFC4 measure; other sets in the tag are not written, a
++delivery profile's value wins, and a wrong value fails before the file is
++written.
++"""
++from __future__ import annotations
++
++import re
++
++import pytest
++from PySide6.QtGui import QMatrix4x4, QVector3D
++
++from core.bim import tag_group
++from core.group import Group
++from core.scene import Scene
++from formats.ifc import save_ifc
++
++
++def V(x, y, z=0.0):
++    return QVector3D(x, y, z)
++
++
++def _stair(scene, psets=None, delivery=None):
++    group = Group()
++    group.mesh.add_face([V(0, 0), V(3, 0), V(3, 0, 2.8), V(0, 0, 2.8)])
++    group.xform = QMatrix4x4()
++    tag_group(group, "IfcStair", "Stair")
++    if psets is not None:
++        group.ifc["psets"] = psets
++    if delivery is not None:
++        group.ifc["delivery"] = delivery
++    scene.groups.append(group)
++    return group
++
++
++def _props(text):
++    return dict(re.findall(r"IFCPROPERTYSINGLEVALUE\('(\w+)',\$,(IFC\w+\([^)]*\)),\$\);", text))
++
++
++GEOMETRY = {"NumberOfRiser": 16, "NumberOfTreads": 14, "RiserHeight": 0.175, "TreadLength": 0.28}
++
++
++def test_stair_geometry_is_written_with_its_measures(tmp_path):
++    scene = Scene()
++    _stair(scene, {"Pset_StairCommon": dict(GEOMETRY), "Author_Stair": {"Use": "general"}})
++    path = tmp_path / "stair.ifc"
++    save_ifc(scene, path)
++    text = path.read_text()
++    props = _props(text)
++    assert props["NumberOfRiser"] == "IFCCOUNTMEASURE(16)"
++    assert props["NumberOfTreads"] == "IFCCOUNTMEASURE(14)"
++    assert props["RiserHeight"].startswith("IFCPOSITIVELENGTHMEASURE(1.75")
++    assert props["TreadLength"].startswith("IFCPOSITIVELENGTHMEASURE(2.8")
++    assert "'Pset_StairCommon'" in text
++    assert "Author_Stair" not in text and "'Use'" not in text
++
++
++def test_no_tag_properties_write_no_stair_set(tmp_path):
++    scene = Scene()
++    _stair(scene)
++    path = tmp_path / "plain.ifc"
++    save_ifc(scene, path)
++    assert "NumberOfRiser" not in path.read_text()
++
++
++def test_delivery_value_wins_and_both_sets_merge(tmp_path):
++    scene = Scene()
++    _stair(scene, {"Pset_StairCommon": dict(GEOMETRY)},
++           {"psets": {"Pset_StairCommon": {"FireExit": True}}})
++    path = tmp_path / "merged.ifc"
++    save_ifc(scene, path)
++    text = path.read_text()
++    assert _props(text)["FireExit"] == "IFCBOOLEAN(.T.)"
++    sets = re.findall(r"IFCPROPERTYSET\('[^']+',[^,]*,'Pset_StairCommon',\$,\(([^)]*)\)\);", text)
++    assert len(sets) == 1 and len(sets[0].split(",")) == 5
++
++
++@pytest.mark.parametrize("name,value", [("NumberOfRiser", 16.5), ("NumberOfRiser", True),
++                                        ("NumberOfTreads", -1), ("RiserHeight", 0.0),
++                                        ("TreadLength", float("nan")), ("RiserHeight", "0.17")])
++def test_a_wrong_value_fails_before_writing(tmp_path, name, value):
++    scene = Scene()
++    _stair(scene, {"Pset_StairCommon": {**GEOMETRY, name: value}})
++    path = tmp_path / "bad.ifc"
++    with pytest.raises(ValueError, match=name):
++        save_ifc(scene, path)
++    assert not path.exists()
++
++
++def test_ifcopenshell_reads_the_set(tmp_path):
++    ifcopenshell = pytest.importorskip("ifcopenshell")
++    import ifcopenshell.util.element as element
++    import ifcopenshell.validate
++
++    scene = Scene()
++    _stair(scene, {"Pset_StairCommon": dict(GEOMETRY)})
++    path = tmp_path / "check.ifc"
++    save_ifc(scene, path)
++    model = ifcopenshell.open(str(path))
++    logger = ifcopenshell.validate.json_logger()
++    ifcopenshell.validate.validate(model, logger, express_rules=True)
++    assert logger.statements == []
++    stair = model.by_type("IfcStair")[0]
++    pset = element.get_psets(stair)["Pset_StairCommon"]
++    pset.pop("id")
++    assert pset == pytest.approx(GEOMETRY)
+-- 
+2.43.0
+
