@@ -33,7 +33,7 @@ def registrar_error(tipo, error, traza):
 
 
 sys.excepthook = registrar_error
-plugin = load_plugin(RAIZ / 'arquitectura', bundled=False)
+plugin = load_plugin(RAIZ / 'arquitectura_ingecad', bundled=False)
 assert plugin.available, plugin.reason
 ventana = MainWindow()
 ventana.plugins.loaded[plugin.spec.id] = plugin

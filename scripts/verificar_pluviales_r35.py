@@ -7,7 +7,7 @@ import sys
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parents[1]
-sys.path[:0] = [os.environ["INGETRAZO_SRC"], str(RAIZ / "ingetrazo_ext")]
+sys.path[:0] = [os.environ["INGETRAZO_SRC"], str(RAIZ / "arquitectura_ingetrazo")]
 import arquitectura_bim as extension
 import ifcopenshell
 import ifcopenshell.geom

@@ -362,10 +362,10 @@ def _spec_kwargs() -> dict:
 
 
 def plugin_spec() -> PluginSpec:
-    return PluginSpec(id="arquitectura", name="Arquitectura", **_spec_kwargs())
+    return PluginSpec(id="arquitectura_ingecad", name="Arquitectura", **_spec_kwargs())
 
 
-PLUGIN = PluginSpec(id="arquitectura", name="Arquitectura", **_spec_kwargs())
+PLUGIN = PluginSpec(id="arquitectura_ingecad", name="Arquitectura", **_spec_kwargs())
 
 # Reexportaciones deliberadas: conservan las referencias de las órdenes existentes.
 __all__ = [

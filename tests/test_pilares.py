@@ -7,8 +7,8 @@ import pytest
 from shapely.geometry import Polygon
 from shapely.ops import unary_union
 
-from arquitectura import profiles as PR
-from arquitectura import sections as SEC
+from arquitectura_ingecad import profiles as PR
+from arquitectura_ingecad import sections as SEC
 from core import actions
 
 from tests.test_ingecad_integration import plugin  # noqa: F401  (fixture)

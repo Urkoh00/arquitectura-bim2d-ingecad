@@ -20,7 +20,7 @@ def _pa(plugin):
 
 
 def test_catalogo_por_defecto_suma_capas():
-    from arquitectura.parameters_arq import DEFAULTS, normalise_type
+    from arquitectura_ingecad.parameters_arq import DEFAULTS, normalise_type
     types = {t['name']: normalise_type(t) for t in DEFAULTS['wall_types']}
     assert types['PYL 98/48']['thickness'] == pytest.approx(0.098)        # designación = total
     assert types['PYL 140/90']['thickness'] == pytest.approx(0.140)
@@ -150,7 +150,7 @@ def test_paralelo_centrado_en_un_eje(plugin):
     t.on_point((3, 1))                      # paralela por encima
     t.on_point((3, -1))                     # espesor hacia la línea: centrado
     m = s.meta(next(iter(s.walls().values())))
-    from arquitectura.geom import drafting as D
+    from arquitectura_ingecad.geom import drafting as D
     f = D.Frame(m['a'], m['b'], m['thickness'], m['reference'])
     assert (f.point(0, f.lo)[1], f.point(0, f.hi)[1]) in ((pytest.approx(-0.1), pytest.approx(0.1)),
                                                           (pytest.approx(0.1), pytest.approx(-0.1)))

@@ -35,7 +35,7 @@ def error(tipo, valor, traza):
 
 
 sys.excepthook = error
-cargado = load_plugin(RAIZ / "arquitectura", bundled=False)
+cargado = load_plugin(RAIZ / "arquitectura_ingecad", bundled=False)
 assert cargado.available, cargado.reason
 sesion = casa(cargado.spec)
 crear_vista(sesion)

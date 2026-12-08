@@ -80,10 +80,10 @@ BDL = '''$ catálogo sintético de prueba
 def _modulo():
     # La biblioteca y su escritor se cargan como paquete de datos, sin registrar IngeCAD.
     paquete = ModuleType("biblioteca_termica_prueba")
-    paquete.__path__ = [str(RAIZ / "arquitectura")]
+    paquete.__path__ = [str(RAIZ / "arquitectura_ingecad")]
     sys.modules[paquete.__name__] = paquete
     spec = importlib.util.spec_from_file_location(
-        paquete.__name__ + ".biblioteca_termica", RAIZ / "arquitectura" / "biblioteca_termica.py")
+        paquete.__name__ + ".biblioteca_termica", RAIZ / "arquitectura_ingecad" / "biblioteca_termica.py")
     modulo = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(modulo)
     return modulo
@@ -187,9 +187,9 @@ def test_la_orden_importa_guarda_fuera_del_dibujo_y_consulta(B, tmp_path):
 
 
 def test_la_orden_esta_registrada_con_su_icono():
-    fuente = (RAIZ / "arquitectura" / "__init__.py").read_text(encoding="utf-8")
+    fuente = (RAIZ / "arquitectura_ingecad" / "__init__.py").read_text(encoding="utf-8")
     assert '"BIBLIOTECAHE": biblioteca_he' in fuente
-    assert (RAIZ / "arquitectura" / "icons" / "bibliotecahe.svg").is_file()
+    assert (RAIZ / "arquitectura_ingecad" / "icons" / "bibliotecahe.svg").is_file()
 
 
 @pytest.mark.skipif(not os.environ.get("ARQ_BDC_PRUEBA"),

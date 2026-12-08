@@ -6,7 +6,7 @@ cara interior del muro sur en y = 0,15, paramentos libres de x 0,15 a 3,95
 (estancia 1) y de 4,05 a 7,85 (estancia 2)."""
 import pytest
 
-from arquitectura.geom import solids as S
+from arquitectura_ingecad.geom import solids as S
 from core import actions
 
 from tests.test_ingecad_integration import plugin  # noqa: F401  (fixture)
@@ -354,8 +354,8 @@ def test_paramento_enfrentado_partido_por_un_pilar():
     """The other face split by a column: the usable stretch is the one in
     front of the click, not the longest (a door was refused as «no cabe»,
     prueba del usuario del 10-11)."""
-    from arquitectura import openings as OP
-    from arquitectura.geom import junctions as J
+    from arquitectura_ingecad import openings as OP
+    from arquitectura_ingecad.geom import junctions as J
     spec = J.Wall("w", (0.0, 0.0), (10.0, 0.0), 0.3)
     segs = [((0.0, 0.15), (10.0, 0.15)),                     # clicked face, whole
             ((0.0, -0.15), (4.0, -0.15)), ((4.5, -0.15), (10.0, -0.15))]   # the column at 4..4,5

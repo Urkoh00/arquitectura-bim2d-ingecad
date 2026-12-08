@@ -8,10 +8,10 @@ from pathlib import Path
 
 import pytest
 
-from arquitectura import cubiertas as C
-from arquitectura import cubiertas_estructura as E
-from arquitectura.geom import barras
-from arquitectura.geom.soldadura import TOLERANCIA, Soldador
+from arquitectura_ingecad import cubiertas as C
+from arquitectura_ingecad import cubiertas_estructura as E
+from arquitectura_ingecad.geom import barras
+from arquitectura_ingecad.geom.soldadura import TOLERANCIA, Soldador
 from tests.test_r28b_b0_cubiertas import cargar, comprobador
 from tests.test_soldadura_lejos_del_origen import _cerrado
 
@@ -215,12 +215,12 @@ def test_no_se_cambia_la_fuente_cuando_falla_la_configuracion(clave, valor):
 
 def test_nucleo_de_barra_solo_math_y_sin_redondeo_de_identidades():
     raiz = Path(__file__).parents[1]
-    fuente = raiz / "arquitectura/geom/barras.py"
+    fuente = raiz / "arquitectura_ingecad/geom/barras.py"
     arbol = ast.parse(fuente.read_text())
     assert [n.names[0].name for n in ast.walk(arbol) if isinstance(n, ast.Import)] == [
         "math"
     ]
-    for ruta in (fuente, raiz / "arquitectura/cubiertas_estructura.py"):
+    for ruta in (fuente, raiz / "arquitectura_ingecad/cubiertas_estructura.py"):
         assert not any(
             isinstance(n, ast.Call)
             and isinstance(n.func, ast.Name)

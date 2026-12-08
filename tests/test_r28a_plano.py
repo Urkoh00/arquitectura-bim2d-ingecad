@@ -95,7 +95,7 @@ def test_actualizar_conserva_posicion_id_y_reemplaza_sin_duplicados(plugin):
 @pytest.mark.parametrize("modo", ["tabla", "fichas", "todo"])
 def test_contenido_y_guardado_dxf_desde_el_modelo_de_dos_plantas(plugin, tmp_path, modo):
     from core.document import Document
-    from ingetrazo_ext.arquitectura_bim import validate_contract
+    from arquitectura_ingetrazo.arquitectura_bim import validate_contract
 
     sesion = modelo_carpinterias(plugin)
     plano = generar(sesion, plugin, {"modo": modo, "huecos": "No", "agrupar": "Planta"})

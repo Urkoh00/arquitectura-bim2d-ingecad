@@ -3,7 +3,7 @@
 import copy,json,sys
 from pathlib import Path
 from types import SimpleNamespace
-root=Path(__file__).resolve().parents[1];sys.path.insert(0,str(root/'ingetrazo_ext'))
+root=Path(__file__).resolve().parents[1];sys.path.insert(0,str(root/'arquitectura_ingetrazo'))
 import arquitectura_bim as X
 import _arq_edit as ED
 import _arqbim_sync as SY

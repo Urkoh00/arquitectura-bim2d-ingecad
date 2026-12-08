@@ -58,7 +58,7 @@ def test_fija_y_vano_no_tienen_manilla_y_altura_invalida_se_informa(plugin):
 
 
 def test_la_manilla_es_parte_del_elemento_en_el_contrato_y_su_alzado(plugin):
-    from ingetrazo_ext.arquitectura_bim import validate_contract
+    from arquitectura_ingetrazo.arquitectura_bim import validate_contract
     from tests.test_r28a_plano import generar
 
     sesion = Session(plugin)
@@ -146,7 +146,7 @@ def test_una_manilla_dentro_del_hueco_pero_sobre_el_marco_se_rechaza(plugin, qap
 
 def test_la_manilla_curva_llega_como_solido_cerrado_y_la_edicion_se_deshace(plugin, tmp_path):
     from core.document import Document
-    from ingetrazo_ext.arquitectura_bim import validate_contract
+    from arquitectura_ingetrazo.arquitectura_bim import validate_contract
     from tests.verificacion_r27 import estado
 
     sesion = Session(plugin)

@@ -52,7 +52,7 @@ def test_orden_leyenda_dibuja_capas_en_el_plano(plugin):
     _vivienda_con_pilar(s)
     t = s.tool('LEYENDAARQ')
     t.on_point((20, 0))
-    from arquitectura.architectural import metadata
+    from arquitectura_ingecad.architectural import metadata
     msp = s.document.doc.modelspace()
     textos = [e.dxf.text for e in msp
               if e.dxftype() == 'TEXT' and (metadata(e) or {}).get('kind') == ley.LEGEND_KIND]
@@ -69,7 +69,7 @@ def test_leyenda_se_actualiza_en_su_sitio(plugin):
     _vivienda_con_pilar(s)
     t = s.tool('LEYENDAARQ')
     t.on_point((20, 0))
-    from arquitectura.architectural import metadata
+    from arquitectura_ingecad.architectural import metadata
     msp = s.document.doc.modelspace()
     antes = [e for e in msp if (metadata(e) or {}).get('kind') == ley.LEGEND_KIND]
     # añadir un recinto cambia la leyenda; actualizar conserva su esquina

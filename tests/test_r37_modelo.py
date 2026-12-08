@@ -5,13 +5,13 @@ from copy import deepcopy
 
 import pytest
 
-from arquitectura import cubiertas as C
-from arquitectura import cubiertas_estructura as E
-from arquitectura import estructura_calculo as calculo
-from arquitectura import estructura_catalogo as catalogo
-from arquitectura import estructura_modelo as modelo_estructural
-from arquitectura import estructura_secciones as secciones
-from arquitectura.geom.soldadura import Soldador
+from arquitectura_ingecad import cubiertas as C
+from arquitectura_ingecad import cubiertas_estructura as E
+from arquitectura_ingecad import estructura_calculo as calculo
+from arquitectura_ingecad import estructura_catalogo as catalogo
+from arquitectura_ingecad import estructura_modelo as modelo_estructural
+from arquitectura_ingecad import estructura_secciones as secciones
+from arquitectura_ingecad.geom.soldadura import Soldador
 from tests.test_r34_estructura_geometria import caso
 from tests.test_soldadura_lejos_del_origen import _cerrado
 
@@ -189,8 +189,8 @@ def test_tubos_siguen_dominados_pero_ya_tienen_pared_hueca_asignable():
 
 
 def test_escala_conserva_forma_abierta_y_propiedades_sin_fingir_talla_nominal():
-    from arquitectura.cubiertas_cad import _transformar
-    from arquitectura.frame import Affine
+    from arquitectura_ingecad.cubiertas_cad import _transformar
+    from arquitectura_ingecad.frame import Affine
 
     fuente = modelo()
     fuente["structure"]["profiles"]["par"] = secciones.asignar("IPE-200")

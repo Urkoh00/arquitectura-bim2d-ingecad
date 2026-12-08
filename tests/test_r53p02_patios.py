@@ -5,7 +5,7 @@ from copy import deepcopy
 
 import pytest
 
-from arquitectura import cubiertas as C
+from arquitectura_ingecad import cubiertas as C
 from tests.test_r28b_b0_cubiertas import cargar, comprobador
 
 
@@ -20,7 +20,7 @@ def test_patio_b0_se_resuelve_en_automatico_con_el_volumen_analitico():
     assert len(resuelto['solution']['facets']) == 8
     caras, volumen = C.solido(resuelto)
     assert volumen == pytest.approx(84 * resuelto['thickness']['value'])
-    from arquitectura.geom.solids import face_volume
+    from arquitectura_ingecad.geom.solids import face_volume
     assert face_volume(caras) == pytest.approx(volumen)
 
 

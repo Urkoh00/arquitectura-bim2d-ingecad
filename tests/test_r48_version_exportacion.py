@@ -26,7 +26,7 @@ plugin = anfitrion.plugin
     ],
 )
 def test_versiones_numericas_y_prepublicaciones(texto, moderna):
-    from arquitectura.version_ingetrazo import admite_cadena_actual, analizar
+    from arquitectura_ingecad.version_ingetrazo import admite_cadena_actual, analizar
 
     version = analizar(texto)
     assert version is not None
@@ -35,13 +35,13 @@ def test_versiones_numericas_y_prepublicaciones(texto, moderna):
 
 @pytest.mark.parametrize("texto", [None, "", "desconocida", "0.6.4.1 basura", "0.6.4.1.2", 0.641])
 def test_versiones_ambiguas_no_se_inventan(texto):
-    from arquitectura.version_ingetrazo import analizar
+    from arquitectura_ingecad.version_ingetrazo import analizar
 
     assert analizar(texto) is None
 
 
 def test_detectar_es_lectura_no_ejecucion_y_no_importa_ingecad(monkeypatch, tmp_path):
-    from arquitectura.version_ingetrazo import detectar
+    from arquitectura_ingecad.version_ingetrazo import detectar
 
     origen = tmp_path / "modelador"
     (origen / "core").mkdir(parents=True)
@@ -60,7 +60,7 @@ def test_detectar_es_lectura_no_ejecucion_y_no_importa_ingecad(monkeypatch, tmp_
     "contenido", ["__version__ = obtener()", "# sin versión", "esto no es Python !"]
 )
 def test_fuente_invalida_da_version_desconocida(monkeypatch, tmp_path, contenido):
-    from arquitectura.version_ingetrazo import detectar
+    from arquitectura_ingecad.version_ingetrazo import detectar
 
     (tmp_path / "core").mkdir()
     (tmp_path / "core" / "version.py").write_text(contenido)

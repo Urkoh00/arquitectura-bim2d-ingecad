@@ -49,7 +49,7 @@ def test_cotamuros_sin_muros_no_dibuja(plugin):
 
 
 def test_cruces_con_arco():
-    from arquitectura import cotas
+    from arquitectura_ingecad import cotas
     pts = cotas.crossings([('arc', (0, 0), 5.0, 0.0, 180.0), ('arc', (0, 0), 4.7, 0.0, 180.0)],
                           (0, -1), (0, 10))
     assert [round(p[1], 6) for p in pts] == [4.7, 5.0]
@@ -83,7 +83,7 @@ def test_cota_minima_de_las_opciones_generales(plugin):
     """General options: distances shorter than the minimum are merged with
     the next one (the chain stays continuous), as the user's old CT did."""
     from importlib import import_module
-    from arquitectura import cotas
+    from arquitectura_ingecad import cotas
     pts = [(0, 0), (0.3, 0), (4.1, 0), (4.2, 0), (8, 0), (8.3, 0)]
     assert cotas.thin_out(pts, 0) == pts
     assert cotas.thin_out(pts, 0.15) == [(0, 0), (0.3, 0), (4.1, 0), (8, 0), (8.3, 0)]

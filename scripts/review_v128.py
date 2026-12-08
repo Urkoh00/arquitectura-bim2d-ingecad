@@ -6,8 +6,8 @@ from types import SimpleNamespace
 from PySide6.QtWidgets import QApplication
 from core.document import Document
 from core.commands import History
-from arquitectura import architectural_v10 as A,architectural as AR,exchange as E,bim_dialogs as BD,integrity as IG
-from ingetrazo_ext import arquitectura_bim as X
+from arquitectura_ingecad import architectural_v10 as A,architectural as AR,exchange as E,bim_dialogs as BD,integrity as IG
+from arquitectura_ingetrazo import arquitectura_bim as X
 app=QApplication.instance()or QApplication([])
 d=Document.new();h=History(d)
 for name in ['ARQ-MUROS','ARQ-MUROS3D','ARQ-HUECOS3D']:d.doc.layers.add(name)

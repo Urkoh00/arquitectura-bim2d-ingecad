@@ -16,7 +16,7 @@ _RAIZ = Path(__file__).resolve().parents[1]
 
 
 def _modulo():
-    ruta = _RAIZ / "ingetrazo_ext" / "_arq_edit.py"
+    ruta = _RAIZ / "arquitectura_ingetrazo" / "_arq_edit.py"
     spec = importlib.util.spec_from_file_location("_arq_edit_test", ruta)
     mod = importlib.util.module_from_spec(spec)
     sys.modules["_arq_edit_test"] = mod

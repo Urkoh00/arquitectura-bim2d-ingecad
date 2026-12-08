@@ -12,9 +12,9 @@ RAIZ = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RAIZ))
 from core.commands import History
 from core.document import Document
-from arquitectura import architectural, architectural_v10, exchange, levels, slabs
-from arquitectura import parameters_arq, transactions, wall_tools
-from arquitectura.geom import bands, spaces
+from arquitectura_ingecad import architectural, architectural_v10, exchange, levels, slabs
+from arquitectura_ingecad import parameters_arq, transactions, wall_tools
+from arquitectura_ingecad.geom import bands, spaces
 
 
 def generar(destino, angulo=0., lejano=False):

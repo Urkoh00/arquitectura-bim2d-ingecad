@@ -2,10 +2,10 @@
 # Resumen: exige contacto con material resistente real, también en desniveles y huecos.
 from copy import deepcopy
 
-from arquitectura import cubiertas_estructura as E
-from arquitectura import estructura_apoyos as apoyos
-from arquitectura import estructura_modelo as verificacion
-from arquitectura.geom.solids import prism_solid
+from arquitectura_ingecad import cubiertas_estructura as E
+from arquitectura_ingecad import estructura_apoyos as apoyos
+from arquitectura_ingecad import estructura_modelo as verificacion
+from arquitectura_ingecad.geom.solids import prism_solid
 from tests.test_r37_modelo import modelo
 
 

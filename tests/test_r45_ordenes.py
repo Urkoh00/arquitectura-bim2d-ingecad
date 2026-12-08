@@ -95,8 +95,8 @@ def test_planos_no_ofrece_ni_ejecuta_la_orden(monkeypatch):
     monkeypatch.setenv('ARQ_PERFIL', 'planos')
     nombre = 'r45_perfil_planos'
     descripcion = importlib.util.spec_from_file_location(
-        nombre, RAIZ / 'arquitectura/__init__.py',
-        submodule_search_locations=[str(RAIZ / 'arquitectura')])
+        nombre, RAIZ / 'arquitectura_ingecad/__init__.py',
+        submodule_search_locations=[str(RAIZ / 'arquitectura_ingecad')])
     paquete = importlib.util.module_from_spec(descripcion)
     sys.modules[nombre] = paquete
     descripcion.loader.exec_module(paquete)

@@ -5,7 +5,7 @@ from tests.ejecucion_sin_qt_r27 import invocar_orden_sin_qt
 
 def test_biblioteca_sin_ruta_ni_qt_informa_y_permite_indicar_archivo():
     preparacion = """
-from arquitectura import biblioteca_termica
+from arquitectura_ingecad import biblioteca_termica
 biblioteca_termica.catalogos_instalados = lambda: []
 argumentos = ['importar']
 """

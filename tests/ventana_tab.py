@@ -22,8 +22,8 @@ from PySide6.QtWidgets import QApplication       # noqa: E402
 app = QApplication.instance() or QApplication([])
 from core.plugins import load_plugin             # noqa: E402
 
-d = Path(tempfile.mkdtemp()) / "arquitectura"
-shutil.copytree(ROOT / "arquitectura", d)
+d = Path(tempfile.mkdtemp()) / "arquitectura_ingecad"
+shutil.copytree(ROOT / "arquitectura_ingecad", d)
 spec = load_plugin(d, bundled=False).spec
 pkg = spec.tools["MURO"].__module__.rsplit(".", 1)[0]
 importlib.import_module(pkg + ".bim_dialogs").available = lambda ctx: False   # sin diálogo modal

@@ -9,7 +9,7 @@ from pathlib import Path
 
 faulthandler.dump_traceback_later(180, exit=True)
 raiz = Path(os.environ.get("ARQ_FUENTES", Path(__file__).resolve().parents[1]))
-sys.path[:0] = [os.environ["INGETRAZO_SRC"], str(raiz / "ingetrazo_ext")]
+sys.path[:0] = [os.environ["INGETRAZO_SRC"], str(raiz / "arquitectura_ingetrazo")]
 import _arqbim_sync as sync
 import arquitectura_bim as api
 from core.group import Group

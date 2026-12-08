@@ -30,7 +30,7 @@ def test_copiar_un_forjado_le_da_identidad_propia_al_momento(plugin, reactor_on)
 def test_el_reactor_ve_los_forjados():
     """El reactor solo vigilaba polilíneas; un forjado es un sombreado."""
     import importlib
-    R = importlib.import_module('arquitectura.reactor')
+    R = importlib.import_module('arquitectura_ingecad.reactor')
     assert 'slab' in R.KINDS
 
 

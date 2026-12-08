@@ -4,8 +4,8 @@ import copy
 import math
 
 import pytest
-from ingetrazo_ext import arquitectura_bim as extension
-from arquitectura.geom.soldadura import TOLERANCIA
+from arquitectura_ingetrazo import arquitectura_bim as extension
+from arquitectura_ingecad.geom.soldadura import TOLERANCIA
 
 
 def transformar(contorno, angulo, origen):

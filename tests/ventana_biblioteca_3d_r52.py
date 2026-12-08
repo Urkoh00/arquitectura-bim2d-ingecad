@@ -29,7 +29,7 @@ salida.mkdir(parents=True, exist_ok=True)
 contrato = json.loads(Path(sys.argv[2]).read_text())
 original = json.dumps(contrato, sort_keys=True)
 spec = importlib.util.spec_from_file_location(
-    "extension_r52", RAIZ / "ingetrazo_ext/arquitectura_bim.py"
+    "extension_r52", RAIZ / "arquitectura_ingetrazo/arquitectura_bim.py"
 )
 extension = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(extension)

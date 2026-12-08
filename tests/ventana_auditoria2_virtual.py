@@ -29,7 +29,7 @@ salida = Path(sys.argv[1])
 salida.mkdir(parents=True, exist_ok=True)
 contrato = json.loads(Path(sys.argv[2]).read_text())
 spec = importlib.util.spec_from_file_location('extension_auditoria2',
-                                              raiz / 'ingetrazo_ext/arquitectura_bim.py')
+                                              raiz / 'arquitectura_ingetrazo/arquitectura_bim.py')
 extension = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(extension)
 escena = extension.build_scene(contrato)

@@ -7,7 +7,7 @@ from collections import Counter
 
 import pytest
 
-import arquitectura.cubiertas as C
+import arquitectura_ingecad.cubiertas as C
 
 
 def _marcar_pinones_horizontales(modelo):

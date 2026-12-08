@@ -10,7 +10,7 @@ from tests.test_ingecad_integration import plugin  # noqa: F401  (fixture)
 
 def test_un_paramento_de_longitud_nula_es_un_valueerror():
     # antes ZeroDivisionError, que PILAR no atendía al confirmar la esquina
-    from arquitectura import column_tools as CT
+    from arquitectura_ingecad import column_tools as CT
     with pytest.raises(ValueError, match="longitud nula"):
         CT._line_dir(((1.0, 2.0), (1.0, 2.0)))
     assert CT._line_dir(((0.0, 0.0), (0.0, 3.0))) == pytest.approx((0.0, 1.0))
@@ -18,7 +18,7 @@ def test_un_paramento_de_longitud_nula_es_un_valueerror():
 
 @pytest.mark.parametrize("cota", [None, [1], {"z": 1}, "abc"])
 def test_una_cota_de_nivel_no_numerica_es_un_valueerror(cota):
-    from arquitectura import levels as LV
+    from arquitectura_ingecad import levels as LV
     data = {"schema": 1, "active": "a", "levels": [{"id": "a", "name": "PB", "elevation": cota}]}
     with pytest.raises(ValueError):
         LV.validate(data)
@@ -27,7 +27,7 @@ def test_una_cota_de_nivel_no_numerica_es_un_valueerror(cota):
 def test_el_bloqueo_se_comprueba_con_una_sola_lectura(monkeypatch):
     """Una orden con muchas entidades leía el dibujo entero una vez por
     entidad cuando había alguna capa bloqueada."""
-    from arquitectura import level_layers as LL
+    from arquitectura_ingecad import level_layers as LL
 
     class Ent:
         is_alive = True
@@ -60,7 +60,7 @@ def test_el_reactor_vigila_un_dibujo_aun_sin_elementos_bim():
     """Sin elementos BIM, ``before`` devolvía None e IngeCAD no llamaba a
     ``react``: lo que trajera la orden (pegar) quedaba sin sincronizar."""
     import ezdxf
-    from arquitectura import reactor as R
+    from arquitectura_ingecad import reactor as R
 
     class Documento:
         doc = ezdxf.new()
@@ -75,7 +75,7 @@ def test_tab_rechazado_conserva_lo_escrito(plugin, monkeypatch):  # noqa: F811
     from PySide6.QtCore import QEvent, Qt
     from PySide6.QtGui import QKeyEvent
     from PySide6.QtWidgets import QApplication, QLineEdit, QWidget
-    from arquitectura import tabulador
+    from arquitectura_ingecad import tabulador
 
     app = QApplication.instance() or QApplication([])
     monkeypatch.setattr(tabulador, "host_offers_tab", lambda: False)

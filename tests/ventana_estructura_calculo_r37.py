@@ -17,8 +17,8 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from arquitectura import estructura_calculo as calculo
-from arquitectura import estructura_catalogo as catalogo
+from arquitectura_ingecad import estructura_calculo as calculo
+from arquitectura_ingecad import estructura_catalogo as catalogo
 
 
 def main():

@@ -26,7 +26,7 @@ from tests.test_wall_tools import Session
 salida = Path(sys.argv[1]).resolve()
 salida.mkdir(parents=True, exist_ok=True)
 visible = "--sin-mostrar" not in sys.argv
-cargado = load_plugin(raiz / "arquitectura", bundled=False)
+cargado = load_plugin(raiz / "arquitectura_ingecad", bundled=False)
 assert cargado.available, cargado.reason
 
 

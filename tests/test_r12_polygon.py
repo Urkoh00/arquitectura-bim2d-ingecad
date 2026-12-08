@@ -3,7 +3,7 @@ import math
 import pytest
 from shapely.geometry import Polygon
 from shapely.ops import unary_union
-from arquitectura.geom import polygon as P
+from arquitectura_ingecad.geom import polygon as P
 
 
 @pytest.mark.parametrize('poly',[

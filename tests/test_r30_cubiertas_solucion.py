@@ -5,7 +5,7 @@ from copy import deepcopy
 
 import pytest
 
-from arquitectura import cubiertas as C
+from arquitectura_ingecad import cubiertas as C
 from tests.test_r28b_b0_cubiertas import cargar, comprobador
 
 
@@ -117,8 +117,8 @@ def test_espesor_normal_no_es_el_volumen_bajo_los_planos():
 @pytest.mark.parametrize("numero", [1, 2, 3, 4, 5, 6, 7])
 @pytest.mark.parametrize("criterio", ["vertical", "normal"])
 def test_solido_de_la_misma_solucion_cerrado_y_con_volumen_analitico(numero, criterio):
-    from arquitectura.geom.soldadura import Soldador
-    from arquitectura.geom.solids import face_volume
+    from arquitectura_ingecad.geom.soldadura import Soldador
+    from arquitectura_ingecad.geom.solids import face_volume
     from tests.test_soldadura_lejos_del_origen import _cerrado
 
     modelo = cargar(numero)["model"]

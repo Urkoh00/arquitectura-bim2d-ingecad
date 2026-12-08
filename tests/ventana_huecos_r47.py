@@ -21,7 +21,7 @@ from tests.escenarios_r27 import modulo
 salida = Path(sys.argv[1])
 salida.mkdir(parents=True, exist_ok=True)
 app = QApplication([])
-plugin = load_plugin(RAIZ / "arquitectura", bundled=False)
+plugin = load_plugin(RAIZ / "arquitectura_ingecad", bundled=False)
 assert plugin.available, plugin.reason
 ventana = MainWindow()
 ventana.plugins.loaded[plugin.spec.id] = plugin

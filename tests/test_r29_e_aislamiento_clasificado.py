@@ -2,8 +2,8 @@
 # Resumen: posición del aislamiento con tipos explícitos de material y colocación sin voltear tipos antiguos.
 import pytest
 
-from arquitectura import capas_envolvente as C
-from arquitectura.geom.junctions import Wall
+from arquitectura_ingecad import capas_envolvente as C
+from arquitectura_ingecad.geom.junctions import Wall
 
 
 CATALOGO = {"materiales": {

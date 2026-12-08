@@ -18,7 +18,7 @@ def _texts(ents, color=None):
 
 
 def _tab(t, text=""):
-    from arquitectura import tabulador
+    from arquitectura_ingecad import tabulador
     return tabulador.press(t, text)
 
 
@@ -30,7 +30,7 @@ def _muro(s, start=(10.0, 10.0)):
 
 
 def _ultimo_muro(s):
-    from arquitectura.architectural import metadata
+    from arquitectura_ingecad.architectural import metadata
     ws = [metadata(e) for e in s.document.doc.modelspace()
           if (metadata(e) or {}).get('kind') == 'wall' and e.dxftype() == 'LWPOLYLINE']
     return ws[-1]
@@ -202,7 +202,7 @@ def test_movercarp_tab_mueve_y_pasa_a_la_otra(plugin):
 
 
 def test_utilidades_tab():
-    from arquitectura import temp_dims as TD
+    from arquitectura_ingecad import temp_dims as TD
     assert TD.next_field(TD.WALL_FIELDS, None) == "length"
     assert TD.next_field(TD.WALL_FIELDS, "angle") == "length"
     assert TD.next_field(TD.CARPENTRY_FIELDS, None, backwards=True) == "width"
@@ -220,7 +220,7 @@ def test_el_filtro_de_qt_lleva_tab_a_la_orden(plugin, monkeypatch):
     from PySide6.QtCore import QEvent, Qt
     from PySide6.QtGui import QKeyEvent
     from PySide6.QtWidgets import QApplication, QLineEdit, QWidget
-    from arquitectura import tabulador
+    from arquitectura_ingecad import tabulador
 
     app = QApplication.instance() or QApplication([])
     monkeypatch.setattr(tabulador, "host_offers_tab", lambda: False)   # IngeCAD 0.8
@@ -282,7 +282,7 @@ def test_con_tab_en_ingecad_no_se_instala_el_filtro(plugin, monkeypatch):
     pone su filtro, y sus órdenes contestan como pide ese contrato: True
     si la usan, False si no les toca (Tab hace lo de siempre)."""
     from tools.base import Tool
-    from arquitectura import tabulador
+    from arquitectura_ingecad import tabulador
     monkeypatch.setattr(Tool, "on_tab", lambda self, text, backwards=False: False, raising=False)
     assert tabulador.host_offers_tab()
 

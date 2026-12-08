@@ -8,7 +8,7 @@ from tests.test_wall_tools_2 import _door
 
 
 def test_memoria_ignora_una_carpinteria_sin_muro(plugin):  # noqa: F811
-    from arquitectura import memoria_modelo as MM
+    from arquitectura_ingecad import memoria_modelo as MM
     s = Session(plugin)
     t = s.tool('MURO')
     draw(t, (0, 0), (4, 0))
@@ -19,13 +19,13 @@ def test_memoria_ignora_una_carpinteria_sin_muro(plugin):  # noqa: F811
 
 
 def test_deshacer_un_plano_que_no_llego_a_hacerse():
-    from arquitectura.memoria_plano import PlanoMemoria
+    from arquitectura_ingecad.memoria_plano import PlanoMemoria
     orden = PlanoMemoria({"escala": 50}, (0, 0))
     assert orden.capas_creadas == [] and orden.crea_discontinua is False and orden.anteriores == []
 
 
 def test_escala_pequena_y_desigual_no_es_uniforme():
-    from arquitectura.frame import Affine
+    from arquitectura_ingecad.frame import Affine
     a = Affine(((0, 0, 0), (1e-6, 0, 0), (0, 2e-6, 0), (0, 0, 1)))
     assert not a.uniform
     b = Affine(((0, 0, 0), (1e-6, 0, 0), (0, 1e-6, 0), (0, 0, 1)))
@@ -33,8 +33,8 @@ def test_escala_pequena_y_desigual_no_es_uniforme():
 
 
 def test_cuadro_de_superficies_sigue_con_un_recinto_danado(plugin, monkeypatch):  # noqa: F811
-    from arquitectura import space_envelope as SE
-    from arquitectura import superficies as SU
+    from arquitectura_ingecad import space_envelope as SE
+    from arquitectura_ingecad import superficies as SU
     from tests.test_wall_tools import _room
     s = Session(plugin)
     _room(s)

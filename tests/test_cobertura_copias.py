@@ -12,9 +12,9 @@ import pytest
 def test_la_copia_del_plugin_cuenta_como_su_fuente(tmp_path):
     pytest.importorskip("coverage")
     raiz = Path(__file__).resolve().parents[1]
-    copia = tmp_path / "plugin" / "arquitectura" / "geom" / "soldadura.py"
+    copia = tmp_path / "plugin" / "arquitectura_ingecad" / "geom" / "soldadura.py"
     copia.parent.mkdir(parents=True)
-    shutil.copyfile(raiz / "arquitectura" / "geom" / "soldadura.py", copia)
+    shutil.copyfile(raiz / "arquitectura_ingecad" / "geom" / "soldadura.py", copia)
     programa = """
 import coverage
 import importlib.util
@@ -43,5 +43,5 @@ union.json_report(outfile=str(carpeta / 'resultado.json'))
     )
     assert proceso.returncode == 0, proceso.stdout + proceso.stderr
     datos = json.loads((tmp_path / "resultado.json").read_text())
-    assert list(datos["files"]) == ["arquitectura/geom/soldadura.py"]
+    assert list(datos["files"]) == ["arquitectura_ingecad/geom/soldadura.py"]
     assert datos["totals"]["covered_lines"] > 0

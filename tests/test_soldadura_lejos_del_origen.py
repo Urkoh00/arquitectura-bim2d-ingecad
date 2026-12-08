@@ -26,7 +26,7 @@ RAIZ = Path(__file__).parents[1]
 
 def _soldadura():
     spec = importlib.util.spec_from_file_location(
-        "soldadura_prueba", RAIZ / "arquitectura" / "geom" / "soldadura.py")
+        "soldadura_prueba", RAIZ / "arquitectura_ingecad" / "geom" / "soldadura.py")
     modulo = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(modulo)
     return modulo

@@ -6,8 +6,8 @@ import math
 
 import pytest
 
-from arquitectura import defensas as DF
-from arquitectura.geom import polygon as P
+from arquitectura_ingecad import defensas as DF
+from arquitectura_ingecad.geom import polygon as P
 
 
 class Recta:

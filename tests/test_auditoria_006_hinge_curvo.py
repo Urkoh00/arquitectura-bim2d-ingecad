@@ -2,8 +2,8 @@
 """Auditoría 006: en muros curvos de barrido amplio, el espejo de una carpintería
 se decide contra la TANGENTE LOCAL del muro, no contra la cuerda (`host.u`), que
 puede ir en sentido contrario cerca de los extremos sin que haya espejo real."""
-from arquitectura.geom.junctions import Wall
-from arquitectura import wall_network
+from arquitectura_ingecad.geom.junctions import Wall
+from arquitectura_ingecad import wall_network
 
 
 def _muro_curvo():

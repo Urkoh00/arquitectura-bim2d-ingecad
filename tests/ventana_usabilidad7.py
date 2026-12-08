@@ -29,7 +29,7 @@ def registrar(tipo, error, traza):
 
 
 sys.excepthook = registrar
-cargado = load_plugin(Path(os.environ.get('ARQ_PRUEBA_PLUGIN', raiz / 'arquitectura')),
+cargado = load_plugin(Path(os.environ.get('ARQ_PRUEBA_PLUGIN', raiz / 'arquitectura_ingecad')),
                       bundled=False)
 assert cargado.available, cargado.reason
 spec = cargado.spec

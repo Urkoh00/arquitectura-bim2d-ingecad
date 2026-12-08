@@ -14,7 +14,7 @@ from unittest.mock import patch
 raiz = Path(sys.argv[1]).resolve()
 salida = Path(sys.argv[2]).resolve()
 sys.path.insert(0, os.environ['INGETRAZO_SRC'])
-ruta = raiz / 'ingetrazo_ext' / 'arquitectura_bim.py'
+ruta = raiz / 'arquitectura_ingetrazo' / 'arquitectura_bim.py'
 especificacion = importlib.util.spec_from_file_location('medicion_arquitectura', ruta)
 extension = importlib.util.module_from_spec(especificacion)
 especificacion.loader.exec_module(extension)

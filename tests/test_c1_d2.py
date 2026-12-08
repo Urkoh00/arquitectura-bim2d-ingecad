@@ -7,7 +7,7 @@ from tests.test_wall_tools import Session
 from tests.test_r12_conversion import module
 
 def bridge():
-    spec=importlib.util.spec_from_file_location('c1_contract',Path(__file__).parents[1]/'ingetrazo_ext/arquitectura_bim.py')
+    spec=importlib.util.spec_from_file_location('c1_contract',Path(__file__).parents[1]/'arquitectura_ingetrazo/arquitectura_bim.py')
     m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m);return m
 
 @pytest.mark.parametrize('radius',[1.5,8.])

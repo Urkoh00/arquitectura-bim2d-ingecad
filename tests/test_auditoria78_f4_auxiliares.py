@@ -27,7 +27,7 @@ def extension(tmp_path):
     carpeta = tmp_path / 'extension'
     carpeta.mkdir()
     for nombre in ('arquitectura_bim', *AUXILIARES):
-        shutil.copy2(RAIZ / 'ingetrazo_ext' / (nombre + '.py'), carpeta)
+        shutil.copy2(RAIZ / 'arquitectura_ingetrazo' / (nombre + '.py'), carpeta)
     return cargar(carpeta / 'arquitectura_bim.py', 'extension_prueba')
 
 

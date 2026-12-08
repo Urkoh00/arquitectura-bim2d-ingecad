@@ -1,17 +1,17 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Resumen: construye el .zip del catálogo ingecad-extensions: SOLO la carpeta
-#   arquitectura/ (con su __init__.py que define PLUGIN = PluginSpec), sin .pyc
+#   arquitectura_ingecad/ (con su __init__.py que define PLUGIN = PluginSpec), sin .pyc
 #   ni archivos compilados, de forma DETERMINISTA (orden y fecha fijos) para que
 #   su SHA-256 sea estable y coincida con el declarado en arquitectura.toml.
-#   No incluye ingetrazo_ext (eso no va en el catálogo de IngeCAD).
+#   No incluye arquitectura_ingetrazo (eso no va en el catálogo de IngeCAD).
 import hashlib
 import os
 import sys
 import zipfile
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-CARPETA = "arquitectura"
+CARPETA = "arquitectura_ingecad"
 EXCLUIR_SUFIJOS = (".pyc", ".pyo", ".so", ".dll", ".dylib")
 EXCLUIR_DIRS = {"__pycache__"}
 FECHA = (2026, 1, 1, 0, 0, 0)   # fija: el zip no depende de la hora de empaquetado
@@ -25,7 +25,7 @@ def archivos():
             if nombre.endswith(EXCLUIR_SUFIJOS):
                 continue
             absoluto = os.path.join(dirpath, nombre)
-            relativo = os.path.relpath(absoluto, RAIZ)   # arquitectura/...
+            relativo = os.path.relpath(absoluto, RAIZ)   # arquitectura_ingecad/...
             yield absoluto, relativo
 
 

@@ -1,7 +1,7 @@
 # Resumen: el eje usa la línea de referencia y el mismo origen que la malla.
 import math
 import pytest
-from ingetrazo_ext import arquitectura_bim as extension
+from arquitectura_ingetrazo import arquitectura_bim as extension
 from tests.test_r24_materiales import crear_muro
 
 

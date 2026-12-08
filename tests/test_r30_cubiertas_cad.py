@@ -192,7 +192,7 @@ def test_muro_bajo_faldon_tiene_techo_afin_y_hueco_pasante(plugin):
     assert elemento["quantities"]["Height"] == pytest.approx(3.35)
     assert elemento["quantities"]["GrossVolume"] == pytest.approx(4 * 0.2 * 3.3)
     assert elemento["quantities"]["NetVolume"] == pytest.approx(4 * 0.2 * 3.3 - 1 * 0.2 * 2.0)
-    from arquitectura.geom.soldadura import Soldador
+    from arquitectura_ingecad.geom.soldadura import Soldador
     from tests.test_soldadura_lejos_del_origen import _cerrado
 
     assert _cerrado(elemento["faces"], Soldador)

@@ -1,10 +1,10 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Resumen: R36 comprueba la higrotermia CTE DB-HE 1 — U frente a U_lim por zona y
 # condensaciones por Glaser — transversal a muros y cubiertas. Las pruebas fallan
-# sin el módulo arquitectura.higrotermia.
+# sin el módulo arquitectura_ingecad.higrotermia.
 import pytest
 
-import arquitectura.higrotermia as H
+import arquitectura_ingecad.higrotermia as H
 
 
 def _bib():
@@ -88,7 +88,7 @@ class _Ctx:
 
 
 def test_comando_bibliotecahe_he(monkeypatch):
-    import arquitectura.biblioteca_termica as BT
+    import arquitectura_ingecad.biblioteca_termica as BT
     bib = _bib()
     bib["composiciones"] = {"Fachada tipo": {"capas": MURO}}
     monkeypatch.setattr(BT, "cargar", lambda *a, **k: bib)
@@ -140,7 +140,7 @@ def test_comprobar_tipo_material_ausente():
 
 
 def test_comando_bibliotecahe_zona(monkeypatch):
-    import arquitectura.biblioteca_termica as BT
+    import arquitectura_ingecad.biblioteca_termica as BT
     prev = H.zona_proyecto()
     try:
         ctx = _Ctx()

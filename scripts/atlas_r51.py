@@ -18,7 +18,7 @@ sys.path[:0] = [str(RAIZ), os.environ["INGECAD_SRC"]]
 
 def paquete(nombre, raiz):
     modulo = types.ModuleType(nombre)
-    modulo.__path__ = [str(raiz / "arquitectura")]
+    modulo.__path__ = [str(raiz / "arquitectura_ingecad")]
     sys.modules[nombre] = modulo
     return {
         clave: importlib.import_module(nombre + "." + clave)

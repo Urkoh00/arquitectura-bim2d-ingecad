@@ -7,7 +7,7 @@ import sys
 import zipfile
 
 RAIZ = Path(__file__).resolve().parents[1]
-sys.path[:0] = [os.environ["INGETRAZO_SRC"], str(RAIZ / "ingetrazo_ext")]
+sys.path[:0] = [os.environ["INGETRAZO_SRC"], str(RAIZ / "arquitectura_ingetrazo")]
 from PySide6.QtGui import QVector3D
 from core.group import Group
 from core.mesh import Mesh

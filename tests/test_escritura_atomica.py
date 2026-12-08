@@ -2,7 +2,7 @@
 # Resumen: un error a mitad de escritura no destruye el fichero anterior.
 import pytest
 
-from arquitectura.escritura import abrir_atomico
+from arquitectura_ingecad.escritura import abrir_atomico
 
 
 def test_error_conserva_el_fichero_anterior(tmp_path):

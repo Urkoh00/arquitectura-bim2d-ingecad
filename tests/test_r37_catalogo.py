@@ -4,7 +4,7 @@ import math
 
 import pytest
 
-from arquitectura import estructura_catalogo as catalogo
+from arquitectura_ingecad import estructura_catalogo as catalogo
 
 
 def test_catalogo_tiene_29_designaciones_sin_compartir_registros_mutables():

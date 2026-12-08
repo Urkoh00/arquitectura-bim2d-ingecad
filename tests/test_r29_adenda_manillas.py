@@ -146,7 +146,7 @@ def test_contrato_persistencia_y_edicion_conservan_piezas_y_volumen(
     plugin, tmp_path, tipo, modo, cantidad, esperadas
 ):
     from core.document import Document
-    from ingetrazo_ext.arquitectura_bim import validate_contract
+    from arquitectura_ingetrazo.arquitectura_bim import validate_contract
     from tests.verificacion_r27 import estado
 
     sesion = Session(plugin)

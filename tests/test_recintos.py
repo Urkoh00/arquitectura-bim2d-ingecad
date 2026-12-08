@@ -4,9 +4,9 @@ import pytest
 from shapely.geometry import Polygon
 from shapely.ops import unary_union
 
-from arquitectura.geom import junctions as J
-from arquitectura.geom import solids as S
-from arquitectura.geom import spaces as SP
+from arquitectura_ingecad.geom import junctions as J
+from arquitectura_ingecad.geom import solids as S
+from arquitectura_ingecad.geom import spaces as SP
 from core import actions
 
 from tests.test_ingecad_integration import plugin  # noqa: F401  (fixture)

@@ -6,15 +6,15 @@ from copy import deepcopy
 import ezdxf
 import pytest
 
-from arquitectura import cubiertas as C
-from arquitectura import cubiertas_estructura as E
-from arquitectura import estructura_calculo as calculo
-from arquitectura import estructura_catalogo as catalogo
-from arquitectura import estructura_modelo as motor
-from arquitectura import estructura_secciones as secciones
-from arquitectura.geom import dominio_cubierta as dominio
-from arquitectura.geom.solids import face_volume
-from arquitectura.geom.soldadura import Soldador
+from arquitectura_ingecad import cubiertas as C
+from arquitectura_ingecad import cubiertas_estructura as E
+from arquitectura_ingecad import estructura_calculo as calculo
+from arquitectura_ingecad import estructura_catalogo as catalogo
+from arquitectura_ingecad import estructura_modelo as motor
+from arquitectura_ingecad import estructura_secciones as secciones
+from arquitectura_ingecad.geom import dominio_cubierta as dominio
+from arquitectura_ingecad.geom.solids import face_volume
+from arquitectura_ingecad.geom.soldadura import Soldador
 from tests import test_r34_estructura_cad as casos
 from tests import test_r34_estructura_fichas as fichas
 from tests.escenarios_r27 import modulo

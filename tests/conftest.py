@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Rutas de las pruebas.
 
-- La raíz de este repositorio (paquetes ``arquitectura``, ``ingetrazo_ext``, ``tests``).
+- La raíz de este repositorio (paquetes ``arquitectura_ingecad``, ``arquitectura_ingetrazo``, ``tests``).
 - Las fuentes de IngeCAD: variable de entorno ``INGECAD_SRC`` o, si no existe,
   una carpeta ``ingecad`` junto a este repositorio (``../ingecad``).
 """
@@ -25,7 +25,7 @@ if not (INGECAD / "core").is_dir():
         f"No encuentro las fuentes de IngeCAD en {INGECAD}. Clone "
         "https://github.com/ingelibre/ingecad junto a este repositorio o defina INGECAD_SRC.")
 
-# El código compartido con la extensión de IngeTrazo (ingetrazo_ext/arq_shared)
+# El código compartido con la extensión de IngeTrazo (arquitectura_ingetrazo/arq_shared)
 # no se guarda en el repositorio: se copia de su fuente antes de las pruebas,
 # como al construir el ZIP (scripts/bundle_roundtrip.py).
 if (ROOT / "scripts" / "bundle_roundtrip.py").is_file():

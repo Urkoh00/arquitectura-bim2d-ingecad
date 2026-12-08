@@ -33,7 +33,7 @@ def excepcion(tipo, error, traza):
 
 
 sys.excepthook = excepcion
-cargado = load_plugin(RAIZ / 'arquitectura', bundled=False)
+cargado = load_plugin(RAIZ / 'arquitectura_ingecad', bundled=False)
 assert cargado.available, cargado.reason
 ventana = MainWindow()
 ventana.resize(1900, 1200)

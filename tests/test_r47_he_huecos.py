@@ -4,11 +4,11 @@ import math
 
 import pytest
 
-from arquitectura import higrotermia
+from arquitectura_ingecad import higrotermia
 
 
 def motor():
-    from arquitectura import he_huecos
+    from arquitectura_ingecad import he_huecos
 
     return he_huecos
 

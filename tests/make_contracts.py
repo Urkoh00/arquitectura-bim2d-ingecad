@@ -2,8 +2,8 @@
 from pathlib import Path
 import sys, json
 import ezdxf
-from arquitectura import exchange
-from arquitectura.architectural import metadata, _xdata
+from arquitectura_ingecad import exchange
+from arquitectura_ingecad.architectural import metadata, _xdata
 OUT = str(Path(__file__).resolve().parents[1] / 'out') + '/'
 for name in ('34', '35', '36'):
     doc = ezdxf.readfile(f'tests/dxf/{name}.dxf')

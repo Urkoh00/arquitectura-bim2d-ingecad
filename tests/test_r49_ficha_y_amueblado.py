@@ -114,7 +114,7 @@ def test_autoamueblado_usa_piezas_nuevas_y_se_deshace_en_un_paso(uso, esperados)
 
 
 def test_autoamueblado_no_ocupa_islas_ni_barridos(monkeypatch):
-    from arquitectura.geom import polygon
+    from arquitectura_ingecad.geom import polygon
 
     sesion = Sesion(SPEC)
     crear_recinto(sesion, "Cocina", islas=[[(0, 0), (2, 0), (2, 1), (0, 1)]])

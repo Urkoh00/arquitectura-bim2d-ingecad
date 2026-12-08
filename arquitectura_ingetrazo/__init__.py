@@ -9,7 +9,7 @@
 #
 # `setup` es PEREZOSO a propósito: importar este paquete no debe arrastrar
 # `arquitectura_bim` ni `arq_shared` (que requieren el núcleo de IngeTrazo).
-# Así, importar el paquete en las pruebas (`from ingetrazo_ext import ...`)
+# Así, importar el paquete en las pruebas (`from arquitectura_ingetrazo import ...`)
 # sigue siendo barato y no cambia su comportamiento. El módulo real se carga
 # por ruta —igual que ya hace `arquitectura_bim` con sus auxiliares— la primera
 # vez que IngeTrazo llama a `setup(app)`.

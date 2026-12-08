@@ -27,7 +27,7 @@ def registrar(tipo, error, traza):
     fallos.append(''.join(traceback.format_exception(tipo, error, traza)))
     sys.stderr.write(fallos[-1])
 sys.excepthook = registrar
-cargado = load_plugin(raiz / 'arquitectura', bundled=False)
+cargado = load_plugin(raiz / 'arquitectura_ingecad', bundled=False)
 assert cargado.available, cargado.reason
 ventana = MainWindow()
 ventana.plugins.loaded[cargado.spec.id] = cargado

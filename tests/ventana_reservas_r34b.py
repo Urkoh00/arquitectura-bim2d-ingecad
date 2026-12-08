@@ -37,7 +37,7 @@ def registrar_error(tipo, error, traza):
 
 
 sys.excepthook = registrar_error
-cargado = load_plugin(RAIZ / "arquitectura", bundled=False)
+cargado = load_plugin(RAIZ / "arquitectura_ingecad", bundled=False)
 assert cargado.available, cargado.reason
 plugin = cargado.spec
 cad = modulo(plugin, "cubiertas_cad")

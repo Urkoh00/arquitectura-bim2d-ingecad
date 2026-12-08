@@ -21,15 +21,15 @@ def qapp():
 
 
 def test_la_ayuda_tiene_todas_las_ordenes_registradas_y_ninguna_mas(plugin):
-    from arquitectura import PLUGIN
-    from arquitectura.ayuda import ordenes
+    from arquitectura_ingecad import PLUGIN
+    from arquitectura_ingecad.ayuda import ordenes
     registradas = set(PLUGIN.tools) | set(PLUGIN.commands)
     assert ordenes() == registradas, (sorted(registradas - ordenes()),
                                       sorted(ordenes() - registradas))
 
 
 def test_el_texto_de_ayuda_va_ordenado_por_secciones(plugin):
-    from arquitectura.ayuda import SECCIONES, texto
+    from arquitectura_ingecad.ayuda import SECCIONES, texto
     lineas = texto("9.9")
     secciones = [l for l in lineas if l.startswith("--- ")]
     assert secciones == [f"--- {titulo} ---" for titulo, _ in SECCIONES]
@@ -38,7 +38,7 @@ def test_el_texto_de_ayuda_va_ordenado_por_secciones(plugin):
 
 
 def test_sin_ventana_la_ayuda_sale_en_la_linea_de_ordenes(plugin):
-    from arquitectura.ayuda import mostrar_ayuda
+    from arquitectura_ingecad.ayuda import mostrar_ayuda
     eco = []
     mostrar_ayuda(SimpleNamespace(echo=eco.append), "9.9")
     assert eco[0].startswith("=== Plugin Arquitectura 9.9")
@@ -46,7 +46,7 @@ def test_sin_ventana_la_ayuda_sale_en_la_linea_de_ordenes(plugin):
 
 
 def test_el_cuadro_de_ayuda_filtra_y_muestra_el_detalle(plugin, qapp):
-    from arquitectura.ayuda import SECCIONES, dialogo
+    from arquitectura_ingecad.ayuda import SECCIONES, dialogo
     dlg = dialogo(SimpleNamespace(echo=print), "9.9")
     assert dlg.arbol.topLevelItemCount() == len(SECCIONES)
     dlg.buscador.setText("curvo")
@@ -63,7 +63,7 @@ def test_el_cuadro_de_ayuda_filtra_y_muestra_el_detalle(plugin, qapp):
 
 def test_parametrosarq_abre_su_ficha(plugin, qapp, monkeypatch):
     from PySide6.QtWidgets import QDialog
-    from arquitectura import bim_dialogs, parameters_arq
+    from arquitectura_ingecad import bim_dialogs, parameters_arq
     from core.document import Document
     vistos = {}
 
@@ -79,10 +79,10 @@ def test_parametrosarq_abre_su_ficha(plugin, qapp, monkeypatch):
 
 
 def test_sin_nombres_comerciales_en_el_codigo_del_plugin():
-    for carpeta in ("arquitectura", "ingetrazo_ext", "scripts"):
+    for carpeta in ("arquitectura_ingecad", "arquitectura_ingetrazo", "scripts"):
         for fichero in (RAIZ / carpeta).rglob("*.py"):
             if "arq_shared" in fichero.parts:
-                continue                           # copia generada de arquitectura/
+                continue                           # copia generada de arquitectura_ingecad/
             texto = fichero.read_text(encoding="utf-8").casefold()
             for nombre in NOMBRES_COMERCIALES:
                 assert nombre not in texto, (fichero, nombre)
@@ -91,7 +91,7 @@ def test_sin_nombres_comerciales_en_el_codigo_del_plugin():
 def test_las_preguntas_de_las_herramientas_antiguas_son_avisos(plugin):
     """CURVAS3D escribía sus preguntas como mensajes y la línea de órdenes
     repetía con cada respuesta el aviso de otra orden (el menú de PEDIT)."""
-    from arquitectura import PLUGIN
+    from arquitectura_ingecad import PLUGIN
     avisos, mensajes = [], []
     ctx = SimpleNamespace(prompt=avisos.append, echo=mensajes.append, finish=lambda: None,
                           execute=lambda cmd: None, services=None)

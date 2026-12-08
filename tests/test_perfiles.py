@@ -4,7 +4,7 @@
 #   publica solo Planos 2D, que es el perfil por defecto.
 import pytest
 
-from arquitectura import perfiles as PF
+from arquitectura_ingecad import perfiles as PF
 
 
 def _entradas(menu):
@@ -21,7 +21,7 @@ def _spec(monkeypatch, perfil):
         monkeypatch.delenv("ARQ_PERFIL", raising=False)
     else:
         monkeypatch.setenv("ARQ_PERFIL", perfil)
-    import arquitectura
+    import arquitectura_ingecad as arquitectura
     return arquitectura._spec_kwargs()
 
 
@@ -69,7 +69,7 @@ def test_los_perfiles_son_acumulativos(monkeypatch, perfil, dentro, fuera):
 
 def test_arqvalidar_solo_avisa_de_capas_en_el_perfil_termico(monkeypatch):
     import ezdxf
-    from arquitectura import quality as Q
+    from arquitectura_ingecad import quality as Q
 
     class Documento:
         doc = ezdxf.new()

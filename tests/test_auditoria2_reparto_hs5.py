@@ -4,7 +4,7 @@ import math
 
 import pytest
 
-from arquitectura import pluviales_hs5 as hs
+from arquitectura_ingecad import pluviales_hs5 as hs
 
 
 @pytest.mark.parametrize('pendiente', hs.PENDIENTES)

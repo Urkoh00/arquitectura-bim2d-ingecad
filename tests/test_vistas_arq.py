@@ -141,7 +141,7 @@ def test_una_linea_sin_edificio_no_rompe_nada(plugin):  # noqa: F811
 
 def test_las_ordenes_estan_registradas_con_su_icono(plugin):  # noqa: F811
     from pathlib import Path
-    raiz = Path(__file__).parents[1] / 'arquitectura'
+    raiz = Path(__file__).parents[1] / 'arquitectura_ingecad'
     assert 'SECCIONARQ' in plugin.tools and 'ALZADOARQ' in plugin.tools
     assert (raiz / 'icons' / 'seccionarq.svg').is_file()
     assert (raiz / 'icons' / 'alzadoarq.svg').is_file()

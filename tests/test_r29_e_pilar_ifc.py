@@ -71,7 +71,7 @@ def test_cadena_oficial_recubrimientos_igz_ifc(plugin, tmp_path):
     insertar(sesion, plugin, insulation_mode='con', insulation_thickness=0.05)
     ruta = tmp_path / 'recubrimientos.arqbim'
     modulo(plugin, 'exchange').write(sesion.document.doc, str(ruta))
-    extension = str(Path(__file__).resolve().parents[1] / 'ingetrazo_ext')
+    extension = str(Path(__file__).resolve().parents[1] / 'arquitectura_ingetrazo')
     resultado = subprocess.run([sys.executable, '-I', '-c', CADENA,
                                os.environ['INGETRAZO_SRC'], extension, str(ruta)],
                               capture_output=True, text=True, timeout=240,

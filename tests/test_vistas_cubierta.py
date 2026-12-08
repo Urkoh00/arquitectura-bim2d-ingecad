@@ -5,7 +5,7 @@
 #   Falla si la cubierta no llega a la vista o no alcanza la cumbrera.
 import pytest
 
-from arquitectura.geom import vistas as V
+from arquitectura_ingecad.geom import vistas as V
 from tests import test_ingecad_integration as anfitrion
 from tests.escenarios_r27 import modulo
 from tests.test_r30_cubiertas_cad import crear_caso

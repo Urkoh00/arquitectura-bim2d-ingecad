@@ -22,7 +22,7 @@ STDLIB = set(sys.stdlib_module_names)
 ALLOWED = {"core", "tools", "formats", "views", "PySide6", "ezdxf", "numpy", "PIL", "pyproj"}
 
 
-@pytest.mark.parametrize("folder", ["arquitectura", "ingetrazo_ext"])
+@pytest.mark.parametrize("folder", ["arquitectura_ingecad", "arquitectura_ingetrazo"])
 def test_solo_importa_lo_que_trae_el_programa(folder):
     bad = []
     for f in (ROOT / folder).rglob("*.py"):

@@ -5,7 +5,7 @@ from pathlib import Path
 import sys
 
 sys.path[:0] = [os.environ['INGECAD_SRC'], str(Path(__file__).resolve().parents[1])]
-from arquitectura import plugin_spec
+from arquitectura_ingecad import plugin_spec
 from tests.test_wall_tools import Session
 
 sesion = Session(plugin_spec())

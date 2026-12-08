@@ -4,7 +4,7 @@
 #   iguales en el ancho libre, sin resto. Casos de B.3 del encargo.
 import pytest
 
-from arquitectura import cabinets as C
+from arquitectura_ingecad import cabinets as C
 
 
 def test_llenado_del_tabique_sin_par():

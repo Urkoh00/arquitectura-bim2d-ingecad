@@ -123,7 +123,7 @@ def test_pocket_panel_does_not_invent_height_from_width(plugin,role,kind,leaves)
 @pytest.mark.parametrize('angle',[0,37,90])
 def test_real_door_close_to_tee_not_filled_as_junction(plugin,angle):
     from tests.synthetic_r14c import document
-    from arquitectura.geom.junctions import Wall
+    from arquitectura_ingecad.geom.junctions import Wall
     s=Session(plugin);d,solid=network('T',90)
     hole=Polygon([(.4,-.2),(1.3,-.2),(1.3,.2),(.4,.2)])
     shape=solid.difference(hole)

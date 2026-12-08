@@ -3,6 +3,6 @@
 from pathlib import Path
 
 
-# El cargador público exige que el identificador coincida con la carpeta.
-# El repositorio conserva su ruta de desarrollo; el instalable usa la solicitada.
+# El cargador público exige que el identificador coincida con la carpeta
+# (arquitectura_ingecad, en las fuentes y en el instalable desde la 1.49.08).
 IDENTIFICADOR = Path(__file__).parent.name

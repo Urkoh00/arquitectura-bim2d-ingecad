@@ -150,7 +150,7 @@ def test_huella_canonica_no_redondea_y_rechaza_no_finitos(plugin):
     lectura["fuentes"][identificador]["height"] = float("nan")
     with pytest.raises(ValueError):
         modulo_estado.entrada(sesion.document.doc, datos, lectura)
-    arbol = ast.parse((Path(__file__).parents[1] / "arquitectura/vistas_estado.py").read_text())
+    arbol = ast.parse((Path(__file__).parents[1] / "arquitectura_ingecad/vistas_estado.py").read_text())
     assert not any(
         isinstance(n, ast.Call) and isinstance(n.func, ast.Name) and n.func.id == "round"
         for n in ast.walk(arbol)

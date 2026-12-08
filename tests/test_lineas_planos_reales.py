@@ -5,7 +5,7 @@ face, columns as closed outlines, cavity lines inside the walls, stairs
 and dimensions that are not walls."""
 import pytest
 
-from arquitectura import convert_tools as CT
+from arquitectura_ingecad import convert_tools as CT
 from tests.test_ingecad_integration import plugin  # noqa: F401  (fixture)
 from tests.test_wall_tools import Session
 
@@ -83,7 +83,7 @@ def test_la_orden_crea_muros_pilar_y_puerta_y_guarda_las_capas(plugin):
     t.on_point((6, 11))
     kinds = [(s.meta(e) or {}).get('kind') for e in s.document.doc.modelspace()]
     assert kinds.count('wall') >= 4 and kinds.count('column') == 1 and kinds.count('opening') == 1
-    from arquitectura.parameters_arq import general_options
+    from arquitectura_ingecad.parameters_arq import general_options
     assert general_options(s.document)['lineas']['paralelismo'] == pytest.approx(0.02)
     stairs = [e for e in s.document.doc.modelspace() if e.dxf.layer == 'Fescalera']
     assert len(stairs) == 6                              # the stair stays where it was
@@ -95,7 +95,7 @@ def test_capas_de_muro_elegidas_y_ausentes_no_convierten_todo():
     en la ventana, no se toman todas las capas como muros (muebles y cotas
     se convertían en muros sin aviso)."""
     from importlib import import_module
-    CT = import_module('arquitectura.convert_tools')
+    CT = import_module('arquitectura_ingecad.convert_tools')
     present = {'MOBILIARIO': 5, 'COTAS': 3}
     assert CT.choose_layers(present, walls=['GPARED'])[0] == set()
     assert CT.choose_layers(present)[0] is None          # sin elección ni nombres: como antes

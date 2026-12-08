@@ -58,10 +58,10 @@ def test_cabinet_changes_with_same_geometry_code(plugin):
 def test_bundle_is_exact_source():
  from pathlib import Path
  import hashlib
- root=Path(__file__).resolve().parents[1];folder=root/'ingetrazo_ext/arq_shared';manifest=json.loads((folder/'MANIFEST.json').read_text())
+ root=Path(__file__).resolve().parents[1];folder=root/'arquitectura_ingetrazo/arq_shared';manifest=json.loads((folder/'MANIFEST.json').read_text())
  for name,sha in manifest.items():
-  assert hashlib.sha256((root/'arquitectura'/name).read_bytes()).hexdigest()==sha
-  assert (root/'arquitectura'/name).read_bytes()==(folder/name).read_bytes()
+  assert hashlib.sha256((root/'arquitectura_ingecad'/name).read_bytes()).hexdigest()==sha
+  assert (root/'arquitectura_ingecad'/name).read_bytes()==(folder/name).read_bytes()
 
 
 def test_wall_thickness_recomputes_room_and_one_undo(plugin):

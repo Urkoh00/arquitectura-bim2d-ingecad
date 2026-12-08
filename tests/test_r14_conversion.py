@@ -137,7 +137,7 @@ def test_curved_conversion_exports_existing_radial_hole(plugin,tmp_path):
     assert window['fills']==wall['openings'][0]['guid']
     import importlib.util
     from pathlib import Path
-    spec=importlib.util.spec_from_file_location('r14_contract',Path(__file__).parents[1]/'ingetrazo_ext/arquitectura_bim.py')
+    spec=importlib.util.spec_from_file_location('r14_contract',Path(__file__).parents[1]/'arquitectura_ingetrazo/arquitectura_bim.py')
     bridge=importlib.util.module_from_spec(spec);spec.loader.exec_module(bridge)
     bridge.validate_contract(data)
 

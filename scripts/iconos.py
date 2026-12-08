@@ -9,12 +9,12 @@ for what a command removes. The subjects are drawn as an architect's plan
 shows them — a wall is two parallel faces, a door its leaf and swing, a
 column a crossed square — so that the icon says what the command does.
 
-Run:  python scripts/iconos.py   (writes arquitectura/icons/*.svg)
+Run:  python scripts/iconos.py   (writes arquitectura_ingecad/icons/*.svg)
 """
 from pathlib import Path
 
 INK, ACC, RUB = "#f0f4f6", "#8fb8d8", "#e3c26e"
-OUT = Path(__file__).resolve().parents[1] / "arquitectura" / "icons"
+OUT = Path(__file__).resolve().parents[1] / "arquitectura_ingecad" / "icons"
 
 
 def svg(*items):

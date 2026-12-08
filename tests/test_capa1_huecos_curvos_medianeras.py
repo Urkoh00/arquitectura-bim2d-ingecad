@@ -8,9 +8,9 @@ import math
 from types import SimpleNamespace as NS
 import pytest
 
-from arquitectura import convert_tools as C, conversion_curves as K
-from arquitectura.geom.curves import MAX_SWEEP
-from arquitectura.geom.junctions import Wall
+from arquitectura_ingecad import convert_tools as C, conversion_curves as K
+from arquitectura_ingecad.geom.curves import MAX_SWEEP
+from arquitectura_ingecad.geom.junctions import Wall
 
 
 # ---------------------------------------------------------------- dibujo sintético

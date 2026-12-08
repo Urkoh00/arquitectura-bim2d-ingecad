@@ -4,7 +4,7 @@ import math
 
 import pytest
 
-from arquitectura import pluviales_hs5 as HS
+from arquitectura_ingecad import pluviales_hs5 as HS
 
 
 @pytest.mark.parametrize(

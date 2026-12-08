@@ -41,7 +41,7 @@ def registrar_error(tipo, error, traza):
 
 sys.excepthook = registrar_error
 especificacion = importlib.util.spec_from_file_location(
-    "cubiertas_extension_r30", RAIZ / "ingetrazo_ext/arquitectura_bim.py"
+    "cubiertas_extension_r30", RAIZ / "arquitectura_ingetrazo/arquitectura_bim.py"
 )
 extension = importlib.util.module_from_spec(especificacion)
 especificacion.loader.exec_module(extension)

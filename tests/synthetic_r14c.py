@@ -4,7 +4,7 @@ import math
 import ezdxf
 from shapely.geometry import Polygon
 from shapely.ops import unary_union
-from arquitectura.geom.junctions import Wall
+from arquitectura_ingecad.geom.junctions import Wall
 
 WALL='Muros ensayo'; CARP='Carpinteria ensayo'
 
@@ -33,7 +33,7 @@ def network(kind,angle=30):
     elif kind=='T':ws=[Wall('a',(-4,0),(4,0),.2),Wall('b',p,(0,0),.3)]
     elif kind=='X':ws=[Wall('a',(-4,0),(4,0),.2),Wall('b',(-p[0],-p[1]),p,.3)]
     else:raise ValueError(kind)
-    from arquitectura.geom import junctions as J
+    from arquitectura_ingecad.geom import junctions as J
     # Independent union of the intended network for T/X; L has the native
     # mitred corner footprint rather than an arbitrary square-ended union.
     if kind=='L':

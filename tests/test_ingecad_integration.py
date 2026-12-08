@@ -8,7 +8,7 @@ from core.document import Document
 from core.commands import History
 from core.plugins import load_plugin, PluginContext
 
-PLUG = Path(__file__).resolve().parents[1] / 'arquitectura'
+PLUG = Path(__file__).resolve().parents[1] / 'arquitectura_ingecad'
 DXF = Path(__file__).resolve().parent / 'dxf'
 
 class Tools:
@@ -23,7 +23,7 @@ class Host:
 
 @pytest.fixture(scope='module')
 def plugin(tmp_path_factory):
-    d = tmp_path_factory.mktemp('plugins') / 'arquitectura'
+    d = tmp_path_factory.mktemp('plugins') / 'arquitectura_ingecad'
     shutil.copytree(PLUG, d)
     lp = load_plugin(d, bundled=False)
     assert lp.available, lp.reason

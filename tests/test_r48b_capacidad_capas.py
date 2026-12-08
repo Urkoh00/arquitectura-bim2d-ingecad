@@ -2,13 +2,13 @@
 # Resumen: el envío de capas exige capacidad de clase y un eje recto utilizable.
 import pytest
 
-from ingetrazo_ext import arquitectura_bim as extension
+from arquitectura_ingetrazo import arquitectura_bim as extension
 from tests.test_extension_entrega_ifc import REGLAS
 from tests.test_r24_materiales import crear_muro
 
 
 def _version_actual():
-    from arquitectura.version_ingetrazo import analizar
+    from arquitectura_ingecad.version_ingetrazo import analizar
     return analizar('0.6.4.1')
 
 

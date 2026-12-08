@@ -2,7 +2,7 @@
 """Auditoría 005: el `level_offset` del mobiliario se recalcula y solo se marca
 como cambio cuando de verdad difiere (antes se recalculaba pero no se marcaba y
 se perdía). Se prueba el ayudante puro `_mueble_level_offset`."""
-from arquitectura import sync
+from arquitectura_ingecad import sync
 
 
 class _Doc:
@@ -13,7 +13,7 @@ class _Doc:
 
 def _parche_niveles(monkeypatch, niveles):
     monkeypatch.setattr(sync, 'load', lambda drawing: {'levels': niveles}, raising=False)
-    import arquitectura.levels as L
+    import arquitectura_ingecad.levels as L
     monkeypatch.setattr(L, 'load', lambda drawing: {'levels': niveles})
 
 

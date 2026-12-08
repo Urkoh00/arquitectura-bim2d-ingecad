@@ -8,7 +8,7 @@ from tests.verificacion_r27 import datos_bim
 
 def test_modelo_dos_plantas_con_oscilobatientes_y_familias_reales(plugin, tmp_path):
     from core.document import Document
-    from ingetrazo_ext.arquitectura_bim import validate_contract
+    from arquitectura_ingetrazo.arquitectura_bim import validate_contract
 
     sesion = modelo_carpinterias(plugin)
     piezas = [

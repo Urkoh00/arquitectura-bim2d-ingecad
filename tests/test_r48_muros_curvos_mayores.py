@@ -8,7 +8,7 @@ import pytest
 from shapely.geometry import Polygon
 from shapely.ops import unary_union
 
-from arquitectura.geom import curves as CV, junctions as J, solids as S, spaces as SP
+from arquitectura_ingecad.geom import curves as CV, junctions as J, solids as S, spaces as SP
 from tests.test_c1_d2 import bridge
 from tests.test_ingecad_integration import plugin  # noqa: F401  (fixture)
 from tests.test_r12_conversion import module

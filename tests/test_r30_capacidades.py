@@ -19,7 +19,7 @@ def test_el_plugin_registra_la_orden_de_cubierta_y_su_variante(plugin, orden):
 
 
 def test_esqueleto_conserva_copyright_licencia_y_solo_importa_math():
-    fuente = (RAIZ / "arquitectura/geom/esqueleto_cubierta.py").read_text()
+    fuente = (RAIZ / "arquitectura_ingecad/geom/esqueleto_cubierta.py").read_text()
     assert "# Copyright (C) 2026 Pesi (pesi3d.de)" in fuente
     assert "# SPDX-License-Identifier: GPL-3.0-or-later" in fuente
     arbol = ast.parse(fuente)
@@ -30,9 +30,9 @@ def test_esqueleto_conserva_copyright_licencia_y_solo_importa_math():
 
 
 def test_los_modulos_nuevos_no_redondean_identidades_ni_reparan_con_buffer():
-    rutas = list((RAIZ / "arquitectura").glob("cubiertas*.py"))
-    rutas += list((RAIZ / "arquitectura/geom").glob("*cubierta.py"))
-    rutas.append(RAIZ / "arquitectura/geom/solido_afin.py")
+    rutas = list((RAIZ / "arquitectura_ingecad").glob("cubiertas*.py"))
+    rutas += list((RAIZ / "arquitectura_ingecad/geom").glob("*cubierta.py"))
+    rutas.append(RAIZ / "arquitectura_ingecad/geom/solido_afin.py")
     for ruta in rutas:
         arbol = ast.parse(ruta.read_text())
         for nodo in ast.walk(arbol):
@@ -47,7 +47,7 @@ def test_los_modulos_nuevos_no_redondean_identidades_ni_reparan_con_buffer():
 def test_codigo_compartido_carga_sin_anfitriones():
     codigo = f"""
 import sys
-sys.path.insert(0, {str(RAIZ / "ingetrazo_ext")!r})
+sys.path.insert(0, {str(RAIZ / "arquitectura_ingetrazo")!r})
 from arq_shared import cubiertas
 m = cubiertas.crear_fuente([(0,0),(8,0),(8,6),(0,6)], nivel_id='nivel-sintetico')
 m = cubiertas.resolver(m)

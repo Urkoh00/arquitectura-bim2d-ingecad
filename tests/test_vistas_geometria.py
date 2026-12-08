@@ -5,7 +5,7 @@ import math
 
 import pytest
 
-from arquitectura.geom import vistas as V
+from arquitectura_ingecad.geom import vistas as V
 
 
 def caja(ident, x0, y0, z0, x1, y1, z1, clase="IfcWall"):

@@ -37,7 +37,7 @@ def test_red_real_en_contrato_y_dxf_sin_alterar_identidades_al_leer(plugin, tmp_
         for e in piezas
     )
     assert len({e["id"] for e in piezas}) == len(piezas)
-    from arquitectura.geom.soldadura import Soldador
+    from arquitectura_ingecad.geom.soldadura import Soldador
     from tests.test_soldadura_lejos_del_origen import _cerrado
 
     for pieza in piezas:

@@ -1,8 +1,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 import math
 import pytest
-from arquitectura import openings as O
-from arquitectura.geom.junctions import Wall
+from arquitectura_ingecad import openings as O
+from arquitectura_ingecad.geom.junctions import Wall
 from tests.test_ingecad_integration import plugin
 from tests.test_wall_tools import Session,draw
 

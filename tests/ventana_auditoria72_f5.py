@@ -37,7 +37,7 @@ def esperar():
         QTest.qWait(20)
     raise AssertionError('No termina la regeneración nativa')
 
-cargado = load_plugin(raiz / 'arquitectura', bundled=False)
+cargado = load_plugin(raiz / 'arquitectura_ingecad', bundled=False)
 assert cargado.available, cargado.reason
 sesion = Session(cargado.spec)
 herramienta = sesion.tool('MURO')

@@ -17,7 +17,7 @@ def _armario_imposible(plugin):  # noqa: F811
     muro = [e for e in s.document.doc.modelspace() if (s.meta(e) or {}).get("kind") == "wall"][0]
     T.apply_architectural_change(ctx, modulo(plugin, "cabinets").create(
         muro, 1.0, 1.0, 0.6, 2.3, leaves=8, mode="adosado"))
-    from arquitectura.architectural import _xdata
+    from arquitectura_ingecad.architectural import _xdata
     hueco = [e for e in s.document.doc.modelspace() if (s.meta(e) or {}).get("kind") == "opening"][0]
     m = dict(s.meta(hueco))
     m["leaves"] = 20            # 0,96 m / 20 = 0,048 m por hoja: no caben
@@ -26,7 +26,7 @@ def _armario_imposible(plugin):  # noqa: F811
 
 
 def test_un_armario_imposible_no_impide_regenerar(plugin):  # noqa: F811
-    from arquitectura.wall_network import RegenerateContoursCommand
+    from arquitectura_ingecad.wall_network import RegenerateContoursCommand
     s = _armario_imposible(plugin)
     orden = RegenerateContoursCommand()
     orden.do(s.document)                         # antes: ValueError y nada se regeneraba
@@ -34,7 +34,7 @@ def test_un_armario_imposible_no_impide_regenerar(plugin):  # noqa: F811
 
 
 def test_arqvalidar_senala_el_armario_imposible(plugin):  # noqa: F811
-    from arquitectura import integrity as IG
+    from arquitectura_ingecad import integrity as IG
     s = _armario_imposible(plugin)
     problemas = IG.audit(s.document.doc)
     assert any("Ancho insuficiente" in p["text"] for p in problemas)

@@ -13,8 +13,8 @@ plugin = anfitrion.plugin
 
 
 def test_retranqueo_de_los_vidrios_no_del_lado_de_apertura():
-    from arquitectura import he_envolvente as he
-    from arquitectura.geom.junctions import walls_from_records
+    from arquitectura_ingecad import he_envolvente as he
+    from arquitectura_ingecad.geom.junctions import walls_from_records
 
     datos = {
         "id": "m",

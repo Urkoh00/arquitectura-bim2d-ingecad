@@ -20,7 +20,7 @@ def test_importacion_sincronizada_con_ayudas_virtuales(plugin, tmp_path):
     programa = """
 import sys,json
 from pathlib import Path
-sys.path[:0]=[sys.argv[1],str(Path(sys.argv[2])/'ingetrazo_ext')]
+sys.path[:0]=[sys.argv[1],str(Path(sys.argv[2])/'arquitectura_ingetrazo')]
 import arquitectura_bim as api
 import _arqbim_sync as sync
 from core.scene import Scene

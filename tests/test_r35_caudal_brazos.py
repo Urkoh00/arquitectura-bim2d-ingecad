@@ -2,8 +2,8 @@
 # Resumen: cada brazo declara su tributaria real sin duplicar la del colector.
 import pytest
 
-from arquitectura import cubiertas_pluviales as P
-from arquitectura import cubiertas_pluviales_cad as CAD
+from arquitectura_ingecad import cubiertas_pluviales as P
+from arquitectura_ingecad import cubiertas_pluviales_cad as CAD
 from tests.test_r35_tributarias import modelo
 
 

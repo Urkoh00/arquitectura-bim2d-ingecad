@@ -4,7 +4,7 @@ asumir siempre milímetros; un plano dibujado en metros no debe escalarse x1000.
 """
 import ezdxf
 
-from arquitectura.vendor import walldetect
+from arquitectura_ingecad.vendor import walldetect
 
 
 def _doc(span, insunits=0):

@@ -7,9 +7,9 @@ import math
 import pytest
 from core.commands import History
 from core.document import Document
-from arquitectura import architectural_v10, exchange
-from arquitectura.geom.junctions import Wall
-from ingetrazo_ext import arquitectura_bim as extension
+from arquitectura_ingecad import architectural_v10, exchange
+from arquitectura_ingecad.geom.junctions import Wall
+from arquitectura_ingetrazo import arquitectura_bim as extension
 
 
 def crear_muro(referencia, angulo, con_capas=True):

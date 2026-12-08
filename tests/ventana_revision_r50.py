@@ -10,7 +10,7 @@ import zipfile
 
 faulthandler.dump_traceback_later(120, exit=True)
 RAIZ = Path(__file__).resolve().parents[1]
-sys.path[:0] = [os.environ["INGETRAZO_SRC"], str(RAIZ / "ingetrazo_ext")]
+sys.path[:0] = [os.environ["INGETRAZO_SRC"], str(RAIZ / "arquitectura_ingetrazo")]
 from PySide6.QtCore import QTimer, Qt
 from PySide6.QtGui import QSurfaceFormat, QVector3D
 from PySide6.QtTest import QTest

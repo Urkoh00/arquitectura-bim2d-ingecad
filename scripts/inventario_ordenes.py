@@ -18,10 +18,10 @@ def cargar():
     sys.path[:0] = [str(editor), str(RAIZ)]
     from core.plugins import load_plugin
 
-    cargado = load_plugin(RAIZ / 'arquitectura', bundled=False)
+    cargado = load_plugin(RAIZ / 'arquitectura_ingecad', bundled=False)
     if not cargado.available:
         raise ValueError(cargado.reason)
-    registro = sys.modules['ingecad_plugin_arquitectura']
+    registro = sys.modules['ingecad_plugin_arquitectura_ingecad']
     perfiles = importlib.import_module(registro.__name__ + '.perfiles')
     anterior = os.environ.get('ARQ_PERFIL')
     especificaciones = {}

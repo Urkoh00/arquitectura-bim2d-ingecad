@@ -1,11 +1,11 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Resumen: el complemento cumple lo que comprueba el robot del catálogo de
 #   complementos de IngeCAD: PLUGIN = PluginSpec(id=..., name=...) literal en
-#   arquitectura/__init__.py, con el id igual al nombre de la carpeta.
+#   arquitectura_ingecad/__init__.py, con el id igual al nombre de la carpeta.
 import ast
 from pathlib import Path
 
-RAIZ = Path(__file__).parents[1] / "arquitectura"
+RAIZ = Path(__file__).parents[1] / "arquitectura_ingecad"
 
 
 def _spec():

@@ -4,8 +4,8 @@ from pathlib import Path
 import sys
 import ezdxf, pytest
 from shapely.geometry import Polygon
-from arquitectura.architectural import metadata
-from arquitectura.geom import junctions as J
+from arquitectura_ingecad.architectural import metadata
+from arquitectura_ingecad.geom import junctions as J
 from tests.oracle import check
 
 D = str(Path(__file__).resolve().parent / 'dxf') + '/'

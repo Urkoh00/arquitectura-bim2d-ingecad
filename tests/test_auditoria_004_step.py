@@ -3,7 +3,7 @@
 token malformado; usa ValueError (capturado), no `assert` ni `AttributeError`."""
 import pytest
 
-from arquitectura import catalogo_constructivo as C
+from arquitectura_ingecad import catalogo_constructivo as C
 
 
 def test_lista_sin_parentesis_lanza_valueerror_no_assertion():

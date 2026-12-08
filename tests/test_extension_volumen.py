@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def _ext():
-    spec = importlib.util.spec_from_file_location("arquitectura_bim", ROOT / "ingetrazo_ext" / "arquitectura_bim.py")
+    spec = importlib.util.spec_from_file_location("arquitectura_bim", ROOT / "arquitectura_ingetrazo" / "arquitectura_bim.py")
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     return mod

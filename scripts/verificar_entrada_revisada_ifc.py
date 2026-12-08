@@ -8,7 +8,7 @@ from pathlib import Path
 import sys
 
 RAIZ = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(RAIZ / "ingetrazo_ext"))
+sys.path.insert(0, str(RAIZ / "arquitectura_ingetrazo"))
 import arquitectura_bim as extension
 from core.scene import Scene
 from formats.igz import load_into, save_scene

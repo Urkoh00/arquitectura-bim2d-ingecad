@@ -34,7 +34,7 @@ def registrar_excepcion(tipo, error, traza):
 
 
 sys.excepthook = registrar_excepcion
-cargado = load_plugin(RAIZ / 'arquitectura', bundled=False)
+cargado = load_plugin(RAIZ / 'arquitectura_ingecad', bundled=False)
 assert cargado.available, cargado.reason
 sesion = modelo(cargado.spec)
 ventana = MainWindow()

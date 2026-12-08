@@ -17,8 +17,8 @@ ruta = Path(carpeta.name) / 'cambios.arqcambios'
         preparacion += "ruta.write_text('{}')\nargumentos = [str(ruta)]\n"
     elif caso == "conflicto":
         preparacion += """
-from arquitectura import roundtrip, roundtrip_model, architectural_v10
-from arquitectura.transactions import apply_architectural_change
+from arquitectura_ingecad import roundtrip, roundtrip_model, architectural_v10
+from arquitectura_ingecad.transactions import apply_architectural_change
 muro = sesion.tool('MURO')
 muro.on_point((0., 0.))
 muro.on_point((5., 0.))

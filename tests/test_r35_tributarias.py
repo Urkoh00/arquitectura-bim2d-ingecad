@@ -4,8 +4,8 @@ from copy import deepcopy
 
 import pytest
 
-from arquitectura import cubiertas as C
-from arquitectura import cubiertas_pluviales as P
+from arquitectura_ingecad import cubiertas as C
+from arquitectura_ingecad import cubiertas_pluviales as P
 from tests.test_r28b_b0_cubiertas import cargar
 
 

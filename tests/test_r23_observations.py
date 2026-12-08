@@ -216,7 +216,7 @@ def test_adosado_preserves_wall_and_reduces_space(plugin,leaves,operation):
     for el in (body,room):
         faces=[(f['outer'],f['holes'])for f in el['faces']]
         assert watertight(faces) and S.face_volume(faces)==pytest.approx(el['volume'])
-    from ingetrazo_ext import arquitectura_bim as X
+    from arquitectura_ingetrazo import arquitectura_bim as X
     X.validate_contract(data)
     s.history.undo()
     room=next(e for e in s.export(None)['elements']if e['ifc_class']=='IfcSpace')

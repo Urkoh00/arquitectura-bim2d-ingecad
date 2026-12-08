@@ -10,9 +10,9 @@ import pytest
 from core.commands import History
 from core.document import Document
 
-from arquitectura import exchange as E
-from arquitectura.architectural_v10 import create_wall
-from ingetrazo_ext import arquitectura_bim as X
+from arquitectura_ingecad import exchange as E
+from arquitectura_ingecad.architectural_v10 import create_wall
+from arquitectura_ingetrazo import arquitectura_bim as X
 
 
 def contract(dx=0.0, dy=0.0):
@@ -102,7 +102,7 @@ def test_falta_modulo_de_sincronizacion_da_mensaje_claro(tmp_path):
     import importlib.util
     import shutil
     from pathlib import Path
-    src = Path(__file__).resolve().parents[1] / "ingetrazo_ext" / "arquitectura_bim.py"
+    src = Path(__file__).resolve().parents[1] / "arquitectura_ingetrazo" / "arquitectura_bim.py"
     copia = tmp_path / "arquitectura_bim.py"
     shutil.copy(src, copia)                     # sin su compañero _arqbim_sync.py
     spec = importlib.util.spec_from_file_location("arqbim_sin_sync", copia)

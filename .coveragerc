@@ -1,15 +1,15 @@
 [run]
 include =
-    */arquitectura/*
+    */arquitectura_ingecad/*
     */arq_shared/*
 omit =
     */arq_shared/__init__.py
 relative_files = true
 
 [paths]
-arquitectura =
-    arquitectura
-    */arquitectura
+arquitectura_ingecad =
+    arquitectura_ingecad
+    */arquitectura_ingecad
     */arq_shared
 
 [report]

@@ -5,7 +5,7 @@ from copy import deepcopy
 
 import pytest
 
-from arquitectura import cubiertas as C
+from arquitectura_ingecad import cubiertas as C
 from tests.test_r28b_b0_cubiertas import cargar
 
 
@@ -33,7 +33,7 @@ def test_dos_aleros_a_distinta_cota_cierran_con_cumbrera_y_volumen_analiticos(an
                    for f in resuelto['solution']['facets'] for p in f['outer'])
     caras, volumen = C.solido(resuelto)
     assert volumen == pytest.approx(48 * resuelto['thickness']['value'])
-    from arquitectura.geom.solids import face_volume
+    from arquitectura_ingecad.geom.solids import face_volume
     assert face_volume(caras) == pytest.approx(volumen)
 
 

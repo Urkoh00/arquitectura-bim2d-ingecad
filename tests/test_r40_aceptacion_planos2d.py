@@ -47,7 +47,7 @@ def perfil_planos(monkeypatch):
 
 
 def test_declaracion_literal_del_paquete():
-    arbol = ast.parse((RAIZ / "arquitectura" / "__init__.py").read_text())
+    arbol = ast.parse((RAIZ / "arquitectura_ingecad" / "__init__.py").read_text())
     asignaciones = [
         nodo.value for nodo in arbol.body
         if isinstance(nodo, ast.Assign)
@@ -59,7 +59,7 @@ def test_declaracion_literal_del_paquete():
     assert isinstance(llamada.func, ast.Name) and llamada.func.id == "PluginSpec"
     literales = {dato.arg: dato.value.value for dato in llamada.keywords
                  if isinstance(dato.value, ast.Constant)}
-    assert literales.get("id") == "arquitectura"
+    assert literales.get("id") == "arquitectura_ingecad"
     assert isinstance(literales.get("name"), str) and literales["name"]
 
 
@@ -99,14 +99,14 @@ sys.path.insert(0, str(anfitrion))
 
 class SinDesarrollo(importlib.abc.MetaPathFinder):
     def find_spec(self, fullname, path=None, target=None):
-        if fullname.split(".")[0] in {"tests", "vendor", "ingetrazo_ext"}:
+        if fullname.split(".")[0] in {"tests", "vendor", "arquitectura_ingetrazo"}:
             raise ModuleNotFoundError("Dependencia de desarrollo: " + fullname)
 
 sys.meta_path.insert(0, SinDesarrollo())
 from core.plugins import load_plugin
 cargado = load_plugin(paquete, bundled=False)
 assert cargado.available, cargado.reason
-assert cargado.spec.id == "arquitectura"
+assert cargado.spec.id == "arquitectura_ingecad"
 assert cargado.spec.tools
 assert not any(n == "tests" or n.startswith("tests.") for n in sys.modules)
 print(json.dumps({"id": cargado.spec.id, "version": cargado.spec.version,
@@ -116,8 +116,8 @@ print(json.dumps({"id": cargado.spec.id, "version": cargado.spec.version,
 
 @pytest.mark.parametrize("modulo_ausente", (None, "wall_tools.py"))
 def test_instalacion_solo_paquete_publicado(tmp_path, modulo_ausente):
-    paquete = tmp_path / "arquitectura"
-    shutil.copytree(RAIZ / "arquitectura", paquete, ignore=shutil.ignore_patterns("__pycache__"))
+    paquete = tmp_path / "arquitectura_ingecad"
+    shutil.copytree(RAIZ / "arquitectura_ingecad", paquete, ignore=shutil.ignore_patterns("__pycache__"))
     if modulo_ausente:
         (paquete / modulo_ausente).unlink()
     anfitrion = Path(sys.modules["core.document"].__file__).resolve().parents[1]

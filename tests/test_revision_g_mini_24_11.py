@@ -11,7 +11,7 @@ from tests.test_wall_tools_2 import _door, _openings
 
 
 def test_cotamuros_con_dos_puntos_iguales_no_rompe():
-    from arquitectura.cotas import facade_points
+    from arquitectura_ingecad.cotas import facade_points
     assert facade_points([], (1.0, 1.0), (1.0, 1.0)) == ([], 0.0)
 
 
@@ -46,20 +46,20 @@ def test_hojas_vacias_es_un_error_claro(plugin):  # noqa: F811
 
 
 def test_forjado_con_nivel_inexistente_usa_el_activo():
-    from arquitectura.slab_tools import _nivel
+    from arquitectura_ingecad.slab_tools import _nivel
     data = {"active": "a", "levels": [{"id": "a", "name": "PB", "elevation": 0.0}]}
     assert _nivel(data, {"level_id": "borrado"})["id"] == "a"
     assert _nivel(data, {"level_id": None})["id"] == "a"
 
 
 def test_ficha_de_barandilla_sin_separacion_no_da_keyerror():
-    from arquitectura.element_sheets import validate
+    from arquitectura_ingecad.element_sheets import validate
     assert validate("railing", {"length": 3.0, "height": 1.1})
 
 
 def test_particion_virtual_toma_la_altura_hasta_el_nivel_siguiente(plugin):  # noqa: F811
-    from arquitectura import levels as LV
-    from arquitectura import particiones_virtuales as VP
+    from arquitectura_ingecad import levels as LV
+    from arquitectura_ingecad import particiones_virtuales as VP
     s = Session(plugin)
     ctx = s.tool("MURO").ctx
     data = LV.load(s.document)
@@ -70,13 +70,13 @@ def test_particion_virtual_toma_la_altura_hasta_el_nivel_siguiente(plugin):  # n
 
 
 def test_la_copia_de_una_particion_virtual_recibe_identidad_propia():
-    from arquitectura import sync
+    from arquitectura_ingecad import sync
     assert "virtual_partition" in sync.KINDS
 
 
 def test_el_numero_y_el_uso_de_un_recinto_se_pueden_vaciar(monkeypatch):
-    import arquitectura.arq_properties as AP
-    import arquitectura.architectural_v10 as V10
+    import arquitectura_ingecad.arq_properties as AP
+    import arquitectura_ingecad.architectural_v10 as V10
     registro = {"kind": "space", "id": "r", "name": "Salón", "number": "3", "use": "Estar",
                 "height": 2.5}
 
@@ -113,7 +113,7 @@ def test_pilar_seccion_invalida_no_cambia_los_valores(plugin, monkeypatch):  # n
 
 
 def test_2upn_empresillado_con_separacion_negativa_se_rechaza():
-    from arquitectura import profiles as PR
+    from arquitectura_ingecad import profiles as PR
     with pytest.raises(ValueError, match="separación"):
         PR.parse("2UPN 100 empresillado -0,1".replace(",", "."))
 
@@ -121,13 +121,13 @@ def test_2upn_empresillado_con_separacion_negativa_se_rechaza():
 def test_tipo_de_muro_nuevo_no_hereda_por_numero():
     """Un tipo llamado «2» heredaba la categoría del segundo tipo."""
     import inspect
-    from arquitectura import parameters_arq as PA
+    from arquitectura_ingecad import parameters_arq as PA
     fuente = inspect.getsource(PA)
     assert "previous = find_wall_type(types, entry['name'])" not in fuente
 
 
 def test_curva_casi_recta_no_divide_por_cero():
-    from arquitectura import curved_carpentry as CC
+    from arquitectura_ingecad import curved_carpentry as CC
     fuente = __import__("inspect").getsource(CC.pieces)
     assert "step=math.inf" in fuente
     # la expresión original da 0 con un radio enorme

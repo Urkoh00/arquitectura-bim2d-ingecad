@@ -23,7 +23,7 @@ def cargar_perfil():
     """Un espacio de módulos propio evita compartir el perfil con otras pruebas."""
     nombre = "aceptacion_r40_arquitectura"
     if nombre not in sys.modules:
-        ruta = RAIZ / "arquitectura" / "__init__.py"
+        ruta = RAIZ / "arquitectura_ingecad" / "__init__.py"
         descripcion = importlib.util.spec_from_file_location(
             nombre, ruta, submodule_search_locations=[str(ruta.parent)]
         )

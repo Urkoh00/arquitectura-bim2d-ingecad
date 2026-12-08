@@ -16,7 +16,7 @@ from tests.escenarios_r27 import modulo
 def generar(destino):
     destino = Path(destino)
     destino.mkdir(parents=True, exist_ok=True)
-    cargado = load_plugin(RAIZ / "arquitectura", bundled=False)
+    cargado = load_plugin(RAIZ / "arquitectura_ingecad", bundled=False)
     assert cargado.available, cargado.reason
     plugin = cargado.spec
     cad = modulo(plugin, "cubiertas_cad")

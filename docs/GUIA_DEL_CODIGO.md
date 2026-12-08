@@ -536,7 +536,7 @@ generado de `arq_shared` se excluye porque no es copia del del plugin.
 Se usa `pytest --cov --cov-config=.coveragerc`; `--cov=arquitectura` vuelve a
 limitar la medición al directorio y no sirve para este cargador. La prueba
 `test_cobertura_copias.py` ejecuta la soldadura desde una copia y comprueba
-que sus líneas se atribuyen a `arquitectura/geom/soldadura.py`.
+que sus líneas se atribuyen a `arquitectura_ingecad/geom/soldadura.py`.
 
 ### Depuración D1: avisos nuevos y cierres de bucles
 
@@ -640,7 +640,7 @@ Versión de referencia: **1.49.07-dev**. El dosier `AUDITORIA_FUENTES` del paque
                      └─ cantidades, Psets, relaciones
                                                      │
                                                      ▼
-                                    ingetrazo_ext/arquitectura_bim.py
+                                    arquitectura_ingetrazo/arquitectura_bim.py
                                     (valida el contrato y crea los grupos)
                                                      │
                                                      ▼
@@ -706,10 +706,10 @@ Se puede probar sin IngeCAD. Es la parte más delicada y la mejor probada.
 |---|---|
 | `exchange.py` | **El contrato `.arqbim`:** `read_model` lee el dibujo y `build` compone elementos, sólidos, cantidades, Psets, niveles y relaciones. |
 | `bim_export.py` | Orden EXPORTARBIM (escribe el fichero). |
-| `ingetrazo_ext/arquitectura_bim.py` | Extensión de IngeTrazo: valida el contrato y crea grupos, capas y materiales. |
-| `ingetrazo_ext/_arqbim_sync.py` | Reimportación por identificador, sin duplicar. |
-| `ingetrazo_ext/_arq_edit.py` | Panel «Propiedades de Arquitectura» en IngeTrazo: proponer cambios de tipo y medidas y exportar el `.arqcambios`. |
-| `ingetrazo_ext/arq_shared/` | **Copia generada** del código del plugin que necesita la extensión (geometría, carpinterías, contrato). La crea `scripts/bundle_roundtrip.py` al construir el ZIP y al pasar las pruebas. **No se edita ni se guarda en el repositorio**: se corrige la fuente en `arquitectura/`. |
+| `arquitectura_ingetrazo/arquitectura_bim.py` | Extensión de IngeTrazo: valida el contrato y crea grupos, capas y materiales. |
+| `arquitectura_ingetrazo/_arqbim_sync.py` | Reimportación por identificador, sin duplicar. |
+| `arquitectura_ingetrazo/_arq_edit.py` | Panel «Propiedades de Arquitectura» en IngeTrazo: proponer cambios de tipo y medidas y exportar el `.arqcambios`. |
+| `arquitectura_ingetrazo/arq_shared/` | **Copia generada** del código del plugin que necesita la extensión (geometría, carpinterías, contrato). La crea `scripts/bundle_roundtrip.py` al construir el ZIP y al pasar las pruebas. **No se edita ni se guarda en el repositorio**: se corrige la fuente en `arquitectura_ingecad/`. |
 | `roundtrip.py`, `roundtrip_model.py` | Ida y vuelta con IngeTrazo: instantánea del dibujo en el contrato, propuestas de cambio, conflictos y SINCRONIZARARQ. |
 
 ### 3.5 Órdenes (interacción con el usuario)
@@ -805,7 +805,7 @@ INGECAD_SRC=/ruta/a/ingecad QT_QPA_PLATFORM=offscreen python3 -m pytest -q
 | Un recinto que no se cierra o mide mal | `geom/spaces.py` (`space_at`, `split_by_partitions`) y `space_envelope.py` |
 | Una orden no hace lo que debe | El módulo de la orden (apartado 3.5) |
 | Algo se desactualiza tras una orden de IngeCAD | `reactor.py`, `frame.py`, `wall_network.py` |
-| IngeTrazo rechaza el fichero | `ingetrazo_ext/arquitectura_bim.py` (`validate_contract`) |
+| IngeTrazo rechaza el fichero | `arquitectura_ingetrazo/arquitectura_bim.py` (`validate_contract`) |
 | El IFC sale incompleto | Casi siempre es IngeTrazo: véase el registro de errores (T-02, T-03, T-05, T-15) |
 | Lentitud con planos grandes | `wall_network.py` (regeneración), `geom/spaces.components` y `geom/junctions` |
 
@@ -823,7 +823,7 @@ INGECAD_SRC=/ruta/a/ingecad QT_QPA_PLATFORM=offscreen python3 -m pytest -q
 
 ### R24-P3: capas de material hacia IFC
 
-La extensión `ingetrazo_ext/arquitectura_bim.py` añade `material_layers` y
+La extensión `arquitectura_ingetrazo/arquitectura_bim.py` añade `material_layers` y
 `layer_offset` a las etiquetas de los muros, conservando los datos del contrato.
 El desplazamiento reutiliza `geom/junctions.offsets`, a través de la copia
 generada: eje `-e/2`, izquierda `0`, derecha `-e`. No se modifica la geometría
@@ -2054,7 +2054,7 @@ finas y resaltado cálido al escribir. Es una implementación propia de la
 presentación Qt; no modifica IngeTrazo ni sus cálculos.
 
 El instalable publica solo `arquitectura_ingecad/` y `arquitectura_ingetrazo/`.
-La fuente conserva `arquitectura/` e `ingetrazo_ext/`, una copia por programa.
+La fuente conserva `arquitectura_ingecad/` e `arquitectura_ingetrazo/`, una copia por programa.
 IngeCAD exige que `PluginSpec.id` coincida con la carpeta: el empaquetador genera
 una entrada de registro con id `arquitectura_ingecad` y guarda la entrada original
 literal en `_plugin.py`. El resto del código se copia sin transformar. El módulo

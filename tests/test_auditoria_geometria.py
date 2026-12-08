@@ -9,13 +9,13 @@ import pytest
 from core.commands import History
 from core.document import Document
 
-from arquitectura import exchange as E
-from arquitectura.architectural import metadata
-from arquitectura.architectural_v10 import create_wall
-from arquitectura.geom import polygon as P
-from arquitectura.geom.solids import face_volume
-from arquitectura.transactions import apply_architectural_change
-from arquitectura.wall_network import RegenerateContoursCommand
+from arquitectura_ingecad import exchange as E
+from arquitectura_ingecad.architectural import metadata
+from arquitectura_ingecad.architectural_v10 import create_wall
+from arquitectura_ingecad.geom import polygon as P
+from arquitectura_ingecad.geom.solids import face_volume
+from arquitectura_ingecad.transactions import apply_architectural_change
+from arquitectura_ingecad.wall_network import RegenerateContoursCommand
 
 
 def document():

@@ -7,9 +7,9 @@ from pathlib import Path
 import ezdxf
 import pytest
 
-from arquitectura import architectural as arq
-from arquitectura.exchange import build
-from arquitectura.geom import vistas as V
+from arquitectura_ingecad import architectural as arq
+from arquitectura_ingecad.exchange import build
+from arquitectura_ingecad.geom import vistas as V
 
 DXF = Path(__file__).parent / 'dxf' / '34.dxf'
 

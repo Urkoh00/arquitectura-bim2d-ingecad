@@ -23,7 +23,7 @@ from tests.escenarios_r27 import modulo
 
 from tests.test_auditoria3_p3_modelo_completo import modelo_completo
 
-cargado = load_plugin(raiz / "arquitectura", bundled=False)
+cargado = load_plugin(raiz / "arquitectura_ingecad", bundled=False)
 assert cargado.available, cargado.reason
 mod = lambda nombre: modulo(cargado.spec, nombre)
 sesion = modelo_completo(cargado.spec)

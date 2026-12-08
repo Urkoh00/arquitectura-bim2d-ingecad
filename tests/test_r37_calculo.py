@@ -4,8 +4,8 @@ import math
 
 import pytest
 
-from arquitectura import estructura_calculo as calculo
-from arquitectura import estructura_catalogo as catalogo
+from arquitectura_ingecad import estructura_calculo as calculo
+from arquitectura_ingecad import estructura_catalogo as catalogo
 
 
 def test_par_c24_con_resultados_conocidos_en_si_y_limite_l300():

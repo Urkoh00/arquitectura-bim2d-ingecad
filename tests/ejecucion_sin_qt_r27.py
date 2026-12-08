@@ -12,7 +12,7 @@ def invocar_orden_sin_qt(orden, preparacion=""):
 import sys
 from types import SimpleNamespace
 sys.path[:0] = [sys.argv[1], sys.argv[2]]
-from arquitectura import plugin_spec
+from arquitectura_ingecad import plugin_spec
 from tests.test_wall_tools import Session
 spec = plugin_spec()
 sesion = Session(spec)

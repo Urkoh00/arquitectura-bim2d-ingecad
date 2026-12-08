@@ -17,7 +17,7 @@ from shapely.ops import unary_union
 RAIZ = Path(__file__).resolve().parents[1]
 # Leer esta fuente pura conserva la tolerancia del plugin sin cargar su registro.
 especificacion = importlib.util.spec_from_file_location(
-    "soldadura_cubiertas_b0", RAIZ / "arquitectura/geom/soldadura.py"
+    "soldadura_cubiertas_b0", RAIZ / "arquitectura_ingecad/geom/soldadura.py"
 )
 soldadura = importlib.util.module_from_spec(especificacion)
 especificacion.loader.exec_module(soldadura)

@@ -12,7 +12,7 @@ import ifcopenshell.validate
 
 
 def verificar(destino):
-    ruta = Path(__file__).resolve().parents[1] / "ingetrazo_ext" / "arquitectura_bim.py"
+    ruta = Path(__file__).resolve().parents[1] / "arquitectura_ingetrazo" / "arquitectura_bim.py"
     especificacion = importlib.util.spec_from_file_location("extension_arq", ruta)
     extension = importlib.util.module_from_spec(especificacion)
     especificacion.loader.exec_module(extension)

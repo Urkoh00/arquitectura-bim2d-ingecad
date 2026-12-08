@@ -76,7 +76,7 @@ def contenido_memoria(spec, documento):
 def persistencia(spec, documento, destino):
     from core.document import Document
     from formats.dwg_bridge import load_dwg
-    from ingetrazo_ext.arquitectura_bim import validate_contract
+    from arquitectura_ingetrazo.arquitectura_bim import validate_contract
     from tests.escenarios_r27 import modulo
 
     esperado = datos_bim(spec, documento)

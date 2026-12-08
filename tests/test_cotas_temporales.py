@@ -135,7 +135,7 @@ def test_muro_muestra_longitud_angulo_y_distancia_a_paralelos(plugin):
 
 
 def test_utilidades(plugin):
-    from arquitectura import temp_dims as TD
+    from arquitectura_ingecad import temp_dims as TD
     assert TD.parse_length("125cm") == pytest.approx(1.25)
     assert TD.parse_length("1,5") == pytest.approx(1.5)
     with pytest.raises(ValueError):

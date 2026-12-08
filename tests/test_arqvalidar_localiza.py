@@ -108,7 +108,7 @@ def test_integrity_conserva_sus_handles_en_localizables(plugin):
     s = Session(plugin)
     _vivienda(s)
     q = _quality(plugin)
-    from arquitectura.integrity import audit
+    from arquitectura_ingecad.integrity import audit
     ent = next(iter(s.walls().values()))
     ent.set_points([(99, 99), (99.0001, 99.0001)])   # dimensión ~nula: incoherencias
     problemas = [p for p in audit(s.document.doc) if p['handles']]

@@ -11,7 +11,7 @@ from tests.opciones_reservadas_r29 import (
 )
 
 plugin = anfitrion.plugin
-RAIZ = Path(__file__).resolve().parents[1] / 'arquitectura'
+RAIZ = Path(__file__).resolve().parents[1] / 'arquitectura_ingecad'
 
 
 def test_todas_las_herramientas_y_sus_ayudas_entran_en_el_inventario(plugin):

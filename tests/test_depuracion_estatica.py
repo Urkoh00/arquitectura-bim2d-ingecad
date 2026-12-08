@@ -33,7 +33,7 @@ def test_no_aparecen_avisos_nuevos_sin_revision():
     assert importlib.metadata.version("ruff") == registro["ruff"], "Revisar avisos al cambiar Ruff"
     permitidos = Counter((aviso["code"], aviso["file"], aviso["message"])
                          for aviso in registro["warnings"])
-    nuevos = avisos(RAIZ / "arquitectura", RAIZ) - permitidos
+    nuevos = avisos(RAIZ / "arquitectura_ingecad", RAIZ) - permitidos
     assert not nuevos, "Avisos nuevos que requieren prueba y triaje: " + repr(nuevos)
 
 

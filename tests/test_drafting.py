@@ -8,8 +8,8 @@ from shapely.geometry import Polygon, box
 from shapely.affinity import rotate
 from shapely.ops import unary_union
 
-from arquitectura.geom import drafting as D
-from arquitectura.geom import junctions as J
+from arquitectura_ingecad.geom import drafting as D
+from arquitectura_ingecad.geom import junctions as J
 
 REFS = ("eje", "izquierda", "derecha")
 

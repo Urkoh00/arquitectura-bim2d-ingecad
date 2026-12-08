@@ -11,7 +11,7 @@ import pytest
 from shapely.geometry import LineString, Polygon          # noqa: E402
 from shapely.ops import unary_union                       # noqa: E402
 
-from arquitectura.geom import junctions as J              # noqa: E402
+from arquitectura_ingecad.geom import junctions as J              # noqa: E402
 from tests.oracle import check                            # noqa: E402
 
 W = J.Wall

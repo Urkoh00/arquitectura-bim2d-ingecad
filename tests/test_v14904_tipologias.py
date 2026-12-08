@@ -7,11 +7,11 @@ from pathlib import Path
 
 import pytest
 
-from arquitectura import architectural as arq
-from arquitectura import columns, slabs
-from arquitectura import cubiertas as C
-from arquitectura import parameters_arq as P
-from arquitectura import tipologias as T
+from arquitectura_ingecad import architectural as arq
+from arquitectura_ingecad import columns, slabs
+from arquitectura_ingecad import cubiertas as C
+from arquitectura_ingecad import parameters_arq as P
+from arquitectura_ingecad import tipologias as T
 from tests.test_v14901_alzado_esquinas import planta
 
 MURO = {"name": "Fachada ladrillo", "layers": [[0.115, "Ladrillo"], [0.06, "XPS"], [0.07, "Ladrillo hueco"]],
@@ -112,7 +112,7 @@ def test_vincular_propagar_y_deshacer():
     assert columna["width"] == pytest.approx(0.35) and columna["tipologia"] == pilar["id"]
     # Retoque a mano: el muro queda modificado.
     entidad, _registro = _de(doc, "wall")[0]
-    from arquitectura.architectural_v10 import edit_wall
+    from arquitectura_ingecad.architectural_v10 import edit_wall
 
     sesion.execute(edit_wall(entidad, thickness=0.3))
     info = T.estado(valores, "muro", arq.metadata(entidad))
@@ -190,8 +190,8 @@ def test_cubierta_toma_espesor_y_estratos():
 
 
 def test_campos_de_la_ficha_ida_y_vuelta():
-    from arquitectura import tipologias_tools as H
-    from arquitectura.linea_campos import ErrorValidacionCampo
+    from arquitectura_ingecad import tipologias_tools as H
+    from arquitectura_ingecad.linea_campos import ErrorValidacionCampo
 
     assert H.leer_capas("0,115 Ladrillo perforado; 6 cm XPS;") == [[0.115, "Ladrillo perforado"], [0.06, "XPS"]]
     with pytest.raises(ErrorValidacionCampo):
@@ -211,8 +211,8 @@ def test_campos_de_la_ficha_ida_y_vuelta():
 
 
 def test_transaccion_actualiza_asigna_y_respeta_retoques():
-    from arquitectura import tipologias_tools as H
-    from arquitectura.architectural_v10 import edit_wall
+    from arquitectura_ingecad import tipologias_tools as H
+    from arquitectura_ingecad.architectural_v10 import edit_wall
 
     doc, sesion = caso()
     valores = T.a_proyecto(P.copy.deepcopy(P.DEFAULTS), {"muro": [MURO], "pilar": [PILAR]})
@@ -243,7 +243,7 @@ def test_transaccion_actualiza_asigna_y_respeta_retoques():
 
 
 def test_exportar_e_importar_entre_proyectos():
-    from arquitectura import tipologias_tools as H
+    from arquitectura_ingecad import tipologias_tools as H
 
     origen = T.a_proyecto(P.copy.deepcopy(P.DEFAULTS), {"pilar": [PILAR], "cubierta": [CUBIERTA]})
     ruta, informe = H.exportar(origen)

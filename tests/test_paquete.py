@@ -16,7 +16,7 @@ def test_zip_lleva_la_guia_con_su_version_y_el_codigo_compartido(tmp_path):
     out = subprocess.run([sys.executable, str(ROOT / "scripts" / "empaquetar.py")],
                          capture_output=True, text=True, check=True).stdout.strip().splitlines()[-1]
     version = re.search(r'_VERSION\s*=\s*"([^"]+)"',
-                        (ROOT / "arquitectura" / "__init__.py").read_text(encoding="utf-8")).group(1)
+                        (ROOT / "arquitectura_ingecad" / "__init__.py").read_text(encoding="utf-8")).group(1)
     with zipfile.ZipFile(out) as z:
         names = set(z.namelist())
         assert f"MANUAL_v{version}.md" in names       # el manual, con la versión en el nombre
@@ -26,25 +26,25 @@ def test_zip_lleva_la_guia_con_su_version_y_el_codigo_compartido(tmp_path):
         assert "defensas.py" in manifest and "particiones_virtuales.py" in manifest
         for name, sha in manifest.items():
             data = z.read(f"arquitectura_ingetrazo/arq_shared/{name}")
-            assert data == (ROOT / "arquitectura" / name).read_bytes()
+            assert data == (ROOT / "arquitectura_ingecad" / name).read_bytes()
             assert hashlib.sha256(data).hexdigest() == sha
         assert "MANUAL.md" in names
 
 
 def test_empaquetar_emite_dosier_de_fuentes_del_nucleo():
     """Cada empaquetado deja junto al ZIP un AUDITORIA_FUENTES_v<versión>.md con
-    SOLO el código a auditar (arquitectura/ e ingetrazo_ext/), nunca las pruebas,
+    SOLO el código a auditar (arquitectura_ingecad/ e arquitectura_ingetrazo/), nunca las pruebas,
     para entregarlo a las IAs auditoras sin ZIP (v1.48.66)."""
     subprocess.run([sys.executable, str(ROOT / "scripts" / "empaquetar.py")],
                    capture_output=True, text=True, check=True)
     version = re.search(r'_VERSION\s*=\s*"([^"]+)"',
-                        (ROOT / "arquitectura" / "__init__.py").read_text(encoding="utf-8")).group(1)
+                        (ROOT / "arquitectura_ingecad" / "__init__.py").read_text(encoding="utf-8")).group(1)
     dosier = ROOT / "dist" / f"AUDITORIA_FUENTES_v{version}.md"
     assert dosier.is_file(), "falta el dosier de fuentes"
     texto = dosier.read_text(encoding="utf-8")
     assert f"v{version}" in texto.splitlines()[0]
-    assert "## `arquitectura/wall_tools.py`" in texto       # núcleo incluido
-    assert "## `ingetrazo_ext/" in texto                    # extensión incluida
+    assert "## `arquitectura_ingecad/wall_tools.py`" in texto       # núcleo incluido
+    assert "## `arquitectura_ingetrazo/" in texto                    # extensión incluida
     assert "## `tests/" not in texto                        # nunca las pruebas
     assert "```python" in texto
 
@@ -57,15 +57,15 @@ def test_empaquetar_emite_zip_de_fuentes():
     subprocess.run([sys.executable, str(ROOT / "scripts" / "empaquetar.py")],
                    capture_output=True, text=True, check=True)
     version = re.search(r'_VERSION\s*=\s*"([^"]+)"',
-                        (ROOT / "arquitectura" / "__init__.py").read_text(encoding="utf-8")).group(1)
+                        (ROOT / "arquitectura_ingecad" / "__init__.py").read_text(encoding="utf-8")).group(1)
     fuentes = ROOT / "dist" / f"Arquitectura_Ingecad_fuentes_v{version}.zip"
     assert fuentes.is_file(), "falta el zip de fuentes"
     with zipfile.ZipFile(fuentes) as z:
         names = set(z.namelist())
-    assert "arquitectura/wall_tools.py" in names          # núcleo
-    assert "ingetrazo_ext/__init__.py" in names           # extensión (fuente única)
+    assert "arquitectura_ingecad/wall_tools.py" in names          # núcleo
+    assert "arquitectura_ingetrazo/__init__.py" in names           # extensión (fuente única)
     assert "tests/test_paquete.py" in names               # pruebas
     assert "scripts/empaquetar.py" in names               # tooling
-    assert not any(n.startswith("arquitectura_ingetrazo/") for n in names)   # sin duplicar
+    assert not any(n.startswith("arquitectura_ingetrazo/arq_shared/") for n in names)   # sin la copia generada
     assert not any(n.startswith("dist/") for n in names)                     # sin artefactos
     assert not any("__pycache__" in n or n.endswith(".pyc") for n in names)  # sin cachés

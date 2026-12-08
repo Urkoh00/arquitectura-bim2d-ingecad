@@ -9,7 +9,7 @@ import sys
 
 def test_detector_con_los_casos_autonomos_del_autor(tmp_path):
     raiz = Path(__file__).resolve().parents[1]
-    fuente = raiz / 'arquitectura/vendor/walldetect.py'
+    fuente = raiz / 'arquitectura_ingecad/vendor/walldetect.py'
     guion = tmp_path / 'test_walldetect_drafting.py'
     shutil.copy2(Path(__file__).with_name('walldetect_drafting_cases.py'), guion)
     entorno = dict(os.environ)

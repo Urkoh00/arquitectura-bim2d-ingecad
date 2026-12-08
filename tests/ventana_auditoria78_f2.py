@@ -32,7 +32,7 @@ def registrar(tipo, error, traza):
 
 
 sys.excepthook = registrar
-complemento = load_plugin(raiz / "arquitectura", bundled=False)
+complemento = load_plugin(raiz / "arquitectura_ingecad", bundled=False)
 assert complemento.available, complemento.reason
 spec = complemento.spec
 sesion, techo = crear_caso(spec)

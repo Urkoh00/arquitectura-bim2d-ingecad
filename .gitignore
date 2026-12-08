@@ -7,6 +7,6 @@ __pycache__/
 *.dwl
 *.dwl2
 # copia generada del código compartido con IngeTrazo (scripts/bundle_roundtrip.py)
-/ingetrazo_ext/arq_shared/
+/arquitectura_ingetrazo/arq_shared/
 /.coverage
 /.coverage.*

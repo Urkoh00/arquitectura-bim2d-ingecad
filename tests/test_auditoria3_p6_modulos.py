@@ -2,7 +2,7 @@
 # Resumen: la ficha y la línea usan las capacidades y límites del mismo catálogo.
 import pytest
 
-from arquitectura.muebles_frentes import TIPOS
+from arquitectura_ingecad.muebles_frentes import TIPOS
 from tests import test_fichas as fichas
 from tests import test_ingecad_integration as integracion
 from tests.escenarios_r27 import modulo

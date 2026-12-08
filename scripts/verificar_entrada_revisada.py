@@ -15,7 +15,7 @@ from core.document import Document
 
 RAIZ = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RAIZ))
-from arquitectura import conversion_dialog, conversion_plan, entrada_revisada, exchange
+from arquitectura_ingecad import conversion_dialog, conversion_plan, entrada_revisada, exchange
 
 
 def verificar(destino):

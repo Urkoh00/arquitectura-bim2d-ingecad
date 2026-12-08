@@ -10,7 +10,7 @@ import sys
 
 import pytest
 
-from ingetrazo_ext import arquitectura_bim as X
+from arquitectura_ingetrazo import arquitectura_bim as X
 
 #: Extracto con la misma forma que resources/bim/turkiye_delivery.json de 0.6.3.
 REGLAS = {
@@ -131,8 +131,8 @@ def test_cadena_completa_con_ingetrazo(tmp_path):
     from core.commands import History
     from core.document import Document
 
-    from arquitectura import exchange as E
-    from arquitectura.architectural_v10 import create_wall
+    from arquitectura_ingecad import exchange as E
+    from arquitectura_ingecad.architectural_v10 import create_wall
 
     d = Document.new()
     for name in ['ARQ-MUROS', 'ARQ-MUROS3D', 'ARQ-HUECOS3D', 'ARQ-RECINTOS']:

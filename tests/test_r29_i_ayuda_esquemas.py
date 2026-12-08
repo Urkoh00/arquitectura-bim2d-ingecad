@@ -19,7 +19,7 @@ OBLIGATORIAS = (
 
 
 def test_toda_la_primera_tanda_tiene_geometria_y_pasos(plugin):
-    from arquitectura.ayuda_esquemas import ORDENES, generar
+    from arquitectura_ingecad.ayuda_esquemas import ORDENES, generar
 
     assert set(OBLIGATORIAS) <= set(ORDENES)
     for orden in OBLIGATORIAS:
@@ -32,7 +32,7 @@ def test_toda_la_primera_tanda_tiene_geometria_y_pasos(plugin):
 
 def test_el_arbol_separa_ordenes_con_distintos_resultados(plugin):
     from PySide6.QtWidgets import QApplication
-    from arquitectura.ayuda import dialogo
+    from arquitectura_ingecad.ayuda import dialogo
 
     app = QApplication.instance() or QApplication([])
     cuadro = dialogo(SimpleNamespace(echo=lambda texto: None), 'prueba')
@@ -50,7 +50,7 @@ def test_el_arbol_separa_ordenes_con_distintos_resultados(plugin):
 
 @pytest.mark.parametrize('orden', OBLIGATORIAS)
 def test_el_resultado_corresponde_a_la_operacion_real(plugin, orden):
-    from arquitectura.ayuda_esquemas import generar
+    from arquitectura_ingecad.ayuda_esquemas import generar
 
     ejemplo = generar(orden)
     registros = ejemplo.registros
@@ -124,7 +124,7 @@ def test_el_resultado_corresponde_a_la_operacion_real(plugin, orden):
 def test_la_ayuda_no_consume_los_valores_ni_el_dibujo_abierto(plugin, monkeypatch):
     from copy import deepcopy
     from PySide6.QtWidgets import QApplication
-    from arquitectura import ayuda, double_click, wall_tools
+    from arquitectura_ingecad import ayuda, double_click, wall_tools
     from tests.test_r29_h_diagnostico import modelo, estado_lectura
 
     app = QApplication.instance() or QApplication([])
@@ -150,8 +150,8 @@ def test_la_ayuda_no_consume_los_valores_ni_el_dibujo_abierto(plugin, monkeypatc
 
 @pytest.mark.parametrize('perfil', ['planos', 'bim', 'termico'])
 def test_la_ayuda_ofrece_solo_las_ordenes_del_perfil(plugin, monkeypatch, perfil):
-    from arquitectura.ayuda import texto, secciones_visibles
-    from arquitectura.perfiles import disponible
+    from arquitectura_ingecad.ayuda import texto, secciones_visibles
+    from arquitectura_ingecad.perfiles import disponible
 
     monkeypatch.setenv('ARQ_PERFIL', perfil)
     for _, entradas in secciones_visibles():
@@ -164,7 +164,7 @@ def test_la_ayuda_ofrece_solo_las_ordenes_del_perfil(plugin, monkeypatch, perfil
 
 def test_el_panel_usa_el_generador_y_explica_un_fallo_sin_ocultarlo(plugin, monkeypatch):
     from PySide6.QtWidgets import QApplication
-    from arquitectura import ayuda_panel
+    from arquitectura_ingecad import ayuda_panel
 
     app = QApplication.instance() or QApplication([])
     panel = ayuda_panel.PanelEsquema()
@@ -182,7 +182,7 @@ def test_el_panel_usa_el_generador_y_explica_un_fallo_sin_ocultarlo(plugin, monk
 
 def test_orden_sin_esquema_no_muestra_un_resultado_de_otra(plugin):
     from PySide6.QtWidgets import QApplication
-    from arquitectura.ayuda_panel import PanelEsquema
+    from arquitectura_ingecad.ayuda_panel import PanelEsquema
 
     app = QApplication.instance() or QApplication([])
     panel = PanelEsquema()
@@ -200,7 +200,7 @@ def test_el_esquema_se_puede_ampliar_y_encajar_sin_regenerar(plugin):
     from PySide6.QtGui import QWheelEvent
     from PySide6.QtTest import QTest
     from PySide6.QtWidgets import QApplication
-    from arquitectura.ayuda_panel import PanelEsquema
+    from arquitectura_ingecad.ayuda_panel import PanelEsquema
 
     app = QApplication.instance() or QApplication([])
     panel = PanelEsquema()

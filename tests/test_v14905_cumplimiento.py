@@ -5,8 +5,8 @@ import uuid
 
 import pytest
 
-from arquitectura import architectural as arq
-from arquitectura import cumplimiento as C
+from arquitectura_ingecad import architectural as arq
+from arquitectura_ingecad import cumplimiento as C
 from tests.test_v14901_alzado_esquinas import planta
 from tests.test_v14902_datos_partida import _con_recintos
 from tests.test_v14903_he_global import (  # noqa: F401

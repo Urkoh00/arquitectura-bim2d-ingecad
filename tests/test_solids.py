@@ -2,7 +2,7 @@
 volume, no internal faces, holes for windows."""
 import sys
 import pytest
-from arquitectura.geom import junctions as J, solids as S, polygon as P
+from arquitectura_ingecad.geom import junctions as J, solids as S, polygon as P
 
 def edge_counts(faces):
     c = {}

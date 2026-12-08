@@ -11,7 +11,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 raiz = Path(os.environ.get('ARQ_FUENTES', Path(__file__).resolve().parents[1]))
-sys.path[:0] = [os.environ['INGETRAZO_SRC'], str(raiz / 'ingetrazo_ext')]
+sys.path[:0] = [os.environ['INGETRAZO_SRC'], str(raiz / 'arquitectura_ingetrazo')]
 import arquitectura_bim as api
 from core.scene import Scene
 from formats.igz import load_into, save_scene
@@ -48,7 +48,7 @@ ejecutar = importlib.machinery.SourceFileLoader.exec_module
 
 def contar(cargador, modulo):
     ruta = Path(cargador.path)
-    if ruta.parent == raiz / 'ingetrazo_ext' and ruta.stem.startswith('_arq'):
+    if ruta.parent == raiz / 'arquitectura_ingetrazo' and ruta.stem.startswith('_arq'):
         ejecuciones[ruta.stem] += 1
     return ejecutar(cargador, modulo)
 

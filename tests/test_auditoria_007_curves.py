@@ -4,7 +4,7 @@ devuelven un único punto (no dos idénticos)."""
 import math
 import pytest
 
-from arquitectura.geom import curves
+from arquitectura_ingecad.geom import curves
 
 
 def test_wrap_rechaza_angulo_no_finito():

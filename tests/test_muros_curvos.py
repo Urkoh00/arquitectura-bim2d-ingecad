@@ -7,10 +7,10 @@ import pytest
 from shapely.geometry import Polygon
 from shapely.ops import unary_union
 
-from arquitectura.geom import curves as CV
-from arquitectura.geom import junctions as J
-from arquitectura.geom import solids as S
-from arquitectura.geom import spaces as SP
+from arquitectura_ingecad.geom import curves as CV
+from arquitectura_ingecad.geom import junctions as J
+from arquitectura_ingecad.geom import solids as S
+from arquitectura_ingecad.geom import spaces as SP
 from tests.test_ingecad_integration import plugin  # noqa: F401  (fixture)
 from tests.test_solids import watertight
 from tests.test_wall_tools import Session, draw

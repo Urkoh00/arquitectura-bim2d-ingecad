@@ -252,10 +252,10 @@ def test_la_orden_importa_fuera_del_dibujo_crea_un_tipo_y_se_deshace(C, plugin, 
 
 def test_la_orden_esta_registrada_con_su_icono_y_su_ayuda():
     raiz = Path(__file__).parents[1]
-    fuente = (raiz / "arquitectura" / "__init__.py").read_text(encoding="utf-8")
+    fuente = (raiz / "arquitectura_ingecad" / "__init__.py").read_text(encoding="utf-8")
     assert '"CATALOGOEC": catalogo_ec' in fuente
-    assert (raiz / "arquitectura" / "icons" / "catalogoec.svg").is_file()
-    assert '(("CATALOGOEC",)' in (raiz / "arquitectura" / "ayuda.py").read_text(encoding="utf-8")
+    assert (raiz / "arquitectura_ingecad" / "icons" / "catalogoec.svg").is_file()
+    assert '(("CATALOGOEC",)' in (raiz / "arquitectura_ingecad" / "ayuda.py").read_text(encoding="utf-8")
 
 
 @pytest.mark.skipif(not os.environ.get("ARQ_CEC_PRUEBA"),

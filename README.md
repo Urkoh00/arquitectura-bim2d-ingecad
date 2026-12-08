@@ -30,9 +30,9 @@ contorno en planta, el sólido estanco y las cantidades. IngeTrazo no recalcula 
 
 | Carpeta | Contenido |
 |---|---|
-| `arquitectura/` | El plugin de IngeCAD (comandos `MURO`, `PILAR`, `CARPINTERIA`, `RECINTO`, `UNIONESARQ`, `EXPORTARBIM`, `ARQVALIDAR`…) |
-| `arquitectura/geom/` | Motor geométrico en Python puro: encuentros por nodos, polígonos, sólidos |
-| `ingetrazo_ext/` | Extensión de IngeTrazo que abre los `.arqbim` como grupos BIM etiquetados |
+| `arquitectura_ingecad/` | El plugin de IngeCAD (comandos `MURO`, `PILAR`, `CARPINTERIA`, `RECINTO`, `UNIONESARQ`, `EXPORTARBIM`, `ARQVALIDAR`…) |
+| `arquitectura_ingecad/geom/` | Motor geométrico en Python puro: encuentros por nodos, polígonos, sólidos |
+| `arquitectura_ingetrazo/` | Extensión de IngeTrazo que abre los `.arqbim` como grupos BIM etiquetados |
 | `tests/` | Pruebas automáticas (geometría contrastada con shapely, DXF reales, cargador real de IngeCAD) |
 | `docs/` | Diseño de espacios (`DISENO_ESPACIOS.md`), historial de versiones |
 | `docs/propuestas_upstream/` | Parches **propuestos** a IngeCAD e IngeTrazo (no aplicados; se discuten con su desarrollador) |

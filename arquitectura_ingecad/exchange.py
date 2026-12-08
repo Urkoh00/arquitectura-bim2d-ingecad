@@ -6,7 +6,7 @@
 
 The plugin computes the FINAL constructive geometry once (geom.junctions +
 geom.solids) and writes it with its semantics. IngeTrazo only builds meshes
-from the faces it is given (``ingetrazo_ext/arquitectura_bim.py``): no
+from the faces it is given (``arquitectura_ingetrazo/arquitectura_bim.py``): no
 geometry is recomputed on the other side, so plan, 3D and IFC come from the
 same polygons.
 

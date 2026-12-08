@@ -4,9 +4,9 @@ import copy
 
 import pytest
 
-from arquitectura import space_envelope as SE
-from arquitectura.geom import solids as S, polygon as P
-from arquitectura.slabs import region
+from arquitectura_ingecad import space_envelope as SE
+from arquitectura_ingecad.geom import solids as S, polygon as P
+from arquitectura_ingecad.slabs import region
 from tests.test_solids import watertight
 from tests.test_ingecad_integration import plugin
 from tests.test_wall_tools import Session

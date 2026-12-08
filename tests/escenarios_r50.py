@@ -9,7 +9,7 @@ import sys
 
 def ejecutar(ruta, modo):
     raiz = Path(__file__).resolve().parents[1]
-    sys.path[:0] = [os.environ["INGETRAZO_SRC"], str(raiz / "ingetrazo_ext")]
+    sys.path[:0] = [os.environ["INGETRAZO_SRC"], str(raiz / "arquitectura_ingetrazo")]
     import arquitectura_bim as extension
     import _arq_metrado as revision
     from core.group import Group, copy_group

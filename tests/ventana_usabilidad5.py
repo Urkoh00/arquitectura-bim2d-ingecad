@@ -29,7 +29,7 @@ def registrar(tipo, error, traza):
 
 
 sys.excepthook = registrar
-cargado = load_plugin(raiz / 'arquitectura', bundled=False)
+cargado = load_plugin(raiz / 'arquitectura_ingecad', bundled=False)
 assert cargado.available, cargado.reason
 spec = cargado.spec
 ventana = MainWindow()

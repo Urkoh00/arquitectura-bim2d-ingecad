@@ -2,8 +2,8 @@
 # Resumen: el lado exterior se obtiene de la geometría, incluidos patios y recintos exteriores.
 import pytest
 
-from arquitectura.geom import junctions as J
-from arquitectura.geom import spaces as SP
+from arquitectura_ingecad.geom import junctions as J
+from arquitectura_ingecad.geom import spaces as SP
 
 
 def anillo(prefijo, minimo, maximo, referencia="eje", invertir=False):
@@ -65,7 +65,7 @@ def test_el_lado_exterior_de_un_muro_curvo_sigue_su_normal_local():
     ("exterior_descubierto", True),
 ])
 def test_solo_un_recinto_exterior_declarado_orienta_el_anillo_interior(situacion, es_exterior):
-    from arquitectura.capas_envolvente import lados_del_modelo
+    from arquitectura_ingecad.capas_envolvente import lados_del_modelo
 
     muros = anillo("fachada", (0, 0), (12, 12)) + anillo("patio", (4, 4), (8, 8))
     resultado = J.solve(muros)

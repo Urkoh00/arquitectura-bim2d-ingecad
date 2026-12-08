@@ -8,12 +8,12 @@ import math
 import random
 from contextlib import contextmanager
 
-from arquitectura.geom import curved_drafting as CD
-from arquitectura.geom import curves as CV
-from arquitectura.geom import drafting as D
-from arquitectura.geom import junctions as J
-from arquitectura.geom import solids as S
-from arquitectura.geom import spaces as SP
+from arquitectura_ingecad.geom import curved_drafting as CD
+from arquitectura_ingecad.geom import curves as CV
+from arquitectura_ingecad.geom import drafting as D
+from arquitectura_ingecad.geom import junctions as J
+from arquitectura_ingecad.geom import solids as S
+from arquitectura_ingecad.geom import spaces as SP
 
 
 # --- utilidades ----------------------------------------------------------------------------------

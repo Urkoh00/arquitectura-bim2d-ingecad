@@ -12,13 +12,13 @@ from core import actions
 from core.commands import History
 from core.document import Document
 
-from arquitectura import exchange as E
-from arquitectura import frame as FR
-from arquitectura import openings as OP
-from arquitectura.architectural import _xdata, metadata
-from arquitectura.architectural_v10 import create_wall
-from arquitectura.geom import junctions as J
-from arquitectura.wall_network import RegenerateContoursCommand
+from arquitectura_ingecad import exchange as E
+from arquitectura_ingecad import frame as FR
+from arquitectura_ingecad import openings as OP
+from arquitectura_ingecad.architectural import _xdata, metadata
+from arquitectura_ingecad.architectural_v10 import create_wall
+from arquitectura_ingecad.geom import junctions as J
+from arquitectura_ingecad.wall_network import RegenerateContoursCommand
 
 
 def document():
@@ -196,7 +196,7 @@ def test_con_reactores_la_simetria_se_sincroniza_al_momento():
     from core import commands
     if not hasattr(commands, 'register_reactor'):
         pytest.skip('IngeCAD sin reactores para plugins (anterior a 0.8)')
-    from arquitectura.reactor import ArquitecturaReactor
+    from arquitectura_ingecad.reactor import ArquitecturaReactor
     commands.register_reactor(ArquitecturaReactor(), 'arq-prueba')
     try:
         d, h = document()

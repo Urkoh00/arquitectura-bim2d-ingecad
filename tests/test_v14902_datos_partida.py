@@ -5,10 +5,10 @@ import uuid
 import ezdxf
 import pytest
 
-from arquitectura import architectural as arq
-from arquitectura import datos_partida as DP
-from arquitectura import parameters_arq as P
-from arquitectura import zonas_climaticas as Z
+from arquitectura_ingecad import architectural as arq
+from arquitectura_ingecad import datos_partida as DP
+from arquitectura_ingecad import parameters_arq as P
+from arquitectura_ingecad import zonas_climaticas as Z
 from tests.test_v14901_alzado_esquinas import planta
 
 
@@ -83,7 +83,7 @@ def _con_recintos(doc, semillas):
     ([(2, 4), (7, 4)], None, None, 'dos caras dan a recintos'),
 ])
 def test_cara_exterior_por_recintos(semillas, lado, metodo, motivo):
-    from arquitectura.cara_exterior import diagnosticar, recuento
+    from arquitectura_ingecad.cara_exterior import diagnosticar, recuento
 
     doc, ids = planta([(0, 0), (10, 0), (10, 8), (0, 8)], extra=[((5, 0), (5, 8))])
     filas = {f['id']: f for f in diagnosticar(_con_recintos(doc, semillas))}
@@ -95,7 +95,7 @@ def test_cara_exterior_por_recintos(semillas, lado, metodo, motivo):
 
 
 def test_muro_suelto_tiene_dos_caras_expuestas():
-    from arquitectura.cara_exterior import diagnosticar
+    from arquitectura_ingecad.cara_exterior import diagnosticar
 
     doc, ids = planta([(0, 0), (10, 0), (10, 8), (0, 8)], extra=[((20, 0), (20, 5))])
     fila = next(f for f in diagnosticar(doc) if f['id'] == ids[4])
@@ -103,7 +103,7 @@ def test_muro_suelto_tiene_dos_caras_expuestas():
 
 
 def test_cara_fijada_prevalece():
-    from arquitectura.cara_exterior import cambios_fijar, diagnosticar
+    from arquitectura_ingecad.cara_exterior import cambios_fijar, diagnosticar
 
     doc, ids = planta([(0, 0), (10, 0), (10, 8), (0, 8)])
     muro = next(e for e in doc.modelspace() if (arq.metadata(e) or {}).get('id') == ids[0])

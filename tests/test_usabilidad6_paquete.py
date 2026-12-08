@@ -19,14 +19,12 @@ def test_instalable_tiene_solo_las_dos_carpetas_con_sus_nombres():
         assert 'arquitectura_ingecad/__init__.py' in nombres
         assert 'arquitectura_ingetrazo/__init__.py' in nombres
         assert 'arquitectura_ingetrazo/arq_shared/__init__.py' in nombres
-        for original, destino in (('arquitectura', 'arquitectura_ingecad'),
-                                  ('ingetrazo_ext', 'arquitectura_ingetrazo')):
+        for original, destino in (('arquitectura_ingecad', 'arquitectura_ingecad'),
+                                  ('arquitectura_ingetrazo', 'arquitectura_ingetrazo')):
             for fuente in (RAIZ / original).rglob('*'):
                 if (fuente.is_file() and '__pycache__' not in fuente.parts
                         and 'arq_shared' not in fuente.parts):
                     relativa = fuente.relative_to(RAIZ / original).as_posix()
-                    if original == 'arquitectura' and relativa == '__init__.py':
-                        relativa = '_plugin.py'
                     assert archivo.read(destino + '/' + relativa) == fuente.read_bytes()
         texto = archivo.read('INSTALAR.md').decode()
         assert 'arquitectura_ingecad/' in texto and 'arquitectura_ingetrazo/' in texto

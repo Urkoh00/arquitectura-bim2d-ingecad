@@ -6,7 +6,7 @@ from types import SimpleNamespace
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 from core.document import Document
 from core.commands import History
-from arquitectura import exchange as E,roundtrip as R
+from arquitectura_ingecad import exchange as E,roundtrip as R
 source=Path(sys.argv[1]);changes=Path(sys.argv[2]);out=Path(sys.argv[3]);out.mkdir(exist_ok=True,parents=True)
 d=Document.load(source);h=History(d);ctx=SimpleNamespace(document=d,execute=h.execute);before=E.build(d.doc)
 data=json.loads(changes.read_text());assert not R.conflicts(d.doc,data)

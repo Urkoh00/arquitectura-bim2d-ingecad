@@ -92,7 +92,7 @@ def test_opcion_por_planta_dibuja_cuadro_agrupado(plugin):
     t.on_option('p')          # agrupar por planta
     t.on_point((20, 0))
     msp = s.document.doc.modelspace()
-    from arquitectura.architectural import metadata
+    from arquitectura_ingecad.architectural import metadata
     textos = [e.dxf.text for e in msp
               if e.dxftype() == 'TEXT' and (metadata(e) or {}).get('kind') == sup.TABLE_KIND]
     assert 'PLANTA: Planta baja' in textos

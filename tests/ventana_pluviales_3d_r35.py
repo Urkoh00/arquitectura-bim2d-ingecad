@@ -29,7 +29,7 @@ salida = Path(sys.argv[1])
 modelos = Path(sys.argv[2])
 salida.mkdir(parents=True, exist_ok=True)
 especificacion = importlib.util.spec_from_file_location(
-    "pluviales_extension_r35", RAIZ / "ingetrazo_ext/arquitectura_bim.py"
+    "pluviales_extension_r35", RAIZ / "arquitectura_ingetrazo/arquitectura_bim.py"
 )
 extension = importlib.util.module_from_spec(especificacion)
 especificacion.loader.exec_module(extension)

@@ -91,7 +91,7 @@ def test_barras_por_cadena_oficial_con_igz_y_lectura_ifc(plugin, tmp_path):
     sesion, _techo = casos.crear_estructura(plugin)
     ruta = tmp_path / "estructura_sintetica.arqbim"
     modulo(plugin, "exchange").write(sesion.document.doc, str(ruta))
-    extension = Path(__file__).resolve().parents[1] / "ingetrazo_ext"
+    extension = Path(__file__).resolve().parents[1] / "arquitectura_ingetrazo"
     resultado = subprocess.run(
         [
             sys.executable,

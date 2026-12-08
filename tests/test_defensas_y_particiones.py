@@ -69,7 +69,7 @@ def test_exportacion_barandilla_y_antepecho(plugin, tmp_path):
     [parapet] = [e for e in _el(data, 'IfcWall') if e['enums']['PredefinedType'] == 'PARAPET']
     assert parapet['volume'] == pytest.approx(4.0 * 0.15 * 1.10)
     # el sólido de la barandilla es cerrado: lo comprueba el validador de la extensión
-    from ingetrazo_ext import arquitectura_bim as X
+    from arquitectura_ingetrazo import arquitectura_bim as X
     X.validate_contract(json.loads(json.dumps(data)))
 
 

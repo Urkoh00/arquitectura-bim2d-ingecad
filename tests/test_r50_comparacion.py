@@ -5,7 +5,7 @@ import csv
 
 import pytest
 
-from ingetrazo_ext import _arq_metrado as revision
+from arquitectura_ingetrazo import _arq_metrado as revision
 
 
 def test_la_superficie_de_recubrimiento_distinta_se_informa_sin_reescribirla():
@@ -96,7 +96,7 @@ def test_un_fallo_de_csv_conserva_el_informe_anterior(tmp_path, monkeypatch):
     "perfil,ofrece", [("planos", False), ("bim", True), ("termico", True)]
 )
 def test_el_menu_de_comparacion_respeta_el_perfil(perfil, ofrece, monkeypatch):
-    from ingetrazo_ext import arquitectura_bim as extension
+    from arquitectura_ingetrazo import arquitectura_bim as extension
 
     class App:
         def __init__(self):

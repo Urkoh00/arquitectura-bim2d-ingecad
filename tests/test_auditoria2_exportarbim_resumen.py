@@ -2,7 +2,7 @@
 """Auditoría 2 (mejora #1): al exportar, el resumen dice cuántas particiones
 virtuales se omiten y cuántas piezas declaran una clase IFC distinta de la que
 se transfiere. No bloquea; el usuario decide."""
-from arquitectura.bim_export import avisos_limitaciones
+from arquitectura_ingecad.bim_export import avisos_limitaciones
 
 
 def test_resumen_cuenta_particiones_virtuales_y_clases_declaradas():

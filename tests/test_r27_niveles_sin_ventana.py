@@ -13,7 +13,7 @@ def test_orden_de_niveles_sin_aplicacion_qt_no_aborta(orden):
     programa = """
 import sys
 sys.path[:0] = [sys.argv[1], sys.argv[2]]
-from arquitectura import plugin_spec
+from arquitectura_ingecad import plugin_spec
 from tests.test_wall_tools import Session
 from tools.base import ToolContext
 spec = plugin_spec()

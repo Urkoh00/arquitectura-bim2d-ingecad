@@ -6,10 +6,10 @@ import uuid
 
 import pytest
 
-from arquitectura import architectural as arq
-from arquitectura import he_global as G
-from arquitectura import parameters_arq as P
-from arquitectura import puentes_termicos as T
+from arquitectura_ingecad import architectural as arq
+from arquitectura_ingecad import he_global as G
+from arquitectura_ingecad import parameters_arq as P
+from arquitectura_ingecad import puentes_termicos as T
 from tests.test_v14901_alzado_esquinas import planta
 from tests.test_v14902_datos_partida import _con_recintos
 
@@ -91,7 +91,7 @@ def test_limites_y_hsol():
 
 
 def test_caja_de_una_planta_cuadra_con_el_calculo_a_mano():
-    from arquitectura.he_global_modelo import medir
+    from arquitectura_ingecad.he_global_modelo import medir
 
     doc, ids = planta([(0, 0), (10, 0), (10, 8), (0, 8)])
     _muros(doc)
@@ -121,7 +121,7 @@ def test_caja_de_una_planta_cuadra_con_el_calculo_a_mano():
 
 
 def test_dos_plantas_medianera_particion_y_pilar():
-    from arquitectura.he_global_modelo import medir
+    from arquitectura_ingecad.he_global_modelo import medir
 
     doc, ids = planta([(0, 0), (10, 0), (10, 8), (0, 8)], extra=[((5, 0), (5, 8))])
     _muros(doc, {ids[1]: {"wall_category": "medianera"}, ids[4]: {"wall_category": "particion"}})
@@ -168,7 +168,7 @@ def test_dos_plantas_medianera_particion_y_pilar():
 
 
 def test_dato_que_falta_deja_pendiente_no_cero():
-    from arquitectura.he_global_modelo import medir
+    from arquitectura_ingecad.he_global_modelo import medir
 
     doc, _ids = planta([(0, 0), (10, 0), (10, 8), (0, 8)])
     _muros(doc)
@@ -181,7 +181,7 @@ def test_dato_que_falta_deja_pendiente_no_cero():
 
 
 def test_configuracion_validada_y_campos_compartidos():
-    from arquitectura.he_global_tools import aplicar, campos, valores_iniciales
+    from arquitectura_ingecad.he_global_tools import aplicar, campos, valores_iniciales
 
     with pytest.raises(ValueError):
         G.validar_config({**G.DEFECTOS, "psi": {"jamba": 7}})

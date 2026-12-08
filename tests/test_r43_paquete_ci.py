@@ -39,7 +39,7 @@ def test_paquete_carga_aislado_con_ambos_anfitriones(paquete):
 def test_ci_fija_objetivos_y_exige_cadena_y_paquete():
     ruta = RAIZ / ".github/workflows/pruebas.yml"
     texto = ruta.read_text(encoding="utf-8")
-    from arquitectura.version_ingetrazo import VERSION_ENSAYADA
+    from arquitectura_ingecad.version_ingetrazo import VERSION_ENSAYADA
 
     assert "ref: v0.8.0" in texto and f"ref: v{VERSION_ENSAYADA}" in texto
     assert "v0.7" not in texto and "matrix.ingecad" not in texto

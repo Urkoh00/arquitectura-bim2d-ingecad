@@ -3,7 +3,7 @@
 origen con `source_insunits`; sin conversión no aparece."""
 import ezdxf
 
-from arquitectura import exchange
+from arquitectura_ingecad import exchange
 
 
 def test_contrato_sin_conversion_no_lleva_source_insunits():
