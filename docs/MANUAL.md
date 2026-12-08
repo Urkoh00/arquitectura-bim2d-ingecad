@@ -1428,6 +1428,7 @@ Solo Planos 2D está publicado; BIM y Térmico son perfiles de desarrollo.
 | `ESTRUCTURACUBIERTA` |  | — | Menú | Menú |
 | `ESTRUCTURAVERIFICAR` |  | — | Menú | Menú |
 | `EXPORTARBIM` | EB | — | Menú + barra | Menú + barra |
+| `FASEARQ` |  | Menú | Menú | Menú |
 | `FORJADO` | FO | Menú | Menú | Menú |
 | `HEGLOBAL` |  | — | — | Menú |
 | `HIPERVINCULO` |  | Línea | Línea | Línea |
@@ -1469,6 +1470,7 @@ Solo Planos 2D está publicado; BIM y Térmico son perfiles de desarrollo.
 | `VENTANAARQ` |  | Menú + barra | Menú + barra | Menú + barra |
 | `VERTICES` |  | Línea | Línea | Línea |
 | `VERTPOLY` |  | Menú | Menú | Menú |
+| `VISTAFASESARQ` |  | Menú | Menú | Menú |
 
 **Catálogo actual:** 138 entradas (127 físicas y 11 ayudas solo 2D).
 
@@ -1537,7 +1539,7 @@ Estas son las limitaciones conocidas de la versión 1.49.01-dev; cada versión a
 - **LINEASAMURO:** los huecos en muros curvos necesitan jambas radiales y se convierten con carpintería plana; no se leen los de menos de 0,30 m ni los de más de 2,40 m de arco. Un anillo con huecos se reparte en varios muros, cortando siempre en muro macizo. Dos arcos concéntricos de más de media circunferencia siguen dándose como dos muros. En las medianeras, revise el espesor cuando LINEASAMURO avise de un empate.
 - **Recintos:** se miden por las caras interiores de muros y particiones. En modo automático, el volumen integra las distintas alturas bajo forjados horizontales parciales y sus huecos; la altura mostrada es la máxima libre. Sin límite superior se usa la altura manual, y el modo manual conserva la indicada. Este cálculo no resuelve techos inclinados ni un elemento independiente de falso techo; las escaleras no se descuentan todavía.
 - **Edificio:** la planta múltiple (NIVELES), los forjados (FORJADO), las barandillas (DEFENSA) y las escaleras BIM (ESCALERAARQ) ya existen. SUPERFICIES no descuenta todavía la escalera del recinto ni comprueba sobre ella el Decreto 10/2019. Las cotas de COTAMUROS no son asociativas: si se mueve un muro, hay que volver a acotar. Una simetría de un muro respecto de su propio eje no cambia su lado; para eso use la cara (I o F5) o su ficha.
-- **Fases de reforma:** los encuentros de muros se resuelven con todos los muros, también en el estado reformado (ver *Fases de reforma*).
+- **Fases de reforma:** los encuentros de muros se resuelven con todos los muros, también en el estado reformado (ver el capítulo «Fases de reforma»).
 - **IFC con IngeTrazo oficial:** ver *Exportación a IngeTrazo e IFC*.
 
 ## Protección de archivos y del catálogo de niveles

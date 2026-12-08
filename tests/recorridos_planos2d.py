@@ -21,6 +21,7 @@ ESPECIALES = {
     "BORRATRAMO", "ESTIRAMURO",
     "PIVOTAMURO", "SUPERFICIES", "LEYENDAARQ",
     "SECCIONARQ", "ALZADOARQ", "PERSPECTIVAARQ", "CREARSIMILARARQ",
+    "FASEARQ", "VISTAFASESARQ",
 }
 RECORRIDOS = (set(RESPUESTAS) | ESPECIALES) - CONSULTAS
 
@@ -61,6 +62,10 @@ def preparar(spec, nombre):
         sesion.muro((26, 0), (30, 0))
     if base == "ARMARIOBIM":
         sesion.muro((20, 0), (24, 0))
+    if base == "VISTAFASESARQ":
+        fase = sesion.herramienta("FASEARQ")
+        fase.on_selection(sesion.entidades("wall")[:1])
+        fase.on_option("Demoler")
     if base == "CUBIERTAARQ":
         sesion.contorno = sesion.document.doc.modelspace().add_lwpolyline(
             [(20, 20), (26, 20), (26, 26), (20, 26)], close=True
@@ -102,6 +107,16 @@ def ejecutar(sesion, nombre, monkeypatch):
         assert nueva["id"] != original["id"]
         for clave in ("thickness", "height", "reference"):
             assert nueva[clave] == original[clave]
+        return
+    if base == "FASEARQ":
+        herramienta = sesion.herramienta(nombre)
+        herramienta.on_selection(sesion.entidades("wall")[:1])
+        assert herramienta.on_option("Demoler")
+        assert sesion.datos(sesion.entidades("wall")[0])["fase"] == "demoler"
+        return
+    if base == "VISTAFASESARQ":
+        assert sesion.herramienta(nombre).on_option("Reformado")
+        assert sesion.document.doc.layers.get("ARQ-FASE-DEMOLER").is_off()
         return
     if base in {"CUBEDIT", "PLUVIALCUBIERTA"}:
         herramienta = sesion.herramienta(nombre)

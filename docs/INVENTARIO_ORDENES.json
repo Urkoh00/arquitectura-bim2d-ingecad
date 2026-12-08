@@ -2554,6 +2554,46 @@
       }
     },
     {
+      "orden": "FASEARQ",
+      "variante_textual": false,
+      "perfil_minimo": "planos",
+      "perfiles": {
+        "planos": {
+          "disponible": true,
+          "menu": [
+            [
+              "Construcción",
+              "Fase de reforma (existente, a demoler, nuevo)"
+            ]
+          ],
+          "barra": [],
+          "alias": []
+        },
+        "bim": {
+          "disponible": true,
+          "menu": [
+            [
+              "Construcción",
+              "Fase de reforma (existente, a demoler, nuevo)"
+            ]
+          ],
+          "barra": [],
+          "alias": []
+        },
+        "termico": {
+          "disponible": true,
+          "menu": [
+            [
+              "Construcción",
+              "Fase de reforma (existente, a demoler, nuevo)"
+            ]
+          ],
+          "barra": [],
+          "alias": []
+        }
+      }
+    },
+    {
       "orden": "FORJADO",
       "variante_textual": false,
       "perfil_minimo": "planos",
@@ -4211,6 +4251,46 @@
             [
               "Legado (sin datos BIM)",
               "Vértices y coordenadas"
+            ]
+          ],
+          "barra": [],
+          "alias": []
+        }
+      }
+    },
+    {
+      "orden": "VISTAFASESARQ",
+      "variante_textual": false,
+      "perfil_minimo": "planos",
+      "perfiles": {
+        "planos": {
+          "disponible": true,
+          "menu": [
+            [
+              "Construcción",
+              "Vista de fases (comparativa, actual, reformado)"
+            ]
+          ],
+          "barra": [],
+          "alias": []
+        },
+        "bim": {
+          "disponible": true,
+          "menu": [
+            [
+              "Construcción",
+              "Vista de fases (comparativa, actual, reformado)"
+            ]
+          ],
+          "barra": [],
+          "alias": []
+        },
+        "termico": {
+          "disponible": true,
+          "menu": [
+            [
+              "Construcción",
+              "Vista de fases (comparativa, actual, reformado)"
             ]
           ],
           "barra": [],
