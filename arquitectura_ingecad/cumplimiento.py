@@ -243,6 +243,37 @@ def barreras(dibujo):
                         "ni las aberturas (3.2.3 y 3.2.4)")
 
 
+def escaleras(dibujo):
+    """Peldaños, tramos, anchura y mesetas de las escaleras BIM (DB-SUA 1, 4)."""
+    from . import escaleras as E
+    from .architectural import metadata
+
+    lineas, estados, cuantas = [], [], 0
+    for entidad in dibujo.modelspace():
+        if (metadata(entidad) or {}).get("kind") != E.KIND:
+            continue
+        cuantas += 1
+        try:
+            datos = E.leer(entidad)
+        except ValueError as error:
+            estados.append("PENDIENTE")
+            lineas.append(detalle(f"Escalera ({entidad.dxf.handle}): {error}", "PENDIENTE",
+                                  [entidad.dxf.handle]))
+            continue
+        nombre = _nombre(datos, "Escalera")
+        for criterio, valor, limite, estado in E.comprobaciones(datos):
+            estados.append(estado)
+            if estado != "CUMPLE":
+                lineas.append(detalle(f"{nombre}: {criterio.lower()} {valor} (límite {limite})", estado,
+                                      [entidad.dxf.handle]))
+    return fila("sua1_escaleras", "DB-SUA", "SUA 1 · Escaleras", "DB-SUA 1, 4.1 y 4.2", peor(estados),
+                valor=_cuantos(cuantas, "escalera", "escaleras") if cuantas else "",
+                limite="H ≥ 0,28; C 0,13–0,175/0,185; 54 ≤ 2C+H ≤ 70 cm", detalle=lineas,
+                alcance="Huella, contrahuella, tramos, anchura (fila «otros casos» de la tabla 4.1) y "
+                        "mesetas de las escaleras de ESCALERAARQ; los pasamanos y la evacuación (DB-SI) "
+                        "se revisan aparte")
+
+
 def pluviales(dibujo):
     """Estado del dimensionado de pluviales de cada cubierta (DB-HS 5, 4.2)."""
     from .architectural import metadata
@@ -295,7 +326,7 @@ def evaluar(documento):
     manejadores = _manejadores(dibujo)
     filas_panel = [datos_de_partida(valores)]
     filas_panel += _bloque_he(documento, dibujo, valores, general, manejadores)
-    filas_panel += [barreras(dibujo), pluviales(dibujo)]
+    filas_panel += [barreras(dibujo), escaleras(dibujo), pluviales(dibujo)]
     filas_panel += [fila(c, d, e, a, "NO COMPROBADO", alcance=t) for c, d, e, a, t in NO_COMPROBADAS]
     return filas_panel
 

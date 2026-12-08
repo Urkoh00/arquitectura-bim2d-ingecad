@@ -33,7 +33,7 @@ import os
 from collections import defaultdict
 from pathlib import Path
 
-_VERSION = "1.49.09-dev"
+_VERSION = "1.49.10-dev"
 
 from core.plugins import SEPARATOR, MenuItem, PluginSpec, Submenu, ToolbarItem
 from tools.base import Tool
@@ -99,6 +99,8 @@ from .tipologias_tools import TipologiasTexto, TipologiasTool
 TOOL_CLASSES += (TipologiasTool, TipologiasTexto)
 from .cumplimiento_tools import CumplimientoTexto, CumplimientoTool
 TOOL_CLASSES += (CumplimientoTool, CumplimientoTexto)
+from .escalera_tools import EscaleraTool
+TOOL_CLASSES += (EscaleraTool,)
 
 from .roundtrip import sincronizar_arq
 from .biblioteca_termica import biblioteca_he
@@ -287,6 +289,7 @@ def _spec_kwargs() -> dict:
                 MenuItem("Abrir un vano en un muro (partirlo)", "PARTEMURO", icon=glyph / "partemuro.svg"),
                 MenuItem("Unir dos muros alineados", "UNIRMURO", icon=glyph / "unirmuro.svg"),
                 MenuItem("Pilar BIM", "PILAR", icon=glyph / "pilar.svg"),
+                MenuItem("Escalera BIM (recta, en L o en U)", "ESCALERAARQ", icon=glyph / "escalera.svg"),
                 MenuItem("Carpintería (puertas, ventanas, huecos)", "CARPINTERIA", icon=glyph / "carpinteria.svg"),
                 MenuItem("Puerta vinculada", "PUERTAARQ", icon=glyph / "puerta.svg"),
                 MenuItem("Ventana vinculada", "VENTANAARQ", icon=glyph / "ventana.svg"),

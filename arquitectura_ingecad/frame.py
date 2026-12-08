@@ -27,7 +27,7 @@ import math
 from .incidencias_ejecucion import ERRORES_DATOS
 
 FRAME_APPID = "ARQMARCO"
-KINDS = ("wall", "column", "opening", "space", "slab", "furniture")
+KINDS = ("wall", "column", "opening", "space", "slab", "furniture", "stair")
 TOL = 1e-9
 
 
@@ -309,6 +309,20 @@ def transform_record(m, aff, entity=None, hosts=None):
                                  escalas[1] * math.hypot(*nueva_normal),
                                  escalas[2] * abs(aff.kz)]
         new['mirrored'] = bool(m.get('mirrored')) != aff.mirrored
+    elif kind == 'stair':
+        # Como el mobiliario: el INSERT ya está transformado; se leen su punto,
+        # su giro y su simetría. Una escala no cambia peldaños ni huellas.
+        suelo = float(m['base']) - float(m.get('level_offset', 0))
+        desfase = float(m.get('level_offset', 0)) + aff.o[2]
+        new['base'] = suelo + desfase
+        new['level_offset'] = desfase
+        angulo = math.radians(float(m.get('rotation', 0)))
+        nuevo_eje = aff.vector((math.cos(angulo), math.sin(angulo)))
+        new['position'] = aff.point(m['position'])
+        new['rotation'] = math.degrees(math.atan2(nuevo_eje[1], nuevo_eje[0]))
+        new['mirrored'] = bool(m.get('mirrored')) != aff.mirrored
+        if abs(math.hypot(*nuevo_eje) - 1.0) > 1e-9 or abs(aff.kz - 1.0) > 1e-12:
+            notes.append(f"{label}: la escala no cambia sus peldaños; edite sus medidas")
     elif kind=='slab':
         new['thickness']=float(m['thickness'])*abs(aff.kz)
     elif kind == "space":

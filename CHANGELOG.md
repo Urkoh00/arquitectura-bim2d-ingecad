@@ -1,6 +1,30 @@
 # Arquitectura para IngeCAD v1.6.0-dev — motor de nodos y huella única 2D/3D (EXPERIMENTAL)
 
 
+## 1.49.10-dev — 08-12-2026
+
+- Nueva orden ESCALERAARQ: escalera BIM recta, en L (meseta en esquina) o
+  en U (meseta de media vuelta, con ojo). Se sitúa con el arranque (centro
+  del primer peldaño) y la dirección de subida; las opciones Tipo, Anchura,
+  Desnivel, Peldaños, Huella, Uso y Giro la ajustan antes. El desnivel parte
+  de la distancia al nivel superior y el número de peldaños se propone para
+  no pasar de 0,175 m de contrahuella. Se dibuja como un bloque con
+  contornos, contrahuellas y línea de huella con flecha de subida; se
+  deshace en un paso y se puede desplazar, girar o reflejar con las órdenes
+  de IngeCAD.
+- DB-SUA 1, 4 en las escaleras: al insertarla y en CUMPLIMIENTOCTE (fila
+  «SUA 1 · Escaleras») se comprueban huella, contrahuella (0,175 o 0,185 m
+  según haya ascensor y no sea zona pública), 2C + H, peldaños y altura por
+  tramo, anchura y meseta; en uso restringido, C ≤ 0,20, H ≥ 0,22 y anchura
+  ≥ 0,80 m. Los pasamanos quedan para revisar.
+- Exportación como IfcStair (tipo STRAIGHT_RUN, QUARTER_TURN o HALF_TURN),
+  con sólido escalonado, Pset_StairCommon (peldaños, contrahuella y huella)
+  y longitud de recorrido. La extensión de IngeTrazo admite la clase y la
+  coloca en la capa ARQ-ESCALERAS.
+- Sin capturas genéricas de excepciones: las 95 `except Exception` se han
+  sustituido por los errores esperados de cada caso, o por `try/finally`
+  donde había que deshacer y volver a lanzar. Una prueba impide que vuelvan.
+
 ## 1.49.09-dev — 08-12-2026
 
 - Informe de justificación del CTE: CUMPLIMIENTOCTE añade «Exportar

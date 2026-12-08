@@ -601,7 +601,7 @@ si se cambia de geometría; la validación y el facetado siguen en
 
 Esta guía es para quien vaya a **leer, estudiar o mantener** el código. No sustituye al manual de uso (`docs/MANUAL.md`). Explica cómo está organizado el plugin, qué recorrido hace un elemento desde el clic hasta el IFC y dónde buscar cada cosa.
 
-Versión de referencia: **1.49.09-dev**. El dosier `AUDITORIA_FUENTES` del paquete ofrece el inventario exacto de módulos del núcleo y de la extensión; el ZIP de fuentes conserva el árbol versionado completo.
+Versión de referencia: **1.49.10-dev**. El dosier `AUDITORIA_FUENTES` del paquete ofrece el inventario exacto de módulos del núcleo y de la extensión; el ZIP de fuentes conserva el árbol versionado completo.
 
 ---
 
@@ -2124,6 +2124,41 @@ casi coplanares ya rotados en coordenadas UTM. La sección de un herraje
 horizontal procede de su frontera unida, sin esquinas internas de cajas.
 La altura de accionamiento en memoria se lee del pivote `axis3`, tras validar
 la caja, en lugar de tomar el centro de la envolvente de la L vertical.
+
+### Escaleras BIM y excepciones (v1.49.10)
+
+- `escaleras` (sin Qt): datos (`POR_DEFECTO`, `normalizar`, claves en
+  inglés como el resto del XDATA: `stair_type` recta/l/u, `width`, `rise`,
+  `risers`, `going`, `use`, `public`, `lift`, `waist`, `gap`, `landing`,
+  `position`, `rotation`, `mirrored`), `tramos` (la meseta parte la subida
+  por la mitad), `disposicion` (tramos, huellas con su cota, contrahuellas,
+  ejes y mesetas en el marco local: origen en el centro del primer peldaño,
+  +x hacia arriba, giro a la izquierda), `a_planta` (simetría, giro y
+  posición, igual que el INSERT), `simbolo`/`nombre_bloque` (trazos del
+  bloque y nombre por SHA-256, como el mobiliario), `celdas` (prismas para
+  `solids.boundary`), `comprobaciones`/`estado` (DB-SUA 1, 4.1 y 4.2) y
+  `elementos` (IfcStair del contrato, con `enums.PredefinedType` de
+  `TIPO_IFC`). La contrahuella es `rise / risers`, sin redondeo.
+- `escalera_tools`: `EscaleraTool` (ESCALERAARQ; opciones con `ask_text` y
+  `ask_choice`; últimas medidas en `documento._arq_opciones_escalera`) y
+  `CrearEscalera`, que crea el bloque si falta y lo retira al deshacer si
+  nadie lo usa. `insertar` agrupa capa, bloque, referencia y `RouteLevels`
+  en un `SafeArchitecturalCommand`.
+- `kind = "stair"` está en `frame.KINDS` (DESPLAZA, GIRA y SIMETRÍA se
+  reconcilian como en el mobiliario), `levels.KINDS`, `integrity.KINDS`,
+  `esquemas_modelo.ESQUEMAS` (fuera de `TIPOS_EDITABLES`) y
+  `validacion_fuentes`. `exchange.build` añade `escaleras.elementos`; la
+  extensión admite `IfcStair` y la lleva a `ARQ-ESCALERAS`.
+- `cumplimiento.escaleras(dibujo)`: fila `sua1_escaleras`.
+- Excepciones: ninguna `except Exception` ni `except:` en las fuentes
+  (`tests/test_v14910_excepciones.py` lo comprueba con el AST). En la
+  frontera de una orden se captura `incidencias_ejecucion.ERRORES_ORDEN`
+  (`ERRORES_DATOS` + `RuntimeError`, `OSError`, `ImportError`); al leer
+  datos, `ERRORES_DATOS`. Deshacer y volver a lanzar se hace con
+  `try/finally` y un indicador `completado`, de modo que también un
+  `KeyboardInterrupt` restaura el estado. La extensión usa su tupla
+  `ERRORES_ACCION`, y `vendor/walldetect.py` la suya, porque se ejecuta
+  sola.
 
 ### Informe del CTE, POLYLINE en LINEASAMURO (v1.49.09)
 

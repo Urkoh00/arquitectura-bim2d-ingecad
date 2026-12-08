@@ -5,9 +5,10 @@ import math
 from .esquemas_modelo import ESQUEMAS, faltantes
 
 NOMBRES = {'wall': 'Muro', 'column': 'Pilar', 'opening': 'Carpintería', 'space': 'Recinto',
-           'slab': 'Forjado', 'roof': 'Cubierta', 'arq_view': 'Vista', 'furniture': 'Mueble'}
-PUNTOS = frozenset(('a', 'b', 'center', 'seed', 'p', 'q', 'lado'))
-NUMEROS = frozenset(('height', 'base', 'thickness', 'offset', 'width', 'depth', 'sill'))
+           'slab': 'Forjado', 'roof': 'Cubierta', 'arq_view': 'Vista', 'furniture': 'Mueble',
+           'stair': 'Escalera'}
+PUNTOS = frozenset(('a', 'b', 'center', 'seed', 'p', 'q', 'lado', 'position'))
+NUMEROS = frozenset(('height', 'base', 'thickness', 'offset', 'width', 'depth', 'sill', 'rise', 'going'))
 
 
 def _numero(valor):

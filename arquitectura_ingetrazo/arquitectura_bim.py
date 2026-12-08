@@ -154,7 +154,8 @@ def validate_contract(data):
             identity(lv);level_ids[lv['id']]=lv
     if data['version']==3 and data.get('active_level_id')not in level_ids:raise ValueError('Nivel activo no válido')
     allowed = {"IfcBeam", "IfcMember", "IfcRoof", "IfcWall", "IfcColumn", "IfcDoor", "IfcWindow", "IfcSpace", "IfcCovering", "IfcSlab", "IfcBuildingElementProxy",
-               "IfcRailing"}          # defensas (barandillas), v1.29
+               "IfcRailing",          # defensas (barandillas), v1.29
+               "IfcStair"}            # escaleras, v1.49.10
     by_id = {}
     for el in data["elements"]:
         identity(el)
@@ -741,7 +742,7 @@ def build_scene(data, offset=None):
                 "IfcRoof": "ARQ-CUBIERTAS", "IfcWall": "ARQ-MUROS", "IfcColumn": "ARQ-PILARES", "IfcSpace": "ARQ-RECINTOS",
                 "IfcCovering": "ARQ-PILARES", "IfcDoor": "ARQ-CARPINTERIA",
                 "IfcWindow": "ARQ-CARPINTERIA", "IfcSlab":"ARQ-FORJADOS", "IfcBuildingElementProxy":"ARQ-ARMARIOS",
-                "IfcRailing": "ARQ-DEFENSAS"}
+                "IfcRailing": "ARQ-DEFENSAS", "IfcStair": "ARQ-ESCALERAS"}
     if any(el["ifc_class"]=="IfcRailing" or (el.get("params") or {}).get("defense_type") for el in data["elements"]):
         scene.layers.append(Layer("ARQ-DEFENSAS",color=(.45,.47,.50)))
     if any(el["ifc_class"] == "IfcBuildingElementProxy" and not el.get("params", {}).get("drainage")
@@ -752,6 +753,8 @@ def build_scene(data, offset=None):
         scene.layers.append(Layer('ARQ-MOBILIARIO', color=(.72, .67, .56)))
     if any(el.get("params", {}).get("drainage") for el in data["elements"]):
         scene.layers.append(Layer("ARQ-PLUVIALES", color=(.2, .65, .75)))
+    if any(el['ifc_class'] == 'IfcStair' for el in data['elements']):
+        scene.layers.append(Layer('ARQ-ESCALERAS', color=(0.60, 0.55, 0.50)))
     if any(el['ifc_class'] == 'IfcRoof' for el in data['elements']):
         scene.layers.append(Layer('ARQ-CUBIERTAS', color=(0.65, 0.28, 0.18)))
     if any(el['ifc_class'] in ('IfcBeam', 'IfcMember') for el in data['elements']):

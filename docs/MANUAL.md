@@ -1,8 +1,19 @@
-# Manual de Arquitectura para IngeCAD — versión 1.49.09-dev
+# Manual de Arquitectura para IngeCAD — versión 1.49.10-dev
 
-Versión 1.49.09-dev · 08-12-2026
+Versión 1.49.10-dev · 08-12-2026
 
 > Copia del manual publicado como documento en claude.ai; se regenera con cada versión.
+
+## Escaleras BIM (v1.49.10)
+
+- **ESCALERAARQ** dibuja una escalera BIM **recta**, **en L** o **en U**:
+  se indica el arranque (centro del primer peldaño) y la dirección de
+  subida. Antes del primer punto, las opciones `Tipo`, `Anchura`,
+  `Desnivel`, `Peldaños`, `Huella`, `Uso` y `Giro` la ajustan.
+- Al insertarla se comprueba el **DB-SUA 1, 4** (huella, contrahuella,
+  2C + H, tramos, anchura y meseta) y **CUMPLIMIENTOCTE** la incluye en la
+  fila «SUA 1 · Escaleras».
+- Se exporta a IngeTrazo e IFC como **IfcStair**.
 
 ## Informe del CTE y planos antiguos (v1.49.09)
 
@@ -414,7 +425,7 @@ Los agarres y la paleta de la versión anterior se mantienen.
 
 ## Qué es
 
-Arquitectura es un plugin de IngeCAD para dibujar plantas en 2D en las que cada muro, pilar, puerta, ventana y recinto es desde el principio un objeto BIM, que se lleva a IngeTrazo y se exporta a IFC sin redibujar nada. Este manual corresponde a la versión **1.49.09-dev** y se actualiza con cada versión.
+Arquitectura es un plugin de IngeCAD para dibujar plantas en 2D en las que cada muro, pilar, puerta, ventana y recinto es desde el principio un objeto BIM, que se lleva a IngeTrazo y se exporta a IFC sin redibujar nada. Este manual corresponde a la versión **1.49.10-dev** y se actualiza con cada versión.
 
 ## Perfiles de trabajo
 
@@ -860,6 +871,60 @@ Cada pilar es un solo paso de `Deshacer`, con los muros y recintos ya actualizad
 
 **Partición de recubrimiento (desde la 1.48.19).** La ficha de `PILAR` y `-PILAR` ofrecen la partición que forra el pilar: un tipo de partición o un espesor a mano, y su material. Para los pilares nuevos, el valor inicial es 7 cm. La partición ocupa las caras libres del pilar sin invadir los muros, y los recintos se recalculan al editarla. La orden y su regeneración se deshacen en un solo paso. En el perfil Modelo Térmico se ofrece además el aislamiento del pilar. Al trabajar en Planos 2D, los valores de aislamiento que ya tenga un pilar se conservan aunque no se vean.
 
+## Escaleras
+
+`ESCALERAARQ` coloca una escalera BIM (IfcStair) en la capa `ARQ-ESCALERAS`
+del nivel activo. Se pide el **arranque**, el centro del primer peldaño, y
+la **dirección de subida**; la vista previa sigue al cursor.
+
+**Tipos.** **Recta**: un tramo. **En L**: dos tramos con una meseta
+cuadrada en la esquina. **En U**: dos tramos que suben en sentidos opuestos,
+separados por un ojo de 0,10 m, con una meseta de media vuelta. La meseta
+está a la mitad de los peldaños. `Giro` decide si el segundo tramo gira a
+la izquierda o a la derecha.
+
+**Medidas.** `Anchura` del tramo (1,00 m por defecto), `Desnivel` total,
+`Peldaños` (contrahuellas) y `Huella` (0,28 m). El desnivel inicial es la
+distancia del nivel activo al nivel superior. Al cambiarlo, la orden
+propone el menor número de peldaños con contrahuella de 0,175 m o menos.
+La contrahuella es el desnivel dividido entre los peldaños, sin redondear.
+La orden recuerda las últimas medidas usadas en el dibujo.
+
+**Planta.** Se dibuja como un bloque: contorno de tramos y meseta, una
+línea por contrahuella, la línea de huella con la flecha de subida y una
+marca en el arranque. Las órdenes de IngeCAD `DESPLAZA`, `GIRA` y
+`SIMETRÍA` la mueven con sus datos; `ESCALA` no cambia los peldaños (se
+avisa). Toda la inserción se deshace en un paso.
+
+**DB-SUA 1, apartado 4.** Al insertarla, la orden informa del resultado y
+de cada criterio que no cumple:
+
+- **Uso general**: huella ≥ 0,28 m; contrahuella entre 0,13 y 0,175 m
+  (0,185 m si hay ascensor y no es zona de uso público); 54 cm ≤ 2C + H ≤
+  70 cm; al menos 3 peldaños por tramo; altura por tramo ≤ 2,25 m (3,20 m
+  con ascensor fuera de zona pública); anchura ≥ 1,00 m (fila «otros
+  casos» de la tabla 4.1; una anchura de 0,80 m o más queda para revisar
+  según el uso); meseta de 1,00 m o más y no menor que la anchura.
+- **Uso restringido**: contrahuella ≤ 0,20 m, huella ≥ 0,22 m y anchura ≥
+  0,80 m.
+- **Pasamanos**: con más de 0,55 m de desnivel se recuerda que hace falta
+  pasamanos continuo (en ambos lados si la anchura pasa de 1,20 m). El
+  plugin no lo dibuja, así que queda como «REVISAR».
+
+Una escalera recta de 2,80 m sin ascensor no cumple: salva más de 2,25 m
+en un solo tramo. En L o en U, con la meseta a media altura, sí cumple.
+
+**CUMPLIMIENTOCTE** añade la fila «SUA 1 · Escaleras» con el detalle de
+cada escalera; el doble clic la selecciona.
+
+**Exportación.** Llega a IngeTrazo e IFC como **IfcStair**, con el tipo
+IFC según la forma (STRAIGHT_RUN_STAIR, QUARTER_TURN_STAIR o
+HALF_TURN_STAIR) y material hormigón armado. El sólido es escalonado: cada
+huella con su contrahuella y el espesor de losa por debajo (0,15 m), y la
+meseta con el espesor de losa. Pset_StairCommon (peldaños, contrahuella y
+huella) y la longitud de recorrido viajan en el modelo de IngeTrazo; el
+IFC escribe el tipo, el material y las cantidades que calcula IngeTrazo.
+
 ## Carpinterías: puertas, ventanas y huecos
 
 `CARPINTERIA` inserta puertas (IfcDoor), ventanas (IfcWindow) y huecos sin carpintería en un muro o partición. Cada una abre su hueco en el muro, en planta y en 3D, y lo acompaña si el muro se mueve. `PUERTAARQ`, `VENTANAARQ` y `HUECOARQ` son la misma orden con ese tipo de partida.
@@ -1291,6 +1356,7 @@ Solo Planos 2D está publicado; BIM y Térmico son perfiles de desarrollo.
 | `EDITAREJE` |  | Menú | Menú | Menú |
 | `EJES` |  | Menú | Menú | Menú |
 | `ELEMENTOS` |  | Línea | Línea | Línea |
+| `ESCALERAARQ` |  | Menú | Menú | Menú |
 | `ESTIRAMURO` | EM | Menú + barra | Menú + barra | Menú + barra |
 | `ESTRUCTURACUBIERTA` |  | — | Menú | Menú |
 | `ESTRUCTURAVERIFICAR` |  | — | Menú | Menú |
@@ -1579,6 +1645,7 @@ catálogo y las órdenes vigentes, consulte las tablas generadas de este manual.
 
 | Versión | Fecha | Novedades |
 | --- | --- | --- |
+| 1.49.10-dev | 08-12-2026 | **Escaleras BIM.** ESCALERAARQ (recta, en L y en U) con comprobación DB-SUA 1, 4, fila en CUMPLIMIENTOCTE y exportación como IfcStair; sin capturas genéricas de excepciones. |
 | 1.49.09-dev | 08-12-2026 | **Informe del CTE y planos antiguos.** Exportar la justificación del CTE en HTML o CSV; LINEASAMURO lee la POLYLINE de los dibujos R12 y avisa de planos en centímetros o milímetros; fuera CAMARA y SUPERFICIE. |
 | 1.49.08-dev | 08-12-2026 | **Capas de nivel legibles y carpetas renombradas.** Capas `ARQ-MUROS@P00`, `@P01`, `@S01`… (las antiguas se renombran solas); fuentes en `arquitectura_ingecad` y `arquitectura_ingetrazo`. |
 | 1.49.07-dev | 08-12-2026 | **Cubiertas grandes y órdenes retiradas.** El dato BIM que no cabe en XDATA continúa en el diccionario de extensión; fuera ARQMIGRAR y las heredadas PUERTA, VENTANA, ESCALERA y TRAMA. |

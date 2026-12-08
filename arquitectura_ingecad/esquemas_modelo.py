@@ -78,6 +78,11 @@ LONGITUDES = frozenset(
         "cota_minima",
         "cota_maxima",
         "recorte_cercano",
+        "rise",
+        "going",
+        "waist",
+        "gap",
+        "landing",
         "altura_ojo",
         "altura_objetivo",
         "ancho_marco",
@@ -270,6 +275,10 @@ ESQUEMAS = MappingProxyType(
             "furniture_type width depth height base",
             "anclaje rotation modules chairs solo_2d ifc_class detalle_escala",
         ),
+        "stair": _esquema(
+            "stair_type width rise risers going base position",
+            "use public lift waist gap landing rotation mirrored ifc_class schema",
+        ),
         "parameters_arq": _esquema("", "general defaults wall_types"),
     }
 )
@@ -321,7 +330,7 @@ def propiedades_clonado_muro(registro):
     }
 
 
-# La edición de mobiliario conserva su ficha propia; no se deriva a forjados.
+# Mobiliario y escaleras conservan su orden propia; no se derivan a forjados.
 TIPOS_EDITABLES = tuple(
-    tipo for tipo in ESQUEMAS if tipo not in ("furniture", "parameters_arq")
+    tipo for tipo in ESQUEMAS if tipo not in ("furniture", "stair", "parameters_arq")
 )

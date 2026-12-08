@@ -429,7 +429,7 @@ def analyse(drawing, lo, hi, classification, tmin=.07, tmax=.5, height=3.,
     if skipped:
         warnings.append(f'{skipped} objetos en capas apagadas o inutilizadas no se han leído')
     for role,count in sorted(manual_counts.items()):
-        if role=='escaleras':warnings.append(f'Escaleras: {count} objetos clasificados; se conservan como dibujo hasta que exista la orden ESCALERA BIM')
+        if role=='escaleras':warnings.append(f'Escaleras: {count} objetos clasificados; se conservan como dibujo; redibújelas con ESCALERAARQ')
         else:warnings.append(f'{ROLES[role]}: {count} objetos clasificados; geometría conservada; autoría BIM pendiente')
     scale_check(leaves)
     read_lo,read_hi=lo,hi
