@@ -40,7 +40,7 @@ take-off and code-checking tools read them by name.
 Adding them to `turkiye_delivery.json` did not seem right: that table is
 traceable to the Turkish annex and should keep meaning only that.
 
-The attached patch (`0008`, on `7f8adf5`) adds a small, separate path,
+The attached `T22_IngeTrazo.zip` (a patch for `git am`, the plain diff and the resulting files, on `7f8adf5`) adds a small, separate path,
 in the spirit of `element_status`:
 
 - `core/ifc_common_properties.py` lists the IFC4 common properties a tag may
@@ -88,7 +88,7 @@ In `on_point` and `on_option` the exception goes up into the Qt mouse
 handler or the command line half-way through, with no message for the
 user.
 
-The attached patch (`0002`, on `32a15cb`) follows the existing guards:
+The attached `C19_IngeCAD.zip` (a patch for `git am`, the plain diff and the resulting files, on `32a15cb`) follows the existing guards:
 
 - `preview_segments` returns `[]` on an error, as `tool_overlay` does;
 - the four `on_point` calls go through `_tool_point`, which reports
