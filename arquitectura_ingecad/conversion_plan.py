@@ -212,6 +212,9 @@ def fingerprint(drawing):
     digest = hashlib.sha256()
     for e in drawing.modelspace():
         digest.update(repr(TagCollector.dxftags(e)).encode())
+        # a heavy POLYLINE keeps its vertices as entities of their own
+        for vertex in getattr(e, 'vertices', ()) if e.dxftype() == 'POLYLINE' else ():
+            digest.update(repr(TagCollector.dxftags(vertex)).encode())
     # INSERT references do not contain their definitions. Editing a nested
     # block after preview must invalidate the plan too, as must unit changes.
     for block in sorted(drawing.blocks, key=lambda b:b.name):
@@ -277,8 +280,9 @@ def scale_check(leaves):
         try:
             if part.dxftype() == 'ARC' and part.dxf.end_angle != part.dxf.start_angle:
                 radii.append(float(part.dxf.radius))
-            elif part.dxftype() == 'LWPOLYLINE':
-                pts = list(part.get_points('xyb'))
+            elif part.dxftype() in ('LWPOLYLINE', 'POLYLINE'):
+                from .convert_tools import polyline_vertices
+                pts = (polyline_vertices(part) or ([], False))[0]
                 for (x0, y0, b), (x1, y1, _b) in zip(pts, pts[1:]):
                     if abs(b) > 0.05:
                         chord = math.hypot(x1 - x0, y1 - y0)
@@ -396,6 +400,10 @@ def analyse(drawing, lo, hi, classification, tmin=.07, tmax=.5, height=3.,
                 if typ == 'LINE':z=[part.dxf.start.z,part.dxf.end.z]
                 elif typ in ('ARC','CIRCLE'):z=[part.dxf.center.z]
                 elif typ == 'LWPOLYLINE':z=[float(part.dxf.get('elevation',0.))]
+                elif typ == 'POLYLINE':
+                    if C.polyline_vertices(part) is None:
+                        raise ValueError('Polilínea 3D o malla: revisión manual')
+                    z=[part.dxf.elevation.z]
                 elif typ == 'HATCH':z=[part.dxf.elevation.z]
                 if any(abs(float(v))>1e-8 for v in z):
                     raise ValueError('Entidad con elevación: revisión manual')
@@ -405,6 +413,11 @@ def analyse(drawing, lo, hi, classification, tmin=.07, tmax=.5, height=3.,
             entities = []
             if outlines:
                 entities = [msp.add_lwpolyline(p, close=True, dxfattribs={'layer': inherited}) for p in outlines]
+            elif part.dxftype() == 'POLYLINE':
+                # read as the equivalent LWPOLYLINE (same vertices and bulges)
+                points, closed = C.polyline_vertices(part)
+                entities = [msp.add_lwpolyline(points, format='xyb', close=closed,
+                                               dxfattribs={'layer': inherited})]
             elif part.dxftype() in ('LINE','ARC','LWPOLYLINE','CIRCLE'):
                 v=part.copy();v.dxf.layer=inherited;msp.add_entity(v);entities=[v]
             for v in entities:

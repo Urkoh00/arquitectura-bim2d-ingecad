@@ -24,6 +24,7 @@ from tools.base import Tool
 
 from .architectural import metadata
 from .entrada_revisada import cargar_procedencia, es_capa_revisada, ruta_contigua
+from .incidencias_ejecucion import ERRORES_DATOS
 
 ORIGIN_LAYER = "ARQ-PLANO-ORIGEN"
 SAGITTA = 0.01          # m: arcs flattened this finely for the swing reading
@@ -44,10 +45,30 @@ def _flatten(c, r, a0, a1):
     return [(p[0], p[1], q[0], q[1]) for p, q in zip(pts, pts[1:])]
 
 
+#: entity types read as plan lines. POLYLINE is the heavy 2D polyline of
+#: DXF R12 and earlier (plans drawn since the 1980s); 3D ones are not read.
+LINE_TYPES = ("LINE", "LWPOLYLINE", "POLYLINE", "ARC", "CIRCLE")
+_SPLINE_FRAME = 16        # VERTEX flag: control point of a spline-fit polyline
+
+
+def polyline_vertices(entity):
+    """([(x, y, bulge)], closed) of an LWPOLYLINE or a 2D POLYLINE, or None
+    for any other entity (3D polylines and meshes included). The control
+    frame of a spline-fit POLYLINE is skipped: its fitted vertices are drawn."""
+    t = entity.dxftype()
+    if t == "LWPOLYLINE":
+        return [tuple(map(float, p)) for p in entity.get_points("xyb")], bool(entity.closed)
+    if t == "POLYLINE" and entity.is_2d_polyline:
+        pts = [(float(v.dxf.location.x), float(v.dxf.location.y), float(v.dxf.get("bulge", 0.0)))
+               for v in entity.vertices if not v.dxf.get("flags", 0) & _SPLINE_FRAME]
+        return pts, bool(entity.is_closed)
+    return None
+
+
 def _pieces(entity):
     """([(x0, y0, x1, y1)] straight pieces, [(centre, r, a0, a1)] arcs, the
-    angles in radians counter-clockwise, a0 < a1) of a LINE, ARC or
-    LWPOLYLINE (whose bulged segments are arcs)."""
+    angles in radians counter-clockwise, a0 < a1) of a LINE, ARC, LWPOLYLINE
+    or 2D POLYLINE (whose bulged segments are arcs)."""
     t = entity.dxftype()
     if t == "LINE":
         a, b = entity.dxf.start, entity.dxf.end
@@ -58,10 +79,11 @@ def _pieces(entity):
         if a1 <= a0:
             a1 += 2 * math.pi
         return [], [((c.x, c.y), r, a0, a1)]
-    if t == "LWPOLYLINE":
+    polyline = polyline_vertices(entity)
+    if polyline is not None:
         from .geom import curves as CV
-        pts = [tuple(map(float, p)) for p in entity.get_points("xyb")]
-        if entity.closed and len(pts) > 2:
+        pts, closed = polyline
+        if closed and len(pts) > 2:
             pts.append(pts[0])
         segs, arcs = [], []
         for p, q in zip(pts, pts[1:]):
@@ -76,7 +98,7 @@ def _pieces(entity):
 
 
 def _segments(entity):
-    """[(x0, y0, x1, y1)] of a LINE, LWPOLYLINE or ARC (arcs flattened)."""
+    """[(x0, y0, x1, y1)] of a LINE, ARC or polyline (arcs flattened)."""
     segs, arcs = _pieces(entity)
     for c, r, a0, a1 in arcs:
         segs = segs + _flatten(c, r, a0, a1)
@@ -112,7 +134,7 @@ def _entities(drawing):
             return
         try:
             parts = list(insert.virtual_entities())
-        except Exception as exc:  # noqa: BLE001  (un bloque ilegible se omite, y se avisa)
+        except ERRORES_DATOS as exc:  # un bloque ilegible se omite, y se avisa
             aviso = f"Bloque {insert.dxf.name} ({insert.dxf.handle}) no leído: {exc}"
             if aviso not in OMITIDOS:
                 OMITIDOS.append(aviso)
@@ -123,7 +145,7 @@ def _entities(drawing):
             if v.dxftype() == "INSERT":
                 if depth < MAX_DEPTH:
                     yield from walk(v, depth + 1)
-            elif v.dxftype() in ("LINE", "LWPOLYLINE", "ARC", "CIRCLE"):
+            elif v.dxftype() in LINE_TYPES:
                 yield v, True
     for e in drawing.modelspace():
         if es_capa_revisada(e.dxf.layer):
@@ -137,8 +159,9 @@ def _entities(drawing):
 
 def _closed_outline(e):
     """The vertices of a closed polyline or a circle (as a polygon), or None."""
-    if e.dxftype() == "LWPOLYLINE" and e.closed:
-        pts = [tuple(map(float, p)) for p in e.get_points("xy")]
+    polyline = polyline_vertices(e)
+    if polyline is not None and polyline[1]:
+        pts = [p[:2] for p in polyline[0]]
         return pts if len(pts) >= 3 else None
     if e.dxftype() == "CIRCLE":
         c, r = e.dxf.center, float(e.dxf.radius)
@@ -153,7 +176,7 @@ def layers_in(drawing, lo, hi):
     y0, y1 = sorted((lo[1], hi[1]))
     out = {}
     for e, _v in _entities(drawing):
-        if e.dxftype() not in ("LINE", "LWPOLYLINE", "ARC", "CIRCLE") or metadata(e):
+        if e.dxftype() not in LINE_TYPES or metadata(e):
             continue
         segs = _segments(e) if e.dxftype() != "CIRCLE" else [(e.dxf.center.x, e.dxf.center.y) * 2]
         if segs and all(x0 - 1e-9 <= x <= x1 + 1e-9 and y0 - 1e-9 <= y <= y1 + 1e-9
@@ -204,7 +227,7 @@ def collect(drawing, lo, hi, wall_layers=None, column_layers=(), carpentry_layer
     column_layers = set(column_layers or ())
     carpentry_layers = set(carpentry_layers or ())
     for e, virtual in _entities(drawing):
-        if e.dxftype() not in ("LINE", "LWPOLYLINE", "ARC", "CIRCLE"):
+        if e.dxftype() not in LINE_TYPES:
             continue
         layer = e.dxf.layer
         if metadata(e) or str(layer).upper().startswith("ARQ"):
@@ -353,6 +376,31 @@ def detect(drawing, lo, hi, tmin=0.07, tmax=0.50, wall_layers=None, column_layer
     true), by default the reader's 5 mm."""
     return detect_all(drawing, lo, hi, tmin, tmax, wall_layers, column_layers,
                       carpentry_layers, parallel)[:4]
+
+
+#: drawing units an old plan may be in, as (factor to metres, name): a plan
+#: drawn in centimetres has its walls a hundred times thicker than in metres.
+OTHER_UNITS = ((0.01, "centímetros"), (0.001, "milímetros"), (0.1, "decímetros"))
+
+
+def _coma(value):
+    """A number as the messages write it: decimal comma."""
+    return f"{value:g}".replace(".", ",")
+
+
+def unit_hint(drawing, lo, hi, tmin, tmax, wall_layers, column_layers, carpentry_layers, parallel):
+    """A sentence for the «no walls found» message when the walls ARE found with
+    the thicknesses in other units (an old plan in centimetres or millimetres,
+    without $INSUNITS); "" otherwise. Only reads the drawing."""
+    for factor, name in OTHER_UNITS:
+        walls, _o, _s, curved, *_rest = detect_all(
+            drawing, lo, hi, tmin / factor, tmax / factor, wall_layers, column_layers,
+            carpentry_layers, None if parallel is None else parallel / factor)
+        if walls or curved:
+            return (f" Con los espesores en {name} sí aparecen muros: el plano parece dibujado en "
+                    f"{name}. Escálelo con ESCALA (factor {_coma(factor)}) desde un punto y "
+                    "repita LINEASAMURO.")
+    return ""
 
 
 def detect_all(drawing, lo, hi, tmin=0.07, tmax=0.50, wall_layers=None, column_layers=(),
@@ -868,7 +916,9 @@ class LineasAMuroTool(Tool):
         sources = [e for e in sources if e not in doubtful]
         if not walls and not curved and not columns:
             self.ctx.echo("LINEASAMURO: no se han encontrado pares de líneas paralelas con un espesor "
-                          f"entre {self.tmin:g} y {self.tmax:g} m en la ventana.".replace(".", ","))
+                          f"entre {_coma(self.tmin)} y {_coma(self.tmax)} m en la ventana."
+                          + unit_hint(doc.doc, lo, hi, self.tmin, self.tmax, wl, cl, kl,
+                                      self.lineas["paralelismo"]))
             return
         wall_cmds = [create_wall(a, b, float(t), self.height, 0.0, "eje", name="Muro")
                      for a, b, t in walls]
