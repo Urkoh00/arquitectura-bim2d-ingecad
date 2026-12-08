@@ -601,7 +601,7 @@ si se cambia de geometría; la validación y el facetado siguen en
 
 Esta guía es para quien vaya a **leer, estudiar o mantener** el código. No sustituye al manual de uso (`docs/MANUAL.md`). Explica cómo está organizado el plugin, qué recorrido hace un elemento desde el clic hasta el IFC y dónde buscar cada cosa.
 
-Versión de referencia: **1.49.12-dev**. El dosier `AUDITORIA_FUENTES` del paquete ofrece el inventario exacto de módulos del núcleo y de la extensión; el ZIP de fuentes conserva el árbol versionado completo.
+Versión de referencia: **1.49.13-dev**. El dosier `AUDITORIA_FUENTES` del paquete ofrece el inventario exacto de módulos del núcleo y de la extensión; el ZIP de fuentes conserva el árbol versionado completo.
 
 ---
 
@@ -2124,6 +2124,46 @@ casi coplanares ya rotados en coordenadas UTM. La sección de un herraje
 horizontal procede de su frontera unida, sin esquinas internas de cajas.
 La altura de accionamiento en memoria se lee del pivote `axis3`, tras validar
 la caja, en lugar de tomar el centro de la envolvente de la L vertical.
+
+### Menús, niveles, mobiliario, parcela y terreno (v1.49.13)
+
+- Menú (`__init__._spec_kwargs`): submenús «Forjados y cubiertas»,
+  «Carpinterías y armarios» y «Parcela y terreno». `PUERTAARQ`, `VENTANAARQ`
+  y `HUECOARQ` (subclases de `opening_tools.CarpinteriaTool` con `kind`)
+  siguen registradas, fuera del menú y de la barra.
+- `bim_dialogs.carpentry_form` añade, solo al crear, el tipo
+  `bim_dialogs.ARMARIO` («cabinet»): elegirlo cierra la ficha y `leer()`
+  devuelve `{"type": ARMARIO}`. `CarpinteriaTool._sheet` y la opción
+  `AR`/`armario` llaman a `_armario`, que arranca `ARMARIOBIM` con
+  `ctx.services.start_tool` (o termina avisando si el anfitrión no lo
+  ofrece).
+- Niveles: clave opcional `slab_thickness` por nivel (positiva y finita;
+  `levels.validate`). `levels.form` edita el espesor del forjado real
+  elegido o, sin él, el genérico (`genericos`); `niveles_esquema.datos_esquema`
+  usa `_generico` cuando falta el forjado real (`generico: True`).
+  `SlabTool.start` lo toma de la planta activa y `-NIVELES`
+  (`linea_configuracion`) lo pide como `forjado`.
+- Mobiliario: `muebles_trazos.camas` (`_colcha`, cuna con piecero,
+  litera con escalera), `asientos` (cojines simétricos, silla sin brazos),
+  `mesas` y el tablero de consola, banco, escritorio y tocador.
+  `muebles_piezas.construir` usa el piecero de la cuna. La instantánea R51
+  lista los tipos corregidos en `CORREGIDOS_V14913`.
+- `parcelario` (sin Qt): `limpiar`, `superficie`, `perimetro`, `lados`,
+  `autointersecciones`, `solape` (`polygon.overlap_area`), `holguras`,
+  `validar` (niveles error/aviso/correcto con los vértices señalados),
+  `leer_gml`/`escribir_gml` (INSPIRE CP 4.0, anillo antihorario,
+  coordenadas con `repr`). Sin `round()`: coincidencia con `TOLERANCIA`.
+- `parcelario_tools`: `ParcelaTool` (`VERTPOLY`, `VERTICES`; selección),
+  `anillo_de`, `datos_de` (XDATA `ARQPARCELA`), `AsegurarCapa`,
+  `GuardarParcela`, `Entidades`, `fabricas_cuadro` y `orden`
+  (`SafeArchitecturalCommand`). `parcelario_ficha.formulario` es la ficha.
+- `curvas_nivel` (sin Qt): `cotas_automaticas`, `limites`, `perspectiva`
+  (axonométrica, o cónica con `geom.perspectiva.Camara` y su nuevo
+  `imagen` para el punto de corte con el plano cercano) y `medidas`.
+  `curvas_tools`: `CurvasNivelTool` (`CURVAS3D`), `curva_de`,
+  `ElevarCurvas`, `orden` y la ficha `formulario`.
+- Las variantes punto a punto de `legacy_tools` pasan a `-VERTPOLY`,
+  `-VERTICES` y `-CURVAS3D`.
 
 ### Fases de reforma (v1.49.12)
 

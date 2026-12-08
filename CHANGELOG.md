@@ -1,6 +1,45 @@
 # Arquitectura para IngeCAD v1.6.0-dev — motor de nodos y huella única 2D/3D (EXPERIMENTAL)
 
 
+## 1.49.13-dev — 08-12-2026
+
+- Menú: nuevo desplegable «Forjados y cubiertas» (FORJADO, HUECOFORJADO,
+  CUBIERTAARQ, CUBEDIT, CUBCSV, subestructura y pluviales) y nuevo
+  desplegable «Carpinterías y armarios». CARPINTERIA es la única orden de
+  carpintería: puerta, ventana, hueco o armario se eligen en su ficha (el
+  tipo Armario, o la opción AR, pasa a ARMARIOBIM). PUERTAARQ, VENTANAARQ y
+  HUECOARQ eran CARPINTERIA con el tipo ya elegido; salen del menú y de la
+  barra, pero siguen registradas como atajos. La barra gana Armario,
+  Forjado y Cubierta.
+- NIVELES: espesor genérico de forjado por planta. Sin un forjado real
+  seleccionado, el campo de espesor ya no queda desactivado: edita el
+  espesor genérico de la planta, la figura acota con él (y lo señala) y
+  FORJADO lo toma como espesor inicial en la planta activa. -NIVELES lo
+  pide también (0 = sin definir).
+- Biblioteca de mobiliario: plantas corregidas. Camas con la colcha cerrada
+  y la esquina doblada; cama con arcón con el contorno del arcón en vez de
+  una raya suelta; litera con su escalera dentro de la huella; cuna con
+  piecero y barrotes, sin almohada; sillón y sofás con los cojines centrados
+  entre los brazos; silla y asiento de ducha sin brazos; mesa de centro,
+  mesa y banco de jardín, consola, escritorio y tocador sin los tiradores de
+  un mueble contenedor; tocador con el espejo contra la pared; puf sin
+  rayas sueltas.
+- VERTPOLY (y VERTICES) es ahora la herramienta de parcelario: se designa la
+  parcela y sus colindantes y se abre una ficha con la tabla de vértices
+  editable (X, Y, lado), la figura y la validación gráfica (contorno simple,
+  superficie frente a la catastral, desplazamiento de vértices frente a la
+  parcela catastral, solapes y holguras con las colindantes). Importa el GML
+  de parcela de la Sede del Catastro y exporta el GML INSPIRE de la parcela.
+  Aceptar cambia los vértices, guarda la referencia catastral y coloca el
+  cuadro de coordenadas en un solo Deshacer.
+- CURVAS3D tiene ficha: cota de cada curva (la suya o por orden con base y
+  equidistancia), perspectiva axonométrica o cónica con azimut, altura de la
+  mirada y exageración vertical, vista previa, y la perspectiva se dibuja en
+  2D junto al plano, como un alzado (vista de alambre). Elevar, rotular y
+  dibujar forman un solo Deshacer.
+- Los flujos punto a punto anteriores quedan como -VERTPOLY, -VERTICES y
+  -CURVAS3D. Menú «Parcela y terreno».
+
 ## 1.49.12-dev — 08-12-2026
 
 - Fases de reforma. Nueva orden FASEARQ: marca muros, carpinterías,

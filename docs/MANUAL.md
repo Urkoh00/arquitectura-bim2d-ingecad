@@ -1,8 +1,16 @@
-# Manual de Arquitectura para IngeCAD — versión 1.49.12-dev
+# Manual de Arquitectura para IngeCAD — versión 1.49.13-dev
 
-Versión 1.49.12-dev · 08-12-2026
+Versión 1.49.13-dev · 08-12-2026
 
 > Copia del manual publicado como documento en claude.ai; se regenera con cada versión.
+
+## Menús, niveles, mobiliario, parcela y terreno (v1.49.13)
+
+- **Menú.** Todo lo de forjados y cubiertas está en el desplegable **Forjados y cubiertas**. **CARPINTERIA** es la única orden de carpintería, en el desplegable **Carpinterías y armarios**: puerta, ventana, hueco o armario se eligen en su ficha (el tipo *Armario*, o la opción `AR`, abre ARMARIOBIM). PUERTAARQ, VENTANAARQ y HUECOARQ eran la misma CARPINTERIA con el tipo ya elegido; dejan el menú y la barra, pero se pueden seguir escribiendo.
+- **NIVELES.** Sin un forjado real seleccionado, el campo de espesor fija el **espesor genérico del forjado** de la planta: la figura acota con él y FORJADO lo propone en esa planta.
+- **Biblioteca.** Plantas corregidas de camas, cama con arcón, litera, cuna, sillón, sofás, silla, mesas, banco, consola, escritorio, tocador con espejo y puf.
+- **VERTPOLY** es la herramienta de **parcelario**, con ficha: vértices editables, cuadro de coordenadas, validación gráfica frente a la parcela catastral y las colindantes, e importación y exportación del GML de Catastro.
+- **CURVAS3D** tiene ficha: cotas de las curvas y **perspectiva del terreno** dibujada en 2D junto al plano, como un alzado.
 
 ## Fases de reforma (v1.49.12)
 
@@ -436,7 +444,7 @@ Los agarres y la paleta de la versión anterior se mantienen.
 
 ## Qué es
 
-Arquitectura es un plugin de IngeCAD para dibujar plantas en 2D en las que cada muro, pilar, puerta, ventana y recinto es desde el principio un objeto BIM, que se lleva a IngeTrazo y se exporta a IFC sin redibujar nada. Este manual corresponde a la versión **1.49.12-dev** y se actualiza con cada versión.
+Arquitectura es un plugin de IngeCAD para dibujar plantas en 2D en las que cada muro, pilar, puerta, ventana y recinto es desde el principio un objeto BIM, que se lleva a IngeTrazo y se exporta a IFC sin redibujar nada. Este manual corresponde a la versión **1.49.13-dev** y se actualiza con cada versión.
 
 ## Perfiles de trabajo
 
@@ -938,7 +946,7 @@ IFC escribe el tipo, el material y las cantidades que calcula IngeTrazo.
 
 ## Carpinterías: puertas, ventanas y huecos
 
-`CARPINTERIA` inserta puertas (IfcDoor), ventanas (IfcWindow) y huecos sin carpintería en un muro o partición. Cada una abre su hueco en el muro, en planta y en 3D, y lo acompaña si el muro se mueve. `PUERTAARQ`, `VENTANAARQ` y `HUECOARQ` son la misma orden con ese tipo de partida.
+`CARPINTERIA` inserta puertas (IfcDoor), ventanas (IfcWindow) y huecos sin carpintería en un muro o partición. Cada una abre su hueco en el muro, en planta y en 3D, y lo acompaña si el muro se mueve. El tipo se elige en su ficha o con las opciones `P`, `V` y `H`; el tipo **Armario** (o la opción `AR`) pasa la orden a `ARMARIOBIM`, que tiene su propia ficha. `PUERTAARQ`, `VENTANAARQ` y `HUECOARQ` son la misma orden con ese tipo de partida: no están en el menú, pero se pueden escribir.
 
 **Representación en planta.** Las puertas se dibujan con las jambas del cerco con su rebaje, la hoja con su grueso (4 cm) y el arco de giro. Las ventanas se dibujan con las jambas, los perfiles de cada hoja con su vidrio, la marca de encuentro entre hojas y el alféizar cerrando el hueco. Las correderas muestran sus carriles. El símbolo se regenera con la carpintería: si cambia el muro o la ficha, cambia el dibujo. En 3D, la carpintería se construye con sus piezas reales, a partir de los mismos datos: el marco (un anillo alrededor del hueco; en las puertas, con un umbral de 5 mm), las hojas donde cierran, los perfiles y el vidrio de cada hoja de ventana y el alféizar. Cada pieza lleva su material; el vidrio se ve translúcido en IngeTrazo.
 
@@ -1205,6 +1213,27 @@ Añade la cota total más allá de la cadena; la opción `O` la quita o la vuelv
 
 Los puntos salen del mismo contorno que el modelo 3D, así que las cotas miden las caras reales. Son cotas normales de IngeCAD, que se editan con sus herramientas. Van en la capa `ARQ-COTAS` con el estilo `ARQ`: metros, dos decimales con coma y trazo oblicuo. No son asociativas: si se mueve un muro, hay que volver a acotar.
 
+## Parcela: VERTPOLY
+
+`VERTPOLY` (o `VERTICES`) es la herramienta de parcelario. Designe la polilínea cerrada de la parcela y, si quiere, las de sus colindantes (por ejemplo, las del DXF de la cartografía de la Sede del Catastro insertado en el dibujo). Se abre una ficha con:
+
+- **Datos:** la polilínea que es la parcela (si se designaron varias), su referencia catastral, el sistema de referencia (ETRS89 / UTM 28 a 31, o REGCAN95 en Canarias) y la superficie catastral.
+- **Tabla de vértices** (Nº, X, Y y lado al siguiente), editable. Se añaden y quitan vértices, se elige el vértice 1 y se invierte el sentido.
+- **Figura** con la parcela (azul), la parcela catastral importada (naranja, a trazos), las colindantes (gris) y, en rojo, los vértices señalados.
+- **Validación gráfica:** contorno cerrado y simple; superficie y perímetro; diferencia con la superficie catastral (aviso por encima del 10 %); superficie fuera de la parcela catastral y sin incluir; vértices que no coinciden con uno catastral y su desplazamiento; solapes con las colindantes (error) y holguras de hasta 0,50 m entre linderos (aviso).
+- **GML de Catastro:** *Importar GML de Catastro…* lee el GML de parcela descargado de la Sede (referencia, superficie, sistema y contorno) para compararlo; *Usar la geometría catastral* copia ese contorno en la tabla; *Exportar GML de la parcela…* escribe el GML INSPIRE de parcela catastral (anillo exterior cerrado y en sentido antihorario, coordenadas completas) que se usa en una representación gráfica alternativa.
+
+Al aceptar, la polilínea toma los vértices de la tabla y guarda referencia, sistema y superficie catastral; si se marca, se numeran los vértices y se coloca el cuadro de coordenadas en la capa `ARQ-COORD`, y las parcelas catastrales importadas se dibujan en `ARQ-CATASTRO`. Todo es un solo Deshacer. Sin ventana, VERTPOLY escribe el cuadro y la validación en la línea de órdenes. `-VERTPOLY` conserva el trazado punto a punto con listado. Las coordenadas son las del dibujo, en metros: para comparar con Catastro, el dibujo debe estar en las coordenadas UTM del sistema elegido.
+
+## Curvas de nivel: CURVAS3D
+
+`CURVAS3D` trabaja con las polilíneas de las curvas de nivel ya dibujadas. Desígnelas y se abre una ficha con:
+
+- **Tabla de curvas** (Nº, capa, vértices y cota Z editable). Si todas tienen la misma cota, se proponen por orden; *Subir* y *Bajar* cambian el orden, y *Asignar cotas* aplica la cota de la primera curva y la equidistancia.
+- **Perspectiva:** axonométrica (paralela) o cónica, la dirección desde la que se mira (azimut, 0 = este), la altura de la mirada, la exageración vertical y el zócalo (caja del terreno). La vista previa se actualiza con cada cambio.
+
+Al aceptar, cada polilínea toma su cota, se rotula `Z=` en la capa `ARQ-CURVAS3D` y la perspectiva se dibuja en 2D a la derecha del plano, en la capa `ARQ-VISTA-TERRENO`, como ALZADOARQ coloca un alzado. Todo es un solo Deshacer. La perspectiva es una vista de alambre: no oculta las curvas que quedan detrás. `-CURVAS3D` conserva el trazado punto a punto.
+
 ## Comprobaciones y reparación
 
 Antes de exportar, ejecute `ARQVALIDAR`; si avisa de algo, `UNIONESARQ` suele repararlo.
@@ -1318,6 +1347,8 @@ Para poder editarlos, los modelos exportados con versiones anteriores deben expo
 
 **Cota de un nivel.** La elevación de cada nivel es la **cara superior de su forjado estructural**, con el criterio habitual de los programas de cálculo de estructuras y de energía: la altura de planta es la distancia entre las caras superiores de los forjados de dos plantas seguidas. El forjado o la solera de un nivel queda por debajo de su cota (por ejemplo, una solera de 0,40 m en «Planta baja» va de −0,40 a 0,00), y los muros, pilares y recintos arrancan en ella. Los solados no se modelan: la cota no es la del suelo terminado.
 
+**Espesor genérico del forjado.** En la ficha de NIVELES, con una planta seleccionada y sin forjado real elegido, el campo «Espesor genérico del forjado» guarda el espesor del forjado de esa planta (su cara superior es la cota de la planta). La figura acota con él la cara inferior y la altura libre, indicando que es genérico, y FORJADO lo propone como espesor inicial cuando esa planta es la activa. Con un forjado real elegido, el mismo campo cambia el espesor de ese forjado. `-NIVELES` lo pide al crear o editar una planta (0 = sin definir).
+
 `FORJADO` crea un forjado **horizontal**: indique nombre, material, espesor y desfase de la **cara superior** respecto al nivel activo (el espesor crece hacia abajo). Dibuje el contorno en planta y pulse Intro; con la opción `Hueco` dibuje cada hueco y ciérrelo con Intro; otro Intro confirma todo. Esc cancela; `Retroceder` o `U` quita el último punto. Se admiten contornos cóncavos con huecos interiores que no se corten. `HUECOFORJADO` añade un hueco a un forjado existente. Desde la 1.34 cada forjado tiene clase: forjado entre plantas (se exporta como IfcSlab FLOOR), solera apoyada en el terreno (BASESLAB, exterior y en contacto con el terreno) o cubierta plana (ROOF, exterior); se elige en la ficha o, antes del primer punto, con las opciones Forjado, Solera o Cubierta. Las propiedades (nombre, material, clase, espesor, desfase, quitar huecos) se cambian con `PROPIEDADESARQ`. El sombreado del forjado guarda su contorno real: no lo borre como si fuera auxiliar. FORJADO sigue siendo horizontal; la cubierta inclinada se crea con CUBIERTAARQ. El falso techo se define en el recinto y se representa y exporta desde ese límite superior. Desde la 1.49.01 la ficha de FORJADO se abre con los valores de PARAMETROSARQ > Forjados, y CUBIERTAARQ crea la cubierta plana o inclinada según PARAMETROSARQ > Cubiertas.
 
 Con niveles o forjados, el intercambio usa `.arqbim` v3 y necesita la extensión de IngeTrazo actualizada. IngeTrazo conserva niveles e identificadores en IGZ. Su escritor IFC vigente crea una planta por nombre; las relaciones de huecos siguen pendientes y deben verificarse aparte.
@@ -1360,6 +1391,7 @@ Solo Planos 2D está publicado; BIM y Térmico son perfiles de desarrollo.
 | `-CUBEDIT` |  | Línea | Línea | Línea |
 | `-CUBIERTAARQ` |  | Línea | Línea | Línea |
 | `-CUMPLIMIENTOCTE` |  | — | — | Línea |
+| `-CURVAS3D` |  | Línea | Línea | Línea |
 | `-EDITARARQ` |  | Línea | Línea | Línea |
 | `-EDITAREJE` |  | Línea | Línea | Línea |
 | `-EJES` |  | Línea | Línea | Línea |
@@ -1390,10 +1422,12 @@ Solo Planos 2D está publicado; BIM y Térmico son perfiles de desarrollo.
 | `-TIPOSMURO` |  | Línea | Línea | Línea |
 | `-USOSARQ` |  | — | — | Línea |
 | `-VENTANAARQ` |  | Línea | Línea | Línea |
+| `-VERTICES` |  | Línea | Línea | Línea |
+| `-VERTPOLY` |  | Línea | Línea | Línea |
 | `ACTUALIZAEJES` |  | Menú | Menú | Menú |
 | `ALZADOARQ` | AZ | Menú | Menú | Menú |
 | `ARMARIO` |  | Línea | Línea | Línea |
-| `ARMARIOBIM` |  | Menú | Menú | Menú |
+| `ARMARIOBIM` |  | Menú + barra | Menú + barra | Menú + barra |
 | `ARQDIAG` |  | Menú | Menú | Menú |
 | `ARQIMPORTAPLANTAGEN` |  | — | Menú | Menú |
 | `ARQVALIDAR` | AV | Menú + barra | Menú + barra | Menú + barra |
@@ -1411,7 +1445,7 @@ Solo Planos 2D está publicado; BIM y Térmico son perfiles de desarrollo.
 | `CREARSIMILARARQ` |  | Menú + barra | Menú + barra | Menú + barra |
 | `CUBCSV` |  | Menú | Menú | Menú |
 | `CUBEDIT` |  | Menú | Menú | Menú |
-| `CUBIERTAARQ` | CU | Menú | Menú | Menú |
+| `CUBIERTAARQ` | CU | Menú + barra | Menú + barra | Menú + barra |
 | `CUMPLIMIENTOCTE` |  | — | — | Menú |
 | `CURVAMURO` | CM | Menú | Menú | Menú |
 | `CURVAS3D` |  | Menú | Menú | Menú |
@@ -1429,10 +1463,10 @@ Solo Planos 2D está publicado; BIM y Térmico son perfiles de desarrollo.
 | `ESTRUCTURAVERIFICAR` |  | — | Menú | Menú |
 | `EXPORTARBIM` | EB | — | Menú + barra | Menú + barra |
 | `FASEARQ` |  | Menú | Menú | Menú |
-| `FORJADO` | FO | Menú | Menú | Menú |
+| `FORJADO` | FO | Menú + barra | Menú + barra | Menú + barra |
 | `HEGLOBAL` |  | — | — | Menú |
 | `HIPERVINCULO` |  | Línea | Línea | Línea |
-| `HUECOARQ` | HU | Menú + barra | Menú + barra | Menú + barra |
+| `HUECOARQ` | HU | Línea | Línea | Línea |
 | `HUECOFORJADO` |  | Menú | Menú | Menú |
 | `LEYENDAARQ` | LY | Menú + barra | Menú + barra | Menú + barra |
 | `LINEASAMURO` | LM | Menú + barra | Menú + barra | Menú + barra |
@@ -1454,7 +1488,7 @@ Solo Planos 2D está publicado; BIM y Térmico son perfiles de desarrollo.
 | `PLUVIALCUBIERTA` |  | Menú | Menú | Menú |
 | `PROPIEDADESARQ` |  | Menú + barra | Menú + barra | Menú + barra |
 | `PROYECTOARQ` |  | — | — | Menú |
-| `PUERTAARQ` | PT | Menú + barra | Menú + barra | Menú + barra |
+| `PUERTAARQ` | PT | Línea | Línea | Línea |
 | `RECINTO` | RC | Menú + barra | Menú + barra | Menú + barra |
 | `REJILLA` |  | Línea | Línea | Línea |
 | `SECCIONARQ` | SX | Menú | Menú | Menú |
@@ -1467,7 +1501,7 @@ Solo Planos 2D está publicado; BIM y Térmico son perfiles de desarrollo.
 | `UNIRMURO` |  | Menú | Menú | Menú |
 | `URL` |  | Línea | Línea | Línea |
 | `USOSARQ` |  | — | — | Menú |
-| `VENTANAARQ` |  | Menú + barra | Menú + barra | Menú + barra |
+| `VENTANAARQ` |  | Línea | Línea | Línea |
 | `VERTICES` |  | Línea | Línea | Línea |
 | `VERTPOLY` |  | Menú | Menú | Menú |
 | `VISTAFASESARQ` |  | Menú | Menú | Menú |
@@ -1476,7 +1510,7 @@ Solo Planos 2D está publicado; BIM y Térmico son perfiles de desarrollo.
 
 **Parámetros iniciales de dibujo (m):** puerta 0,90 × 2,10; ventana 1,20 × 1,20, antepecho 0,90. LINEASAMURO conserva sus valores iniciales propios de conversión.
 
-**Variantes textuales disponibles (perfil Térmico):** `-ALZADOARQ`, `-ARMARIOBIM`, `-ARQDIAG`, `-ARQIMPORTAPLANTAGEN`, `-AYUDAARQ`, `-BIBLIOTECAHE`, `-BLOQUE`, `-CARPINTERIA`, `-CUBCSV`, `-CUBEDIT`, `-CUBIERTAARQ`, `-CUMPLIMIENTOCTE`, `-EDITARARQ`, `-EDITAREJE`, `-EJES`, `-ESTRUCTURACUBIERTA`, `-ESTRUCTURAVERIFICAR`, `-EXPORTARBIM`, `-FORJADO`, `-HEGLOBAL`, `-HUECOARQ`, `-LINEASAMURO`, `-MEMORIACARP`, `-MURO`, `-NIVELASIGNAR`, `-NIVELES`, `-PARAMETROSARQ`, `-PERSPECTIVAARQ`, `-PILAR`, `-PILARESENEJES`, `-PLUVIALCUBIERTA`, `-PROPIEDADESARQ`, `-PROYECTOARQ`, `-PUERTAARQ`, `-RECINTO`, `-REJILLA`, `-SECCIONARQ`, `-SINCRONIZARARQ`, `-TIPOLOGIAS`, `-TIPOSMURO`, `-USOSARQ`, `-VENTANAARQ`.
+**Variantes textuales disponibles (perfil Térmico):** `-ALZADOARQ`, `-ARMARIOBIM`, `-ARQDIAG`, `-ARQIMPORTAPLANTAGEN`, `-AYUDAARQ`, `-BIBLIOTECAHE`, `-BLOQUE`, `-CARPINTERIA`, `-CUBCSV`, `-CUBEDIT`, `-CUBIERTAARQ`, `-CUMPLIMIENTOCTE`, `-CURVAS3D`, `-EDITARARQ`, `-EDITAREJE`, `-EJES`, `-ESTRUCTURACUBIERTA`, `-ESTRUCTURAVERIFICAR`, `-EXPORTARBIM`, `-FORJADO`, `-HEGLOBAL`, `-HUECOARQ`, `-LINEASAMURO`, `-MEMORIACARP`, `-MURO`, `-NIVELASIGNAR`, `-NIVELES`, `-PARAMETROSARQ`, `-PERSPECTIVAARQ`, `-PILAR`, `-PILARESENEJES`, `-PLUVIALCUBIERTA`, `-PROPIEDADESARQ`, `-PROYECTOARQ`, `-PUERTAARQ`, `-RECINTO`, `-REJILLA`, `-SECCIONARQ`, `-SINCRONIZARARQ`, `-TIPOLOGIAS`, `-TIPOSMURO`, `-USOSARQ`, `-VENTANAARQ`, `-VERTICES`, `-VERTPOLY`.
 
 <!-- FIN_INVENTARIO_ORDENES -->
 
@@ -1514,7 +1548,7 @@ la misma definición. En IngeTrazo usan proxy explícito con su clase declarada
 conservada; IFC sigue experimental. Las ayudas solo 2D no se extruyen.
 Consulte [el manual R49](r49/MANUAL_R49.md) y [la ampliación R52](r52/MANUAL_R52.md).
 
-**Órdenes heredadas.** El submenú «Legado (sin datos BIM)» ofrece VERTPOLY y CURVAS3D. Desde la 1.49.07 ya no existen PUERTA, VENTANA, ESCALERA ni TRAMA heredadas, y desde la 1.49.09 tampoco CAMARA ni SUPERFICIE (la superficie útil de los recintos la da SUPERFICIES): las carpinterías se dibujan con PUERTAARQ, VENTANAARQ o CARPINTERIA, y las tramas con el HATCH de IngeCAD. ARMARIO, LISTATEXTOS, SELATRIB, ELEMENTOS e HIPERVINCULO/URL siguen registradas por texto, con las limitaciones que indica AYUDAARQ; no se ofrecen como funciones BIM completas. Para el modelo BIM use las órdenes del inventario.
+**Órdenes heredadas.** Desde la 1.49.13, VERTPOLY y CURVAS3D tienen ficha y están en el submenú «Parcela y terreno»; sus flujos punto a punto siguen como `-VERTPOLY` y `-CURVAS3D`. Desde la 1.49.07 ya no existen PUERTA, VENTANA, ESCALERA ni TRAMA heredadas, y desde la 1.49.09 tampoco CAMARA ni SUPERFICIE (la superficie útil de los recintos la da SUPERFICIES): las carpinterías se dibujan con CARPINTERIA, y las tramas con el HATCH de IngeCAD. ARMARIO, LISTATEXTOS, SELATRIB, ELEMENTOS e HIPERVINCULO/URL siguen registradas por texto, con las limitaciones que indica AYUDAARQ; no se ofrecen como funciones BIM completas. Para el modelo BIM use las órdenes del inventario.
 
 **Propuesta R50 sobre 1.48.47-dev.** Con IngeTrazo 0.6.4.2, el perfil Modelo BIM
 permite comparar el contrato con el metrado nativo, seleccionar por GlobalId y
@@ -1540,6 +1574,7 @@ Estas son las limitaciones conocidas de la versión 1.49.01-dev; cada versión a
 - **Recintos:** se miden por las caras interiores de muros y particiones. En modo automático, el volumen integra las distintas alturas bajo forjados horizontales parciales y sus huecos; la altura mostrada es la máxima libre. Sin límite superior se usa la altura manual, y el modo manual conserva la indicada. Este cálculo no resuelve techos inclinados ni un elemento independiente de falso techo; las escaleras no se descuentan todavía.
 - **Edificio:** la planta múltiple (NIVELES), los forjados (FORJADO), las barandillas (DEFENSA) y las escaleras BIM (ESCALERAARQ) ya existen. SUPERFICIES no descuenta todavía la escalera del recinto ni comprueba sobre ella el Decreto 10/2019. Las cotas de COTAMUROS no son asociativas: si se mueve un muro, hay que volver a acotar. Una simetría de un muro respecto de su propio eje no cambia su lado; para eso use la cara (I o F5) o su ficha.
 - **Fases de reforma:** los encuentros de muros se resuelven con todos los muros, también en el estado reformado (ver el capítulo «Fases de reforma»).
+- **Parcela y terreno:** VERTPOLY no descarga la cartografía de Catastro; se importa el GML de parcela que se descarga de la Sede. Las parcelas con arcos se descomponen antes en lados rectos. La perspectiva de CURVAS3D es de alambre (sin ocultación).
 - **IFC con IngeTrazo oficial:** ver *Exportación a IngeTrazo e IFC*.
 
 ## Protección de archivos y del catálogo de niveles
@@ -1715,6 +1750,7 @@ catálogo y las órdenes vigentes, consulte las tablas generadas de este manual.
 
 | Versión | Fecha | Novedades |
 | --- | --- | --- |
+| 1.49.13-dev | 08-12-2026 | **Menús, parcela y terreno.** Desplegables «Forjados y cubiertas» y «Carpinterías y armarios» (CARPINTERIA con tipo Armario), espesor genérico de forjado en NIVELES, plantas de la biblioteca corregidas, VERTPOLY como parcelario con validación gráfica y GML de Catastro, y CURVAS3D con perspectiva del terreno. |
 | 1.49.12-dev | 08-12-2026 | **Fases de reforma.** FASEARQ (existente, a demoler, nuevo) con capas propias en planta, VISTAFASESARQ (comparativa, actual, reformado) y Status en el IFC. |
 | 1.49.11-dev | 08-12-2026 | **Interferencias y validación del IFC.** ARQVALIDAR detecta pilares, muebles, escaleras y forjados que chocan; `scripts/validar_ifc.py` valida el IFC con IfcOpenShell. |
 | 1.49.10-dev | 08-12-2026 | **Escaleras BIM.** ESCALERAARQ (recta, en L y en U) con comprobación DB-SUA 1, 4, fila en CUMPLIMIENTOCTE y exportación como IfcStair; sin capturas genéricas de excepciones. |

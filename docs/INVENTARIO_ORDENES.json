@@ -319,6 +319,31 @@
       }
     },
     {
+      "orden": "-CURVAS3D",
+      "variante_textual": true,
+      "perfil_minimo": "planos",
+      "perfiles": {
+        "planos": {
+          "disponible": true,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        },
+        "bim": {
+          "disponible": true,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        },
+        "termico": {
+          "disponible": true,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        }
+      }
+    },
+    {
       "orden": "-EDITARARQ",
       "variante_textual": true,
       "perfil_minimo": "planos",
@@ -1069,6 +1094,56 @@
       }
     },
     {
+      "orden": "-VERTICES",
+      "variante_textual": true,
+      "perfil_minimo": "planos",
+      "perfiles": {
+        "planos": {
+          "disponible": true,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        },
+        "bim": {
+          "disponible": true,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        },
+        "termico": {
+          "disponible": true,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        }
+      }
+    },
+    {
+      "orden": "-VERTPOLY",
+      "variante_textual": true,
+      "perfil_minimo": "planos",
+      "perfiles": {
+        "planos": {
+          "disponible": true,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        },
+        "bim": {
+          "disponible": true,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        },
+        "termico": {
+          "disponible": true,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        }
+      }
+    },
+    {
       "orden": "ACTUALIZAEJES",
       "variante_textual": false,
       "perfil_minimo": "planos",
@@ -1188,30 +1263,39 @@
           "disponible": true,
           "menu": [
             [
+              "Carpinterías y armarios",
               "Armario (frente en partición, adosado o nicho)..."
             ]
           ],
-          "barra": [],
+          "barra": [
+            "Armario"
+          ],
           "alias": []
         },
         "bim": {
           "disponible": true,
           "menu": [
             [
+              "Carpinterías y armarios",
               "Armario (frente en partición, adosado o nicho)..."
             ]
           ],
-          "barra": [],
+          "barra": [
+            "Armario"
+          ],
           "alias": []
         },
         "termico": {
           "disponible": true,
           "menu": [
             [
+              "Carpinterías y armarios",
               "Armario (frente en partición, adosado o nicho)..."
             ]
           ],
-          "barra": [],
+          "barra": [
+            "Armario"
+          ],
           "alias": []
         }
       }
@@ -1633,8 +1717,8 @@
           "disponible": true,
           "menu": [
             [
-              "Construcción",
-              "Carpintería (puertas, ventanas, huecos)"
+              "Carpinterías y armarios",
+              "Carpintería (puerta, ventana, hueco o armario)..."
             ]
           ],
           "barra": [
@@ -1648,8 +1732,8 @@
           "disponible": true,
           "menu": [
             [
-              "Construcción",
-              "Carpintería (puertas, ventanas, huecos)"
+              "Carpinterías y armarios",
+              "Carpintería (puerta, ventana, hueco o armario)..."
             ]
           ],
           "barra": [
@@ -1663,8 +1747,8 @@
           "disponible": true,
           "menu": [
             [
-              "Construcción",
-              "Carpintería (puertas, ventanas, huecos)"
+              "Carpinterías y armarios",
+              "Carpintería (puerta, ventana, hueco o armario)..."
             ]
           ],
           "barra": [
@@ -1812,6 +1896,7 @@
           "disponible": true,
           "menu": [
             [
+              "Forjados y cubiertas",
               "Cuadro de superficies de cubierta a CSV"
             ]
           ],
@@ -1822,6 +1907,7 @@
           "disponible": true,
           "menu": [
             [
+              "Forjados y cubiertas",
               "Cuadro de superficies de cubierta a CSV"
             ]
           ],
@@ -1832,6 +1918,7 @@
           "disponible": true,
           "menu": [
             [
+              "Forjados y cubiertas",
               "Cuadro de superficies de cubierta a CSV"
             ]
           ],
@@ -1849,6 +1936,7 @@
           "disponible": true,
           "menu": [
             [
+              "Forjados y cubiertas",
               "Editar y regenerar cubierta"
             ]
           ],
@@ -1859,6 +1947,7 @@
           "disponible": true,
           "menu": [
             [
+              "Forjados y cubiertas",
               "Editar y regenerar cubierta"
             ]
           ],
@@ -1869,6 +1958,7 @@
           "disponible": true,
           "menu": [
             [
+              "Forjados y cubiertas",
               "Editar y regenerar cubierta"
             ]
           ],
@@ -1886,10 +1976,13 @@
           "disponible": true,
           "menu": [
             [
+              "Forjados y cubiertas",
               "Cubierta"
             ]
           ],
-          "barra": [],
+          "barra": [
+            "Cubierta"
+          ],
           "alias": [
             "CU"
           ]
@@ -1898,10 +1991,13 @@
           "disponible": true,
           "menu": [
             [
+              "Forjados y cubiertas",
               "Cubierta"
             ]
           ],
-          "barra": [],
+          "barra": [
+            "Cubierta"
+          ],
           "alias": [
             "CU"
           ]
@@ -1910,10 +2006,13 @@
           "disponible": true,
           "menu": [
             [
+              "Forjados y cubiertas",
               "Cubierta"
             ]
           ],
-          "barra": [],
+          "barra": [
+            "Cubierta"
+          ],
           "alias": [
             "CU"
           ]
@@ -2004,8 +2103,8 @@
           "disponible": true,
           "menu": [
             [
-              "Legado (sin datos BIM)",
-              "Curvas de nivel a 3D"
+              "Parcela y terreno",
+              "Curvas de nivel y perspectiva del terreno..."
             ]
           ],
           "barra": [],
@@ -2015,8 +2114,8 @@
           "disponible": true,
           "menu": [
             [
-              "Legado (sin datos BIM)",
-              "Curvas de nivel a 3D"
+              "Parcela y terreno",
+              "Curvas de nivel y perspectiva del terreno..."
             ]
           ],
           "barra": [],
@@ -2026,8 +2125,8 @@
           "disponible": true,
           "menu": [
             [
-              "Legado (sin datos BIM)",
-              "Curvas de nivel a 3D"
+              "Parcela y terreno",
+              "Curvas de nivel y perspectiva del terreno..."
             ]
           ],
           "barra": [],
@@ -2459,6 +2558,7 @@
           "disponible": true,
           "menu": [
             [
+              "Forjados y cubiertas",
               "Subestructura de cubierta"
             ]
           ],
@@ -2469,6 +2569,7 @@
           "disponible": true,
           "menu": [
             [
+              "Forjados y cubiertas",
               "Subestructura de cubierta"
             ]
           ],
@@ -2492,6 +2593,7 @@
           "disponible": true,
           "menu": [
             [
+              "Forjados y cubiertas",
               "Verificar subestructura"
             ]
           ],
@@ -2502,6 +2604,7 @@
           "disponible": true,
           "menu": [
             [
+              "Forjados y cubiertas",
               "Verificar subestructura"
             ]
           ],
@@ -2602,10 +2705,13 @@
           "disponible": true,
           "menu": [
             [
+              "Forjados y cubiertas",
               "Forjado horizontal con huecos..."
             ]
           ],
-          "barra": [],
+          "barra": [
+            "Forjado"
+          ],
           "alias": [
             "FO"
           ]
@@ -2614,10 +2720,13 @@
           "disponible": true,
           "menu": [
             [
+              "Forjados y cubiertas",
               "Forjado horizontal con huecos..."
             ]
           ],
-          "barra": [],
+          "barra": [
+            "Forjado"
+          ],
           "alias": [
             "FO"
           ]
@@ -2626,10 +2735,13 @@
           "disponible": true,
           "menu": [
             [
+              "Forjados y cubiertas",
               "Forjado horizontal con huecos..."
             ]
           ],
-          "barra": [],
+          "barra": [
+            "Forjado"
+          ],
           "alias": [
             "FO"
           ]
@@ -2697,45 +2809,24 @@
       "perfiles": {
         "planos": {
           "disponible": true,
-          "menu": [
-            [
-              "Construcción",
-              "Hueco (vano)"
-            ]
-          ],
-          "barra": [
-            "Hueco"
-          ],
+          "menu": [],
+          "barra": [],
           "alias": [
             "HU"
           ]
         },
         "bim": {
           "disponible": true,
-          "menu": [
-            [
-              "Construcción",
-              "Hueco (vano)"
-            ]
-          ],
-          "barra": [
-            "Hueco"
-          ],
+          "menu": [],
+          "barra": [],
           "alias": [
             "HU"
           ]
         },
         "termico": {
           "disponible": true,
-          "menu": [
-            [
-              "Construcción",
-              "Hueco (vano)"
-            ]
-          ],
-          "barra": [
-            "Hueco"
-          ],
+          "menu": [],
+          "barra": [],
           "alias": [
             "HU"
           ]
@@ -2751,6 +2842,7 @@
           "disponible": true,
           "menu": [
             [
+              "Forjados y cubiertas",
               "Añadir hueco a forjado"
             ]
           ],
@@ -2761,6 +2853,7 @@
           "disponible": true,
           "menu": [
             [
+              "Forjados y cubiertas",
               "Añadir hueco a forjado"
             ]
           ],
@@ -2771,6 +2864,7 @@
           "disponible": true,
           "menu": [
             [
+              "Forjados y cubiertas",
               "Añadir hueco a forjado"
             ]
           ],
@@ -2954,7 +3048,7 @@
           "disponible": true,
           "menu": [
             [
-              "Construcción",
+              "Carpinterías y armarios",
               "Mover carpintería con cotas temporales"
             ]
           ],
@@ -2965,7 +3059,7 @@
           "disponible": true,
           "menu": [
             [
-              "Construcción",
+              "Carpinterías y armarios",
               "Mover carpintería con cotas temporales"
             ]
           ],
@@ -2976,7 +3070,7 @@
           "disponible": true,
           "menu": [
             [
-              "Construcción",
+              "Carpinterías y armarios",
               "Mover carpintería con cotas temporales"
             ]
           ],
@@ -3531,6 +3625,7 @@
           "disponible": true,
           "menu": [
             [
+              "Forjados y cubiertas",
               "Pluviales de cubierta"
             ]
           ],
@@ -3541,6 +3636,7 @@
           "disponible": true,
           "menu": [
             [
+              "Forjados y cubiertas",
               "Pluviales de cubierta"
             ]
           ],
@@ -3551,6 +3647,7 @@
           "disponible": true,
           "menu": [
             [
+              "Forjados y cubiertas",
               "Pluviales de cubierta"
             ]
           ],
@@ -3641,45 +3738,24 @@
       "perfiles": {
         "planos": {
           "disponible": true,
-          "menu": [
-            [
-              "Construcción",
-              "Puerta vinculada"
-            ]
-          ],
-          "barra": [
-            "Puerta"
-          ],
+          "menu": [],
+          "barra": [],
           "alias": [
             "PT"
           ]
         },
         "bim": {
           "disponible": true,
-          "menu": [
-            [
-              "Construcción",
-              "Puerta vinculada"
-            ]
-          ],
-          "barra": [
-            "Puerta"
-          ],
+          "menu": [],
+          "barra": [],
           "alias": [
             "PT"
           ]
         },
         "termico": {
           "disponible": true,
-          "menu": [
-            [
-              "Construcción",
-              "Puerta vinculada"
-            ]
-          ],
-          "barra": [
-            "Puerta"
-          ],
+          "menu": [],
+          "barra": [],
           "alias": [
             "PT"
           ]
@@ -4154,41 +4230,20 @@
       "perfiles": {
         "planos": {
           "disponible": true,
-          "menu": [
-            [
-              "Construcción",
-              "Ventana vinculada"
-            ]
-          ],
-          "barra": [
-            "Ventana"
-          ],
+          "menu": [],
+          "barra": [],
           "alias": []
         },
         "bim": {
           "disponible": true,
-          "menu": [
-            [
-              "Construcción",
-              "Ventana vinculada"
-            ]
-          ],
-          "barra": [
-            "Ventana"
-          ],
+          "menu": [],
+          "barra": [],
           "alias": []
         },
         "termico": {
           "disponible": true,
-          "menu": [
-            [
-              "Construcción",
-              "Ventana vinculada"
-            ]
-          ],
-          "barra": [
-            "Ventana"
-          ],
+          "menu": [],
+          "barra": [],
           "alias": []
         }
       }
@@ -4227,8 +4282,8 @@
           "disponible": true,
           "menu": [
             [
-              "Legado (sin datos BIM)",
-              "Vértices y coordenadas"
+              "Parcela y terreno",
+              "Parcela: vértices, coordenadas y validación gráfica..."
             ]
           ],
           "barra": [],
@@ -4238,8 +4293,8 @@
           "disponible": true,
           "menu": [
             [
-              "Legado (sin datos BIM)",
-              "Vértices y coordenadas"
+              "Parcela y terreno",
+              "Parcela: vértices, coordenadas y validación gráfica..."
             ]
           ],
           "barra": [],
@@ -4249,8 +4304,8 @@
           "disponible": true,
           "menu": [
             [
-              "Legado (sin datos BIM)",
-              "Vértices y coordenadas"
+              "Parcela y terreno",
+              "Parcela: vértices, coordenadas y validación gráfica..."
             ]
           ],
           "barra": [],
