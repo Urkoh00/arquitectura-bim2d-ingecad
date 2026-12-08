@@ -7,7 +7,7 @@ su parche con la identidad `Urkoh00 <343099309+Urkoh00@users.noreply.github.com>
 | Ref. | Proyecto | Base | Parche | Pruebas |
 |---|---|---|---|---|
 | T-22 | IngeTrazo | `main` `7f8adf5` (0.6.4.2) | `ingetrazo/0008-IFC-write-a-stair-s-standard-Pset_StairCommon-geomet.patch` | 10 nuevas en verde; 27 ficheros IFC/BIM/entrega: mismas 2 fallas que sin el parche (falta un módulo en el entorno, `test_delivery_workflow`); IfcOpenShell: 0 errores EXPRESS |
-| C-19 | IngeCAD | `main` `32a15cb` (0.8.0) | `ingecad/0002-tools-report-a-plugin-tool-s-errors-in-on_point-on_o.patch` | 4 nuevas: fallan sin el parche y pasan con él; batería completa en el apartado «Resultados» |
+| C-19 | IngeCAD | `main` `32a15cb` (0.8.0) | `ingecad/0002-tools-report-a-plugin-tool-s-errors-in-on_point-on_o.patch` | 4 nuevas: fallan sin el parche y pasan con él; batería completa sin fallos nuevos (apartado «Resultados») |
 
 **Comprobación con el plugin (T-22):** con IngeTrazo parcheado, la escalera de
 `ESCALERAARQ` llega al IFC con `Pset_StairCommon` = {NumberOfRiser 16,
@@ -105,4 +105,11 @@ and pass with it.
 
 ## Resultados
 
-(Se completa con la batería de IngeCAD con y sin el parche.)
+- **IngeCAD 0.8.0 con C-19:** batería completa, 2577 correctas, 38 omitidas y
+  18 fallos. Sin el parche, 17 de esos 18 fallan igual (son del entorno sin
+  ventana). El otro, `test_vp_clip_live.py::test_a_baked_pan_shows_the_bakes_it_makes`,
+  pasa con el parche tres veces seguidas ejecutado solo: es inestable bajo
+  carga en paralelo y no toca las llamadas que cambia el parche.
+- **IngeTrazo con T-22:** 27 ficheros de pruebas IFC, BIM y de entrega: 416
+  correctas; las 2 fallas (`test_delivery_workflow`, módulo ausente en el
+  entorno) salen igual sin el parche.
