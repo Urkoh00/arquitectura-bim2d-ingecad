@@ -1,6 +1,29 @@
 # Arquitectura para IngeCAD v1.6.0-dev — motor de nodos y huella única 2D/3D (EXPERIMENTAL)
 
 
+## 1.49.09-dev — 08-12-2026
+
+- Informe de justificación del CTE: CUMPLIMIENTOCTE añade «Exportar
+  informe…» (y la opción Informe en -CUMPLIMIENTOCTE). Guarda en HTML
+  imprimible, que se abre también en Word o LibreOffice, o en CSV con «;»
+  (una línea por elemento). Lleva la cabecera del proyecto (dibujo,
+  emplazamiento, zona, usos, fecha y versión), el estado global, una tabla
+  por documento del CTE con apartado, estado, valor, límite, alcance y
+  elementos, y aparte las exigencias que el plugin no comprueba. Dice que no
+  certifica el proyecto.
+- LINEASAMURO lee la POLYLINE 2D «pesada» de los dibujos R12 y anteriores,
+  la única polilínea de los planos de los años ochenta y noventa: tramos
+  rectos, arcos por abombamiento y contornos cerrados de pilares, por la
+  vía directa y por el cuadro de clasificación. Antes se ignoraba y el
+  plano no daba ningún muro. Una polilínea 3D queda para revisión manual.
+- LINEASAMURO: si no encuentra muros pero sí aparecen con los espesores en
+  centímetros, milímetros o decímetros, lo dice y da el factor de ESCALA.
+- Retiradas las órdenes heredadas CAMARA y SUPERFICIE. La superficie útil de
+  los recintos la da SUPERFICIES. El submenú «Legado» conserva VERTPOLY y
+  CURVAS3D.
+- En los pendientes de K, un muro sin nombre sale como «Muro (id)» y no
+  como «Muro Muro (id)».
+
 ## 1.49.08-dev — 08-12-2026
 
 - Capas de nivel legibles: cada nivel recibe un código fijo (P00 para el

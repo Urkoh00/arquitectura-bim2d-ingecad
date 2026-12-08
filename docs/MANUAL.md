@@ -1,8 +1,24 @@
-# Manual de Arquitectura para IngeCAD — versión 1.49.08-dev
+# Manual de Arquitectura para IngeCAD — versión 1.49.09-dev
 
-Versión 1.49.08-dev · 08-12-2026
+Versión 1.49.09-dev · 08-12-2026
 
 > Copia del manual publicado como documento en claude.ai; se regenera con cada versión.
+
+## Informe del CTE y planos antiguos (v1.49.09)
+
+- **Informe de justificación del CTE**: en el panel **CUMPLIMIENTOCTE**, el
+  botón **Exportar informe…** guarda la justificación en **HTML** (se
+  imprime a PDF desde el navegador y se abre en Word o LibreOffice) o en
+  **CSV** (una línea por elemento, para la hoja de cálculo). En
+  `-CUMPLIMIENTOCTE`, la opción `Informe` pide la ruta; Intro la guarda junto
+  al dibujo como `<dibujo>_justificacion_CTE.html`.
+- **LINEASAMURO con dibujos antiguos**: lee la polilínea «pesada»
+  (POLYLINE) de los dibujos R12 y anteriores, la que usan los planos de los
+  años ochenta y noventa: tramos rectos, arcos y pilares de contorno
+  cerrado. Si el plano está en centímetros o milímetros, el aviso lo dice y
+  da el factor de `ESCALA`.
+- **CAMARA y SUPERFICIE** se han retirado. La superficie útil de los
+  recintos la da **SUPERFICIES**.
 
 ## Capas de nivel legibles y carpetas renombradas (v1.49.08)
 
@@ -72,6 +88,23 @@ certifica el proyecto.
 
 **-CUMPLIMIENTOCTE** escribe lo mismo en la línea de órdenes y numera los
 elementos; escriba el número para ir a uno, o `Actualizar`.
+
+**Informe de justificación (desde la 1.49.09).** **Exportar informe…** guarda
+lo que muestra el panel como documento para la memoria del proyecto:
+
+- **HTML**: cabecera con el dibujo, el emplazamiento, la zona climática, los
+  usos, la fecha y la versión del plugin; el estado global; una tabla por
+  documento del CTE (CTE, DB-HE, DB-HS, DB-SUA) con apartado, estado,
+  valor, límite, alcance y los elementos de cada fila; y aparte las
+  exigencias que el plugin no comprueba, que deben justificarse por otros
+  medios. Se imprime a PDF desde el navegador y se abre en Word o
+  LibreOffice para completarlo.
+- **CSV** con punto y coma: una línea por elemento, para filtrar en la hoja
+  de cálculo.
+
+El informe transcribe las comprobaciones del plugin y lo dice: no certifica
+el proyecto. En `-CUMPLIMIENTOCTE`, la opción `Informe` pide la ruta (.html o
+.csv); una ruta sin carpeta se guarda junto al dibujo.
 
 ## Tipologías de elementos constructivos (v1.49.04)
 
@@ -381,7 +414,7 @@ Los agarres y la paleta de la versión anterior se mantienen.
 
 ## Qué es
 
-Arquitectura es un plugin de IngeCAD para dibujar plantas en 2D en las que cada muro, pilar, puerta, ventana y recinto es desde el principio un objeto BIM, que se lleva a IngeTrazo y se exporta a IFC sin redibujar nada. Este manual corresponde a la versión **1.49.08-dev** y se actualiza con cada versión.
+Arquitectura es un plugin de IngeCAD para dibujar plantas en 2D en las que cada muro, pilar, puerta, ventana y recinto es desde el principio un objeto BIM, que se lleva a IngeTrazo y se exporta a IFC sin redibujar nada. Este manual corresponde a la versión **1.49.09-dev** y se actualiza con cada versión.
 
 ## Perfiles de trabajo
 
@@ -756,7 +789,7 @@ Un muro curvo es el mismo muro BIM que uno recto: sus caras son arcos concéntri
 
 **Armarios empotrados con ARMARIOBIM (desde la 1.23).** Designe el muro o la partición anfitriona y rellene la ficha: ancho, fondo, altura, cota de base, número de hojas y apertura (corredera o abatible). El armario es un **nicho** que no atraviesa el muro: este conserva el espesor restante en planta, en 3D y en sus cantidades, y los frentes se exportan como puertas de armario. Si después reduce el espesor del muro, la orden avisa antes de que el nicho llegue a atravesarlo. En `LINEASAMURO` puede activar **rangos de espesor independientes** para muros, medianeras y particiones, para que no se emparejen caras de categorías distintas.
 
-1. Dibuje o importe el plano con líneas, polilíneas y arcos en capas que no empiecen por ARQ.
+1. Dibuje o importe el plano con líneas, polilíneas (también las de dibujos R12 y anteriores) y arcos en capas que no empiecen por ARQ.
 2. Ejecute `LINEASAMURO` y enmarque con dos clics la zona que quiere convertir.
 3. Revise el resultado con `PROPIEDADESARQ` y `ARQVALIDAR`.
 
@@ -780,6 +813,7 @@ Un muro curvo es el mismo muro BIM que uno recto: sus caras son arcos concéntri
 
 - **Capas por nombre.** Reconoce las capas por su nombre: *pared* o *muro* para las caras, *pilar* para los pilares, *carp*, *puerta* o *ventana* para la carpintería. Las opciones `K`, `L` y `R` las fijan. Así, las escaleras, las cotas, el mobiliario y las líneas de cámara (capas con *cámara* o *aislamiento*) no se leen como muros.
 - **Bloques.** Si la planta está dentro de un bloque, la lee sin modificarlo.
+- **Dibujos antiguos (desde la 1.49.09).** Lee la polilínea «pesada» (POLYLINE) de los dibujos R12 y anteriores igual que las líneas y las polilíneas actuales: tramos rectos, arcos por abombamiento y pilares de contorno cerrado. Las polilíneas 3D se dejan para revisión manual. Si no encuentra muros pero sí los encuentra con los espesores en centímetros, milímetros o decímetros, lo dice y propone el factor de `ESCALA` (por ejemplo, 0,01 para un plano en centímetros).
 - **Medianeras.** Una medianera dibujada con su cara interior se cierra con la línea paralela de otra capa que recorre más longitud de su cara (los tramos de un mismo límite se suman), normalmente el límite con el vecino. Si dos líneas a distinto espesor empatan, toma la más próxima y lo avisa.
 - **Pilares.** Los dibujados como contorno cerrado se convierten en `PILAR`.
 - **Líneas sin pareja.** Las líneas de muro que se quedan sin pareja no se ocultan: quedan seleccionadas para revisarlas o dibujar esos muros con `MURO`.
@@ -1545,6 +1579,7 @@ catálogo y las órdenes vigentes, consulte las tablas generadas de este manual.
 
 | Versión | Fecha | Novedades |
 | --- | --- | --- |
+| 1.49.09-dev | 08-12-2026 | **Informe del CTE y planos antiguos.** Exportar la justificación del CTE en HTML o CSV; LINEASAMURO lee la POLYLINE de los dibujos R12 y avisa de planos en centímetros o milímetros; fuera CAMARA y SUPERFICIE. |
 | 1.49.08-dev | 08-12-2026 | **Capas de nivel legibles y carpetas renombradas.** Capas `ARQ-MUROS@P00`, `@P01`, `@S01`… (las antiguas se renombran solas); fuentes en `arquitectura_ingecad` y `arquitectura_ingetrazo`. |
 | 1.49.07-dev | 08-12-2026 | **Cubiertas grandes y órdenes retiradas.** El dato BIM que no cabe en XDATA continúa en el diccionario de extensión; fuera ARQMIGRAR y las heredadas PUERTA, VENTANA, ESCALERA y TRAMA. |
 | 1.49.06-dev | 08-12-2026 | **Correcciones con IngeCAD real.** Selección en TIPOLOGIAS, salto al elemento en CUMPLIMIENTOCTE, aviso de cara exterior solo con capas e inventario de órdenes. |

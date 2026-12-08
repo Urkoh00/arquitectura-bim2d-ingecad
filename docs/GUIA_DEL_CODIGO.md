@@ -601,7 +601,7 @@ si se cambia de geometría; la validación y el facetado siguen en
 
 Esta guía es para quien vaya a **leer, estudiar o mantener** el código. No sustituye al manual de uso (`docs/MANUAL.md`). Explica cómo está organizado el plugin, qué recorrido hace un elemento desde el clic hasta el IFC y dónde buscar cada cosa.
 
-Versión de referencia: **1.49.08-dev**. El dosier `AUDITORIA_FUENTES` del paquete ofrece el inventario exacto de módulos del núcleo y de la extensión; el ZIP de fuentes conserva el árbol versionado completo.
+Versión de referencia: **1.49.09-dev**. El dosier `AUDITORIA_FUENTES` del paquete ofrece el inventario exacto de módulos del núcleo y de la extensión; el ZIP de fuentes conserva el árbol versionado completo.
 
 ---
 
@@ -2124,6 +2124,32 @@ casi coplanares ya rotados en coordenadas UTM. La sección de un herraje
 horizontal procede de su frontera unida, sin esquinas internas de cajas.
 La altura de accionamiento en memoria se lee del pivote `axis3`, tras validar
 la caja, en lugar de tomar el centro de la envolvente de la L vertical.
+
+### Informe del CTE, POLYLINE en LINEASAMURO (v1.49.09)
+
+- `informe_cte` (sin Qt): `cabecera(valores, dibujo, version, fecha)`,
+  `texto_html` (autocontenido, escapado con `html.escape`, agrupado por
+  `DOCUMENTOS`, lo «NO COMPROBADO» aparte y `AVISO`), `filas_csv`/
+  `texto_csv` (separador «;», una fila por detalle) y `guardar(ruta, …)`, que
+  elige el formato por la extensión (`formato`) y escribe con
+  `escritura.abrir_atomico` (HTML en utf-8 con LF; CSV en utf-8-sig).
+  `exportar(documento, ruta, version)` evalúa y guarda. No calcula: solo
+  transcribe `cumplimiento.evaluar`.
+- `cumplimiento_tools`: botón «Exportar informe…» (`QFileDialog`, `FILTROS`,
+  `ruta_sugerida` junto al dibujo) y opción `Informe` en el texto
+  (`_pide_ruta`; `ruta_escrita` resuelve las relativas junto al dibujo).
+- `convert_tools.polyline_vertices(e)` → `([(x, y, bulge)], cerrada)` de
+  LWPOLYLINE y de POLYLINE 2D (sin los vértices de control de un
+  ajuste por spline), o None. La usan `_pieces`, `_closed_outline` y
+  `conversion_plan.scale_check`; `LINE_TYPES` incluye POLYLINE. En
+  `conversion_plan.analyse`, la POLYLINE se copia al dibujo de trabajo como
+  LWPOLYLINE equivalente y la 3D da «revisión manual»; `fingerprint` incluye
+  los vértices. La entidad de origen (para ocultar o borrar) sigue siendo
+  la POLYLINE.
+- `convert_tools.unit_hint`: si la vía directa no encuentra muros, repite
+  la detección con los espesores en `OTHER_UNITS` (cm, mm, dm) y, si
+  aparecen, propone el factor de ESCALA. Solo lee.
+- Retiradas `SuperficieTool`, `CamaraTool` y `legacy_support._poly_area`.
 
 ### Capas de nivel legibles y carpetas renombradas (v1.49.08)
 
