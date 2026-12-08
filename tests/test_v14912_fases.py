@@ -205,3 +205,44 @@ def test_ifc_lleva_el_status_de_cada_fase(plugin, tmp_path):
             estados.setdefault(clase, set()).update(
                 U.get_psets(e, psets_only=True)[f"Pset_{clase[3:]}Common"]["Status"])
     assert estados == {"IfcWall": {"DEMOLISH", "EXISTING"}, "IfcColumn": {"NEW"}, "IfcDoor": {"DEMOLISH"}}
+
+
+def test_ifc_status_en_ventanas_forjados_y_escaleras(plugin, tmp_path):
+    """E15: la fase llega también a IfcWindow, IfcSlab e IfcStair (o se informa qué clase no la admite)."""
+    import json
+    import os
+
+    pytest.importorskip("ifcopenshell")
+    if not os.environ.get("INGETRAZO_SRC"):
+        pytest.skip("requiere INGETRAZO_SRC con las fuentes de IngeTrazo")
+    from tests.test_v14910_escaleras import _insertar
+    from tests.test_v14911_validar_ifc import _validar
+    from tests.test_wall_tools import draw
+
+    s = _casa(plugin)
+    s.history.execute(modulo(plugin, "architectural_v10").create_opening(
+        _muro_sur(s), 6.0, width=1.2, height=1.2, kind="ventana", sill=0.9))
+    _insertar(s, arranque=(1.0, 1.2), subida=(5.0, 1.2))
+    forjado = s.tool("FORJADO")
+    draw(forjado, (0, 0), (8, 0), (8, 6), (0, 6))
+    forjado.on_enter()
+    ventana = [e for e in _entidades(s, "opening") if s.meta(e).get("type") == "window"]
+    assert ventana, [s.meta(e) for e in _entidades(s, "opening")]
+    _fase(s, ventana, "Demoler")
+    _fase(s, _entidades(s, "slab"), "Nuevo")
+    _fase(s, _entidades(s, "stair"), "Existente")
+    ruta = tmp_path / "reforma.arqbim"
+    modulo(plugin, "exchange").write(s.document.doc, str(ruta))
+    ifc = tmp_path / "reforma.ifc"
+    proceso = _validar(ruta, "--ifc", str(ifc))
+    assert proceso.returncode == 0, proceso.stdout[-3000:] + proceso.stderr[-3000:]
+    assert json.loads(proceso.stdout)["errores"] == []
+    import ifcopenshell
+    import ifcopenshell.util.element as U
+
+    estados, fichero = {}, ifcopenshell.open(str(ifc))
+    for clase in ("IfcWindow", "IfcSlab", "IfcStair"):
+        for e in fichero.by_type(clase):
+            estados.setdefault(clase, set()).update(
+                U.get_psets(e, psets_only=True).get(f"Pset_{clase[3:]}Common", {}).get("Status") or ["(sin Status)"])
+    assert estados == {"IfcWindow": {"DEMOLISH"}, "IfcSlab": {"NEW"}, "IfcStair": {"EXISTING"}}, estados
