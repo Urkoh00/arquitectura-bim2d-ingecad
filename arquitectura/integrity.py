@@ -287,8 +287,12 @@ def highlight(ctx, handles):
     """Select (and frame) the entities in IngeCAD.  IngeCAD 0.8 offers it
     (``select_entities``, ``zoom_to_window``); on an older one, the same
     through its selection set; without a window, nothing."""
+    from .compat import document_of
+
     services = getattr(ctx, "services", None)
-    document = getattr(ctx, "document", None)
+    # Una orden recibe ctx.document; una herramienta (ToolContext) no lo tiene
+    # y su documento está en services.window.document.
+    document = document_of(ctx)
     if services is None or document is None:
         return False
     handles = [h for h in handles if h]

@@ -268,6 +268,13 @@ def informe(valores, dibujo):
     return lineas
 
 
+def seleccion_actual(ctx):
+    """Entidades seleccionadas en IngeCAD (``ToolController.selected_entities``); [] sin ventana."""
+    servicios = getattr(ctx, "services", None)
+    seleccionadas = getattr(servicios, "selected_entities", None)
+    return list(seleccionadas()) if callable(seleccionadas) else []
+
+
 def familia_de_seleccion(seleccion, documento):
     """(familia, [entidades BIM]) de una selección homogénea; ValueError si no lo es."""
     from .arq_properties import resolve_arch_entity
@@ -280,7 +287,7 @@ def familia_de_seleccion(seleccion, documento):
             fuentes[fuente.dxf.handle] = (familia, fuente)
     familias = {f for f, _e in fuentes.values()}
     if not fuentes:
-        raise ValueError("seleccione antes muros, huecos, pilares, forjados o cubiertas")
+        raise ValueError("la selección no tiene muros, huecos, pilares, forjados ni cubiertas")
     if len(familias) != 1:
         raise ValueError("la selección mezcla familias; seleccione elementos de una sola")
     return familias.pop(), [e for _f, e in fuentes.values()]
@@ -511,7 +518,7 @@ def ficha(ctx, valores, documento):
 
     def desde():
         try:
-            fam, entidades = familia_de_seleccion(ctx.selection, documento)
+            fam, entidades = familia_de_seleccion(seleccion_actual(ctx), documento)
         except ValueError as error:
             QMessageBox.information(cuadro, "TIPOLOGIAS", f"Desde la selección: {error}.")
             return
@@ -535,7 +542,7 @@ def ficha(ctx, valores, documento):
         if fila is None:
             return
         try:
-            fam, entidades = familia_de_seleccion(ctx.selection, documento)
+            fam, entidades = familia_de_seleccion(seleccion_actual(ctx), documento)
         except ValueError as error:
             QMessageBox.information(cuadro, "TIPOLOGIAS", f"Asignar: {error}.")
             return
@@ -741,10 +748,38 @@ class TipologiasTool(PreguntasTexto, Tool):
         except ValueError as error:
             raise ErrorValidacionCampo(str(error), clave="name") from error
 
+    def selection_prompt(self):
+        return f"{self.name}: designe los elementos de una sola familia:"
+
+    def _con_seleccion(self, accion):
+        """Usa la selección previa o pide «designe» a IngeCAD y sigue en ``on_selection``."""
+        entidades = seleccion_actual(self.ctx)
+        if entidades:
+            accion(entidades)
+            return
+        pedir = getattr(getattr(self.ctx, "services", None), "request_selection", None)
+        if not callable(pedir):
+            raise ValueError("seleccione antes los elementos")
+        self._tras_seleccion = accion
+        pedir()
+
+    def on_selection(self, entidades):
+        accion, self._tras_seleccion = getattr(self, "_tras_seleccion", None), None
+        if accion is None:
+            return
+        try:
+            accion(list(entidades))
+        except ValueError as error:
+            self.ctx.echo(f"{self.name}: {error}")
+            self._preguntar()
+
     def _op_desde(self):
-        familia, entidades = familia_de_seleccion(getattr(self.ctx, "selection", ()), self._documento())
+        self._con_seleccion(self._desde)
+
+    def _desde(self, seleccion):
+        familia, entidades = familia_de_seleccion(seleccion, self._documento())
         if len(entidades) != 1:
-            raise ValueError("Desde: seleccione antes un solo elemento")
+            raise ValueError("Desde: designe un solo elemento")
 
         def aceptar(planos):
             familias = T.de_proyecto(self._valores())
@@ -757,7 +792,10 @@ class TipologiasTool(PreguntasTexto, Tool):
         self.preguntar([Campo("name", "Nombre de la nueva tipología")], {"name": ""}, aceptar)
 
     def _op_asignar(self):
-        familia, entidades = familia_de_seleccion(getattr(self.ctx, "selection", ()), self._documento())
+        self._con_seleccion(self._asignar)
+
+    def _asignar(self, seleccion):
+        familia, entidades = familia_de_seleccion(seleccion, self._documento())
         valores = self._valores()
         tipos = T.lista(valores, familia)
         if not tipos:
