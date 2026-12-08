@@ -309,13 +309,28 @@ _SECCIONES_BASE = (
             "Mesa de comedor: ancho/fondo incluyen sillas; armario exento; empotrados con ARMARIOBIM",
             "Recinto: amuebla según su uso sin invadir límites, barridos conservadores ni otros muebles; un Deshacer. Objetos 3D para alzados y secciones; ayudas solo 2D")),
     )),
+    ("Parcela y terreno (sin datos BIM; no se exportan)", (
+        (("VERTPOLY", "VERTICES"), "Parcela: vértices, coordenadas y validación gráfica", (
+            "Designe la polilínea cerrada de la parcela y, si quiere, las colindantes",
+            "Ficha: tabla de vértices editable (X, Y y lado), figura y validación gráfica",
+            "Comprueba contorno simple, superficie frente a la catastral, solapes y holguras con colindantes",
+            "Importa el GML de parcela de la Sede del Catastro y exporta el GML INSPIRE de la parcela",
+            "Aceptar cambia los vértices, numera y coloca el cuadro de coordenadas; un Deshacer",
+            "Sin ventana informa por la línea de órdenes")),
+        (("CURVAS3D",), "Curvas de nivel y perspectiva del terreno", (
+            "Designe las polilíneas de las curvas de nivel",
+            "Ficha: cota de cada curva (propia o por orden con base y equidistancia)",
+            "Perspectiva axonométrica o cónica, azimut, altura de la mirada y exageración vertical",
+            "Eleva las curvas, rotula Z= y dibuja la perspectiva en 2D junto al plano; un Deshacer",
+            "Vista de alambre: no oculta las curvas que quedan detrás")),
+    )),
     ("Legado (sin datos BIM; no se exportan)", (
         (("ARMARIO",), "Armario (pendiente)", ()),
         (("ELEMENTOS",), "Consulta grupos; todavía no activa ni desactiva capas", ()),
         (("SELATRIB",), "Consulta criterios; todavía no selecciona entidades", ()),
         (("HIPERVINCULO", "URL"), "Marcador con ruta; todavía no abre el fichero enlazado", ()),
-        (("CURVAS3D",), "Eleva curvas de nivel a 3D", ()),
-        (("VERTPOLY", "VERTICES"), "Vértices y coordenadas de parcela", ()),
+        (("-CURVAS3D",), "Curvas de nivel punto a punto, sin ficha", ()),
+        (("-VERTPOLY", "-VERTICES"), "Parcela punto a punto con listado, sin ficha", ()),
         (("LISTATEXTOS",), "Ejemplos y plantillas; todavía no copia textos al portapapeles", ()),
     )),
 )

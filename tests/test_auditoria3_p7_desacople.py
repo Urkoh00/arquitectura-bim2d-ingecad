@@ -19,7 +19,7 @@ def test_herramientas_heredadas_salen_del_registro_sin_copiar_clases(plugin):
         plugin.tools["MURO"].__module__.rsplit(".", 1)[0], fromlist=["x"]
     )
     assert paquete.ArchitectureTool is heredadas.ArchitectureTool
-    for nombre in ("CAPASARQ", "CAPASAUTO", "CURVAS3D", "ARMARIO", "AYUDAARQ"):
+    for nombre in ("CAPASARQ", "CAPASAUTO", "-CURVAS3D", "-VERTPOLY", "ARMARIO", "AYUDAARQ"):
         assert plugin.tools[nombre].__module__ == heredadas.__name__
     arbol = ast.parse(Path(paquete.__file__).read_text())
     assert not any(isinstance(n, ast.ClassDef) for n in arbol.body)

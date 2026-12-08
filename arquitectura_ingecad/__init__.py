@@ -103,6 +103,9 @@ from .escalera_tools import EscaleraTool
 TOOL_CLASSES += (EscaleraTool,)
 from .fases_tools import FaseTool, VistaFasesTool
 TOOL_CLASSES += (FaseTool, VistaFasesTool)
+from .parcelario_tools import ParcelaTool, VerticesParcelaTool
+from .curvas_tools import CurvasNivelTool
+TOOL_CLASSES += (ParcelaTool, VerticesParcelaTool, CurvasNivelTool)
 
 from .roundtrip import sincronizar_arq
 from .biblioteca_termica import biblioteca_he
@@ -336,13 +339,15 @@ def _spec_kwargs() -> dict:
                 MenuItem("Sincronizar cambios de IngeTrazo", "SINCRONIZARARQ", icon=glyph / "exportarbim.svg"),
                 MenuItem("Exportar modelo BIM para IngeTrazo (.arqbim)", "EXPORTARBIM", icon=glyph / "exportarbim.svg"),
             )),
-            # Legado (sin datos BIM). Se dejan en el menú las que hacen lo que
-            # anuncian; las que la ayuda marca «todavía no» (ELEMENTOS, SELATRIB,
-            # HIPERVINCULO, LISTATEXTOS, ARMARIO) se retiran del menú pero siguen
-            # registradas como órdenes, para no romper scripts (auditoría 2-12).
-            Submenu("Legado (sin datos BIM)", (
-                MenuItem("Vértices y coordenadas", "VERTPOLY", icon=glyph / "heredado.svg"),
-                MenuItem("Curvas de nivel a 3D", "CURVAS3D", icon=glyph / "heredado.svg"),
+            # Parcela y terreno: órdenes con su ficha (VERTPOLY y CURVAS3D). Las
+            # heredadas que la ayuda marca «todavía no» (ELEMENTOS, SELATRIB,
+            # HIPERVINCULO, LISTATEXTOS, ARMARIO) siguen fuera del menú pero
+            # registradas, igual que -VERTPOLY y -CURVAS3D (auditoría 2-12).
+            Submenu("Parcela y terreno", (
+                MenuItem("Parcela: vértices, coordenadas y validación gráfica...", "VERTPOLY",
+                         icon=glyph / "parcela.svg"),
+                MenuItem("Curvas de nivel y perspectiva del terreno...", "CURVAS3D",
+                         icon=glyph / "curvas.svg"),
             )),
             SEPARATOR,
             MenuItem("Diagnóstico del plugin", "ARQDIAG", icon=glyph / "arqdiag.svg"),

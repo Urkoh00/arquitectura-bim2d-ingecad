@@ -1,0 +1,335 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Resumen: ficha de VERTPOLY: tabla de vértices editable, figura de la parcela con
+#   la catastral y las colindantes, validación gráfica y GML de Catastro.
+#   (Guía del código: docs/GUIA_DEL_CODIGO.md)
+"""Ficha del parcelario. ``formulario`` devuelve (diálogo, leer) para las
+pruebas; ``ficha`` la muestra y devuelve el resultado o None."""
+from . import parcelario as PA
+
+COLOR_NIVEL = {"error": "#c0392b", "aviso": "#b9770e", "correcto": "#1e8449"}
+
+
+def _numero(texto):
+    return float(str(texto).strip().replace(" ", "").replace(",", "."))
+
+
+def _figura(parent=None):
+    from PySide6.QtCore import QPointF, Qt
+    from PySide6.QtGui import QColor, QPainter, QPen, QPolygonF
+    from PySide6.QtWidgets import QWidget
+
+    class Figura(QWidget):
+        """Parcela (azul), catastral (naranja, a trazos) y colindantes (gris);
+        en rojo, los vértices señalados por la validación."""
+
+        def __init__(self):
+            super().__init__(parent)
+            self.setMinimumSize(380, 380)
+            self.parcela, self.catastral, self.colindantes, self.marcados = [], [], [], set()
+
+        def mostrar(self, parcela, catastral, colindantes, marcados):
+            self.parcela, self.catastral = parcela, catastral
+            self.colindantes, self.marcados = colindantes, set(marcados)
+            self.update()
+
+        def paintEvent(self, _evento):
+            pintor = QPainter(self)
+            pintor.setRenderHint(QPainter.Antialiasing)
+            pintor.fillRect(self.rect(), QColor("#fafbfc"))
+            anillos = [a for a in [self.parcela, self.catastral, *self.colindantes] if a]
+            if not anillos:
+                pintor.drawText(self.rect(), Qt.AlignCenter, "Sin vértices")
+                return
+            xs = [x for a in anillos for x, _y in a]
+            ys = [y for a in anillos for _x, y in a]
+            ancho = max(max(xs) - min(xs), max(ys) - min(ys)) or 1.0
+            escala = (min(self.width(), self.height()) - 50) / ancho
+            x0, y0 = min(xs), max(ys)
+
+            def punto(p):
+                return QPointF(25 + (p[0] - x0) * escala, 25 + (y0 - p[1]) * escala)
+
+            def anillo(a, color, ancho_linea, estilo=Qt.SolidLine):
+                pintor.setPen(QPen(QColor(color), ancho_linea, estilo))
+                pintor.setBrush(Qt.NoBrush)
+                pintor.drawPolygon(QPolygonF([punto(p) for p in a]))
+
+            for vecino in self.colindantes:
+                anillo(vecino, "#8a97a0", 1)
+            if self.catastral:
+                anillo(self.catastral, "#e67e22", 1.5, Qt.DashLine)
+            if self.parcela:
+                anillo(self.parcela, "#1f5fa8", 2)
+                for numero, p in enumerate(self.parcela, start=1):
+                    rojo = numero - 1 in self.marcados
+                    pintor.setPen(QPen(QColor("#c0392b" if rojo else "#1f5fa8"), 1))
+                    pintor.setBrush(QColor("#c0392b" if rojo else "#1f5fa8"))
+                    centro = punto(p)
+                    pintor.drawEllipse(centro, 3.5 if rojo else 2.5, 3.5 if rojo else 2.5)
+                    pintor.drawText(centro + QPointF(5, -5), str(numero))
+
+    return Figura()
+
+
+def formulario(ctx, cerradas):
+    """``cerradas``: [(entidad, anillo)] designadas; la primera es la parcela."""
+    from PySide6.QtCore import Qt
+    from PySide6.QtWidgets import (QCheckBox, QComboBox, QDoubleSpinBox, QFileDialog, QFormLayout,
+                                   QHBoxLayout, QLabel, QLineEdit, QListWidget, QListWidgetItem,
+                                   QPushButton, QTableWidget, QTableWidgetItem, QVBoxLayout)
+    from PySide6.QtGui import QColor
+    from .bim_dialogs import _dialog
+    from .parcelario_tools import datos_de
+
+    dlg, layout, buttons = _dialog(
+        ctx, "Arquitectura — Parcela: vértices, coordenadas y validación gráfica",
+        "Coordenadas en metros del dibujo (UTM del sistema elegido si la parcela procede de "
+        "Catastro). Edite los vértices en la tabla; la figura y la validación se actualizan. "
+        "Importe el GML de la parcela descargado de la Sede del Catastro para compararla; las "
+        "demás polilíneas designadas son las colindantes.")
+    estado = {"catastrales": [], "catastral": []}
+    cuerpo = QHBoxLayout()
+    izquierda = QVBoxLayout()
+    cuerpo.addLayout(izquierda, 3)
+    datos = QFormLayout()
+    elegir = QComboBox()
+    for indice, (entidad, anillo) in enumerate(cerradas):
+        elegir.addItem(f"Polilínea {indice + 1} ({entidad.dxf.layer}, {len(anillo)} vértices)", indice)
+    if not cerradas:
+        elegir.addItem("Nueva parcela (se dibuja al aceptar)", None)
+    referencia = QLineEdit()
+    referencia.setPlaceholderText("14 o 20 caracteres")
+    sistema = QComboBox()
+    for epsg, nombre in PA.SISTEMAS.items():
+        sistema.addItem(f"EPSG {epsg} — {nombre}", epsg)
+    oficial = QDoubleSpinBox()
+    oficial.setRange(0, 1e9)
+    oficial.setDecimals(2)
+    oficial.setSuffix(" m²")
+    oficial.setSpecialValueText("Sin dato")
+    datos.addRow("Parcela", elegir)
+    datos.addRow("Referencia catastral", referencia)
+    datos.addRow("Sistema de referencia", sistema)
+    datos.addRow("Superficie catastral", oficial)
+    izquierda.addLayout(datos)
+    tabla = QTableWidget(0, 4)
+    tabla.setHorizontalHeaderLabels(["Nº", "X (m)", "Y (m)", "Lado (m)"])
+    tabla.verticalHeader().setVisible(False)
+    tabla.horizontalHeader().setStretchLastSection(True)
+    tabla.setColumnWidth(0, 40)
+    tabla.setColumnWidth(1, 150)
+    tabla.setColumnWidth(2, 150)
+    izquierda.addWidget(tabla, 1)
+    filas = QHBoxLayout()
+    nuevo, quitar, primero, invertir = (QPushButton(t) for t in (
+        "Añadir vértice", "Quitar vértice", "Empezar en este vértice", "Invertir sentido"))
+    for boton in (nuevo, quitar, primero, invertir):
+        filas.addWidget(boton)
+    izquierda.addLayout(filas)
+    gml = QHBoxLayout()
+    importar, usar, exportar = (QPushButton(t) for t in (
+        "Importar GML de Catastro…", "Usar la geometría catastral", "Exportar GML de la parcela…"))
+    for boton in (importar, usar, exportar):
+        gml.addWidget(boton)
+    izquierda.addLayout(gml)
+    cuadro = QCheckBox("Numerar los vértices y colocar el cuadro de coordenadas (capa ARQ-COORD)")
+    dibujar = QCheckBox("Dibujar las parcelas catastrales importadas (capa ARQ-CATASTRO)")
+    izquierda.addWidget(cuadro)
+    izquierda.addWidget(dibujar)
+    derecha = QVBoxLayout()
+    figura = _figura(dlg)
+    derecha.addWidget(figura, 3)
+    derecha.addWidget(QLabel("Validación gráfica"))
+    lista = QListWidget()
+    lista.setWordWrap(True)
+    derecha.addWidget(lista, 2)
+    cuerpo.addLayout(derecha, 2)
+    layout.addLayout(cuerpo)
+    layout.addWidget(buttons)
+    mensaje = QLabel()
+    mensaje.setWordWrap(True)
+    layout.insertWidget(layout.count() - 1, mensaje)
+
+    def vertices():
+        salida = []
+        for fila in range(tabla.rowCount()):
+            try:
+                salida.append((_numero(tabla.item(fila, 1).text()), _numero(tabla.item(fila, 2).text())))
+            except (AttributeError, ValueError):
+                raise ValueError(f"Coordenada no numérica en el vértice {fila + 1}") from None
+        return salida
+
+    def poner(anillo):
+        bloqueado = tabla.blockSignals(True)
+        tabla.setRowCount(len(anillo))
+        for fila, (x, y) in enumerate(anillo):
+            numero = QTableWidgetItem(str(fila + 1))
+            numero.setFlags(numero.flags() & ~Qt.ItemIsEditable)
+            tabla.setItem(fila, 0, numero)
+            tabla.setItem(fila, 1, QTableWidgetItem(repr(float(x))))
+            tabla.setItem(fila, 2, QTableWidgetItem(repr(float(y))))
+            lado = QTableWidgetItem("")
+            lado.setFlags(lado.flags() & ~Qt.ItemIsEditable)
+            tabla.setItem(fila, 3, lado)
+        tabla.blockSignals(bloqueado)
+        actualizar()
+
+    def colindantes():
+        propia = elegir.currentData()
+        vecinos = [a for i, (_e, a) in enumerate(cerradas) if i != propia]
+        return vecinos + [p["anillo"] for p in estado["catastrales"][1:]]
+
+    def actualizar(*_):
+        lista.clear()
+        try:
+            anillo = PA.limpiar(vertices())
+        except ValueError as error:
+            mensaje.setText(str(error))
+            buttons.button(buttons.StandardButton.Ok).setEnabled(False)
+            return
+        mensaje.setText("")
+        bloqueado = tabla.blockSignals(True)
+        for fila, lado in enumerate(PA.lados(anillo) if len(anillo) == tabla.rowCount() else []):
+            tabla.item(fila, 3).setText(f"{lado:.3f}")
+        tabla.blockSignals(bloqueado)
+        comprobaciones = PA.validar(anillo, catastral=estado["catastral"] or None,
+                                    superficie_catastral=oficial.value() or None,
+                                    colindantes=colindantes())
+        for c in comprobaciones:
+            elemento = QListWidgetItem(c["texto"])
+            elemento.setForeground(QColor(COLOR_NIVEL[c["nivel"]]))
+            lista.addItem(elemento)
+        marcados = {i for c in comprobaciones if c["nivel"] != "correcto" for i in c["vertices"]}
+        figura.mostrar(anillo, estado["catastral"], colindantes(), marcados)
+        # Un solape con una colindante se acepta (se avisa); un anillo roto, no.
+        valido = len(anillo) >= 3 and not PA.autointersecciones(anillo)
+        buttons.button(buttons.StandardButton.Ok).setEnabled(valido)
+        dlg._arq["comprobaciones"] = comprobaciones
+
+    def cargar_parcela(*_):
+        indice = elegir.currentData()
+        if indice is None:
+            poner([])
+            return
+        entidad, anillo = cerradas[indice]
+        guardados = datos_de(entidad)
+        referencia.setText(guardados.get("referencia", referencia.text()))
+        sistema.setCurrentIndex(max(0, sistema.findData(guardados.get("epsg", PA.SISTEMA_INICIAL))))
+        oficial.setValue(guardados.get("superficie_catastral") or oficial.value())
+        poner(anillo)
+
+    def fila_actual():
+        return tabla.currentRow() if tabla.currentRow() >= 0 else tabla.rowCount() - 1
+
+    def al_anadir():
+        actual = vertices()
+        fila = fila_actual()
+        if len(actual) >= 2 and fila >= 0:
+            a, b = actual[fila], actual[(fila + 1) % len(actual)]
+            actual.insert(fila + 1, ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2))
+        else:
+            actual.append(actual[-1] if actual else (0.0, 0.0))
+        poner(actual)
+        tabla.setCurrentCell(min(fila + 1, tabla.rowCount() - 1), 1)
+
+    def al_quitar():
+        actual = vertices()
+        fila = fila_actual()
+        if 0 <= fila < len(actual):
+            del actual[fila]
+            poner(actual)
+
+    def al_primero():
+        actual = vertices()
+        fila = fila_actual()
+        if 0 <= fila < len(actual):
+            poner(actual[fila:] + actual[:fila])
+
+    def al_invertir():
+        actual = vertices()
+        poner(actual[:1] + actual[1:][::-1])
+
+    def al_importar(*_, nombre=None):
+        if nombre is None:
+            nombre, _filtro = QFileDialog.getOpenFileName(dlg, "GML de parcela catastral", "",
+                                                         "GML (*.gml *.xml)")
+            if not nombre:
+                return
+        try:
+            with open(nombre, encoding="utf-8") as archivo:
+                parcelas = PA.leer_gml(archivo.read())
+        except (OSError, ValueError) as error:
+            mensaje.setText(f"No se pudo leer el GML: {error}")
+            return
+        estado["catastrales"] = parcelas
+        estado["catastral"] = parcelas[0]["anillo"]
+        if parcelas[0]["referencia"] and not referencia.text().strip():
+            referencia.setText(parcelas[0]["referencia"])
+        if parcelas[0]["superficie"]:
+            oficial.setValue(parcelas[0]["superficie"])
+        if parcelas[0]["epsg"] in PA.SISTEMAS:
+            sistema.setCurrentIndex(sistema.findData(parcelas[0]["epsg"]))
+        dibujar.setChecked(True)
+        actualizar()
+
+    def al_usar():
+        if estado["catastral"]:
+            poner(estado["catastral"])
+
+    def al_exportar(*_, nombre=None):
+        try:
+            texto = PA.escribir_gml(vertices(), epsg=sistema.currentData(),
+                                    referencia=referencia.text().strip())
+        except ValueError as error:
+            mensaje.setText(f"No se puede exportar: {error}")
+            return
+        if nombre is None:
+            nombre, _filtro = QFileDialog.getSaveFileName(
+                dlg, "GML de la parcela", (referencia.text().strip() or "parcela") + ".gml",
+                "GML (*.gml)")
+            if not nombre:
+                return
+        try:
+            with open(nombre, "w", encoding="utf-8") as archivo:
+                archivo.write(texto)
+        except OSError as error:
+            mensaje.setText(f"No se pudo escribir el GML: {error}")
+            return
+        mensaje.setText(f"GML escrito: {nombre}")
+
+    def leer():
+        indice = elegir.currentData()
+        return {"entidad": None if indice is None else cerradas[indice][0],
+                "anillo": PA.limpiar(vertices()),
+                "referencia": referencia.text().strip(),
+                "epsg": sistema.currentData(),
+                "superficie_catastral": oficial.value() or None,
+                "cuadro": cuadro.isChecked(),
+                "dibujar_catastrales": estado["catastrales"] if dibujar.isChecked() else []}
+
+    dlg._arq = {"tabla": tabla, "parcela": elegir, "referencia": referencia, "sistema": sistema,
+                "oficial": oficial, "cuadro": cuadro, "dibujar": dibujar, "figura": figura,
+                "lista": lista, "mensaje": mensaje, "anadir": al_anadir, "quitar": al_quitar,
+                "primero": al_primero, "invertir": al_invertir, "importar": al_importar,
+                "usar": al_usar, "exportar": al_exportar, "comprobaciones": []}
+    tabla.itemChanged.connect(actualizar)
+    oficial.valueChanged.connect(actualizar)
+    elegir.currentIndexChanged.connect(cargar_parcela)
+    nuevo.clicked.connect(al_anadir)
+    quitar.clicked.connect(al_quitar)
+    primero.clicked.connect(al_primero)
+    invertir.clicked.connect(al_invertir)
+    importar.clicked.connect(lambda *_: al_importar())
+    usar.clicked.connect(al_usar)
+    exportar.clicked.connect(lambda *_: al_exportar())
+    sistema.setCurrentIndex(sistema.findData(PA.SISTEMA_INICIAL))
+    cargar_parcela()
+    dlg.resize(1100, 680)
+    return dlg, leer
+
+
+def ficha(ctx, cerradas):
+    from PySide6.QtWidgets import QDialog
+
+    dlg, leer = formulario(ctx, cerradas)
+    return leer() if dlg.exec() == QDialog.Accepted else None

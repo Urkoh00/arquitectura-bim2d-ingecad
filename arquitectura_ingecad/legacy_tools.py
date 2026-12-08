@@ -736,7 +736,7 @@ class Curvas3DTool(ArchitectureTool):
     en orden; se elevan con Z = base + i * paso.
     """
 
-    name = "CURVAS3D"
+    name = "-CURVAS3D"
 
     def on_start(self):
         self.base = 0.0
@@ -881,7 +881,7 @@ class VertPolyTool(ArchitectureTool):
       4. Se numeran los vértices (1,2,3…) y se genera la tabla X/Y/Z.
     """
 
-    name = "VERTPOLY"
+    name = "-VERTPOLY"
 
     def on_start(self):
         self.pts = []
@@ -981,7 +981,7 @@ class VertPolyTool(ArchitectureTool):
 
 
 class VerticesTool(VertPolyTool):
-    name = "VERTICES"
+    name = "-VERTICES"
 
 
 class ListaTextosTool(ArchitectureTool):

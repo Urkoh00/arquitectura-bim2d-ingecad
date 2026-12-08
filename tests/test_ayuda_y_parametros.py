@@ -95,7 +95,7 @@ def test_las_preguntas_de_las_herramientas_antiguas_son_avisos(plugin):
     avisos, mensajes = [], []
     ctx = SimpleNamespace(prompt=avisos.append, echo=mensajes.append, finish=lambda: None,
                           execute=lambda cmd: None, services=None)
-    herramienta = PLUGIN.tools["CURVAS3D"](ctx)
+    herramienta = PLUGIN.tools["-CURVAS3D"](ctx)
     herramienta.start()
     assert avisos == ["Indicar altura base [0.00]:"]
     assert mensajes == ["=== Altura curvas de nivel (CURVAS3D) ==="]

@@ -21,7 +21,7 @@ ESPECIALES = {
     "BORRATRAMO", "ESTIRAMURO",
     "PIVOTAMURO", "SUPERFICIES", "LEYENDAARQ",
     "SECCIONARQ", "ALZADOARQ", "PERSPECTIVAARQ", "CREARSIMILARARQ",
-    "FASEARQ", "VISTAFASESARQ",
+    "FASEARQ", "VISTAFASESARQ", "VERTPOLY", "VERTICES", "CURVAS3D",
 }
 RECORRIDOS = (set(RESPUESTAS) | ESPECIALES) - CONSULTAS
 
@@ -66,6 +66,13 @@ def preparar(spec, nombre):
         fase = sesion.herramienta("FASEARQ")
         fase.on_selection(sesion.entidades("wall")[:1])
         fase.on_option("Demoler")
+    if nombre in {"VERTPOLY", "VERTICES"}:
+        sesion.parcela = sesion.document.doc.modelspace().add_lwpolyline(
+            [(70, 20), (75, 20), (75, 24), (70, 24)], close=True)
+    if nombre == "CURVAS3D":
+        espacio = sesion.document.doc.modelspace()
+        sesion.curvas = [espacio.add_lwpolyline([(70, 20 + k), (74, 21 + k), (78, 20 + k)])
+                         for k in range(3)]
     if base == "CUBIERTAARQ":
         sesion.contorno = sesion.document.doc.modelspace().add_lwpolyline(
             [(20, 20), (26, 20), (26, 26), (20, 26)], close=True
@@ -117,6 +124,24 @@ def ejecutar(sesion, nombre, monkeypatch):
     if base == "VISTAFASESARQ":
         assert sesion.herramienta(nombre).on_option("Reformado")
         assert sesion.document.doc.layers.get("ARQ-FASE-DEMOLER").is_off()
+        return
+    if nombre in {"VERTPOLY", "VERTICES"}:
+        monkeypatch.setattr(modulo("bim_dialogs"), "available", lambda ctx: True)
+        monkeypatch.setattr(modulo("parcelario_ficha"), "ficha", lambda ctx, cerradas: {
+            "entidad": cerradas[0][0], "anillo": [(70, 20), (76, 20), (75, 24), (70, 24)],
+            "referencia": "9872023VH5797S", "epsg": 25830, "superficie_catastral": 20.0,
+            "cuadro": True, "dibujar_catastrales": []})
+        sesion.herramienta(nombre).on_selection([sesion.parcela])
+        return
+    if nombre == "CURVAS3D":
+        herramientas = modulo("curvas_tools")
+        monkeypatch.setattr(modulo("bim_dialogs"), "available", lambda ctx: True)
+        monkeypatch.setattr(herramientas, "formulario", lambda ctx, pares: (
+            SimpleNamespace(exec=lambda: 1),
+            lambda: {"elevar": True, "rotular": True, "perspectiva": True,
+                     "vista": {"tipo": "axonometrica", "azimut": 225, "inclinacion": 30,
+                               "exageracion": 2.0, "zocalo": True}}))
+        sesion.herramienta(nombre).on_selection(sesion.curvas)
         return
     if base in {"CUBEDIT", "PLUVIALCUBIERTA"}:
         herramienta = sesion.herramienta(nombre)

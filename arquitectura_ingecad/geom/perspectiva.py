@@ -93,6 +93,11 @@ class Camara:
         return (self.ancho / 2 + self.focal * x / profundidad,
                 self.alto / 2 + self.focal * y / profundidad, -self.focal / profundidad)
 
+    def imagen(self, local):
+        """Imagen (x, y, profundidad) de un punto ya en coordenadas de cámara;
+        debe quedar delante del recorte cercano."""
+        return self._imagen(local)
+
     def proyectar(self, punto):
         local = self.local(punto)
         if local[2] < self.cercano:
