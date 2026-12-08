@@ -3,6 +3,8 @@
 
 Uso:  python scripts/empaquetar.py
 """
+import contextlib
+import os
 import re
 import sys
 import tempfile
@@ -19,6 +21,19 @@ from bundle_roundtrip import bundle  # noqa: E402
 GUIDE = ROOT / "docs" / "GUIA_DEL_CODIGO.md"
 
 
+@contextlib.contextmanager
+def publicar(destino):
+    """Escribe en un temporal propio del proceso y lo sustituye de una vez:
+    dos empaquetados simultáneos (pruebas en paralelo) nunca dejan a medias
+    un fichero que otro esté leyendo."""
+    temporal = destino.with_name(f"{destino.name}.{os.getpid()}.tmp")
+    try:
+        yield temporal
+        os.replace(temporal, destino)
+    finally:
+        temporal.unlink(missing_ok=True)
+
+
 def guide_text():
     """La guía del código con la versión de este paquete."""
     text = GUIDE.read_text(encoding="utf-8")
@@ -28,7 +43,8 @@ def guide_text():
     return text
 
 
-with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z, tempfile.TemporaryDirectory() as tmp:
+with publicar(out) as temporal, zipfile.ZipFile(temporal, "w", zipfile.ZIP_DEFLATED) as z, \
+        tempfile.TemporaryDirectory() as tmp:
     # El instalable tiene UNA carpeta por anfitrión, con el mismo nombre que en
     # las fuentes (v1.49.08): el cargador de IngeCAD exige id == carpeta, y el
     # id del PluginSpec ya es «arquitectura_ingecad». Se copian tal cual.
@@ -91,7 +107,8 @@ def dosier_fuentes():
         lineas.append(p.read_text(encoding="utf-8").rstrip("\n"))
         lineas.append("```")
     destino = ROOT / "dist" / f"AUDITORIA_FUENTES_v{version}.md"
-    destino.write_text("\n".join(lineas), encoding="utf-8")
+    with publicar(destino) as temporal:
+        temporal.write_text("\n".join(lineas), encoding="utf-8")
     return destino
 
 
@@ -102,7 +119,7 @@ def fuentes_zip():
     extensión de IngeTrazo en su única copia (`arquitectura_ingetrazo/`)."""
     destino = ROOT / "dist" / f"Arquitectura_Ingecad_fuentes_v{version}.zip"
     excluir = {".git", "dist", "__pycache__", ".pytest_cache", ".mypy_cache"}
-    with zipfile.ZipFile(destino, "w", zipfile.ZIP_DEFLATED) as z:
+    with publicar(destino) as temporal, zipfile.ZipFile(temporal, "w", zipfile.ZIP_DEFLATED) as z:
         for f in sorted(ROOT.rglob("*")):
             rel = f.relative_to(ROOT)
             if any(parte in excluir for parte in rel.parts) or rel.parts[:2] == ("arquitectura_ingetrazo", "arq_shared"):

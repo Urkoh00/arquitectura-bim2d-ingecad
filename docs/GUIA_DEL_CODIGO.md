@@ -601,7 +601,7 @@ si se cambia de geometría; la validación y el facetado siguen en
 
 Esta guía es para quien vaya a **leer, estudiar o mantener** el código. No sustituye al manual de uso (`docs/MANUAL.md`). Explica cómo está organizado el plugin, qué recorrido hace un elemento desde el clic hasta el IFC y dónde buscar cada cosa.
 
-Versión de referencia: **1.49.07-dev**. El dosier `AUDITORIA_FUENTES` del paquete ofrece el inventario exacto de módulos del núcleo y de la extensión; el ZIP de fuentes conserva el árbol versionado completo.
+Versión de referencia: **1.49.08-dev**. El dosier `AUDITORIA_FUENTES` del paquete ofrece el inventario exacto de módulos del núcleo y de la extensión; el ZIP de fuentes conserva el árbol versionado completo.
 
 ---
 
@@ -2124,6 +2124,25 @@ casi coplanares ya rotados en coordenadas UTM. La sección de un herraje
 horizontal procede de su frontera unida, sin esquinas internas de cajas.
 La altura de accionamiento en memoria se lee del pivote `axis3`, tras validar
 la caja, en lugar de tomar el centro de la envolvente de la L vertical.
+
+### Capas de nivel legibles y carpetas renombradas (v1.49.08)
+
+- `levels.completar_codigos`: cada nivel sin `codigo` recibe P00 si es el
+  nivel de referencia (`nivel_de_referencia`, cota más próxima a 0), Pnn
+  hacia arriba y Snn hacia abajo, saltando los usados. `validate` exige
+  códigos únicos con `PATRON_CODIGO` y completa los que faltan; el
+  formulario NIVELES los conserva.
+- `level_layers.suffix` devuelve `'@' + codigo`; `sufijo_anterior` es la
+  clave antigua (sha256[:12]). `capa_de_nivel` busca la capa de destino;
+  `RouteLevels` renombra la capa antigua heredando atributos y estado, y
+  retira la vacía (`retiradas`), todo dentro del mismo paso de deshacer.
+- Carpetas: `arquitectura/` → `arquitectura_ingecad/` (PluginSpec
+  `id="arquitectura_ingecad"`, módulo anfitrión
+  `ingecad_plugin_arquitectura_ingecad`) e `ingetrazo_ext/` →
+  `arquitectura_ingetrazo/`. `scripts/empaquetar.py` copia ambas carpetas
+  tal cual; `arquitectura_ingetrazo/arq_shared` se genera y no se versiona.
+  No cambian `DATA_KEY = "arquitectura"`, la APPID, las rutas de datos de
+  usuario ni el nombre del reactor.
 
 ### Continuación del dato BIM y órdenes retiradas (v1.49.07)
 

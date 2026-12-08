@@ -1,8 +1,24 @@
-# Manual de Arquitectura para IngeCAD — versión 1.49.07-dev
+# Manual de Arquitectura para IngeCAD — versión 1.49.08-dev
 
-Versión 1.49.07-dev · 08-12-2026
+Versión 1.49.08-dev · 08-12-2026
 
 > Copia del manual publicado como documento en claude.ai; se regenera con cada versión.
+
+## Capas de nivel legibles y carpetas renombradas (v1.49.08)
+
+- **Capas de nivel con código legible**: las capas de cada nivel se llaman
+  ahora `ARQ-MUROS@P00`, `ARQ-CARPINTERIA@P01`… P00 es el nivel de
+  referencia (el más próximo a la cota 0); P01, P02… los superiores y S01,
+  S02… los inferiores. El código se asigna una vez y no cambia al renombrar
+  el nivel ni al mover su cota.
+- **Dibujos con capas antiguas** (`ARQ-MUROS@e4896f870abf`): se renombran
+  solas, conservando color, tipo de línea y estado, al primer cambio del
+  modelo o al aceptar `NIVELES`. Un `Deshacer` las devuelve como estaban.
+- **Carpetas de fuentes renombradas**: `arquitectura_ingecad` (IngeCAD) y
+  `arquitectura_ingetrazo` (IngeTrazo), como las del ZIP instalable. Al
+  actualizar, retire las carpetas antiguas `arquitectura` e `ingetrazo_ext`
+  de las carpetas de plugins si las tuviera, para no cargar el complemento
+  dos veces.
 
 ## Cubiertas grandes y órdenes retiradas (v1.49.07)
 
@@ -365,7 +381,7 @@ Los agarres y la paleta de la versión anterior se mantienen.
 
 ## Qué es
 
-Arquitectura es un plugin de IngeCAD para dibujar plantas en 2D en las que cada muro, pilar, puerta, ventana y recinto es desde el principio un objeto BIM, que se lleva a IngeTrazo y se exporta a IFC sin redibujar nada. Este manual corresponde a la versión **1.49.07-dev** y se actualiza con cada versión.
+Arquitectura es un plugin de IngeCAD para dibujar plantas en 2D en las que cada muro, pilar, puerta, ventana y recinto es desde el principio un objeto BIM, que se lleva a IngeTrazo y se exporta a IFC sin redibujar nada. Este manual corresponde a la versión **1.49.08-dev** y se actualiza con cada versión.
 
 ## Perfiles de trabajo
 
@@ -977,7 +993,7 @@ Después indique el punto superior izquierdo del plano. Si en lugar de pulsar In
 
 **Nivel activo.** La barra de herramientas Arquitectura muestra la capa activa, la lista de **niveles** y tres botones para el nivel elegido: **Encendido/Apagado**, **Utilizable/Inutilizado** y **Bloqueado/Desbloqueado**. Si la barra está oculta, actívela en el gestor de plugins. Los botones cambian las capas de ese nivel con las órdenes de capas de IngeCAD, y se deshacen con `Deshacer`. Si se cambia una de esas capas desde IngeCAD, el selector lo refleja; si las capas de un nivel no coinciden, indica «mixto» y no se pueden crear elementos en él hasta igualarlas. Con el nivel bloqueado, las órdenes del plugin no editan sus elementos, tampoco un muro que pase por él. Apagar o inutilizar solo afecta a la vista: la exportación conserva el modelo completo.
 
-Las capas de cada nivel llevan `@` y una clave fija del nivel; su descripción tiene el nombre, que se puede cambiar sin afectarlas. Esta organización se activa desde `NIVELES`; abrir un dibujo no cambia sus capas. Con la barra oculta se usa la orden `NIVELES ESTADO <id> on|frozen|locked 0|1`.
+Las capas de cada nivel llevan `@` y el código fijo del nivel (`ARQ-MUROS@P00`, `ARQ-MUROS@P01`, `ARQ-MUROS@S01`…; P00 es el nivel más próximo a la cota 0); su descripción tiene el nombre, que se puede cambiar sin afectarlas. Desde la 1.49.08 las capas de versiones anteriores, con clave hexadecimal, se renombran solas al primer cambio del modelo o al aceptar `NIVELES`. Esta organización se activa desde `NIVELES`; abrir un dibujo no cambia sus capas. Con la barra oculta se usa la orden `NIVELES ESTADO <id> on|frozen|locked 0|1`.
 
 **Categoría del muro.** `MURO`, su ficha y `TIPOSMURO` ofrecen **Fachada**, **Partición**, **Medianera** y **Muro de sótano**, que van a las capas `ARQ-MUROS`, `ARQ-PARTICIONES`, `ARQ-MEDIANERAS` y `ARQ-SOTANO`. Cambiar la categoría cambia la capa y conserva la identidad BIM. Al exportar, la partición es `IfcWall` PARTITIONING; la fachada, USERDEFINED con ObjectType EXTERNALWALL; la medianera, USERDEFINED con PARTYWALL; y el muro de sótano, USERDEFINED con BASEMENTWALL, como los escribe un modelador IFC de referencia y como los piden los programas de cálculo energético. Fachada, medianera y sótano son exteriores (`IsExternal`), y medianera y sótano llevan su marca (medianera, contacto con el terreno). `LINEASAMURO` usa las mismas categorías. Desde la 1.48.1, «Tabique» se llama «Partición» y su capa es ARQ-PARTICIONES. Los dibujos anteriores se leen igual y conservan su capa ARQ-TABIQUES (también las de cada nivel). MURO sigue aceptando la palabra «tabique».
 
@@ -1531,6 +1547,7 @@ catálogo y las órdenes vigentes, consulte las tablas generadas de este manual.
 
 | Versión | Fecha | Novedades |
 | --- | --- | --- |
+| 1.49.08-dev | 08-12-2026 | **Capas de nivel legibles y carpetas renombradas.** Capas `ARQ-MUROS@P00`, `@P01`, `@S01`… (las antiguas se renombran solas); fuentes en `arquitectura_ingecad` y `arquitectura_ingetrazo`. |
 | 1.49.07-dev | 08-12-2026 | **Cubiertas grandes y órdenes retiradas.** El dato BIM que no cabe en XDATA continúa en el diccionario de extensión; fuera ARQMIGRAR y las heredadas PUERTA, VENTANA, ESCALERA y TRAMA. |
 | 1.49.06-dev | 08-12-2026 | **Correcciones con IngeCAD real.** Selección en TIPOLOGIAS, salto al elemento en CUMPLIMIENTOCTE, aviso de cara exterior solo con capas e inventario de órdenes. |
 | 1.49.05-dev | 08-12-2026 | **Panel de cumplimiento del CTE.** CUMPLIMIENTOCTE: semáforo por exigencia (HE 1, SUA 1, HS 5; SI, HS 3 y SUA 9 como no comprobados) con salto al elemento. |

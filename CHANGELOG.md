@@ -1,6 +1,22 @@
 # Arquitectura para IngeCAD v1.6.0-dev — motor de nodos y huella única 2D/3D (EXPERIMENTAL)
 
 
+## 1.49.08-dev — 08-12-2026
+
+- Capas de nivel legibles: cada nivel recibe un código fijo (P00 para el
+  nivel de referencia, el más próximo a la cota 0; P01, P02… hacia arriba y
+  S01, S02… hacia abajo) y sus capas se llaman `ARQ-MUROS@P00`,
+  `ARQ-CARPINTERIA@P01`… en lugar de `ARQ-MUROS@e4896f870abf`. El código no
+  cambia al renombrar el nivel ni al mover su cota. Las capas antiguas con
+  clave hexadecimal se renombran solas, con su color, tipo de línea y
+  estado, al primer cambio del modelo o al aceptar NIVELES; todo se deshace
+  de una vez.
+- Carpetas de fuentes renombradas: `arquitectura/` pasa a
+  `arquitectura_ingecad/` e `ingetrazo_ext/` a `arquitectura_ingetrazo/`,
+  los mismos nombres que las carpetas instalables. El identificador del
+  complemento en IngeCAD es `arquitectura_ingecad`. Las claves guardadas en
+  los dibujos y en los `.arqbim` no cambian.
+
 ## 1.49.07-dev — 08-12-2026
 
 - Cubiertas con subestructura: el dato BIM que no cabe en XDATA (unos
