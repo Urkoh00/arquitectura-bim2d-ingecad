@@ -12,12 +12,28 @@ from .levels import load
 from .identidad_plugin import IDENTIFICADOR
 
 
-def suffix(ident):
+def suffix(datos, ident):
+    """Sufijo legible de las capas del nivel: ``@`` y su código (``@P00``)."""
+    return '@'+next(v['codigo'] for v in datos['levels'] if v['id']==ident)
+
+
+def sufijo_anterior(ident):
+    """Sufijo de las versiones hasta la 1.49.07: 12 cifras del SHA-256 del id.
+    Solo se lee, para renombrar esas capas la próxima vez que se repartan."""
     return '@'+hashlib.sha256(ident.encode()).hexdigest()[:12]
 
 
+def capa_de_nivel(capas, datos, prefijo, ident):
+    """Nombre de la capa existente del nivel para ``prefijo`` (nueva o anterior), o None."""
+    for nombre in (prefijo+suffix(datos, ident), prefijo+sufijo_anterior(ident)):
+        if nombre in capas:
+            return nombre
+    return None
+
+
 def names(document, ident):
-    return [ly.dxf.name for ly in document.doc.layers if ly.dxf.name.endswith(suffix(ident))]
+    finales = (suffix(load(document), ident), sufijo_anterior(ident))
+    return [ly.dxf.name for ly in document.doc.layers if ly.dxf.name.endswith(finales)]
 
 
 def state(document, ident):
@@ -106,7 +122,7 @@ class RouteLevels(Command):
     """Assign native layers to sources and their representations; exact undo."""
     name='ARQ capas de nivel'
     needs_regen=True
-    def __init__(self):self.before=[];self.created=[];self.descriptions={}
+    def __init__(self):self.before=[];self.created=[];self.descriptions={};self.retiradas=[]
     def do(self,document):
         data=load(document)
         if not data.get('layer_managed'):return
@@ -114,27 +130,44 @@ class RouteLevels(Command):
         oldstates={i:state(document,i) for i in catalog}
         existing_levels={i:bool(names(document,i))for i in catalog}
         sources={m['id']:(e,m) for e in document.doc.modelspace() if (m:=metadata(e)or{}).get('id')}
+        anteriores={}
         def ensure(prefix,ident):
-            target=prefix+suffix(ident)
+            target=prefix+suffix(data,ident)
             if target not in document.doc.layers:
-                base=document.doc.layers.get(prefix)if prefix in document.doc.layers else None
-                attrs={'color':abs(base.dxf.color),'linetype':base.dxf.linetype,'lineweight':base.dxf.get('lineweight',-3),'plot':base.dxf.get('plot',1)}if base else {'color':8}
-                layer=document.doc.layers.new(target,dxfattribs=attrs)
-                layer.description='Nivel: '+catalog[ident]['name']
-                st = _estado_capa_nueva(
-                    document.doc.layers, prefix, oldstates[ident], existing_levels[ident]
-                )
-                if st['on'] is False:layer.off()
-                if st['frozen'] is True:layer.freeze()
-                if st['locked'] is True:layer.lock()
-                self.created.append(target)
+                anterior=prefix+sufijo_anterior(ident)
+                if anterior in document.doc.layers:
+                    # Capa con el nombre anterior (@ y 12 cifras): la nueva hereda
+                    # sus propiedades y estados; la anterior se retira al quedar vacía.
+                    vieja=document.doc.layers.get(anterior)
+                    layer=document.doc.layers.new(target,dxfattribs=vieja.dxfattribs(drop={'handle','owner','name'}))
+                    layer.transparency=vieja.transparency
+                    anteriores[anterior]=target
+                    self.created.append(target)
+                else:
+                    base=document.doc.layers.get(prefix)if prefix in document.doc.layers else None
+                    attrs={'color':abs(base.dxf.color),'linetype':base.dxf.linetype,'lineweight':base.dxf.get('lineweight',-3),'plot':base.dxf.get('plot',1)}if base else {'color':8}
+                    layer=document.doc.layers.new(target,dxfattribs=attrs)
+                    layer.description='Nivel: '+catalog[ident]['name']
+                    st = _estado_capa_nueva(
+                        document.doc.layers, prefix, oldstates[ident], existing_levels[ident]
+                    )
+                    if st['on'] is False:layer.off()
+                    if st['frozen'] is True:layer.freeze()
+                    if st['locked'] is True:layer.lock()
+                    self.created.append(target)
             layer=document.doc.layers.get(target)
             description='Nivel: '+catalog[ident]['name']
             if layer.description!=description:
                 self.descriptions.setdefault(target,layer.description);layer.description=description
             return target
-        self.before=[];self.created=[];self.descriptions={}
-        for ident in catalog:ensure('ARQ-MUROS',ident)
+        self.before=[];self.created=[];self.descriptions={};self.retiradas=[]
+        for ident in catalog:
+            ensure('ARQ-MUROS',ident)
+            # Toda capa anterior del nivel se renombra, aunque hoy no tenga elementos.
+            for capa in list(document.doc.layers):
+                nombre=capa.dxf.name
+                if nombre.endswith(sufijo_anterior(ident)):
+                    ensure(nombre[:-len(sufijo_anterior(ident))],ident)
         try:
             for e in document.doc.modelspace():
                 m=metadata(e)or{};source=m;opening_ident=None
@@ -162,10 +195,31 @@ class RouteLevels(Command):
                 self.before.append((e,e.dxf.layer,invisible))
                 e.dxf.layer=target
                 if m.get('kind')in('wall','opening'):e.dxf.invisible=1
+            self._retirar_anteriores(document,anteriores)
             document.dirty=True
         except Exception:
             self.undo(document);raise
+    def _retirar_anteriores(self,document,anteriores):
+        """Pasa a la capa nueva lo que quede en cada capa anterior del espacio
+        modelo y retira la anterior si ya nada la usa (Deshacer la repone)."""
+        from ezdxf.entities import DXFGraphic
+        doc=document.doc
+        for anterior,nueva in sorted(anteriores.items()):
+            for e in doc.modelspace():
+                if e.dxf.layer==anterior:
+                    self.before.append((e,anterior,e.dxf.get('invisible') if e.dxf.hasattr('invisible') else None))
+                    e.dxf.layer=nueva
+            en_uso=any(isinstance(e,DXFGraphic) and e.is_alive and e.dxf.layer==anterior
+                       for e in doc.entitydb.values())
+            if en_uso or doc.header.get('$CLAYER')==anterior:continue
+            capa=doc.layers.get(anterior)
+            self.retiradas.append((anterior,capa.dxfattribs(drop={'handle','owner','name'}),capa.transparency))
+            doc.layers.remove(anterior)
     def undo(self,document):
+        for nombre,atributos,transparencia in reversed(self.retiradas):
+            if nombre not in document.doc.layers:
+                capa=document.doc.layers.new(nombre,dxfattribs=atributos);capa.transparency=transparencia
+        self.retiradas=[]
         for e,layer,invisible in self.before:
             if e.is_alive:
                 e.dxf.layer=layer
@@ -290,8 +344,8 @@ def target_available(drawing,record):
     if not base-1e-8<=lv['elevation']<base+height-1e-8:return False
     from .wall_categories import category,layer_name
     prefix=layer_name(category(record),drawing.layers) if record.get('kind')=='wall' else 'ARQ-PILARES'
-    name=prefix+suffix(lv['id'])
-    if name in drawing.layers:
+    name=capa_de_nivel(drawing.layers,data,prefix,lv['id'])
+    if name is not None:
         layer = drawing.layers.get(name)
         return layer.is_on() and not layer.is_frozen() and not layer.is_locked()
     # El elemento puede nacer más abajo y atravesar la planta activa sin tener

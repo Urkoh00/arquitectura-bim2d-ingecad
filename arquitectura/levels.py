@@ -4,18 +4,44 @@
 #   (Guía del código: docs/GUIA_DEL_CODIGO.md)
 """Document-owned BIM levels, native commands and stable references."""
 from __future__ import annotations
-import copy,json,math,uuid
+import copy,json,math,re,uuid
 from core.commands import Command
 from .architectural import metadata
 
 KEY='ARQ_BIM_LEVELS'
 KINDS=('wall','column','space','slab','roof','furniture')
+#: Código corto del nivel: da nombre a sus capas (ARQ-MUROS@P00).
+PATRON_CODIGO=re.compile(r'^[A-Z0-9]{1,8}$')
+
+
+def nivel_de_referencia(niveles):
+    """El nivel más próximo a cota cero (la planta baja aunque no se llame así)."""
+    return min(niveles, key=lambda nivel: (abs(nivel['elevation']), nivel['elevation'], nivel['id']))
+
+
+def completar_codigos(niveles):
+    """Da código a los niveles que no lo tienen, sin tocar los ya asignados.
+
+    Desde el nivel de referencia hacia arriba, P00, P01…; por debajo, S01, S02…
+    (sótanos). Un código ya usado se salta: un nivel añadido después nunca
+    cambia el nombre de las capas de los demás."""
+    usados={v['codigo'] for v in niveles if v.get('codigo')}
+    referencia=nivel_de_referencia(niveles)['elevation']
+    orden=sorted(niveles,key=lambda v:(v['elevation'],v['id']))
+    arriba=[v for v in orden if v['elevation']>=referencia]
+    abajo=[v for v in reversed(orden) if v['elevation']<referencia]
+    for letra,grupo,inicio in (('P',arriba,0),('S',abajo,1)):
+        for posicion,nivel in enumerate(grupo,inicio):
+            if nivel.get('codigo'):continue
+            numero=posicion
+            while f'{letra}{numero:02d}' in usados:numero+=1
+            nivel['codigo']=f'{letra}{numero:02d}';usados.add(nivel['codigo'])
 
 
 def default_catalog(drawing):
     seed=str(drawing.header.get('$FINGERPRINTGUID',''))
     ident=uuid.uuid5(uuid.NAMESPACE_URL,'arqbim:'+seed+':ground').hex
-    return {'schema':1,'active':ident,'levels':[{'id':ident,'name':'Planta baja','elevation':0.}]}
+    return {'schema':1,'active':ident,'levels':[{'id':ident,'name':'Planta baja','elevation':0.,'codigo':'P00'}]}
 
 
 def validate(data):
@@ -29,6 +55,10 @@ def validate(data):
         except (TypeError,ValueError):raise ValueError('Cota de nivel no numérica') from None
         if not isinstance(ident,str)or not ident or ident in ids or not name or name.casefold()in names or not math.isfinite(z):raise ValueError('Nivel duplicado, sin nombre/ID o cota no finita')
         ids.add(ident);names.add(name.casefold());v.update(name=name,elevation=z)
+    codigos=[v['codigo'] for v in data['levels'] if 'codigo' in v]
+    if any(not isinstance(c,str) or not PATRON_CODIGO.match(c) for c in codigos) or len(codigos)!=len(set(codigos)):
+        raise ValueError('Código de nivel no válido o repetido (A-Z y 0-9, hasta 8)')
+    completar_codigos(data['levels'])
     if data.get('active')not in ids:raise ValueError('Nivel activo inexistente')
     return data
 
@@ -94,10 +124,7 @@ def catalog_steps(document,data):
     from .parameters_arq import load_defaults,SetArchitecturalDefaults
     data=validate(data);old=load(document.doc);oldids={v['id']:v for v in old['levels']};newids={v['id']:v for v in data['levels']}
     # La adopción inicial usa el nivel más próximo a cota cero, sin nombres reservados.
-    nivel_adopcion = min(
-        data['levels'],
-        key=lambda nivel: (abs(nivel['elevation']), nivel['elevation'], nivel['id']),
-    )
+    nivel_adopcion = nivel_de_referencia(data['levels'])
     edits=[];index=None
     for e in document.doc.modelspace():
         m=metadata(e)or{}
@@ -239,11 +266,15 @@ def form(ctx,data):
         if table.currentRow()>=0:table.removeRow(table.currentRow());refresh()
     add.clicked.connect(add_row);delete.clicked.connect(remove)
     espesores = {}
+    # El código del nivel no se edita aquí: se conserva para que sus capas no cambien de nombre.
+    codigos = {v['id']: v['codigo'] for v in data['levels'] if v.get('codigo')}
     def read():
         datos = {**copy.deepcopy(data), 'schema': 1, 'active': active.currentData(),
                  'levels': [{'id': table.item(i, 0).data(Qt.UserRole),
                              'name': table.item(i, 0).text(),
-                             'elevation': table.cellWidget(i, 1).value()}
+                             'elevation': table.cellWidget(i, 1).value(),
+                             **({'codigo': codigos[table.item(i, 0).data(Qt.UserRole)]}
+                                if table.item(i, 0).data(Qt.UserRole) in codigos else {})}
                             for i in range(table.rowCount())]}
         if espesores:
             datos['_forjados_espesores'] = dict(espesores)

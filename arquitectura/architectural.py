@@ -92,9 +92,10 @@ def _xdata(msp, entity, obj):
         target=layer_name(category(obj),doc.layers)
         from .levels import load
         if load(doc).get('layer_managed') and obj.get('level_id'):
-            from .level_layers import suffix
-            full=target+suffix(obj['level_id'])
-            if full in doc.layers:target=full
+            from .level_layers import capa_de_nivel
+            catalogo=load(doc)
+            if any(v['id']==obj['level_id'] for v in catalogo['levels']):
+                target=capa_de_nivel(doc.layers,catalogo,target,obj['level_id']) or target
     etiquetas = [(1000, part) for part in en_xdata]
     if resto:
         etiquetas.append((_CODIGO_TOTAL, len(parts)))

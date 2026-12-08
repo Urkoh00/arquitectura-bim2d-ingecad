@@ -102,7 +102,7 @@ def catalog(s, upper=3.2):
 def test_level_state_is_native_and_one_undo(plugin):
     s=Session(plugin);wall=make_wall(s);L,data,high=catalog(s);N=module(s,'level_layers')
     ident=data['active'];name=wall.dxf.layer
-    assert name.endswith(N.suffix(ident)) and wall.dxf.invisible==1
+    assert name.endswith(N.suffix(module(s,'levels').load(s.document),ident)) and wall.dxf.invisible==1
     for prop in ('on','frozen','locked'):
         value=prop!='on'
         N.set_state(s.tool('MURO').ctx,ident,prop,value)
@@ -276,7 +276,7 @@ def test_upper_floor_projection_lock_protects_spanning_wall(plugin):
     s=Session(plugin);L,data=multilevel_room(s);N=module(s,'level_layers')
     ident=data['levels'][1]['id']
     edges=[e for e in s.document.doc.modelspace()if(s.meta(e)or{}).get('display_level_id')==ident]
-    assert edges and all(e.dxf.layer.endswith(N.suffix(ident))for e in edges)
+    assert edges and all(e.dxf.layer.endswith(N.suffix(module(s,'levels').load(s.document),ident))for e in edges)
     N.set_state(s.tool('MURO').ctx,ident,'locked',True)
     wall=next(iter(s.walls().values()))
     edit=module(s,'architectural_v10').edit_wall(wall,top_offset=.1)
@@ -380,7 +380,7 @@ def test_upper_floor_cabinet_has_own_native_layer_and_export_level(plugin):
     C=module(s,'cabinets');T=module(s,'transactions')
     cmd=C.create(wall,1,1.2,.6,2.1,base=3.2,mode='adosado')
     T.apply_architectural_change(s.tool('MURO').ctx,cmd,kind='opening')
-    assert cmd.entity.dxf.layer.endswith(N.suffix(data['levels'][1]['id']))
+    assert cmd.entity.dxf.layer.endswith(N.suffix(module(s,'levels').load(s.document),data['levels'][1]['id']))
     elements=s.export(None)['elements']
     for e in elements:
         if e['ifc_class']in('IfcDoor','IfcBuildingElementProxy'):assert e['level_id']==data['levels'][1]['id']

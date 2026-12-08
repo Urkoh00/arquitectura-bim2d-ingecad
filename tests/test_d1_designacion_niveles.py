@@ -11,13 +11,23 @@ from tests.escenarios_r27 import modulo
 
 def niveles(sesion, plugin, prefijo):
     catalogo = modulo(plugin, "levels")
-    capas = modulo(plugin, "level_layers")
+    nativas = modulo(plugin, "level_layers")
     datos = deepcopy(catalogo.load(sesion.document))
     inferior = datos["active"]
     superior = "planta-superior-de-ensayo"
     datos["levels"].append({"id": superior, "name": "Planta superior", "elevation": 3.0})
     datos.update(active=superior, layer_managed=True)
     sesion.history.execute(catalogo.StoreCatalog(datos))
+
+    class Capas:  # el módulo, con el sufijo legible (@P00) sacado del catálogo guardado
+        def __getattr__(self, nombre):
+            return getattr(nativas, nombre)
+
+        def suffix(self, ident):
+            return nativas.suffix(catalogo.load(sesion.document), ident)
+
+    capas = Capas()
+
     dibujo = sesion.document.doc
     dibujo.layers.new("ARQ-MUROS" + capas.suffix(superior))
     dibujo.layers.new(prefijo + capas.suffix(inferior))
