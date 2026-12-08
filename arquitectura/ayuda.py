@@ -183,6 +183,10 @@ _SECCIONES_BASE = (
             "Lista los muros sin resolver y el motivo",
             "Muro y clic en su lado exterior; Auto la devuelve a automática",
             "Fijar convierte las caras automáticas en fijadas, con un solo Deshacer",)),
+        (("HEGLOBAL", "-HEGLOBAL"), "K y qsol,jul del edificio (DB-HE 1)", (
+            "Mide la envolvente por la cara interior de los recintos interiores",
+            "Puentes térmicos con Ψi del atlas del DA DB-HE/3; sin grupo declarado, el desfavorable",
+            "Datos: intervención, grupo de cada encuentro y U de suelos y cubierta sin capas",)),
     )),
     ("Cotas y capas", (
         (("COTAMUROS",), "Cotas automáticas a través de los muros", (

@@ -601,7 +601,7 @@ si se cambia de geometría; la validación y el facetado siguen en
 
 Esta guía es para quien vaya a **leer, estudiar o mantener** el código. No sustituye al manual de uso (`docs/MANUAL.md`). Explica cómo está organizado el plugin, qué recorrido hace un elemento desde el clic hasta el IFC y dónde buscar cada cosa.
 
-Versión de referencia: **1.49.02-dev**. El dosier `AUDITORIA_FUENTES` del paquete ofrece el inventario exacto de módulos del núcleo y de la extensión; el ZIP de fuentes conserva el árbol versionado completo.
+Versión de referencia: **1.49.03-dev**. El dosier `AUDITORIA_FUENTES` del paquete ofrece el inventario exacto de módulos del núcleo y de la extensión; el ZIP de fuentes conserva el árbol versionado completo.
 
 ---
 
@@ -2125,6 +2125,23 @@ casi coplanares ya rotados en coordenadas UTM. La sección de un herraje
 horizontal procede de su frontera unida, sin esquinas internas de cajas.
 La altura de accionamiento en memoria se lee del pivote `axis3`, tras validar
 la caja, en lugar de tomar el centro de la envolvente de la L vertical.
+
+### K, qsol,jul y puentes térmicos (v1.49.03)
+
+- `puentes_termicos` (sin Qt): `ATLAS` con los Ψi del DA DB-HE/3 por familia y
+  grupo; `psi(familia, grupo, u_muro, columna)` interpola y devuelve si tomó
+  el extremo; `desfavorable` da el grupo supuesto.
+- `he_global` (sin Qt): `K_LIM`, `QSOL_LIM`, `HSOL_PENINSULA`/`HSOL_CANARIAS`,
+  `k_lim`, `hsol_jul`, `config`/`validar_config` de `general['he_global']` y
+  `calcular(medicion, general, uso)`, que suma partidas y lista pendientes.
+- `he_global_modelo.medir(dibujo)`: recintos interiores (`space_envelope`),
+  tramos de contorno atravesados hacia fuera (`_atravesar`) para distinguir
+  partición, fachada, sótano y medianera; suelos y techos por solape con los
+  recintos y sólidos de los niveles contiguos; encuentros con su longitud.
+- `he_global_tools`: `HeGlobalTool` (HEGLOBAL) y `HeGlobalTexto` (-HEGLOBAL),
+  `informe`, `campos`/`formulario`/`aplicar` compartidos por ficha y texto.
+- `he_huecos.factores_solares`: g con protección activada, Fsh y FF; `_solar` lo
+  reutiliza. `he_envolvente.preparar` devuelve también los pilares.
 
 ### Datos de partida y cara exterior (v1.49.02)
 

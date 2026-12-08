@@ -91,6 +91,7 @@ def preparar(dibujo):
         "especificaciones": {m.id: m for m in walls_from_records(muros)},
         "lados": lados,
         "huecos": huecos,
+        "pilares": pilares,
     }
 
 

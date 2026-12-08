@@ -91,6 +91,10 @@ DEFAULTS = {
                 # origen de la zona (Anejo B o manual); véase datos_partida.py.
                 'emplazamiento': {'provincia': '', 'municipio': '', 'altitud': None, 'origen_zona': ''},
                 'datos_partida_confirmados': False,
+                # K y qsol,jul (HEGLOBAL, v1.49.03): intervención, grupos de ψ y
+                # U declaradas de suelos y cubierta; véase he_global.DEFECTOS.
+                'he_global': {'intervencion': 'nueva', 'psi': {}, 'u_suelo_terreno': None,
+                              'u_suelo_aire': None, 'u_cubierta': None, 'referencia': ''},
                 'g_objetivo': None,
                 'materiales_constructivos': {},
                 'armarios_superficie_util': 'computan',
@@ -269,6 +273,8 @@ def validate_defaults(values):
         raise ValueError('general.norte: ángulo en grados')
     from .datos_partida import validar as validar_partida
     validar_partida(g)
+    from .he_global import validar_config
+    validar_config(g.get('he_global', {}))
     from .higrotermia import ZONAS
     if g.get('zona_cte', '') not in ('',) + tuple(ZONAS):
         raise ValueError('general.zona_cte: vacío (sin fijar) o alfa, A, B, C, D o E')

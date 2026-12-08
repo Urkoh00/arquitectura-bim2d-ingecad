@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Resumen: prestaciones declaradas de huecos y sombra según DB-HE 1 y DA DB-HE/1.
-"""El objetivo de g por hueco no certifica el qsol,jul global del edificio.
+"""El objetivo de g por hueco no certifica el qsol,jul global del edificio (véase HEGLOBAL).
 
 Las fuentes y los límites de aplicación están en docs/R47_HUECOS_DBHE.md.
 Este módulo puro también viaja a la extensión; no carga el anfitrión.
@@ -150,8 +150,58 @@ def _criterio(valor=None, limite=None, motivo="", *, objetivo=False):
     return {"estado": estado, "valor": valor, "limite": limite, "motivo": motivo}
 
 
-def _solar(registro, proyecto, geometria):
+def factores_solares(registro, geometria):
+    """ggl;sh;wi (con la protección móvil activada), Fsh;obst y FF del hueco.
+
+    ``motivo`` explica el primer dato que falta; con motivo, g o Fsh son None.
+    FF es 1 − fracción de vidrio declarada o, sin ella, el 0,25 simplificado
+    del Anejo A del DB-HE.
+    """
     datos = validar(registro)
+    fraccion = datos["he_fraccion_vidrio"]
+    salida = {"g": None, "Fsh": None, "FF": 0.25 if fraccion is None else 1 - fraccion, "motivo": ""}
+    if datos["he_proteccion"] == "ninguna":
+        factor = datos["he_g_vidrio"]
+    else:
+        factor = datos["he_g_protegido"]
+        if not datos["he_referencia"].strip():
+            salida["motivo"] = "Falta la referencia del g conjunto vidrio y protección móvil"
+            return salida
+    if factor is None:
+        salida["motivo"] = "Factor solar declarado sin fijar"
+        return salida
+    obstaculo = datos["he_obstaculo"]
+    sombra = 1.0
+    if obstaculo == "declarado":
+        sombra = datos["he_fsh"]
+        if sombra is None or not datos["he_referencia"].strip():
+            salida["motivo"] = "Falta Fsh conjunto o su justificación"
+            return salida
+    elif obstaculo in ("retranqueo", "voladizo"):
+        orientacion = geometria.get("orientacion")
+        if not orientacion:
+            salida["motivo"] = geometria.get("motivo", "Cara exterior u orientación sin resolver")
+            return salida
+        if obstaculo == "retranqueo":
+            profundidad = geometria.get("retranqueo")
+            if profundidad is None:
+                salida["motivo"] = "Retranqueo real sin resolver"
+                return salida
+            sombra = factor_retranqueo(
+                orientacion, profundidad, registro["width"], registro["height"]
+            )
+        else:
+            vuelo = datos["he_voladizo_vuelo"]
+            separacion = datos["he_voladizo_separacion"]
+            if vuelo is None or separacion is None:
+                salida["motivo"] = "Faltan L y D del voladizo, medidos según la tabla 16"
+                return salida
+            sombra = factor_voladizo(orientacion, vuelo, separacion, registro["height"])
+    salida.update(g=factor, Fsh=sombra)
+    return salida
+
+
+def _solar(registro, proyecto, geometria):
     severidad = proyecto.get("severidad_verano")
     limite = proyecto.get("g_objetivo")
     if type(severidad) is not int or severidad not in range(1, 5):
@@ -160,41 +210,11 @@ def _solar(registro, proyecto, geometria):
         return _criterio(
             motivo="Objetivo g del proyecto sin fijar; no existe g_lim universal por severidad"
         )
-    if datos["he_proteccion"] == "ninguna":
-        factor = datos["he_g_vidrio"]
-    else:
-        factor = datos["he_g_protegido"]
-        if not datos["he_referencia"].strip():
-            return _criterio(motivo="Falta la referencia del g conjunto vidrio y protección móvil")
-    if factor is None:
-        return _criterio(motivo="Factor solar declarado sin fijar")
-    obstaculo = datos["he_obstaculo"]
-    sombra = 1.0
-    if obstaculo == "declarado":
-        sombra = datos["he_fsh"]
-        if sombra is None or not datos["he_referencia"].strip():
-            return _criterio(motivo="Falta Fsh conjunto o su justificación")
-    elif obstaculo in ("retranqueo", "voladizo"):
-        orientacion = geometria.get("orientacion")
-        if not orientacion:
-            return _criterio(
-                motivo=geometria.get("motivo", "Cara exterior u orientación sin resolver")
-            )
-        if obstaculo == "retranqueo":
-            profundidad = geometria.get("retranqueo")
-            if profundidad is None:
-                return _criterio(motivo="Retranqueo real sin resolver")
-            sombra = factor_retranqueo(
-                orientacion, profundidad, registro["width"], registro["height"]
-            )
-        else:
-            vuelo = datos["he_voladizo_vuelo"]
-            separacion = datos["he_voladizo_separacion"]
-            if vuelo is None or separacion is None:
-                return _criterio(motivo="Faltan L y D del voladizo, medidos según la tabla 16")
-            sombra = factor_voladizo(orientacion, vuelo, separacion, registro["height"])
-    resultado = _criterio(factor * sombra, limite, objetivo=True)
-    resultado["Fsh"] = sombra
+    factores = factores_solares(registro, geometria)
+    if factores["motivo"]:
+        return _criterio(motivo=factores["motivo"])
+    resultado = _criterio(factores["g"] * factores["Fsh"], limite, objetivo=True)
+    resultado["Fsh"] = factores["Fsh"]
     return resultado
 
 
@@ -203,7 +223,7 @@ def comprobar(registro, proyecto, *, geometria=None):
     from .higrotermia import ZONAS, u_lim
 
     datos = validar(registro)
-    resultado = {"alcance": "Comprobación por hueco; qsol,jul global del edificio no evaluado"}
+    resultado = {"alcance": "Comprobación por hueco; el qsol,jul del edificio se comprueba con HEGLOBAL"}
     motivos = None
     if registro.get("type") == "gap" or registro.get("cabinet") or datos["he_envolvente"] == "no":
         motivos = {

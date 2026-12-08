@@ -1,6 +1,26 @@
 # Arquitectura para IngeCAD v1.6.0-dev — motor de nodos y huella única 2D/3D (EXPERIMENTAL)
 
 
+## 1.49.03-dev — 08-12-2026
+
+- HEGLOBAL (y `-HEGLOBAL`): coeficiente global K y control solar qsol,jul del
+  edificio (DB-HE 1, 3.1.1 y 3.1.2; Anejo A), comparados con Klim (tablas
+  3.1.1.b/c, interpolado por V/A) y qsol,jul,lim (tabla 3.1.2).
+- Medición por la cara interior de los recintos interiores: muros de fachada,
+  sótano y medianera (btr = 0), suelos (terreno o aire), cubiertas, huecos,
+  volumen V y superficie útil. Muros y cubiertas con capas toman la U de la
+  biblioteca térmica; los huecos, su Uh declarada.
+- Puentes térmicos (`puentes_termicos`): atlas del DA DB-HE/3 (valores Ψi,
+  interpolados) para pilares en fachada, jambas, dinteles, capialzados,
+  alféizares, frentes de forjado, encuentro con cubierta, esquinas, forjados
+  sobre el aire y soleras. Longitudes medidas en el modelo. Sin grupo
+  declarado se supone el desfavorable y el informe lo dice.
+- `Datos` de HEGLOBAL: tipo de intervención, grupo del atlas por familia y U
+  de suelos y cubierta sin capas (`general.he_global`, un Deshacer).
+- Hsol;jul de las tablas 20 y 21 del DA DB-HE/1 (península y Canarias);
+  `he_huecos.factores_solares` comparte g, Fsh y FF con la comprobación por
+  hueco. Un dato que falta deja el resultado PENDIENTE, nunca cero.
+
 ## 1.49.02-dev — 07-12-2026
 
 - PROYECTOARQ (y `-PROYECTOARQ`): datos de partida del proyecto en una sola

@@ -1,8 +1,44 @@
-# Manual de Arquitectura para IngeCAD — versión 1.49.02-dev
+# Manual de Arquitectura para IngeCAD — versión 1.49.03-dev
 
-Versión 1.49.02-dev · 07-12-2026
+Versión 1.49.03-dev · 08-12-2026
 
 > Copia del manual publicado como documento en claude.ai; se regenera con cada versión.
+
+## K y qsol,jul del edificio, con puentes térmicos (v1.49.03)
+
+**HEGLOBAL** (menú *K y qsol,jul del edificio*) comprueba la envolvente térmica
+del edificio completo, no elemento a elemento:
+
+- **K**, coeficiente global de transmisión de calor: Σ A·U más Σ ψ·L, dividido
+  entre el área de intercambio. Se compara con el **Klim** de la tabla 3.1.1.b
+  (residencial privado) o 3.1.1.c (otros usos), interpolado según la
+  compacidad **V/A**.
+- **qsol,jul**, control solar: ganancias de julio de los huecos con la
+  protección móvil activada, entre la superficie útil. Se compara con 2,00
+  (residencial privado) o 4,00 kWh/m²·mes (otros usos).
+
+La envolvente se mide por la **cara interior de los recintos interiores**:
+cada tramo de contorno que no da a otro recinto interior es envolvente. Las
+medianeras no cuentan (btr = 0); los muros de sótano dan al terreno. El suelo
+del nivel más bajo está en contacto con el terreno; un suelo sin recinto
+debajo, con el aire; un techo sin recinto encima es cubierta.
+
+Las U salen de las capas de muros y cubiertas (biblioteca térmica) y de la Uh
+declarada de cada hueco. Los suelos, y la cubierta si no hay una cubierta con
+capas sobre el recinto, se declaran en `Datos`.
+
+Los **puentes térmicos** se miden en el modelo (jambas, dinteles o
+capialzados, alféizares, pilares en fachada, esquinas, frentes de forjado,
+encuentro con la cubierta y con el suelo) y toman el **Ψi** del atlas del
+DA DB-HE/3, interpolado según la U del muro y la del marco, cubierta, suelo o
+espesor del forjado. En `Datos` se elige el **grupo** de cada familia (con o
+sin continuidad del aislamiento…). Mientras no se elija, se supone el más
+desfavorable y el informe lo indica.
+
+El informe escribe K, Klim, qsol,jul, su límite, V/A, áreas, la suma por
+familia de encuentros y la lista de datos que faltan; un dato ausente deja la
+comprobación *PENDIENTE*, nunca la da por cumplida. No incluye umbrales de
+puertas ni puentes puntuales, y no certifica el proyecto.
 
 ## Datos de partida y cara exterior de los muros (v1.49.02)
 
@@ -237,7 +273,7 @@ Los agarres y la paleta de la versión anterior se mantienen.
 
 ## Qué es
 
-Arquitectura es un plugin de IngeCAD para dibujar plantas en 2D en las que cada muro, pilar, puerta, ventana y recinto es desde el principio un objeto BIM, que se lleva a IngeTrazo y se exporta a IFC sin redibujar nada. Este manual corresponde a la versión **1.49.02-dev** y se actualiza con cada versión.
+Arquitectura es un plugin de IngeCAD para dibujar plantas en 2D en las que cada muro, pilar, puerta, ventana y recinto es desde el principio un objeto BIM, que se lleva a IngeTrazo y se exporta a IFC sin redibujar nada. Este manual corresponde a la versión **1.49.03-dev** y se actualiza con cada versión.
 
 ## Perfiles de trabajo
 
@@ -1400,6 +1436,7 @@ catálogo y las órdenes vigentes, consulte las tablas generadas de este manual.
 
 | Versión | Fecha | Novedades |
 | --- | --- | --- |
+| 1.49.03-dev | 08-12-2026 | **K y qsol,jul con puentes térmicos.** HEGLOBAL: envolvente medida por recintos, Ψi del atlas DA DB-HE/3, Klim por compacidad y Hsol;jul del DA DB-HE/1. |
 | 1.49.02-dev | 07-12-2026 | **Datos de partida y cara exterior.** PROYECTOARQ con zona climática por provincia y altitud (Anejo B del DB-HE), norte y usos; cara exterior por recintos adyacentes, dudas en ARQVALIDAR y orden CARAEXTERIOR. |
 | 1.49.01-dev | 07-12-2026 | **Consolidación de auditorías y fichas.** Ficha de MUROPARALELO; ventanas con manilla al interior y hoja abierta con espesor; forjados y cubiertas planas e inclinadas en PARAMETROSARQ; cubiertas en metros; contrato `.arqbim` con estanqueidad comprobada. |
 | 1.48.90-dev | 06-12-2026 | **Cotas editables de muros rectos.** Longitud de referencia y espesor entre caras físicas, protección de encuentros, capas en lectura, recintos interiores y una transacción por cambio. |
