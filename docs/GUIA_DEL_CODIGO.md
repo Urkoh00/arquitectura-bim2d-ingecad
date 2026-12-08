@@ -601,7 +601,7 @@ si se cambia de geometría; la validación y el facetado siguen en
 
 Esta guía es para quien vaya a **leer, estudiar o mantener** el código. No sustituye al manual de uso (`docs/MANUAL.md`). Explica cómo está organizado el plugin, qué recorrido hace un elemento desde el clic hasta el IFC y dónde buscar cada cosa.
 
-Versión de referencia: **1.49.13-dev**. El dosier `AUDITORIA_FUENTES` del paquete ofrece el inventario exacto de módulos del núcleo y de la extensión; el ZIP de fuentes conserva el árbol versionado completo.
+Versión de referencia: **1.49.14-dev**. El dosier `AUDITORIA_FUENTES` del paquete ofrece el inventario exacto de módulos del núcleo y de la extensión; el ZIP de fuentes conserva el árbol versionado completo.
 
 ---
 
@@ -2124,6 +2124,31 @@ casi coplanares ya rotados en coordenadas UTM. La sección de un herraje
 horizontal procede de su frontera unida, sin esquinas internas de cajas.
 La altura de accionamiento en memoria se lee del pivote `axis3`, tras validar
 la caja, en lugar de tomar el centro de la envolvente de la L vertical.
+
+### Utilidades: FORMATO y SOLAR (v1.49.14)
+
+- El submenú «Parcela y terreno» pasa a «Utilidades» (`__init__._spec_kwargs`),
+  con `FORMATO` y `SOLAR` (alias `FP` y `SL`, los nombres de las rutinas LISP
+  del usuario que traducen).
+- `hojas` (sin Qt): `FORMATOS` (mm), `normalizar`, `papel` (ancho y alto ya
+  orientados), `a_dibujo` (mm de papel → m a 1:E), `hoja(datos, punto, giro)`
+  con contorno, recuadro UNE-EN ISO 5457 (20/10 mm) y rótulo, `giro_hacia` y
+  `resumen`.
+- `triangulacion` (sin Qt): `validar` (desigualdad triangular),
+  `superficie` (Herón en la forma estable de Kahan), `angulos`,
+  `tercer_vertice` (en el plano, sin el SCP de tres puntos de la rutina
+  original), `triangulo` (con aviso por debajo de `ANGULO_MINIMO` = 20°),
+  `control` (5 cm o 1 %), `giro_legible`, `rotulo_lado` y `baricentro`.
+- `utilidades_tools`: `FormatoTool` (ficha `formulario_hoja`, opciones de
+  línea, vista previa, giro, varias hojas; opciones recordadas en
+  `documento._arq_opciones_hoja`) y `SolarTool` (fases `base`, `origen`,
+  `largo`, `direccion`, `l1`, `l2`, `lado`, `control`, `medida`, `total`;
+  `entity_picker` solo en `base`; `Deshacer` con `ctx.undo_last`).
+  `orden_hoja`, `orden_triangulo` y `orden_total` devuelven
+  `SafeArchitecturalCommand` con `parcelario_tools.AsegurarCapa` (que acepta
+  ahora un color) y `Entidades`.
+- `tests/test_v14912_fases`: el `Status` llega a `IfcWindow`, `IfcSlab` e
+  `IfcStair`.
 
 ### Menús, niveles, mobiliario, parcela y terreno (v1.49.13)
 

@@ -1,8 +1,15 @@
-# Manual de Arquitectura para IngeCAD — versión 1.49.13-dev
+# Manual de Arquitectura para IngeCAD — versión 1.49.14-dev
 
-Versión 1.49.13-dev · 08-12-2026
+Versión 1.49.14-dev · 08-12-2026
 
 > Copia del manual publicado como documento en claude.ai; se regenera con cada versión.
+
+## Utilidades: hoja a escala y solar (v1.49.14)
+
+- El submenú «Parcela y terreno» pasa a llamarse **Utilidades** y suma dos órdenes traducidas de rutinas LISP de uso habitual en urbanismo y en levantamientos:
+- **FORMATO** (alias `FP`) dibuja una **hoja DIN** (A4 a A0, o de medidas libres) **a escala** en el plano, con el recuadro de márgenes y un rótulo; sirve para encuadrar o recortar planos topográficos y catastrales.
+- **SOLAR** (alias `SL`) levanta plantas y solares por **triangulación con cinta métrica**: dos distancias desde los extremos de un lado conocido dan el nuevo vértice; rotula medidas y superficies, avisa de los triángulos poco fiables y comprueba medidas de control.
+- La fase de reforma llega al IFC (`Status`) también en ventanas, forjados y escaleras.
 
 ## Menús, niveles, mobiliario, parcela y terreno (v1.49.13)
 
@@ -1234,6 +1241,36 @@ Al aceptar, la polilínea toma los vértices de la tabla y guarda referencia, si
 
 Al aceptar, cada polilínea toma su cota, se rotula `Z=` en la capa `ARQ-CURVAS3D` y la perspectiva se dibuja en 2D a la derecha del plano, en la capa `ARQ-VISTA-TERRENO`, como ALZADOARQ coloca un alzado. Todo es un solo Deshacer. La perspectiva es una vista de alambre: no oculta las curvas que quedan detrás. `-CURVAS3D` conserva el trazado punto a punto.
 
+## Utilidades: FORMATO y SOLAR
+
+### Hoja a escala: FORMATO
+
+`FORMATO` (alias `FP`) dibuja el contorno de una hoja de papel a la escala de impresión. Se abre una ficha con:
+
+- **Escala 1:** (lista de escalas habituales o cualquier valor), **formato** A4, A3, A2, A1, A0 o **Personalizado** (ancho y alto en mm) y **orientación** vertical u horizontal. Al cambiar de formato se propone su orientación habitual (A4 vertical, las demás apaisadas).
+- **Punto de inserción:** esquina inferior izquierda o centro de la hoja.
+- **Recuadro de márgenes** de la UNE-EN ISO 5457 (20 mm a la izquierda para encuadernar y 10 mm en los demás lados) y **rótulo** «A3 · E 1:500» abajo a la derecha, ambos opcionales.
+- La ficha muestra lo que ocupará la hoja en el dibujo (por ejemplo, un A3 a 1:500 son 210,00 × 148,50 m).
+
+Después se indica el punto de inserción y el giro: la hoja sigue al ratón, y el giro se da con un segundo punto (por ejemplo, alineando la hoja con una calle) o escribiendo el ángulo; Intro la deja sin girar. Se pueden colocar varias hojas seguidas; Intro termina. Todo va a la capa `ARQ-FORMATO` y cada hoja es un paso de Deshacer. Sin la ficha, las opciones se cambian en la línea de órdenes: `Escala`, `Formato`, `Orientación`, `Referencia` (esquina o centro), `Márgenes`, `Texto` y `Diálogo`. La orden recuerda las últimas opciones en el dibujo.
+
+### Levantamiento por triangulación: SOLAR
+
+`SOLAR` (alias `SL`) dibuja la planta de un solar o de un edificio existente a partir de medidas con cinta:
+
+1. **Línea base.** Designe una línea ya dibujada (su extremo más próximo al punto designado es **A**), o use `Nueva`: punto A, longitud y dirección (punto o ángulo; Intro = 0°). Una cruz marca A en la vista previa.
+2. **Medidas.** Escriba la distancia medida de A al nuevo vértice y la de B. Se admiten operaciones (`2,5+3,10`) y la coma decimal. Si las medidas no pueden cerrar un triángulo, la orden lo dice y las vuelve a pedir.
+3. **Lado.** Indique con el ratón a qué lado de A–B cae el vértice (la vista previa muestra el triángulo) o escriba `Izquierda` o `Derecha`.
+
+Se dibujan los lados nuevos con su medida rotulada fuera del triángulo y legible, y la superficie del triángulo en su centro (`Superficie` lo activa o desactiva; `Altura` cambia la altura de los textos). La línea de órdenes informa de la superficie, de los tres ángulos y del total acumulado. Si un ángulo es menor de 20°, **avisa de que el triángulo es poco fiable** e indica cuánto movería el vértice un centímetro de error en la cinta.
+
+- `1` y `2` **encadenan** el siguiente triángulo sobre los lados nuevos (A–C y C–B), sin designarlos.
+- `Control` compara la distancia entre dos vértices con una **medida de control** tomada en obra (una diagonal no usada); admite 5 cm o el 1 % de la medida.
+- `Deshacer` quita el último triángulo y lo descuenta del total.
+- Intro, con la línea base pendiente, da la **superficie total** y pide un punto para rotularla (Intro otra vez: sin rótulo).
+
+Todo va a la capa `ARQ-SOLAR`; cada triángulo es un paso de Deshacer. El cálculo no cambia el SCP del dibujo y trabaja en doble precisión, también con coordenadas UTM.
+
 ## Comprobaciones y reparación
 
 Antes de exportar, ejecute `ARQVALIDAR`; si avisa de algo, `UNIONESARQ` suele repararlo.
@@ -1550,7 +1587,7 @@ la misma definición. En IngeTrazo usan proxy explícito con su clase declarada
 conservada; IFC sigue experimental. Las ayudas solo 2D no se extruyen.
 Consulte [el manual R49](r49/MANUAL_R49.md) y [la ampliación R52](r52/MANUAL_R52.md).
 
-**Órdenes heredadas.** Desde la 1.49.13, VERTPOLY y CURVAS3D tienen ficha y están en el submenú «Parcela y terreno»; sus flujos punto a punto siguen como `-VERTPOLY` y `-CURVAS3D`. Desde la 1.49.07 ya no existen PUERTA, VENTANA, ESCALERA ni TRAMA heredadas, y desde la 1.49.09 tampoco CAMARA ni SUPERFICIE (la superficie útil de los recintos la da SUPERFICIES): las carpinterías se dibujan con CARPINTERIA, y las tramas con el HATCH de IngeCAD. ARMARIO, LISTATEXTOS, SELATRIB, ELEMENTOS e HIPERVINCULO/URL siguen registradas por texto, con las limitaciones que indica AYUDAARQ; no se ofrecen como funciones BIM completas. Para el modelo BIM use las órdenes del inventario.
+**Órdenes heredadas.** Desde la 1.49.13, VERTPOLY y CURVAS3D tienen ficha y están en el submenú «Utilidades»; sus flujos punto a punto siguen como `-VERTPOLY` y `-CURVAS3D`. Desde la 1.49.07 ya no existen PUERTA, VENTANA, ESCALERA ni TRAMA heredadas, y desde la 1.49.09 tampoco CAMARA ni SUPERFICIE (la superficie útil de los recintos la da SUPERFICIES): las carpinterías se dibujan con CARPINTERIA, y las tramas con el HATCH de IngeCAD. ARMARIO, LISTATEXTOS, SELATRIB, ELEMENTOS e HIPERVINCULO/URL siguen registradas por texto, con las limitaciones que indica AYUDAARQ; no se ofrecen como funciones BIM completas. Para el modelo BIM use las órdenes del inventario.
 
 **Propuesta R50 sobre 1.48.47-dev.** Con IngeTrazo 0.6.4.2, el perfil Modelo BIM
 permite comparar el contrato con el metrado nativo, seleccionar por GlobalId y
@@ -1576,7 +1613,7 @@ Estas son las limitaciones conocidas de la versión 1.49.01-dev; cada versión a
 - **Recintos:** se miden por las caras interiores de muros y particiones. En modo automático, el volumen integra las distintas alturas bajo forjados horizontales parciales y sus huecos; la altura mostrada es la máxima libre. Sin límite superior se usa la altura manual, y el modo manual conserva la indicada. Este cálculo no resuelve techos inclinados ni un elemento independiente de falso techo; las escaleras no se descuentan todavía.
 - **Edificio:** la planta múltiple (NIVELES), los forjados (FORJADO), las barandillas (DEFENSA) y las escaleras BIM (ESCALERAARQ) ya existen. SUPERFICIES no descuenta todavía la escalera del recinto ni comprueba sobre ella el Decreto 10/2019. Las cotas de COTAMUROS no son asociativas: si se mueve un muro, hay que volver a acotar. Una simetría de un muro respecto de su propio eje no cambia su lado; para eso use la cara (I o F5) o su ficha.
 - **Fases de reforma:** los encuentros de muros se resuelven con todos los muros, también en el estado reformado (ver el capítulo «Fases de reforma»).
-- **Parcela y terreno:** VERTPOLY no descarga la cartografía de Catastro; se importa el GML de parcela que se descarga de la Sede. Las parcelas con arcos se descomponen antes en lados rectos. La perspectiva de CURVAS3D es de alambre (sin ocultación).
+- **Utilidades:** VERTPOLY no descarga la cartografía de Catastro; se importa el GML de parcela que se descarga de la Sede. Las parcelas con arcos se descomponen antes en lados rectos. La perspectiva de CURVAS3D es de alambre (sin ocultación).
 - **IFC con IngeTrazo oficial:** ver *Exportación a IngeTrazo e IFC*.
 
 ## Protección de archivos y del catálogo de niveles
@@ -1752,6 +1789,7 @@ catálogo y las órdenes vigentes, consulte las tablas generadas de este manual.
 
 | Versión | Fecha | Novedades |
 | --- | --- | --- |
+| 1.49.14-dev | 08-12-2026 | **Utilidades.** El submenú «Parcela y terreno» pasa a «Utilidades» y suma FORMATO (hoja DIN a escala, con recuadro ISO 5457, rótulo, inserción por esquina o centro y giro con el ratón) y SOLAR (triangulación con cinta: rótulos, superficie, avisos de triángulo poco fiable, encadenado, medidas de control y total). El `Status` de fase se comprueba en el IFC también en ventanas, forjados y escaleras. |
 | 1.49.13-dev | 08-12-2026 | **Menús, parcela y terreno.** Desplegables «Forjados y cubiertas» y «Carpinterías y armarios» (CARPINTERIA con tipo Armario), espesor genérico de forjado en NIVELES, plantas de la biblioteca corregidas, VERTPOLY como parcelario con validación gráfica y GML de Catastro, y CURVAS3D con perspectiva del terreno. |
 | 1.49.12-dev | 08-12-2026 | **Fases de reforma.** FASEARQ (existente, a demoler, nuevo) con capas propias en planta, VISTAFASESARQ (comparativa, actual, reformado) y Status en el IFC. |
 | 1.49.11-dev | 08-12-2026 | **Interferencias y validación del IFC.** ARQVALIDAR detecta pilares, muebles, escaleras y forjados que chocan; `scripts/validar_ifc.py` valida el IFC con IfcOpenShell. |

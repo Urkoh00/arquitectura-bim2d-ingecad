@@ -418,9 +418,11 @@ class SolarTool(Tool):
             self.prompt(f"{n}: control: distancia medida entre los dos vértices (m):")
 
     def _altura(self):
-        if self.altura is not None:
-            return self.altura
-        return max(0.05, min(0.5, math.dist(self.a, self.b) / 25.0))
+        # Sin altura pedida, la deduce la primera base y se mantiene en toda la
+        # orden, para que todas las medidas se rotulen igual.
+        if self.altura is None:
+            self.altura = max(0.05, min(0.5, math.dist(self.a, self.b) / 25.0))
+        return self.altura
 
     def _total(self):
         return sum(t["superficie"] for t in self.triangulos)
@@ -430,6 +432,7 @@ class SolarTool(Tool):
             self.ctx.echo(f"{self.name}: la línea base no tiene longitud.")
             return
         self.a, self.b, self.base_nueva = tuple(a), tuple(b), nueva
+        self._altura()
         self.ctx.echo(f"{self.name}: base A–B = {math.dist(a, b):.3f} m.")
         self.fase = "l1"
 

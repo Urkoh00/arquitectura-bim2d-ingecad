@@ -190,6 +190,8 @@ def test_solar_nueva_base_cadena_control_y_total(plugin):
     assert t.on_option("I")                                   # a la izquierda de C→B: x > 4
     assert t.triangulos[-1]["c"] == pytest.approx((8.0, 0.0))
     assert t._total() == pytest.approx(12.0)
+    alturas = {e.dxf.height for e in _capa(s, "ARQ-SOLAR", "TEXT")}
+    assert all(a == pytest.approx(4.0 / 25.0) for a in alturas)  # la de la primera base
     # error de triangulación: vuelve a pedir las medidas sin dibujar
     assert t.on_option("2")
     assert t.on_option("1") and t.on_option("1")

@@ -1,6 +1,24 @@
 # Arquitectura para IngeCAD v1.6.0-dev — motor de nodos y huella única 2D/3D (EXPERIMENTAL)
 
 
+## 1.49.14-dev — 08-12-2026
+
+- Utilidades: el submenú «Parcela y terreno» pasa a «Utilidades» y suma
+  dos órdenes traducidas y mejoradas de rutinas LISP del usuario.
+- FORMATO (alias FP): hoja DIN A4 a A0 o personalizada a escala 1:E en el
+  espacio modelo, con ficha, recuadro de márgenes UNE-EN ISO 5457, rótulo
+  con formato y escala, inserción por esquina o centro, giro con el ratón
+  o en grados (la rutina original solo giraba 90° después de dibujar) y
+  varias hojas seguidas. Capa ARQ-FORMATO; cada hoja, un Deshacer.
+- SOLAR (alias SL): levantamiento por triangulación con cinta. Base
+  designada o nueva, distancias desde A y B (con operaciones y coma
+  decimal), lado con vista previa, rótulos legibles fuera del triángulo,
+  superficie de cada triángulo (Herón estable) y total, aviso de triángulo
+  mal condicionado (ángulo < 20°), encadenado sobre los lados nuevos,
+  medidas de control y deshacer el último. Sin cambiar el SCP.
+- Fases: prueba de que el Status llega al IFC de IngeTrazo en ventanas,
+  forjados y escaleras (además de muros, pilares y puertas).
+
 ## 1.49.13-dev — 08-12-2026
 
 - Menú: nuevo desplegable «Forjados y cubiertas» (FORJADO, HUECOFORJADO,
