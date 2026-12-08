@@ -54,6 +54,7 @@ RESPUESTAS = {
     "DEFENSA": ["70,20", "75,20", ""],
     "DIVIDEMURO": ["longitud", "2", "0,8", "10,8", ""],
     "EDITARARQ": ["8,0.15"],
+    "ESCALERAARQ": ["70,20", "70,25"],
     "EDITAREJE": ["50,2", "ficha"],
     "EJES": ["70,20"],
     "ELEMENTOS": ["1"],
