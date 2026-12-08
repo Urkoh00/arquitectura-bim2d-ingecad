@@ -244,7 +244,13 @@ def test_la_orden_importa_fuera_del_dibujo_crea_un_tipo_y_se_deshace(C, plugin, 
     assert nuevo["catalogo"]["codigo"] == "PT05_P5.1_40"
     s.history.undo()
     assert pa.load_defaults(s.document)["wall_types"] == antes
-    assert orden(ctx, "tipo", "FJ0125HO1T0E") is None and "solo las fachadas" in s.out[-1]
+    # un forjado (FJ) es una tipología de forjado del dibujo, con Deshacer
+    forjados = pa.load_defaults(s.document)["slab_types"]
+    tipo = orden(ctx, "tipo", "FJ0125HO1T0E")
+    assert tipo["name"] == "FJ0125HO1T0E" and tipo["catalogo"]["codigo"] == "FJ0125HO1T0E"
+    assert [t["name"] for t in pa.load_defaults(s.document)["slab_types"]][-1] == "FJ0125HO1T0E"
+    s.history.undo()
+    assert pa.load_defaults(s.document)["slab_types"] == forjados
     assert orden(ctx, "ver", "NOEXISTE") is None
     orden(ctx, "vaciar")
     assert not guardado.exists()

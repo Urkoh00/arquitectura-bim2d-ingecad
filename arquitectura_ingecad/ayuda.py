@@ -254,6 +254,8 @@ _SECCIONES_BASE = (
         (("BIBLIOTECAHE",), "Biblioteca térmica del usuario", (
             "importar [ruta]: el BDCatalogo.bdc de la Herramienta Unificada "
             "(no se distribuye con el plugin)",
+            "complementar ruta: añade los materiales de otro .bdc que falten "
+            "(LibreriaMatCALENERGT.bdc); prevalece el catálogo importado",
             "buscar texto: materiales que lo contienen",
             "u Composición [/ techo|suelo]: transmitancia U (DA DB-HE/1)")),
         (("CATALOGOEC",), "Catálogo de elementos constructivos del usuario", (
@@ -261,7 +263,10 @@ _SECCIONES_BASE = (
             "(no se distribuye con el plugin)",
             "buscar texto · ver CÓDIGO: capas, prestaciones y contraste con la biblioteca "
             "térmica del Ministerio, que prevalece",
-            "tipo CÓDIGO [nombre]: tipo de muro desde una fachada (FC) o partición (PT)")),
+            "tipo CÓDIGO [nombre]: tipo de muro desde una fachada (FC) o partición (PT), "
+            "o tipología de forjado desde un forjado (FJ)",
+            "forjados [biblioteca]: todos los forjados como tipologías del dibujo o de la "
+            "biblioteca del usuario")),
     )),
     ("Memoria de carpintería", (
         (("MEMORIACARP",), "Plano derivado de puertas, ventanas, huecos y frentes de armario", (

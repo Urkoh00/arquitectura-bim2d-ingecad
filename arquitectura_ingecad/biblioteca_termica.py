@@ -206,6 +206,33 @@ def importar(ruta) -> dict:
     return bib
 
 
+def complementar(bib: dict, ruta) -> tuple[dict, list[str]]:
+    """Añade a ``bib`` los materiales de otro catálogo .bdc que no tenga.
+
+    Sirve para la librería genérica de CALENER-GT (``LibreriaMatCALENERGT.bdc``),
+    que trae materiales ausentes del BDCatalogo (p. ej. «Lana mineral MW32»).
+    **Prevalece siempre el catálogo principal**: un material con el mismo
+    nombre (sin tildes, mayúsculas ni espacios repetidos) no se toca. Cada
+    material añadido lleva ``complemento`` con el fichero de origen, y el
+    origen queda en ``bib["complementos"]``. Devuelve (bib, nombres añadidos)."""
+    otra = importar(ruta)
+    vistos = {" ".join(_plano(n).split()) for n in bib["materiales"]}
+    fichero = otra["origen"]["fichero"]
+    nuevos = []
+    for nombre, datos in otra["materiales"].items():
+        clave = " ".join(_plano(nombre).split())
+        if clave in vistos:
+            continue
+        vistos.add(clave)
+        bib["materiales"][nombre] = {**datos, "grupo": datos.get("grupo") or fichero,
+                                     "complemento": fichero}
+        nuevos.append(nombre)
+    complementos = [c for c in bib.get("complementos", []) if c["fichero"] != fichero]
+    complementos.append({**otra["origen"], "materiales": len(nuevos)})
+    bib["complementos"] = complementos
+    return bib, nuevos
+
+
 # -------------------------------------------------------------- persistencia
 
 def ruta_usuario() -> Path:
@@ -313,6 +340,9 @@ def biblioteca_he(ctx, *args):
       BIBLIOTECAHE                          estado: fichero, origen y recuentos
       BIBLIOTECAHE importar [ruta]          importa el catálogo .bdc (sin ruta: el de la
                                             instalación o el que se elija)
+      BIBLIOTECAHE complementar ruta        añade los materiales de otro .bdc que falten
+                                            (p. ej. LibreriaMatCALENERGT.bdc); prevalece
+                                            el catálogo importado
       BIBLIOTECAHE buscar texto             materiales que contienen el texto
       BIBLIOTECAHE u Nombre                 U de una composición del catálogo (vertical)
       BIBLIOTECAHE u Nombre / techo|suelo   … como cubierta o como suelo sobre el exterior
@@ -411,6 +441,17 @@ def biblioteca_he(ctx, *args):
             ctx.echo("BIBLIOTECAHE: no hay biblioteca térmica. Use «BIBLIOTECAHE importar» con el "
                      "BDCatalogo.bdc de la Herramienta Unificada (el plugin no lo distribuye).")
             return None
+        if orden == "complementar":
+            if not resto:
+                ctx.echo("BIBLIOTECAHE: indique el fichero, p. ej. BIBLIOTECAHE complementar "
+                         r"C:\ProgramasCTEyCEE\CTEHE2019\LibreriaMatCALENERGT.bdc")
+                return None
+            bib, nuevos = complementar(bib, Path(resto).expanduser())
+            destino = guardar(bib)
+            ctx.echo(f"BIBLIOTECAHE: {len(nuevos)} materiales añadidos de "
+                     f"{bib['complementos'][-1]['fichero']} (los que ya existían no se tocan); "
+                     f"guardada en {destino}.")
+            return nuevos
         if orden == "buscar":
             nombres = buscar(bib, resto)
             ctx.echo(f"BIBLIOTECAHE: {len(nombres)} materiales con «{resto}».")
@@ -462,6 +503,9 @@ def biblioteca_he(ctx, *args):
         o = bib["origen"]
         ctx.echo(f"BIBLIOTECAHE: {ruta_usuario()}")
         ctx.echo(f"  Origen: {o['fichero']} (SHA-256 {o['sha256'][:12]}…): {_resumen(bib)}.")
+        for c in bib.get("complementos", []):
+            ctx.echo(f"  Complemento: {c['fichero']} (SHA-256 {c['sha256'][:12]}…): "
+                     f"{c['materiales']} materiales añadidos.")
         return bib
     except (OSError, ValueError, KeyError, zipfile.BadZipFile) as exc:
         ctx.echo(f"BIBLIOTECAHE: {exc}")

@@ -2,7 +2,8 @@
 # Resumen: CATALOGOEC: importa a una biblioteca del usuario las soluciones del
 #   catálogo autonómico de elementos constructivos (IFC exportados desde su
 #   aplicación web), las contrasta con la biblioteca térmica del Ministerio y
-#   crea con ellas tipos de muro (fachadas y particiones).
+#   crea con ellas tipos de muro (fachadas y particiones) y tipologías de
+#   forjado.
 #   (Guía del código: docs/GUIA_DEL_CODIGO.md)
 """Catálogo de elementos constructivos del usuario.
 
@@ -36,10 +37,15 @@ contradicciones**. Por eso:
 - los tipos de muro creados desde el catálogo guardan solo **nombres de
   material y espesores**; las propiedades térmicas de cada capa se toman
   siempre de la biblioteca térmica del Ministerio por nombre;
-- ``contrastar`` compara cada material con el del Ministerio **solo por
-  nombre idéntico** (sin tildes, mayúsculas ni espacios repetidos): no se
-  presuponen equivalencias que no estén escritas. Si los valores difieren,
-  prevalece el del Ministerio y se avisa;
+- ``contrastar`` busca el material del Ministerio por nombre idéntico (sin
+  tildes, mayúsculas ni espacios repetidos), por la misma denominación con
+  otra notación o por una equivalencia **escrita** en ``EQUIVALENCIAS`` con
+  su motivo; no se presupone ninguna otra. Un forjado de canto intermedio
+  (270 mm) se interpola entre los dos cantos vecinos del Ministerio. Si los
+  valores difieren, prevalece el del Ministerio y se avisa;
+- las tipologías de forjado (FJ) llevan en cada capa el nombre del material
+  del Ministerio; los que faltan se añaden a la biblioteca térmica del
+  usuario (grupo «Añadidos (catálogo IVE)»), nunca sustituyen a uno suyo;
 - la U declarada por el catálogo autonómico se muestra como dato informativo
   junto a la que resulta de la biblioteca del Ministerio, cuando se puede
   calcular; si difieren, prevalece la del Ministerio.
@@ -605,35 +611,205 @@ _CONTRASTE = (("ThermalConductivity", "conductividad", "λ"),
               ("SpecificHeatCapacity", "calor_especifico", "c"),
               ("FactorResistenciaDifusionVaporAgua", "difusion_vapor", "μ"))
 
+# ------------------------------------------------- equivalencias con HULC
+#
+# El catálogo autonómico no escribe los nombres como la biblioteca del
+# Ministerio. Las equivalencias **están escritas aquí**, una a una, con su
+# motivo: no se deducen. Se comprobaron con el catálogo de forjados del IVE
+# (v04.00) y el BDCatalogo de la Herramienta Unificada; con ellas, las U que
+# calcula la biblioteca del Ministerio coinciden con las que declara el IVE.
+
+#: notación del catálogo → notación de la biblioteca (sobre el nombre plano)
+_NOTACION = ((re.compile(r"\s+menor\s+que\s+"), " < "),
+             (re.compile(r"\s+mayor\s+que\s+"), " > "),
+             (re.compile(r"\s*kg/m3$"), ""),
+             (re.compile(r"\s*-\s*canto\s+"), " -canto "))
+
+#: entrevigado del catálogo → denominación de la biblioteca
+_ENTREVIGADOS = {
+    "ceramico": "entrevigado ceramico",
+    "hormigon": "entrevigado de hormigon",
+    "h. aligerado": "entrevigado de hormigon aligerado",
+    "eps mecanizado enrasado": "entrevigado de eps mecanizado enrasado",
+    "eps moldeado enrasado": "entrevigado de eps moldeado enrasado",
+    "eps moldeado descolgado": "entrevigado de eps moldeado descolgado",
+    "recuperable": "sin entrevigado",
+}
+_ENTREVIGADO = re.compile(r"^(fu|fr) entrevigado (" + "|".join(re.escape(k) for k in _ENTREVIGADOS)
+                          + r") (\d+) mm$")
+
+#: (patrón sobre el nombre plano, nombre plano en la biblioteca, motivo)
+EQUIVALENCIAS = (
+    (re.compile(r"^hormigon armado$"), "hormigon armado 2300 < d < 2500",
+     "misma conductividad (2,3); el catálogo da ρ 2300, en el límite del intervalo"),
+    # Losa maciza: con λ 2,5 del Ministerio la U coincide con la declarada
+    # (el catálogo escribe ρ 2400 pero calcula con la losa de d = 2500).
+    (re.compile(r"^losa ha (\d+) mm$"), r"losama\1",
+     "losa maciza de hormigón del mismo canto (λ 2,5; reproduce la U declarada)"),
+    (re.compile(r"^losa ha (\d+) mm$"), "hormigon armado d > 2500",
+     "losa maciza sin ese canto en el Ministerio: hormigón armado de la misma λ 2,5"),
+    # Losa alveolar: la densidad coincide con la «con capa de compresión». El
+    # catálogo calcula la U con su propia resistencia tabulada («T»): difiere
+    # entre un 0,2 % y un 3 %, y prevalece la del Ministerio.
+    (re.compile(r"^losa alveolar (\d+) mm$"), r"losaalv\1cc",
+     "losa alveolar con capa de compresión del mismo canto (misma densidad)"),
+    (re.compile(r"^pavimento baldosa terrazo$"), "piedra artificial",
+     "mismos λ, ρ y μ (terrazo = piedra artificial)"),
+    (re.compile(r"^polietileno baja densidad$"), "polietileno baja densidad [ldpe]",
+     "misma denominación sin la sigla"),
+    # No está en el BDCatalogo: sí en la librería genérica de CALENER-GT
+    # (BIBLIOTECAHE complementar LibreriaMatCALENERGT.bdc), con la misma λ.
+    (re.compile(r"^lana mineral\. impacto 0,0(\d\d) w/mk$"), r"lana mineral mw\1",
+     "lana mineral de la misma conductividad (librería de CALENER-GT)"),
+)
+
+
+#: canto de un forjado de la biblioteca: «fu entrevigado ceramico -canto 250 mm»
+_CANTO = re.compile(r"^(.* -canto )(\d+)( mm)$")
+
+
+def interpolacion(material: str, termica: dict | None):
+    """(nombre, material, motivo) de un forjado de canto intermedio, o None.
+
+    La biblioteca del Ministerio da los forjados unidireccionales y reticulares
+    por cantos (250, 300, 350…). Para un canto que no tiene (p. ej. 270 mm) se
+    interpola **linealmente la resistencia** entre los dos cantos vecinos del
+    mismo forjado y entrevigado; no se extrapola. El material resultante se
+    añade a la biblioteca del usuario, con el nombre del Ministerio, el canto y
+    la marca «interpolado»."""
+    if not termica:
+        return None
+    m = _ENTREVIGADO.match(_forma(material))
+    if not m:
+        return None
+    serie = f"{m.group(1)} {_ENTREVIGADOS[m.group(2)]} -canto "
+    canto = int(m.group(3))
+    vecinos = {}
+    for nombre, datos in termica.get("materiales", {}).items():
+        c = _CANTO.match(_forma(nombre))
+        lam = datos.get("conductividad")
+        if c and c.group(1) == serie and isinstance(lam, (int, float)) and lam > 0:
+            vecinos.setdefault(int(c.group(2)), []).append((nombre, datos))
+    if any(len(v) > 1 for v in vecinos.values()) or canto in vecinos:
+        return None
+    abajo = [c for c in vecinos if c < canto]
+    arriba = [c for c in vecinos if c > canto]
+    if not abajo or not arriba:
+        return None
+    c1, c2 = max(abajo), min(arriba)
+    (n1, d1), = vecinos[c1]
+    (n2, d2), = vecinos[c2]
+    r1, r2 = c1 / 1000.0 / d1["conductividad"], c2 / 1000.0 / d2["conductividad"]
+    r = r1 + (r2 - r1) * (canto - c1) / (c2 - c1)
+    nombre = re.sub(rf"{c1}(\s*mm)\s*$", rf"{canto}\1", n1) + " (interpolado)"
+    datos = {"grupo": "Añadidos (catálogo IVE)", "tipo": "PROPERTIES",
+             "conductividad": canto / 1000.0 / r, "origen": FUENTE,
+             "interpolado": [n1, n2]}
+    for clave in ("densidad", "calor_especifico", "difusion_vapor"):
+        a, b = d1.get(clave), d2.get(clave)
+        if isinstance(a, (int, float)) and isinstance(b, (int, float)):
+            datos[clave] = a + (b - a) * (canto - c1) / (c2 - c1)
+    return nombre, datos, (f"canto {canto} mm interpolado entre «{n1}» y «{n2}» "
+                           "(resistencia lineal con el canto)")
+
+
+def _forma(nombre: str) -> str:
+    texto = _plano(nombre)
+    for patron, sustituto in _NOTACION:
+        texto = patron.sub(sustituto, texto)
+    return " ".join(texto.split())
+
+
+def _candidatos(nombre: str) -> list[tuple[str, str, str]]:
+    """[(nombre plano en la biblioteca, vía, motivo)] por orden de preferencia."""
+    plano = _plano(nombre)
+    forma = _forma(nombre)
+    out = [(plano, "nombre", "mismo nombre")]
+    if forma != plano:
+        out.append((forma, "notación", "misma denominación con otra notación (‹menor que›, kg/m3)"))
+    m = _ENTREVIGADO.match(forma)
+    if m:
+        out.append((f"{m.group(1)} {_ENTREVIGADOS[m.group(2)]} -canto {m.group(3)} mm", "tabla",
+                    "mismo forjado y canto con la denominación de la biblioteca"))
+    for patron, destino, motivo in EQUIVALENCIAS:
+        if patron.match(forma):
+            out.append((patron.sub(destino, forma), "tabla", motivo))
+    return out
+
+
+def equivalente(material: str, termica: dict | None):
+    """(nombre en la biblioteca del Ministerio, vía, motivo) o (None, None, motivo).
+
+    La vía es «nombre» (idéntico salvo tildes y mayúsculas), «notación» (la
+    misma denominación escrita de otro modo) o «tabla» (equivalencia escrita
+    en ``EQUIVALENCIAS`` o en ``_ENTREVIGADOS``)."""
+    if not termica:
+        return None, None, "sin biblioteca del Ministerio"
+    indice: dict = {}
+    for nombre in termica.get("materiales", {}):
+        indice.setdefault(_forma(nombre), []).append(nombre)
+    for clave, via, motivo in _candidatos(material):
+        hallados = indice.get(clave, [])
+        if len(hallados) == 1:
+            return hallados[0], via, motivo
+        if len(hallados) > 1:
+            return None, None, "varios materiales del Ministerio con ese nombre; no se elige ninguno"
+    return None, None, "sin equivalente en la biblioteca del Ministerio"
+
+
+#: condición del forjado → (Rsi, Rse o Rsi del otro lado, propiedad del IVE)
+CONDICIONES_FORJADO = {
+    "exterior, flujo descendente": (0.17, 0.04, "TransmitanciaTermicaEspacioExteriorFlujoDescendente"),
+    "no habitable, flujo ascendente": (0.10, 0.10,
+                                       "TransmitanciaTermicaEspacioNoHabitableFlujoAscendente"),
+    "no habitable, flujo descendente": (0.17, 0.17,
+                                        "TransmitanciaTermicaEspacioNoHabitableFlujoDescendente"),
+}
+
+
+def _resistencia(capa, fila, termica):
+    """(R de la capa, origen) con el Ministerio; si no hay equivalente, con la
+    conductividad declarada por el catálogo (origen «catálogo»)."""
+    if fila["ministerio"]:
+        from .biblioteca_termica import resistencia_capa
+        return resistencia_capa(termica, fila["ministerio"], capa["espesor"]), "Ministerio"
+    if fila.get("interpolado"):
+        return capa["espesor"] / fila["interpolado"]["material"]["conductividad"], "interpolación"
+    lam = capa["propiedades"].get("ThermalConductivity")
+    if isinstance(lam, (int, float)) and lam > 0:
+        return capa["espesor"] / lam, "catálogo"
+    raise ValueError(f"«{capa['material']}» sin equivalente en el Ministerio ni conductividad")
+
 
 def contrastar(sol: dict, termica: dict | None) -> dict:
     """Contraste de una solución con la biblioteca térmica del Ministerio.
 
-    Devuelve ``{"capas": [...], "u_catalogo", "u_ministerio", "avisos"}``.
-    Cada capa indica el material del Ministerio con el mismo nombre (o None)
-    y las diferencias encontradas; prevalece siempre el del Ministerio."""
+    Devuelve ``{"capas": [...], "u_catalogo", "u_ministerio", "u_forjado",
+    "avisos"}``. Cada capa indica el material equivalente del Ministerio (o
+    None), la vía de la equivalencia y las diferencias; prevalece siempre el
+    del Ministerio. En los forjados, ``u_forjado`` da la U en las tres
+    condiciones que declara el catálogo, calculada con el Ministerio."""
     out = {"capas": [], "u_catalogo": sol.get("comunes", {}).get("ThermalTransmitance"),
-           "u_ministerio": None, "avisos": []}
+           "u_ministerio": None, "u_forjado": {}, "avisos": []}
     if not termica:
         out["avisos"].append("Sin biblioteca térmica del Ministerio (BIBLIOTECAHE importar): "
                              "no se puede contrastar")
         return out
-    por_nombre = {}
-    for nombre in termica.get("materiales", {}):
-        por_nombre.setdefault(_plano(nombre), []).append(nombre)
     completas = True
     for capa in sol["capas"]:
-        candidatos = por_nombre.get(_plano(capa["material"]), [])
-        fila = {"material": capa["material"], "espesor": capa["espesor"],
-                "ministerio": candidatos[0] if len(candidatos) == 1 else None,
-                "diferencias": []}
-        if len(candidatos) > 1:
-            out["avisos"].append(f"«{capa['material']}»: varios materiales del Ministerio con ese "
-                                 "nombre; no se elige ninguno")
-        if fila["ministerio"] is None:
+        nombre, via, motivo = equivalente(capa["material"], termica)
+        fila = {"material": capa["material"], "espesor": capa["espesor"], "ministerio": nombre,
+                "via": via, "motivo": motivo, "diferencias": []}
+        if nombre is None:
+            interpolado = interpolacion(capa["material"], termica)
+            if interpolado:
+                fila.update(interpolado={"nombre": interpolado[0], "material": interpolado[1]},
+                            via="interpolación", motivo=interpolado[2])
             completas = False
+            if motivo.startswith("varios"):
+                out["avisos"].append(f"«{capa['material']}»: {motivo}")
         else:
-            m = termica["materiales"][fila["ministerio"]]
+            m = termica["materiales"][nombre]
             for clave_ive, clave_he, simbolo in _CONTRASTE:
                 a, b = capa["propiedades"].get(clave_ive), m.get(clave_he)
                 if isinstance(a, (int, float)) and isinstance(b, (int, float)) and _difiere(a, b):
@@ -649,11 +825,38 @@ def contrastar(sol: dict, termica: dict | None) -> dict:
                                                     for f in out["capas"]])
         except (KeyError, ValueError) as exc:
             out["avisos"].append(f"U con el Ministerio no calculable: {exc}")
+    if sol.get("familia") == "FJ":
+        _u_forjado(sol, out, termica)
     uc, um = out["u_catalogo"], out["u_ministerio"]
     if isinstance(uc, (int, float)) and isinstance(um, (int, float)) and abs(uc - um) > 0.005:
         out["avisos"].append(f"U = {um:.2f} W/m²K con el Ministerio y {uc:.2f} declarada por el "
                              "catálogo; prevalece la del Ministerio")
     return out
+
+
+def _u_forjado(sol, out, termica):
+    try:
+        partes = [_resistencia(c, f, termica) for c, f in zip(sol["capas"], out["capas"])]
+    except (KeyError, ValueError) as exc:
+        out["avisos"].append(f"U del forjado no calculable: {exc}")
+        return
+    r = math.fsum(rc for rc, _o in partes)
+    del_catalogo = [c["material"] for c, (_r, o) in zip(sol["capas"], partes) if o == "catálogo"]
+    for condicion, (r1, r2, clave) in CONDICIONES_FORJADO.items():
+        calculada = 1.0 / (r1 + r2 + r)
+        declarada = sol.get("prestaciones", {}).get(clave)
+        out["u_forjado"][condicion] = {"calculada": calculada, "declarada": declarada}
+        # el catálogo da dos decimales: se admite la mitad de la última cifra
+        if isinstance(declarada, (int, float)) and abs(calculada - declarada) > 0.0051:
+            out["avisos"].append(f"U {condicion}: {calculada:.2f} W/m²K con el Ministerio y "
+                                 f"{declarada:.2f} declarada; prevalece la del Ministerio")
+    if del_catalogo:
+        out["avisos"].append("Sin equivalente en el Ministerio, se usa la conductividad del "
+                             "catálogo para: " + "; ".join(del_catalogo))
+    interpolados = [f["interpolado"]["nombre"] for f in out["capas"] if f.get("interpolado")]
+    if interpolados:
+        out["avisos"].append("Canto interpolado entre dos del Ministerio: "
+                             + "; ".join(interpolados))
 
 
 def tipo_de_muro(sol: dict, nombre: str | None = None) -> dict:
@@ -676,6 +879,78 @@ def tipo_de_muro(sol: dict, nombre: str | None = None) -> dict:
         "catalogo": {"codigo": sol["codigo"], "fuente": FUENTE},
         "orden_capas": "cara-dibujada" if categoria == "particion" else "exterior-interior",
     })
+
+
+#: prestaciones del catálogo que acompañan a la tipología (informativas)
+_PRESTACIONES_FORJADO = (
+    ("MasaSuperficial", "masa_kg_m2"), ("IndiceGlobalReduccionAcusticaForjado", "RA_dBA"),
+    ("NivelGlobalPresionRuidoImpactosNormalizado", "Lnw_dB"), ("TipoPavimento", "pavimento"),
+    ("TipoEntrevigado", "entrevigado"), ("Canto", "canto_mm"),
+)
+#: categoría de capa del catálogo que es el forjado estructural
+_ESTRUCTURAL = "forjados"
+
+
+def tipo_de_forjado(sol: dict, termica: dict | None = None, nombre: str | None = None):
+    """(tipología de forjado, materiales que faltan) desde una solución FJ.
+
+    Cada capa lleva el nombre del material **del Ministerio** cuando hay
+    equivalente (así la U del modelo se calcula con él); si es un canto
+    intermedio, el interpolado (``interpolacion``); si no, el del catálogo.
+    ``materiales que faltan`` es ``{nombre: material o None}``: lo que hay que
+    añadir a la biblioteca térmica del usuario (None si el catálogo no da λ y
+    la capa queda sin datos térmicos). Las capas van de arriba (pavimento)
+    abajo (techo), como en el catálogo."""
+    if sol.get("familia") != "FJ":
+        raise ValueError(f"{sol['codigo']}: solo los forjados (FJ) son tipologías de forjado")
+    contraste = contrastar(sol, termica)
+    filas = contraste["capas"] or [{"ministerio": None} for _c in sol["capas"]]
+    capas, faltan, estructural = [], {}, None
+    for capa, fila in zip(sol["capas"], filas):
+        material = fila["ministerio"]
+        if material is None and fila.get("interpolado"):
+            material = fila["interpolado"]["nombre"]
+            faltan[material] = fila["interpolado"]["material"]
+        elif material is None:
+            material = capa["material"]
+            faltan[material] = material_termico(capa)
+        capas.append([capa["espesor"], material])
+        if estructural is None and _plano(capa["categoria"]).startswith(_ESTRUCTURAL):
+            estructural = material
+    p = sol.get("prestaciones", {})
+    catalogo = {"codigo": sol["codigo"], "fuente": FUENTE,
+                **{destino: p[origen] for origen, destino in _PRESTACIONES_FORJADO if origen in p}}
+    if sol.get("comunes", {}).get("FireRating"):
+        catalogo["fuego"] = sol["comunes"]["FireRating"]
+    for condicion, (_r1, _r2, clave) in CONDICIONES_FORJADO.items():
+        if isinstance(p.get(clave), (int, float)):
+            catalogo.setdefault("U_declarada", {})[condicion] = p[clave]
+    url = sol.get("documentacion", {}).get("InstruccionesMantenimiento")
+    if url:
+        catalogo["mantenimiento"] = url
+    from .tipologias import normalizar
+    tipo = normalizar("forjado", {
+        "name": nombre or sol["codigo"], "slab_kind": "forjado", "layers": capas,
+        "material": estructural or max(capas)[1],
+        "descripcion": f"{sol['nombre']} — {FUENTE}; capas de arriba abajo, pavimento incluido",
+        "catalogo": catalogo, "orden_capas": "superior-inferior",
+    })
+    return tipo, faltan
+
+
+def material_termico(capa: dict) -> dict | None:
+    """Material de la biblioteca térmica del usuario con los datos del catálogo,
+    para una capa sin equivalente en el Ministerio; None si le falta λ."""
+    p = capa["propiedades"]
+    lam = p.get("ThermalConductivity")
+    if not isinstance(lam, (int, float)) or lam <= 0:
+        return None
+    datos = {"grupo": "Añadidos (catálogo IVE)", "tipo": "PROPERTIES", "conductividad": lam,
+             "origen": FUENTE}
+    for clave_ive, clave_he, _s in _CONTRASTE[1:]:
+        if isinstance(p.get(clave_ive), (int, float)):
+            datos[clave_he] = p[clave_ive]
+    return datos
 
 
 # ------------------------------------------------------------------- orden
@@ -720,7 +995,10 @@ def catalogo_ec(ctx, *args):
       CATALOGOEC importar ruta [ruta…]  añade los IFC exportados (ficheros, ZIP o carpeta)
       CATALOGOEC buscar texto           soluciones por código, nombre o material
       CATALOGOEC ver CÓDIGO             capas, prestaciones y contraste con el Ministerio
-      CATALOGOEC tipo CÓDIGO [nombre]   crea o actualiza un tipo de muro (FC o PT)
+      CATALOGOEC tipo CÓDIGO [nombre]   crea o actualiza un tipo de muro (FC o PT) o una
+                                        tipología de forjado (FJ) del dibujo
+      CATALOGOEC forjados [biblioteca]  todos los forjados FJ como tipologías del dibujo
+                                        (un solo Deshacer) o de la biblioteca del usuario
       CATALOGOEC vaciar                 borra el catálogo del usuario"""
     palabras = " ".join(str(a) for a in args).strip()
     orden, _, resto = palabras.partition(" ")
@@ -758,6 +1036,15 @@ def catalogo_ec(ctx, *args):
                 s = bib["soluciones"][c]
                 ctx.echo(f"  {c}  {s['denominacion']}, {_num(s['espesor'], 3)} m")
             return codigos
+        if orden == "forjados":
+            forjados = [s for _c, s in sorted(bib["soluciones"].items()) if s["familia"] == "FJ"]
+            if not forjados:
+                ctx.echo("CATALOGOEC: el catálogo no tiene forjados (FJ).")
+                return None
+            if resto.casefold() not in ("", "biblioteca"):
+                ctx.echo("CATALOGOEC: use «CATALOGOEC forjados» o «CATALOGOEC forjados biblioteca».")
+                return None
+            return _crear_forjados(ctx, forjados, biblioteca=bool(resto))
         if orden in ("ver", "tipo"):
             codigo, _, nombre = resto.partition(" ")
             sol = solucion(bib, codigo)
@@ -800,7 +1087,15 @@ def _ver(ctx, sol):
     for r in sol["referencias_cte"]:
         ctx.echo(f"  Catálogo estatal: {r['codigo']} ({r['origen']})")
     contraste = contrastar(sol, _cargar_termica())
-    sin = [f["material"] for f in contraste["capas"] if f["ministerio"] is None]
+    for f in contraste["capas"]:
+        if f["via"] not in (None, "nombre"):
+            destino = f["ministerio"] or f.get("interpolado", {}).get("nombre")
+            ctx.echo(f"  {f['material']} → {destino} ({f['via']}: {f['motivo']})")
+    for condicion, u in contraste["u_forjado"].items():
+        ctx.echo(f"  U {condicion}: {_num(u['calculada'])} W/m²K con el Ministerio "
+                 f"(declarada {_num(u['declarada'])})")
+    sin = [f["material"] for f in contraste["capas"]
+           if f["ministerio"] is None and not f.get("interpolado")]
     if contraste["u_ministerio"] is not None:
         ctx.echo(f"  U con la biblioteca del Ministerio: {_num(contraste['u_ministerio'])} W/m²K "
                  "(prevalece)")
@@ -811,7 +1106,60 @@ def _ver(ctx, sol):
     return {"solucion": sol, "contraste": contraste}
 
 
+def _anadir_materiales(ctx, termica, faltan):
+    """Añade a la biblioteca térmica del usuario los materiales que faltan
+    (interpolados o con los datos del catálogo). No sustituye ninguno."""
+    nuevos = {n: d for n, d in faltan.items() if d is not None
+              and termica is not None and n not in termica["materiales"]}
+    sin_datos = sorted(n for n, d in faltan.items() if d is None)
+    if nuevos:
+        from .biblioteca_termica import guardar as guardar_termica
+        termica["materiales"].update(nuevos)
+        guardar_termica(termica)
+        ctx.echo("  Añadidos a la biblioteca térmica: " + "; ".join(sorted(nuevos)))
+    elif termica is None and faltan:
+        ctx.echo("  Sin biblioteca térmica (BIBLIOTECAHE importar): no se añaden materiales.")
+    if sin_datos:
+        ctx.echo("  Sin datos térmicos (ni en el Ministerio ni en el catálogo): "
+                 + "; ".join(sin_datos))
+
+
+def _crear_forjados(ctx, soluciones, nombre=None, biblioteca=False):
+    """Tipologías de forjado desde soluciones FJ: al dibujo (una sola acción de
+    Deshacer) o a la biblioteca de tipologías del usuario."""
+    termica = _cargar_termica()
+    tipos, faltan = [], {}
+    for sol in soluciones:
+        tipo, f = tipo_de_forjado(sol, termica, nombre if len(soluciones) == 1 else None)
+        tipos.append(tipo)
+        faltan.update(f)
+    from . import tipologias
+    if biblioteca:
+        actual = tipologias.leer_biblioteca()
+        nueva, informe = tipologias.combinar(actual, {"forjado": tipos}, sustituir=True)
+        ruta = tipologias.escribir_biblioteca(nueva)
+        ctx.echo(f"CATALOGOEC: {informe['añadidas']} forjados añadidos y "
+                 f"{informe['sustituidas']} sustituidos en la biblioteca de tipologías ({ruta}).")
+    else:
+        from .parameters_arq import SetArchitecturalDefaults, load_defaults
+        actual = load_defaults(ctx.document)
+        nombres = {_plano(t["name"]) for t in tipos}
+        actual["slab_types"] = [t for t in actual.get("slab_types") or []
+                                if _plano(t.get("name", "")) not in nombres] + tipos
+        ctx.execute(SetArchitecturalDefaults(actual))
+        ctx.echo(f"CATALOGOEC: {len(tipos)} tipologías de forjado en el dibujo"
+                 + (f" («{tipos[0]['name']}»)" if len(tipos) == 1 else "")
+                 + "; las propiedades térmicas se toman de la biblioteca del Ministerio.")
+    _anadir_materiales(ctx, termica, faltan)
+    if len(soluciones) == 1:
+        for aviso in contrastar(soluciones[0], termica)["avisos"]:
+            ctx.echo("  Aviso: " + aviso)
+    return tipos
+
+
 def _crear_tipo(ctx, sol, nombre):
+    if sol.get("familia") == "FJ":
+        return _crear_forjados(ctx, [sol], nombre)[0]
     from .parameters_arq import SetArchitecturalDefaults, load_defaults, sort_types, layers_text
     tipo = tipo_de_muro(sol, nombre)
     actual = load_defaults(ctx.document)

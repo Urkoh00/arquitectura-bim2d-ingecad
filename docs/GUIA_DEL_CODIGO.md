@@ -601,7 +601,7 @@ si se cambia de geometría; la validación y el facetado siguen en
 
 Esta guía es para quien vaya a **leer, estudiar o mantener** el código. No sustituye al manual de uso (`docs/MANUAL.md`). Explica cómo está organizado el plugin, qué recorrido hace un elemento desde el clic hasta el IFC y dónde buscar cada cosa.
 
-Versión de referencia: **1.49.14-dev**. El dosier `AUDITORIA_FUENTES` del paquete ofrece el inventario exacto de módulos del núcleo y de la extensión; el ZIP de fuentes conserva el árbol versionado completo.
+Versión de referencia: **1.49.15-dev**. El dosier `AUDITORIA_FUENTES` del paquete ofrece el inventario exacto de módulos del núcleo y de la extensión; el ZIP de fuentes conserva el árbol versionado completo.
 
 ---
 
@@ -2124,6 +2124,29 @@ casi coplanares ya rotados en coordenadas UTM. La sección de un herraje
 horizontal procede de su frontera unida, sin esquinas internas de cajas.
 La altura de accionamiento en memoria se lee del pivote `axis3`, tras validar
 la caja, en lugar de tomar el centro de la envolvente de la L vertical.
+
+### Forjados del IVE contrastados con HULC (v1.49.15)
+
+- `catalogo_constructivo` (sin Qt): `equivalente(material, termica)` →
+  (nombre del Ministerio, vía «nombre»/«notación»/«tabla», motivo), con
+  `_NOTACION`, `_ENTREVIGADOS` y `EQUIVALENCIAS` (escritas, con motivo; no
+  se deducen). `interpolacion` da un canto intermedio interpolando la
+  resistencia entre los vecinos de la misma serie; no extrapola.
+- `contrastar` añade `via`, `motivo` e `interpolado` a cada capa y
+  `u_forjado` (las tres `CONDICIONES_FORJADO` del IVE, con la declarada).
+  `_resistencia`: Ministerio, interpolación o λ del catálogo, por ese orden.
+- `tipo_de_forjado(sol, termica, nombre)` → (tipología de la familia
+  «forjado» de `tipologias`, {material que falta: datos o None});
+  `material_termico` construye los datos desde la capa del catálogo.
+- Orden: `CATALOGOEC tipo FJ…` y `CATALOGOEC forjados [biblioteca]`
+  (`_crear_forjados`: `slab_types` con `SetArchitecturalDefaults`, un
+  Deshacer, o `tipologias.combinar(..., sustituir=True)`); `_anadir_materiales`
+  guarda en la biblioteca térmica solo los que no existen.
+- `biblioteca_termica.complementar(bib, ruta)` y `BIBLIOTECAHE complementar`:
+  materiales de otro .bdc (CALENER-GT) que falten; prevalece el principal;
+  origen en `bib["complementos"]`.
+- `tests/test_v14915_forjados_ive` (sintéticos; con `ARQ_CEC_PRUEBA` y
+  `ARQ_BDC_PRUEBA`, los ficheros reales reproducen la U declarada).
 
 ### Utilidades: FORMATO y SOLAR (v1.49.14)
 

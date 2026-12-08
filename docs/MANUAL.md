@@ -1,8 +1,15 @@
-# Manual de Arquitectura para IngeCAD — versión 1.49.14-dev
+# Manual de Arquitectura para IngeCAD — versión 1.49.15-dev
 
-Versión 1.49.14-dev · 08-12-2026
+Versión 1.49.15-dev · 08-12-2026
 
 > Copia del manual publicado como documento en claude.ai; se regenera con cada versión.
+
+## Forjados del IVE contrastados con HULC (v1.49.15)
+
+- `CATALOGOEC tipo FJ…` convierte un forjado del catálogo del IVE en una **tipología de forjado** del dibujo; `CATALOGOEC forjados` los lleva todos (un solo Deshacer) y `CATALOGOEC forjados biblioteca`, a la biblioteca de tipologías del usuario.
+- Cada capa lleva el **material de la biblioteca del Ministerio (HULC)**, que prevalece: por nombre, por notación o por una equivalencia escrita con su motivo. Los cantos que HULC no tiene (270 mm) se interpolan; los materiales que faltan se añaden a la biblioteca térmica del usuario.
+- `CATALOGOEC ver` da la U del forjado en las tres condiciones del IVE frente a la declarada.
+- `BIBLIOTECAHE complementar LibreriaMatCALENERGT.bdc` añade los materiales genéricos de CALENER-GT que falten (p. ej. la lana mineral de impacto 0,032).
 
 ## Utilidades: hoja a escala y solar (v1.49.14)
 
@@ -451,7 +458,7 @@ Los agarres y la paleta de la versión anterior se mantienen.
 
 ## Qué es
 
-Arquitectura es un plugin de IngeCAD para dibujar plantas en 2D en las que cada muro, pilar, puerta, ventana y recinto es desde el principio un objeto BIM, que se lleva a IngeTrazo y se exporta a IFC sin redibujar nada. Este manual corresponde a la versión **1.49.14-dev** y se actualiza con cada versión.
+Arquitectura es un plugin de IngeCAD para dibujar plantas en 2D en las que cada muro, pilar, puerta, ventana y recinto es desde el principio un objeto BIM, que se lleva a IngeTrazo y se exporta a IFC sin redibujar nada. Este manual corresponde a la versión **1.49.15-dev** y se actualiza con cada versión.
 
 ## Perfiles de trabajo
 
@@ -691,6 +698,7 @@ El catálogo inicial trae particiones de placa de yeso laminado y fábricas de t
 | --- | --- |
 | `BIBLIOTECAHE importar` | Importa el `BDCatalogo.bdc` de la instalación (si hay uno en `C:\ProgramasCTEyCEE`) o el que se elija; también acepta el `.bdc.utf8.gz` del IETcc o un ZIP |
 | `BIBLIOTECAHE importar <ruta>` | Importa ese fichero |
+| `BIBLIOTECAHE complementar <ruta>` | Añade los materiales de otro `.bdc` que falten en el catálogo importado, p. ej. la librería genérica `LibreriaMatCALENERGT.bdc` de CALENER-GT. El catálogo importado prevalece: un material del mismo nombre no se toca. Vuelva a complementar después de cada `importar`, que sustituye la biblioteca entera |
 | `BIBLIOTECAHE buscar <texto>` | Materiales que contienen el texto, sin distinguir tildes ni mayúsculas |
 | `BIBLIOTECAHE u <composición>` | U de una composición del catálogo como muro; con `/ techo` o `/ suelo`, como cubierta o como suelo sobre el exterior (resistencias superficiales del DA DB-HE/1) |
 | `BIBLIOTECAHE zona <X>` | Fija la zona climática de invierno (α, A, B, C, D, E) **guardada en el dibujo** (viaja con el DXF, como el norte). Sin fijarla, la comprobación DB-HE 1 de la ficha de muro avisa en vez de suponer una zona |
@@ -715,18 +723,32 @@ Véase [Uso y fuentes de R47](R47_HUECOS_DBHE.md).
 
 Al importar se corrigen los defectos conocidos de esos IFC: identificadores repetidos entre ficheros, un desplazamiento de −140 m, números escritos con coma y ceros que significan «sin dato». Puede importar varios ficheros, un ZIP o una carpeta; las soluciones se acumulan por su código.
 
-**Prevalece la biblioteca del Ministerio.** La biblioteca térmica de BIBLIOTECAHE tiene rango superior y no puede haber contradicciones. Por eso un tipo de muro creado desde el catálogo solo copia los nombres de los materiales y sus espesores: las propiedades térmicas se toman siempre de la biblioteca del Ministerio. `CATALOGOEC ver` compara cada material con el del Ministerio **de nombre idéntico** (sin contar tildes, mayúsculas ni espacios repetidos), avisa de cada diferencia y da la U calculada con el Ministerio, que prevalece sobre la declarada por el catálogo. No se presuponen equivalencias entre materiales de nombre distinto, y las referencias al catálogo estatal solo se muestran si el fichero las declara.
+**Prevalece la biblioteca del Ministerio.** La biblioteca térmica de BIBLIOTECAHE tiene rango superior y no puede haber contradicciones. Por eso un tipo de muro creado desde el catálogo solo copia los nombres de los materiales y sus espesores: las propiedades térmicas se toman siempre de la biblioteca del Ministerio. `CATALOGOEC ver` busca para cada material el del Ministerio **de nombre idéntico** (sin contar tildes, mayúsculas ni espacios repetidos), **de la misma denominación con otra notación** («menor que» por «<», «kg/m3», «-Canto») o por una **equivalencia escrita** en el plugin con su motivo, que se muestra (por ejemplo, «Pavimento baldosa terrazo» → «Piedra artificial», mismos λ, ρ y μ). Avisa de cada diferencia y da la U calculada con el Ministerio, que prevalece sobre la declarada por el catálogo. No se presupone ninguna otra equivalencia, y las referencias al catálogo estatal solo se muestran si el fichero las declara.
 
 | Orden | Qué hace |
 | --- | --- |
 | `CATALOGOEC importar <ruta> [<ruta>…]` | Añade las soluciones de los IFC, ZIP o carpetas indicados |
 | `CATALOGOEC buscar <texto>` | Soluciones cuyo código, nombre o materiales contienen el texto |
 | `CATALOGOEC ver <código>` | Capas, prestaciones del catálogo (informativas) y contraste con el Ministerio |
-| `CATALOGOEC tipo <código> [nombre]` | Crea o actualiza un tipo de muro desde una fachada o una partición; se deshace |
+| `CATALOGOEC tipo <código> [nombre]` | Crea o actualiza un tipo de muro desde una fachada o una partición, o una tipología de forjado desde un forjado (FJ); se deshace |
+| `CATALOGOEC forjados` | Todos los forjados del catálogo como tipologías de forjado del dibujo, con un solo Deshacer |
+| `CATALOGOEC forjados biblioteca` | … en la biblioteca de tipologías del usuario; los del mismo nombre se sustituyen |
 | `CATALOGOEC vaciar` | Borra el catálogo del usuario |
 | `CATALOGOEC` | Estado: fichero, orígenes y recuentos |
 
-Las capas del tipo siguen el orden del catálogo: en las fachadas, de la cara exterior a la interior. MURO puede invertirlas al dibujar. Los forjados y cubiertas se guardan y se consultan, pero todavía no se asignan a forjados ni cubiertas del dibujo.
+Las capas del tipo siguen el orden del catálogo: en las fachadas, de la cara exterior a la interior. MURO puede invertirlas al dibujar. Las cubiertas se guardan y se consultan, pero todavía no se asignan a cubiertas del dibujo.
+
+**Forjados (FJ).** La tipología de forjado lleva las capas de arriba (pavimento) abajo (techo), con el material de cada una en la biblioteca del Ministerio; el material principal es el forjado estructural. Masa, RA, Lnw, entrevigado, canto, resistencia al fuego y las U declaradas por el catálogo se guardan como datos informativos. `CATALOGOEC ver` da la U del forjado calculada con el Ministerio en las tres condiciones del catálogo:
+
+| Condición | Rsi + Rse (m²K/W) |
+| --- | --- |
+| Sobre el exterior, flujo descendente | 0,17 + 0,04 |
+| Sobre un espacio no habitable, flujo ascendente | 0,10 + 0,10 |
+| Sobre un espacio no habitable, flujo descendente | 0,17 + 0,17 |
+
+Si el Ministerio no tiene el canto del forjado (por ejemplo, 270 mm), su resistencia se **interpola** entre los dos cantos vecinos del mismo forjado y entrevigado, nunca se extrapola, y el material se llama «… -Canto 270 mm (interpolado)». Los materiales que faltan (interpolados o, si no hay equivalente, con la conductividad del catálogo) se añaden a la biblioteca térmica del usuario, en el grupo «Añadidos (catálogo IVE)», sin sustituir ninguno. Si un material no tiene datos térmicos en ninguna fuente, la U no se calcula y se avisa.
+
+**Contraste con los forjados del IVE.** Con el BDCatalogo de la Herramienta Unificada y la librería de CALENER-GT, la U coincide con la declarada (±0,005 W/m²K) en los forjados unidireccionales, reticulares y de losa maciza. Difiere en las losas alveolares (el IVE usa su propia resistencia tabulada, entre un 0,2 % y un 3 %), en FJ0130CE (el IVE calcula el entrevigado cerámico con λ 0,95, la del «Forjado cerámico» genérico) y en FJ0235OE (el IVE calcula el EPS moldeado enrasado de 350 mm con la λ del entrevigado de hormigón de 300 mm). El reticular de picón y el recuperable de 400 mm no tienen datos térmicos en ninguna de las tres fuentes.
 
 La biblioteca se guarda en la carpeta de configuración del usuario (en Windows, `%APPDATA%\IngeCAD\arquitectura\biblioteca_termica.json`) y sirve para todos los proyectos; no se copia al dibujo. Las referencias rotas del propio catálogo se avisan al importar. La U que calcula sirve para tantear tipos de muro mientras se dibuja; no sustituye a los programas reconocidos.
 
@@ -1789,6 +1811,7 @@ catálogo y las órdenes vigentes, consulte las tablas generadas de este manual.
 
 | Versión | Fecha | Novedades |
 | --- | --- | --- |
+| 1.49.15-dev | 08-12-2026 | **Forjados del IVE.** `CATALOGOEC tipo FJ…` y `CATALOGOEC forjados [biblioteca]` crean tipologías de forjado con los materiales de la biblioteca del Ministerio (HULC), que prevalece: equivalencias escritas con su motivo, cantos intermedios interpolados y U en las tres condiciones del catálogo frente a la declarada. `BIBLIOTECAHE complementar` añade los materiales de la librería de CALENER-GT que falten. |
 | 1.49.14-dev | 08-12-2026 | **Utilidades.** El submenú «Parcela y terreno» pasa a «Utilidades» y suma FORMATO (hoja DIN a escala, con recuadro ISO 5457, rótulo, inserción por esquina o centro y giro con el ratón) y SOLAR (triangulación con cinta: rótulos, superficie, avisos de triángulo poco fiable, encadenado, medidas de control y total). El `Status` de fase se comprueba en el IFC también en ventanas, forjados y escaleras. |
 | 1.49.13-dev | 08-12-2026 | **Menús, parcela y terreno.** Desplegables «Forjados y cubiertas» y «Carpinterías y armarios» (CARPINTERIA con tipo Armario), espesor genérico de forjado en NIVELES, plantas de la biblioteca corregidas, VERTPOLY como parcelario con validación gráfica y GML de Catastro, y CURVAS3D con perspectiva del terreno. |
 | 1.49.12-dev | 08-12-2026 | **Fases de reforma.** FASEARQ (existente, a demoler, nuevo) con capas propias en planta, VISTAFASESARQ (comparativa, actual, reformado) y Status en el IFC. |

@@ -1,6 +1,33 @@
 # Arquitectura para IngeCAD v1.6.0-dev — motor de nodos y huella única 2D/3D (EXPERIMENTAL)
 
 
+## 1.49.15-dev — 08-12-2026
+
+- Forjados del catálogo del IVE: `CATALOGOEC tipo FJ…` crea una tipología
+  de forjado del dibujo (capas de arriba abajo, pavimento incluido, con
+  masa, RA, Lnw, fuego y las U declaradas como datos informativos), y
+  `CATALOGOEC forjados [biblioteca]` lleva todos al dibujo (un Deshacer)
+  o a la biblioteca de tipologías del usuario.
+- Contraste con la biblioteca del Ministerio (HULC), que prevalece: cada
+  capa lleva el nombre del material de HULC por nombre, por notación
+  («menor que», kg/m3, «-Canto») o por una equivalencia escrita con su
+  motivo (hormigón armado, losas macizas y alveolares, terrazo, LDPE,
+  entrevigados). U del forjado en las tres condiciones del IVE (exterior
+  descendente, no habitable ascendente y descendente) frente a la
+  declarada. Los cantos que HULC no tiene (270 mm) se interpolan entre
+  los vecinos; los materiales que faltan se añaden a la biblioteca
+  térmica del usuario sin sustituir ninguno.
+- `BIBLIOTECAHE complementar ruta`: añade los materiales de otro .bdc
+  (librería de CALENER-GT) que falten en el catálogo importado, que
+  prevalece. Con ella la lana mineral de impacto (0,032) del IVE tiene
+  equivalente («Lana mineral MW32»).
+- Resultado con los 31 forjados del IVE: la U de HULC coincide con la
+  declarada (±0,005) en unidireccionales, reticulares y losas macizas;
+  difiere en las losas alveolares (resistencia tabulada propia del IVE),
+  en FJ0130CE (el IVE usa λ 0,95, el «Forjado cerámico» genérico) y en
+  FJ0235OE (el IVE calcula el EPS enrasado 350 con la λ del entrevigado
+  de hormigón 300). Sin datos: FR picón 300 y FR recuperable 400.
+
 ## 1.49.14-dev — 08-12-2026
 
 - Utilidades: el submenú «Parcela y terreno» pasa a «Utilidades» y suma
