@@ -55,11 +55,13 @@ class _ContextoPregunta:
     def execute(self, orden):
         from .transactions import SafeArchitecturalCommand
 
+        completado = False
         try:
             self._ctx.execute(SafeArchitecturalCommand(orden.name, [orden]))
-        except Exception:
-            self.revertir_fallo()
-            raise
+            completado = True
+        finally:
+            if not completado:
+                self.revertir_fallo()
 
     def revertir_fallo(self):
         if self._historial is not None:
@@ -107,11 +109,14 @@ class ArchitectureTool(Tool):
         def proteger(accion):
             @wraps(accion)
             def evento(*argumentos, **opciones):
+                completado = False
                 try:
-                    return accion(*argumentos, **opciones)
-                except Exception:
-                    self.ctx.revertir_fallo()
-                    raise
+                    resultado = accion(*argumentos, **opciones)
+                    completado = True
+                    return resultado
+                finally:
+                    if not completado:
+                        self.ctx.revertir_fallo()
 
             return evento
 
@@ -501,6 +506,7 @@ class ElementosTool(ArchitectureTool):
 from .memoria_tools import MemoriaCarpTexto, MemoriaCarpTool
 from .muebles_tools import BloqueTextoTool, BloqueTool
 from .vistas_arq import crear_herramientas as _vistas
+from .incidencias_ejecucion import ERRORES_ORDEN
 
 SeccionArqTool, AlzadoArqTool = _vistas(Tool)
 
@@ -852,7 +858,7 @@ class Curvas3DTool(ArchitectureTool):
                         layer="ARQ-CURVAS3D",
                     )
                 )
-            except Exception as exc:
+            except ERRORES_ORDEN as exc:
                 self.ctx.echo(f"No se pudo crear la polilínea 3D: {exc}")
                 step = max(1, len(pts) // 10)
                 for p in pts[::step]:

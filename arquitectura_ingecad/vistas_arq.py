@@ -291,6 +291,7 @@ class VistaArq(Command):
             self.grupo_anterior = self.grupo in dibujo.groups
             self.nuevos = []
         originales = {e.dxf.handle for e in espacio}
+        completado = False
         try:
             self._capas(dibujo, self.opciones)
             if self.grupo in dibujo.groups:
@@ -322,13 +323,14 @@ class VistaArq(Command):
             self._grupo(dibujo, [self.ancla, *self.nuevos])
             self.aplicado = True
             documento.dirty = True
-        except Exception:
-            self.nuevos = [e for e in espacio
-                           if e.dxf.handle not in originales and e is not self.ancla]
-            self.aplicado = True
-            self.undo(documento)
-            self.nuevos = None
-            raise
+            completado = True
+        finally:
+            if not completado:
+                self.nuevos = [e for e in espacio
+                               if e.dxf.handle not in originales and e is not self.ancla]
+                self.aplicado = True
+                self.undo(documento)
+                self.nuevos = None
 
     def undo(self, documento):
         if not self.aplicado:

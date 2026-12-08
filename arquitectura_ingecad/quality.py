@@ -6,6 +6,7 @@ from __future__ import annotations
 import math
 from collections import Counter
 from .architectural import metadata, WALL_LAYER, APPID
+from .incidencias_ejecucion import ERRORES_ORDEN
 
 
 def audit_architecture(document):
@@ -289,7 +290,7 @@ def _outline_issues(drawing, sources, outlines):
             }
         else:
             expected = {(None, _item_key(item)) for item in J.plan_items(result, cuts)}
-    except Exception as exc:  # noqa: BLE001
+    except ERRORES_ORDEN as exc:
         return [f'No se pudo comprobar el contorno ({type(exc).__name__}: {exc})']
     present = {}
     for e, _d in outlines:
@@ -332,7 +333,7 @@ def _space_issues(drawing):
         from . import particiones_virtuales as VP
         result = solve_records(records, columns, VP.read(drawing))
         SP.components(result)      # fails here, not halfway through the rooms
-    except Exception as exc:  # noqa: BLE001
+    except ERRORES_ORDEN as exc:
         return [f'No se pudieron comprobar los recintos ({type(exc).__name__}: {exc})']
     out, seen = [], {}
     from . import space_envelope as SE
@@ -342,7 +343,7 @@ def _space_issues(drawing):
         # interrumpir ARQVALIDAR: se informa y se sigue con los demás.
         try:
             room, why = SE.outline(d, result, e)
-        except Exception as exc:  # noqa: BLE001
+        except ERRORES_ORDEN as exc:
             out.append(f'Recinto {name}: no se pudo comprobar '
                        f'({type(exc).__name__}: {exc})')
             continue

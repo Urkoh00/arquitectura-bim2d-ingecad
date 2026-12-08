@@ -48,6 +48,7 @@ from __future__ import annotations
 
 import math
 import uuid
+from .incidencias_ejecucion import ERRORES_ORDEN
 
 
 KIND = "virtual_partition"
@@ -117,7 +118,7 @@ def _ensure_linetype(drawing):
         description, dashes = library()[LINETYPE]
         drawing.linetypes.add(LINETYPE, pattern=ezdxf_pattern(dashes), description=description)
         return LINETYPE
-    except Exception:  # noqa: BLE001  (otra versión de IngeCAD: línea continua)
+    except ERRORES_ORDEN:  # otra versión de IngeCAD: línea continua
         return "Continuous"
 
 

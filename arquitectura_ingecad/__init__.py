@@ -103,6 +103,7 @@ TOOL_CLASSES += (CumplimientoTool, CumplimientoTexto)
 from .roundtrip import sincronizar_arq
 from .biblioteca_termica import biblioteca_he
 from .catalogo_constructivo import catalogo_ec
+from .incidencias_ejecucion import ERRORES_ORDEN
 
 def arqdiag(ctx, *args):
     """El informe se calcula una vez para el texto y la ficha de diagnóstico."""
@@ -138,7 +139,7 @@ def unionesarq(ctx,*args):
         for issue in cmd.issues:
             if 'duplicado' not in issue and issue not in ocultos:
                 ctx.echo('  Aviso: ' + issue)
-    except Exception as exc:
+    except ERRORES_ORDEN as exc:
         import logging
         logging.getLogger(__name__).exception('UNIONESARQ')
         ctx.echo(f'UNIONESARQ: {type(exc).__name__}: {exc}')

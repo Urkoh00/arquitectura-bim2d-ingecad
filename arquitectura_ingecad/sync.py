@@ -28,6 +28,7 @@ import math
 import uuid
 
 from .architectural import metadata
+from .incidencias_ejecucion import ERRORES_DATOS
 
 GROUP_PREFIX = "ARQ_"
 KINDS = ("wall", "column", "opening", "space", "slab", "virtual_partition", "furniture")
@@ -222,7 +223,7 @@ def arq_groups(drawing):
     """[(name, group)] of the plugin's selection groups."""
     try:
         return [(n, g) for n, g in drawing.groups if str(n).startswith(GROUP_PREFIX)]
-    except Exception:  # noqa: BLE001
+    except ERRORES_DATOS:
         return []
 
 
@@ -240,7 +241,7 @@ def delete_groups(drawing):
         try:
             _g.clear()  # detach persistent reactors before discarding the group
             drawing.groups.delete(name)
-        except Exception:  # noqa: BLE001
+        except ERRORES_DATOS:
             pass
 
 

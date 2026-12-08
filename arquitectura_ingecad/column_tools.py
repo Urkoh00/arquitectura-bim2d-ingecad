@@ -32,6 +32,7 @@ from tools.base import Tool
 from . import sections as SEC
 from .geom import drafting as D
 from .wall_tools import _document, line_of
+from .incidencias_ejecucion import ERRORES_ORDEN
 
 
 def _line_dir(line):
@@ -101,7 +102,7 @@ class PilarTool(Tool):
                     return
                 self.anchor = int(values.pop("anchor", self.anchor) or 5)
                 self.values.update(values)
-        except Exception as exc:  # noqa: BLE001
+        except ERRORES_ORDEN as exc:
             self.ctx.echo(f"PILAR: ficha no disponible ({type(exc).__name__}: {exc}).")
         self._prompt()
 
@@ -347,7 +348,7 @@ class PilarTool(Tool):
             if link:values={**values,'grid_link':link}
             apply_architectural_change(self.ctx, column_command(center, values), kind="column")
             self.ctx.echo(f"PILAR: {self._section_text()} colocado; muros y recintos actualizados.")
-        except Exception as exc:  # noqa: BLE001
+        except ERRORES_ORDEN as exc:
             self.ctx.echo(f"PILAR: {type(exc).__name__}: {exc}")
 
     def on_point(self, p):

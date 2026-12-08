@@ -312,6 +312,7 @@ from .linea_configuracion import NOMBRES_CONFIGURACION
 from .linea_conversion import NOMBRES_CONVERSION
 from .linea_edicion import NOMBRES_EDICION
 from .linea_fichas import CREACION
+from .incidencias_ejecucion import ERRORES_ORDEN
 
 SECCIONES = _SECCIONES_BASE + (("Órdenes sin cuadros de diálogo", tuple(
     (("-" + nombre,), "La misma orden sin cuadros de diálogo",
@@ -479,7 +480,7 @@ def mostrar_ayuda(ctx, version: str) -> None:
         try:
             dialogo(ctx, version).exec()
             return
-        except Exception as exc:                       # la ayuda nunca debe dejar sin texto
+        except ERRORES_ORDEN as exc:  # la ayuda nunca debe dejar sin texto
             ctx.echo(f"AYUDAARQ: no se pudo abrir el cuadro ({type(exc).__name__}); "
                      "se muestra en la línea de órdenes.")
     for linea in texto(version):

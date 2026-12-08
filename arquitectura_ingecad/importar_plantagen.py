@@ -20,6 +20,7 @@ from .plantagen_modelo import (
     preparar_muros,
 )
 from .transactions import SafeArchitecturalCommand, apply_architectural_change
+from .incidencias_ejecucion import ERRORES_ORDEN
 
 
 def importar_datos(ctx, datos):
@@ -70,7 +71,7 @@ def importar_archivo(ctx, ruta):
         ruta = ruta[1:-1]
     try:
         informe = _importar_lectura(ctx, leer(ruta))
-    except Exception as error:  # noqa: BLE001 - la transacción ya ha revertido sus pasos.
+    except ERRORES_ORDEN as error:  # la transacción ya ha revertido sus pasos.
         informe = Informe(avisos=['No se pudo completar la importación: ' + str(error)])
     estado = 'aplicada' if informe.aplicado else 'no aplicada'
     ctx.echo('ARQIMPORTAPLANTAGEN: importación ' + estado + '.')

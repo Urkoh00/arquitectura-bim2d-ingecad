@@ -18,6 +18,7 @@ moving a wall, run COTAMUROS again.
 from __future__ import annotations
 
 import math
+from .incidencias_ejecucion import ERRORES_DATOS
 
 DIM_LAYER = "ARQ-COTAS"
 DIM_STYLE = "ARQ"
@@ -185,7 +186,7 @@ def ensure_style(drawing, text_height=0.20):
                        ("dimscale", 1.0), ("dimtofl", 1)):
         try:
             st.dxf.set(key, value)
-        except Exception:      # an older ezdxf without that variable
+        except ERRORES_DATOS:  # an older ezdxf without that variable
             pass
     return True
 

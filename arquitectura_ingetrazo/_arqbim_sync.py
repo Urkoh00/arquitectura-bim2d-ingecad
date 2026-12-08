@@ -114,6 +114,7 @@ class SyncCommand(Command):
                        self.root.ext, self.root.xform, copy.deepcopy(scene.plugin_data),
                        list(scene.layers), dict(scene.materials), set(scene.selection),
                        [(g,g.mesh,g.ext,g.ifc,g.layer,g.name) for g,_new in self.updates])
+        completado = False
         try:
             for group,new in self.updates:
                 group.mesh,group.ext,group.ifc,group.layer,group.name = new.mesh,new.ext,new.ifc,new.layer,new.name
@@ -130,9 +131,10 @@ class SyncCommand(Command):
             scene.plugin_data['arquitectura'] = copy.deepcopy(self.value)
             scene.selection.clear()
             scene.version += 1
-        except Exception:
-            self.undo(scene)
-            raise
+            completado = True
+        finally:
+            if not completado:
+                self.undo(scene)
 
     def undo(self, scene):
         groups, kids, ext, pose, pdata, layers, mats, selection, states = self.before

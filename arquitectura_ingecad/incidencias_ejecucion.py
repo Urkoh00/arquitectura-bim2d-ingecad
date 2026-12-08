@@ -22,6 +22,13 @@ ERRORES_DATOS = (
     ArithmeticError,
     DXFError,
 )
+#: Lo que una orden captura en su frontera con el anfitrión (un clic, una opción,
+#: la vista previa, un cuadro de Qt) para avisar en la línea de órdenes en lugar
+#: de perder la orden: errores de datos, de la transacción o de un objeto de Qt
+#: ya destruido (RuntimeError), de ficheros (OSError) y de un módulo ausente
+#: (ImportError, p. ej. sin Qt). Un error de programación de otra clase
+#: (NameError, AssertionError…) no se oculta: llega al anfitrión con su traza.
+ERRORES_ORDEN = ERRORES_DATOS + (RuntimeError, OSError, ImportError)
 _REGISTROS = deque(maxlen=MAX_INCIDENCIAS)
 
 

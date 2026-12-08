@@ -251,7 +251,7 @@ class MuroCarasTool(WallTypeChoice, _MuroV10):
             sc.setContext(Qt.WindowShortcut)
             sc.activated.connect(self._on_f5)
             MuroCarasTool._shortcut = sc
-        except Exception:  # noqa: BLE001
+        except ERRORES_ORDEN:
             pass
 
     @classmethod
@@ -261,7 +261,7 @@ class MuroCarasTool(WallTypeChoice, _MuroV10):
             try:
                 sc.setEnabled(False)
                 sc.deleteLater()
-            except Exception:  # noqa: BLE001
+            except ERRORES_ORDEN:
                 pass
 
     def on_key(self, key):
@@ -519,7 +519,7 @@ class MuroCarasTool(WallTypeChoice, _MuroV10):
             try:
                 records, _c, _o, _i = read_model(_document(self.ctx).doc, strict=False)
                 cache = J.walls_from_records(records)
-            except Exception:  # noqa: BLE001
+            except ERRORES_ORDEN:
                 cache = []
             self._walls_cache = cache
         return cache
@@ -539,7 +539,7 @@ class MuroCarasTool(WallTypeChoice, _MuroV10):
                                 lo, hi, self._existing_walls(), TD.world_per_px(self.ctx),
                                 active=getattr(self, "tab_field", None) or "length",
                                 locked=tuple(getattr(self, "tab_locks", {})), documento=_document(self.ctx))
-        except Exception:  # noqa: BLE001
+        except ERRORES_ORDEN:
             return []
 
     def preview_entities(self, cursor):
@@ -552,7 +552,7 @@ class MuroCarasTool(WallTypeChoice, _MuroV10):
         from . import temp_dims as TD
         try:
             return TD.entities(_document(self.ctx).doc, dims, TD.world_per_px(self.ctx))
-        except Exception:  # noqa: BLE001
+        except ERRORES_ORDEN:
             return []
 
     def _snap_tol(self):
@@ -562,7 +562,7 @@ class MuroCarasTool(WallTypeChoice, _MuroV10):
             wpp = TD.world_per_px(self.ctx)
             if wpp and math.isfinite(wpp) and wpp > 0:
                 return max(0.02, 10.0 * wpp)
-        except Exception:  # noqa: BLE001
+        except ERRORES_ORDEN:
             pass
         return 0.05
 
@@ -580,7 +580,7 @@ class MuroCarasTool(WallTypeChoice, _MuroV10):
             for w in self._existing_walls():
                 candidatos.append((float(w.a[0]), float(w.a[1])))
                 candidatos.append((float(w.b[0]), float(w.b[1])))
-        except Exception:  # noqa: BLE001
+        except ERRORES_ORDEN:
             candidatos = []
         if getattr(self, "startpoint", None) is not None:
             candidatos.append((float(self.startpoint[0]), float(self.startpoint[1])))
@@ -650,7 +650,7 @@ class MuroCarasTool(WallTypeChoice, _MuroV10):
             new = create_wall(self.startpoint, gesture["new_end"], self.thickness, self.height,
                               self.base, self.reference, **self.bim)
             apply(self.ctx, "ARQ MURO en esquina", commands + [new])
-        except Exception as exc:  # noqa: BLE001
+        except ERRORES_ORDEN as exc:
             self.ctx.echo(f"MURO: no se pudo hacer la esquina ({type(exc).__name__}: {exc}).")
             return
         self.ctx.echo("MURO: esquina (L) con el muro existente, recortado por su parte más corta.")
@@ -859,7 +859,7 @@ class ParticionVirtualTool(Tool):
             from .transactions import apply_architectural_change
             from .particiones_virtuales import KIND, create
             apply_architectural_change(self.ctx, create(self.points), kind=KIND)
-        except Exception as exc:  # noqa: BLE001  (se informa y se puede repetir)
+        except ERRORES_ORDEN as exc:  # se informa y se puede repetir
             self.ctx.echo(f"PARTICIONVIRTUAL: no se pudo crear ({type(exc).__name__}: {exc}).")
             return
         self.ctx.echo("PARTICIONVIRTUAL: creada; los recintos se han actualizado.")
@@ -1073,7 +1073,7 @@ class MuroParaleloTool(WallTypeChoice, Tool):
             w = J.Wall("nuevo", a, b, self.thickness, ref, bulge=bulge)
             self.ctx.echo(f"MUROPARALELO: muro curvo de {self.thickness:g} m a {self.distance:g} m "
                           f"de la línea base (radio {w.r:.3f} m, desarrollo {w.length:.3f} m).")
-        except Exception as exc:  # noqa: BLE001
+        except ERRORES_ORDEN as exc:
             self.ctx.echo(f"MUROPARALELO: {type(exc).__name__}: {exc}")
         self._ask_face()
 
@@ -1151,7 +1151,7 @@ class MuroParaleloTool(WallTypeChoice, Tool):
                 cuantos = f"{len(cmds)} muros" if len(cmds) > 1 else "muro"
                 self.ctx.echo(f"MUROPARALELO: {cuantos} de {self.thickness:g} m a {self.distance:g} m "
                               f"de la línea base ({math.dist(a, b):.3f} m de longitud).")
-            except Exception as exc:  # noqa: BLE001
+            except ERRORES_ORDEN as exc:
                 self.ctx.echo(f"MUROPARALELO: {type(exc).__name__}: {exc}")
             self._ask_face()
 
@@ -1205,7 +1205,7 @@ class _EndTool(Tool):
         try:
             apply(self.ctx, f"ARQ {self.name}", reshape_wall(self.wall, a, b, self.end))
             self.ctx.echo(f"{self.name}: muro modificado; conserva su identidad BIM.")
-        except Exception as exc:  # noqa: BLE001
+        except ERRORES_ORDEN as exc:
             self.ctx.echo(f"{self.name}: {type(exc).__name__}: {exc}")
 
 
@@ -1300,7 +1300,7 @@ class EstiraMuroTool(_EndTool):
             a, b, extra, how, *bulge = self._target(p)
             apply(self.ctx, "ARQ ESTIRAMURO", extra + reshape_wall(self.wall, a, b, self.end, *bulge))
             self.ctx.echo(f"ESTIRAMURO: muro modificado {how}; conserva su identidad BIM.")
-        except Exception as exc:  # noqa: BLE001
+        except ERRORES_ORDEN as exc:
             self.ctx.echo(f"ESTIRAMURO: {exc}")
             return
         self.wall = None
@@ -1377,6 +1377,7 @@ def _wall_frame(m):
 
 # El clonado pertenece al esquema, no a cada orden que parte un muro.
 from .esquemas_modelo import propiedades_clonado_muro as _props
+from .incidencias_ejecucion import ERRORES_ORDEN
 
 
 def _rehost(opening, new_wall_cmd, offset, reversed_=False):
@@ -1504,7 +1505,7 @@ class BorraTramoTool(Tool):
             cmds, how = split_wall(entity, s1, s2)
             apply(self.ctx, "ARQ BORRATRAMO", cmds)
             self.ctx.echo(f"BORRATRAMO: {how} ({s2 - s1:.3f} m).")
-        except Exception as exc:  # noqa: BLE001
+        except ERRORES_ORDEN as exc:
             self.ctx.echo(f"BORRATRAMO: {exc}")
         self.prompt("BORRATRAMO: designe otro tramo o Intro para terminar:")
 
@@ -1541,7 +1542,7 @@ class ParteMuroTool(Tool):
             cmds, how = split_wall(self.wall, s1, s2)
             apply(self.ctx, "ARQ PARTEMURO", cmds)
             self.ctx.echo(f"PARTEMURO: vano de {abs(s2 - s1):.3f} m; {how}.")
-        except Exception as exc:  # noqa: BLE001
+        except ERRORES_ORDEN as exc:
             self.ctx.echo(f"PARTEMURO: {exc}")
         self.wall = self.p1 = self.last_point = None
         self.prompt("PARTEMURO: designe otro muro o Intro para terminar:")
@@ -1620,7 +1621,7 @@ class UnirMuroTool(Tool):
             cmds += [DropGroupsCommand([entity]), EraseCommand([entity])]
             apply(self.ctx, "ARQ UNIRMURO", cmds)
             self.ctx.echo(f"UNIRMURO: un solo muro de {smax - smin:.3f} m.")
-        except Exception as exc:  # noqa: BLE001
+        except ERRORES_ORDEN as exc:
             self.ctx.echo(f"UNIRMURO: {exc}")
         self.prompt("UNIRMURO: designe el primer muro de otra pareja o Intro para terminar:")
 
@@ -1660,7 +1661,7 @@ class UnirMuroTool(Tool):
             cmds += [DropGroupsCommand([entity]), EraseCommand([entity])]
             apply(self.ctx, "ARQ UNIRMURO", cmds)
             self.ctx.echo(f"UNIRMURO: un solo muro curvo de {smax - smin:.3f} m de desarrollo.")
-        except Exception as exc:  # noqa: BLE001
+        except ERRORES_ORDEN as exc:
             self.ctx.echo(f"UNIRMURO: {exc}")
 
 
@@ -1773,7 +1774,7 @@ class DivideMuroTool(WallTypeChoice, Tool):
             self.last_point = self.p1
             try:
                 self.specs, _ents = specs_in(_document(self.ctx).doc)
-            except Exception:  # noqa: BLE001
+            except ERRORES_ORDEN:
                 self.specs = {}
             self.prompt("DIVIDEMURO: segundo punto (los muros se dibujan a la izquierda del sentido; "
                         "con los dos puntos sobre un muro curvo, se divide su arco):")
@@ -1785,7 +1786,7 @@ class DivideMuroTool(WallTypeChoice, Tool):
                     for a, b, ref in lines]
             apply(self.ctx, "ARQ DIVIDEMURO", cmds)
             self.ctx.echo(f"DIVIDEMURO: {len(cmds)} muro(s); {self.parts} partes iguales.")
-        except Exception as exc:  # noqa: BLE001
+        except ERRORES_ORDEN as exc:
             self.ctx.echo(f"DIVIDEMURO: {exc}")
         self._prompt()
 
@@ -1877,7 +1878,7 @@ class RecintoTool(Tool):
             values = bim_dialogs.space_properties(self.ctx, {
                 "name": self.next_name or "", "use": self.use, "enclosure": self.enclosure, "cte": self.cte,
                 "height": self.height, "height_mode": self.height_mode, "ceiling": self.ceiling, "level": self.level})
-        except Exception as exc:  # noqa: BLE001
+        except ERRORES_ORDEN as exc:
             self.ctx.echo(f"RECINTO: ficha no disponible ({type(exc).__name__}: {exc}).")
             return True
         if values is None:
@@ -2084,7 +2085,7 @@ class RecintoTool(Tool):
             rec['level'] = lv['name']
             steps = [*catalog_steps(doc, catalog), cmd]
             apply(self.ctx, "ARQ RECINTO", [SafeArchitecturalCommand('ARQ recinto y nivel', steps)], kind="space")
-        except Exception as exc:  # noqa: BLE001
+        except ERRORES_ORDEN as exc:
             self.ctx.echo(f"RECINTO: {type(exc).__name__}: {exc}")
             return False
         islas = f", {len(room['holes'])} isla(s) descontada(s)" if room["holes"] else ""

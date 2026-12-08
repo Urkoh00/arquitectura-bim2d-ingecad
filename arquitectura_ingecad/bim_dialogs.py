@@ -8,6 +8,7 @@ Imports are intentionally delayed: CLI/headless tools keep working without Qt.
 """
 from __future__ import annotations
 import math
+from .incidencias_ejecucion import ERRORES_ORDEN
 
 
 def _parent(ctx):
@@ -66,7 +67,7 @@ def _types_of(ctx, types):
         from .parameters_arq import load_defaults
         from .compat import document_of
         return load_defaults(document_of(ctx))['wall_types']
-    except Exception:  # noqa: BLE001
+    except ERRORES_ORDEN:
         return []
 
 
@@ -1053,7 +1054,7 @@ def carpentry_preview(get_record, wall_thickness=0.25):
                 _papeles_carpinteria(pieces)
                 plan = OP.plan_symbol(spec, rec)
                 self.error = ""
-            except Exception as exc:          # noqa: BLE001 - the sheet keeps working
+            except ERRORES_ORDEN as exc:  # the sheet keeps working
                 self.error = str(exc)
                 qp.drawText(self.rect(), Qt.AlignCenter | Qt.TextWordWrap,
                             "Sin vista previa: " + self.error)

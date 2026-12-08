@@ -10,6 +10,7 @@ from PySide6.QtWidgets import QLabel, QVBoxLayout, QWidget
 
 from .ayuda_esquemas import generar
 from .perfiles import perfil_activo
+from .incidencias_ejecucion import ERRORES_ORDEN
 
 
 class _Lienzo(QWidget):
@@ -162,7 +163,7 @@ class PanelEsquema(QWidget):
             if clave not in self._cache:
                 self._cache[clave] = generar(orden)
             self.datos = self._cache[clave]
-        except Exception as error:
+        except ERRORES_ORDEN as error:
             # Un ejemplo que falle no debe impedir consultar las opciones de la orden.
             self.datos = None
             self.error = f'{type(error).__name__}: {error}'

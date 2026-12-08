@@ -34,6 +34,12 @@ import tempfile
 from functools import cache
 from pathlib import Path
 
+#: Lo que una acción de la extensión captura para avisar al usuario sin perderla;
+#: el mismo criterio que ERRORES_ORDEN en arquitectura_ingecad/incidencias_ejecucion.py
+#: (un error de programación de otra clase no se oculta).
+ERRORES_ACCION = (ValueError, TypeError, KeyError, IndexError, AttributeError, ArithmeticError,
+                  RuntimeError, OSError, ImportError)
+
 SUFFIX = ".arqbim"
 SUPPORTED = (1,2,3)
 #: key of this extension's data in the document (``scene.plugin_data``):
@@ -1052,7 +1058,7 @@ def setup(app):
             note = " ".join(avisos)
             try:
                 app.window.statusBar().showMessage(note, 10000)
-            except Exception:
+            except ERRORES_ACCION:      # sin barra de estado: el aviso sale por consola
                 pass
             print(note)
         return True
@@ -1064,7 +1070,7 @@ def setup(app):
         if path:
             try:
                 return open_arqbim(path)
-            except Exception as exc:  # noqa: BLE001  (tell the user, do not fail silently)
+            except ERRORES_ACCION as exc:  # tell the user, do not fail silently
                 # El menú informa una vez; la traza técnica queda disponible sin relanzar a Qt.
                 logging.getLogger(__name__).exception("No se pudo importar %s", Path(path).name)
                 from PySide6.QtWidgets import QMessageBox

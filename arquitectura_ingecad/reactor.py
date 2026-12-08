@@ -24,6 +24,7 @@ from core.commands import Command
 
 from .architectural import APPID, metadata
 from .frame import FRAME_APPID
+from .incidencias_ejecucion import ERRORES_DATOS
 
 KINDS = ("wall", "column", "space", "opening", "virtual_partition", "slab", "roof", "furniture")
 #: entidades que llevan un elemento BIM: los forjados son sombreados (HATCH)
@@ -70,7 +71,7 @@ def _fingerprint(e):
     try:
         frame = tuple((t.code, tuple(t.value) if hasattr(t.value, "__len__") else t.value)
                       for t in e.get_xdata(FRAME_APPID)) if e.has_xdata(FRAME_APPID) else None
-    except Exception:  # noqa: BLE001
+    except ERRORES_DATOS:
         frame = None
     return pts, frame
 
@@ -83,7 +84,7 @@ def _snapshot(drawing):
         try:
             if not e.has_xdata(APPID):
                 continue
-        except Exception:  # noqa: BLE001
+        except ERRORES_DATOS:
             continue
         m = metadata(e)
         if m and m.get("kind") in KINDS:

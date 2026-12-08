@@ -14,6 +14,7 @@ from __future__ import annotations
 from core.commands import Command
 from .geom.soldadura import TOLERANCIA
 from .architectural import marco_guardado, restaurar_marco
+from .incidencias_ejecucion import ERRORES_ORDEN
 
 
 def _hueco_espejado(host, s, pts):
@@ -87,11 +88,13 @@ class RegenerateContoursCommand(Command):
         if self.cubiertas is None:
             self.cubiertas = ActualizarCubiertas(self.identidades_copias)
         self.cubiertas.do(document)
+        completado = False
         try:
             self._do(document)
-        except Exception:
-            self.cubiertas.undo(document)
-            raise
+            completado = True
+        finally:
+            if not completado:
+                self.cubiertas.undo(document)
 
     def _plan_columns(self, document, columns):
         """Guarda ambos estados para que el recálculo forme parte del mismo Deshacer."""
@@ -551,7 +554,7 @@ class RegenerateContoursCommand(Command):
                     if not e.has_xdata(FRAME_APPID):
                         return None
                     return [(t.code, copy.deepcopy(t.value)) for t in e.get_xdata(FRAME_APPID)]
-                except Exception:
+                except ERRORES_ORDEN:
                     return None
             self.sync=[(e,copy.deepcopy(metadata(e)),new,_frame(e))
                        for e,new in SY.sync_changes(document.doc, notes=self.sync_notes, marcos=self.marcos_operacion)]
@@ -570,6 +573,7 @@ class RegenerateContoursCommand(Command):
             from .architectural import OPENING_LAYER
             self.old_opening_layer_off=(document.doc.layers.get(OPENING_LAYER).is_off()
                                         if OPENING_LAYER in document.doc.layers else None)
+        completado = False
         try:
             self._write_meta(document,'new')
             if first:
@@ -666,32 +670,33 @@ class RegenerateContoursCommand(Command):
             self.removed_handles=[e.dxf.handle for e in self.removed]
             self.new_count=len(self.added)
             document.dirty=True
-        except Exception:
-            # A failed derived update must not leave the model invisible
-            # nor half-synchronised: whatever was created before the failure
-            # goes too (also what a helper made but did not hand back).
-            for entity in list(msp):
-                if (entity.dxf.handle not in baseline_handles and entity not in self.added
-                        and entity not in self.added_labels):
-                    self.added_labels.append(entity)
-            self._revert(document)
-            fallos_capas=[]
-            for layer in list(document.doc.layers):
-                if layer.dxf.name not in baseline_layers:
-                    try:
-                        document.doc.layers.remove(layer.dxf.name)
-                    except Exception as exc:  # noqa: BLE001  (se informa abajo, sin ocultar el error original)
-                        fallos_capas.append(f'{layer.dxf.name}: {exc}')
-            if fallos_capas:
-                import logging
-                logging.getLogger(__name__).warning('Capas no retiradas al revertir: %s', '; '.join(fallos_capas))
-            if first:
-                for entity in self.added+self.added_labels:
-                    if entity.is_alive and entity.dxf.get('owner') is None:
-                        document.doc.entitydb.delete_entity(entity)
-                self.added=[];self.added_labels=[]
-                self.removed=None
-            raise
+            completado = True
+        finally:
+            if not completado:
+                # A failed derived update must not leave the model invisible
+                # nor half-synchronised: whatever was created before the failure
+                # goes too (also what a helper made but did not hand back).
+                for entity in list(msp):
+                    if (entity.dxf.handle not in baseline_handles and entity not in self.added
+                            and entity not in self.added_labels):
+                        self.added_labels.append(entity)
+                self._revert(document)
+                fallos_capas=[]
+                for layer in list(document.doc.layers):
+                    if layer.dxf.name not in baseline_layers:
+                        try:
+                            document.doc.layers.remove(layer.dxf.name)
+                        except ERRORES_ORDEN as exc:  # se informa abajo, sin ocultar el error original
+                            fallos_capas.append(f'{layer.dxf.name}: {exc}')
+                if fallos_capas:
+                    import logging
+                    logging.getLogger(__name__).warning('Capas no retiradas al revertir: %s', '; '.join(fallos_capas))
+                if first:
+                    for entity in self.added+self.added_labels:
+                        if entity.is_alive and entity.dxf.get('owner') is None:
+                            document.doc.entitydb.delete_entity(entity)
+                    self.added=[];self.added_labels=[]
+                    self.removed=None
     def _revert(self,document):
         from .architectural import WALL_LAYER
         from . import sync as SY

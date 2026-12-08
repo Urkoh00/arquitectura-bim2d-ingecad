@@ -172,6 +172,7 @@ class PlanoMemoria(Command):
             self.nuevos = []
         originales = {entidad.dxf.handle for entidad in espacio}
         nombres_bloques = set(dibujo.blocks.block_names())
+        completado = False
         try:
             self._capas(dibujo)
             if self.nombre_grupo in dibujo.groups:
@@ -224,20 +225,21 @@ class PlanoMemoria(Command):
             self._grupo(dibujo, [self.entidad, *self.nuevos])
             self.aplicado = True
             documento.dirty = True
-        except Exception:
-            # También se recogen entidades creadas por un render que haya fallado a medias.
-            self.nuevos = [
-                entidad
-                for entidad in espacio
-                if entidad.dxf.handle not in originales and entidad is not self.entidad
-            ]
-            self.bloques = {
-                nombre: [] for nombre in set(dibujo.blocks.block_names()) - nombres_bloques
-            }
-            self.aplicado = True
-            self.undo(documento)
-            self.nuevos = None
-            raise
+            completado = True
+        finally:
+            if not completado:
+                # También se recogen entidades creadas por un render que haya fallado a medias.
+                self.nuevos = [
+                    entidad
+                    for entidad in espacio
+                    if entidad.dxf.handle not in originales and entidad is not self.entidad
+                ]
+                self.bloques = {
+                    nombre: [] for nombre in set(dibujo.blocks.block_names()) - nombres_bloques
+                }
+                self.aplicado = True
+                self.undo(documento)
+                self.nuevos = None
 
     def undo(self, documento):
         if not self.aplicado:

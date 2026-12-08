@@ -10,6 +10,7 @@ from core.commands import Command
 from .architectural import metadata
 from .levels import load
 from .identidad_plugin import IDENTIFICADOR
+from .incidencias_ejecucion import ERRORES_ORDEN
 
 
 def suffix(datos, ident):
@@ -168,6 +169,7 @@ class RouteLevels(Command):
                 nombre=capa.dxf.name
                 if nombre.endswith(sufijo_anterior(ident)):
                     ensure(nombre[:-len(sufijo_anterior(ident))],ident)
+        completado=False
         try:
             for e in document.doc.modelspace():
                 m=metadata(e)or{};source=m;opening_ident=None
@@ -197,8 +199,9 @@ class RouteLevels(Command):
                 if m.get('kind')in('wall','opening'):e.dxf.invisible=1
             self._retirar_anteriores(document,anteriores)
             document.dirty=True
-        except Exception:
-            self.undo(document);raise
+            completado=True
+        finally:
+            if not completado:self.undo(document)
     def _retirar_anteriores(self,document,anteriores):
         """Pasa a la capa nueva lo que quede en cada capa anterior del espacio
         modelo y retira la anterior si ya nada la usa (Deshacer la repone)."""
@@ -400,7 +403,7 @@ def _monitor_toolbar(ctx):
         try:
             fresh=context_type(host=host,echo=echo_ref()or(lambda _:None))
             install_toolbar(fresh)
-        except Exception:  # noqa: BLE001 - a host change must not raise every tick
+        except ERRORES_ORDEN:  # a host change must not raise every tick
             timer.stop()
             if registry.get(key)is timer:registry.pop(key,None)
             timer.deleteLater()

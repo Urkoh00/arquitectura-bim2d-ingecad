@@ -32,6 +32,7 @@ from tools.base import Tool
 from . import openings as OP
 from . import temp_dims as TD
 from .architectural import metadata
+from .incidencias_ejecucion import ERRORES_ORDEN
 
 
 def _document(ctx):
@@ -115,7 +116,7 @@ class CarpinteriaTool(Tool):
             if not bim_dialogs.available(self.ctx):
                 return True
             values = bim_dialogs.carpentry_properties(self.ctx, {**self.v, **self.bim})
-        except Exception as exc:  # noqa: BLE001  (never lose the command for a Qt problem)
+        except ERRORES_ORDEN as exc:  # never lose the command for a Qt problem
             self.ctx.echo(f"CARPINTERIA: ficha no disponible ({type(exc).__name__}: {exc}); "
                           "use las opciones de la línea de órdenes.")
             return True
@@ -489,7 +490,7 @@ class CarpinteriaTool(Tool):
             self._cache = None
             self._ops_cache = None
             self.ctx.echo(f"CARPINTERIA: {what}.")
-        except Exception as exc:  # noqa: BLE001
+        except ERRORES_ORDEN as exc:
             self.ctx.echo(f"CARPINTERIA: {exc}")
 
     def _replace(self, entity):
@@ -566,7 +567,7 @@ class CarpinteriaTool(Tool):
     def _hover_dims(self, cursor):
         try:
             hit = self._placement(cursor)
-        except Exception:  # noqa: BLE001
+        except ERRORES_ORDEN:
             hit = None
         self._hover = hit
         if hit is None:
@@ -709,7 +710,7 @@ class CarpinteriaTool(Tool):
         try:
             dims = self._hover_dims(cursor)
             return TD.entities(_document(self.ctx).doc, dims, TD.world_per_px(self.ctx)) if dims else []
-        except Exception:  # noqa: BLE001
+        except ERRORES_ORDEN:
             return []
 
     def _next_dim(self):
@@ -791,7 +792,7 @@ class CarpinteriaTool(Tool):
             self._create(wall, spec, s0, hinge, width, side)
         except ValueError as exc:
             self.ctx.echo(f"CARPINTERIA: {exc}")
-        except Exception as exc:  # noqa: BLE001
+        except ERRORES_ORDEN as exc:
             self.ctx.echo(f"CARPINTERIA: {type(exc).__name__}: {exc}")
         finally:
             self._prompt()
@@ -839,7 +840,7 @@ class CarpinteriaTool(Tool):
                 s, off = spec.local(cursor)
                 side = self._side_at(wall, spec, off)
                 s0, hinge, width = self._solve(spec, s, side)
-        except Exception:  # noqa: BLE001
+        except ERRORES_ORDEN:
             return []
         rec = OP.normalise({"kind": "opening", "id": "", **self._record(spec, s0, hinge, width, side)})
         segs = []
@@ -960,7 +961,7 @@ class MoverCarpinteriaTool(Tool):
             return []
         try:
             spec, side, s0, width, left, right = self._state()
-        except Exception:  # noqa: BLE001
+        except ERRORES_ORDEN:
             return []
         return TD.carpentry_dims(spec, side, s0, width, left, right, TD.world_per_px(self.ctx),
                                  self.dim_active, self.dim_axis, documento=_document(self.ctx))
@@ -969,7 +970,7 @@ class MoverCarpinteriaTool(Tool):
         try:
             dims = self._dims()
             return TD.entities(_document(self.ctx).doc, dims, TD.world_per_px(self.ctx)) if dims else []
-        except Exception:  # noqa: BLE001
+        except ERRORES_ORDEN:
             return []
 
     def preview_segments(self, cursor):

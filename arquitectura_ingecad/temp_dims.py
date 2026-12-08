@@ -22,6 +22,7 @@ preview every IngeCAD has.
 from __future__ import annotations
 
 import math
+from .incidencias_ejecucion import ERRORES_ORDEN
 
 # sizes in screen pixels (converted with the host's px_to_space)
 OFFSET_PX = 26        # dimension line from the measured face
@@ -44,7 +45,7 @@ def world_per_px(ctx, fallback=0.01):
     fn = getattr(getattr(ctx, "services", None), "px_to_space", None)
     try:
         v = float(fn(1.0)) if callable(fn) else 0.0
-    except Exception:  # noqa: BLE001
+    except ERRORES_ORDEN:
         v = 0.0
     return v if v > 0 and math.isfinite(v) else fallback
 

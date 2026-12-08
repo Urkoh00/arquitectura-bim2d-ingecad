@@ -30,6 +30,7 @@ from .architectural import APPID, metadata
 KINDS = ("wall", "column", "opening", "space", "slab", "roof", "furniture")
 NAMES = {"wall": "Muro", "column": "Pilar", "opening": "Carpintería", "space": "Recinto", "slab":"Forjado", "roof":"Cubierta", "furniture":"Mueble"}
 from .geom.soldadura import TOLERANCIA as TOL   # una sola tolerancia geométrica
+from .incidencias_ejecucion import ERRORES_DATOS, ERRORES_ORDEN
 
 
 def _num(value):
@@ -66,7 +67,7 @@ def audit(drawing):
     for e in drawing.modelspace():
         try:
             has = e.has_xdata(APPID)
-        except Exception:
+        except ERRORES_DATOS:
             has = False
         if not has:
             continue
@@ -322,5 +323,5 @@ def highlight(ctx, handles):
                     window.viewport.view.zoom_extents(*rect)
                     window.viewport.update()
         return True
-    except Exception:
+    except ERRORES_ORDEN:
         return False

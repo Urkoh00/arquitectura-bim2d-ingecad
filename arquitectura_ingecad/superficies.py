@@ -327,6 +327,7 @@ class AreaTableCommand:
             return
         tag = {"kind": TABLE_KIND, "schema": 1, "table_id": uuid.uuid4().hex}
         self.made = []
+        completado = False
         try:
             for a, b in self.lines:
                 e = msp.add_line(a, b, dxfattribs={"layer": TABLE_LAYER})
@@ -339,17 +340,18 @@ class AreaTableCommand:
                 self.made.append(t)
                 t.set_placement(p, align=align[al])
                 _xdata(msp, t, tag)
-        except Exception:
-            # Un fallo a medias no deja entidades sueltas ni el cuadro anterior borrado (TAREA 4, B7).
-            for entidad in self.made:
-                if entidad.is_alive:
-                    msp.delete_entity(entidad)
-            self.made = []
-            if self.erase is not None:
-                self.erase.undo(document)
-            if self.orden_capa is not None:
-                self.orden_capa.undo(document)
-            raise
+            completado = True
+        finally:
+            if not completado:
+                # Un fallo a medias no deja entidades sueltas ni el cuadro anterior borrado (TAREA 4, B7).
+                for entidad in self.made:
+                    if entidad.is_alive:
+                        msp.delete_entity(entidad)
+                self.made = []
+                if self.erase is not None:
+                    self.erase.undo(document)
+                if self.orden_capa is not None:
+                    self.orden_capa.undo(document)
         self.creada = True
 
     def undo(self, document):

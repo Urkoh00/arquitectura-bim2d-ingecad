@@ -8,9 +8,11 @@ Unlike CompositeCommand.do, this variant rolls already-applied member commands
 back if a later member fails. No private History calls or host patches.
 """
 from __future__ import annotations
+import sys
 from core.commands import CompositeCommand, Command
 from core.layers import NewLayerCommand
 from .compat import require_document
+from .incidencias_ejecucion import ERRORES_ORDEN
 from .wall_network import RegenerateContoursCommand
 from .architectural import WALL_LAYER
 
@@ -45,6 +47,7 @@ class SafeArchitecturalCommand(CompositeCommand):
         respaldo = RespaldoCreacion(document)
         applied = []
         followups = set()       # solo se deshacen los seguimientos que llegaron a aplicarse
+        completado = False
         try:
             for command in self.commands:
                 command.do(document)
@@ -57,24 +60,27 @@ class SafeArchitecturalCommand(CompositeCommand):
             for e in (document.doc.modelspace() if managed else ()):
                 m=metadata(e)or{}
                 if m.get('kind')in('wall','column','space','opening','slab','roof')and m.get('id')not in existing:require_new(document.doc,m)
-        except Exception as original:
-            failures = []
-            for command in reversed(applied):
+            completado = True
+        finally:
+            # Cualquier fallo (también una interrupción) deshace lo aplicado y se
+            # relanza; los fallos al deshacer se suman al mensaje, sin ocultar el original.
+            if not completado:
+                failures = []
+                for command in reversed(applied):
+                    try:
+                        followup = getattr(command, 'dimassoc_followup', None)
+                        if followup is not None and id(command) in followups:
+                            followup.undo(document)
+                        command.undo(document)
+                    except ERRORES_ORDEN as exc:
+                        failures.append(f'{getattr(command,"name",type(command).__name__)}: {exc}')
                 try:
-                    followup = getattr(command, 'dimassoc_followup', None)
-                    if followup is not None and id(command) in followups:
-                        followup.undo(document)
-                    command.undo(document)
-                except Exception as exc:
-                    failures.append(f'{getattr(command,"name",type(command).__name__)}: {exc}')
-            try:
-                respaldo.restaurar()
-            except Exception as error:
-                failures.append(str(error))
-            if failures:
-                raise RuntimeError('Fallo al restaurar operación arquitectónica: '
-                                   + '; '.join(failures)) from original
-            raise
+                    respaldo.restaurar()
+                except ERRORES_ORDEN as error:
+                    failures.append(str(error))
+                if failures:
+                    raise RuntimeError('Fallo al restaurar operación arquitectónica: '
+                                       + '; '.join(failures)) from sys.exc_info()[1]
 
 
 def apply_architectural_change(ctx, change, *, kind='wall'):

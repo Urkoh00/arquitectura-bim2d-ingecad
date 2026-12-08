@@ -9,6 +9,7 @@ parameters for review/integration; they neither insert BIM nor invent exports.
 """
 from __future__ import annotations
 import math
+from .incidencias_ejecucion import ERRORES_ORDEN
 
 TITLES={'wall':'Muro','column':'Pilar','beam':'Viga','handrail':'Tipo de pasamanos',
         'railing':'Barandilla','grille':'Reja'}
@@ -66,7 +67,7 @@ def _preview(kind, read):
                         xx=x+k*v['spacing']*scale;p.drawLine(int(xx),int(y),int(xx),int(y+h))
                 p.drawText(12,self.height()-30,f'{width:g} × {height:g} m')
                 p.drawText(12,self.height()-12,'Esquema de parámetros; no es una validación 3D')
-            except Exception as exc:  # noqa: BLE001 - la vista previa nunca rompe el repintado
+            except ERRORES_ORDEN as exc:  # la vista previa nunca rompe el repintado
                 p.drawText(self.rect(),Qt.AlignCenter,str(exc))
             finally:p.end()
     return Preview()

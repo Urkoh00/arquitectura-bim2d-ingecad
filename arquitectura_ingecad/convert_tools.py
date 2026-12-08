@@ -24,7 +24,7 @@ from tools.base import Tool
 
 from .architectural import metadata
 from .entrada_revisada import cargar_procedencia, es_capa_revisada, ruta_contigua
-from .incidencias_ejecucion import ERRORES_DATOS
+from .incidencias_ejecucion import ERRORES_DATOS, ERRORES_ORDEN
 
 ORIGIN_LAYER = "ARQ-PLANO-ORIGEN"
 SAGITTA = 0.01          # m: arcs flattened this finely for the swing reading
@@ -732,7 +732,7 @@ class LineasAMuroTool(Tool):
         lo, self.first = self.first, None
         try:
             self._convert(lo, p)
-        except Exception as exc:  # noqa: BLE001
+        except ERRORES_ORDEN as exc:
             self.ctx.echo(f"LINEASAMURO: {type(exc).__name__}: {exc}")
         self._prompt()
 
@@ -777,7 +777,7 @@ class LineasAMuroTool(Tool):
                     self.ctx.echo('Conversión confirmada; un Deshacer restaura el plano.')
                 else:
                     self.ctx.echo('Sin candidatos convertibles: no se modifica el dibujo.')
-        except Exception as exc:
+        except ERRORES_ORDEN as exc:
             self.ctx.echo('Conversión no aplicada: ' + str(exc))
         self._prompt()
 

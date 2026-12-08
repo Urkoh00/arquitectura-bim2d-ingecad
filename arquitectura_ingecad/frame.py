@@ -24,6 +24,7 @@ from __future__ import annotations
 
 import copy
 import math
+from .incidencias_ejecucion import ERRORES_DATOS
 
 FRAME_APPID = "ARQMARCO"
 KINDS = ("wall", "column", "opening", "space", "slab", "furniture")
@@ -45,7 +46,7 @@ def _vertices(entity):
             ]
         if entity.dxftype() == "LWPOLYLINE":
             return [tuple(map(float, p)) for p in entity.get_points("xy")][:MAX_WITNESS]
-    except Exception:
+    except ERRORES_DATOS:
         pass
     return None
 
@@ -80,7 +81,7 @@ def read_frame(entity):
         if not entity.has_xdata(FRAME_APPID):
             return None
         tags = list(entity.get_xdata(FRAME_APPID))
-    except Exception:
+    except ERRORES_DATOS:
         return None
     pts = [tuple(map(float, t.value)) for t in tags if t.code in (1011, 1012)]
     if len(pts) != 4 or not all(math.isfinite(c) for p in pts for c in p):

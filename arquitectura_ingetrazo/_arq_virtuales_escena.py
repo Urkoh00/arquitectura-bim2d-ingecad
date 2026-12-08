@@ -186,6 +186,7 @@ def aplicar(escena, plan, reserva):
     capas = escena.layers
     materiales = escena.materials
     seleccion = escena.selection
+    completado = False
     try:
         for grupo, malla, etiqueta, datos in plan["cambios"]:
             grupo.mesh, grupo.ifc, grupo.ext = malla, etiqueta, datos
@@ -193,12 +194,13 @@ def aplicar(escena, plan, reserva):
             padre.adopt(hijos)
         escena.layers, escena.materials = _recursos(escena, plan)
         escena.selection = escena.selection - plan["bajas"]
-    except Exception:
-        for grupo, malla, etiqueta, datos in anteriores:
-            grupo.mesh, grupo.ifc, grupo.ext = malla, etiqueta, datos
-        for padre, hijos, matriz in listas:
-            padre.children, padre.xform = hijos, matriz
-        escena.layers, escena.materials, escena.selection = capas, materiales, seleccion
-        raise
+        completado = True
+    finally:
+        if not completado:
+            for grupo, malla, etiqueta, datos in anteriores:
+                grupo.mesh, grupo.ifc, grupo.ext = malla, etiqueta, datos
+            for padre, hijos, matriz in listas:
+                padre.children, padre.xform = hijos, matriz
+            escena.layers, escena.materials, escena.selection = capas, materiales, seleccion
     reserva.clear()
     reserva.update(plan["cache"])

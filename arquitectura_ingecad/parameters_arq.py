@@ -15,6 +15,7 @@ import csv
 import shlex
 from core.commands import Command
 from . import openings as OP
+from .incidencias_ejecucion import ERRORES_DATOS, ERRORES_ORDEN
 
 KEY = 'ARQUITECTURA_PARAMETROS'
 TIPOS_EDIFICIO_CEE = ('ViviendaUnifamiliar', 'BloqueDeViviendaCompleto', 'ViviendaIndividualEnBloque',
@@ -185,7 +186,7 @@ def general_options(document):
     or its configuration cannot be read (never an error for a reader)."""
     try:
         return dict(load_defaults(document)['general'])
-    except Exception:
+    except ERRORES_DATOS:
         return dict(DEFAULTS['general'])
 
 
@@ -604,7 +605,7 @@ def parametros_arq(ctx,*args):
             ctx.echo('PARAMETROSARQ: sin cambios.')
             return
         guardar_parametros(ctx, new)
-    except Exception as exc:
+    except ERRORES_ORDEN as exc:
         ctx.echo(f'PARAMETROSARQ: {type(exc).__name__}: {exc}')
 
 
@@ -716,7 +717,7 @@ def tipos_muro(ctx, *args):
         current['wall_types'] = new
         ctx.execute(SetArchitecturalDefaults(current))
         ctx.echo('TIPOSMURO: ' + wall_types_text(new))
-    except Exception as exc:  # noqa: BLE001
+    except ERRORES_ORDEN as exc:
         ctx.echo(f'TIPOSMURO: {type(exc).__name__}: {exc}')
 
 
@@ -724,7 +725,7 @@ def _dialogs(ctx):
     try:
         from .bim_dialogs import available
         return available(ctx)
-    except Exception:  # noqa: BLE001
+    except ERRORES_ORDEN:
         return False
 
 
@@ -783,5 +784,5 @@ def usos_arq(ctx, *args):
         else:
             raise ValueError('use USOSARQ edificio|dbhe|dbsi ...')
         return guardar_usos(ctx, nu)
-    except Exception as exc:
+    except ERRORES_ORDEN as exc:
         ctx.echo(f'USOSARQ: {type(exc).__name__}: {exc}')

@@ -11,6 +11,7 @@ from .architectural import ensure_arch_layers
 PILLAR_LAYER='ARQ-PILARES'
 
 from .sections import column_points
+from .incidencias_ejecucion import ERRORES_ORDEN
 
 def column_command(center,values):
     from core.actions import AddEntityCommand
@@ -46,7 +47,7 @@ class PilarBimTool(Tool):
                 values=bim_dialogs.column_properties(self.ctx,self.values)
                 if values is None:self.ctx.finish();return
                 self.values.update(values)
-        except Exception as exc:
+        except ERRORES_ORDEN as exc:
             self.ctx.echo(f'PILAR: ficha no disponible ({type(exc).__name__}: {exc}); se utiliza sección rectangular 0,30 × 0,30 m.')
         self.prompt('PILAR: indique centro o [Fin]:')
     def on_point(self,p):
@@ -55,7 +56,7 @@ class PilarBimTool(Tool):
             apply_architectural_change(self.ctx, column_command(p,self.values), kind='column')
             self.ctx.echo('Pilar BIM insertado y encuentro con muros actualizado.')
             self.prompt('PILAR: siguiente centro o [Fin]:')
-        except Exception as exc:
+        except ERRORES_ORDEN as exc:
             self.ctx.echo(f'PILAR: error ({type(exc).__name__}: {exc})')
     def preview_segments(self,cursor):
         try:

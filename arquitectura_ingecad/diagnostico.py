@@ -10,6 +10,7 @@ import sys
 from . import perfiles
 from .architectural import metadata
 from .compat import dialog_parent, document_of
+from .incidencias_ejecucion import ERRORES_ORDEN
 
 
 TIPOS = {'column': 'Pilares', 'space': 'Recintos', 'virtual_partition': 'Particiones virtuales',
@@ -210,7 +211,7 @@ def recoger(documento, version_plugin):
     for seccion, leer in lectores.items():
         try:
             informe[seccion] = leer()
-        except Exception as error:
+        except ERRORES_ORDEN as error:
             # El diagnóstico debe informar también de un modelo que no se pueda auditar.
             informe['errores'][seccion] = f'{type(error).__name__}: {error}'
     return informe

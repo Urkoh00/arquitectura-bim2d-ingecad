@@ -17,6 +17,7 @@ does it: it acts only when the running tool has ``on_tab`` and says it is
 ready (``tab_ready``); otherwise Tab does what it always did.
 """
 from __future__ import annotations
+from .incidencias_ejecucion import ERRORES_ORDEN
 
 _FILTER = None
 
@@ -25,7 +26,7 @@ def host_offers_tab():
     """True if IngeCAD itself gives Tab to the running tool (Tool.on_tab)."""
     try:
         from tools.base import Tool
-    except Exception:  # noqa: BLE001
+    except ERRORES_ORDEN:
         return False
     return callable(getattr(Tool, "on_tab", None))
 
@@ -46,7 +47,7 @@ def _typed(edit):
     fn = getattr(edit, "_typed_text", None)
     try:
         return fn() if callable(fn) else edit.text()
-    except Exception:  # noqa: BLE001
+    except ERRORES_ORDEN:
         return ""
 
 
@@ -62,7 +63,7 @@ def install(ctx):
     try:
         from PySide6.QtCore import QEvent, QObject, Qt
         from PySide6.QtWidgets import QApplication
-    except Exception:  # noqa: BLE001
+    except ERRORES_ORDEN:
         return False
     app = QApplication.instance()
     if app is None:
@@ -99,7 +100,7 @@ def install(ctx):
                     if not consumido:
                         # Si la herramienta cede Tab, Qt conserva el texto y su foco normal.
                         return False
-                except Exception as exc:  # noqa: BLE001
+                except ERRORES_ORDEN as exc:
                     # el texto tecleado se conserva para corregirlo
                     if line is not None:
                         line.echo(f"Tab: {type(exc).__name__}: {exc}")
@@ -114,7 +115,7 @@ def install(ctx):
                 if changed is not None:
                     changed.emit()
                 return True
-            except Exception:  # noqa: BLE001  never break the keyboard
+            except ERRORES_ORDEN:  # never break the keyboard
                 return False
 
     _FILTER = _TabFilter()

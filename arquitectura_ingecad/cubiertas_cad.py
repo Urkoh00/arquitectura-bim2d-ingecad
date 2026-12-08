@@ -344,6 +344,7 @@ class ActualizarCubiertas(Command):
             self._preparar(documento)
         if not self.cambios and not self.anteriores:
             return
+        completado = False
         try:
             if primero:
                 from core.layers import NewLayerCommand
@@ -485,9 +486,10 @@ class ActualizarCubiertas(Command):
                 if not list(grupo) and diccionario is not None:
                     diccionario.discard(nombre)
             documento.dirty = True
-        except Exception:
-            self.undo(documento)
-            raise
+            completado = True
+        finally:
+            if not completado:
+                self.undo(documento)
 
     def undo(self, documento):
         from . import frame

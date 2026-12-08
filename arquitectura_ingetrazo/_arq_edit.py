@@ -7,6 +7,12 @@ from __future__ import annotations
 import copy,importlib.util,json,sys
 from pathlib import Path
 
+#: Lo que una acción de la extensión captura para avisar al usuario sin perderla;
+#: el mismo criterio que ERRORES_ORDEN en arquitectura_ingecad/incidencias_ejecucion.py
+#: (un error de programación de otra clase no se oculta).
+ERRORES_ACCION = (ValueError, TypeError, KeyError, IndexError, AttributeError, ArithmeticError,
+                  RuntimeError, OSError, ImportError)
+
 
 def shared():
     name='_arquitectura_shared'
@@ -72,6 +78,7 @@ def edit(app,key,ident,values,api,catalog=None):
     class Edit(Command):
         def do(self,scene):
             self.before=copy.deepcopy(scene.plugin_data);self.groups=[];self.materials=dict(scene.materials)
+            completado=False
             try:
                 roots=[g for g in scene.groups if((g.ext or {}).get('arquitectura_import')or{}).get('model_key')==key]
                 if len(roots)!=1:raise ValueError('Contenedor de origen ausente o duplicado')
@@ -83,8 +90,9 @@ def edit(app,key,ident,values,api,catalog=None):
                             new=replacements[source];g.mesh=new.mesh;g.ifc=new.ifc;g.ext={**g.ext,**new.ext}
                         if pending:g.ext={**g.ext,'arquitectura_pending':True}
                 scene.materials.update(materials);scene.plugin_data['arquitectura']=copy.deepcopy(stored);scene.version+=1
-            except Exception:
-                self.undo(scene);raise
+                completado=True
+            finally:
+                if not completado:self.undo(scene)
         def undo(self,scene):
             for g,mesh,ext,ifc in self.groups:g.mesh,g.ext,g.ifc=mesh,ext,ifc
             scene.plugin_data=copy.deepcopy(self.before);scene.materials=dict(self.materials);scene.version+=1
@@ -255,13 +263,13 @@ def setup(app,api):
                 entry=entrada_muro(name,r,vals)if group=='wall'else {'name':name.strip(),'type':r['type'],'cabinet':bool(r.get('cabinet')),'values':{k:v for k,v in {**r,**vals}.items()if k in shared().OPEN_FIELDS}}
                 cat[group]=[v for v in cat[group]if v['name']!=entry['name']]+[entry]
             edit(app,*active,vals,api,catalog=cat);last[0]=None;refresh()
-        except Exception as exc:QMessageBox.warning(widget,'Propuesta de Arquitectura',str(exc))
+        except ERRORES_ACCION as exc:QMessageBox.warning(widget,'Propuesta de Arquitectura',str(exc))
     def export_file():
         try:
             estado_editable(app,active[0])        # valida antes de pedir la ruta
             path,_=QFileDialog.getSaveFileName(widget,'Exportar cambios a IngeCAD','','Cambios (*.arqcambios)')
             if path:export_changes(app,active[0],str(Path(path).with_suffix('.arqcambios')))
-        except Exception as exc:QMessageBox.warning(widget,'Exportar cambios',str(exc))
+        except ERRORES_ACCION as exc:QMessageBox.warning(widget,'Exportar cambios',str(exc))
     element.currentIndexChanged.connect(populate);typ.currentIndexChanged.connect(choose);apply.clicked.connect(lambda:commit());save_type.clicked.connect(lambda:commit(True));export.clicked.connect(export_file)
     scroll=QScrollArea();scroll.setWidgetResizable(True);scroll.setWidget(widget);scroll.setMinimumWidth(280)
     dock=app.add_panel('Propiedades de Arquitectura',scroll)

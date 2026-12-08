@@ -5,6 +5,7 @@
 (con su color) y qué materiales constructivos hay en uso. Es documentación
 derivada: se dibuja en su capa, se actualiza en su sitio y se deshace en un paso.
 """
+from .incidencias_ejecucion import ERRORES_DATOS
 
 LAYER = "ARQ-LEYENDA"
 LEGEND_KIND = "layer_legend"
@@ -62,7 +63,7 @@ def _humanizar(capa):
 def _color(doc, capa):
     try:
         return int(doc.layers.get(capa).color)
-    except Exception:
+    except ERRORES_DATOS:
         return 7
 
 
@@ -87,7 +88,7 @@ def materiales_en_uso(drawing):
     from . import parameters_arq as P
     try:
         valores = P.load_defaults(drawing)
-    except Exception:
+    except ERRORES_DATOS:
         return []
     clases = (valores.get("general") or {}).get("materiales_constructivos", {}) or {}
     code2label = {code: label for label, code in MC.ETIQUETAS}

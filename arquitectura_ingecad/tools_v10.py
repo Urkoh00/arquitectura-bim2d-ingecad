@@ -10,6 +10,7 @@ from .architectural import metadata
 from .architectural_v10 import (create_wall,create_opening,edit_wall,edit_opening,
                                WALL_LAYER,OPENING_LAYER)
 from .architectural import ensure_arch_layers
+from .incidencias_ejecucion import ERRORES_ORDEN
 
 class MuroTool(Tool):
     name='MURO'
@@ -65,7 +66,7 @@ class MuroTool(Tool):
                     self.bim['layers']=[list(l) for l in values['layers']]
             else:
                 self.ctx.echo('MURO: ficha BIM no disponible; utilizando parámetros por defecto. Use E/A/C/R para cambiarlos.')
-        except Exception as exc:
+        except ERRORES_ORDEN as exc:
             # Never let a broken Qt dialog silently kill the CAD command.
             self.ctx.echo(f'MURO: error al abrir la ficha BIM ({type(exc).__name__}: {exc}). Se continúa por comandos.')
         self.prompt('MURO: primer punto o [Espesor/Altura/Cota/Referencia/Fin]:')
@@ -83,7 +84,7 @@ class MuroTool(Tool):
             cmd=create_wall(self.startpoint,p,self.thickness,self.height,self.base,self.reference,**self.bim)
             from .transactions import apply_architectural_change
             apply_architectural_change(self.ctx, cmd, kind='wall')
-        except Exception as exc:
+        except ERRORES_ORDEN as exc:
             self.ctx.echo(f'MURO: no se pudo crear el tramo ({type(exc).__name__}: {exc}).')
             self.prompt('Seleccione segundo punto o corrija el error:')
             return

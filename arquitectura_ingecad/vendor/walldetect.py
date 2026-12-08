@@ -37,6 +37,11 @@ from __future__ import annotations
 import math
 from collections import defaultdict
 from pathlib import Path
+from ezdxf.lldxf.const import DXFError
+
+#: Errores de una entidad ilegible (el módulo se ejecuta también suelto, sin el
+#: plugin: por eso no importa incidencias_ejecucion, que define la misma tupla).
+ERRORES_DATOS = (ValueError, TypeError, KeyError, IndexError, AttributeError, ArithmeticError, DXFError)
 
 #: An opening this wide or narrower becomes a door, wider a window.
 DOOR_MAX = 1.20
@@ -161,7 +166,7 @@ _OMITIDAS: list = []
 def _safe(fn, *args) -> None:
     try:
         fn(*args)
-    except Exception as exc:  # noqa: BLE001 — one bad entity never stops the read, but is reported
+    except ERRORES_DATOS as exc:  # one bad entity never stops the read, but is reported
         entidad = args[0] if args else None
         tipo = entidad.dxftype() if hasattr(entidad, "dxftype") else "?"
         manejador = getattr(getattr(entidad, "dxf", None), "handle", "?")
