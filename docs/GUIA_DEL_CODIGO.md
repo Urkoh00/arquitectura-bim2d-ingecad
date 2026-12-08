@@ -601,7 +601,7 @@ si se cambia de geometría; la validación y el facetado siguen en
 
 Esta guía es para quien vaya a **leer, estudiar o mantener** el código. No sustituye al manual de uso (`docs/MANUAL.md`). Explica cómo está organizado el plugin, qué recorrido hace un elemento desde el clic hasta el IFC y dónde buscar cada cosa.
 
-Versión de referencia: **1.49.11-dev**. El dosier `AUDITORIA_FUENTES` del paquete ofrece el inventario exacto de módulos del núcleo y de la extensión; el ZIP de fuentes conserva el árbol versionado completo.
+Versión de referencia: **1.49.12-dev**. El dosier `AUDITORIA_FUENTES` del paquete ofrece el inventario exacto de módulos del núcleo y de la extensión; el ZIP de fuentes conserva el árbol versionado completo.
 
 ---
 
@@ -2124,6 +2124,36 @@ casi coplanares ya rotados en coordenadas UTM. La sección de un herraje
 horizontal procede de su frontera unida, sin esquinas internas de cajas.
 La altura de accionamiento en memoria se lee del pivote `axis3`, tras validar
 la caja, en lugar de tomar el centro de la envolvente de la L vertical.
+
+### Fases de reforma (v1.49.12)
+
+- `fases` (sin Qt): la clave `fase` del registro (`existente`, `demoler`,
+  `nuevo`; común a todos los esquemas en `esquemas_modelo.COMUNES` y
+  comprobada en `validacion_fuentes.problemas`). `fase(registro,
+  estricta=…)`, `fase_efectiva` (la carpintería sin fase sigue a su muro),
+  `fase_comun` (prioridad existente > nuevo > demoler en un tramo
+  compartido), `capa`/`capa_propia` (capa de fase conservando el sufijo de
+  nivel), `capas_por_estado`/`vista_actual` (vistas sobre el estado nativo
+  de las capas), `aplicar_al_contrato` (`status` EXISTING/DEMOLISH/NEW en
+  los elementos y en los huecos del muro) y `coexisten`.
+- Representación: `wall_network._new_lines` pone cada contorno en la capa
+  de la fase común de sus muros y `_new_symbols` cada símbolo en la de su
+  carpintería (`_capa_de_fase` crea la capa con color, tipo de línea y
+  descripción en el diario reversible de capas de contorno).
+  `level_layers.RouteLevels` usa `_prefijo_fase` para que, con capas por
+  nivel, la fase pase a `ARQ-FASE-…@P00`; los portadores invisibles de muro
+  y carpintería no cambian de capa.
+- `fases_tools`: `FASEARQ` (`fuentes`, `ordenes`: `EditArchitecturalCommand`
+  y `CapaPropia` para la entidad propia de pilar, forjado, cubierta,
+  escalera y mueble; todo con `ArchitecturalRegeneration` en un
+  `SafeArchitecturalCommand`) y `VISTAFASESARQ` (`LayerPropertyCommand`
+  `on` en un `CompositeCommand`).
+- Exportación: `exchange.build` llama a `aplicar_al_contrato`; la extensión
+  copia `status` a `group.ifc["status"]`, que el escritor de IngeTrazo
+  (`element_status`) lleva al `Status` del `Pset_*Common`.
+  `interferencias.detectar` salta los pares que no `coexisten` y
+  `scripts/validar_ifc.py` comprueba el `Status` frente al contrato
+  (`con_fase` en el informe).
 
 ### Interferencias y validación del IFC (v1.49.11)
 

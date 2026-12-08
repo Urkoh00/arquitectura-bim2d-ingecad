@@ -45,6 +45,7 @@ def test_ci_fija_objetivos_y_exige_cadena_y_paquete():
     assert "v0.7" not in texto and "matrix.ingecad" not in texto
     for literal in ("INGECAD_SRC:", "INGETRAZO_SRC:", "import ifcopenshell",
                     "test_r34_estructura_ifc.py", "test_r35_cadena_ifc.py", "test_v14911_validar_ifc.py",
+                    "test_ifc_lleva_el_status_de_cada_fase",
                     "scripts/empaquetar.py", "scripts/comprobar_paquete.py"):
         assert literal in texto
 

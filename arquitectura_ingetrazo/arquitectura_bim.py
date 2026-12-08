@@ -312,7 +312,8 @@ def definition(data, source=""):
     meshes themselves. JSON-safe, so IngeTrazo saves it with the document
     and another tool can read the model without rebuilding it."""
     keep = ("id", "guid", "ifc_class", "name", "level", "material_layers", "type_name", "material", "params",
-            "psets", "quantities", "openings_ids", "fills", "host", "enums", "attributes", "parts", "level_id")
+            "psets", "quantities", "openings_ids", "fills", "host", "enums", "attributes", "parts", "level_id",
+            "status")
     elements = []
     for el in data.get("elements", []):
         rec = {k: el[k] for k in keep if k in el}
@@ -837,6 +838,9 @@ def build_scene(data, offset=None):
         if el.get("fills"):
             # IfcRelFillsElement: the hole (IfcOpeningElement) it fills
             tag["fills"] = el["fills"]
+        if el.get("status"):
+            # fase de reforma: IngeTrazo la escribe en el Status del Pset_*Common
+            tag["status"] = el["status"]
         if el.get("openings"):
             tag["openings"] = [_etiqueta_hueco(el, hueco, local)
                                for hueco in el["openings"]]

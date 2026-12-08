@@ -338,15 +338,19 @@ class RegenerateContoursCommand(Command):
     def _new_symbols(self,document):
         """Plan drawing of every door/window (frame, leaves and swing,
         glazing, sill), derived from its record."""
-        from .architectural import _xdata
+        from .architectural import _xdata, metadata
         from . import openings as OP
+        from .fases import fase_efectiva
         msp=document.doc.modelspace()
         made=[]
+        muros={m['id']:m for e in msp if (m:=metadata(e)or{}).get('kind')=='wall'}
         for wid,ops in getattr(self,'opening_records',{}).items():
             spec=self.opening_specs.get(wid)
             if spec is None:
                 continue
             for o in ops:
+                capa=self._capa_de_fase(document, OP.SYMBOL_LAYER,
+                                        fase_efectiva(o, muros.get(wid), estricta=False))
                 try:
                     simbolo=OP.plan_symbol(spec,o)
                 except ValueError as exc:
@@ -357,7 +361,7 @@ class RegenerateContoursCommand(Command):
                                        f"sin símbolo en planta ({exc})")
                     continue
                 for item in simbolo:
-                    attribs={'layer':OP.SYMBOL_LAYER}
+                    attribs={'layer':capa}
                     if item[0]=='line':
                         d=msp.add_line(item[1],item[2],dxfattribs=attribs)
                     elif item[0]=='poly':
@@ -396,7 +400,7 @@ class RegenerateContoursCommand(Command):
             _xdata(msp,t,{'kind':'space_label','schema':1,'space_id':m['id']})
             made.append(t)
         return made
-    def _asegurar_capa_contorno(self, document, nombre, color=8):
+    def _asegurar_capa_contorno(self, document, nombre, color=8, linetype='Continuous'):
         from core.layers import DeleteLayerCommand, NewLayerCommand
 
         if nombre in document.doc.layers:
@@ -405,9 +409,25 @@ class RegenerateContoursCommand(Command):
             # Rehacer enlaza la misma capa, con su identidad y propiedades.
             self.capas_contorno[nombre].undo(document)
         else:
-            NewLayerCommand(nombre, color=color).do(document)
+            if linetype not in document.doc.linetypes:
+                linetype = 'Continuous'
+            NewLayerCommand(nombre, color=color, linetype=linetype).do(document)
+            capa = document.doc.layers.get(nombre)
+            from .fases import CAPAS, DESCRIPCIONES
+            fase = next((f for f, c in CAPAS.items() if c == nombre), None)
+            if fase is not None:
+                capa.description = DESCRIPCIONES[fase]
             self.capas_contorno[nombre] = DeleteLayerCommand(nombre)
         self.capas_contorno_aplicadas.append(self.capas_contorno[nombre])
+
+    def _capa_de_fase(self, document, prefijo, fase):
+        """La capa del trazo según su fase de reforma (fases.py); la crea."""
+        from .fases import CAPAS, COLORES, TIPOS_LINEA
+        if fase not in CAPAS:
+            return prefijo
+        self._asegurar_capa_contorno(document, CAPAS[fase], color=COLORES[fase],
+                                     linetype=TIPOS_LINEA[fase])
+        return CAPAS[fase]
 
     def _new_lines(self,document,segments,display_level_id=None):
         msp = self.space(document)
@@ -415,13 +435,15 @@ class RegenerateContoursCommand(Command):
         made=[]
         from .architectural import metadata
         from .wall_categories import category,layer_name
+        from .fases import fase, fase_comun
         records={m['id']:m for e in msp if (m:=metadata(e)or{}).get('kind')=='wall'}
         for item in segments:
             ids=item[5] if item[0]=='arc' else item[3]
             layers=sorted({layer_name(category(records.get(i,{})),msp.doc.layers) for i in ids}) or ['ARQ-MUROS']
             for layer in layers:
                 self._asegurar_capa_contorno(document, layer)
-            layer=layers[0]
+            layer=self._capa_de_fase(document, layers[0],
+                                     fase_comun(fase(records.get(i), estricta=False) for i in ids))
             if item[0]=='arc':
                 _k,c,r,t0,t1,ids=item[:6]
                 e=msp.add_arc(c,r,t0,t1,dxfattribs={'layer':layer})

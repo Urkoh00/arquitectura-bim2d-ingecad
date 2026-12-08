@@ -24,6 +24,7 @@ con forjados o muros, ni recintos, cubiertas, estructura de cubierta o armarios.
 import math
 import re
 
+from .fases import coexisten
 from .geom import polygon
 from .geom.soldadura import TOLERANCIA
 
@@ -109,32 +110,39 @@ def _categoria(elemento):
 
 
 def piezas_del_modelo(contrato):
-    """[(categoría, id, nombre, piezas en planta, (z0, z1))] de los elementos comparables."""
+    """[(categoría, id, nombre, piezas en planta, (z0, z1), estado)] de los
+    elementos comparables; ``estado`` es su fase de reforma en el contrato
+    (``status``: EXISTING, DEMOLISH, NEW) o None."""
     salida = []
     for elemento in contrato["elements"]:
         categoria = _categoria(elemento)
         if categoria is not None and elemento.get("faces"):
             huella = elemento.get("footprint") or _envolvente(elemento["faces"])
             salida.append((categoria, elemento["id"], elemento.get("name") or NOMBRES[categoria],
-                           _piezas(huella), _cotas(elemento["faces"])))
+                           _piezas(huella), _cotas(elemento["faces"]), elemento.get("status")))
         for vacio in elemento.get("openings", ()):
             # Puertas y ventanas se comparan por su propio cuerpo: el vacío que
             # recortan sobresale 1 cm de cada cara del muro y haría chocar un mueble
             # arrimado. El hueco sin carpintería solo tiene su vacío.
             if elemento["ifc_class"] == "IfcWall" and vacio.get("kind") == "gap" and vacio.get("faces"):
                 salida.append(("hueco", vacio.get("id") or vacio["guid"], vacio.get("name") or "Hueco",
-                               _piezas(_planta_vacio(vacio["faces"])), _cotas(vacio["faces"])))
+                               _piezas(_planta_vacio(vacio["faces"])), _cotas(vacio["faces"]),
+                               vacio.get("status", elemento.get("status"))))
     return salida
 
 
 def detectar(contrato):
     """[{"texto", "ids", "area", "categorias"}] de los choques, ordenados por texto."""
-    piezas = [(c, i, n, p, z, polygon.bbox(p)) for c, i, n, p, z in piezas_del_modelo(contrato) if p]
+    piezas = [(c, i, n, p, z, e, polygon.bbox(p))
+              for c, i, n, p, z, e in piezas_del_modelo(contrato) if p]
     choques = []
-    for indice, (ca, ia, na, pa, za, ba) in enumerate(piezas):
-        for cb, ib, nb, pb, zb, bb in piezas[indice + 1:]:
+    for indice, (ca, ia, na, pa, za, ea, ba) in enumerate(piezas):
+        for cb, ib, nb, pb, zb, eb, bb in piezas[indice + 1:]:
             par = frozenset((ca, cb))
             if par not in PARES or ia == ib or polygon.boxes_apart(ba, bb):
+                continue
+            if not coexisten(ea, eb):
+                # Lo que se demuele y lo nuevo no están a la vez (fases.py).
                 continue
             if min(za[1], zb[1]) - max(za[0], zb[0]) <= TOLERANCIA:
                 continue

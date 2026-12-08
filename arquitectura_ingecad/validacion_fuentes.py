@@ -55,6 +55,9 @@ def problemas(registro):
         elif campo in ('id', 'kind', 'wall_id', 'type', 'shape', 'furniture_type') and not (
                 isinstance(valor, str) and valor.strip()):
             errores.append(campo + ': se requiere un texto no vacío')
+    if 'fase' in registro:
+        from .fases import problemas as problemas_fase
+        errores.extend(problemas_fase(registro))
     return errores
 
 

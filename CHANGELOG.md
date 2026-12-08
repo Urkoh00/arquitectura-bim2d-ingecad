@@ -1,6 +1,25 @@
 # Arquitectura para IngeCAD v1.6.0-dev — motor de nodos y huella única 2D/3D (EXPERIMENTAL)
 
 
+## 1.49.12-dev — 08-12-2026
+
+- Fases de reforma. Nueva orden FASEARQ: marca muros, carpinterías,
+  pilares, forjados, cubiertas, escaleras y muebles como existentes, a
+  demoler o nuevos (o les quita la fase), en un solo Deshacer. Lo que se
+  demuele se dibuja en `ARQ-FASE-DEMOLER` (amarillo, a trazos) y lo nuevo en
+  `ARQ-FASE-NUEVO` (rojo); lo existente conserva su capa. Una carpintería
+  sin fase propia sigue la de su muro. Con capas por nivel, las de fase
+  llevan el sufijo del nivel.
+- Nueva orden VISTAFASESARQ: vista comparativa, estado actual (sin lo
+  nuevo) o estado reformado (sin lo que se demuele), encendiendo y apagando
+  las capas de fase con Deshacer.
+- La fase se exporta en el contrato como `status` y llega al IFC como el
+  `Status` del `Pset_*Common` (EXISTING, DEMOLISH, NEW).
+  `scripts/validar_ifc.py` lo comprueba; también lee bien el `Status`
+  enumerado, que IfcOpenShell devuelve como lista.
+- ARQVALIDAR no da como interferencia lo que se demuele con lo nuevo que
+  ocupa su sitio.
+
 ## 1.49.11-dev — 08-12-2026
 
 - ARQVALIDAR detecta interferencias con la geometría que se exporta: pilar

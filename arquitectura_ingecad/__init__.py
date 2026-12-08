@@ -33,7 +33,7 @@ import os
 from collections import defaultdict
 from pathlib import Path
 
-_VERSION = "1.49.11-dev"
+_VERSION = "1.49.12-dev"
 
 from core.plugins import SEPARATOR, MenuItem, PluginSpec, Submenu, ToolbarItem
 from tools.base import Tool
@@ -101,6 +101,8 @@ from .cumplimiento_tools import CumplimientoTexto, CumplimientoTool
 TOOL_CLASSES += (CumplimientoTool, CumplimientoTexto)
 from .escalera_tools import EscaleraTool
 TOOL_CLASSES += (EscaleraTool,)
+from .fases_tools import FaseTool, VistaFasesTool
+TOOL_CLASSES += (FaseTool, VistaFasesTool)
 
 from .roundtrip import sincronizar_arq
 from .biblioteca_termica import biblioteca_he
@@ -298,6 +300,8 @@ def _spec_kwargs() -> dict:
                 MenuItem("Recinto (espacio BIM) por clic", "RECINTO", icon=glyph / "recinto.svg"),
                 MenuItem("Editar entidad arquitectónica", "EDITARARQ", icon=glyph / "editar.svg"),
                 MenuItem("Propiedades BIM del elemento", "PROPIEDADESARQ", icon=glyph / "propiedades.svg"),
+                MenuItem("Fase de reforma (existente, a demoler, nuevo)", "FASEARQ", icon=glyph / "fasearq.svg"),
+                MenuItem("Vista de fases (comparativa, actual, reformado)", "VISTAFASESARQ", icon=glyph / "vistafases.svg"),
                 MenuItem("Crear similar al elemento", "CREARSIMILARARQ",
                          icon=glyph / "propiedades.svg"),
                 MenuItem("Regenerar uniones de muros y pilares", "UNIONESARQ", icon=glyph / "uniones.svg"),

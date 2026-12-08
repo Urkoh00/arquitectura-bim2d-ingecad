@@ -512,6 +512,10 @@ def build(drawing, project="Proyecto", generator="Arquitectura IngeCAD", problem
                 raise ValueError('Catálogo de niveles inválido con forjados o cubiertas: '
                                  'repárelo con NIVELES antes de exportar ('+str(exc)+')') from exc
             issues.append('Catálogo de niveles inválido: consulte el diagnóstico')
+    # fases de reforma (fases.py): ``status`` en lo que tiene fase
+    from .fases import aplicar_al_contrato
+    aplicar_al_contrato({m["id"]: m for e in drawing.modelspace()
+                         if isinstance((m := metadata(e)), dict) and m.get("id")}, elements)
     # last guard: one identity, one GlobalId, also for the derived objects
     # (holes, false ceilings); a repeat is never written to the contract
     ids, kept = set(), []

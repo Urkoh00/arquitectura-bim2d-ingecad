@@ -25,7 +25,8 @@ def test_ordenes_ayuda_y_perfiles_conservan_el_inventario(plugin):
     # v1.49.02-v1.49.05: datos de partida, cara exterior, HE global y cumplimiento CTE. Son del
     # perfil térmico, pero filtrar_ordenes conserva su nombre en los demás (explica por qué no corren).
     nuevas_todas = nuevas | {"PROYECTOARQ", "-PROYECTOARQ", "CARAEXTERIOR", "HEGLOBAL", "-HEGLOBAL",
-                             "CUMPLIMIENTOCTE", "-CUMPLIMIENTOCTE", "ESCALERAARQ"}
+                             "CUMPLIMIENTOCTE", "-CUMPLIMIENTOCTE", "ESCALERAARQ",
+                             "FASEARQ", "VISTAFASESARQ"}
     # v1.49.07: se retiran ARQMIGRAR y las heredadas sin datos BIM PUERTA, VENTANA, ESCALERA y TRAMA;
     # v1.49.09: también CAMARA y SUPERFICIE (la superficie útil la da SUPERFICIES).
     retiradas = {"ARQMIGRAR", "PUERTA", "VENTANA", "ESCALERA", "TRAMA", "CAMARA", "SUPERFICIE"}

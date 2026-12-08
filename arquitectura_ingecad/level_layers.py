@@ -172,7 +172,7 @@ class RouteLevels(Command):
         completado=False
         try:
             for e in document.doc.modelspace():
-                m=metadata(e)or{};source=m;opening_ident=None
+                m=metadata(e)or{};source=m;opening_ident=None;opening=None
                 if m.get('kind')=='junction_edge':
                     ids=m.get('wall_ids')or[]
                     source=next((sources[i][1] for i in ids if i in sources),{})
@@ -190,6 +190,7 @@ class RouteLevels(Command):
                 elif source.get('kind') == 'column' and m.get('cover_role') in ('CLADDING', 'INSULATION'):
                     prefix = 'ARQ-AISLAMIENTOS' if m['cover_role'] == 'INSULATION' else 'ARQ-PARTICIONES'
                 else:prefix={'column':'ARQ-PILARES','space':'ARQ-RECINTOS','slab':'ARQ-FORJADOS','roof':'ARQ-CUBIERTAS','furniture':'ARQ-MOBILIARIO'}.get(source.get('kind'))
+                if prefix:prefix=_prefijo_fase(prefix,m,source,sources,opening)
                 ident=m.get('display_level_id')or opening_ident or source.get('level_id')
                 if not prefix or ident not in catalog:continue
                 target=ensure(prefix,ident)
@@ -233,6 +234,25 @@ class RouteLevels(Command):
         for name in reversed(self.created):
             if name in document.doc.layers and not any(e.dxf.layer==name for e in document.doc.modelspace()):document.doc.layers.remove(name)
         document.dirty=True
+
+
+def _prefijo_fase(prefix, m, source, sources, opening=None):
+    """La capa de fase (fases.py) de una representación; ``prefix`` si no tiene.
+
+    Los portadores del muro y de la carpintería no cambian de capa (son
+    invisibles); sí sus contornos y símbolos, y la entidad propia del resto."""
+    from .fases import CAPAS, fase, fase_comun, fase_efectiva
+    kind = m.get('kind')
+    if kind in ('wall', 'opening', 'opening_mark', 'space', 'space_label') or m.get('cover_role'):
+        return prefix
+    if kind == 'junction_edge':
+        f = fase_comun(fase(sources.get(i, (None, {}))[1], estricta=False)
+                       for i in m.get('wall_ids') or [])
+    elif kind == 'opening_symbol' and opening is not None:
+        f = fase_efectiva(opening, source, estricta=False)
+    else:
+        f = fase(source, estricta=False)
+    return CAPAS.get(f, prefix)
 
 
 def set_state(ctx, ident, prop, value):

@@ -25,6 +25,8 @@ Comprobaciones (cada una es un error salvo las indicadas como aviso):
   volumen geométrico es el del contrato (con la tolerancia del float32 de IngeTrazo).
   IngeTrazo da su propio GlobalId a cada objeto: al generar el IFC se guarda la
   correspondencia en ``<ifc>.correspondencia.json``, que se lee al validar un IFC;
+* con contrato: la fase de reforma (``status``) llega como el ``Status`` del
+  Pset_*Common (aviso si la clase no lo tiene en IngeTrazo);
 * aviso: elemento sin tipo, o recinto cuyo NetVolume no es NetFloorArea × Height
   (un techo inclinado lo justifica).
 """
@@ -95,6 +97,12 @@ def _tolerancia_contrato(elemento, tolerancia_float32):
     return tolerancia_float32(elemento) * (1 + math.sqrt(3) * 0.5e-6 / (escala * 2**-23))
 
 
+def _estados(valor):
+    """Los valores de un Status: IfcOpenShell da una lista para un enumerado."""
+    valores = valor if isinstance(valor, (list, tuple)) else [valor]
+    return {str(v).upper() for v in valores}
+
+
 def validar(ifc_ruta, contrato=None, correspondencia=None, tolerancia_float32=None):
     import ifcopenshell
     import ifcopenshell.geom
@@ -143,7 +151,7 @@ def validar(ifc_ruta, contrato=None, correspondencia=None, tolerancia_float32=No
             errores.append(f"{quien}: volumen {volumen:.6f} m³ y cantidades {declarado:.6f} m³")
         for nombre, propiedades in conjuntos.items():
             estado = propiedades.get("Status")
-            if nombre.startswith("Pset_") and estado is not None and str(estado).upper() not in ESTADOS:
+            if nombre.startswith("Pset_") and estado is not None and not _estados(estado) <= ESTADOS:
                 errores.append(f"{quien}: Status {estado!r} fuera de PEnum_ElementStatus")
 
     for espacio in fichero.by_type("IfcSpace"):
@@ -160,6 +168,7 @@ def validar(ifc_ruta, contrato=None, correspondencia=None, tolerancia_float32=No
     if contrato is not None:
         por_guid = {e.GlobalId: e for e in fichero.by_type("IfcRoot")}
         diferencias = []
+        fases = 0
         correspondencia = correspondencia or {}
         for elemento in contrato["elements"]:
             quien = f"{elemento['ifc_class']} {elemento.get('name') or elemento['id']}"
@@ -169,6 +178,16 @@ def validar(ifc_ruta, contrato=None, correspondencia=None, tolerancia_float32=No
                 continue
             if por_guid[guid].is_a() != elemento["ifc_class"]:
                 errores.append(f"{quien}: llega como {por_guid[guid].is_a()}")
+            estado = elemento.get("status")
+            if estado:
+                fases += 1
+                escritos = set().union(*(_estados(v["Status"]) for n, v in
+                                         U.get_psets(por_guid[guid], psets_only=True).items()
+                                         if n.startswith("Pset_") and v.get("Status") is not None))
+                if not escritos:
+                    avisos.append(f"{quien}: la fase {estado} no llega a ningún Pset_*Common.Status")
+                elif escritos != {estado}:
+                    errores.append(f"{quien}: Status {sorted(escritos)} en el IFC y {estado} en el contrato")
             if guid in volumenes:
                 diferencia = abs(volumenes[guid] - elemento["volume"])
                 diferencias.append(diferencia)
@@ -176,6 +195,7 @@ def validar(ifc_ruta, contrato=None, correspondencia=None, tolerancia_float32=No
                     errores.append(f"{quien}: volumen {volumenes[guid]:.6f} m³ en el IFC "
                                    f"y {elemento['volume']:.6f} m³ en el contrato")
         resumen["contrato"] = len(contrato["elements"])
+        resumen["con_fase"] = fases
         resumen["maximo_error_volumen_m3"] = max(diferencias, default=0.0)
     resumen["errores"] = errores
     resumen["avisos"] = avisos

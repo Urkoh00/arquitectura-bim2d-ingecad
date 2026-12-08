@@ -1,8 +1,14 @@
-# Manual de Arquitectura para IngeCAD — versión 1.49.11-dev
+# Manual de Arquitectura para IngeCAD — versión 1.49.12-dev
 
-Versión 1.49.11-dev · 08-12-2026
+Versión 1.49.12-dev · 08-12-2026
 
 > Copia del manual publicado como documento en claude.ai; se regenera con cada versión.
+
+## Fases de reforma (v1.49.12)
+
+- **FASEARQ** marca la selección como **Existente**, **A demoler** o **Nuevo** (o le quita la fase). Lo que se demuele se dibuja en amarillo y a trazos (capa `ARQ-FASE-DEMOLER`) y lo nuevo en rojo (`ARQ-FASE-NUEVO`); lo existente sigue en su capa. Una puerta o ventana sin fase propia sigue la de su muro.
+- **VISTAFASESARQ** cambia la vista: **Comparativa** (todo), **Estado actual** (oculta lo nuevo) o **Estado reformado** (oculta lo que se demuele).
+- La fase se exporta a IngeTrazo e IFC como el **Status** del juego de propiedades común (EXISTING, DEMOLISH, NEW). ARQVALIDAR no da como interferencia lo que se demuele con lo nuevo que ocupa su sitio.
 
 ## Interferencias y validación del IFC (v1.49.11)
 
@@ -430,7 +436,7 @@ Los agarres y la paleta de la versión anterior se mantienen.
 
 ## Qué es
 
-Arquitectura es un plugin de IngeCAD para dibujar plantas en 2D en las que cada muro, pilar, puerta, ventana y recinto es desde el principio un objeto BIM, que se lleva a IngeTrazo y se exporta a IFC sin redibujar nada. Este manual corresponde a la versión **1.49.11-dev** y se actualiza con cada versión.
+Arquitectura es un plugin de IngeCAD para dibujar plantas en 2D en las que cada muro, pilar, puerta, ventana y recinto es desde el principio un objeto BIM, que se lleva a IngeTrazo y se exporta a IFC sin redibujar nada. Este manual corresponde a la versión **1.49.12-dev** y se actualiza con cada versión.
 
 ## Perfiles de trabajo
 
@@ -976,6 +982,36 @@ En planta, el símbolo (hoja y giro, cerco, vidrio, alféizar) se dibuja en la c
 
 **Precisión de la curva.** «Precisión de la curva (flecha máxima)» es la separación admitida entre el arco y los segmentos que lo representan. Solo se activa, o se pregunta por la línea de órdenes, al elegir geometría curva; no afecta a una carpintería plana.
 
+## Fases de reforma
+
+En un proyecto de reforma cada elemento puede llevar su **fase**: **existente** (lo que hay y se conserva), **a demoler** (lo que hay y se derriba) o **nuevo** (lo que se construye). Un elemento sin fase se dibuja y se exporta como siempre: un proyecto que no es una reforma no cambia en nada.
+
+**FASEARQ.** Designe los elementos (o selecciónelos antes) y elija `Existente`, `Demoler`, `Nuevo` o `Quitar`. Admiten fase los muros, las carpinterías, los pilares, los forjados, las cubiertas, las escaleras y los muebles. El cambio y el redibujo de la planta son un solo paso de Deshacer. Al terminar, la línea de órdenes dice cuántos elementos hay de cada fase.
+
+**Cómo se dibuja.** El color y el trazo los da la capa, como en un plano de reforma habitual:
+
+| Fase | Capa | Aspecto |
+|---|---|---|
+| Existente | la de siempre (`ARQ-MUROS`, `ARQ-PARTICIONES`, `ARQ-PILARES`…) | sin cambios |
+| A demoler | `ARQ-FASE-DEMOLER` | amarillo (color 2), a trazos (`DASHED`, si el dibujo tiene ese tipo de línea) |
+| Nuevo | `ARQ-FASE-NUEVO` | rojo (color 1), continuo |
+
+En los muros cambian sus contornos; en las carpinterías, su símbolo en planta; en el resto, su propia entidad. Una puerta o ventana sin fase propia sigue la de su muro: al demoler un muro, sus huecos se demuelen con él. Donde se unen muros de fases distintas, el tramo común se dibuja con la fase que permanece (existente antes que nuevo, y nuevo antes que a demoler). Con capas por nivel (`NIVELES`), las capas de fase llevan también el sufijo del nivel (`ARQ-FASE-NUEVO@P00`). El color y el tipo de línea de esas capas pueden cambiarse en el administrador de capas.
+
+**VISTAFASESARQ.** Elija la vista:
+
+- `Comparativa`: se ve todo (existente, a demoler y nuevo);
+- `Actual`: estado actual, sin lo nuevo;
+- `Reformado`: estado reformado, sin lo que se demuele.
+
+Solo enciende o apaga las capas de fase (y las de sus niveles), con Deshacer. Al empezar, la orden dice cuántos elementos hay de cada fase y la vista en curso.
+
+**Exportación.** La fase viaja en el contrato como `status` y IngeTrazo la escribe en el IFC como el `Status` del juego de propiedades común de cada clase (`Pset_WallCommon`, `Pset_DoorCommon`, `Pset_ColumnCommon`…): `EXISTING`, `DEMOLISH` o `NEW`. Los muebles que salen como `IfcFurniture` no tienen ese juego en IngeTrazo y no la llevan al IFC. `scripts/validar_ifc.py` comprueba que la fase llega.
+
+**Interferencias.** ARQVALIDAR no da como interferencia un elemento que se demuele con uno nuevo que ocupa su sitio: no están a la vez.
+
+**Limitación.** Los encuentros de los muros se resuelven con todos ellos: en el estado reformado, un muro existente que acometía a uno demolido conserva el corte de ese encuentro.
+
 ## Secciones y alzados: SECCIONARQ y ALZADOARQ
 
 `SECCIONARQ` y `ALZADOARQ` (menú Arquitectura > Documentación) dibujan en el propio dibujo una sección o un alzado del edificio. No se dibujan a mano ni se reconstruyen: proyectan **los mismos sólidos que se exportan a IngeTrazo y al IFC**, de modo que la vista, la planta y el modelo 3D siempre coinciden.
@@ -1500,7 +1536,8 @@ Estas son las limitaciones conocidas de la versión 1.49.01-dev; cada versión a
 - **Carpinterías:** en muros curvos se admiten modelos planos y, curvos, la ventana fija, la ventana corredera y la puerta corredera; las oscilobatientes son siempre planas. Faltan el catálogo de modelos, los lucernarios y borrar la carpintería dejando el vano. MEMORIACARP no da todavía una U con puente térmico lineal (ψ): es una estimación, no una certificación.
 - **LINEASAMURO:** los huecos en muros curvos necesitan jambas radiales y se convierten con carpintería plana; no se leen los de menos de 0,30 m ni los de más de 2,40 m de arco. Un anillo con huecos se reparte en varios muros, cortando siempre en muro macizo. Dos arcos concéntricos de más de media circunferencia siguen dándose como dos muros. En las medianeras, revise el espesor cuando LINEASAMURO avise de un empate.
 - **Recintos:** se miden por las caras interiores de muros y particiones. En modo automático, el volumen integra las distintas alturas bajo forjados horizontales parciales y sus huecos; la altura mostrada es la máxima libre. Sin límite superior se usa la altura manual, y el modo manual conserva la indicada. Este cálculo no resuelve techos inclinados ni un elemento independiente de falso techo; las escaleras no se descuentan todavía.
-- **Edificio:** la planta múltiple (NIVELES), los forjados (FORJADO) y las barandillas (DEFENSA) ya existen. La **escalera** es todavía una herramienta antigua **sin datos BIM**: SUPERFICIES no comprueba el Decreto 10/2019 sobre ella y no se descuenta como recinto. Las cotas de COTAMUROS no son asociativas: si se mueve un muro, hay que volver a acotar. Una simetría de un muro respecto de su propio eje no cambia su lado; para eso use la cara (I o F5) o su ficha.
+- **Edificio:** la planta múltiple (NIVELES), los forjados (FORJADO), las barandillas (DEFENSA) y las escaleras BIM (ESCALERAARQ) ya existen. SUPERFICIES no descuenta todavía la escalera del recinto ni comprueba sobre ella el Decreto 10/2019. Las cotas de COTAMUROS no son asociativas: si se mueve un muro, hay que volver a acotar. Una simetría de un muro respecto de su propio eje no cambia su lado; para eso use la cara (I o F5) o su ficha.
+- **Fases de reforma:** los encuentros de muros se resuelven con todos los muros, también en el estado reformado (ver *Fases de reforma*).
 - **IFC con IngeTrazo oficial:** ver *Exportación a IngeTrazo e IFC*.
 
 ## Protección de archivos y del catálogo de niveles
@@ -1676,6 +1713,7 @@ catálogo y las órdenes vigentes, consulte las tablas generadas de este manual.
 
 | Versión | Fecha | Novedades |
 | --- | --- | --- |
+| 1.49.12-dev | 08-12-2026 | **Fases de reforma.** FASEARQ (existente, a demoler, nuevo) con capas propias en planta, VISTAFASESARQ (comparativa, actual, reformado) y Status en el IFC. |
 | 1.49.11-dev | 08-12-2026 | **Interferencias y validación del IFC.** ARQVALIDAR detecta pilares, muebles, escaleras y forjados que chocan; `scripts/validar_ifc.py` valida el IFC con IfcOpenShell. |
 | 1.49.10-dev | 08-12-2026 | **Escaleras BIM.** ESCALERAARQ (recta, en L y en U) con comprobación DB-SUA 1, 4, fila en CUMPLIMIENTOCTE y exportación como IfcStair; sin capturas genéricas de excepciones. |
 | 1.49.09-dev | 08-12-2026 | **Informe del CTE y planos antiguos.** Exportar la justificación del CTE en HTML o CSV; LINEASAMURO lee la POLYLINE de los dibujos R12 y avisa de planos en centímetros o milímetros; fuera CAMARA y SUPERFICIE. |

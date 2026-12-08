@@ -186,8 +186,9 @@ CAMPOS_CLONADO_MURO = (
     "void_ratio",
 )
 # ``tipologia``: id de la tipología del elemento (tipologias.py, v1.49.04).
+# ``fase``: fase de reforma (fases.py, v1.49.12).
 COMUNES = frozenset(
-    ("name", "type_name", "material", "level", "level_id", "level_offset", "tipologia")
+    ("name", "type_name", "material", "level", "level_id", "level_offset", "tipologia", "fase")
 )
 
 

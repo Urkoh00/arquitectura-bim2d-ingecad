@@ -96,6 +96,13 @@ _SECCIONES_BASE = (
             "Arranque (centro del primer peldaño) y dirección de subida",
             "Tipo, Anchura, Desnivel, Peldaños, Huella, Uso (general o restringido), Giro (izquierda o derecha)",
             "Al insertarla informa del DB-SUA 1, 4; CUMPLIMIENTOCTE la incluye; se exporta como IfcStair",)),
+        (("FASEARQ",), "Fase de reforma de la selección", (
+            "Existente, Demoler (amarillo, trazos), Nuevo (rojo) o Quitar",
+            "Muros, carpinterías, pilares, forjados, cubiertas, escaleras y muebles; una carpintería sin fase sigue a su muro",
+            "Se exporta como Status (EXISTING, DEMOLISH, NEW) en el Pset común del IFC",)),
+        (("VISTAFASESARQ",), "Vista de fases de reforma", (
+            "Comparativa (todo), Actual (oculta lo nuevo) o Reformado (oculta lo que se demuele)",
+            "Solo enciende o apaga las capas ARQ-FASE-DEMOLER y ARQ-FASE-NUEVO (y las de sus niveles)",)),
         (("PARTICIONVIRTUAL",), "Límite de recinto sin muro", (
             "Dos puntos, en un muro o más allá; separa recintos sin construir nada",)),
         (("TIPOSMURO",), "Catálogo de tipos de muro", (
