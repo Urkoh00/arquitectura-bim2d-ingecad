@@ -37,7 +37,7 @@ import os
 from collections import defaultdict
 from pathlib import Path
 
-_VERSION = "1.49.03-dev"
+_VERSION = "1.49.04-dev"
 
 from core.plugins import SEPARATOR, MenuItem, PluginSpec, Submenu, ToolbarItem
 from tools.base import Tool
@@ -99,6 +99,8 @@ TOOL_CLASSES += (CrearSimilarTool, PerspectivaTool,)
 from .cara_exterior import CaraExteriorTool
 from .he_global_tools import HeGlobalTexto, HeGlobalTool
 TOOL_CLASSES += (CaraExteriorTool, HeGlobalTool, HeGlobalTexto)
+from .tipologias_tools import TipologiasTexto, TipologiasTool
+TOOL_CLASSES += (TipologiasTool, TipologiasTexto)
 
 from .roundtrip import sincronizar_arq
 from .biblioteca_termica import biblioteca_he
@@ -248,6 +250,7 @@ def _spec_kwargs() -> dict:
         menu=perfiles.filtrar_menu((
             MenuItem("Opciones generales y parámetros iniciales...", "PARAMETROSARQ", icon=glyph / "parametros.svg"),
             MenuItem("Tipos de muro (espesor total y capas)...", "TIPOSMURO", icon=glyph / "tiposmuro.svg"),
+            MenuItem("Tipologías de muros, huecos, pilares, forjados y cubiertas...", "TIPOLOGIAS", icon=glyph / "tiposmuro.svg"),
             MenuItem("Datos de partida del proyecto (emplazamiento, zona, norte, usos)...", "PROYECTOARQ", icon=glyph / "usos.svg"),
             MenuItem("Usos del edificio (certificado energético, DB-HE, DB-SI)...", "USOSARQ", icon=glyph / "usos.svg"),
             MenuItem("Cara exterior de los muros de envolvente...", "CARAEXTERIOR", icon=glyph / "validar.svg"),

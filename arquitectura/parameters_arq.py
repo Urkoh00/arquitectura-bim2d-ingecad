@@ -110,6 +110,11 @@ DEFAULTS = {
     #   Plasterboard partitions: designation total/stud, 1x15 or 2x12.5
     #   boards per face (a manufacturer's partition guide, 2022).
     'opening_types': [],
+    # Tipologías de pilares, forjados y cubiertas (TIPOLOGIAS, v1.49.04); los
+    # muros y huecos siguen en wall_types y opening_types. Véase tipologias.py.
+    'column_types': [],
+    'slab_types': [],
+    'roof_types': [],
     'wall_types': [
         {'name': 'PYL 78/48', 'wall_category':'particion', 'layers': [[0.015, 'Placa de yeso laminado'], [0.048, 'Montante 48 + lana mineral'], [0.015, 'Placa de yeso laminado']]},
         {'name': 'PYL 98/48', 'wall_category':'particion', 'layers': [[0.025, 'Placa de yeso laminado 2x12,5'], [0.048, 'Montante 48 + lana mineral'], [0.025, 'Placa de yeso laminado 2x12,5']]},
@@ -166,6 +171,8 @@ def load_defaults(document):
             result['general']['lineas'] = {**DEFAULTS['general']['lineas'],
                                            **{k: v for k, v in lineas.items() if k in DEFAULTS['general']['lineas']}}
         result['opening_types']=copy.deepcopy(payload.get('opening_types',[]))
+        for clave in ('column_types', 'slab_types', 'roof_types'):
+            result[clave] = copy.deepcopy(payload.get(clave, []))
         types = payload.get('wall_types')
         if isinstance(types, list):
             result['wall_types'] = [t for t in types if isinstance(t, dict)]
@@ -275,6 +282,9 @@ def validate_defaults(values):
     validar_partida(g)
     from .he_global import validar_config
     validar_config(g.get('he_global', {}))
+    from .tipologias import validar_familia
+    for familia, clave in (('pilar', 'column_types'), ('forjado', 'slab_types'), ('cubierta', 'roof_types')):
+        values[clave] = validar_familia(familia, values.get(clave) or [])
     from .higrotermia import ZONAS
     if g.get('zona_cte', '') not in ('',) + tuple(ZONAS):
         raise ValueError('general.zona_cte: vacío (sin fijar) o alfa, A, B, C, D o E')
@@ -347,6 +357,15 @@ def normalise_type(t, *, nuevo=False):
         if t['orden_capas'] not in ORDENES:
             raise ValueError('Orden de capas no válido')
         out['orden_capas'] = t['orden_capas']
+    # Identidad y descripción de la tipología (TIPOLOGIAS, v1.49.04). Un tipo
+    # anterior toma su id del nombre y lo conserva desde entonces: renombrarlo
+    # no desvincula sus muros.
+    for clave in ('id', 'descripcion'):
+        if isinstance(t.get(clave), str) and t[clave]:
+            out[clave] = t[clave]
+    if 'id' not in out and name:
+        from .tipologias import ident_por_nombre
+        out['id'] = ident_por_nombre('muro', name)
     ref = t.get('catalogo')
     if isinstance(ref, dict) and ref.get('codigo'):
         # solución del catálogo de elementos constructivos de la que procede (v1.48.1)
@@ -543,7 +562,14 @@ def nuevo_tipo(tipos, original=None):
     while any(tipo['name'].casefold() == nombre.casefold() for tipo in tipos):
         nombre = f'{prefijo} {numero}'
         numero += 1
-    return normalise_type({'name': nombre, 'layers': copy.deepcopy(base['layers']),
+    # Id determinista y distinto de los existentes: un tipo renombrado conserva
+    # el id de su nombre inicial, que un «Tipo nuevo» posterior no debe repetir.
+    from .tipologias import ident_por_nombre
+    usados = {tipo.get('id') or ident_por_nombre('muro', tipo['name']) for tipo in tipos}
+    ident, vuelta = ident_por_nombre('muro', nombre), 1
+    while ident in usados:
+        ident, vuelta = ident_por_nombre('muro', f'{nombre}#{vuelta}'), vuelta + 1
+    return normalise_type({'name': nombre, 'id': ident, 'layers': copy.deepcopy(base['layers']),
                            'wall_category': base.get('wall_category', 'fachada'),
                            'orden_capas': ('cara-dibujada' if base.get('wall_category') == 'particion'
                                            else 'exterior-interior')})

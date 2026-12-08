@@ -161,6 +161,7 @@ RESTRICCIONES = (
 CAMPOS_CLONADO_MURO = (
     "name",
     "type_name",
+    "tipologia",
     "material",
     "level",
     "wall_category",
@@ -179,8 +180,9 @@ CAMPOS_CLONADO_MURO = (
     "defense_type",
     "void_ratio",
 )
+# ``tipologia``: id de la tipología del elemento (tipologias.py, v1.49.04).
 COMUNES = frozenset(
-    ("name", "type_name", "material", "level", "level_id", "level_offset")
+    ("name", "type_name", "material", "level", "level_id", "level_offset", "tipologia")
 )
 
 

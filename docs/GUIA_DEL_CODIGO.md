@@ -601,7 +601,7 @@ si se cambia de geometría; la validación y el facetado siguen en
 
 Esta guía es para quien vaya a **leer, estudiar o mantener** el código. No sustituye al manual de uso (`docs/MANUAL.md`). Explica cómo está organizado el plugin, qué recorrido hace un elemento desde el clic hasta el IFC y dónde buscar cada cosa.
 
-Versión de referencia: **1.49.03-dev**. El dosier `AUDITORIA_FUENTES` del paquete ofrece el inventario exacto de módulos del núcleo y de la extensión; el ZIP de fuentes conserva el árbol versionado completo.
+Versión de referencia: **1.49.04-dev**. El dosier `AUDITORIA_FUENTES` del paquete ofrece el inventario exacto de módulos del núcleo y de la extensión; el ZIP de fuentes conserva el árbol versionado completo.
 
 ---
 
@@ -2125,6 +2125,30 @@ casi coplanares ya rotados en coordenadas UTM. La sección de un herraje
 horizontal procede de su frontera unida, sin esquinas internas de cajas.
 La altura de accionamiento en memoria se lee del pivote `axis3`, tras validar
 la caja, en lugar de tomar el centro de la envolvente de la L vertical.
+
+### Tipologías (v1.49.04)
+
+- `tipologias` (sin Qt): `FAMILIAS` (muro, hueco, pilar, forjado, cubierta →
+  clave de parámetros y `kind`); `normalizar`/`validar_familia`; el elemento
+  guarda `tipologia` (id) y se reconoce también por `type_name`
+  (`tipologia_de`). `estado` da vinculado, modificado (con `diferencias`),
+  huérfano o sin; `recuento` lo agrega.
+- `cambio_elemento` devuelve la orden de edición nativa de cada familia
+  (`edit_wall`, `edit_opening`, `EditColumnCommand`, `EditSlab` con la cara
+  superior fija, `cubiertas_cad.editar` vía `modelo_cubierta`).
+  `cambios_propagar` juzga con la definición ANTERIOR de la tipología.
+- Biblioteca de usuario: `ruta_biblioteca`, `leer_biblioteca`,
+  `escribir_biblioteca` (atómica, `FORMATO="arquitectura-tipologias"`) y
+  `combinar` (por nombre; al sustituir conserva el id del destino).
+- `tipologias_tools`: `transaccion(valores, dibujo, familias, …)` → parámetros
+  nuevos, órdenes y avisos; `aplicar` lo ejecuta en un Deshacer
+  (`SetArchitecturalDefaults` + órdenes en `apply_architectural_change`).
+  `campos_familia`/`planos_de`/`tipo_de` son compartidos por la ficha y por
+  `-TIPOLOGIAS`.
+- `tipologia` es campo común en `esquemas_modelo.COMUNES`, viaja en
+  `openings.V3_KEYS`, `edit_wall(tipologia=…)` y `EditColumnCommand`.
+  `normalise_type` conserva `id` y `descripcion` (y lo deriva del nombre la
+  primera vez); `nuevo_tipo` da un id que no colisiona.
 
 ### K, qsol,jul y puentes térmicos (v1.49.03)
 

@@ -84,7 +84,7 @@ class EditColumnCommand:
         self.after = copy.deepcopy(original)
         self.after.update({k: v for k,v in values.items() if k in (
             'shape','width','depth','radius','rotation','profile','cover','height','base','name',
-            'type_name','material','level','grid_link')})
+            'type_name','material','level','grid_link','tipologia')})
         from .wall_constraints import KEYS, resolve
         from .levels import load
         self.after.update({clave: values[clave] for clave in KEYS if clave in values})

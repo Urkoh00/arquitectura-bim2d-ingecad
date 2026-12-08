@@ -234,7 +234,7 @@ def edit_wall(entity, *, thickness=None, height=None, base=None, reference=None,
               wall_category=None, height_constraint=None, top_level_id=None, top_offset=None,
               base_offset=None, level_id=None, defense_type=None, void_ratio=None,
               orden_capas=None, cara_exterior=None, roof_id=None,
-              top_reference=None, top_slab_id=None):
+              top_reference=None, top_slab_id=None, tipologia=None):
     d=metadata(entity)
     if not d or d.get('kind')!='wall':raise ValueError('Entidad no es un muro ARQ')
     from .frame import reconcile
@@ -269,6 +269,10 @@ def edit_wall(entity, *, thickness=None, height=None, base=None, reference=None,
     if reference is not None:d['reference']=reference
     for k,v in (('name',name),('type_name',type_name),('material',material),('level',level)):
         if v is not None:d[k]=str(v)
+    if tipologia is not None:
+        # vínculo con la tipología (tipologias.py); '' lo retira
+        if tipologia:d['tipologia']=str(tipologia)
+        else:d.pop('tipologia',None)
     if layers is not None:
         # a wall type's layers ([] = a generic wall: none)
         if layers:d['layers']=[[float(t),str(m)] for t,m in layers]

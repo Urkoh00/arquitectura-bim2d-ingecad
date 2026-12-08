@@ -1,6 +1,28 @@
 # Arquitectura para IngeCAD v1.6.0-dev — motor de nodos y huella única 2D/3D (EXPERIMENTAL)
 
 
+## 1.49.04-dev — 08-12-2026
+
+- TIPOLOGIAS (y `-TIPOLOGIAS`): biblioteca de tipologías de muros, puertas y
+  ventanas, pilares, forjados y soleras, y cubiertas. Se definen antes de
+  modelar; cada elemento guarda el id de su tipología (`tipologia`) además de
+  sus valores, así que la geometría no depende de la biblioteca y el contrato
+  `.arqbim` no cambia.
+- Estado de cada elemento frente a su tipología: vinculado, retocado a mano
+  (con los campos que difieren), con tipología borrada o sin tipología.
+- Cambiar una tipología actualiza sus elementos en el mismo Deshacer que los
+  parámetros; los retocados a mano se respetan salvo que se pida incluirlos.
+  Los forjados conservan su cara superior y las cubiertas heredan la identidad
+  de sus estratos.
+- «Desde» crea una tipología copiando el elemento seleccionado y lo vincula;
+  «Asignar» vincula la selección; «Actualizar» pone al día los que difieren.
+- Biblioteca de usuario (`tipologias.json` en la carpeta de configuración, o
+  `ARQ_BIBLIOTECA_TIPOLOGIAS`): «Exportar» guarda las del dibujo y «Importar»
+  las trae al siguiente proyecto sin pisar las que ya existen.
+- Los tipos de muro conservan un id estable (renombrar en TIPOSMURO no
+  desvincula sus muros); nuevas listas `column_types`, `slab_types` y
+  `roof_types` en PARAMETROSARQ.
+
 ## 1.49.03-dev — 08-12-2026
 
 - HEGLOBAL (y `-HEGLOBAL`): coeficiente global K y control solar qsol,jul del

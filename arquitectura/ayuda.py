@@ -96,6 +96,12 @@ _SECCIONES_BASE = (
             "Dos puntos, en un muro o más allá; separa recintos sin construir nada",)),
         (("TIPOSMURO",), "Catálogo de tipos de muro", (
             "Espesor total y capas de cada tipo; lo usan MURO (opción T) y la ficha del muro",)),
+        (("TIPOLOGIAS", "-TIPOLOGIAS"), "Tipologías de elementos constructivos", (
+            "Muros, huecos, pilares, forjados y cubiertas: se definen antes de modelar",
+            "Desde copia un elemento seleccionado; Asignar vincula la selección a una tipología",
+            "Al cambiar una tipología se actualizan sus elementos en un solo Deshacer; "
+            "los retocados a mano se respetan salvo que se pida",
+            "Exportar e Importar las llevan a su biblioteca de usuario para el próximo proyecto",)),
         (("LINEASAMURO",), "Convierte las líneas de un plano antiguo en muros, puertas, "
                            "ventanas y vanos", (
             "Dos clics enmarcan la zona; E espesores mín./máx., A altura",

@@ -1,8 +1,45 @@
-# Manual de Arquitectura para IngeCAD — versión 1.49.03-dev
+# Manual de Arquitectura para IngeCAD — versión 1.49.04-dev
 
-Versión 1.49.03-dev · 08-12-2026
+Versión 1.49.04-dev · 08-12-2026
 
 > Copia del manual publicado como documento en claude.ai; se regenera con cada versión.
+
+## Tipologías de elementos constructivos (v1.49.04)
+
+**TIPOLOGIAS** (menú *Tipologías de muros, huecos, pilares, forjados y
+cubiertas*) permite definir, antes de empezar a dibujar, los elementos
+constructivos que se van a usar en el proyecto, y reutilizarlos en el
+siguiente:
+
+- **Muros**: categoría y capas desde la cara exterior (los mismos tipos que
+  TIPOSMURO).
+- **Puertas y ventanas**: clase, medidas, marco, vidrio y Uh.
+- **Pilares**: sección, medidas, material, recubrimiento y aislamiento.
+- **Forjados y soleras**: clase y capas de arriba abajo, o espesor y material.
+- **Cubiertas**: capas (estratos) o espesor y material.
+
+La ficha muestra, por familia, cada tipología con su resumen, cuántos elementos
+la usan y cuántos se han retocado a mano. Botones: *Nueva*, *Editar*,
+*Duplicar*, *Eliminar*, *Desde la selección* (copia un elemento seleccionado y
+lo vincula), *Asignar a la selección*, *Importar de mi biblioteca* y *Exportar
+a mi biblioteca*.
+
+Al aceptar, si se ha cambiado una tipología, sus elementos se actualizan en un
+solo Deshacer. Los elementos retocados a mano se respetan, salvo que se marque
+*Incluir los elementos retocados a mano*. Un forjado conserva la cota de su
+cara superior. Eliminar una tipología no cambia sus elementos: conservan sus
+valores y el informe los cuenta como «con tipología borrada».
+
+La biblioteca de usuario es un fichero `tipologias.json` en la carpeta de
+configuración de IngeCAD (o el que indique la variable
+`ARQ_BIBLIOTECA_TIPOLOGIAS`). *Exportar* guarda en ella las tipologías del
+dibujo (sustituye las del mismo nombre); *Importar* trae las que faltan en el
+dibujo y conserva las que ya existen.
+
+**-TIPOLOGIAS** ofrece lo mismo por línea de órdenes: `Lista`, `Nueva`,
+`Editar`, `Borrar`, `Desde` y `Asignar` (sobre la selección previa),
+`Actualizar`, `Importar` y `Exportar`. Las capas se escriben como
+`0,115 Ladrillo; 6 cm XPS`.
 
 ## K y qsol,jul del edificio, con puentes térmicos (v1.49.03)
 
@@ -273,7 +310,7 @@ Los agarres y la paleta de la versión anterior se mantienen.
 
 ## Qué es
 
-Arquitectura es un plugin de IngeCAD para dibujar plantas en 2D en las que cada muro, pilar, puerta, ventana y recinto es desde el principio un objeto BIM, que se lleva a IngeTrazo y se exporta a IFC sin redibujar nada. Este manual corresponde a la versión **1.49.03-dev** y se actualiza con cada versión.
+Arquitectura es un plugin de IngeCAD para dibujar plantas en 2D en las que cada muro, pilar, puerta, ventana y recinto es desde el principio un objeto BIM, que se lleva a IngeTrazo y se exporta a IFC sin redibujar nada. Este manual corresponde a la versión **1.49.04-dev** y se actualiza con cada versión.
 
 ## Perfiles de trabajo
 
@@ -1436,6 +1473,7 @@ catálogo y las órdenes vigentes, consulte las tablas generadas de este manual.
 
 | Versión | Fecha | Novedades |
 | --- | --- | --- |
+| 1.49.04-dev | 08-12-2026 | **Tipologías de elementos constructivos.** TIPOLOGIAS: muros, huecos, pilares, forjados y cubiertas definidos antes de modelar, vinculados a sus elementos y reutilizables entre proyectos. |
 | 1.49.03-dev | 08-12-2026 | **K y qsol,jul con puentes térmicos.** HEGLOBAL: envolvente medida por recintos, Ψi del atlas DA DB-HE/3, Klim por compacidad y Hsol;jul del DA DB-HE/1. |
 | 1.49.02-dev | 07-12-2026 | **Datos de partida y cara exterior.** PROYECTOARQ con zona climática por provincia y altitud (Anejo B del DB-HE), norte y usos; cara exterior por recintos adyacentes, dudas en ARQVALIDAR y orden CARAEXTERIOR. |
 | 1.49.01-dev | 07-12-2026 | **Consolidación de auditorías y fichas.** Ficha de MUROPARALELO; ventanas con manilla al interior y hoja abierta con espesor; forjados y cubiertas planas e inclinadas en PARAMETROSARQ; cubiertas en metros; contrato `.arqbim` con estanqueidad comprobada. |
