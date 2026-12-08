@@ -24,6 +24,13 @@ OBJETIVOS = (
 )
 CORREGIDOS_P6 = {"mesa_comedor", "mesa_redonda", "mesa_ovalada"}
 RETIRADOS_R53 = {"coche", "coche_compacto", "moto", "bicicleta"}
+# 1.49.13: plantas corregidas (camas con colcha cerrada, canapé con arcón, litera
+# con escalera, cuna sin almohada, asientos simétricos y sin brazos en sillas,
+# mesas y bancos sin tiradores, tocador con espejo). Sus piezas 3D se toman de
+# los mismos trazos, así que solo se exige que la planta haya cambiado.
+CORREGIDOS_V14913 = {"cama_individual", "cama_doble", "cama_juvenil", "canape", "litera", "cuna",
+                     "sillon", "sofa_2", "sofa_3", "silla", "asiento_ducha", "puf", "mesa_centro",
+                     "mesa_jardin", "banco_jardin", "consola", "escritorio", "tocador"}
 BASE = json.loads((Path(__file__).parent / "fixtures/r51_base_14851.json").read_text())
 
 
@@ -50,7 +57,9 @@ def test_catalogo_identico_y_solo_cambian_las_siete_geometrias(tipo):
         {**datos, "position": (0, 0), "mirrored": False}
     )
     # La instantánea sigue sellada: Parte 6 corrige solo las tres mesas con sillas.
-    if tipo in OBJETIVOS or tipo in CORREGIDOS_P6:
+    if tipo in CORREGIDOS_V14913:
+        assert firma(geometria) != BASE[tipo]["geometria_sha256"]
+    elif tipo in OBJETIVOS or tipo in CORREGIDOS_P6:
         assert firma(geometria) != BASE[tipo]["geometria_sha256"]
         assert firma(solido) != BASE[tipo]["solido_sha256"]
     else:

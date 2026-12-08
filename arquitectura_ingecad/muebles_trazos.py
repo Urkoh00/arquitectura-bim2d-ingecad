@@ -65,31 +65,56 @@ class Trazador:
         self.linea([(0.7, 0.12), (0.85, 0.12)])
 
 
+def _colcha(t, derecha=0.96):
+    """Colcha cerrada con la esquina de los pies doblada (convención de planta)."""
+    pliegue = min(0.26, (derecha - 0.04) * 0.3)
+    t.linea([(0.04, 0.04), (derecha - pliegue, 0.04), (derecha, 0.04 + pliegue),
+             (derecha, 0.7), (0.04, 0.7)], True)
+    t.linea([(derecha - pliegue, 0.04), (derecha - pliegue, 0.04 + pliegue),
+             (derecha, 0.04 + pliegue)])
+
+
 def camas(t, tipo):
+    """Orden fijo de trazos (las piezas 3D los reutilizan): contorno, cabecero
+    y almohadas; después, colcha y detalles de cada tipo."""
     t.caja(0, 0, 1, 1)
     t.caja(0.02, 0.92, 0.96, 0.08)
+    if tipo == "cuna":
+        # Sin almohada: piecero y barrotes en los dos lados largos.
+        t.caja(0.02, 0, 0.96, 0.08)
+        t.caja(0.06, 0.1, 0.88, 0.8)
+        for y in (0.22, 0.36, 0.5, 0.64, 0.78):
+            for x in (0, 0.94):
+                t.linea([(x, y), (x + 0.06, y)])
+        return
     cantidad = 2 if tipo in ("cama_doble", "canape") else 1
     for i in range(cantidad):
         t.caja((i + 0.12) / cantidad, 0.76, 0.76 / cantidad, 0.13)
-    t.linea([(0.04, 0.7), (0.96, 0.7)])
-    t.linea([(0.04, 0.1), (0.96, 0.1), (0.96, 0.7)])
-    if tipo == "canape":
-        t.linea([(0.12, 0.2), (0.88, 0.6)])
     if tipo == "litera":
-        for y in (0.15, 0.28, 0.41, 0.54):
-            t.linea([(0.85, y), (0.98, y)])
-    if tipo == "cuna":
-        for y in (0.2, 0.35, 0.5, 0.65):
-            for x in (0, 0.94):
-                t.linea([(x, y), (x + 0.06, y)])
+        # Escalera a los pies, dentro de la huella: largueros y peldaños.
+        _colcha(t, 0.8)
+        t.linea([(0.84, 0.02), (0.84, 0.46)])
+        t.linea([(0.96, 0.02), (0.96, 0.46)])
+        for y in (0.1, 0.2, 0.3, 0.4):
+            t.linea([(0.84, y), (0.96, y)])
+        return
+    _colcha(t)
+    if tipo == "canape":
+        # El arcón asoma bajo el colchón: segundo contorno a todo el perímetro.
+        t.linea([(0.015, 0.015), (0.985, 0.015), (0.985, 0.9), (0.015, 0.9)], True)
 
 
 def asientos(t, tipo):
     if tipo == "puf":
         t.caja(0, 0, 1, 1)
         t.caja(0.06, 0.06, 0.88, 0.88)
-        t.linea([(0.1, 0.1), (0.2, 0.2)])
-        t.linea([(0.9, 0.9), (0.8, 0.8)])
+        t.caja(0.46, 0.46, 0.08, 0.08)          # botón central del capitoné
+        return
+    if tipo in ("silla", "asiento_ducha"):
+        # Asiento y respaldo, sin brazos (los brazos son del sillón y el sofá).
+        t.caja(0, 0, 1, 1)
+        t.caja(0.04, 0.8, 0.92, 0.16)
+        t.caja(0.08, 0.06, 0.84, 0.7)            # asiento
         return
 
     if tipo == "sofa_l":
@@ -101,11 +126,13 @@ def asientos(t, tipo):
         return
     t.caja(0, 0, 1, 1)
     t.caja(0.04, 0.8, 0.92, 0.16)
+    # Cojines repartidos por igual entre los brazos (simétricos, como sus piezas 3D).
     plazas = {"sofa_2": 2, "sofa_3": 3}.get(tipo, 1)
+    paso = 0.82 / plazas
     for i in range(plazas):
-        t.caja(0.1 + i * 0.8 / plazas, 0.08, 0.74 / plazas, 0.66)
-    t.linea([(0.05, 0.1), (0.05, 0.75)])
-    t.linea([(0.95, 0.1), (0.95, 0.75)])
+        t.caja(0.09 + i * paso + 0.005, 0.08, paso - 0.01, 0.7)
+    t.linea([(0.08, 0.03), (0.08, 0.8)])
+    t.linea([(0.92, 0.03), (0.92, 0.8)])
 
 
 def mesas(t, tipo, datos):
@@ -136,10 +163,15 @@ def mesas(t, tipo, datos):
                 (-1 if x == 0 else 1, 0), guia=True,
             )
         return
-    t.contenedor()
+    # Tablero sobre patas: sin tiradores ni divisiones de mueble contenedor.
+    t.caja(0, 0, 1, 1)
     if tipo == "mesa_jardin":
-        for y in (0.3, 0.5, 0.7):
-            t.linea([(0.04, y), (0.96, y)])
+        for y in (0.25, 0.5, 0.75):
+            t.linea([(0, y), (1, y)])
+    else:
+        t.caja(0.04, 0.04, 0.92, 0.92)
+        for x, y in ((0.07, 0.07), (0.87, 0.07), (0.87, 0.87), (0.07, 0.87)):
+            t.caja(x, y, 0.06, 0.06)                            # patas bajo el tablero
 
 
 def cocina(t, tipo, datos):
@@ -382,18 +414,29 @@ def geometria(datos):
     elif tipo in ("giro_150", "giro_120", "inodoro_accesible", "simbolo_pmr"):
         auxiliares(trazador, tipo)
     else:
-        divisiones = datos.get(
-            "modules", max(2, min(8, math.ceil(datos["width"] / 0.6)))
-        )
-        trazador.contenedor(divisiones)
-        if tipo in ("escritorio", "tocador"):
-            trazador.caja(0.3, 0.5, 0.4, 0.35)
-            trazador.caja(0.25, 0.2, 0.5, 0.17)
-        if tipo == "tocador":
-            trazador.linea([(0.2, 0.95), (0.8, 0.95)])
-        if tipo == "banco_jardin":
-            for y in (0.3, 0.5, 0.7):
-                trazador.linea([(0.05, y), (0.95, y)])
+        if tipo in ("consola", "banco_jardin"):
+            trazador.caja(0, 0, 1, 1)
+            if tipo == "banco_jardin":
+                trazador.caja(0.02, 0.85, 0.96, 0.15)           # respaldo
+                for y in (0.3, 0.55):
+                    trazador.linea([(0, y), (1, y)])            # tablas del asiento
+            else:
+                trazador.caja(0.04, 0.04, 0.92, 0.92)
+        elif tipo in ("escritorio", "tocador"):
+            # Tablero sobre patas (así es su pieza 3D): sin módulos ni tiradores.
+            trazador.caja(0, 0, 1, 1)
+            if tipo == "tocador":
+                trazador.caja(0.15, 0.88, 0.7, 0.07)            # espejo contra la pared
+                trazador.caja(0.3, 0.06, 0.4, 0.3)              # cajón central
+            else:
+                trazador.caja(0.7, 0.04, 0.26, 0.88)            # cajonera
+                for y in (0.33, 0.62):
+                    trazador.linea([(0.7, y), (0.96, y)])       # cajones
+        else:
+            divisiones = datos.get(
+                "modules", max(2, min(8, math.ceil(datos["width"] / 0.6)))
+            )
+            trazador.contenedor(divisiones)
     ancla_x, ancla_y = ANCLAJES[datos["punto_insercion"]]
     for trazo in trazador.trazos:
         trazo["points"] = [

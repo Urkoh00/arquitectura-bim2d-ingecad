@@ -141,7 +141,7 @@ def construir(datos, trazos):
                 colchon,
                 "Tapizado",
             )
-            cantidad = 2 if tipo in ("cama_doble", "canape") else 1
+            cantidad = 2 if tipo in ("cama_doble", "canape") else 0 if tipo == "cuna" else 1
             for indice in range(cantidad):
                 perfil = trazos[2 + indice]["points"]
                 agregar(
@@ -152,6 +152,8 @@ def construir(datos, trazos):
                     "Tapizado",
                 )
         agregar("Cabecero", trazos[1]["points"], 0, 1)
+        if tipo == "cuna":
+            agregar("Piecero", trazos[2]["points"], 0, 1)
         if tipo in ("litera", "cuna"):
             for x in (0, 0.965):
                 caja("Montante", x, 0.02, 0.035, 0.035, 0, 1)
