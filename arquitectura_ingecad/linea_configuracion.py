@@ -394,6 +394,7 @@ class ConfiguracionTexto(PreguntasTexto, Tool):
             "nivel": activo["id"],
             "nombre": activo["name"],
             "cota": activo["elevation"],
+            "forjado": activo.get("slab_thickness", 0.0),
             "activar": False,
             "estado": "on",
             "valor": True,
@@ -413,6 +414,8 @@ class ConfiguracionTexto(PreguntasTexto, Tool):
             opcion("nivel", "Nivel existente", [(n["name"], n["id"]) for n in niveles], elegir),
             texto("nombre", "Nombre del nivel", editar),
             medida("cota", "Cota nominal (m)", -1e6, 1e6, cuando=editar),
+            medida("forjado", "Espesor genérico del forjado (m; 0 = sin definir)", 0.0, 100.0,
+                   cuando=editar),
             Campo("activar", "Dejar este nivel activo", "logico", cuando=editar),
             opcion(
                 "estado",
@@ -426,11 +429,13 @@ class ConfiguracionTexto(PreguntasTexto, Tool):
         def cambiar(clave, valor, valores):
             if clave == "accion" and valor == "crear":
                 valores.update(
-                    nombre=f"Nivel {len(niveles)}", cota=max(n["elevation"] for n in niveles) + 3.0
+                    nombre=f"Nivel {len(niveles)}", cota=max(n["elevation"] for n in niveles) + 3.0,
+                    forjado=0.0,
                 )
             if clave == "nivel":
                 nivel = next(n for n in niveles if n["id"] == valor)
-                valores.update(nombre=nivel["name"], cota=nivel["elevation"])
+                valores.update(nombre=nivel["name"], cota=nivel["elevation"],
+                               forjado=nivel.get("slab_thickness", 0.0))
 
         self.preguntar(campos, datos, self._guardar_niveles, cambiar)
 
@@ -458,6 +463,11 @@ class ConfiguracionTexto(PreguntasTexto, Tool):
                 datos["levels"].append(nivel)
             elif accion == "editar":
                 nivel.update(name=valores["nombre"], elevation=valores["cota"])
+            if accion in ("crear", "editar"):
+                if valores.get("forjado"):
+                    nivel["slab_thickness"] = valores["forjado"]
+                else:
+                    nivel.pop("slab_thickness", None)
             elif accion == "eliminar":
                 datos["levels"].remove(nivel)
                 if datos["active"] == nivel["id"]:

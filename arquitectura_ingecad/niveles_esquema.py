@@ -22,12 +22,25 @@ def _forjado(dibujo, catalogo, nivel_id, elegido=None):
     return {**registro, 'thickness': espesor, 'base': superior - espesor}
 
 
+def _generico(nivel):
+    """Forjado nominal de una planta sin forjado real: su cara superior es la
+    cota de la planta y su espesor, el genérico guardado en NIVELES."""
+    espesor = nivel.get('slab_thickness')
+    if espesor is None:
+        return None
+    return {'id': None, 'base': nivel['elevation'] - espesor, 'thickness': espesor}
+
+
 def datos_esquema(dibujo, catalogo, nivel_id, forjado_id=None):
-    """La altura libre necesita dos forjados reales; una cota nominal no los sustituye."""
+    """La altura libre se mide entre forjados reales; a falta de ellos, con el
+    espesor genérico de cada planta, y la figura lo dice («genérico»)."""
     nivel = next((n for n in catalogo['levels'] if n['id'] == nivel_id), None)
     if nivel is None:
         raise ValueError('Seleccione una planta de la tabla')
     forjado = _forjado(dibujo, catalogo, nivel_id, forjado_id)
+    generico = forjado is None
+    if generico:
+        forjado = _generico(nivel)
     inferiores = sorted((n for n in catalogo['levels'] if n['elevation'] < nivel['elevation']),
                         key=lambda n: n['elevation'])
     suelo = None
@@ -36,14 +49,17 @@ def datos_esquema(dibujo, catalogo, nivel_id, forjado_id=None):
         cercanos = [n for n in inferiores if n['elevation'] == cota]
         if len(cercanos) == 1:
             suelo = _forjado(dibujo, catalogo, cercanos[0]['id'])
+            if suelo is None:
+                suelo = _generico(cercanos[0])
+                generico = generico or suelo is not None
     datos = {'nombre': nivel['name'], 'cota_planta': nivel['elevation'],
              'forjado_id': None, 'cara_superior': None, 'cara_inferior': None,
              'espesor': None, 'altura_libre': None, 'suelo_superior': None,
-             'suelo_inferior': None}
+             'suelo_inferior': None, 'generico': False}
     if forjado is not None:
         datos.update(forjado_id=forjado['id'], cara_inferior=forjado['base'],
                      cara_superior=forjado['base'] + forjado['thickness'],
-                     espesor=forjado['thickness'])
+                     espesor=forjado['thickness'], generico=generico)
         if suelo is not None:
             superior_suelo = suelo['base'] + suelo['thickness']
             datos.update(suelo_superior=superior_suelo, suelo_inferior=suelo['base'],
@@ -86,11 +102,14 @@ def crear_widget(parent=None):
                                     ('espesor', 'Espesor'), ('altura_libre', 'Altura libre')):
                 valor = datos[clave]
                 filas.append((etiqueta, 'Sin definir' if valor is None else f'{valor:.3f} m'))
+            if datos['generico']:
+                filas.append(('Origen', 'espesor genérico de NIVELES (sin forjado real)'))
             for indice, (etiqueta, valor) in enumerate(filas):
                 pintor.drawText(16, 28 + 23 * indice, f'{etiqueta}: {valor}')
             if datos['espesor'] is None:
                 pintor.drawText(QRectF(16, 190, self.width() - 32, 130), Qt.TextWordWrap,
-                                'Sin un único forjado real seleccionado. No se supone un espesor.')
+                                'Sin un único forjado real seleccionado ni espesor genérico '
+                                'de la planta. No se supone un espesor.')
                 return
             cotas = [datos['cota_planta'], datos['cara_superior'], datos['cara_inferior']]
             if datos['suelo_inferior'] is not None:

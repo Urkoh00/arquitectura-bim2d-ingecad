@@ -55,6 +55,12 @@ def validate(data):
         except (TypeError,ValueError):raise ValueError('Cota de nivel no numérica') from None
         if not isinstance(ident,str)or not ident or ident in ids or not name or name.casefold()in names or not math.isfinite(z):raise ValueError('Nivel duplicado, sin nombre/ID o cota no finita')
         ids.add(ident);names.add(name.casefold());v.update(name=name,elevation=z)
+        if 'slab_thickness' in v:
+            # Espesor genérico del forjado cuya cara superior es la cota de la planta.
+            try:espesor=float(v['slab_thickness'])
+            except (TypeError,ValueError):raise ValueError('Espesor genérico de forjado no numérico') from None
+            if not math.isfinite(espesor) or espesor<=0:raise ValueError('El espesor genérico de forjado debe ser positivo y finito')
+            v['slab_thickness']=espesor
     codigos=[v['codigo'] for v in data['levels'] if 'codigo' in v]
     if any(not isinstance(c,str) or not PATRON_CODIGO.match(c) for c in codigos) or len(codigos)!=len(set(codigos)):
         raise ValueError('Código de nivel no válido o repetido (A-Z y 0-9, hasta 8)')
@@ -266,6 +272,8 @@ def form(ctx,data):
         if table.currentRow()>=0:table.removeRow(table.currentRow());refresh()
     add.clicked.connect(add_row);delete.clicked.connect(remove)
     espesores = {}
+    # Espesor genérico de cada planta (sin forjado real); se guarda con el nivel.
+    genericos = {v['id']: v['slab_thickness'] for v in data['levels'] if 'slab_thickness' in v}
     # El código del nivel no se edita aquí: se conserva para que sus capas no cambien de nombre.
     codigos = {v['id']: v['codigo'] for v in data['levels'] if v.get('codigo')}
     def read():
@@ -274,7 +282,9 @@ def form(ctx,data):
                              'name': table.item(i, 0).text(),
                              'elevation': table.cellWidget(i, 1).value(),
                              **({'codigo': codigos[table.item(i, 0).data(Qt.UserRole)]}
-                                if table.item(i, 0).data(Qt.UserRole) in codigos else {})}
+                                if table.item(i, 0).data(Qt.UserRole) in codigos else {}),
+                             **({'slab_thickness': genericos[table.item(i, 0).data(Qt.UserRole)]}
+                                if table.item(i, 0).data(Qt.UserRole) in genericos else {})}
                             for i in range(table.rowCount())]}
         if espesores:
             datos['_forjados_espesores'] = dict(espesores)
@@ -296,7 +306,7 @@ def form(ctx,data):
     from .compat import document_of
     from .altura_ficha import forjados_disponibles
     from .niveles_esquema import crear_widget, datos_esquema
-    from PySide6.QtWidgets import QFormLayout, QVBoxLayout
+    from PySide6.QtWidgets import QFormLayout, QLabel, QVBoxLayout
 
     documento = document_of(ctx)
     dibujo = documento.doc if documento is not None else None
@@ -308,8 +318,12 @@ def form(ctx,data):
     espesor.setRange(.000001, 100000)
     espesor.setDecimals(6)
     espesor.setSuffix(' m')
+    from .parameters_arq import load_defaults, parametros_forjado
+    habitual = (float(parametros_forjado(load_defaults(documento)).get('thickness', .3))
+                if documento is not None else .3)
+    etiqueta_espesor = QLabel('Espesor genérico del forjado:')
     formulario.addRow('Forjado real de la planta:', selector)
-    formulario.addRow('Espesor propuesto:', espesor)
+    formulario.addRow(etiqueta_espesor, espesor)
     controles.addLayout(formulario)
     # La tabla existente mantiene sus identificadores y sus editores de cota.
     layout.removeWidget(table)
@@ -328,11 +342,13 @@ def form(ctx,data):
             identificador = table.item(fila, 0).data(Qt.UserRole)
             datos = datos_esquema(dibujo, read(), identificador, selector.currentData())
             esquema.actualizar(datos)
-            activo = datos['espesor'] is not None
-            espesor.setEnabled(activo)
+            # Con un forjado real se edita su espesor; sin él, el genérico de la planta.
+            real = datos['forjado_id'] is not None
+            etiqueta_espesor.setText('Espesor del forjado real:' if real
+                                     else 'Espesor genérico del forjado:')
             bloqueado = espesor.blockSignals(True)
-            if activo:
-                espesor.setValue(datos['espesor'])
+            espesor.setValue(datos['espesor'] if datos['espesor'] is not None
+                             else genericos.get(identificador, habitual))
             espesor.blockSignals(bloqueado)
         except ValueError as error:
             esquema.actualizar(error=str(error))
@@ -358,7 +374,11 @@ def form(ctx,data):
         identificador = selector.currentData()
         if identificador is not None:
             espesores[identificador] = valor
-            dibujar()
+        elif table.currentRow() >= 0:
+            genericos[table.item(table.currentRow(), 0).data(Qt.UserRole)] = valor
+        else:
+            return
+        dibujar()
 
     table.currentCellChanged.connect(seleccionar)
     table.itemChanged.connect(dibujar)
@@ -370,7 +390,8 @@ def form(ctx,data):
     table.setCurrentCell(inicial, 0)
     seleccionar()
     dlg._arq = {'table': table, 'active': active, 'add': add, 'remove': delete,
-                'esquema': esquema, 'forjado': selector, 'espesor_forjado': espesor}
+                'esquema': esquema, 'forjado': selector, 'espesor_forjado': espesor,
+                'etiqueta_espesor': etiqueta_espesor}
     dlg.resize(1000, 650)
     return dlg,read
 

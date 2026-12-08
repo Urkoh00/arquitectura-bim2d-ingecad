@@ -59,7 +59,13 @@ class SlabTool(Tool):
         # Valores iniciales de PARAMETROSARQ (pestaña Forjados), en metros.
         from .compat import require_document
         from .parameters_arq import load_defaults,parametros_forjado
-        self.values=parametros_forjado(load_defaults(require_document(self.ctx)))
+        documento=require_document(self.ctx)
+        self.values=parametros_forjado(load_defaults(documento))
+        # El espesor genérico de la planta activa (NIVELES) manda sobre el general.
+        from .levels import load
+        catalogo=load(documento)
+        activo=next(v for v in catalogo['levels'] if v['id']==catalogo['active'])
+        if 'slab_thickness' in activo:self.values['thickness']=activo['slab_thickness']
         from .bim_dialogs import available
         if available(self.ctx):
             dlg,read=form(self.ctx,inicial=self.values)
