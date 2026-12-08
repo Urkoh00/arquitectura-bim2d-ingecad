@@ -251,7 +251,9 @@ def medir(dibujo):
 
     def nombre_muro(ident):
         registro = registros.get(ident) or {}
-        return f"Muro {registro.get('name') or 'sin nombre'} ({str(ident)[:6]})"
+        # el nombre por defecto de un muro ya es «Muro»: no se repite
+        nombre = registro.get('name') or 'Muro'
+        return f"{nombre if nombre.casefold().startswith('muro') else 'Muro ' + nombre} ({str(ident)[:6]})"
 
     def grupo(familia):
         elegido = datos["psi"].get(familia)

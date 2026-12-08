@@ -196,7 +196,8 @@ _SECCIONES_BASE = (
         (("CUMPLIMIENTOCTE", "-CUMPLIMIENTOCTE"), "Panel de cumplimiento del CTE", (
             "Una fila por exigencia (HE 1, SUA 1, HS 5…) con valor, límite, apartado y semáforo",
             "Ventana no modal: Actualizar tras editar; doble clic en un elemento lo selecciona y encuadra",
-            "En texto, el número de un elemento lo selecciona; lo no comprobado sale en gris, nunca en verde",)),
+            "En texto, el número de un elemento lo selecciona; lo no comprobado sale en gris, nunca en verde",
+            "Exportar informe (en texto, opción Informe): justificación en HTML imprimible o en CSV",)),
     )),
     ("Cotas y capas", (
         (("COTAMUROS",), "Cotas automáticas a través de los muros", (

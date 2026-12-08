@@ -6,8 +6,11 @@ El panel es una ventana no modal: se puede seguir dibujando con él abierto y
 pulsar «Actualizar». Un doble clic en un elemento del detalle lo selecciona y
 encuadra en el dibujo (``integrity.highlight``). La línea de órdenes numera
 esos elementos; escribir el número hace lo mismo. Los datos salen de
-``cumplimiento.evaluar``.
+``cumplimiento.evaluar``. «Exportar informe…» (opción Informe en la línea de
+órdenes) guarda la justificación en HTML o CSV con ``informe_cte``.
 """
+from pathlib import Path
+
 from tools.base import Tool
 
 from . import cumplimiento as C
@@ -18,6 +21,36 @@ COLORES = {"rojo": "#d32f2f", "ambar": "#f9a825", "verde": "#388e3c", "gris": "#
 COLUMNAS = ("Exigencia", "Estado", "Valor", "Límite", "Apartado")
 #: Panel abierto (uno por sesión): se reutiliza en vez de abrir otro.
 _PANEL = {}
+FILTROS = {"Informe HTML (*.html)": ".html", "Tabla CSV (*.csv)": ".csv"}
+
+
+def ruta_sugerida(documento, extension=".html"):
+    """Junto al dibujo, con su nombre: «casa_justificacion_CTE.html»."""
+    dibujo = getattr(documento, "path", None)
+    if dibujo:
+        dibujo = Path(dibujo)
+        return dibujo.with_name(f"{dibujo.stem}_justificacion_CTE{extension}")
+    return Path.home() / f"justificacion_CTE{extension}"
+
+
+def ruta_escrita(documento, texto):
+    """Ruta indicada en la línea de órdenes: ~ se expande; una relativa va junto al dibujo."""
+    ruta = Path(str(texto).strip().strip('"')).expanduser()
+    if not ruta.is_absolute():
+        ruta = ruta_sugerida(documento).parent / ruta
+    return ruta
+
+
+def exportar(ctx, ruta):
+    """Guarda el informe y devuelve el mensaje para el usuario."""
+    from . import _VERSION
+    from .informe_cte import exportar as escribir
+
+    try:
+        tipo, filas = escribir(require_document(ctx), ruta, version=_VERSION)
+    except (ValueError, OSError) as error:
+        return f"No se ha guardado el informe: {error}"
+    return f"Informe {tipo.upper()} guardado en {ruta} ({C.resumen(filas)['estado']})."
 
 
 def _icono(semaforo):
@@ -65,7 +98,7 @@ def rellenar(arbol, etiqueta, filas):
 def panel(ctx):
     """Abre (o trae al frente) el panel no modal y lo rellena."""
     from PySide6.QtCore import Qt
-    from PySide6.QtWidgets import QDialogButtonBox, QLabel, QPushButton, QTreeWidget
+    from PySide6.QtWidgets import QDialogButtonBox, QFileDialog, QLabel, QPushButton, QTreeWidget
 
     from .bim_dialogs import _dialog
     from .integrity import highlight
@@ -94,6 +127,9 @@ def panel(ctx):
     botones.addButton(QPushButton("Cerrar"), QDialogButtonBox.RejectRole)
     actualizar = QPushButton("Actualizar")
     botones.addButton(actualizar, QDialogButtonBox.ActionRole)
+    informe = QPushButton("Exportar informe…")
+    informe.setToolTip("Justificación del CTE en HTML (imprimible, se abre en Word) o en CSV")
+    botones.addButton(informe, QDialogButtonBox.ActionRole)
     disposicion.addWidget(botones)
 
     def recalcular():
@@ -108,9 +144,22 @@ def panel(ctx):
         if handles and not highlight(ctx, handles):
             etiqueta.setText("El elemento ya no existe; pulse Actualizar.")
 
+    def exportar_informe():
+        documento = require_document(ctx)
+        nombre, filtro = QFileDialog.getSaveFileName(
+            cuadro, "Exportar informe de cumplimiento CTE", str(ruta_sugerida(documento)),
+            ";;".join(FILTROS))
+        if not nombre:
+            return
+        ruta = Path(nombre)
+        if ruta.suffix.casefold() not in (".html", ".htm", ".csv"):
+            ruta = ruta.with_suffix(FILTROS.get(filtro, ".html"))
+        etiqueta.setText(exportar(ctx, ruta))
+
     def cerrar():
         _PANEL.clear()
 
+    informe.clicked.connect(exportar_informe)
     actualizar.clicked.connect(recalcular)
     arbol.itemDoubleClicked.connect(ir)
     botones.rejected.connect(cuadro.close)
@@ -138,6 +187,7 @@ class CumplimientoTool(Tool):
         self._informe()
 
     def _informe(self):
+        self._pide_ruta = False
         try:
             self.filas = C.evaluar(require_document(self.ctx))
         except ValueError as error:
@@ -151,10 +201,22 @@ class CumplimientoTool(Tool):
     def _preguntar(self):
         cuantos = len(C.localizables(self.filas))
         rango = f"número 1-{cuantos} para ir al elemento/" if cuantos else ""
-        self.prompt(f"{self.name} [{rango}Actualizar] <Salir>:")
+        self.prompt(f"{self.name} [{rango}Actualizar/Informe] <Salir>:")
 
     def on_option(self, texto):
+        if self._pide_ruta:
+            self._pide_ruta = False
+            if str(texto).strip():
+                self.ctx.echo(f"{self.name}: " + exportar(
+                    self.ctx, ruta_escrita(require_document(self.ctx), texto)))
+            self._preguntar()
+            return True
         palabra = str(texto).strip().casefold()
+        if palabra in ("i", "informe"):
+            self._pide_ruta = True
+            sugerida = ruta_sugerida(require_document(self.ctx))
+            self.prompt(f"{self.name}: ruta del informe (.html o .csv) <{sugerida}>:")
+            return True
         if palabra in ("a", "actualizar"):
             self._informe()
             return True
@@ -175,6 +237,8 @@ class CumplimientoTool(Tool):
         return True
 
     def on_enter(self):
+        if self._pide_ruta:
+            return self.on_option(str(ruta_sugerida(require_document(self.ctx))))
         self.ctx.finish()
         return True
 
