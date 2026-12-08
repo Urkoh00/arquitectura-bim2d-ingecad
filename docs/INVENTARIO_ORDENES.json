@@ -294,6 +294,31 @@
       }
     },
     {
+      "orden": "-CUMPLIMIENTOCTE",
+      "variante_textual": true,
+      "perfil_minimo": "termico",
+      "perfiles": {
+        "planos": {
+          "disponible": false,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        },
+        "bim": {
+          "disponible": false,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        },
+        "termico": {
+          "disponible": true,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        }
+      }
+    },
+    {
       "orden": "-EDITARARQ",
       "variante_textual": true,
       "perfil_minimo": "planos",
@@ -456,6 +481,31 @@
         },
         "bim": {
           "disponible": true,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        },
+        "termico": {
+          "disponible": true,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        }
+      }
+    },
+    {
+      "orden": "-HEGLOBAL",
+      "variante_textual": true,
+      "perfil_minimo": "termico",
+      "perfiles": {
+        "planos": {
+          "disponible": false,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        },
+        "bim": {
+          "disponible": false,
           "menu": [],
           "barra": [],
           "alias": []
@@ -769,6 +819,31 @@
       }
     },
     {
+      "orden": "-PROYECTOARQ",
+      "variante_textual": true,
+      "perfil_minimo": "termico",
+      "perfiles": {
+        "planos": {
+          "disponible": false,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        },
+        "bim": {
+          "disponible": false,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        },
+        "termico": {
+          "disponible": true,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        }
+      }
+    },
+    {
       "orden": "-PUERTAARQ",
       "variante_textual": true,
       "perfil_minimo": "planos",
@@ -875,6 +950,31 @@
       "perfiles": {
         "planos": {
           "disponible": false,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        },
+        "bim": {
+          "disponible": true,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        },
+        "termico": {
+          "disponible": true,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        }
+      }
+    },
+    {
+      "orden": "-TIPOLOGIAS",
+      "variante_textual": true,
+      "perfil_minimo": "planos",
+      "perfiles": {
+        "planos": {
+          "disponible": true,
           "menu": [],
           "barra": [],
           "alias": []
@@ -1576,6 +1676,35 @@
       }
     },
     {
+      "orden": "CARAEXTERIOR",
+      "variante_textual": false,
+      "perfil_minimo": "termico",
+      "perfiles": {
+        "planos": {
+          "disponible": false,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        },
+        "bim": {
+          "disponible": false,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        },
+        "termico": {
+          "disponible": true,
+          "menu": [
+            [
+              "Cara exterior de los muros de envolvente..."
+            ]
+          ],
+          "barra": [],
+          "alias": []
+        }
+      }
+    },
+    {
       "orden": "CARPINTERIA",
       "variante_textual": false,
       "perfil_minimo": "planos",
@@ -1868,6 +1997,35 @@
           "alias": [
             "CU"
           ]
+        }
+      }
+    },
+    {
+      "orden": "CUMPLIMIENTOCTE",
+      "variante_textual": false,
+      "perfil_minimo": "termico",
+      "perfiles": {
+        "planos": {
+          "disponible": false,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        },
+        "bim": {
+          "disponible": false,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        },
+        "termico": {
+          "disponible": true,
+          "menu": [
+            [
+              "Cumplimiento CTE (semáforo por exigencia)..."
+            ]
+          ],
+          "barra": [],
+          "alias": []
         }
       }
     },
@@ -2515,6 +2673,35 @@
           "alias": [
             "FO"
           ]
+        }
+      }
+    },
+    {
+      "orden": "HEGLOBAL",
+      "variante_textual": false,
+      "perfil_minimo": "termico",
+      "perfiles": {
+        "planos": {
+          "disponible": false,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        },
+        "bim": {
+          "disponible": false,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        },
+        "termico": {
+          "disponible": true,
+          "menu": [
+            [
+              "K y qsol,jul del edificio, con puentes térmicos..."
+            ]
+          ],
+          "barra": [],
+          "alias": []
         }
       }
     },
@@ -3459,6 +3646,35 @@
       }
     },
     {
+      "orden": "PROYECTOARQ",
+      "variante_textual": false,
+      "perfil_minimo": "termico",
+      "perfiles": {
+        "planos": {
+          "disponible": false,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        },
+        "bim": {
+          "disponible": false,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        },
+        "termico": {
+          "disponible": true,
+          "menu": [
+            [
+              "Datos de partida del proyecto (emplazamiento, zona, norte, usos)..."
+            ]
+          ],
+          "barra": [],
+          "alias": []
+        }
+      }
+    },
+    {
       "orden": "PUERTA",
       "variante_textual": false,
       "perfil_minimo": "planos",
@@ -3822,6 +4038,43 @@
           "alias": [
             "SU"
           ]
+        }
+      }
+    },
+    {
+      "orden": "TIPOLOGIAS",
+      "variante_textual": false,
+      "perfil_minimo": "planos",
+      "perfiles": {
+        "planos": {
+          "disponible": true,
+          "menu": [
+            [
+              "Tipologías de muros, huecos, pilares, forjados y cubiertas..."
+            ]
+          ],
+          "barra": [],
+          "alias": []
+        },
+        "bim": {
+          "disponible": true,
+          "menu": [
+            [
+              "Tipologías de muros, huecos, pilares, forjados y cubiertas..."
+            ]
+          ],
+          "barra": [],
+          "alias": []
+        },
+        "termico": {
+          "disponible": true,
+          "menu": [
+            [
+              "Tipologías de muros, huecos, pilares, forjados y cubiertas..."
+            ]
+          ],
+          "barra": [],
+          "alias": []
         }
       }
     },

@@ -1,8 +1,19 @@
-# Manual de Arquitectura para IngeCAD — versión 1.49.05-dev
+# Manual de Arquitectura para IngeCAD — versión 1.49.06-dev
 
-Versión 1.49.05-dev · 08-12-2026
+Versión 1.49.06-dev · 08-12-2026
 
 > Copia del manual publicado como documento en claude.ai; se regenera con cada versión.
+
+## Correcciones con IngeCAD real (v1.49.06)
+
+Esta versión se ha probado con las fuentes de IngeCAD 0.8.0 e IngeTrazo:
+
+- **TIPOLOGIAS**: *Desde* y *Asignar* usan los objetos ya seleccionados; si no
+  hay ninguno, piden «designe» y continúan al designar.
+- **CUMPLIMIENTOCTE**: el doble clic en una fila de detalle (o su número en
+  `-CUMPLIMIENTOCTE`) vuelve a seleccionar y encuadrar los elementos.
+- **ARQVALIDAR**: «cara exterior indeterminada» solo aparece en muros con capas
+  que colocar (véase *Cara exterior*).
 
 ## Panel de cumplimiento del CTE (v1.49.05)
 
@@ -133,10 +144,12 @@ DB-HE. Se resuelve así:
 2. la que da al exterior del contorno del edificio;
 3. si el muro no toca el contorno, la que no da a un recinto, cuando la otra sí.
 
-Si nada de eso la decide, **ARQVALIDAR** avisa «cara exterior sin resolver» con
+Si nada de eso la decide, **ARQVALIDAR** avisa «cara exterior indeterminada» con
 el motivo (las dos caras al exterior, las dos a recintos —quizá es una
 partición—, ningún lado reconocible o una cara distinta según la planta) y no se
-colocan capas en ese muro.
+colocan capas en ese muro. El aviso solo sale en los muros con capas que
+colocar; **CARAEXTERIOR** y **PROYECTOARQ** siguen contando todos los muros de
+envolvente sin resolver, tengan capas o no.
 
 **CARAEXTERIOR** lista los muros sin resolver. Designe un muro y pulse en su lado
 exterior para fijarla; `Auto` la devuelve a automática; `Lista` repite la lista;
@@ -339,7 +352,7 @@ Los agarres y la paleta de la versión anterior se mantienen.
 
 ## Qué es
 
-Arquitectura es un plugin de IngeCAD para dibujar plantas en 2D en las que cada muro, pilar, puerta, ventana y recinto es desde el principio un objeto BIM, que se lleva a IngeTrazo y se exporta a IFC sin redibujar nada. Este manual corresponde a la versión **1.49.05-dev** y se actualiza con cada versión.
+Arquitectura es un plugin de IngeCAD para dibujar plantas en 2D en las que cada muro, pilar, puerta, ventana y recinto es desde el principio un objeto BIM, que se lleva a IngeTrazo y se exporta a IFC sin redibujar nada. Este manual corresponde a la versión **1.49.06-dev** y se actualiza con cada versión.
 
 ## Perfiles de trabajo
 
@@ -1152,6 +1165,7 @@ Solo Planos 2D está publicado; BIM y Térmico son perfiles de desarrollo.
 | `-CUBCSV` |  | Línea | Línea | Línea |
 | `-CUBEDIT` |  | Línea | Línea | Línea |
 | `-CUBIERTAARQ` |  | Línea | Línea | Línea |
+| `-CUMPLIMIENTOCTE` |  | — | — | Línea |
 | `-EDITARARQ` |  | Línea | Línea | Línea |
 | `-EDITAREJE` |  | Línea | Línea | Línea |
 | `-EJES` |  | Línea | Línea | Línea |
@@ -1159,6 +1173,7 @@ Solo Planos 2D está publicado; BIM y Térmico son perfiles de desarrollo.
 | `-ESTRUCTURAVERIFICAR` |  | — | Línea | Línea |
 | `-EXPORTARBIM` |  | — | Línea | Línea |
 | `-FORJADO` |  | Línea | Línea | Línea |
+| `-HEGLOBAL` |  | — | — | Línea |
 | `-HUECOARQ` |  | Línea | Línea | Línea |
 | `-LINEASAMURO` |  | Línea | Línea | Línea |
 | `-MEMORIACARP` |  | Línea | Línea | Línea |
@@ -1171,11 +1186,13 @@ Solo Planos 2D está publicado; BIM y Térmico son perfiles de desarrollo.
 | `-PILARESENEJES` |  | Línea | Línea | Línea |
 | `-PLUVIALCUBIERTA` |  | Línea | Línea | Línea |
 | `-PROPIEDADESARQ` |  | Línea | Línea | Línea |
+| `-PROYECTOARQ` |  | — | — | Línea |
 | `-PUERTAARQ` |  | Línea | Línea | Línea |
 | `-RECINTO` |  | Línea | Línea | Línea |
 | `-REJILLA` |  | Línea | Línea | Línea |
 | `-SECCIONARQ` |  | Línea | Línea | Línea |
 | `-SINCRONIZARARQ` |  | — | Línea | Línea |
+| `-TIPOLOGIAS` |  | Línea | Línea | Línea |
 | `-TIPOSMURO` |  | Línea | Línea | Línea |
 | `-USOSARQ` |  | — | — | Línea |
 | `-VENTANAARQ` |  | Línea | Línea | Línea |
@@ -1195,6 +1212,7 @@ Solo Planos 2D está publicado; BIM y Térmico son perfiles de desarrollo.
 | `CAMARA` |  | Menú | Menú | Menú |
 | `CAPASARQ` |  | Menú | Menú | Menú |
 | `CAPASAUTO` |  | Menú | Menú | Menú |
+| `CARAEXTERIOR` |  | — | — | Menú |
 | `CARPINTERIA` | CA | Menú + barra | Menú + barra | Menú + barra |
 | `CATALOGOEC` |  | — | — | Menú |
 | `COTAMUROS` | CT | Menú + barra | Menú + barra | Menú + barra |
@@ -1202,6 +1220,7 @@ Solo Planos 2D está publicado; BIM y Térmico son perfiles de desarrollo.
 | `CUBCSV` |  | Menú | Menú | Menú |
 | `CUBEDIT` |  | Menú | Menú | Menú |
 | `CUBIERTAARQ` | CU | Menú | Menú | Menú |
+| `CUMPLIMIENTOCTE` |  | — | — | Menú |
 | `CURVAMURO` | CM | Menú | Menú | Menú |
 | `CURVAS3D` |  | Menú | Menú | Menú |
 | `DEFENSA` |  | Menú | Menú | Menú |
@@ -1218,6 +1237,7 @@ Solo Planos 2D está publicado; BIM y Térmico son perfiles de desarrollo.
 | `ESTRUCTURAVERIFICAR` |  | — | Menú | Menú |
 | `EXPORTARBIM` | EB | — | Menú + barra | Menú + barra |
 | `FORJADO` | FO | Menú | Menú | Menú |
+| `HEGLOBAL` |  | — | — | Menú |
 | `HIPERVINCULO` |  | Línea | Línea | Línea |
 | `HUECOARQ` | HU | Menú + barra | Menú + barra | Menú + barra |
 | `HUECOFORJADO` |  | Menú | Menú | Menú |
@@ -1240,6 +1260,7 @@ Solo Planos 2D está publicado; BIM y Térmico son perfiles de desarrollo.
 | `PIVOTAMURO` |  | Menú | Menú | Menú |
 | `PLUVIALCUBIERTA` |  | Menú | Menú | Menú |
 | `PROPIEDADESARQ` |  | Menú + barra | Menú + barra | Menú + barra |
+| `PROYECTOARQ` |  | — | — | Menú |
 | `PUERTA` |  | Menú | Menú | Menú |
 | `PUERTAARQ` | PT | Menú + barra | Menú + barra | Menú + barra |
 | `RECINTO` | RC | Menú + barra | Menú + barra | Menú + barra |
@@ -1249,6 +1270,7 @@ Solo Planos 2D está publicado; BIM y Térmico son perfiles de desarrollo.
 | `SINCRONIZARARQ` |  | — | Menú | Menú |
 | `SUPERFICIE` |  | Menú | Menú | Menú |
 | `SUPERFICIES` | SU | Menú + barra | Menú + barra | Menú + barra |
+| `TIPOLOGIAS` |  | Menú | Menú | Menú |
 | `TIPOSMURO` | TM | Menú | Menú | Menú |
 | `TRAMA` |  | Menú | Menú | Menú |
 | `UNIONESARQ` | UA | Menú + barra | Menú + barra | Menú + barra |
@@ -1264,7 +1286,7 @@ Solo Planos 2D está publicado; BIM y Térmico son perfiles de desarrollo.
 
 **Parámetros iniciales de dibujo (m):** puerta 0,90 × 2,10; ventana 1,20 × 1,20, antepecho 0,90. LINEASAMURO conserva sus valores iniciales propios de conversión.
 
-**Variantes textuales disponibles (perfil Térmico):** `-ALZADOARQ`, `-ARMARIOBIM`, `-ARQDIAG`, `-ARQIMPORTAPLANTAGEN`, `-AYUDAARQ`, `-BIBLIOTECAHE`, `-BLOQUE`, `-CARPINTERIA`, `-CUBCSV`, `-CUBEDIT`, `-CUBIERTAARQ`, `-EDITARARQ`, `-EDITAREJE`, `-EJES`, `-ESTRUCTURACUBIERTA`, `-ESTRUCTURAVERIFICAR`, `-EXPORTARBIM`, `-FORJADO`, `-HUECOARQ`, `-LINEASAMURO`, `-MEMORIACARP`, `-MURO`, `-NIVELASIGNAR`, `-NIVELES`, `-PARAMETROSARQ`, `-PERSPECTIVAARQ`, `-PILAR`, `-PILARESENEJES`, `-PLUVIALCUBIERTA`, `-PROPIEDADESARQ`, `-PUERTAARQ`, `-RECINTO`, `-REJILLA`, `-SECCIONARQ`, `-SINCRONIZARARQ`, `-TIPOSMURO`, `-USOSARQ`, `-VENTANAARQ`.
+**Variantes textuales disponibles (perfil Térmico):** `-ALZADOARQ`, `-ARMARIOBIM`, `-ARQDIAG`, `-ARQIMPORTAPLANTAGEN`, `-AYUDAARQ`, `-BIBLIOTECAHE`, `-BLOQUE`, `-CARPINTERIA`, `-CUBCSV`, `-CUBEDIT`, `-CUBIERTAARQ`, `-CUMPLIMIENTOCTE`, `-EDITARARQ`, `-EDITAREJE`, `-EJES`, `-ESTRUCTURACUBIERTA`, `-ESTRUCTURAVERIFICAR`, `-EXPORTARBIM`, `-FORJADO`, `-HEGLOBAL`, `-HUECOARQ`, `-LINEASAMURO`, `-MEMORIACARP`, `-MURO`, `-NIVELASIGNAR`, `-NIVELES`, `-PARAMETROSARQ`, `-PERSPECTIVAARQ`, `-PILAR`, `-PILARESENEJES`, `-PLUVIALCUBIERTA`, `-PROPIEDADESARQ`, `-PROYECTOARQ`, `-PUERTAARQ`, `-RECINTO`, `-REJILLA`, `-SECCIONARQ`, `-SINCRONIZARARQ`, `-TIPOLOGIAS`, `-TIPOSMURO`, `-USOSARQ`, `-VENTANAARQ`.
 
 <!-- FIN_INVENTARIO_ORDENES -->
 
@@ -1502,6 +1524,7 @@ catálogo y las órdenes vigentes, consulte las tablas generadas de este manual.
 
 | Versión | Fecha | Novedades |
 | --- | --- | --- |
+| 1.49.06-dev | 08-12-2026 | **Correcciones con IngeCAD real.** Selección en TIPOLOGIAS, salto al elemento en CUMPLIMIENTOCTE, aviso de cara exterior solo con capas e inventario de órdenes. |
 | 1.49.05-dev | 08-12-2026 | **Panel de cumplimiento del CTE.** CUMPLIMIENTOCTE: semáforo por exigencia (HE 1, SUA 1, HS 5; SI, HS 3 y SUA 9 como no comprobados) con salto al elemento. |
 | 1.49.04-dev | 08-12-2026 | **Tipologías de elementos constructivos.** TIPOLOGIAS: muros, huecos, pilares, forjados y cubiertas definidos antes de modelar, vinculados a sus elementos y reutilizables entre proyectos. |
 | 1.49.03-dev | 08-12-2026 | **K y qsol,jul con puentes térmicos.** HEGLOBAL: envolvente medida por recintos, Ψi del atlas DA DB-HE/3, Klim por compacidad y Hsol;jul del DA DB-HE/1. |

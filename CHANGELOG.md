@@ -1,6 +1,25 @@
 # Arquitectura para IngeCAD v1.6.0-dev — motor de nodos y huella única 2D/3D (EXPERIMENTAL)
 
 
+## 1.49.06-dev — 08-12-2026
+
+Pruebas contra las fuentes reales de IngeCAD (0.8.0) e IngeTrazo.
+
+- TIPOLOGIAS: «Desde» y «Asignar» toman la selección del controlador de
+  herramientas de IngeCAD (su contexto de herramienta no trae `selection` ni
+  `document`); sin selección previa piden «designe» y siguen al designar. La
+  ficha lee la misma selección.
+- CUMPLIMIENTOCTE: el salto al elemento (doble clic o número en
+  `-CUMPLIMIENTOCTE`) no seleccionaba ni encuadraba nada desde una
+  herramienta; ahora toma el documento del controlador.
+- ARQVALIDAR: el aviso de cara exterior se llama otra vez «cara exterior
+  indeterminada» (con el motivo) y solo es incidencia en muros con capas que
+  colocar. Un muro sin capas que separa dos recintos ya no ensucia la
+  auditoría; CARAEXTERIOR y PROYECTOARQ lo siguen contando.
+- Inventario de órdenes (`docs/INVENTARIO_ORDENES.json` y su tabla del
+  manual) regenerado con PROYECTOARQ, CARAEXTERIOR, HEGLOBAL, TIPOLOGIAS y
+  CUMPLIMIENTOCTE.
+
 ## 1.49.05-dev — 08-12-2026
 
 - CUMPLIMIENTOCTE (y `-CUMPLIMIENTOCTE`): panel «Cumplimiento CTE» con una

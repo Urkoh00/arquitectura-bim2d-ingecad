@@ -21,16 +21,20 @@ BASE = json.loads(
 def test_ordenes_ayuda_y_perfiles_conservan_el_inventario(plugin):
     ordenes = set(plugin.tools) | set(plugin.commands)
     # Las órdenes autorizadas se añaden sin perder las de la auditoría histórica.
-    nuevas = {"CREARSIMILARARQ", "PERSPECTIVAARQ", "-PERSPECTIVAARQ"}
-    assert ordenes == set(BASE["ordenes"]) | nuevas
-    assert modulo(plugin, "ayuda").ordenes() == set(BASE["ayuda"]) | nuevas
+    nuevas = {"CREARSIMILARARQ", "PERSPECTIVAARQ", "-PERSPECTIVAARQ", "TIPOLOGIAS", "-TIPOLOGIAS"}
+    # v1.49.02-v1.49.05: datos de partida, cara exterior, HE global y cumplimiento CTE. Son del
+    # perfil térmico, pero filtrar_ordenes conserva su nombre en los demás (explica por qué no corren).
+    nuevas_todas = nuevas | {"PROYECTOARQ", "-PROYECTOARQ", "CARAEXTERIOR", "HEGLOBAL", "-HEGLOBAL",
+                             "CUMPLIMIENTOCTE", "-CUMPLIMIENTOCTE"}
+    assert ordenes == set(BASE["ordenes"]) | nuevas_todas
+    assert modulo(plugin, "ayuda").ordenes() == set(BASE["ayuda"]) | nuevas_todas
     assert modulo(plugin, "ayuda").ordenes() == ordenes
     perfiles = modulo(plugin, "perfiles")
     for perfil in perfiles.ORDEN:
         herramientas, comandos = perfiles.filtrar_ordenes(
             plugin.tools, plugin.commands, perfil
         )
-        assert set(herramientas) | set(comandos) == set(BASE["perfiles"][perfil]) | nuevas
+        assert set(herramientas) | set(comandos) == set(BASE["perfiles"][perfil]) | nuevas_todas
     edicion = modulo(plugin, "linea_edicion")
     assert set(edicion.TIPOS_EDITABLES) == set(BASE["tipos_edicion"])
     arbol = ast.parse(Path(edicion.__file__).read_text())

@@ -382,10 +382,13 @@ def _avisos_capas(drawing, sources):
         especificaciones = {muro.id: muro for muro in walls_from_records(muros)}
         avisos = []
         sin_resolver = set()
+        # Solo es incidencia si el muro tiene capas que colocar; los demás los lista
+        # CARAEXTERIOR y los cuenta PROYECTOARQ (MURO da «fachada» por omisión).
+        exigibles = {identificador for identificador, registro in muros if registro.get('layers')}
         for identificador, fila in diagnostico.items():
-            if fila['lado'] is None:
+            if fila['lado'] is None and identificador in exigibles:
                 sin_resolver.add(identificador)
-                avisos.append(f"Muro {identificador}: cara exterior sin resolver ({fila['motivo']}); "
+                avisos.append(f"Muro {identificador}: cara exterior indeterminada ({fila['motivo']}); "
                               "fíjela con CARAEXTERIOR")
         for identificador, registro in muros:
             _capas, problemas = colocar(registro, especificaciones[identificador], lados)

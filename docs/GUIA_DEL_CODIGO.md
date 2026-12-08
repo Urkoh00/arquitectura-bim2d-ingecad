@@ -601,7 +601,7 @@ si se cambia de geometría; la validación y el facetado siguen en
 
 Esta guía es para quien vaya a **leer, estudiar o mantener** el código. No sustituye al manual de uso (`docs/MANUAL.md`). Explica cómo está organizado el plugin, qué recorrido hace un elemento desde el clic hasta el IFC y dónde buscar cada cosa.
 
-Versión de referencia: **1.49.05-dev**. El dosier `AUDITORIA_FUENTES` del paquete ofrece el inventario exacto de módulos del núcleo y de la extensión; el ZIP de fuentes conserva el árbol versionado completo.
+Versión de referencia: **1.49.06-dev**. El dosier `AUDITORIA_FUENTES` del paquete ofrece el inventario exacto de módulos del núcleo y de la extensión; el ZIP de fuentes conserva el árbol versionado completo.
 
 ---
 
@@ -2125,6 +2125,19 @@ casi coplanares ya rotados en coordenadas UTM. La sección de un herraje
 horizontal procede de su frontera unida, sin esquinas internas de cajas.
 La altura de accionamiento en memoria se lee del pivote `axis3`, tras validar
 la caja, en lugar de tomar el centro de la envolvente de la L vertical.
+
+### Contextos reales de IngeCAD (v1.49.06)
+
+- El `ToolContext` de IngeCAD no tiene `selection` ni `document`: la
+  selección se lee con `ctx.services.selected_entities()` y se pide con
+  `services.request_selection()` (llama a `selection_prompt` y luego a
+  `on_selection` de la herramienta). `tipologias_tools.seleccion_actual` y
+  `_con_seleccion` lo encapsulan; el documento, siempre con
+  `compat.document_of`.
+- `quality._avisos_capas`: el diagnóstico de `diagnostico_lados` solo es
+  incidencia en muros con `layers` («cara exterior indeterminada (motivo)»).
+- `tests/test_v14906_sesion_real` recorre TIPOLOGIAS y CUMPLIMIENTOCTE con
+  Document, History y ToolContext reales y un controlador con selección.
 
 ### Panel de cumplimiento del CTE (v1.49.05)
 
