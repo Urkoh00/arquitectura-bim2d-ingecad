@@ -193,6 +193,10 @@ _SECCIONES_BASE = (
             "Mide la envolvente por la cara interior de los recintos interiores",
             "Puentes térmicos con Ψi del atlas del DA DB-HE/3; sin grupo declarado, el desfavorable",
             "Datos: intervención, grupo de cada encuentro y U de suelos y cubierta sin capas",)),
+        (("CUMPLIMIENTOCTE", "-CUMPLIMIENTOCTE"), "Panel de cumplimiento del CTE", (
+            "Una fila por exigencia (HE 1, SUA 1, HS 5…) con valor, límite, apartado y semáforo",
+            "Ventana no modal: Actualizar tras editar; doble clic en un elemento lo selecciona y encuadra",
+            "En texto, el número de un elemento lo selecciona; lo no comprobado sale en gris, nunca en verde",)),
     )),
     ("Cotas y capas", (
         (("COTAMUROS",), "Cotas automáticas a través de los muros", (

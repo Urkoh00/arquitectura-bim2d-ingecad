@@ -1,6 +1,25 @@
 # Arquitectura para IngeCAD v1.6.0-dev — motor de nodos y huella única 2D/3D (EXPERIMENTAL)
 
 
+## 1.49.05-dev — 08-12-2026
+
+- CUMPLIMIENTOCTE (y `-CUMPLIMIENTOCTE`): panel «Cumplimiento CTE» con una
+  fila por exigencia y semáforo (rojo incumple; ámbar pendiente o a revisar;
+  verde cumple; gris no aplica o no comprobado). Cada fila da el valor más
+  desfavorable, el límite, el apartado del CTE y su alcance.
+- Reúne lo que el plugin ya comprueba, sin cálculos nuevos: datos de partida;
+  HE 1 (U de muros, cubiertas y huecos, permeabilidad al aire, factor solar
+  por hueco como ayuda, condensaciones, K y qsol,jul); SUA 1 (altura de
+  barreras de protección) y HS 5 (pluviales de cubierta). DB-SI, HS 3 y SUA 9
+  aparecen como no comprobados: una lista sin rojos no es un proyecto que
+  cumple.
+- El detalle de cada fila lista los elementos implicados; doble clic (o su
+  número en `-CUMPLIMIENTOCTE`) los selecciona y encuadra. El panel no es
+  modal: se puede seguir dibujando y pulsar «Actualizar».
+- Condensaciones (DB-HE 1, 3.3) en el panel para los muros de fachada y
+  sótano con capas declaradas desde el exterior; cada composición se calcula
+  una vez.
+
 ## 1.49.04-dev — 08-12-2026
 
 - TIPOLOGIAS (y `-TIPOLOGIAS`): biblioteca de tipologías de muros, puertas y

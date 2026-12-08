@@ -601,7 +601,7 @@ si se cambia de geometría; la validación y el facetado siguen en
 
 Esta guía es para quien vaya a **leer, estudiar o mantener** el código. No sustituye al manual de uso (`docs/MANUAL.md`). Explica cómo está organizado el plugin, qué recorrido hace un elemento desde el clic hasta el IFC y dónde buscar cada cosa.
 
-Versión de referencia: **1.49.04-dev**. El dosier `AUDITORIA_FUENTES` del paquete ofrece el inventario exacto de módulos del núcleo y de la extensión; el ZIP de fuentes conserva el árbol versionado completo.
+Versión de referencia: **1.49.05-dev**. El dosier `AUDITORIA_FUENTES` del paquete ofrece el inventario exacto de módulos del núcleo y de la extensión; el ZIP de fuentes conserva el árbol versionado completo.
 
 ---
 
@@ -2125,6 +2125,21 @@ casi coplanares ya rotados en coordenadas UTM. La sección de un herraje
 horizontal procede de su frontera unida, sin esquinas internas de cajas.
 La altura de accionamiento en memoria se lee del pivote `axis3`, tras validar
 la caja, en lugar de tomar el centro de la envolvente de la L vertical.
+
+### Panel de cumplimiento del CTE (v1.49.05)
+
+- `cumplimiento` (sin Qt): `evaluar(documento)` → lista de filas
+  `{clave, documento, exigencia, articulo, estado, semaforo, valor, limite,
+  detalle, alcance, ayuda}`; cada detalle `{texto, estado, handles}`. No
+  calcula: resume `he_envolvente.filas`, `he_global.calcular`,
+  `higrotermia.comprobar` (condensaciones por composición), las defensas
+  (`ALTURA_BARRERA`) y `cubiertas_pluviales.medir`. `NO_COMPROBADAS` declara
+  lo que falta. `peor`, `resumen` (sin las ayudas), `localizables` y
+  `lineas_texto`. Si el modelo no se puede leer, el bloque HE queda en una
+  fila PENDIENTE con el motivo.
+- `cumplimiento_tools`: `panel(ctx)` es un `QDialog` no modal reutilizado
+  (`_PANEL`), con `QTreeWidget` y salto con `integrity.highlight`;
+  `CumplimientoTool`/`CumplimientoTexto` (texto numerado como ARQVALIDAR).
 
 ### Tipologías (v1.49.04)
 

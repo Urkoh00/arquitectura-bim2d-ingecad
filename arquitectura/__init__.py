@@ -37,7 +37,7 @@ import os
 from collections import defaultdict
 from pathlib import Path
 
-_VERSION = "1.49.04-dev"
+_VERSION = "1.49.05-dev"
 
 from core.plugins import SEPARATOR, MenuItem, PluginSpec, Submenu, ToolbarItem
 from tools.base import Tool
@@ -101,6 +101,8 @@ from .he_global_tools import HeGlobalTexto, HeGlobalTool
 TOOL_CLASSES += (CaraExteriorTool, HeGlobalTool, HeGlobalTexto)
 from .tipologias_tools import TipologiasTexto, TipologiasTool
 TOOL_CLASSES += (TipologiasTool, TipologiasTexto)
+from .cumplimiento_tools import CumplimientoTexto, CumplimientoTool
+TOOL_CLASSES += (CumplimientoTool, CumplimientoTexto)
 
 from .roundtrip import sincronizar_arq
 from .biblioteca_termica import biblioteca_he
@@ -256,6 +258,7 @@ def _spec_kwargs() -> dict:
             MenuItem("Cara exterior de los muros de envolvente...", "CARAEXTERIOR", icon=glyph / "validar.svg"),
             MenuItem("Biblioteca térmica (importar el catálogo de la Herramienta Unificada)...", "BIBLIOTECAHE", icon=glyph / "bibliotecahe.svg"),
             MenuItem("K y qsol,jul del edificio, con puentes térmicos...", "HEGLOBAL", icon=glyph / "bibliotecahe.svg"),
+            MenuItem("Cumplimiento CTE (semáforo por exigencia)...", "CUMPLIMIENTOCTE", icon=glyph / "validar.svg"),
             MenuItem("Catálogo de elementos constructivos (importar IFC, tipos de muro)...", "CATALOGOEC", icon=glyph / "catalogoec.svg"),
             MenuItem("Importar planta por contrato JSON...", "ARQIMPORTAPLANTAGEN", icon=glyph / "lineasamuro.svg"),
             MenuItem("Niveles y planta activa...", "NIVELES", icon=glyph / "niveles.svg"),

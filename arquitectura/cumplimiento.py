@@ -1,0 +1,358 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Resumen: panel «Cumplimiento CTE»: reúne en una lista las comprobaciones que ya hace el plugin.
+"""Cumplimiento CTE: una fila por exigencia con su semáforo.
+
+No calcula nada nuevo: llama a las comprobaciones existentes (``he_envolvente``,
+``he_global``, ``higrotermia``, ``defensas``, ``cubiertas_pluviales``) y las
+resume. Cada fila dice el documento y el apartado del CTE, el valor más
+desfavorable, el límite, el estado y su alcance; el detalle lleva los
+elementos implicados con sus handles para ir a ellos. Las exigencias que el
+plugin aún no comprueba aparecen como «NO COMPROBADO»: una lista sin rojos no
+es un proyecto que cumple.
+
+Sin dependencias de Qt.
+"""
+
+#: Estados, del más al menos grave; el semáforo de una fila es el de su peor detalle.
+ESTADOS = ("INCUMPLE", "PENDIENTE", "REVISAR", "CUMPLE", "NO APLICA", "NO COMPROBADO")
+SEMAFORO = {"INCUMPLE": "rojo", "PENDIENTE": "ambar", "REVISAR": "ambar", "CUMPLE": "verde",
+            "NO APLICA": "gris", "NO COMPROBADO": "gris"}
+#: Barreras de protección (DB-SUA 1, 3.2.1): 0,90 m hasta 6 m de desnivel; 1,10 m por encima.
+ALTURA_BARRERA = (0.90, 1.10)
+TOLERANCIA = 1e-9
+
+
+def _num(valor, decimales=2, unidad=""):
+    if valor is None:
+        return "—"
+    return f"{valor:.{decimales}f}".replace(".", ",") + (f" {unidad}" if unidad else "")
+
+
+def peor(estados):
+    """Estado más grave de una lista (NO APLICA si está vacía)."""
+    presentes = [e for e in estados if e in ESTADOS]
+    if not presentes:
+        return "NO APLICA"
+    activos = [e for e in presentes if SEMAFORO[e] != "gris"]
+    return min(activos or presentes, key=ESTADOS.index)
+
+
+def fila(clave, documento, exigencia, articulo, estado, *, valor="", limite="", detalle=(), alcance="",
+         ayuda=False):
+    """Una exigencia del panel. ``ayuda``: orienta, pero no decide el estado global."""
+    return {"clave": clave, "documento": documento, "exigencia": exigencia, "articulo": articulo,
+            "estado": estado, "semaforo": SEMAFORO[estado], "valor": valor, "limite": limite,
+            "detalle": list(detalle), "alcance": alcance, "ayuda": ayuda}
+
+
+def detalle(texto, estado, handles=()):
+    return {"texto": texto, "estado": estado, "handles": [h for h in handles if h]}
+
+
+def _manejadores(dibujo):
+    """{id BIM: handle} de los elementos del dibujo."""
+    from .architectural import metadata
+
+    salida = {}
+    for entidad in dibujo.modelspace():
+        registro = metadata(entidad) or {}
+        if registro.get("id") and registro.get("kind") in ("wall", "opening", "roof", "slab", "column"):
+            salida.setdefault(registro["id"], entidad.dxf.handle)
+    return salida
+
+
+CLASES = {"wall": "Muro", "roof": "Cubierta", "door": "Puerta", "window": "Ventana", "gap": "Hueco"}
+
+
+def _nombre(registro_o_fila, por_defecto):
+    """Nombre del elemento con el comienzo de su id: varios muros pueden llamarse igual."""
+    clase = CLASES.get(registro_o_fila.get("tipo") or registro_o_fila.get("kind"), por_defecto)
+    nombre = registro_o_fila.get("nombre") or registro_o_fila.get("name") or registro_o_fila.get("mark") or clase
+    return f"{nombre} ({str(registro_o_fila.get('id', ''))[:6]})"
+
+
+def _cuantos(n, singular, plural):
+    return f"{n} {singular if n == 1 else plural}"
+
+
+# --- Datos de partida ---------------------------------------------------------
+
+def datos_de_partida(valores):
+    from .datos_partida import pendientes, zona_texto
+
+    faltan = pendientes(valores)
+    return fila("datos", "CTE", "Datos de partida del proyecto", "DB-HE Anejo B; PROYECTOARQ",
+                "PENDIENTE" if faltan else "CUMPLE",
+                valor=f"Zona {zona_texto(valores['general'])}; uso DB-HE {valores['usos']['uso_dbhe']}",
+                detalle=[detalle(f.capitalize(), "PENDIENTE") for f in faltan],
+                alcance="Sin datos de partida, las demás comprobaciones quedan pendientes")
+
+
+# --- DB-HE 1 por elemento -------------------------------------------------------
+
+def _filas_he(filas, manejadores, *, tipos, campo, motivo, valor, limite, mayor_es_peor=True, decimales=2):
+    """(estado, valor peor, límite del peor, detalle) de una columna de ``he_envolvente.filas``."""
+    elegidas = [f for f in filas if f["tipo"] in tipos and f[campo] != "NO APLICA"]
+    lineas, peor_fila = [], None
+    for f in elegidas:
+        if f[valor] is not None and f[limite] is not None:
+            margen = f[valor] - f[limite] if mayor_es_peor else f[limite] - f[valor]
+            if peor_fila is None or margen > peor_fila[0]:
+                peor_fila = (margen, f)
+        if f[campo] == "CUMPLE":
+            continue
+        texto = _nombre(f, "Elemento")
+        if f[valor] is not None and f[limite] is not None:
+            texto += f": {_num(f[valor], decimales)} frente a {_num(f[limite], decimales)}"
+        if f[motivo]:
+            texto += f" — {f[motivo]}"
+        lineas.append(detalle(texto, f[campo], [manejadores.get(f["id"])]))
+    estado = peor([f[campo] for f in elegidas])
+    if peor_fila is None:
+        return estado, "", "", lineas, len(elegidas)
+    f = peor_fila[1]
+    return (estado, f"{_num(f[valor], decimales)} en {_nombre(f, 'Elemento')}", _num(f[limite], decimales),
+            lineas, len(elegidas))
+
+
+def he_elementos(filas, manejadores):
+    """Filas de U de opacos, U de huecos, permeabilidad y control solar por hueco."""
+    salida = []
+    for clave, exigencia, articulo, tipos, campo, motivo, valor, limite, mayor, alcance, decimales in (
+        ("he1_u_opacos", "HE 1 · Transmitancia de muros y cubiertas", "DB-HE 1, 3.1.1 y tabla 3.1.1.a",
+         ("wall", "roof"), "estado_U", "motivo_U", "U_W_m2K", "U_lim_W_m2K", True,
+         "U de cada elemento con capas, sin puentes térmicos (estos entran en K)", 2),
+        ("he1_u_huecos", "HE 1 · Transmitancia de huecos", "DB-HE 1, 3.1.1 y tabla 3.1.1.a",
+         ("door", "window", "gap"), "estado_U", "motivo_U", "U_W_m2K", "U_lim_W_m2K", True,
+         "Uh declarada de cada hueco de la envolvente", 2),
+        ("he1_aire", "HE 1 · Permeabilidad al aire de huecos", "DB-HE 1, 3.1.3 y tabla 3.1.3.a",
+         ("door", "window", "gap"), "estado_aire", "motivo_aire", "clase_aire", "clase_minima", False,
+         "Clase de permeabilidad declarada; no comprueba n50 (tabla 3.1.3.b)", 0),
+        ("he1_solar_hueco", "HE 1 · Factor solar por hueco", "DB-HE 1, 3.1.2 (objetivo por hueco)",
+         ("door", "window", "gap"), "estado_solar", "motivo_solar", "g_efectivo", "g_objetivo", True,
+         "Objetivo orientativo de g por hueco; la exigencia es qsol,jul del edificio", 2),
+    ):
+        estado, peor_valor, peor_limite, lineas, total = _filas_he(
+            filas, manejadores, tipos=tipos, campo=campo, motivo=motivo, valor=valor, limite=limite,
+            mayor_es_peor=mayor, decimales=decimales)
+        if total:
+            peor_valor = (peor_valor + " · " if peor_valor else "") + _cuantos(total, "elemento", "elementos")
+        salida.append(fila(clave, "DB-HE", exigencia, articulo, estado, valor=peor_valor,
+                           limite=peor_limite, detalle=lineas, alcance=alcance,
+                           ayuda=clave == "he1_solar_hueco"))
+    return salida
+
+
+def condensaciones(modelo, general, biblioteca, manejadores):
+    """Condensaciones superficiales e intersticiales de los muros de envolvente."""
+    from . import higrotermia
+    from .wall_categories import category
+
+    articulo = "DB-HE 1, 3.3 (método del DA DB-HE/2)"
+    alcance = "Muros de fachada y sótano con capas declaradas desde el exterior; condiciones del DA DB-HE/2"
+    muros = [r for r in modelo["muros"].values() if category(r) in higrotermia.ELEMENTO_POR_CATEGORIA]
+    if not muros:
+        return fila("he1_condensaciones", "DB-HE", "HE 1 · Condensaciones", articulo, "NO APLICA",
+                    alcance=alcance)
+    lineas, estados, calculos = [], [], {}
+    for registro in muros:
+        nombre = _nombre(registro, "Muro")
+        manejador = [manejadores.get(registro["id"])]
+        capas = registro.get("layers") or []
+        motivo = ""
+        if general.get("zona_cte") not in higrotermia.ZONAS:
+            motivo = "zona de invierno sin fijar"
+        elif biblioteca is None:
+            motivo = "biblioteca térmica no instalada (BIBLIOTECAHE)"
+        elif not capas:
+            motivo = "sin capas"
+        elif registro.get("orden_capas") != "exterior-interior":
+            motivo = "capas no declaradas desde el exterior"
+        elif any(m not in biblioteca["materiales"] for _e, m in capas):
+            motivo = "faltan materiales en la biblioteca térmica"
+        if motivo:
+            estados.append("PENDIENTE")
+            lineas.append(detalle(f"{nombre}: {motivo}", "PENDIENTE", manejador))
+            continue
+        elemento = higrotermia.ELEMENTO_POR_CATEGORIA[category(registro)]
+        clave = (elemento, tuple((m, float(e)) for e, m in capas))
+        if clave not in calculos:
+            calculos[clave] = higrotermia.comprobar(biblioteca, list(clave[1]), elemento=elemento,
+                                                    zona=general["zona_cte"])
+        calculo = calculos[clave]
+        if calculo["condensacion"]:
+            estados.append("INCUMPLE")
+            lineas.append(detalle(f"{nombre}: condensa ({', '.join(calculo['donde'])})", "INCUMPLE", manejador))
+        else:
+            estados.append("CUMPLE")
+    return fila("he1_condensaciones", "DB-HE", "HE 1 · Condensaciones", articulo, peor(estados),
+                valor=f"condensan {estados.count('INCUMPLE')} de "
+                      + _cuantos(len(estados) - estados.count("PENDIENTE"), "muro calculado", "muros calculados"),
+                detalle=lineas,
+                alcance=alcance)
+
+
+def he_global(resultado):
+    """Filas de K y qsol,jul a partir de ``he_global.calcular``."""
+    from .he_global import INTERVENCIONES
+
+    intervencion = {v: t for t, v in INTERVENCIONES}[resultado["intervencion"]].lower()
+    k = fila("he1_k", "DB-HE", "HE 1 · Coeficiente global K", "DB-HE 1, 3.1.1 y tablas 3.1.1.b/c",
+             resultado["estado_K"], valor=_num(resultado["K"], unidad="W/m²K"), limite=_num(resultado["K_lim"]),
+             detalle=[detalle(p, "PENDIENTE") for p in resultado["pendientes_K"]],
+             alcance=f"Incluye puentes térmicos del DA DB-HE/3; V/A {_num(resultado['compacidad'])} m; "
+                     f"{intervencion}")
+    q = fila("he1_qsol", "DB-HE", "HE 1 · Control solar qsol,jul", "DB-HE 1, 3.1.2 y tabla 3.1.2",
+             resultado["estado_qsol"], valor=_num(resultado["qsol_jul"], unidad="kWh/m²·mes"),
+             limite=_num(resultado["qsol_jul_lim"]),
+             detalle=[detalle(p, "PENDIENTE") for p in resultado["pendientes_qsol"]],
+             alcance="Huecos con la protección móvil activada; Hsol;jul del DA DB-HE/1")
+    return [k, q]
+
+
+# --- DB-SUA, DB-HS 5 y lo no comprobado ----------------------------------------
+
+def barreras(dibujo):
+    """Altura de las defensas (muros de categoría «defensa») frente al DB-SUA 1, 3.2.1."""
+    from .architectural import metadata
+    from .wall_categories import category
+
+    lineas, estados = [], []
+    for entidad in dibujo.modelspace():
+        registro = metadata(entidad) or {}
+        if registro.get("kind") != "wall" or category(registro) != "defensa":
+            continue
+        altura = float(registro.get("height", 0.0))
+        nombre = _nombre(registro, "Defensa")
+        if altura < ALTURA_BARRERA[0] - TOLERANCIA:
+            estado = "INCUMPLE"
+            texto = f"{nombre}: {_num(altura)} m, menos de 0,90 m"
+        elif altura < ALTURA_BARRERA[1] - TOLERANCIA:
+            estado = "REVISAR"
+            texto = f"{nombre}: {_num(altura)} m, válida solo si el desnivel no supera 6 m"
+        else:
+            estado = "CUMPLE"
+            texto = ""
+        estados.append(estado)
+        if texto:
+            lineas.append(detalle(texto, estado, [entidad.dxf.handle]))
+    return fila("sua1_barreras", "DB-SUA", "SUA 1 · Altura de barreras de protección",
+                "DB-SUA 1, 3.2.1", peor(estados), valor=_cuantos(len(estados), "defensa", "defensas") if estados else "",
+                limite="0,90 / 1,10 m", detalle=lineas,
+                alcance="Solo la altura; el plugin no conoce el desnivel ni comprueba la escalabilidad "
+                        "ni las aberturas (3.2.3 y 3.2.4)")
+
+
+def pluviales(dibujo):
+    """Estado del dimensionado de pluviales de cada cubierta (DB-HS 5, 4.2)."""
+    from .architectural import metadata
+    from .cubiertas_cad import leer
+    from .cubiertas_pluviales import medir
+
+    lineas, estados = [], []
+    for entidad in dibujo.modelspace():
+        registro = metadata(entidad) or {}
+        if registro.get("kind") != "roof":
+            continue
+        nombre = _nombre(registro, "Cubierta")
+        try:
+            resultado = medir(leer(entidad))
+        except ValueError as error:
+            estados.append("PENDIENTE")
+            lineas.append(detalle(f"{nombre}: {error}", "PENDIENTE", [entidad.dxf.handle]))
+            continue
+        if resultado["estado"] == "resuelto":
+            estados.append("CUMPLE")
+            continue
+        estados.append("PENDIENTE")
+        motivo = "; ".join(resultado["avisos"]) if resultado["avisos"] else "sin red de pluviales (PLUVIALCUBIERTA)"
+        lineas.append(detalle(f"{nombre}: {motivo}", "PENDIENTE", [entidad.dxf.handle]))
+    return fila("hs5_pluviales", "DB-HS", "HS 5 · Evacuación de aguas pluviales",
+                "DB-HS 5, 4.2 y tablas 4.6 a 4.9", peor(estados),
+                valor=_cuantos(len(estados), "cubierta", "cubiertas") if estados else "", detalle=lineas,
+                alcance="Canalones, bajantes y sumideros de cubierta; no la red horizontal ni los colectores")
+
+
+NO_COMPROBADAS = (
+    ("si", "DB-SI", "SI · Seguridad en caso de incendio", "DB-SI 1 a 6",
+     "El plugin guarda el uso DB-SI pero aún no comprueba sectores, evacuación ni ocupación"),
+    ("hs3", "DB-HS", "HS 3 · Calidad del aire interior", "DB-HS 3",
+     "Caudales de ventilación y aberturas aún no comprobados"),
+    ("sua9", "DB-SUA", "SUA 9 · Accesibilidad", "DB-SUA 9 y Anejo A",
+     "Itinerarios y puertas aún no comprobados; los baños accesibles tienen su propia ayuda"),
+)
+
+
+# --- Conjunto ------------------------------------------------------------------
+
+def evaluar(documento):
+    """Lista de filas del panel para el documento de IngeCAD (``documento.doc`` es el DXF)."""
+    from .parameters_arq import load_defaults
+
+    dibujo = documento.doc
+    valores = load_defaults(documento)
+    general = valores["general"]
+    manejadores = _manejadores(dibujo)
+    filas_panel = [datos_de_partida(valores)]
+    filas_panel += _bloque_he(documento, dibujo, valores, general, manejadores)
+    filas_panel += [barreras(dibujo), pluviales(dibujo)]
+    filas_panel += [fila(c, d, e, a, "NO COMPROBADO", alcance=t) for c, d, e, a, t in NO_COMPROBADAS]
+    return filas_panel
+
+
+def _bloque_he(documento, dibujo, valores, general, manejadores):
+    """Filas del DB-HE; si el modelo no se puede leer, todas pendientes con el motivo."""
+    from . import he_envolvente
+    from .biblioteca_termica import cargar
+    from .he_global import calcular
+    from .he_global_modelo import medir
+
+    try:
+        filas = he_envolvente.filas(dibujo)
+        modelo = he_envolvente.preparar(dibujo)
+        salida = he_elementos(filas, manejadores)
+        salida.append(condensaciones(modelo, general, cargar(), manejadores))
+        salida += he_global(calcular(medir(dibujo), general, valores["usos"]["uso_dbhe"]))
+    except ValueError as error:
+        motivo = [detalle(str(error), "PENDIENTE")]
+        return [fila("he1", "DB-HE", "HE 1 · Condiciones de la envolvente térmica", "DB-HE 1, 3.1 a 3.3",
+                     "PENDIENTE", detalle=motivo, alcance="No se pudo leer el modelo para el DB-HE")]
+    return salida
+
+
+def resumen(filas_panel):
+    """{'estado': peor, 'cuenta': {semáforo: n}} de las exigencias (las ayudas no cuentan)."""
+    exigencias = [f for f in filas_panel if not f["ayuda"]]
+    cuenta = {}
+    for f in exigencias:
+        cuenta[f["semaforo"]] = cuenta.get(f["semaforo"], 0) + 1
+    return {"estado": peor([f["estado"] for f in exigencias]), "cuenta": cuenta}
+
+
+def localizables(filas_panel):
+    """[(fila, detalle)] de los detalles que llevan a elementos del dibujo, en orden."""
+    return [(f, d) for f in filas_panel for d in f["detalle"] if d["handles"]]
+
+
+def lineas_texto(filas_panel):
+    """Informe para la línea de órdenes; numera los detalles que llevan a un elemento."""
+    total = resumen(filas_panel)
+    cuenta = total["cuenta"]
+    cabecera = (f"Cumplimiento CTE: {total['estado']} — {cuenta.get('rojo', 0)} en rojo, "
+                f"{cuenta.get('ambar', 0)} en ámbar, {cuenta.get('verde', 0)} en verde, "
+                f"{cuenta.get('gris', 0)} sin comprobar o sin aplicar")
+    lineas = [cabecera]
+    numero = 0
+    for f in filas_panel:
+        partes = [p for p in (f["valor"], f"límite {f['limite']}" if f["limite"] else "") if p]
+        ayuda = ", ayuda" if f["ayuda"] else ""
+        lineas.append(f"[{f['estado']}] {f['exigencia']} ({f['articulo']}{ayuda})"
+                      + (": " + "; ".join(partes) if partes else ""))
+        for d in f["detalle"]:
+            if d["handles"]:
+                numero += 1
+                lineas.append(f"    [{numero}] {d['texto']}")
+            else:
+                lineas.append(f"    · {d['texto']}")
+    lineas.append("Las filas sin comprobar no se dan por cumplidas; el panel no certifica el proyecto.")
+    return lineas

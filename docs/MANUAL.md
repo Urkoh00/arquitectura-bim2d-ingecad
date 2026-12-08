@@ -1,8 +1,37 @@
-# Manual de Arquitectura para IngeCAD — versión 1.49.04-dev
+# Manual de Arquitectura para IngeCAD — versión 1.49.05-dev
 
-Versión 1.49.04-dev · 08-12-2026
+Versión 1.49.05-dev · 08-12-2026
 
 > Copia del manual publicado como documento en claude.ai; se regenera con cada versión.
+
+## Panel de cumplimiento del CTE (v1.49.05)
+
+**CUMPLIMIENTOCTE** (menú *Cumplimiento CTE*, perfil Térmico) reúne en una
+ventana todas las comprobaciones del CTE que hace el plugin, con una fila por
+exigencia:
+
+- **Semáforo**: rojo, incumple; ámbar, falta un dato o hay que revisarlo;
+  verde, cumple; gris, no aplica o el plugin todavía no lo comprueba.
+- **Valor y límite**: el caso más desfavorable (por ejemplo, la U más alta
+  frente a su Ulim) y el número de elementos revisados.
+- **Apartado** del CTE y, al pasar el ratón, el **alcance** de la
+  comprobación (qué incluye y qué no).
+
+Filas: datos de partida; HE 1 (transmitancia de muros, cubiertas y huecos,
+permeabilidad al aire, factor solar por hueco como ayuda, condensaciones, K y
+qsol,jul); SUA 1 (altura de barreras de protección); HS 5 (pluviales de
+cubierta); y, en gris, DB-SI, HS 3 y SUA 9, que aún no se comprueban.
+
+Cada fila se despliega con los elementos que fallan o a los que les falta un
+dato. Un **doble clic** en uno lo selecciona y lo encuadra en el dibujo. La
+ventana no bloquea el dibujo: corrija el elemento y pulse **Actualizar**.
+
+El estado global es el peor de las exigencias (la fila de ayuda no cuenta).
+Las filas grises no se dan por cumplidas: el panel ayuda a revisar, no
+certifica el proyecto.
+
+**-CUMPLIMIENTOCTE** escribe lo mismo en la línea de órdenes y numera los
+elementos; escriba el número para ir a uno, o `Actualizar`.
 
 ## Tipologías de elementos constructivos (v1.49.04)
 
@@ -310,7 +339,7 @@ Los agarres y la paleta de la versión anterior se mantienen.
 
 ## Qué es
 
-Arquitectura es un plugin de IngeCAD para dibujar plantas en 2D en las que cada muro, pilar, puerta, ventana y recinto es desde el principio un objeto BIM, que se lleva a IngeTrazo y se exporta a IFC sin redibujar nada. Este manual corresponde a la versión **1.49.04-dev** y se actualiza con cada versión.
+Arquitectura es un plugin de IngeCAD para dibujar plantas en 2D en las que cada muro, pilar, puerta, ventana y recinto es desde el principio un objeto BIM, que se lleva a IngeTrazo y se exporta a IFC sin redibujar nada. Este manual corresponde a la versión **1.49.05-dev** y se actualiza con cada versión.
 
 ## Perfiles de trabajo
 
@@ -1473,6 +1502,7 @@ catálogo y las órdenes vigentes, consulte las tablas generadas de este manual.
 
 | Versión | Fecha | Novedades |
 | --- | --- | --- |
+| 1.49.05-dev | 08-12-2026 | **Panel de cumplimiento del CTE.** CUMPLIMIENTOCTE: semáforo por exigencia (HE 1, SUA 1, HS 5; SI, HS 3 y SUA 9 como no comprobados) con salto al elemento. |
 | 1.49.04-dev | 08-12-2026 | **Tipologías de elementos constructivos.** TIPOLOGIAS: muros, huecos, pilares, forjados y cubiertas definidos antes de modelar, vinculados a sus elementos y reutilizables entre proyectos. |
 | 1.49.03-dev | 08-12-2026 | **K y qsol,jul con puentes térmicos.** HEGLOBAL: envolvente medida por recintos, Ψi del atlas DA DB-HE/3, Klim por compacidad y Hsol;jul del DA DB-HE/1. |
 | 1.49.02-dev | 07-12-2026 | **Datos de partida y cara exterior.** PROYECTOARQ con zona climática por provincia y altitud (Anejo B del DB-HE), norte y usos; cara exterior por recintos adyacentes, dudas en ARQVALIDAR y orden CARAEXTERIOR. |
