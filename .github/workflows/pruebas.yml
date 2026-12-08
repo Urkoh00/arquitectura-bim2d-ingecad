@@ -55,8 +55,8 @@ jobs:
       - name: Cadena IFC obligatoria
         run: |
           python -c "import ifcopenshell; import ifcopenshell.geom"
-          python -m pytest tests/test_r34_estructura_ifc.py tests/test_r35_cadena_ifc.py -q --junitxml=cadena.xml
-          python -c "import xml.etree.ElementTree as E; r=E.parse('cadena.xml'); s=r.findall('.//testsuite'); assert sum(int(x.get('tests',0)) for x in s)>=2; assert all(int(x.get(k,0))==0 for x in s for k in ('skipped','failures','errors'))"
+          python -m pytest tests/test_r34_estructura_ifc.py tests/test_r35_cadena_ifc.py tests/test_v14911_validar_ifc.py -q --junitxml=cadena.xml
+          python -c "import xml.etree.ElementTree as E; r=E.parse('cadena.xml'); s=r.findall('.//testsuite'); assert sum(int(x.get('tests',0)) for x in s)>=6; assert all(int(x.get(k,0))==0 for x in s for k in ('skipped','failures','errors'))"
       - name: Construir y comprobar el instalable aislado
         shell: bash
         run: |
