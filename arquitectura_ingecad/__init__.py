@@ -12,8 +12,6 @@ Comandos:
   MURO                  — muro de doble línea (flujo continuo + puerta)
   PILAR                 — pilares rectangulares o circulares
   PUERTAARQ / VENTANAARQ / CARPINTERIA — carpinterías BIM
-  SUPERFICIE            — cálculo y etiquetado de áreas
-  CAMARA                — cámara / eje de muro
   ELEMENTOS             — activar / desactivar tipos
   BLOQUE                — insertar bloque de mobiliario
   MEMORIACARP           — memoria de carpintería
@@ -43,16 +41,16 @@ from .compat import require_document
 
 
 from .legacy_support import (
-    _layer_name, _ensure_layers, _set_layer, _execute_entity, _dist, _mid, _unit, _perp, _offset_point, _angle, _rotate, _poly_area, _centroid, _add_line, _add_circle, _add_text, _add_rect, _add_arc_approx, LAYERS, LAYER_ALIASES,
+    _layer_name, _ensure_layers, _set_layer, _execute_entity, _dist, _mid, _unit, _perp, _offset_point, _angle, _rotate, _centroid, _add_line, _add_circle, _add_text, _add_rect, _add_arc_approx, LAYERS, LAYER_ALIASES,
 )
 from .legacy_tools import (
-    _ContextoPregunta, ArchitectureTool, CapasArqTool, CapasAutoTool, MuroTool, PilarTool, ArmarioTool, SuperficieTool, CamaraTool, ElementosTool, SelAtribTool, HiperVinculoTool, UrlTool, Curvas3DTool, VertPolyTool, VerticesTool, ListaTextosTool, AyudaArqTool, BloqueTool, BloqueTextoTool, MemoriaCarpTool, MemoriaCarpTexto, SeccionArqTool, AlzadoArqTool,
+    _ContextoPregunta, ArchitectureTool, CapasArqTool, CapasAutoTool, MuroTool, PilarTool, ArmarioTool, ElementosTool, SelAtribTool, HiperVinculoTool, UrlTool, Curvas3DTool, VertPolyTool, VerticesTool, ListaTextosTool, AyudaArqTool, BloqueTool, BloqueTextoTool, MemoriaCarpTool, MemoriaCarpTexto, SeccionArqTool, AlzadoArqTool,
 )
 
 
 TOOL_CLASSES = (
     CapasArqTool, CapasAutoTool, MuroTool, PilarTool,
-    ArmarioTool, SuperficieTool, CamaraTool,
+    ArmarioTool, 
     ElementosTool, BloqueTool, BloqueTextoTool, MemoriaCarpTool, MemoriaCarpTexto, SeccionArqTool, AlzadoArqTool, SelAtribTool,
     HiperVinculoTool, UrlTool, Curvas3DTool, VertPolyTool, VerticesTool,
     ListaTextosTool, AyudaArqTool,
@@ -328,8 +326,6 @@ def _spec_kwargs() -> dict:
             # HIPERVINCULO, LISTATEXTOS, ARMARIO) se retiran del menú pero siguen
             # registradas como órdenes, para no romper scripts (auditoría 2-12).
             Submenu("Legado (sin datos BIM)", (
-                MenuItem("Cámara / Eje de muro", "CAMARA", icon=glyph / "heredado.svg"),
-                MenuItem("Superficie / Área", "SUPERFICIE", icon=glyph / "heredado.svg"),
                 MenuItem("Vértices y coordenadas", "VERTPOLY", icon=glyph / "heredado.svg"),
                 MenuItem("Curvas de nivel a 3D", "CURVAS3D", icon=glyph / "heredado.svg"),
             )),
@@ -385,7 +381,6 @@ __all__ = [
     'BloqueTool',
     'BorraTramoTool',
     'CabinetTool',
-    'CamaraTool',
     'CapasArqTool',
     'CapasAutoTool',
     'CarpinteriaArqTool',
@@ -427,7 +422,6 @@ __all__ = [
     'SlabHoleTool',
     'SlabTool',
     'Submenu',
-    'SuperficieTool',
     'SuperficiesTool',
     'Tool',
     'ToolbarItem',
@@ -452,7 +446,6 @@ __all__ = [
     '_mid',
     '_offset_point',
     '_perp',
-    '_poly_area',
     '_rotate',
     '_set_layer',
     '_spec_kwargs',

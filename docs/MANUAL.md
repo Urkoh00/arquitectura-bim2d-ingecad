@@ -1236,7 +1236,6 @@ Solo Planos 2D está publicado; BIM y Térmico son perfiles de desarrollo.
 | `BLOQUE` |  | Menú | Menú | Menú |
 | `BORRARREJILLA` |  | Menú | Menú | Menú |
 | `BORRATRAMO` |  | Menú | Menú | Menú |
-| `CAMARA` |  | Menú | Menú | Menú |
 | `CAPASARQ` |  | Menú | Menú | Menú |
 | `CAPASAUTO` |  | Menú | Menú | Menú |
 | `CARAEXTERIOR` |  | — | — | Menú |
@@ -1293,7 +1292,6 @@ Solo Planos 2D está publicado; BIM y Térmico son perfiles de desarrollo.
 | `SECCIONARQ` | SX | Menú | Menú | Menú |
 | `SELATRIB` |  | Línea | Línea | Línea |
 | `SINCRONIZARARQ` |  | — | Menú | Menú |
-| `SUPERFICIE` |  | Menú | Menú | Menú |
 | `SUPERFICIES` | SU | Menú + barra | Menú + barra | Menú + barra |
 | `TIPOLOGIAS` |  | Menú | Menú | Menú |
 | `TIPOSMURO` | TM | Menú | Menú | Menú |
@@ -1347,7 +1345,7 @@ la misma definición. En IngeTrazo usan proxy explícito con su clase declarada
 conservada; IFC sigue experimental. Las ayudas solo 2D no se extruyen.
 Consulte [el manual R49](r49/MANUAL_R49.md) y [la ampliación R52](r52/MANUAL_R52.md).
 
-**Órdenes heredadas.** El submenú «Legado (sin datos BIM)» ofrece CAMARA, SUPERFICIE, VERTPOLY y CURVAS3D. Desde la 1.49.07 ya no existen PUERTA, VENTANA, ESCALERA ni TRAMA heredadas: las carpinterías se dibujan con PUERTAARQ, VENTANAARQ o CARPINTERIA, y las tramas con el HATCH de IngeCAD. ARMARIO, LISTATEXTOS, SELATRIB, ELEMENTOS e HIPERVINCULO/URL siguen registradas por texto, con las limitaciones que indica AYUDAARQ; no se ofrecen como funciones BIM completas. Para el modelo BIM use las órdenes del inventario.
+**Órdenes heredadas.** El submenú «Legado (sin datos BIM)» ofrece VERTPOLY y CURVAS3D. Desde la 1.49.07 ya no existen PUERTA, VENTANA, ESCALERA ni TRAMA heredadas, y desde la 1.49.09 tampoco CAMARA ni SUPERFICIE (la superficie útil de los recintos la da SUPERFICIES): las carpinterías se dibujan con PUERTAARQ, VENTANAARQ o CARPINTERIA, y las tramas con el HATCH de IngeCAD. ARMARIO, LISTATEXTOS, SELATRIB, ELEMENTOS e HIPERVINCULO/URL siguen registradas por texto, con las limitaciones que indica AYUDAARQ; no se ofrecen como funciones BIM completas. Para el modelo BIM use las órdenes del inventario.
 
 **Propuesta R50 sobre 1.48.47-dev.** Con IngeTrazo 0.6.4.2, el perfil Modelo BIM
 permite comparar el contrato con el metrado nativo, seleccionar por GlobalId y

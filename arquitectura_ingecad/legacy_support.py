@@ -121,18 +121,6 @@ def _rotate(p, origin, ang):
     return (origin[0] + dx * cos_a - dy * sin_a, origin[1] + dx * sin_a + dy * cos_a)
 
 
-def _poly_area(pts):
-    n = len(pts)
-    if n < 3:
-        return 0.0
-    a = 0.0
-    for i in range(n):
-        j = (i + 1) % n
-        a += pts[i][0] * pts[j][1]
-        a -= pts[j][0] * pts[i][1]
-    return abs(a) / 2.0
-
-
 def _centroid(pts):
     if not pts:
         return (0.0, 0.0)

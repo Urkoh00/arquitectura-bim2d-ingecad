@@ -296,8 +296,6 @@ _SECCIONES_BASE = (
     )),
     ("Legado (sin datos BIM; no se exportan)", (
         (("ARMARIO",), "Armario (pendiente)", ()),
-        (("SUPERFICIE",), "Área en m² con etiqueta", ()),
-        (("CAMARA",), "Eje o cámara de muro", ()),
         (("ELEMENTOS",), "Consulta grupos; todavía no activa ni desactiva capas", ()),
         (("SELATRIB",), "Consulta criterios; todavía no selecciona entidades", ()),
         (("HIPERVINCULO", "URL"), "Marcador con ruta; todavía no abre el fichero enlazado", ()),

@@ -18,7 +18,7 @@ CREADORES = (
     'PARTICIONVIRTUAL', 'DEFENSA', 'LINEASAMURO', 'EJES', 'REJILLA',
     'PILARESENEJES', 'MEMORIACARP', 'SUPERFICIES', 'SECCIONARQ', 'ALZADOARQ',
     'COTAMUROS', 'HUECOFORJADO', 'ARMARIO',
-    'CAMARA', 'SUPERFICIE', 'BLOQUE', 'VERTPOLY', 'VERTICES', 'CURVAS3D',
+    'BLOQUE', 'VERTPOLY', 'VERTICES', 'CURVAS3D',
 )
 
 CREADORES = tuple(sorted(set(CREADORES) | {
@@ -64,7 +64,7 @@ def test_creador_revierte_fallo_parcial(nombre, posicion, monkeypatch):
     profundidad = sesion.history.depth
     # BLOQUE añade un solo INSERT al espacio modelo; los fallos dentro de su
     # definición se inyectan aparte en test_r46_modelo, también tras el tercer trazo.
-    objetivo = 1 if nombre.lstrip('-') in {'SUPERFICIE', 'CURVAS3D', 'CAMARA', 'LISTATEXTOS', 'BLOQUE'} else posicion
+    objetivo = 1 if nombre.lstrip('-') in {'CURVAS3D', 'LISTATEXTOS', 'BLOQUE'} else posicion
     contador = inyectar(monkeypatch, sesion, objetivo)
     try:
         recorridos.ejecutar(sesion, nombre, monkeypatch)

@@ -20,7 +20,6 @@ from .legacy_support import (
     _mid,
     _offset_point,
     _perp,
-    _poly_area,
     _unit,
 )
 
@@ -462,72 +461,6 @@ class ArmarioTool(ArchitectureTool):
         self.pts = []
         self.ctx.echo("Siguiente esquina 1 o ESC:")
         self.request_point()
-
-
-class SuperficieTool(ArchitectureTool):
-    name = "SUPERFICIE"
-
-    def on_start(self):
-        self.pts = []
-        self.ctx.echo("SUPERFICIE — indique vértices del contorno (Enter cierra):")
-        self.request_point()
-
-    def on_point(self, pt):
-        self.pts.append(pt)
-        self.ctx.echo(f"Vértice {len(self.pts)}. Siguiente o Enter:")
-        self.request_point()
-
-    def on_enter(self):
-        if len(self.pts) < 3:
-            self.ctx.echo("Se necesitan al menos 3 puntos.")
-            self.ctx.finish()
-            return
-        area = _poly_area(self.pts)
-        c = _centroid(self.pts)
-        _add_text(self.ctx, c, f"{area:.2f} m²", 0.30, "ARQ-AREAS")
-        self.ctx.echo(f"Área = {area:.2f} m²")
-        self.ctx.finish()
-
-
-class CamaraTool(ArchitectureTool):
-    name = "CAMARA"
-
-    def on_start(self):
-        self.offset = 0.05
-        self.add_keyword("offset")
-        self.pts = []
-        self.ctx.echo(
-            "CAMARA — indique puntos del eje (Enter termina). 'offset' cambia separación:"
-        )
-        self.request_point()
-
-    def on_keyword(self, key: str):
-        if key.lower() == "offset":
-            self.ctx.echo("Offset (m):")
-            self.request_number()
-            return
-        self.request_point()
-
-    def on_number(self, value: float):
-        self.offset = max(0.01, value)
-        self.ctx.echo(f"Offset = {self.offset:.3f}")
-        self.request_point()
-
-    def on_point(self, pt):
-        self.pts.append(pt)
-        if len(self.pts) >= 2:
-            p0, p1 = self.pts[-2], self.pts[-1]
-            u = _unit(p0, p1)
-            n = _perp(u)
-            a1 = _offset_point(p0, n, self.offset)
-            a2 = _offset_point(p1, n, self.offset)
-            _add_line(self.ctx, a1, a2, "ARQ-CAMARAS")
-        self.ctx.echo("Siguiente punto o Enter:")
-        self.request_point()
-
-    def on_enter(self):
-        self.ctx.echo("Cámara / eje terminado.")
-        self.ctx.finish()
 
 
 class ElementosTool(ArchitectureTool):
@@ -1167,7 +1100,6 @@ __all__ = [
     'AyudaArqTool',
     'BloqueTextoTool',
     'BloqueTool',
-    'CamaraTool',
     'CapasArqTool',
     'CapasAutoTool',
     'Curvas3DTool',
@@ -1180,7 +1112,6 @@ __all__ = [
     'PilarTool',
     'SeccionArqTool',
     'SelAtribTool',
-    'SuperficieTool',
     'Tool',
     'UrlTool',
     'VertPolyTool',
@@ -1197,7 +1128,6 @@ __all__ = [
     '_mid',
     '_offset_point',
     '_perp',
-    '_poly_area',
     '_unit',
     '_vistas',
     'math',

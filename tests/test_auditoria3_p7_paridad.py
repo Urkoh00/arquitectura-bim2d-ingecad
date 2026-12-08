@@ -26,8 +26,9 @@ def test_ordenes_ayuda_y_perfiles_conservan_el_inventario(plugin):
     # perfil térmico, pero filtrar_ordenes conserva su nombre en los demás (explica por qué no corren).
     nuevas_todas = nuevas | {"PROYECTOARQ", "-PROYECTOARQ", "CARAEXTERIOR", "HEGLOBAL", "-HEGLOBAL",
                              "CUMPLIMIENTOCTE", "-CUMPLIMIENTOCTE"}
-    # v1.49.07: se retiran ARQMIGRAR y las heredadas sin datos BIM PUERTA, VENTANA, ESCALERA y TRAMA.
-    retiradas = {"ARQMIGRAR", "PUERTA", "VENTANA", "ESCALERA", "TRAMA"}
+    # v1.49.07: se retiran ARQMIGRAR y las heredadas sin datos BIM PUERTA, VENTANA, ESCALERA y TRAMA;
+    # v1.49.09: también CAMARA y SUPERFICIE (la superficie útil la da SUPERFICIES).
+    retiradas = {"ARQMIGRAR", "PUERTA", "VENTANA", "ESCALERA", "TRAMA", "CAMARA", "SUPERFICIE"}
     assert ordenes == (set(BASE["ordenes"]) - retiradas) | nuevas_todas
     assert modulo(plugin, "ayuda").ordenes() == (set(BASE["ayuda"]) - retiradas) | nuevas_todas
     assert modulo(plugin, "ayuda").ordenes() == ordenes

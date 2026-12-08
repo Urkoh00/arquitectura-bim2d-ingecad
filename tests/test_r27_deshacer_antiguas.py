@@ -17,7 +17,7 @@ def estado(dibujo):
     return sorted(elementos)
 
 
-@pytest.mark.parametrize('orden', ['CAMARA', 'BLOQUE', 'CAPASARQ', 'CAPASAUTO', 'CURVAS3D'])
+@pytest.mark.parametrize('orden', ['BLOQUE', 'CAPASARQ', 'CAPASAUTO', 'CURVAS3D'])
 def test_deshacer_una_orden_antigua_completa(plugin, orden):
     sesion = Session(plugin)
     antes = estado(sesion.document.doc)
@@ -31,11 +31,6 @@ def test_deshacer_una_orden_antigua_completa(plugin, orden):
         herramienta.on_point((0., 0.))
         herramienta.on_point((2., 1.))
         herramienta.on_option('fin')
-    elif orden == 'CAMARA':
-        herramienta.on_point((2., 3.))
-        herramienta.on_point((5., 3.))
-        herramienta.on_point((5., 6.))
-        herramienta.on_enter()
     elif orden not in ('CAPASARQ', 'CAPASAUTO'):
         herramienta.on_point((2., 3.))
     despues = estado(sesion.document.doc)
