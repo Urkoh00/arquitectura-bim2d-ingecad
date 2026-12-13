@@ -915,6 +915,7 @@ def architectural_defaults_dialog(ctx, current):
     from . import perfiles
     modo = _choice([(perfiles.NOMBRES[p], p) for p in perfiles.ORDEN], perfiles.preferencia())
     modo.setObjectName("arq_modo_funcionamiento")
+    gform.addRow('Modo en uso', QLabel(perfiles.NOMBRES[perfiles.perfil_activo()]))
     gform.addRow('Modo de funcionamiento', modo)
     gform.addRow(QLabel('Se aplica al reiniciar IngeCAD. Conserva todos los datos del modelo.'))
     gform.addRow('',usos);gform.addRow('Cota mínima (m)',minimo);gform.addRow('Norte (°, horario desde +Y)',norte)

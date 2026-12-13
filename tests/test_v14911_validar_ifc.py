@@ -51,7 +51,7 @@ def test_modelo_completo_pasa_la_validacion_independiente(plugin, tmp_path):
     contrato = json.loads(ruta.read_text(encoding="utf-8"))
     clases = {e["ifc_class"] for e in contrato["elements"]}
     assert {"IfcWall", "IfcDoor", "IfcWindow", "IfcColumn", "IfcSpace", "IfcSlab", "IfcStair",
-            "IfcBuildingElementProxy"} <= clases, clases
+            "IfcFurniture"} <= clases, clases
     proceso = _validar(ruta)
     assert proceso.returncode == 0, proceso.stdout[-3000:] + proceso.stderr[-3000:]
     informe = json.loads(proceso.stdout)

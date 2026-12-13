@@ -16,7 +16,7 @@ art. 2.3 y 2.4):
   any vertical structural element, duct or conduit whose horizontal
   section exceeds 100 cm² (smaller ones are NOT deducted: they are given
   back to the room); floor with a free height under 1,50 m; the interior
-  staircase (not modelled yet);
+  staircase (its regulatory deduction remains manual);
 * half of the floor of covered private exterior spaces (terraces,
   galleries, balconies, drying areas, porches) at least 50 cm deep;
 * useful habitable area: the useful area with the minimum free height the
@@ -405,7 +405,7 @@ def report(ctx, drawing=None):
              f"{_m2(totals['habitable'])} m²")
     ctx.echo("Los descuelgues parciales hasta 2,20 m en el 40 % de una estancia no se modelan "
              "(cada recinto tiene una sola altura).")
-    ctx.echo("Escaleras interiores: aún no se modelan; descuéntelas si las hay.")
+    ctx.echo("Escaleras interiores: su descuento en superficie útil no es automático; revíselo si las hay.")
     return rows, totals
 
 

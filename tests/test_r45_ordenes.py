@@ -110,7 +110,7 @@ def test_planos_no_ofrece_ni_ejecuta_la_orden(monkeypatch):
     antes = estado(sesion)
     spec.commands['ARQIMPORTAPLANTAGEN'](sesion.ctx, 'no_leer.json')
     assert estado(sesion) == antes
-    assert any('posterior' in linea for linea in sesion.salida)
+    assert any('perfil activo' in linea for linea in sesion.salida)
 
     def ordenes(entradas):
         for entrada in entradas:

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Resumen: perfiles de trabajo (Planos 2D, Modelo BIM, Modelo Térmico). Deciden qué
+# Resumen: modos 2D, 2D+BIM y 2D+BIM+Normativa. Deciden qué
 #   órdenes se ofrecen, qué campos muestran las fichas y qué avisa ARQVALIDAR; nunca
 #   cambian lo que se guarda: un muro es el mismo objeto BIM en los tres perfiles.
 """Perfiles de trabajo del plugin (decisión del propietario, 25-11-2026).

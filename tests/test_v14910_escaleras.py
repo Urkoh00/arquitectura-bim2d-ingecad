@@ -102,7 +102,7 @@ def test_insertar_deshacer_y_bloque_compartido(plugin):
     assert datos["stair_type"] == "u" and datos["risers"] == 16 and datos["ifc_class"] == "IfcStair"
     assert datos["rotation"] == pytest.approx(90.0) and escalera.dxf.layer.startswith("ARQ-ESCALERAS")
     assert escalera.dxf.name in s.document.doc.blocks
-    assert any("DB-SUA 1, 4: REVISAR" in linea for linea in s.out)
+    assert any("DB-SUA 1, 4 (comprobación parcial): REVISAR" in linea for linea in s.out)
     assert "<fin>" in s.out and t.arranque == (0.0, 0.0)
     # la segunda escalera igual comparte el bloque; deshacerla no lo borra
     _insertar(s, arranque=(10.0, 0.0), subida=(10.0, 5.0))

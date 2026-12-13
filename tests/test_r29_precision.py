@@ -77,6 +77,8 @@ def test_los_campos_generales_son_iguales_en_ficha_y_texto_y_persisten(
 
     monkeypatch.setattr(QDialog, "exec", aceptar)
     ficha = modulo(plugin, "bim_dialogs").architectural_defaults_dialog(None, deepcopy(antes))
+    # La preferencia de aplicación se separa de los parámetros que viajan en el DXF.
+    assert ficha.pop("_modo_funcionamiento") in modulo(plugin, "perfiles").ORDEN
     herramienta = sesion.tool("-PARAMETROSARQ")
     responder(
         herramienta, {"general.precision_medidas": "Milímetros", "general.cota_minima": "0,07"}

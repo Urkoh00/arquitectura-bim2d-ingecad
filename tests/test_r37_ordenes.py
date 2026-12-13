@@ -40,7 +40,8 @@ def test_ordenes_registradas_y_perfil_planos_no_las_ofrece(plugin, monkeypatch):
     assert {"ESTRUCTURAVERIFICAR", "-ESTRUCTURAVERIFICAR"} <= set(plugin.tools)
     perfiles = modulo(plugin, "perfiles")
     assert not perfiles.disponible("-ESTRUCTURAVERIFICAR", "planos")
-    assert perfiles.disponible("ESTRUCTURAVERIFICAR", "bim")
+    assert not perfiles.disponible("ESTRUCTURAVERIFICAR", "bim")
+    assert perfiles.disponible("ESTRUCTURAVERIFICAR", perfiles.NORMATIVA)
 
 
 def test_guion_no_abre_dialogos_y_verificar_no_modifica_el_modelo(plugin, monkeypatch):
