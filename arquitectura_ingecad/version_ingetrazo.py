@@ -14,7 +14,7 @@ _PATRON = re.compile(
 )
 CADENA_ACTUAL = (0, 6, 4, 1)
 #: Publicación que se ensaya; el umbral anterior describe capacidades ya existentes.
-VERSION_ENSAYADA = "0.6.4.2"
+VERSION_ENSAYADA = "0.6.5.1"
 
 
 @dataclass(frozen=True)
