@@ -53,7 +53,7 @@ def formulario(ctx, valores):
         controles[clave] = control
         campos.addRow(titulo + ' (m)', control)
     peldaños = QSpinBox()
-    peldaños.setRange(2, 10000)
+    peldaños.setRange(2, escaleras.MAX_CONTRAHUELLAS)
     peldaños.setValue(inicial['risers'])
     controles['risers'] = peldaños
     campos.addRow('Contrahuellas (número)', peldaños)

@@ -22,6 +22,8 @@ from .geom.soldadura import TOLERANCIA
 
 CAPA = "ARQ-ESCALERAS"
 KIND = "stair"
+# Presupuesto geométrico del editor, no un límite del CTE. Evita reservar millones de peldaños.
+MAX_CONTRAHUELLAS = 10000
 TIPOS = {"recta": "Recta", "l": "En L (meseta en esquina)", "u": "En U (meseta de media vuelta)"}
 USOS = {"general": "Uso general", "restringido": "Uso restringido"}
 #: Tipo IFC (IfcStairTypeEnum, común a IFC4 e IFC4X3) de cada forma.
@@ -71,6 +73,8 @@ def normalizar(valores):
     peldaños = _real(datos['risers'], 'risers')
     if isinstance(datos['risers'], bool) or not peldaños.is_integer():
         raise ValueError('Escalera: el número de peldaños debe ser entero')
+    if peldaños > MAX_CONTRAHUELLAS:
+        raise ValueError(f'Escalera: máximo {MAX_CONTRAHUELLAS} contrahuellas por elemento')
     datos['risers'] = int(peldaños)
     if datos["stair_type"] not in TIPOS:
         raise ValueError("Escalera: tipo recta, l o u")
