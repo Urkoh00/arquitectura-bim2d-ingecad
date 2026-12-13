@@ -25,10 +25,10 @@ def _spec(monkeypatch, perfil):
     return arquitectura._spec_kwargs()
 
 
-def test_por_defecto_planos_2d_y_es_el_unico_publicado(monkeypatch):
+def test_por_defecto_planos_2d_y_tres_modos_publicados(monkeypatch):
     monkeypatch.delenv("ARQ_PERFIL", raising=False)
     assert PF.perfil_activo() == "planos"
-    assert PF.PUBLICADOS == ("planos",)
+    assert PF.PUBLICADOS == PF.ORDEN
     monkeypatch.setenv("ARQ_PERFIL", "desconocido")
     assert PF.perfil_activo() == "planos"
 
@@ -53,7 +53,7 @@ def test_planos_2d_no_ofrece_exportacion_ni_datos_termicos(monkeypatch):
 
         ctx = Ctx()
         spec["commands"][nombre](ctx)
-        assert "versión posterior" in ctx.dichos[0] and "Planos 2D" in ctx.dichos[0]
+        assert "perfil activo" in ctx.dichos[0] and "2D" in ctx.dichos[0]
 
 
 @pytest.mark.parametrize("perfil,dentro,fuera", [

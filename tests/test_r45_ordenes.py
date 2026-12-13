@@ -102,7 +102,7 @@ def test_planos_no_ofrece_ni_ejecuta_la_orden(monkeypatch):
     descripcion.loader.exec_module(paquete)
     spec = paquete.PLUGIN
     perfiles = sys.modules[nombre + '.perfiles']
-    assert perfiles.PUBLICADOS == ('planos',)
+    assert perfiles.PUBLICADOS == perfiles.ORDEN
     assert perfiles.minimo_de('ARQIMPORTAPLANTAGEN') == perfiles.BIM
     assert not perfiles.disponible('-ARQIMPORTAPLANTAGEN')
     assert '-ARQIMPORTAPLANTAGEN' not in spec.tools

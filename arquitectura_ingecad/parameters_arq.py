@@ -604,7 +604,14 @@ def parametros_arq(ctx,*args):
         if new is None:
             ctx.echo('PARAMETROSARQ: sin cambios.')
             return
-        guardar_parametros(ctx, new)
+        modo = new.pop('_modo_funcionamiento', None)
+        if new != current:
+            guardar_parametros(ctx, new)
+        if modo is not None:
+            from . import perfiles
+            if modo != perfiles.preferencia():
+                perfiles.guardar_preferencia(modo)
+                ctx.echo('Modo guardado: ' + perfiles.NOMBRES[modo] + '. Reinicie IngeCAD para aplicarlo.')
     except ERRORES_ORDEN as exc:
         ctx.echo(f'PARAMETROSARQ: {type(exc).__name__}: {exc}')
 

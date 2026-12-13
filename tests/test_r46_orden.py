@@ -169,7 +169,7 @@ def test_cancelar_ficha_no_crea_bloques_ni_capas(monkeypatch, qt):
 
 def test_mobiliario_se_ofrece_en_planos_fuera_de_las_herramientas_antiguas():
     perfiles = modulo('perfiles')
-    assert perfiles.PUBLICADOS == ('planos',)
+    assert perfiles.PUBLICADOS == perfiles.ORDEN
     assert perfiles.disponible('BLOQUE', 'planos')
     assert perfiles.disponible('-BLOQUE', 'planos')
 

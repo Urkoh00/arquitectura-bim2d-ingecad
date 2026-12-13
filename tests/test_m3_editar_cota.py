@@ -102,7 +102,7 @@ def test_separacion_no_positiva_se_rechaza(plugin):
 def test_editarcota_pertenece_al_perfil_planos(plugin):
     perfiles = modulo(plugin, "perfiles")
     assert perfiles.disponible("EDITARCOTA", "planos")
-    assert perfiles.PUBLICADOS == ("planos",)
+    assert perfiles.PUBLICADOS == perfiles.ORDEN
 
 
 def test_orden_editarcota_registrada(plugin):

@@ -15,8 +15,9 @@
 Los perfiles son acumulativos. Los elementos se crean igual en todos: subir de
 perfil no obliga a redibujar, y ARQVALIDAR dice qué falta para el nuevo.
 
-La versión 1.0 publica solo **Planos 2D** (``PUBLICADOS``). La variable de entorno
+Los tres modos se ofrecen en Opciones generales. El predeterminado es 2D. La variable de entorno
 ``ARQ_PERFIL`` fuerza otro perfil para el desarrollo y las pruebas.
+La elección normal se guarda con QSettings y se aplica al reiniciar IngeCAD.
 
 El perfil se lee al cargar el plugin: los menús y la barra de IngeCAD 0.8.0 son
 fijos una vez cargado (no hay forma pública de ocultar una entrada después).
@@ -24,18 +25,21 @@ fijos una vez cargado (no hay forma pública de ocultar una entrada después).
 import os
 
 PLANOS, BIM, TERMICO = "planos", "bim", "termico"
+# Alias semántico para el modo completo; conserva las referencias internas existentes.
+NORMATIVA = TERMICO
 ORDEN = (PLANOS, BIM, TERMICO)
-NOMBRES = {PLANOS: "Planos 2D", BIM: "Modelo BIM", TERMICO: "Modelo Térmico"}
+NOMBRES = {PLANOS: "2D", BIM: "2D+BIM", TERMICO: "2D+BIM+Normativa"}
 POR_DEFECTO = PLANOS
 
 #: Perfiles que ofrece esta versión publicada.
-PUBLICADOS = (PLANOS,)
+PUBLICADOS = ORDEN
+_PERFIL_SESION = None
 
 #: Perfil mínimo de cada orden que no es de Planos 2D. Sus variantes con guion
 #: («-EXPORTARBIM») siguen a la orden.
 MINIMO = {
     "EXPORTARBIM": BIM,
-    "ESTRUCTURAVERIFICAR": BIM,
+    "ESTRUCTURAVERIFICAR": TERMICO,
     "ESTRUCTURACUBIERTA": BIM,
     "SINCRONIZARARQ": BIM,
     "ARQIMPORTAPLANTAGEN": BIM,
@@ -49,11 +53,40 @@ MINIMO = {
 }
 
 
-def perfil_activo():
-    """``ARQ_PERFIL`` si es un perfil válido; si no, el perfil por defecto."""
-    valor = str(os.environ.get("ARQ_PERFIL", "")).strip().lower()
-    valor = {"térmico": TERMICO, "planos2d": PLANOS}.get(valor, valor)
+def _ajustes():
+    from PySide6.QtCore import QSettings
+
+    return QSettings("IngeCAD", "Arquitectura")
+
+
+def preferencia():
+    """Elección de la aplicación; no pertenece a los objetos ni al dibujo."""
+    valor = _ajustes().value("modo_funcionamiento", POR_DEFECTO)
     return valor if valor in ORDEN else POR_DEFECTO
+
+
+def guardar_preferencia(perfil):
+    if perfil not in ORDEN:
+        raise ValueError("Modo de funcionamiento desconocido")
+    ajustes = _ajustes()
+    ajustes.setValue("modo_funcionamiento", perfil)
+    ajustes.sync()
+    if ajustes.status() != ajustes.Status.NoError:
+        raise OSError("No se pudo guardar el modo de funcionamiento")
+
+
+def perfil_activo():
+    """La prueba puede forzar un perfil; la aplicación lo fija durante su carga."""
+    global _PERFIL_SESION
+    valor = str(os.environ.get("ARQ_PERFIL", "")).strip().lower()
+    alias = {"térmico": TERMICO, "planos2d": PLANOS, "2d": PLANOS,
+             "2d+bim": BIM, "2d+bim+normativa": TERMICO}
+    valor = alias.get(valor, valor)
+    if valor in ORDEN:
+        return valor
+    if _PERFIL_SESION is None:
+        _PERFIL_SESION = preferencia()
+    return _PERFIL_SESION
 
 
 def incluye(perfil, necesario):

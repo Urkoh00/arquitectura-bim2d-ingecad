@@ -135,7 +135,7 @@ def test_planos_no_ofrece_informacion_termica_ni_consulta_la_extension(plugin, m
 
     monkeypatch.setattr(diagnostico, 'extension_instalada', consulta_innecesaria)
     informe = plugin.commands['ARQDIAG'](contexto(sesion))
-    assert informe['perfil'] == 'Planos 2D'
+    assert informe['perfil'] == '2D'
     assert informe['extension'] is None
     assert informe['parametros']['usos'] is None
     texto = '\n'.join(sesion.out)

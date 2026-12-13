@@ -912,6 +912,11 @@ def architectural_defaults_dialog(ctx, current):
     armarios.setCurrentIndex(max(0,armarios.findData(data.get('general',{}).get('armarios_superficie_util','computan'))))
     armarios.setToolTip('Si la planta de los armarios adosados cuenta como superficie útil del recinto. '
                         'El espacio IFC llega siempre hasta los muros, como piden los programas de cálculo.')
+    from . import perfiles
+    modo = _choice([(perfiles.NOMBRES[p], p) for p in perfiles.ORDEN], perfiles.preferencia())
+    modo.setObjectName("arq_modo_funcionamiento")
+    gform.addRow('Modo de funcionamiento', modo)
+    gform.addRow(QLabel('Se aplica al reiniciar IngeCAD. Conserva todos los datos del modelo.'))
     gform.addRow('',usos);gform.addRow('Cota mínima (m)',minimo);gform.addRow('Norte (°, horario desde +Y)',norte)
     gform.addRow('Armarios en la superficie útil',armarios)
     escala = _choice([('1:20', 20), ('1:25', 25), ('1:50', 50)], data.get('general', {}).get('escala', 50))
@@ -969,7 +974,9 @@ def architectural_defaults_dialog(ctx, current):
     main.addWidget(buttons)
     dlg._arq=editors
     if dlg.exec()!=QDialog.Accepted:return None
-    return read_defaults_dialog(data,editors,numeric)
+    valores = read_defaults_dialog(data,editors,numeric)
+    valores["_modo_funcionamiento"] = modo.currentData()
+    return valores
 
 
 def read_defaults_dialog(data,editors,numeric=('thickness','height','base','width','depth','radius','rotation','sill')):

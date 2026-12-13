@@ -78,7 +78,7 @@ def test_planos_no_ofrece_he_y_conserva_los_datos(plugin, qt, monkeypatch):
     datos = deepcopy(registro)
     campos, _cambiar = modulo(plugin, "linea_fichas").campos_carpinteria(ctx, datos)
     assert not any(c.visible(datos) for c in campos if c.clave.startswith("he_"))
-    assert modulo(plugin, "perfiles").PUBLICADOS == ("planos",)
+    assert modulo(plugin, "perfiles").PUBLICADOS == modulo(plugin, "perfiles").ORDEN
     ficha.close()
 
 
