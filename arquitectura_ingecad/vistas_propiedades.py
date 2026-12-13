@@ -28,8 +28,6 @@ def secciones(contexto, seleccion):
     except ValueError as error:
         mensaje = str(error)
         return [('Arquitectura · vista', [Row('Aviso', 'ro', lambda _e, texto=mensaje: texto)])]
-    if datos['tipo'] == 'perspectiva':
-        return []
 
     def cambiar(clave, valor):
         try:
@@ -43,13 +41,16 @@ def secciones(contexto, seleccion):
         if isinstance(contexto, PluginContext):
             guia = next(e for e in dibujo.modelspace()
                         if (m := metadata(e) or {}).get('view_id') == datos['id']
-                        and m.get('role') == 'guia')
+                        and m.get('role') in ('guia', 'guia_camara'))
             contexto.select([guia])
         return True
 
     def fila(etiqueta, clave, tipo='str', opciones=None):
         def leer(_entidad):
             actual = datos_actuales(ancla)
+            if actual['tipo'] == 'perspectiva':
+                from .perspectiva_edicion import valores
+                return valores(actual)[clave]
             if clave == 'mirada':
                 return mirada(actual)
             if clave == 'profundidad':
@@ -60,7 +61,16 @@ def secciones(contexto, seleccion):
         return Row(etiqueta, tipo, leer, apply=lambda valor: cambiar(clave, valor), items=opciones)
 
     filas = [fila('Nombre', 'nombre')]
-    if 'guia_cara' in datos:
+    if datos['tipo'] == 'perspectiva':
+        from .levels import load
+        filas.append(fila('Planta', 'level_id', 'combo',
+                          [(n['name'], n['id']) for n in load(dibujo)['levels']]))
+        for titulo, clave in (('Altura del observador (m)', 'altura_ojo'),
+                              ('Altura del objetivo (m)', 'altura_objetivo'),
+                              ('Campo visual horizontal (°)', 'angulo'), ('Alcance (m)', 'alcance')):
+            filas.append(fila(titulo, clave, 'num'))
+        filas.append(Row('Recorrido', 'ro', lambda _e: 'Doble clic para navegar en la perspectiva'))
+    elif 'guia_cara' in datos:
         filas.append(fila('Distancia del observador (m)', 'distancia', 'num'))
         filas.append(Row('Definición', 'ro', lambda _e: 'Cara de muro; doble clic para pasar a Por línea'))
     else:

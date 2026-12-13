@@ -120,7 +120,8 @@ class GuiasReactor:
             if (_identidad(datos, 'view_id') and isinstance(papel, str)
                     and (papel == 'marca' or papel.startswith('guia'))):
                 grupos.setdefault(datos['view_id'], []).append(entidad)
-            if datos.get('role') != 'guia' or entidad.dxftype() != 'LWPOLYLINE':
+            if (datos.get('role') not in ('guia', 'guia_camara')
+                    or entidad.dxftype() != 'LWPOLYLINE'):
                 continue
             portadores.append(entidad)
         for entidad in portadores:
@@ -146,7 +147,7 @@ class GuiasReactor:
         actuales = {identidad for _ancla, datos in vistas(dibujo)
                     if (identidad := _identidad(datos))}
         con_guia = {_identidad(datos, 'view_id') for entidad in dibujo.modelspace()
-                    if (datos := metadata(entidad) or {}).get('role') == 'guia'}
+                    if (datos := metadata(entidad) or {}).get('role') in ('guia', 'guia_camara')}
         comandos = [RetirarGuiaHuerfana(dibujo, identidad)
                     for identidad in anteriores['anclas'] if identidad not in actuales]
         procesadas = set()
@@ -172,8 +173,14 @@ class GuiasReactor:
                     raise ValueError('El alzado sigue su cara de muro; use sus agarres o pase expresamente a Por línea')
                 transformacion = Affine(marco_relativo(geometria[1], antes['geometria'][1]))
                 if not transformacion.uniform:
-                    raise ValueError('La guía no admite una escala desigual; edite sus extremos y profundidad')
+                    raise ValueError('La guía no admite una escala desigual; edite su definición en la ficha')
                 inicial, final = geometria[0][:2]
+                if datos['tipo'] == 'perspectiva':
+                    nuevos = normalizar(ancla, {'ojo_x': inicial[0], 'ojo_y': inicial[1],
+                                               'objetivo_x': final[0], 'objetivo_y': final[1]})
+                    comandos.append(VistaArq(nuevos, ancla))
+                    procesadas.add(antes['id'])
+                    continue
                 valores = {'accion': 'editar', 'p': inicial, 'q': final}
                 if all(math.dist(transformacion.point(p), q) <= 1e-7
                        for p, q in zip(antes['geometria'][0], geometria[0])):

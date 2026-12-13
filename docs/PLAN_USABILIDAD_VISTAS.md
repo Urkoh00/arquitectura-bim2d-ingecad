@@ -11,7 +11,7 @@ No se incorpora código del programa de referencia ni se modifican los anfitrion
 | Fase | Entrega | Alcance delimitado |
 |---|---|---|
 | 1 | v1.49.19-dev | Guías ortogonales editables, flechas, profundidad, ficha y paleta; separación de guía y dibujo. |
-| 2 | Siguiente versión | Cámara de perspectiva existente editable: posición, objetivo, alturas, campo visual y recorrido geométrico. |
+| 2 | v1.49.20-dev | Cámara de perspectiva existente editable: posición, objetivo, alturas, campo visual y recorrido geométrico. |
 | 3 | Tras fase 2 | Selección y edición del elemento fuente desde un alzado; referencias persistentes y elección ante ambigüedad. |
 | 4 | Tras fase 3 | Alzados interiores a partir de las caras interiores del recinto y gestión de vistas. |
 | 5 | Última fase | Coherencia de propiedades, recorrido de documentación hasta PDF y manuales completos en los tres formatos. |

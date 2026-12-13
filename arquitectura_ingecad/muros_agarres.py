@@ -181,7 +181,7 @@ class AgarresArquitectura:
         return None
 
     def move(self, entidad, indice, papel, punto):
-        if (metadata(entidad) or {}).get('role') == 'guia':
+        if (metadata(entidad) or {}).get('role') in ('guia', 'guia_camara'):
             return self.vistas.move(entidad, indice, papel, punto)
         datos = metadata(entidad) or {}
         if datos.get('kind') == 'grid_axis':
@@ -212,7 +212,7 @@ class AgarresArquitectura:
         return True
 
     def drop(self, contexto, entidad, indice, papel, punto):
-        if (metadata(entidad) or {}).get('role') == 'guia':
+        if (metadata(entidad) or {}).get('role') in ('guia', 'guia_camara'):
             return self.vistas.drop(contexto, entidad, indice, papel, punto)
         datos = metadata(entidad) or {}
         if datos.get('kind') == 'grid_axis':

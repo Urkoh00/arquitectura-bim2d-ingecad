@@ -1,8 +1,47 @@
-# Manual de Arquitectura para IngeCAD — versión 1.49.19-dev
+# Manual de Arquitectura para IngeCAD — versión 1.49.20-dev
 
-Versión 1.49.19-dev · 13-12-2026
+Versión 1.49.20-dev · 13-12-2026
 
 > Manual generado desde las fuentes de esta entrega.
+
+## Editar y recorrer una cámara existente (v1.49.20)
+
+Doble clic sobre una perspectiva o su guía abre «Editar cámara». Cambie nombre,
+planta, observador XY, objetivo XY, alturas sobre el suelo, campo visual,
+ancho/alto del dibujo, recorte cercano y alcance. Acepta medidas como «175 cm»;
+el ángulo admite grados. Cambiar la planta conserva las alturas relativas a
+ese suelo. No reasigna la cámara al activar otra planta.
+
+La previsualización permite entrar visualmente en el edificio y cambiar el
+punto de vista. Pulse dentro de ella para darle el foco:
+
+- W/S o la rueda: avanzar y retroceder según el paso indicado, en metros.
+- A/D: desplazarse lateralmente, manteniendo la orientación.
+- Flechas izquierda/derecha: girar la mirada; arriba/abajo: elevar/bajar el objetivo.
+- Arrastre con el botón izquierdo: orientar la mirada.
+- «Restablecer cámara inicial»: descartar el recorrido provisional de la ficha.
+
+La vista previa muestra aristas para navegar con rapidez, incluidas las que
+quedan detrás. El dibujo definitivo conserva la eliminación de líneas ocultas.
+No se reconstruye el contrato durante el recorrido: usa las caras físicas leídas
+al abrir. No hay texturas, iluminación fotorrealista ni colisiones de navegación.
+El observador puede atravesar un muro; sitúelo en un espacio libre para la vista.
+
+«Aplicar» guarda la nueva cámara y regenera la misma perspectiva en un solo
+Deshacer. «Cancelar» conserva lo guardado. Se mantienen identificador,
+inserción y notas independientes. El recorrido no mueve muebles ni cambia
+muros, niveles, superficies o datos del modelo.
+
+En planta, seleccione la guía de cámara: tres agarres permiten mover el
+observador, cambiar el objetivo o trasladar ambos. La guía auxiliar no se
+imprime y se mueve por separado del dibujo colocado. La paleta ofrece nombre,
+planta, alturas, campo visual y alcance; el doble clic abre la edición completa.
+Las referencias ausentes, medidas no finitas y cámaras degeneradas se rechazan
+con mensaje. Las posiciones del observador y objetivo deben ser distintas en XY.
+
+![Cámara y recorrido provisional. Modelo sintético propio.](figuras/v14920/recorrido_camara.png)
+
+![Observador situado dentro de la vivienda sintética.](figuras/v14920/recorrido_interior.png)
 
 ## Guías editables de secciones y alzados (v1.49.19)
 
@@ -45,8 +84,8 @@ la escala de documentación. No confunda estas ayudas con un borde físico.
 
 ![Guía seleccionada, agarres y paleta en IngeCAD. Modelo sintético propio.](figuras/v14919/guia_y_paleta.png)
 
-La edición de cámaras de perspectiva y la edición del modelo desde un alzado
-son fases siguientes; esta entrega permite editar las vistas ortogonales.
+La edición de cámaras se añade en la v1.49.20. La edición del modelo desde
+un alzado corresponde a la fase siguiente.
 
 ## Tres modos y escaleras con ficha (v1.49.18)
 
@@ -556,7 +595,7 @@ Los agarres y la paleta de la versión anterior se mantienen.
 
 ## Qué es
 
-Arquitectura es un plugin de IngeCAD para dibujar plantas en 2D en las que cada muro, pilar, puerta, ventana y recinto es desde el principio un objeto BIM, que se lleva a IngeTrazo y se exporta a IFC sin redibujar nada. Este manual corresponde a la versión **1.49.19-dev** y se actualiza con cada versión.
+Arquitectura es un plugin de IngeCAD para dibujar plantas en 2D en las que cada muro, pilar, puerta, ventana y recinto es desde el principio un objeto BIM, que se lleva a IngeTrazo y se exporta a IFC sin redibujar nada. Este manual corresponde a la versión **1.49.20-dev** y se actualiza con cada versión.
 
 ## Perfiles de trabajo
 
@@ -1223,8 +1262,9 @@ inventan como sólidos. El recorte cercano de 0,05 m evita proyectar objetos
 detrás del observador; recortar un sólido muy próximo puede dejarlo abierto.
 
 `-PERSPECTIVAARQ` usa las mismas preguntas, sin cuadros ni selectores. La ficha
-de la vista muestra cámara, planta, alturas y ángulo en lectura; permite
-Actualizar. Para cambiar el encuadre o sus ajustes, defina otra perspectiva.
+de la vista permite editar la cámara existente, recorrer su previsualización
+y actualizarla sin crear otra perspectiva. `-PROPIEDADESARQ` permite cambiar
+los mismos datos por texto, sin navegación interactiva ni cuadros de diálogo.
 `Actualizar` y `Obsoletas` comparten la regeneración de secciones y alzados,
 en el mismo lugar, conservando identidades y notas independientes, con un
 solo Deshacer. La perspectiva conserva su planta de referencia aunque después
@@ -1910,6 +1950,7 @@ catálogo y las órdenes vigentes, consulte las tablas generadas de este manual.
 
 | Versión | Fecha | Novedades |
 | --- | --- | --- |
+| 1.49.20-dev | 13-12-2026 | Cámara existente editable, recorrido provisional, agarres en planta, paleta y edición por texto. Aplicar/Cancelar sin alterar el modelo físico. |
 | 1.49.19-dev | 13-12-2026 | Guías editables con flechas y profundidad; ficha, paleta y edición textual compartidas; separación de guía y dibujo; transformaciones nativas con Deshacer/Rehacer. |
 | 1.49.18-dev | 13-12-2026 | **Auditoría y adaptación.** Tres modos en opciones, ficha y edición de escaleras, validación de datos y DB-SUA contrastado, mobiliario con clases IFC concretas, vistas e interferencias conservadas, USDZ vigente. Publicación aplazada; reservas BIM y normativa documentadas. |
 | 1.49.17-dev | 13-12-2026 | **Integración revisada.** Material de v1.49.16 contrastado y reconstruido, cachés excluidas y pruebas independientes: 4.875 correctas, 6 omitidas. |

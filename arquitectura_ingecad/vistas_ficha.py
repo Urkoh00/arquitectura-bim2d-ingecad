@@ -48,6 +48,9 @@ def campos(ctx, entidad):
                            ojo=f"{opciones['altura_ojo']:g} m sobre el suelo",
                            objetivo=f"{opciones['altura_objetivo']:g} m sobre el suelo",
                            angulo=f"{opciones['angulo']:g}°")
+        from .perspectiva_edicion import campos as campos_camara
+        lista, valores = campos_camara(require_document(ctx).doc, datos)
+        return lista, valores, informacion
     editable = datos['tipo'] != 'perspectiva' and not diagnostico['motivo']
     acciones = ACCIONES_EDICION if editable else ACCIONES
     lista = [Campo('accion', 'Acción', 'opcion', acciones)]
@@ -89,6 +92,15 @@ def aplicar(ctx, entidad, valores):
 
 
 def formulario(ctx, entidad):
+    if (metadata(entidad) or {}).get('tipo') == 'perspectiva':
+        from .vistas_edicion import datos_actuales
+        try:
+            datos_actuales(entidad)
+        except ValueError:
+            pass
+        else:
+            from .perspectiva_ficha import formulario as formulario_camara
+            return formulario_camara(ctx, entidad)
     from PySide6.QtWidgets import QComboBox, QFormLayout, QLineEdit, QLabel
 
     from .bim_dialogs import _dialog

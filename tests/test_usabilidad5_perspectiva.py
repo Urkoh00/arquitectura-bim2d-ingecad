@@ -284,4 +284,5 @@ def test_ficha_informa_camara_sin_escala_y_medidas_desde_planta(plugin):
         s.tool('ALZADOARQ').ctx, ancla)
     assert 'sin escala' in informacion['modo']
     assert informacion['ojo'] == '1.6 m sobre el suelo' and informacion['angulo'] == '60°'
-    assert len(campos) == 1 and valores == {'accion': 'conservar'}
+    assert campos[0].clave == 'accion' and valores['accion'] == 'conservar'
+    assert any(campo.clave == 'altura_ojo' for campo in campos)

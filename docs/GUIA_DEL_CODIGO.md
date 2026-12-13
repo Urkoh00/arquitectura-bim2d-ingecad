@@ -1,5 +1,25 @@
 # Guía del código del plugin Arquitectura
 
+### Vistas, fase 2: cámara, navegación y previsualización sin escritura
+
+`perspectiva_edicion` define los campos y su interpretación para ficha, paleta
+y texto. Reutiliza `perspectiva_modelo.resolver` y la cámara canónica. Sus
+movimientos devuelven cambios de valores, nunca órdenes sobre el documento.
+Las excepciones de entrada conservan la clave del campo para corregirlas por
+texto. La edición guarda identidad, inserción y planta explícita.
+
+`perspectiva_ficha` lee las caras una vez al abrir. El widget proyecta aristas
+recortadas sobre esa copia; un temporizador agrupa gestos y evita recalcular
+por cada evento de movimiento. No altera XDATA. Aplicar vuelve a validar la
+fuente y regenera mediante `VistaArq`; Cancelar no ejecuta nada. La proyección
+definitiva sigue eliminando líneas ocultas con el motor existente.
+
+`vistas_guias` ofrece agarres de observador, objetivo y traslado conjunto.
+`vistas_reactor` transforma sus puntos en WCS y conserva las alturas relativas
+a la planta. No toma el tamaño del dibujo como una escala del edificio. Los
+auxiliares no imprimibles no añaden agarres al seleccionar el grupo completo.
+La representación pasa a 4. Véanse [alcance y pruebas](VISTAS_FASE2_v1.49.20.md).
+
 ### Vistas, fase 1: guía, colocación y definición comparten una transacción
 
 `vistas_edicion` resuelve cada representación a una única ancla por identidad,
@@ -626,7 +646,7 @@ si se cambia de geometría; la validación y el facetado siguen en
 
 Esta guía es para quien vaya a **leer, estudiar o mantener** el código. No sustituye al manual de uso (`docs/MANUAL.md`). Explica cómo está organizado el plugin, qué recorrido hace un elemento desde el clic hasta el IFC y dónde buscar cada cosa.
 
-Versión de referencia: **1.49.19-dev**. El dosier `AUDITORIA_FUENTES` del paquete ofrece el inventario exacto de módulos del núcleo y de la extensión; el ZIP de fuentes conserva el árbol versionado completo.
+Versión de referencia: **1.49.20-dev**. El dosier `AUDITORIA_FUENTES` del paquete ofrece el inventario exacto de módulos del núcleo y de la extensión; el ZIP de fuentes conserva el árbol versionado completo.
 
 ---
 

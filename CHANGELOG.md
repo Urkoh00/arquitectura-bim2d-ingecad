@@ -1,6 +1,15 @@
 # Historial de Arquitectura para IngeCAD (EXPERIMENTAL)
 
 
+## 1.49.20-dev — 13-12-2026
+
+- Edición de cámaras existentes desde su ficha, paleta y variante textual.
+- Recorrido geométrico provisional con teclado, rueda y orientación con ratón.
+- Previsualización de aristas desde las caras leídas una vez, sin escribir el modelo.
+- Aplicar regenera la misma perspectiva en un Deshacer; Cancelar conserva lo guardado.
+- Guía no imprimible con agarres de observador, objetivo y traslado conjunto.
+- Planta y alturas relativas explícitas, recortes y campo visual validados por la misma definición.
+
 ## 1.49.19-dev — 13-12-2026
 
 - Guías editables de secciones y alzados: extremos, centro, mirada y profundidad.

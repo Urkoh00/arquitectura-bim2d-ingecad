@@ -46,7 +46,10 @@ def datos_actuales(ancla):
     if datos.get('tipo') not in ('seccion', 'alzado', 'perspectiva'):
         raise ValueError('La vista no tiene un tipo válido; revise sus datos')
     datos['insert'] = list(_insercion(ancla, datos))
-    if datos['tipo'] != 'perspectiva':
+    if datos['tipo'] == 'perspectiva':
+        from .perspectiva_modelo import resolver as resolver_perspectiva
+        datos = resolver_perspectiva(ancla.doc, datos)
+    else:
         datos = resolver(ancla.doc, datos)
     return datos
 
@@ -80,6 +83,9 @@ def normalizar(ancla, valores):
     from .vistas_cara import resolver
     from .vistas_estado import camara
 
+    if (metadata(ancla) or {}).get('tipo') == 'perspectiva':
+        from .perspectiva_edicion import normalizar as normalizar_camara
+        return normalizar_camara(ancla, valores)
     permitidos = {'accion', 'nombre', 'p', 'q', 'p_x', 'p_y', 'q_x', 'q_y',
                   'profundidad', 'mirada', 'modo', 'distancia'}
     if set(valores) - permitidos:

@@ -12,6 +12,9 @@ PAPELES = ('arq_vista_inicio', 'arq_vista_fin', 'arq_vista_centro',
 
 def geometria(datos, escala=50):
     """Devuelve la línea y el límite real; Todo no dibuja un límite ficticio."""
+    if datos['tipo'] == 'perspectiva':
+        from .perspectiva_edicion import geometria as geometria_camara
+        return geometria_camara(datos, escala)
     from .vistas_estado import camara
 
     cam = camara(datos)
@@ -38,6 +41,18 @@ def cambio_agarre(ancla, papel, destino):
 
     destino = punto(destino, 'Destino del agarre')
     datos = datos_actuales(ancla)
+    if datos['tipo'] == 'perspectiva':
+        ojo = datos['lado']
+        objetivo = datos['perspectiva']['objetivo_xy']
+        if papel in ('arq_camara_ojo', 'arq_camara_objetivo'):
+            prefijo = 'ojo' if papel == 'arq_camara_ojo' else 'objetivo'
+            return {prefijo + '_x': destino[0], prefijo + '_y': destino[1]}
+        if papel == 'arq_camara_centro':
+            desplazamiento = [destino[i] - (ojo[i] + objetivo[i]) / 2 for i in (0, 1)]
+            return {prefijo + '_' + eje: origen[i] + desplazamiento[i]
+                    for prefijo, origen in (('ojo', ojo), ('objetivo', objetivo))
+                    for i, eje in enumerate(('x', 'y'))}
+        raise ValueError('Agarre de cámara desconocido')
     cam = camara(datos)
     medio = tuple(cam.p[i] + cam.u[i] * cam.largo / 2 for i in (0, 1))
     valores = {'accion': 'editar'}
@@ -98,7 +113,8 @@ class CambioAgarreVista(Command):
 class AgarresVista:
     def _ancla(self, entidad):
         datos = metadata(entidad) or {}
-        if datos.get('kind') != 'arq_view_detail' or datos.get('role') != 'guia':
+        if (datos.get('kind') != 'arq_view_detail'
+                or datos.get('role') not in ('guia', 'guia_camara')):
             return None
         return fuente(entidad.doc, entidad)
 
@@ -115,6 +131,12 @@ class AgarresVista:
                 return None
             comprobar_edicion(entidad.doc, ancla)
             datos = datos_actuales(ancla)
+            if datos['tipo'] == 'perspectiva':
+                ojo = datos['lado']
+                objetivo = datos['perspectiva']['objetivo_xy']
+                medio = tuple((a + b) / 2 for a, b in zip(ojo, objetivo))
+                return [(*ojo, 'arq_camara_ojo'), (*objetivo, 'arq_camara_objetivo'),
+                        (*medio, 'arq_camara_centro')]
             from .vistas_estado import camara
             cam = camara(datos)
             medio = tuple(cam.p[i] + cam.u[i] * cam.largo / 2 for i in (0, 1))
@@ -138,6 +160,10 @@ class AgarresVista:
             comprobar_edicion(entidad.doc, ancla)
             valores = cambio_agarre(ancla, papel, destino)
             datos = normalizar(ancla, valores)
+            if datos['tipo'] == 'perspectiva':
+                entidad.set_points([datos['lado'], datos['perspectiva']['objetivo_xy']], format='xy')
+                entidad.dxf.color = 2
+                return True
             from .vistas_estado import camara
             cam = camara(datos)
             inicial = tuple(cam.p)

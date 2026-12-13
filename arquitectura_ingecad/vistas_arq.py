@@ -41,7 +41,7 @@ from .architectural import _xdata, metadata, reenlazar
 
 KIND = "arq_view"
 DETALLE = "arq_view_detail"
-VERSION = 3
+VERSION = 4
 CAPAS = {
     "ARQ-VISTA-CORTE": (7, 50),
     "ARQ-VISTA-RELLENO": (9, 13),
@@ -142,8 +142,6 @@ class VistaArq(Command):
         """Crea las capas que faltan y les aplica las opciones generales;
         guarda cómo estaban las existentes para el Deshacer."""
         deseado = dict(CAPAS)
-        if self.datos['tipo'] == 'perspectiva':
-            deseado.pop('ARQ-VISTA-GUIAS')
         deseado["ARQ-VISTA-CORTE"] = (7, centesimas(opciones["grosor_corte"]))
         deseado["ARQ-VISTA-TIERRA"] = (7, centesimas(opciones["grosor_tierra"]))
         deseado["ARQ-VISTA-VISTO"] = (7, centesimas(opciones["grosor_visto"]))
@@ -208,6 +206,7 @@ class VistaArq(Command):
                 xy(*a), xy(*b), dxfattribs={"layer": "ARQ-VISTA-VISTO"}), "visto")
         if d['tipo'] == 'perspectiva':
             self._encuadre(espacio, cam, xy)
+            self._guia(espacio, cam)
             self.resumen = {'cortados': 0, 'lineas': len(resultado['vistos']), 'niveles': 0}
             return
         zmin, zmax = resultado["cotas"]
@@ -288,7 +287,8 @@ class VistaArq(Command):
 
         segmentos, limite = geometria(self.datos, self.opciones['escala'])
         portador = espacio.add_lwpolyline(segmentos[0], dxfattribs={'layer': CAPA})
-        self._detalle(espacio, portador, 'guia')
+        papel = 'guia_camara' if self.datos['tipo'] == 'perspectiva' else 'guia'
+        self._detalle(espacio, portador, papel)
         set_frame(portador)
         for inicial, final in segmentos[1:]:
             entidad = espacio.add_line(inicial, final, dxfattribs={'layer': CAPA})
