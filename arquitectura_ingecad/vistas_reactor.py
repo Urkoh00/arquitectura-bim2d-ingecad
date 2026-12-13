@@ -16,6 +16,11 @@ def _geometria(entidad):
     return tuple((p.x, p.y) for p in entidad.vertices_in_wcs()), marco_bruto(entidad)
 
 
+def _identidad(datos, clave='id'):
+    valor = datos.get(clave)
+    return valor if isinstance(valor, str) and valor else None
+
+
 class RestaurarGuia(Command):
     name = 'ARQ conservar guía vinculada'
     needs_regen = True
@@ -98,27 +103,31 @@ class GuiasReactor:
 
     def before(self, documento):
         from .vistas_arq import vistas
-        from .vistas_edicion import fuente
 
         dibujo = documento.doc
-        captura = {'anclas': {datos['id']: ancla.dxf.handle for ancla, datos in vistas(dibujo)
-                             if datos.get('id')},
+        por_id = {}
+        for ancla, datos in vistas(dibujo):
+            if identidad := _identidad(datos):
+                por_id.setdefault(identidad, []).append(ancla)
+        captura = {'anclas': {identidad: anclas[0].dxf.handle
+                             for identidad, anclas in por_id.items()},
                    'guias': {}}
         grupos = {}
         portadores = []
         for entidad in dibujo.modelspace():
             datos = metadata(entidad) or {}
             papel = datos.get('role', '')
-            if datos.get('view_id') and (papel == 'marca' or papel.startswith('guia')):
+            if (_identidad(datos, 'view_id') and isinstance(papel, str)
+                    and (papel == 'marca' or papel.startswith('guia'))):
                 grupos.setdefault(datos['view_id'], []).append(entidad)
             if datos.get('role') != 'guia' or entidad.dxftype() != 'LWPOLYLINE':
                 continue
             portadores.append(entidad)
         for entidad in portadores:
-            try:
-                ancla = fuente(dibujo, entidad)
-            except ValueError:
+            candidatas = por_id.get(_identidad(metadata(entidad), 'view_id'), [])
+            if len(candidatas) != 1:
                 continue
+            ancla = candidatas[0]
             identidad = metadata(ancla)['id']
             captura['guias'][entidad.dxf.handle] = {
                 'id': identidad, 'datos': deepcopy(metadata(ancla)),
@@ -134,8 +143,9 @@ class GuiasReactor:
         from .vistas_edicion import comprobar_edicion, datos_actuales, fuente, normalizar
 
         dibujo = documento.doc
-        actuales = {datos['id'] for _ancla, datos in vistas(dibujo) if datos.get('id')}
-        con_guia = {(datos or {}).get('view_id') for entidad in dibujo.modelspace()
+        actuales = {identidad for _ancla, datos in vistas(dibujo)
+                    if (identidad := _identidad(datos))}
+        con_guia = {_identidad(datos, 'view_id') for entidad in dibujo.modelspace()
                     if (datos := metadata(entidad) or {}).get('role') == 'guia'}
         comandos = [RetirarGuiaHuerfana(dibujo, identidad)
                     for identidad in anteriores['anclas'] if identidad not in actuales]

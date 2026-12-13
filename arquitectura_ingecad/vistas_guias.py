@@ -103,6 +103,12 @@ class AgarresVista:
         return fuente(entidad.doc, entidad)
 
     def grips(self, entidad):
+        datos = metadata(entidad) or {}
+        if (datos.get('kind') == 'arq_view_detail'
+                and datos.get('role') in ('marca', 'guia_aux', 'guia_limite')):
+            # El clic nativo selecciona el grupo entero; solo su portador debe
+            # ofrecer agarres, sin sumar vértices de flechas, rótulos y recorte.
+            return []
         try:
             ancla = self._ancla(entidad)
             if ancla is None:

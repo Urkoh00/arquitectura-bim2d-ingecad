@@ -345,3 +345,17 @@ def test_representacion_pendiente_se_diagnostica_sin_cambiar_la_huella(plugin):
     modulo(plugin, 'vistas_arq').actualizar(contexto, solo_obsoletas=True)
     assert modulo(plugin, 'vistas_estado').estado(sesion.document.doc, sesion.meta(ancla))['estado'] == 'al día'
     assert sesion.meta(ancla)['id'] == anteriores['id']
+
+
+def test_seleccionar_grupo_no_duplica_agarres_de_flechas_y_rotulos(plugin):
+    sesion, _contexto, _ancla, datos = escenario(plugin)
+    grupo = list(sesion.document.doc.groups.get('ARQGUIA_' + datos['id']))
+    agarres = []
+    for entidad in grupo:
+        assert entidad.dxftype() in sesion.plugin.grip_handlers
+        propios = sesion.plugin.grip_handlers[entidad.dxftype()].grips(entidad)
+        assert propios is not None
+        agarres.extend(propios)
+    assert len(agarres) == 5
+    texto = sesion.document.doc.modelspace().add_text('Texto CAD independiente')
+    assert sesion.plugin.grip_handlers['TEXT'].grips(texto) is None

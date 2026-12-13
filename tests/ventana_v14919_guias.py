@@ -14,7 +14,7 @@ salida.mkdir(parents=True, exist_ok=True)
 sys.path[:0] = [os.environ['INGECAD_SRC'], str(raiz)]
 
 from core.plugins import load_plugin
-from PySide6.QtCore import Qt, QTimer
+from PySide6.QtCore import QPoint, Qt, QTimer
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication, QLineEdit
 from views.main_window import MainWindow
@@ -94,8 +94,11 @@ def seleccionar():
     guia = next(e for e in ventana.document.doc.modelspace()
                 if (d := meta(e) or {}).get('view_id') == identidad and d.get('role') == 'guia')
     ventana.tools.clear_selection()
-    assert contexto.select([guia])
+    # Clic real: el anfitrión expande el grupo, incluidos flechas y rótulos.
+    x, y = ventana.viewport.view.world_to_screen(1, 2)
+    QTest.mouseClick(ventana.viewport, Qt.LeftButton, Qt.NoModifier, QPoint(int(x), int(y)))
     esperar()
+    assert guia in contexto.selection and len(contexto.selection) > 1
     agarres = ventana.tools.grip_points()
     assert len(agarres) == 5, agarres
     return agarres
