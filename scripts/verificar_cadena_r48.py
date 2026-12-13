@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Resumen: contrasta plantas, cantidades y rechazo de capas con el escritor publicado, sin modificarlo.
+import argparse
 import hashlib
 import json
 import math
@@ -24,10 +25,16 @@ from arq_shared.version_ingetrazo import VERSION_ENSAYADA
 from formats.ifc import save_ifc
 from formats.igz import load_into, save_scene
 
-assert __version__ == VERSION_ENSAYADA, (
-    "Este ensayo requiere IngeTrazo " + VERSION_ENSAYADA
+argumentos = argparse.ArgumentParser(description=__doc__)
+argumentos.add_argument("contrato", type=Path)
+argumentos.add_argument("--version-ingetrazo", default=VERSION_ENSAYADA)
+opciones = argumentos.parse_args()
+# El objetivo se declara al lanzar el ensayo: cambiar de publicación no debe
+# saltarse ninguna comprobación geométrica ni confundirla con la versión del editor.
+assert __version__ == opciones.version_ingetrazo, (
+    "Este ensayo requiere IngeTrazo " + opciones.version_ingetrazo
 )
-ruta = Path(sys.argv[1])
+ruta = opciones.contrato
 contrato = extension.read_contract(ruta)
 escena = extension.build_scene(contrato)
 extension.check_scene(escena, contrato)

@@ -13,7 +13,7 @@ from tests.escenarios_r27 import modulo
 plugin = estructuras.plugin
 
 
-def test_cadena_real_0642_y_rechazo_de_capas(plugin, tmp_path):
+def test_cadena_real_modelador_objetivo_y_rechazo_de_capas(plugin, tmp_path):
     sesion, _cubierta = estructuras.crear_estructura(plugin)
     niveles = modulo(plugin, "levels")
     catalogo = niveles.load(sesion.document)
@@ -51,8 +51,12 @@ def test_cadena_real_0642_y_rechazo_de_capas(plugin, tmp_path):
     ruta = tmp_path / "cadena_r48.arqbim"
     modulo(plugin, "exchange").write(sesion.document.doc, ruta)
     script = Path(__file__).parents[1] / "scripts" / "verificar_cadena_r48.py"
+    comando = [
+        sys.executable, "-I", str(script), str(ruta),
+        "--version-ingetrazo", "0.6.5.1",
+    ]
     proceso = subprocess.run(
-        [sys.executable, "-I", str(script), str(ruta)],
+        comando,
         capture_output=True,
         text=True,
         timeout=180,
@@ -65,3 +69,10 @@ def test_cadena_real_0642_y_rechazo_de_capas(plugin, tmp_path):
     assert resumen["cantidades_ifc_takeoff"] > 100
     assert resumen["cantidades_plugin"] > 50
     assert resumen["errores_express"] == 0 and resumen["capas_forma_valida"]
+    # Una versión objetivo distinta sigue rechazándose antes de procesar el modelo.
+    incompatible = subprocess.run(
+        [*comando[:-1], "0.0.0"], capture_output=True, text=True, timeout=30,
+        check=False, env={**os.environ, "QT_QPA_PLATFORM": "offscreen"},
+    )
+    assert incompatible.returncode != 0
+    assert "Este ensayo requiere IngeTrazo 0.0.0" in incompatible.stderr
