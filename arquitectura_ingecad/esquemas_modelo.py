@@ -21,6 +21,8 @@ LONGITUDES = frozenset(
         "lavabo_altura",
         "diametro_barra",
         "thickness",
+        "flat_thickness",
+        "flat_overhang",
         "base",
         "elevation",
         "radius",
