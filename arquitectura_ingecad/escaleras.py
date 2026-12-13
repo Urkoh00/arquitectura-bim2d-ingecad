@@ -68,16 +68,17 @@ def normalizar(valores):
     datos = {**POR_DEFECTO, **(valores or {})}
     for campo in NUMERICOS:
         datos[campo] = _real(datos[campo], campo)
-    try:
-        datos["risers"] = int(datos["risers"])
-    except (TypeError, ValueError, OverflowError):
-        raise ValueError("Escalera: el número de peldaños debe ser entero") from None
+    peldaños = _real(datos['risers'], 'risers')
+    if isinstance(datos['risers'], bool) or not peldaños.is_integer():
+        raise ValueError('Escalera: el número de peldaños debe ser entero')
+    datos['risers'] = int(peldaños)
     if datos["stair_type"] not in TIPOS:
         raise ValueError("Escalera: tipo recta, l o u")
     if datos["use"] not in USOS:
         raise ValueError("Escalera: uso general o restringido")
     for campo in ("public", "lift", "mirrored"):
-        datos[campo] = bool(datos[campo])
+        if type(datos[campo]) is not bool:
+            raise ValueError(f'Escalera: «{campo}» debe ser lógico')
     for campo in ("width", "rise", "going", "waist", "landing"):
         if datos[campo] <= 0:
             raise ValueError(f"Escalera: «{campo}» debe ser positivo")
