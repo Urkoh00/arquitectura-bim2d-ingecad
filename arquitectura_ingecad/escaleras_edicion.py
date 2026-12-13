@@ -17,6 +17,9 @@ class EditarEscalera(Command):
     def __init__(self, entidad, valores):
         if entidad.dxftype() != 'INSERT':
             raise ValueError('La escalera debe ser una referencia de bloque')
+        normal = entidad.dxf.extrusion
+        if abs(normal.x) > 1e-8 or abs(normal.y) > 1e-8:
+            raise ValueError('La escalera debe conservar su plano de inserción horizontal')
         originales = escaleras.leer(entidad)
         nuevos = {**originales, **deepcopy(valores)}
         for clave in ('id', 'kind', 'schema', 'position', 'base', 'level_id', 'level', 'level_offset'):

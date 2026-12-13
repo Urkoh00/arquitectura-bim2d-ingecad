@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Resumen: rechaza peldaños fraccionarios y estados ambiguos sin reinterpretar el modelo.
 import pytest
+
 from tests import test_ingecad_integration as integracion
 from tests.escenarios_r27 import modulo
 

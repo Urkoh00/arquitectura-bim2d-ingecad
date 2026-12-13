@@ -36,6 +36,7 @@ def formulario(ctx, valores):
     desplazamiento.setWidgetResizable(True)
     desplazamiento.setWidget(contenido)
     exterior.addWidget(desplazamiento)
+    principal.addWidget(QLabel(f"Planta: {inicial.get('level', 'Nivel activo')} · Cota de arranque: {inicial['base']:.3f} m"))
     campos = QFormLayout()
     controles = {}
     for clave, etiqueta in [('stair_type', 'Forma'), ('use', 'Uso')]:

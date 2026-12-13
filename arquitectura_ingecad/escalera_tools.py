@@ -131,6 +131,10 @@ class EscaleraTool(Tool):
             self.values["rise"] = desnivel
             self.values["risers"] = escaleras.peldanos_recomendados(desnivel)
         self.values["base"] = cota
+        from .levels import load
+        catalogo = load(documento.doc)
+        planta = next(n for n in catalogo['levels'] if n['id'] == catalogo['active'])
+        self.values.update(level_id=planta['id'], level=planta['name'])
         from .bim_dialogs import available
         if self.name == 'ESCALERAARQ' and available(self.ctx):
             from .escaleras_ficha import formulario
