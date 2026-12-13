@@ -15,7 +15,11 @@ from .incidencias_ejecucion import ERRORES_ORDEN
 
 def suffix(datos, ident):
     """Sufijo legible de las capas del nivel: ``@`` y su código (``@P00``)."""
-    return '@'+next(v['codigo'] for v in datos['levels'] if v['id']==ident)
+    codigo=next((v['codigo'] for v in datos['levels'] if v['id']==ident),None)
+    # Un nivel que no está en el catálogo (elemento traído de otro dibujo) no tiene
+    # capas propias: se devuelve el sufijo anterior, que no las encuentra, en vez de
+    # abortar la creación con un StopIteration que ningún ``except ValueError`` captura.
+    return '@'+codigo if codigo is not None else sufijo_anterior(ident)
 
 
 def sufijo_anterior(ident):
