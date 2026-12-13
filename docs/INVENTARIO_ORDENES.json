@@ -3,18 +3,18 @@
   "perfiles": [
     {
       "id": "planos",
-      "nombre": "Planos 2D",
+      "nombre": "2D",
       "publicado": true
     },
     {
       "id": "bim",
-      "nombre": "Modelo BIM",
-      "publicado": false
+      "nombre": "2D+BIM",
+      "publicado": true
     },
     {
       "id": "termico",
-      "nombre": "Modelo Térmico",
-      "publicado": false
+      "nombre": "2D+BIM+Normativa",
+      "publicado": true
     }
   ],
   "ordenes": [
@@ -419,6 +419,31 @@
       }
     },
     {
+      "orden": "-ESCALERAARQ",
+      "variante_textual": true,
+      "perfil_minimo": "planos",
+      "perfiles": {
+        "planos": {
+          "disponible": true,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        },
+        "bim": {
+          "disponible": true,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        },
+        "termico": {
+          "disponible": true,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        }
+      }
+    },
+    {
       "orden": "-ESTRUCTURACUBIERTA",
       "variante_textual": true,
       "perfil_minimo": "bim",
@@ -446,7 +471,7 @@
     {
       "orden": "-ESTRUCTURAVERIFICAR",
       "variante_textual": true,
-      "perfil_minimo": "bim",
+      "perfil_minimo": "termico",
       "perfiles": {
         "planos": {
           "disponible": false,
@@ -455,7 +480,7 @@
           "alias": []
         },
         "bim": {
-          "disponible": true,
+          "disponible": false,
           "menu": [],
           "barra": [],
           "alias": []
@@ -2581,7 +2606,7 @@
     {
       "orden": "ESTRUCTURAVERIFICAR",
       "variante_textual": false,
-      "perfil_minimo": "bim",
+      "perfil_minimo": "termico",
       "perfiles": {
         "planos": {
           "disponible": false,
@@ -2590,13 +2615,8 @@
           "alias": []
         },
         "bim": {
-          "disponible": true,
-          "menu": [
-            [
-              "Forjados y cubiertas",
-              "Verificar subestructura"
-            ]
-          ],
+          "disponible": false,
+          "menu": [],
           "barra": [],
           "alias": []
         },

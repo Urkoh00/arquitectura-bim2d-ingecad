@@ -1,8 +1,44 @@
-# Manual de Arquitectura para IngeCAD — versión 1.49.17-dev
+# Manual de Arquitectura para IngeCAD — versión 1.49.18-dev
 
-Versión 1.49.17-dev · 13-12-2026
+Versión 1.49.18-dev · 13-12-2026
 
 > Manual generado desde las fuentes de esta entrega.
+
+## Tres modos y escaleras con ficha (v1.49.18)
+
+La primera publicación se aplaza: esta versión sigue siendo de desarrollo.
+En **Opciones generales y parámetros iniciales → General → Modo de funcionamiento**
+se ofrecen **2D**, **2D+BIM** y **2D+BIM+Normativa**. El modo predeterminado es 2D.
+La elección es una preferencia de la aplicación y se aplica al **reiniciar IngeCAD**,
+porque los menús se registran al cargar el plugin. Cancelar no la guarda.
+Cambiar solo el modo no escribe el dibujo ni añade entradas a Deshacer.
+Los tres modos conservan el mismo modelo: bajar de modo no borra información BIM
+ni datos normativos. ARQ_PERFIL sigue disponible para las pruebas de desarrollo.
+
+**ESCALERAARQ** abre una ficha para escaleras rectas, en L o en U: anchura,
+desnivel, contrahuellas, huella, meseta, ojo, espesor, giro y nombre; muestra
+su planta y la contrahuella resultante. Después se designan arranque y dirección.
+El aspa roja señala el arranque en la vista previa.
+El descuento normativo de escaleras en las superficies útiles sigue siendo manual;
+la nueva ficha no modifica ese criterio ni recalcula una deducción no implementada. El doble clic o PROPIEDADESARQ
+edita la escalera existente, con su identidad y un solo Deshacer/Rehacer.
+Use la ficha para cambiar sus medidas: ESCALA de CAD no cambia automáticamente
+la geometría paramétrica de sus peldaños. Un marco inclinado se rechaza al editar.
+**-ESCALERAARQ** trabaja por texto y no abre diálogos, tampoco en sus opciones.
+Las comprobaciones parciales del DB-SUA se ofrecen en el modo con Normativa;
+no certifican el cumplimiento completo de una escalera ni de un edificio.
+
+Con **IngeTrazo 0.6.5.1**, los muebles y equipos con clase concreta admitida
+viajan con esa clase (por ejemplo IfcFurniture, IfcSanitaryTerminal e
+IfcElectricAppliance), conservando geometría, planta e identidad. Una clase
+abstracta permanece como proxy y conserva su declaración para revisión.
+El USDZ vuelve a admitir jerarquías con elementos ocultos: el escritor oficial
+los omite. La extensión no aplana ni altera el modelo y conserva el archivo
+anterior si falla la escritura.
+
+Verificación propia de esta versión: **4.896 pruebas correctas, 6 omitidas y ningún fallo**.
+Véanse el alcance y las reservas de auditoría en `docs/AUDITORIA_v1.49.18.md`
+y la preparación de la futura integración normativa en `docs/INTEGRACION_NORMATIVA.md`.
 
 ## Integración revisada (v1.49.17)
 
@@ -476,7 +512,7 @@ Los agarres y la paleta de la versión anterior se mantienen.
 
 ## Qué es
 
-Arquitectura es un plugin de IngeCAD para dibujar plantas en 2D en las que cada muro, pilar, puerta, ventana y recinto es desde el principio un objeto BIM, que se lleva a IngeTrazo y se exporta a IFC sin redibujar nada. Este manual corresponde a la versión **1.49.17-dev** y se actualiza con cada versión.
+Arquitectura es un plugin de IngeCAD para dibujar plantas en 2D en las que cada muro, pilar, puerta, ventana y recinto es desde el principio un objeto BIM, que se lleva a IngeTrazo y se exporta a IFC sin redibujar nada. Este manual corresponde a la versión **1.49.18-dev** y se actualiza con cada versión.
 
 ## Perfiles de trabajo
 
@@ -1472,8 +1508,9 @@ Solo Planos 2D está publicado; BIM y Térmico son perfiles de desarrollo.
 | `-EDITARARQ` |  | Línea | Línea | Línea |
 | `-EDITAREJE` |  | Línea | Línea | Línea |
 | `-EJES` |  | Línea | Línea | Línea |
+| `-ESCALERAARQ` |  | Línea | Línea | Línea |
 | `-ESTRUCTURACUBIERTA` |  | — | Línea | Línea |
-| `-ESTRUCTURAVERIFICAR` |  | — | Línea | Línea |
+| `-ESTRUCTURAVERIFICAR` |  | — | — | Línea |
 | `-EXPORTARBIM` |  | — | Línea | Línea |
 | `-FORJADO` |  | Línea | Línea | Línea |
 | `-HEGLOBAL` |  | — | — | Línea |
@@ -1537,7 +1574,7 @@ Solo Planos 2D está publicado; BIM y Térmico son perfiles de desarrollo.
 | `ESCALERAARQ` |  | Menú | Menú | Menú |
 | `ESTIRAMURO` | EM | Menú + barra | Menú + barra | Menú + barra |
 | `ESTRUCTURACUBIERTA` |  | — | Menú | Menú |
-| `ESTRUCTURAVERIFICAR` |  | — | Menú | Menú |
+| `ESTRUCTURAVERIFICAR` |  | — | — | Menú |
 | `EXPORTARBIM` | EB | — | Menú + barra | Menú + barra |
 | `FASEARQ` |  | Menú | Menú | Menú |
 | `FORJADO` | FO | Menú + barra | Menú + barra | Menú + barra |
@@ -1589,7 +1626,7 @@ Solo Planos 2D está publicado; BIM y Térmico son perfiles de desarrollo.
 
 **Parámetros iniciales de dibujo (m):** puerta 0,90 × 2,10; ventana 1,20 × 1,20, antepecho 0,90. LINEASAMURO conserva sus valores iniciales propios de conversión.
 
-**Variantes textuales disponibles (perfil Térmico):** `-ALZADOARQ`, `-ARMARIOBIM`, `-ARQDIAG`, `-ARQIMPORTAPLANTAGEN`, `-AYUDAARQ`, `-BIBLIOTECAHE`, `-BLOQUE`, `-CARPINTERIA`, `-CUBCSV`, `-CUBEDIT`, `-CUBIERTAARQ`, `-CUMPLIMIENTOCTE`, `-CURVAS3D`, `-EDITARARQ`, `-EDITAREJE`, `-EJES`, `-ESTRUCTURACUBIERTA`, `-ESTRUCTURAVERIFICAR`, `-EXPORTARBIM`, `-FORJADO`, `-HEGLOBAL`, `-HUECOARQ`, `-LINEASAMURO`, `-MEMORIACARP`, `-MURO`, `-NIVELASIGNAR`, `-NIVELES`, `-PARAMETROSARQ`, `-PERSPECTIVAARQ`, `-PILAR`, `-PILARESENEJES`, `-PLUVIALCUBIERTA`, `-PROPIEDADESARQ`, `-PROYECTOARQ`, `-PUERTAARQ`, `-RECINTO`, `-REJILLA`, `-SECCIONARQ`, `-SINCRONIZARARQ`, `-TIPOLOGIAS`, `-TIPOSMURO`, `-USOSARQ`, `-VENTANAARQ`, `-VERTICES`, `-VERTPOLY`.
+**Variantes textuales disponibles (perfil Térmico):** `-ALZADOARQ`, `-ARMARIOBIM`, `-ARQDIAG`, `-ARQIMPORTAPLANTAGEN`, `-AYUDAARQ`, `-BIBLIOTECAHE`, `-BLOQUE`, `-CARPINTERIA`, `-CUBCSV`, `-CUBEDIT`, `-CUBIERTAARQ`, `-CUMPLIMIENTOCTE`, `-CURVAS3D`, `-EDITARARQ`, `-EDITAREJE`, `-EJES`, `-ESCALERAARQ`, `-ESTRUCTURACUBIERTA`, `-ESTRUCTURAVERIFICAR`, `-EXPORTARBIM`, `-FORJADO`, `-HEGLOBAL`, `-HUECOARQ`, `-LINEASAMURO`, `-MEMORIACARP`, `-MURO`, `-NIVELASIGNAR`, `-NIVELES`, `-PARAMETROSARQ`, `-PERSPECTIVAARQ`, `-PILAR`, `-PILARESENEJES`, `-PLUVIALCUBIERTA`, `-PROPIEDADESARQ`, `-PROYECTOARQ`, `-PUERTAARQ`, `-RECINTO`, `-REJILLA`, `-SECCIONARQ`, `-SINCRONIZARARQ`, `-TIPOLOGIAS`, `-TIPOSMURO`, `-USOSARQ`, `-VENTANAARQ`, `-VERTICES`, `-VERTPOLY`.
 
 <!-- FIN_INVENTARIO_ORDENES -->
 
@@ -1829,7 +1866,9 @@ catálogo y las órdenes vigentes, consulte las tablas generadas de este manual.
 
 | Versión | Fecha | Novedades |
 | --- | --- | --- |
-| 1.49.17-dev | 12-12-2026 | **Correcciones de la auditoría.** Deshacer `COTAMUROS` en dibujos con muros, creación con un nivel ajeno al catálogo y magnitudes de la cubierta plana en exportaciones escaladas; batería completa con el anfitrión real (4.866 correctas, 0 fallos). |
+| 1.49.18-dev | 13-12-2026 | **Auditoría y adaptación.** Tres modos en opciones, ficha y edición de escaleras, validación de datos y DB-SUA contrastado, mobiliario con clases IFC concretas, vistas e interferencias conservadas, USDZ vigente. Publicación aplazada; reservas BIM y normativa documentadas. |
+| 1.49.17-dev | 13-12-2026 | **Integración revisada.** Material de v1.49.16 contrastado y reconstruido, cachés excluidas y pruebas independientes: 4.875 correctas, 6 omitidas. |
+| 1.49.16-dev | 12-12-2026 | **Correcciones de la auditoría.** Deshacer `COTAMUROS` en dibujos con muros, creación con un nivel ajeno al catálogo y magnitudes de la cubierta plana en exportaciones escaladas; batería completa con el anfitrión real (4.866 correctas, 0 fallos). |
 | 1.49.15-dev | 08-12-2026 | **Forjados del IVE.** `CATALOGOEC tipo FJ…` y `CATALOGOEC forjados [biblioteca]` crean tipologías de forjado con los materiales de la biblioteca del Ministerio (HULC), que prevalece: equivalencias escritas con su motivo, cantos intermedios interpolados y U en las tres condiciones del catálogo frente a la declarada. `BIBLIOTECAHE complementar` añade los materiales de la librería de CALENER-GT que falten. |
 | 1.49.14-dev | 08-12-2026 | **Utilidades.** El submenú «Parcela y terreno» pasa a «Utilidades» y suma FORMATO (hoja DIN a escala, con recuadro ISO 5457, rótulo, inserción por esquina o centro y giro con el ratón) y SOLAR (triangulación con cinta: rótulos, superficie, avisos de triángulo poco fiable, encadenado, medidas de control y total). El `Status` de fase se comprueba en el IFC también en ventanas, forjados y escaleras. |
 | 1.49.13-dev | 08-12-2026 | **Menús, parcela y terreno.** Desplegables «Forjados y cubiertas» y «Carpinterías y armarios» (CARPINTERIA con tipo Armario), espesor genérico de forjado en NIVELES, plantas de la biblioteca corregidas, VERTPOLY como parcelario con validación gráfica y GML de Catastro, y CURVAS3D con perspectiva del terreno. |

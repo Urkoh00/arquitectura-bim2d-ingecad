@@ -1,6 +1,24 @@
 # Historial de Arquitectura para IngeCAD (EXPERIMENTAL)
 
 
+## 1.49.18-dev — 13-12-2026
+
+- Tres modos persistentes en Opciones generales: 2D, 2D+BIM y 2D+BIM+Normativa;
+  se aplican al reiniciar, conservando el modelo y los datos de todos los modos.
+- Ficha de escaleras rectas/L/U con vista previa y edición sobre el INSERT
+  existente; variante -ESCALERAARQ completamente textual, con validación común.
+- Rechazo de conteos fraccionarios, booleanos ambiguos y cantidades de peldaños
+  que exceden el presupuesto geométrico del editor.
+- Corrección de la indicación de pasamanos sin ascensor según DB-SUA 1, 4.2.4;
+  anchura general pendiente de uso y ocupación, sin fila normativa implícita.
+- Clases concretas de mobiliario y equipos en contrato/IFC; se conservan vistas,
+  interferencias, cantidades y ayudas 2D. Proxy para clases abstractas.
+- USDZ con ocultos filtrados por el escritor nativo actual y escritura atómica.
+- Entorno de CI actualizado; auditoría y reservas documentadas con casos mínimos.
+- Verificación propia: 4.896 correctas, 6 omitidas, 0 fallos en 52 lotes.
+- La primera publicación sigue aplazada. Esta es una entrega de desarrollo,
+  no una certificación IFC ni normativa. Véase docs/AUDITORIA_v1.49.18.md.
+
 ## 1.49.17-dev — 13-12-2026
 
 - Integración revisada de la propuesta 1.49.16 sobre 1.49.15, sin reaplicarla dos veces.

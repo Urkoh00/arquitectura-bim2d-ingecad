@@ -11,7 +11,7 @@ IngeCAD + plugin Arquitectura  ──.arqbim──▶  IngeTrazo (extensión)  �
        (planta 2D BIM)                          (modelo 3D)
 ```
 
-**Estado: experimental (v1.49.17-dev).** No usar todavía en proyectos reales.
+**Estado: experimental (v1.49.18-dev).** No usar todavía en proyectos reales.
 
 **Manual de uso:** [`docs/MANUAL.md`](docs/MANUAL.md) (también dentro del ZIP), actualizado en cada versión.
 
@@ -75,3 +75,8 @@ revisado y probado por el autor.
 
 R21: [edición de tipos en IngeTrazo y SINCRONIZARARQ](docs/R21_DISENO_Y_USO.md).
 Revisión independiente: [informe v1.28](docs/REVISION_GENERAL_CODEX_v1.28_2026-11-18.md).
+
+
+Desde v1.49.18 se elige 2D, 2D+BIM o 2D+BIM+Normativa en Opciones generales,
+con aplicación al reiniciar IngeCAD. La primera publicación sigue aplazada;
+[la auditoría](docs/AUDITORIA_v1.49.18.md) identifica las reservas de IFC y normativa.

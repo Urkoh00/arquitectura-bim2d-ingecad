@@ -601,7 +601,7 @@ si se cambia de geometría; la validación y el facetado siguen en
 
 Esta guía es para quien vaya a **leer, estudiar o mantener** el código. No sustituye al manual de uso (`docs/MANUAL.md`). Explica cómo está organizado el plugin, qué recorrido hace un elemento desde el clic hasta el IFC y dónde buscar cada cosa.
 
-Versión de referencia: **1.49.17-dev**. El dosier `AUDITORIA_FUENTES` del paquete ofrece el inventario exacto de módulos del núcleo y de la extensión; el ZIP de fuentes conserva el árbol versionado completo.
+Versión de referencia: **1.49.18-dev**. El dosier `AUDITORIA_FUENTES` del paquete ofrece el inventario exacto de módulos del núcleo y de la extensión; el ZIP de fuentes conserva el árbol versionado completo.
 
 ---
 
@@ -2494,3 +2494,30 @@ La búsqueda conserva estilos realmente usados en modelo, bloques y papel.
 `level_layers.suffix` mantiene el sufijo existente para un identificador ajeno
 al catálogo, sin crear un nivel ni asignarle un código de otro nivel.
 Las pruebas nuevas documentan los fallos de la base y su corrección.
+
+### v1.49.18: modos, escaleras y anfitrión vigente
+
+`perfiles` conserva los códigos internos y ofrece NORMATIVA como alias de
+TERMICO. QSettings guarda la preferencia de aplicación; la sesión fija el modo
+al cargar, para no mezclar menús estáticos de un perfil con controles de otro.
+La variable ARQ_PERFIL solo fuerza el entorno de pruebas. PARAMETROSARQ separa
+su clave transitoria `_modo_funcionamiento` antes de guardar parámetros del DXF;
+un cambio solo de modo no ejecuta una orden sobre el dibujo.
+
+`escaleras_ficha` reutiliza normalizar, simbolo y comprobaciones. El formulario
+no escribe el modelo. El bloque/INSERT lo crea la misma inserción que usa
+-ESCALERAARQ; esta última reutiliza PreguntasTexto en todas sus opciones.
+`escaleras_edicion` conserva el INSERT, id, marco y atributos originales; al
+rehacer recupera el recurso de geometría, sin borrar bloques compartidos.
+El presupuesto MAX_CONTRAHUELLAS es computacional, no una regla normativa.
+
+`clases_mobiliario` es puro y viaja en el bundle. Se comparte entre exportación
+y validación del contrato. Una clase concreta debe participar también en el
+filtro de vistas y en las categorías de interferencias; etiquetar únicamente
+el IFC perdería esos comportamientos. Las clases abstractas siguen siendo proxy.
+El cargador de la extensión obtiene la tabla por ruta propia y de forma diferida,
+sin depender de sys.path ni impedir diagnosticar una instalación incompleta.
+
+La futura fusión normativa no duplica el modelo: ver INTEGRACION_NORMATIVA.md.
+Los resultados nativos de recubrimientos que aún difieren no se reescriben para
+hacerlos coincidir; se mantienen su comparación y el caso mínimo de auditoría.
