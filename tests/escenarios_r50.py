@@ -183,23 +183,12 @@ def ejecutar(ruta, modo):
                 texto = archivo.read(archivo.namelist()[0]).decode()
                 # El escritor actual ya omite los hijos ocultos del contenedor.
                 assert "Oculto_para_ensayo" not in texto
-            try:
-                salida.exportar_usdz(escena, destino)
-            except ValueError as error:
-                assert "ocultos" in str(error)
-            else:
-                raise AssertionError(
-                    "La extensión no debe exportar los elementos ocultos inadvertidamente"
-                )
-            assert not destino.exists()
-            print(
-                json.dumps(
-                    {
-                        "nativo_omite_ocultos": True,
-                        "exportacion_ambigua_impedida": True,
-                    }
-                )
-            )
+            salida.exportar_usdz(escena, destino)
+            with zipfile.ZipFile(destino) as archivo:
+                texto = archivo.read(archivo.namelist()[0]).decode()
+                assert "Oculto_para_ensayo" not in texto
+            assert muro.hidden is True
+            print(json.dumps({"nativo_omite_ocultos": True, "salida_actual_segura": True}))
     elif modo == "ficha":
         from types import SimpleNamespace
         from PySide6.QtWidgets import QApplication
