@@ -248,3 +248,43 @@ def test_unidades_y_descriptores_del_recinto_no_se_desincronizan(plugin):
     convertidos = modulo(plugin, 'unidades_exportacion').escalar_datos(datos)
     assert convertidos == {'guia_recinto': {'space_id': 'id', 'borde': [[1, 0], [2, 0]],
                                           'distancia': 1.5, 'parte': 1, 'partes': 2}}
+
+
+def test_encuentro_entrante_de_muros_en_l_conserva_propietarios(plugin):
+    from tests.test_wall_tools import Session
+
+    sesion = Session(plugin)
+    herramienta = sesion.tool('MURO')
+    herramienta.reference = 'eje'
+    herramienta.thickness = .3
+    for punto in [(0, 0), (6, 0), (6, 2), (3, 2), (3, 4), (0, 4), (0, 0)]:
+        herramienta.on_point(punto)
+    herramienta.on_enter()
+    sesion.tool('RECINTO').on_point((1, 1))
+    recinto = next(e for e in sesion.document.doc.modelspace()
+                   if (sesion.meta(e) or {}).get('kind') == 'space')
+    interiores = modulo(plugin, 'vistas_recinto')
+    lista = interiores.tramos(modulo(plugin, 'vistas_estado').contexto(sesion.document.doc),
+                             sesion.meta(recinto)['id'])
+    assert len(lista) == 6 and all(t['vinculo'].get('wall_id') for t in lista)
+    cambios = interiores.generar(herramienta.ctx, recinto, (12, 0))
+    assert len(cambios) == 6 and all(c.resumen['lineas'] > 0 for c in cambios)
+
+
+def test_paramento_colineal_compartido_incluye_sus_dos_muros(plugin):
+    from tests.test_wall_tools import Session
+
+    sesion = Session(plugin)
+    herramienta = sesion.tool('MURO')
+    herramienta.reference = 'eje'
+    herramienta.thickness = .3
+    for punto in [(0, 0), (3, 0), (6, 0), (6, 4), (0, 4), (0, 0)]:
+        herramienta.on_point(punto)
+    herramienta.on_enter()
+    sesion.tool('RECINTO').on_point((3, 2))
+    recinto = next(e for e in sesion.document.doc.modelspace()
+                   if (sesion.meta(e) or {}).get('kind') == 'space')
+    cambios = modulo(plugin, 'vistas_recinto').generar(herramienta.ctx, recinto, (12, 0))
+    compartida = next(c for c in cambios if len(c.datos['guia_recinto'].get('wall_ids', [])) == 2)
+    assert compartida.resumen['lineas'] > 0
+    assert set(compartida.datos['guia_recinto']['wall_ids']) <= set(sesion.walls())

@@ -28,7 +28,7 @@ Las puertas y ventanas del paramento conservan sus fuentes originales.
 
 Los lados de muro guardan recinto, identidad del muro, lado y tramo. Actualizar
 recalcula su misma cara interior; un cambio de espesor no deja la cámara sobre
-el eje antiguo. Los bordes libres o de pilar conservan extremos explícitos:
+el eje antiguo. Los bordes libres, de pilar o compartidos conservan extremos explícitos:
 si cambian, se pide redefinir la vista. Tampoco se reasigna una vista si cambia
 la topología, desaparece su recinto o hay identidades duplicadas.
 La elección de planta no sigue la planta activa después de crear la vista.

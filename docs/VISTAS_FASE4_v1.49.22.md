@@ -41,7 +41,10 @@ recinto y no añade un muro o sólido nuevo al modelo.
 conserva `wall_id`, lado y ordinal/número de partes del mismo muro. Al actualizar,
 vuelve a tomar el tramo de la cara interior actual, también si varía el espesor.
 La referencia no depende de la planta que esté activa después de crearla.
-Los bordes libres o de pilar conservan extremos explícitos; si dejan de coincidir
+Los encuentros entrantes admiten la prolongación real hasta su esquina.
+Un paramento colineal compartido incluye sus muros propietarios; no queda vacío
+por no tener un único muro. Al cambiar su contorno se pide redefinirlo.
+Los bordes libres, de pilar o compartidos conservan extremos explícitos; si dejan de coincidir
 se pide redefinirlos. Un cambio de topología, recinto ausente/abierto o identidad
 duplicada rechaza el cambio; nunca se elige la pared más próxima.
 

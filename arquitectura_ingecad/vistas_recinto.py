@@ -85,7 +85,7 @@ def tramos(lectura, identidad):
                 for lado in ('lo', 'hi'):
                     if all(abs(p[1] - getattr(muro, lado)) <= TOLERANCIA for p in locales):
                         minimo, maximo = sorted(p[0] for p in locales)
-                        if minimo >= -TOLERANCIA and maximo <= muro.length + TOLERANCIA:
+                        if maximo > TOLERANCIA and minimo < muro.length - TOLERANCIA:
                             referencias.append({'wall_id': muro.id, 'side': lado,
                                                 'posicion': (minimo + maximo) / 2})
             vinculo = {'space_id': identidad, 'anillo': numero_anillo}
@@ -95,6 +95,7 @@ def tramos(lectura, identidad):
                 # Un borde libre o de pilar conserva su geometría explícita.
                 # Si cambia, se pide redefinirlo; nunca se elige el más cercano.
                 vinculo['borde'] = [list(a), list(b)]
+                vinculo['wall_ids'] = sorted({referencia['wall_id'] for referencia in referencias})
             resultado.append({'a': list(a), 'b': list(b), 'longitud': math.dist(a, b),
                               'vinculo': vinculo, 'disponible': not curva,
                               'motivo': 'Cara curva: utilice ALZADOARQ por línea' if curva else ''})
@@ -148,9 +149,9 @@ def resolver(dibujo, datos, lectura=None):
     q = [a[i] + interior[i] * distancia for i in (0, 1)]
     recinto = espacio(lectura, guia['space_id'])
     cotas = [punto[2] for cara in recinto['faces'] for punto in cara['outer']]
-    espesor = .5
-    if guia.get('wall_id') in lectura['fuentes']:
-        espesor = lectura['fuentes'][guia['wall_id']]['thickness']
+    propietarios = [guia['wall_id']] if guia.get('wall_id') else guia.get('wall_ids', [])
+    espesor = max((lectura['fuentes'][i]['thickness'] for i in propietarios
+                   if i in lectura['fuentes']), default=.5)
     nuevos = deepcopy(datos)
     nuevos.update(p=p, q=q, lado=[(a[i] + b[i]) / 2 for i in (0, 1)],
                   profundidad=distancia + espesor, recorte_cercano=0.0,
@@ -186,11 +187,13 @@ def seleccionar(elementos, guia):
     recinto = next(e for e in elementos if e['id'] == guia['space_id'])
     planta = unary_union([Polygon(exterior, huecos) for exterior, huecos in recinto['footprint']])
     resultado = [recinto]
+    propietarios = set(guia.get('wall_ids', []))
+    if guia.get('wall_id'):
+        propietarios.add(guia['wall_id'])
     for elemento in elementos:
         if elemento is recinto or elemento['ifc_class'] == 'IfcSpace':
             continue
-        muro_id = guia.get('wall_id')
-        if muro_id and (elemento['id'] == muro_id or elemento.get('host') == muro_id):
+        if elemento['id'] in propietarios or elemento.get('host') in propietarios:
             resultado.append(elemento)
             continue
         proyeccion = _poligonos(elemento['faces'], lambda anillo: [p[:2] for p in anillo])
@@ -233,7 +236,7 @@ def proyectar(elementos, camara):
                 puntos = list(pieza.coords)
                 lineas.extend((puntos[i], puntos[i + 1], identidad) for i in range(len(puntos) - 1))
     resultado['vistos'] = lineas
-    if guia.get('wall_id'):
+    if guia.get('wall_id') or guia.get('wall_ids'):
         # El borde del volumen de aire es la referencia real de suelo y techo,
         # aunque la pared continúe por encima. No se convierte en otra pared.
         anillos = [mascara.exterior, *mascara.interiors] if mascara.geom_type == 'Polygon' else [
