@@ -31,7 +31,9 @@ def test_ordenes_ayuda_y_perfiles_conservan_el_inventario(plugin):
                              # punto a punto pasa a sus variantes con guion.
                              "-VERTPOLY", "-VERTICES", "-CURVAS3D",
                              # v1.49.14: utilidades traducidas de las rutinas LISP del usuario.
-                             "FORMATO", "SOLAR"}
+                             "FORMATO", "SOLAR",
+                             # v1.49.22: series interiores y gestor, con variantes sin ventanas.
+                             "ALZADOSRECINTO", "-ALZADOSRECINTO", "VISTASARQ", "-VISTASARQ"}
     # v1.49.07: se retiran ARQMIGRAR y las heredadas sin datos BIM PUERTA, VENTANA, ESCALERA y TRAMA;
     # v1.49.09: también CAMARA y SUPERFICIE (la superficie útil la da SUPERFICIES).
     retiradas = {"ARQMIGRAR", "PUERTA", "VENTANA", "ESCALERA", "TRAMA", "CAMARA", "SUPERFICIE"}

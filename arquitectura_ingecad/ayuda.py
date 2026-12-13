@@ -296,6 +296,16 @@ _SECCIONES_BASE = (
             "El alzado por cara conserva muro y planta; Linea vuelve a los cuatro puntos",
             "Su ficha cambia la distancia; pasar a Por línea desvincula expresamente los extremos",
             "Obsoletas: actualiza solo las vistas pendientes, en un Deshacer")),
+        (("ALZADOSRECINTO", "-ALZADOSRECINTO"), "Serie de alzados interiores de un recinto", (
+            "Designe el contorno o rótulo, elija los lados numerados y coloque la serie",
+            "Usa las caras interiores reales, también en recintos en L; no mide por ejes",
+            "Distancia del observador y separación entre dibujos; una serie = un Deshacer",
+            "Las caras curvas se señalan no disponibles; no se supone un desarrollo",
+            "Con guion: números de tramo separados por ;, distancia, separación e inserción; sin ventanas")),
+        (("VISTASARQ", "-VISTASARQ"), "Gestor de vistas del proyecto", (
+            "Lista y filtra nombre, tipo, definición y estado; selecciona el dibujo o su guía",
+            "Edita la ficha, actualiza o elimina la vista; conserva notas independientes",
+            "Con guion: elija el número de una vista y Actualizar, Eliminar, Dibujo o Guia; Intro cancela")),
     )),
     ("Configuración y ayuda", (
         (("PARAMETROSARQ",), "Opciones generales y valores de partida", (

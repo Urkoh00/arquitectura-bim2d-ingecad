@@ -175,8 +175,8 @@ class GuiasReactor:
                     continue
                 comprobar_edicion(dibujo, ancla)
                 datos = datos_actuales(ancla)
-                if 'guia_cara' in datos:
-                    raise ValueError('El alzado sigue su cara de muro; use sus agarres o pase expresamente a Por línea')
+                if 'guia_cara' in datos or 'guia_recinto' in datos:
+                    raise ValueError('El alzado sigue su cara de muro o recinto; use sus agarres o pase expresamente a Por línea')
                 transformacion = Affine(marco_relativo(geometria[1], antes['geometria'][1]))
                 if not transformacion.uniform:
                     raise ValueError('La guía no admite una escala desigual; edite su definición en la ficha')

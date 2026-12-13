@@ -29,6 +29,7 @@ def campos(ctx, entidad):
         "motivo": diagnostico["motivo"],
     }
     guia = datos.get('guia_cara')
+    guia_recinto = datos.get('guia_recinto')
     # El diagnóstico ya validó la guía. Si está dañada, se muestra su aviso
     # de lectura sin volver a interpretar los campos que causaron el rechazo.
     if guia and not diagnostico['motivo']:
@@ -38,6 +39,9 @@ def campos(ctx, entidad):
                        if n['id'] == guia['level_id']), 'Planta inexistente')
         informacion.update(modo='Por cara de muro', muro=guia['wall_id'],
                            planta=planta, alcance=f"{guia['distancia']:g} m")
+    if guia_recinto and not diagnostico['motivo']:
+        informacion.update(modo='Cara interior de recinto', recinto=guia_recinto['space_id'],
+                           alcance=f"{guia_recinto['distancia']:g} m")
     if datos['tipo'] == 'perspectiva' and not diagnostico['motivo']:
         from .levels import load
         opciones = datos['perspectiva']
@@ -53,22 +57,25 @@ def campos(ctx, entidad):
         return lista, valores, informacion
     editable = datos['tipo'] != 'perspectiva' and not diagnostico['motivo']
     acciones = ACCIONES_EDICION if editable else ACCIONES
+    if guia_recinto:
+        acciones = tuple(a for a in acciones if a[1] != 'invertir')
     lista = [Campo('accion', 'Acción', 'opcion', acciones)]
     valores = {'accion': 'conservar'}
     if editable:
         from .vistas_edicion import datos_actuales, mirada
 
         actuales = datos_actuales(entidad)
-        valores.update(nombre=actuales['nombre'], modo='cara' if guia else 'linea',
+        valores.update(nombre=actuales['nombre'], modo='recinto' if guia_recinto else 'cara' if guia else 'linea',
                        profundidad='Todo' if actuales['profundidad'] is None else repr(actuales['profundidad']),
                        mirada=mirada(actuales))
         lista.append(Campo('nombre', 'Nombre', cuando=_editando))
-        if guia:
+        if guia or guia_recinto:
+            modo_vinculado = ('Por recinto', 'recinto') if guia_recinto else ('Por cara de muro', 'cara')
             lista.append(Campo('modo', 'Definición', 'opcion',
-                               (('Por cara de muro', 'cara'), ('Por línea', 'linea')), cuando=_editando))
-            valores['distancia'] = guia['distancia']
+                               (modo_vinculado, ('Por línea', 'linea')), cuando=_editando))
+            valores['distancia'] = (guia_recinto or guia)['distancia']
             lista.append(Campo('distancia', 'Distancia del observador (m)', 'numero',
-                               cuando=lambda v: _editando(v) and v.get('modo') == 'cara',
+                               cuando=lambda v: _editando(v) and v.get('modo') in ('cara', 'recinto'),
                                decimales=None))
         for clave in ('p', 'q'):
             for indice, eje in enumerate(('x', 'y')):
@@ -124,7 +131,7 @@ def formulario(ctx, entidad):
         control.setObjectName("vista_" + clave)
         formulario_datos.addRow(titulo, control)
         controles[clave] = control
-    for clave, titulo in (('modo', 'Modo'), ('muro', 'Muro de referencia'),
+    for clave, titulo in (('modo', 'Modo'), ('muro', 'Muro de referencia'), ('recinto', 'Recinto'),
                           ('planta', 'Planta'), ('alcance', 'Alcance'),
                           ('ojo', 'Altura del observador'),
                           ('objetivo', 'Altura del objetivo'), ('angulo', 'Ángulo de visión')):
@@ -181,7 +188,7 @@ def formulario(ctx, entidad):
         for campo in campos_editables:
             if campo.clave in ('nombre', 'modo'):
                 continue
-            controles[campo.clave].setEnabled((modo == 'cara') == (campo.clave == 'distancia'))
+            controles[campo.clave].setEnabled((modo in ('cara', 'recinto')) == (campo.clave == 'distancia'))
 
     for campo in campos_editables:
         control = controles[campo.clave]

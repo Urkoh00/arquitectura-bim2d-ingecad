@@ -95,6 +95,7 @@ LONGITUDES = frozenset(
 )
 PUNTOS = frozenset(
     [
+        "borde",
         "p",
         "q",
         "lado",
@@ -271,7 +272,7 @@ ESQUEMAS = MappingProxyType(
             "outer", "holes edges slope thickness origin_xy drainage structure"
         ),
         "arq_view": _esquema(
-            "p q lado", "profundidad insert nombre tipo version schema guia_cara "
+            "p q lado", "profundidad insert nombre tipo version schema guia_cara guia_recinto "
             "recorte_cercano cota_minima cota_maxima perspectiva"
         ),
         "furniture": _esquema(

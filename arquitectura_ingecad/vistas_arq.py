@@ -41,7 +41,7 @@ from .architectural import _xdata, metadata, reenlazar
 
 KIND = "arq_view"
 DETALLE = "arq_view_detail"
-VERSION = 5
+VERSION = 6
 CAPAS = {
     "ARQ-VISTA-CORTE": (7, 50),
     "ARQ-VISTA-RELLENO": (9, 13),
@@ -111,13 +111,14 @@ def calcular(dibujo, datos):
         from .perspectiva_modelo import resolver
     else:
         from .vistas_cara import resolver
-    from .vistas_estado import camara, contexto, entrada, proyectar
+    from .vistas_estado import camara, contexto, entrada, elementos_en_vista, proyectar
 
     modelo = build(dibujo)
     lectura = contexto(dibujo, modelo)
     resueltos = resolver(dibujo, datos, lectura)
     cam = camara(resueltos)
-    resultado = proyectar(modelo['elements'], cam)
+    elementos = elementos_en_vista(lectura, resueltos, cam) if resueltos.get('guia_recinto') else modelo['elements']
+    resultado = proyectar(elementos, cam)
     from .vistas_origen import mapa
     resultado['fuentes'] = mapa(modelo, lectura['fuentes'])
     huella = entrada(dibujo, resueltos, lectura, resultado)

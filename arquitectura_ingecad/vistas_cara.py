@@ -16,7 +16,7 @@ from .validacion_fuentes import exigir
 from .wall_constraints import resolve
 
 
-CAMPOS = ('guia_cara', 'recorte_cercano', 'cota_minima', 'cota_maxima')
+CAMPOS = ('guia_cara', 'guia_recinto', 'recorte_cercano', 'cota_minima', 'cota_maxima')
 
 
 def _muro(dibujo, identificador, lectura=None):
@@ -35,6 +35,9 @@ def _muro(dibujo, identificador, lectura=None):
 
 def resolver(dibujo, datos, lectura=None):
     """Recalcula la misma cámara desde su propietario actual, también al actualizar."""
+    if 'guia_recinto' in datos:
+        from .vistas_recinto import resolver as resolver_recinto
+        return resolver_recinto(dibujo, datos, lectura)
     if 'guia_cara' not in datos:
         return datos
     nuevos = deepcopy(datos)

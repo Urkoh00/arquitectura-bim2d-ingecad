@@ -16,19 +16,23 @@ def contexto(dibujo, modelo=None):
     from .levels import load
 
     fuentes = {}
+    duplicadas = set()
     for entidad in dibujo.modelspace():
         registro = metadata(entidad) or {}
         if registro.get("kind") in ("wall", "opening", "column", "slab", "roof", "furniture", "space", "stair"):
+            if registro['id'] in fuentes:
+                duplicadas.add(registro['id'])
             fuentes[registro["id"]] = registro
     modelo = build(dibujo) if modelo is None else modelo
-    return {"elementos": modelo["elements"], "fuentes": fuentes, "niveles": load(dibujo)["levels"]}
+    return {"elementos": modelo["elements"], "fuentes": fuentes, "fuentes_duplicadas": duplicadas,
+            "niveles": load(dibujo)["levels"]}
 
 
 def camara(datos):
     if datos['tipo'] == 'perspectiva':
         from .perspectiva_modelo import camara as conica
         return conica(datos)
-    return geometria.Camara(
+    cam = geometria.Camara(
         datos["p"],
         datos["q"],
         datos["lado"],
@@ -38,6 +42,18 @@ def camara(datos):
         cota_minima=datos.get("cota_minima"),
         cota_maxima=datos.get("cota_maxima"),
     )
+    cam.recinto = datos.get('guia_recinto')
+    return cam
+
+
+def elementos_en_vista(lectura, datos, cam):
+    elementos = lectura['elementos']
+    if datos.get('guia_recinto'):
+        from .vistas_recinto import seleccionar
+        elementos = seleccionar(elementos, datos['guia_recinto'])
+    return sorted((e for e in elementos if dentro_del_alcance(e, cam)
+                   or (datos.get('guia_recinto') or {}).get('space_id') == e['id']),
+                  key=lambda e: e['id'])
 
 
 def dentro_del_alcance(elemento, cam):
@@ -72,10 +88,7 @@ def entrada(dibujo, datos, lectura=None, resultado=None):
         from .vistas_cara import resolver
     datos = resolver(dibujo, datos, lectura)
     cam = camara(datos)
-    elementos = sorted(
-        (elemento for elemento in lectura["elementos"] if dentro_del_alcance(elemento, cam)),
-        key=lambda elemento: elemento["id"],
-    )
+    elementos = elementos_en_vista(lectura, datos, cam)
     identificadores = {elemento["id"] for elemento in elementos}
     fuentes = [
         registro
@@ -108,6 +121,9 @@ def entrada(dibujo, datos, lectura=None, resultado=None):
 
 
 def proyectar(elementos, cam):
+    if getattr(cam, 'recinto', None):
+        from .vistas_recinto import proyectar as proyectar_recinto
+        return proyectar_recinto(elementos, cam)
     if getattr(cam, 'conica', False):
         return cam.vista(elementos)
     return geometria.vista(elementos, cam)

@@ -34,7 +34,7 @@ import os
 from collections import defaultdict
 from pathlib import Path
 
-_VERSION = "1.49.21-dev"
+_VERSION = "1.49.22-dev"
 
 from core.plugins import SEPARATOR, MenuItem, PluginSpec, Submenu, ToolbarItem
 from tools.base import Tool
@@ -93,6 +93,8 @@ TOOL_CLASSES = tuple(MuroCarasTool if t.name == "MURO" else PilarPerfilesTool if
 from .crear_similar import CrearSimilarTool
 from .perspectiva_tools import PerspectivaTool
 TOOL_CLASSES += (CrearSimilarTool, PerspectivaTool,)
+from .vistas_recinto_tools import AlzadosRecintoTool, AlzadosRecintoTexto, VistasTexto
+TOOL_CLASSES += (AlzadosRecintoTool, AlzadosRecintoTexto, VistasTexto)
 from .cara_exterior import CaraExteriorTool
 from .he_global_tools import HeGlobalTexto, HeGlobalTool
 TOOL_CLASSES += (CaraExteriorTool, HeGlobalTool, HeGlobalTexto)
@@ -219,6 +221,8 @@ def _spec_kwargs() -> dict:
     comandos['ARQIMPORTAPLANTAGEN'] = importar_planta
     from .proyecto_arq import proyecto_arq
     comandos['PROYECTOARQ'] = proyecto_arq
+    from .vistas_gestor import mostrar as gestor_vistas
+    comandos['VISTASARQ'] = gestor_vistas
     comandos['-ARQDIAG'] = arqdiag_texto
     from .linea_ordenes import crear_variantes
     herramientas.update(crear_variantes(herramientas, comandos))
@@ -330,6 +334,8 @@ def _spec_kwargs() -> dict:
                 MenuItem("Plano de carpintería (fichas, cotas y tabla)", "MEMORIACARP", icon=glyph / "carpinteria.svg"),
                 MenuItem("Sección desde el modelo", "SECCIONARQ", icon=glyph / "seccionarq.svg"),
                 MenuItem("Alzado desde el modelo", "ALZADOARQ", icon=glyph / "alzadoarq.svg"),
+                MenuItem("Alzados interiores de un recinto", "ALZADOSRECINTO", icon=glyph / "alzadoarq.svg"),
+                MenuItem("Gestionar vistas del proyecto", "VISTASARQ", icon=glyph / "propiedades.svg"),
                 MenuItem("Perspectiva geométrica", "PERSPECTIVAARQ",
                          icon=glyph / "perspectivaarq.svg"),
                 MenuItem("Rejilla estructural", "EJES", icon=glyph / "ejes.svg"),

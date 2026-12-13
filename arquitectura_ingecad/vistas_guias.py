@@ -56,7 +56,12 @@ def cambio_agarre(ancla, papel, destino):
     cam = camara(datos)
     medio = tuple(cam.p[i] + cam.u[i] * cam.largo / 2 for i in (0, 1))
     valores = {'accion': 'editar'}
-    if 'guia_cara' in datos:
+    if 'guia_recinto' in datos:
+        if papel != 'arq_vista_profundidad':
+            raise ValueError('La guía sigue el recinto; pase expresamente a Por línea')
+        cara = tuple(medio[i] + cam.d[i] * datos['guia_recinto']['distancia'] for i in (0, 1))
+        valores['distancia'] = sum((a - b) * n for a, b, n in zip(cara, destino, cam.d))
+    elif 'guia_cara' in datos:
         if papel == 'arq_vista_mirada':
             valores['accion'] = 'invertir'
         elif papel == 'arq_vista_profundidad':
@@ -146,6 +151,8 @@ class AgarresVista:
             medio = tuple(cam.p[i] + cam.u[i] * cam.largo / 2 for i in (0, 1))
             longitud = min(.35, cam.largo / 4)
             direccion = tuple(medio[i] + cam.d[i] * longitud for i in (0, 1))
+            if 'guia_recinto' in datos:
+                return [(*medio, PAPELES[4])]
             if 'guia_cara' in datos:
                 return [(*direccion, PAPELES[3]), (*medio, PAPELES[4])]
             final = tuple(cam.p[i] + cam.u[i] * cam.largo for i in (0, 1))

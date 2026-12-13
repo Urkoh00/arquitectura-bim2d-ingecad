@@ -100,9 +100,12 @@ def normalizar(ancla, valores):
         if not nombre:
             raise ErrorValidacionCampo('El nombre de vista no puede estar vacío', 'nombre')
         nuevos['nombre'] = nombre
-    modo = valores.get('modo', 'cara' if 'guia_cara' in nuevos else 'linea')
-    if modo not in ('cara', 'linea'):
-        raise ValueError('El modo debe ser por cara o por línea')
+    vinculado = 'recinto' if 'guia_recinto' in nuevos else 'cara' if 'guia_cara' in nuevos else 'linea'
+    modo = valores.get('modo', vinculado)
+    if modo not in ('cara', 'linea', 'recinto'):
+        raise ValueError('El modo debe ser por recinto, cara o línea')
+    if modo == 'linea' and 'guia_recinto' in nuevos:
+        nuevos.pop('guia_recinto')
     if modo == 'linea' and 'guia_cara' in nuevos:
         # La desvinculación es expresa y conserva el recorte vertical ya resuelto.
         nuevos.pop('guia_cara')
@@ -119,6 +122,16 @@ def normalizar(ancla, valores):
         if valores.get('accion') == 'invertir':
             lado = nuevos['guia_cara']['side']
             nuevos['guia_cara']['side'] = 'lo' if lado == 'hi' else 'hi'
+        return resolver(ancla.doc, nuevos)
+    if modo == 'recinto':
+        if 'guia_recinto' not in nuevos:
+            raise ValueError('Designe un recinto para crear su alzado interior')
+        if any(c in valores for c in ('p', 'q', 'p_x', 'p_y', 'q_x', 'q_y', 'profundidad', 'mirada')):
+            raise ValueError('La guía sigue el recinto; pase a Por línea para cambiarla')
+        if valores.get('accion') == 'invertir':
+            raise ValueError('El alzado mira hacia su pared interior; pase a Por línea para invertirlo')
+        if 'distancia' in valores:
+            nuevos['guia_recinto']['distancia'] = numero(valores['distancia'])
         return resolver(ancla.doc, nuevos)
     for clave in ('p', 'q'):
         coordenadas = punto(valores.get(clave, nuevos[clave]), clave)

@@ -56,7 +56,7 @@ def secciones(contexto, seleccion):
             if clave == 'profundidad':
                 return 'Todo' if actual['profundidad'] is None else repr(actual['profundidad'])
             if clave == 'distancia':
-                return actual['guia_cara']['distancia']
+                return actual.get('guia_recinto', actual.get('guia_cara'))['distancia']
             return actual[clave]
         return Row(etiqueta, tipo, leer, apply=lambda valor: cambiar(clave, valor), items=opciones)
 
@@ -70,6 +70,9 @@ def secciones(contexto, seleccion):
                               ('Campo visual horizontal (°)', 'angulo'), ('Alcance (m)', 'alcance')):
             filas.append(fila(titulo, clave, 'num'))
         filas.append(Row('Recorrido', 'ro', lambda _e: 'Doble clic para navegar en la perspectiva'))
+    elif 'guia_recinto' in datos:
+        filas.append(fila('Distancia del observador (m)', 'distancia', 'num'))
+        filas.append(Row('Definición', 'ro', lambda _e: 'Cara interior del recinto; doble clic para desvincular'))
     elif 'guia_cara' in datos:
         filas.append(fila('Distancia del observador (m)', 'distancia', 'num'))
         filas.append(Row('Definición', 'ro', lambda _e: 'Cara de muro; doble clic para pasar a Por línea'))
