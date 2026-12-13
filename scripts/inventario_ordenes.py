@@ -84,7 +84,7 @@ def tabla(datos):
               '«Menú + barra», «Menú» y «Línea» indican el acceso real de cada perfil.',
               '«—» significa que la orden solo informa de que ese perfil no la ofrece.',
               'Las órdenes heredadas conservan las limitaciones que detalla AYUDAARQ.',
-              'Solo Planos 2D está publicado; BIM y Térmico son perfiles de desarrollo.', '',
+              'Los tres modos se ofrecen en Opciones generales; IFC y comprobaciones normativas siguen siendo experimentales.', '',
               '| Orden | Alias | Planos 2D | Modelo BIM | Modelo Térmico |',
               '| --- | --- | --- | --- | --- |']
     for orden in datos['ordenes']:

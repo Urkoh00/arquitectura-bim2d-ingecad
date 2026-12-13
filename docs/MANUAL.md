@@ -1,8 +1,65 @@
-# Manual de Arquitectura para IngeCAD — versión 1.49.21-dev
+# Manual de Arquitectura para IngeCAD — versión 1.49.22-dev
 
-Versión 1.49.21-dev · 13-12-2026
+Versión 1.49.22-dev · 13-12-2026
 
 > Manual generado desde las fuentes de esta entrega.
+
+## Alzados interiores y gestor de vistas (v1.49.22)
+
+1. Ejecute `ALZADOSRECINTO` y designe el contorno o el rótulo de la estancia.
+2. En el croquis numerado, marque los lados que desea representar. La lista
+   muestra su longitud real por la cara interior. Una estancia en L conserva
+   sus seis lados: no se sustituye por una caja ni por cuatro orientaciones.
+3. Indique la distancia del observador a la pared y la separación entre dibujos
+   (mínimo 2 m para dejar sitio a rótulos). Pulse Aceptar y coloque la serie.
+
+La previsualización acompaña al cursor sin recalcular el edificio en cada
+movimiento. La creación completa ocupa un único Deshacer. Cancelar el cuadro
+o cancelar antes de colocar no escribe vistas ni cambia el modelo.
+`-ALZADOSRECINTO` pide números de tramo separados por `;`, distancia, separación
+e inserción. Intro conserva la selección propuesta de caras disponibles.
+No abre cuadros ni selectores de archivo.
+
+Las dimensiones salen del contorno real del recinto, limitado por caras
+interiores de muros y particiones. La altura y el perfil superior se recortan
+con su volumen real: un techo inclinado no se sustituye por su altura máxima.
+La línea del límite de aire referencia al recinto, no es otro muro.
+Las puertas y ventanas del paramento conservan sus fuentes originales.
+
+Los lados de muro guardan recinto, identidad del muro, lado y tramo. Actualizar
+recalcula su misma cara interior; un cambio de espesor no deja la cámara sobre
+el eje antiguo. Los bordes libres o de pilar conservan extremos explícitos:
+si cambian, se pide redefinir la vista. Tampoco se reasigna una vista si cambia
+la topología, desaparece su recinto o hay identidades duplicadas.
+La elección de planta no sigue la planta activa después de crear la vista.
+
+El alzado vinculado ofrece un agarre de distancia. Su ficha y su paleta
+comparten esa edición. Pasar expresamente a «Por línea» elimina el vínculo y
+permite cambiar los extremos y la mirada. No arrastre la guía vinculada con
+MOVE: el plugin la conserva y explica cómo desvincularla.
+
+Las caras curvas se señalan no disponibles para esta serie; use `ALZADOARQ`
+por línea para una proyección ordinaria. No se genera un desarrollo curvo
+supuesto. Un recinto manual sin paredes no inventa materia para llenar el alzado.
+
+![Elección de lados sobre las caras interiores de un recinto sintético.](figuras/v14922/eleccion_tramos.png)
+
+`VISTASARQ` reúne secciones, alzados, interiores y perspectivas. Filtre por
+nombre, tipo, recinto o estado. Seleccione una fila y use:
+
+- **Seleccionar dibujo** o **Seleccionar guía**: cierra el gestor y selecciona
+  el grupo correspondiente en el CAD. Utilice el zoom habitual para encuadrarlo.
+- **Editar vista**: abre su ficha existente; en perspectiva abre la cámara.
+- **Actualizar**: regenera esa vista desde el modelo en un Deshacer.
+- **Eliminar vista**: retira su dibujo y guía, conserva notas independientes
+  y permite Deshacer/Rehacer. Pide confirmación en el cuadro.
+
+Una capa bloqueada o una identidad duplicada rechazan los cambios. La vista
+no se elige automáticamente al abrir el gestor. `-VISTASARQ` lista las vistas,
+pide su número y la acción Actualizar, Eliminar, Dibujo o Guia; Intro cancela.
+En la variante textual, escribir Eliminar es la acción expresa de borrado.
+
+![Gestor de vistas con la serie interior del modelo sintético.](figuras/v14922/gestor_vistas.png)
 
 ## Editar el modelo desde un alzado o sección (v1.49.21)
 
@@ -165,7 +222,7 @@ El USDZ vuelve a admitir jerarquías con elementos ocultos: el escritor oficial
 los omite. La extensión no aplana ni altera el modelo y conserva el archivo
 anterior si falla la escritura.
 
-Verificación propia de esta versión: **4.896 pruebas correctas, 6 omitidas y ningún fallo**.
+Verificación histórica de la base v1.49.18: **4.896 pruebas correctas, 6 omitidas y ningún fallo**.
 Véanse el alcance y las reservas de auditoría en `docs/AUDITORIA_v1.49.18.md`
 y la preparación de la futura integración normativa en `docs/INTEGRACION_NORMATIVA.md`.
 
@@ -641,7 +698,7 @@ Los agarres y la paleta de la versión anterior se mantienen.
 
 ## Qué es
 
-Arquitectura es un plugin de IngeCAD para dibujar plantas en 2D en las que cada muro, pilar, puerta, ventana y recinto es desde el principio un objeto BIM, que se lleva a IngeTrazo y se exporta a IFC sin redibujar nada. Este manual corresponde a la versión **1.49.21-dev** y se actualiza con cada versión.
+Arquitectura es un plugin de IngeCAD para dibujar plantas en 2D en las que cada muro, pilar, puerta, ventana y recinto es desde el principio un objeto BIM, que se lleva a IngeTrazo y se exporta a IFC sin redibujar nada. Este manual corresponde a la versión **1.49.22-dev** y se actualiza con cada versión.
 
 ## Perfiles de trabajo
 
@@ -1618,11 +1675,12 @@ Esta tabla se genera desde las especificaciones cargadas en IngeCAD.
 «Menú + barra», «Menú» y «Línea» indican el acceso real de cada perfil.
 «—» significa que la orden solo informa de que ese perfil no la ofrece.
 Las órdenes heredadas conservan las limitaciones que detalla AYUDAARQ.
-Solo Planos 2D está publicado; BIM y Térmico son perfiles de desarrollo.
+Los tres modos se ofrecen en Opciones generales; IFC y comprobaciones normativas siguen siendo experimentales.
 
 | Orden | Alias | Planos 2D | Modelo BIM | Modelo Térmico |
 | --- | --- | --- | --- | --- |
 | `-ALZADOARQ` |  | Línea | Línea | Línea |
+| `-ALZADOSRECINTO` |  | Línea | Línea | Línea |
 | `-ARMARIOBIM` |  | Línea | Línea | Línea |
 | `-ARQDIAG` |  | Línea | Línea | Línea |
 | `-ARQIMPORTAPLANTAGEN` |  | — | Línea | Línea |
@@ -1668,8 +1726,10 @@ Solo Planos 2D está publicado; BIM y Térmico son perfiles de desarrollo.
 | `-VENTANAARQ` |  | Línea | Línea | Línea |
 | `-VERTICES` |  | Línea | Línea | Línea |
 | `-VERTPOLY` |  | Línea | Línea | Línea |
+| `-VISTASARQ` |  | Línea | Línea | Línea |
 | `ACTUALIZAEJES` |  | Menú | Menú | Menú |
 | `ALZADOARQ` | AZ | Menú | Menú | Menú |
+| `ALZADOSRECINTO` |  | Menú | Menú | Menú |
 | `ARMARIO` |  | Línea | Línea | Línea |
 | `ARMARIOBIM` |  | Menú + barra | Menú + barra | Menú + barra |
 | `ARQDIAG` |  | Menú | Menú | Menú |
@@ -1751,12 +1811,13 @@ Solo Planos 2D está publicado; BIM y Térmico son perfiles de desarrollo.
 | `VERTICES` |  | Línea | Línea | Línea |
 | `VERTPOLY` |  | Menú | Menú | Menú |
 | `VISTAFASESARQ` |  | Menú | Menú | Menú |
+| `VISTASARQ` |  | Menú | Menú | Menú |
 
 **Catálogo actual:** 138 entradas (127 físicas y 11 ayudas solo 2D).
 
 **Parámetros iniciales de dibujo (m):** puerta 0,90 × 2,10; ventana 1,20 × 1,20, antepecho 0,90. LINEASAMURO conserva sus valores iniciales propios de conversión.
 
-**Variantes textuales disponibles (perfil Térmico):** `-ALZADOARQ`, `-ARMARIOBIM`, `-ARQDIAG`, `-ARQIMPORTAPLANTAGEN`, `-AYUDAARQ`, `-BIBLIOTECAHE`, `-BLOQUE`, `-CARPINTERIA`, `-CUBCSV`, `-CUBEDIT`, `-CUBIERTAARQ`, `-CUMPLIMIENTOCTE`, `-CURVAS3D`, `-EDITARARQ`, `-EDITAREJE`, `-EJES`, `-ESCALERAARQ`, `-ESTRUCTURACUBIERTA`, `-ESTRUCTURAVERIFICAR`, `-EXPORTARBIM`, `-FORJADO`, `-HEGLOBAL`, `-HUECOARQ`, `-LINEASAMURO`, `-MEMORIACARP`, `-MURO`, `-NIVELASIGNAR`, `-NIVELES`, `-PARAMETROSARQ`, `-PERSPECTIVAARQ`, `-PILAR`, `-PILARESENEJES`, `-PLUVIALCUBIERTA`, `-PROPIEDADESARQ`, `-PROYECTOARQ`, `-PUERTAARQ`, `-RECINTO`, `-REJILLA`, `-SECCIONARQ`, `-SINCRONIZARARQ`, `-TIPOLOGIAS`, `-TIPOSMURO`, `-USOSARQ`, `-VENTANAARQ`, `-VERTICES`, `-VERTPOLY`.
+**Variantes textuales disponibles (perfil Térmico):** `-ALZADOARQ`, `-ALZADOSRECINTO`, `-ARMARIOBIM`, `-ARQDIAG`, `-ARQIMPORTAPLANTAGEN`, `-AYUDAARQ`, `-BIBLIOTECAHE`, `-BLOQUE`, `-CARPINTERIA`, `-CUBCSV`, `-CUBEDIT`, `-CUBIERTAARQ`, `-CUMPLIMIENTOCTE`, `-CURVAS3D`, `-EDITARARQ`, `-EDITAREJE`, `-EJES`, `-ESCALERAARQ`, `-ESTRUCTURACUBIERTA`, `-ESTRUCTURAVERIFICAR`, `-EXPORTARBIM`, `-FORJADO`, `-HEGLOBAL`, `-HUECOARQ`, `-LINEASAMURO`, `-MEMORIACARP`, `-MURO`, `-NIVELASIGNAR`, `-NIVELES`, `-PARAMETROSARQ`, `-PERSPECTIVAARQ`, `-PILAR`, `-PILARESENEJES`, `-PLUVIALCUBIERTA`, `-PROPIEDADESARQ`, `-PROYECTOARQ`, `-PUERTAARQ`, `-RECINTO`, `-REJILLA`, `-SECCIONARQ`, `-SINCRONIZARARQ`, `-TIPOLOGIAS`, `-TIPOSMURO`, `-USOSARQ`, `-VENTANAARQ`, `-VERTICES`, `-VERTPOLY`, `-VISTASARQ`.
 
 <!-- FIN_INVENTARIO_ORDENES -->
 
@@ -1996,6 +2057,7 @@ catálogo y las órdenes vigentes, consulte las tablas generadas de este manual.
 
 | Versión | Fecha | Novedades |
 | --- | --- | --- |
+| 1.49.22-dev | 13-12-2026 | Alzados interiores por recinto y gestor de vistas; referencias y series reversibles. |
 | 1.49.21-dev | 13-12-2026 | Edición de fuentes desde alzados/secciones, referencias de propietarios, elección explícita, actualización de la vista en el mismo Deshacer, paridad textual. |
 | 1.49.20-dev | 13-12-2026 | Cámara existente editable, recorrido provisional, agarres en planta, paleta y edición por texto. Aplicar/Cancelar sin alterar el modelo físico. |
 | 1.49.19-dev | 13-12-2026 | Guías editables con flechas y profundidad; ficha, paleta y edición textual compartidas; separación de guía y dibujo; transformaciones nativas con Deshacer/Rehacer. |

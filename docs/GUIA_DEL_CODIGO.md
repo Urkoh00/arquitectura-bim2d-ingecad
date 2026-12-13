@@ -2591,3 +2591,20 @@ sin depender de sys.path ni impedir diagnosticar una instalación incompleta.
 La futura fusión normativa no duplica el modelo: ver INTEGRACION_NORMATIVA.md.
 Los resultados nativos de recubrimientos que aún difieren no se reescriben para
 hacerlos coincidir; se mantienen su comparación y el caso mínimo de auditoría.
+
+
+### Vistas, fase 4 (v1.49.22)
+
+`vistas_recinto` lee el IfcSpace del mismo contrato, sin recalcular áreas desde
+una caja. `tramos` mantiene muro/lado/parte cuando hay propietario inequívoco;
+los bordes libres conservan extremos y no se buscan por cercanía. Se rechazan
+curvas, fuentes duplicadas y cambios de topología antes de escribir.
+La selección de sólidos usa caras reales en planta; el perfil de aire contra
+la pared recorta la imagen bajo techos inclinados. Su contorno es una referencia
+del recinto, no un sólido adicional. El modelo no cambia por cambiar la vista.
+
+`vistas_recinto_ficha` y su variante textual llaman a la misma preparación.
+La previsualización se prepara al confirmar los parámetros, no por píxel.
+`vistas_gestor` reutiliza fichas y Actualizar; RetirarVista conserva las entidades
+y grupos completos para el historial. Solo se usan controles y selección públicos.
+Los datos de recinto se incluyen en la huella y `guia_recinto` en el esquema.

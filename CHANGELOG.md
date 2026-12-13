@@ -1,6 +1,14 @@
 # Historial de Arquitectura para IngeCAD (EXPERIMENTAL)
 
 
+## 1.49.22-dev — 13-12-2026
+
+- ALZADOSRECINTO: elección numerada de las caras interiores y creación de una serie en un Deshacer.
+- Referencias a recinto/muro/lado/tramo, recorte por el volumen de aire y techo real.
+- VISTASARQ: filtro, estado, selección de dibujo/guía, ficha, actualización y borrado reversible.
+- Variantes -ALZADOSRECINTO y -VISTASARQ por texto, sin ventanas ni selectores.
+- Curvas y referencias ambiguas se rechazan expresamente; no se inventan desarrollos ni materia.
+
 ## 1.49.21-dev — 13-12-2026
 
 - Referencias persistentes desde piezas proyectadas a sus elementos canónicos.
