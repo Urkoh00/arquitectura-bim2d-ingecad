@@ -67,6 +67,20 @@ la reapertura DXF. Las capturas usan únicamente una casa sintética propia.
 El resumen de batería completa, omisiones, cargas aisladas y evidencias se
 incluye en esta entrega. Solo se ensayan IngeCAD 0.8.0 e IngeTrazo 0.6.5.1.
 
+Resultado final: **4.958 correctas, 6 omitidas y 0 fallos**, en 52 lotes.
+Se añaden 27 pruebas de cámara. El conjunto enfocado de cámaras y guías pasa
+62 casos; ya están incluidos en el total, no se suman por segunda vez.
+Las cargas del instalable aislado en ambos anfitriones también pasan.
+
+Omisiones expresas de la batería:
+
+- `test_catalogo_real_instalado`: sin catálogo instalado (ARQ_BDC_PRUEBA).
+- `test_ifc_reales_del_catalogo`: sin IFC reales del catálogo (ARQ_CEC_PRUEBA).
+- `test_contrato_externo_limpio_por_la_cadena_oficial`: Pendiente JSON limpio del productor: ARQ_PLANTAGEN_V18.
+- `test_contrato_actual_hasta_ifc_multicapa_con_propuesta_aislada`: Requiere copia aislada de IngeTrazo con la propuesta R48B aplicada.
+- `test_forjados_reales_reproducen_la_u_declarada`: sin IFC del IVE ni BDCatalogo reales.
+- `test_dibujo_de_prueba`: sin ARQ_VISTAS_DXF.
+
 ## Fases siguientes
 
 Editar un elemento del modelo desde un alzado requiere resolver las fuentes

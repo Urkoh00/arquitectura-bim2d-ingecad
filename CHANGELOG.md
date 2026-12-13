@@ -9,6 +9,7 @@
 - Aplicar regenera la misma perspectiva en un Deshacer; Cancelar conserva lo guardado.
 - Guía no imprimible con agarres de observador, objetivo y traslado conjunto.
 - Planta y alturas relativas explícitas, recortes y campo visual validados por la misma definición.
+- Verificación propia: 4.958 correctas, 6 omitidas y 0 fallos, más recorrido nativo.
 
 ## 1.49.19-dev — 13-12-2026
 
