@@ -18,7 +18,7 @@ def contexto(dibujo, modelo=None):
     fuentes = {}
     for entidad in dibujo.modelspace():
         registro = metadata(entidad) or {}
-        if registro.get("kind") in ("wall", "opening", "column", "slab", "roof", "furniture"):
+        if registro.get("kind") in ("wall", "opening", "column", "slab", "roof", "furniture", "space", "stair"):
             fuentes[registro["id"]] = registro
     modelo = build(dibujo) if modelo is None else modelo
     return {"elementos": modelo["elements"], "fuentes": fuentes, "niveles": load(dibujo)["levels"]}

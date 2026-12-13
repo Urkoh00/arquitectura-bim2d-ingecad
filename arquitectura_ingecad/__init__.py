@@ -34,7 +34,7 @@ import os
 from collections import defaultdict
 from pathlib import Path
 
-_VERSION = "1.49.20-dev"
+_VERSION = "1.49.21-dev"
 
 from core.plugins import SEPARATOR, MenuItem, PluginSpec, Submenu, ToolbarItem
 from tools.base import Tool
@@ -182,7 +182,7 @@ def _spec_kwargs() -> dict:
     from .muros_agarres import AgarresArquitectura
     agarres = AgarresArquitectura()
     extra['grip_handlers'] = {
-        tipo: agarres for tipo in ('LWPOLYLINE', 'LINE', 'ARC', 'TEXT')
+        tipo: agarres for tipo in ('LWPOLYLINE', 'LINE', 'ARC', 'TEXT', 'HATCH')
     }
     from .paleta_arq import secciones
     extra['properties_sections'] = secciones

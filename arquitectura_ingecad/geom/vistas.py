@@ -462,7 +462,8 @@ def _costura(a, b, cara, otra):
 
 def vistos(elementos, cam, cortados=()):
     """Segmentos visibles ``[((s0, z0), (s1, z1), id)]`` tras eliminar las
-    líneas ocultas. ``cortados`` (de ``cortes``) tapan lo que queda detrás."""
+    líneas ocultas. El propietario es un id, o una tupla si hay varios.
+    ``cortados`` (de ``cortes``) tapan lo que queda detrás."""
     caras = _caras_visibles(elementos, cam)
     for c in cortados:
         # la superficie cortada es una cara en t = 0 que mira a la cámara
@@ -526,24 +527,30 @@ def _puntos(rectas):
     out = []
     for u, dist, tramos in rectas.values():
         n = (-u[1], u[0])
-        tramos.sort()
+        tramos.sort(key=lambda tramo: (tramo[0], tramo[1]))
         actual = None
         unidos = []
         for t0, t1, ident in tramos:
+            propietarios = {ident} if isinstance(ident, str) else set(ident)
             if actual and t0 <= actual[1] + 1e-9:
                 actual[1] = max(actual[1], t1)
+                actual[2].update(propietarios)
             else:
                 if actual:
                     unidos.append(actual)
-                actual = [t0, t1, ident]
+                actual = [t0, t1, propietarios]
         if actual:
             unidos.append(actual)
         for t0, t1, ident in unidos:
             if t1 - t0 <= 1e-6:
                 continue
             base = (n[0] * dist, n[1] * dist)
+            # La línea puede pertenecer a varios elementos. Elegir el primero
+            # perdería la referencia necesaria para editar desde el alzado.
+            propietarios = tuple(sorted(ident))
+            origen = propietarios[0] if len(propietarios) == 1 else propietarios
             out.append(((base[0] + u[0] * t0, base[1] + u[1] * t0),
-                        (base[0] + u[0] * t1, base[1] + u[1] * t1), ident))
+                        (base[0] + u[0] * t1, base[1] + u[1] * t1), origen))
     return out
 
 

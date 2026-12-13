@@ -17,6 +17,10 @@ def on_double_click(ctx, entity):
     documento = document_of(ctx)
     if documento is None or entity is None:
         return False
+    from .vistas_origen import es_pieza
+    if es_pieza(entity):
+        from .vistas_modelo import editar
+        return editar(ctx, entity)
     fuente, _motivo = resolve_arch_entity(documento, entity)
     return editar_propiedades(ctx, fuente) if fuente is not None else False
 

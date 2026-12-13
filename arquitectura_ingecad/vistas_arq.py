@@ -41,7 +41,7 @@ from .architectural import _xdata, metadata, reenlazar
 
 KIND = "arq_view"
 DETALLE = "arq_view_detail"
-VERSION = 4
+VERSION = 5
 CAPAS = {
     "ARQ-VISTA-CORTE": (7, 50),
     "ARQ-VISTA-RELLENO": (9, 13),
@@ -118,6 +118,8 @@ def calcular(dibujo, datos):
     resueltos = resolver(dibujo, datos, lectura)
     cam = camara(resueltos)
     resultado = proyectar(modelo['elements'], cam)
+    from .vistas_origen import mapa
+    resultado['fuentes'] = mapa(modelo, lectura['fuentes'])
     huella = entrada(dibujo, resueltos, lectura, resultado)
     return resueltos, cam, resultado, huella
 
@@ -165,9 +167,14 @@ class VistaArq(Command):
                 capa.dxf.color = color
                 capa.dxf.lineweight = grosor
 
-    def _detalle(self, espacio, entidad, papel):
-        _xdata(espacio, entidad, {"kind": DETALLE, "schema": 1,
-                                  "view_id": self.datos["id"], "role": papel})
+    def _detalle(self, espacio, entidad, papel, origen=None):
+        datos = {'kind': DETALLE, 'schema': 1, 'view_id': self.datos['id'], 'role': papel}
+        if origen is not None and self.datos['tipo'] != 'perspectiva':
+            from .vistas_origen import identificadores
+            datos['projected_ids'] = list(identificadores(origen))
+            datos['source_ids'] = sorted({fuente for ident in datos['projected_ids']
+                                         for fuente in self.origenes.get(ident, ())})
+        _xdata(espacio, entidad, datos)
         return entidad
 
     def _dibujar(self, documento):
@@ -179,6 +186,7 @@ class VistaArq(Command):
         opciones = self.opciones
         d, cam, resultado, self.entrada = calcular(dibujo, d)
         self.datos = d
+        self.origenes = resultado['fuentes']
         x0, y0 = d["insert"]
 
         def xy(s, z):
@@ -196,14 +204,14 @@ class VistaArq(Command):
                                          color=256, scale=escala)
             for anillo in corte["anillos"]:
                 relleno.paths.add_polyline_path([xy(*v) for v in anillo], is_closed=True)
-            self._detalle(espacio, relleno, "relleno")
+            self._detalle(espacio, relleno, "relleno", corte['id'])
             for anillo in corte["anillos"]:
                 self._detalle(espacio, espacio.add_lwpolyline(
                     [xy(*v) for v in anillo], close=True,
-                    dxfattribs={"layer": "ARQ-VISTA-CORTE"}), "corte")
-        for a, b, _ident in resultado["vistos"]:
+                    dxfattribs={"layer": "ARQ-VISTA-CORTE"}), "corte", corte['id'])
+        for a, b, identificador in resultado["vistos"]:
             self._detalle(espacio, espacio.add_line(
-                xy(*a), xy(*b), dxfattribs={"layer": "ARQ-VISTA-VISTO"}), "visto")
+                xy(*a), xy(*b), dxfattribs={"layer": "ARQ-VISTA-VISTO"}), "visto", identificador)
         if d['tipo'] == 'perspectiva':
             self._encuadre(espacio, cam, xy)
             self._guia(espacio, cam)

@@ -66,7 +66,7 @@ def test_variante_propiedades_reutiliza_estado_y_actualizar_sin_dialogo(plugin, 
     sesion = casa(plugin)
     ancla = casos.crear_vista(sesion)
     cambiar_muro(sesion, ancla)
-    detalle = _detalles(sesion, sesion.meta(ancla)["id"])[0]
+    detalle = _detalles(sesion, sesion.meta(ancla)["id"], 'titulo')[0]
     monkeypatch.setattr(sesion.services, "pick_entity", lambda _p: detalle)
 
     def prohibido(*_a, **_k):
@@ -84,7 +84,7 @@ def test_variante_propiedades_reutiliza_estado_y_actualizar_sin_dialogo(plugin, 
 def test_detalles_y_doble_clic_resuelven_la_identidad_de_la_vista(plugin, monkeypatch):
     sesion = casa(plugin)
     ancla = casos.crear_vista(sesion)
-    detalle = _detalles(sesion, sesion.meta(ancla)["id"])[0]
+    detalle = _detalles(sesion, sesion.meta(ancla)["id"], 'titulo')[0]
     propiedades = modulo(plugin, "arq_properties")
     assert propiedades.resolve_arch_entity(sesion.document, detalle)[0] is ancla
     llamadas = []

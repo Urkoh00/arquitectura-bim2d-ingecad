@@ -193,6 +193,18 @@ def aplicar(contexto, entidades, clave, valor):
 
 
 def secciones(contexto, seleccion):
+    from .vistas_origen import es_pieza
+    if seleccion and all(es_pieza(entidad) for entidad in seleccion):
+        from .vistas_modelo import seleccion as seleccionar_fuentes
+        try:
+            contexto_fuente, originales = seleccionar_fuentes(contexto, seleccion)
+            propiedades = secciones(contexto_fuente, originales)
+            if propiedades:
+                return propiedades
+            mensaje = 'Doble clic para editar la ficha completa del elemento original'
+        except ValueError as error:
+            mensaje = str(error)
+        return [('Arquitectura · fuente de la vista', [Row('Aviso', 'ro', lambda _e: mensaje)])]
     if seleccion and any((metadata(e) or {}).get('kind') in ('arq_view', 'arq_view_detail')
                          for e in seleccion):
         from .vistas_propiedades import secciones as propiedades_vista

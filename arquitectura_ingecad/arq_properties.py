@@ -252,12 +252,18 @@ class ArqPropiedadesTool(Tool):
 
     def start(self):
         self.name='PROPIEDADESARQ'
-        self.prompt('Seleccione un muro, pilar, carpintería o recinto para editar sus propiedades BIM:')
+        self.prompt('Designe un elemento BIM en planta, alzado o sección; guía o título para editar la vista:')
 
     def on_point(self, point):
         try:
             services=getattr(self.ctx,'services',None)
             picked=services.pick_entity(point) if services else None
+            from .vistas_origen import es_pieza
+            if es_pieza(picked):
+                from .vistas_modelo import editar
+                if editar(self.ctx, picked):
+                    self.ctx.finish()
+                return
             entity, error=resolve_arch_entity(require_document(self.ctx), picked)
             if entity is None:
                 self.ctx.echo('PROPIEDADESARQ: '+error)

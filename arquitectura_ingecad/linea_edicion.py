@@ -25,13 +25,52 @@ class PropiedadesTexto(PreguntasTexto, Tool):
         if self._campos_texto is not None:
             return PreguntasTexto.on_point(self, punto)
         from .arq_properties import resolve_arch_entity
+        from .vistas_origen import candidatas, descripcion, es_pieza
 
-        entidad, error = resolve_arch_entity(
-            require_document(self.ctx), self.ctx.services.pick_entity(punto)
-        )
-        if entidad is None:
-            self.ctx.echo(self.name + ": " + error)
+        detalle = self.ctx.services.pick_entity(punto)
+        if es_pieza(detalle):
+            try:
+                ancla, originales = candidatas(self.ctx, detalle)
+            except ValueError as error:
+                self.ctx.echo(self.name + ': ' + str(error))
+                return
+            if len(originales) == 1:
+                self._desde_vista(ancla, originales[0])
+                return
+            opciones = [('Cancelar', '')]
+            por_numero = {}
+            for numero, entidad in enumerate(originales, 1):
+                clave = str(numero)
+                por_numero[clave] = entidad
+                self.ctx.echo(clave + ': ' + descripcion(entidad))
+                opciones.append((clave, clave))
+
+            def aceptar_fuente(respuestas):
+                clave = respuestas['fuente']
+                if not clave:
+                    self.ctx.finish()
+                    return
+                self._desde_vista(ancla, por_numero[clave])
+
+            self.preguntar([Campo('fuente', 'Elemento original', 'opcion', tuple(opciones))],
+                           {'fuente': ''}, aceptar_fuente)
             return
+        entidad, error = resolve_arch_entity(require_document(self.ctx), detalle)
+        if entidad is None:
+            self.ctx.echo(self.name + ': ' + error)
+            return
+        self._editar_entidad(entidad)
+
+    def _desde_vista(self, ancla, entidad):
+        from .vistas_modelo import ContextoDesdeVista
+
+        try:
+            self.ctx = ContextoDesdeVista(self.ctx, ancla, [entidad])
+            self._editar_entidad(entidad)
+        except ValueError as error:
+            self.ctx.echo(self.name + ': ' + str(error))
+
+    def _editar_entidad(self, entidad):
         from .validacion_fuentes import exigir
         try:
             exigir(metadata(entidad), entidad=entidad.dxf.handle)
@@ -41,7 +80,7 @@ class PropiedadesTexto(PreguntasTexto, Tool):
         self.entity = entidad
         datos = deepcopy(metadata(entidad))
         self._kind = datos["kind"]
-        if self._kind not in (*TIPOS_EDITABLES, 'furniture'):
+        if self._kind not in (*TIPOS_EDITABLES, 'furniture', 'stair'):
             self.ctx.echo('La entidad no dispone de esta ficha de edición.')
             return
         if self.orden_original == "EDITARARQ" and self._kind not in ("wall", "opening", "space"):
@@ -70,6 +109,11 @@ class PropiedadesTexto(PreguntasTexto, Tool):
                 self.ctx.finish()
 
             self.preguntar(lista, valores, aceptar_vista)
+            return
+        if self._kind == 'stair':
+            from .escalera_tools import campos_edicion
+            from .escaleras import leer
+            self.preguntar(campos_edicion(), leer(entidad), self._guardar)
             return
         if self._kind == 'furniture':
             from .levels import load

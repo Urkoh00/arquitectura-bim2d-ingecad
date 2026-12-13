@@ -263,6 +263,20 @@ class EscaleraTool(Tool):
 from .linea_campos import Campo, PreguntasTexto
 
 
+def campos_edicion():
+    """La variante de escalera y la ficha textual de propiedades comparten campos."""
+    campos = []
+    for _palabras, clave, titulo in OPCIONES:
+        opciones = ()
+        if clave in ('stair_type', 'use', 'mirrored'):
+            tabla = escaleras.TIPOS if clave == 'stair_type' else escaleras.USOS if clave == 'use' else GIROS
+            opciones = (tuple((etiqueta, valor) for valor, etiqueta in tabla.items())
+                        if clave != 'mirrored' else tuple(tabla.items()))
+        tipo = 'opcion' if opciones else 'entero' if clave == 'risers' else 'numero'
+        campos.append(Campo(clave, titulo, tipo, opciones=opciones, decimales=None))
+    return campos
+
+
 class EscaleraTexto(PreguntasTexto, EscaleraTool):
     """Cada opción pide su valor en la línea, sin ask_text ni ask_choice."""
     name = '-ESCALERAARQ'
@@ -273,13 +287,7 @@ class EscaleraTexto(PreguntasTexto, EscaleraTool):
         for palabras, clave, titulo in OPCIONES:
             if str(text).strip().casefold() not in palabras:
                 continue
-            opciones = None
-            if clave in ('stair_type', 'use', 'mirrored'):
-                tabla = escaleras.TIPOS if clave == 'stair_type' else escaleras.USOS if clave == 'use' else GIROS
-                opciones = ([(etiqueta, valor) for valor, etiqueta in tabla.items()]
-                            if clave != 'mirrored' else list(tabla.items()))
-            campo = Campo(clave, titulo, 'opcion' if opciones else 'entero' if clave == 'risers' else 'numero',
-                          opciones=tuple(opciones or ()))
+            campo = next(campo for campo in campos_edicion() if campo.clave == clave)
 
             def aceptar(valores, clave=clave):
                 candidata = {**self.values, **valores}

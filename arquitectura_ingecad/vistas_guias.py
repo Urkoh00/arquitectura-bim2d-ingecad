@@ -120,6 +120,10 @@ class AgarresVista:
 
     def grips(self, entidad):
         datos = metadata(entidad) or {}
+        if datos.get('kind') == 'arq_view_detail' and 'source_ids' in datos:
+            # Deformar una arista 2D no define un cambio único en el modelo 3D.
+            # Su edición se realiza desde la ficha o paleta del propietario.
+            return []
         if (datos.get('kind') == 'arq_view_detail'
                 and datos.get('role') in ('marca', 'guia_aux', 'guia_limite')):
             # El clic nativo selecciona el grupo entero; solo su portador debe
