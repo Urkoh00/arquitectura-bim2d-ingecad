@@ -118,7 +118,7 @@ def fuentes_zip():
     entrega a Codex para trabajar: la misma disposición que el repositorio, con la
     extensión de IngeTrazo en su única copia (`arquitectura_ingetrazo/`)."""
     destino = ROOT / "dist" / f"Arquitectura_Ingecad_fuentes_v{version}.zip"
-    excluir = {".git", "dist", "__pycache__", ".pytest_cache", ".mypy_cache"}
+    excluir = {".git", "dist", "__pycache__", ".pytest_cache", ".mypy_cache", ".ruff_cache"}
     with publicar(destino) as temporal, zipfile.ZipFile(temporal, "w", zipfile.ZIP_DEFLATED) as z:
         for f in sorted(ROOT.rglob("*")):
             rel = f.relative_to(ROOT)

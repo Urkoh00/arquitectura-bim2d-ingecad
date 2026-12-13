@@ -69,3 +69,21 @@ def test_empaquetar_emite_zip_de_fuentes():
     assert not any(n.startswith("arquitectura_ingetrazo/arq_shared/") for n in names)   # sin la copia generada
     assert not any(n.startswith("dist/") for n in names)                     # sin artefactos
     assert not any("__pycache__" in n or n.endswith(".pyc") for n in names)  # sin cachés
+
+
+def test_fuentes_no_incluyen_cache_de_ruff(tmp_path):
+    """Una caché creada por el analizador no debe viajar en las fuentes entregadas."""
+    import shutil
+
+    aislado = tmp_path / 'fuentes'
+    shutil.copytree(ROOT, aislado, ignore=shutil.ignore_patterns(
+        '.git', 'dist', '__pycache__', '.pytest_cache', '.ruff_cache', 'arq_shared'))
+    cache = aislado / '.ruff_cache' / 'prueba'
+    cache.mkdir(parents=True)
+    (cache / 'marcador').write_text('caché local, no es código', encoding='utf-8')
+    subprocess.run([sys.executable, str(aislado / 'scripts' / 'empaquetar.py')],
+                   capture_output=True, text=True, check=True)
+    archivo, = (aislado / 'dist').glob('Arquitectura_Ingecad_fuentes_v*.zip')
+    with zipfile.ZipFile(archivo) as paquete:
+        assert not any('.ruff_cache' in Path(nombre).parts for nombre in paquete.namelist())
+        assert 'scripts/empaquetar.py' in paquete.namelist()

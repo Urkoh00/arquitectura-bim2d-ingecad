@@ -10,3 +10,5 @@ __pycache__/
 /arquitectura_ingetrazo/arq_shared/
 /.coverage
 /.coverage.*
+
+.ruff_cache/
