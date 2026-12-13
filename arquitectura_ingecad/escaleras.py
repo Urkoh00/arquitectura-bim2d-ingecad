@@ -301,13 +301,15 @@ def comprobaciones(datos):
     limite_tramo = 2.25 if (datos["public"] or not datos["lift"]) else 3.20
     regla("Altura salvada por tramo", m(altura_tramo), f"≤ {limite_tramo:.2f} m".replace(".", ","),
           altura_tramo <= limite_tramo + TOLERANCIA)
-    regla("Anchura del tramo", m(a), "≥ 1,000 m (tabla 4.1, otros casos)",
-          a >= ANCHURA_GENERAL - TOLERANCIA, revisar=a >= ANCHURA_RESTRINGIDO - TOLERANCIA)
+    # La tabla 4.1 y DB-SI 3 dependen del uso y la ocupación, no solo del ancho.
+    # Sin esos datos no se selecciona silenciosamente la fila de «casos restantes».
+    regla("Anchura del tramo", m(a), "Según uso y ocupación: tabla 4.1 y DB-SI 3",
+          False, revisar=a >= ANCHURA_RESTRINGIDO - TOLERANCIA)
     if datos["stair_type"] in ("l", "u"):
         fondo = a if datos["stair_type"] == "l" else max(datos["landing"], a)
         regla("Longitud de la meseta", m(fondo), "≥ 1,000 m y ≥ anchura", fondo >= max(1.0, a) - TOLERANCIA)
     if datos["rise"] > 0.55 + TOLERANCIA:
-        lados = "ambos lados" if a > 1.20 + TOLERANCIA else "un lado"
+        lados = "ambos lados" if a > 1.20 + TOLERANCIA or not datos["lift"] else "un lado"
         salida.append(("Pasamanos", f"desnivel {m(datos['rise'])}", f"continuo en {lados}", "REVISAR"))
     return salida
 
