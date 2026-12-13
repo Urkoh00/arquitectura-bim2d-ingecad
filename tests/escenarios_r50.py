@@ -36,7 +36,8 @@ def ejecutar(ruta, modo):
     informe = revision.revisar(escena)
     assert json.dumps(escena.plugin_data, sort_keys=True) == original
     assert [g.ifc for g in escena.groups] == etiquetas and escena.version == version
-    assert informe["version_ingetrazo"] == "0.6.4.2"
+    # La comparación se ensaya con la publicación actual, sin desactivar sus invariantes.
+    assert informe["version_ingetrazo"] == "0.6.5.1"
     muro = next(g for g in escena.groups if g.ifc["class"] == "IfcWall")
     identidad = muro.ext["arquitectura"]["source_id"]
     if modo == "cantidades":
@@ -180,7 +181,8 @@ def ejecutar(ruta, modo):
             usd.save_usdz(escena, nativo)
             with zipfile.ZipFile(nativo) as archivo:
                 texto = archivo.read(archivo.namelist()[0]).decode()
-                assert "Oculto_para_ensayo" in texto
+                # El escritor actual ya omite los hijos ocultos del contenedor.
+                assert "Oculto_para_ensayo" not in texto
             try:
                 salida.exportar_usdz(escena, destino)
             except ValueError as error:
@@ -193,7 +195,7 @@ def ejecutar(ruta, modo):
             print(
                 json.dumps(
                     {
-                        "limite_nativo_reproducido": True,
+                        "nativo_omite_ocultos": True,
                         "exportacion_ambigua_impedida": True,
                     }
                 )
