@@ -229,7 +229,9 @@ def _en_uso(dibujo, atributo, nombre):
     entonces Deshacer no los borra (una cota del usuario quedaría huérfana)."""
     for bloque in dibujo.blocks:
         for entidad in bloque:
-            if entidad.dxf.get(atributo) == nombre:
+            # ``dxf.get`` lanza DXFAttributeError si la entidad no admite el atributo
+            # (una LWPOLYLINE no tiene ``dimstyle``): solo se consultan las que lo admiten.
+            if entidad.dxf.is_supported(atributo) and entidad.dxf.get(atributo) == nombre:
                 return True
     return False
 
