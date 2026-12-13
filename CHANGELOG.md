@@ -10,6 +10,7 @@
 - Transformaciones nativas de guías libres, incluidos espejos, con Deshacer/Rehacer.
 - Los alzados por cara mantienen su referencia salvo desvinculación expresa.
 - Manual actualizado: guías, modos de trabajo y escaleras BIM existentes.
+- Verificación propia: 4.931 correctas, 6 omitidas y 0 fallos, más recorrido nativo.
 
 ## 1.49.18-dev — 13-12-2026
 

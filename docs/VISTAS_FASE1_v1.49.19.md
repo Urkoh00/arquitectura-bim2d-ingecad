@@ -43,6 +43,21 @@ cancelar, profundidad, un Deshacer/Rehacer, nombre en paleta y reapertura de DXF
 El caso es sintético; no contiene planos privados. Las capturas y resultados
 se incluyen en las evidencias de la entrega.
 
+Resultado final: **4.931 correctas, 6 omitidas y 0 fallos**
+en 52 lotes. Tras el ajuste del clic de grupo se repitieron los ocho lotes
+que cubren registro, agarres, paleta, vistas y revisión estática. Se conservan
+los resultados originales y las repeticiones; no se suman casos repetidos.
+El conjunto específico final pasa 79 casos, ya incluidos en la batería.
+
+Omisiones expresas de la batería:
+
+- `test_catalogo_real_instalado`: sin catálogo instalado (ARQ_BDC_PRUEBA).
+- `test_ifc_reales_del_catalogo`: sin IFC reales del catálogo (ARQ_CEC_PRUEBA).
+- `test_contrato_externo_limpio_por_la_cadena_oficial`: Pendiente JSON limpio del productor: ARQ_PLANTAGEN_V18.
+- `test_contrato_actual_hasta_ifc_multicapa_con_propuesta_aislada`: Requiere copia aislada de IngeTrazo con la propuesta R48B aplicada.
+- `test_forjados_reales_reproducen_la_u_declarada`: sin IFC del IVE ni BDCatalogo reales.
+- `test_dibujo_de_prueba`: sin ARQ_VISTAS_DXF.
+
 La batería completa se ejecuta con `ARQ_PERFIL=termico`; el recorrido nativo usa
 `ARQ_PERFIL=planos`. El resumen final con resultados y omisiones acompaña esta
 entrega. Solo se ensayan IngeCAD 0.8.0 e IngeTrazo 0.6.5.1. No se modifican.
@@ -62,3 +77,8 @@ y el gestor de vistas corresponden a las fases siguientes del plan.
 Los manuales completos Word, PDF y Markdown se consolidarán al cerrar la última
 fase. Esta versión incluye el manual completo actual en Markdown y Word con
 el capítulo nuevo y la corrección de las referencias antiguas a ESCALERA.
+
+El clic nativo expande el grupo: los auxiliares no ofrecen agarres propios.
+La prueba roja de ese comportamiento se reproduce sobre `d9a3500` y pasa tras
+la corrección. La captura usa coordenadas WCS y un índice por identidad para
+evitar búsquedas repetidas al capturar varias guías.
