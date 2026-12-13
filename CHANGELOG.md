@@ -1,6 +1,16 @@
 # Historial de Arquitectura para IngeCAD (EXPERIMENTAL)
 
 
+## 1.49.21-dev — 13-12-2026
+
+- Referencias persistentes desde piezas proyectadas a sus elementos canónicos.
+- Los segmentos unificados conservan todos sus propietarios, sin elegir el primero.
+- Doble clic, propiedades y paleta editan la fuente y regeneran esa vista en un Deshacer.
+- Elección explícita de fuentes compartidas, también por texto sin ventanas.
+- Guardas de vista desactualizada, fuentes ausentes/duplicadas, capas bloqueadas y fichas antiguas.
+- Reversión completa si falla la proyección; las notas independientes se conservan.
+- Comprobación analítica de superficies por caras interiores al cambiar el espesor.
+
 ## 1.49.20-dev — 13-12-2026
 
 - Edición de cámaras existentes desde su ficha, paleta y variante textual.

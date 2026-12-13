@@ -1,8 +1,54 @@
-# Manual de Arquitectura para IngeCAD — versión 1.49.20-dev
+# Manual de Arquitectura para IngeCAD — versión 1.49.21-dev
 
-Versión 1.49.20-dev · 13-12-2026
+Versión 1.49.21-dev · 13-12-2026
 
 > Manual generado desde las fuentes de esta entrega.
+
+## Editar el modelo desde un alzado o sección (v1.49.21)
+
+Doble clic sobre una pieza del alzado o sección abre la ficha de su elemento
+original. `PROPIEDADESARQ` hace lo mismo; `-PROPIEDADESARQ` usa sus preguntas
+textuales sin diálogos. Las guías y títulos siguen abriendo la ficha de la
+vista. En perspectiva, el doble clic sigue editando la cámara.
+
+La ficha muestra los datos del elemento, no medidas tomadas de la proyección.
+Una puerta conserva su ancho de hoja, cerco, manillas, mano y sentido respecto
+al eje del muro, aunque la mire desde el lado contrario. Cambiar una propiedad
+regenera el mismo alzado o sección en un solo Deshacer, conservando identidad,
+inserción y notas independientes. Las demás vistas se señalan desactualizadas
+si les afecta el cambio. Si falla la regeneración, se revierte también la fuente.
+
+Para editar desde la paleta, seleccione una representación concreta del elemento.
+La selección habitual de un grupo completo mantiene las propiedades de la vista.
+Si una línea unificada corresponde a varios elementos, doble clic permite elegir
+su propietario; el cuadro y la variante textual muestran nombres, plantas,
+coordenadas y sus identificadores. No se escoge automáticamente el primer muro.
+Cancelar la elección no cambia el dibujo. En texto, pulse Intro para cancelar.
+
+Actualice una vista desactualizada antes de editar el modelo desde ella. Las
+fuentes ausentes o duplicadas y las capas bloqueadas rechazan la operación con
+un aviso. Si la fuente ha cambiado mientras estaba abierta su ficha, vuelva a
+abrirla; no se sobrescriben datos más recientes con una ficha antigua.
+
+Los dibujos generados son representaciones derivadas. Sus piezas no ofrecen
+agarres para deformarlas como líneas sueltas: un desplazamiento 2D no determina
+por sí solo un cambio 3D. Use la ficha o la sección Arquitectura de la paleta.
+Los campos geométricos nativos del CAD editan el trazo, no el modelo; Actualizar
+reconstruye los detalles generados. Las notas independientes se conservan.
+
+Los recintos siguen midiéndose por las caras interiores de muros y particiones.
+Cambiar el espesor de un muro desde el alzado usa el mismo cálculo de planta,
+superficie útil y volumen; no mide una anchura aparente de la imagen.
+
+Las familias que se editan por texto conservan sus campos y validadores.
+Las escaleras comparten los campos de su orden. Para las opciones específicas
+de cubiertas se mantiene `-CUBEDIT`; no se convierte un punto del alzado en una
+coordenada de planta por suposición. Las piezas sin fuente editable declarada
+se presentan con aviso y no se reasignan por el parecido de sus nombres.
+
+![Ficha de la puerta original abierta desde un alzado. Modelo sintético propio.](figuras/v14921/ficha_de_puerta.png)
+
+![Edición del elemento desde la paleta del alzado.](figuras/v14921/paleta_desde_alzado.png)
 
 ## Editar y recorrer una cámara existente (v1.49.20)
 
@@ -85,7 +131,7 @@ la escala de documentación. No confunda estas ayudas con un borde físico.
 ![Guía seleccionada, agarres y paleta en IngeCAD. Modelo sintético propio.](figuras/v14919/guia_y_paleta.png)
 
 La edición de cámaras se añade en la v1.49.20. La edición del modelo desde
-un alzado corresponde a la fase siguiente.
+un alzado se añade en la v1.49.21.
 
 ## Tres modos y escaleras con ficha (v1.49.18)
 
@@ -595,7 +641,7 @@ Los agarres y la paleta de la versión anterior se mantienen.
 
 ## Qué es
 
-Arquitectura es un plugin de IngeCAD para dibujar plantas en 2D en las que cada muro, pilar, puerta, ventana y recinto es desde el principio un objeto BIM, que se lleva a IngeTrazo y se exporta a IFC sin redibujar nada. Este manual corresponde a la versión **1.49.20-dev** y se actualiza con cada versión.
+Arquitectura es un plugin de IngeCAD para dibujar plantas en 2D en las que cada muro, pilar, puerta, ventana y recinto es desde el principio un objeto BIM, que se lleva a IngeTrazo y se exporta a IFC sin redibujar nada. Este manual corresponde a la versión **1.49.21-dev** y se actualiza con cada versión.
 
 ## Perfiles de trabajo
 
@@ -1950,6 +1996,7 @@ catálogo y las órdenes vigentes, consulte las tablas generadas de este manual.
 
 | Versión | Fecha | Novedades |
 | --- | --- | --- |
+| 1.49.21-dev | 13-12-2026 | Edición de fuentes desde alzados/secciones, referencias de propietarios, elección explícita, actualización de la vista en el mismo Deshacer, paridad textual. |
 | 1.49.20-dev | 13-12-2026 | Cámara existente editable, recorrido provisional, agarres en planta, paleta y edición por texto. Aplicar/Cancelar sin alterar el modelo físico. |
 | 1.49.19-dev | 13-12-2026 | Guías editables con flechas y profundidad; ficha, paleta y edición textual compartidas; separación de guía y dibujo; transformaciones nativas con Deshacer/Rehacer. |
 | 1.49.18-dev | 13-12-2026 | **Auditoría y adaptación.** Tres modos en opciones, ficha y edición de escaleras, validación de datos y DB-SUA contrastado, mobiliario con clases IFC concretas, vistas e interferencias conservadas, USDZ vigente. Publicación aplazada; reservas BIM y normativa documentadas. |

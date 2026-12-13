@@ -1,5 +1,30 @@
 # Guía del código del plugin Arquitectura
 
+### Vistas, fase 3: referencias de origen y edición de fuente con vista atómica
+
+`geom.vistas._puntos` conserva la unión geométrica y todos los propietarios de
+los tramos unidos. La forma de la línea no decide su fuente: un tramo compartido
+requiere elección explícita. `vistas_origen` separa las identidades proyectadas
+de las fuentes editables, usando relaciones declaradas y sin interpretar UUID.
+
+`VistaArq._detalle` persiste esas referencias solo en geometría ortogonal. La
+cámara de perspectiva mantiene su gesto propio. Títulos y guías conservan el
+propietario de vista. La representación pasa a 5; Actualizar la reconstruye.
+
+`vistas_modelo.ContextoDesdeVista` delega en el contexto público y envuelve su
+execute: orden existente y actualización diferida de la vista en una transacción.
+La proyección se calcula después de regenerar la fuente, y un fallo revierte
+ambas. Guarda una lectura de las fuentes para rechazar una ficha que haya quedado
+antigua. Tras editar selecciona representantes nuevos e inequívocos por identidad.
+
+`arq_properties`, doble clic y `PropiedadesTexto` usan las fichas y validadores
+existentes. El texto escoge propietarios por número y no llama al selector Qt.
+`escalera_tools.campos_edicion` sirve también a las propiedades textuales de
+escalera. La paleta reutiliza sus filas de planta; no hay otro cálculo de huecos.
+Los agarres nativos de geometría proyectada se suprimen con la API pública, sin
+cambiar el comportamiento de LINE/HATCH ajenos al plugin. Véanse
+[alcance y pruebas](VISTAS_FASE3_v1.49.21.md).
+
 ### Vistas, fase 2: cámara, navegación y previsualización sin escritura
 
 `perspectiva_edicion` define los campos y su interpretación para ficha, paleta
@@ -646,7 +671,7 @@ si se cambia de geometría; la validación y el facetado siguen en
 
 Esta guía es para quien vaya a **leer, estudiar o mantener** el código. No sustituye al manual de uso (`docs/MANUAL.md`). Explica cómo está organizado el plugin, qué recorrido hace un elemento desde el clic hasta el IFC y dónde buscar cada cosa.
 
-Versión de referencia: **1.49.20-dev**. El dosier `AUDITORIA_FUENTES` del paquete ofrece el inventario exacto de módulos del núcleo y de la extensión; el ZIP de fuentes conserva el árbol versionado completo.
+Versión de referencia: **1.49.21-dev**. El dosier `AUDITORIA_FUENTES` del paquete ofrece el inventario exacto de módulos del núcleo y de la extensión; el ZIP de fuentes conserva el árbol versionado completo.
 
 ---
 

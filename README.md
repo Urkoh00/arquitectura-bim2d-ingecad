@@ -11,9 +11,13 @@ IngeCAD + plugin Arquitectura  ──.arqbim──▶  IngeTrazo (extensión)  �
        (planta 2D BIM)                          (modelo 3D)
 ```
 
-**Estado: experimental (v1.49.20-dev).** No usar todavía en proyectos reales.
+**Estado: experimental (v1.49.21-dev).** No usar todavía en proyectos reales.
 
 **Manual de uso:** [`docs/MANUAL.md`](docs/MANUAL.md) (también dentro del ZIP), actualizado en cada versión.
+
+La v1.49.21 permite editar el elemento original desde un alzado o sección,
+con referencias persistentes y actualización de esa vista en un solo Deshacer.
+[Alcance y pruebas](docs/VISTAS_FASE3_v1.49.21.md).
 
 La v1.49.20 añade edición de cámaras existentes y recorrido geométrico provisional,
 con Aplicar/Cancelar, agarres en planta y edición por texto.
