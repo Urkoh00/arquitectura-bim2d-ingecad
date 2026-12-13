@@ -282,7 +282,8 @@ _SECCIONES_BASE = (
             "y la marca en planta",
             "Nombre, Profundidad (lo que se ve detrás) · Actualizar: regenera todas las vistas",
             "Obsoletas: actualiza solo las vistas pendientes, en un Deshacer",
-            "PROPIEDADESARQ y su variante con guion muestran el estado de la vista",
+            "Seleccione la guía: extremos, centro, mirada y profundidad; la paleta ofrece cambios frecuentes",
+            "Doble clic o PROPIEDADESARQ: editar nombre, línea, mirada y profundidad en un Deshacer",
             "Las variantes con guion usan las mismas preguntas, sin ventanas")),
         (("PERSPECTIVAARQ", "-PERSPECTIVAARQ"), "Perspectiva geométrica del modelo, sin escala", (
             "Observador en planta, objetivo e inserción; previsualización sin alterar el modelo",
@@ -293,6 +294,7 @@ _SECCIONES_BASE = (
             "Línea del alzado, lado hacia el que se mira e inserción; mismas opciones",
             "Cara: designe una cara longitudinal recta; Alcance limita desde dónde se mira",
             "El alzado por cara conserva muro y planta; Linea vuelve a los cuatro puntos",
+            "Su ficha cambia la distancia; pasar a Por línea desvincula expresamente los extremos",
             "Obsoletas: actualiza solo las vistas pendientes, en un Deshacer")),
     )),
     ("Configuración y ayuda", (

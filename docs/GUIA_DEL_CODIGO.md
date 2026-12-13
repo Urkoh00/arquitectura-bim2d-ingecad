@@ -1,5 +1,30 @@
 # Guía del código del plugin Arquitectura
 
+### Vistas, fase 1: guía, colocación y definición comparten una transacción
+
+`vistas_edicion` resuelve cada representación a una única ancla por identidad,
+valida capas y datos y prepara `VistaArq`. Ficha, paleta y agarres usan esa misma
+operación. Los campos ocultos del alzado por cara no se interpretan: pasar a
+línea es una decisión explícita, no el efecto de editar una coordenada invisible.
+
+`vistas_guias` calcula líneas y agarres desde la cámara canónica. La previsualización
+solo toca el portador capturado por `SnapshotCommand`; el anfitrión lo restaura
+antes de ejecutar `CambioAgarreVista`. No cambia metadatos durante el arrastre.
+`vistas_propiedades` utiliza `Row` público y vuelve a seleccionar el portador
+regenerado. No accede a proveedores ni a fábricas privadas del anfitrión.
+
+`vistas_reactor` sigue transformaciones nativas de la guía libre en el mismo
+historial. Lee vértices en WCS porque un espejo puede invertir la extrusión OCS.
+Las guías por cara se conservan si una transformación rompería su vínculo.
+La captura de entidades de guía se agrupa en una pasada; no se reconstruye el
+contrato durante el movimiento del ratón. Borrar la vista retira sus guías.
+
+La representación pasa a 3. `ARQVISTA_<id>` contiene ancla y dibujo, mientras
+`ARQGUIA_<id>` contiene marcas y guías de planta. `VistaArq` conserva exactamente
+la composición y existencia anteriores de ambos grupos para Deshacer y fallos.
+La capa auxiliar no se imprime; las marcas sí. Los datos del modelo no cambian.
+Véanse [alcance y pruebas](VISTAS_FASE1_v1.49.19.md).
+
 ### Usabilidad, mejora 3: presencia, formato y geometría compartida
 
 `validacion_fuentes` consulta los obligatorios de `esquemas_modelo`: no completa
@@ -601,7 +626,7 @@ si se cambia de geometría; la validación y el facetado siguen en
 
 Esta guía es para quien vaya a **leer, estudiar o mantener** el código. No sustituye al manual de uso (`docs/MANUAL.md`). Explica cómo está organizado el plugin, qué recorrido hace un elemento desde el clic hasta el IFC y dónde buscar cada cosa.
 
-Versión de referencia: **1.49.18-dev**. El dosier `AUDITORIA_FUENTES` del paquete ofrece el inventario exacto de módulos del núcleo y de la extensión; el ZIP de fuentes conserva el árbol versionado completo.
+Versión de referencia: **1.49.19-dev**. El dosier `AUDITORIA_FUENTES` del paquete ofrece el inventario exacto de módulos del núcleo y de la extensión; el ZIP de fuentes conserva el árbol versionado completo.
 
 ---
 

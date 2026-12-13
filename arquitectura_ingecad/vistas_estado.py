@@ -119,7 +119,10 @@ def estado(dibujo, datos, lectura=None):
         actual = entrada(dibujo, datos, lectura)
     except (ValueError, KeyError, TypeError, ArithmeticError) as error:
         return {"estado": "obsoleta", "motivo": f"No se puede comprobar el modelo: {error}"}
-    obsoleta = actual["input_fingerprint"] != datos.get("input_fingerprint")
+    from .vistas_arq import VERSION
+
+    obsoleta = (actual["input_fingerprint"] != datos.get("input_fingerprint")
+                or datos.get('version') != VERSION)
     return {"estado": "obsoleta" if obsoleta else "al día", "motivo": "", **actual}
 
 

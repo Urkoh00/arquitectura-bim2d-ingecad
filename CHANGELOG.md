@@ -1,6 +1,16 @@
 # Historial de Arquitectura para IngeCAD (EXPERIMENTAL)
 
 
+## 1.49.19-dev — 13-12-2026
+
+- Guías editables de secciones y alzados: extremos, centro, mirada y profundidad.
+- Ficha, paleta y variante textual comparten validación y una sola transacción.
+- Separación entre guía en planta y dibujo colocado; guía auxiliar no imprimible.
+- Previsualización por línea con recorte visible y proyección calculada al confirmar.
+- Transformaciones nativas de guías libres, incluidos espejos, con Deshacer/Rehacer.
+- Los alzados por cara mantienen su referencia salvo desvinculación expresa.
+- Manual actualizado: guías, modos de trabajo y escaleras BIM existentes.
+
 ## 1.49.18-dev — 13-12-2026
 
 - Tres modos persistentes en Opciones generales: 2D, 2D+BIM y 2D+BIM+Normativa;

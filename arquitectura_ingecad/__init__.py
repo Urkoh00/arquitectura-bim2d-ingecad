@@ -34,7 +34,7 @@ import os
 from collections import defaultdict
 from pathlib import Path
 
-_VERSION = "1.49.18-dev"
+_VERSION = "1.49.19-dev"
 
 from core.plugins import SEPARATOR, MenuItem, PluginSpec, Submenu, ToolbarItem
 from tools.base import Tool
@@ -172,7 +172,8 @@ def _spec_kwargs() -> dict:
     if "reactors" in fields:
         from .reactor import ArquitecturaReactor
         from .grids import GridReactor
-        extra["reactors"] = (ArquitecturaReactor(),GridReactor())
+        from .vistas_reactor import GuiasReactor
+        extra["reactors"] = (ArquitecturaReactor(), GridReactor(), GuiasReactor())
     if "on_double_click" in fields:
         from .double_click import on_double_click
         extra["on_double_click"] = on_double_click
@@ -195,6 +196,8 @@ def _spec_kwargs() -> dict:
             install_level_toolbar(ctx, *args)
             from .cubiertas_cad import notificar_pendientes
             notificar_pendientes(ctx)
+            from .vistas_reactor import notificar
+            notificar(ctx)
             instalar_cotas(ctx)
         extra["on_regen_done"] = al_regenerar
     def antes_de_orden(ctx, evento):

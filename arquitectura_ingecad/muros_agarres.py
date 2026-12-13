@@ -133,6 +133,8 @@ class AgarresArquitectura:
 
     def __init__(self):
         self.ejes = GridGrips()
+        from .vistas_guias import AgarresVista
+        self.vistas = AgarresVista()
 
     def propietarios(self, entidad):
         datos = metadata(entidad) or {}
@@ -153,6 +155,9 @@ class AgarresArquitectura:
         return None, indice
 
     def grips(self, entidad):
+        vista = self.vistas.grips(entidad)
+        if vista is not None:
+            return vista
         datos = metadata(entidad) or {}
         tipo = datos.get('kind')
         if tipo == 'grid_axis':
@@ -176,6 +181,8 @@ class AgarresArquitectura:
         return None
 
     def move(self, entidad, indice, papel, punto):
+        if (metadata(entidad) or {}).get('role') == 'guia':
+            return self.vistas.move(entidad, indice, papel, punto)
         datos = metadata(entidad) or {}
         if datos.get('kind') == 'grid_axis':
             return self.ejes.move(entidad, indice, papel, punto)
@@ -205,6 +212,8 @@ class AgarresArquitectura:
         return True
 
     def drop(self, contexto, entidad, indice, papel, punto):
+        if (metadata(entidad) or {}).get('role') == 'guia':
+            return self.vistas.drop(contexto, entidad, indice, papel, punto)
         datos = metadata(entidad) or {}
         if datos.get('kind') == 'grid_axis':
             return self.ejes.drop(contexto, entidad, indice, papel, punto)

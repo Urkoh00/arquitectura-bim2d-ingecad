@@ -1,8 +1,52 @@
-# Manual de Arquitectura para IngeCAD — versión 1.49.18-dev
+# Manual de Arquitectura para IngeCAD — versión 1.49.19-dev
 
-Versión 1.49.18-dev · 13-12-2026
+Versión 1.49.19-dev · 13-12-2026
 
 > Manual generado desde las fuentes de esta entrega.
+
+## Guías editables de secciones y alzados (v1.49.19)
+
+Al crear una vista por línea, se previsualizan su mirada y la profundidad
+finita antes de colocarla. Con «Todo» no se dibuja un límite trasero ficticio.
+La proyección previa se calcula al confirmar el lado, sin reconstruir el modelo
+con cada movimiento del ratón.
+
+Seleccione la línea auxiliar en planta para mostrar cinco agarres:
+
+- Inicio y fin: cambian el ancho y la orientación de la vista.
+- Centro: traslada la línea manteniendo el dibujo colocado en su sitio.
+- Mirada: arrastre al otro lado de la línea para invertir la observación.
+- Profundidad: arrastre su límite; se mide perpendicularmente a la línea.
+
+Doble clic abre la ficha de esa vista. Puede cambiar nombre, extremos, mirada
+y profundidad («Todo» o una medida positiva); «Invertir mirada» evita volver
+a crearla. La paleta ofrece nombre, mirada y profundidad. `-PROPIEDADESARQ`
+ofrece la misma edición por texto sin abrir cuadros. Ninguna de estas acciones
+cambia el modelo físico; una edición se deshace y rehace en un solo paso.
+
+La guía y las marcas de planta forman un grupo distinto al dibujo generado.
+Mover el dibujo cambia dónde se coloca; mover la guía libre cambia desde dónde
+se obtiene. Se admiten desplazamientos, giros, espejos y escalas uniformes de
+la guía libre. Las escalas desiguales se rechazan con aviso. Las notas y líneas
+independientes se conservan al regenerar. No edite manualmente los detalles
+proyectados: se sustituyen al actualizar.
+
+Los alzados por cara mantienen su muro, cara y planta. Sus agarres permiten
+invertir la cara y variar la distancia del observador. Para liberar sus extremos,
+elija expresamente «Por línea» en la ficha; conserva el recorte vertical resuelto.
+Una transformación nativa que desplazaría una guía vinculada se rechaza con aviso.
+Las capas bloqueadas impiden la edición.
+Para eliminar una vista, seleccione su dibujo generado y borre ese grupo.
+Borrar solo su guía se rechaza con aviso; para ocultarla, apague su capa.
+
+`ARQ-VISTA-GUIAS` contiene ayudas de selección y recorte y **no se imprime**.
+Las flechas y rótulos de `ARQ-VISTA-MARCAS` sí se imprimen y se escalan según
+la escala de documentación. No confunda estas ayudas con un borde físico.
+
+![Guía seleccionada, agarres y paleta en IngeCAD. Modelo sintético propio.](figuras/v14919/guia_y_paleta.png)
+
+La edición de cámaras de perspectiva y la edición del modelo desde un alzado
+son fases siguientes; esta entrega permite editar las vistas ortogonales.
 
 ## Tres modos y escaleras con ficha (v1.49.18)
 
@@ -512,7 +556,7 @@ Los agarres y la paleta de la versión anterior se mantienen.
 
 ## Qué es
 
-Arquitectura es un plugin de IngeCAD para dibujar plantas en 2D en las que cada muro, pilar, puerta, ventana y recinto es desde el principio un objeto BIM, que se lleva a IngeTrazo y se exporta a IFC sin redibujar nada. Este manual corresponde a la versión **1.49.18-dev** y se actualiza con cada versión.
+Arquitectura es un plugin de IngeCAD para dibujar plantas en 2D en las que cada muro, pilar, puerta, ventana y recinto es desde el principio un objeto BIM, que se lleva a IngeTrazo y se exporta a IFC sin redibujar nada. Este manual corresponde a la versión **1.49.19-dev** y se actualiza con cada versión.
 
 ## Perfiles de trabajo
 
@@ -524,7 +568,7 @@ El plugin se adapta a lo que se quiere obtener de él mediante tres perfiles, qu
 
 El perfil decide qué órdenes aparecen en el menú y en la barra, qué campos muestran las fichas y de qué avisa `ARQVALIDAR`. **No cambia lo que se dibuja:** en los tres perfiles, un muro es el mismo objeto BIM, con su identidad, su altura y su nivel. Por eso, si más adelante se necesita el modelo, basta con cambiar de perfil: no hay que redibujar nada. Una orden de otro perfil que se escriba no se ejecuta, y explica a qué perfil pertenece.
 
-**Esta versión trabaja con el perfil Planos 2D.** Los perfiles Modelo BIM y Modelo Térmico llegarán en versiones posteriores. Los apartados de este manual sobre exportación y datos térmicos describen esas funciones para cuando estén disponibles. `ARQDIAG` muestra el perfil activo.
+**Modo inicial: 2D.** En Opciones generales puede elegir 2D, 2D+BIM o 2D+BIM+Normativa; el cambio se aplica al reiniciar. Todos conservan el mismo modelo. IFC y normativa continúan en desarrollo. `ARQDIAG` muestra el modo activo.
 
 Cada elemento guarda su identidad persistente, su clase IFC, su geometría editable en planta, sus parámetros 3D (altura, espesor, cota), sus propiedades constructivas (tipo, material, capas) y su nivel. Las carpinterías conocen su muro y los recintos siguen a los muros que los cierran.
 
@@ -896,7 +940,7 @@ Un muro curvo es el mismo muro BIM que uno recto: sus caras son arcos concéntri
 
 **Zona de lectura visible (desde la 1.22.2).** Al elegir la zona, se dibuja el rectángulo desde la primera esquina y se resaltan las líneas de las capas clasificadas que se van a leer: hacia la derecha, las que quedan dentro; hacia la izquierda, las que toca. En `TIPOSMURO` se ve el **espesor total** de cada tipo, suma de sus capas; la ficha del muro avisa si su espesor no coincide con el del tipo.
 
-**Ventanas, correderas y armarios (desde la 1.22.3).** De cada ventana se lee el marco entre las jambas: profundidad y retranqueo respecto a la cara. El lado exterior sale del contorno del edificio o de un alféizar claro. Los arcos de giro reconocidos se retiran del dibujo original con la conversión. Las correderas de dos hojas aparcadas por fuera del muro se detectan, pero hay que confirmarlas como «Puertas». Los **armarios empotrados** tienen categoría propia (`ARQ-ARMARIOS`): por ahora su dibujo se conserva y en su zona no se corta el muro de lado a lado; el nicho BIM llegará más adelante. Las **escaleras** clasificadas se conservan como dibujo, con un aviso de cuántos objetos hay, hasta que exista la orden ESCALERA. En dibujos nuevos conviene separar capas: `ARQ-MUROS`, `ARQ-PARTICIONES`, `ARQ-PUERTAS`, `ARQ-VENTANAS` y `ARQ-ARMARIOS`, que el cuadro reconoce; las particiones se exportan como particiones (`IfcWall` PARTITIONING). La capa de pilares se llama `ARQ-PILARES`.
+**Ventanas, correderas y armarios (desde la 1.22.3).** De cada ventana se lee el marco entre las jambas: profundidad y retranqueo respecto a la cara. El lado exterior sale del contorno del edificio o de un alféizar claro. Los arcos de giro reconocidos se retiran del dibujo original con la conversión. Las correderas de dos hojas aparcadas por fuera del muro se detectan, pero hay que confirmarlas como «Puertas». Los **armarios empotrados** tienen categoría propia (`ARQ-ARMARIOS`): por ahora su dibujo se conserva y en su zona no se corta el muro de lado a lado; el nicho BIM llegará más adelante. Las **escaleras** clasificadas se conservan como dibujo, con un aviso de cuántos objetos hay, ; para crear una escalera paramétrica use ESCALERAARQ. En dibujos nuevos conviene separar capas: `ARQ-MUROS`, `ARQ-PARTICIONES`, `ARQ-PUERTAS`, `ARQ-VENTANAS` y `ARQ-ARMARIOS`, que el cuadro reconoce; las particiones se exportan como particiones (`IfcWall` PARTITIONING). La capa de pilares se llama `ARQ-PILARES`.
 
 **Frente en partición con ARMARIOBIM (R41).** Es el modo inicial: designe la cara frontal para llenar el tramo libre entre mochetas con hojas iguales. El tamaño objetivo determina cuántas hojas caben; puede forzar número par. «Longitud máxima» limita el ancho desde el extremo más próximo al clic, sin mover las mochetas: el sobrante sigue siendo partición. El maletero añade una fila hasta la coronación del muro, con división inicial a 2,10 m, y conserva un único recinto con el dormitorio. Ficha y `-ARMARIOBIM` ofrecen las mismas opciones. Para cambiar apertura o maletero de varios objetos, use «Modificar selección»; `MEMORIACARP` → «Armarios» permite editarlos en tabla y después actualizar el plano. Los modos Adosado y Nicho se conservan. Véase [ARMARIOS_R41.md](ARMARIOS_R41.md) para el criterio de altura y los límites de la propuesta.
 
@@ -1138,7 +1182,7 @@ puntos. `-ALZADOARQ` ofrece las mismas opciones sin ventanas ni selectores.
 
 **Capas.** `ARQ-VISTA-CORTE`, `ARQ-VISTA-RELLENO`, `ARQ-VISTA-VISTO`, `ARQ-VISTA-TIERRA`, `ARQ-VISTA-NIVELES`, `ARQ-VISTA-TEXTOS` y `ARQ-VISTA-MARCAS`. Los petos y barandillas de cubierta salen cortados y vistos como cualquier otro elemento del modelo.
 
-**Límites de esta versión.** Los muros curvos se ven en proyección, no desarrollados. Entre dos muros o forjados que forman un mismo paramento no se dibuja la junta. Las cubiertas inclinadas existentes se proyectan desde sus piezas reales. ESCALERA sigue siendo una utilidad heredada sin modelo BIM paramétrico.
+**Límites de esta versión.** Los muros curvos se ven en proyección, no desarrollados. Entre dos muros o forjados que forman un mismo paramento no se dibuja la junta. Las cubiertas inclinadas existentes se proyectan desde sus piezas reales. ESCALERAARQ genera una escalera BIM recta, en L o en U con su ficha; la orden ESCALERA heredada está retirada.
 
 ## Perspectiva geométrica: PERSPECTIVAARQ
 
@@ -1681,9 +1725,9 @@ de cubierta y es una orden distinta. Cambiar de perfil no altera ni borra la red
 
 ## Limitaciones conocidas
 
-Estas son las limitaciones conocidas de la versión 1.49.17-dev; cada versión actualiza esta lista.
+Estas son las limitaciones conocidas de la versión 1.49.19-dev; cada versión actualiza esta lista.
 
-- **Plataforma:** las pruebas automáticas se ejecutan en Linux con la última versión oficial de IngeCAD y de IngeTrazo, con pruebas sin ventana y recorridos en ventana nativa que se identifican en cada entrega. La cadena de esta versión usa IngeCAD 0.8.0 e IngeTrazo 0.6.4.2; no se ensayan versiones anteriores.
+- **Plataforma:** las pruebas automáticas se ejecutan en Linux con la última versión oficial de IngeCAD y de IngeTrazo, con pruebas sin ventana y recorridos en ventana nativa que se identifican en cada entrega. La cadena de esta versión usa IngeCAD 0.8.0 e IngeTrazo 0.6.5.1; no se ensayan versiones anteriores.
 - **Muros curvos:** cada muro llega como mucho a 350° (un muro redondo son dos o más). La elección automática de cara de MURO y ESTIRAMURO hasta una cara curva solo conocen muros rectos: con un muro curvo, elija la cara a mano. DIVIDEMURO divide el arco entre los dos puntos designados; para dividir un arco entero, designe sus dos extremos.
 - **Carpinterías:** en muros curvos se admiten modelos planos y, curvos, la ventana fija, la ventana corredera y la puerta corredera; las oscilobatientes son siempre planas. Faltan el catálogo de modelos, los lucernarios y borrar la carpintería dejando el vano. MEMORIACARP no da todavía una U con puente térmico lineal (ψ): es una estimación, no una certificación.
 - **LINEASAMURO:** los huecos en muros curvos necesitan jambas radiales y se convierten con carpintería plana; no se leen los de menos de 0,30 m ni los de más de 2,40 m de arco. Un anillo con huecos se reparte en varios muros, cortando siempre en muro macizo. Dos arcos concéntricos de más de media circunferencia siguen dándose como dos muros. En las medianeras, revise el espesor cuando LINEASAMURO avise de un empate.
@@ -1866,6 +1910,7 @@ catálogo y las órdenes vigentes, consulte las tablas generadas de este manual.
 
 | Versión | Fecha | Novedades |
 | --- | --- | --- |
+| 1.49.19-dev | 13-12-2026 | Guías editables con flechas y profundidad; ficha, paleta y edición textual compartidas; separación de guía y dibujo; transformaciones nativas con Deshacer/Rehacer. |
 | 1.49.18-dev | 13-12-2026 | **Auditoría y adaptación.** Tres modos en opciones, ficha y edición de escaleras, validación de datos y DB-SUA contrastado, mobiliario con clases IFC concretas, vistas e interferencias conservadas, USDZ vigente. Publicación aplazada; reservas BIM y normativa documentadas. |
 | 1.49.17-dev | 13-12-2026 | **Integración revisada.** Material de v1.49.16 contrastado y reconstruido, cachés excluidas y pruebas independientes: 4.875 correctas, 6 omitidas. |
 | 1.49.16-dev | 12-12-2026 | **Correcciones de la auditoría.** Deshacer `COTAMUROS` en dibujos con muros, creación con un nivel ajeno al catálogo y magnitudes de la cubierta plana en exportaciones escaladas; batería completa con el anfitrión real (4.866 correctas, 0 fallos). |

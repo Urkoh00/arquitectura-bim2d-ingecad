@@ -193,6 +193,10 @@ def aplicar(contexto, entidades, clave, valor):
 
 
 def secciones(contexto, seleccion):
+    if seleccion and any((metadata(e) or {}).get('kind') in ('arq_view', 'arq_view_detail')
+                         for e in seleccion):
+        from .vistas_propiedades import secciones as propiedades_vista
+        return propiedades_vista(contexto, seleccion)
     entidades = fuentes(contexto, seleccion)
     if not entidades:
         return []

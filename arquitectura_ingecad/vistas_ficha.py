@@ -5,6 +5,15 @@ from .compat import require_document
 from .linea_campos import Campo
 
 ACCIONES = (("Conservar", "conservar"), ("Actualizar vista", "actualizar"))
+ACCIONES_EDICION = ACCIONES + (("Editar vista", "editar"), ("Invertir mirada", "invertir"))
+
+
+def _editando(valores):
+    return valores.get('accion') == 'editar'
+
+
+def _por_linea(valores):
+    return _editando(valores) and valores.get('modo', 'linea') == 'linea'
 
 
 def campos(ctx, entidad):
@@ -39,22 +48,48 @@ def campos(ctx, entidad):
                            ojo=f"{opciones['altura_ojo']:g} m sobre el suelo",
                            objetivo=f"{opciones['altura_objetivo']:g} m sobre el suelo",
                            angulo=f"{opciones['angulo']:g}°")
-    return [Campo("accion", "Acción", "opcion", ACCIONES)], {"accion": "conservar"}, informacion
+    editable = datos['tipo'] != 'perspectiva' and not diagnostico['motivo']
+    acciones = ACCIONES_EDICION if editable else ACCIONES
+    lista = [Campo('accion', 'Acción', 'opcion', acciones)]
+    valores = {'accion': 'conservar'}
+    if editable:
+        from .vistas_edicion import datos_actuales, mirada
+
+        actuales = datos_actuales(entidad)
+        valores.update(nombre=actuales['nombre'], modo='cara' if guia else 'linea',
+                       profundidad='Todo' if actuales['profundidad'] is None else repr(actuales['profundidad']),
+                       mirada=mirada(actuales))
+        lista.append(Campo('nombre', 'Nombre', cuando=_editando))
+        if guia:
+            lista.append(Campo('modo', 'Definición', 'opcion',
+                               (('Por cara de muro', 'cara'), ('Por línea', 'linea')), cuando=_editando))
+            valores['distancia'] = guia['distancia']
+            lista.append(Campo('distancia', 'Distancia del observador (m)', 'numero',
+                               cuando=lambda v: _editando(v) and v.get('modo') == 'cara',
+                               decimales=None))
+        for clave in ('p', 'q'):
+            for indice, eje in enumerate(('x', 'y')):
+                campo = clave + '_' + eje
+                valores[campo] = actuales[clave][indice]
+                lista.append(Campo(campo, ('Inicio' if clave == 'p' else 'Fin') + ' ' + eje.upper() + ' (m)',
+                                   'numero', cuando=_por_linea, decimales=None))
+        lista.append(Campo('mirada', 'Mirada respecto a la línea', 'opcion',
+                           (('Izquierda', 1), ('Derecha', -1)), cuando=_por_linea))
+        lista.append(Campo('profundidad', 'Profundidad visible (m o Todo)', cuando=_por_linea))
+    return lista, valores, informacion
 
 
 def aplicar(ctx, entidad, valores):
-    from .vistas_arq import actualizar
+    from .vistas_edicion import aplicar as editar
 
-    accion = valores["accion"]
-    if accion not in dict(ACCIONES).values():
-        raise ValueError("Acción de vista desconocida")
-    if accion == "actualizar":
-        return actualizar(ctx, identificadores=[metadata(entidad)["id"]])
-    return []
+    lista, iniciales, _informacion = campos(ctx, entidad)
+    completos = {**iniciales, **valores}
+    visibles = {campo.clave: completos[campo.clave] for campo in lista if campo.visible(completos)}
+    return editar(ctx, entidad, visibles)
 
 
 def formulario(ctx, entidad):
-    from PySide6.QtWidgets import QComboBox, QFormLayout, QLineEdit
+    from PySide6.QtWidgets import QComboBox, QFormLayout, QLineEdit, QLabel
 
     from .bim_dialogs import _dialog
 
@@ -62,12 +97,12 @@ def formulario(ctx, entidad):
     cuadro, disposicion, botones = _dialog(
         ctx,
         "Arquitectura — Vista derivada",
-        "La vista procede del modelo. Actualizar sustituye sus detalles en un solo Deshacer.",
+        "La guía cambia la vista; mover el dibujo cambia su colocación. "
+        "Las ediciones conservan identidad y notas, con un solo Deshacer.",
     )
     formulario_datos = QFormLayout()
     controles = {}
     for clave, titulo in (
-        ("nombre", "Nombre"),
         ("tipo", "Tipo"),
         ("estado", "Estado"),
         ("id", "Identificador"),
@@ -91,15 +126,75 @@ def formulario(ctx, entidad):
         accion.addItem(etiqueta, valor)
     accion.setCurrentIndex(accion.findData(valores["accion"]))
     formulario_datos.addRow(lista[0].titulo, accion)
+    campos_editables = lista[1:]
+    for campo in campos_editables:
+        if campo.tipo == 'opcion':
+            control = QComboBox()
+            for titulo, dato in campo.opciones:
+                control.addItem(titulo, dato)
+            control.setCurrentIndex(control.findData(valores[campo.clave]))
+        else:
+            control = QLineEdit(str(valores[campo.clave]))
+        control.setObjectName('vista_' + campo.clave)
+        controles[campo.clave] = control
+        formulario_datos.addRow(campo.titulo, control)
+    if not campos_editables:
+        nombre = QLineEdit(informacion['nombre'])
+        nombre.setReadOnly(True)
+        controles['nombre'] = nombre
+        formulario_datos.addRow('Nombre', nombre)
     disposicion.addLayout(formulario_datos)
     if informacion["motivo"]:
         motivo = QLineEdit(informacion["motivo"])
         motivo.setReadOnly(True)
         formulario_datos.addRow("Aviso", motivo)
+    error = QLabel()
+    error.setWordWrap(True)
+    error.setObjectName('vista_error')
+    disposicion.addWidget(error)
     disposicion.addWidget(botones)
     cuadro._arq = {**controles, "accion": accion}
-    cuadro.resize(650, 300)
-    return cuadro, lambda: {"accion": accion.currentData()}
+    cuadro._arq['error'] = error
+
+    def leer():
+        respuesta = {'accion': accion.currentData()}
+        for campo in campos_editables:
+            control = controles[campo.clave]
+            respuesta[campo.clave] = control.currentData() if campo.tipo == 'opcion' else control.text()
+        return {campo.clave: respuesta[campo.clave] for campo in lista if campo.visible(respuesta)}
+
+    def activar_edicion(*_):
+        accion.setCurrentIndex(accion.findData('editar'))
+        modo = controles['modo'].currentData() if 'modo' in controles else 'linea'
+        for campo in campos_editables:
+            if campo.clave in ('nombre', 'modo'):
+                continue
+            controles[campo.clave].setEnabled((modo == 'cara') == (campo.clave == 'distancia'))
+
+    for campo in campos_editables:
+        control = controles[campo.clave]
+        if campo.tipo == 'opcion':
+            control.currentIndexChanged.connect(activar_edicion)
+        else:
+            control.textChanged.connect(activar_edicion)
+    if campos_editables:
+        activar_edicion()
+        accion.setCurrentIndex(accion.findData('conservar'))
+
+    def aceptar():
+        try:
+            if accion.currentData() in ('editar', 'invertir'):
+                from .vistas_edicion import normalizar
+                normalizar(entidad, leer())
+        except ValueError as motivo:
+            error.setText(str(motivo))
+            return
+        cuadro.accept()
+
+    botones.accepted.disconnect(cuadro.accept)
+    botones.accepted.connect(aceptar)
+    cuadro.resize(650, 560 if campos_editables else 300)
+    return cuadro, leer
 
 
 def mostrar(ctx, entidad):

@@ -251,7 +251,9 @@ def test_ficha_informa_guia_sin_otra_logica_de_edicion(plugin):
     assert informacion['modo'] == 'Por cara de muro'
     assert informacion['muro'] == s.meta(muro)['id']
     assert informacion['planta'] == 'Planta baja' and informacion['alcance'] == '2 m'
-    assert valores == {'accion': 'conservar'} and len(campos) == 1
+    assert valores['accion'] == 'conservar'
+    assert campos[0].clave == 'accion'
+    assert any(campo.clave == 'distancia' for campo in campos)
 
 
 def test_planta_borrada_rechaza_guia_sin_cambiar_el_modelo(plugin):

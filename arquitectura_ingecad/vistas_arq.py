@@ -41,7 +41,7 @@ from .architectural import _xdata, metadata, reenlazar
 
 KIND = "arq_view"
 DETALLE = "arq_view_detail"
-VERSION = 2
+VERSION = 3
 CAPAS = {
     "ARQ-VISTA-CORTE": (7, 50),
     "ARQ-VISTA-RELLENO": (9, 13),
@@ -50,6 +50,7 @@ CAPAS = {
     "ARQ-VISTA-NIVELES": (3, 13),
     "ARQ-VISTA-TEXTOS": (7, 18),
     "ARQ-VISTA-MARCAS": (1, 50),
+    "ARQ-VISTA-GUIAS": (8, 13),
 }
 #: relleno de lo cortado (opción general «vista_relleno»)
 RELLENOS = {"color": "Color completo", "diagonal": "Rayado diagonal",
@@ -131,6 +132,7 @@ class VistaArq(Command):
         self.ancla = ancla
         self.datos.setdefault("id", uuid.uuid4().hex)
         self.grupo = "ARQVISTA_" + self.datos["id"]
+        self.grupo_guia = "ARQGUIA_" + self.datos["id"]
         self.nuevos = None
         self.aplicado = False
         self.resumen = {}
@@ -140,6 +142,8 @@ class VistaArq(Command):
         """Crea las capas que faltan y les aplica las opciones generales;
         guarda cómo estaban las existentes para el Deshacer."""
         deseado = dict(CAPAS)
+        if self.datos['tipo'] == 'perspectiva':
+            deseado.pop('ARQ-VISTA-GUIAS')
         deseado["ARQ-VISTA-CORTE"] = (7, centesimas(opciones["grosor_corte"]))
         deseado["ARQ-VISTA-TIERRA"] = (7, centesimas(opciones["grosor_tierra"]))
         deseado["ARQ-VISTA-VISTO"] = (7, centesimas(opciones["grosor_visto"]))
@@ -148,9 +152,14 @@ class VistaArq(Command):
             if nombre not in dibujo.layers:
                 capa = dibujo.layers.new(nombre, dxfattribs={"color": color})
                 capa.dxf.lineweight = grosor
+                if nombre == 'ARQ-VISTA-GUIAS':
+                    capa.dxf.plot = 0
                 self.capas_creadas.append(nombre)
                 continue
             capa = dibujo.layers.get(nombre)
+            if nombre == 'ARQ-VISTA-GUIAS':
+                self.plot_guia_anterior = ('plot' in capa.dxfattribs(), capa.dxf.plot)
+                capa.dxf.plot = 0
             antes = (capa.dxf.color, capa.dxf.get("lineweight", -3))
             if nombre in ("ARQ-VISTA-CORTE", "ARQ-VISTA-TIERRA", "ARQ-VISTA-VISTO",
                           "ARQ-VISTA-RELLENO") and antes != (color, grosor):
@@ -230,8 +239,8 @@ class VistaArq(Command):
         self._detalle(espacio, espacio.add_text(
             titulo, dxfattribs={"layer": "ARQ-VISTA-TEXTOS", "height": 2 * TEXTO,
                                 "insert": xy(0.0, min(zmin, suelo) - 6 * TEXTO)}), "titulo")
-        if d["tipo"] == "seccion":
-            self._marca(espacio, cam)
+        self._marca(espacio, cam)
+        self._guia(espacio, cam)
         self.resumen = {"cortados": len(resultado["cortes"]),
                         "lineas": len(resultado["vistos"]), "niveles": n_niveles}
 
@@ -248,8 +257,9 @@ class VistaArq(Command):
         """Línea de corte en planta: tramos gruesos en los extremos, flechas
         hacia donde se mira y la letra de la sección."""
         p, u, d = cam.p, cam.u, cam.d
-        largo = min(0.6, cam.largo / 3)
-        flecha = 0.35
+        escala = self.opciones['escala']
+        largo = min(0.006 * escala, cam.largo / 3)
+        flecha = min(0.0035 * escala, cam.largo / 4)
         for extremo, signo in ((p, 1), ((p[0] + u[0] * cam.largo, p[1] + u[1] * cam.largo), -1)):
             interior = (extremo[0] + u[0] * largo * signo, extremo[1] + u[1] * largo * signo)
             self._detalle(espacio, espacio.add_line(
@@ -258,21 +268,46 @@ class VistaArq(Command):
             self._detalle(espacio, espacio.add_line(
                 extremo, punta, dxfattribs={"layer": "ARQ-VISTA-MARCAS"}), "marca")
             for lado in (1, -1):
-                ala = (punta[0] - d[0] * 0.1 + u[0] * 0.06 * lado,
-                       punta[1] - d[1] * 0.1 + u[1] * 0.06 * lado)
+                ala = (punta[0] - d[0] * flecha * .3 + u[0] * flecha * .2 * lado,
+                       punta[1] - d[1] * flecha * .3 + u[1] * flecha * .2 * lado)
                 self._detalle(espacio, espacio.add_line(
                     punta, ala, dxfattribs={"layer": "ARQ-VISTA-MARCAS"}), "marca")
-            letra = (extremo[0] + d[0] * (flecha + 0.1) - u[0] * 0.25 * signo,
-                     extremo[1] + d[1] * (flecha + 0.1) - u[1] * 0.25 * signo)
-            nombre = self.datos["nombre"] + ("" if signo == 1 else "'")
+            letra = (extremo[0] + d[0] * flecha * 1.3 - u[0] * .0025 * escala * signo,
+                     extremo[1] + d[1] * flecha * 1.3 - u[1] * .0025 * escala * signo)
+            if self.datos['tipo'] == 'seccion':
+                nombre = self.datos["nombre"] + ("" if signo == 1 else "'")
+            else:
+                nombre = 'ALZ ' + self.datos['nombre']
             self._detalle(espacio, espacio.add_text(
-                nombre, dxfattribs={"layer": "ARQ-VISTA-MARCAS", "height": 2 * TEXTO,
+                nombre, dxfattribs={"layer": "ARQ-VISTA-MARCAS", "height": .005 * escala,
                                     "insert": letra}), "marca")
 
+    def _guia(self, espacio, cam):
+        from .frame import set_frame
+        from .vistas_guias import CAPA, geometria
+
+        segmentos, limite = geometria(self.datos, self.opciones['escala'])
+        portador = espacio.add_lwpolyline(segmentos[0], dxfattribs={'layer': CAPA})
+        self._detalle(espacio, portador, 'guia')
+        set_frame(portador)
+        for inicial, final in segmentos[1:]:
+            entidad = espacio.add_line(inicial, final, dxfattribs={'layer': CAPA})
+            self._detalle(espacio, entidad, 'guia_aux')
+        for inicial, final in limite:
+            entidad = espacio.add_line(inicial, final, dxfattribs={'layer': CAPA})
+            self._detalle(espacio, entidad, 'guia_limite')
+
     def _grupo(self, dibujo, entidades):
-        if self.grupo not in dibujo.groups:
-            dibujo.groups.new(self.grupo)
-        dibujo.groups.get(self.grupo).set_data(entidades)
+        planta = []
+        papel = []
+        for entidad in entidades:
+            funcion = (metadata(entidad) or {}).get('role', '')
+            (planta if funcion == 'marca' or funcion.startswith('guia') else papel).append(entidad)
+        for nombre, contenido in ((self.grupo, papel), (self.grupo_guia, planta)):
+            if contenido:
+                if nombre not in dibujo.groups:
+                    dibujo.groups.new(nombre)
+                dibujo.groups.get(nombre).set_data(contenido)
 
     # --------------------------------------------------------- transacción
     def do(self, documento):
@@ -280,6 +315,7 @@ class VistaArq(Command):
         espacio = dibujo.modelspace()
         self.capas_creadas = []
         self.capas_cambiadas = {}
+        self.plot_guia_anterior = None
         inicial = self.nuevos is None
         if inicial:
             from .parameters_arq import general_options
@@ -289,13 +325,18 @@ class VistaArq(Command):
                                if (metadata(e) or {}).get("view_id") == self.datos["id"]]
             self.datos_anteriores = deepcopy(metadata(self.ancla)) if self.ancla is not None else None
             self.grupo_anterior = self.grupo in dibujo.groups
+            self.grupos_anteriores = {
+                nombre: list(dibujo.groups.get(nombre))
+                for nombre in (self.grupo, self.grupo_guia) if nombre in dibujo.groups
+            }
             self.nuevos = []
         originales = {e.dxf.handle for e in espacio}
         completado = False
         try:
             self._capas(dibujo, self.opciones)
-            if self.grupo in dibujo.groups:
-                dibujo.groups.get(self.grupo).clear()
+            for nombre in (self.grupo, self.grupo_guia):
+                if nombre in dibujo.groups:
+                    dibujo.groups.get(nombre).clear()
             for e in self.anteriores:
                 if e.is_alive and e.dxf.owner is not None:
                     espacio.unlink_entity(e)
@@ -337,10 +378,11 @@ class VistaArq(Command):
             return
         dibujo = documento.doc
         espacio = dibujo.modelspace()
-        if self.grupo in dibujo.groups:
-            dibujo.groups.get(self.grupo).clear()
-            if not self.grupo_anterior:
-                dibujo.groups.delete(self.grupo)
+        for nombre in (self.grupo, self.grupo_guia):
+            if nombre in dibujo.groups:
+                dibujo.groups.get(nombre).clear()
+                if nombre not in self.grupos_anteriores:
+                    dibujo.groups.delete(nombre)
         for e in self.nuevos or []:
             if e.is_alive and e.dxf.owner is not None:
                 espacio.unlink_entity(e)
@@ -351,8 +393,8 @@ class VistaArq(Command):
             _xdata(espacio, self.ancla, self.datos_anteriores)
         for e in self.anteriores:
             reenlazar(espacio, e)
-        if self.grupo_anterior:
-            self._grupo(dibujo, [self.ancla, *self.anteriores])
+        for nombre, contenido in self.grupos_anteriores.items():
+            dibujo.groups.get(nombre).set_data(contenido)
         for nombre in reversed(self.capas_creadas):
             if nombre in dibujo.layers:
                 dibujo.layers.remove(nombre)
@@ -361,6 +403,13 @@ class VistaArq(Command):
                 capa = dibujo.layers.get(nombre)
                 capa.dxf.color = color
                 capa.dxf.lineweight = grosor
+        if self.plot_guia_anterior is not None and 'ARQ-VISTA-GUIAS' in dibujo.layers:
+            capa = dibujo.layers.get('ARQ-VISTA-GUIAS')
+            existia, valor = self.plot_guia_anterior
+            if existia:
+                capa.dxf.plot = valor
+            else:
+                capa.dxf.discard('plot')
         self.aplicado = False
         documento.dirty = True
 
@@ -510,6 +559,8 @@ def crear_herramientas(Tool):
                     return True
                 else:
                     self.profundidad = v
+                if len(self.puntos) == 3:
+                    self._preparar_linea()
                 self._pedir()
                 return True
             if clave in ("n", "nombre"):
@@ -544,6 +595,8 @@ def crear_herramientas(Tool):
             if len(self.puntos) == 2 and math.dist(*self.puntos) < 1e-6:
                 self.puntos.pop()
                 self.ctx.echo("El segundo punto coincide con el primero")
+            if len(self.puntos) == 3 and not self._preparar_linea():
+                self.puntos.pop()
             if len(self.puntos) < 4:
                 self._pedir()
                 return
@@ -565,6 +618,23 @@ def crear_herramientas(Tool):
                           f"{r.get('lineas', 0)} líneas vistas. «Actualizar» la regenera "
                           "desde el modelo.")
             self.ctx.finish()
+
+        def _datos_linea(self, lado=None):
+            return {'tipo': self.tipo, 'nombre': self.nombre,
+                    'p': list(self.puntos[0]), 'q': list(self.puntos[1]),
+                    'lado': list(lado if lado is not None else self.puntos[2]),
+                    'profundidad': self.profundidad, 'insert': [0, 0]}
+
+        def _preparar_linea(self):
+            # La proyección se calcula al confirmar la mirada, nunca por píxel.
+            try:
+                _datos, _cam, resultado, _huella = calcular(self.dibujo, self._datos_linea())
+                self.proyeccion = [(a, b) for a, b, _ident in resultado['vistos']]
+                return True
+            except (ValueError, RuntimeError) as error:
+                self.ctx.echo(f'{self.name}: {error}')
+                self.proyeccion = []
+                return False
 
         def _preparar_cara(self):
             try:
@@ -601,21 +671,28 @@ def crear_herramientas(Tool):
             self._pedir()
 
         def overlay(self, cursor):
-            if not self.por_cara or self.guia is None:
+            from .vistas_guias import geometria
+
+            if self.por_cara:
+                datos = self.guia
+            elif len(self.puntos) >= 2:
+                datos = self._datos_linea(cursor if len(self.puntos) == 2 else None)
+            elif len(self.puntos) == 1:
+                return {'chosen': [(self.puntos[0], tuple(cursor[:2]))]}
+            else:
+                datos = None
+            if datos is None:
                 return {}
-            from .vistas_estado import camara
-            cam = camara(self.guia)
-            p = cam.p
-            q = (p[0] + cam.u[0] * cam.largo, p[1] + cam.u[1] * cam.largo)
-            fin = tuple(p[i] + cam.d[i] * cam.profundidad for i in (0, 1))
-            fin_q = tuple(q[i] + cam.d[i] * cam.profundidad for i in (0, 1))
-            medio = tuple((p[i] + q[i]) / 2 for i in (0, 1))
-            flecha = tuple(medio[i] + cam.d[i] * min(.5, cam.profundidad) for i in (0, 1))
-            return {'chosen': [(p, q), (p, fin), (q, fin_q), (fin, fin_q), (medio, flecha)]}
+            try:
+                segmentos, limite = geometria(datos)
+                return {'chosen': segmentos + limite}
+            except ValueError:
+                return {}
 
         def preview_segments(self, cursor):
             # No se reconstruye el contrato durante el movimiento del ratón.
-            if not self.por_cara or self.guia is None:
+            if ((self.por_cara and self.guia is None)
+                    or (not self.por_cara and len(self.puntos) != 3)):
                 return []
             return [((a[0] + cursor[0], a[1] + cursor[1]),
                      (b[0] + cursor[0], b[1] + cursor[1])) for a, b in self.proyeccion]
