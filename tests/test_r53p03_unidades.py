@@ -90,9 +90,9 @@ def test_confirmacion_exporta_geometria_alturas_espesores_cotas_y_referencias(
     assert datos is not None, "\n".join(sesion.out)
     assert json.loads(ruta.read_text()) == json.loads(json.dumps(datos))
     assert datos["units"] == "m"
-    assert datos["roundtrip"]["source_id"] != str(
-        sesion.document.doc.header["$FINGERPRINTGUID"]
-    )
+    # M-24: una copia escalada desde mm no es el origen editable; no ofrece
+    # una edición de vuelta que no se podría aplicar.
+    assert datos["roundtrip"] is None
     niveles = {n["id"]: n for n in datos["levels"]}
     assert niveles["primera_mm"]["elevation"] == pytest.approx(4)
     pared = next(e for e in datos["elements"] if e["id"] == sesion.meta(muro)["id"])
@@ -117,7 +117,10 @@ def test_confirmacion_exporta_geometria_alturas_espesores_cotas_y_referencias(
     for rejilla in datos["reference_grids"]["grids"]:
         for eje in rejilla["axes"]:
             assert max(abs(c) for punto in eje["points"] for c in punto) < 30
-    assert datos["roundtrip"]["records"][pared["id"]]["height"] == pytest.approx(2.72)
+    assert datos["roundtrip"] is None  # M-24
+    # la altura del muro sí viaja convertida a metros en el contrato
+    muro = next(e for e in datos["elements"] if e["id"] == pared["id"])
+    assert muro["params"]["height"] == pytest.approx(2.72)
     assert sesion.document.doc.header["$INSUNITS"] == 4
     assert sesion.history.depth == historial
     assert {
@@ -348,7 +351,5 @@ def test_desfase_vectorial_del_pilar_se_convierte_tambien_en_la_instantanea(
     ident = sesion.meta(crear.entity)["id"]
     elemento = next(e for e in datos["elements"] if e["id"] == ident)
     assert elemento["params"]["grid_link"]["offset"] == pytest.approx([0.2, 0.3])
-    assert datos["roundtrip"]["records"][ident]["grid_link"]["offset"] == pytest.approx(
-        [0.2, 0.3]
-    )
+    assert datos["roundtrip"] is None  # M-24: la copia escalada no lleva instantánea
     assert sesion.meta(crear.entity)["grid_link"]["offset"] == [200, 300]

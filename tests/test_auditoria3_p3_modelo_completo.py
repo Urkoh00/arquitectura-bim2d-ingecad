@@ -55,7 +55,15 @@ def modelo_completo(plugin):
         perfil.update(width=perfil['width'] * 1000, height=perfil['height'] * 1000,
                       section_scale=1000)
         fuente['structure']['profiles'][papel] = perfil
-    aplicar(modulo(plugin, 'cubiertas_cad').editar(cubierta, fuente), 'roof')
+    # CUBIERTAARQ ya no admite editar en un dibujo en milímetros: el modelo se
+    # monta con metros y se marca en mm después, como un dibujo heredado que sí
+    # tiene cubierta y debe exportarse escalado.
+    cabecera = sesion.document.doc.header
+    unidades, cabecera['$INSUNITS'] = cabecera.get('$INSUNITS'), 6
+    try:
+        aplicar(modulo(plugin, 'cubiertas_cad').editar(cubierta, fuente), 'roof')
+    finally:
+        cabecera['$INSUNITS'] = unidades
     # La fuente mm conserva configuración de pluviales SI, sin intentar
     # dimensionar antes de convertir una superficie expresada en mm².
     fuente = deepcopy(sesion.meta(cubierta))

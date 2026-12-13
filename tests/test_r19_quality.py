@@ -65,7 +65,8 @@ def test_external_parked_double_slider_requires_category(plugin,explicit,angle):
         for leaf in leaves:
             lo,hi=leaf['box'][2:4]
             assert lo>spec.hi if rec['side']>0 else hi<spec.lo
-        leaf_polys=[g for g in O.plan_symbol(spec,rec)if g[0]=='poly'and
+        # las hojas son rectángulos; la manilla en planta es otro polígono (de 3 puntos)
+        leaf_polys=[g for g in O.plan_symbol(spec,rec)if g[0]=='poly'and len(g[1])==4 and
                     all(spec.local(pt)[1]>spec.hi+1e-8 if rec['side']>0 else
                         spec.local(pt)[1]<spec.lo-1e-8 for pt in g[1])]
         assert len(leaf_polys)==2

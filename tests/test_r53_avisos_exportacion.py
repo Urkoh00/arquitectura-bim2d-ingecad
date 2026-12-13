@@ -25,7 +25,7 @@ def test_exportar_informa_limites_virtuales_y_mobiliario_proxy(plugin, tmp_path)
     assert resultado["elements"] == antes["elements"]
     assert resultado["virtual_partitions"] == antes["virtual_partitions"]
     mensajes = "\n".join(sesion.out)
-    assert "no son editables en IngeTrazo" in mensajes
+    assert "viajan como referencia" in mensajes
     assert "IfcFurniture" in mensajes and "IfcBuildingElementProxy" in mensajes
 
 

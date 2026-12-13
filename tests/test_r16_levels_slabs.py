@@ -177,7 +177,10 @@ def test_native_plugin_context_selection_and_modal_assignment(plugin):
     from PySide6.QtWidgets import QApplication
     app=QApplication.instance()or QApplication([]);s=Session(plugin);w=wall(s);L,data,pa=catalog(s)
     data['active']=pa['id'];L.apply(s.tool('MURO').ctx,data)
-    host=SimpleNamespace(document=s.document,tools=SimpleNamespace(_execute=s.history.execute,selected_entities=lambda:[w]))
+    from PySide6.QtWidgets import QMainWindow
+    host=QMainWindow()  # en la aplicación, ``ctx.host`` de una orden es la ventana principal
+    host.document=s.document
+    host.tools=SimpleNamespace(_execute=s.history.execute,selected_entities=lambda:[w])
     ctx=PluginContext(host,s.out.append)
     QTimer.singleShot(0,lambda:app.activeModalWidget().accept())
     L.asignar(ctx)

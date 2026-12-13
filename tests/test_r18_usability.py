@@ -245,6 +245,8 @@ def test_edit_spacing_real_modal_updates_grid(plugin,app):
     from PySide6.QtCore import QTimer
     from PySide6.QtWidgets import QApplication,QDialogButtonBox
     s=Session(plugin);G=module(s,'grids');T=module(s,'transactions');ctx=s.tool('MURO').ctx
+    from PySide6.QtWidgets import QMainWindow
+    win=QMainWindow();win.document=s.document;s.services.window=win  # la ficha exige ventana padre
     T.apply_architectural_change(ctx,G.create_grid((0,0),{'x':'2 4 3','y':'1.5 2.5'}),kind='column')
     t=s.tool('EDITAREJE');t.entity=G.axes(s.document.doc)[0][0];errors=[]
     def accept():

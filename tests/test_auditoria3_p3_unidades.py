@@ -76,8 +76,15 @@ def test_copia_con_cubierta_y_catalogo_exporta_sin_incoherencia_de_seccion(plugi
         perfil.update(width=perfil['width'] * 1000, height=perfil['height'] * 1000,
                       section_scale=1000.0)
         cubierta['structure']['profiles'][papel] = perfil
-    modulo(plugin, 'transactions').apply_architectural_change(
-        sesion.tool('MURO').ctx, modulo(plugin, 'cubiertas_cad').editar(entidad, cubierta))
+    # Dibujo heredado en mm que ya tenía cubierta: editarla exige metros, así
+    # que se edita con metros y se vuelve a marcar en mm (ver modelo_completo).
+    cabecera = sesion.document.doc.header
+    unidades, cabecera['$INSUNITS'] = cabecera.get('$INSUNITS'), 6
+    try:
+        modulo(plugin, 'transactions').apply_architectural_change(
+            sesion.tool('MURO').ctx, modulo(plugin, 'cubiertas_cad').editar(entidad, cubierta))
+    finally:
+        cabecera['$INSUNITS'] = unidades
     antes = deepcopy(sesion.meta(entidad))
     copia = modulo(plugin, 'unidades_exportacion').copia_en_metros(sesion.document.doc)
     contrato = modulo(plugin, 'exchange').build(copia)

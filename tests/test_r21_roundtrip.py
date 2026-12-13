@@ -127,6 +127,8 @@ def test_same_thickness_wall_type_has_identical_preview_and_source_data(plugin):
 def test_conflict_dialog_shows_values_and_defaults_to_keep(plugin,qt,tmp_path,monkeypatch):
  from PySide6.QtWidgets import QDialog,QTableWidget,QMessageBox
  s,ctx,w,o=fixture(plugin);R=module(s,'roundtrip');M=module(s,'roundtrip_model');A=module(s,'architectural_v10');T=module(s,'transactions')
+ # el diálogo exige una ventana padre real (bim_dialogs.available): se la da el anfitrión
+ from PySide6.QtWidgets import QWidget;_w=QWidget();monkeypatch.setattr(module(s,'compat'),'dialog_parent',lambda c:_w)
  origin=R.snapshot(s.document.doc);ident=s.meta(o)['id'];new,_=M.propose(origin,ident,{'operation':'SLIDING'});path=tmp_path/'proposal.arqcambios';path.write_text(json.dumps(M.changes(origin,new)))
  T.apply_architectural_change(ctx,A.edit_wall(w,height=3.2))
  def review(dialog):

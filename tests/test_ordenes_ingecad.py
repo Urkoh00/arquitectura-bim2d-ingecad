@@ -244,9 +244,9 @@ def test_crear_similar_arranca_la_orden_con_sus_propiedades(plugin):
     assert dc.preset('MURO') is None
     simbolo = next(e for e in s.document.doc.modelspace()
                    if (s.meta(e) or {}).get('kind') == 'opening_symbol')
-    assert dc.crear_similar(ctx, simbolo) and iniciadas[-1] == 'CARPINTERIA'
+    assert dc.crear_similar(ctx, simbolo) and iniciadas[-1] == 'PUERTAARQ'
     assert herramientas[-1].v['type'] == 'door'
-    assert dc.preset('CARPINTERIA') is None
+    assert dc.preset('PUERTAARQ') is None
     ajena = s.document.doc.modelspace().add_line((50, 50), (51, 50))
     assert not dc.on_double_click(ctx, ajena)
 
