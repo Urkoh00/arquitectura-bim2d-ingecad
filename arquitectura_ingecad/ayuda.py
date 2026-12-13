@@ -92,7 +92,7 @@ _SECCIONES_BASE = (
         (("DEFENSA",), "Barandilla, balaustrada o antepecho", (
             "Primer punto y siguientes (o longitud)",
             "Altura, Espesor, Huecos (proporción de huecos del alzado), Invertir, Fin")),
-        (("ESCALERAARQ",), "Escalera BIM recta, en L o en U", (
+        (("ESCALERAARQ", "-ESCALERAARQ"), "Escalera: ficha gráfica o entrada por texto", (
             "Arranque (centro del primer peldaño) y dirección de subida",
             "Tipo, Anchura, Desnivel, Peldaños, Huella, Uso (general o restringido), Giro (izquierda o derecha)",
             "Al insertarla informa del DB-SUA 1, 4; CUMPLIMIENTOCTE la incluye; se exporta como IfcStair",)),

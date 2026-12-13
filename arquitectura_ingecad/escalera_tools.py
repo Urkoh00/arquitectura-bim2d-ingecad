@@ -131,6 +131,14 @@ class EscaleraTool(Tool):
             self.values["rise"] = desnivel
             self.values["risers"] = escaleras.peldanos_recomendados(desnivel)
         self.values["base"] = cota
+        from .bim_dialogs import available
+        if self.name == 'ESCALERAARQ' and available(self.ctx):
+            from .escaleras_ficha import formulario
+            ficha, leer = formulario(self.ctx, self.values)
+            if ficha.exec() != 1:
+                self.ctx.finish()
+                return
+            self.values = leer()
         self._prompt()
 
     def _prompt(self):
@@ -169,11 +177,13 @@ class EscaleraTool(Tool):
         require_document(self.ctx)._arq_opciones_escalera = {
             clave: orden.datos[clave] for clave in escaleras.POR_DEFECTO
             if clave not in ("rotation", "base", "name")}
-        self.ctx.echo("ESCALERAARQ: escalera insertada. DB-SUA 1, 4: "
-                      + escaleras.estado(orden.datos))
-        for criterio, valor, limite, estado in escaleras.comprobaciones(orden.datos):
-            if estado != "CUMPLE":
-                self.ctx.echo(f"  [{estado}] {criterio}: {valor} (límite {limite})")
+        from . import perfiles
+        self.ctx.echo('ESCALERAARQ: escalera insertada.')
+        if perfiles.incluye(perfiles.perfil_activo(), perfiles.TERMICO):
+            self.ctx.echo('DB-SUA 1, 4 (comprobación parcial): ' + escaleras.estado(orden.datos))
+            for criterio, valor, limite, estado in escaleras.comprobaciones(orden.datos):
+                if estado != 'CUMPLE':
+                    self.ctx.echo(f'  [{estado}] {criterio}: {valor} (límite {limite})')
         self.ctx.finish()
 
     def _pedir(self, campo, pregunta):
@@ -244,3 +254,36 @@ class EscaleraTool(Tool):
 
     def on_cancel(self):
         self.ctx.finish()
+
+
+from .linea_campos import Campo, PreguntasTexto
+
+
+class EscaleraTexto(PreguntasTexto, EscaleraTool):
+    """Cada opción pide su valor en la línea, sin ask_text ni ask_choice."""
+    name = '-ESCALERAARQ'
+
+    def on_option(self, text):
+        if getattr(self, '_campos_texto', None) is not None:
+            return PreguntasTexto.on_option(self, text)
+        for palabras, clave, titulo in OPCIONES:
+            if str(text).strip().casefold() not in palabras:
+                continue
+            opciones = None
+            if clave in ('stair_type', 'use', 'mirrored'):
+                tabla = escaleras.TIPOS if clave == 'stair_type' else escaleras.USOS if clave == 'use' else GIROS
+                opciones = ([(etiqueta, valor) for valor, etiqueta in tabla.items()]
+                            if clave != 'mirrored' else list(tabla.items()))
+            campo = Campo(clave, titulo, 'opcion' if opciones else 'entero' if clave == 'risers' else 'numero',
+                          opciones=tuple(opciones or ()))
+
+            def aceptar(valores, clave=clave):
+                candidata = {**self.values, **valores}
+                if clave == 'rise':
+                    candidata['risers'] = escaleras.peldanos_recomendados(candidata['rise'])
+                self.values = escaleras.normalizar(candidata)
+                self._prompt()
+
+            self.preguntar([campo], {clave: self.values[clave]}, aceptar)
+            return True
+        return EscaleraTool.on_option(self, text)

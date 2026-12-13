@@ -21,7 +21,7 @@ def resolve_arch_entity(doc, picked):
     if picked is None:
         return None, 'No se ha seleccionado una entidad.'
     data=metadata(picked) or {}
-    if data.get('kind') in (*TIPOS_EDITABLES, 'furniture'):
+    if data.get('kind') in (*TIPOS_EDITABLES, 'furniture', 'stair'):
         return picked, ''
     if str(data.get("kind", "")).startswith("roof_") and data.get("roof_id"):
         for entidad in doc.doc.modelspace():
@@ -119,6 +119,9 @@ def cambio_propiedades(ctx, entity, values):
                 'top_level_id', 'top_offset', 'base_offset', 'level_id',
                 'defense_type', 'void_ratio', 'orden_capas', 'cara_exterior', 'roof_id', 'top_reference', 'top_slab_id')
         return edit_wall(entity, **{key: values[key] for key in keys if key in values})
+    if kind == 'stair':
+        from .escaleras_edicion import EditarEscalera
+        return EditarEscalera(entity, values)
     if kind == 'furniture':
         from .muebles_edicion import cambio
         return cambio(entity, values)
@@ -174,7 +177,12 @@ def editar_propiedades(contexto, entidad):
     if not bim_dialogs.available(contexto):
         contexto.echo('Ficha BIM no disponible en este entorno; entidad ' + str(registro.get('id')))
         return False
-    if registro['kind'] == 'furniture':
+    if registro['kind'] == 'stair':
+        from .escaleras import leer as leer_escalera
+        from .escaleras_ficha import formulario
+        ficha, leer = formulario(contexto, leer_escalera(entidad))
+        valores = leer() if ficha.exec() == 1 else None
+    elif registro['kind'] == 'furniture':
         from .muebles_edicion import datos_actuales
         from .muebles_ficha import formulario
         registro = datos_actuales(entidad)

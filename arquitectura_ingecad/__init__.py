@@ -34,7 +34,7 @@ import os
 from collections import defaultdict
 from pathlib import Path
 
-_VERSION = "1.49.17-dev"
+_VERSION = "1.49.18-dev"
 
 from core.plugins import SEPARATOR, MenuItem, PluginSpec, Submenu, ToolbarItem
 from tools.base import Tool
@@ -100,8 +100,8 @@ from .tipologias_tools import TipologiasTexto, TipologiasTool
 TOOL_CLASSES += (TipologiasTool, TipologiasTexto)
 from .cumplimiento_tools import CumplimientoTexto, CumplimientoTool
 TOOL_CLASSES += (CumplimientoTool, CumplimientoTexto)
-from .escalera_tools import EscaleraTool
-TOOL_CLASSES += (EscaleraTool,)
+from .escalera_tools import EscaleraTool, EscaleraTexto
+TOOL_CLASSES += (EscaleraTool, EscaleraTexto)
 from .fases_tools import FaseTool, VistaFasesTool
 TOOL_CLASSES += (FaseTool, VistaFasesTool)
 from .parcelario_tools import ParcelaTool, VerticesParcelaTool
