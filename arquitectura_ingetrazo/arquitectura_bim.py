@@ -49,6 +49,19 @@ DATA_KEY = "arquitectura"
 
 #: what each class may carry (possible finding 26 of the independent audit:
 #: a space with wall layers made the IFC writer produce an invalid file)
+@cache
+def _clases_mobiliario():
+    # Usa el cargador de la extensión: también funciona al cargarla por ruta,
+    # sin suponer que su carpeta se ha añadido al sys.path del anfitrión.
+    import importlib.util
+    ruta = Path(__file__).with_name('arq_shared') / 'clases_mobiliario.py'
+    spec = importlib.util.spec_from_file_location('_arq_clases_mobiliario', ruta)
+    modulo = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(modulo)
+    return modulo.CLASES_MOBILIARIO
+
+
+
 ONLY_FOR = {"material_layers": {"IfcWall"}, "openings": {"IfcWall","IfcSlab"},
             "fills": {"IfcDoor", "IfcWindow"}, "host": {"IfcDoor", "IfcWindow", "IfcBuildingElementProxy", "IfcCovering"},
             "parts": {"IfcDoor", "IfcWindow", "IfcBuildingElementProxy"}}
@@ -156,6 +169,8 @@ def validate_contract(data):
     allowed = {"IfcBeam", "IfcMember", "IfcRoof", "IfcWall", "IfcColumn", "IfcDoor", "IfcWindow", "IfcSpace", "IfcCovering", "IfcSlab", "IfcBuildingElementProxy",
                "IfcRailing",          # defensas (barandillas), v1.29
                "IfcStair"}            # escaleras, v1.49.10
+    clases_mobiliario = _clases_mobiliario()
+    allowed |= clases_mobiliario
     by_id = {}
     for el in data["elements"]:
         identity(el)
@@ -169,7 +184,8 @@ def validate_contract(data):
             raise ValueError("%s: planta %r inexistente" % (who, el["level"]))
         if data['version']==3 and(el.get('level_id')not in level_ids or level_ids[el['level_id']]['name']!=el.get('level')):raise ValueError('Referencia de nivel incoherente: '+who)
         for key, classes in ONLY_FOR.items():
-            if el.get(key) and cls not in classes:
+            permitidas = classes | clases_mobiliario if key == "parts" else classes
+            if el.get(key) and cls not in permitidas:
                 raise ValueError("%s: «%s» solo es válido en %s" % (who, key, ", ".join(sorted(classes))))
         if (el.get("enums") or {}).get("PredefinedType") == "CEILING" and cls != "IfcCovering":
             raise ValueError("%s: el tipo CEILING solo es válido en IfcCovering" % who)

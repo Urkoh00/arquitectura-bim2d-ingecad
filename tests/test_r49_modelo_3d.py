@@ -50,7 +50,7 @@ def test_objeto_3d_entra_en_contrato_y_seccion_con_identidad_del_insert():
     assert len(modelo["elements"]) == 1
     elemento = modelo["elements"][0]
     assert elemento["id"] == sesion.datos(orden.entity)["id"]
-    assert elemento["ifc_class"] == "IfcBuildingElementProxy"
+    assert elemento["ifc_class"] == elemento["params"]["ifc_class"]
     assert elemento["params"]["ifc_class"] == "IfcFurniture"
     geometria = modulo("geom.vistas")
     camara = geometria.Camara((1, 3.825), (5, 3.825), (3, 5), seccion=True)

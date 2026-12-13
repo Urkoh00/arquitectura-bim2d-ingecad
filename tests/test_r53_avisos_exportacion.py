@@ -26,7 +26,8 @@ def test_exportar_informa_limites_virtuales_y_mobiliario_proxy(plugin, tmp_path)
     assert resultado["virtual_partitions"] == antes["virtual_partitions"]
     mensajes = "\n".join(sesion.out)
     assert "viajan como referencia" in mensajes
-    assert "IfcFurniture" in mensajes and "IfcBuildingElementProxy" in mensajes
+    assert resultado["elements"][0]["ifc_class"] == "IfcFurniture"
+    assert "piezas de mobiliario declaran" not in mensajes
 
 
 def test_modelo_sin_esos_elementos_no_recibe_avisos_ajenos(plugin):

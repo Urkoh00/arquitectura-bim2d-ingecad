@@ -6,6 +6,7 @@ from . import muebles, muebles_catalogo
 from .architectural import metadata
 from .geom import polygon, solids
 from .geom.soldadura import TOLERANCIA
+from .clases_mobiliario import clase_exportable
 
 
 def solido(datos):
@@ -114,13 +115,13 @@ def elementos(dibujo, omitir=()):
                 nombre: max(p[i] for p in puntos) - min(p[i] for p in puntos)
                 for i, nombre in enumerate(("Width", "Length", "Height"))
             }
-        # El anfitrión actual no ofrece las clases específicas: se conserva su
-        # intención en los datos y se envía un proxy explícito, nunca una clase falsa.
+        # Se usa la clase concreta que ya admite el escritor oficial. Las clases
+        # abstractas conservan su intención en ARQ_Mobiliario y viajan como proxy.
         salida.append(
             {
                 "id": datos["id"],
                 "guid": ifc_guid(datos["id"]),
-                "ifc_class": "IfcBuildingElementProxy",
+                "ifc_class": clase_exportable(datos["ifc_class"]),
                 "name": datos["name"],
                 "level": datos.get("level", "Planta baja"),
                 "material": partes[0]["material"],

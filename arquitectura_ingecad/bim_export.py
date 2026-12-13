@@ -74,7 +74,7 @@ def avisos_limitaciones(datos):
     declarados = [
         elemento for elemento in datos.get("elements", [])
         if elemento.get("psets", {}).get("ARQ_Mobiliario", {}).get("ClaseIFCDeclarada")
-        not in (None, "", "IfcBuildingElementProxy")
+        not in (None, "", elemento.get("ifc_class"))
     ]
     if declarados:
         clases = sorted({e["psets"]["ARQ_Mobiliario"]["ClaseIFCDeclarada"] for e in declarados})

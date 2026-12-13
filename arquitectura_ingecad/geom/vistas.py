@@ -39,6 +39,9 @@ CLASES = frozenset({
     "IfcBuildingElementProxy", "IfcCovering", "IfcRoof", "IfcStair", "IfcBeam",
     "IfcMember", "IfcPlate", "IfcFooting",
 })
+from ..clases_mobiliario import CLASES_MOBILIARIO
+CLASES = CLASES | CLASES_MOBILIARIO
+
 #: masas de construcción: entre dos de ellas, una junta coplanaria no se dibuja
 #: (dos muros que forman un mismo paramento); entre piezas de una carpintería, sí
 MASIVOS = frozenset({"IfcWall", "IfcColumn", "IfcSlab", "IfcCovering", "IfcRoof"})

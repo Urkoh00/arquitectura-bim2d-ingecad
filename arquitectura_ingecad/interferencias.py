@@ -104,7 +104,7 @@ def _categoria(elemento):
         return "forjado"
     if clase in ("IfcDoor", "IfcWindow"):
         return "hueco"
-    if clase == "IfcBuildingElementProxy" and parametros.get("furniture_type"):
+    if parametros.get("furniture_type"):
         return "mueble"
     return None
 

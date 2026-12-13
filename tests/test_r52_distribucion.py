@@ -73,7 +73,7 @@ def test_amueblar_inserta_todo_en_un_deshacer_y_no_duplica():
     assert sesion.history.depth == antes + 1
     elementos = modulo("exchange").build(sesion.document.doc)["elements"]
     assert (
-        len([e for e in elementos if e["ifc_class"] == "IfcBuildingElementProxy"]) == 13
+        len([e for e in elementos if e.get("params", {}).get("furniture_type")]) == 13
     )
     assert len([e for e in elementos if e["ifc_class"] == "IfcSpace"]) == 1
     ids = {sesion.datos(e)["id"] for e in sesion.entidades("furniture")}
