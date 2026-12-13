@@ -1,7 +1,9 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Resumen: el espesor y vuelo de cubierta plana se convierten sin alterar el origen.
 from copy import deepcopy
+
 import pytest
+
 from tests.aceptacion_planos2d import modulo
 
 

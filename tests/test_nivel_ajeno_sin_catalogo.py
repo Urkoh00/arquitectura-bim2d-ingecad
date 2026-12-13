@@ -6,7 +6,6 @@ nivel con ``next()`` sin valor por defecto. Un elemento nuevo cuyo ``level_id`` 
 ``apply_architectural_change`` lanzara ``StopIteration`` sin mensaje, que ningún
 ``except ValueError`` captura. Hasta la 1.49.06 el sufijo no consultaba el catálogo.
 """
-import pytest
 from tests.aceptacion_planos2d import Sesion, cargar_perfil, modulo
 
 SPEC = cargar_perfil()
@@ -40,7 +39,20 @@ def test_crear_un_muro_con_nivel_ajeno_no_lanza_stopiteration():
     sesion = sesion_con_niveles_gestionados()
     creacion = modulo("architectural_v10")
     transacciones = modulo("transactions")
+    niveles = modulo("levels")
+    catalogo = niveles.load(sesion.document.doc)
     antes = len(sesion.entidades("wall"))
     cambio = creacion.create_wall((0, 0), (6, 0), level="Planta Fantasma", level_id="ajeno-123")
     transacciones.apply_architectural_change(sesion.ctx, cambio, kind="wall")
     assert len(sesion.entidades("wall")) == antes + 1
+    muro = sesion.entidades("wall")[-1]
+    identidad = sesion.datos(muro)["id"]
+    assert sesion.datos(muro)["level_id"] == "ajeno-123"
+    assert niveles.load(sesion.document.doc) == catalogo
+    sesion.history.undo()
+    assert len(sesion.entidades("wall")) == antes
+    sesion.history.redo()
+    muro = sesion.entidades("wall")[-1]
+    assert sesion.datos(muro)["id"] == identidad
+    assert sesion.datos(muro)["level_id"] == "ajeno-123"
+    assert niveles.load(sesion.document.doc) == catalogo

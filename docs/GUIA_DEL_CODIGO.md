@@ -601,7 +601,7 @@ si se cambia de geometría; la validación y el facetado siguen en
 
 Esta guía es para quien vaya a **leer, estudiar o mantener** el código. No sustituye al manual de uso (`docs/MANUAL.md`). Explica cómo está organizado el plugin, qué recorrido hace un elemento desde el clic hasta el IFC y dónde buscar cada cosa.
 
-Versión de referencia: **1.49.15-dev**. El dosier `AUDITORIA_FUENTES` del paquete ofrece el inventario exacto de módulos del núcleo y de la extensión; el ZIP de fuentes conserva el árbol versionado completo.
+Versión de referencia: **1.49.17-dev**. El dosier `AUDITORIA_FUENTES` del paquete ofrece el inventario exacto de módulos del núcleo y de la extensión; el ZIP de fuentes conserva el árbol versionado completo.
 
 ---
 
@@ -2482,3 +2482,15 @@ y su estado real. Piezas nuevas o cambiadas:
   leen los campos nuevos; `slab_tools.form(..., inicial=)` los muestra.
 - `memoria_dibujo` toma `definicion['handle_height']` (o
   `memoria_carpinteria._altura_manillas`) para la tarjeta.
+
+
+### Integración 1.49.17
+
+`cotas._en_uso` comprueba `dxf.is_supported` antes de consultar un atributo:
+las polilíneas no admiten `dimstyle`, pero no deben impedir Deshacer un estilo.
+La búsqueda conserva estilos realmente usados en modelo, bloques y papel.
+`esquemas_modelo.LONGITUDES` incluye el espesor y el vuelo de cubiertas planas;
+`unidades_exportacion.escalar_datos` convierte una copia sin alterar el origen.
+`level_layers.suffix` mantiene el sufijo existente para un identificador ajeno
+al catálogo, sin crear un nivel ni asignarle un código de otro nivel.
+Las pruebas nuevas documentan los fallos de la base y su corrección.

@@ -1,5 +1,31 @@
-# Arquitectura para IngeCAD v1.6.0-dev — motor de nodos y huella única 2D/3D (EXPERIMENTAL)
+# Historial de Arquitectura para IngeCAD (EXPERIMENTAL)
 
+
+## 1.49.17-dev — 13-12-2026
+
+- Integración revisada de la propuesta 1.49.16 sobre 1.49.15, sin reaplicarla dos veces.
+- Pruebas independientes para Deshacer de cotas, escalado de cubiertas planas y niveles ajenos.
+- Excluye la caché de Ruff del paquete de fuentes, con reproducción antes/después.
+- Arneses R48/R50 actualizados al objetivo 0.6.5.1 y al USDZ que ya omite hijos ocultos; no se modifican los anfitriones.
+- Verificación propia: 4.875 correctas, 6 omitidas, 0 fallos, en 51 lotes. Véase `docs/REVISION_v1.49.17.md` para el alcance y las evidencias.
+
+## 1.49.16-dev — 12-12-2026
+
+- `cotas`: al deshacer `COTAMUROS`, `_en_uso` consultaba `dimstyle` en todas las
+  entidades de `dibujo.blocks` (incluido `*Model_Space`); una `LWPOLYLINE` no lo
+  admite y lanzaba `DXFAttributeError`. Ahora solo se consultan las entidades que
+  admiten el atributo (`dxf.is_supported`). Igual en ezdxf 1.3.0 y 1.4.5.
+- `level_layers.suffix`: con capas gestionadas por nivel, un elemento nuevo cuyo
+  nivel no está en el catálogo lanzaba `StopIteration` sin mensaje. Se devuelve el
+  sufijo anterior, que no encuentra capas propias (comportamiento anterior a 1.49.07).
+- `esquemas_modelo.LONGITUDES`: `flat_thickness` y `flat_overhang` quedan
+  clasificadas como longitudes.
+- Pruebas actualizadas a decisiones posteriores del código (`CUBIERTAARQ` exige
+  metros; `roundtrip` nulo en la copia escalada, M-24; manilla en planta;
+  `crear_similar` de puertas; aviso de límites virtuales) y a la ventana padre que
+  exige `bim_dialogs.available`. Prueba nueva `test_nivel_ajeno_sin_catalogo.py`.
+- Primera batería completa con el anfitrión real (IngeCAD 0.8.0, IngeTrazo 0.6.4.2):
+  4.866 correctas, 9 omitidas; 0 fallos (la base 1.49.15 daba 22).
 
 ## 1.49.15-dev — 08-12-2026
 

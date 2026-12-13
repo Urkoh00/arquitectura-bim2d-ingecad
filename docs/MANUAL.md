@@ -1,8 +1,26 @@
-# Manual de Arquitectura para IngeCAD — versión 1.49.15-dev
+# Manual de Arquitectura para IngeCAD — versión 1.49.17-dev
 
-Versión 1.49.15-dev · 08-12-2026
+Versión 1.49.17-dev · 13-12-2026
 
-> Copia del manual publicado como documento en claude.ai; se regenera con cada versión.
+> Manual generado desde las fuentes de esta entrega.
+
+## Integración revisada (v1.49.17)
+
+Se han contrastado las sumas, el dosier, los dos ZIP y el parche aportados.
+Esta versión integra las tres correcciones de v1.49.16 y añade pruebas independientes
+que reproducen sus fallos en v1.49.15. Los resultados propios, los anfitriones
+utilizados y las limitaciones se recogen en `docs/REVISION_v1.49.17.md`.
+Verificación propia: **4.875 pruebas correctas, 6 omitidas y ningún fallo**,
+con los anfitriones actuales indicados en la revisión.
+La adaptación funcional a las nuevas prestaciones de IngeTrazo se decidirá después
+de esta entrega.
+
+## Correcciones de la auditoría con el anfitrión real (v1.49.16)
+
+- **Deshacer `COTAMUROS`** ya no falla en un dibujo con muros: la comprobación de estilos de cota en uso solo consulta las entidades que admiten ese atributo.
+- **Elementos con un nivel que no está en el catálogo** (por ejemplo, traídos de otro dibujo) se crean sin abortar la operación cuando las capas se gestionan por nivel.
+- **Cubiertas planas:** el espesor y el vuelo de la cubierta plana quedan clasificados como longitudes, de modo que una exportación escalada desde milímetros los convierte como el resto de magnitudes.
+- El informe recibido de v1.49.16 declara una batería con IngeCAD 0.8.0 e IngeTrazo 0.6.4.2: 4.866 correctas, 9 omitidas y 0 fallos. Este es el resultado comunicado por su autor; los resultados propios de v1.49.17 figuran en la revisión de esta entrega. Se han actualizado las pruebas que seguían describiendo comportamientos anteriores.
 
 ## Forjados del IVE contrastados con HULC (v1.49.15)
 
@@ -458,7 +476,7 @@ Los agarres y la paleta de la versión anterior se mantienen.
 
 ## Qué es
 
-Arquitectura es un plugin de IngeCAD para dibujar plantas en 2D en las que cada muro, pilar, puerta, ventana y recinto es desde el principio un objeto BIM, que se lleva a IngeTrazo y se exporta a IFC sin redibujar nada. Este manual corresponde a la versión **1.49.15-dev** y se actualiza con cada versión.
+Arquitectura es un plugin de IngeCAD para dibujar plantas en 2D en las que cada muro, pilar, puerta, ventana y recinto es desde el principio un objeto BIM, que se lleva a IngeTrazo y se exporta a IFC sin redibujar nada. Este manual corresponde a la versión **1.49.17-dev** y se actualiza con cada versión.
 
 ## Perfiles de trabajo
 
@@ -487,11 +505,11 @@ El plugin calcula una sola vez la huella final de cada elemento, con los encuent
 
 Cada programa recibe una sola carpeta del ZIP instalable: `arquitectura_ingecad` para IngeCAD y `arquitectura_ingetrazo` para IngeTrazo. No hace falta instalar Python aparte.
 
-**Requisitos.** La última versión publicada de IngeCAD y de IngeTrazo; hoy, IngeCAD 0.8.0 e IngeTrazo 0.6.4.2. Los dos programas publican versiones nuevas casi cada semana, con muchos cambios en cada una, así que el plugin solo se desarrolla y se prueba con la última de cada uno: no use versiones anteriores.
+**Requisitos.** La última versión publicada de IngeCAD y de IngeTrazo; a fecha de esta entrega, IngeCAD 0.8.0 e IngeTrazo 0.6.5.1. El entorno exacto verificado figura en `docs/REVISION_v1.49.17.md`. Los dos programas publican versiones nuevas casi cada semana, con muchos cambios en cada una, así que el plugin solo se desarrolla y se prueba con la última de cada uno: no use versiones anteriores.
 
 **En IngeCAD**
 
-1. Descomprima el ZIP de la versión, por ejemplo `Arquitectura_Ingecad_v1.49.01-dev.zip`.
+1. Descomprima el ZIP de la versión, por ejemplo `Arquitectura_Ingecad_v1.49.17-dev.zip`.
 2. Copie la carpeta `arquitectura_ingecad` en la carpeta de plugins de IngeCAD.
 3. Reinicie IngeCAD y active *Arquitectura* en el gestor de complementos. Active también su barra si desea mostrarla. El identificador de instalación es `arquitectura_ingecad`.
 4. Escriba `ARQDIAG` en la línea de órdenes para comprobar que la versión cargada es la que acaba de copiar.
@@ -1626,7 +1644,7 @@ de cubierta y es una orden distinta. Cambiar de perfil no altera ni borra la red
 
 ## Limitaciones conocidas
 
-Estas son las limitaciones conocidas de la versión 1.49.01-dev; cada versión actualiza esta lista.
+Estas son las limitaciones conocidas de la versión 1.49.17-dev; cada versión actualiza esta lista.
 
 - **Plataforma:** las pruebas automáticas se ejecutan en Linux con la última versión oficial de IngeCAD y de IngeTrazo, con pruebas sin ventana y recorridos en ventana nativa que se identifican en cada entrega. La cadena de esta versión usa IngeCAD 0.8.0 e IngeTrazo 0.6.4.2; no se ensayan versiones anteriores.
 - **Muros curvos:** cada muro llega como mucho a 350° (un muro redondo son dos o más). La elección automática de cara de MURO y ESTIRAMURO hasta una cara curva solo conocen muros rectos: con un muro curvo, elija la cara a mano. DIVIDEMURO divide el arco entre los dos puntos designados; para dividir un arco entero, designe sus dos extremos.
@@ -1811,6 +1829,7 @@ catálogo y las órdenes vigentes, consulte las tablas generadas de este manual.
 
 | Versión | Fecha | Novedades |
 | --- | --- | --- |
+| 1.49.17-dev | 12-12-2026 | **Correcciones de la auditoría.** Deshacer `COTAMUROS` en dibujos con muros, creación con un nivel ajeno al catálogo y magnitudes de la cubierta plana en exportaciones escaladas; batería completa con el anfitrión real (4.866 correctas, 0 fallos). |
 | 1.49.15-dev | 08-12-2026 | **Forjados del IVE.** `CATALOGOEC tipo FJ…` y `CATALOGOEC forjados [biblioteca]` crean tipologías de forjado con los materiales de la biblioteca del Ministerio (HULC), que prevalece: equivalencias escritas con su motivo, cantos intermedios interpolados y U en las tres condiciones del catálogo frente a la declarada. `BIBLIOTECAHE complementar` añade los materiales de la librería de CALENER-GT que falten. |
 | 1.49.14-dev | 08-12-2026 | **Utilidades.** El submenú «Parcela y terreno» pasa a «Utilidades» y suma FORMATO (hoja DIN a escala, con recuadro ISO 5457, rótulo, inserción por esquina o centro y giro con el ratón) y SOLAR (triangulación con cinta: rótulos, superficie, avisos de triángulo poco fiable, encadenado, medidas de control y total). El `Status` de fase se comprueba en el IFC también en ventanas, forjados y escaleras. |
 | 1.49.13-dev | 08-12-2026 | **Menús, parcela y terreno.** Desplegables «Forjados y cubiertas» y «Carpinterías y armarios» (CARPINTERIA con tipo Armario), espesor genérico de forjado en NIVELES, plantas de la biblioteca corregidas, VERTPOLY como parcelario con validación gráfica y GML de Catastro, y CURVAS3D con perspectiva del terreno. |

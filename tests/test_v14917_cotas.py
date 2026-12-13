@@ -2,6 +2,7 @@
 # Resumen: Deshacer conserva los estilos usados y admite geometría sin dimstyle.
 import ezdxf
 import pytest
+
 from tests.aceptacion_planos2d import modulo
 
 
@@ -20,8 +21,8 @@ def test_estilo_se_consulta_solo_en_entidades_compatibles(ubicacion):
 
 
 def test_deshacer_estilo_con_polilinea_y_rehacer():
-    from core.document import Document
     from core.commands import History
+    from core.document import Document
     cotas = modulo('cotas')
     documento = Document(ezdxf.new())
     documento.doc.modelspace().add_lwpolyline([(0, 0), (2, 0), (2, 1)])
