@@ -167,3 +167,24 @@ def test_previa_recorta_antes_del_polo_y_no_inventa_bordes_del_encuadre(plugin):
     plano = [{'id': 'plano', 'ifc_class': 'IfcWall', 'faces': [
         {'outer': [(-100, 1, -100), (100, 1, -100), (100, 1, 100), (-100, 1, 100)], 'holes': []}]}]
     assert not modulo(plugin, 'perspectiva_edicion').EscenaPrevia(plano).segmentos(datos)
+
+
+def test_primera_camara_se_crea_y_deshace_con_reactor_activo(plugin):
+    from core.commands import register_reactor, unregister_reactors
+
+    sesion = casa(plugin)
+    reactor = modulo(plugin, 'vistas_reactor').GuiasReactor()
+    register_reactor(reactor, 'prueba_primera_camara')
+    try:
+        contexto = sesion.tool('PERSPECTIVAARQ').ctx
+        datos = dict(definir(sesion), nombre='Primera', insert=[20, 0])
+        ancla = modulo(plugin, 'vistas_arq').generar(contexto, datos).ancla
+        identidad = sesion.meta(ancla)['id']
+        assert _detalles(sesion, identidad, 'guia_camara')
+        sesion.history.undo()
+        assert not modulo(plugin, 'vistas_arq').vistas(sesion.document.doc)
+        sesion.history.redo()
+        assert sesion.meta(ancla)['id'] == identidad
+        assert _detalles(sesion, identidad, 'guia_camara')
+    finally:
+        unregister_reactors('prueba_primera_camara')

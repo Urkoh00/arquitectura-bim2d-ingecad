@@ -112,6 +112,10 @@ class GuiasReactor:
         captura = {'anclas': {identidad: anclas[0].dxf.handle
                              for identidad, anclas in por_id.items()},
                    'guias': {}}
+        if not por_id:
+            # La mayoría de órdenes de planta no tienen vistas que seguir.
+            # Crear la primera vista ya construye sus grupos en VistaArq.
+            return captura
         grupos = {}
         portadores = []
         for entidad in dibujo.modelspace():
@@ -139,6 +143,8 @@ class GuiasReactor:
         return captura
 
     def react(self, documento, anteriores):
+        if not anteriores['anclas'] and not anteriores['guias']:
+            return None
         from .transactions import SafeArchitecturalCommand
         from .vistas_arq import VistaArq, vistas
         from .vistas_edicion import comprobar_edicion, datos_actuales, fuente, normalizar
