@@ -8,6 +8,8 @@ from tests import test_ingecad_integration as integracion
 from tests.escenarios_r27 import modulo
 from tests.test_wall_tools import Session
 
+plugin = integracion.plugin
+reactor_on = integracion.reactor_on
 
 def crear(plugin):
     sesion = Session(plugin)
@@ -96,7 +98,3 @@ def test_plantas_de_escaleras_usan_capas_y_estados_del_anfitrion(plugin):
     assert sesion.document.doc.layers.get(alta.dxf.layer).is_on()
     sesion.history.redo()
     assert sesion.document.doc.layers.get(alta.dxf.layer).is_off()
-
-
-plugin = integracion.plugin
-reactor_on = integracion.reactor_on

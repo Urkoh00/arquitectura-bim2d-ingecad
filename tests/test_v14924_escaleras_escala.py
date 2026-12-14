@@ -8,6 +8,8 @@ from tests import test_ingecad_integration as integracion
 from tests.escenarios_r27 import modulo
 from tests.test_v14924_escaleras_cad import crear
 
+plugin = integracion.plugin
+reactor_on = integracion.reactor_on
 
 @pytest.mark.parametrize('forma', ['recta', 'l', 'u'])
 def test_escala_uniforme_coherente_y_deshecha_en_un_paso(plugin, reactor_on, forma):
@@ -67,7 +69,3 @@ def test_escala_no_representable_se_informa_sin_exportar_un_solido_inventado(plu
         modulo(plugin, 'escaleras').leer(entidad)
     avisos = modulo(plugin, 'integrity').audit(sesion.document.doc)
     assert any('no uniforme' in p['text'] and entidad.dxf.handle in p['handles'] for p in avisos)
-
-
-plugin = integracion.plugin
-reactor_on = integracion.reactor_on

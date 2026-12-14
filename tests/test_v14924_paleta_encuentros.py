@@ -9,6 +9,7 @@ from tests.test_usabilidad1_agarres import escenario
 from tests.test_usabilidad1_paleta import filas
 from tests.test_usabilidad7_cotas_muros import crear
 
+plugin = integracion.plugin
 
 @pytest.mark.parametrize('tipo', ['T_eje', 'T_cara', 'cruce'])
 def test_paleta_no_rompe_el_encuentro_que_protege_la_cota(plugin, tipo):
@@ -27,6 +28,3 @@ def test_paleta_no_rompe_el_encuentro_que_protege_la_cota(plugin, tipo):
     assert sesion.meta(muro) == antes
     sesion.history.redo()
     assert sesion.meta(muro)['b'] == [7, 0]
-
-
-plugin = integracion.plugin

@@ -64,6 +64,13 @@ def _real(valor, campo):
 
 def peldanos_recomendados(desnivel, maxima=0.175):
     """Menor número de peldaños cuya contrahuella no supera ``maxima``."""
+    desnivel = _real(desnivel, 'rise')
+    maxima = _real(maxima, 'contrahuella máxima')
+    if desnivel <= 0 or maxima <= 0:
+        raise ValueError('Escalera: el desnivel y la contrahuella máxima deben ser positivos')
+    if desnivel > maxima * MAX_CONTRAHUELLAS:
+        # Se comprueba antes de dividir: un número finito puede desbordar a infinito.
+        raise ValueError(f'Escalera: el desnivel exige más de {MAX_CONTRAHUELLAS} contrahuellas')
     return max(3, math.ceil(desnivel / maxima - TOLERANCIA))
 
 

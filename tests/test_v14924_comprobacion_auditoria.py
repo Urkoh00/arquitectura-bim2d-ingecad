@@ -8,6 +8,7 @@ from tests import test_ingecad_integration as integracion
 from tests.escenarios_r27 import modulo
 from tests.test_wall_tools import Session
 
+plugin = integracion.plugin
 
 @pytest.mark.parametrize('texto', ['1e-300', '-1', 'nan', 'inf', 'texto'])
 def test_perspectiva_invalida_no_acepta_la_insercion(plugin, texto):
@@ -45,6 +46,3 @@ def test_capa_ausente_lanza_el_valueerror_que_ya_se_captura():
     dibujo = ezdxf.new()
     with pytest.raises(ValueError):
         dibujo.layers.get('ARQ-CAPA-QUE-NO-EXISTE')
-
-
-plugin = integracion.plugin

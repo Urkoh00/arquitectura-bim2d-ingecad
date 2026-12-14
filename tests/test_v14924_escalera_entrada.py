@@ -6,6 +6,7 @@ from tests import test_ingecad_integration as integracion
 from tests.escenarios_r27 import modulo
 from tests.test_wall_tools import Session
 
+plugin = integracion.plugin
 
 @pytest.mark.parametrize('campo', ['width', 'rise', 'going', 'waist', 'gap', 'landing', 'base', 'rotation'])
 @pytest.mark.parametrize('valor', [True, False])
@@ -17,6 +18,7 @@ def test_una_medida_no_es_un_booleano(plugin, campo, valor):
 @pytest.mark.parametrize('opcion,entrada,correcta,campo', [
     ('Anchura', '-2', '1.2', 'width'),
     ('Huella', '0', '.3', 'going'),
+    ('Desnivel', '1e308', '3', 'rise'),
     ('Tipo', 'l', 'recta', 'stair_type'),
 ])
 def test_error_repetible_conserva_la_herramienta(plugin, opcion, entrada, correcta, campo):
@@ -36,6 +38,3 @@ def test_error_repetible_conserva_la_herramienta(plugin, opcion, entrada, correc
     herramienta.on_point((3, 0))
     assert any((sesion.meta(e) or {}).get('kind') == 'stair'
                for e in sesion.document.doc.modelspace())
-
-
-plugin = integracion.plugin

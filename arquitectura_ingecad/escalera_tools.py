@@ -291,9 +291,9 @@ class EscaleraTexto(PreguntasTexto, EscaleraTool):
 
             def aceptar(valores, clave=clave):
                 candidata = {**self.values, **valores}
-                if clave == 'rise':
-                    candidata['risers'] = escaleras.peldanos_recomendados(candidata['rise'])
                 try:
+                    if clave == 'rise':
+                        candidata['risers'] = escaleras.peldanos_recomendados(candidata['rise'])
                     nuevos = escaleras.normalizar(candidata)
                 except ValueError as error:
                     # La medida se puede corregir sin cerrar la orden ni perder el arranque.

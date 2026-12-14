@@ -6,6 +6,7 @@ from tests import test_ingecad_integration as integracion
 from tests.escenarios_r27 import modulo
 from tests.test_wall_tools import Session
 
+plugin = integracion.plugin
 
 def contornos(sesion):
     pares = [(e, sesion.meta(e)) for e in sesion.document.doc.modelspace()]
@@ -50,6 +51,3 @@ def test_recintos_duplicados_con_otro_inicio_y_sentido(plugin, invertir):
     avisos = modulo(plugin, 'quality')._space_issues(sesion.document.doc)
     assert any('misma estancia' in aviso for aviso in avisos)
     assert not any('desactualizados' in aviso for aviso in avisos)
-
-
-plugin = integracion.plugin
