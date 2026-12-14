@@ -244,35 +244,52 @@ def validar_arq(ctx, *args):
     return report
 
 
-def _segment_key(a, b, nd=6):
-    a = (round(float(a[0]), nd), round(float(a[1]), nd))
-    b = (round(float(b[0]), nd), round(float(b[1]), nd))
-    return (a, b) if a <= b else (b, a)
+def _segment_key(a, b, soldador):
+    """Los dos sentidos de una arista comparten representantes, sin redondeo."""
+    primero = soldador.indice((float(a[0]), float(a[1]), 0.0))
+    segundo = soldador.indice((float(b[0]), float(b[1]), 0.0))
+    return tuple(sorted((primero, segundo)))
 
 
-def _arc_key(cx, cy, r, t0, t1, nd=5):
-    """An arc by its circle and three of its points (two half circles of
-    one round wall share their ends: the middle tells them apart)."""
-    import math
-    sweep = (t1 - t0) % 360.0
-    pts = [(cx + r * math.cos(math.radians(t)), cy + r * math.sin(math.radians(t)))
-           for t in (t0, t0 + sweep / 2, t1)]
-    rnd = [(round(x, nd) + 0.0, round(y, nd) + 0.0) for x, y in pts]
-    return ('arc', round(cx, nd) + 0.0, round(cy, nd) + 0.0, round(r, nd), rnd[1]) + _segment_key(rnd[0], rnd[2], nd)
+def _arc_key(cx, cy, radio, inicio, fin, soldador):
+    """El punto medio distingue las dos semicircunferencias con iguales extremos."""
+    barrido = (fin - inicio) % 360.0
+    puntos = [(cx + radio * math.cos(math.radians(angulo)),
+               cy + radio * math.sin(math.radians(angulo)))
+              for angulo in (inicio, inicio + barrido / 2, fin)]
+    centro = soldador.indice((cx, cy, 0.0))
+    medida = soldador.indice((radio, 0.0, 0.0))
+    medio = soldador.indice((*puntos[1], 0.0))
+    return ('arc', centro, medida, medio, *_segment_key(puntos[0], puntos[2], soldador))
 
 
-def _item_key(it, nd=5):
-    if it[0] == 'arc':
-        _k, c, r, t0, t1 = it[:5]
-        return _arc_key(c[0], c[1], r, t0, t1, nd)
-    return _segment_key(it[1], it[2])
+def _item_key(elemento, soldador):
+    if elemento[0] == 'arc':
+        _tipo, centro, radio, inicio, fin = elemento[:5]
+        return _arc_key(centro[0], centro[1], radio, inicio, fin, soldador)
+    return _segment_key(elemento[1], elemento[2], soldador)
 
 
-def _entity_key(e, nd=5):
-    if e.dxftype() == 'ARC':
-        c = e.dxf.center
-        return _arc_key(c.x, c.y, float(e.dxf.radius), float(e.dxf.start_angle), float(e.dxf.end_angle), nd)
-    return _segment_key((e.dxf.start.x, e.dxf.start.y), (e.dxf.end.x, e.dxf.end.y))
+def _entity_key(entidad, soldador):
+    if entidad.dxftype() == 'ARC':
+        centro = entidad.dxf.center
+        return _arc_key(centro.x, centro.y, float(entidad.dxf.radius),
+                        float(entidad.dxf.start_angle), float(entidad.dxf.end_angle), soldador)
+    return _segment_key(entidad.dxf.start, entidad.dxf.end, soldador)
+
+
+def _anillo_key(puntos, soldador):
+    """Un contorno cerrado no depende del vértice inicial ni del sentido de recorrido."""
+    indices = [soldador.indice((float(x), float(y), 0.0)) for x, y in puntos]
+    if len(indices) > 1 and indices[0] == indices[-1]:
+        indices.pop()
+    if not indices:
+        return ()
+    candidatos = []
+    for recorrido in (indices, indices[::-1]):
+        posicion = recorrido.index(min(recorrido))
+        candidatos.append(tuple(recorrido[posicion:] + recorrido[:posicion]))
+    return min(candidatos)
 
 
 def _outline_issues(drawing, sources, outlines):
@@ -284,6 +301,11 @@ def _outline_issues(drawing, sources, outlines):
     from .exchange import read_model
     from .geom import junctions as J
     from . import sync as SY
+    from .geom.soldadura import Soldador
+
+    # Esperado y dibujado deben usar el mismo soldador: dos claves independientes
+    # no permitirían comparar sus representantes en fronteras decimales.
+    soldador = Soldador()
     try:
         from .openings import opening_cuts
         records, columns, ops, _issues = read_model(drawing, strict=False)
@@ -300,18 +322,18 @@ def _outline_issues(drawing, sources, outlines):
         if managed:
             from .geom.spaces import network_at
             expected = {
-                (level['id'], _item_key(item))
+                (level['id'], _item_key(item, soldador))
                 for level in catalog['levels']
                 for item in J.plan_items(network_at(result, level['elevation'] + 1e-7), cuts)
             }
         else:
-            expected = {(None, _item_key(item)) for item in J.plan_items(result, cuts)}
+            expected = {(None, _item_key(item, soldador)) for item in J.plan_items(result, cuts)}
     except ERRORES_ORDEN as exc:
         return [f'No se pudo comprobar el contorno ({type(exc).__name__}: {exc})']
     present = {}
     for e, _d in outlines:
         # Una arista de cada planta no es una copia duplicada en la misma planta.
-        k = (_d.get('display_level_id') if managed else None, _entity_key(e))
+        k = (_d.get('display_level_id') if managed else None, _entity_key(e, soldador))
         present[k] = present.get(k, 0) + 1
     extra = sum(n for k, n in present.items() if k not in expected) + \
         sum(n - 1 for k, n in present.items() if k in expected and n > 1)
@@ -352,6 +374,9 @@ def _space_issues(drawing):
     except ERRORES_ORDEN as exc:
         return [f'No se pudieron comprobar los recintos ({type(exc).__name__}: {exc})']
     out, seen = [], {}
+    from .geom.soldadura import Soldador
+    soldador = Soldador()
+    cotas = Soldador()
     from . import space_envelope as SE
     for e, d in spaces:
         name = d.get('name') or 'Recinto'
@@ -367,12 +392,14 @@ def _space_issues(drawing):
             out.append(f'Recinto {name}: ' + ('su punto interior queda dentro de un muro o pilar'
                        if why == 'muro' else 'no está cerrado (falta un muro o una separación)'))
             continue
-        key = (round(float(d.get('base',0)),7), tuple(_segment_key(q, q)[0] for q in room['outer']))
+        key = (cotas.indice((float(d.get('base', 0)), 0.0, 0.0)),
+               _anillo_key(room['outer'], soldador),
+               tuple(sorted(_anillo_key(patio, soldador) for patio in room.get('holes', []))))
         if key in seen:
             out.append(f'Recintos {seen[key]} y {name} ocupan la misma estancia')
         seen.setdefault(key, name)
-        now = [(round(float(q[0]), 6), round(float(q[1]), 6)) for q in e.get_points('xy')]
-        want = [(round(float(q[0]), 6), round(float(q[1]), 6)) for q in room['outer']]
+        want = _anillo_key(room['outer'], soldador)
+        now = _anillo_key(list(e.get_points('xy')), soldador)
         if now != want or abs(float(d.get('area', 0)) - room['area']) > 1e-6:
             out.append(f'Recinto {name}: contorno o superficie desactualizados: ejecute UNIONESARQ')
     return out
