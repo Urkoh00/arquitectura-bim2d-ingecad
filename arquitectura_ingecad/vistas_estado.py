@@ -17,15 +17,21 @@ def contexto(dibujo, modelo=None):
 
     fuentes = {}
     duplicadas = set()
+    trazados = {}
+    from .vistas_trazado import es_papel
     for entidad in dibujo.modelspace():
         registro = metadata(entidad) or {}
+        if registro.get('kind') == 'arq_view':
+            trazados.setdefault(registro['id'], {'anclas': [], 'piezas': []})['anclas'].append(entidad)
+        elif es_papel(registro):
+            trazados.setdefault(registro.get('view_id'), {'anclas': [], 'piezas': []})['piezas'].append((entidad, registro))
         if registro.get("kind") in ("wall", "opening", "column", "slab", "roof", "furniture", "space", "stair"):
             if registro['id'] in fuentes:
                 duplicadas.add(registro['id'])
             fuentes[registro["id"]] = registro
     modelo = build(dibujo) if modelo is None else modelo
     return {"elementos": modelo["elements"], "fuentes": fuentes, "fuentes_duplicadas": duplicadas,
-            "niveles": load(dibujo)["levels"]}
+            "niveles": load(dibujo)["levels"], 'trazados': trazados}
 
 
 def camara(datos):
@@ -132,6 +138,7 @@ def proyectar(elementos, cam):
 def estado(dibujo, datos, lectura=None):
     """Devuelve el diagnóstico sin escribir el registro ni tocar el documento."""
     try:
+        lectura = contexto(dibujo) if lectura is None else lectura
         actual = entrada(dibujo, datos, lectura)
     except (ValueError, KeyError, TypeError, ArithmeticError) as error:
         return {"estado": "obsoleta", "motivo": f"No se puede comprobar el modelo: {error}"}
@@ -139,7 +146,15 @@ def estado(dibujo, datos, lectura=None):
 
     obsoleta = (actual["input_fingerprint"] != datos.get("input_fingerprint")
                 or datos.get('version') != VERSION)
-    return {"estado": "obsoleta" if obsoleta else "al día", "motivo": "", **actual}
+    motivo = ''
+    if datos.get('version') == VERSION:
+        from .vistas_trazado import comprobar
+        try:
+            motivo = comprobar(dibujo, datos, lectura)
+        except (ValueError, KeyError, TypeError, ArithmeticError) as error:
+            motivo = 'No se puede comprobar el trazado: ' + str(error)
+        obsoleta = obsoleta or bool(motivo)
+    return {"estado": "obsoleta" if obsoleta else "al día", "motivo": motivo, **actual}
 
 
 def estados(dibujo):

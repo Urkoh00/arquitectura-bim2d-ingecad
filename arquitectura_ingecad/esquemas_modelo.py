@@ -273,7 +273,7 @@ ESQUEMAS = MappingProxyType(
         ),
         "arq_view": _esquema(
             "p q lado", "profundidad insert nombre tipo version schema guia_cara guia_recinto "
-            "recorte_cercano cota_minima cota_maxima perspectiva"
+            "recorte_cercano cota_minima cota_maxima perspectiva drawing_handles"
         ),
         "furniture": _esquema(
             "furniture_type width depth height base",

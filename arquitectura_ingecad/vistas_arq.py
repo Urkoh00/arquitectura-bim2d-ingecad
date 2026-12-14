@@ -41,7 +41,7 @@ from .architectural import _xdata, metadata, reenlazar
 
 KIND = "arq_view"
 DETALLE = "arq_view_detail"
-VERSION = 6
+VERSION = 7
 CAPAS = {
     "ARQ-VISTA-CORTE": (7, 50),
     "ARQ-VISTA-RELLENO": (9, 13),
@@ -170,6 +170,9 @@ class VistaArq(Command):
 
     def _detalle(self, espacio, entidad, papel, origen=None):
         datos = {'kind': DETALLE, 'schema': 1, 'view_id': self.datos['id'], 'role': papel}
+        from .vistas_trazado import es_papel, forma
+        if es_papel(datos):
+            datos['forma_generada'] = forma(entidad, self.datos['insert'])
         if origen is not None and self.datos['tipo'] != 'perspectiva':
             from .vistas_origen import identificadores
             datos['projected_ids'] = list(identificadores(origen))
@@ -357,6 +360,9 @@ class VistaArq(Command):
                                          "id", "tipo", "nombre", "p", "q", "lado",
                                          "profundidad", "insert")},
                                      "resumen": self.resumen, **self.entrada}
+                from .vistas_trazado import es_papel
+                self.datos_nuevos['drawing_handles'] = [e.dxf.handle for e in self.nuevos
+                                                        if es_papel(metadata(e) or {})]
                 from .vistas_cara import CAMPOS
                 self.datos_nuevos.update({k: self.datos[k] for k in (*CAMPOS, 'perspectiva')
                                          if k in self.datos})
