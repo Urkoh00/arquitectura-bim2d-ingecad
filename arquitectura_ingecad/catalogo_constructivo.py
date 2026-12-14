@@ -737,7 +737,15 @@ def _candidatos(nombre: str) -> list[tuple[str, str, str]]:
     return out
 
 
-def equivalente(material: str, termica: dict | None):
+def _indice_materiales(termica):
+    """Índice local: evita repetirlo por capa y no sobrevive a cambios de biblioteca."""
+    indice = {}
+    for nombre in termica.get("materiales", {}):
+        indice.setdefault(_forma(nombre), []).append(nombre)
+    return indice
+
+
+def equivalente(material: str, termica: dict | None, *, indice=None):
     """(nombre en la biblioteca del Ministerio, vía, motivo) o (None, None, motivo).
 
     La vía es «nombre» (idéntico salvo tildes y mayúsculas), «notación» (la
@@ -745,9 +753,8 @@ def equivalente(material: str, termica: dict | None):
     en ``EQUIVALENCIAS`` o en ``_ENTREVIGADOS``)."""
     if not termica:
         return None, None, "sin biblioteca del Ministerio"
-    indice: dict = {}
-    for nombre in termica.get("materiales", {}):
-        indice.setdefault(_forma(nombre), []).append(nombre)
+    if indice is None:
+        indice = _indice_materiales(termica)
     for clave, via, motivo in _candidatos(material):
         hallados = indice.get(clave, [])
         if len(hallados) == 1:
@@ -796,8 +803,9 @@ def contrastar(sol: dict, termica: dict | None) -> dict:
                              "no se puede contrastar")
         return out
     completas = True
+    indice = _indice_materiales(termica)
     for capa in sol["capas"]:
-        nombre, via, motivo = equivalente(capa["material"], termica)
+        nombre, via, motivo = equivalente(capa["material"], termica, indice=indice)
         fila = {"material": capa["material"], "espesor": capa["espesor"], "ministerio": nombre,
                 "via": via, "motivo": motivo, "diferencias": []}
         if nombre is None:
