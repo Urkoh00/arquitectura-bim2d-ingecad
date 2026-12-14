@@ -11,9 +11,12 @@ IngeCAD + plugin Arquitectura  ──.arqbim──▶  IngeTrazo (extensión)  �
        (planta 2D BIM)                          (modelo 3D)
 ```
 
-**Estado: experimental (v1.49.24-dev).** No usar todavía en proyectos reales.
+**Estado: experimental (v1.49.25-dev).** No usar todavía en proyectos reales.
 
 **Manual de uso:** [`docs/MANUAL.md`](docs/MANUAL.md) (también dentro del ZIP), actualizado en cada versión.
+
+La v1.49.25 corrige la entrada interactiva de desniveles, las medidas con coma y
+operaciones en SOLAR y el contexto del panel no modal. [Informe](docs/AUDITORIA_GOOGLE_v1.49.25.md).
 
 La v1.49.24 contrasta la auditoría recibida y corrige escaleras, encuentros de
 la paleta, tolerancias de ARQVALIDAR y GML. [Informe](docs/AUDITORIA_GOOGLE_v1.49.24.md).

@@ -129,6 +129,7 @@ def test_cambio_durante_selector_no_exporta_otro_proyecto(contexto_panel, monkey
 @pytest.mark.parametrize('tipo', ['orden', 'herramienta'])
 def test_localizacion_real_admite_los_dos_contextos_publicos(plugin, tipo):
     from types import SimpleNamespace
+
     from core.document import Document
     from core.plugins import PluginContext
     from tools.base import ToolContext

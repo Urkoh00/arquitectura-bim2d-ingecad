@@ -671,7 +671,7 @@ si se cambia de geometría; la validación y el facetado siguen en
 
 Esta guía es para quien vaya a **leer, estudiar o mantener** el código. No sustituye al manual de uso (`docs/MANUAL.md`). Explica cómo está organizado el plugin, qué recorrido hace un elemento desde el clic hasta el IFC y dónde buscar cada cosa.
 
-Versión de referencia: **1.49.24-dev**. El dosier `AUDITORIA_FUENTES` del paquete ofrece el inventario exacto de módulos del núcleo y de la extensión; el ZIP de fuentes conserva el árbol versionado completo.
+Versión de referencia: **1.49.25-dev**. El dosier `AUDITORIA_FUENTES` del paquete ofrece el inventario exacto de módulos del núcleo y de la extensión; el ZIP de fuentes conserva el árbol versionado completo.
 
 ---
 
@@ -2660,3 +2660,24 @@ entre bibliotecas ni decide automáticamente ante equivalencias ambiguas.
 
 Cada corrección tiene su prueba y commit. El informe de contraste distingue
 reproducciones, controles ya existentes y propuestas no aplicadas.
+
+
+### Auditoría contrastada v1.49.25
+
+`EscaleraTool.on_option` prepara una candidata y calcula sus contrahuellas dentro
+del mismo bloque de validación. Solo publica las opciones completas si son válidas.
+`utilidades_tools.entrada_solar` usa `PluginSpec.input_filters` (API pública 0.8)
+antes de `core.calc.expand_input`, porque una coma decimal en una distancia no
+es un separador X,Y. Solo interviene en las medidas escalares de SOLAR; devuelve
+None en posiciones, dirección, Escape, Intro, órdenes transparentes y otras herramientas.
+La evaluación delega en `core.calc.evaluate`, sin duplicar un intérprete ni usar eval.
+El controlador sigue gestionando Espacio/Intro; no se convierte el campo en texto libre.
+
+El panel de cumplimiento mantiene el contexto de su ventana y la identidad del
+documento evaluado. No reutiliza manejadores de filas al cambiar de dibujo ni
+escribe un informe de otro documento durante un selector. Es gestión de interfaz,
+no un cambio de fórmulas CTE. `docs/AUDITORIA_GOOGLE_v1.49.25.md` recoge la revisión.
+`integrity.highlight` obtiene los servicios de ToolContext o de PluginContext
+mediante sus atributos públicos; ambos seleccionan y encuadran el mismo elemento.
+La limitación de cancelación de agarres requiere una API del anfitrión; no se sustituye
+su semántica con None, que significa usar el agarre CAD. Véase la propuesta separada.

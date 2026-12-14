@@ -1,6 +1,6 @@
 # Manual completo de Arquitectura para IngeCAD e IngeTrazo
 
-Manual de la versión **1.49.24-dev** · 14-12-2026
+Manual de la versión **1.49.25-dev** · 14-12-2026
 
 Este libro describe la versión entregada, con sus tres modos de trabajo y sus
 carpetas de instalación. Se organiza por tareas. El historial de correcciones
@@ -25,6 +25,28 @@ versiones anteriores. El detalle de pruebas y entorno acompaña a la entrega;
 una ventana Linux/X11 virtual con OpenGL no certifica un instalador Windows.
 
 ## Correcciones de esta entrega
+
+La v1.49.25 corrige la entrada interactiva de desniveles inválidos de
+`ESCALERAARQ`, sin perder medidas anteriores ni el punto de arranque.
+`SOLAR` admite medidas compuestas como `2,5+3,10` o `(2,5+0,5)*2` conservando
+la coma decimal; las posiciones siguen siendo coordenadas CAD. Se mantienen
+las teclas de confirmación y las órdenes transparentes de zoom.
+
+El panel `CUMPLIMIENTOCTE` comprueba a qué dibujo pertenecen sus filas antes
+de seleccionar un elemento. Si cambia de pestaña, actualiza el informe y pide
+seleccionar de nuevo en sus filas actuales. Una segunda ventana obtiene su
+propio panel; exportar se cancela si cambia el dibujo durante la elección de ruta.
+Los cálculos normativos y sus criterios no cambian en esta entrega.
+También se corrige Localizar desde órdenes como `ARQVALIDAR`: selección y
+encuadre utilizan el contexto público de la orden o de la herramienta.
+
+**Límite pendiente de la API de IngeCAD:** un arrastre de guía que se rechaza
+por profundidad negativa conserva el modelo, pero añade un paso vacío de
+Deshacer y elimina el Rehacer disponible. Para introducir una profundidad
+utilice la ficha o la edición textual, que validan antes de registrar cambios.
+La propuesta de cancelación pública se entrega para revisión, sin modificar
+IngeCAD ni acceder a sus pilas internas de historial.
+
 
 La v1.49.24 contrasta una auditoría de la v1.49.18 sobre las fuentes entregadas
 v1.49.23. Corrige el seguimiento CAD de las escaleras, la recuperación de entradas
@@ -1590,6 +1612,7 @@ Los tres modos se ofrecen en Opciones generales; IFC y comprobaciones normativas
 
 | Versión | Fecha | Alcance |
 | --- | --- | --- |
+| 1.49.25-dev | 14-12-2026 | Auditoría contrastada: desnivel interactivo, medidas compuestas en SOLAR y acciones del panel ligadas al dibujo correcto. |
 | 1.49.24-dev | 14-12-2026 | Auditoría contrastada: escaleras CAD y por planta, encuentros de paleta, tolerancias de contornos, GML y contraste de materiales. |
 | 1.49.23-dev | 14-12-2026 | Coherencia del trazado, recorrido completo hasta PDF y manuales consolidados Word/PDF/Markdown. |
 | 1.49.22-dev | 14-12-2026 | Alzados interiores por recinto y gestor de vistas, sin dependencias externas nuevas. |

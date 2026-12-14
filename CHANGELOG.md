@@ -1,6 +1,16 @@
 # Historial de Arquitectura para IngeCAD (EXPERIMENTAL)
 
 
+## 1.49.25-dev — 14-12-2026
+
+- Auditoría Google de v1.49.24 contrastada contra el código y los anfitriones vigentes.
+- ESCALERAARQ rechaza desniveles inválidos sin excepciones fuera de control ni opciones parciales.
+- SOLAR conserva la coma decimal en operaciones gracias al filtro público de entrada 0.8 y al calculador de IngeCAD.
+- CUMPLIMIENTOCTE distingue el documento y propietario del panel; protege la selección y la exportación al cambiar de dibujo.
+- Localizar selecciona y encuadra también desde PluginContext, además de ToolContext.
+- Informe con falsos positivos, documentación presente y propuesta no aplicada para cancelar agarres sin pasos vacíos.
+- Verificación: 5.127 correctas, 6 omitidas y 0 fallos; recorrido X11, manual completo Word/PDF/Markdown y evidencias.
+
 ## 1.49.24-dev — 14-12-2026
 
 - Auditoría Google de v1.49.18 contrastada sobre la última entrega v1.49.23.
