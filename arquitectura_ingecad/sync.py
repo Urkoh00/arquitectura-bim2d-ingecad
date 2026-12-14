@@ -162,6 +162,7 @@ def sync_changes(drawing, tol=1e-9, notes=None, marcos=None):
             if anfitrion != new.get('space_id'):
                 new['space_id'] = anfitrion
                 changed = True
+        if new.get('kind') in ('furniture', 'stair'):
             if new.get('level_id'):
                 objetivo, cambia = _mueble_level_offset(new, drawing, tol)
                 if objetivo is not None and cambia:

@@ -310,19 +310,24 @@ def transform_record(m, aff, entity=None, hosts=None):
                                  escalas[2] * abs(aff.kz)]
         new['mirrored'] = bool(m.get('mirrored')) != aff.mirrored
     elif kind == 'stair':
-        # Como el mobiliario: el INSERT ya está transformado; se leen su punto,
-        # su giro y su simetría. Una escala no cambia peldaños ni huellas.
+        # Una semejanza conserva la forma y el número de contrahuellas. Sus
+        # medidas físicas deben seguir a ESCALA, también en el contrato y la ficha.
+        if not aff.uniform or aff.kz <= 0:
+            raise ValueError('Escalera: escala en planta no uniforme o inversión vertical; '
+                             'revise sus medidas antes de exportar')
         suelo = float(m['base']) - float(m.get('level_offset', 0))
-        desfase = float(m.get('level_offset', 0)) + aff.o[2]
+        desfase = float(m.get('level_offset', 0)) * aff.kz + aff.o[2]
         new['base'] = suelo + desfase
         new['level_offset'] = desfase
+        for campo in ('width', 'going', 'landing', 'gap'):
+            new[campo] = float(m[campo]) * aff.scale
+        for campo in ('rise', 'waist'):
+            new[campo] = float(m[campo]) * aff.kz
         angulo = math.radians(float(m.get('rotation', 0)))
         nuevo_eje = aff.vector((math.cos(angulo), math.sin(angulo)))
         new['position'] = aff.point(m['position'])
         new['rotation'] = math.degrees(math.atan2(nuevo_eje[1], nuevo_eje[0]))
         new['mirrored'] = bool(m.get('mirrored')) != aff.mirrored
-        if abs(math.hypot(*nuevo_eje) - 1.0) > 1e-9 or abs(aff.kz - 1.0) > 1e-12:
-            notes.append(f"{label}: la escala no cambia sus peldaños; edite sus medidas")
     elif kind=='slab':
         new['thickness']=float(m['thickness'])*abs(aff.kz)
     elif kind == "space":
