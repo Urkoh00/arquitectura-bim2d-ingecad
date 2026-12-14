@@ -260,7 +260,7 @@ class EscaleraTool(Tool):
         self.ctx.finish()
 
 
-from .linea_campos import Campo, PreguntasTexto
+from .linea_campos import Campo, ErrorValidacionCampo, PreguntasTexto
 
 
 def campos_edicion():
@@ -293,7 +293,12 @@ class EscaleraTexto(PreguntasTexto, EscaleraTool):
                 candidata = {**self.values, **valores}
                 if clave == 'rise':
                     candidata['risers'] = escaleras.peldanos_recomendados(candidata['rise'])
-                self.values = escaleras.normalizar(candidata)
+                try:
+                    nuevos = escaleras.normalizar(candidata)
+                except ValueError as error:
+                    # La medida se puede corregir sin cerrar la orden ni perder el arranque.
+                    raise ErrorValidacionCampo(str(error), clave) from error
+                self.values = nuevos
                 self._prompt()
 
             self.preguntar([campo], {clave: self.values[clave]}, aceptar)

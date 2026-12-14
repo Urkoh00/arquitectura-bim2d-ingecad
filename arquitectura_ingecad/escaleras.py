@@ -51,6 +51,8 @@ NUMERICOS = ("width", "rise", "going", "waist", "gap", "landing", "rotation", "b
 
 
 def _real(valor, campo):
+    if isinstance(valor, bool):
+        raise ValueError(f"Escalera: «{campo}» no es un número")
     try:
         numero = float(valor)
     except (TypeError, ValueError, OverflowError):
