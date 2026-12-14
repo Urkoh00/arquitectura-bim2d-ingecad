@@ -101,14 +101,20 @@ def panel(ctx):
     from PySide6.QtWidgets import QDialogButtonBox, QFileDialog, QLabel, QPushButton, QTreeWidget
 
     from .bim_dialogs import _dialog
+    from .compat import dialog_parent, document_of
     from .integrity import highlight
 
     abierto = _PANEL.get("cuadro")
     if abierto is not None and abierto.isVisible():
-        _PANEL["actualizar"]()
-        abierto.raise_()
-        abierto.activateWindow()
-        return abierto
+        if abierto.parent() is dialog_parent(ctx):
+            _PANEL["estado"]["contexto"] = ctx
+            _PANEL["actualizar"]()
+            abierto.raise_()
+            abierto.activateWindow()
+            return abierto
+        # Un panel pertenece a su ventana, incluso si hay dos anfitriones en el proceso.
+        abierto.close()
+    estado = {"contexto": ctx, "documento": None}
     cuadro, disposicion, botones = _dialog(
         ctx, "Arquitectura — Cumplimiento CTE",
         "Una fila por exigencia con las comprobaciones que hace el plugin. "
@@ -134,37 +140,66 @@ def panel(ctx):
 
     def recalcular():
         try:
-            rellenar(arbol, etiqueta, C.evaluar(require_document(ctx)))
+            documento = require_document(estado["contexto"])
+            rellenar(arbol, etiqueta, C.evaluar(documento))
         except (ValueError, RuntimeError) as error:
+            estado["documento"] = None
             arbol.clear()
             etiqueta.setText(f"No se pudo evaluar el dibujo: {error}")
+            return False
+        estado["documento"] = documento
+        return True
 
     def ir(elemento, _columna):
+        contexto = estado["contexto"]
+        try:
+            documento = require_document(contexto)
+        except RuntimeError:
+            recalcular()
+            return
+        if documento is not estado["documento"]:
+            # Un manejador DXF puede existir en ambos dibujos y nombrar objetos distintos.
+            if recalcular():
+                etiqueta.setText("Ha cambiado el dibujo; seleccione un elemento del informe actualizado.")
+            return
         handles = elemento.data(0, Qt.UserRole)
-        if handles and not highlight(ctx, handles):
+        if handles and not highlight(contexto, handles):
             etiqueta.setText("El elemento ya no existe; pulse Actualizar.")
 
     def exportar_informe():
-        documento = require_document(ctx)
+        contexto = estado["contexto"]
+        try:
+            documento = require_document(contexto)
+        except RuntimeError:
+            recalcular()
+            return
+        if documento is not estado["documento"] and not recalcular():
+            return
         nombre, filtro = QFileDialog.getSaveFileName(
             cuadro, "Exportar informe de cumplimiento CTE", str(ruta_sugerida(documento)),
             ";;".join(FILTROS))
         if not nombre:
             return
+        if document_of(contexto) is not documento:
+            recalcular()
+            etiqueta.setText("No se guardó el informe: cambió el dibujo durante la elección de ruta.")
+            return
         ruta = Path(nombre)
         if ruta.suffix.casefold() not in (".html", ".htm", ".csv"):
             ruta = ruta.with_suffix(FILTROS.get(filtro, ".html"))
-        etiqueta.setText(exportar(ctx, ruta))
+        etiqueta.setText(exportar(contexto, ruta))
 
     def cerrar():
-        _PANEL.clear()
+        if _PANEL.get("cuadro") is cuadro:
+            _PANEL.clear()
 
     informe.clicked.connect(exportar_informe)
     actualizar.clicked.connect(recalcular)
     arbol.itemDoubleClicked.connect(ir)
     botones.rejected.connect(cuadro.close)
     cuadro.finished.connect(cerrar)
-    _PANEL.update(cuadro=cuadro, actualizar=recalcular)
+    cuadro.destroyed.connect(cerrar)
+    _PANEL.update(cuadro=cuadro, actualizar=recalcular, estado=estado)
     recalcular()
     cuadro.show()
     return cuadro
