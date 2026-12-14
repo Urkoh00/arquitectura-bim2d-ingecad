@@ -367,6 +367,19 @@ OPCIONES_SOLAR = {
 }
 
 
+def _numero_solar(texto):
+    """La coma pertenece a la medida; las operaciones las evalúa la API de IngeCAD."""
+    from core.calc import evaluate
+
+    expresion = str(texto).strip().replace(',', '.').replace('^', '**')
+    try:
+        return evaluate(expresion)
+    except (OverflowError, RecursionError) as error:
+        raise ValueError('La operación excede el rango de una medida') from error
+    except (ValueError, TypeError) as error:
+        raise ValueError('Escriba una medida o una operación aritmética válida') from error
+
+
 class SolarTool(Tool):
     """SOLAR: triangulación con cinta métrica sobre una línea base."""
 
@@ -513,7 +526,7 @@ class SolarTool(Tool):
         f = self.fase
         if f in ("largo", "l1", "l2", "medida", "direccion"):
             try:
-                valor = _numero(text)
+                valor = _numero_solar(text)
             except ValueError:
                 return False
             if not math.isfinite(valor):
@@ -636,3 +649,26 @@ class SolarTool(Tool):
 
     def on_cancel(self):
         self.ctx.finish()
+
+
+def entrada_solar(contexto, texto, estado):
+    """Resuelve la medida antes de que IngeCAD separe las comas de coordenadas."""
+    from core.plugins import CONSUMED, ESCAPE
+
+    if estado.tool != 'SOLAR' or estado.selecting or estado.grip_hot:
+        return None
+    if not texto.strip() or texto == ESCAPE or texto.lstrip().startswith("'"):
+        return None
+    herramienta = getattr(getattr(contexto.host, 'tools', None), 'tool', None)
+    if not isinstance(herramienta, SolarTool) or herramienta.fase not in ('largo', 'l1', 'l2', 'medida'):
+        return None
+    try:
+        valor = _numero_solar(texto)
+        if not math.isfinite(valor):
+            raise ValueError('la medida debe ser finita')
+    except ValueError as error:
+        contexto.echo('SOLAR: medida no válida: ' + str(error))
+        herramienta._prompt()
+        return CONSUMED
+    # Solo se formatea entrada de usuario; esta precisión no define identidad geométrica.
+    return format(valor, '.17g')

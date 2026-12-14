@@ -109,7 +109,7 @@ TOOL_CLASSES += (FaseTool, VistaFasesTool)
 from .parcelario_tools import ParcelaTool, VerticesParcelaTool
 from .curvas_tools import CurvasNivelTool
 TOOL_CLASSES += (ParcelaTool, VerticesParcelaTool, CurvasNivelTool)
-from .utilidades_tools import FormatoTool, SolarTool
+from .utilidades_tools import FormatoTool, SolarTool, entrada_solar
 TOOL_CLASSES += (FormatoTool, SolarTool)
 
 from .roundtrip import sincronizar_arq
@@ -206,6 +206,7 @@ def _spec_kwargs() -> dict:
         cancelar_cota(ctx, evento)
         return level_before_command(ctx, evento)
     extra["on_before"] = antes_de_orden
+    extra["input_filters"] = (entrada_solar,)
     from .cubiertas_tools import CubiertaTool, CubiertaTexto
     herramientas = {tool.name: tool for tool in (*TOOL_CLASSES, SlabTool,SlabHoleTool,CabinetTool,GridTool,RejillaTool,GridEditTool,GridColumnsTool,GridSpacingSideTool,GridDeleteTool,CubiertaTool,CubiertaTexto)}
     from .cubiertas_tools import CubEditarTool, CubEditarTexto, CubCsvTool, CubCsvTexto
