@@ -89,7 +89,7 @@ def locked_snapshot(document):
         if m.get('kind') != 'furniture':
             ids.update(m[k]for k in ('opening_id','space_id','column_id','roof_id')if m.get(k))
     return {e.dxf.handle:fingerprint(e) for e,m in rows
-            if m.get('kind')in('wall','column','opening','space','slab','roof','furniture') and
+            if m.get('kind')in('wall','column','opening','space','slab','roof','furniture','stair') and
             (m.get('id')in ids or m.get('wall_id')in ids)}
 
 

@@ -31,7 +31,7 @@ from .architectural import metadata
 from .incidencias_ejecucion import ERRORES_DATOS
 
 GROUP_PREFIX = "ARQ_"
-KINDS = ("wall", "column", "opening", "space", "slab", "virtual_partition", "furniture")
+KINDS = ("wall", "column", "opening", "space", "slab", "virtual_partition", "furniture", "stair")
 
 
 def _handle_key(entity):
