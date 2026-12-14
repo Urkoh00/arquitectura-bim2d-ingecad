@@ -15,6 +15,7 @@ No se redondea ninguna coordenada: la coincidencia se decide con TOLERANCIA
 from __future__ import annotations
 
 import math
+import re
 import xml.etree.ElementTree as ET
 
 from .geom import polygon as P
@@ -200,11 +201,18 @@ def validar(anillo, *, catastral=None, superficie_catastral=None, colindantes=()
 
 # -- GML de parcela catastral (INSPIRE Cadastral Parcels 4.0) ----------------------
 
+class _ArbolGML(ET.TreeBuilder):
+    def doctype(self, nombre, identificador_publico, identificador_sistema):
+        # INSPIRE CP no necesita DTD. Rechazarla antes de expandir entidades
+        # funciona también con XML en UTF-16 y evita inspecciones por subcadenas.
+        raise ValueError("El GML no admite DTD ni declaraciones de entidades")
+
+
 def leer_gml(texto):
     """Parcelas de un GML de Catastro: ``[{"referencia", "superficie",
     "epsg", "anillo"}]``. Solo el anillo exterior de cada superficie."""
     try:
-        raiz = ET.fromstring(texto)
+        raiz = ET.fromstring(texto, parser=ET.XMLParser(target=_ArbolGML()))
     except ET.ParseError as error:
         raise ValueError(f"GML ilegible: {error}") from None
     parcelas = []
@@ -239,6 +247,9 @@ def escribir_gml(anillo, *, epsg=SISTEMA_INICIAL, referencia="", identificador="
     El anillo exterior se escribe en sentido antihorario y cerrado (ISO 19107)."""
     if epsg not in SISTEMAS:
         raise ValueError(f"Sistema de referencia no admitido: EPSG {epsg}")
+    identificador = str(identificador)
+    if not re.fullmatch(r"[\w.-]+", identificador):
+        raise ValueError("El identificador de parcela solo admite letras, números, punto, guion y guion bajo")
     anillo = limpiar(anillo)
     if len(anillo) < 3 or autointersecciones(anillo):
         raise ValueError("La parcela no es un anillo simple de tres o más vértices")
