@@ -1,7 +1,7 @@
 # Vistas, fase 4 — v1.49.22-dev
 
 Base: v1.49.21-dev, `a9ecc00248c624a0a71860edb635ecb12c161306`.
-Fecha: 13-12-2026. Entrega de desarrollo para revisión e integración.
+Fecha: 14-12-2026. Entrega de desarrollo para revisión e integración.
 
 ## Resultado
 
@@ -87,6 +87,15 @@ y el DXF reabierto conserva las referencias y el estado al día.
 La batería usa ARQ_PERFIL=termico. Se conservan XML, logs, capturas, DXF y el
 recorrido reproducible. Se verifican las cargas aisladas del instalable en
 IngeCAD 0.8.0 e IngeTrazo 0.6.5.1; no se modifican los anfitriones.
+
+Resultado final consolidado: **5.008 correctas, 6 omitidas y 0 fallos**.
+Se ejecutan los 53 lotes de la batería y se repiten los lotes afectados por la
+actualización del inventario, el arnés de órdenes y el recorte sin dependencias.
+`CONSOLIDADO.json` cuenta cada caso una sola vez, tomando su última ejecución;
+conserva también los XML iniciales para revisar los rechazos encontrados.
+Las seis omisiones requieren los catálogos/IFC externos, el contrato limpio del
+productor, R48B en una copia de IngeTrazo o un DXF de prueba externo.
+No se suman los recorridos repetidos por segunda vez al total.
 
 ## Límites y continuación
 

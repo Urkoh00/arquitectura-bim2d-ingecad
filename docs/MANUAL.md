@@ -1,6 +1,6 @@
 # Manual de Arquitectura para IngeCAD — versión 1.49.22-dev
 
-Versión 1.49.22-dev · 13-12-2026
+Versión 1.49.22-dev · 14-12-2026
 
 > Manual generado desde las fuentes de esta entrega.
 
@@ -2057,7 +2057,7 @@ catálogo y las órdenes vigentes, consulte las tablas generadas de este manual.
 
 | Versión | Fecha | Novedades |
 | --- | --- | --- |
-| 1.49.22-dev | 13-12-2026 | Alzados interiores por recinto y gestor de vistas; referencias y series reversibles. |
+| 1.49.22-dev | 14-12-2026 | Alzados interiores por recinto y gestor de vistas; referencias y series reversibles. |
 | 1.49.21-dev | 13-12-2026 | Edición de fuentes desde alzados/secciones, referencias de propietarios, elección explícita, actualización de la vista en el mismo Deshacer, paridad textual. |
 | 1.49.20-dev | 13-12-2026 | Cámara existente editable, recorrido provisional, agarres en planta, paleta y edición por texto. Aplicar/Cancelar sin alterar el modelo físico. |
 | 1.49.19-dev | 13-12-2026 | Guías editables con flechas y profundidad; ficha, paleta y edición textual compartidas; separación de guía y dibujo; transformaciones nativas con Deshacer/Rehacer. |
