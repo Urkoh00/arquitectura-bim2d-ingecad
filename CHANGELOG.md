@@ -1,6 +1,14 @@
 # Historial de Arquitectura para IngeCAD (EXPERIMENTAL)
 
 
+## 1.49.23-dev — 14-12-2026
+
+- Las vistas detectan alteraciones o piezas ausentes en su trazado derivado; Actualizar recupera el modelo y conserva notas.
+- Mover el grupo completo de papel conserva su estado; guías y anotaciones independientes quedan separadas.
+- Manual completo consolidado en Word, PDF y Markdown, con nueve figuras y las 133 órdenes vigentes.
+- Recorrido nativo hasta ocho PDF, con control negativo de guía no imprimible y positivo de capa imprimible.
+- Verificación: 5.016 correctas, 6 omitidas y 0 fallos; sin modificar los anfitriones.
+
 ## 1.49.22-dev — 14-12-2026
 
 - ALZADOSRECINTO: elección numerada de las caras interiores y creación de una serie en un Deshacer.
