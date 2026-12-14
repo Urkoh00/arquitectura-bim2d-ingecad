@@ -306,6 +306,9 @@ def highlight(ctx, handles):
     from .compat import document_of
 
     services = getattr(ctx, "services", None)
+    if services is None:
+        # Las órdenes reciben PluginContext; solo las herramientas llevan services.
+        services = getattr(getattr(ctx, "host", None), "tools", None)
     # Una orden recibe ctx.document; una herramienta (ToolContext) no lo tiene
     # y su documento está en services.window.document.
     document = document_of(ctx)

@@ -124,3 +124,28 @@ def test_cambio_durante_selector_no_exporta_otro_proyecto(contexto_panel, monkey
         assert arbol.topLevelItemCount() == 0
     else:
         assert arbol.topLevelItem(0).text(0) == 'Segundo'
+
+
+@pytest.mark.parametrize('tipo', ['orden', 'herramienta'])
+def test_localizacion_real_admite_los_dos_contextos_publicos(plugin, tipo):
+    from types import SimpleNamespace
+    from core.document import Document
+    from core.plugins import PluginContext
+    from tools.base import ToolContext
+    doc = Document.new()
+    entidad = doc.doc.modelspace().add_point((9, 9))
+    seleccionados = []
+    encuadres = []
+    ventana = SimpleNamespace(document=doc)
+    servicios = SimpleNamespace(window=ventana,
+                                select_entities=lambda entidades: seleccionados.extend(entidades),
+                                zoom_to_window=encuadres.append)
+    ventana.tools = servicios
+    if tipo == 'orden':
+        contexto = PluginContext(host=ventana, echo=lambda _mensaje: None)
+    else:
+        contexto = ToolContext(execute=lambda _c: None, prompt=lambda _p: None,
+                               echo=lambda _m: None, finish=lambda: None, services=servicios)
+    assert modulo(plugin, 'integrity').highlight(contexto, [entidad.dxf.handle])
+    assert seleccionados == [entidad]
+    assert len(encuadres) == 1
