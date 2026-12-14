@@ -15,7 +15,8 @@ def piezas(hoja, bisagra, altura, *, nombre, material, ambas, lado, separacion, 
     radio = GRUESO / 2
     if not vertical and ancho < BRAZO_LARGO + GRUESO - TOLERANCIA:
         raise ValueError('No cabe una manilla de 12 cm en el ancho libre de la hoja')
-    if vertical and altura - BRAZO_LARGO - radio < inferior - TOLERANCIA:
+    if vertical and (altura - BRAZO_LARGO - radio < inferior - TOLERANCIA
+                     or altura + radio > superior + TOLERANCIA):
         raise ValueError('No cabe la manilla vertical de 12 cm dentro de la hoja')
     margen = min(0.06, ancho / 2) if vertical else min(0.06, (ancho - BRAZO_LARGO) / 2)
     cierre = fin_hoja - margen if bisagra == 0 else inicio_hoja + margen
