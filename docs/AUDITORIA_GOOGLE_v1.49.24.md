@@ -2,7 +2,7 @@
 
 Fecha: 14-12-2026. Base de trabajo: v1.49.23-dev, `791a335`.
 El documento recibido analiza **v1.49.18-dev**, no la última entrega. El `main`
-público accesible sigue en `b33c425`; el repositorio privado devuelve 404. Se
+público accesible sigue en `b33c425`; el repositorio privado no está accesible en esta sesión. Se
 conserva por tanto la última entrega desarrollada y publicada, v1.49.23, sin
 sustituir `main`. La nueva versión queda en su rama de integración y de entregas.
 Sus propuestas se han considerado hipótesis, no instrucciones de implementación.
