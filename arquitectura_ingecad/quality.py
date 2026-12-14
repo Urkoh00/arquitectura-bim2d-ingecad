@@ -331,14 +331,20 @@ def _outline_issues(drawing, sources, outlines):
     except ERRORES_ORDEN as exc:
         return [f'No se pudo comprobar el contorno ({type(exc).__name__}: {exc})']
     present = {}
+    no_validos = []
     for e, _d in outlines:
         # Una arista de cada planta no es una copia duplicada en la misma planta.
-        k = (_d.get('display_level_id') if managed else None, _entity_key(e, soldador))
+        try:
+            k = (_d.get('display_level_id') if managed else None, _entity_key(e, soldador))
+        except (ValueError, OverflowError, TypeError, AttributeError):
+            # Una arista derivada dañada no debe impedir revisar las demás.
+            no_validos.append(f'Contorno {e.dxf.handle}: geometría no válida; ejecute UNIONESARQ')
+            continue
         present[k] = present.get(k, 0) + 1
     extra = sum(n for k, n in present.items() if k not in expected) + \
         sum(n - 1 for k, n in present.items() if k in expected and n > 1)
     missing = len(expected - set(present))
-    out = []
+    out = list(no_validos)
     if extra:
         out.append(f'Contorno con {extra} línea(s) sin muro BIM (copiadas o desplazadas sin su muro): '
                    'ejecute UNIONESARQ para eliminarlas')

@@ -51,3 +51,16 @@ def test_recintos_duplicados_con_otro_inicio_y_sentido(plugin, invertir):
     avisos = modulo(plugin, 'quality')._space_issues(sesion.document.doc)
     assert any('misma estancia' in aviso for aviso in avisos)
     assert not any('desactualizados' in aviso for aviso in avisos)
+
+
+@pytest.mark.parametrize('coordenada', [float('nan'), float('inf')])
+def test_contorno_danado_se_informa_sin_interrumpir_arqvalidar(plugin, coordenada):
+    sesion = Session(plugin)
+    herramienta = sesion.tool('MURO')
+    herramienta.on_point((0, 0))
+    herramienta.on_point((4, 0))
+    herramienta.on_enter()
+    muros, bordes = contornos(sesion)
+    bordes[0][0].dxf.start = (coordenada, 0, 0)
+    avisos = modulo(plugin, 'quality')._outline_issues(sesion.document.doc, muros, bordes)
+    assert any('no válida' in aviso for aviso in avisos)
