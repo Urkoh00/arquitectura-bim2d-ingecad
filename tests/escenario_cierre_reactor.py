@@ -104,6 +104,17 @@ if modo == "invalida":
     extension.viewport.notify_scene_changed()
     app.processEvents()
     assert estado() == antes
+    historial.redo()
+    extension.viewport.notify_scene_changed()
+    app.processEvents()
+    modelo = escena.plugin_data["arquitectura"]["models"]["modelo"]
+    assert "superpuestos" in modelo["virtual_partitions_error"]
+    assert ayuda.ext.get("arquitectura_virtual_pending")
+    assert len(historial.undo_stack) == profundidad + 1
+    historial.undo()
+    extension.viewport.notify_scene_changed()
+    app.processEvents()
+    assert estado() == antes
 else:
     mover(ayuda, (1, 0, 0))
     assert len(historial.undo_stack) == profundidad + 1
