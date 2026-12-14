@@ -222,15 +222,16 @@ class EscaleraTool(Tool):
                 self.ctx.echo(f"ESCALERAARQ: valor no válido para {pregunta.lower()}")
                 valor = None
             if valor is not None:
-                anterior = dict(self.values)
-                self.values[campo] = valor
-                if campo == "rise":
-                    self.values["risers"] = escaleras.peldanos_recomendados(valor)
+                candidata = {**self.values, campo: valor}
                 try:
-                    escaleras.normalizar(self.values)
+                    if campo == "rise":
+                        candidata["risers"] = escaleras.peldanos_recomendados(valor)
+                    nuevos = escaleras.normalizar(candidata)
                 except ValueError as error:
                     self.ctx.echo("ESCALERAARQ: " + str(error))
-                    self.values = anterior
+                else:
+                    # No publicar una opción parcial si falla el recálculo de peldaños.
+                    self.values = nuevos
             self._prompt()
             return True
         return False
