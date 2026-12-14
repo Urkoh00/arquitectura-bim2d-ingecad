@@ -13,8 +13,10 @@ origin and the three unit vectors, written whenever its data is written.
 After any generic edit the frame holds exactly the transformation IngeCAD
 applied, and the plugin brings the BIM data into line with it: positions,
 thicknesses and sizes scale, a mirror swaps the side of a wall and the face
-a door opens to, a room's interior point moves with its outline.  Nothing
-is rejected; what cannot be represented exactly is reported.
+a door opens to, a room's interior point moves with its outline.
+
+La deformación no uniforme o la inversión vertical de una escalera se informa
+sin suponer un sólido equivalente.
 
 It needs no hook or patch in IngeCAD: it is read when the plan is
 regenerated (any plugin order, UNIONESARQ) and when exporting.  Drawings

@@ -69,3 +69,39 @@ def test_escala_no_representable_se_informa_sin_exportar_un_solido_inventado(plu
         modulo(plugin, 'escaleras').leer(entidad)
     avisos = modulo(plugin, 'integrity').audit(sesion.document.doc)
     assert any('no uniforme' in p['text'] and entidad.dxf.handle in p['handles'] for p in avisos)
+
+
+@pytest.mark.parametrize('operacion,desfase', [('desplazar', 1.5), ('escalar', 1.0)])
+def test_transformacion_z_con_nivel_y_desfase_es_un_solo_deshacer(
+    plugin, reactor_on, operacion, desfase
+):
+    from core import actions
+    from ezdxf.math import Matrix44
+    sesion, entidad = crear(plugin)
+    contexto = sesion.tool('MURO').ctx
+    niveles = modulo(plugin, 'levels')
+    niveles.apply(contexto, niveles.load(sesion.document))
+    registro = sesion.meta(entidad)
+    registro.update(base=.5, level_offset=.5)
+    modulo(plugin, 'architectural')._xdata(sesion.document.doc.modelspace(), entidad, registro)
+    antes = deepcopy(sesion.meta(entidad))
+    campos = ('insert', 'rotation', 'xscale', 'yscale', 'zscale', 'extrusion')
+    atributos = {campo: deepcopy(getattr(entidad.dxf, campo)) for campo in campos}
+    matriz = Matrix44.translate(0, 0, 1) if operacion == 'desplazar' else Matrix44.scale(2, 2, 2)
+    sesion.history.execute(actions.TransformCommand('Transformación Z', [entidad], matriz))
+    despues = deepcopy(sesion.meta(entidad))
+    assert despues['level_offset'] == pytest.approx(desfase)
+    assert despues['base'] == pytest.approx(desfase)
+    assert entidad.dxf.insert.z == pytest.approx(0)
+    sesion.history.undo()
+    assert sesion.meta(entidad) == antes
+    # DXF puede materializar un valor por defecto al aplicar la matriz inversa.
+    # Se compara la geometría, no la ausencia/presencia de ese atributo opcional.
+    for campo, valor in atributos.items():
+        actual = getattr(entidad.dxf, campo)
+        if not isinstance(valor, (int, float)):
+            actual, valor = tuple(actual), tuple(valor)
+        assert actual == pytest.approx(valor, abs=1e-9)
+    sesion.history.redo()
+    assert sesion.meta(entidad) == despues
+    assert entidad.dxf.insert.z == pytest.approx(0)

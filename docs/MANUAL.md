@@ -40,7 +40,8 @@ uniforme modifica anchura, huella, mesetas, ojo, desnivel y losa; conserva el
 número de contrahuellas. La cota del nivel no cambia: se escala el desfase de
 arranque. Las deformaciones no uniformes en planta y la inversión vertical no
 se traducen a una escalera distinta: ARQVALIDAR las señala y la exportación no
-produce un sólido supuesto. Use la ficha para definir medidas válidas.
+produce un sólido supuesto. Deshaga esa deformación CAD y use la ficha para
+definir medidas válidas.
 
 Una entrada inválida de `-ESCALERAARQ` vuelve al campo responsable sin cerrar
 la orden. En GML, el identificador de parcela admite letras, números, punto,
