@@ -14,7 +14,7 @@ No se incorpora código del programa de referencia ni se modifican los anfitrion
 | 2 | v1.49.20-dev | Cámara de perspectiva existente editable: posición, objetivo, alturas, campo visual y recorrido geométrico. |
 | 3 | v1.49.21-dev | Selección y edición del elemento fuente desde un alzado; referencias persistentes y elección ante ambigüedad. |
 | 4 | v1.49.22-dev | Alzados interiores a partir de las caras interiores del recinto y gestión de vistas. |
-| 5 | Última fase | Coherencia de propiedades, recorrido de documentación hasta PDF y manuales completos en los tres formatos. |
+| 5 | v1.49.23-dev | Coherencia de propiedades, recorrido de documentación hasta PDF y manuales completos en los tres formatos. |
 
 Cada versión parte de la anterior, mantiene identidad y notas, incluye pruebas
 con regresiones y un recorrido nativo cuando cambian gestos o controles.
@@ -34,3 +34,9 @@ Las entregas se depositan en la rama autorizada del repositorio de entregas,
 con ZIP instalable, fuentes, dosier MD, manual de la fase, informe, pruebas,
 parche y SHA256SUMS. Los manuales finales se consolidan sobre el estado de la
 última versión y no se limitan a un suplemento de novedades.
+
+
+Las cinco fases están implementadas en las ramas de integración y depositadas
+por versión en la rama de entregas. La última incluye el libro consolidado en
+Word/PDF/Markdown y el recorrido hasta la impresión nativa. IFC, normativa,
+catálogos externos y la absorción del otro módulo conservan sus planes propios.

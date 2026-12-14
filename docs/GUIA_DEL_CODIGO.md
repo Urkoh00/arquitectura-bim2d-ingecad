@@ -2608,3 +2608,26 @@ La previsualización se prepara al confirmar los parámetros, no por píxel.
 `vistas_gestor` reutiliza fichas y Actualizar; RetirarVista conserva las entidades
 y grupos completos para el historial. Solo se usan controles y selección públicos.
 Los datos de recinto se incluyen en la huella y `guia_recinto` en el esquema.
+
+
+### Vistas, fase 5 (v1.49.23)
+
+`vistas_trazado` comprueba la forma esperada de cada pieza generada de papel y
+el inventario de sus manejadores. Las coordenadas relativas al ancla permiten
+mover el conjunto sin invalidarlo. La comparación usa TOLERANCIA, sin round().
+Las marcas/guías y notas independientes no pertenecen a esa comprobación.
+El índice compartido de contexto evita recorrer todo el dibujo por cada vista.
+Un align_point que IngeCAD añade a TEXT sin justificar no tiene efecto gráfico
+ni invalida el trazo; sí se comprueba cuando la justificación lo utiliza.
+
+La representación 7 se reconstruye con Actualizar; no se añade una migración.
+ARQVALIDAR, gestor y edición desde vistas consumen el mismo estado. El contrato
+físico no lleva estas representaciones ni cambia por la comprobación.
+
+El libro actual es docs/MANUAL.md. Su historial anterior está separado.
+`scripts/construir_manuales.py --salida dist` produce Word, PDF, Markdown y un
+ZIP con las figuras relativas. Solo la construcción documental requiere
+Pandoc, Playwright y Chromium; el plugin no los importa ni los necesita.
+El HTML lleva los recursos incrustados y se renderiza como contenido, sin
+pedir al navegador acceso a ficheros locales. La impresión de planos se prueba
+por PRINT y el selector reales de IngeCAD: no usa este constructor del libro.
