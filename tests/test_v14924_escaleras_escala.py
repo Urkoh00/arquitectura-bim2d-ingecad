@@ -55,3 +55,14 @@ def test_validador_diagnostica_escalera_con_datos_invalidos(plugin):
     modulo(plugin, 'architectural')._xdata(sesion.document.doc.modelspace(), entidad, registro)
     avisos = modulo(plugin, 'integrity').audit(sesion.document.doc)
     assert any(p['code'] == 'datos' and entidad.dxf.handle in p['handles'] for p in avisos)
+
+
+def test_escala_no_representable_se_informa_sin_exportar_un_solido_inventado(plugin):
+    from ezdxf.math import Matrix44
+    sesion, entidad = crear(plugin)
+    sesion.history.execute(modulo(plugin, 'escaleras_edicion').EditarEscalera(entidad, {'rotation': 0}))
+    entidad.transform(Matrix44.scale(2, 1, 1))
+    with pytest.raises(ValueError, match='no uniforme'):
+        modulo(plugin, 'escaleras').leer(entidad)
+    avisos = modulo(plugin, 'integrity').audit(sesion.document.doc)
+    assert any('no uniforme' in p['text'] and entidad.dxf.handle in p['handles'] for p in avisos)
