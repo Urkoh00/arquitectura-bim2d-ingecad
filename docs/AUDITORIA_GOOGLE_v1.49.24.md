@@ -17,7 +17,7 @@ corrección total del plugin ni el cumplimiento normativo.
 | HC-01: escala vertical de escalera | **Confirmado parcialmente.** No bastaba multiplicar un desfase: una escala podía separar las medidas del modelo y el símbolo CAD. | Semejanza en planta y escala Z positiva transforman anchura, huella, mesetas, ojo, desnivel y losa; conservan contrahuellas. Desfase referido al plano fijo de nivel, como el mobiliario. Lectura, sólido y edición posterior coherentes. Deformación no uniforme/inversión Z: diagnóstico explícito, sin sólido supuesto. |
 | HC-02: `next`, errores de entrada y vista previa de escalera | **Mixto.** Los dos `next` del nivel activo están respaldados por `levels.load/validate`. La medida booleana y la terminación de la variante textual sí se reproducen. La vista previa tiene mínimo 300×180; no se ha reproducido la escala negativa propuesta. | Rechazo de booleanos en medidas y `ErrorValidacionCampo` para repetir el campo, sin cerrar la orden ni sustituir sus opciones válidas; también con desnivel finito extremo `1e308`. No se asigna silenciosamente la primera planta como sugería el informe. |
 | HC-03: `PerspectivaTool` termina insertando con `datos=None` | **No se reproduce.** Ante la opción inválida permanece `esperando`; `on_point` rechaza la inserción antes de usar los datos. | Prueba con Marco `1e-300`, negativo, NaN, infinito y texto; clic bloqueado y recuperación escribiendo un valor válido. Se conserva el control existente. |
-| HC-04: división por cero y asimetría paleta/cota | **Mixto.** La ruta de paleta valida el muro antes de dividir; extremos coincidentes producen mensaje y ninguna mutación. Sí se reproduce que una T protegida por la cota podía desconectarse desde la paleta. | Paleta y cotas comparten `conservar_encuentros`, incluida T a cara y cruce. Rechazo antes de escribir, selección sin cambios e historia sin entrada vacía; alargar conserva el encuentro y es reversible. |
+| HC-04: división por cero y asimetría paleta/cota | **Mixto.** La ruta de paleta valida el muro antes de dividir; extremos coincidentes producen mensaje y ninguna mutación. Sí se reproduce que una T protegida por la cota podía desconectarse desde la paleta. | Paleta y cotas comparten `conservar_encuentros` al editar el trazado (longitud, espesor, referencia o centro), incluida T a cara y cruce. Los cambios expresos de planta o altura conservan su funcionamiento propio. Rechazo antes de escribir, selección sin cambios e historia sin entrada vacía; alargar conserva el encuentro y es reversible. |
 | HC-05: tapajuntas «ambas» | **No es un defecto en el comportamiento ofrecido.** La ficha ofrece cálculo automático según cerco/espesor o ausencia; no promete una cara para sustituirla después. | Se conserva la solución constructiva y el umbral configurable por el proyectista. Los 20 cm no se convierten en una constante obligatoria. Pruebas existentes de geometría, dos caras, espesores y parámetro. |
 | HC-06: límite superior de la manilla vertical | **Confirmado en la función de piezas; impacto acotado.** `openings.alturas_manillas` ya comprueba arriba y abajo en la ruta habitual. | `manillas.piezas` recibe la misma defensa superior. Se mantiene la L de 5/12 cm y sección de 12 mm, sin encoger para caber. Pruebas de contacto exacto y excesos superiores mayores que TOLERANCIA. |
 | HC-07: excepciones y todos los `next` sin defecto | **Generalización no demostrada.** `layers.get` ausente lanza `ValueError`, ya capturado; no devuelve `None`. Los anfitriones vigentes tienen Qt. El número de llamadas no demuestra un estado alcanzable. | Revisión de invariantes y pruebas de capas, datos dañados y órdenes. No se añade compatibilidad para anfitriones sin Qt ni sustituciones automáticas de nivel. La paleta ya informa del hueco huérfano en esta base. |
@@ -64,3 +64,26 @@ presentan como ensayo de los binarios Windows/macOS. No se modifican los anfitri
 Los recintos mantienen el cálculo por caras interiores. La deducción por escaleras
 sigue siendo manual; no se cambia a partir de una afirmación del informe sin fijar
 antes la regla de medición aplicable. La normativa y su absorción siguen separadas.
+
+
+## Resultado final de verificación
+
+- **5.098 casos únicos: 5.092 correctos, 6 omitidos y 0 fallos.** 54 lotes de
+  batería completa; las repeticiones del observador y la paleta se consolidan
+  por identificador de prueba, sin sumarlas otra vez. La revisión final añade
+  dos regresiones para cambios expresos de planta y altura; las 109 pruebas
+  afectadas de paleta, cotas y edición desde vistas vuelven a pasar.
+- **244 módulos fuente compilan.** Inventario estático actual: 56 `next` sin
+  segundo argumento, que no equivalen a 56 fallos ni a 56 búsquedas de planta.
+- **Instalación aislada:** 60 módulos compartidos idénticos y carga correcta
+  de las dos carpetas canónicas, sin modificar los anfitriones.
+- **IngeCAD visible con OpenGL:** escaleras recta/L/U, copia y escala con
+  Deshacer/Rehacer, ficha y ocho PDF nativos. Control no imprimible sin tinta.
+- **IngeTrazo visible con OpenGL:** partición virtual y dos recintos de
+  18,095 m² / 54,285 m³, con tres ciclos Deshacer/Rehacer. El caso inválido
+  recupera el estado previo y vuelve a pendiente al rehacer en su prueba nativa.
+- **Manual completo:** Word, PDF y Markdown; 53 páginas A4, 47 capítulos,
+  nueve figuras y las 133 órdenes vigentes. Extracción del PDF sin errores.
+
+La interrupción puntual de la conexión del ejecutor no detuvo la batería;
+se comprobó su proceso y se conservaron los lotes completados, sin relanzarlos.

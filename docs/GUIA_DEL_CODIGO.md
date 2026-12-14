@@ -2647,6 +2647,8 @@ mobiliario; `wall_network` guarda la cota del INSERT para deshacer la reconcilia
 
 `paleta_arq.validar_conjunto` y las cotas llaman al mismo
 `cotas_muro_modelo.conservar_encuentros`, antes de escribir en el dibujo.
+La protección actúa al cambiar el trazado; una elección expresa de planta o
+altura conserva su ruta de validación y no se confunde con un acortamiento.
 `quality` comparte un Soldador entre contornos esperados y dibujados, con
 TOLERANCIA. Las claves de recintos son cíclicas e independientes del sentido.
 La superficie sigue procediendo del contorno interior; no se cambia su cálculo.

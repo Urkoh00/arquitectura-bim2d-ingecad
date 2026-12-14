@@ -146,16 +146,25 @@ def preparar_cambio(entidad, clave, valor, contexto):
     return [cambio_propiedades(contexto, entidad, {clave: valor})]
 
 
+def _cambia_trazado(comando):
+    nuevos = getattr(comando, 'new_record', {})
+    if nuevos.get('kind') != 'wall':
+        return False
+    anteriores = getattr(comando, 'old_record', {}) or {}
+    campos = ('a', 'b', 'thickness', 'reference', 'bulge')
+    return any(nuevos.get(campo) != anteriores.get(campo) for campo in campos)
+
+
 def validar_conjunto(documento, comandos):
     """Cada orden se preparó contra el estado inicial: se comprueban también juntas."""
     from .wall_constraints import openings_by_wall, validate_openings
 
-    if any(hasattr(comando, 'new_record') and comando.new_record.get('kind') == 'wall'
-           for comando in comandos):
+    if any(_cambia_trazado(comando) for comando in comandos):
         from .cotas_muro_modelo import conservar_encuentros
         from .validacion_fuentes import exigir
 
-        # La paleta y las cotas comparten el mismo control antes de mutar el DXF.
+        # Se protege el trazado como en las cotas, sin impedir un cambio
+        # expreso de planta o altura que conserva las medidas en planta.
         registros = [exigir(datos, entidad=entidad.dxf.handle)
                      for entidad in documento.doc.modelspace()
                      if (datos := metadata(entidad) or {}).get('kind') == 'wall']

@@ -11,6 +11,7 @@
 - GML valida identificadores y rechaza DTD; construcción de manilla vertical comprueba ambos límites.
 - Índice de materiales reutilizado por contraste, sin cambiar equivalencias ni fórmulas.
 - Manual completo Word, PDF y Markdown actualizado; informe con evidencias y límites de la comprobación.
+- Verificación final: 5.092 correctas, 6 omitidas y 0 fallos; ocho PDF y recorridos visibles en ambos anfitriones.
 
 ## 1.49.23-dev — 14-12-2026
 
