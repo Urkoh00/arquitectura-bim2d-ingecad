@@ -159,33 +159,13 @@ def resolver(dibujo, datos, lectura=None):
     return nuevos
 
 
-def _poligonos(caras, transformar):
-    from shapely.geometry import Polygon
-    from shapely.ops import unary_union
-
-    poligonos = []
-    for cara in caras:
-        exterior = cara['outer'] if isinstance(cara, dict) else cara[0]
-        huecos = cara.get('holes', []) if isinstance(cara, dict) else cara[1]
-        anillo = transformar(exterior)
-        interiores = [transformar(h) for h in huecos]
-        if len(anillo) < 3:
-            continue
-        poligono = Polygon(anillo, [h for h in interiores if len(h) >= 3])
-        if poligono.area > TOLERANCIA ** 2:
-            if not poligono.is_valid:
-                raise ValueError('La proyección del recinto contiene una cara no válida')
-            poligonos.append(poligono)
-    return unary_union(poligonos)
-
-
 def seleccionar(elementos, guia):
     """No deja que una pared de otro recinto tape el paramento interior elegido."""
-    from shapely.geometry import Polygon
-    from shapely.ops import unary_union
+    from .geom import polygon as P
+    from .geom.vistas_recintos import poligonos, contacto
 
     recinto = next(e for e in elementos if e['id'] == guia['space_id'])
-    planta = unary_union([Polygon(exterior, huecos) for exterior, huecos in recinto['footprint']])
+    planta = poligonos(recinto['footprint'], lambda anillo: [tuple(p[:2]) for p in anillo])
     resultado = [recinto]
     propietarios = set(guia.get('wall_ids', []))
     if guia.get('wall_id'):
@@ -196,12 +176,11 @@ def seleccionar(elementos, guia):
         if elemento['id'] in propietarios or elemento.get('host') in propietarios:
             resultado.append(elemento)
             continue
-        proyeccion = _poligonos(elemento['faces'], lambda anillo: [p[:2] for p in anillo])
-        interseccion = proyeccion.intersection(planta)
+        proyeccion = poligonos(elemento['faces'], lambda anillo: [tuple(p[:2]) for p in anillo])
         if elemento['ifc_class'] == 'IfcWall':
-            incluir = interseccion.area > TOLERANCIA ** 2
+            incluir = P.overlap_area(proyeccion, planta) > TOLERANCIA ** 2
         else:
-            incluir = proyeccion.distance(planta) <= TOLERANCIA
+            incluir = contacto(proyeccion, planta)
         if incluir:
             resultado.append(elemento)
     return resultado
@@ -209,8 +188,8 @@ def seleccionar(elementos, guia):
 
 def proyectar(elementos, camara):
     """Recorta contra la pared de aire real, también bajo un techo inclinado."""
-    from shapely.geometry import LineString
-    from .geom import vistas
+    from .geom import vistas, polygon as P
+    from .geom.vistas_recintos import poligonos, recortar_segmento
 
     guia = camara.recinto
     recinto = next(e for e in elementos if e['id'] == guia['space_id'])
@@ -218,35 +197,29 @@ def proyectar(elementos, camara):
 
     def pared(anillo):
         locales = [camara.local(p) for p in anillo]
-        for eje, valor, signo in [(2, distancia - TOLERANCIA, 1),
-                                  (2, distancia + TOLERANCIA, -1), *camara.planos()]:
+        # Solo la cara vertical del borde elegido: un techo oblicuo se limita
+        # por sus aristas reales, sin una banda artificial que cambie su altura.
+        if not all(abs(p[2] - distancia) <= TOLERANCIA for p in locales):
+            return []
+        for eje, valor, signo in camara.planos():
             locales = vistas._recortar(locales, eje, valor, signo)
         return [(p[0], p[1]) for p in locales]
 
-    mascara = _poligonos(recinto['faces'], pared)
-    if mascara.is_empty:
+    mascara = poligonos(recinto['faces'], pared)
+    if not mascara:
         raise ValueError('No se encuentra la cara interior del recinto para este alzado')
     resultado = vistas.vista(elementos, camara)
     lineas = []
     for a, b, identidad in resultado['vistos']:
-        recorte = LineString([a, b]).intersection(mascara)
-        piezas = [recorte] if recorte.geom_type == 'LineString' else getattr(recorte, 'geoms', [])
-        for pieza in piezas:
-            if pieza.geom_type == 'LineString' and pieza.length > TOLERANCIA:
-                puntos = list(pieza.coords)
-                lineas.extend((puntos[i], puntos[i + 1], identidad) for i in range(len(puntos) - 1))
+        lineas.extend((p, q, identidad) for p, q in recortar_segmento(a, b, mascara))
     resultado['vistos'] = lineas
     if guia.get('wall_id') or guia.get('wall_ids'):
         # El borde del volumen de aire es la referencia real de suelo y techo,
         # aunque la pared continúe por encima. No se convierte en otra pared.
-        anillos = [mascara.exterior, *mascara.interiors] if mascara.geom_type == 'Polygon' else [
-            anillo for poligono in mascara.geoms for anillo in (poligono.exterior, *poligono.interiors)]
-        for anillo in anillos:
-            puntos = list(anillo.coords)
-            lineas.extend((a, b, recinto['id']) for a, b in zip(puntos, puntos[1:])
-                          if math.dist(a, b) > TOLERANCIA)
+        lineas.extend((a, b, recinto['id']) for a, b, _etiqueta in P.boundary_edges(mascara))
         resultado['vistos'] = vistas._sin_duplicados(lineas)
-    resultado['cotas'] = (mascara.bounds[1], mascara.bounds[3])
+    limites = P.bbox(mascara)
+    resultado['cotas'] = (limites[1], limites[3])
     return resultado
 
 

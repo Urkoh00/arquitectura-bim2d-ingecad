@@ -21,6 +21,7 @@ ESPECIALES = {
     "BORRATRAMO", "ESTIRAMURO",
     "PIVOTAMURO", "SUPERFICIES", "LEYENDAARQ",
     "SECCIONARQ", "ALZADOARQ", "PERSPECTIVAARQ", "CREARSIMILARARQ",
+    "ALZADOSRECINTO", "VISTASARQ",
     "FASEARQ", "VISTAFASESARQ", "VERTPOLY", "VERTICES", "CURVAS3D", "FORMATO", "SOLAR",
 }
 RECORRIDOS = (set(RESPUESTAS) | ESPECIALES) - CONSULTAS
@@ -57,6 +58,12 @@ def preparar(spec, nombre):
             dibujo.modelspace().add_line((100, y), (105, y), dxfattribs={"layer": "Muros origen"})
     if base == "SUPERFICIES":
         puntos(sesion.herramienta("RECINTO"), (5, 4))
+    if base == 'ALZADOSRECINTO':
+        puntos(sesion.herramienta('RECINTO'), (5, 4))
+    if base == 'VISTASARQ':
+        modulo('vistas_arq').generar(sesion.ctx, {
+            'tipo': 'alzado', 'nombre': 'Gestor', 'p': [-1, -2], 'q': [11, -2],
+            'lado': [5, 4], 'profundidad': None, 'insert': [20, 0]})
     if base == "UNIRMURO":
         sesion.muro((20, 0), (24, 0))
         sesion.muro((26, 0), (30, 0))
@@ -91,6 +98,26 @@ def preparar(spec, nombre):
 
 def ejecutar(sesion, nombre, monkeypatch):
     base = nombre.lstrip("-")
+    if base == 'VISTASARQ':
+        herramienta = sesion.herramienta(nombre)
+        herramienta.on_option('1')
+        herramienta.on_option('Actualizar')
+        assert sesion.entidades('arq_view')
+        return
+    if base == 'ALZADOSRECINTO':
+        if not nombre.startswith('-'):
+            monkeypatch.setattr(modulo('vistas_recinto_ficha'), 'formulario',
+                                lambda ctx, entidad: (SimpleNamespace(exec=lambda: 1),
+                                    lambda: {'indices': [0, 2], 'distancia': 1.5, 'separacion': 2}))
+        sesion.servicios.designada = sesion.entidades('space')[0]
+        herramienta = sesion.herramienta(nombre)
+        herramienta.on_point((5, 4))
+        sesion.servicios.designada = None
+        if nombre.startswith('-'):
+            responder(herramienta, {'tramos': '1;3'})
+        herramienta.on_point((30, 30))
+        assert len(sesion.entidades('arq_view')) == 2
+        return
     if base == "CREARSIMILARARQ":
         fuente = sesion.entidades("wall")[0]
         original = sesion.datos(fuente)

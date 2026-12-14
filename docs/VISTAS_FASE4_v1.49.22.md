@@ -57,6 +57,13 @@ Desvincular requiere elegir expresamente Por línea. Una transformación nativa
 de la guía vinculada se conserva con aviso; no desplaza el recinto.
 Las vistas siguen permitiendo editar sus fuentes mediante la fase anterior.
 
+La unión de caras, el contacto y el recorte de segmentos usan el núcleo de
+polígonos existente en `geom/polygon.py`, mediante `geom/vistas_recintos.py`.
+La batería detectó Shapely en el prototipo: se ha retirado antes de publicar
+la entrega. El instalable no añade dependencias a los anfitriones. Las pruebas
+analíticas comprueban unión sin duplicar área, huecos, contacto y techos oblicuos.
+El arnés R40 incorpora recorridos de las nuevas órdenes y sus variantes.
+
 ## Verificación
 
 Caso analítico: ejes de 6 × 4 m y muros centrados de 0,30 m producen caras de
