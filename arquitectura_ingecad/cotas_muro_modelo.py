@@ -135,10 +135,9 @@ def _enlaces(registros, afectados=None):
     return enlaces
 
 
-def _conservar_encuentros(actual, comandos):
+def conservar_encuentros(registros, comandos):
     nuevos = {c.new_record['id']: c.new_record for c in comandos
               if hasattr(c, 'new_record') and c.new_record.get('kind') == 'wall'}
-    registros = actual['muros']
     propuestos = [nuevos.get(m['id'], m) for m in registros]
     afectados = set(nuevos)
     perdidos = _enlaces(registros, afectados) - _enlaces(propuestos, afectados)
@@ -162,7 +161,6 @@ def aplicar(ctx, anterior, rol, texto):
         return False
     campo = 'thickness' if rol == 'espesor' else 'longitud'
     comandos = preparar_cambio(actual['entidad'], campo, valor, ctx)
-    _conservar_encuentros(actual, comandos)
     validar_conjunto(documento, comandos)
     ctx.execute(SafeArchitecturalCommand('ARQ cota de muro',
                                         [*comandos, ArchitecturalRegeneration()]))

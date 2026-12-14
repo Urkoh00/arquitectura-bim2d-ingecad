@@ -150,6 +150,16 @@ def validar_conjunto(documento, comandos):
     """Cada orden se preparó contra el estado inicial: se comprueban también juntas."""
     from .wall_constraints import openings_by_wall, validate_openings
 
+    if any(hasattr(comando, 'new_record') and comando.new_record.get('kind') == 'wall'
+           for comando in comandos):
+        from .cotas_muro_modelo import conservar_encuentros
+        from .validacion_fuentes import exigir
+
+        # La paleta y las cotas comparten el mismo control antes de mutar el DXF.
+        registros = [exigir(datos, entidad=entidad.dxf.handle)
+                     for entidad in documento.doc.modelspace()
+                     if (datos := metadata(entidad) or {}).get('kind') == 'wall']
+        conservar_encuentros(registros, comandos)
     propuestas = {c.new_record['id']: c.new_record for c in comandos
                   if hasattr(c, 'new_record') and c.new_record.get('kind') == 'opening'}
     if not propuestas:
