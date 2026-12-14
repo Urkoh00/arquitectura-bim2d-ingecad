@@ -1,6 +1,6 @@
 # Manual completo de Arquitectura para IngeCAD e IngeTrazo
 
-Manual de la versión **1.49.23-dev** · 14-12-2026
+Manual de la versión **1.49.24-dev** · 14-12-2026
 
 Este libro describe la versión entregada, con sus tres modos de trabajo y sus
 carpetas de instalación. Se organiza por tareas. El historial de correcciones
@@ -23,6 +23,30 @@ sin imágenes fotorrealistas ni simulación de colisiones.
 En esta entrega se comprueban IngeCAD 0.8.0 e IngeTrazo 0.6.5.1. No se ensayan
 versiones anteriores. El detalle de pruebas y entorno acompaña a la entrega;
 una ventana Linux/X11 virtual con OpenGL no certifica un instalador Windows.
+
+## Correcciones de esta entrega
+
+La v1.49.24 contrasta una auditoría de la v1.49.18 sobre las fuentes entregadas
+v1.49.23. Corrige el seguimiento CAD de las escaleras, la recuperación de entradas
+inválidas por texto y la coherencia entre paleta y cotas al proteger encuentros.
+ARQVALIDAR compara los contornos con tolerancia geométrica, sin redondear para
+decidir coincidencias. Los recintos siguen midiéndose por sus caras interiores.
+
+Al copiar, girar o reflejar una escalera se mantienen su modelo y sus datos;
+cada copia recibe una identidad propia, también tras Deshacer/Rehacer. Cada
+escalera usa la capa de su planta y responde a sus estados de encendido,
+inutilizado y bloqueo. ESCALA
+uniforme modifica anchura, huella, mesetas, ojo, desnivel y losa; conserva el
+número de contrahuellas. La cota del nivel no cambia: se escala el desfase de
+arranque. Las deformaciones no uniformes en planta y la inversión vertical no
+se traducen a una escalera distinta: ARQVALIDAR las señala y la exportación no
+produce un sólido supuesto. Use la ficha para definir medidas válidas.
+
+Una entrada inválida de `-ESCALERAARQ` vuelve al campo responsable sin cerrar
+la orden. En GML, el identificador de parcela admite letras, números, punto,
+guion y guion bajo, sin espacios; los archivos con DTD se rechazan con mensaje.
+El informe técnico acompaña a la entrega con los hallazgos confirmados y los
+que ya tenían protección. No se modifican las reglas normativas.
 
 ## Primer proyecto: recorrido recomendado
 
@@ -62,7 +86,7 @@ Cada programa recibe una sola carpeta del ZIP instalable: `arquitectura_ingecad`
 
 **En IngeCAD**
 
-1. Descomprima el ZIP de la versión, por ejemplo `Arquitectura_Ingecad_v1.49.23-dev.zip`.
+1. Descomprima el ZIP de la versión, por ejemplo `Arquitectura_Ingecad_v1.49.24-dev.zip`.
 2. Copie la carpeta `arquitectura_ingecad` en la carpeta de plugins de IngeCAD.
 3. Reinicie IngeCAD y active *Arquitectura* en el gestor de complementos. Active también su barra si desea mostrarla. El identificador de instalación es `arquitectura_ingecad`.
 4. Escriba `ARQDIAG` en la línea de órdenes para comprobar que la versión cargada es la que acaba de copiar.
@@ -1565,6 +1589,7 @@ Los tres modos se ofrecen en Opciones generales; IFC y comprobaciones normativas
 
 | Versión | Fecha | Alcance |
 | --- | --- | --- |
+| 1.49.24-dev | 14-12-2026 | Auditoría contrastada: escaleras CAD y por planta, encuentros de paleta, tolerancias de contornos, GML y contraste de materiales. |
 | 1.49.23-dev | 14-12-2026 | Coherencia del trazado, recorrido completo hasta PDF y manuales consolidados Word/PDF/Markdown. |
 | 1.49.22-dev | 14-12-2026 | Alzados interiores por recinto y gestor de vistas, sin dependencias externas nuevas. |
 | 1.49.21-dev | 13-12-2026 | Edición de fuentes desde alzados y secciones con una transacción. |

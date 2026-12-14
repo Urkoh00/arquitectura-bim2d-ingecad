@@ -671,7 +671,7 @@ si se cambia de geometría; la validación y el facetado siguen en
 
 Esta guía es para quien vaya a **leer, estudiar o mantener** el código. No sustituye al manual de uso (`docs/MANUAL.md`). Explica cómo está organizado el plugin, qué recorrido hace un elemento desde el clic hasta el IFC y dónde buscar cada cosa.
 
-Versión de referencia: **1.49.23-dev**. El dosier `AUDITORIA_FUENTES` del paquete ofrece el inventario exacto de módulos del núcleo y de la extensión; el ZIP de fuentes conserva el árbol versionado completo.
+Versión de referencia: **1.49.24-dev**. El dosier `AUDITORIA_FUENTES` del paquete ofrece el inventario exacto de módulos del núcleo y de la extensión; el ZIP de fuentes conserva el árbol versionado completo.
 
 ---
 
@@ -818,7 +818,7 @@ Las órdenes solo interactúan: piden puntos, leen opciones y crean las órdenes
 - **Datos BIM:** `metadata(entidad)` los lee y `_xdata(msp, entidad, registro)` los escribe. Son un diccionario JSON con, al menos, `kind` (`wall`, `column`, `opening`, `space`, `slab`, `virtual_partition`…), `id` (identidad persistente, uuid) y `schema`. **Nunca se escribe XDATA a mano fuera de esas funciones.**
 - **Órdenes deshacibles:** todo cambio pasa por una orden de IngeCAD (`AddEntityCommand`, `EditArchitecturalCommand`…) y, si toca la planta, por `apply_architectural_change`.
 - **Errores de usuario:** las funciones de 3.2 lanzan `ValueError` con un mensaje en español. Las órdenes de 3.5 lo capturan y lo muestran (`ctx.echo`). La orden sigue viva.
-- **Versiones del anfitrión (directriz del propietario, 18-11-2026):** IngeCAD e IngeTrazo aún no son estables, así que **solo se trabaja con la última versión publicada de cada uno** (hoy IngeCAD 0.8.0 e IngeTrazo 0.6.2.1). No hace falta probar ni mantener versiones anteriores. El código que ya distingue versiones (`hasattr`) puede quedarse, pero no se añade más.
+- **Versiones del anfitrión (directriz del propietario, 18-11-2026):** IngeCAD e IngeTrazo aún no son estables, así que **solo se trabaja con la última versión publicada de cada uno** (en esta entrega, IngeCAD 0.8.0 e IngeTrazo 0.6.5.1). No hace falta probar ni mantener versiones anteriores. El código que ya distingue versiones (`hasattr`) puede quedarse, pero no se añade más.
 - **Archivos antiguos (misma directriz):** el plugin aún no se usa profesionalmente, así que no hace falta que los dibujos o contratos de versiones anteriores sigan funcionando. Las migraciones no son prioritarias. Esto cambiará cuando la depuración coincida con un IFC que pueda entregarse con confianza a otras aplicaciones de cálculo (térmico, estructural, instalaciones): desde entonces, la compatibilidad con archivos anteriores será obligatoria.
 - **Sin marcas comerciales** en código, comentarios ni interfaz. Se describe el comportamiento, no el programa que lo inspira.
 - **Código que viaja a IngeTrazo:** los módulos de `scripts/bundle_roundtrip.py` (geometría, carpinterías, contrato, defensas, particiones) **no pueden importar IngeCAD al cargarse**. Si necesitan algo del anfitrión, lo importan dentro de la función que lo usa.
@@ -860,7 +860,7 @@ INGECAD_SRC=/ruta/a/ingecad QT_QPA_PLATFORM=offscreen python3 -m pytest -q
 ```
 
 - Las pruebas usan **IngeCAD real** (solo la última versión publicada) y cargan el plugin como lo hace IngeCAD. La sesión de prueba (`tests/test_wall_tools.Session`) simula clics y opciones: `draw(s.tool('MURO'), (0, 0), (5, 0))`.
-- Cada versión pasa todas las pruebas en ambas versiones de IngeCAD antes de publicarse.
+- Cada entrega ejecuta la batería con la versión vigente de IngeCAD y comprueba su extensión con la versión vigente de IngeTrazo; no se ensayan anfitriones anteriores.
 - `tests/test_revision_persistencia_y_escala.py` vigila dos cosas: que guardar y reabrir no cambie el modelo, y que el coste por cambio no vuelva a crecer con el número de recintos.
 - La cadena completa con IngeTrazo real (`.arqbim → IGZ → IFC`) se ensaya fuera del repositorio, con las fuentes oficiales de IngeTrazo (pendiente P5: incorporarla como prueba opcional).
 
@@ -2631,3 +2631,30 @@ Pandoc, Playwright y Chromium; el plugin no los importa ni los necesita.
 El HTML lleva los recursos incrustados y se renderiza como contenido, sin
 pedir al navegador acceso a ficheros locales. La impresión de planos se prueba
 por PRINT y el selector reales de IngeCAD: no usa este constructor del libro.
+
+
+### Auditoría contrastada v1.49.24
+
+El informe recibido estudia v1.49.18; la propuesta parte de v1.49.23.
+`reactor`, `sync` y `level_layers.locked_snapshot` incluyen escaleras.
+`RouteLevels` las asigna a `ARQ-ESCALERAS@nivel`, usando estados de capa nativos. El reactor
+conserva las identidades de copia al rehacer mediante el diario existente.
+`frame.transform_record` conserva contrahuellas y transforma medidas de escaleras
+bajo semejanza en planta y escala Z positiva; no inventa una solución para una
+escala no uniforme o una inversión vertical. `integrity` informa esas deformaciones.
+El plano del nivel permanece fijo y el desfase del elemento se escala como en
+mobiliario; `wall_network` guarda la cota del INSERT para deshacer la reconciliación.
+
+`paleta_arq.validar_conjunto` y las cotas llaman al mismo
+`cotas_muro_modelo.conservar_encuentros`, antes de escribir en el dibujo.
+`quality` comparte un Soldador entre contornos esperados y dibujados, con
+TOLERANCIA. Las claves de recintos son cíclicas e independientes del sentido.
+La superficie sigue procediendo del contorno interior; no se cambia su cálculo.
+`parcelario` rechaza DTD mediante el parser y valida el identificador de salida.
+`manillas.piezas` comprueba ambos límites de la palanca vertical; la validación
+habitual de `openings.alturas_manillas` ya lo hacía.
+`catalogo_constructivo` construye un índice local por contraste; no lo conserva
+entre bibliotecas ni decide automáticamente ante equivalencias ambiguas.
+
+Cada corrección tiene su prueba y commit. El informe de contraste distingue
+reproducciones, controles ya existentes y propuestas no aplicadas.

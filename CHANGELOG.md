@@ -1,6 +1,17 @@
 # Historial de Arquitectura para IngeCAD (EXPERIMENTAL)
 
 
+## 1.49.24-dev — 14-12-2026
+
+- Auditoría Google de v1.49.18 contrastada sobre la última entrega v1.49.23.
+- Escaleras en el reactor y sincronización CAD: copias con identidad propia, bloqueos y Deshacer/Rehacer.
+- Escala uniforme coherente de escaleras, desfase vertical y aviso de deformaciones no representables.
+- La entrada textual inválida vuelve al campo de escalera y las medidas rechazan booleanos.
+- Paleta y cotas comparten la protección de encuentros; ARQVALIDAR usa tolerancia y contornos cíclicos.
+- GML valida identificadores y rechaza DTD; construcción de manilla vertical comprueba ambos límites.
+- Índice de materiales reutilizado por contraste, sin cambiar equivalencias ni fórmulas.
+- Manual completo Word, PDF y Markdown actualizado; informe con evidencias y límites de la comprobación.
+
 ## 1.49.23-dev — 14-12-2026
 
 - Las vistas detectan alteraciones o piezas ausentes en su trazado derivado; Actualizar recupera el modelo y conserva notas.
