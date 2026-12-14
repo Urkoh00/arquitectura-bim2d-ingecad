@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Resumen: la manilla vertical conserva los 12 mm de sección y cabe entera en la hoja.
 import pytest
+
 from arquitectura_ingecad import manillas
 from arquitectura_ingecad.geom.soldadura import TOLERANCIA
 

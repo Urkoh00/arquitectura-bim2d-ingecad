@@ -4,9 +4,9 @@ from copy import deepcopy
 
 import pytest
 
-from tests.test_ingecad_integration import plugin, reactor_on  # noqa: F401
-from tests.test_wall_tools import Session
+from tests import test_ingecad_integration as integracion
 from tests.escenarios_r27 import modulo
+from tests.test_wall_tools import Session
 
 
 def crear(plugin):
@@ -74,3 +74,29 @@ def test_bloqueo_incluye_escaleras_y_nombre_del_diagnostico(plugin):
     captura = modulo(plugin, 'level_layers').locked_snapshot(sesion.document)
     assert entidad.dxf.handle in captura
     assert modulo(plugin, 'integrity')._label({'kind': 'stair', 'name': 'Norte'}) == 'Escalera Norte'
+
+
+def test_plantas_de_escaleras_usan_capas_y_estados_del_anfitrion(plugin):
+    sesion, baja = crear(plugin)
+    contexto = sesion.tool('MURO').ctx
+    niveles = modulo(plugin, 'levels')
+    catalogo = niveles.load(sesion.document)
+    catalogo['levels'].append({'id': 'alta', 'name': 'Alta', 'elevation': 3})
+    niveles.apply(contexto, catalogo)
+    alta = modulo(plugin, 'escalera_tools').insertar(
+        contexto, (12, 0), 0,
+        {'stair_type': 'u', 'base': 3, 'level_id': 'alta', 'level': 'Alta'}).entity
+    capas = modulo(plugin, 'level_layers')
+    assert baja.dxf.layer != alta.dxf.layer
+    assert alta.dxf.layer == 'ARQ-ESCALERAS' + capas.suffix(niveles.load(sesion.document), 'alta')
+    capas.set_state(contexto, 'alta', 'on', False)
+    assert sesion.document.doc.layers.get(alta.dxf.layer).is_off()
+    assert sesion.document.doc.layers.get(baja.dxf.layer).is_on()
+    sesion.history.undo()
+    assert sesion.document.doc.layers.get(alta.dxf.layer).is_on()
+    sesion.history.redo()
+    assert sesion.document.doc.layers.get(alta.dxf.layer).is_off()
+
+
+plugin = integracion.plugin
+reactor_on = integracion.reactor_on

@@ -3,7 +3,8 @@
 from copy import deepcopy
 
 import pytest
-from tests.test_ingecad_integration import plugin  # noqa: F401
+
+from tests import test_ingecad_integration as integracion
 from tests.escenarios_r27 import modulo
 from tests.test_wall_tools import Session
 
@@ -44,3 +45,6 @@ def test_capa_ausente_lanza_el_valueerror_que_ya_se_captura():
     dibujo = ezdxf.new()
     with pytest.raises(ValueError):
         dibujo.layers.get('ARQ-CAPA-QUE-NO-EXISTE')
+
+
+plugin = integracion.plugin

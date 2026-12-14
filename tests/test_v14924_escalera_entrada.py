@@ -1,9 +1,10 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Resumen: los valores inválidos de escalera no aceptan booleanos ni cierran la orden textual.
 import pytest
-from tests.test_ingecad_integration import plugin  # noqa: F401
-from tests.test_wall_tools import Session
+
+from tests import test_ingecad_integration as integracion
 from tests.escenarios_r27 import modulo
+from tests.test_wall_tools import Session
 
 
 @pytest.mark.parametrize('campo', ['width', 'rise', 'going', 'waist', 'gap', 'landing', 'base', 'rotation'])
@@ -35,3 +36,6 @@ def test_error_repetible_conserva_la_herramienta(plugin, opcion, entrada, correc
     herramienta.on_point((3, 0))
     assert any((sesion.meta(e) or {}).get('kind') == 'stair'
                for e in sesion.document.doc.modelspace())
+
+
+plugin = integracion.plugin

@@ -3,6 +3,7 @@
 import xml.etree.ElementTree as ET
 
 import pytest
+
 from arquitectura_ingecad import parcelario
 
 CONTORNO = [(0, 0), (4, 0), (4, 3), (0, 3)]

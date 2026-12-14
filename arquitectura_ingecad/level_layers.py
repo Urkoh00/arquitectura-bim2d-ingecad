@@ -193,7 +193,7 @@ class RouteLevels(Command):
                     prefix=layer_name(category(source),document.doc.layers)
                 elif source.get('kind') == 'column' and m.get('cover_role') in ('CLADDING', 'INSULATION'):
                     prefix = 'ARQ-AISLAMIENTOS' if m['cover_role'] == 'INSULATION' else 'ARQ-PARTICIONES'
-                else:prefix={'column':'ARQ-PILARES','space':'ARQ-RECINTOS','slab':'ARQ-FORJADOS','roof':'ARQ-CUBIERTAS','furniture':'ARQ-MOBILIARIO'}.get(source.get('kind'))
+                else:prefix={'column':'ARQ-PILARES','space':'ARQ-RECINTOS','slab':'ARQ-FORJADOS','roof':'ARQ-CUBIERTAS','furniture':'ARQ-MOBILIARIO','stair':'ARQ-ESCALERAS'}.get(source.get('kind'))
                 if prefix:prefix=_prefijo_fase(prefix,m,source,sources,opening)
                 ident=m.get('display_level_id')or opening_ident or source.get('level_id')
                 if not prefix or ident not in catalog:continue

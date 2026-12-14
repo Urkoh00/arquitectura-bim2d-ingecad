@@ -1,9 +1,10 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Resumen: ARQVALIDAR compara distancias reales y distingue los arcos complementarios.
 import pytest
-from tests.test_ingecad_integration import plugin  # noqa: F401
-from tests.test_wall_tools import Session
+
+from tests import test_ingecad_integration as integracion
 from tests.escenarios_r27 import modulo
+from tests.test_wall_tools import Session
 
 
 def contornos(sesion):
@@ -49,3 +50,6 @@ def test_recintos_duplicados_con_otro_inicio_y_sentido(plugin, invertir):
     avisos = modulo(plugin, 'quality')._space_issues(sesion.document.doc)
     assert any('misma estancia' in aviso for aviso in avisos)
     assert not any('desactualizados' in aviso for aviso in avisos)
+
+
+plugin = integracion.plugin
