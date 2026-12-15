@@ -167,6 +167,22 @@ def ilegible(entity):
         return False
 
 
+def nombre_ilegible(entity):
+    """«muro 3f2a… (entidad 4B, capa X)»: el elemento de unos datos dañados. El tipo
+    y la identidad se leen aunque alguna medida no sea un número finito."""
+    tipo, identidad = 'elemento', ''
+    try:
+        datos = json.loads(''.join(t.value for t in entity.get_xdata(APPID) if t.code == 1000))
+        tipo = {'wall': 'muro', 'column': 'pilar', 'opening': 'carpintería', 'space': 'recinto',
+                'slab': 'forjado', 'roof': 'cubierta', 'furniture': 'mueble',
+                'stair': 'escalera'}.get(datos.get('kind'), tipo)
+        identidad = str(datos.get('id') or '')
+    except (ValueError, TypeError, AttributeError):
+        pass                              # JSON cortado: solo queda la entidad CAD
+    return ' '.join(p for p in (tipo, identidad, f'(entidad {entity.dxf.handle}, '
+                                f'capa {entity.dxf.layer})') if p)
+
+
 def marco_guardado(entity):
     """Copia del marco ARQMARCO de la entidad (o None), para restaurarlo al deshacer."""
     from .frame import FRAME_APPID

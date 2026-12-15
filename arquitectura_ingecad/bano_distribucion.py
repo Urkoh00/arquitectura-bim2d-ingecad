@@ -132,7 +132,9 @@ def proponer(dibujo, entidad):
     if nivel_id is None:
         raise ValueError("El recinto no tiene una planta identificable")
     # Comparte la lectura con los barridos, sin conservar registros entre propuestas.
-    entidades = [(otra, metadata(otra) or {}) for otra in dibujo.modelspace()]
+    from .muebles_auto import leer_entidades
+
+    entidades = leer_entidades(dibujo)
     registros = [datos for _otra, datos in entidades if datos]
     obstaculos = barridos_puertas(
         dibujo, base, nivel_id, registro['height'], registros=registros)

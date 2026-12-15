@@ -148,7 +148,10 @@ class CotasSeleccion(QObject):
             return
         documento = ctx.document
         seleccion = ctx.selection
-        capas = tuple((c.dxf.name, c.dxf.color, c.dxf.flags) for c in documento.doc.layers)
+        # Las capas solo importan con algo seleccionado (apagar la suya oculta sus cotas):
+        # en reposo, el pulso no recorre un dibujo con miles de capas.
+        capas = tuple((c.dxf.name, c.dxf.color, c.dxf.flags)
+                      for c in documento.doc.layers) if seleccion else ()
         clave = (id(documento), documento.revision,
                  tuple(e.dxf.handle for e in seleccion), capas)
         if clave != self.clave:

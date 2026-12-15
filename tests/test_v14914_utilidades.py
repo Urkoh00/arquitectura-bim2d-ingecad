@@ -151,7 +151,7 @@ def test_triangulacion_erronea_y_mal_condicionada():
         TR.validar(10.0, 3.0, 4.0)
     with pytest.raises(ValueError):
         TR.validar(10.0, 0.0, 12.0)
-    agudo = TR.triangulo((0, 0), (10, 0), 5.2, 5.2)
+    agudo = TR.triangulo((0, 0), (10, 0), 5.05, 5.05)
     assert agudo["avisos"] and "mal condicionado" in agudo["avisos"][0]
     assert not TR.triangulo((0, 0), (4, 0), 4.0, 4.0)["avisos"]
 

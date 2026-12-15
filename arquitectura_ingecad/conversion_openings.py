@@ -10,13 +10,12 @@ preview/commit instead of encoding it in a door's width.
 """
 from __future__ import annotations
 import math
+from .geom.soldadura import Soldador
 from .vendor import walldetect as W
 
+#: dos huecos, giros o trazos a menos de una micra son el mismo
+MISMO = 1e-6
 TOL = .005
-
-
-def key(mid, width):
-    return tuple(round(float(v), 6) for v in (*mid, width))
 
 
 class Reader:
@@ -29,12 +28,20 @@ class Reader:
         self.warnings = set()
         self.claimed_arcs={}
         self.claimed_lines={}
+        # Identidad por distancia: redondear separaría dos lecturas del mismo hueco.
+        self._huecos = Soldador(MISMO)
+        self._centros = Soldador(MISMO)
+        self._angulos = Soldador(MISMO)
+        self._puntos = Soldador(MISMO)
         from .convert_tools import _pieces
         for entity, role in entities:
             if role not in ('carpinteria','puertas','ventanas','vanos'):continue
             segs, arcs = _pieces(entity)
             self.arcs.extend((c, r, a, b, role) for c, r, a, b in arcs)
             self.lines.extend((s, role) for s in segs)
+
+    def clave(self, mid, width):
+        return self._huecos.indice((float(mid[0]), float(mid[1]), float(width)))
 
     def adjust(self, mid, width, u, t):
         """The common *absence* of both faces, not the absence of their
@@ -100,7 +107,7 @@ class Reader:
                if a[1]==b[1] and abs(a[0]+b[0]-width)<=max(.08,.18*width)]
         if pairs:
             a,b=min(pairs,key=lambda pair:abs(pair[0][0]+pair[1][0]-width)+pair[0][2]+pair[1][2])
-            self.claimed_arcs[key(mid,width)]={self.arc_token(h[3],h[0],h[4],h[5])for h in (a,b)}
+            self.claimed_arcs[self.clave(mid,width)]=dict(self.arc_token(h[3],h[0],h[4],h[5])for h in (a,b))
             clear=max(.01,width-.06)
             return ('door',-1,a[1]), {'operation':'SWINGING','leaves':2,
                 'leaf':clear*a[0]/(a[0]+b[0]),'leaf2':clear*b[0]/(a[0]+b[0])}
@@ -108,15 +115,17 @@ class Reader:
                 if abs(h[0]-width)<=max(.08,.20*width)]
         if single:
             end,h=min(single,key=lambda p:abs(p[1][0]-width)+p[1][2])
-            self.claimed_arcs[key(mid,width)]={self.arc_token(h[3],h[0],h[4],h[5])}
+            self.claimed_arcs[self.clave(mid,width)]=dict([self.arc_token(h[3],h[0],h[4],h[5])])
             return ('door',-1 if end==0 else 1,h[1]),{'operation':'SWINGING','leaves':1}
         return None
 
-    @staticmethod
-    def arc_token(c,r,a,b):return tuple(round(float(v),6)for v in (*c,r,a,b))
+    def arc_token(self,c,r,a,b):
+        """(identidad, (centro, radio)) de un giro."""
+        return ((self._centros.indice((float(c[0]),float(c[1]),float(r))),
+                 self._angulos.indice((float(a),float(b),0.))), (c,r))
 
-    @staticmethod
-    def line_token(s):return tuple(round(float(v),6)for p in sorted((tuple(s[:2]),tuple(s[2:4])))for v in p)
+    def line_token(self,s):
+        return frozenset(self._puntos.indice((float(p[0]),float(p[1]),0.)) for p in (s[:2],s[2:4]))
 
     def owns(self,entity,mid,width,u,t,kind,attrs):
         """Hide only complete glyphs actually represented by this opening.
@@ -127,18 +136,18 @@ class Reader:
         if not lines and not arcs:return False
         if kind=='void':return False
         if kind=='window' and attrs.get('face')!='distancia':return False
-        claimed=self.claimed_arcs.get(key(mid,width),set())
-        if any(kind!='door' or self.arc_token(*arc)not in claimed for arc in arcs):return False
+        claimed=self.claimed_arcs.get(self.clave(mid,width),{})
+        if any(kind!='door' or self.arc_token(*arc)[0]not in claimed for arc in arcs):return False
         n=W._perp(u);margin=max(.08,min(.2,.15*width))
         for s in lines:
-            if self.line_token(s)in self.claimed_lines.get(key(mid,width),set()):continue
+            if self.line_token(s)in self.claimed_lines.get(self.clave(mid,width),set()):continue
             pts=[(W._dot(W._sub(p,mid),u),W._dot(W._sub(p,mid),n))for p in (s[:2],s[2:])]
             if min(x for x,y in pts)<-width/2-margin or max(x for x,y in pts)>width/2+margin:return False
             if max(abs(y)for x,y in pts)<=t/2+.20:continue
             # Open leaf: one end at a jamb, one end on the recognised swing.
             if kind!='door' or not any(
-                math.dist(p,(cx,cy))<.10 and abs(math.dist(q,(cx,cy))-r)<.10
-                for cx,cy,r,aa,bb in claimed for p,q in ((s[:2],s[2:]),(s[2:],s[:2]))):return False
+                math.dist(p,c)<.10 and abs(math.dist(q,c)-r)<.10
+                for c,r in claimed.values() for p,q in ((s[:2],s[2:]),(s[2:],s[:2]))):return False
         return True
 
     def sliding(self, mid, width, u, t):
@@ -180,7 +189,7 @@ class Reader:
                     if any(all(a-TOL<=x<=b+TOL and lo-TOL<=y<=hi+TOL for x,y in pts)
                            for a,b,yy,door,win,lo,hi in (left,right)):
                         tokens.add(self.line_token(s))
-                self.claimed_lines[key(mid,width)]=tokens
+                self.claimed_lines[self.clave(mid,width)]=tokens
                 if p[4]or q[4]:return ('window',0,0),{}
                 if p[3]or q[3]:
                     return ('door',-1,1 if p[2]>0 else -1),{'operation':'SLIDING','leaves':2,'face':'interior','frame_depth':min(.05,t)}
@@ -217,7 +226,7 @@ class Reader:
         # is semantic data independent of overall frame width.
         evidence=self.swings(mid,width,u,t) or self.sliding(mid,width,u,t)
         if evidence:
-            result,attrs=evidence;self.details[key(mid,width)]=attrs
+            result,attrs=evidence;self.details[self.clave(mid,width)]=attrs
             return result
         return W._gap_kind(mid,width,u,t,self.context)
 
@@ -225,5 +234,5 @@ class Reader:
         attrs=[]
         for k,pos,width,kind,_hinge,_side in ops:
             a,b,_t=walls[k];u=W._unit_v(W._sub(b,a));mid=W._add(a,W._mul(u,pos))
-            attrs.append(dict(self.details.get(key(mid,width),{})) if kind=='door' else {})
+            attrs.append(dict(self.details.get(self.clave(mid,width),{})) if kind=='door' else {})
         return attrs

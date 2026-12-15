@@ -22,7 +22,7 @@ import json
 import math
 import uuid
 
-from .architectural import ilegible, metadata
+from .architectural import ilegible, metadata, nombre_ilegible
 from .geom import junctions as J
 from .geom import polygon as P
 from .geom import solids as S
@@ -84,7 +84,7 @@ def read_model(drawing, tol=1e-5, strict=True, skip=(), *, avisos_recubrimiento=
             continue
         m = metadata(e) or {}
         if not m and not strict and ilegible(e):
-            issues.append(f"Entidad {e.dxf.handle}, capa {e.dxf.layer}: datos BIM dañados; "
+            issues.append(f"Datos BIM dañados en el {nombre_ilegible(e)}: "
                           "se conserva su dibujo y no interviene en el modelo (ARQVALIDAR)")
         kind = m.get("kind")
         if kind not in ("wall", "column", "opening"):

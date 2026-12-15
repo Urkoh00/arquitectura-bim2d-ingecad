@@ -208,9 +208,34 @@ class _ArbolGML(ET.TreeBuilder):
         raise ValueError("El GML no admite DTD ni declaraciones de entidades")
 
 
+def _anillo_gml(borde):
+    """Vértices del ``gml:posList`` de un borde exterior o interior; [] si está vacío."""
+    lista = borde.find(".//gml:posList", NS)
+    if lista is None or not (lista.text or "").split():
+        return []
+    valores = [float(v) for v in lista.text.split()]
+    dimension = int(lista.get("srsDimension", "2"))
+    if dimension < 2 or len(valores) % dimension:
+        raise ValueError("posList con un número de valores impropio")
+    return limpiar([valores[k:k + 2] for k in range(0, len(valores), dimension)])
+
+
+def aviso_interiores(parcela):
+    """Texto de aviso si la parcela leída tiene enclaves interiores, o ""."""
+    interiores = parcela.get("interiores") or []
+    if not interiores:
+        return ""
+    area = sum(superficie(i) for i in interiores)
+    return (f"La parcela {parcela['referencia'] or 'importada'} tiene {len(interiores)} enclave(s) interior(es) "
+            f"de {area:.2f} m² en total. Aquí no se dibujan ni se descuentan, y no se puede escribir su GML.")
+
+
 def leer_gml(texto):
     """Parcelas de un GML de Catastro: ``[{"referencia", "superficie",
-    "epsg", "anillo"}]``. Solo el anillo exterior de cada superficie."""
+    "epsg", "anillo", "interiores"}]``.
+
+    ``interiores`` son los enclaves que el plano no dibuja ni descuenta: quien
+    la use debe avisarlo, porque la superficie del anillo es mayor que la real."""
     try:
         raiz = ET.fromstring(texto, parser=ET.XMLParser(target=_ArbolGML()))
     except ET.ParseError as error:
@@ -225,24 +250,23 @@ def leer_gml(texto):
             srs = superficie_gml.get("srsName", "")
             cola = srs.replace("::", "/").rstrip("/").rsplit("/", 1)[-1].rsplit(":", 1)[-1]
             epsg = int(cola) if cola.isdigit() else None
+        interiores = [anillo for interior in parcela.iter(f"{{{NS['gml']}}}interior")
+                      if (anillo := _anillo_gml(interior))]
         for exterior in parcela.iter(f"{{{NS['gml']}}}exterior"):
-            lista = exterior.find(".//gml:posList", NS)
-            if lista is None or not (lista.text or "").split():
+            anillo = _anillo_gml(exterior)
+            if not anillo:
                 continue
-            valores = [float(v) for v in lista.text.split()]
-            dimension = int(lista.get("srsDimension", "2"))
-            if dimension < 2 or len(valores) % dimension:
-                raise ValueError("posList con un número de valores impropio")
-            anillo = limpiar([valores[k:k + 2] for k in range(0, len(valores), dimension)])
             parcelas.append({"referencia": referencia,
                              "superficie": float(area) if area else None,
-                             "epsg": epsg, "anillo": anillo})
+                             "epsg": epsg, "anillo": anillo,
+                             "interiores": [i for i in interiores
+                                            if P.point_in_polygon(i[0], anillo)]})
     if not parcelas:
         raise ValueError("El GML no contiene parcelas catastrales (cp:CadastralParcel)")
     return parcelas
 
 
-def escribir_gml(anillo, *, epsg=SISTEMA_INICIAL, referencia="", identificador="1"):
+def escribir_gml(anillo, *, epsg=SISTEMA_INICIAL, referencia="", identificador="1", interiores=()):
     """GML de parcela catastral para una representación gráfica alternativa.
     El anillo exterior se escribe en sentido antihorario y cerrado (ISO 19107)."""
     if epsg not in SISTEMAS:
@@ -250,6 +274,9 @@ def escribir_gml(anillo, *, epsg=SISTEMA_INICIAL, referencia="", identificador="
     identificador = str(identificador)
     if not re.fullmatch(r"[\w.-]+", identificador):
         raise ValueError("El identificador de parcela solo admite letras, números, punto, guion y guion bajo")
+    if interiores:
+        raise ValueError("la parcela tiene enclaves interiores y el GML saldría sin ellos, "
+                         "con más superficie de la real")
     anillo = limpiar(anillo)
     if len(anillo) < 3 or autointersecciones(anillo):
         raise ValueError("La parcela no es un anillo simple de tres o más vértices")

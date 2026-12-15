@@ -40,14 +40,9 @@ def recover_terminal_doors(walls,ops,reader):
                     if o[0]==k:ops[z]=(k,o[1]+distance,*o[2:])
             ends[end]=x
             pos=W._dot(W._sub(mid,ends[0]),u)
-            ops.append((k,pos,width,kind,hinge,side));reader.details[reader_key(mid,width)]=attrs;count+=1
+            ops.append((k,pos,width,kind,hinge,side));reader.details[reader.clave(mid,width)]=attrs;count+=1
         walls[k]=(ends[0],ends[1],t)
     return walls,ops,count
-
-
-def reader_key(mid,width):
-    from .conversion_openings import key
-    return key(mid,width)
 
 
 def exterior_side(walls,k,pos):
@@ -80,7 +75,9 @@ def window_frame(reader,mid,width,u,t,interior=None):
     candidates=[]
     for x,lo,hi in caps:
         if not any(x*q<0 and abs(lo-l)<TOL and abs(hi-h)<TOL for q,l,h in caps):continue
-        levels={round(y,5)for a,b,y in longs if lo-TOL<=y<=hi+TOL}
+        levels=[]                    # cotas distintas de las líneas largas, sin redondear
+        for y in sorted(y for a,b,y in longs if lo-TOL<=y<=hi+TOL):
+            if not levels or y-levels[-1]>1e-5:levels.append(y)
         if len(levels)>=2:candidates.append((hi-lo,-len(levels),lo,hi))
     if interior is None:
         outside_hi=any(y>t/2+.01 for a,b,y in longs)

@@ -332,7 +332,10 @@ def analyse(drawing, lo, hi, classification, tmin=.07, tmax=.5, height=3.,
     hidden = hidden_layers(drawing)
     skipped = 0
     from collections import Counter
+    from .conversion_normal import en_planta, giro_aproximado
     manual_counts=Counter()
+    rechazados=Counter()
+    deformados=Counter()
     cabinet_bounds=[]
     def keep_manual(part,role):
         manual_counts[role]+=1
@@ -384,6 +387,12 @@ def analyse(drawing, lo, hi, classification, tmin=.07, tmax=.5, height=3.,
             leaf = classification.leaf_role(part, insert_layer, forced) if depth else role
             if not leaf:
                 return
+            # Un bloque reflejado entrega sus arcos y polilíneas con extrusión −Z:
+            # se leen en una copia equivalente; la fuente no se toca.
+            part = en_planta(part)
+            if leaf in OPENINGS and (giro := giro_aproximado(part)) is not None:
+                part = giro
+                deformados[part.dxf.layer] += 1
             if leaf in MANUAL:
                 keep_manual(part,leaf)
                 return
@@ -409,7 +418,8 @@ def analyse(drawing, lo, hi, classification, tmin=.07, tmax=.5, height=3.,
                     raise ValueError('Entidad con elevación: revisión manual')
                 outlines = _outlines(part)
             except ValueError as exc:
-                warnings.append(str(exc));return
+                rechazados[str(exc), part.dxf.layer] += 1
+                return
             entities = []
             if outlines:
                 entities = [msp.add_lwpolyline(p, close=True, dxfattribs={'layer': inherited}) for p in outlines]
@@ -426,6 +436,11 @@ def analyse(drawing, lo, hi, classification, tmin=.07, tmax=.5, height=3.,
             emit(e, e, e.dxf.layer, classification.handles.get(e.dxf.handle))
         else:
             emit(e, e, None, None)
+    for (motivo, capa), cuantos in sorted(rechazados.items()):
+        warnings.append(f'{motivo} ({cuantos} en la capa {capa})')
+    for capa, cuantos in sorted(deformados.items()):
+        warnings.append(f'Giro en bloque con escalas distintas en X e Y: hoja aproximada, revísela '
+                        f'({cuantos} en la capa {capa})')
     if skipped:
         warnings.append(f'{skipped} objetos en capas apagadas o inutilizadas no se han leído')
     for role,count in sorted(manual_counts.items()):

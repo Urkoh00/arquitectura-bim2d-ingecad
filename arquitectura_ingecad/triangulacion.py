@@ -13,7 +13,7 @@ sin cambiar el SCP del usuario, con la fórmula de Herón en su forma estable
 import math
 
 TOLERANCIA = 1e-7
-# Por debajo de este ángulo en C, un error pequeño de la cinta mueve mucho el vértice.
+# Por debajo de este ángulo en C (o por encima de su suplementario), un error pequeño de la cinta mueve mucho el vértice.
 ANGULO_MINIMO = 20.0
 # Diferencia admisible en una medida de control (m y fracción de la medida).
 CONTROL_ABSOLUTO = 0.05
@@ -80,12 +80,13 @@ def triangulo(a, b, l1, l2, izquierda=True):
     base = math.dist(a, b)
     en_a, en_b, en_c = angulos(base, l1, l2)
     avisos = []
-    minimo = min(en_a, en_b, en_c)
-    if minimo < ANGULO_MINIMO:
-        # Un error e en l1 o l2 desplaza C del orden de e / sen(C).
-        factor = 1.0 / max(math.sin(math.radians(en_c)), TOLERANCIA)
+    # Un error e en l1 o l2 desplaza C del orden de e / sen(C): solo cuenta el ángulo
+    # en el vértice que se calcula. Los de A y B no amplían el error.
+    seno = math.sin(math.radians(en_c))
+    if seno < math.sin(math.radians(ANGULO_MINIMO)):
+        factor = 1.0 / max(seno, TOLERANCIA)
         avisos.append(
-            f"triángulo mal condicionado (ángulo de {minimo:.1f}°): "
+            f"triángulo mal condicionado (ángulo de {en_c:.1f}° en el vértice nuevo): "
             f"1 cm de error en la cinta mueve el vértice unos {factor:.1f} cm. "
             "Mida mejor otra diagonal")
     return {"a": tuple(a), "b": tuple(b), "c": c, "base": base, "l1": float(l1), "l2": float(l2),

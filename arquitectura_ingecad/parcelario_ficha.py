@@ -179,6 +179,9 @@ def formulario(ctx, cerradas):
         vecinos = [a for i, (_e, a) in enumerate(cerradas) if i != propia]
         return vecinos + [p["anillo"] for p in estado["catastrales"][1:]]
 
+    def aviso_enclaves():
+        return " ".join(t for t in map(PA.aviso_interiores, estado["catastrales"]) if t)
+
     def actualizar(*_):
         lista.clear()
         try:
@@ -187,7 +190,7 @@ def formulario(ctx, cerradas):
             mensaje.setText(str(error))
             buttons.button(buttons.StandardButton.Ok).setEnabled(False)
             return
-        mensaje.setText("")
+        mensaje.setText(aviso_enclaves())
         bloqueado = tabla.blockSignals(True)
         for fila, lado in enumerate(PA.lados(anillo) if len(anillo) == tabla.rowCount() else []):
             tabla.item(fila, 3).setText(f"{lado:.3f}")
@@ -279,7 +282,9 @@ def formulario(ctx, cerradas):
     def al_exportar(*_, nombre=None):
         try:
             texto = PA.escribir_gml(vertices(), epsg=sistema.currentData(),
-                                    referencia=referencia.text().strip())
+                                    referencia=referencia.text().strip(),
+                                    interiores=estado["catastrales"][0]["interiores"]
+                                    if estado["catastrales"] else ())
         except ValueError as error:
             mensaje.setText(f"No se puede exportar: {error}")
             return

@@ -230,6 +230,9 @@ def _spec_kwargs() -> dict:
     from . import perfiles
     perfil = perfiles.perfil_activo()
     herramientas, comandos = perfiles.filtrar_ordenes(herramientas, comandos, perfil)
+    from .mensajes_cursor import con_mensaje_corto
+    for clase in herramientas.values():
+        con_mensaje_corto(clase)          # rótulo breve junto al cursor; abajo, el mensaje entero
     # Alias cortos de dos letras para las órdenes más usadas (agilidad de
     # dibujo: escribir «MP» por MUROPARALELO). add_alias del anfitrión ignora
     # el que ya use IngeCAD, así que no pisan sus alias. Solo se ofrecen los
