@@ -1049,27 +1049,38 @@ def setup(app):
                                "de la carpeta arquitectura_ingetrazo del ZIP.")
         if any(not Path(__file__).with_name(name).exists() for name in ("_arq_edit.py","arq_shared")):
             raise RuntimeError("Instale arquitectura_ingetrazo completa, incluidos _arq_edit.py y arq_shared.")
-        stored = app.document_data({}) or {}
-        avisos = []
-        anterior = ((stored.get("models") or {}).get(Path(path).name) or {}).get("editing") or {}
+        sync = _auxiliar_revision('_arqbim_sync')
+        stored = __import_edit().leer(app)
+        avisos, perdidas = [], []
+        previo = (stored.get("models") or {}).get(Path(path).name) or {}
+        anterior = previo.get("editing") or {}
         if anterior and anterior.get("current") != anterior.get("origin"):
             # La reimportación sustituye la revisión: las propuestas solo vuelven con Deshacer.
-            avisos.append("Las propuestas de " + Path(path).name + " no exportadas a .arqcambios se "
-                          "descartan con la reimportación (Deshacer las recupera).")
+            perdidas.append("Las propuestas de " + Path(path).name + " no exportadas a .arqcambios se "
+                            "descartan con la reimportación (Deshacer las recupera).")
+        if (previo.get("virtual_partitions") or []) != (previo.get("virtual_partitions_origen") or
+                                                        previo.get("virtual_partitions") or []):
+            perdidas.append("Los límites virtuales movidos en IngeTrazo vuelven a la posición de "
+                            + Path(path).name + " (Deshacer los recupera).")
         # a second model goes where the first one went (same offset)
         previous = stored.get("survey_offset")
         with tempfile.TemporaryDirectory(prefix="arqbim_") as directory:
             tmp = Path(directory) / (Path(path).stem + ".igz")
             data, scene, _report = to_igz(path, tmp, offset=tuple(previous) if previous else "auto")
             offset = ((scene.plugin_data or {}).get(DATA_KEY) or {}).get("survey_offset")
-            # La reimportación usa el mismo código que la instalación del observador.
-            sync = _auxiliar_revision('_arqbim_sync')
             command = sync.prepare(app.scene, scene, data, Path(path).name,
                                    definition(data, Path(path).name))
             if command is not None:
                 app.viewport.history.execute(command)
                 if app.viewport.history.last_error:
                     raise RuntimeError(app.viewport.history.last_error)
+                # Solo ahora es cierto: el mismo archivo, sin cambios, no descarta nada.
+                avisos.extend(perdidas)
+                if command.restaurados:
+                    nombres = command.restaurados
+                    avisos.append("%d elemento(s) movidos o editados en IngeTrazo vuelven a la geometría de "
+                                  "IngeCAD: %s%s." % (len(nombres), ", ".join(nombres[:5]),
+                                                      "…" if len(nombres) > 5 else ""))
                 notify = getattr(app.viewport, "notify_scene_changed", None)
                 if callable(notify):
                     notify()
@@ -1117,7 +1128,7 @@ def setup(app):
         _auxiliar_revision('_arq_virtuales').instalar(app, SimpleNamespace(
             build_scene=build_scene, definition=definition,
             recalcular=calculo_virtual.recalcular, digest=sincronizador.digest,
-            recorrer=_grupos, tolerancia=soldadura.TOLERANCIA,
+            recorrer=_grupos, leer=__import_edit().leer, tolerancia=soldadura.TOLERANCIA,
             escena=_auxiliar_revision('_arq_virtuales_escena')))
     app.add_file_opener(SUFFIX, open_arqbim)
     app.add_menu_action("Importar arquitectura IngeCAD (.arqbim)…", ask_and_open)

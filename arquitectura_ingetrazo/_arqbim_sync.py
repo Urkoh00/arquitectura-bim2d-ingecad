@@ -25,6 +25,38 @@ def marker(group):
     return (getattr(group, 'ext', None) or {}).get(KEY, {})
 
 
+def huella(group):
+    """Resumen de la geometría de un elemento donde está: cambia si se mueve o se edita.
+
+    El aspecto (material, color) no cuenta. Se comparan valores exactos: los que
+    guarda IngeTrazo son los mismos al volver a abrir el IGZ."""
+    xform = None if group.xform is None or group.xform.isIdentity() else group.xform
+    puntos = sorted(tuple(float(c) for c in (v.position if xform is None else xform.map(v.position)).toTuple())
+                    for v in group.mesh.vertices)
+    resumen = hashlib.sha256(repr((len(group.mesh.faces), len(group.mesh.edges))).encode())
+    for punto in puntos:
+        resumen.update(b'%r %r %r;' % punto)
+    return resumen.hexdigest()
+
+
+def movidos(root):
+    """Elementos de origen cuya geometría ya no es la que se importó.
+
+    Los modelos importados antes de la 1.49.26 no guardan la huella: no se juzgan.
+    Mover el modelo entero no cuenta, y los límites virtuales tienen su propia regla."""
+    salida = []
+    def recorrer(padre, libre):
+        for g in padre.children or []:
+            info = (g.ext or {}).get('arquitectura') or {}
+            guardada = marker(g).get('geometry')
+            if info.get('source_id') and info.get('kind') != 'virtual_partition' and guardada and (
+                    not libre or huella(g) != guardada):
+                salida.append(g)
+            recorrer(g, libre and (g.xform is None or g.xform.isIdentity()))
+    recorrer(root, True)
+    return salida
+
+
 def prepare(scene, incoming, data, model_key, definition):
     """Build the complete change before History.execute; None is a true no-op.
 
@@ -63,31 +95,61 @@ def prepare(scene, incoming, data, model_key, definition):
         if rec.get('source_id') in ids or (getattr(g, 'ifc', None) or {}).get('guid') in guids:
             raise ValueError('Identidad ya presente fuera del modelo; migración explícita necesaria')
     signature = digest(data)
-    if root and marker(root).get('signature') == signature:
+    desplazados = movidos(root) if root else []
+    if root and marker(root).get('signature') == signature and not desplazados:
         return None
-    old = {((g.ext or {}).get('arquitectura') or {}).get('source_id'): g
-           for g in (root.children or [])} if root else {}
+    # También los elementos que el usuario haya agrupado dentro del contenedor.
+    old, anidados, retirados = {}, set(), []
+    vigentes = {e['id'] for e in fuentes}
+    def censo(padre, libre):
+        for g in (padre.children or []):
+            ident = ((g.ext or {}).get('arquitectura') or {}).get('source_id')
+            if ident:
+                if ident in old:
+                    raise ValueError('«' + str(g.name) + '» está repetido dentro del modelo: es una copia con '
+                                     'la misma identidad. Bórrela o sáquela del modelo antes de reimportar')
+                old[ident] = g
+                if padre is not root:
+                    if not libre:
+                        raise ValueError('«' + str(g.name) + '» está dentro de un grupo que se ha movido; '
+                                         'devuélvalo a su sitio o desagrúpelo antes de reimportar')
+                    anidados.add(ident)
+                    if ident not in vigentes:
+                        retirados.append((padre, g))     # eliminado en IngeCAD
+            censo(g, libre and (g.xform is None or g.xform.isIdentity()))
+    if root:
+        censo(root, True)
     items = {e['id']: e for e in fuentes}
     children = []
     updates = []
     for g in incoming.groups:
         rec = g.ext['arquitectura']; ident = rec['source_id']; sig = digest(items[ident])
         previous = old.get(ident)
-        if previous and marker(previous).get('signature') == sig:
-            children.append(previous)
+        firma = huella(g)
+        if previous and marker(previous).get('signature') == sig and huella(previous) == firma:
+            if ident not in anidados:
+                children.append(previous)
         else:
             # Preserve foreign namespaces, but the source owns architecture/IFC.
             if previous:
                 g.ext = {k: v for k, v in {**copy.deepcopy(previous.ext or {}), **g.ext}.items()
                          if k not in ('arquitectura_pending', 'arquitectura_virtual_pending')}
-            g.ext[KEY] = {'signature': sig}
+            g.ext[KEY] = {'signature': sig, 'geometry': firma}
             if previous:
                 updates.append((previous,g))
-                children.append(previous)
+                if ident not in anidados:
+                    children.append(previous)
             else:
                 children.append(g)
     # Non-source children remain user-owned.
     children += [g for g in (root.children or []) if not (g.ext or {}).get('arquitectura')] if root else []
+    # El aspecto lo decide el documento: un material retocado no bloquea la reimportación.
+    for g in incoming.groups:
+        for cara in g.mesh.faces:
+            propio = scene.materials.get(cara.attrs.get('mat'))
+            if propio is not None and propio != incoming.materials.get(propio.name):
+                detras = cara.attrs.get('back')
+                cara.attrs = {**propio.face_attrs(), **({'back': True} if detras or propio.opacity is not None else {})}
     value = copy.deepcopy(scene.plugin_data.get('arquitectura') or {})
     models = dict(value.get('models') or {})
     models[model_key] = definition
@@ -95,11 +157,14 @@ def prepare(scene, incoming, data, model_key, definition):
     offset = ((incoming.plugin_data or {}).get('arquitectura') or {}).get('survey_offset')
     if offset:
         value['survey_offset'] = offset
-    return SyncCommand(root, children, incoming, model_key, signature, value, updates)
+    orden = SyncCommand(root, children, incoming, model_key, signature, value, updates, retirados)
+    orden.restaurados = [str(g.name) for g in desplazados
+                         if ((g.ext or {}).get('arquitectura') or {}).get('source_id') in vigentes]
+    return orden
 
 
 class SyncCommand(Command):
-    def __init__(self, root, children, incoming, key, signature, value, updates):
+    def __init__(self, root, children, incoming, key, signature, value, updates, retirados=()):
         from core.group import Group
         self.root = root or Group(name=key)
         self.children = children
@@ -107,17 +172,23 @@ class SyncCommand(Command):
         self.ext = {**copy.deepcopy(self.root.ext or {}), KEY: {'model_key': key, 'signature': signature}}
         self.value = value
         self.updates = updates
+        self.retirados = list(retirados)
+        self.restaurados = []
         self.before = None
 
     def do(self, scene):
         self.before = (list(scene.groups), list(self.root.children or []),
                        self.root.ext, self.root.xform, copy.deepcopy(scene.plugin_data),
                        list(scene.layers), dict(scene.materials), set(scene.selection),
-                       [(g,g.mesh,g.ext,g.ifc,g.layer,g.name) for g,_new in self.updates])
+                       [(g,g.mesh,g.ext,g.ifc,g.layer,g.name,g.xform) for g,_new in self.updates],
+                       [(padre, list(padre.children)) for padre, _g in self.retirados])
         completado = False
         try:
             for group,new in self.updates:
                 group.mesh,group.ext,group.ifc,group.layer,group.name = new.mesh,new.ext,new.ifc,new.layer,new.name
+                group.xform = new.xform          # movido en IngeTrazo: vuelve a su origen
+            for padre, retirado in self.retirados:
+                padre.children = [g for g in padre.children if g is not retirado]
             self.root.adopt(self.children)
             self.root.ext = self.ext
             if self.root not in scene.groups:
@@ -125,9 +196,7 @@ class SyncCommand(Command):
             names = {x.name for x in scene.layers}
             scene.layers.extend(x for x in self.incoming.layers if x.name not in names)
             for name, mat in self.incoming.materials.items():
-                if name in scene.materials and scene.materials[name] != mat:
-                    raise ValueError('Conflicto de material: ' + name)
-                scene.materials[name] = mat
+                scene.materials.setdefault(name, mat)
             scene.plugin_data['arquitectura'] = copy.deepcopy(self.value)
             scene.selection.clear()
             scene.version += 1
@@ -137,9 +206,11 @@ class SyncCommand(Command):
                 self.undo(scene)
 
     def undo(self, scene):
-        groups, kids, ext, pose, pdata, layers, mats, selection, states = self.before
-        for g,mesh,gext,ifc,layer,name in states:
-            g.mesh,g.ext,g.ifc,g.layer,g.name=mesh,gext,ifc,layer,name
+        groups, kids, ext, pose, pdata, layers, mats, selection, states, padres = self.before
+        for g,mesh,gext,ifc,layer,name,xform in states:
+            g.mesh,g.ext,g.ifc,g.layer,g.name,g.xform=mesh,gext,ifc,layer,name,xform
+        for padre, hijos in padres:
+            padre.children = hijos
         scene.groups[:] = groups
         self.root.children = kids
         self.root.ext, self.root.xform = ext, pose

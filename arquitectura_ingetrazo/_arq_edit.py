@@ -29,6 +29,30 @@ def initialise(data):
     return {'origin':origin,'current':copy.deepcopy(origin),'contract':copy.deepcopy(data),'pending':[]}
 
 
+def _sincronizador():
+    from importlib import import_module
+    if __package__:
+        return import_module('._arqbim_sync',__package__)
+    # Cargado suelto (pruebas, consola): su compañero está en la misma carpeta.
+    nombre='_arquitectura_sync_suelto'
+    if nombre not in sys.modules:
+        spec=importlib.util.spec_from_file_location(nombre,Path(__file__).with_name('_arqbim_sync.py'))
+        modulo=importlib.util.module_from_spec(spec);spec.loader.exec_module(modulo);sys.modules[nombre]=modulo
+    return sys.modules[nombre]
+
+
+def leer(app):
+    """Los datos de la extensión en el documento, SIN copiarlos: solo para consultar.
+
+    ``app.document_data`` convierte todo el modelo a JSON y lo vuelve a leer; con
+    900 elementos tardaba casi dos segundos en cada cambio o selección. Quien
+    vaya a modificar algo pide la copia con ``document_data``."""
+    datos=getattr(getattr(app,'scene',None),'plugin_data',None)
+    if datos is None:
+        return app.document_data({})or{}
+    return datos.get(getattr(app,'key','arquitectura'))or{}
+
+
 def walk(groups):
     for g in groups:
         yield g
@@ -54,7 +78,7 @@ def selected(app):
 
 
 def edit(app,key,ident,values,api,catalog=None):
-    M=shared();before=app.document_data({});stored=copy.deepcopy(before)
+    M=shared();stored=app.document_data({})          # ya es una copia
     model=stored['models'][key];state=model.get('editing')
     if state is None:raise ValueError('Reimporte el modelo con EXPORTARBIM actualizado para editarlo')
     current,pending=M.propose(state['current'],ident,values)
@@ -88,6 +112,8 @@ def edit(app,key,ident,values,api,catalog=None):
                         self.groups.append((g,g.mesh,copy.deepcopy(g.ext),g.ifc))
                         if source in replacements:
                             new=replacements[source];g.mesh=new.mesh;g.ifc=new.ifc;g.ext={**g.ext,**new.ext}
+                            # La propuesta es la nueva referencia: no es una edición manual.
+                            g.ext['arquitectura_import']={**(g.ext.get('arquitectura_import')or{}),'geometry':_sincronizador().huella(new)}
                         if pending:g.ext={**g.ext,'arquitectura_pending':True}
                 scene.materials.update(materials);scene.plugin_data['arquitectura']=copy.deepcopy(stored);scene.version+=1
                 completado=True
@@ -130,7 +156,7 @@ def entrada_muro(name,r,vals):
 def estado_editable(app,key):
     """El `editing` (origin/current) del modelo a exportar, validado con un error
     claro: sin modelos, sin selección con varios, clave inexistente o sin edición."""
-    models=(app.document_data({})or{}).get('models')
+    models=leer(app).get('models')
     if not models:
         raise ValueError('No hay ningún modelo de Arquitectura cargado para exportar.')
     if key is None or key not in models:
@@ -152,8 +178,19 @@ def _virtuales_movidas(modelo):
     return (modelo.get('virtual_partitions') or []) != (modelo.get('virtual_partitions_origen') or [])
 
 
+def comprobar_movidos(app,key):
+    """.arqcambios no transporta geometría: un elemento movido a mano no puede salir como si nada."""
+    nombres=[str(g.name) for root in app.scene.groups
+             if key is None or((root.ext or {}).get('arquitectura_import')or{}).get('model_key')==key
+             for g in _sincronizador().movidos(root)]
+    if nombres:
+        raise ValueError(f'Hay {len(nombres)} elementos movidos o editados a mano en IngeTrazo ('
+                         +', '.join(nombres[:5])+('…' if len(nombres)>5 else '')
+                         +') y .arqcambios no los transporta. Hágalo en IngeCAD, o reimporte el .arqbim para devolverlos a su sitio.')
+
+
 def export_changes(app,key,path):
-    state=estado_editable(app,key)
+    state=estado_editable(app,key);comprobar_movidos(app,key)
     payload=shared().changes(state['origin'],state['current']);shared().validate_changes(payload)
     path=Path(path);tmp=path.with_suffix(path.suffix+'.tmp')
     tmp.write_text(json.dumps(payload,ensure_ascii=False,allow_nan=False,indent=2),encoding='utf-8');tmp.replace(path)
@@ -180,7 +217,7 @@ def setup(app,api):
     def state():
         key,ident=active
         if not key:return None
-        return (app.document_data({}).get('models',{}).get(key)or{}).get('editing')
+        return (leer(app).get('models',{}).get(key)or{}).get('editing')
     def read():
         st=state();r=st['current']['records'][active[1]]
         allowed=shared().WALL_FIELDS if r['kind']=='wall'else shared().OPEN_FIELDS
@@ -229,7 +266,7 @@ def setup(app,api):
             for i in choices:
                 v=st['current']['records'][i];element.addItem(v.get('name')or v.get('type')or 'Muro',i)
         else:
-            modelo = (app.document_data({}) or {}).get('models', {}).get(key, {})
+            modelo = leer(app).get('models', {}).get(key, {})
             error_virtual = modelo.get('virtual_partitions_error')
             if error_virtual:
                 status.setText('Recintos pendientes: ' + error_virtual)
@@ -266,7 +303,7 @@ def setup(app,api):
         except ERRORES_ACCION as exc:QMessageBox.warning(widget,'Propuesta de Arquitectura',str(exc))
     def export_file():
         try:
-            estado_editable(app,active[0])        # valida antes de pedir la ruta
+            estado_editable(app,active[0]);comprobar_movidos(app,active[0])        # antes de pedir la ruta
             path,_=QFileDialog.getSaveFileName(widget,'Exportar cambios a IngeCAD','','Cambios (*.arqcambios)')
             if path:export_changes(app,active[0],str(Path(path).with_suffix('.arqcambios')))
         except ERRORES_ACCION as exc:QMessageBox.warning(widget,'Exportar cambios',str(exc))

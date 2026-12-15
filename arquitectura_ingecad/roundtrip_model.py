@@ -112,7 +112,8 @@ def preview_contract(contract,snapshot,ident):
     if r['kind']=='wall':
         for el in out['elements']:
             if el['id']==ident:
-                E.wall_type_data(el,r,r['thickness'])
+                # La cara exterior la resolvió IngeCAD con todo el edificio: se conserva.
+                E.wall_type_data(el,r,r['thickness'],lados={ident:el['params'].get('cara_exterior_resuelta')})
         return out
     wall=snapshot['records'][r['wall_id']];spec=J.walls_from_records([(wall['id'],wall)])[0]
     original=next((e for e in out['elements']if e['id']==ident),None)

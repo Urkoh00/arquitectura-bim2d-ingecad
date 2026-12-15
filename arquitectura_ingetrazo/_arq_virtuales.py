@@ -100,12 +100,13 @@ def _registro(grupo, vigente, original, offset, tolerancia):
 def actualizar(app, api, reserva=None):
     """Derivación de la edición nativa: no añade otro paso al historial."""
     escena = app.scene
-    datos = app.document_data({}) or {}
+    lectura = api.leer(app)
+    datos = None                    # la copia solo se pide si hay algo que escribir
     if reserva is None:
         reserva = {}
-    offset = tuple(datos.get("survey_offset") or (0, 0, 0))
+    offset = tuple(lectura.get("survey_offset") or (0, 0, 0))
     aplicados = []
-    for clave, modelo in datos.get("models", {}).items():
+    for clave, modelo in lectura.get("models", {}).items():
         raices = [
             g
             for g in escena.groups
@@ -156,6 +157,10 @@ def actualizar(app, api, reserva=None):
                 "virtual_partitions_error"
             ):
                 continue
+            datos = datos if datos is not None else app.document_data({})
+            modelo = datos["models"][clave]
+            edicion = modelo["editing"]
+            contrato = edicion["contract"]
             if edicion.get("pending"):
                 raise ValueError(
                     "Hay cambios de Arquitectura pendientes; resuélvalos antes de mover el límite"
@@ -213,7 +218,8 @@ def actualizar(app, api, reserva=None):
             mensaje = str(error)
             if modelo.get("virtual_partitions_error") == mensaje:
                 continue
-            modelo["virtual_partitions_error"] = mensaje
+            datos = datos if datos is not None else app.document_data({})
+            datos["models"][clave]["virtual_partitions_error"] = mensaje
             for grupo in ayudas:
                 grupo.ext["arquitectura_virtual_pending"] = True
             logging.getLogger(__name__).warning("Recintos de %s: %s", clave, mensaje)

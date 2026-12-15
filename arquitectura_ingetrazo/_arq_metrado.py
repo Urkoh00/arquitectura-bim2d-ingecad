@@ -229,6 +229,26 @@ def revisar(scene, documento=""):
                     "detalle": "Clase declarada: " + str(datos.get("ifc_class")),
                 }
             )
+    try:
+        from ._arqbim_sync import movidos
+    except ImportError:          # cargado suelto, sin paquete
+        from _arqbim_sync import movidos
+
+    for raiz in scene.groups:
+        clave = propietarios.get(id(raiz), "")
+        if not ((raiz.ext or {}).get("arquitectura_import") or {}).get("model_key"):
+            continue
+        for grupo in movidos(raiz):
+            incidencias.append(
+                {
+                    "modelo": clave,
+                    "source_id": grupo.ext["arquitectura"]["source_id"],
+                    "nombre": grupo.name,
+                    "estado": "movido_o_editado",
+                    "detalle": f"{grupo.name}: movido o editado en IngeTrazo; no coincide con IngeCAD. "
+                    "Al reimportar vuelve a su sitio",
+                }
+            )
     for (clave, identidad), cantidad in presentes.items():
         if cantidad > 1:
             incidencias.append(

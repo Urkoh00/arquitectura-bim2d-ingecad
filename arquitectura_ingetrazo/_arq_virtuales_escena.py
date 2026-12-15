@@ -17,8 +17,16 @@ def _techo(elemento):
 
 
 def _metadatos(grupo, preparado, firma):
+    try:
+        from ._arqbim_sync import huella
+    except ImportError:  # cargado suelto, sin paquete
+        from _arqbim_sync import huella
+
     datos = {**deepcopy(grupo.ext or {}), **deepcopy(preparado.ext or {})}
-    datos.setdefault("arquitectura_import", {})["signature"] = firma
+    marca = datos.setdefault("arquitectura_import", {})
+    marca["signature"] = firma
+    # La geometría recalculada es la nueva referencia de «movido o editado a mano».
+    marca["geometry"] = huella(preparado)
     datos.pop("arquitectura_virtual_pending", None)
     return datos
 
