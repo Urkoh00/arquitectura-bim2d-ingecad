@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 # Resumen: el eje usa la línea de referencia y el mismo origen que la malla.
 import math
 import pytest

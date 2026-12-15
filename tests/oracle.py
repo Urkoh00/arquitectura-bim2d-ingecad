@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Independent checks with shapely (test-only dependency, never shipped)."""
 import math
 from shapely.geometry import Polygon, LineString

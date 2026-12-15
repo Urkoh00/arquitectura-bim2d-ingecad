@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 # Resumen: Registro del plugin en IngeCAD: órdenes, menú, barra y capas estándar. Contiene además las
 #   herramientas heredadas mediante legacy_tools (menú «Herramientas antiguas»). Guía:
 #   docs/GUIA_DEL_CODIGO.md.

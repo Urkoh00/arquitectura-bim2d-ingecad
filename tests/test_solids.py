@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 """3D solids built from the SAME footprints as the plan: watertight, exact
 volume, no internal faces, holes for windows."""
 import sys

@@ -132,7 +132,7 @@ def test_pilar_movido_se_exporta_donde_esta():                             # 000
     assert metadata(c) == before                           # exporting does not write
 
 
-def test_perfil_metalico_escalado_pasa_a_seccion_generica_y_avisa():
+def test_perfil_metalico_escalado_conserva_su_seccion_y_avisa():
     d, h = document()
     c = column(d, shape_override=None)
     m = metadata(c)
@@ -142,8 +142,8 @@ def test_perfil_metalico_escalado_pasa_a_seccion_generica_y_avisa():
     h.execute(actions.scale_entities([c], (0, 0), 2))
     cmd = RegenerateContoursCommand()
     h.execute(cmd)
-    assert metadata(c)['shape'] == 'rect'
-    assert any('HEB 200' in i and 'genérica' in i for i in cmd.issues)
+    assert metadata(c)['shape'] == 'steel' and metadata(c)['profile'] == 'HEB 200'
+    assert any('HEB 200' in i and 'catálogo' in i for i in cmd.issues)
 
 
 def test_escalar_muro_escala_espesor_y_capas():

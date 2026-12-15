@@ -277,6 +277,39 @@ def test_el_filtro_de_qt_lleva_tab_a_la_orden(plugin, monkeypatch):
     assert edit.text() == "x" and Changed.n == 1
 
 
+def test_otro_filtro_posterior_no_quita_tab_a_la_orden(plugin, monkeypatch):
+    """Una ventana abierta después puede instalar su propio filtro en la aplicación."""
+    from types import SimpleNamespace
+
+    from PySide6.QtCore import QEvent, QObject, Qt
+    from PySide6.QtGui import QKeyEvent
+    from PySide6.QtWidgets import QApplication, QLineEdit, QWidget
+    from arquitectura_ingecad import tabulador
+
+    app = QApplication.instance() or QApplication([])
+    monkeypatch.setattr(tabulador, "host_offers_tab", lambda: False)
+    ventana = QWidget()
+    ventana.command_line = SimpleNamespace(input=QLineEdit(), echo=print)
+    recibido = []
+    orden = SimpleNamespace(tab_ready=lambda: True,
+                            on_tab=lambda texto, backwards=False: recibido.append(texto) or True)
+    contexto = SimpleNamespace(services=SimpleNamespace(window=ventana, tool=orden))
+    assert tabulador.install(contexto)
+
+    class Traga(QObject):
+        def eventFilter(self, _objeto, evento):
+            return evento.type() == QEvent.KeyPress
+    ajeno = Traga()
+    app.installEventFilter(ajeno)
+    try:
+        assert tabulador.install(contexto)
+        ventana.command_line.input.setText("2,5")
+        app.sendEvent(ventana.command_line.input, QKeyEvent(QEvent.KeyPress, Qt.Key_Tab, Qt.NoModifier))
+        assert recibido == ["2,5"]
+    finally:
+        app.removeEventFilter(ajeno)
+
+
 def test_con_tab_en_ingecad_no_se_instala_el_filtro(plugin, monkeypatch):
     """Si IngeCAD ofrece Tab a la orden (Tool.on_tab, C-16), el plugin no
     pone su filtro, y sus órdenes contestan como pide ese contrato: True

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Regression on the user's real DXF files, read with the plugin's own
 metadata() and solved with the new engine."""
 from pathlib import Path

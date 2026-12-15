@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Parametric junction tests. Oracle: shapely (independent implementation).
 
 Every case checks: (1) footprints never overlap (sum of areas == area of the

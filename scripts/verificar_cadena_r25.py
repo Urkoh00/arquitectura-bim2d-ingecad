@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 # Resumen: contrasta ejes, capas y volúmenes con el lector geométrico independiente.
 import importlib.util
 import json

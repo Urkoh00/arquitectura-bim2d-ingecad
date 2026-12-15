@@ -73,6 +73,10 @@ def install(ctx):
         app.removeEventFilter(previo)          # recarga del plugin: un solo filtro vivo
     if _FILTER is not None:
         _FILTER.services = services
+        # Instalarlo otra vez no lo duplica: Qt lo pone el primero. Así recibe Tab aunque
+        # otra ventana haya añadido después su filtro o se haya creado otra aplicación.
+        app.installEventFilter(_FILTER)
+        app._arq_tab_filter = _FILTER
         return True
 
     class _TabFilter(QObject):

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 """The plugin loaded by IngeCAD's REAL loader (core.plugins.load_plugin),
 commands run through a real Document + History (undo/redo). No stubs of
 IngeCAD itself: only the window is replaced by a minimal host."""

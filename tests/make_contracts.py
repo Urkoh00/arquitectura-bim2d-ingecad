@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Write .arqbim contracts from the user's DXF (+ one variant with a door and a window)."""
 from pathlib import Path
 import sys, json
