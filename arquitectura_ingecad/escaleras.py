@@ -18,6 +18,7 @@ import json
 import math
 import uuid
 
+from .geom.polygon import area
 from .geom.soldadura import TOLERANCIA
 
 CAPA = "ARQ-ESCALERAS"
@@ -260,7 +261,8 @@ def celdas(datos):
 
 
 def _area(poligono):
-    return math.fsum(a[0] * b[1] - b[0] * a[1] for a, b in zip(poligono, poligono[1:] + poligono[:1])) / 2
+    # Relativa al primer vértice: con coordenadas UTM los productos absolutos pierden precisión.
+    return area(poligono)
 
 
 def longitud_recorrido(datos):

@@ -506,6 +506,11 @@ def red_recintos_desde_registros(resultado, frentes):
 
     if not frentes:
         return resultado
+    if getattr(resultado, 'local', None) is not None:
+        # El paso se recorta junto al origen local: su registro va referido al muro.
+        from .geom.origen_local import entregar
+        return entregar(red_recintos_desde_registros(resultado.local, frentes), resultado.origen,
+                        resultado.specs, getattr(resultado, 'virtual_partitions', None))
     salida = copy(resultado)
     salida.walls = dict(resultado.walls)
     for registro in frentes:

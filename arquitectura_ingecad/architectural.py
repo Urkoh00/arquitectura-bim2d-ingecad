@@ -13,6 +13,7 @@ from __future__ import annotations
 import copy
 import json
 import math
+import re
 import uuid
 from pathlib import Path
 
@@ -113,6 +114,31 @@ def _xdata(msp, entity, obj):
     return entity
 
 
+# NaN, Infinity o un exponente de tres cifras: lo único que puede dar un número no finito.
+_SOSPECHA = re.compile(r'NaN|Infinity|[0-9][eE][+]?[0-9]{3}')
+
+
+def _rechazar_constante(texto):
+    raise ValueError(f'Número no finito: {texto}')
+
+
+def _numero_finito(texto):
+    valor = float(texto)
+    if not math.isfinite(valor):
+        raise ValueError(f'Número no finito: {texto}')
+    return valor
+
+
+def _json_finito(texto):
+    """``json.loads`` que no admite NaN, infinitos ni ``1e999``.
+
+    Un solo muro con un espesor NaN impedía regenerar todo el dibujo. La
+    lectura estricta es más lenta y solo se usa si el texto puede necesitarla."""
+    if _SOSPECHA.search(texto):
+        return json.loads(texto, parse_constant=_rechazar_constante, parse_float=_numero_finito)
+    return json.loads(texto)
+
+
 def metadata(entity):
     try:
         tags = entity.get_xdata(APPID)
@@ -125,7 +151,7 @@ def metadata(entity):
         if parts:
             # Lectura retrocompatible: acepta JSON anterior en un único 1000
             # y JSON fragmentado en varios registros consecutivos.
-            value = json.loads(''.join(parts))
+            value = _json_finito(''.join(parts))
             return value if isinstance(value, dict) else None
     except (ValueError, TypeError, KeyError):
         pass

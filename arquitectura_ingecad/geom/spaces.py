@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import math
 
+from . import origen_local as OL
 from . import polygon as P
 
 
@@ -47,7 +48,9 @@ def components(result):
     cached = getattr(result, "_components", None)
     if cached is not None:
         return cached
-    comps = P.merge(_all_pieces(result))
+    local = getattr(result, 'local', None)
+    comps = (P.merge(_all_pieces(result)) if local is None
+             else OL.componentes_dibujo(components(local), result.origen))
     try:
         result._components = comps
     except AttributeError:
@@ -73,6 +76,12 @@ def space_at(result, seed, comps=None, partitions=()):
     hueco que dejan los muros se reparte por ellas y el recinto es la parte
     que contiene ``seed`` (split_by_partitions). Sin particiones, el
     resultado es exactamente el de siempre."""
+    local = getattr(result, 'local', None)
+    if local is not None and comps is None:
+        o = result.origen
+        room, why = space_at(local, OL.a_local(seed, o), partitions=[
+            (OL.a_local(a, o), OL.a_local(b, o), ident) for a, b, ident in partitions])
+        return (None, why) if room is None else (OL.recinto_dibujo(room, o), why)
     room, why = _space_at(result, seed, comps)
     if room is None or not partitions:
         return room, why
@@ -116,6 +125,14 @@ def external_walls(result, outline=None, tol=1e-7, *, exteriores=(), con_lados=F
     """
     from .junctions import plan_outline
     from .soldadura import TOLERANCIA
+
+    local = getattr(result, 'local', None)
+    if local is not None:
+        o = result.origen
+        contorno = None if outline is None else [
+            (OL.a_local(a, o), OL.a_local(b, o), ids) for a, b, ids in outline]
+        return external_walls(local, contorno, tol, con_lados=con_lados,
+                              exteriores=[OL.region_local(r, o) for r in exteriores])
 
     contornos = components(result)
     envolventes = []

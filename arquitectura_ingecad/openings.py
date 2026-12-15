@@ -547,7 +547,7 @@ def plan_symbol(spec, rec):
         for k in range(n):
             a = c0 + k * step - (lap / 2 if k else 0)
             b = c0 + (k + 1) * step + (lap / 2 if k < n - 1 else 0)
-            o0 = f0 + (d * 0.25 if k % 2 == 0 else d * 1.75)
+            o0 = f0 + (d * 0.25 if (k % 2 == 0) == (rec["side"] > 0) else d * 1.75)
             out.append(("poly", [pt(a, o0), pt(b, o0), pt(b, o0 + d), pt(a, o0 + d)], True))
             out.append(("line", pt(a, o0 + d / 2), pt(b, o0 + d / 2)))
     else:
@@ -970,11 +970,12 @@ def carpentry_parts(spec, rec, base):
         n = 1
     leaves = []
     if rec["operation"] == "SLIDING" and n > 1:
+        # El orden de carriles va referido al lado exterior, para que la simetría lo respete.
         lap, step, d = 0.05, (c1 - c0) / n, band / 3
         for k in range(n):
             a = c0 + k * step - (lap / 2 if k else 0)
             b = c0 + (k + 1) * step + (lap / 2 if k < n - 1 else 0)
-            o0 = f0 + (d * 0.25 if k % 2 == 0 else d * 1.75)
+            o0 = f0 + (d * 0.25 if (k % 2 == 0) == (rec["side"] > 0) else d * 1.75)
             leaves.append((a, b, o0, o0 + d))
     else:
         dl = min(0.045, band * 0.8)

@@ -172,12 +172,13 @@ def sync_changes(drawing, tol=1e-9, notes=None, marcos=None):
             # Un pilar movido o copiado a otra intersección se vincula a ella; una
             # copia fuera de la rejilla queda libre (TAREA 4, A2). Un ajuste pequeño
             # junto a su propia intersección conserva el vínculo y su desfase.
-            from .grids import binding
+            from .grids import binding, ejes_copiados
             enlace = binding(drawing, new['center'])
             previo = new['grid_link']
             if enlace and (enlace['u'], enlace['v']) != (previo['u'], previo['v']):
                 new['grid_link'] = enlace
-            elif enlace is None and es_copia:
+            elif enlace is None and es_copia and not ejes_copiados(drawing):
+                # con ejes copiados a la vez, el vínculo lo resuelve la rejilla (grids.copias)
                 new.pop('grid_link')
                 if notes is not None:
                     notes.append(f"{new.get('name') or 'Pilar'}: copia fuera de la rejilla; sin vínculo")

@@ -228,7 +228,9 @@ def _fix_tjunctions(faces):
         for loop in (outer, *holes):
             for v in loop:
                 verts[v] = v                # ya soldados por canon: el valor exacto basta
-    vlist = list(verts.values())
+    import bisect
+    vlist = sorted(verts.values())          # por x: solo se prueban los de la caja de la arista
+    xs = [v[0] for v in vlist]
 
     def refine(loop):
         out = []
@@ -241,7 +243,10 @@ def _fix_tjunctions(faces):
             if ll < 1e-24:
                 continue
             mids = []
-            for v in vlist:
+            caja = [(min(p, q) - SNAP, max(p, q) + SNAP) for p, q in zip(a, b)]
+            for v in vlist[bisect.bisect_left(xs, caja[0][0]):bisect.bisect_right(xs, caja[0][1])]:
+                if not (caja[1][0] <= v[1] <= caja[1][1] and caja[2][0] <= v[2] <= caja[2][1]):
+                    continue
                 w = (v[0] - a[0], v[1] - a[1], v[2] - a[2])
                 t = (w[0] * d[0] + w[1] * d[1] + w[2] * d[2]) / ll
                 if not 1e-9 < t < 1 - 1e-9:

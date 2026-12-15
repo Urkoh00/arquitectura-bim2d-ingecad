@@ -16,6 +16,7 @@ from __future__ import annotations
 import math
 
 from . import junctions as J
+from . import origen_local as OL
 from . import polygon as P
 
 
@@ -53,7 +54,22 @@ def solve_records(walls, columns, partitions=()):
     ``partitions``: las particiones virtuales del dibujo
     (particiones_virtuales.read). No intervienen en los encuentros; se
     cuelgan del resultado (``virtual_partitions``) para que los recintos se
-    repartan por ellas (space_envelope.outline)."""
+    repartan por ellas (space_envelope.outline).
+
+    Lejos del origen (UTM) se resuelve junto a un origen entero cercano y se
+    entrega en coordenadas del dibujo: véase ``origen_local``."""
+    walls, columns, partitions = list(walls), list(columns), list(partitions or ())
+    origen = OL.elegir([p for _i, m in walls for p in (m['a'], m['b'])]
+                       or [p for _i, m in columns for p in m['polygon']])
+    if origen is not None:
+        local = _solve_records([(i, OL.muro_local(m, origen)) for i, m in walls],
+                               [(i, OL.pilar_local(m, origen)) for i, m in columns],
+                               [OL.particion_local(p, origen) for p in partitions])
+        return OL.entregar(local, origen, {w.id: w for w in J.walls_from_records(walls)}, partitions)
+    return _solve_records(walls, columns, partitions)
+
+
+def _solve_records(walls, columns, partitions):
     specs = J.walls_from_records(walls)
     wall_z = {i: (float(m.get('base', 0)), float(m.get('base', 0)) + float(m['height'])) for i, m in walls}
     col_z = {i: (float(m.get('base', 0)), float(m.get('base', 0)) + float(m['height'])) for i, m in columns}

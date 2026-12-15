@@ -253,12 +253,10 @@ def transform_record(m, aff, entity=None, hosts=None):
             new["mirrored"] = not bool(m.get("mirrored"))
         if abs(fx - 1.0) > 1e-9 or abs(fy - 1.0) > 1e-9:
             if shape == "steel":
-                w, d = float(m.get("width") or 0), float(m.get("depth") or 0)
-                new.update(shape="rect", width=w * fx, depth=d * fy)
-                for k in ("profile", "mirrored"):
-                    new.pop(k, None)
-                notes.append(f"{label}: perfil {m.get('profile') or 'metálico'} escalado; pasa a sección "
-                             f"rectangular genérica de {w * fx:.3f} × {d * fy:.3f} m".replace(".", ","))
+                # Un perfil de catálogo tiene las medidas del catálogo: escalado dejaría
+                # de existir. Se mueve con el conjunto y conserva su designación.
+                notes.append(f"{label}: el perfil {m.get('profile') or 'metálico'} conserva su sección "
+                             "de catálogo; ESCALA solo cambia su posición y su altura")
             elif shape == "rect":
                 for k, f in (("width", fx), ("depth", fy)):
                     if k in m:
@@ -290,6 +288,9 @@ def transform_record(m, aff, entity=None, hosts=None):
             new["sill"] = _scaled(m.get("sill", 0.0), aff.kz)
         if aff.mirrored:
             new["side"] = -int(m.get("side") or 1)
+            if m.get("main_leaf") in ("left", "right"):
+                # La hoja principal se nombra vista desde el exterior: al reflejar cambia de mano.
+                new["main_leaf"] = {"left": "right", "right": "left"}[m["main_leaf"]]
     elif kind == 'furniture':
         # El INSERT ya ha sido transformado por IngeCAD. Solo se reconcilian
         # sus parámetros; no se crea otra representación ni se rehace el bloque.

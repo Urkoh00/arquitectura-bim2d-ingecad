@@ -44,7 +44,9 @@ import math
 from dataclasses import dataclass, field
 
 from . import curves as CV
+from . import origen_local as OL
 from . import polygon as P
+from .soldadura import TOLERANCIA
 
 DEFAULT_TOL = 1e-3          # m: same-point tolerance (1 mm)
 DEFAULT_MIN_ANGLE = 5.0     # degrees: below this two walls are treated as parallel
@@ -184,6 +186,8 @@ class Result:
     clips: list = field(default_factory=list)
     warnings: list = field(default_factory=list)
     specs: dict = field(default_factory=dict)      # id -> Wall
+    local: object = None        # el mismo resultado junto a un origen cercano (origen_local)
+    origen: tuple = None
 
 
 def walls_from_records(records):
@@ -254,7 +258,23 @@ def solve(walls, columns=(), tol=DEFAULT_TOL, min_angle=DEFAULT_MIN_ANGLE,
     """Compute non-overlapping footprints. ``columns`` = [(id, polygon)] or
     [(id, polygon, core, cover)]: a column with a covering («recubrimiento»)
     gives the wall back the part of the covering inside it (or against its
-    end), since a covering only wraps what is outside the walls."""
+    end), since a covering only wraps what is outside the walls.
+
+    Far from the drawing origin (UTM) the plan is solved around a nearby
+    integer origin: see ``origen_local``."""
+    origen = OL.elegir(p for w in walls for p in (w.a, w.b))
+    if origen is not None:
+        cerca = [Wall(w.id, OL.a_local(w.a, origen), OL.a_local(w.b, origen), w.thickness,
+                      w.reference, w.priority, w.order, w.bulge) for w in walls]
+        pilares = [(c[0], OL.lazo_local(c[1], origen),
+                    *([OL.lazo_local(c[2], origen) if c[2] else c[2]] if len(c) > 2 else []), *c[3:])
+                   for c in columns]
+        return OL.entregar(_solve(cerca, pilares, tol, min_angle, miter_limit), origen,
+                           {w.id: w for w in walls})
+    return _solve(walls, columns, tol, min_angle, miter_limit)
+
+
+def _solve(walls, columns, tol, min_angle, miter_limit):
     res = Result()
     res.specs = {w.id: w for w in walls}
     sin_min = math.sin(math.radians(min_angle))
@@ -370,7 +390,7 @@ def solve(walls, columns=(), tol=DEFAULT_TOL, min_angle=DEFAULT_MIN_ANGLE,
                                  "right": w.point(w.length, w.lo), "hub": []}
         poly = [*w.run(w.lo, c0["right"], c1["right"], through.get((i, w.lo), ())), *c1["hub"],
                 *w.run(w.hi, c1["left"], c0["left"], through.get((i, w.hi), ())), *c0["hub"]]
-        poly = P.dedupe(poly)
+        poly = _sin_puas(poly)
         if len(poly) < 3 or P.area(poly) <= P.EPS_AREA or not _simple(poly):
             res.warnings.append(f"Muro {w.id}: encuentro degenerado, se usa corte recto")
             poly = w.strip()
@@ -611,6 +631,27 @@ def _own_face(w, off, s_end):
     return ("line", w.point(s_end, off), w.u)
 
 
+def _sin_puas(poly):
+    """``dedupe`` y, además, sin vértices que retroceden sobre su propia recta.
+
+    Dos muros dibujados por referencias distintas se encuentran en un punto que
+    está SOBRE una cara: el remate va hasta él y vuelve. La púa no encierra
+    área, pero al dividir la huella en piezas las hace solaparse."""
+    pts = P.dedupe(poly)
+    cambia = True
+    while cambia and len(pts) >= 3:
+        cambia = False
+        for i in range(len(pts)):
+            a, b, c = pts[i - 1], pts[i], pts[(i + 1) % len(pts)]
+            ab, bc = P.sub(b, a), P.sub(c, b)
+            lab, lbc = math.hypot(*ab), math.hypot(*bc)
+            if P.dot(ab, bc) < 0 and abs(P.cross(ab, bc)) / max(lab, lbc) <= TOLERANCIA:
+                pts = P.dedupe(pts[:i] + pts[i + 1:])
+                cambia = True
+                break
+    return pts
+
+
 def _simple(poly):
     n = len(poly)
     for i in range(n):
@@ -636,10 +677,20 @@ def _seg_cross(a, b, c, d):
 
 # -- plan outline --------------------------------------------------------------------------
 
+def _cortes_locales(cuts, origen):
+    return {wid: [OL.lazo_local(poly, origen) for poly in polys] for wid, polys in (cuts or {}).items()}
+
+
 def plan_items(result, cuts=None):
     """The plan outline as it is drawn: ("line", a, b, ids) items, and the
     chords of a curved face joined back into ("arc", centre, r, start°,
     end°, ids, a, b) items (``curves.arcs_in``)."""
+    if result.local is not None:
+        o = result.origen
+        items = plan_items(result.local, _cortes_locales(cuts, o))
+        return [("line", OL.a_dibujo(i[1], o), OL.a_dibujo(i[2], o), i[3]) if i[0] == "line" else
+                ("arc", OL.a_dibujo(i[1], o), *i[2:6], OL.a_dibujo(i[6], o), OL.a_dibujo(i[7], o))
+                for i in items]
     segments = plan_outline(result, cuts)
     circles = {w.id: [(w.c, w.r - w.d * w.lo), (w.c, w.r - w.d * w.hi)]
                for w in result.specs.values() if w.curved}
@@ -656,6 +707,10 @@ def plan_outline(result, cuts=None):
     ``cuts`` {wall id: [polygon]}: the holes of its doors/windows. They are
     removed from that wall only, so its faces stop at the hole and the
     jambs («mochetas») appear; rooms and 3D keep the uncut footprint."""
+    if result.local is not None:
+        o = result.origen
+        return [(OL.a_dibujo(a, o), OL.a_dibujo(b, o), owners)
+                for a, b, owners in plan_outline(result.local, _cortes_locales(cuts, o))]
     networks=getattr(result,'vertical_networks',None)
     if networks is not None:
         edges={}

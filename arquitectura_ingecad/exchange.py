@@ -22,10 +22,11 @@ import json
 import math
 import uuid
 
-from .architectural import metadata
+from .architectural import ilegible, metadata
 from .geom import junctions as J
 from .geom import polygon as P
 from .geom import solids as S
+from .geom.soldadura import TOLERANCIA
 from . import openings as OP
 
 FORMAT = "arqbim"
@@ -82,6 +83,9 @@ def read_model(drawing, tol=1e-5, strict=True, skip=(), *, avisos_recubrimiento=
         if skip and e.dxf.handle in skip:
             continue
         m = metadata(e) or {}
+        if not m and not strict and ilegible(e):
+            issues.append(f"Entidad {e.dxf.handle}, capa {e.dxf.layer}: datos BIM dañados; "
+                          "se conserva su dibujo y no interviene en el modelo (ARQVALIDAR)")
         kind = m.get("kind")
         if kind not in ("wall", "column", "opening"):
             continue
@@ -204,10 +208,17 @@ def _recubrimientos_pilar(identificador, datos, resultado, nivel):
                     exteriores = [(parcial.columns[identificador], [])]
                 superficie += math.fsum(_exposed_length(contorno, parcial, propias=tramo['pieces'])
                                         for contorno, _huecos in exteriores) * tramo['height']
+                # Las piezas de un tramo ya son disjuntas: solo se restan las de tramos anteriores.
+                previas = [(anterior, P.bbox([anterior])) for anterior in proyeccion]
                 for pieza in tramo['pieces']:
                     nuevas = [pieza]
-                    for anterior in proyeccion:
-                        nuevas = [parte for fragmento in nuevas for parte in P.convex_difference(fragmento, anterior)]
+                    for anterior, caja in previas:
+                        if P.boxes_apart(P.bbox(nuevas), caja):
+                            continue
+                        nuevas = [parte for fragmento in nuevas for parte in P.convex_difference(fragmento, anterior)
+                                  if P.area(parte) > TOLERANCIA * sum(math.dist(u, v) for u, v in zip(parte, parte[1:] + parte[:1]))]
+                        if not nuevas:
+                            break
                     proyeccion.extend(nuevas)
             elemento['footprint'] = [[[list(punto) for punto in exterior],
                                       [[list(punto) for punto in hueco] for hueco in huecos]]
@@ -233,7 +244,6 @@ def _exposed_length(outline, result, *, propias=None):
     from .geom import polygon as P
     loop = P.dedupe(P.ccw([tuple(map(float, q[:2])) for q in outline]))
     pieces = [pc for geo in result.walls.values() for pc in geo.get("pieces", ())]
-    from .geom.soldadura import TOLERANCIA
     paso = 4 * TOLERANCIA
     total = 0.0
     for i, a in enumerate(loop):

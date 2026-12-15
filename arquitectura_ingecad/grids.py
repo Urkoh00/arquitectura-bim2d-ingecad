@@ -348,6 +348,126 @@ def axis_digest(drawing):
     import hashlib,json
     return hashlib.sha256(json.dumps(snapshot(drawing),sort_keys=True).encode()).hexdigest()
 
+def _etiqueta_libre(registro, usadas):
+    """La siguiente marca libre de su familia, con su mismo prefijo y sufijo."""
+    prefijo, sufijo = registro.get('prefix', ''), registro.get('suffix', '')
+    numerica = registro['family'] == 'U'
+    for i in range(1, 10000):
+        marca = prefijo + (str(i) if numerica else letter(i)) + sufijo
+        if (registro['grid_id'], registro['family'], marca) not in usadas:
+            return marca
+    raise ValueError('No quedan marcas libres en la rejilla')
+
+
+def ejes_copiados(drawing):
+    """True mientras dos ejes comparten identidad (una copia aún sin separar)."""
+    identidades = [m['id'] for _e, m in axes(drawing)]
+    return len(identidades) != len(set(identidades))
+
+
+def copias(drawing):
+    """Órdenes que dan identidad propia a los ejes copiados.
+
+    El eje más antiguo (menor identificador CAD) conserva la suya. Si la copia
+    trae las dos familias es otra rejilla, con las mismas marcas; si trae solo
+    una, sus ejes se añaden a la rejilla de origen con marcas libres."""
+    ejes = sorted(axes(drawing), key=lambda par: int(par[0].dxf.handle, 16))
+    vistos, tandas = {}, {}
+    for entidad, registro in ejes:
+        n = vistos.get(registro['id'], 0)
+        vistos[registro['id']] = n + 1
+        if n:
+            tandas.setdefault((registro['grid_id'], n), []).append((entidad, registro))
+    usadas = {(m['grid_id'], m['family'], m['label']) for _e, m in ejes}
+    ordenes = []
+    for tanda in tandas.values():
+        completa = {m['family'] for _e, m in tanda} == {'U', 'V'}
+        nueva = uuid.uuid4().hex
+        for entidad, registro in tanda:
+            cambios = {'id': uuid.uuid4().hex}
+            if completa:
+                cambios['grid_id'] = nueva
+            else:
+                cambios['label'] = _etiqueta_libre(registro, usadas)
+                usadas.add((registro['grid_id'], registro['family'], cambios['label']))
+            ordenes.append(IdentidadEje(entidad, cambios))
+    return ordenes
+
+
+class IdentidadEje(Command):
+    name = 'ARQ IDENTIDAD DE EJE COPIADO'
+    needs_regen = True
+
+    def __init__(self, entidad, cambios):
+        self.manejador = entidad.dxf.handle
+        self.anterior = copy.deepcopy(metadata(entidad))
+        self.nuevo = {**self.anterior, **cambios}
+
+    def _poner(self, documento, registro):
+        _xdata(documento.doc.modelspace(), documento.doc.entitydb.get(self.manejador), registro)
+        documento.dirty = True
+
+    def do(self, documento):
+        self._poner(documento, self.nuevo)
+
+    def undo(self, documento):
+        self._poner(documento, self.anterior)
+
+
+class PilaresDeCopia(Command):
+    """Cada pilar vinculado pertenece a la rejilla sobre la que está."""
+
+    name = 'ARQ PILARES DE EJES COPIADOS'
+    needs_regen = True
+
+    def __init__(self):
+        self.ordenes = []
+
+    def do(self, documento):
+        from .frame import reconcile
+
+        self.ordenes = []
+        for entidad in documento.doc.modelspace():
+            m = metadata(entidad) or {}
+            if m.get('kind') != 'column' or not m.get('grid_link'):
+                continue
+            registro = copy.deepcopy(reconcile(entidad, m, []))
+            enlace = binding(documento.doc, registro['center'])
+            if enlace and (enlace['u'], enlace['v']) != (m['grid_link']['u'], m['grid_link']['v']):
+                self.ordenes.append(SetColumn(entidad, {**registro, 'grid_link': enlace}))
+            elif enlace is None and registro.get('copied_from'):
+                # Copiado fuera de toda intersección: queda libre, como cualquier copia.
+                registro.pop('grid_link')
+                self.ordenes.append(SetColumn(entidad, registro))
+        for orden in self.ordenes:
+            orden.do(documento)
+
+    def undo(self, documento):
+        for orden in reversed(self.ordenes):
+            orden.undo(documento)
+
+
+class SepararRejillaCopiada(Command):
+    """Se prepara de nuevo en cada Rehacer: COPIAR crea entonces otras entidades."""
+
+    name = 'ARQ REJILLA COPIADA'
+    needs_regen = True
+
+    def __init__(self):
+        self.inner = None
+
+    def do(self, documento):
+        from .transactions import ArchitecturalRegeneration
+
+        self.inner = SafeArchitecturalCommand(self.name, [
+            *copias(documento.doc), PilaresDeCopia(), RegenerateGrid(), ArchitecturalRegeneration()])
+        self.inner.do(documento)
+
+    def undo(self, documento):
+        if self.inner is not None:
+            self.inner.undo(documento)
+
+
 class GridReactor:
     name='arquitectura_rejillas'
     def before(self,doc):
@@ -359,6 +479,7 @@ class GridReactor:
         return {'axes':aa,'centers':centers}
     def react(self,doc,state):
         state=state or {'axes':{},'centers':{}}
+        if ejes_copiados(doc.doc):return SepararRejillaCopiada()
         if snapshot(doc.doc)==state['axes']:return None
         digest=axis_digest(doc.doc)
         if any((metadata(e)or{}).get('axis_digest')==digest for e in doc.doc.modelspace()
