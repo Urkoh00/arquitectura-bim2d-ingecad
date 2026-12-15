@@ -215,12 +215,14 @@ class EditArchitecturalCommand:
     def do(self,document):
         from .level_layers import require_unlocked
         require_unlocked(document,self.entity)
+        completado=False
         try:
             self._apply(document,self.new_record,self.new_points,self.new_position)
-        except BaseException:
-            # Todo o nada: un fallo a medias no tiene paso de Deshacer que lo retire.
-            self.undo(document)
-            raise
+            completado=True
+        finally:
+            if not completado:
+                # Todo o nada: un fallo a medias no tiene paso de Deshacer que lo retire.
+                self.undo(document)
     def undo(self,document):
         from .architectural import restaurar_marco
         self._apply(document,self.old_record,self.old_points,self.old_position)

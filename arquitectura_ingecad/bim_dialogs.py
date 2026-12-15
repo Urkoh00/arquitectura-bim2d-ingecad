@@ -438,7 +438,9 @@ def wall_types_form(ctx, types):
         doc=document_of(ctx)
         zona=_pa.zona_cte(doc) if doc is not None else ''
         try:
-            he_label.setText(_hg.resumen_tipo(_hg.comprobar_tipo(tipo,bib,zona=zona)))
+            from .clima_enero import del_proyecto
+            clima=del_proyecto(_pa.general_options(doc.doc)) if doc is not None else None
+            he_label.setText(_hg.resumen_tipo(_hg.comprobar_tipo(tipo,bib,zona=zona,clima=clima)))
         except (ValueError,KeyError) as exc:
             he_label.setText(f'DB-HE 1: {exc}')
 

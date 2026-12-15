@@ -145,7 +145,8 @@ def _opaco(registro, general, biblioteca):
 
     categoria = category(registro) if registro["kind"] == "wall" else "cubierta"
     elemento = (
-        "cubierta" if categoria == "cubierta" else higrotermia.ELEMENTO_POR_CATEGORIA.get(categoria)
+        categoria if categoria in ("cubierta", "medianera")
+        else higrotermia.ELEMENTO_POR_CATEGORIA.get(categoria)
     )
     no_aplica = {
         "estado": "NO APLICA",
@@ -178,9 +179,11 @@ def _opaco(registro, general, biblioteca):
         return resultado
     if registro["kind"] == "roof":
         capas = [(capa["thickness"], capa["material"]) for capa in capas]
-    faltan = [material for _espesor, material in capas if material not in biblioteca["materiales"]]
-    if faltan:
-        transmitancia["motivo"] = "Faltan materiales: " + ", ".join(dict.fromkeys(faltan))
+    from .biblioteca_termica import resolver_capas
+
+    capas, motivo = resolver_capas(biblioteca, capas)
+    if motivo:
+        transmitancia["motivo"] = motivo[0].upper() + motivo[1:]
         return resultado
     # Se reutiliza la misma U que en los tipos de muro; el orden de capas no
     # autoriza aquí a dar por comprobadas las condensaciones.
@@ -188,6 +191,10 @@ def _opaco(registro, general, biblioteca):
         biblioteca, [(m, e) for e, m in capas], elemento=elemento, zona=general["zona_cte"]
     )
     transmitancia.update(valor=calculo["U"], estado="CUMPLE" if calculo["cumple_U"] else "INCUMPLE")
+    if elemento == "medianera" and not calculo["cumple_U"]:
+        # El modelo no sabe si al otro lado hay un edificio habitable.
+        transmitancia.update(estado="REVISAR", motivo="Supera el límite de medianerías de la envolvente "
+                             "térmica (tabla 3.1.1.a); confirme si esta lo es")
     return resultado
 
 

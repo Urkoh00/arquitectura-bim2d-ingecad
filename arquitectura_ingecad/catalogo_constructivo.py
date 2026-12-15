@@ -268,7 +268,10 @@ def leer_step(texto: str):
         raise ValueError("no es un fichero IFC en STEP (falta DATA;)")
     cuerpo = texto[inicio + 5:]
     entidades = {}
-    for m in _ENTIDAD.finditer(cuerpo):
+    posicion = 0
+    # Se avanza detrás de cada entidad leída: un «#2=…» dentro de un texto no es otra.
+    while (m := _ENTIDAD.search(cuerpo, posicion)) is not None:
+        posicion = m.end()
         lector = _Lector(cuerpo, avisos)
         lector.i = m.end() - 1
         try:
@@ -277,6 +280,7 @@ def leer_step(texto: str):
             avisos["entidades_ilegibles"] = avisos.get("entidades_ilegibles", 0) + 1
             continue
         entidades[int(m.group(1))] = (m.group(2).upper(), args)
+        posicion = max(posicion, lector.i)
     return entidades, cabecera, avisos
 
 

@@ -148,9 +148,15 @@ def condensaciones(modelo, general, biblioteca, manejadores):
     from . import higrotermia
     from .wall_categories import category
 
-    articulo = "DB-HE 1, 3.3 (método del DA DB-HE/2)"
-    alcance = "Muros de fachada y sótano con capas declaradas desde el exterior; condiciones del DA DB-HE/2"
-    muros = [r for r in modelo["muros"].values() if category(r) in higrotermia.ELEMENTO_POR_CATEGORIA]
+    from .biblioteca_termica import resolver_capas
+    from .clima_enero import del_proyecto
+
+    clima = del_proyecto(general)
+    articulo = "DB-HE 1, 3.3 (DA DB-HE/2)"
+    alcance = ("Muros de fachada con capas declaradas desde el exterior; solo enero"
+               + (f" ({clima['texto']})" if clima else "")
+               + ", interior a 20 °C y 55 %. No hace el balance anual ni los puentes térmicos")
+    muros = [r for r in modelo["muros"].values() if category(r) == "fachada"]
     if not muros:
         return fila("he1_condensaciones", "DB-HE", "HE 1 · Condensaciones", articulo, "NO APLICA",
                     alcance=alcance)
@@ -160,6 +166,7 @@ def condensaciones(modelo, general, biblioteca, manejadores):
         manejador = [manejadores.get(registro["id"])]
         capas = registro.get("layers") or []
         motivo = ""
+        resueltas = []
         if general.get("zona_cte") not in higrotermia.ZONAS:
             motivo = "zona de invierno sin fijar"
         elif biblioteca is None:
@@ -168,25 +175,25 @@ def condensaciones(modelo, general, biblioteca, manejadores):
             motivo = "sin capas"
         elif registro.get("orden_capas") != "exterior-interior":
             motivo = "capas no declaradas desde el exterior"
-        elif any(m not in biblioteca["materiales"] for _e, m in capas):
-            motivo = "faltan materiales en la biblioteca térmica"
+        else:
+            resueltas, motivo = resolver_capas(biblioteca, capas)
+            if not motivo and clima is None:
+                motivo = "indique la provincia del proyecto (PROYECTOARQ) para conocer el clima de enero"
         if motivo:
             estados.append("PENDIENTE")
             lineas.append(detalle(f"{nombre}: {motivo}", "PENDIENTE", manejador))
             continue
         elemento = higrotermia.ELEMENTO_POR_CATEGORIA[category(registro)]
-        clave = (elemento, tuple((m, float(e)) for e, m in capas))
+        clave = (elemento, tuple((m, float(e)) for e, m in resueltas))
         if clave not in calculos:
             calculos[clave] = higrotermia.comprobar(biblioteca, list(clave[1]), elemento=elemento,
-                                                    zona=general["zona_cte"])
-        calculo = calculos[clave]
-        if calculo["condensacion"]:
-            estados.append("INCUMPLE")
-            lineas.append(detalle(f"{nombre}: condensa ({', '.join(calculo['donde'])})", "INCUMPLE", manejador))
-        else:
-            estados.append("CUMPLE")
+                                                    zona=general["zona_cte"], clima=clima)
+        estado, por_que = higrotermia.estado_condensaciones(calculos[clave])
+        estados.append(estado)
+        if por_que:
+            lineas.append(detalle(f"{nombre}: {por_que}", estado, manejador))
     return fila("he1_condensaciones", "DB-HE", "HE 1 · Condensaciones", articulo, peor(estados),
-                valor=f"condensan {estados.count('INCUMPLE')} de "
+                valor=f"revisar {estados.count('REVISAR')} de "
                       + _cuantos(len(estados) - estados.count("PENDIENTE"), "muro calculado", "muros calculados"),
                 detalle=lineas,
                 alcance=alcance)
@@ -305,6 +312,11 @@ def pluviales(dibujo):
 
 
 NO_COMPROBADAS = (
+    ("he1_particiones", "DB-HE", "HE 1 · Particiones entre unidades de uso y con zonas comunes",
+     "DB-HE 1, 3.2 y tabla 3.2",
+     "El plugin no distingue las unidades de uso: compruebe a mano la U de esas particiones"),
+    ("he1_n50", "DB-HE", "HE 1 · Relación de cambio de aire n50", "DB-HE 1, 3.1.3 y tabla 3.1.3.b",
+     "Exigible en edificios nuevos de uso residencial privado de más de 120 m²; necesita ensayo o cálculo"),
     ("si", "DB-SI", "SI · Seguridad en caso de incendio", "DB-SI 1 a 6",
      "El plugin guarda el uso DB-SI pero aún no comprueba sectores, evacuación ni ocupación"),
     ("hs3", "DB-HS", "HS 3 · Calidad del aire interior", "DB-HS 3",

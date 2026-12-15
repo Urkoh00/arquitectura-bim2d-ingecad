@@ -290,6 +290,33 @@ def buscar(bib: dict, texto: str, apartado: str = "materiales") -> list[str]:
     return [n for n in bib.get(apartado, {}) if all(p in _plano(n) for p in palabras)]
 
 
+def nombre_material(bib: dict, texto: str):
+    """(nombre en la biblioteca, motivo). Sin distinguir mayúsculas, tildes ni
+    espacios repetidos, igual que ``complementar``. Con dos coincidencias no
+    elige: devuelve ``None`` y el motivo."""
+    materiales = bib.get("materiales", {})
+    if texto in materiales:
+        return texto, ""
+    clave = " ".join(_plano(texto).split())
+    iguales = [n for n in materiales if " ".join(_plano(n).split()) == clave]
+    if len(iguales) == 1:
+        return iguales[0], ""
+    if iguales:
+        return None, f"«{texto}» coincide con varios: " + ", ".join(iguales)
+    return None, str(texto)
+
+
+def resolver_capas(bib: dict, capas):
+    """(capas con el nombre de la biblioteca, motivo) de ``[(espesor, material), …]``."""
+    salida, faltan = [], []
+    for espesor, material in capas:
+        nombre, motivo = nombre_material(bib, material)
+        if nombre is None:
+            faltan.append(motivo)
+        salida.append((espesor, nombre))
+    return salida, ("faltan en la biblioteca térmica: " + ", ".join(dict.fromkeys(faltan)) if faltan else "")
+
+
 def resistencia_capa(bib: dict, material: str, espesor: float) -> float:
     m = bib["materiales"].get(material)
     if m is None:
@@ -494,7 +521,15 @@ def biblioteca_he(ctx, *args):
                 ctx.echo(f"BIBLIOTECAHE: no existe la composición «{nombre}»."
                          + (" Parecidas: " + "; ".join(parecidos) if parecidos else ""))
                 return None
-            res = _hg.comprobar(bib, comp["capas"], elemento=elemento, zona=zona)
+            clima = None
+            try:
+                from .clima_enero import del_proyecto
+                from .compat import require_document
+                from .parameters_arq import general_options
+                clima = del_proyecto(general_options(require_document(ctx).doc))
+            except (RuntimeError, ValueError, AttributeError):
+                pass                          # sin dibujo: solo la U
+            res = _hg.comprobar(bib, comp["capas"], elemento=elemento, zona=zona, clima=clima)
             ctx.echo(f"BIBLIOTECAHE: {nombre} ({elemento}) — " + _hg.resumen(res))
             for n, t, ps, p, c in res["intercaras"]:
                 ctx.echo(f"  {n:<16} T={t:6.2f} °C  p={p:7.1f}  p_sat={ps:7.1f} Pa"

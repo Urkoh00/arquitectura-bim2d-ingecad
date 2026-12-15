@@ -27,6 +27,10 @@ PASO = 0.01
 ALCANCE_MAXIMO = 3.0
 MARGEN = 0.05
 TOL_NIVEL = 0.3
+#: Un cambio de menos de un milímetro en lo que hay tras un lado no se separa.
+TROZO_MINIMO = 1e-3
+#: Distancia por fuera de un lado a la que un recinto o un muro puede cambiarlo.
+ALCANCE_VECINOS = 1.0
 SENO_ESQUINA = math.sin(math.radians(10))
 #: Una esquina del atlas es la del edificio: los quiebros de menos de 10 cm
 #: (un pilar que asoma unos milímetros) no cuentan.
@@ -103,16 +107,18 @@ def _u_capas(capas, elemento, zona, biblioteca):
         return None, "biblioteca térmica no instalada"
     if not capas:
         return None, "sin composición por capas"
-    faltan = [m for _e, m in capas if m not in biblioteca["materiales"]]
-    if faltan:
-        return None, "faltan materiales: " + ", ".join(dict.fromkeys(faltan))
+    from .biblioteca_termica import resolver_capas
+
+    capas, motivo = resolver_capas(biblioteca, capas)
+    if motivo:
+        return None, motivo
     calculo = higrotermia.comprobar(biblioteca, [(m, e) for e, m in capas], elemento=elemento,
                                     zona=zona if zona in higrotermia.ZONAS else "C")
     return calculo["U"], ""
 
 
 def _cubiertas(dibujo, zona, biblioteca):
-    """[(contorno, U, motivo, nombre)] de las cubiertas BIM del dibujo."""
+    """[(piezas, U, motivo, nombre)] de las cubiertas BIM del dibujo, sin sus patios."""
     from .architectural import metadata
     from .cubiertas_cad import leer
 
@@ -123,8 +129,13 @@ def _cubiertas(dibujo, zona, biblioteca):
         registro = leer(entidad)
         capas = [(c["thickness"], c["material"]) for c in registro.get("layers") or []]
         u, motivo = _u_capas(capas, "cubierta", zona, biblioteca)
-        contorno = [(p[0], p[1]) for p in entidad.get_points("xy")]
-        salida.append((contorno, u, motivo, registro.get("name") or "Cubierta"))
+        ox, oy = registro["origin_xy"]
+        exterior, *patios = ([(p[0] + ox, p[1] + oy) for p in anillo] for anillo in
+                             (registro["solution"]["outer"], *registro["solution"]["holes"]))
+        piezas = P.convex_parts(exterior)
+        for patio in patios:
+            piezas = P.subtract(piezas, patio)
+        salida.append((piezas, u, motivo, registro.get("name") or "Cubierta"))
     return salida
 
 
@@ -160,34 +171,109 @@ def _tramos(sala, salas, result, registros):
     parte = network_at(result, sala["base"] + 4 * TOLERANCIA)
     solidos = _solidos(parte)
     vecinas = [s for s in salas if s is not sala and _solapan(s, sala)]
+    marcas = [p for otra in vecinas for p in otra["room"]["outer"]]
+    marcas += [p for _ref, pieza, _c in solidos for p in pieza]
     borde = sala["room"]["outer"]
     tramos = []
+
+    def clasificar(a, b, normal):
+        """El trozo a–b: dict de envolvente, "interior" si da a otro recinto o
+        "testa" si detrás hay un muro visto de punta."""
+        medio = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
+        tocados, salida = _atravesar(medio, normal, solidos)
+        if salida is None:
+            return "testa"
+        mas_alla = (medio[0] + normal[0] * (salida + MARGEN), medio[1] + normal[1] * (salida + MARGEN))
+        if any(_dentro(mas_alla, otra) for otra in vecinas):
+            return "interior"
+        largo = math.dist(a, b)
+        for clase, ident in tocados:
+            if clase == "muro" and len(tocados) > 1 and largo <= 1.5 * float(registros[ident]["thickness"]):
+                p, q = registros[ident]["a"], registros[ident]["b"]
+                eje = math.dist(p, q) or 1.0
+                if abs((q[0] - p[0]) * normal[0] + (q[1] - p[1]) * normal[1]) > 0.9 * eje:
+                    return "testa"
+        muro = next((ident for clase, ident in tocados if clase == "muro"), None)
+        tipo = "fachada"
+        if muro is not None:
+            categoria = category(registros[muro])
+            tipo = {"medianera": "medianera", "sotano": "terreno"}.get(categoria, "fachada")
+        return {"a": a, "b": b, "largo": largo, "normal": normal, "muro": muro, "tipo": tipo,
+                "espesor": salida, "pilar": any(c == "pilar" for c, _i in tocados)}
+
     for i, a in enumerate(borde):
         b = borde[(i + 1) % len(borde)]
         largo = math.dist(a, b)
         if largo <= 10 * TOLERANCIA:
             continue
         normal = ((b[1] - a[1]) / largo, -(b[0] - a[0]) / largo)  # ccw: fuera a la derecha
-        medio = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
-        tocados, salida = _atravesar(medio, normal, solidos)
-        if salida is None:
-            continue
-        mas_alla = (medio[0] + normal[0] * (salida + MARGEN), medio[1] + normal[1] * (salida + MARGEN))
-        if any(_dentro(mas_alla, otra) for otra in vecinas):
-            continue
-        muro = next((ident for clase, ident in tocados if clase == "muro"), None)
-        tipo = "fachada"
-        if muro is not None:
-            categoria = category(registros[muro])
-            tipo = {"medianera": "medianera", "sotano": "terreno"}.get(categoria, "fachada")
-        tramos.append({"a": a, "b": b, "largo": largo, "normal": normal, "muro": muro, "tipo": tipo,
-                       "espesor": salida, "pilar": any(c == "pilar" for c, _i in tocados)})
+        # Un lado puede dar en parte a otro recinto y en parte al exterior: se corta
+        # donde puede cambiar lo que hay detrás y después se unen los trozos iguales.
+        trozos = []
+        for p, q in _cortar(a, b, largo, normal, marcas):
+            trozos.append(clasificar(p, q, normal))
+            if isinstance(trozos[-1], str):
+                trozos[-1] = {"a": p, "b": q, "clase": trozos[-1]}
+        tramos.extend(_unir(trozos))
     # Un tramo que solo atraviesa un pilar toma el muro de sus vecinos.
     for i, tramo in enumerate(tramos):
         if tramo["muro"] is None:
             vecinos = [tramos[i - 1], tramos[(i + 1) % len(tramos)]]
             tramo["muro"] = next((v["muro"] for v in vecinos if v["muro"]), None)
     return tramos
+
+
+def _cortar(a, b, largo, normal, marcas):
+    """Trozos de a–b entre las proyecciones de las ``marcas`` que quedan cerca, por fuera."""
+    u = ((b[0] - a[0]) / largo, (b[1] - a[1]) / largo)
+    estaciones = []
+    for p in marcas:
+        dx, dy = p[0] - a[0], p[1] - a[1]
+        t = dx * u[0] + dy * u[1]
+        if TROZO_MINIMO < t < largo - TROZO_MINIMO \
+                and -TROZO_MINIMO <= dx * normal[0] + dy * normal[1] <= ALCANCE_VECINOS:
+            estaciones.append(t)
+    cortes = [0.0]
+    for t in sorted(estaciones):
+        if t - cortes[-1] > TROZO_MINIMO:
+            cortes.append(t)
+    cortes.append(largo)
+    puntos = [a, *((a[0] + u[0] * t, a[1] + u[1] * t) for t in cortes[1:-1]), b]
+    return list(zip(puntos, puntos[1:]))
+
+
+def _unir(trozos):
+    """Los tramos de envolvente de un lado, sin los cortes que no separan nada."""
+    def envolvente(t):
+        return t is not None and "clase" not in t
+
+    # Un muro visto de punta (testa) o un pilar no cambian la fachada que los tiene a
+    # los dos lados. Entre una fachada y otro recinto, la testa es la de su partición.
+    for i, trozo in enumerate(trozos):
+        previo = trozos[i - 1] if i else None
+        siguiente = next((t for t in trozos[i + 1:] if t.get("clase") != "testa"), None)
+        if trozo.get("clase") == "testa":
+            junto = [t for t in (previo, siguiente) if t is not None]
+            if junto and all(envolvente(t) for t in junto):
+                trozos[i] = {**junto[0], "a": trozo["a"], "b": trozo["b"],
+                             "largo": math.dist(trozo["a"], trozo["b"])}
+        elif envolvente(trozo) and trozo["muro"] is None:
+            vecino = next((t for t in (previo, siguiente) if envolvente(t) and t["muro"]), None)
+            if vecino is not None:
+                trozos[i] = {**trozo, "muro": vecino["muro"], "tipo": vecino["tipo"]}
+    salida = []
+    for trozo in trozos:
+        if not envolvente(trozo):
+            salida.append(None)
+        elif salida and salida[-1] is not None and (salida[-1]["muro"], salida[-1]["tipo"]) == (
+                trozo["muro"], trozo["tipo"]):
+            unido = salida[-1]
+            mayor = max((unido, trozo), key=lambda t: t["largo"])
+            salida[-1] = {**unido, "b": trozo["b"], "largo": math.dist(unido["a"], trozo["b"]),
+                          "espesor": mayor["espesor"], "pilar": unido["pilar"] or trozo["pilar"]}
+        else:
+            salida.append(dict(trozo))
+    return [t for t in salida if t is not None]
 
 
 def _pilares(sala, tramos, result):
@@ -295,9 +381,9 @@ def medir(dibujo):
             suelos.append((sala, "terreno", sala["area"]))
         elif sala["area"] - bajo > 1e-3:
             suelos.append((sala, "aire", sala["area"] - bajo))
+        partes_techo = _techo(sala, encima, result, cubiertas, datos, sala["area"] - sobre)
         if sala["area"] - sobre > 1e-3:
-            techos.append((sala, sala["area"] - sobre))
-        u_techo = _u_techo(sala, cubiertas, datos)
+            techos.extend((sala, *parte) for parte in partes_techo)
         u_suelo = datos["u_suelo_terreno"] if en_terreno else datos["u_suelo_aire"]
         for tramo in tramos:
             ident = tramo["muro"]
@@ -320,7 +406,8 @@ def medir(dibujo):
                 encuentro("forjado_aire", tramo["largo"], lugar, u, u_suelo,
                           motivo or ("" if u_suelo else "U del suelo en contacto con el aire sin declarar"))
             if sala["area"] - sobre > 1e-3:
-                encuentro("cubierta", tramo["largo"], lugar, u, u_techo[0], motivo or u_techo[1])
+                u_techo, sin_techo = _u_techo_en(tramo, cubiertas, datos)
+                encuentro("cubierta", tramo["largo"], lugar, u, u_techo, motivo or sin_techo)
         for i, tramo in enumerate(tramos):
             siguiente = tramos[(i + 1) % len(tramos)]
             if len(tramos) < 2 or tramo["tipo"] != "fachada" or siguiente["tipo"] != "fachada" \
@@ -386,8 +473,7 @@ def medir(dibujo):
         opacos.append({"descripcion": f"Suelo de {sala['nombre']} ({contacto})", "tipo": f"suelo_{contacto}",
                        "btr": 1, "area": area, "U": u,
                        "motivo": "" if u is not None else f"declare la U del suelo en contacto con el {contacto}"})
-    for sala, area in techos:
-        u, motivo = _u_techo(sala, cubiertas, datos)
+    for sala, area, u, motivo in techos:
         opacos.append({"descripcion": f"Techo de {sala['nombre']} (cubierta)", "tipo": "cubierta",
                        "btr": 1, "area": area, "U": u, "motivo": motivo})
     return {"opacos": opacos, "huecos": huecos, "encuentros": encuentros,
@@ -395,16 +481,43 @@ def medir(dibujo):
             "recintos": len(salas), "pendientes": pendientes}
 
 
-def _u_techo(sala, cubiertas, datos):
-    """(U, motivo) del techo de la sala: cubierta con capas que la cubre o U declarada."""
-    room = sala["room"]
-    centro = P._interior_probe(room["outer"])
-    for contorno, u, motivo, nombre in cubiertas:
-        if P.point_in_polygon(centro, contorno):
-            if u is not None:
-                return u, ""
-            if datos["u_cubierta"] is None:
-                return None, f"{nombre}: {motivo}; o declare la U de la cubierta"
+def _u_cubierta(u, motivo, nombre, datos):
+    """(U, motivo) de una cubierta; sin capas, la U declarada del proyecto."""
+    if u is not None:
+        return u, ""
     if datos["u_cubierta"] is not None:
         return datos["u_cubierta"], ""
-    return None, "declare la U de la cubierta (o dibuje la cubierta con capas)"
+    return None, (f"{nombre}: {motivo}; o declare la U de la cubierta" if nombre
+                  else "declare la U de la cubierta (o dibuje la cubierta con capas)")
+
+
+def _techo(sala, encima, result, cubiertas, datos, descubierta):
+    """[(área, U, motivo)] del techo de la sala, repartido entre las cubiertas que lo
+    tapan. Lo que no tapa ninguna toma la U declarada."""
+    if descubierta <= 1e-3:
+        return []
+    libres = [P.ccw(list(p)) for p in sala["room"]["pieces"]]
+    for ocupada in [p for s in encima for p in s["room"]["pieces"]] + _huella_solidos(
+            result, sala["base"] + sala["altura"] + MARGEN):
+        libres = [parte for pieza in libres for parte in P.convex_difference(pieza, P.ccw(list(ocupada)))]
+    partes, resto = [], descubierta
+    for piezas, u, motivo, nombre in cubiertas:
+        area = _area_comun(libres, piezas)
+        if area <= 1e-3:
+            continue
+        for pieza in piezas:                  # cada metro cuadrado, una sola cubierta
+            libres = [parte for libre in libres for parte in P.convex_difference(libre, pieza)]
+        partes.append((min(area, resto), *_u_cubierta(u, motivo, nombre, datos)))
+        resto -= area
+    if resto > 1e-3:
+        partes.append((resto, *_u_cubierta(None, "", "", datos)))
+    return partes
+
+
+def _u_techo_en(tramo, cubiertas, datos):
+    """(U, motivo) del techo junto a un tramo de fachada."""
+    punto = tuple((tramo["a"][i] + tramo["b"][i]) / 2 - tramo["normal"][i] * MARGEN for i in range(2))
+    for piezas, u, motivo, nombre in cubiertas:
+        if any(P.point_in_polygon(punto, pieza) for pieza in piezas):
+            return _u_cubierta(u, motivo, nombre, datos)
+    return _u_cubierta(None, "", "", datos)

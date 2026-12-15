@@ -5,6 +5,7 @@
 import pytest
 
 import arquitectura_ingecad.higrotermia as H
+from arquitectura_ingecad.clima_enero import enero
 
 
 def _bib():
@@ -51,7 +52,7 @@ def test_u_y_cumplimiento_por_zona():
 
 
 def test_muro_normal_sin_condensacion():
-    res = H.comprobar(_bib(), MURO, elemento="fachada", zona="C")
+    res = H.comprobar(_bib(), MURO, elemento="fachada", zona="C", clima=enero("Badajoz"))
     assert res["condensacion"] is False
     assert res["donde"] == []
     # el perfil de temperatura cae de interior a exterior
@@ -62,7 +63,7 @@ def test_muro_normal_sin_condensacion():
 def test_barrera_exterior_provoca_condensacion_intersticial():
     # chapa de alto μ en la cara fría exterior + interior húmedo: condensa
     capas = [("ChapaExt", 0.001), ("Lana", 0.08), ("Ladrillo", 0.14), ("Enlucido", 0.015)]
-    res = H.comprobar(_bib(), capas, elemento="fachada", zona="E", hr_i=70.0)
+    res = H.comprobar(_bib(), capas, elemento="fachada", zona="E", hr_i=70.0, clima=enero("Burgos"))
     assert res["condensacion"] is True
     assert any("Lana" in d for d in res["donde"])
 
