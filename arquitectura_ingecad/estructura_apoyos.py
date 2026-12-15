@@ -1,5 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Resumen: acredita contacto de extremos de cumbrera con hastiales o pilares del dibujo.
+import math
+
 from . import cubiertas as C
 from . import cubiertas_estructura_cad as EC
 from . import estructura_secciones as secciones
@@ -12,7 +14,10 @@ def _cotas_material(elemento, punto):
     for cara in elemento["faces"]:
         exterior = cara["outer"]
         proyeccion = [p[:2] for p in exterior]
-        if abs(D.area(proyeccion)) <= TOLERANCIA**2 or not D.contiene(
+        # Una cara vertical no tiene área en planta. El umbral es una anchura: en
+        # coordenadas UTM su ruido supera cualquier área mínima absoluta.
+        perimetro = math.fsum(math.dist(a, b) for a, b in zip(proyeccion, proyeccion[1:] + proyeccion[:1]))
+        if abs(D.area(proyeccion)) <= TOLERANCIA * max(perimetro, 1.0) or not D.contiene(
             punto[:2], proyeccion
         ):
             continue
@@ -21,17 +26,14 @@ def _cotas_material(elemento, punto):
         ):
             continue
         origen = exterior[0]
-        for indice in range(1, len(exterior) - 1):
-            a, b = exterior[indice], exterior[indice + 1]
-            divisor = D.cruz(origen, a, b)
-            if abs(divisor) <= TOLERANCIA**2:
-                continue
-            peso_a = D.cruz(origen, punto, b) / divisor
-            peso_b = D.cruz(origen, a, punto) / divisor
-            cotas.append(
-                origen[2] + peso_a * (a[2] - origen[2]) + peso_b * (b[2] - origen[2])
-            )
-            break
+        # El triángulo mayor define el plano: uno casi alineado amplifica el ruido.
+        a, b = max(zip(exterior[1:], exterior[2:]), key=lambda par: abs(D.cruz(origen, *par)))
+        divisor = D.cruz(origen, a, b)
+        peso_a = D.cruz(origen, punto, b) / divisor
+        peso_b = D.cruz(origen, a, punto) / divisor
+        cotas.append(
+            origen[2] + peso_a * (a[2] - origen[2]) + peso_b * (b[2] - origen[2])
+        )
     unicas = []
     for valor in sorted(cotas):
         if not unicas or valor - unicas[-1] > TOLERANCIA:

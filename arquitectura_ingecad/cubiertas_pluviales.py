@@ -65,12 +65,9 @@ def validar(config):
         if not isinstance(config.get(clave), list):
             # La ficha y las transacciones rechazan entradas con ValueError.
             raise ValueError("Referencias de pluviales no válidas")  # noqa: TRY004
-    aprobacion = config.get('distribution_approval')
-    if aprobacion is not None and (
-        not isinstance(aprobacion, str) or len(aprobacion) != 64
-        or any(c not in '0123456789abcdef' for c in aprobacion)
-    ):
-        raise ValueError('Aceptación del reparto de pluviales no válida')
+    from .cubiertas_reparto import validar_aceptacion
+
+    validar_aceptacion(config.get('distribution_approval'))
     registros = config["identities"]
     if any(
         not isinstance(r, dict)
@@ -144,6 +141,11 @@ def tributarias(modelo):
                 recorrer(siguientes[0], [pieza], datos["salida"], {*visitadas, ident})
                 continue
             if arista["rol"] not in ("alero", "limahoya", "medianera"):
+                if arista["rol"] == "piñon":
+                    raise ValueError(
+                        "El agua de un faldón llega al borde de un piñón que no es perpendicular "
+                        "a su alero y ahí no hay canalón que la recoja. Dibuje el piñón "
+                        "perpendicular al alero o declare ese lado como medianera con canalón")
                 raise ValueError("Trayectoria sin colector válido: " + arista["rol"])
             ref = referencia_arista(arista)
             fila = filas.setdefault(
@@ -249,7 +251,7 @@ def _descriptores_completos(modelo):
     propuesta, planes = R.preparar(modelo)
     if propuesta['repartos'] and (
         not propuesta['aplicable']
-        or config.get('distribution_approval') != propuesta['huella']
+        or not R.aceptado(config.get('distribution_approval'), propuesta)
     ):
         raise HS.CapacidadFueraDeTabla(
             'Capacidad tabulada superada. Reparto pendiente de aceptación: ' + R.texto(propuesta))

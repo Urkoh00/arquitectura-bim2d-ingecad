@@ -105,7 +105,7 @@ def asignar(codigo):
 
 def propiedades(perfil):
     if perfil.get("catalogue_code"):
-        ficha = catalogo.obtener(perfil["catalogue_code"])
+        ficha = dict(catalogo.obtener(perfil["catalogue_code"]))      # nunca se altera el catálogo
         escala = catalogo.numero(perfil.get("section_scale", 1.0), "Escala de sección")
         if (
             perfil["material"] != ficha["material"]

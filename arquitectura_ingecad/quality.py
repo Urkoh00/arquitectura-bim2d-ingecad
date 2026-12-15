@@ -53,6 +53,10 @@ def audit_architecture(document):
             except (ValueError, KeyError, TypeError) as error:
                 localizar(f'Cubierta {datos.get("id", "sin ID")}: {error}',
                           [entidad], [datos.get("id")])
+    if catalogo_valido:
+        from .cubiertas_cad import avisos_pluviales
+        for entidad, texto in avisos_pluviales(drawing):
+            localizar(texto, [entidad], [metadata(entidad)['id']])
     for _entidad, datos in sources:
         if catalogo_valido and datos.get('height_constraint') == 'roof':
             from .levels import load

@@ -71,13 +71,103 @@ def planificar(fila, config, cantidad):
     return tramos, repartos, True
 
 
+ESQUEMA = 'arq.reparto-pluviales/v2'
+#: diferencia relativa de área admitida entre lo aceptado y lo que resulta ahora
+MARGEN = 1e-6
+
+
+def _firma(planes, config):
+    """Lo que se acepta: cuántos bajantes, de qué DN y con cuánta área.
+
+    No guarda coordenadas ni identificadores. Girar, reflejar o copiar una
+    cubierta no cambia su reparto y no obliga a aceptarlo otra vez."""
+    colectores = []
+    for fila, tramos in planes:
+        estaciones = {}
+        for tramo in tramos:
+            estaciones.setdefault(tramo['reference']['station'], []).append(tramo['area'])
+        colectores.append({
+            'role': fila['rol'], 'length': math.dist(fila['a'], fila['b']), 'area': fila['area'],
+            'stations': [{'number': len(areas), 'area_each': areas[0],
+                          'downspout_mm': HS.bajante(areas[0], config['intensity'])}
+                         for _estacion, areas in sorted(estaciones.items())]})
+    return {'schema': ESQUEMA, 'collectors': colectores,
+            **{clave: config[clave] for clave in ('intensity', 'slope_pct', 'section', 'max_run')}}
+
+
+def _cerca(a, b):
+    return abs(a - b) <= MARGEN * max(1.0, abs(a), abs(b))
+
+
+def _mismo_colector(a, b):
+    if (a['role'] != b['role'] or len(a['stations']) != len(b['stations'])
+            or not _cerca(a['length'], b['length']) or not _cerca(a['area'], b['area'])):
+        return False
+
+    def iguales(estaciones):
+        return all(x['number'] == y['number'] and x['downspout_mm'] == y['downspout_mm']
+                   and _cerca(x['area_each'], y['area_each'])
+                   for x, y in zip(a['stations'], estaciones))
+    # una simetría puede invertir el sentido en que se recorre el colector
+    return iguales(b['stations']) or iguales(b['stations'][::-1])
+
+
+def aceptado(aprobacion, propuesta):
+    """True si ``aprobacion`` corresponde al reparto que resulta ahora."""
+    if not aprobacion:
+        return False
+    if isinstance(aprobacion, str):         # dibujos hasta la 1.49.25
+        return aprobacion == propuesta['huella']
+    firma = propuesta['firma']
+    if any(aprobacion.get(clave) != firma[clave]
+           for clave in ('schema', 'intensity', 'slope_pct', 'section', 'max_run')):
+        return False
+    libres = list(aprobacion['collectors'])
+    for colector in firma['collectors']:
+        indice = next((i for i, otro in enumerate(libres) if _mismo_colector(otro, colector)), None)
+        if indice is None:
+            return False
+        del libres[indice]
+    return not libres
+
+
+def validar_aceptacion(aprobacion):
+    """Comprueba la forma del dato guardado; no si corresponde a la cubierta."""
+    if aprobacion is None:
+        return
+    correcta = False
+    if isinstance(aprobacion, str):
+        correcta = len(aprobacion) == 64 and all(c in '0123456789abcdef' for c in aprobacion)
+    elif isinstance(aprobacion, dict) and aprobacion.get('schema') == ESQUEMA:
+        def numero(valor):
+            return type(valor) in (int, float) and math.isfinite(valor)
+        colectores = aprobacion.get('collectors')
+        correcta = isinstance(colectores, list) and all(
+            isinstance(c, dict) and isinstance(c.get('role'), str)
+            and numero(c.get('length')) and numero(c.get('area')) and isinstance(c.get('stations'), list)
+            and all(isinstance(e, dict) and type(e.get('number')) is int
+                    and numero(e.get('area_each')) and numero(e.get('downspout_mm')) for e in c['stations'])
+            for c in colectores)
+    if not correcta:
+        raise ValueError('Aceptación del reparto de pluviales no válida')
+
+
+def conservar_aceptacion(modelo):
+    """Pasa una aceptación antigua, aún vigente, al formato que admite giros y copias."""
+    config = modelo.get('drainage')
+    if config and config.get('enabled') and isinstance(config.get('distribution_approval'), str):
+        propuesta = proponer(modelo)
+        if propuesta['repartos'] and aceptado(config['distribution_approval'], propuesta):
+            config['distribution_approval'] = propuesta['firma']
+
+
 def preparar(modelo):
     from . import cubiertas as C
     from . import cubiertas_pluviales as P
 
     config = modelo.get('drainage')
     if not config or not config['enabled']:
-        return {'huella': '', 'repartos': [], 'aplicable': True}, []
+        return {'huella': '', 'firma': None, 'repartos': [], 'aplicable': True}, []
     P.validar(config)
     filas = P.tributarias(modelo)
     aristas = C.clasificar_aristas(modelo)
@@ -95,14 +185,14 @@ def preparar(modelo):
         planes.append((fila, tramos))
         repartos.extend(propuestas)
         aplicable = aplicable and cabe
-    # La huella identifica datos de una decisión, no puntos ni objetos BIM.
-    # Un cambio de geometría, captación o dimensionado exige aceptar otra vez.
+    # Huella de las versiones hasta la 1.49.25: solo para leer sus aceptaciones.
     datos = {'planes': planes, 'intensity': config['intensity'],
              'slope_pct': config['slope_pct'], 'section': config['section'],
              'max_run': config['max_run']}
     huella = hashlib.sha256(json.dumps(datos, sort_keys=True, allow_nan=False,
                                       separators=(',', ':')).encode()).hexdigest()
-    return {'huella': huella, 'repartos': repartos, 'aplicable': aplicable}, planes
+    firma = _firma(planes, config) if repartos and aplicable else None
+    return {'huella': huella, 'firma': firma, 'repartos': repartos, 'aplicable': aplicable}, planes
 
 
 def proponer(modelo):
@@ -113,7 +203,7 @@ def aceptar(modelo):
     propuesta = proponer(modelo)
     if propuesta['repartos'] and not propuesta['aplicable']:
         raise ValueError('Reparto superior a 4096 recogidas por colector; revise el proyecto')
-    modelo['drainage']['distribution_approval'] = propuesta['huella']
+    modelo['drainage']['distribution_approval'] = propuesta['firma'] or propuesta['huella']
 
 
 def texto(propuesta):

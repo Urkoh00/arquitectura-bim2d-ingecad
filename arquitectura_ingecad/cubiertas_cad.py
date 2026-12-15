@@ -30,6 +30,9 @@ def _transformar(modelo, afin, catalogo):
         )
     nuevo = deepcopy(modelo)
     if nuevo.get("drainage"):
+        from .cubiertas_reparto import conservar_aceptacion
+
+        conservar_aceptacion(nuevo)
         pluviales = nuevo["drainage"]
         elevacion = nivel(modelo, catalogo)["elevation"]
         pluviales["ground_offset"] = afin.z(elevacion + pluviales["ground_offset"]) - elevacion
@@ -269,10 +272,19 @@ class ActualizarCubiertas(Command):
                 mapeo = identidad.get("roof_ids") or {r["id"]: uuid.uuid4().hex for r in registros}
                 if identidad.get("id"):
                     mapeo[modelo["id"]] = identidad["id"]
+                if modelo.get("drainage"):
+                    from .cubiertas_reparto import conservar_aceptacion
+
+                    conservar_aceptacion(modelo)
                 modelo = C.resolver(_remapear_ids(modelo, mapeo))
                 self.ids_copias[entidad.dxf.handle] = mapeo
             vistas.add(modelo["id"])
             modelos[modelo["id"]] = modelo
+            if red_pendiente(modelo) and not red_pendiente(anterior):
+                documento._arq_aviso_cubiertas = (
+                    "la red de pluviales ha quedado pendiente y no se dibuja ni se exporta: "
+                    + "; ".join(modelo["drainage"]["sizing_status"]["issues"])
+                    + ". Revise el reparto con PLUVIALCUBIERTA o use Deshacer")
             cambios.append(
                 (
                     entidad,
@@ -534,6 +546,25 @@ class ActualizarCubiertas(Command):
         ):
             documento.doc.layers.remove(C.CAPA)
         documento.dirty = True
+
+
+def red_pendiente(modelo):
+    """True si la cubierta tiene pluviales activos sin resolver."""
+    config = modelo.get("drainage") or {}
+    return bool(config.get("enabled")) and (
+        config.get("sizing_status") or {}).get("state") == "pendiente"
+
+
+def avisos_pluviales(dibujo, omitir=()):
+    """[(entidad, texto)] de las cubiertas cuya red no se dibuja ni se exporta."""
+    salida = []
+    for entidad in dibujo.modelspace():
+        datos = metadata(entidad) or {}
+        if entidad.dxf.handle not in omitir and datos.get("kind") == "roof" and red_pendiente(datos):
+            salida.append((entidad, f"Cubierta {datos.get('name') or datos['id'][:8]}: red de pluviales "
+                           "pendiente; no se exporta ninguna pieza. "
+                           + "; ".join(datos["drainage"]["sizing_status"]["issues"])))
+    return salida
 
 
 def elementos(dibujo, omitir=()):

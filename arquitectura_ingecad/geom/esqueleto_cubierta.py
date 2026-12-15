@@ -242,6 +242,62 @@ def _esqueleto(
                 return tiempo
         return None
 
+    def vertices_simultaneos(activos, desde):
+        """Dos vértices entrantes que llegan a la vez al mismo punto.
+
+        Es la cubierta en T con los hombros alineados: ningún lado desaparece y
+        ningún vértice cae en el interior de un lado, así que los otros eventos
+        no lo ven."""
+        entrantes = [v for frente in activos for v in miembros(frente) if entrante(v)]
+        mejor = None
+        for i, p in enumerate(entrantes):
+            for q in entrantes[i + 1:]:
+                if p.siguiente is q or q.siguiente is p:
+                    continue
+                relativa = [p.velocidad[k] - q.velocidad[k] for k in range(2)]
+                eje = max(range(2), key=lambda k: abs(relativa[k]))
+                if abs(relativa[eje]) <= 1e-12:
+                    continue
+                a = p.punto_inicial[eje] - p.velocidad[eje] * p.tiempo_inicial
+                b = q.punto_inicial[eje] - q.velocidad[eje] * q.tiempo_inicial
+                tiempo = (b - a) / relativa[eje]
+                if tiempo < desde - 1e-7:
+                    continue
+                tiempo = max(tiempo, desde)
+                if math.dist(p.posicion(tiempo), q.posicion(tiempo)) > 1e-7:
+                    continue
+                if mejor is None or tiempo < mejor[0]:
+                    mejor = (tiempo, 3, (p, q))
+        return mejor
+
+    def cruzar(p, q, t):
+        """Cada lado de ``p`` pasa a encontrarse con el opuesto de ``q``: el frente
+        se parte en dos, o se funden dos anillos distintos."""
+        punto = p.posicion(t)
+        traza(p, punto, t)
+        traza(q, punto, t)
+        p.activo = q.activo = False
+        uno = _Vertice(punto, t, p.lado_izquierdo, q.lado_derecho)
+        dos = _Vertice(punto, t, q.lado_izquierdo, p.lado_derecho)
+        for nuevo, previo, siguiente in ((uno, p.anterior, q.siguiente), (dos, q.anterior, p.siguiente)):
+            nuevo.anterior, nuevo.siguiente = previo, siguiente
+            previo.siguiente = nuevo
+            siguiente.anterior = nuevo
+            nuevo.velocidad = _velocidad(rectas[nuevo.lado_izquierdo], rectas[nuevo.lado_derecho])
+        fusion = p.frente is not q.frente
+        activos.remove(p.frente)
+        if fusion:
+            activos.remove(q.frente)
+        for nuevo in (uno,) if fusion else (uno, dos):
+            frente = {"inicio": nuevo}
+            cadena = miembros(frente)
+            for m in cadena:
+                m.frente = frente
+            if len(cadena) >= 3 and not degenerado(frente, t):
+                activos.append(frente)
+            else:
+                finalizar(frente, t)
+
     ahora = tiempo_inicial
     activos = [l for l in frentes]
     iteraciones = 0
@@ -325,6 +381,9 @@ def _esqueleto(
                         continue
                     if evento is None or t < evento[0] - margen_evento:
                         evento = (t, 1, (vertice, extremo_inicial, extremo_final))
+        encuentro = vertices_simultaneos(activos, ahora)
+        if encuentro is not None and (evento is None or encuentro[0] <= evento[0] + margen_evento):
+            evento = encuentro
         if evento is None:
             break
         t, tipo, datos = evento
@@ -337,6 +396,9 @@ def _esqueleto(
             for frente in datos:
                 finalizar(frente, t)
                 activos.remove(frente)
+            continue
+        if tipo == 3:
+            cruzar(*datos, t)
             continue
         if tipo == 0:
             primero, segundo = datos

@@ -506,8 +506,9 @@ def build(drawing, project="Proyecto", generator="Arquitectura IngeCAD", problem
             elements.append(_ceiling(ident, m, room, base + height, level, envelope["ceiling_cells"]))
     from .slabs import elements as slab_elements
     elements.extend(slab_elements(drawing,skip))
-    from .cubiertas_cad import elementos as elementos_cubierta
+    from .cubiertas_cad import avisos_pluviales, elementos as elementos_cubierta
     elements.extend(elementos_cubierta(drawing, skip))
+    issues.extend(texto for _entidad, texto in avisos_pluviales(drawing, skip))
     from .muebles_modelo import elementos as elementos_mobiliario
     elements.extend(elementos_mobiliario(drawing, skip))
     from .escaleras import elementos as elementos_escalera
