@@ -18,11 +18,16 @@ Trabajas igual de rápido que en CAD —rastreo, referencias a objetos, coordena
 un solo Deshacer por orden— pero el plano queda cargado de información desde el
 primer trazo.
 
-**Instalación.** Descomprime el ZIP de la versión en la carpeta de extensiones de
-IngeCAD 0.8.0 y reinícialo. El perfil activo por defecto es **Planos 2D**.
+**Instalación.** Descomprime el ZIP en una carpeta cualquiera y copia **solo**
+`arquitectura_ingecad` en la carpeta de plugins de IngeCAD 0.8.0; reinícialo y
+activa *Arquitectura*. El perfil por defecto es **Planos 2D**. Guía de la
+versión **1.49.26-dev**.
 
-> Unidades en **metros**, decimal con punto (`0.25`). Donde se pide un punto,
-> puedes teclear coordenadas o pinchar con rastreo.
+> Unidades en **metros**; las medidas admiten coma o punto (`0,25`). Donde se pide
+> un **punto**, la coma separa X de Y: `3,4` es el punto (3, 4).
+>
+> El rótulo junto al cursor es un resumen: el mensaje completo, con todas las
+> opciones, está en la línea de órdenes.
 
 # El ejemplo que vas a levantar
 
@@ -46,8 +51,8 @@ modelo coherente y con un solo Deshacer por orden.
 
 1. **`PARAMETROSARQ`**: fija la **escala** (1:50), la **precisión**, el **norte**
    (orienta fachadas y, luego, el soleamiento) y, si vas a sacar datos
-   energéticos, la **zona climática** (se guarda en el dibujo, no se pierde al
-   cerrar).
+   energéticos, la **provincia y la altitud** (con `PROYECTOARQ`, en el
+   perfil Modelo Térmico): de ellas salen la zona climática y el clima de enero.
 2. **`TIPOSMURO`**: define los tipos que usarás —*fachada* 0,25 (con sus capas),
    *partición* 0,10, *medianera* si la hay—. Cada tipo lleva su composición, lo
    que después da el U para la ficha térmica.
@@ -72,7 +77,7 @@ donde cae lo que dibujes; con **`NIVELASIGNAR`** reasignas una selección.
    - Edición: **`ESTIRAMURO`**, **`PIVOTAMURO`**, **`PARTEMURO`** (abre un vano),
      **`UNIRMURO`**, **`DIVIDEMURO`**, **`BORRATRAMO`**.
    - Tras editar un encuentro, **`UNIONESARQ`** regenera uniones; **`DIAGNOSTICOARQ`**
-     te marca encuentros dudosos.
+     muestra los avisos del motor de encuentros.
 
 # Fase 3 — Garaje adosado (`MURO` + puerta de paso)
 
@@ -84,7 +89,8 @@ tipo de muro y, si procede, su cota.
 # Fase 4 — Pilares (`PILAR`)
 
 **`PILAR`** donde haga falta (esquinas, luces grandes). Es un `IfcColumn`; en
-fachada respeta el retranqueo del aislamiento (control de puente térmico).
+fachada se retranquea hacia dentro para no crear un puente térmico. Un perfil
+metálico conserva siempre su sección de catálogo, también al escalar.
 
 # Fase 5 — Carpintería (`CARPINTERIA`, `PUERTAARQ`, `VENTANAARQ`, `HUECOARQ`)
 
@@ -102,7 +108,7 @@ ajustar una con cotas en vivo, **`MOVERCARP`**.
 
 # Fase 6 — Armario empotrado (`ARMARIOBIM`)
 
-**`ARMARIOBIM`**, modo **«Frente en tabique»**: dibuja el tabique del fondo del
+**`ARMARIOBIM`**, modo **«Frente en partición»**: dibuja el tabique del fondo del
 armario en un dormitorio y **pincha su cara frontal**; el frente llena el tramo
 entre mochetas con hojas iguales del tamaño que elijas (puedes forzar número par y
 añadir **maletero**). El armario queda **dentro del dormitorio**, sin partir el
@@ -119,15 +125,18 @@ un espacio abierto.
 
 1. **`RECINTO`**: pincha dentro de cada estancia (salón, cocina, dormitorios, baño,
    aseo, distribuidor, garaje). Se crea el espacio BIM (`IfcSpace`) con su
-   superficie útil según el **Decreto 10/2019** de Extremadura; el círculo inscrito
-   de habitabilidad se comprueba donde aplica.
-2. **`SUPERFICIES`**: inserta el **cuadro de superficies útiles** (y construida). Si
+   superficie útil según el **Decreto 10/2019** de Extremadura.
+2. **`SUPERFICIES`**: inserta el **cuadro de superficies útiles**. La superficie
+   construida no se calcula. Si
    en `PARAMETROSARQ` marcaste cómo computan los armarios, se respeta ese criterio.
 
 # Fase 9 — Amueblado (`BLOQUE`)
 
-**`BLOQUE`** inserta mobiliario (camas, sofá, mesa, cocina, sanitarios, coche del
-garaje). El amueblado es para el plano; no altera superficies ni recintos.
+**`BLOQUE`** inserta mobiliario (camas, sofá, mesa, cocina, sanitarios). Con la
+opción `Recinto`, pulsa dentro de una estancia y se amuebla sola según su uso: cada
+mueble contra una pared, con paso delante y sin invadir las puertas. Es una
+propuesta: comprueba que nada tape una ventana. El amueblado no altera superficies
+ni recintos.
 
 # Fase 10 — Cubierta y muro hasta cubierta (`CUBIERTAARQ`)
 
@@ -168,15 +177,16 @@ En el perfil **Modelo Térmico** (acumulativo sobre Planos 2D) el mismo modelo
 aporta los datos que un técnico transcribe a **CE3X** o **CERMA**, sin volver a
 medir:
 
-- **Zona climática** del proyecto (de `PARAMETROSARQ`), y **uso** (de `USOSARQ`).
-- **Superficies** útiles y construida, y **superficie habitable** (del cuadro de
-  `SUPERFICIES`).
+- **Zona climática** del proyecto (de `PROYECTOARQ`), y **uso** (de `USOSARQ`).
+- **Superficie** útil y **superficie habitable** (del cuadro de `SUPERFICIES`).
 - **Cerramientos por orientación** (N/S/E/O respecto al norte del dibujo):
   superficie de muro y de hueco de cada fachada, que es justo como CE3X/CERMA
   agrupan la envolvente.
 - **Transmitancia U** de cada cerramiento, a partir de las capas de su tipo
   (`TIPOSMURO` + biblioteca térmica), con su comprobación frente al U_límite de la
   zona en la ficha de muro.
+- **Condensaciones** en las fachadas, con el clima de enero de la provincia. Si sale
+  «REVISAR», falta el balance anual en un programa reconocido.
 - **Huecos**: superficie, orientación y, cuando se complete, factor solar y
   permeabilidad.
 
@@ -189,6 +199,8 @@ medir:
 
 - Llevar el edificio a **3D e IFC**: en el perfil *Modelo BIM*, **`EXPORTARBIM`**
   genera el `.arqbim` que IngeTrazo importa y exporta a IFC, **sin redibujar nada**.
+  Reimporta siempre en el **mismo documento** de IngeTrazo. El IFC tiene todavía
+  carencias: lee «Limitaciones conocidas» en el manual.
 - Convertir un plano de líneas existente en muros y huecos: **`LINEASAMURO`**.
 - Rejilla de ejes y pilares en intersecciones: **`EJES`**, **`PILARESENEJES`**.
 

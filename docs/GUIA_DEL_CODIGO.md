@@ -671,7 +671,7 @@ si se cambia de geometría; la validación y el facetado siguen en
 
 Esta guía es para quien vaya a **leer, estudiar o mantener** el código. No sustituye al manual de uso (`docs/MANUAL.md`). Explica cómo está organizado el plugin, qué recorrido hace un elemento desde el clic hasta el IFC y dónde buscar cada cosa.
 
-Versión de referencia: **1.49.25-dev**. El dosier `AUDITORIA_FUENTES` del paquete ofrece el inventario exacto de módulos del núcleo y de la extensión; el ZIP de fuentes conserva el árbol versionado completo.
+Versión de referencia: **1.49.26-dev**. El dosier `AUDITORIA_FUENTES` del paquete ofrece el inventario exacto de módulos del núcleo y de la extensión; el ZIP de fuentes conserva el árbol versionado completo.
 
 ---
 
@@ -732,6 +732,7 @@ Se puede probar sin IngeCAD. Es la parte más delicada y la mejor probada.
 |---|---|
 | `geom/polygon.py` | Núcleo de polígonos: área, recorte por semiplano, trozos convexos, unión (`merge`), resta. |
 | `geom/junctions.py` | **Motor de encuentros.** De los muros (eje, espesor, referencia) a una huella por muro: esquinas, T, cruces, encuentros a cara, pilares embebidos. |
+| `geom/origen_local.py` | Traslado a un origen cercano antes de resolver geometría (coordenadas UTM) y vuelta al dibujo. Todo cálculo de encuentros, recintos o sólidos entra por él. |
 | `geom/bands.py` | Encuentros por franjas de altura (muros de distinta altura) y la entrada de pilares. Lleva las particiones virtuales al resultado. |
 | `geom/spaces.py` | Recintos: el hueco que dejan los muros alrededor de un punto, el reparto por particiones virtuales y los muros exteriores. |
 | `geom/solids.py` | Sólidos 3D cerrados desde las huellas: prismas, muros con huecos, comprobación de caras. |
@@ -2681,3 +2682,23 @@ no un cambio de fórmulas CTE. `docs/AUDITORIA_GOOGLE_v1.49.25.md` recoge la rev
 mediante sus atributos públicos; ambos seleccionan y encuadran el mismo elemento.
 La limitación de cancelación de agarres requiere una API del anfitrión; no se sustituye
 su semántica con None, que significa usar el agarre CAD. Véase la propuesta separada.
+
+### Auditoría 4, v1.49.26
+
+Módulos nuevos:
+
+| Módulo | Función |
+| --- | --- |
+| `geom/origen_local.py` | Origen local para resolver lejos de (0, 0) sin perder precisión. `Result.local` guarda la solución sin trasladar; los consumidores la usan directamente. |
+| `clima_enero.py` | Temperatura y humedad de enero de las 52 capitales (DA DB-HE/2, tabla C.1) y corrección por altitud. |
+| `conversion_normal.py` | Lleva a normal +Z las entidades de bloques reflejados y trata los giros deformados. |
+| `mensajes_cursor.py` | Resume el mensaje del cursor; el motor sigue recibiendo el mensaje íntegro para resolver sus palabras clave. |
+
+Reglas que conviene no romper:
+
+- La aceptación del reparto de bajantes (`arq.reparto-pluviales/v2`) no contiene coordenadas: compara magnitudes hidráulicas. Las anteriores se leen, no se escriben.
+- `he_global_modelo` parte cada lado de recinto donde cambia lo que hay detrás; no asigne un lado entero a un solo muro.
+- `muebles_auto.leer_entidades` se niega ante datos dañados: un obstáculo ilegible no se ignora.
+- En la extensión de IngeTrazo, la huella de cada entidad distingue geometría de aspecto. El documento manda en el material; IngeCAD, en la geometría.
+
+Pruebas: `tests/test_auditoria4_*.py`, con los escenarios en `tests/escenario_auditoria4*.py`.

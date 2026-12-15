@@ -51,7 +51,8 @@ with publicar(out) as temporal, zipfile.ZipFile(temporal, "w", zipfile.ZIP_DEFLA
     for carpeta in ("arquitectura_ingecad", "arquitectura_ingetrazo", "docs"):
         for f in sorted((ROOT / carpeta).rglob("*")):
             if (f.is_file() and "__pycache__" not in f.parts
-                    and "arq_shared" not in f.parts and f != GUIDE):
+                    and "arq_shared" not in f.parts and f != GUIDE
+                    and not (carpeta == "docs" and f.match("MANUAL_v*.docx"))):  # manuales antiguos
                 z.write(f, Path(carpeta) / f.relative_to(ROOT / carpeta))
     shared = Path(tmp) / "arq_shared"
     bundle(shared)
@@ -79,6 +80,7 @@ with publicar(out) as temporal, zipfile.ZipFile(temporal, "w", zipfile.ZIP_DEFLA
             z.write(ROOT / f, f)
     z.write(ROOT / "docs" / "MANUAL.md", "MANUAL.md")        # the user manual of this version
     z.write(ROOT / "docs" / "MANUAL.md", f"MANUAL_v{version}.md")   # y con la versión en el nombre
+    z.write(ROOT / "docs" / "GUIA_RAPIDA.md", "GUIA_RAPIDA.md")
 
 
 def dosier_fuentes():

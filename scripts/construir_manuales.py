@@ -34,7 +34,8 @@ def imprimir_pdf(html, salida, titulo):
     # PRINT en IngeCAD; no hay otro exportador de la geometría del edificio.
     from playwright.sync_api import sync_playwright
 
-    navegador = shutil.which('chromium') or shutil.which('chromium-browser')
+    navegador = next(filter(None, map(shutil.which, (
+        'chromium', 'chromium-browser', 'google-chrome'))), None)
     if not navegador:
         raise RuntimeError('El constructor de documentación requiere Chromium')
     with sync_playwright() as controlador:

@@ -208,6 +208,7 @@ _SECCIONES_BASE = (
             "Datos: intervención, grupo de cada encuentro y U de suelos y cubierta sin capas",)),
         (("CUMPLIMIENTOCTE", "-CUMPLIMIENTOCTE"), "Panel de cumplimiento del CTE", (
             "Una fila por exigencia (HE 1, SUA 1, HS 5…) con valor, límite, apartado y semáforo",
+            "Condensaciones con el clima de enero de la provincia (PROYECTOARQ); REVISAR pide el balance anual",
             "Ventana no modal: Actualizar tras editar; doble clic en un elemento lo selecciona y encuadra",
             "En texto, el número de un elemento lo selecciona; lo no comprobado sale en gris, nunca en verde",
             "Exportar informe (en texto, opción Informe): justificación en HTML imprimible o en CSV",)),
@@ -233,7 +234,7 @@ _SECCIONES_BASE = (
         (("EDITARARQ",), "Edita una entidad arquitectónica", ()),
         (("UNIONESARQ",), "Regenera las uniones de muros y pilares", (
             "Actualiza los datos BIM después de mover, girar, copiar... con órdenes de IngeCAD",)),
-        (("DIAGNOSTICOARQ",), "Diagnostica los encuentros de muros", ()),
+        (("DIAGNOSTICOARQ",), "Cuenta muros, pilares y huecos y muestra los avisos de los encuentros", ()),
         (("ARQVALIDAR",), "Valida la integridad CAD y BIM del dibujo", (
             "Numera las incidencias que señalan un elemento",
             "ARQVALIDAR N va a la incidencia N y la selecciona (IngeCAD la encuadra)",
@@ -324,7 +325,7 @@ _SECCIONES_BASE = (
             "La variante con guion usa el mismo catálogo y motor, sin abrir cuadros",
             "Mueva, gire, escale y copie con las órdenes nativas; una pieza = un bloque",
             "Mesa de comedor: ancho/fondo incluyen sillas; armario exento; empotrados con ARMARIOBIM",
-            "Recinto: amuebla según su uso sin invadir límites, barridos conservadores ni otros muebles; un Deshacer. Objetos 3D para alzados y secciones; ayudas solo 2D")),
+            "Recinto: amuebla según su uso, con los muebles contra la pared y paso libre delante, sin invadir puertas ni otros muebles; un Deshacer. Objetos 3D para alzados y secciones; ayudas solo 2D")),
     )),
     ("Utilidades: parcela, terreno, hojas y solar (sin datos BIM; no se exportan)", (
         (("VERTPOLY", "VERTICES"), "Parcela: vértices, coordenadas y validación gráfica", (

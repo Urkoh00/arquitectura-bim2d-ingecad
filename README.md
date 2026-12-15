@@ -11,36 +11,14 @@ IngeCAD + plugin Arquitectura  ──.arqbim──▶  IngeTrazo (extensión)  �
        (planta 2D BIM)                          (modelo 3D)
 ```
 
-**Estado: experimental (v1.49.25-dev).** No usar todavía en proyectos reales.
+**Estado: experimental (v1.49.26-dev).** No usar todavía en proyectos reales.
 
-**Manual de uso:** [`docs/MANUAL.md`](docs/MANUAL.md) (también dentro del ZIP), actualizado en cada versión.
+**Manual de uso:** [`docs/MANUAL.md`](docs/MANUAL.md) y [guía rápida](docs/GUIA_RAPIDA.md), también dentro del ZIP.
 
-La v1.49.25 corrige la entrada interactiva de desniveles, las medidas con coma y
-operaciones en SOLAR y el contexto del panel no modal. [Informe](docs/AUDITORIA_GOOGLE_v1.49.25.md).
-
-La v1.49.24 contrasta la auditoría recibida y corrige escaleras, encuentros de
-la paleta, tolerancias de ARQVALIDAR y GML. [Informe](docs/AUDITORIA_GOOGLE_v1.49.24.md).
-
-La v1.49.23 comprueba también el trazado derivado, conserva la validez al mover
-el papel y cierra el recorrido nativo hasta PDF. El manual completo se construye
-en Word, PDF y Markdown desde una sola fuente.
-[Alcance y pruebas](docs/VISTAS_FASE5_v1.49.23.md).
-
-La v1.49.22 añade alzados interiores por recinto y un gestor de vistas, con selección
-de lados, referencias a las caras interiores y series en un Deshacer.
-[Alcance y pruebas](docs/VISTAS_FASE4_v1.49.22.md).
-
-La v1.49.21 permite editar el elemento original desde un alzado o sección,
-con referencias persistentes y actualización de esa vista en un solo Deshacer.
-[Alcance y pruebas](docs/VISTAS_FASE3_v1.49.21.md).
-
-La v1.49.20 añade edición de cámaras existentes y recorrido geométrico provisional,
-con Aplicar/Cancelar, agarres en planta y edición por texto.
-[Alcance y pruebas](docs/VISTAS_FASE2_v1.49.20.md).
-
-La v1.49.19 añade guías editables para secciones y alzados, con flechas,
-profundidad, ficha y paleta compartidas. [Alcance y pruebas](docs/VISTAS_FASE1_v1.49.19.md).
-Las siguientes fases de cámaras y vistas siguen el [plan de implementación](docs/PLAN_USABILIDAD_VISTAS.md).
+La v1.49.26 corrige los hallazgos de la auditoría completa de la 1.49.25: motor geométrico en
+coordenadas UTM, cubiertas y pluviales, comprobaciones del CTE, conversión de planos, amueblado y
+reimportación en IngeTrazo. [Alcance, pruebas y límites](docs/AUDITORIA4_v1.49.26.md). Los cambios
+de las versiones anteriores están en [`CHANGELOG.md`](CHANGELOG.md).
 
 > Este repositorio es solo el plugin. No es un fork de IngeCAD ni de IngeTrazo, ni tiene
 > relación con los visores BIM del mismo autor
@@ -98,12 +76,3 @@ Véase `LICENSE`.
 
 Parte del código se ha desarrollado con ayuda de un asistente de IA (Claude, de Anthropic),
 revisado y probado por el autor.
-
-
-R21: [edición de tipos en IngeTrazo y SINCRONIZARARQ](docs/R21_DISENO_Y_USO.md).
-Revisión independiente: [informe v1.28](docs/REVISION_GENERAL_CODEX_v1.28_2026-11-18.md).
-
-
-Desde v1.49.18 se elige 2D, 2D+BIM o 2D+BIM+Normativa en Opciones generales,
-con aplicación al reiniciar IngeCAD. La primera publicación sigue aplazada;
-[la auditoría](docs/AUDITORIA_v1.49.18.md) identifica las reservas de IFC y normativa.

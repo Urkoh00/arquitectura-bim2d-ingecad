@@ -1,6 +1,27 @@
 # Historial de Arquitectura para IngeCAD (EXPERIMENTAL)
 
 
+## 1.49.26-dev — 15-12-2026
+
+Corrige los hallazgos de la auditoría completa de la v1.49.25 (seis partes). Alcance y pruebas en
+`docs/AUDITORIA4_v1.49.26.md`.
+
+- Motor: encuentros, contornos, recintos y sólidos se resuelven junto a un origen local; el resultado es el mismo en UTM y con giro. Exportar un pilar metálico en UTM ya no bloquea IngeCAD.
+- Un número no finito en un elemento no detiene el resto del dibujo; el aviso nombra el elemento y su capa.
+- ESCALA conserva la sección de catálogo de los perfiles; SIMETRÍA conserva la hoja principal; las correderas mantienen su carril exterior.
+- Copiar una rejilla crea otra con las mismas marcas y vincula sus pilares.
+- Pluviales: el reparto de bajantes aceptado se conserva al mover, girar, reflejar y copiar; una red pendiente se avisa en CUBEDIT, ARQVALIDAR y EXPORTARBIM.
+- Cubiertas en T con los hombros alineados; apoyos de la estructura en UTM.
+- CTE: condensaciones con el clima de enero de la provincia (DA DB-HE/2); fachadas compartidas a medias y techos de varias cubiertas en K; medianeras con su límite; más exigencias declaradas como no comprobadas.
+- LINEASAMURO lee bloques reflejados y, con aviso, giros levemente deformados; los avisos dicen cuántos objetos y en qué capa.
+- BLOQUE amuebla con los muebles contra la pared y paso libre delante, también en estancias giradas.
+- El rótulo junto al cursor es breve; la línea de órdenes conserva el mensaje completo y todas sus letras.
+- SOLAR avisa por el ángulo del vértice medido; VERTPOLY no escribe el GML de una parcela con enclaves.
+- IngeTrazo: cambiar colores o agrupar no bloquea ni duplica la reimportación; los elementos movidos se nombran; un cambio en modelos grandes es inmediato.
+- Manual reescrito por tareas, con «Limitaciones conocidas»; guía rápida corregida. El ZIP deja de incluir los manuales Word antiguos.
+- Verificación: @@BAT@@
+
+
 ## 1.49.25-dev — 14-12-2026
 
 - Auditoría Google de v1.49.24 contrastada contra el código y los anfitriones vigentes.
