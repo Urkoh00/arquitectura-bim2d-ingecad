@@ -272,7 +272,9 @@ elif MODO == "propuesta":
 elif MODO == "virtual":
     limite = next(g for g in app.lista() if g.ext["arquitectura"].get("kind") == "virtual_partition")
     datos = lambda: app.document_data({})["models"]["modelo.arqbim"]
-    app.ejecutar(MoveGroupCommand(limite, QVector3D(.5, 0, 0)))
+    (xa, ya), (xb, yb) = ORIGINAL["virtual_partitions"][0]["points"]   # medio metro a un lado
+    largo = ((xb - xa) ** 2 + (yb - ya) ** 2) ** .5
+    app.ejecutar(MoveGroupCommand(limite, QVector3D((yb - ya) / largo / 2, (xa - xb) / largo / 2, 0)))
     assert datos()["virtual_partitions"] != datos()["virtual_partitions_origen"]
     assert not SYNC.movidos(app.scene.groups[0])                      # los recintos recalculados, tampoco
     antes = app.foto()
