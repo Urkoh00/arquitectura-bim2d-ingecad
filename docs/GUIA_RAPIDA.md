@@ -21,7 +21,7 @@ primer trazo.
 **Instalación.** Descomprime el ZIP en una carpeta cualquiera y copia **solo**
 `arquitectura_ingecad` en la carpeta de plugins de IngeCAD 0.8.0; reinícialo y
 activa *Arquitectura*. El perfil por defecto es **Planos 2D**. Guía de la
-versión **1.49.29-dev**.
+versión **1.49.30-dev**.
 
 > Unidades en **metros**; las medidas admiten coma o punto (`0,25`). Donde se pide
 > un **punto**, la coma separa X de Y: `3,4` es el punto (3, 4).
@@ -192,7 +192,8 @@ medir:
 
 El mismo perfil tiene el panel del CTE, `CUMPLIMIENTOCTE`. Lo que el plano no
 contiene —solución de radón, reacción al fuego de las fachadas, instalaciones
-contra incendios y entorno para los bomberos— se declara en **`DATOSCTE`**.
+contra incendios, entorno para los bomberos, plazas de aparcamiento y rayo— se
+declara en **`DATOSCTE`**. La clase de vidrios y suelos, en **`CLASESSUA`**.
 
 > Hoy el plugin **expone** estos datos (zona, usos, superficies por orientación, U
 > por cerramiento) para que los introduzcas en CE3X/CERMA. La **exportación

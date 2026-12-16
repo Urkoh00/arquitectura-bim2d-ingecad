@@ -671,7 +671,7 @@ si se cambia de geometría; la validación y el facetado siguen en
 
 Esta guía es para quien vaya a **leer, estudiar o mantener** el código. No sustituye al manual de uso (`docs/MANUAL.md`). Explica cómo está organizado el plugin, qué recorrido hace un elemento desde el clic hasta el IFC y dónde buscar cada cosa.
 
-Versión de referencia: **1.49.29-dev**. El dosier `AUDITORIA_FUENTES` del paquete ofrece el inventario exacto de módulos del núcleo y de la extensión; el ZIP de fuentes conserva el árbol versionado completo.
+Versión de referencia: **1.49.30-dev**. El dosier `AUDITORIA_FUENTES` del paquete ofrece el inventario exacto de módulos del núcleo y de la extensión; el ZIP de fuentes conserva el árbol versionado completo.
 
 ---
 
@@ -2768,3 +2768,23 @@ Reglas que conviene no romper:
 - Un hueco es de fachada si lo dice `planta_recintos.en_fachada`. `al_exterior` también acepta los de tabiques que dan a una zona sin recinto.
 
 Pruebas: `tests/test_v14929_*.py`.
+
+### Suelos, vidrios, aparcamiento y rayo, v1.49.30
+
+| Módulo | Función |
+| --- | --- |
+| `seguridad_sua.py` | Clases de suelo (`clase_suelo`) y de vidrio (`clase_vidrio`): lectura, exigencia, filas y paso al contrato. |
+| `seguridad_sua_tools.py` | Orden CLASESSUA. |
+| `aparcamiento_cte.py` | Plazas accesibles (DB-SUA 9, 1.2.3) y recarga (DB-HE 6). |
+| `rayo_sua8.py` | Superficie de captura, riesgo y nivel exigido. |
+| `seguridad_filas.py` | Reúne las filas anteriores con una sola lectura de unidades y usos. |
+
+Reglas que conviene no romper:
+
+- `fuego.Declaradas(valores, campo, leer)` sirve para cualquier dato del elemento que pueda heredarse de su tipología. No escriba otra búsqueda.
+- `architectural_v10.DECLARADOS` son los datos que no dependen de la geometría. Quien rehaga un registro llama a `conservar_declarados`; un campo declarado nuevo se añade ahí y en `CAMPOS_CLONADO_MURO` si lo llevan los muros.
+- `incendio_instalaciones.uso_por_unidad` es el único sitio que decide el uso de cada unidad.
+- `superficie_de_captura` integra por franjas la unión de los contornos ampliados, en origen local. No sume superficies: se solapan.
+- Ng no se deduce de la provincia ni de la zona climática: se declara.
+
+Pruebas: `tests/test_v14930_sua.py`.

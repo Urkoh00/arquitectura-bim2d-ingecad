@@ -23,7 +23,7 @@ ESPECIALES = {
     "SECCIONARQ", "ALZADOARQ", "PERSPECTIVAARQ", "CREARSIMILARARQ",
     "ALZADOSRECINTO", "VISTASARQ",
     "FASEARQ", "VISTAFASESARQ", "VERTPOLY", "VERTICES", "CURVAS3D", "FORMATO", "SOLAR",
-    "UNIDADUSO", "VENTILACIONARQ", "ASCENSORARQ", "FUEGOARQ",
+    "UNIDADUSO", "VENTILACIONARQ", "ASCENSORARQ", "FUEGOARQ", "CLASESSUA",
 }
 RECORRIDOS = (set(RESPUESTAS) | ESPECIALES) - CONSULTAS
 
@@ -57,7 +57,7 @@ def preparar(spec, nombre):
         dibujo.layers.new("Muros origen")
         for y in (0.0, 0.2):
             dibujo.modelspace().add_line((100, y), (105, y), dxfattribs={"layer": "Muros origen"})
-    if base in {"SUPERFICIES", "UNIDADUSO", "VENTILACIONARQ"}:
+    if base in {"SUPERFICIES", "UNIDADUSO", "VENTILACIONARQ", "CLASESSUA"}:
         puntos(sesion.herramienta("RECINTO"), (5, 4))
     if base == 'ALZADOSRECINTO':
         puntos(sesion.herramienta('RECINTO'), (5, 4))
@@ -158,6 +158,12 @@ def ejecutar(sesion, nombre, monkeypatch):
         herramienta.on_selection(sesion.entidades("wall")[:1])
         assert herramienta.on_option("EI 60")
         assert sesion.datos(sesion.entidades("wall")[0])["resistencia_fuego"] == "EI 60"
+        return
+    if base == "CLASESSUA":
+        herramienta = sesion.herramienta(nombre)
+        herramienta.on_selection(sesion.entidades("space"))
+        assert herramienta.on_option("2")
+        assert sesion.datos(sesion.entidades("space")[0])["clase_suelo"] == 2
         return
     if base == "UNIDADUSO":
         herramienta = sesion.herramienta(nombre)

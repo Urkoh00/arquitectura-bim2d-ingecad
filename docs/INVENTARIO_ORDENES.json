@@ -1970,6 +1970,46 @@
       }
     },
     {
+      "orden": "CLASESSUA",
+      "variante_textual": false,
+      "perfil_minimo": "planos",
+      "perfiles": {
+        "planos": {
+          "disponible": true,
+          "menu": [
+            [
+              "Construcción",
+              "Clase de vidrios y suelos (DB-SUA)"
+            ]
+          ],
+          "barra": [],
+          "alias": []
+        },
+        "bim": {
+          "disponible": true,
+          "menu": [
+            [
+              "Construcción",
+              "Clase de vidrios y suelos (DB-SUA)"
+            ]
+          ],
+          "barra": [],
+          "alias": []
+        },
+        "termico": {
+          "disponible": true,
+          "menu": [
+            [
+              "Construcción",
+              "Clase de vidrios y suelos (DB-SUA)"
+            ]
+          ],
+          "barra": [],
+          "alias": []
+        }
+      }
+    },
+    {
       "orden": "COTAMUROS",
       "variante_textual": false,
       "perfil_minimo": "planos",
@@ -2335,7 +2375,7 @@
           "disponible": true,
           "menu": [
             [
-              "Datos del CTE: radón, fachadas, instalaciones y bomberos..."
+              "Datos del CTE: radón, incendio, aparcamiento y rayo..."
             ]
           ],
           "barra": [],

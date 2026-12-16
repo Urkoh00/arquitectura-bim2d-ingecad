@@ -1,6 +1,19 @@
 # Historial de Arquitectura para IngeCAD (EXPERIMENTAL)
 
 
+## 1.49.30-dev — 16-12-2026
+
+Alcance, fuentes y pruebas en `docs/CTE_SUA_HE6_v1.49.30.md`.
+
+- DB-SUA 1: resbaladicidad de suelos y escaleras según uso y humedad (tablas 1.1 y 1.2).
+- DB-SUA 2, 1.3: vidrios en áreas con riesgo de impacto, según el desnivel entre los dos lados.
+- DB-SUA 8: superficie de captura del modelo, riesgo y nivel de la instalación; Ng se declara.
+- DB-SUA 9, 1.2.3: plazas de aparcamiento accesibles. DB-HE 6: conducción y estaciones de recarga.
+- CLASESSUA: clase de vidrios y suelos; el vidrio, también en TIPOLOGIAS. Viajan al contrato. DATOSCTE: apartados Aparcamiento y Rayo.
+- Corregido: mover o editar una carpintería, o partir su muro, borraba su fase y su resistencia al fuego.
+- Corregido: al partir un muro, el segundo trozo perdía la fase, la resistencia al fuego y la tipología.
+- Verificación: batería completa con IngeCAD 0.8.0 e IngeTrazo 0.6.5.1: 5590 correctas, 6 omitidas, 0 fallos. Detalle en el documento de la versión.
+
 ## 1.49.29-dev — 16-12-2026
 
 Alcance, fuentes y pruebas en `docs/CTE_RADON_INCENDIO_v1.49.29.md`.

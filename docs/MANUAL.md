@@ -1,6 +1,6 @@
 # Manual de Arquitectura para IngeCAD e IngeTrazo
 
-Manual de la versión **1.49.29-dev** · 16-12-2026
+Manual de la versión **1.49.30-dev** · 16-12-2026
 
 Este manual explica cómo funciona el plugin, por tareas y en el orden en que se dibuja un edificio. Está escrito para quien proyecta, no para quien programa. Los cambios de cada versión están en `CHANGELOG.md`.
 
@@ -84,9 +84,12 @@ Léalas antes de confiar en un resultado.
 
 **Del plugin**
 
-- **No todo el CTE está en el panel.** No se comprueban el DB-SE, el DB-HR, las cubiertas del DB-SI 2, el DB-HS 1, 2 y 4, las aguas residuales del DB-HS 5 ni el DB-SUA 2 a 8: salen en gris, como «NO COMPROBADO». Del DB-SUA 1 solo se miran las escaleras y la altura de las barandillas.
+- **No todo el CTE está en el panel.** No se comprueban el DB-SE, el DB-HR, las cubiertas del DB-SI 2, el DB-HS 1, 2 y 4, las aguas residuales del DB-HS 5 ni el DB-SUA 3 a 7: salen en gris, como «NO COMPROBADO». Del DB-SUA 1 solo se miran las escaleras, la altura de las barandillas y la resbaladicidad; del DB-SUA 2, solo los vidrios.
 - **La resistencia al fuego se declara, no se calcula.** El panel compara la clase que usted escribe con la exigida. Que el elemento la tenga lo acreditan el fabricante, el ensayo o los anejos del DB-SI.
 - **Radón, instalaciones y entorno de los bomberos se declaran** en `DATOSCTE`. El panel compara lo que usted escribe con la norma; no comprueba el diseño de las instalaciones, los sellados de la barrera ni el plano de situación.
+- **La clase del vidrio y la del suelo las da el fabricante.** El panel dice dónde hacen falta y las compara. No mira mamparas de ducha, puertas de vidrio sin señalizar, pendientes del suelo ni felpudos.
+- **El terreno se toma a la cota de la planta de acceso**, para el desnivel de los vidrios y para la altura del edificio frente al rayo. En una calle en cuesta, compruébelo.
+- **De las plazas de aparcamiento solo se comprueba el número**, no su tamaño ni su recorrido accesible.
 - **La reacción al fuego de una fachada es la del conjunto, en su uso final.** El plugin no reconoce qué capas interiores quedan sin proteger ni mira petos, celosías o toldos. Tampoco mide la distancia de los huecos al edificio colindante.
 - **Lo que el fuego no comprueba:** vigas, escaleras y la estructura de las cubiertas inclinadas. Un muro solo se toma como muro de carga si su clase lleva R. No se reconocen como separación dos muros paralelos con cámara ni se deducen los vestíbulos de independencia.
 - **Del ascensor no se comprueban** la botonera, la señalización ni el cuarto de máquinas. El modelo no contiene rampas.
@@ -1581,7 +1584,7 @@ En los forjados se pide además la R (`REI`). Un muro que separa varias zonas re
 
 ### 11. Fachadas, instalaciones y bomberos (DB-SI 2, 4 y 5): DATOSCTE
 
-Parte de estas exigencias se lee del modelo. El resto no está en un plano de planta: se declara en `DATOSCTE`, una ficha con cuatro pestañas que se guarda con un solo Deshacer. Lo que deje sin declarar sale «PENDIENTE». En «De dónde salen estos datos» anote el certificado, la medición o el plano: aparece en el informe.
+Parte de estas exigencias se lee del modelo. El resto no está en un plano de planta: se declara en `DATOSCTE`, una ficha con seis pestañas que se guarda con un solo Deshacer. Lo que deje sin declarar sale «PENDIENTE». En «De dónde salen estos datos» anote el certificado, la medición o el plano: aparece en el informe.
 
 | Fila del panel | Se lee del modelo | Se declara |
 | --- | --- | --- |
@@ -1614,7 +1617,7 @@ En fachadas de hasta 18 m con el arranque accesible al público, los primeros 3,
 
 **Bomberos.** Solo se exige con más de 9 m de altura de evacuación descendente. Cada planta necesita en la fachada de acceso un hueco de 0,80 × 1,20 m como mínimo, con alféizar de hasta 1,20 m, y no más de 25 m entre ejes.
 
-Por línea de órdenes, `-DATOSCTE` pregunta un apartado: `Radón`, `Fachadas`, `Instalaciones` o `Bomberos`. `Sin_fijar` borra un número y `""` borra un texto.
+Por línea de órdenes, `-DATOSCTE` pregunta un apartado: `Radón`, `Fachadas`, `Instalaciones`, `Bomberos`, `Aparcamiento` o `Rayo`. `Sin_fijar` borra un número y `""` borra un texto.
 
 ### 12. Radón (DB-HS 6)
 
@@ -1673,7 +1676,61 @@ En viviendas de Badajoz y Cáceres se comprueban:
 
 El círculo evita el barrido de las puertas, las escaleras y los muebles. El panel dice a qué distancia de la puerta cabe: la cercanía que pide la norma la valora usted.
 
-### 15. Otras comprobaciones del panel
+### 15. Suelos y vidrios (DB-SUA 1 y 2): CLASESSUA
+
+`CLASESSUA` declara la clase de los vidrios y de los suelos.
+
+1. Designe carpinterías, recintos o escaleras. Si pulsa Intro sin designar, haga clic dentro de los recintos; `Todos` toma los del dibujo.
+2. Escriba la **clase del suelo**, de 0 a 3, o el resultado del ensayo, como `Rd 40`.
+3. Escriba la **clase del vidrio** según la UNE-EN 12600, como `1(B)1`. Escriba `barrera` si una barandilla protege el vidrio.
+
+Intro deja un dato como está y `Quitar` lo borra. Con `Tipo`, la clase del vidrio se guarda en la tipología de la carpintería; también puede escribirla en `TIPOLOGIAS`. Las dos clases viajan al IFC, en las propiedades del plugin.
+
+**Qué suelo se exige.** Solo en hoteles, uso sanitario, docente, comercial, administrativo y pública concurrencia. En viviendas y sus zonas comunes no se exige.
+
+| Zona | Suelo | Escaleras |
+| --- | --- | --- |
+| Interior seca | 1 | 2 |
+| Interior húmeda: baños, aseos, cocinas, vestuarios y terrazas cubiertas | 2 | 3 |
+| Exterior, piscinas y duchas | 3 | 3 |
+
+Un recinto con puerta a la calle y suelo de clase 1 sale «REVISAR»: junto a la entrada hace falta clase 2, o un felpudo que seque el calzado.
+
+**Qué vidrio se exige.** Se miran las ventanas con vidrio a menos de 0,90 m del suelo, las que están a 0,30 m o menos de una puerta y por debajo de 1,50 m, y las puertas con hoja de vidrio.
+
+| Desnivel entre los dos lados | Clase X(Y)Z |
+| --- | --- |
+| Menos de 0,55 m | X de 1 a 3; Y, B o C |
+| De 0,55 a 12 m | Y, B o C; Z, 1 o 2 |
+| Más de 12 m | Y, B o C; Z, 1 |
+
+Si la ventana da a una terraza que es recinto del modelo, el desnivel es el que hay entre los dos suelos.
+
+### 16. Aparcamiento: plazas accesibles y recarga (DB-SUA 9 y DB-HE 6)
+
+Declare en `DATOSCTE`, pestaña Aparcamiento, el número de plazas y lo previsto. Cuente también las exteriores: si no hay garaje dibujado ni plazas declaradas, las dos filas salen «NO APLICA».
+
+| A qué sirve | Plazas accesibles | Recarga eléctrica |
+| --- | --- | --- |
+| Viviendas | Una por cada vivienda accesible marcada en `UNIDADUSO` | Conducción de cables en todas las plazas |
+| Alojamientos | Una por alojamiento accesible | Con más de 10 plazas: conducción en el 20 % y una estación cada 40 plazas o fracción |
+| Comercial, pública concurrencia o aparcamiento público | Una cada 33 plazas o fracción | Igual |
+| Otros usos | Una cada 50 hasta 200 plazas, y una más cada 100 | Igual |
+
+Además, hace falta una estación por cada 5 plazas accesibles, incluida en el total. En edificios de la Administración General del Estado, una cada 20 plazas. Si el edificio tiene viviendas y otros usos, diga a cuál sirve el aparcamiento.
+
+### 17. Protección frente al rayo (DB-SUA 8)
+
+1. Busque el emplazamiento en el **mapa de la figura 1.1** del DB-SUA 8 y lea Ng. No hay una lista por municipios.
+2. Escríbalo en `DATOSCTE`, pestaña Rayo, con los coeficientes del edificio.
+
+![Pestaña Rayo de DATOSCTE.](figuras/v14930/datos_cte_rayo.png)
+
+La superficie de captura sale del modelo: cada planta, forjado y cubierta extiende su contorno tres veces su altura. El panel da la frecuencia esperada (Ne), el riesgo admisible (Na) y el nivel de la instalación. Con varios usos en el edificio se toma el más desfavorable.
+
+Si el nivel es 4, la instalación no es obligatoria. Con más de 43 m de altura, o con sustancias peligrosas, siempre hace falta una de nivel 1.
+
+### 18. Otras comprobaciones del panel
 
 - **Escaleras** (DB-SUA 1, 4): véase el capítulo «Escaleras».
 - **Barandillas** (DB-SUA 1, 3.2.1): solo la altura.
@@ -1814,6 +1871,7 @@ Los tres modos se ofrecen en Opciones generales; IFC y comprobaciones normativas
 | `CARAEXTERIOR` |  | — | — | Menú |
 | `CARPINTERIA` | CA | Menú + barra | Menú + barra | Menú + barra |
 | `CATALOGOEC` |  | — | — | Menú |
+| `CLASESSUA` |  | Menú | Menú | Menú |
 | `COTAMUROS` | CT | Menú + barra | Menú + barra | Menú + barra |
 | `CREARSIMILARARQ` |  | Menú + barra | Menú + barra | Menú + barra |
 | `CUBCSV` |  | Menú | Menú | Menú |
@@ -1893,19 +1951,24 @@ Los tres modos se ofrecen en Opciones generales; IFC y comprobaciones normativas
 
 | Versión | Fecha | Alcance |
 | --- | --- | --- |
-| 1.49.29-dev | 16-12-2026 | Radón, fachadas, instalaciones contra incendios y bomberos en el panel del CTE; registro de las ediciones de la norma |
+| 1.49.30-dev | 16-12-2026 | Suelos, vidrios, plazas accesibles, recarga eléctrica y protección frente al rayo en el panel del CTE |
 
 **Lo que notará al trabajar**
 
-- **`DATOSCTE`**, orden nueva: declara los datos de radón, fachadas, instalaciones y bomberos que no están en el dibujo.
-- **`PROYECTOARQ`** ofrece los municipios de la provincia con exigencia de radón y dice su zona.
-- **`TIPOLOGIAS`**: los muros de fachada tienen dos campos de reacción al fuego.
-- **`TIPOSMURO Nombre = capas`** conserva la descripción y la resistencia al fuego del tipo. Antes las borraba.
-- **El panel del CTE** tiene filas nuevas de DB-HS 6 y DB-SI 2, 4 y 5. El informe termina con las ediciones de los documentos utilizados.
+- **`CLASESSUA`**, orden nueva: declara la clase de los vidrios y de los suelos.
+- **`DATOSCTE`** tiene dos pestañas más, Aparcamiento y Rayo.
+- **`TIPOLOGIAS`**: los huecos tienen un campo para la clase del vidrio.
+- **El panel del CTE** tiene filas nuevas de DB-SUA 1, 2, 8 y 9 y de DB-HE 6.
+
+**Errores corregidos**
+
+- **Mover o editar una puerta o una ventana borraba su fase de reforma y su resistencia al fuego.** También al partir su muro.
+- **Al partir un muro, el segundo trozo perdía la fase, la resistencia al fuego y la tipología.**
+
+Si usó fases o `FUEGOARQ` con una versión anterior y después movió carpinterías o partió muros, repase esos elementos.
 
 **Resultados que pueden cambiar en un proyecto ya empezado**
 
-- **El estado global del panel** pasa a «PENDIENTE» hasta que declare los datos nuevos. No ha cambiado su proyecto: antes esas exigencias salían en gris, sin comprobar.
-- **El municipio** ya no es solo informativo. Si lo escribió con una errata, la fila de radón se lo dirá.
+- **El panel** muestra «PENDIENTE» en las filas nuevas hasta que declare sus datos. Antes salían en gris, sin comprobar.
 
 El historial completo está en `CHANGELOG.md`. Las figuras de este manual proceden de modelos propios de ejemplo.
