@@ -101,6 +101,11 @@ _SECCIONES_BASE = (
             "Hueco (ancho y fondo), Cabina, Puerta (paso libre), Embarques (uno, enfrentados o en ángulo), Recorrido",
             "Se dibuja en la planta activa; para en todas las plantas del recorrido y se dibuja en cada una",
             "CUMPLIMIENTOCTE comprueba si es accesible y si hace falta; se exporta como IfcTransportElement",)),
+        (("BAJANTEARQ", "-BAJANTEARQ"), "Bajante de aguas residuales", (
+            "Señale el centro de cada bajante; sale de la planta activa y llega a la cubierta",
+            "Diámetro (nominal, en mm), Altura, Ventilación (sistema, prolongación y cubierta transitable), Nombre",
+            "Se dibuja con su rótulo en cada planta que atraviesa y se exporta como IfcPipeSegment",
+            "CUMPLIMIENTOCTE reparte los cuartos con aparatos entre las bajantes y comprueba diámetros y distancias",)),
         (("FUEGOARQ",), "Resistencia al fuego de muros, puertas, pilares, forjados y ascensores", (
             "Designe y escriba la clase: EI 60, REI 120, R 90, E 30 o, en puertas, EI2 60-C5",
             "Tipo la guarda en la tipología: vale para todos sus elementos. Quitar la borra",
@@ -233,7 +238,8 @@ _SECCIONES_BASE = (
             "Instalaciones: las previstas, frente a las que pide la tabla 1.1 del DB-SI 4",
             "Bomberos: vial y espacio de maniobra (DB-SI 5); los huecos de acceso se leen de la fachada",
             "Aparcamiento: plazas, plazas accesibles (DB-SUA 9) y recarga eléctrica (DB-HE 6)",
-            "Rayo: Ng, leído en el mapa del DB-SUA 8, y coeficientes; la superficie de captura sale del modelo",)),
+            "Rayo: Ng, leído en el mapa del DB-SUA 8, y coeficientes; la superficie de captura sale del modelo",
+            "Saneamiento: descarga de los inodoros, sifones, red separativa o mixta y colector general (DB-HS 5)",)),
         (("CUMPLIMIENTOCTE", "-CUMPLIMIENTOCTE"), "Panel de cumplimiento del CTE", (
             "Una fila por exigencia (HE 1, SUA 1, HS 5…) con valor, límite, apartado y semáforo",
             "Condensaciones con el clima de los doce meses de la provincia (PROYECTOARQ) y balance anual del agua",

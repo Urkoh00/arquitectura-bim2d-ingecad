@@ -27,7 +27,7 @@ import math
 
 from .architectural import APPID, metadata
 
-KINDS = ("wall", "column", "opening", "space", "slab", "roof", "furniture", "stair", "elevator")
+KINDS = ("wall", "column", "opening", "space", "slab", "roof", "furniture", "stair", "elevator", "drain")
 NAMES = {
     "wall": "Muro",
     "column": "Pilar",
@@ -38,6 +38,7 @@ NAMES = {
     "furniture": "Mueble",
     "stair": "Escalera",
     "elevator": "Ascensor",
+    "drain": "Bajante",
 }
 from .geom.soldadura import TOLERANCIA as TOL   # una sola tolerancia geométrica
 from .incidencias_ejecucion import ERRORES_DATOS, ERRORES_ORDEN
@@ -167,6 +168,12 @@ def audit(drawing):
             from .ascensores import leer as leer_ascensor
             try:
                 leer_ascensor(e)
+            except (ValueError, TypeError, KeyError) as error:
+                bad.append(str(error))
+        if kind == 'drain':
+            from .bajantes import leer as leer_bajante
+            try:
+                leer_bajante(e)
             except (ValueError, TypeError, KeyError) as error:
                 bad.append(str(error))
         if kind=='slab':

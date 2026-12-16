@@ -517,6 +517,8 @@ def build(drawing, project="Proyecto", generator="Arquitectura IngeCAD", problem
     elements.extend(elementos_escalera(drawing, skip))
     from .ascensores import elementos as elementos_ascensor
     elements.extend(elementos_ascensor(drawing, skip))
+    from .bajantes import elementos as elementos_bajante
+    elements.extend(elementos_bajante(drawing, skip))
     from . import levels as LV
     catalog=None
     if LV.KEY in drawing.rootdict or any(el['ifc_class'] in ('IfcSlab', 'IfcRoof') for el in elements):

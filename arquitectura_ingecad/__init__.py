@@ -31,7 +31,7 @@ import os
 from collections import defaultdict
 from pathlib import Path
 
-_VERSION = "1.49.30-dev"
+_VERSION = "1.49.31-dev"
 
 from core.plugins import SEPARATOR, MenuItem, PluginSpec, Submenu, ToolbarItem
 from tools.base import Tool
@@ -105,6 +105,8 @@ TOOL_CLASSES += (FaseTool, VistaFasesTool)
 from .ascensor_tools import AscensorTexto, AscensorTool
 from .fuego_tools import FuegoTool
 TOOL_CLASSES += (AscensorTool, AscensorTexto, FuegoTool)
+from .bajante_tools import BajanteTexto, BajanteTool
+TOOL_CLASSES += (BajanteTool, BajanteTexto)
 from .datos_cte_tools import DatosCteTexto, DatosCteTool
 from .seguridad_sua_tools import ClasesSuaTool
 TOOL_CLASSES += (DatosCteTool, DatosCteTexto, ClasesSuaTool)
@@ -283,7 +285,7 @@ def _spec_kwargs() -> dict:
             MenuItem("Biblioteca térmica (importar el catálogo de la Herramienta Unificada)...", "BIBLIOTECAHE", icon=glyph / "bibliotecahe.svg"),
             MenuItem("K y qsol,jul del edificio, con puentes térmicos...", "HEGLOBAL", icon=glyph / "bibliotecahe.svg"),
             MenuItem("Caudales de ventilación de las viviendas (DB-HS 3)", "VENTILACIONARQ", icon=glyph / "recinto.svg"),
-            MenuItem("Datos del CTE: radón, incendio, aparcamiento y rayo...", "DATOSCTE", icon=glyph / "fuego.svg"),
+            MenuItem("Datos del CTE: radón, incendio, aparcamiento, rayo y saneamiento...", "DATOSCTE", icon=glyph / "fuego.svg"),
             MenuItem("Cumplimiento CTE (semáforo por exigencia)...", "CUMPLIMIENTOCTE", icon=glyph / "validar.svg"),
             MenuItem("Catálogo de elementos constructivos (importar IFC, tipos de muro)...", "CATALOGOEC", icon=glyph / "catalogoec.svg"),
             MenuItem("Importar planta por contrato JSON...", "ARQIMPORTAPLANTAGEN", icon=glyph / "lineasamuro.svg"),
@@ -331,6 +333,7 @@ def _spec_kwargs() -> dict:
                 MenuItem("Pilar BIM", "PILAR", icon=glyph / "pilar.svg"),
                 MenuItem("Escalera BIM (recta, en L o en U)", "ESCALERAARQ", icon=glyph / "escalera.svg"),
                 MenuItem("Ascensor BIM (hueco, cabina y paradas)", "ASCENSORARQ", icon=glyph / "ascensor.svg"),
+                MenuItem("Bajante de aguas residuales", "BAJANTEARQ", icon=glyph / "bajante.svg"),
                 MenuItem("Recinto (espacio BIM) por clic", "RECINTO", icon=glyph / "recinto.svg"),
                 MenuItem("Unidad de uso de los recintos (vivienda, zona común)", "UNIDADUSO", icon=glyph / "usos.svg"),
                 MenuItem("Editar entidad arquitectónica", "EDITARARQ", icon=glyph / "editar.svg"),

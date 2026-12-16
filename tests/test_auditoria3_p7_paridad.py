@@ -37,7 +37,7 @@ def test_ordenes_ayuda_y_perfiles_conservan_el_inventario(plugin):
                              # v1.49.27: unidad de uso de los recintos y caudales del DB-HS 3.
                              "UNIDADUSO", "VENTILACIONARQ",
                              # v1.49.28: ascensor BIM y resistencia al fuego.
-                             "ASCENSORARQ", "-ASCENSORARQ", "FUEGOARQ",
+                             "ASCENSORARQ", "-ASCENSORARQ", "BAJANTEARQ", "-BAJANTEARQ", "FUEGOARQ",
                              # v1.49.29: datos declarados de radón, fachadas, instalaciones y bomberos.
                              "DATOSCTE", "-DATOSCTE",
                              # v1.49.30: clases de vidrios y suelos.

@@ -464,7 +464,7 @@ class RegenerateContoursCommand(Command):
         items=self.sync if which=='new' else list(reversed(self.sync))
         for e,old,new,old_frame in items:
             if e.is_alive:
-                if new.get('kind') in ('furniture', 'stair', 'elevator') and e.dxftype() == 'INSERT':
+                if new.get('kind') in ('furniture', 'stair', 'elevator', 'drain') and e.dxftype() == 'INSERT':
                     from ezdxf.math import Vec3
                     actual = e.ocs().to_wcs(e.dxf.insert)
                     suelo = (new['base'] - new.get('level_offset', 0) if which == 'new'
@@ -543,6 +543,40 @@ class RegenerateContoursCommand(Command):
                                          'display_level_id': nivel['id']})
                     hechos.append(dibujo)
         return hechos
+    def _new_drains(self, document):
+        """Rótulo de cada bajante en todas sus plantas, y su símbolo por encima de la de su INSERT."""
+        from . import bajantes as BA
+        from .architectural import _xdata
+        from .levels import load
+
+        msp = document.doc.modelspace()
+        catalogo = load(document.doc)
+        hechos = []
+        for entidad in self._current(msp, BA.KIND):
+            try:
+                datos = BA.leer(entidad)
+            except ValueError as exc:
+                self.issues.append(str(exc))
+                continue
+            capa = entidad.dxf.layer.partition('@')[0]
+            texto, punto = BA.rotulo(datos)
+            # Antes de repartir capas por planta todas se dibujan juntas: basta un rótulo.
+            cotas = BA.plantas(datos, [float(n['elevation']) for n in catalogo['levels']]) \
+                if catalogo.get('layer_managed') else []
+            niveles = [next(n for n in catalogo['levels'] if float(n['elevation']) == c) for c in cotas] or [None]
+            for orden, nivel in enumerate(niveles):
+                comun = {'schema': 1, 'drain_id': datos['id'], **({'display_level_id': nivel['id']} if nivel else {})}
+                rotulo = msp.add_text(texto, height=BA.ROTULO, dxfattribs={'layer': capa, 'insert': punto})
+                _xdata(msp, rotulo, {'kind': 'drain_label', **comun})
+                hechos.append(rotulo)
+                if orden == 0:
+                    continue
+                for trazo in BA.simbolo(datos):
+                    dibujo = msp.add_lwpolyline([BA.a_planta(datos, p) for p in trazo['points']], close=trazo['closed'],
+                                                dxfattribs={'layer': capa})
+                    _xdata(msp, dibujo, {'kind': 'drain_symbol', **comun})
+                    hechos.append(dibujo)
+        return hechos
     def _new_details(self,document):
         """Plan drawing of what is inside a column's outline: the steel
         profile(s), or the concrete section inside its covering."""
@@ -614,7 +648,7 @@ class RegenerateContoursCommand(Command):
                        for e,new in SY.sync_changes(document.doc, notes=self.sync_notes, marcos=self.marcos_operacion)]
             self.suelos_bloques = {e.dxf.handle: e.ocs().to_wcs(e.dxf.insert).z
                                      for e, _anterior, nuevo, _marco in self.sync
-                                     if nuevo.get('kind') in ('furniture', 'stair', 'elevator') and e.dxftype() == 'INSERT'}
+                                     if nuevo.get('kind') in ('furniture', 'stair', 'elevator', 'drain') and e.dxftype() == 'INSERT'}
             # Rehacer puede recrear el eje con otro manejador CAD. Su identidad BIM
             # debe ser la de la primera copia, antes de derivar sus caras y vínculos.
             for entidad, anterior, nuevo, marco in self.sync:
@@ -623,7 +657,8 @@ class RegenerateContoursCommand(Command):
                     nuevo.update(copy.deepcopy(identidad))
             SY.vincular_copias(self.sync)
             self.removed_labels = self._por_tipos(
-                msp, ('space_label', 'column_detail', 'opening_symbol', 'opening_mark', 'elevator_symbol'))
+                msp, ('space_label', 'column_detail', 'opening_symbol', 'opening_mark', 'elevator_symbol',
+                      'drain_symbol', 'drain_label'))
             from .architectural import OPENING_LAYER
             self.old_opening_layer_off=(document.doc.layers.get(OPENING_LAYER).is_off()
                                         if OPENING_LAYER in document.doc.layers else None)
@@ -707,7 +742,7 @@ class RegenerateContoursCommand(Command):
                     for ident,items in self.level_segments:self._new_lines(document,items,ident)
                 self.added_labels=(self._new_labels(document)+self._new_details(document)
                                    +self._new_symbols(document)+crear_rotulos(document)
-                                   +self._new_elevators(document))
+                                   +self._new_elevators(document)+self._new_drains(document))
             else:
                 for nombre in self.capas_contorno:
                     self._asegurar_capa_contorno(document, nombre)

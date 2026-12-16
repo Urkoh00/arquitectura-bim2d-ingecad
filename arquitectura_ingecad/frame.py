@@ -29,7 +29,7 @@ import math
 from .incidencias_ejecucion import ERRORES_DATOS
 
 FRAME_APPID = "ARQMARCO"
-KINDS = ("wall", "column", "opening", "space", "slab", "furniture", "stair", "elevator")
+KINDS = ("wall", "column", "opening", "space", "slab", "furniture", "stair", "elevator", "drain")
 TOL = 1e-9
 
 
@@ -326,6 +326,17 @@ def transform_record(m, aff, entity=None, hosts=None):
             new[campo] = float(m[campo]) * aff.scale
         for campo in ('rise', 'waist'):
             new[campo] = float(m[campo]) * aff.kz
+        angulo = math.radians(float(m.get('rotation', 0)))
+        nuevo_eje = aff.vector((math.cos(angulo), math.sin(angulo)))
+        new['position'] = aff.point(m['position'])
+        new['rotation'] = math.degrees(math.atan2(nuevo_eje[1], nuevo_eje[0]))
+        new['mirrored'] = bool(m.get('mirrored')) != aff.mirrored
+    elif kind == 'drain':
+        if not aff.uniform or abs(aff.scale - 1) > 1e-6 or abs(aff.kz - 1) > 1e-6:
+            raise ValueError('Bajante: su diámetro es nominal y no admite cambios de escala; '
+                             'insértela de nuevo')
+        new['base'] = float(m['base']) + aff.o[2]
+        new['level_offset'] = float(m.get('level_offset', 0)) + aff.o[2]
         angulo = math.radians(float(m.get('rotation', 0)))
         nuevo_eje = aff.vector((math.cos(angulo), math.sin(angulo)))
         new['position'] = aff.point(m['position'])

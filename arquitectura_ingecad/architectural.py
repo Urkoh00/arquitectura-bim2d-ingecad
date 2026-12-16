@@ -106,7 +106,7 @@ def _xdata(msp, entity, obj):
         if target in doc.layers:entity.dxf.layer=target
         if entity.dxftype()=='LWPOLYLINE' and not entity.closed:
             entity.dxf.invisible=1
-    if isinstance(obj, dict) and obj.get('kind') in ('wall', 'column', 'opening', 'space','slab', 'roof', 'furniture', 'stair', 'elevator'):
+    if isinstance(obj, dict) and obj.get('kind') in ('wall', 'column', 'opening', 'space','slab', 'roof', 'furniture', 'stair', 'elevator', 'drain'):
         # the data is current: reset the frame that records IngeCAD's own
         # transformations of the element (frame.py)
         from .frame import set_frame
@@ -175,7 +175,7 @@ def nombre_ilegible(entity):
         datos = json.loads(''.join(t.value for t in entity.get_xdata(APPID) if t.code == 1000))
         tipo = {'wall': 'muro', 'column': 'pilar', 'opening': 'carpintería', 'space': 'recinto',
                 'slab': 'forjado', 'roof': 'cubierta', 'furniture': 'mueble',
-                'stair': 'escalera', 'elevator': 'ascensor'}.get(datos.get('kind'), tipo)
+                'stair': 'escalera', 'elevator': 'ascensor', 'drain': 'bajante'}.get(datos.get('kind'), tipo)
         identidad = str(datos.get('id') or '')
     except (ValueError, TypeError, AttributeError):
         pass                              # JSON cortado: solo queda la entidad CAD

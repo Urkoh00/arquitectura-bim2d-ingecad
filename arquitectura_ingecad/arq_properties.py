@@ -21,7 +21,7 @@ def resolve_arch_entity(doc, picked):
     if picked is None:
         return None, 'No se ha seleccionado una entidad.'
     data=metadata(picked) or {}
-    if data.get('kind') in (*TIPOS_EDITABLES, 'furniture', 'stair', 'elevator'):
+    if data.get('kind') in (*TIPOS_EDITABLES, 'furniture', 'stair', 'elevator', 'drain'):
         return picked, ''
     if str(data.get("kind", "")).startswith("roof_") and data.get("roof_id"):
         for entidad in doc.doc.modelspace():
@@ -29,10 +29,12 @@ def resolve_arch_entity(doc, picked):
             if registro.get("kind") == "roof" and registro.get("id") == data["roof_id"]:
                 return entidad, ""
         return None, "No se encuentra la cubierta propietaria de esta representación."
-    if data.get('kind') in ('opening_symbol','opening_mark','column_detail','space_label','roof_edge','arq_view_detail'):
+    if data.get('kind') in ('opening_symbol','opening_mark','column_detail','space_label','roof_edge','arq_view_detail',
+                            'elevator_symbol','drain_symbol','drain_label'):
         key,want={'opening_symbol':('opening_id','opening'),'opening_mark':('opening_id','opening'),'column_detail':('column_id','column'),
                   'space_label':('space_id','space'),'roof_edge':('roof_id','roof'),
-                  'arq_view_detail':('view_id','arq_view')}[data['kind']]
+                  'arq_view_detail':('view_id','arq_view'),
+                  'elevator_symbol':('elevator_id','elevator'),'drain_symbol':('drain_id','drain'),'drain_label':('drain_id','drain')}[data['kind']]
         for entity in doc.doc.modelspace():
             info=metadata(entity) or {}
             if info.get('kind')==want and info.get('id')==data.get(key):
@@ -125,6 +127,9 @@ def cambio_propiedades(ctx, entity, values):
     if kind == 'elevator':
         from .ascensor_tools import EditarAscensor
         return EditarAscensor(entity, values)
+    if kind == 'drain':
+        from .bajante_tools import EditarBajante
+        return EditarBajante(entity, values)
     if kind == 'furniture':
         from .muebles_edicion import cambio
         return cambio(entity, values)
@@ -189,6 +194,11 @@ def editar_propiedades(contexto, entidad):
         from .ascensor_tools import formulario
         from .ascensores import leer as leer_ascensor
         ficha, leer = formulario(contexto, leer_ascensor(entidad))
+        valores = leer() if ficha.exec() == 1 else None
+    elif registro['kind'] == 'drain':
+        from .bajante_tools import formulario
+        from .bajantes import leer as leer_bajante
+        ficha, leer = formulario(contexto, leer_bajante(entidad))
         valores = leer() if ficha.exec() == 1 else None
     elif registro['kind'] == 'furniture':
         from .muebles_edicion import datos_actuales

@@ -299,6 +299,10 @@ ESQUEMAS = MappingProxyType(
             "cabin_width cabin_depth shaft_width shaft_depth door_width doors rise base position",
             "cabin_height rotation mirrored ifc_class schema",
         ),
+        "drain": _esquema(
+            "diameter rise base position",
+            "extension walkable ventilation rotation mirrored ifc_class schema",
+        ),
         "parameters_arq": _esquema("", "general defaults wall_types"),
     }
 )
@@ -352,5 +356,5 @@ def propiedades_clonado_muro(registro):
 
 # Mobiliario y escaleras conservan su orden propia; no se derivan a forjados.
 TIPOS_EDITABLES = tuple(
-    tipo for tipo in ESQUEMAS if tipo not in ("furniture", "stair", "elevator", "parameters_arq")
+    tipo for tipo in ESQUEMAS if tipo not in ("furniture", "stair", "elevator", "drain", "parameters_arq")
 )

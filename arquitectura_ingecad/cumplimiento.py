@@ -329,13 +329,13 @@ def pluviales(dibujo):
     return fila("hs5_pluviales", "DB-HS", "HS 5 · Evacuación de aguas pluviales",
                 "DB-HS 5, 4.2 y tablas 4.6 a 4.9", peor(estados),
                 valor=_cuantos(len(estados), "cubierta", "cubiertas") if estados else "", detalle=lineas,
-                alcance="Canalones, bajantes y sumideros de cubierta; no la red horizontal ni los colectores")
+                alcance="Canalones, bajantes y sumideros de cubierta. El colector mixto va en su fila; el de una red separativa de pluviales no se comprueba")
 
 
 NO_COMPROBADAS = (
     ("si_resto", "DB-SI", "SI 2 · Propagación por las cubiertas", "DB-SI 2, 2",
      "El plugin no comprueba las franjas REI 60, los encuentros con fachadas ni la clase BROOF(t1) de las cubiertas"),
-    ("hs_resto", "DB-HS", "HS 1, 2, 4 y 5 · Humedad, residuos, agua y saneamiento", "DB-HS 1, 2, 4 y 5",
+    ("hs_resto", "DB-HS", "HS 1, 2 y 4 · Humedad, residuos y suministro de agua", "DB-HS 1, 2 y 4",
      "El plugin no comprueba estas secciones"),
     ("sua_resto", "DB-SUA", "SUA 2 a 7 · Golpes, atrapamiento, encierro, iluminación, ahogamiento y vehículos", "DB-SUA 2 a 7",
      "Del DB-SUA 2 solo se comprueban los vidrios (1.3)"),

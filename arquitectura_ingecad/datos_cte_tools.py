@@ -1,9 +1,9 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Resumen: DATOSCTE y -DATOSCTE: declaran los datos de radón, incendio, aparcamiento y rayo.
+# Resumen: DATOSCTE y -DATOSCTE: declaran los datos de radón, incendio, aparcamiento, rayo y saneamiento.
 #   (Guía del código: docs/GUIA_DEL_CODIGO.md)
 """Orden DATOSCTE.
 
-La ficha reúne los seis apartados de ``datos_cte`` en pestañas y los guarda
+La ficha reúne los siete apartados de ``datos_cte`` en pestañas y los guarda
 juntos, con un solo Deshacer. La línea de órdenes pregunta los de un apartado.
 Las dos usan los mismos campos. Al terminar se escribe el estado de las
 exigencias que dependen de ellos.
@@ -40,7 +40,7 @@ def formulario(ctx, valores):
 
     cuadro, disposicion, botones = _dialog(
         ctx, "Arquitectura — Datos del CTE que no están en el dibujo",
-        "Radón, fachadas, instalaciones contra incendios, bomberos, aparcamiento y protección contra el rayo. "
+        "Radón, fachadas, instalaciones contra incendios, bomberos, aparcamiento, protección contra el rayo y saneamiento. "
         "Lo que deje sin declarar queda PENDIENTE en CUMPLIMIENTOCTE.")
     general, pestanas, apartados = valores["general"], QTabWidget(), {}
     ancho = 0

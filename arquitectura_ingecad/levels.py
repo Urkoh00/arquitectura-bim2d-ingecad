@@ -9,7 +9,7 @@ from core.commands import Command
 from .architectural import metadata
 
 KEY='ARQ_BIM_LEVELS'
-KINDS=('wall','column','space','slab','roof','furniture','stair','elevator')
+KINDS=('wall','column','space','slab','roof','furniture','stair','elevator','drain')
 #: Código corto del nivel: da nombre a sus capas (ARQ-MUROS@P00).
 PATRON_CODIGO=re.compile(r'^[A-Z0-9]{1,8}$')
 
@@ -156,12 +156,12 @@ def catalog_steps(document,data):
             new['level_offset'] = float(m.get('base', 0)) - level['elevation']
             if m.get('level')and m['level']!=level['name']:new.setdefault('legacy_level',m['level'])
         new.update(level_id=level['id'],level=level['name'])
-        if new['kind'] == 'elevator':
-            # La última parada sigue a su planta si esta cambia de cota.
+        if new['kind'] in ('elevator', 'drain'):
+            # La última parada, o el remate de la bajante, sigue a su planta si esta cambia de cota.
             arriba=float(m['base'])+float(m['rise'])
             ultimo=next((v for v in old['levels'] if abs(v['elevation']-arriba)<=0.05 and v['id'] in newids),None)
             if ultimo:new['rise']=newids[ultimo['id']]['elevation']-float(new.get('base',0))
-            if new['rise']<=0:raise ValueError('El ascensor quedaría sin recorrido: revise las cotas de sus plantas')
+            if new['rise']<=0:raise ValueError(('El ascensor' if new['kind'] == 'elevator' else 'La bajante') + ' quedaría sin recorrido: revise las cotas de sus plantas')
         if new['kind'] in ('wall', 'column'):
             from .wall_constraints import resolve,validate_openings,openings_by_wall
             if index is None:index=openings_by_wall(document.doc)

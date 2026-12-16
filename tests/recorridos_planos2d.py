@@ -23,7 +23,7 @@ ESPECIALES = {
     "SECCIONARQ", "ALZADOARQ", "PERSPECTIVAARQ", "CREARSIMILARARQ",
     "ALZADOSRECINTO", "VISTASARQ",
     "FASEARQ", "VISTAFASESARQ", "VERTPOLY", "VERTICES", "CURVAS3D", "FORMATO", "SOLAR",
-    "UNIDADUSO", "VENTILACIONARQ", "ASCENSORARQ", "FUEGOARQ", "CLASESSUA",
+    "UNIDADUSO", "VENTILACIONARQ", "ASCENSORARQ", "BAJANTEARQ", "FUEGOARQ", "CLASESSUA",
 }
 RECORRIDOS = (set(RESPUESTAS) | ESPECIALES) - CONSULTAS
 
@@ -152,6 +152,10 @@ def ejecutar(sesion, nombre, monkeypatch):
     if base == "ASCENSORARQ":
         puntos(sesion.herramienta(nombre), (30, 30), (32, 30))
         assert len(sesion.entidades("elevator")) == 1
+        return
+    if base == "BAJANTEARQ":
+        puntos(sesion.herramienta(nombre), (30, 30))
+        assert [sesion.datos(e)["name"] for e in sesion.entidades("drain")] == ["B1"]
         return
     if base == "FUEGOARQ":
         herramienta = sesion.herramienta(nombre)

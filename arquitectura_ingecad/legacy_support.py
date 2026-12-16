@@ -21,6 +21,7 @@ LAYERS = {
     "ARQ-ARMARIOS": {"color": 6, "linetype": "Continuous"},
     "ARQ-ESCALERAS": {"color": 1, "linetype": "Continuous"},
     "ARQ-ASCENSORES": {"color": 1, "linetype": "Continuous"},
+    "ARQ-SANEAMIENTO": {"color": 30, "linetype": "Continuous"},
     "ARQ-CAMARAS": {"color": 2, "linetype": "DASHED"},
     "ARQ-AREAS": {"color": 1, "linetype": "Continuous"},
     "ARQ-COTAS": {"color": 2, "linetype": "Continuous"},

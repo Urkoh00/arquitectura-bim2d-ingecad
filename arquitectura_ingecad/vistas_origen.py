@@ -2,7 +2,7 @@
 # Resumen: referencias de las piezas proyectadas a sus fuentes canónicas, sin medir ni adivinar propietarios.
 from .architectural import metadata
 
-EDITABLES = frozenset(('wall', 'opening', 'column', 'slab', 'roof', 'space', 'furniture', 'stair', 'elevator'))
+EDITABLES = frozenset(('wall', 'opening', 'column', 'slab', 'roof', 'space', 'furniture', 'stair', 'elevator', 'drain'))
 
 
 def descripcion(entidad):
@@ -12,7 +12,7 @@ def descripcion(entidad):
     datos = reconcile(entidad, metadata(entidad))
     nombres = {'wall': 'Muro', 'opening': 'Carpintería', 'column': 'Pilar',
                'slab': 'Forjado', 'roof': 'Cubierta', 'space': 'Recinto',
-               'furniture': 'Mueble', 'stair': 'Escalera', 'elevator': 'Ascensor'}
+               'furniture': 'Mueble', 'stair': 'Escalera', 'elevator': 'Ascensor', 'drain': 'Bajante'}
     partes = [datos.get('name') or nombres[datos['kind']], datos.get('level', '')]
 
     def punto(valor):
