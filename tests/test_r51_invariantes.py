@@ -9,6 +9,7 @@ import ezdxf
 import pytest
 
 from tests.aceptacion_planos2d import Sesion, cargar_perfil, modulo
+from tests.firma_solidos import firma_solido
 from tests.test_r46_edicion import reactores  # noqa: F401
 
 SPEC = cargar_perfil()
@@ -32,6 +33,9 @@ CORREGIDOS_V14913 = {"cama_individual", "cama_doble", "cama_juvenil", "canape", 
                      "sillon", "sofa_2", "sofa_3", "silla", "asiento_ducha", "puf", "mesa_centro",
                      "mesa_jardin", "banco_jardin", "consola", "escritorio", "tocador"}
 BASE = json.loads((Path(__file__).parent / "fixtures/r51_base_14851.json").read_text())
+
+SOLIDOS = json.loads((Path(__file__).parent / "fixtures/solidos_mobiliario_14925.json").read_text())
+VACIO = firma_solido(([], 0.0, []))
 
 
 def firma(valor):
@@ -64,7 +68,9 @@ def test_catalogo_identico_y_solo_cambian_las_siete_geometrias(tipo):
         assert firma(solido) != BASE[tipo]["solido_sha256"]
     else:
         assert firma(geometria) == BASE[tipo]["geometria_sha256"]
-        assert firma(solido) == BASE[tipo]["solido_sha256"]
+        # Mismas caras, vértices, volumen y partes que en la v1.49.25, cuyo sólido
+        # coincidía con la base sellada; el orden de las caras no forma parte de él.
+        assert firma_solido(solido) == SOLIDOS.get(tipo, VACIO)
 
 
 @pytest.mark.parametrize("tipo", OBJETIVOS)
@@ -128,3 +134,9 @@ def test_ordenes_nativas_deshacer_y_dxf_no_pierden_identidad_ni_planta(tipo, tmp
     registro = modulo("architectural").metadata(next(iter(dibujo.modelspace())))
     assert registro == original
     assert modulo("exchange").build(dibujo)["elements"][0] == elemento_original
+
+
+def test_todo_el_mobiliario_conserva_el_solido_de_la_v14925():
+    for tipo, esperada in SOLIDOS.items():
+        datos = {**CATALOGO.definicion(tipo), "position": (0, 0), "mirrored": False}
+        assert firma_solido(modulo("muebles_modelo").solido(datos)) == esperada, tipo
