@@ -7,6 +7,7 @@ from . import muebles, muebles_catalogo
 from .architectural import ilegible, metadata, nombre_ilegible
 from .geom import origen_local, polygon
 from .geom.soldadura import TOLERANCIA
+from .ventanas_recinto import franjas, tapa
 
 
 def receta(uso):
@@ -73,10 +74,11 @@ class _Busqueda:
 
     Un mueble sin girar tiene la trasera hacia +Y (muebles_pared.colocar)."""
 
-    def __init__(self, exterior, interior, ocupadas):
+    def __init__(self, exterior, interior, ocupadas, ventanas=()):
         if polygon.area(exterior) < 0:
             exterior = exterior[::-1]
         self.interior = interior
+        self.ventanas = list(ventanas)
         self.ocupadas = [(polygon.bbox(zona), zona) for zona in ocupadas]
         self.puestos = {}
         self.lados = []
@@ -102,8 +104,10 @@ class _Busqueda:
         return [tuple(a[i] + u[i] * s + v[i] * t for i in (0, 1))
                 for s, t in ((s0, t0), (s1, t0), (s1, t1), (s0, t1))]
 
-    def _probar(self, datos, lado, estacion, separacion, frente):
-        """Mueble con su esquina trasera en ``estacion`` del lado, o None."""
+    def _probar(self, datos, lado, estacion, separacion, frente, despejar=False):
+        """Mueble con su esquina trasera en ``estacion`` del lado, o None.
+
+        Nunca tapa una ventana; con ``despejar`` tampoco se pone debajo."""
         a, u, v, _largo = lado
         giro = math.degrees(math.atan2(u[1], u[0])) + 180.0
         local = {**datos, "position": (0.0, 0.0), "rotation": giro}
@@ -120,6 +124,8 @@ class _Busqueda:
         reserva = [self._rectangulo(a, u, v, estacion - 0.02, fin + 0.02, separacion, fondo + 0.02)]
         uso = [self._rectangulo(a, u, v, estacion, fin, fondo, fondo + frente)]
         if not (self._dentro(piezas) and self._dentro(uso) and self._libre(reserva) and self._libre(uso)):
+            return None
+        if tapa(piezas, float(datos["base"]), float(datos["base"]) + float(datos["height"]), self.ventanas, despejar):
             return None
         return punto, {**datos, "rotation": giro % 360.0}, reserva, (lado, estacion, fin, fondo)
 
@@ -154,10 +160,12 @@ class _Busqueda:
             candidato = self._ante_el_sofa(datos)
         else:
             separacion = 0.0 if tipo in PEGADOS else HOLGURA
-            for frente in FRENTES:
+            # Un mueble suelto y bajo solo se pone bajo la ventana si no cabe en otro sitio.
+            despejes = (True, False) if self.ventanas and tipo not in PEGADOS else (False,)
+            for frente, despejar in ((f, d) for f in FRENTES for d in despejes):
                 for lado in self._orden_lados(tipo):
                     for estacion in self._estaciones(tipo, lado, float(datos["width"])):
-                        candidato = self._probar(datos, lado, estacion, separacion, frente)
+                        candidato = self._probar(datos, lado, estacion, separacion, frente, despejar)
                         if candidato:
                             break
                     if candidato:
@@ -236,7 +244,8 @@ def proponer(dibujo, entidad):
     origen = origen_local.elegir(exterior) or (0.0, 0.0)
     busqueda = _Busqueda([origen_local.a_local(p, origen) for p in exterior],
                          [origen_local.lazo_local(p, origen) for p in interior],
-                         [[origen_local.lazo_local(p, origen) for p in zona] for zona in ocupadas])
+                         [[origen_local.lazo_local(p, origen) for p in zona] for zona in ocupadas],
+                         franjas(dibujo, registro["id"], origen=origen))
     elegidas = []
     omitidas = []
     for tipo in receta(registro.get("use", "")):
@@ -255,7 +264,7 @@ def proponer(dibujo, entidad):
             elegidas.append((origen_local.a_dibujo(punto, origen), colocado))
         else:
             omitidas.append(
-                (tipo, "No cabe contra una pared con espacio delante, sin invadir puertas u otros muebles")
+                (tipo, "No cabe contra una pared con espacio delante, sin invadir puertas u otros muebles ni tapar ventanas")
             )
     return {"recinto_id": registro["id"], "colocadas": elegidas, "omitidas": omitidas}
 

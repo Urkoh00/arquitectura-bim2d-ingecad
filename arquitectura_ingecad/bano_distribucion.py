@@ -7,6 +7,7 @@ from .architectural import metadata
 from .geom import polygon
 from .geom.soldadura import TOLERANCIA
 from .accesibilidad_bano import GIRO
+from .ventanas_recinto import franjas, tapa
 
 
 def normalizar(uso):
@@ -165,6 +166,7 @@ def proponer(dibujo, entidad):
             if solapa_altura(base, registro['height'], datos['base'], datos['height']):
                 obstaculos.append([tuple(p) for p in otra.get_points("xy")])
     piezas_obstaculos = None
+    ventanas = franjas(dibujo, registro.get("id"), fondo=0.25)
     for a, b in zip(exterior, exterior[1:] + exterior[:1]):
         largo = math.dist(a, b)
         if largo <= TOLERANCIA:
@@ -271,6 +273,9 @@ def proponer(dibujo, entidad):
                 for piezas_obstaculo in piezas_obstaculos
             ):
                 continue
+            if any(tapa(piezas_perfil, base, base + float(d["height"]), ventanas)
+                   for piezas_perfil, (_p, d) in zip(piezas_perfiles, propuestas)):
+                continue
             # Suelo enrasado y apoyos prescritos no se tratan como armarios en
             # el área de transferencia. El resto de aparatos sí reserva su huella.
             for zona in reservas:
@@ -340,7 +345,7 @@ def proponer(dibujo, entidad):
         "omitidas": [
             (
                 "inodoro_accesible",
-                "No se ha encontrado una distribución completa con reservas 0,80 × 1,20 y giro Ø1,50 libres. No se modifica el recinto.",
+                "No se ha encontrado una distribución completa con reservas 0,80 × 1,20 y giro Ø1,50 libres y sin tapar ventanas. No se modifica el recinto.",
             )
         ],
         "reservas": [],
