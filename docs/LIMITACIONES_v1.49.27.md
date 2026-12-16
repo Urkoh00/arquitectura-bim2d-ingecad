@@ -56,8 +56,10 @@ avisar con «REVISAR».
 - Escalera, superficie construida, círculo, recorridos, separaciones, cotas y enclaves: cada caso,
   junto al origen y girado 27,3° en coordenadas UTM, con el mismo resultado.
 - Muebles: las pruebas fallan con el código de la 1.49.26 y pasan con este.
-- @@BATERIA@@
-- @@E2E@@
+- Batería completa con IngeCAD 0.8.0 e IngeTrazo 0.6.5.1: 5359 correctas, 6 omitidas, 0 fallos.
+- Recorrido completo desde el ZIP: bloque de cuatro viviendas en dos plantas, amueblado, acotado y
+  con un tabique movido después de acotar. Exportado, importado y reimportado en IngeTrazo 0.6.5.1
+  sin avisos de error, y con 0 errores de esquema y de reglas en su IFC.
 
 ## Qué no se ha comprobado
 

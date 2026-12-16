@@ -84,7 +84,7 @@ Léalas antes de confiar en un resultado.
 
 **Del plugin**
 
-- **No todo el CTE está en el panel.** No se comprueban el DB-SE, el DB-HR, el DB-SI 2, 4, 5 y 6, el DB-HS 1, 2, 4 y 6 ni el DB-SUA 2 a 8 salvo las escaleras y las barandillas. Salen en gris, como «NO COMPROBADO».
+- **No todo el CTE está en el panel.** No se comprueban el DB-SE, el DB-HR, el DB-SI 2, 4, 5 y 6, el DB-HS 1, 2, 4 y 6 ni el DB-SUA 2 a 8: salen en gris, como «NO COMPROBADO». Del DB-SUA 1 solo se miran las escaleras y la altura de las barandillas.
 - **La resistencia al fuego no está en el modelo.** El panel dice qué muros separan viviendas, sectores o locales de riesgo y qué EI se les exige; comprobar que la tienen es cosa suya.
 - **La habitabilidad solo se comprueba en Badajoz y Cáceres**, con el Decreto 10/2019 de Extremadura. En las demás provincias sale «NO COMPROBADO».
 - **La U de los forjados entre viviendas se declara** en `HEGLOBAL`: sus capas no están en el modelo. Con un dato único para todo el edificio.

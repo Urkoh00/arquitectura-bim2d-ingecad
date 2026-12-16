@@ -15,7 +15,7 @@ y pruebas en `docs/LIMITACIONES_v1.49.27.md`.
 - BLOQUE: los muebles automáticos no tapan ventanas; el baño accesible tampoco.
 - COTAMUROS: las cadenas siguen a los muros en el mismo paso de Deshacer y respetan lo que el usuario borra o cambia.
 - VERTPOLY: enclaves interiores dibujados, descontados, validados y escritos en el GML.
-- Verificación: @@BATERIA@@
+- Verificación: batería completa con IngeCAD 0.8.0 e IngeTrazo 0.6.5.1: 5359 correctas, 6 omitidas, 0 fallos.
 
 ## 1.49.26-dev — 16-12-2026
 
