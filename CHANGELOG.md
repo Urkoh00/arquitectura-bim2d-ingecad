@@ -13,7 +13,7 @@ Alcance, fuentes y pruebas en `docs/FUEGO_ASCENSORES_v1.49.28.md`.
 - Corregido: se pedía EI 60 entre una vivienda y las zonas comunes de su mismo sector.
 - Corregido: un garaje bajo rasante se tomaba por la planta de acceso, y el hueco sin puerta de un ascensor, por una salida a la calle.
 - Corregido: al cambiar la cota de una planta, las escaleras no movían su referencia de bloque.
-- Verificación: @@BATERIA@@
+- Verificación: batería completa con IngeCAD 0.8.0 e IngeTrazo 0.6.5.1: 5433 correctas, 6 omitidas, 0 fallos.
 
 ## 1.49.27-dev — 16-12-2026
 

@@ -25,9 +25,13 @@
 
 ## Comprobaciones
 
-- @@BATERIA@@
+- Batería completa con IngeCAD 0.8.0 e IngeTrazo 0.6.5.1: 5433 correctas, 6 omitidas, 0 fallos.
+  En la pasada completa falló una prueba que respondía a las preguntas de `-TIPOLOGIAS`, porque
+  ahora hay una más; se adaptó y se repitió solo su fichero.
 - Contactos, forjados, ascensor y contrato: cada caso, junto al origen y girado 27,3° en coordenadas UTM, con el mismo resultado.
-- @@E2E@@
+- Recorrido completo desde el ZIP: edificio de cuatro plantas y garaje, con ascensor y clases de
+  fuego. Importado y reimportado en IngeTrazo 0.6.5.1, con 0 errores de esquema y de reglas en el
+  IFC, el ascensor en él y `FireRating` en muros y forjados.
 
 ## Qué no se ha comprobado
 
