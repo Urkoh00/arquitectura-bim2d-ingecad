@@ -28,7 +28,7 @@ def por_pasos(capas, clima, pasos=30):
         sd.append(sd[-1] + MATERIALES[m][1] * e)
         r.append(r[-1] + x)
     agua, p_i, historia = [0.0] * len(sd), .55 * H.p_sat(20), []
-    for mes in [(7 + i) % 12 for i in range(12)]:
+    for mes in [(7 + i) % 12 for i in range(15)]:
         t_e, hr = clima[mes]
         techo = [H.p_sat(20 - x / total * (20 - t_e)) for x in r]
         p_e = hr / 100 * H.p_sat(t_e)
@@ -60,10 +60,10 @@ def test_coincide_con_un_calculo_independiente(provincia, capas):
 
 
 def test_los_tres_resultados_posibles():
-    def estado(provincia, capas, zona):
-        return H.estado_condensaciones(H.comprobar(BIB, capas, zona=zona, clima=C.anual(provincia)))
+    def estado(provincia, capas, zona, altitud=None):
+        return H.estado_condensaciones(H.comprobar(BIB, capas, zona=zona, clima=C.anual(provincia, altitud)))
     assert estado("Cáceres", CASOS[4][1], "C") == ("CUMPLE", "")
-    incumple, motivo = estado("Huelva", CASOS[2][1], "A")
+    incumple, motivo = estado("Huelva", CASOS[2][1], "A", 1400)
     assert incumple == "INCUMPLE" and "no se evapora" in motivo
     # entre dos hojas sin aislante: condensa, pero se seca en el año
     r = H.comprobar(BIB, [("Gres", .01), ("Bloque", .24), ("Yeso", .015)], zona="C", clima=C.anual("Burgos"))
