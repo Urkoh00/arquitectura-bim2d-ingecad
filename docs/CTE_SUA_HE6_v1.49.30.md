@@ -51,6 +51,12 @@ muro, el segundo trozo tampoco recibía la fase, la resistencia al fuego ni el i
   informe, guardar y reabrir, e importación y reimportación en IngeTrazo 0.6.5.1, con 0 errores de
   esquema y de reglas en el IFC.
 
+## Límite encontrado en IngeTrazo
+
+IngeTrazo 0.6.5.1 solo escribe en el IFC los juegos de propiedades de su lista. Los propios del plugin
+(`ARQ_IngeCAD`, `ARQ_Recinto`) llegan al IGZ y no pasan de ahí: tampoco salen la clase del vidrio ni la
+del suelo. No se ha comunicado a su programador.
+
 ## Qué no se ha comprobado
 
 - Las órdenes nuevas, a mano en Windows.

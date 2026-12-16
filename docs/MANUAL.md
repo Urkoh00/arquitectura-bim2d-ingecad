@@ -1684,7 +1684,7 @@ El círculo evita el barrido de las puertas, las escaleras y los muebles. El pan
 2. Escriba la **clase del suelo**, de 0 a 3, o el resultado del ensayo, como `Rd 40`.
 3. Escriba la **clase del vidrio** según la UNE-EN 12600, como `1(B)1`. Escriba `barrera` si una barandilla protege el vidrio.
 
-Intro deja un dato como está y `Quitar` lo borra. Con `Tipo`, la clase del vidrio se guarda en la tipología de la carpintería; también puede escribirla en `TIPOLOGIAS`. Las dos clases viajan al IFC, en las propiedades del plugin.
+Intro deja un dato como está y `Quitar` lo borra. Con `Tipo`, la clase del vidrio se guarda en la tipología de la carpintería; también puede escribirla en `TIPOLOGIAS`. Las dos clases se exportan en el `.arqbim` y se conservan en el IGZ, pero IngeTrazo 0.6.5.1 todavía no las escribe en el IFC.
 
 **Qué suelo se exige.** Solo en hoteles, uso sanitario, docente, comercial, administrativo y pública concurrencia. En viviendas y sus zonas comunes no se exige.
 
