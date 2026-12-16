@@ -9,6 +9,9 @@ La auditoría revisó la v1.49.25-dev (`0d029ce`) en seis partes: motor geométr
 | Plantas en UTM con contorno distinto al del origen | 219 de 300 | 0 de 300 |
 | Sólidos abiertos en esas plantas | 61 | 0 |
 | Plantas en UTM con recintos fundidos | 135 de 400 | 0 de 400 |
+| Plantas con pilares en los encuentros, giradas en UTM, con recintos fundidos | 62 de 150 (motor ya corregido en parte) | 0 de 800 |
+| Muebles girados en UTM con el sólido abierto, que impedían exportar | 19 de 508 | 0 de 2540 |
+| Edificio con todas las piezas, girado en UTM | — | 120 giros sin diferencias |
 | Cubiertas rectangulares, en L y en U ya resueltas | — | 399 casos sin diferencias |
 | Cambio de un elemento en IngeTrazo con unos 1000 elementos | 1,8 s | 4 ms |
 

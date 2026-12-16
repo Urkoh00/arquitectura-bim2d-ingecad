@@ -58,7 +58,7 @@ def generar_ifc(contrato_ruta, ifc_ruta):
     from formats.igz import load_into, save_scene
 
     contrato = extension.read_contract(str(contrato_ruta))
-    escena = extension.build_scene(contrato)
+    escena = extension.build_scene(contrato, extension.survey_offset(contrato))   # como la importación real
     extension.check_scene(escena, contrato)
     igz = Path(ifc_ruta).with_suffix(".igz")
     save_scene(escena, igz)

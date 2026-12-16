@@ -202,7 +202,7 @@ def test_la_barandilla_tiene_los_mismos_montantes_en_utm():
         def volumen():
             return next(e["volume"] for e in s.contrato()["elements"] if e["ifc_class"] == "IfcRailing")
         local = volumen()
-        for matriz in _giros(40):
+        for matriz in _giros(120):
             s.h.execute(TransformCommand("T", s.entidades(), matriz))
             assert volumen() == pytest.approx(local, abs=1e-6)
             s.h.undo()

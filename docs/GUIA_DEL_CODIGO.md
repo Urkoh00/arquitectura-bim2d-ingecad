@@ -2696,6 +2696,7 @@ Módulos nuevos:
 
 Reglas que conviene no romper:
 
+- `polygon.convex_difference` devuelve la pieza entera si el otro polígono no la toca, y `solids._planos_verticales` agrupa caras por su distancia al plano, no por su normal. Ambas cosas evitan astillas en UTM.
 - La aceptación del reparto de bajantes (`arq.reparto-pluviales/v2`) no contiene coordenadas: compara magnitudes hidráulicas. Las anteriores se leen, no se escriben.
 - `he_global_modelo` parte cada lado de recinto donde cambia lo que hay detrás; no asigne un lado entero a un solo muro.
 - `muebles_auto.leer_entidades` se niega ante datos dañados: un obstáculo ilegible no se ignora.

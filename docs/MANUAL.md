@@ -1,6 +1,6 @@
 # Manual de Arquitectura para IngeCAD e IngeTrazo
 
-Manual de la versión **1.49.26-dev** · 15-12-2026
+Manual de la versión **1.49.26-dev** · 16-12-2026
 
 Este manual explica cómo funciona el plugin, por tareas y en el orden en que se dibuja un edificio. Está escrito para quien proyecta, no para quien programa. Los cambios de cada versión están en `CHANGELOG.md`.
 
@@ -1663,12 +1663,13 @@ Los tres modos se ofrecen en Opciones generales; IFC y comprobaciones normativas
 
 | Versión | Fecha | Alcance |
 | --- | --- | --- |
-| 1.49.26-dev | 15-12-2026 | Corrige los hallazgos de la auditoría completa de la 1.49.25 |
+| 1.49.26-dev | 16-12-2026 | Corrige los hallazgos de la auditoría completa de la 1.49.25 |
 
 **Lo que notará al trabajar**
 
 - Los edificios girados en coordenadas UTM dan los mismos contornos, recintos, cubiertas y exportación que junto al origen.
 - Exportar un pilar metálico en UTM ya no bloquea IngeCAD.
+- Un edificio amueblado y girado en UTM se exporta sin errores de «sólidos no estancos».
 - La red de pluviales no desaparece al girar, reflejar o copiar una cubierta, y se resuelven las cubiertas en T con los hombros alineados.
 - Las plantas y las puertas en bloques reflejados se convierten bien con `LINEASAMURO`.
 - Los muebles automáticos se arriman a la pared.
