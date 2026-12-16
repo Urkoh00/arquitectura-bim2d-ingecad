@@ -281,3 +281,21 @@ def test_la_puerta_del_ascensor_no_es_una_salida_y_el_acceso_no_es_el_garaje():
         recorridos = incendio_si.recorridos(modelo, PR.unidades(modelo, BLOQUE), [], 0.0)
         assert [r["salidas"] for r in recorridos if r["base"] == 0.0] == [1, 1]
         assert "plantas sobre el acceso: 1;" in _fila(s, "sua9_plantas")["valor"]
+
+
+@pytest.mark.parametrize("clase", ["escalera", "ascensor"])
+def test_el_bloque_sube_con_su_planta_y_vuelve_al_deshacer(clase):
+    from arquitectura_ingecad import escalera_tools
+    from tests.escenario_v14928 import niveles
+    with Sesion() as s:
+        niveles(s, 3)
+        planta = L.load(s.d.doc)["levels"][1]
+        valores = {"base": 3.0, "rise": 3.0, "level_id": planta["id"], "level": planta["name"]}
+        entidad = (escalera_tools if clase == "escalera" else AT).insertar(s.ctx, (0, 0), 0, valores).entity
+        catalogo = L.load(s.d.doc)
+        catalogo["levels"][1]["elevation"] = 3.5
+        from arquitectura_ingecad.transactions import SafeArchitecturalCommand
+        s.h.execute(SafeArchitecturalCommand("niveles", L.catalog_steps(s.d, catalogo)))
+        assert entidad.dxf.insert.z == pytest.approx(3.5) and datos(entidad)["base"] == pytest.approx(3.5)
+        s.h.undo()
+        assert entidad.dxf.insert.z == pytest.approx(3.0) and datos(entidad)["base"] == pytest.approx(3.0)
