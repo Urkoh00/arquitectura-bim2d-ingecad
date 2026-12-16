@@ -20,7 +20,7 @@ Corrige los hallazgos de la auditoría completa de la v1.49.25 (seis partes). Al
 - SOLAR avisa por el ángulo del vértice medido; VERTPOLY no escribe el GML de una parcela con enclaves.
 - IngeTrazo: cambiar colores o agrupar no bloquea ni duplica la reimportación; los elementos movidos se nombran; un cambio en modelos grandes es inmediato.
 - Manual reescrito por tareas, con «Limitaciones conocidas»; guía rápida corregida. El ZIP deja de incluir los manuales Word antiguos.
-- Verificación: @@BAT@@
+- Verificación: batería completa con IngeCAD 0.8.0 e IngeTrazo 0.6.5.1: 5314 correctas, 6 omitidas, 0 fallos.
 
 
 ## 1.49.25-dev — 14-12-2026

@@ -28,3 +28,7 @@ La auditoría revisó la v1.49.25-dev (`0d029ce`) en seis partes: motor geométr
 - Los defectos del escritor IFC de IngeTrazo 0.6.5.1 no se corrigen aquí: dependen de su repositorio. El manual los enumera en «Limitaciones conocidas».
 - Las fichas y los gestos de ratón se han probado sin pantalla, con los programas reales cargados; no sustituyen una prueba manual.
 - No se ha hecho ningún cambio en IngeCAD ni en IngeTrazo.
+
+## Batería
+
+5314 pruebas correctas, 6 omitidas y 0 fallos, con IngeCAD 0.8.0 e IngeTrazo 0.6.5.1.

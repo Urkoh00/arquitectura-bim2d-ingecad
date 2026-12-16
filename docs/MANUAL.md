@@ -1140,7 +1140,7 @@ Después indique el punto superior izquierdo del plano. Si en lugar de pulsar In
 
 **Actualizar las manillas del plano.** La representación actual de MEMORIACARP es la 6. Si el dibujo tiene un plano con una representación anterior —incluida la 4—, `ARQVALIDAR` lo avisa; `MEMORIACARP Actualizar` lo rehace en su sitio, con la misma identidad.
 
-**Ventana oscilobatiente.** Desde esta versión, `VENTANAARQ` (y `-VENTANAARQ`) ofrece la apertura Oscilobatiente, con mano izquierda o derecha. La planta y el alzado muestran sus dos aperturas; en 3D la ventana se ve cerrada.
+**Ventana oscilobatiente.** `VENTANAARQ` (y `-VENTANAARQ`) ofrece la apertura Oscilobatiente, con mano izquierda o derecha. La planta y el alzado muestran sus dos aperturas; en 3D la ventana se ve cerrada.
 
 ## Leyenda de capas y materiales: LEYENDAARQ
 
