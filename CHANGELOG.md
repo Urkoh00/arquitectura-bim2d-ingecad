@@ -11,6 +11,7 @@ Alcance, fuentes y pruebas en `docs/CTE_RADON_INCENDIO_v1.49.29.md`.
 - DB-SI 4: dotación de instalaciones de la tabla 1.1 por uso, con el aparcamiento aparte.
 - DB-SI 5: vial, espacio de maniobra y huecos de acceso por fachada.
 - DATOSCTE y -DATOSCTE: datos del CTE que no están en el dibujo. PROYECTOARQ ofrece los municipios de la provincia. TIPOLOGIAS admite la reacción al fuego de las fachadas.
+- Corregido: cambiar las capas de un tipo con `TIPOSMURO Nombre = …` borraba su descripción y su resistencia al fuego.
 - Verificación: @@
 
 ## 1.49.28-dev — 16-12-2026

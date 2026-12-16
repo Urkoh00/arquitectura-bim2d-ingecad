@@ -725,12 +725,8 @@ def tipos_muro(ctx, *args):
             if previous is None:
                 entry = normalise_type(entry, nuevo=True)
             if previous is not None:
-                # Cambiar las capas no solicita reclasificar el tipo constructivo.
-                entry = normalise_type({**entry, 'wall_category': previous['wall_category']})
-                if 'orden_capas' in previous:
-                    entry['orden_capas'] = previous['orden_capas']
-                else:
-                    entry.pop('orden_capas', None)
+                # Cambiar las capas conserva lo demás del tipo, como en la ficha: categoría, orden, id y clases de fuego.
+                entry = normalise_type({**previous, 'name': entry['name'], 'layers': entry['layers']})
             new = [t for t in types if t['name'].lower() != entry['name'].lower()] + [entry]
             ctx.echo(f"TIPOSMURO: {entry['name']}: {layers_text(entry)} = {_num(entry['thickness'])} m")
         current['wall_types'] = new

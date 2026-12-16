@@ -129,3 +129,16 @@ def test_registro_de_fuentes():
     assert len({d.sha256 for d in NF.DOCUMENTOS.values()}) == 5 and all(len(d.sha256) == 64 for d in NF.DOCUMENTOS.values())
     assert radon_municipios.PDF_SHA256 == NF.DOCUMENTOS["DB-HS"].sha256
     assert NF.numeros({"a": (1, None, "x", (2.5, True, float("inf")))}) == {1, 2.5}
+
+
+def test_tiposmuro_por_texto_conserva_las_clases_de_fuego():
+    with Sesion() as s:
+        valores = PA.load_defaults(s.d)
+        tipo = next(t for t in valores["wall_types"] if t["name"] == "Termoarcilla 29")
+        tipo.update(resistencia_fuego="REI 120", reaccion_fuego="A1", descripcion="Muro exterior")
+        PA.guardar_parametros(s.ctx, valores)
+        PA.tipos_muro(s.ctx, "Termoarcilla 29 = 0,29 Bloque Termoarcilla + 0,02 Mortero")
+        nuevo = next(t for t in PA.load_defaults(s.d)["wall_types"] if t["name"] == "Termoarcilla 29")
+        assert len(nuevo["layers"]) == 2 and nuevo["thickness"] == 0.31
+        assert (nuevo["resistencia_fuego"], nuevo["reaccion_fuego"], nuevo["descripcion"], nuevo["id"]) == (
+            "REI 120", "A1", "Muro exterior", tipo["id"])

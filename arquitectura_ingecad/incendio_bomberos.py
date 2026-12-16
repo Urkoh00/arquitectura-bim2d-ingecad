@@ -12,7 +12,7 @@ from __future__ import annotations
 import math
 
 from . import planta_recintos as PR
-from .cumplimiento import _num, detalle, fila, peor
+from .cumplimiento import _cuantos, _num, detalle, fila, peor
 
 ALTURA = 9.0                                        # 1.2.1: altura de evacuación descendente
 SEPARACION = ((15.0, 23.0), (20.0, 18.0), (math.inf, 10.0))          # 1.2.1.c
@@ -137,7 +137,7 @@ def huecos(modelo, unidades, cota, manejadores):
             salida.append(("INCUMPLE", f"Planta a {_num(base)} m: {_num(salto)} m entre ejes de huecos consecutivos, máximo 25",
                            ids))
         else:
-            salida.append(("CUMPLE", f"Planta a {_num(base)} m: {len(ejes)} huecos de acceso", ids))
+            salida.append(("CUMPLE", f"Planta a {_num(base)} m: {_cuantos(len(ejes), 'hueco', 'huecos')} de acceso", ids))
     return salida
 
 

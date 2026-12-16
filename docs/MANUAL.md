@@ -1900,6 +1900,7 @@ Los tres modos se ofrecen en Opciones generales; IFC y comprobaciones normativas
 - **`DATOSCTE`**, orden nueva: declara los datos de radón, fachadas, instalaciones y bomberos que no están en el dibujo.
 - **`PROYECTOARQ`** ofrece los municipios de la provincia con exigencia de radón y dice su zona.
 - **`TIPOLOGIAS`**: los muros de fachada tienen dos campos de reacción al fuego.
+- **`TIPOSMURO Nombre = capas`** conserva la descripción y la resistencia al fuego del tipo. Antes las borraba.
 - **El panel del CTE** tiene filas nuevas de DB-HS 6 y DB-SI 2, 4 y 5. El informe termina con las ediciones de los documentos utilizados.
 
 **Resultados que pueden cambiar en un proyecto ya empezado**

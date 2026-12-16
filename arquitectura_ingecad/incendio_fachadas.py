@@ -16,7 +16,7 @@ from __future__ import annotations
 import math
 
 from . import planta_recintos as PR
-from .cumplimiento import _num, detalle, fila, peor
+from .cumplimiento import _cuantos, _num, detalle, fila, peor
 
 #: 1.2: ángulo entre los planos exteriores (°) y separación (m); 0° son fachadas enfrentadas
 SEPARACION = ((0.0, 3.00), (45.0, 2.75), (60.0, 2.50), (90.0, 2.00), (135.0, 1.25), (180.0, 0.50))
@@ -250,7 +250,7 @@ def _separaciones(modelo, zona, declaradas, cota, manejadores):
                               "debe ser EI 60", estado, handles))
     return fila("si2_huecos", "DB-SI", "SI 2 · Separación entre huecos de fachada", "DB-SI 2, 1.2 y 1.3",
                 peor(estados) if estados else "NO APLICA",
-                valor=f"{len(casos)} parejas a menos de la distancia de control" if casos else "",
+                valor=_cuantos(len(casos), "pareja", "parejas") + " a menos de la distancia de control" if casos else "",
                 limite="0,50 a 3,00 m según el ángulo; franja de 1,00 m", detalle=lineas,
                 alcance="Huecos del modelo entre sectores distintos, locales de riesgo alto y escaleras protegidas. Las "
                         "viviendas y sus zonas comunes son un mismo sector. No mide la distancia al edificio colindante")
