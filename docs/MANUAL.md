@@ -1384,7 +1384,7 @@ Solo se asignan partidas cuya unidad tenga el elemento. Si no casa, la ficha lo 
 
 - **Reforma:** lo que se conserva no se mide. Lo que se derriba va al capítulo Demoliciones.
 - **Revestimiento exterior:** asígnelo al muro de fachada. El de paredes es solo el interior.
-- **Cada línea lleva el identificador IFC del elemento** detrás del signo `#`, para localizarlo en el modelo.
+- **Cada línea lleva el identificador del elemento** detrás del signo `#`: el mismo del `.arqbim`. El IFC que escribe IngeTrazo pone otros, así que no sirve para enlazar la medición con ese IFC.
 
 Las asignaciones son por tipo. Si cambia el espesor o el tipo de un muro, pasa a ser otro elemento y hay que asignarle partida. Vuelva a exportar cuando cambie la planta.
 

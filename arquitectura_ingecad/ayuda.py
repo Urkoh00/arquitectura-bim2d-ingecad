@@ -57,7 +57,7 @@ _SECCIONES_BASE = (
             "Agrupa muros, forjados, carpintería, acabados e instalaciones por tipo y los mide en m², m³, m, ud o kg",
             "Elegir base: su base de precios en .bc3 o .zip; se recuerda para todos los proyectos",
             "Señale elementos, busque la partida y asígnela; un elemento puede llevar varias, y cada una contarse varias veces",
-            "Exportar BC3 escribe capítulos, partidas, textos y líneas de medición con el identificador IFC de cada elemento",)),
+            "Exportar BC3 escribe capítulos, partidas, textos y líneas de medición con el identificador de cada elemento",)),
         (("CUBCSV", "-CUBCSV"), "Cuadro de superficies de cubierta a CSV", (
             "Designe una cubierta y escriba la ruta terminada en .csv",
             "Faldones, pendientes y áreas reales y proyectadas proceden de la solución",

@@ -8,8 +8,8 @@ Alcance, fuentes y pruebas en `docs/MEDICIONES_BC3_v1.49.33.md`.
 - MEDICIONESARQ y -MEDICIONESARQ: mediciones del modelo por tipos de elemento, asignación de partidas de una base BC3 y exportación en FIEBDC-3, sin precios.
 - Lectura de bases `.bc3` o `.zip`, con búsqueda por código, resumen y texto.
 - Cada partida descuenta los huecos como dice su texto; se puede cambiar a mano.
-- Cada línea de medición lleva el identificador IFC de su elemento.
-- Verificación: batería completa con IngeCAD 0.8.0 e IngeTrazo 0.6.5.1: PENDIENTE.
+- Cada línea de medición lleva el identificador de su elemento en el `.arqbim`.
+- Verificación: batería completa con IngeCAD 0.8.0 e IngeTrazo 0.6.5.1: 5858 correctas, 6 omitidas, 0 fallos.
 
 ## 1.49.32-dev — 16-12-2026
 

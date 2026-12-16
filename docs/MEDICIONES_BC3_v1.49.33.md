@@ -28,12 +28,20 @@ unidades de obra. Esa base no se incluye ni en el plugin ni en las pruebas. Nada
 
 ## Comprobaciones
 
-- Batería completa con IngeCAD 0.8.0 e IngeTrazo 0.6.5.1: PENDIENTE.
+- Batería completa con IngeCAD 0.8.0 e IngeTrazo 0.6.5.1: 5858 correctas, 6 omitidas, 0 fallos.
 - La superficie neta de los muros coincide con la del contrato, también en muros curvos y con los tres tipos de armario.
 - Un edificio junto al origen y el mismo girado en UTM dan las mismas mediciones.
 - El BC3 escrito se vuelve a leer y cada total es la suma de sus líneas.
 - Con la base real: lectura en medio segundo, búsqueda, asignación y exportación. De sus partidas en m² y m³, unas 2000 dicen
   cómo se descuentan los huecos y se aplican; dos usan porcentajes y quedan con el valor general.
+
+- Recorrido completo desde el ZIP con una torre de cuatro plantas: guardar, reabrir, medir con la base real y pasar a IngeTrazo.
+  El IFC sale sin errores de validación.
+
+## Límite conocido
+
+Cada línea lleva el identificador del elemento en el `.arqbim`. El IFC de IngeTrazo 0.6.5.1 escribe otros: en el recorrido
+no coincide ninguno de los 62. La medición no se puede enlazar todavía con ese IFC.
 
 ## Qué no se ha comprobado
 
