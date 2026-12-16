@@ -23,7 +23,7 @@ from .escritura import abrir_atomico
 #: Formatos por extensión del fichero de destino.
 FORMATOS = {".html": "html", ".htm": "html", ".csv": "csv"}
 #: Orden de los documentos del CTE en el informe.
-DOCUMENTOS = ("CTE", "DB-HE", "DB-HS", "DB-SUA", "DB-SI")
+DOCUMENTOS = ("CTE", "DB-HE", "DB-HS", "DB-SUA", "DB-SI", "DB-HR", "DB-SE", "Habitabilidad")
 AVISO = ("Este informe transcribe las comprobaciones que hace el plugin Arquitectura para IngeCAD. "
          "Las exigencias sin comprobar no se dan por cumplidas y el informe no certifica el proyecto: "
          "la justificación es responsabilidad del técnico redactor.")

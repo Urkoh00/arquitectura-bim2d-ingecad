@@ -2,6 +2,7 @@
 # Resumen: genera el mismo recinto y sus cantidades para la exportación y la revisión en el modelador.
 from . import cabinets as C
 from . import superficies_calculo as SU
+from .huecos_planta import descontar
 
 
 def vincular_nivel(elemento, niveles_por_nombre):
@@ -15,7 +16,7 @@ def vincular_nivel(elemento, niveles_por_nombre):
 
 
 def crear_elemento(
-    ident, m, room, envelope, room_u, obstacles, criterio_armarios, usos, by_use, issues
+    ident, m, room, envelope, room_u, obstacles, criterio_armarios, usos, by_use, issues, huecos=()
 ):
     from .exchange import _element
 
@@ -27,7 +28,8 @@ def crear_elemento(
     net_room = room
     el = _element(ident, "IfcSpace", m, faces, volume, room["area"], level)
     room_u = C.useful_by_criterion(room_u or room, obstacles, criterio_armarios)
-    ev = SU.evaluate(m, room, room_u, by_use=by_use)
+    room_u, escalera = descontar(m, room_u, huecos)
+    ev = SU.evaluate(m, room, room_u, by_use=by_use, escalera=escalera)
     exterior = (m.get("enclosure") or "interior") != "interior"
     # tipo IFC del recinto: INTERNAL, o EXTERNAL para terrazas y porches
     el["enums"] = {"PredefinedType": "EXTERNAL" if exterior else "INTERNAL"}
@@ -56,9 +58,15 @@ def crear_elemento(
                 ("CoeficienteComputo", ev["factor"]),
                 ("SuperficieArmarios", round(C.occupied_area(room, obstacles), 4)),
                 ("ArmariosEnSuperficieUtil", criterio_armarios),
+                ("SuperficieEscalera", round(escalera, 4) if escalera else None),
                 ("SuperficieComputable", round(ev["computable"], 4)),
                 ("Habitable", ev["habitable"]),
                 ("Clase", m.get("enclosure") or "interior"),
+                ("UnidadDeUso", m.get("unidad_uso") or None),
+                ("TipoDeUnidad", m.get("unidad_tipo") or None),
+                ("ViviendaAccesible", True if m.get("unidad_accesible") else None),
+                ("CaudalAdmision", (m.get("ventilacion") or {}).get("admision")),
+                ("CaudalExtraccion", (m.get("ventilacion") or {}).get("extraccion")),
                 ("Techo", m["upper_limit"]),
                 ("LimitantesSuperiores", ", ".join(m["upper_limit_ids"])),
                 ("LimitantesInferiores", ", ".join(m["lower_limit_ids"])),

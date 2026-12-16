@@ -23,6 +23,7 @@ ESPECIALES = {
     "SECCIONARQ", "ALZADOARQ", "PERSPECTIVAARQ", "CREARSIMILARARQ",
     "ALZADOSRECINTO", "VISTASARQ",
     "FASEARQ", "VISTAFASESARQ", "VERTPOLY", "VERTICES", "CURVAS3D", "FORMATO", "SOLAR",
+    "UNIDADUSO", "VENTILACIONARQ",
 }
 RECORRIDOS = (set(RESPUESTAS) | ESPECIALES) - CONSULTAS
 
@@ -56,7 +57,7 @@ def preparar(spec, nombre):
         dibujo.layers.new("Muros origen")
         for y in (0.0, 0.2):
             dibujo.modelspace().add_line((100, y), (105, y), dxfattribs={"layer": "Muros origen"})
-    if base == "SUPERFICIES":
+    if base in {"SUPERFICIES", "UNIDADUSO", "VENTILACIONARQ"}:
         puntos(sesion.herramienta("RECINTO"), (5, 4))
     if base == 'ALZADOSRECINTO':
         puntos(sesion.herramienta('RECINTO'), (5, 4))
@@ -147,6 +148,18 @@ def ejecutar(sesion, nombre, monkeypatch):
         herramienta.on_selection(sesion.entidades("wall")[:1])
         assert herramienta.on_option("Demoler")
         assert sesion.datos(sesion.entidades("wall")[0])["fase"] == "demoler"
+        return
+    if base == "UNIDADUSO":
+        herramienta = sesion.herramienta(nombre)
+        herramienta.on_selection(sesion.entidades("space"))
+        entregar(herramienta, ("Vivienda", "", "No"))
+        assert sesion.datos(sesion.entidades("space")[0])["unidad_uso"] == "Vivienda 1"
+        return
+    if base == "VENTILACIONARQ":
+        # un solo recinto no tiene local seco y húmedo: lo dice y acaba sin tocar nada
+        antes = sesion.history.depth
+        sesion.herramienta(nombre)
+        assert sesion.history.depth == antes
         return
     if base == "VISTAFASESARQ":
         assert sesion.herramienta(nombre).on_option("Reformado")

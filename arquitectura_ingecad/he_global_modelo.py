@@ -443,7 +443,7 @@ def medir(dibujo):
         solares = he_huecos.factores_solares(registro, geometria)
         uh = datos_hueco["he_uh"]
         huecos.append({
-            "descripcion": nombre, "btr": 1, "area": area, "U": uh,
+            "descripcion": nombre, "btr": 1, "area": area, "U": uh, "clase_aire": datos_hueco["he_clase_aire"],
             "motivo": "" if uh is not None else "Uh sin declarar (ficha del hueco, datos HE)",
             "orientacion": geometria.get("orientacion"),
             "g": solares["g"], "Fsh": solares["Fsh"], "FF": solares["FF"], "motivo_solar": solares["motivo"],

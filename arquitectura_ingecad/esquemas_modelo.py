@@ -265,7 +265,8 @@ ESQUEMAS = MappingProxyType(
         ),
         "space": _esquema(
             "seed height",
-            "boundary islands number use enclosure ceiling height_mode cte",
+            "boundary islands number use enclosure ceiling height_mode cte "
+            "unidad_uso unidad_tipo unidad_accesible ventilacion",
         ),
         "slab": _esquema("outer thickness base", "holes slab_kind openings"),
         "roof": _esquema(

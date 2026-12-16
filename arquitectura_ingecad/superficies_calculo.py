@@ -120,10 +120,11 @@ def _hull(pts):
     return lower[:-1] + upper[:-1]
 
 
-def evaluate(meta, room, room_useful=None, crit=None, by_use=None, documento=None):
+def evaluate(meta, room, room_useful=None, crit=None, by_use=None, documento=None, escalera=0.0):
     """{'useful': m², 'factor': coefficient, 'computable': m², 'habitable': bool,
     'notes': [..]} for a room (``room_useful``: the same room solved without
-    the columns that are not deducted)."""
+    the columns that are not deducted). ``escalera``: m² already taken out of
+    ``room_useful`` for the interior stair and the slab holes (huecos_planta)."""
     c = criterion(crit)
     from .presentacion import longitud
 
@@ -155,7 +156,9 @@ def evaluate(meta, room, room_useful=None, crit=None, by_use=None, documento=Non
                 + longitud(c["exterior_min_depth"], documento)
                 + " m de fondo: no computa"
             )
-    if room_useful is not None and abs(useful - float(room["area"])) > 1e-9:
+    if escalera > 1e-6:
+        notes.append(f"descontados {escalera:.2f} m² de escalera o hueco".replace(".", ","))
+    if room_useful is not None and useful + escalera - float(room["area"]) > 1e-9:
         notes.append("pilares o conductos de hasta 100 cm² no descontados")
     # what kind of room it is (bathroom, corridor... need less height): by its
     # «Uso» when the drawing works with uses (general options), by its name

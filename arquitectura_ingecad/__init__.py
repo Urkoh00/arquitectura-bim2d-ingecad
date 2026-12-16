@@ -102,6 +102,8 @@ from .escalera_tools import EscaleraTool, EscaleraTexto
 TOOL_CLASSES += (EscaleraTool, EscaleraTexto)
 from .fases_tools import FaseTool, VistaFasesTool
 TOOL_CLASSES += (FaseTool, VistaFasesTool)
+from .unidades_tools import UnidadUsoTool, VentilacionTool
+TOOL_CLASSES += (UnidadUsoTool, VentilacionTool)
 from .parcelario_tools import ParcelaTool, VerticesParcelaTool
 from .curvas_tools import CurvasNivelTool
 TOOL_CLASSES += (ParcelaTool, VerticesParcelaTool, CurvasNivelTool)
@@ -273,6 +275,7 @@ def _spec_kwargs() -> dict:
             MenuItem("Cara exterior de los muros de envolvente...", "CARAEXTERIOR", icon=glyph / "validar.svg"),
             MenuItem("Biblioteca térmica (importar el catálogo de la Herramienta Unificada)...", "BIBLIOTECAHE", icon=glyph / "bibliotecahe.svg"),
             MenuItem("K y qsol,jul del edificio, con puentes térmicos...", "HEGLOBAL", icon=glyph / "bibliotecahe.svg"),
+            MenuItem("Caudales de ventilación de las viviendas (DB-HS 3)", "VENTILACIONARQ", icon=glyph / "recinto.svg"),
             MenuItem("Cumplimiento CTE (semáforo por exigencia)...", "CUMPLIMIENTOCTE", icon=glyph / "validar.svg"),
             MenuItem("Catálogo de elementos constructivos (importar IFC, tipos de muro)...", "CATALOGOEC", icon=glyph / "catalogoec.svg"),
             MenuItem("Importar planta por contrato JSON...", "ARQIMPORTAPLANTAGEN", icon=glyph / "lineasamuro.svg"),
@@ -320,6 +323,7 @@ def _spec_kwargs() -> dict:
                 MenuItem("Pilar BIM", "PILAR", icon=glyph / "pilar.svg"),
                 MenuItem("Escalera BIM (recta, en L o en U)", "ESCALERAARQ", icon=glyph / "escalera.svg"),
                 MenuItem("Recinto (espacio BIM) por clic", "RECINTO", icon=glyph / "recinto.svg"),
+                MenuItem("Unidad de uso de los recintos (vivienda, zona común)", "UNIDADUSO", icon=glyph / "usos.svg"),
                 MenuItem("Editar entidad arquitectónica", "EDITARARQ", icon=glyph / "editar.svg"),
                 MenuItem("Propiedades BIM del elemento", "PROPIEDADESARQ", icon=glyph / "propiedades.svg"),
                 MenuItem("Fase de reforma (existente, a demoler, nuevo)", "FASEARQ", icon=glyph / "fasearq.svg"),

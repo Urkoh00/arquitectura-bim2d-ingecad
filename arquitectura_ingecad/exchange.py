@@ -469,6 +469,8 @@ def build(drawing, project="Proyecto", generator="Arquitectura IngeCAD", problem
     limits = SE.boundaries(drawing, skip)
     from . import cabinets as C
     cabinet_items=C.placed(drawing,skip)
+    from .huecos_planta import leer as leer_huecos
+    huecos = leer_huecos(drawing)
     for ident, m, ent in read_spaces(drawing, skip=skip):
         level = m.get("level") or "Planta baja"
         levels.setdefault(level, float(m.get("base", 0.0)))
@@ -495,7 +497,7 @@ def build(drawing, project="Proyecto", generator="Arquitectura IngeCAD", problem
         room_u = SE.outline(m, res_u, ent)[0] if res_u is not None else None
         criterio_armarios = general_options(drawing).get('armarios_superficie_util', 'computan')
         el = crear_elemento(ident, m, room, envelope, room_u, obstacles,
-                            criterio_armarios, _usos(drawing), by_use, issues)
+                            criterio_armarios, _usos(drawing), by_use, issues, huecos)
         for furniture in elements:
             cid=furniture.get('params',{}).get('cabinet_id') or (furniture.get('id') if furniture.get('params',{}).get('cabinet_mode')=='adosado' else None)
             if cid and any(o[3]==cid for o in obstacles):

@@ -162,6 +162,8 @@ class RegenerateContoursCommand(Command):
         limits=SE.boundaries(document.doc)
         from . import cabinets as C
         cabinet_items=C.placed(document.doc)
+        from . import huecos_planta as HP
+        huecos=HP.leer(document.doc)
         vistos = []
         espacios = self._current(document.doc.modelspace(), 'space')
         for e in espacios:
@@ -191,7 +193,8 @@ class RegenerateContoursCommand(Command):
             from .parameters_arq import general_options
             room_u=C.useful_by_criterion(room_u or room,obstacles,
                                          general_options(document.doc).get('armarios_superficie_util','computan'))
-            ev=SU.evaluate(SE.effective(m,envelope),room,room_u,by_use=getattr(self,'by_use',None))
+            room_u,escalera=HP.descontar(SE.effective(m,envelope),room_u,huecos)
+            ev=SU.evaluate(SE.effective(m,envelope),room,room_u,by_use=getattr(self,'by_use',None),escalera=escalera)
             new=copy.deepcopy(m)
             if m.get('boundary_mode')=='polyline':
                 from .geom import polygon as P

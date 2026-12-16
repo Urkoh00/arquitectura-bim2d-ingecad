@@ -174,5 +174,7 @@ def sincronizar_arq(ctx,*args):
 def export_snapshot(drawing):
     """Invalid source models remain exportable as omissions, never editable."""
     try:
-        value=snapshot(drawing);M.finite_tree(value);M.digest(value);return value
+        from .huecos_planta import leer
+        value=snapshot(drawing);value['huecos_planta']=leer(drawing)
+        M.finite_tree(value);M.digest(value);return value
     except (ValueError,KeyError,TypeError):return None

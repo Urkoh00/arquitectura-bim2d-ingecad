@@ -146,6 +146,7 @@ def recalcular(contrato, snapshot, particiones):
             anterior.get("psets", {}).get("ARQ_Usos", {}),
             snapshot["options"]["usar_usos"],
             salida["issues"],
+            snapshot.get("huecos_planta", ()),
         )
         nuevos[identidad] = _combinar(anterior, elemento)
         recintos.append(nuevos[identidad])

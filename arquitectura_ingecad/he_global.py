@@ -90,13 +90,51 @@ DEFECTOS = {
     "u_suelo_terreno": None,
     "u_suelo_aire": None,
     "u_cubierta": None,
+    "u_forjado_unidades": None,
     "referencia": "",
 }
 DECLARABLES = (
     ("u_suelo_terreno", "U del suelo en contacto con el terreno"),
     ("u_suelo_aire", "U del suelo en contacto con el aire exterior"),
     ("u_cubierta", "U de la cubierta (si no hay cubierta con capas sobre el recinto)"),
+    ("u_forjado_unidades", "U del forjado entre unidades de uso distintas (tabla 3.2)"),
 )
+
+#: Permeabilidad de un hueco a 100 Pa, m³/h·m², por clase (UNE-EN 12207; DB-HE 1, tabla 3.1.3.a).
+Q100 = {1: 50.0, 2: 27.0, 3: 9.0, 4: 3.0}
+#: Caudal de aire de la parte opaca a 100 Pa, m³/h·m² (DB-HE, Anejo H).
+C_OPACOS = {"nueva": 16.0, "cambio_uso_reforma": 29.0}
+UTIL_N50 = 120.0
+
+
+def n50_lim(compacidad):
+    """n50 límite (h⁻¹): 6 hasta V/A = 2 y 3 desde V/A = 4, interpolando (tabla 3.1.3.b)."""
+    return 6.0 - 1.5 * (min(max(compacidad, 2.0), 4.0) - 2.0)
+
+
+def n50(medicion, general, uso):
+    """Relación de cambio de aire a 50 Pa por el método del Anejo H, sin ensayo.
+
+    n50 = 0,629 · (Co·Ao + Σ Ch·Ah) / V, con la parte opaca en contacto con el
+    aire exterior. Devuelve {'aplica', 'n50', 'limite', 'estado', 'pendientes'}."""
+    intervencion = config(general)["intervencion"]
+    opacos = sum(p["area"] for p in medicion["opacos"]
+                 if p["btr"] and p["tipo"] in ("fachada", "cubierta", "suelo_aire"))
+    area = sum(p["area"] for p in medicion["opacos"] + medicion["huecos"] if p["btr"])
+    aplica = (uso == "residencial privado" and intervencion == "nueva" and medicion["area_util"] > UTIL_N50)
+    faltan = [f"{h['descripcion']}: clase de permeabilidad sin declarar (ficha del hueco, datos HE)"
+              for h in medicion["huecos"] if h["btr"] and not h.get("clase_aire")]
+    resultado = {"aplica": aplica, "n50": None, "limite": None, "estado": "PENDIENTE", "pendientes": faltan}
+    if area <= 0 or medicion["volumen"] <= 0:
+        faltan.append("No hay envolvente térmica medible")
+        return resultado
+    resultado["limite"] = n50_lim(medicion["volumen"] / area)
+    if not faltan:
+        fugas = C_OPACOS[intervencion] * opacos + sum(
+            Q100[h["clase_aire"]] * h["area"] for h in medicion["huecos"] if h["btr"])
+        resultado["n50"] = 0.629 * fugas / medicion["volumen"]
+        resultado["estado"] = _estado(resultado["n50"], resultado["limite"])
+    return resultado
 
 
 def config(general):

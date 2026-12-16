@@ -127,7 +127,7 @@ def he_elementos(filas, manejadores):
          "Uh declarada de cada hueco de la envolvente", 2),
         ("he1_aire", "HE 1 · Permeabilidad al aire de huecos", "DB-HE 1, 3.1.3 y tabla 3.1.3.a",
          ("door", "window", "gap"), "estado_aire", "motivo_aire", "clase_aire", "clase_minima", False,
-         "Clase de permeabilidad declarada; no comprueba n50 (tabla 3.1.3.b)", 0),
+         "Clase de permeabilidad declarada", 0),
         ("he1_solar_hueco", "HE 1 · Factor solar por hueco", "DB-HE 1, 3.1.2 (objetivo por hueco)",
          ("door", "window", "gap"), "estado_solar", "motivo_solar", "g_efectivo", "g_objetivo", True,
          "Objetivo orientativo de g por hueco; la exigencia es qsol,jul del edificio", 2),
@@ -216,6 +216,21 @@ def he_global(resultado):
              detalle=[detalle(p, "PENDIENTE") for p in resultado["pendientes_qsol"]],
              alcance="Huecos con la protección móvil activada; Hsol;jul del DA DB-HE/1")
     return [k, q]
+
+
+def permeabilidad_edificio(medicion, general, uso):
+    """n50 por el método del Anejo H (tabla 3.1.3.b)."""
+    from .he_global import n50
+
+    r = n50(medicion, general, uso)
+    alcance = ("Método del Anejo H, sin ensayo: clase de cada hueco y valor de referencia de la parte opaca. "
+               "Exigible en edificios nuevos de uso residencial privado de más de 120 m² útiles")
+    comun = ("he1_n50", "DB-HE", "HE 1 · Relación de cambio de aire n50", "DB-HE 1, 3.1.3, tabla 3.1.3.b y Anejo H")
+    if not r["aplica"]:
+        return fila(*comun, "NO APLICA", valor=_num(r["n50"], unidad="h⁻¹") if r["n50"] is not None else "",
+                    alcance=alcance)
+    return fila(*comun, r["estado"], valor=_num(r["n50"], unidad="h⁻¹"), limite=_num(r["limite"]),
+                detalle=[detalle(p, "PENDIENTE") for p in r["pendientes"]], alcance=alcance)
 
 
 # --- DB-SUA, DB-HS 5 y lo no comprobado ----------------------------------------
@@ -313,17 +328,15 @@ def pluviales(dibujo):
 
 
 NO_COMPROBADAS = (
-    ("he1_particiones", "DB-HE", "HE 1 · Particiones entre unidades de uso y con zonas comunes",
-     "DB-HE 1, 3.2 y tabla 3.2",
-     "El plugin no distingue las unidades de uso: compruebe a mano la U de esas particiones"),
-    ("he1_n50", "DB-HE", "HE 1 · Relación de cambio de aire n50", "DB-HE 1, 3.1.3 y tabla 3.1.3.b",
-     "Exigible en edificios nuevos de uso residencial privado de más de 120 m²; necesita ensayo o cálculo"),
-    ("si", "DB-SI", "SI · Seguridad en caso de incendio", "DB-SI 1 a 6",
-     "El plugin guarda el uso DB-SI pero aún no comprueba sectores, evacuación ni ocupación"),
-    ("hs3", "DB-HS", "HS 3 · Calidad del aire interior", "DB-HS 3",
-     "Caudales de ventilación y aberturas aún no comprobados"),
-    ("sua9", "DB-SUA", "SUA 9 · Accesibilidad", "DB-SUA 9 y Anejo A",
-     "Itinerarios y puertas aún no comprobados; los baños accesibles tienen su propia ayuda"),
+    ("si_resto", "DB-SI", "SI 2, 4, 5 y 6 · Fachadas, instalaciones, bomberos y estructura", "DB-SI 2, 4, 5 y 6",
+     "El plugin no comprueba la propagación exterior, las instalaciones de protección, el acceso de bomberos "
+     "ni la resistencia al fuego de la estructura"),
+    ("hs_resto", "DB-HS", "HS 1, 2, 4 y 6 · Humedad, residuos, agua y radón", "DB-HS 1, 2, 4 y 6",
+     "El plugin no comprueba estas secciones"),
+    ("sua_resto", "DB-SUA", "SUA 2 a 8 · Impacto, iluminación, ahogamiento, vehículos y rayo", "DB-SUA 2 a 8",
+     "El plugin no comprueba estas secciones"),
+    ("hr", "DB-HR", "HR · Protección frente al ruido", "DB-HR", "El plugin no comprueba el aislamiento acústico"),
+    ("se", "DB-SE", "SE · Seguridad estructural", "DB-SE", "Solo la ayuda de flexión y flecha de ESTRUCTURAVERIFICAR"),
 )
 
 
@@ -340,8 +353,31 @@ def evaluar(documento):
     filas_panel = [datos_de_partida(valores)]
     filas_panel += _bloque_he(documento, dibujo, valores, general, manejadores)
     filas_panel += [barreras(dibujo), escaleras(dibujo), pluviales(dibujo)]
+    filas_panel += _bloque_recintos(dibujo, general, valores["usos"]["tipo_edificio_cee"], manejadores)
     filas_panel += [fila(c, d, e, a, "NO COMPROBADO", alcance=t) for c, d, e, a, t in NO_COMPROBADAS]
     return filas_panel
+
+
+def _bloque_recintos(dibujo, general, tipo_edificio, manejadores):
+    """Filas que dependen de los recintos y de su unidad de uso, con una sola lectura del modelo."""
+    from . import accesibilidad_sua9, habitabilidad, incendio_si, particiones_he, planta_recintos, ventilacion_hs3
+    from .biblioteca_termica import cargar
+
+    try:
+        modelo = planta_recintos.leer(dibujo)
+        salida = (particiones_he.filas(modelo, general, cargar(), tipo_edificio, manejadores)
+                  + ventilacion_hs3.filas(modelo, tipo_edificio)
+                  + accesibilidad_sua9.filas(modelo, tipo_edificio, manejadores)
+                  + incendio_si.filas(dibujo, modelo, tipo_edificio, manejadores)
+                  + habitabilidad.filas(modelo, general, tipo_edificio))
+    except ValueError as error:
+        return [fila("recintos", "CTE", "Recintos del modelo", "DB-HE 1, DB-HS 3, DB-SI y DB-SUA 9", "PENDIENTE",
+                     detalle=[detalle(str(error), "PENDIENTE")], alcance="No se pudieron leer los recintos")]
+    if modelo["avisos"]:
+        salida.append(fila("recintos", "CTE", "Recintos sin resolver", "—", "PENDIENTE",
+                           detalle=[detalle(a, "PENDIENTE") for a in modelo["avisos"]],
+                           alcance="Estos recintos no entran en las comprobaciones"))
+    return salida
 
 
 def _bloque_he(documento, dibujo, valores, general, manejadores):
@@ -356,7 +392,9 @@ def _bloque_he(documento, dibujo, valores, general, manejadores):
         modelo = he_envolvente.preparar(dibujo)
         salida = he_elementos(filas, manejadores)
         salida.append(condensaciones(modelo, general, cargar(), manejadores))
-        salida += he_global(calcular(medir(dibujo), general, valores["usos"]["uso_dbhe"]))
+        medicion = medir(dibujo)
+        salida += he_global(calcular(medicion, general, valores["usos"]["uso_dbhe"]))
+        salida.append(permeabilidad_edificio(medicion, general, valores["usos"]["uso_dbhe"]))
     except ValueError as error:
         motivo = [detalle(str(error), "PENDIENTE")]
         return [fila("he1", "DB-HE", "HE 1 · Condiciones de la envolvente térmica", "DB-HE 1, 3.1 a 3.3",

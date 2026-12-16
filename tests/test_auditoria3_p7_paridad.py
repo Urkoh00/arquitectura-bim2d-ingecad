@@ -33,10 +33,14 @@ def test_ordenes_ayuda_y_perfiles_conservan_el_inventario(plugin):
                              # v1.49.14: utilidades traducidas de las rutinas LISP del usuario.
                              "FORMATO", "SOLAR",
                              # v1.49.22: series interiores y gestor, con variantes sin ventanas.
-                             "ALZADOSRECINTO", "-ALZADOSRECINTO", "VISTASARQ", "-VISTASARQ"}
+                             "ALZADOSRECINTO", "-ALZADOSRECINTO", "VISTASARQ", "-VISTASARQ",
+                             # v1.49.27: unidad de uso de los recintos y caudales del DB-HS 3.
+                             "UNIDADUSO", "VENTILACIONARQ"}
     # v1.49.07: se retiran ARQMIGRAR y las heredadas sin datos BIM PUERTA, VENTANA, ESCALERA y TRAMA;
     # v1.49.09: también CAMARA y SUPERFICIE (la superficie útil la da SUPERFICIES).
-    retiradas = {"ARQMIGRAR", "PUERTA", "VENTANA", "ESCALERA", "TRAMA", "CAMARA", "SUPERFICIE"}
+    retiradas = {"ARQMIGRAR", "PUERTA", "VENTANA", "ESCALERA", "TRAMA", "CAMARA", "SUPERFICIE",
+                 # v1.49.27: las últimas órdenes heredadas sin terminar.
+                 "ARMARIO", "ELEMENTOS", "HIPERVINCULO", "URL", "LISTATEXTOS", "SELATRIB"}
     assert ordenes == (set(BASE["ordenes"]) - retiradas) | nuevas_todas
     assert modulo(plugin, "ayuda").ordenes() == (set(BASE["ayuda"]) - retiradas) | nuevas_todas
     assert modulo(plugin, "ayuda").ordenes() == ordenes

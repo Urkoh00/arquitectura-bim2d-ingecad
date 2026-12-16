@@ -16,7 +16,8 @@ art. 2.3 y 2.4):
   any vertical structural element, duct or conduit whose horizontal
   section exceeds 100 cm² (smaller ones are NOT deducted: they are given
   back to the room); floor with a free height under 1,50 m; the interior
-  staircase (its regulatory deduction remains manual);
+  staircase, on the floor it starts from and on the one it reaches, and the
+  holes of the slab (``huecos_planta``);
 * half of the floor of covered private exterior spaces (terraces,
   galleries, balconies, drying areas, porches) at least 50 cm deep;
 * useful habitable area: the useful area with the minimum free height the
@@ -57,6 +58,8 @@ def table(drawing, crit=None):
     limits = SE.boundaries(drawing)
     from . import cabinets as C
     cabinet_items=C.placed(drawing)
+    from . import huecos_planta as HP
+    huecos = HP.leer(drawing)
     for _ident, m, _e in read_spaces(drawing):
         # La planta se toma de la metadata del recinto tal cual se leyó, antes
         # de resolver su envolvente: es presentación del cuadro, no geometría.
@@ -84,7 +87,8 @@ def table(drawing, crit=None):
         from .parameters_arq import general_options
         room_u=C.useful_by_criterion(room_u or room,obstacles,
                                      general_options(drawing).get('armarios_superficie_util','computan'))
-        ev = evaluate(m, room, room_u, crit, by_use=by_use, documento=drawing)
+        room_u, escalera = HP.descontar(m, room_u, huecos)
+        ev = evaluate(m, room, room_u, crit, by_use=by_use, documento=drawing, escalera=escalera)
         rows.append({"name": m.get("name") or "Recinto", "level": m.get("level") or lvl,
                      "use": m.get("use") or "",
                      "enclosure": m.get("enclosure") or "interior", "height": float(m.get("height") or 0),
@@ -405,7 +409,6 @@ def report(ctx, drawing=None):
              f"{_m2(totals['habitable'])} m²")
     ctx.echo("Los descuelgues parciales hasta 2,20 m en el 40 % de una estancia no se modelan "
              "(cada recinto tiene una sola altura).")
-    ctx.echo("Escaleras interiores: su descuento en superficie útil no es automático; revíselo si las hay.")
     return rows, totals
 
 

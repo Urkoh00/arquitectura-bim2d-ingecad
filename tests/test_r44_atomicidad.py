@@ -6,7 +6,6 @@ from tests import recorridos_planos2d as recorridos
 from tests.aceptacion_planos2d import (
     Sesion,
     cargar_perfil,
-    comprobar_deshacer,
     estado,
     modulo,
 )

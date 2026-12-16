@@ -95,7 +95,7 @@ DEFAULTS = {
                 # K y qsol,jul (HEGLOBAL, v1.49.03): intervención, grupos de ψ y
                 # U declaradas de suelos y cubierta; véase he_global.DEFECTOS.
                 'he_global': {'intervencion': 'nueva', 'psi': {}, 'u_suelo_terreno': None,
-                              'u_suelo_aire': None, 'u_cubierta': None, 'referencia': ''},
+                              'u_suelo_aire': None, 'u_cubierta': None, 'u_forjado_unidades': None, 'referencia': ''},
                 'g_objetivo': None,
                 'materiales_constructivos': {},
                 'armarios_superficie_util': 'computan',

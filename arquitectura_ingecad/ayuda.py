@@ -206,6 +206,13 @@ _SECCIONES_BASE = (
             "Mide la envolvente por la cara interior de los recintos interiores",
             "Puentes térmicos con Ψi del atlas del DA DB-HE/3; sin grupo declarado, el desfavorable",
             "Datos: intervención, grupo de cada encuentro y U de suelos y cubierta sin capas",)),
+        (("UNIDADUSO",), "Vivienda o zona común a la que pertenece cada recinto", (
+            "Designe los rótulos de los recintos, o pulse Intro y haga clic dentro de ellos (Todos: los del dibujo)",
+            "Vivienda, Comun, Otro o Quitar; después, el nombre de la unidad y si debe ser vivienda accesible",
+            "Hace falta en bloques de viviendas; en una unifamiliar todo es la misma vivienda",)),
+        (("VENTILACIONARQ",), "Caudales de ventilación del DB-HS 3", (
+            "Calcula los de cada vivienda (tabla 2.1), iguala admisión y extracción y da las aberturas (tabla 4.1)",
+            "Adoptar los guarda en los recintos; Quitar los borra. CUMPLIMIENTOCTE comprueba los guardados",)),
         (("CUMPLIMIENTOCTE", "-CUMPLIMIENTOCTE"), "Panel de cumplimiento del CTE", (
             "Una fila por exigencia (HE 1, SUA 1, HS 5…) con valor, límite, apartado y semáforo",
             "Condensaciones con el clima de los doce meses de la provincia (PROYECTOARQ) y balance anual del agua",
