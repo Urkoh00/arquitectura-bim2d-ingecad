@@ -1,6 +1,6 @@
 # Manual de Arquitectura para IngeCAD e IngeTrazo
 
-Manual de la versión **1.49.31-dev** · 16-12-2026
+Manual de la versión **1.49.32-dev** · 16-12-2026
 
 Este manual explica cómo funciona el plugin, por tareas y en el orden en que se dibuja un edificio. Está escrito para quien proyecta, no para quien programa. Los cambios de cada versión están en `CHANGELOG.md`.
 
@@ -93,6 +93,7 @@ Léalas antes de confiar en un resultado.
 - **La reacción al fuego de una fachada es la del conjunto, en su uso final.** El plugin no reconoce qué capas interiores quedan sin proteger ni mira petos, celosías o toldos. Tampoco mide la distancia de los huecos al edificio colindante.
 - **Lo que el fuego no comprueba:** vigas, escaleras y la estructura de las cubiertas inclinadas. Un muro solo se toma como muro de carga si su clase lleva R. No se reconocen como separación dos muros paralelos con cámara ni se deducen los vestíbulos de independencia.
 - **De las aguas residuales no se dibujan los ramales ni el colector.** Las distancias se miden en línea recta, sin ver qué hay en medio, y el colector se comprueba como uno solo. No se miran arquetas, registros, sumideros de garaje ni lo que hay cerca de la salida de la ventilación.
+- **La iluminancia, los rendimientos y la producción salen de sus cálculos.** El plugin compara con el DB-HE 3, 4 y 5 lo que usted declara. No hace el cálculo luminotécnico, ni el reparto mensual del agua caliente, ni la producción fotovoltaica. No cubre piscinas climatizadas, calor residual ni lucernarios.
 - **Del ascensor no se comprueban** la botonera, la señalización ni el cuarto de máquinas. El modelo no contiene rampas.
 - **La habitabilidad solo se comprueba en Badajoz y Cáceres**, con el Decreto 10/2019 de Extremadura. En las demás provincias sale «NO COMPROBADO».
 - **Los recorridos de evacuación son los más cortos posibles.** El DB-SI los mide por el eje de los pasillos, algo más largos: si el valor queda cerca del límite, mídalo.
@@ -1608,7 +1609,7 @@ En los forjados se pide además la R (`REI`). Un muro que separa varias zonas re
 
 ### 11. Fachadas, instalaciones y bomberos (DB-SI 2, 4 y 5): DATOSCTE
 
-Parte de estas exigencias se lee del modelo. El resto no está en un plano de planta: se declara en `DATOSCTE`, una ficha con seis pestañas que se guarda con un solo Deshacer. Lo que deje sin declarar sale «PENDIENTE». En «De dónde salen estos datos» anote el certificado, la medición o el plano: aparece en el informe.
+Parte de estas exigencias se lee del modelo. El resto no está en un plano de planta: se declara en `DATOSCTE`, una ficha con nueve pestañas que se guarda con un solo Deshacer. Lo que deje sin declarar sale «PENDIENTE». En «De dónde salen estos datos» anote el certificado, la medición o el plano: aparece en el informe.
 
 | Fila del panel | Se lee del modelo | Se declara |
 | --- | --- | --- |
@@ -1779,7 +1780,71 @@ El panel lleva cada cuarto a la bajante más cercana de su planta y da cuatro fi
 
 Un baño o una cocina sin aparatos dibujados deja las filas en «PENDIENTE»: no se da por bueno lo que no se ha contado.
 
-### 19. Otras comprobaciones del panel
+### 19. Iluminación (DB-HE 3): ILUMINACIONARQ
+
+Se exige a todo lo que no es el interior de una vivienda: zonas comunes, garajes, locales y edificios de otros usos.
+
+1. Escriba `ILUMINACIONARQ` y designe los rótulos de los recintos. También puede pulsar Intro y hacer clic dentro de cada uno, o escribir `Todos`.
+2. Rellene la ficha.
+
+![Ficha de iluminación con cuatro recintos.](figuras/v14932/iluminacion.png)
+
+| Dato | Qué escribir |
+| --- | --- |
+| Uso | El de la tabla 3.1 del DB-HE 3. Es la misma etiqueta HE 3 de la ficha del recinto |
+| Potencia | Lámparas y equipos auxiliares: `300`, en vatios por recinto, o `6/m2`, por superficie |
+| Iluminancia | La media mantenida de su cálculo luminotécnico, en lux |
+| Control | Cómo se enciende: manual con horario, con presencia o con pulsador |
+| Luz natural | Si hay regulación automática, o si ha comprobado que no se exige |
+
+Con varios recintos, lo que no es igual en todos aparece como «(varios)». Si no lo toca, cada uno conserva su valor. `-ILUMINACIONARQ` pregunta lo mismo por línea.
+
+El panel da tres filas:
+
+| Fila | Qué comprueba |
+| --- | --- |
+| Eficiencia (VEEI) | Potencia × 100 / (superficie útil × lux), con el límite de cada uso. Por encima de 600 lux, 2,5 |
+| Potencia instalada | Máximo por m² sumando los recintos: 5 en aparcamientos, 10 en lo demás y 25 con más de 600 lux |
+| Control y luz natural | Manual y horario centralizado. En zonas de uso esporádico, presencia o pulsador en lugar del horario |
+
+**Luz natural.** El panel mide las ventanas y la fachada de cada recinto. Si son lo bastante grandes, sale «REVISAR» y le dice a partir de qué transmisión luminosa del vidrio se exige. Compruebe también el obstáculo de enfrente y declare el resultado en la ficha.
+
+### 20. Agua caliente con energía renovable (DB-HE 4)
+
+1. Asigne las viviendas con `UNIDADUSO` y ponga el uso «Dormitorio» a sus dormitorios: de ellos sale la demanda.
+2. Indique provincia y altitud en `PROYECTOARQ`.
+3. Complete `DATOSCTE`, pestaña Agua caliente.
+
+![Pestaña Agua caliente de DATOSCTE.](figuras/v14932/datos_cte_agua_caliente.png)
+
+| Demanda | Contribución renovable mínima |
+| --- | --- |
+| Hasta 100 l/d | No se exige |
+| Menos de 5000 l/d | 60 % |
+| 5000 l/d o más | 70 % |
+
+La demanda es de 28 litros por persona y día, con las personas que fija la norma según los dormitorios. Si el edificio tiene otro uso, elíjalo en la lista y escriba sus personas. Las pérdidas las calcula usted.
+
+Cada sistema suma la parte de la demanda que cubre:
+
+- **Bomba de calor:** solo cuenta 1 − 1/SCOPdhw de lo que cubre. Con 3,5 y todo el consumo, 71,4 %. Por debajo de 2,5 (eléctrica) o 1,15 (por calor) no cuenta nada.
+- **Solar térmica y fotovoltaica conectada al agua caliente:** todo lo que cubren.
+- **Biomasa o red de distrito:** lo que cubren por su parte renovable de energía primaria.
+
+El detalle de la fila da la demanda de energía de cada mes, con el agua fría de su provincia corregida por la altitud.
+
+### 21. Generación eléctrica renovable (DB-HE 5)
+
+Se exige con más de 1000 m² construidos, contando el garaje. La superficie sale del modelo. Declare en `DATOSCTE`, pestaña Fotovoltaica, la potencia prevista y los m² de cubierta no transitable.
+
+La potencia mínima es la menor de estas dos:
+
+- Superficie construida × 0,005 kW/m² en viviendas, o × 0,010 en otros usos.
+- 0,1 × (la mitad de la cubierta no transitable − lo que ocupen los captadores solares térmicos).
+
+Con viviendas y otros usos en el mismo edificio, el panel calcula los dos extremos. Si el resultado depende del reparto, sale «REVISAR».
+
+### 22. Otras comprobaciones del panel
 
 - **Escaleras** (DB-SUA 1, 4): véase el capítulo «Escaleras».
 - **Barandillas** (DB-SUA 1, 3.2.1): solo la altura.
@@ -1879,6 +1944,7 @@ Los tres modos se ofrecen en Opciones generales; IFC y comprobaciones normativas
 | `-FORJADO` |  | Línea | Línea | Línea |
 | `-HEGLOBAL` |  | — | — | Línea |
 | `-HUECOARQ` |  | Línea | Línea | Línea |
+| `-ILUMINACIONARQ` |  | Línea | Línea | Línea |
 | `-LINEASAMURO` |  | Línea | Línea | Línea |
 | `-MEMORIACARP` |  | Línea | Línea | Línea |
 | `-MURO` |  | Línea | Línea | Línea |
@@ -1951,6 +2017,7 @@ Los tres modos se ofrecen en Opciones generales; IFC y comprobaciones normativas
 | `HEGLOBAL` |  | — | — | Menú |
 | `HUECOARQ` | HU | Línea | Línea | Línea |
 | `HUECOFORJADO` |  | Menú | Menú | Menú |
+| `ILUMINACIONARQ` |  | Menú | Menú | Menú |
 | `LEYENDAARQ` | LY | Menú + barra | Menú + barra | Menú + barra |
 | `LINEASAMURO` | LM | Menú + barra | Menú + barra | Menú + barra |
 | `MEMORIACARP` |  | Menú | Menú | Menú |
@@ -1994,7 +2061,7 @@ Los tres modos se ofrecen en Opciones generales; IFC y comprobaciones normativas
 
 **Parámetros iniciales de dibujo (m):** puerta 0,90 × 2,10; ventana 1,20 × 1,20, antepecho 0,90. LINEASAMURO conserva sus valores iniciales propios de conversión.
 
-**Variantes textuales disponibles (perfil Térmico):** `-ALZADOARQ`, `-ALZADOSRECINTO`, `-ARMARIOBIM`, `-ARQDIAG`, `-ARQIMPORTAPLANTAGEN`, `-ASCENSORARQ`, `-AYUDAARQ`, `-BAJANTEARQ`, `-BIBLIOTECAHE`, `-BLOQUE`, `-CARPINTERIA`, `-CUBCSV`, `-CUBEDIT`, `-CUBIERTAARQ`, `-CUMPLIMIENTOCTE`, `-CURVAS3D`, `-DATOSCTE`, `-EDITARARQ`, `-EDITAREJE`, `-EJES`, `-ESCALERAARQ`, `-ESTRUCTURACUBIERTA`, `-ESTRUCTURAVERIFICAR`, `-EXPORTARBIM`, `-FORJADO`, `-HEGLOBAL`, `-HUECOARQ`, `-LINEASAMURO`, `-MEMORIACARP`, `-MURO`, `-NIVELASIGNAR`, `-NIVELES`, `-PARAMETROSARQ`, `-PERSPECTIVAARQ`, `-PILAR`, `-PILARESENEJES`, `-PLUVIALCUBIERTA`, `-PROPIEDADESARQ`, `-PROYECTOARQ`, `-PUERTAARQ`, `-RECINTO`, `-REJILLA`, `-SECCIONARQ`, `-SINCRONIZARARQ`, `-TIPOLOGIAS`, `-TIPOSMURO`, `-USOSARQ`, `-VENTANAARQ`, `-VERTICES`, `-VERTPOLY`, `-VISTASARQ`.
+**Variantes textuales disponibles (perfil Térmico):** `-ALZADOARQ`, `-ALZADOSRECINTO`, `-ARMARIOBIM`, `-ARQDIAG`, `-ARQIMPORTAPLANTAGEN`, `-ASCENSORARQ`, `-AYUDAARQ`, `-BAJANTEARQ`, `-BIBLIOTECAHE`, `-BLOQUE`, `-CARPINTERIA`, `-CUBCSV`, `-CUBEDIT`, `-CUBIERTAARQ`, `-CUMPLIMIENTOCTE`, `-CURVAS3D`, `-DATOSCTE`, `-EDITARARQ`, `-EDITAREJE`, `-EJES`, `-ESCALERAARQ`, `-ESTRUCTURACUBIERTA`, `-ESTRUCTURAVERIFICAR`, `-EXPORTARBIM`, `-FORJADO`, `-HEGLOBAL`, `-HUECOARQ`, `-ILUMINACIONARQ`, `-LINEASAMURO`, `-MEMORIACARP`, `-MURO`, `-NIVELASIGNAR`, `-NIVELES`, `-PARAMETROSARQ`, `-PERSPECTIVAARQ`, `-PILAR`, `-PILARESENEJES`, `-PLUVIALCUBIERTA`, `-PROPIEDADESARQ`, `-PROYECTOARQ`, `-PUERTAARQ`, `-RECINTO`, `-REJILLA`, `-SECCIONARQ`, `-SINCRONIZARARQ`, `-TIPOLOGIAS`, `-TIPOSMURO`, `-USOSARQ`, `-VENTANAARQ`, `-VERTICES`, `-VERTPOLY`, `-VISTASARQ`.
 
 <!-- FIN_INVENTARIO_ORDENES -->
 
@@ -2002,21 +2069,16 @@ Los tres modos se ofrecen en Opciones generales; IFC y comprobaciones normativas
 
 | Versión | Fecha | Alcance |
 | --- | --- | --- |
-| 1.49.31-dev | 16-12-2026 | Aguas residuales del DB-HS 5: bajantes en el modelo, desagües, ventilación y colector |
+| 1.49.32-dev | 16-12-2026 | Iluminación, agua caliente renovable y generación eléctrica (DB-HE 3, 4 y 5) |
 
 **Lo que notará al trabajar**
 
-- **`BAJANTEARQ`**, orden nueva: coloca las bajantes de aguas residuales.
-- **`DATOSCTE`** tiene una pestaña más, Saneamiento.
-- **El panel del CTE** tiene cuatro filas nuevas del DB-HS 5.
-
-**Errores corregidos**
-
-- **Una cubierta sin red de pluviales salía «CUMPLE».** Ahora sale «PENDIENTE». Si entregó un informe con esa fila en verde, revíselo.
-- **`PROPIEDADESARQ` no reconocía el símbolo de un ascensor en las plantas superiores.**
+- **`ILUMINACIONARQ`**, orden nueva: declara uso, potencia, iluminancia y control de los recintos.
+- **`DATOSCTE`** tiene dos pestañas más, Agua caliente y Fotovoltaica.
+- **El panel del CTE** tiene cinco filas nuevas del DB-HE 3, 4 y 5.
 
 **Resultados que pueden cambiar en un proyecto ya empezado**
 
-- **El panel** muestra «PENDIENTE» en las filas nuevas hasta que coloque las bajantes y declare los datos. Antes las aguas residuales salían en gris, sin comprobar.
+- **El panel** muestra «PENDIENTE» en las filas nuevas hasta que declare los datos. En una vivienda unifamiliar, la iluminación sale «NO APLICA».
 
 El historial completo está en `CHANGELOG.md`. Las figuras de este manual proceden de modelos propios de ejemplo.

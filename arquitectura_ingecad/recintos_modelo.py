@@ -19,7 +19,7 @@ def crear_elemento(
     ident, m, room, envelope, room_u, obstacles, criterio_armarios, usos, by_use, issues, huecos=()
 ):
     from .exchange import _element
-    from .iluminacion_he3 import datos_de
+    from .iluminacion_datos import datos_de
 
     iluminacion = datos_de(m)
     name = m.get("name") or "Recinto"

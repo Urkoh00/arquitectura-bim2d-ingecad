@@ -1,6 +1,17 @@
 # Historial de Arquitectura para IngeCAD (EXPERIMENTAL)
 
 
+## 1.49.32-dev — 16-12-2026
+
+Alcance, fuentes y pruebas en `docs/CTE_HE345_v1.49.32.md`.
+
+- ILUMINACIONARQ y -ILUMINACIONARQ: uso HE 3, potencia, iluminancia, control y luz natural de uno o varios recintos.
+- DB-HE 3: VEEI, potencia por superficie, control y aprovechamiento de la luz natural con las ventanas del modelo.
+- DB-HE 4: demanda de agua caliente (Anejo F), energía mensual (Anejo G) y contribución renovable de cada sistema.
+- DB-HE 5: potencia mínima según la superficie construida y la cubierta no transitable.
+- DATOSCTE: apartados Agua caliente y Fotovoltaica.
+- Verificación: @BATERIA@
+
 ## 1.49.31-dev — 16-12-2026
 
 Alcance, fuentes y pruebas en `docs/CTE_HS5_RESIDUALES_v1.49.31.md`.

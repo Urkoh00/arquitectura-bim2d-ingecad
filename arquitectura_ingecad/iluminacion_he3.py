@@ -5,17 +5,16 @@
 
 El uso es la etiqueta HE 3 del recinto (``cte_usos``); la superficie y las
 ventanas salen del modelo. La potencia, la iluminancia y el control los declara
-ILUMINACIONARQ y van en el campo ``iluminacion`` del recinto.
+ILUMINACIONARQ (``iluminacion_datos``).
 """
 from __future__ import annotations
 
 import math
-import re
 
 from . import planta_recintos as PR
 from .cumplimiento import _cuantos, _num, detalle, fila, peor
+from .iluminacion_datos import CONTROL, datos_de
 
-CAMPO = "iluminacion"
 COMUNES_VIVIENDA, APARCAMIENTO, INTENSO = "Zonas comunes", "Aparcamientos", "Locales con nivel de iluminación superior a 600 lux"
 COMUNES_OTROS = "Zonas comunes en edificios no residenciales"
 #: tabla 3.1-HE3: VEEI límite (W/m² por cada 100 lux) de cada etiqueta HE 3 de ``cte_usos``
@@ -32,70 +31,11 @@ VEEI = {
 LUX_ALTO = 600
 #: tabla 3.2-HE3: potencia máxima por superficie iluminada, W/m²
 POTENCIA = {"Aparcamiento": 5, "Otros usos, hasta 600 lux": 10, "Otros usos, más de 600 lux": 25}
-#: 3.3: sistemas de control y regulación
-CONTROL = (("Sin declarar", ""), ("Manual y horario centralizado", "horario"), ("Manual y detección de presencia", "presencia"),
-           ("Manual y pulsador temporizado", "pulsador"), ("Solo manual", "manual"))
-NATURAL = (("Sin declarar", ""), ("Con regulación automática", "si"), ("Comprobado: no se exige", "exento"))
 #: 3.4: valor que debe superar T·Aw/A, y usos excluidos de la luz natural (3.4.2)
 LUZ_NATURAL = 0.11
 SIN_LUZ_NATURAL = (COMUNES_VIVIENDA, "Habitaciones de hospital", "Habitaciones de hoteles, hostales…", "Tiendas y pequeño comercio")
 ESPORADICO = {COMUNES_VIVIENDA, COMUNES_OTROS, APARCAMIENTO}
 GRUPOS_ESPORADICO = {"baño", "paso", "escalera", "acceso", "garaje"}
-_POTENCIA = re.compile(r"(\d+(?:[.,]\d+)?)\s*(w)?\s*(/\s*m(?:2|²))?", re.I)
-
-
-def leer_potencia(texto):
-    """{"potencia": W} o, con «/m2», {"densidad": W/m²}; {} si está vacío."""
-    limpio = str(texto or "").strip()
-    if not limpio:
-        return {}
-    caso = _POTENCIA.fullmatch(limpio)
-    if not caso:
-        raise ValueError(f"Potencia «{limpio}» no válida: escriba 300, en vatios, o 6/m2")
-    return {"densidad" if caso[3] else "potencia": float(caso[1].replace(",", "."))}
-
-
-def mostrar_potencia(datos):
-    if datos.get("potencia") is not None:
-        return _corto(datos["potencia"])
-    return _corto(datos["densidad"]) + "/m2" if datos.get("densidad") is not None else ""
-
-
-def _corto(valor):
-    return f"{valor:.2f}".rstrip("0").rstrip(".").replace(".", ",")
-
-
-def validar(datos):
-    """Los datos sin lo que está vacío; ValueError si alguno no vale."""
-    if not isinstance(datos, dict) or set(datos) - {"potencia", "densidad", "lux", "control", "natural"}:
-        raise ValueError("Iluminación: datos no reconocidos")
-    salida = {k: v for k, v in datos.items() if v not in (None, "")}
-    for clave in ("potencia", "densidad", "lux"):
-        v = salida.get(clave, 1.0)
-        if isinstance(v, bool) or not isinstance(v, (int, float)) or not math.isfinite(v) or v < 0 or (clave == "lux" and not v):
-            raise ValueError(f"Iluminación: {clave} no válida")
-    if "potencia" in salida and "densidad" in salida:
-        raise ValueError("Iluminación: potencia total o por m², no las dos")
-    for clave, lista in (("control", CONTROL), ("natural", NATURAL)):
-        if clave in salida and salida[clave] not in [v for _t, v in lista]:
-            raise ValueError(f"Iluminación: {clave} no válido")
-    return salida
-
-
-def problemas(registro):
-    """Para la validación de fuentes."""
-    try:
-        validar(registro.get(CAMPO) or {})
-    except ValueError as error:
-        return [str(error)]
-    return []
-
-
-def datos_de(registro):
-    try:
-        return validar(registro.get(CAMPO) or {})
-    except ValueError:
-        return {}
 
 
 def vatios(datos, area):

@@ -9,6 +9,7 @@ from arquitectura_ingecad import acs_he4 as H
 from arquitectura_ingecad import architectural_v10 as A
 from arquitectura_ingecad import cte_usos, cumplimiento, datos_cte, zonas_climaticas
 from arquitectura_ingecad import fotovoltaica_he5 as F
+from arquitectura_ingecad import iluminacion_datos as ID
 from arquitectura_ingecad import iluminacion_he3 as I
 from arquitectura_ingecad import iluminacion_tools as T
 from arquitectura_ingecad import parameters_arq as P
@@ -71,16 +72,16 @@ def test_veei_y_limite_por_encima_de_600_lux():
 @pytest.mark.parametrize("texto,esperado", [("300", {"potencia": 300.0}), ("300 W", {"potencia": 300.0}), ("6,5/m2", {"densidad": 6.5}),
                                             ("6 W/m²", {"densidad": 6.0}), ("", {})])
 def test_leer_potencia(texto, esperado):
-    assert I.leer_potencia(texto) == esperado
-    assert I.leer_potencia(I.mostrar_potencia(esperado)) == esperado
+    assert ID.leer_potencia(texto) == esperado
+    assert ID.leer_potencia(ID.mostrar_potencia(esperado)) == esperado
 
 
 @pytest.mark.parametrize("malo", [{"lux": 0}, {"lux": -1}, {"potencia": float("nan")}, {"potencia": True}, {"control": "otro"},
                                   {"potencia": 1.0, "densidad": 1.0}, {"otro": 1}])
 def test_datos_de_iluminacion_no_validos(malo):
     with pytest.raises(ValueError):
-        I.validar(malo)
-    assert I.problemas({I.CAMPO: malo}) and I.datos_de({I.CAMPO: malo}) == {}
+        ID.validar(malo)
+    assert ID.problemas({ID.CAMPO: malo}) and ID.datos_de({ID.CAMPO: malo}) == {}
 
 
 # --- HE 3: modelo --------------------------------------------------------------

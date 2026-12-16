@@ -671,7 +671,7 @@ si se cambia de geometría; la validación y el facetado siguen en
 
 Esta guía es para quien vaya a **leer, estudiar o mantener** el código. No sustituye al manual de uso (`docs/MANUAL.md`). Explica cómo está organizado el plugin, qué recorrido hace un elemento desde el clic hasta el IFC y dónde buscar cada cosa.
 
-Versión de referencia: **1.49.31-dev**. El dosier `AUDITORIA_FUENTES` del paquete ofrece el inventario exacto de módulos del núcleo y de la extensión; el ZIP de fuentes conserva el árbol versionado completo.
+Versión de referencia: **1.49.32-dev**. El dosier `AUDITORIA_FUENTES` del paquete ofrece el inventario exacto de módulos del núcleo y de la extensión; el ZIP de fuentes conserva el árbol versionado completo.
 
 ---
 
@@ -2806,3 +2806,23 @@ Reglas que conviene no romper:
 - Los pluviales no son `drain`: se derivan de la cubierta. Una cubierta sin recogidas da el estado «sin-red», nunca «resuelto».
 
 Pruebas: `tests/test_v14931_*.py`, con la torre de `tests/escenario_v14931.py`.
+
+### Iluminación, agua caliente y generación eléctrica, v1.49.32
+
+| Módulo | Función |
+| --- | --- |
+| `iluminacion_datos.py` | Campo `iluminacion` del recinto. Va también en la extensión de IngeTrazo: sin dependencias. |
+| `iluminacion_he3.py` | Tablas 3.1 y 3.2 del DB-HE 3 y las tres filas del panel. |
+| `iluminacion_tools.py` | `ILUMINACIONARQ`: datos comunes a varios recintos, ficha y línea de órdenes. |
+| `acs_he4.py` | Anejos F y G, contribución de cada sistema y la fila del DB-HE 4. |
+| `fotovoltaica_he5.py` | Potencia mínima y la fila del DB-HE 5. |
+
+Reglas que conviene no romper:
+
+- `VEEI` tiene las mismas claves que `cte_usos.LABELS["HE3"]`; una prueba lo comprueba.
+- `iluminacion` está en `architectural_v10.DECLARADOS`: una edición no puede perderlo.
+- `_ratio_natural` da el mayor valor posible de Aw/A. Sirve para descartar la exigencia, no para afirmarla.
+- «(varios)» no es un valor: `guardar` lo descarta y cada recinto conserva el suyo.
+- `AGUA_FRIA` usa los nombres de provincia de `zonas_climaticas.TABLA`.
+
+Pruebas: `tests/test_v14932_he345.py`.

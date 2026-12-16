@@ -694,6 +694,31 @@
       }
     },
     {
+      "orden": "-ILUMINACIONARQ",
+      "variante_textual": true,
+      "perfil_minimo": "planos",
+      "perfiles": {
+        "planos": {
+          "disponible": true,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        },
+        "bim": {
+          "disponible": true,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        },
+        "termico": {
+          "disponible": true,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        }
+      }
+    },
+    {
       "orden": "-LINEASAMURO",
       "variante_textual": true,
       "perfil_minimo": "planos",
@@ -2440,7 +2465,7 @@
           "disponible": true,
           "menu": [
             [
-              "Datos del CTE: radón, incendio, aparcamiento, rayo y saneamiento..."
+              "Datos del CTE: radón, incendio, aparcamiento, rayo, saneamiento y renovables..."
             ]
           ],
           "barra": [],
@@ -3211,6 +3236,46 @@
             [
               "Forjados y cubiertas",
               "Añadir hueco a forjado"
+            ]
+          ],
+          "barra": [],
+          "alias": []
+        }
+      }
+    },
+    {
+      "orden": "ILUMINACIONARQ",
+      "variante_textual": false,
+      "perfil_minimo": "planos",
+      "perfiles": {
+        "planos": {
+          "disponible": true,
+          "menu": [
+            [
+              "Construcción",
+              "Iluminación de los recintos (DB-HE 3)"
+            ]
+          ],
+          "barra": [],
+          "alias": []
+        },
+        "bim": {
+          "disponible": true,
+          "menu": [
+            [
+              "Construcción",
+              "Iluminación de los recintos (DB-HE 3)"
+            ]
+          ],
+          "barra": [],
+          "alias": []
+        },
+        "termico": {
+          "disponible": true,
+          "menu": [
+            [
+              "Construcción",
+              "Iluminación de los recintos (DB-HE 3)"
             ]
           ],
           "barra": [],

@@ -62,7 +62,7 @@ def problemas(registro):
         from .seguridad_sua import problemas as problemas_sua
         errores.extend(problemas_sua(registro))
     if 'iluminacion' in registro:
-        from .iluminacion_he3 import problemas as problemas_iluminacion
+        from .iluminacion_datos import problemas as problemas_iluminacion
         errores.extend(problemas_iluminacion(registro))
     if 'resistencia_fuego' in registro:
         from .fuego import problemas as problemas_fuego
