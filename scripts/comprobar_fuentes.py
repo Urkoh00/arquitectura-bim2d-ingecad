@@ -24,7 +24,7 @@ def formas(n):
         entero = int(n)
         miles = f"{entero:,}"
         return {str(entero), miles.replace(",", "."), miles.replace(",", " "), f"{entero},0", f"{entero},00"}
-    return {f"{n:.{k}f}".replace(".", ",") for k in (1, 2, 3) if abs(float(f"{n:.{k}f}") - n) < 1e-9}
+    return {f"{n:.{k}f}".replace(".", ",") for k in (1, 2, 3, 4) if abs(float(f"{n:.{k}f}") - n) < 1e-9}
 
 
 def municipios_distintos(pdf, tabla):

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Resumen: datos del CTE que el dibujo no contiene (radón, incendio, aparcamiento, rayo y saneamiento): campos y validación.
+# Resumen: datos del CTE que el dibujo no contiene (radón, incendio, aparcamiento, rayo, saneamiento, agua caliente y fotovoltaica): campos y validación.
 #   (Guía del código: docs/GUIA_DEL_CODIGO.md)
 """Datos declarados de DATOSCTE, guardados en ``general.datos_cte``.
 
@@ -16,17 +16,19 @@ from .linea_campos import Campo
 
 SI_NO = (("Sin declarar", ""), ("Sí", "si"), ("No", "no"))
 APARTADOS = (("radon", "Radón"), ("fachadas", "Fachadas"), ("instalaciones", "Instalaciones"), ("bomberos", "Bomberos"),
-             ("aparcamiento", "Aparcamiento"), ("rayo", "Rayo"), ("saneamiento", "Saneamiento"))
+             ("aparcamiento", "Aparcamiento"), ("rayo", "Rayo"), ("saneamiento", "Saneamiento"),
+             ("acs", "Agua caliente"), ("fotovoltaica", "Fotovoltaica"))
 
 
 def defectos():
-    from . import (aparcamiento_cte, incendio_bomberos, incendio_fachadas, incendio_instalaciones, radon_hs6, rayo_sua8,
-                   saneamiento_cte)
+    from . import (acs_he4, aparcamiento_cte, fotovoltaica_he5, incendio_bomberos, incendio_fachadas, incendio_instalaciones,
+                   radon_hs6, rayo_sua8, saneamiento_cte)
 
     salida = {"radon": dict(radon_hs6.DEFECTOS), "fachadas": dict(incendio_fachadas.DEFECTOS),
             "instalaciones": dict(incendio_instalaciones.DEFECTOS), "bomberos": dict(incendio_bomberos.DEFECTOS),
               "aparcamiento": dict(aparcamiento_cte.DEFECTOS), "rayo": dict(rayo_sua8.DEFECTOS),
-              "saneamiento": dict(saneamiento_cte.DEFECTOS)}
+              "saneamiento": dict(saneamiento_cte.DEFECTOS),
+              "acs": dict(acs_he4.DEFECTOS), "fotovoltaica": dict(fotovoltaica_he5.DEFECTOS)}
     for datos in salida.values():
         datos["referencia"] = ""
     return salida
@@ -37,7 +39,7 @@ def apartado_de(clave):
     return next((a for inicio, a in (("hs6", "radon"), ("si2_reaccion", "fachadas"), ("si4", "instalaciones"),
                                      ("si5", "bomberos"), ("sua9_plazas", "aparcamiento"), ("he6", "aparcamiento"),
                                      ("sua8", "rayo"),
-                                     ("hs5_residuales", "saneamiento")) if clave.startswith(inicio)), None)
+                                     ("hs5_residuales", "saneamiento"), ("he4", "acs"), ("he5", "fotovoltaica")) if clave.startswith(inicio)), None)
 
 
 def con_referencia(filas, general):
@@ -71,6 +73,7 @@ def _enteros(apartado):
 
 
 def _campos(apartado, general):
+    from . import acs_he4 as H
     from . import aparcamiento_cte as A
     from . import incendio_bomberos as B
     from . import incendio_instalaciones as I
@@ -148,6 +151,28 @@ def _campos(apartado, general):
             Campo("bajo_acometida", "Parte de la red queda por debajo de la cota de acometida", "opcion", SI_NO),
             opcional("bombas", "Bombas previstas", 0.0, 100.0, lambda v: v["bajo_acometida"] == "si"),
         ]
+    if apartado == "acs":
+        con_bomba = lambda v: v["bomba"] != ""
+        return [
+            Campo("centralizada", "Producción centralizada para varias viviendas", "opcion", SI_NO),
+            Campo("consumo", "Consumo de lo que no es vivienda", "opcion", H.CONSUMO),
+            opcional("personas", "Personas de ese uso", 0.0, 100000.0, lambda v: v["consumo"] not in ("", H.NINGUNO)),
+            opcional("perdidas", "Pérdidas por distribución, acumulación y recirculación, en %", 0.0, 500.0),
+            Campo("bomba", "Bomba de calor", "opcion", H.BOMBA),
+            opcional("scop", "SCOPdhw de la bomba de calor", 1.0, 20.0, con_bomba),
+            opcional("cubre_bomba", "Parte de la demanda que cubre la bomba de calor, en %", 0.0, 100.0, con_bomba),
+            opcional("solar", "Parte que cubre la solar térmica, en %", 0.0, 100.0),
+            opcional("fotovoltaica", "Parte que cubre la fotovoltaica conectada al agua caliente, en %", 0.0, 100.0),
+            opcional("cubre_biomasa", "Parte que cubre la biomasa sólida o la red de distrito, en %", 0.0, 100.0),
+            opcional("renovable_biomasa", "Energía primaria renovable de esa biomasa o red, en % de la total", 0.0, 100.0),
+        ]
+    if apartado == "fotovoltaica":
+        return [
+            opcional("potencia", "Potencia de generación eléctrica renovable prevista, en kW", 0.0, 100000.0),
+            opcional("cubierta", "Cubierta no transitable, en m²", 0.0, 1e6),
+            opcional("captadores", "Cubierta ocupada por captadores solares térmicos, en m²", 0.0, 1e6),
+            Campo("imposible", "Hay razones urbanísticas, arquitectónicas o de protección que impiden llegar a la mínima", "opcion", SI_NO),
+        ]
     return ([opcional(clave, titulo, 0.0, 1000.0) for clave, titulo, *_resto in B.MEDIDAS]
             + [Campo(clave, titulo, "opcion", SI_NO) for clave, titulo in B.CONDICIONES])
 
@@ -197,7 +222,7 @@ def aplicar(valores, apartado, nuevos):
 
 def validar(datos):
     """Los datos si son válidos; ValueError con la clave que no lo es."""
-    from . import aparcamiento_cte, fuego, radon_hs6, rayo_sua8, saneamiento_cte
+    from . import acs_he4, aparcamiento_cte, fuego, radon_hs6, rayo_sua8, saneamiento_cte
 
     if not isinstance(datos, dict):
         raise ValueError("general.datos_cte: diccionario")
@@ -208,7 +233,8 @@ def validar(datos):
               "entorno": rayo_sua8.ENTORNO, "estructura": rayo_sua8.ESTRUCTURA, "cubierta": rayo_sua8.ESTRUCTURA,
               "instalacion": rayo_sua8.INSTALACION, "sifones": saneamiento_cte.SIFONES,
               "descarga": saneamiento_cte.DESCARGA, "evacuacion": saneamiento_cte.EVACUACION,
-              "colocacion": saneamiento_cte.COLOCACION, "colector": saneamiento_cte.ADOPTADO}
+              "colocacion": saneamiento_cte.COLOCACION, "colector": saneamiento_cte.ADOPTADO,
+              "consumo": acs_he4.CONSUMO, "bomba": acs_he4.BOMBA}
     textos = ("no_figura", "reaccion", "reaccion_camara", "referencia")
     for apartado, _titulo in APARTADOS:
         grupo = datos.get(apartado, {})
@@ -233,4 +259,6 @@ def validar(datos):
             raise ValueError(f"general.datos_cte.{apartado}: plazas, estaciones e hidrantes son números enteros")
         if any(grupo.get(c) == 0 for c in ("difusion", "espesor", "caudal")):
             raise ValueError("general.datos_cte.radon: la barrera y su ventilación deben ser mayores que cero")
+        if apartado == "acs" and grupo.get("scop") is not None and grupo["scop"] < 1:
+            raise ValueError("general.datos_cte.acs: el SCOPdhw no puede ser menor que 1")
     return datos

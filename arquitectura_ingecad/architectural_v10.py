@@ -304,7 +304,7 @@ def edit_wall(entity, *, thickness=None, height=None, base=None, reference=None,
 
 
 #: datos declarados de un elemento que no dependen de su geometría
-DECLARADOS = ('fase', 'resistencia_fuego', 'clase_vidrio', 'clase_suelo')
+DECLARADOS = ('fase', 'resistencia_fuego', 'clase_vidrio', 'clase_suelo', 'iluminacion')
 
 
 def conservar_declarados(nuevo, anterior):

@@ -19,7 +19,9 @@ def crear_elemento(
     ident, m, room, envelope, room_u, obstacles, criterio_armarios, usos, by_use, issues, huecos=()
 ):
     from .exchange import _element
+    from .iluminacion_he3 import datos_de
 
+    iluminacion = datos_de(m)
     name = m.get("name") or "Recinto"
     level = m.get("level") or "Planta baja"
     height = m["height"]
@@ -67,6 +69,10 @@ def crear_elemento(
                 ("ViviendaAccesible", True if m.get("unidad_accesible") else None),
                 ("CaudalAdmision", (m.get("ventilacion") or {}).get("admision")),
                 ("CaudalExtraccion", (m.get("ventilacion") or {}).get("extraccion")),
+                ("PotenciaIluminacion", iluminacion.get("potencia")),
+                ("PotenciaIluminacionPorM2", iluminacion.get("densidad")),
+                ("IluminanciaMedia", iluminacion.get("lux")),
+                ("ControlIluminacion", iluminacion.get("control")),
                 ("Techo", m["upper_limit"]),
                 ("LimitantesSuperiores", ", ".join(m["upper_limit_ids"])),
                 ("LimitantesInferiores", ", ".join(m["lower_limit_ids"])),

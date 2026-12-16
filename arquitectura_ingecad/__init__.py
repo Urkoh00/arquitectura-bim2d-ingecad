@@ -31,7 +31,7 @@ import os
 from collections import defaultdict
 from pathlib import Path
 
-_VERSION = "1.49.31-dev"
+_VERSION = "1.49.32-dev"
 
 from core.plugins import SEPARATOR, MenuItem, PluginSpec, Submenu, ToolbarItem
 from tools.base import Tool
@@ -109,7 +109,8 @@ from .bajante_tools import BajanteTexto, BajanteTool
 TOOL_CLASSES += (BajanteTool, BajanteTexto)
 from .datos_cte_tools import DatosCteTexto, DatosCteTool
 from .seguridad_sua_tools import ClasesSuaTool
-TOOL_CLASSES += (DatosCteTool, DatosCteTexto, ClasesSuaTool)
+from .iluminacion_tools import IluminacionTexto, IluminacionTool
+TOOL_CLASSES += (DatosCteTool, DatosCteTexto, ClasesSuaTool, IluminacionTool, IluminacionTexto)
 from .unidades_tools import UnidadUsoTool, VentilacionTool
 TOOL_CLASSES += (UnidadUsoTool, VentilacionTool)
 from .parcelario_tools import ParcelaTool, VerticesParcelaTool
@@ -285,7 +286,7 @@ def _spec_kwargs() -> dict:
             MenuItem("Biblioteca térmica (importar el catálogo de la Herramienta Unificada)...", "BIBLIOTECAHE", icon=glyph / "bibliotecahe.svg"),
             MenuItem("K y qsol,jul del edificio, con puentes térmicos...", "HEGLOBAL", icon=glyph / "bibliotecahe.svg"),
             MenuItem("Caudales de ventilación de las viviendas (DB-HS 3)", "VENTILACIONARQ", icon=glyph / "recinto.svg"),
-            MenuItem("Datos del CTE: radón, incendio, aparcamiento, rayo y saneamiento...", "DATOSCTE", icon=glyph / "fuego.svg"),
+            MenuItem("Datos del CTE: radón, incendio, aparcamiento, rayo, saneamiento y renovables...", "DATOSCTE", icon=glyph / "fuego.svg"),
             MenuItem("Cumplimiento CTE (semáforo por exigencia)...", "CUMPLIMIENTOCTE", icon=glyph / "validar.svg"),
             MenuItem("Catálogo de elementos constructivos (importar IFC, tipos de muro)...", "CATALOGOEC", icon=glyph / "catalogoec.svg"),
             MenuItem("Importar planta por contrato JSON...", "ARQIMPORTAPLANTAGEN", icon=glyph / "lineasamuro.svg"),
@@ -340,6 +341,7 @@ def _spec_kwargs() -> dict:
                 MenuItem("Propiedades BIM del elemento", "PROPIEDADESARQ", icon=glyph / "propiedades.svg"),
                 MenuItem("Resistencia al fuego (EI, REI, R)", "FUEGOARQ", icon=glyph / "fuego.svg"),
                 MenuItem("Clase de vidrios y suelos (DB-SUA)", "CLASESSUA", icon=glyph / "clasessua.svg"),
+                MenuItem("Iluminación de los recintos (DB-HE 3)", "ILUMINACIONARQ", icon=glyph / "iluminacion.svg"),
                 MenuItem("Fase de reforma (existente, a demoler, nuevo)", "FASEARQ", icon=glyph / "fasearq.svg"),
                 MenuItem("Vista de fases (comparativa, actual, reformado)", "VISTAFASESARQ", icon=glyph / "vistafases.svg"),
                 MenuItem("Crear similar al elemento", "CREARSIMILARARQ",
