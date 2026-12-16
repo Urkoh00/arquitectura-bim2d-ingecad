@@ -102,6 +102,9 @@ from .escalera_tools import EscaleraTool, EscaleraTexto
 TOOL_CLASSES += (EscaleraTool, EscaleraTexto)
 from .fases_tools import FaseTool, VistaFasesTool
 TOOL_CLASSES += (FaseTool, VistaFasesTool)
+from .ascensor_tools import AscensorTexto, AscensorTool
+from .fuego_tools import FuegoTool
+TOOL_CLASSES += (AscensorTool, AscensorTexto, FuegoTool)
 from .unidades_tools import UnidadUsoTool, VentilacionTool
 TOOL_CLASSES += (UnidadUsoTool, VentilacionTool)
 from .parcelario_tools import ParcelaTool, VerticesParcelaTool
@@ -323,10 +326,12 @@ def _spec_kwargs() -> dict:
                 MenuItem("Unir dos muros alineados", "UNIRMURO", icon=glyph / "unirmuro.svg"),
                 MenuItem("Pilar BIM", "PILAR", icon=glyph / "pilar.svg"),
                 MenuItem("Escalera BIM (recta, en L o en U)", "ESCALERAARQ", icon=glyph / "escalera.svg"),
+                MenuItem("Ascensor BIM (hueco, cabina y paradas)", "ASCENSORARQ", icon=glyph / "ascensor.svg"),
                 MenuItem("Recinto (espacio BIM) por clic", "RECINTO", icon=glyph / "recinto.svg"),
                 MenuItem("Unidad de uso de los recintos (vivienda, zona común)", "UNIDADUSO", icon=glyph / "usos.svg"),
                 MenuItem("Editar entidad arquitectónica", "EDITARARQ", icon=glyph / "editar.svg"),
                 MenuItem("Propiedades BIM del elemento", "PROPIEDADESARQ", icon=glyph / "propiedades.svg"),
+                MenuItem("Resistencia al fuego (EI, REI, R)", "FUEGOARQ", icon=glyph / "fuego.svg"),
                 MenuItem("Fase de reforma (existente, a demoler, nuevo)", "FASEARQ", icon=glyph / "fasearq.svg"),
                 MenuItem("Vista de fases (comparativa, actual, reformado)", "VISTAFASESARQ", icon=glyph / "vistafases.svg"),
                 MenuItem("Crear similar al elemento", "CREARSIMILARARQ",

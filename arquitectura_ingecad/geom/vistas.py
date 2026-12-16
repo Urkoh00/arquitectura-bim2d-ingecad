@@ -37,7 +37,7 @@ from .soldadura import Soldador
 CLASES = frozenset({
     "IfcWall", "IfcColumn", "IfcSlab", "IfcDoor", "IfcWindow", "IfcRailing",
     "IfcBuildingElementProxy", "IfcCovering", "IfcRoof", "IfcStair", "IfcBeam",
-    "IfcMember", "IfcPlate", "IfcFooting",
+    "IfcMember", "IfcPlate", "IfcFooting", "IfcTransportElement",
 })
 from ..clases_mobiliario import CLASES_MOBILIARIO
 CLASES = CLASES | CLASES_MOBILIARIO

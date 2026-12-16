@@ -25,7 +25,7 @@ def contexto(dibujo, modelo=None):
             trazados.setdefault(registro['id'], {'anclas': [], 'piezas': []})['anclas'].append(entidad)
         elif es_papel(registro):
             trazados.setdefault(registro.get('view_id'), {'anclas': [], 'piezas': []})['piezas'].append((entidad, registro))
-        if registro.get("kind") in ("wall", "opening", "column", "slab", "roof", "furniture", "space", "stair"):
+        if registro.get("kind") in ("wall", "opening", "column", "slab", "roof", "furniture", "space", "stair", "elevator"):
             if registro['id'] in fuentes:
                 duplicadas.add(registro['id'])
             fuentes[registro["id"]] = registro

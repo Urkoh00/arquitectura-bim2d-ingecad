@@ -97,7 +97,7 @@ DECLARABLES = (
     ("u_suelo_terreno", "U del suelo en contacto con el terreno"),
     ("u_suelo_aire", "U del suelo en contacto con el aire exterior"),
     ("u_cubierta", "U de la cubierta (si no hay cubierta con capas sobre el recinto)"),
-    ("u_forjado_unidades", "U del forjado entre unidades de uso distintas (tabla 3.2)"),
+    ("u_forjado_unidades", "U de los forjados entre unidades que no tienen capas (tabla 3.2)"),
 )
 
 #: Permeabilidad de un hueco a 100 Pa, m³/h·m², por clase (UNE-EN 12207; DB-HE 1, tabla 3.1.3.a).

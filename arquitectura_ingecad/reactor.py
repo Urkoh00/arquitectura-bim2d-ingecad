@@ -26,7 +26,7 @@ from .architectural import APPID, metadata
 from .frame import FRAME_APPID
 from .incidencias_ejecucion import ERRORES_DATOS
 
-KINDS = ("wall", "column", "space", "opening", "virtual_partition", "slab", "roof", "furniture", "stair")
+KINDS = ("wall", "column", "space", "opening", "virtual_partition", "slab", "roof", "furniture", "stair", "elevator")
 #: entidades que llevan un elemento BIM: los forjados son sombreados (HATCH)
 TIPOS = ("LWPOLYLINE", "HATCH", "INSERT", "POINT")   # POINT: registros v1.2.4 sin migrar
 

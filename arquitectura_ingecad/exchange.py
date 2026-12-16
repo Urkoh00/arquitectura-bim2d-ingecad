@@ -515,6 +515,8 @@ def build(drawing, project="Proyecto", generator="Arquitectura IngeCAD", problem
     elements.extend(elementos_mobiliario(drawing, skip))
     from .escaleras import elementos as elementos_escalera
     elements.extend(elementos_escalera(drawing, skip))
+    from .ascensores import elementos as elementos_ascensor
+    elements.extend(elementos_ascensor(drawing, skip))
     from . import levels as LV
     catalog=None
     if LV.KEY in drawing.rootdict or any(el['ifc_class'] in ('IfcSlab', 'IfcRoof') for el in elements):
@@ -529,6 +531,16 @@ def build(drawing, project="Proyecto", generator="Arquitectura IngeCAD", problem
     from .fases import aplicar_al_contrato
     aplicar_al_contrato({m["id"]: m for e in drawing.modelspace()
                          if isinstance((m := metadata(e)), dict) and m.get("id")}, elements)
+    # resistencia al fuego (fuego.py): ``FireRating`` del Pset común
+    from .fuego import aplicar_al_contrato as aplicar_fuego
+    from .parameters_arq import load_defaults
+    try:
+        tipologias = load_defaults(drawing)
+    except ValueError as exc:
+        tipologias = {}
+        issues.append(f"Parámetros del dibujo no válidos ({exc}): resistencia al fuego solo de los elementos")
+    aplicar_fuego({m["id"]: m for e in drawing.modelspace()
+                   if isinstance((m := metadata(e)), dict) and m.get("id")}, elements, tipologias)
     # last guard: one identity, one GlobalId, also for the derived objects
     # (holes, false ceilings); a repeat is never written to the contract
     ids, kept = set(), []
@@ -588,9 +600,11 @@ def wall_type_data(el, record, thickness, issues=None, *, lados=None):
     el['type_name']=record.get('type_name') or ''
     common=el['psets'].setdefault('Pset_WallCommon',{})
     arq=el['psets'].setdefault('ARQ_IngeCAD',{})
-    common.pop('Reference',None);arq.pop('Material',None)
+    common.pop('Reference',None);common.pop('FireRating',None);arq.pop('Material',None)
     if el['material']:arq['Material']=el['material']
     if el['type_name']:common['Reference']=el['type_name']
+    # La de la tipología la pone IngeCAD al exportar: aquí solo la propia.
+    if record.get('resistencia_fuego'):common['FireRating']=record['resistencia_fuego']
     el.pop('material_layers',None);el['psets'].pop('ARQ_Capas',None)
     if layers:
         total=sum(float(t) for t,_ in layers)

@@ -68,7 +68,8 @@ def _puntos(muro, registro):
 
 
 def leer(dibujo):
-    """{'recintos', 'huecos', 'red', 'muros', 'construida', 'avisos', 'por_uso'} del dibujo.
+    """{'recintos', 'huecos', 'red', 'muros', 'pilares', 'forjados', 'ascensores', 'construida',
+    'avisos', 'por_uso'} del dibujo.
 
     Recinto: id, registro (efectivo), sala, util (sin escalera, armarios ni
     huecos), nombre, grupos, unidad, huecos, muebles, handle y base. Hueco: id,
@@ -166,7 +167,108 @@ def leer(dibujo):
                     and P.overlap_area(piezas, r["sala"]["pieces"]) > 1e-6):
                 r["muebles"].append({"datos": datos, "contorno": contorno})
     return {"recintos": salida, "huecos": huecos, "red": red, "muros": registros, "avisos": avisos,
+            "pilares": dict(pilares), "forjados": _forjados(dibujo, avisos), "ascensores": _ascensores(dibujo, avisos),
             "por_uso": opciones["usar_usos"], "construida": medir(salida, red, registros)}
+
+
+def _forjados(dibujo, avisos):
+    """Forjados del dibujo con sus piezas en planta y su manejador."""
+    from .architectural import metadata
+    from .slabs import read, region
+
+    salida = []
+    for entidad in dibujo.modelspace():
+        datos = metadata(entidad) or {}
+        if datos.get("kind") != "slab":
+            continue
+        try:
+            registro = read(entidad)
+        except ValueError as error:
+            avisos.append(f"Forjado {datos.get('name') or entidad.dxf.handle}: {error}")
+            continue
+        salida.append({"registro": registro, "piezas": region(registro["outer"], registro["holes"])["pieces"],
+                       "arriba": float(registro["base"]) + float(registro["thickness"]), "handle": entidad.dxf.handle})
+    return salida
+
+
+def _ascensores(dibujo, avisos):
+    from . import ascensores as AS
+    from .architectural import metadata
+
+    salida = []
+    for entidad in dibujo.modelspace():
+        if (metadata(entidad) or {}).get("kind") != AS.KIND:
+            continue
+        try:
+            datos = AS.leer(entidad)
+        except ValueError as error:
+            avisos.append(f"Ascensor ({entidad.dxf.handle}): {error}")
+            continue
+        salida.append({"datos": datos, "paradas": AS.paradas_del_dibujo(dibujo, datos), "handle": entidad.dxf.handle})
+    return salida
+
+
+def recinto_en(modelo, punto, base, alto=0.5):
+    """Recinto que contiene el punto en la franja de cotas dada, o None."""
+    from .geom import polygon as P
+
+    for r in modelo["recintos"]:
+        x0, y0, x1, y1 = r["caja"]
+        if (x0 <= punto[0] <= x1 and y0 <= punto[1] <= y1
+                and r["base"] < base + alto - 0.1 and base < r["base"] + float(r["registro"]["height"]) - 0.1
+                and P.point_in_polygon(punto, r["sala"]["outer"])
+                and not any(P.point_in_polygon(punto, h) for h in r["sala"]["holes"])):
+            return r
+    return None
+
+
+def contactos(modelo):
+    """{(id A, id B): {muro: m}} de los muros que separan dos recintos interiores. Se calcula una vez."""
+    if "contactos" in modelo:
+        return modelo["contactos"]
+    salida = {}
+    for muro in modelo["red"].specs.values():
+        base = float(modelo["muros"][muro.id].get("base", 0.0))
+        alto = float(modelo["muros"][muro.id].get("height", 0.0))
+        pasos = max(1, math.ceil(muro.length / 0.05))
+        for i in range(pasos):
+            s = muro.length * (i + 0.5) / pasos
+            lados = [recinto_en(modelo, muro.point(s, cara + signo * SONDA), base, alto)
+                     for cara, signo in ((muro.hi, 1), (muro.lo, -1))]
+            if None in lados or lados[0] is lados[1] or not all(r["interior"] for r in lados):
+                continue
+            tramo = salida.setdefault(tuple(sorted(r["id"] for r in lados)), {})
+            tramo[muro.id] = tramo.get(muro.id, 0.0) + muro.length / pasos
+    modelo["contactos"] = salida
+    return salida
+
+
+def superpuestos(modelo):
+    """[(recinto de abajo, el de encima, forjado o None, m²)] de los recintos interiores que se superponen.
+
+    Cada forjado aporta la parte que cubre. Lo que queda sin forjado solo cuenta
+    si ninguno cubre esa pareja: si no, es el hueco de una escalera o un patinillo."""
+    from .geom import polygon as P
+
+    if "superpuestos" in modelo:
+        return modelo["superpuestos"]
+    salida, interiores = [], [r for r in modelo["recintos"] if r["interior"]]
+    for abajo in interiores:
+        techo = abajo["base"] + float(abajo["registro"]["height"])
+        for encima in interiores:
+            if encima is abajo or not techo - 0.1 <= encima["base"] <= techo + 1.0:
+                continue
+            total = P.overlap_area(abajo["sala"]["pieces"], encima["sala"]["pieces"])
+            if total <= 0.05:
+                continue
+            comun = [c for a in abajo["sala"]["pieces"] for b in encima["sala"]["pieces"]
+                     if len(c := P.convex_intersection(a, b)) >= 3]
+            partes = [(f, P.overlap_area(comun, f["piezas"])) for f in modelo["forjados"]
+                      if abs(f["arriba"] - encima["base"]) <= 0.30]
+            partes = [(f, area) for f, area in partes if area > 0.05]
+            salida += [(abajo, encima, f, area) for f, area in partes] or [(abajo, encima, None, total)]
+    modelo["superpuestos"] = salida
+    return salida
 
 
 def otro(hueco, signo):

@@ -272,6 +272,9 @@ def escaleras(dibujo):
     from .architectural import metadata
 
     lineas, estados, cuantas = [], [], 0
+    # Un ascensor del modelo que salva el mismo desnivel es la alternativa que admite la norma.
+    from .planta_recintos import _ascensores
+    con_ascensor = [a["paradas"] for a in _ascensores(dibujo, [])]
     for entidad in dibujo.modelspace():
         if (metadata(entidad) or {}).get("kind") != E.KIND:
             continue
@@ -284,6 +287,8 @@ def escaleras(dibujo):
                                   [entidad.dxf.handle]))
             continue
         nombre = _nombre(datos, "Escalera")
+        datos["lift"] = datos["lift"] or any(
+            p[0] <= datos["base"] + 0.30 and p[-1] >= datos["base"] + datos["rise"] - 0.30 for p in con_ascensor)
         for criterio, valor, limite, estado in E.comprobaciones(datos):
             estados.append(estado)
             if estado != "CUMPLE":
@@ -328,9 +333,9 @@ def pluviales(dibujo):
 
 
 NO_COMPROBADAS = (
-    ("si_resto", "DB-SI", "SI 2, 4, 5 y 6 · Fachadas, instalaciones, bomberos y estructura", "DB-SI 2, 4, 5 y 6",
-     "El plugin no comprueba la propagación exterior, las instalaciones de protección, el acceso de bomberos "
-     "ni la resistencia al fuego de la estructura"),
+    ("si_resto", "DB-SI", "SI 2, 4 y 5 · Fachadas, cubiertas, instalaciones y bomberos", "DB-SI 2, 4 y 5",
+     "El plugin no comprueba la propagación por fachadas y cubiertas, las instalaciones de protección ni el "
+     "acceso de bomberos"),
     ("hs_resto", "DB-HS", "HS 1, 2, 4 y 6 · Humedad, residuos, agua y radón", "DB-HS 1, 2, 4 y 6",
      "El plugin no comprueba estas secciones"),
     ("sua_resto", "DB-SUA", "SUA 2 a 8 · Impacto, iluminación, ahogamiento, vehículos y rayo", "DB-SUA 2 a 8",

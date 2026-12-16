@@ -82,6 +82,12 @@ LONGITUDES = frozenset(
         "recorte_cercano",
         "rise",
         "going",
+        "cabin_width",
+        "cabin_depth",
+        "cabin_height",
+        "shaft_width",
+        "shaft_depth",
+        "door_width",
         "waist",
         "gap",
         "landing",
@@ -190,8 +196,10 @@ CAMPOS_CLONADO_MURO = (
 )
 # ``tipologia``: id de la tipología del elemento (tipologias.py, v1.49.04).
 # ``fase``: fase de reforma (fases.py, v1.49.12).
+# ``resistencia_fuego``: clase declarada, «EI 60» (fuego.py, v1.49.28).
 COMUNES = frozenset(
-    ("name", "type_name", "material", "level", "level_id", "level_offset", "tipologia", "fase")
+    ("name", "type_name", "material", "level", "level_id", "level_offset", "tipologia", "fase",
+     "resistencia_fuego")
 )
 
 
@@ -284,6 +292,10 @@ ESQUEMAS = MappingProxyType(
             "stair_type width rise risers going base position",
             "use public lift waist gap landing rotation mirrored ifc_class schema",
         ),
+        "elevator": _esquema(
+            "cabin_width cabin_depth shaft_width shaft_depth door_width doors rise base position",
+            "cabin_height rotation mirrored ifc_class schema",
+        ),
         "parameters_arq": _esquema("", "general defaults wall_types"),
     }
 )
@@ -337,5 +349,5 @@ def propiedades_clonado_muro(registro):
 
 # Mobiliario y escaleras conservan su orden propia; no se derivan a forjados.
 TIPOS_EDITABLES = tuple(
-    tipo for tipo in ESQUEMAS if tipo not in ("furniture", "stair", "parameters_arq")
+    tipo for tipo in ESQUEMAS if tipo not in ("furniture", "stair", "elevator", "parameters_arq")
 )

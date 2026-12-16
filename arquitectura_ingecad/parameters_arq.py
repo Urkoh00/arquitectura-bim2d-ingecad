@@ -367,6 +367,9 @@ def normalise_type(t, *, nuevo=False):
     if 'id' not in out and name:
         from .tipologias import ident_por_nombre
         out['id'] = ident_por_nombre('muro', name)
+    if t.get('resistencia_fuego'):
+        from .fuego import normalizar as clase_fuego
+        out['resistencia_fuego'] = clase_fuego(t['resistencia_fuego'], 'wall')
     ref = t.get('catalogo')
     if isinstance(ref, dict) and ref.get('codigo'):
         # solución del catálogo de elementos constructivos de la que procede (v1.48.1)

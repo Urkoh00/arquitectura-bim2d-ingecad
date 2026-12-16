@@ -23,7 +23,7 @@ ESPECIALES = {
     "SECCIONARQ", "ALZADOARQ", "PERSPECTIVAARQ", "CREARSIMILARARQ",
     "ALZADOSRECINTO", "VISTASARQ",
     "FASEARQ", "VISTAFASESARQ", "VERTPOLY", "VERTICES", "CURVAS3D", "FORMATO", "SOLAR",
-    "UNIDADUSO", "VENTILACIONARQ",
+    "UNIDADUSO", "VENTILACIONARQ", "ASCENSORARQ", "FUEGOARQ",
 }
 RECORRIDOS = (set(RESPUESTAS) | ESPECIALES) - CONSULTAS
 
@@ -148,6 +148,16 @@ def ejecutar(sesion, nombre, monkeypatch):
         herramienta.on_selection(sesion.entidades("wall")[:1])
         assert herramienta.on_option("Demoler")
         assert sesion.datos(sesion.entidades("wall")[0])["fase"] == "demoler"
+        return
+    if base == "ASCENSORARQ":
+        puntos(sesion.herramienta(nombre), (30, 30), (32, 30))
+        assert len(sesion.entidades("elevator")) == 1
+        return
+    if base == "FUEGOARQ":
+        herramienta = sesion.herramienta(nombre)
+        herramienta.on_selection(sesion.entidades("wall")[:1])
+        assert herramienta.on_option("EI 60")
+        assert sesion.datos(sesion.entidades("wall")[0])["resistencia_fuego"] == "EI 60"
         return
     if base == "UNIDADUSO":
         herramienta = sesion.herramienta(nombre)

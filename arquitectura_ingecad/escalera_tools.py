@@ -31,13 +31,16 @@ GIROS = {"izquierda": False, "derecha": True}
 
 
 class CrearEscalera(AddEntityCommand):
-    """Bloque (si no existe) y referencia con sus datos en un mismo Deshacer."""
+    """Bloque (si no existe) y referencia con sus datos en un mismo Deshacer.
+
+    ``modulo`` da el símbolo, el nombre del bloque y la capa: lo comparte el ascensor."""
+    modulo, titulo = escaleras, "escalera"
 
     def __init__(self, datos):
         self.datos = datos
-        self.nombre_bloque = escaleras.nombre_bloque(datos)
+        self.nombre_bloque = self.modulo.nombre_bloque(datos)
         self.bloque_creado = False
-        super().__init__("ARQ insertar escalera", self._crear_referencia, layer=escaleras.CAPA)
+        super().__init__("ARQ insertar " + self.titulo, self._crear_referencia, layer=self.modulo.CAPA)
 
     def _crear_referencia(self, espacio):
         atributos = {"rotation": self.datos["rotation"]}
@@ -55,12 +58,12 @@ class CrearEscalera(AddEntityCommand):
         self.datos = bind(document.doc, self.datos)
         require_new(document.doc, self.datos)
         capas = document.doc.layers
-        if escaleras.CAPA in capas and capas.get(escaleras.CAPA).is_locked():
-            raise ValueError("La capa de escaleras está bloqueada")
+        if self.modulo.CAPA in capas and capas.get(self.modulo.CAPA).is_locked():
+            raise ValueError(f"La capa {self.modulo.CAPA} está bloqueada")
         if self.nombre_bloque not in document.doc.blocks:
             bloque = document.doc.blocks.new(self.nombre_bloque)
             self.bloque_creado = True
-            for trazo in escaleras.simbolo(self.datos):
+            for trazo in self.modulo.simbolo(self.datos):
                 bloque.add_lwpolyline(trazo["points"], close=trazo["closed"],
                                       dxfattribs={"layer": "0", "color": 0})
         super().do(document)

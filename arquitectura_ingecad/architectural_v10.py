@@ -199,8 +199,9 @@ class EditArchitecturalCommand:
         self.old_insert_z = entity.dxf.insert.z if entity.dxftype() == 'INSERT' else None
     def _apply(self,document,record,points,position):
         from .architectural import _xdata
-        if record.get('kind') == 'furniture' and self.entity.dxftype() == 'INSERT':
-            # El nivel mueve la referencia nativa; XY, escala y giro no se tocan.
+        if record.get('kind') in ('furniture', 'stair', 'elevator') and self.entity.dxftype() == 'INSERT':
+            # El nivel mueve la referencia nativa; XY, escala y giro no se tocan. Solo sube el
+            # suelo del nivel: el desfase ya está en el marco de la entidad.
             from ezdxf.math import Vec3
 
             anterior = self.entity.ocs().to_wcs(self.entity.dxf.insert)

@@ -6,7 +6,7 @@ from .esquemas_modelo import ESQUEMAS, faltantes
 
 NOMBRES = {'wall': 'Muro', 'column': 'Pilar', 'opening': 'Carpintería', 'space': 'Recinto',
            'slab': 'Forjado', 'roof': 'Cubierta', 'arq_view': 'Vista', 'furniture': 'Mueble',
-           'stair': 'Escalera'}
+           'stair': 'Escalera', 'elevator': 'Ascensor'}
 PUNTOS = frozenset(('a', 'b', 'center', 'seed', 'p', 'q', 'lado', 'position'))
 NUMEROS = frozenset(('height', 'base', 'thickness', 'offset', 'width', 'depth', 'sill', 'rise', 'going'))
 
@@ -58,6 +58,9 @@ def problemas(registro):
     if 'fase' in registro:
         from .fases import problemas as problemas_fase
         errores.extend(problemas_fase(registro))
+    if 'resistencia_fuego' in registro:
+        from .fuego import problemas as problemas_fuego
+        errores.extend(problemas_fuego(registro))
     return errores
 
 

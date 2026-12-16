@@ -23,8 +23,8 @@ TOL_COTA = 0.30
 
 
 def leer(dibujo):
-    """[{'id', 'cotas', 'contornos'}] de las escaleras y los huecos de forjado del dibujo."""
-    from . import escaleras
+    """[{'id', 'cotas', 'contornos'}] de las escaleras, los ascensores y los huecos de forjado."""
+    from . import ascensores, escaleras
     from .architectural import metadata
     from .slabs import read
 
@@ -37,6 +37,10 @@ def leer(dibujo):
                 salida.append({"id": datos["id"],
                                "cotas": [datos["base"], datos["base"] + datos["rise"]],
                                "contornos": [[list(p) for p in c] for c in escaleras.huella_planta(datos)]})
+            elif datos.get("kind") == ascensores.KIND:
+                datos = ascensores.leer(entidad)
+                salida.append({"id": datos["id"], "cotas": ascensores.paradas_del_dibujo(dibujo, datos),
+                               "contornos": [[list(p) for p in c] for c in ascensores.huella_planta(datos)]})
             elif datos.get("kind") == "slab":
                 datos = read(entidad)
                 if datos["holes"]:

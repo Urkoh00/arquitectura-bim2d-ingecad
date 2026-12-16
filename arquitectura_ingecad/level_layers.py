@@ -89,7 +89,7 @@ def locked_snapshot(document):
         if m.get('kind') != 'furniture':
             ids.update(m[k]for k in ('opening_id','space_id','column_id','roof_id')if m.get(k))
     return {e.dxf.handle:fingerprint(e) for e,m in rows
-            if m.get('kind')in('wall','column','opening','space','slab','roof','furniture','stair') and
+            if m.get('kind')in('wall','column','opening','space','slab','roof','furniture','stair','elevator') and
             (m.get('id')in ids or m.get('wall_id')in ids)}
 
 
@@ -181,7 +181,7 @@ class RouteLevels(Command):
                     ids=m.get('wall_ids')or[]
                     source=next((sources[i][1] for i in ids if i in sources),{})
                 else:
-                    key=next((m[k]for k in ('opening_id','space_id','column_id','roof_id') if m.get(k)),None)
+                    key=next((m[k]for k in ('opening_id','space_id','column_id','roof_id','elevator_id') if m.get(k)),None)
                     if key in sources and m.get('kind') != 'furniture':source=sources[key][1]
                 if source.get('kind')=='opening':
                     opening=source
@@ -193,7 +193,7 @@ class RouteLevels(Command):
                     prefix=layer_name(category(source),document.doc.layers)
                 elif source.get('kind') == 'column' and m.get('cover_role') in ('CLADDING', 'INSULATION'):
                     prefix = 'ARQ-AISLAMIENTOS' if m['cover_role'] == 'INSULATION' else 'ARQ-PARTICIONES'
-                else:prefix={'column':'ARQ-PILARES','space':'ARQ-RECINTOS','slab':'ARQ-FORJADOS','roof':'ARQ-CUBIERTAS','furniture':'ARQ-MOBILIARIO','stair':'ARQ-ESCALERAS'}.get(source.get('kind'))
+                else:prefix={'column':'ARQ-PILARES','space':'ARQ-RECINTOS','slab':'ARQ-FORJADOS','roof':'ARQ-CUBIERTAS','furniture':'ARQ-MOBILIARIO','stair':'ARQ-ESCALERAS','elevator':'ARQ-ASCENSORES'}.get(source.get('kind'))
                 if prefix:prefix=_prefijo_fase(prefix,m,source,sources,opening)
                 ident=m.get('display_level_id')or opening_ident or source.get('level_id')
                 if not prefix or ident not in catalog:continue

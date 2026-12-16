@@ -3,9 +3,9 @@
 #   (Guía del código: docs/GUIA_DEL_CODIGO.md)
 """DB-SI 1 y DB-SI 3 con los datos del modelo, sin interfaz.
 
-Comprueba superficies, ocupación, recorridos, anchuras y tipo de escalera. La
-resistencia al fuego de los elementos no está en el modelo: las separaciones
-que deben tenerla se enumeran en «REVISAR», con la que exige la tabla 1.2.
+Comprueba superficies, ocupación, recorridos, anchuras, tipo de escalera y
+puertas de ascensor. La resistencia al fuego de muros, puertas, forjados y
+pilares está en ``incendio_zonas``.
 
 El recorrido se mide desde la puerta de cada vivienda, que es el origen de
 evacuación, por dentro de las zonas comunes. Es el camino más corto: el
@@ -81,42 +81,17 @@ def ocupacion(recinto, tipo_unidad):
     return recinto["util"]["area"] / densidad if densidad else 0.0
 
 
-def resistencia(altura, sotano=False):
-    """EI de paredes y techos que separan sectores de vivienda (tabla 1.2)."""
-    return 120 if sotano or altura > 28 else 90 if altura > 15 else 60
-
-
 def separaciones(modelo, unidades):
     """{(unidad A, unidad B): {muro: longitud}} de los muros que separan unidades distintas."""
     de = {r["id"]: nombre for nombre, u in unidades.items() for r in u["recintos"]}
     salida = {}
-    for muro in modelo["red"].specs.values():
-        base = float(modelo["muros"][muro.id].get("base", 0.0))
-        alto = float(modelo["muros"][muro.id].get("height", 0.0))
-        pasos = max(1, math.ceil(muro.length / 0.05))
-        for i in range(pasos):
-            s = muro.length * (i + 0.5) / pasos
-            lados = [_recinto(modelo, muro.point(s, cara + signo * PR.SONDA), base, alto)
-                     for cara, signo in ((muro.hi, 1), (muro.lo, -1))]
-            if None in lados or de[lados[0]["id"]] == de[lados[1]["id"]]:
-                continue
-            par = tuple(sorted(de[r["id"]] for r in lados))
-            tramo = salida.setdefault(par, {})
-            tramo[muro.id] = tramo.get(muro.id, 0.0) + muro.length / pasos
+    for (a, b), muros in PR.contactos(modelo).items():
+        if de[a] == de[b]:
+            continue
+        tramo = salida.setdefault(tuple(sorted((de[a], de[b]))), {})
+        for ident, largo in muros.items():
+            tramo[ident] = tramo.get(ident, 0.0) + largo
     return salida
-
-
-def _recinto(modelo, punto, base, alto):
-    from .geom import polygon as P
-
-    for r in modelo["recintos"]:
-        x0, y0, x1, y1 = r["caja"]
-        if (x0 <= punto[0] <= x1 and y0 <= punto[1] <= y1
-                and r["base"] < base + alto - 0.1 and base < r["base"] + float(r["registro"]["height"]) - 0.1
-                and P.point_in_polygon(punto, r["sala"]["outer"])
-                and not any(P.point_in_polygon(punto, h) for h in r["sala"]["holes"])):
-            return r
-    return None
 
 
 def _escaleras(dibujo):
@@ -171,7 +146,7 @@ def recorridos(modelo, unidades, escaleras, cota_salida):
                 baja = cota > cota_salida + 1.0 and punto is escalera["arriba"]
                 sube = cota < cota_salida - 1.0 and punto is escalera["abajo"]
                 if abs(cota - base) <= TOL_NIVEL and (baja or sube):
-                    r = _recinto(modelo, punto, base + 0.2, 1.0)
+                    r = PR.recinto_en(modelo, punto, base + 0.2, 1.0)
                     if r is not None and r["id"] in indice:
                         salidas.append((indice[r["id"]], punto, "escalera"))
         if not origenes:
@@ -202,8 +177,52 @@ def filas(dibujo, modelo, tipo_edificio, manejadores):
                      alcance="Hace falta saber qué es vivienda, zona común u otro uso")]
     habitadas = [r["base"] for r in modelo["recintos"] if r["interior"]]
     altura = max(0.0, max(habitadas, default=cota) - cota)
-    return [_sector(modelo), _separaciones(modelo, unidades, altura, cota, manejadores),
+    from . import fuego, incendio_zonas as Z
+    from .parameters_arq import load_defaults
+
+    declaradas = fuego.Declaradas(load_defaults(dibujo))
+    con_escalera = {r["id"] for e in _escaleras(dibujo) if _comun(modelo, unidades, e)
+                    for punto, base in ((e["abajo"], e["datos"]["base"]), (e["arriba"], e["datos"]["base"] + e["datos"]["rise"]))
+                    if (r := PR.recinto_en(modelo, punto, base + 0.2, 1.0)) is not None}
+    return [_sector(modelo),
+            *Z.filas(modelo, unidades, altura, cota, tipo_edificio, manejadores, declaradas, con_escalera),
+            *_ascensores(modelo, Z.zonas(modelo, unidades, altura, cota, con_escalera), declaradas),
             *_evacuacion(dibujo, modelo, unidades, altura, cota)]
+
+
+def _ascensores(modelo, zona, declaradas):
+    """Puertas E 30 o vestíbulo en los ascensores que comunican sectores (DB-SI 1, 1.4)."""
+    from . import ascensores as AS
+    from . import fuego
+
+    lineas, estados = [], []
+    for ascensor in modelo["ascensores"]:
+        datos, llegadas = ascensor["datos"], []
+        for cota in ascensor["paradas"]:
+            for _cara, delante in AS.embarques_planta(datos):
+                r = PR.recinto_en(modelo, delante, cota + 0.2, 1.0)
+                if r is not None and r["id"] in zona:
+                    llegadas.append((cota, r, zona[r["id"]]))
+        # La escalera protegida es una parte compartimentada del mismo sector, no otro sector.
+        sectores = {z[:2] if z.clase in ("aparcamiento", "riesgo", "otro") else "principal" for _c, _r, z in llegadas}
+        if len(sectores) < 2:
+            continue
+        for cota, r, z in llegadas:
+            if z.clase in ("aparcamiento", "riesgo"):
+                estados.append("INCUMPLE")
+                lineas.append(detalle(f"{datos['name']}, parada a {_num(cota)} m: abre a {r['nombre']}; necesita "
+                                      "vestíbulo de independencia", "INCUMPLE", [ascensor["handle"]]))
+        clase = declaradas.de(datos)[0]
+        estado = "PENDIENTE" if not clase else "CUMPLE" if fuego.cumple(clase, "E", 30) else "INCUMPLE"
+        estados.append(estado)
+        lineas.append(detalle(f"{datos['name']}: puertas {clase or 'sin declarar (FUEGOARQ)'}; exige E 30 o vestíbulo de "
+                              "independencia en cada acceso", estado, [ascensor["handle"]]))
+    if not modelo["ascensores"]:
+        return []
+    return [fila("si1_ascensor", "DB-SI", "SI 1 · Ascensores entre sectores", "DB-SI 1, 1.4",
+                 peor(estados) if estados else "NO APLICA", limite="E 30", detalle=lineas,
+                 alcance="Solo los que comunican sectores distintos. Sus muros se comprueban como separación si tienen "
+                         "recinto a los dos lados")]
 
 
 def _sector(modelo):
@@ -215,29 +234,6 @@ def _sector(modelo):
                 if total > SECTOR else [],
                 alcance="Todo el edificio como un solo sector; con extinción automática el límite se duplica. Los "
                         "garajes integrados son siempre un sector aparte, salvo en viviendas unifamiliares")
-
-
-def _separaciones(modelo, unidades, altura, cota, manejadores):
-    ei, lineas = resistencia(altura), []
-    for (a, b), muros in sorted(separaciones(modelo, unidades).items()):
-        tipos = sorted({modelo["muros"][m].get("type_name") or modelo["muros"][m].get("name") or "Muro" for m in muros})
-        exigida = 60 if unidades[a]["tipo"] == unidades[b]["tipo"] == "vivienda" else ei
-        lineas.append(detalle(f"{a} y {b}: {_num(sum(muros.values()), 1)} m de muro ({', '.join(tipos)}); EI {exigida}",
-                              "REVISAR", [manejadores.get(m) for m in muros]))
-    for nombre, unidad in unidades.items():
-        for r in unidad["recintos"]:
-            area = r["util"]["area"]
-            if "garaje" in r["grupos"] and unidad["tipo"] == "vivienda":
-                lineas.append(detalle(f"{r['nombre']}: garaje dentro de la vivienda, riesgo especial bajo; "
-                                      "paredes y techo EI 90 y puerta EI2 45-C5", "REVISAR", [r["handle"]]))
-            elif "trastero" in r["grupos"] and area > 50:
-                riesgo = "bajo" if area <= 100 else "medio" if area <= 500 else "alto"
-                lineas.append(detalle(f"{r['nombre']}: {_num(area)} m², riesgo especial {riesgo}", "REVISAR",
-                                      [r["handle"]]))
-    return fila("si1_ei", "DB-SI", "SI 1 · Elementos con resistencia al fuego", "DB-SI 1, tablas 1.1, 1.2 y 2.2",
-                "REVISAR" if lineas else "NO APLICA", valor=f"{len(lineas)} separaciones" if lineas else "",
-                detalle=lineas, alcance="El modelo no guarda la resistencia al fuego: compruebe la del tipo de muro "
-                                        "y, entre plantas, la de los forjados")
 
 
 def _evacuacion(dibujo, modelo, unidades, altura, cota):
@@ -293,7 +289,7 @@ def _evacuacion(dibujo, modelo, unidades, altura, cota):
 
 def _comun(modelo, unidades, escalera):
     tipos = {r["id"]: u["tipo"] for u in unidades.values() for r in u["recintos"]}
-    r = _recinto(modelo, escalera["abajo"], escalera["datos"]["base"] + 0.2, 1.0) or _recinto(
+    r = PR.recinto_en(modelo, escalera["abajo"], escalera["datos"]["base"] + 0.2, 1.0) or PR.recinto_en(
         modelo, escalera["arriba"], escalera["datos"]["base"] + escalera["datos"]["rise"] + 0.2, 1.0)
     return r is not None and tipos[r["id"]] == "comun"
 

@@ -104,12 +104,17 @@ def campos_familia(familia):
         lista += [Campo("capas", texto_capas + " de arriba abajo"),
                   Campo("thickness", "Espesor (m), sin capas", "numero", minimo=0.01, cuando=_sin_capas),
                   Campo("material", "Material, sin capas", cuando=_sin_capas)]
+    if familia != "cubierta":
+        ejemplo = {"hueco": "EI2 60-C5", "pilar": "R 90", "forjado": "REI 60"}.get(familia, "EI 60")
+        lista.append(Campo("resistencia_fuego", f"Resistencia al fuego (p. ej. {ejemplo}; vacío: sin declarar)"))
     return lista
 
 
 def planos_de(familia, tipo):
     """Valores planos de la ficha para una tipología (o los de una nueva)."""
     planos = {"name": tipo.get("name", ""), "descripcion": tipo.get("descripcion", "")}
+    if familia != "cubierta":
+        planos["resistencia_fuego"] = tipo.get("resistencia_fuego", "")
     if familia == "muro":
         planos.update(wall_category=tipo.get("wall_category", "fachada"), capas=capas_texto(tipo.get("layers")))
     elif familia == "hueco":
@@ -166,6 +171,10 @@ def tipo_de(familia, planos, base=None):
             tipo["slab_kind"] = planos["slab_kind"]
     if not tipo.get("descripcion"):
         tipo.pop("descripcion", None)
+    if "resistencia_fuego" in planos:
+        tipo["resistencia_fuego"] = str(planos["resistencia_fuego"] or "").strip()
+    if not tipo.get("resistencia_fuego"):
+        tipo.pop("resistencia_fuego", None)
     try:
         return T.normalizar(familia, tipo)
     except ValueError as error:

@@ -19,6 +19,11 @@ GIRO, GIRO_PUERTA, GIRO_TERRAZA = 1.50, 1.20, 1.20
 PASILLO, PASILLO_VIVIENDA = 1.20, 1.10
 ESTRECHO, LARGO_ESTRECHO = 1.00, 0.50
 LARGO_CON_GIRO = 10.0
+#: sin ascensor: plantas que se pueden salvar, viviendas y m² útiles de otros usos fuera del acceso (1.1.2)
+PLANTAS, VIVIENDAS, OTROS_M2 = 2, 12, 200.0
+OTROS_AMPLIA = 1000.0
+#: m entre la puerta del ascensor y el círculo de giro: el grueso del muro y de las puertas de planta
+ANTE_ASCENSOR = 0.50
 
 
 def _cabe(recinto, diametro, muebles=True, barridos=True):
@@ -105,7 +110,7 @@ def filas(modelo, tipo_edificio, manejadores):
     salida.append(fila("sua9_itinerario", "DB-SUA", "SUA 9 · Itinerario accesible en zonas comunes", articulo,
                        peor(estados), valor=f"{len(comunes)} recintos" if comunes else "", limite=limites,
                        detalle=_con_handles(lineas, manejadores), alcance=alcance))
-    salida.append(_plantas(unidades))
+    salida.append(_plantas(modelo, unidades))
     accesibles = {k: u for k, u in unidades.items() if u["tipo"] == "vivienda" and u["accesible"]}
     if not accesibles:
         salida.append(fila("sua9_vivienda", "DB-SUA", "SUA 9 · Viviendas accesibles", articulo, "NO APLICA",
@@ -149,21 +154,82 @@ def _con_handles(lineas, manejadores):
     return lineas
 
 
-def _plantas(unidades):
-    """Ascensor o rampa: más de dos plantas que salvar o más de doce viviendas fuera de la planta de acceso."""
-    bases = {k: min(r["base"] for r in u["recintos"]) for k, u in unidades.items() if u["tipo"] == "vivienda"}
-    if len(bases) < 2 or not any(u["tipo"] == "comun" for u in unidades.values()):
-        return fila("sua9_plantas", "DB-SUA", "SUA 9 · Comunicación entre plantas", "DB-SUA 9, 1.1.2", "NO APLICA",
-                    alcance="Solo en edificios con viviendas y zonas comunes")
+def _plantas(modelo, unidades):
+    """Ascensor accesible: cuándo hace falta (1.1.2) y si alguno del modelo lo resuelve."""
+    articulo = "DB-SUA 9, 1.1.2 y Anejo A"
+    viviendas = {k: u for k, u in unidades.items() if u["tipo"] == "vivienda"}
+    otros = [r for u in unidades.values() if u["tipo"] == "otro" for r in u["recintos"] if r["interior"]]
+    comun = dict(clave="sua9_plantas", documento="DB-SUA", exigencia="SUA 9 · Comunicación entre plantas", articulo=articulo)
+    if not any(u["tipo"] == "comun" for u in unidades.values()) or (len(viviendas) < 2 and not otros):
+        return fila(estado="NO APLICA", alcance="Solo en edificios con zonas comunes", **comun)
     acceso = min(r["base"] for u in unidades.values() if u["tipo"] == "comun" for r in u["recintos"])
-    niveles = []
-    for base in sorted(bases.values()):
-        if base > acceso + 0.5 and (not niveles or base - niveles[-1] > 0.5):
-            niveles.append(base)
-    fuera = sum(1 for b in bases.values() if b > acceso + 0.5)
-    exige = len(niveles) > 2 or fuera > 12
-    return fila("sua9_plantas", "DB-SUA", "SUA 9 · Comunicación entre plantas", "DB-SUA 9, 1.1.2",
-                "REVISAR" if exige else "CUMPLE", valor=f"viviendas sobre el acceso: {fuera}, en {len(niveles)} plantas",
-                limite="2 plantas y 12 viviendas sin ascensor",
-                detalle=[detalle("Necesita ascensor accesible o rampa accesible", "REVISAR")] if exige else [],
-                alcance="El modelo no contiene ascensores. Si no hace falta, el proyecto debe prever dónde instalarlo")
+    accesos = {k: min(r["base"] for r in u["recintos"] if r["interior"]) for k, u in viviendas.items()
+               if any(r["interior"] for r in u["recintos"])}
+
+    def plantas(cotas):
+        salida = []
+        for cota in sorted(c for c in cotas if c > acceso + 0.5):
+            if not salida or cota - salida[-1] > 0.5:
+                salida.append(cota)
+        return salida
+
+    pisos, pisos_otros = plantas(accesos.values()), plantas(r["base"] for r in otros)
+    fuera = sum(1 for c in accesos.values() if c > acceso + 0.5)
+    utiles = sum(r["util"]["area"] for r in otros if r["base"] > acceso + 0.5)
+    adaptadas = [accesos[k] for k, u in viviendas.items() if u["accesible"] and accesos.get(k, acceso) > acceso + 0.5]
+    motivos = [texto for cumple, texto in (
+        (len(pisos) > PLANTAS, f"hay que salvar {len(pisos)} plantas"),
+        (fuera > VIVIENDAS, f"hay {fuera} viviendas fuera de la planta de acceso"),
+        (len(pisos_otros) > PLANTAS, f"hay que salvar {len(pisos_otros)} plantas de otros usos"),
+        (utiles > OTROS_M2, f"hay {_num(utiles, 0)} m² útiles de otros usos fuera de la planta de acceso"),
+        (bool(adaptadas), "hay viviendas accesibles fuera de la planta de acceso")) if cumple]
+    destinos = sorted({*pisos, *pisos_otros})
+    amplia = any(u["accesible"] for u in viviendas.values()) or utiles > OTROS_AMPLIA
+    lineas, resueltos = [], False
+    for ascensor in modelo["ascensores"]:
+        propias, bien = _ascensor(modelo, unidades, ascensor, [acceso, *destinos], amplia)
+        lineas += propias
+        resueltos = resueltos or bien
+    if motivos and not resueltos:
+        lineas.insert(0, detalle(f"Necesita ascensor accesible: {'; '.join(motivos)}" + (
+            "" if modelo["ascensores"] else ". No hay ninguno en el modelo (ASCENSORARQ)"), "INCUMPLE"))
+    # Si la norma no lo exige, un ascensor que no es accesible se señala, pero no incumple.
+    estado = "CUMPLE" if resueltos or not motivos else "INCUMPLE"
+    if not motivos and lineas and not resueltos:
+        estado, lineas = "REVISAR", [{**linea, "estado": "REVISAR"} for linea in lineas]
+    cuantos = len(modelo["ascensores"])
+    return fila(estado=estado, valor=f"{len(destinos)} plantas sobre el acceso; {fuera} viviendas; {cuantos} "
+                + ("ascensor" if cuantos == 1 else "ascensores"),
+                limite="2 plantas, 12 viviendas o 200 m² de otros usos sin ascensor", detalle=lineas,
+                alcance="Cabina, paso, paradas y giro ante la puerta. La norma también admite una rampa accesible, que "
+                        "el modelo no contiene. Botonera y señalización no se comprueban. Si no hace falta ascensor, el "
+                        "proyecto debe prever dónde instalarlo", **comun)
+
+
+def _ascensor(modelo, unidades, ascensor, cotas, amplia):
+    """(líneas con lo que falla, sirve) de un ascensor para comunicar ``cotas``."""
+    from . import ascensores as AS
+
+    datos, lineas = ascensor["datos"], []
+    tipos = {r["id"]: u["tipo"] for u in unidades.values() for r in u["recintos"]}
+
+    def falla(texto):
+        lineas.append(detalle(f"{datos['name']}: {texto}", "INCUMPLE", [ascensor["handle"]]))
+
+    for criterio, valor, limite, estado in AS.comprobaciones(datos, amplia):
+        if estado != "CUMPLE":
+            falla(f"{criterio.lower()} {valor} (límite {limite})")
+    for cota in cotas:
+        if not any(abs(p - cota) <= 0.30 for p in ascensor["paradas"]):
+            falla(f"no para en la planta a {_num(cota)} m")
+            continue
+        recintos = [(cara, r) for cara, delante in AS.embarques_planta(datos)
+                    if (r := PR.recinto_en(modelo, delante, cota + 0.2, 1.0)) is not None and tipos.get(r["id"]) == "comun"]
+        if not recintos:
+            falla(f"en la planta a {_num(cota)} m no abre a una zona común")
+            continue
+        giros = [circulo.mas_cercano(r["sala"]["outer"], r["sala"]["holes"], PR.obstaculos(r), GIRO, cara)
+                 for cara, r in recintos]
+        if not any(g is not None and g[0] <= ANTE_ASCENSOR for g in giros):
+            falla(f"en la planta a {_num(cota)} m no cabe el giro de Ø {_num(GIRO)} m ante la puerta")
+    return lineas, not lineas

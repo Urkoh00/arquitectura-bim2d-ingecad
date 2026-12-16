@@ -174,6 +174,11 @@ def normalizar(familia, tipo):
     for clave in ("catalogo", "orden_capas"):
         if clave in tipo and clave not in salida:
             salida[clave] = deepcopy(tipo[clave])
+    if tipo.get("resistencia_fuego") and familia != "cubierta":
+        from .fuego import normalizar as clase_fuego
+
+        # No se copia al elemento: se lee de su tipología (fuego.Declaradas).
+        salida["resistencia_fuego"] = clase_fuego(tipo["resistencia_fuego"], FAMILIAS[familia][2])
     return salida
 
 
@@ -390,6 +395,10 @@ def desde_elemento(familia, registro, nombre):
 
 def resumen(familia, tipo):
     """Una línea con lo esencial de la tipología."""
+    return _resumen(familia, tipo) + (f" · {tipo['resistencia_fuego']}" if tipo.get("resistencia_fuego") else "")
+
+
+def _resumen(familia, tipo):
     def m(valor):
         return f"{valor:.3f}".rstrip("0").rstrip(".").replace(".", ",")
 

@@ -127,7 +127,7 @@ def test_bloque_incendio_recorridos_y_separaciones(grados, origen):
         assert filas["si3_ocupacion"]["estado"] == "CUMPLE"
         assert filas["si3_recorridos"]["estado"] == "CUMPLE"
         assert filas["si3_recorridos"]["limite"] == "25 m"                         # una sola escalera arriba
-        assert filas["si1_ei"]["estado"] == "REVISAR"                              # la EI no está en el modelo
+        assert filas["si1_ei"]["estado"] == "PENDIENTE"                            # la EI no está declarada
 
 
 def test_recorrido_rodea_la_escalera():

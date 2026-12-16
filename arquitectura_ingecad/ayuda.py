@@ -96,6 +96,15 @@ _SECCIONES_BASE = (
             "Arranque (centro del primer peldaño) y dirección de subida",
             "Tipo, Anchura, Desnivel, Peldaños, Huella, Uso (general o restringido), Giro (izquierda o derecha)",
             "Al insertarla informa del DB-SUA 1, 4; CUMPLIMIENTOCTE la incluye; se exporta como IfcStair",)),
+        (("ASCENSORARQ", "-ASCENSORARQ"), "Ascensor: hueco, cabina, puertas y recorrido", (
+            "Centro del embarque, en la cara interior del muro del hueco, y dirección hacia dentro",
+            "Hueco (ancho y fondo), Cabina, Puerta (paso libre), Embarques (uno, enfrentados o en ángulo), Recorrido",
+            "Se dibuja en la planta activa; para en todas las plantas del recorrido y se dibuja en cada una",
+            "CUMPLIMIENTOCTE comprueba si es accesible y si hace falta; se exporta como IfcTransportElement",)),
+        (("FUEGOARQ",), "Resistencia al fuego de muros, puertas, pilares, forjados y ascensores", (
+            "Designe y escriba la clase: EI 60, REI 120, R 90, E 30 o, en puertas, EI2 60-C5",
+            "Tipo la guarda en la tipología: vale para todos sus elementos. Quitar la borra",
+            "La del elemento prevalece sobre la de su tipología; se exporta como FireRating",)),
         (("FASEARQ",), "Fase de reforma de la selección", (
             "Existente, Demoler (amarillo, trazos), Nuevo (rojo) o Quitar",
             "Muros, carpinterías, pilares, forjados, cubiertas, escaleras y muebles; una carpintería sin fase sigue a su muro",

@@ -32,7 +32,7 @@ from .geom.soldadura import TOLERANCIA
 AREA_MINIMA = 1e-6
 
 NOMBRES = {"pilar": "Pilar", "hueco": "Hueco", "mueble": "Mueble", "escalera": "Escalera",
-           "muro": "Muro", "forjado": "Forjado"}
+           "ascensor": "Ascensor", "muro": "Muro", "forjado": "Forjado"}
 PARES = {
     frozenset(("pilar",)), frozenset(("pilar", "hueco")), frozenset(("pilar", "mueble")),
     frozenset(("pilar", "escalera")),
@@ -40,9 +40,12 @@ PARES = {
     frozenset(("mueble", "hueco")),
     frozenset(("escalera", "muro")), frozenset(("escalera", "hueco")),
     frozenset(("forjado", "hueco")), frozenset(("forjado", "escalera")),
+    frozenset(("pilar", "ascensor")), frozenset(("mueble", "ascensor")), frozenset(("escalera", "ascensor")),
+    frozenset(("ascensor", "muro")), frozenset(("ascensor",)), frozenset(("forjado", "ascensor")),
 }
 MOTIVOS = {
     frozenset(("forjado", "escalera")): "la escalera atraviesa el forjado: falta el hueco de forjado",
+    frozenset(("forjado", "ascensor")): "el ascensor atraviesa el forjado: falta el hueco de forjado",
     frozenset(("forjado", "hueco")): "el forjado atraviesa el hueco",
 }
 
@@ -50,6 +53,14 @@ MOTIVOS = {
 def _cotas(caras):
     zetas = [p[2] for cara in caras for p in cara["outer"]]
     return min(zetas), max(zetas)
+
+
+def _cotas_elemento(categoria, elemento):
+    """El ascensor ocupa todo su hueco, no solo la cabina que se dibuja en 3D."""
+    if categoria != "ascensor":
+        return _cotas(elemento["faces"])
+    datos = elemento["params"]
+    return datos["base"], datos["base"] + datos["rise"] + datos["cabin_height"]
 
 
 def _piezas(contornos):
@@ -100,6 +111,8 @@ def _categoria(elemento):
         return "muro"
     if clase == "IfcStair":
         return "escalera"
+    if clase == "IfcTransportElement":
+        return "ascensor"
     if clase == "IfcSlab":
         return "forjado"
     if clase in ("IfcDoor", "IfcWindow"):
@@ -119,7 +132,7 @@ def piezas_del_modelo(contrato):
         if categoria is not None and elemento.get("faces"):
             huella = elemento.get("footprint") or _envolvente(elemento["faces"])
             salida.append((categoria, elemento["id"], elemento.get("name") or NOMBRES[categoria],
-                           _piezas(huella), _cotas(elemento["faces"]), elemento.get("status")))
+                           _piezas(huella), _cotas_elemento(categoria, elemento), elemento.get("status")))
         for vacio in elemento.get("openings", ()):
             # Puertas y ventanas se comparan por su propio cuerpo: el vacío que
             # recortan sobresale 1 cm de cada cara del muro y haría chocar un mueble

@@ -34,6 +34,7 @@ DESCRIPCIONES = {
     "ARQ-CUB-NOMBRE": "Cubierta: nombres de faldón",
     "ARQ-CUB-CUADRO": "Cubierta: cuadro de superficies",
     "ARQ-ESCALERAS": "Escaleras",
+    "ARQ-ASCENSORES": "Ascensores",
     "ARQ-DEFENSAS": "Barandillas y defensas",
     "ARQ-MOBILIARIO": "Mobiliario (bloques)",
     "ARQ-AISLAMIENTOS": "Aislamientos (recubrimientos)",

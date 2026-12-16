@@ -890,7 +890,18 @@ def tipo_de_muro(sol: dict, nombre: str | None = None) -> dict:
         "wall_category": categoria,
         "catalogo": {"codigo": sol["codigo"], "fuente": FUENTE},
         "orden_capas": "cara-dibujada" if categoria == "particion" else "exterior-interior",
+        **_clase_fuego(sol, "wall"),
     })
+
+
+def _clase_fuego(sol, kind):
+    """La del catálogo si es una sola clase; «EI60 Silíceo EI90 Calizo» la decide el técnico."""
+    from .fuego import normalizar
+
+    try:
+        return {"resistencia_fuego": normalizar(sol.get("comunes", {}).get("FireRating"), kind)}
+    except ValueError:
+        return {}
 
 
 #: prestaciones del catálogo que acompañan a la tipología (informativas)
@@ -945,7 +956,7 @@ def tipo_de_forjado(sol: dict, termica: dict | None = None, nombre: str | None =
         "name": nombre or sol["codigo"], "slab_kind": "forjado", "layers": capas,
         "material": estructural or max(capas)[1],
         "descripcion": f"{sol['nombre']} — {FUENTE}; capas de arriba abajo, pavimento incluido",
-        "catalogo": catalogo, "orden_capas": "superior-inferior",
+        "catalogo": catalogo, "orden_capas": "superior-inferior", **_clase_fuego(sol, "slab"),
     })
     return tipo, faltan
 
