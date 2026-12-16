@@ -208,7 +208,7 @@ _SECCIONES_BASE = (
             "Datos: intervención, grupo de cada encuentro y U de suelos y cubierta sin capas",)),
         (("CUMPLIMIENTOCTE", "-CUMPLIMIENTOCTE"), "Panel de cumplimiento del CTE", (
             "Una fila por exigencia (HE 1, SUA 1, HS 5…) con valor, límite, apartado y semáforo",
-            "Condensaciones con el clima de enero de la provincia (PROYECTOARQ); REVISAR pide el balance anual",
+            "Condensaciones con el clima de los doce meses de la provincia (PROYECTOARQ) y balance anual del agua",
             "Ventana no modal: Actualizar tras editar; doble clic en un elemento lo selecciona y encuadra",
             "En texto, el número de un elemento lo selecciona; lo no comprobado sale en gris, nunca en verde",
             "Exportar informe (en texto, opción Informe): justificación en HTML imprimible o en CSV",)),
@@ -356,14 +356,9 @@ _SECCIONES_BASE = (
             "Control: compara la distancia entre dos vértices con la medida en obra",
             "Intro: superficie total y, si quiere, su rótulo; capa ARQ-SOLAR")),
     )),
-    ("Legado (sin datos BIM; no se exportan)", (
-        (("ARMARIO",), "Armario (pendiente)", ()),
-        (("ELEMENTOS",), "Consulta grupos; todavía no activa ni desactiva capas", ()),
-        (("SELATRIB",), "Consulta criterios; todavía no selecciona entidades", ()),
-        (("HIPERVINCULO", "URL"), "Marcador con ruta; todavía no abre el fichero enlazado", ()),
+    ("Órdenes punto a punto (sin datos BIM)", (
         (("-CURVAS3D",), "Curvas de nivel punto a punto, sin ficha", ()),
         (("-VERTPOLY", "-VERTICES"), "Parcela punto a punto con listado, sin ficha", ()),
-        (("LISTATEXTOS",), "Ejemplos y plantillas; todavía no copia textos al portapapeles", ()),
     )),
 )
 

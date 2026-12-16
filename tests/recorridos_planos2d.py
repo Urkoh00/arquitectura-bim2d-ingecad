@@ -13,7 +13,7 @@ from tests.escenarios_r27 import RESPUESTAS
 # Esto describe recorridos, no decide qué órdenes publica el perfil. El inventario
 # de aceptación contrasta cada herramienta publicada con estos casos y falla si
 # se añade una herramienta sin declarar cómo se ensaya.
-CONSULTAS = {"AYUDAARQ", "ELEMENTOS", "SELATRIB", "HIPERVINCULO", "URL", "LISTATEXTOS", "CUBCSV"}
+CONSULTAS = {"AYUDAARQ", "CUBCSV"}
 CONFIGURACION = {"NIVELES", "PARAMETROSARQ", "TIPOSMURO", "NIVELASIGNAR", "TIPOLOGIAS"}
 ESPECIALES = {
     "CUBIERTAARQ", "CUBEDIT", "PLUVIALCUBIERTA", "CURVAMURO", "MOVERCARP", "MEMORIACARP", "UNIRMURO",

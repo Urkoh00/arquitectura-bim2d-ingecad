@@ -9,7 +9,7 @@ import pytest
 from arquitectura_ingecad import architectural as arq
 from arquitectura_ingecad import biblioteca_termica as BT
 from arquitectura_ingecad import catalogo_constructivo as K
-from arquitectura_ingecad import clima_enero, cumplimiento, he_envolvente
+from arquitectura_ingecad import clima_mensual, cumplimiento, he_envolvente
 from arquitectura_ingecad import he_global_modelo as M
 from arquitectura_ingecad import higrotermia as H
 from arquitectura_ingecad import zonas_climaticas
@@ -135,24 +135,24 @@ CORRIENTE = [("Medio pie", .115), ("Lana mineral", .06), ("Hueco", .07), ("Yeso"
 
 @pytest.mark.parametrize("zona, provincia", [("A", "Almería"), ("B", "Sevilla"), ("C", "Badajoz"), ("D", "Madrid")])
 def test_un_muro_corriente_aislado_no_condensa(zona, provincia):
-    r = H.comprobar(BIB, CORRIENTE, zona=zona, clima=clima_enero.enero(provincia))
+    r = H.comprobar(BIB, CORRIENTE, zona=zona, clima=clima_mensual.anual(provincia))
     assert H.estado_condensaciones(r) == ("CUMPLE", "")
 
 
 def test_un_muro_sin_aislar_avisa_del_riesgo_de_mohos():
     capas = [("Enfoscado", .015), ("Bloque", .2), ("Yeso", .015)]
-    r = H.comprobar(BIB, capas, zona="D", clima=clima_enero.enero("Madrid"))
+    r = H.comprobar(BIB, capas, zona="D", clima=clima_mensual.anual("Madrid"))
     estado, motivo = H.estado_condensaciones(r)
     assert r["fRsi"] == pytest.approx(1 - .25 * r["U"]) and r["fRsi"] < .61
     assert estado == "REVISAR" and "mohos" in motivo
 
 
-def test_la_condensacion_intersticial_se_revisa_y_nunca_incumple():
+def test_el_agua_que_alcanza_el_aislante_pide_justificacion_aunque_se_evapore():
     capas = [("Chapa", .001), ("Lana mineral", .08), ("Hueco", .14), ("Yeso", .015)]
-    r = H.comprobar(BIB, capas, zona="E", clima=clima_enero.enero("Burgos"))
+    r = H.comprobar(BIB, capas, zona="E", clima=clima_mensual.anual("Burgos"))
     estado, motivo = H.estado_condensaciones(r)
-    assert r["condensacion"] and r["en_aislante"]
-    assert estado == "REVISAR" and "balance anual" in motivo and "aislante" in motivo
+    assert r["condensacion"] and r["en_aislante"] and r["balance"]["evapora"]
+    assert estado == "REVISAR" and "se evapora en el año" in motivo and "aislante" in motivo
 
 
 def test_sin_provincia_queda_pendiente_y_el_terreno_esta_exento():
@@ -163,11 +163,11 @@ def test_sin_provincia_queda_pendiente_y_el_terreno_esta_exento():
 
 
 def test_el_clima_se_corrige_solo_hacia_arriba():
-    assert set(clima_enero.ENERO) == set(zonas_climaticas.provincias())
-    capital = clima_enero.enero("Cáceres")
+    assert set(clima_mensual.MENSUAL) == set(zonas_climaticas.provincias())
+    capital = clima_mensual.anual("Cáceres")
     assert (capital["t"], capital["hr"]) == (7.8, 78.0)
-    assert clima_enero.enero("caceres", 200)["t"] == 7.8
-    alto = clima_enero.enero("Cáceres", 885)
+    assert clima_mensual.anual("caceres", 200)["t"] == 7.8
+    alto = clima_mensual.anual("Cáceres", 885)
     assert alto["t"] == pytest.approx(2.8)
     assert alto["hr"] == 100.0                       # no puede pasar de la saturación
 

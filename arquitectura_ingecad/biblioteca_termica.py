@@ -523,7 +523,7 @@ def biblioteca_he(ctx, *args):
                 return None
             clima = None
             try:
-                from .clima_enero import del_proyecto
+                from .clima_mensual import del_proyecto
                 from .compat import require_document
                 from .parameters_arq import general_options
                 clima = del_proyecto(general_options(require_document(ctx).doc))

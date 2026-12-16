@@ -67,12 +67,6 @@ def _set_layer(ctx, name: str):
     """Asegurar la capa sin modificar la capa de trabajo del usuario."""
     name = _layer_name(name)
     _ensure_layers(ctx)
-    if name == "ARQ-HIPERVINCULOS":
-        doc = require_document(ctx)
-        if name not in doc.doc.layers:
-            from core.layers import NewLayerCommand
-
-            ctx.execute(NewLayerCommand(name, color=6))
     return name
 
 

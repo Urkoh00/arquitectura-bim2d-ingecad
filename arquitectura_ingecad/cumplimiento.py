@@ -149,13 +149,13 @@ def condensaciones(modelo, general, biblioteca, manejadores):
     from .wall_categories import category
 
     from .biblioteca_termica import resolver_capas
-    from .clima_enero import del_proyecto
+    from .clima_mensual import del_proyecto
 
     clima = del_proyecto(general)
     articulo = "DB-HE 1, 3.3 (DA DB-HE/2)"
-    alcance = ("Muros de fachada con capas declaradas desde el exterior; solo enero"
+    alcance = ("Muros de fachada con capas declaradas desde el exterior; balance de los doce meses"
                + (f" ({clima['texto']})" if clima else "")
-               + ", interior a 20 °C y 55 %. No hace el balance anual ni los puentes térmicos")
+               + ", interior a 20 °C y 55 %. No incluye los puentes térmicos")
     muros = [r for r in modelo["muros"].values() if category(r) == "fachada"]
     if not muros:
         return fila("he1_condensaciones", "DB-HE", "HE 1 · Condensaciones", articulo, "NO APLICA",
@@ -178,7 +178,7 @@ def condensaciones(modelo, general, biblioteca, manejadores):
         else:
             resueltas, motivo = resolver_capas(biblioteca, capas)
             if not motivo and clima is None:
-                motivo = "indique la provincia del proyecto (PROYECTOARQ) para conocer el clima de enero"
+                motivo = "indique la provincia del proyecto (PROYECTOARQ) para conocer su clima"
         if motivo:
             estados.append("PENDIENTE")
             lineas.append(detalle(f"{nombre}: {motivo}", "PENDIENTE", manejador))
@@ -193,7 +193,8 @@ def condensaciones(modelo, general, biblioteca, manejadores):
         if por_que:
             lineas.append(detalle(f"{nombre}: {por_que}", estado, manejador))
     return fila("he1_condensaciones", "DB-HE", "HE 1 · Condensaciones", articulo, peor(estados),
-                valor=f"revisar {estados.count('REVISAR')} de "
+                valor=(f"incumplen {estados.count('INCUMPLE')}, " if "INCUMPLE" in estados else "")
+                      + f"revisar {estados.count('REVISAR')} de "
                       + _cuantos(len(estados) - estados.count("PENDIENTE"), "muro calculado", "muros calculados"),
                 detalle=lineas,
                 alcance=alcance)

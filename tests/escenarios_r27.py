@@ -40,7 +40,6 @@ def preparar(spec):
 
 
 RESPUESTAS = {
-    "ARMARIO": ["70,20", "72,21"],
     "ARMARIOBIM": ["6,0.15", ""],
     "BLOQUE": ["1", "70,20"],
     "-BLOQUE": ["1", "70,20"],
@@ -57,14 +56,11 @@ RESPUESTAS = {
     "ESCALERAARQ": ["70,20", "70,25"],
     "EDITAREJE": ["50,2", "ficha"],
     "EJES": ["70,20"],
-    "ELEMENTOS": ["1"],
     "ESTIRAMURO": ["9.9,0.15", "12,0", ""],
     "FORJADO": ["70,20", "75,20", "75,24", "70,24", "", ""],
-    "HIPERVINCULO": ["referencia.pdf", "70,20"],
     "HUECOARQ": ["5,0.15", "7,0.15", ""],
     "HUECOFORJADO": ["33,2", "31,1", "32,1", "32,2", "31,2", ""],
     "LINEASAMURO": ["99,-1", "106,1", "confirmar", ""],
-    "LISTATEXTOS": ["coord", "70,20"],
     "MEMORIACARP": ["tabla"],
     "MOVERCARP": ["2.5,0.15", "3.5,0.15", ""],
     "MURO": ["70,20", "75,20", ""],
@@ -79,10 +75,8 @@ RESPUESTAS = {
     "PUERTAARQ": ["5,0.15", "7,0.15", ""],
     "RECINTO": ["5,4", ""],
     "REJILLA": ["70,20"],
-    "SELATRIB": ["elementos", "3"],
     "SUPERFICIES": ["actualizar", ""],
     "UNIRMURO": ["8,0.15", "10,4", ""],
-    "URL": ["referencia.pdf", "70,20"],
     "VENTANAARQ": ["5,0.15", "7,0.15", ""],
     "VERTICES": ["70,20", "75,20", "75,24", "", "80,20"],
     "VERTPOLY": ["70,20", "75,20", "75,24", "", "80,20"],

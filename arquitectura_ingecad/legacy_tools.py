@@ -167,8 +167,7 @@ class ArchitectureTool(Tool):
             try:
                 from .linea_campos import numero
 
-                es_longitud = self.name != "SELATRIB"
-                number = numero(raw, unidades=es_longitud)
+                number = numero(raw, unidades=True)
             except ValueError as error:
                 self.ctx.echo("Indique un número válido: " + str(error))
                 return True
@@ -442,292 +441,12 @@ class PilarTool(ArchitectureTool):
         self.request_point()
 
 
-class ArmarioTool(ArchitectureTool):
-    name = "ARMARIO"
-
-    def on_start(self):
-        self.ctx.echo("ARMARIO — indique esquina 1:")
-        self.request_point()
-        self.pts = []
-
-    def on_point(self, pt):
-        self.pts.append(pt)
-        if len(self.pts) == 1:
-            self.ctx.echo("Esquina 2 (diagonal):")
-            self.request_point()
-            return
-        p1, p2 = self.pts[0], self.pts[1]
-        _add_rect(self.ctx, p1, p2, "ARQ-ARMARIOS")
-        # línea diagonal de armario
-        _add_line(self.ctx, p1, p2, "ARQ-ARMARIOS")
-        c = _mid(p1, p2)
-        _add_text(self.ctx, c, "A", 0.20, "ARQ-ARMARIOS")
-        self.ctx.echo("Armario creado.")
-        self.pts = []
-        self.ctx.echo("Siguiente esquina 1 o ESC:")
-        self.request_point()
-
-
-class ElementosTool(ArchitectureTool):
-    name = "ELEMENTOS"
-
-    GROUPS = {
-        "1": ("Muros", "ARQ-MUROS"),
-        "2": ("Particiones", "ARQ-PARTICIONES"),
-        "3": ("Pilares", "ARQ-PILARES"),
-        "4": ("Puertas", "ARQ-PUERTAS"),
-        "5": ("Ventanas", "ARQ-VENTANAS"),
-        "6": ("Armarios", "ARQ-ARMARIOS"),
-        "7": ("Escaleras", "ARQ-ESCALERAS"),
-        "8": ("Cámaras", "ARQ-CAMARAS"),
-        "9": ("Áreas", "ARQ-AREAS"),
-        "0": ("Tramas", "ARQ-TRAMAS"),
-    }
-
-    def on_start(self):
-        self.ctx.echo(
-            "ELEMENTOS — consulta grupos y capas; todavía no activa ni desactiva sus estados (número):"
-        )
-        for k, (label, layer) in self.GROUPS.items():
-            self.ctx.echo(f"  {k} = {label} ({layer})")
-        self.request_keyword()
-
-    def on_keyword(self, key: str):
-        if key in self.GROUPS:
-            label, layer = self.GROUPS[key]
-            self.ctx.echo(
-                f"Grupo «{label}» → capa {layer}. Use el administrador de capas para on/off."
-            )
-        else:
-            self.ctx.echo("Número no válido.")
-        self.ctx.finish()
-
-
 from .memoria_tools import MemoriaCarpTexto, MemoriaCarpTool
 from .muebles_tools import BloqueTextoTool, BloqueTool
 from .vistas_arq import crear_herramientas as _vistas
 from .incidencias_ejecucion import ERRORES_ORDEN
 
 SeccionArqTool, AlzadoArqTool = _vistas(Tool)
-
-
-class SelAtribTool(ArchitectureTool):
-    """Selección por Atributos/Elementos mediante un árbol jerárquico de tipos."""
-
-    name = "SELATRIB"
-
-    ELEMENTOS = {
-        "1": ("Arcos", None),
-        "2": ("Bloques", ["ARQ-MOBILIARIO"]),
-        "3": ("Carpinterías", ["ARQ-PUERTAS", "ARQ-VENTANAS", "ARQ-ARMARIOS"]),
-        "4": ("Círculos", None),
-        "5": ("Cotas", ["ARQ-COTAS"]),
-        "6": ("Curvas por puntos", None),
-        "7": ("Elipses", None),
-        "8": ("Particiones curvas", ["ARQ-MUROS"]),
-        "9": ("Particiones rectas", ["ARQ-MUROS", "ARQ-PARTICIONES", "ARQ-TABIQUES"]),
-        "10": ("Pilares", ["ARQ-PILARES"]),
-        "11": ("Polígonos", None),
-        "12": ("Polilíneas", None),
-        "13": ("Puntos", None),
-        "14": ("Rectángulos", None),
-        "15": ("Rectas", None),
-        "16": ("Señales", None),
-        "17": ("Textos", ["ARQ-TEXTOS", "ARQ-AREAS"]),
-        "18": ("Tramas", ["ARQ-TRAMAS"]),
-    }
-
-    COLORES = {
-        "1": "Rojo",
-        "2": "Amarillo",
-        "3": "Verde",
-        "4": "Cian",
-        "5": "Azul",
-        "6": "Magenta",
-        "7": "Blanco",
-        "8": "Color 8 (gris)",
-        "71": "Color 71",
-        "251": "Color 251",
-        "252": "Color 252",
-    }
-
-    def on_start(self):
-        self.ctx.echo(
-            "SELATRIB — consulta criterios; todavía no selecciona entidades en el dibujo."
-        )
-        self.ctx.echo("  E = Elementos     C = Capas")
-        self.ctx.echo("  O = Colores       T = Tipos de línea")
-        self.ctx.echo("  G = Grueso de línea")
-        self.add_keyword("e")
-        self.add_keyword("elementos")
-        self.add_keyword("c")
-        self.add_keyword("capas")
-        self.add_keyword("o")
-        self.add_keyword("colores")
-        self.add_keyword("t")
-        self.add_keyword("tipos")
-        self.add_keyword("g")
-        self.add_keyword("grueso")
-        self.request_keyword()
-
-    def on_keyword(self, key: str):
-        key = key.lower()
-        if key in ("e", "elementos"):
-            self.ctx.echo("Elementos:")
-            for k, (label, _) in self.ELEMENTOS.items():
-                self.ctx.echo(f"  {k:>2}  {label}")
-            self.ctx.echo(
-                "Indique el número del tipo a seleccionar (ej. 3 = Carpinterías):"
-            )
-            self._mode = "elem"
-            self.request_number()
-            return
-        if key in ("c", "capas"):
-            self.ctx.echo("Capas (ejemplo del proyecto + ARQ-*):")
-            self.ctx.echo("  0, 1, 01a-Baja, 01b-Baja Muebles y Superficies, Hatch")
-            for name in sorted(LAYERS.keys()):
-                self.ctx.echo(f"  · {name}")
-            self.ctx.echo("Escriba el nombre (o parte) de la capa a filtrar:")
-            self._mode = "capa"
-            self.request_keyword()
-            return
-        if key in ("o", "colores"):
-            self.ctx.echo("Colores:")
-            for k, name in self.COLORES.items():
-                self.ctx.echo(f"  {k:>3}  {name}")
-            self.ctx.echo("Indique número ACI del color:")
-            self._mode = "color"
-            self.request_number()
-            return
-        if key in ("t", "tipos"):
-            self.ctx.echo(
-                "Tipos de línea habituales: Continuous, DASHED, CENTER, HIDDEN, PHANTOM…"
-            )
-            self.ctx.echo(
-                "Filtro informativo. Use el administrador de tipos de línea de IngeCAD."
-            )
-            self.ctx.finish()
-            return
-        if key in ("g", "grueso"):
-            self.ctx.echo(
-                "Gruesos de línea: 0.00  0.13  0.18  0.25  0.35  0.50  0.70  1.00"
-            )
-            self.ctx.echo(
-                "Filtro informativo. Ajuste el grueso en propiedades de entidad."
-            )
-            self.ctx.finish()
-            return
-        if getattr(self, "_mode", None) == "capa":
-            layer = key.strip()
-            self.ctx.echo(f"Filtro por capa «{layer}».")
-            self.ctx.echo(
-                "En IngeCAD: use el filtro de capas o selección por atributo nativo."
-            )
-            self.ctx.echo(
-                "Si es una capa ARQ-*, las entidades de esa capa quedan resaltadas conceptualmente."
-            )
-            self.ctx.finish()
-            return
-        self.ctx.echo("Opción no reconocida. Use E / C / O / T / G.")
-        self.ctx.finish()
-
-    def on_number(self, value: float):
-        mode = getattr(self, "_mode", None)
-        if mode == "elem":
-            key = str(int(value))
-            if key in self.ELEMENTOS:
-                label, layers = self.ELEMENTOS[key]
-                self.ctx.echo(f"→ Seleccionado: {label}")
-                if layers:
-                    self.ctx.echo(f"  Capas asociadas: {', '.join(layers)}")
-                    self.ctx.echo(
-                        "  Las entidades de esas capas se consideran seleccionadas."
-                    )
-                    self.ctx.echo(
-                        "  Aplique el filtro nativo de IngeCAD si es necesario."
-                    )
-                else:
-                    self.ctx.echo(
-                        "  Tipo geométrico — filtre por tipo de entidad en el selector de IngeCAD."
-                    )
-            else:
-                self.ctx.echo("Número de elemento no válido (1-18).")
-            self.ctx.finish()
-            return
-        if mode == "color":
-            aci = int(value)
-            name = self.COLORES.get(str(aci), f"ACI {aci}")
-            self.ctx.echo(
-                f"→ Color {name}. Aplique este color a la selección actual o filtre por él."
-            )
-            self.ctx.finish()
-            return
-        self.ctx.finish()
-
-
-class HiperVinculoTool(ArchitectureTool):
-    """Hipervínculo / URL — inserción de enlace a fichero externo (PDF, etc.)"""
-
-    name = "HIPERVINCULO"
-
-    def on_start(self):
-        self.path = ""
-        self.add_keyword("ejemplo")
-        self.add_keyword("archivo")
-        self.add_keyword("descartar")
-        self.ctx.echo(
-            "HIPERVINCULO / URL — dibuja un marcador con la ruta; todavía no abre el fichero enlazado."
-        )
-        self.ctx.echo("Introduzca la ruta completa del fichero, o:")
-        self.ctx.echo("  ejemplo  → ficha de producto de ejemplo")
-        self.ctx.echo("  archivo  → (simula diálogo Abrir archivo)")
-        self.request_keyword()
-
-    def on_keyword(self, key: str):
-        k = key.lower().strip()
-        if k == "ejemplo":
-            self.path = r"C:\Documentacion\producto_ejemplo.pdf"
-        elif k == "archivo":
-            self.path = r"C:\Documentacion\producto_ejemplo.pdf"
-            self.ctx.echo("(Simulación de diálogo Archivo…)")
-        elif k == "descartar":
-            self.path = ""
-            self.ctx.echo("Camino descartado. Introduzca otra ruta o 'ejemplo':")
-            self.request_keyword()
-            return
-        else:
-            self.path = key
-        self.ctx.echo(f"Hiperenlace: {self.path}")
-        self.ctx.echo("Indique el punto de inserción del marcador en el dibujo:")
-        self.request_point()
-
-    def on_point(self, pt):
-        _add_circle(self.ctx, pt, 0.18, "ARQ-HIPERVINCULOS")
-        _add_circle(self.ctx, pt, 0.10, "ARQ-HIPERVINCULOS")
-        _add_circle(self.ctx, pt, 0.04, "ARQ-HIPERVINCULOS")
-        label = "URL"
-        base = os.path.basename(str(self.path).replace("\\", "/"))
-        if base:
-            label = base[:22]
-        _add_text(
-            self.ctx, (pt[0] + 0.25, pt[1] + 0.12), label, 0.16, "ARQ-HIPERVINCULOS"
-        )
-        short = self.path
-        if len(short) > 55:
-            short = "…" + short[-52:]
-        _add_text(
-            self.ctx, (pt[0] + 0.25, pt[1] - 0.18), short, 0.11, "ARQ-HIPERVINCULOS"
-        )
-        self.ctx.echo(f"Hipervínculo creado → {self.path}")
-        self.ctx.echo(
-            "El marcador es solo documentación gráfica; no crea un enlace activable."
-        )
-        self.ctx.echo("El marcador muestra la ruta de la ficha de producto.")
-        self.ctx.finish()
-
-
-class UrlTool(HiperVinculoTool):
-    name = "URL"
 
 
 class Curvas3DTool(ArchitectureTool):
@@ -984,108 +703,6 @@ class VerticesTool(VertPolyTool):
     name = "-VERTICES"
 
 
-class ListaTextosTool(ArchitectureTool):
-    """Genera un listado limpio de textos/áreas listo para portapapeles o tabla.
-
-    Flujo:
-      - El usuario indica un punto de inserción.
-      - Se genera un bloque de texto multilínea con etiquetas de recinto + superficie
-        (ejemplo realista) o se invita a usar textos ya existentes.
-      - El contenido está formateado para pegar en Writer/Calc y convertir a tabla.
-    """
-
-    name = "LISTATEXTOS"
-
-    def on_start(self):
-        self.ctx.echo(
-            "LISTATEXTOS — genera ejemplos o una plantilla; todavía no copia textos reales al portapapeles."
-        )
-        self.ctx.echo("LISTATEXTOS — listado de textos / superficies")
-        self.ctx.echo("Opciones:")
-        self.ctx.echo("  E = Ejemplo de recintos (COCINA, SALON…)")
-        self.ctx.echo("  C = Solo cabecera de coordenadas (para VERTPOLY)")
-        self.ctx.echo("  M = Mensaje de ayuda para copiar textos nativos")
-        self.add_keyword("e")
-        self.add_keyword("ejemplo")
-        self.add_keyword("c")
-        self.add_keyword("coord")
-        self.add_keyword("m")
-        self.add_keyword("manual")
-        self.request_keyword()
-
-    def on_keyword(self, key: str):
-        key = key.lower()
-        if key in ("e", "ejemplo"):
-            self._mode = "ejemplo"
-            self.ctx.echo("Indique punto de inserción del listado de recintos:")
-            self.request_point()
-        elif key in ("c", "coord"):
-            self._mode = "coord"
-            self.ctx.echo("Indique punto de inserción de la plantilla de coordenadas:")
-            self.request_point()
-        else:
-            self.ctx.echo("=== Cómo copiar textos al portapapeles ===")
-            self.ctx.echo(
-                "1. Seleccione los textos del dibujo (nombres de recintos + áreas)."
-            )
-            self.ctx.echo(
-                "2. Edición → Copiar texto al portapapeles (si está disponible)."
-            )
-            self.ctx.echo(
-                "3. Pegue (Ctrl+V) en un procesador de textos o en Texto multilínea."
-            )
-            self.ctx.echo(
-                "4. En Writer: Tabla → Convertir → Texto a tabla (separador espacio o ;)."
-            )
-            self.ctx.echo("5. Puede llevar la tabla a una hoja de cálculo.")
-            self.ctx.echo("Use LISTATEXTOS E para generar un ejemplo listo.")
-            self.ctx.finish()
-
-    def on_point(self, pt):
-        mode = getattr(self, "_mode", "ejemplo")
-        x0, y0 = pt
-        line_h = 0.35
-        if mode == "ejemplo":
-            # Datos de ejemplo del vídeo (planta de vivienda)
-            items = [
-                ("COCINA", "10.80 m²"),
-                ("PASILLO", "17.08 m²"),
-                ("ASEO", "2.00 m²"),
-                ("SALON", "35.75 m²"),
-                ("DORMITORIO 1", "12.90 m²"),
-                ("DORMITORIO 2", "12.87 m²"),
-                ("SUP. TOTAL CONSTRUIDA", "117.64 m²"),
-            ]
-            _add_text(
-                self.ctx,
-                (x0, y0 + line_h),
-                "RECINTO                  SUPERFICIE",
-                height=0.22,
-                layer="ARQ-TEXTOS",
-            )
-            for i, (name, area) in enumerate(items):
-                txt = f"{name:<22} {area}"
-                _add_text(
-                    self.ctx,
-                    (x0, y0 - i * line_h),
-                    txt,
-                    height=0.22,
-                    layer="ARQ-TEXTOS",
-                )
-            self.ctx.echo("Listado de ejemplo generado (capa ARQ-TEXTOS).")
-            self.ctx.echo(
-                "Seleccione los textos y use 'Copiar texto al portapapeles' si está disponible,"
-            )
-            self.ctx.echo("o transcriba / exporte para formar la tabla en Writer/Calc.")
-        else:
-            header = "Nº     X         Y         Z"
-            _add_text(self.ctx, (x0, y0), header, height=0.22, layer="ARQ-COORD")
-            self.ctx.echo(
-                "Plantilla de coordenadas colocada. Use VERTPOLY para rellenarla."
-            )
-        self.ctx.finish()
-
-
 class AyudaArqTool(ArchitectureTool):
     name = "AYUDAARQ"
 
@@ -1102,24 +719,18 @@ __all__ = [
     'LAYERS',
     'AlzadoArqTool',
     'ArchitectureTool',
-    'ArmarioTool',
     'AyudaArqTool',
     'BloqueTextoTool',
     'BloqueTool',
     'CapasArqTool',
     'CapasAutoTool',
     'Curvas3DTool',
-    'ElementosTool',
-    'HiperVinculoTool',
-    'ListaTextosTool',
     'MemoriaCarpTexto',
     'MemoriaCarpTool',
     'MuroTool',
     'PilarTool',
     'SeccionArqTool',
-    'SelAtribTool',
     'Tool',
-    'UrlTool',
     'VertPolyTool',
     'VerticesTool',
     '_ContextoPregunta',

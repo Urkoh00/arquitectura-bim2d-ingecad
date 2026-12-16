@@ -17,12 +17,12 @@ CREADORES = (
     'VENTANAARQ', 'HUECOARQ', 'ARMARIOBIM', 'FORJADO', 'CUBIERTAARQ', 'RECINTO',
     'PARTICIONVIRTUAL', 'DEFENSA', 'LINEASAMURO', 'EJES', 'REJILLA',
     'PILARESENEJES', 'MEMORIACARP', 'SUPERFICIES', 'SECCIONARQ', 'ALZADOARQ',
-    'COTAMUROS', 'HUECOFORJADO', 'ARMARIO',
+    'COTAMUROS', 'HUECOFORJADO',
     'BLOQUE', 'VERTPOLY', 'VERTICES', 'CURVAS3D',
 )
 
 CREADORES = tuple(sorted(set(CREADORES) | {
-    'HIPERVINCULO', 'URL', 'LISTATEXTOS', 'CURVAMURO', 'DIVIDEMURO', 'PARTEMURO',
+    'CURVAMURO', 'DIVIDEMURO', 'PARTEMURO',
     'UNIRMURO', 'BORRATRAMO', 'ESTIRAMURO', 'PIVOTAMURO', 'EDITARARQ',
     'PROPIEDADESARQ', 'MOVERCARP', 'EDITAREJE',
 }))
@@ -64,7 +64,7 @@ def test_creador_revierte_fallo_parcial(nombre, posicion, monkeypatch):
     profundidad = sesion.history.depth
     # BLOQUE añade un solo INSERT al espacio modelo; los fallos dentro de su
     # definición se inyectan aparte en test_r46_modelo, también tras el tercer trazo.
-    objetivo = 1 if nombre.lstrip('-') in {'CURVAS3D', 'LISTATEXTOS', 'BLOQUE'} else posicion
+    objetivo = 1 if nombre.lstrip('-') in {'CURVAS3D', 'BLOQUE'} else posicion
     contador = inyectar(monkeypatch, sesion, objetivo)
     try:
         recorridos.ejecutar(sesion, nombre, monkeypatch)
@@ -74,28 +74,6 @@ def test_creador_revierte_fallo_parcial(nombre, posicion, monkeypatch):
     assert sesion.history.depth in (profundidad, profundidad + 1)
     if sesion.history.depth == profundidad + 1:
         sesion.history.undo()
-    assert estado(sesion) == antes
-
-
-def test_error_despues_de_dibujar_revierte_toda_la_orden_heredada(monkeypatch):
-    import sys
-
-    monkeypatch.setenv('ARQ_PERFIL', 'planos')
-    sesion = recorridos.preparar(SPEC, 'ARMARIO')
-    paquete = sys.modules[SPEC.tools['ARMARIO'].__module__]
-    dibujar = paquete._add_line
-    antes = estado(sesion)
-    profundidad = sesion.history.depth
-
-    def fallar_despues(*argumentos, **opciones):
-        dibujar(*argumentos, **opciones)
-        raise FalloInyectado('Fallo después de registrar una pieza')
-
-    monkeypatch.setattr(paquete, '_add_line', fallar_despues)
-    with pytest.raises(FalloInyectado):
-        recorridos.ejecutar(sesion, 'ARMARIO', monkeypatch)
-    assert sesion.history.depth == profundidad
-    assert not sesion.history.can_redo
     assert estado(sesion) == antes
 
 
@@ -185,9 +163,3 @@ def test_regeneradores_con_modelo_actual_revierten_su_creacion(orden, monkeypatc
     assert contador[0] >= 3
     assert sesion.history.depth == profundidad
     assert estado(sesion) == antes
-
-
-@pytest.mark.parametrize('nombre', ('HIPERVINCULO', 'URL', 'LISTATEXTOS'))
-def test_anotaciones_crean_y_rehacen_en_un_solo_paso(nombre, monkeypatch):
-    sesion = recorridos.preparar(SPEC, nombre)
-    comprobar_deshacer(sesion, lambda: recorridos.ejecutar(sesion, nombre, monkeypatch))

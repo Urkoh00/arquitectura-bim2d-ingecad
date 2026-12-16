@@ -13,16 +13,12 @@ Comandos:
   MURO                  — muro de doble línea (flujo continuo + puerta)
   PILAR                 — pilares rectangulares o circulares
   CARPINTERIA / ARMARIOBIM — carpinterías y armarios BIM
-  ELEMENTOS             — activar / desactivar tipos
   BLOQUE                — insertar bloque de mobiliario
   MEMORIACARP           — memoria de carpintería
   SECCIONARQ / ALZADOARQ — secciones y alzados desde el modelo BIM
-  SELATRIB              — selección por atributos (árbol de elementos)
-  HIPERVINCULO / URL    — hipervínculo a fichero externo
   CURVAS3D              — elevar curvas de nivel a 3D
   VERTPOLY / VERTICES   — vértices de polilínea + coordenadas (parcelas)
   FORMATO / SOLAR       — hoja DIN a escala; triangulación con cinta (Utilidades)
-  LISTATEXTOS           — listado de textos / áreas listo para portapapeles
   AYUDAARQ              — lista de comandos
 
 Licencia: GPL-3.0-or-later
@@ -46,16 +42,15 @@ from .legacy_support import (
     _layer_name, _ensure_layers, _set_layer, _execute_entity, _dist, _mid, _unit, _perp, _offset_point, _angle, _rotate, _centroid, _add_line, _add_circle, _add_text, _add_rect, _add_arc_approx, LAYERS, LAYER_ALIASES,
 )
 from .legacy_tools import (
-    _ContextoPregunta, ArchitectureTool, CapasArqTool, CapasAutoTool, MuroTool, PilarTool, ArmarioTool, ElementosTool, SelAtribTool, HiperVinculoTool, UrlTool, Curvas3DTool, VertPolyTool, VerticesTool, ListaTextosTool, AyudaArqTool, BloqueTool, BloqueTextoTool, MemoriaCarpTool, MemoriaCarpTexto, SeccionArqTool, AlzadoArqTool,
+    _ContextoPregunta, ArchitectureTool, CapasArqTool, CapasAutoTool, MuroTool, PilarTool, Curvas3DTool, VertPolyTool, VerticesTool, AyudaArqTool, BloqueTool, BloqueTextoTool, MemoriaCarpTool, MemoriaCarpTexto, SeccionArqTool, AlzadoArqTool,
 )
 
 
 TOOL_CLASSES = (
     CapasArqTool, CapasAutoTool, MuroTool, PilarTool,
-    ArmarioTool, 
-    ElementosTool, BloqueTool, BloqueTextoTool, MemoriaCarpTool, MemoriaCarpTexto, SeccionArqTool, AlzadoArqTool, SelAtribTool,
-    HiperVinculoTool, UrlTool, Curvas3DTool, VertPolyTool, VerticesTool,
-    ListaTextosTool, AyudaArqTool,
+    BloqueTool, BloqueTextoTool, MemoriaCarpTool, MemoriaCarpTexto, SeccionArqTool, AlzadoArqTool, 
+    Curvas3DTool, VertPolyTool, VerticesTool,
+    AyudaArqTool,
 )
 
 
@@ -359,10 +354,8 @@ def _spec_kwargs() -> dict:
                 MenuItem("Exportar modelo BIM para IngeTrazo (.arqbim)", "EXPORTARBIM", icon=glyph / "exportarbim.svg"),
             )),
             # Utilidades: parcela y terreno con su ficha (VERTPOLY y CURVAS3D) y
-            # las rutinas del usuario FORMATO (hoja a escala) y SOLAR. Las
-            # heredadas que la ayuda marca «todavía no» (ELEMENTOS, SELATRIB,
-            # HIPERVINCULO, LISTATEXTOS, ARMARIO) siguen fuera del menú pero
-            # registradas, igual que -VERTPOLY y -CURVAS3D (auditoría 2-12).
+            # las rutinas del usuario FORMATO (hoja a escala) y SOLAR. -VERTPOLY y
+            # -CURVAS3D quedan registradas fuera del menú.
             Submenu("Utilidades", (
                 MenuItem("Parcela: vértices, coordenadas y validación gráfica...", "VERTPOLY",
                          icon=glyph / "parcela.svg"),
@@ -419,7 +412,6 @@ __all__ = [
     'AlzadoArqTool',
     'PerspectivaTool',
     'ArchitectureTool',
-    'ArmarioTool',
     'ArqPropiedadesTool',
     'AyudaArqTool',
     'BloqueTextoTool',
@@ -436,13 +428,10 @@ __all__ = [
     'DefensaTool',
     'DivideMuroTool',
     'EditarArqTool',
-    'ElementosTool',
     'EstiraMuroTool',
-    'HiperVinculoTool',
     'HuecoArqTool',
     'LeyendaTool',
     'LineasAMuroTool',
-    'ListaTextosTool',
     'MemoriaCarpTexto',
     'MemoriaCarpTool',
     'MenuItem',
@@ -463,7 +452,6 @@ __all__ = [
     'PuertaArqTool',
     'RecintoTool',
     'SeccionArqTool',
-    'SelAtribTool',
     'SlabHoleTool',
     'SlabTool',
     'Submenu',
@@ -471,7 +459,6 @@ __all__ = [
     'Tool',
     'ToolbarItem',
     'UnirMuroTool',
-    'UrlTool',
     'VentanaArqTool',
     'VentanaArqTool2',
     'VertPolyTool',

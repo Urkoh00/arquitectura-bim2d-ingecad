@@ -5,7 +5,7 @@ from tests.test_ingecad_integration import plugin  # noqa: F401
 from tests.test_wall_tools import Session
 
 
-@pytest.mark.parametrize('orden', ['ARMARIO', '-VERTPOLY'])
+@pytest.mark.parametrize('orden', ['-VERTICES', '-VERTPOLY'])
 def test_coordenada_escrita_no_es_una_palabra_clave(plugin, orden):
     sesion = Session(plugin)
     herramienta = sesion.tool(orden)

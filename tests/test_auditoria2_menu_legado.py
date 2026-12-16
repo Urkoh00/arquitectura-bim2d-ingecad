@@ -1,32 +1,20 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Auditoría 2 (mejora #5): las órdenes heredadas que la ayuda marca «todavía no»
-salen del menú visible, pero siguen registradas para no romper scripts."""
+# Resumen: las órdenes heredadas sin terminar se retiraron: ni orden, ni ayuda, ni menú.
+"""La v1.49.27 elimina las consultas heredadas que no hacían nada en el dibujo."""
+import pytest
+
 from tests.test_ingecad_integration import plugin  # noqa: F401  (fixture)
 
-RETIRADAS_DEL_MENU = {"ELEMENTOS", "SELATRIB", "HIPERVINCULO", "LISTATEXTOS", "ARMARIO"}
+RETIRADAS = ("ARMARIO", "ELEMENTOS", "HIPERVINCULO", "URL", "LISTATEXTOS", "SELATRIB")
 
 
-def _comandos_de_menu(entradas):
-    encontrados = set()
-    for item in entradas or ():
-        if item is None:
-            continue
-        sub = getattr(item, "items", None)
-        if sub:
-            encontrados |= _comandos_de_menu(sub)
-        cmd = getattr(item, "command", None)
-        if cmd:
-            encontrados.add(cmd)
-    return encontrados
+@pytest.mark.parametrize("orden", RETIRADAS)
+def test_orden_retirada(plugin, orden):  # noqa: F811
+    from tests.aceptacion_planos2d import modulo
+    for nombre in (orden, "-" + orden):
+        assert nombre not in plugin.commands and nombre not in plugin.tools
+    assert orden not in [o for _t, filas in modulo("ayuda").SECCIONES for f in filas for o in f[0]]
 
 
-def test_heredadas_incompletas_no_estan_en_el_menu(plugin):
-    en_menu = _comandos_de_menu(plugin.menu)
-    siguen = RETIRADAS_DEL_MENU & en_menu
-    assert not siguen, f"siguen en el menú visible: {sorted(siguen)}"
-
-
-def test_heredadas_siguen_registradas_como_ordenes(plugin):
-    registradas = set(plugin.commands) | set(plugin.tools)
-    for orden in RETIRADAS_DEL_MENU:
-        assert orden in registradas, f"{orden} debe seguir invocable por su nombre"
+def test_el_armario_bim_sigue_disponible(plugin):  # noqa: F811
+    assert "ARMARIOBIM" in plugin.tools
