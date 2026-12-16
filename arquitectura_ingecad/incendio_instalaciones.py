@@ -124,6 +124,26 @@ def uso_de(etiqueta):
     return next((u for u in USOS if texto.startswith(llano(u))), None)
 
 
+def uso_por_unidad(unidades, uso_proyecto=""):
+    """({unidad: uso o None}, uso principal o None). Las zonas comunes llevan el principal del edificio."""
+    general, salida = uso_de(uso_proyecto), {}
+    for nombre, unidad in unidades.items():
+        areas = {}
+        for r in unidad["recintos"]:
+            uso = uso_de((r["registro"].get("cte") or {}).get("SI", ""))
+            if uso and uso != GARAJE and r["interior"]:
+                areas[uso] = areas.get(uso, 0.0) + r["sala"]["area"]
+        if unidad["tipo"] == "otro":
+            # El uso del proyecto suple al del local, salvo en edificios de viviendas: un local no es una vivienda.
+            salida[nombre] = max(areas, key=areas.get) if areas else None if general == VIVIENDA else general
+        elif unidad["tipo"] == "vivienda":
+            salida[nombre] = VIVIENDA
+    hay_vivienda = VIVIENDA in salida.values()
+    principal = VIVIENDA if hay_vivienda else next((u for u in salida.values() if u), general)
+    salida.update({n: principal if u["tipo"] == "comun" else None for n, u in unidades.items() if n not in salida})
+    return salida, principal
+
+
 def usos(modelo, unidades, zona, cota, uso_proyecto=""):
     """({uso: medidas}, [recintos sin uso]) del edificio, con el aparcamiento aparte."""
     from .incendio_si import ocupacion
@@ -134,26 +154,13 @@ def usos(modelo, unidades, zona, cota, uso_proyecto=""):
         dentro = [r for r in interiores if 0 <= r["base"] - planta["base"] <= 0.30]
         suma = sum(r["sala"]["area"] for r in dentro)
         por_planta.append((planta["base"], planta["construida"] / suma if suma else 1.0))
-    hay_vivienda = any(u["tipo"] == "vivienda" for u in unidades.values())
-    establecimientos = {}
-    for nombre, unidad in unidades.items():
-        areas = {}
-        for r in unidad["recintos"]:
-            uso = uso_de((r["registro"].get("cte") or {}).get("SI", ""))
-            if uso and uso != GARAJE and r["interior"]:
-                areas[uso] = areas.get(uso, 0.0) + r["sala"]["area"]
-        if unidad["tipo"] == "otro":
-            # El uso del proyecto suple al del local, salvo en edificios de viviendas: un local no es una vivienda.
-            general = uso_de(uso_proyecto)
-            establecimientos[nombre] = (max(areas, key=areas.get) if areas else None if general == VIVIENDA else general)
-    principal = VIVIENDA if hay_vivienda else next((u for u in establecimientos.values() if u), uso_de(uso_proyecto))
+    de_unidad, _principal = uso_por_unidad(unidades, uso_proyecto)
     for nombre, unidad in unidades.items():
         for r in unidad["recintos"]:
             if not r["interior"]:
                 continue
             z = zona[r["id"]]
-            uso = (GARAJE if z.clase == "aparcamiento" else VIVIENDA if unidad["tipo"] == "vivienda" else
-                   principal if unidad["tipo"] == "comun" else establecimientos[nombre])
+            uso = GARAJE if z.clase == "aparcamiento" else de_unidad[nombre]
             if uso is None:
                 faltan.append(r)
                 continue

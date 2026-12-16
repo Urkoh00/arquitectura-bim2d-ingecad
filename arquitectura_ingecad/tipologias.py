@@ -129,6 +129,10 @@ def normalizar(familia, tipo):
         validar(valores)
         salida = {"name": nombre, "type": tipo["type"], "values": valores,
                   "cabinet": bool(tipo.get("cabinet"))}
+        if tipo.get("clase_vidrio"):
+            from .seguridad_sua import leer_vidrio
+
+            salida["clase_vidrio"] = leer_vidrio(tipo["clase_vidrio"])
         if tipo.get("derivado"):
             salida["derivado"] = True
     elif familia == "pilar":

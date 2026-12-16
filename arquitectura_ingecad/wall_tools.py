@@ -28,7 +28,7 @@ from .transactions import SafeArchitecturalCommand as CompositeCommand
 from tools.base import Tool
 
 from .architectural import metadata
-from .architectural_v10 import EditArchitecturalCommand, create_wall, edit_opening, _find_openings
+from .architectural_v10 import EditArchitecturalCommand, conservar_declarados, create_wall, edit_opening, _find_openings
 from .geom import curved_drafting as CD
 from .geom import drafting as D
 from .tools_v10 import MuroTool as _MuroV10
@@ -1400,6 +1400,7 @@ def _rehost(opening, new_wall_cmd, offset, reversed_=False):
                                  existing=d["id"], **{k: d.get(k, "") for k in
                                                       ("name", "type_name", "material", "operation")},
                                  **v3)
+        conservar_declarados(rec, d)
         if opening.dxftype() == "LWPOLYLINE":
             return EditArchitecturalCommand(opening, rec, points=opening_symbol(wall, rec))
         return EditArchitecturalCommand(opening, rec, position=(pt[0], pt[1], 0.0))

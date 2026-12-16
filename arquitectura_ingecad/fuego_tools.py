@@ -32,7 +32,7 @@ def fuentes(documento, entidades):
     return salida
 
 
-def _tipos(documento, por_id, clase):
+def en_tipologias(documento, por_id, clase, campo=fuego.CAMPO, leer=fuego.normalizar):
     """(parámetros nuevos, nombres de las tipologías cambiadas, elementos sin tipología)."""
     from copy import deepcopy
 
@@ -55,9 +55,9 @@ def _tipos(documento, por_id, clase):
         tipos = T.lista(valores, familia)
         for tipo in tipos:
             if tipo["id"] == ident:
-                tipo.pop(fuego.CAMPO, None)
+                tipo.pop(campo, None)
                 if clase:
-                    tipo[fuego.CAMPO] = fuego.normalizar(clase, kind)
+                    tipo[campo] = leer(clase, kind)
         nuevos[clave] = tipos
     return nuevos, sorted(nombre for _k, nombre in elegidas.values()), sueltos
 
@@ -74,7 +74,7 @@ def asignar(ctx, entidades, clase, en_tipo=False):
     if not por_id:
         raise ValueError("la selección no tiene muros, puertas, pilares, forjados ni ascensores")
     if en_tipo:
-        nuevos, nombres, sueltos = _tipos(documento, por_id, clase)
+        nuevos, nombres, sueltos = en_tipologias(documento, por_id, clase)
         avisos = [f"{sueltos} elemento(s) sin tipología: declárelos sin la opción Tipo"] if sueltos else []
         if not nombres or nuevos == load_defaults(documento):
             return 0, avisos

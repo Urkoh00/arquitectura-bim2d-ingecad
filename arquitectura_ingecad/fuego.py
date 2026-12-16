@@ -60,31 +60,35 @@ def problemas(registro):
 
 
 class Declaradas:
-    """Clase de cada elemento del dibujo, con la de su tipología por defecto."""
+    """Clase de cada elemento del dibujo, con la de su tipología por defecto.
 
-    def __init__(self, valores):
+    Sirve para cualquier dato que siga esa regla: ``campo`` es su nombre y
+    ``leer(texto, kind)`` lo valida."""
+
+    def __init__(self, valores, campo=CAMPO, leer=None):
         from .tipologias import FAMILIA_DE_KIND, lista, tipologia_de
 
         self._familia, self._de = FAMILIA_DE_KIND, tipologia_de
         self._valores, self._vistas = valores, {}
-        self._hay = {familia: any(t.get(CAMPO) for t in lista(valores, familia))
+        self._campo, self._leer = campo, leer or normalizar
+        self._hay = {familia: any(t.get(campo) for t in lista(valores, familia))
                      for familia in FAMILIA_DE_KIND.values()}
 
     def de(self, registro):
         """(clase, 'elemento'|'tipo'|'') del registro; una clase mal escrita cuenta como sin declarar."""
         kind = registro.get("kind")
-        texto, origen = registro.get(CAMPO), "elemento"
+        texto, origen = registro.get(self._campo), "elemento"
         familia = self._familia.get(kind)
         if not texto and familia and self._hay[familia]:
             clave = (familia, registro.get("tipologia"), registro.get("type_name"))
             if clave not in self._vistas:
                 tipo, _motivo = self._de(self._valores, familia, registro)
-                self._vistas[clave] = (tipo or {}).get(CAMPO)
+                self._vistas[clave] = (tipo or {}).get(self._campo)
             texto, origen = self._vistas[clave], "tipo"
         if not texto:
             return "", ""
         try:
-            return normalizar(texto, kind), origen
+            return self._leer(texto, kind), origen
         except ValueError:
             return "", ""
 

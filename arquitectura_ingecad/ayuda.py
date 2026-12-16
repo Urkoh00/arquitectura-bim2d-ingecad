@@ -216,6 +216,10 @@ _SECCIONES_BASE = (
             "Mide la envolvente por la cara interior de los recintos interiores",
             "Puentes térmicos con Ψi del atlas del DA DB-HE/3; sin grupo declarado, el desfavorable",
             "Datos: intervención, grupo de cada encuentro y U de suelos y cubierta sin capas",)),
+        (("CLASESSUA",), "Clase de los vidrios y resbaladicidad de los suelos (DB-SUA 1 y 2)", (
+            "Designe carpinterías, recintos o escaleras; Intro sin designar: haga clic dentro de los recintos (Todos)",
+            "Suelo: de 0 a 3, o el ensayo, como Rd 40. Vidrio: 1(B)1, o barrera si tiene una delante",
+            "Tipo guarda el vidrio en la tipología de la carpintería. Quitar borra la clase; Intro la deja como está",)),
         (("UNIDADUSO",), "Vivienda o zona común a la que pertenece cada recinto", (
             "Designe los rótulos de los recintos, o pulse Intro y haga clic dentro de ellos (Todos: los del dibujo)",
             "Vivienda, Comun, Otro o Quitar; después, el nombre de la unidad y si debe ser vivienda accesible",
@@ -227,7 +231,9 @@ _SECCIONES_BASE = (
             "Radón: barrera, cámara o despresurización. La zona sale del municipio de PROYECTOARQ (DB-HS 6, apéndice B)",
             "Fachadas: reacción al fuego, cámara ventilada y arranque accesible al público (DB-SI 2)",
             "Instalaciones: las previstas, frente a las que pide la tabla 1.1 del DB-SI 4",
-            "Bomberos: vial y espacio de maniobra (DB-SI 5); los huecos de acceso se leen de la fachada",)),
+            "Bomberos: vial y espacio de maniobra (DB-SI 5); los huecos de acceso se leen de la fachada",
+            "Aparcamiento: plazas, plazas accesibles (DB-SUA 9) y recarga eléctrica (DB-HE 6)",
+            "Rayo: Ng, leído en el mapa del DB-SUA 8, y coeficientes; la superficie de captura sale del modelo",)),
         (("CUMPLIMIENTOCTE", "-CUMPLIMIENTOCTE"), "Panel de cumplimiento del CTE", (
             "Una fila por exigencia (HE 1, SUA 1, HS 5…) con valor, límite, apartado y semáforo",
             "Condensaciones con el clima de los doce meses de la provincia (PROYECTOARQ) y balance anual del agua",

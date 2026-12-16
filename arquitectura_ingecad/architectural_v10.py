@@ -61,7 +61,7 @@ def create_wall(a, b, thickness=0.15, height=3.0, base=0.0, reference='eje', bul
              'name', 'type_name', 'material', 'level', 'layers', 'wall_role', 'wall_category',
              'height_constraint', 'top_level_id', 'top_offset', 'base_offset', 'level_id',
              'defense_type', 'void_ratio', 'orden_capas', 'cara_exterior', 'roof_id',
-             'top_reference', 'top_slab_id')}}
+             'top_reference', 'top_slab_id', 'tipologia', 'fase', 'resistencia_fuego')}}
     from .capas_envolvente import validar_orden_y_cara
     validar_orden_y_cara(rec)
     from .wall_categories import category
@@ -303,6 +303,18 @@ def edit_wall(entity, *, thickness=None, height=None, base=None, reference=None,
     return EditArchitecturalCommand(entity,d,points=axis_points(d) if (entity.dxftype()=='LWPOLYLINE' and not entity.closed and len(entity)==2) else pts)
 
 
+#: datos declarados de un elemento que no dependen de su geometría
+DECLARADOS = ('fase', 'resistencia_fuego', 'clase_vidrio', 'clase_suelo')
+
+
+def conservar_declarados(nuevo, anterior):
+    """Un registro rehecho al editar no pierde la fase ni las clases declaradas."""
+    for campo in DECLARADOS:
+        if campo in anterior and campo not in nuevo:
+            nuevo[campo] = anterior[campo]
+    return nuevo
+
+
 def edit_opening(entity,*,offset=None,width=None,sill=None,height=None,
                  name=None,type_name=None,material=None,operation=None,**v3):
     from . import openings as OP
@@ -330,6 +342,7 @@ def edit_opening(entity,*,offset=None,width=None,sill=None,height=None,
                              if k!='operation' and (
                                  (k in OP.CLAVES_HE and (k in v3 or k in d))
                                  or v3.get(k) is not None or d.get(k) is not None)})
+    conservar_declarados(rec, d)
     if entity.dxftype()=='LWPOLYLINE':
         return EditArchitecturalCommand(entity,rec,points=opening_symbol(wall,rec))
     return EditArchitecturalCommand(entity,rec,position=(pt[0],pt[1],0.0))

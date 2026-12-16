@@ -1,9 +1,9 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Resumen: DATOSCTE y -DATOSCTE: declaran los datos de radón, fachadas, instalaciones y bomberos.
+# Resumen: DATOSCTE y -DATOSCTE: declaran los datos de radón, incendio, aparcamiento y rayo.
 #   (Guía del código: docs/GUIA_DEL_CODIGO.md)
 """Orden DATOSCTE.
 
-La ficha reúne los cuatro apartados de ``datos_cte`` en pestañas y los guarda
+La ficha reúne los seis apartados de ``datos_cte`` en pestañas y los guarda
 juntos, con un solo Deshacer. La línea de órdenes pregunta los de un apartado.
 Las dos usan los mismos campos. Al terminar se escribe el estado de las
 exigencias que dependen de ellos.
@@ -33,14 +33,14 @@ def informe(documento):
 
 
 def formulario(ctx, valores):
-    """(diálogo, leer): ``leer()`` da PARAMETROSARQ con los cuatro apartados aplicados."""
+    """(diálogo, leer): ``leer()`` da PARAMETROSARQ con todos los apartados aplicados."""
     from PySide6.QtWidgets import QCheckBox, QComboBox, QFormLayout, QLabel, QLineEdit, QTabWidget, QWidget
 
     from .bim_dialogs import _dialog
 
     cuadro, disposicion, botones = _dialog(
         ctx, "Arquitectura — Datos del CTE que no están en el dibujo",
-        "Radón, reacción al fuego de las fachadas, instalaciones contra incendios y entorno para los bomberos. "
+        "Radón, fachadas, instalaciones contra incendios, bomberos, aparcamiento y protección contra el rayo. "
         "Lo que deje sin declarar queda PENDIENTE en CUMPLIMIENTOCTE.")
     general, pestanas, apartados = valores["general"], QTabWidget(), {}
     ancho = 0

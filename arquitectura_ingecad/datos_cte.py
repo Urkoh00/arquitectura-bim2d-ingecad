@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Resumen: datos del CTE que el dibujo no contiene (radón, fachadas, instalaciones y bomberos): campos y validación.
+# Resumen: datos del CTE que el dibujo no contiene (radón, incendio, aparcamiento y rayo): campos y validación.
 #   (Guía del código: docs/GUIA_DEL_CODIGO.md)
 """Datos declarados de DATOSCTE, guardados en ``general.datos_cte``.
 
@@ -15,14 +15,16 @@ from copy import deepcopy
 from .linea_campos import Campo
 
 SI_NO = (("Sin declarar", ""), ("Sí", "si"), ("No", "no"))
-APARTADOS = (("radon", "Radón"), ("fachadas", "Fachadas"), ("instalaciones", "Instalaciones"), ("bomberos", "Bomberos"))
+APARTADOS = (("radon", "Radón"), ("fachadas", "Fachadas"), ("instalaciones", "Instalaciones"), ("bomberos", "Bomberos"),
+             ("aparcamiento", "Aparcamiento"), ("rayo", "Rayo"))
 
 
 def defectos():
-    from . import incendio_bomberos, incendio_fachadas, incendio_instalaciones, radon_hs6
+    from . import aparcamiento_cte, incendio_bomberos, incendio_fachadas, incendio_instalaciones, radon_hs6, rayo_sua8
 
     salida = {"radon": dict(radon_hs6.DEFECTOS), "fachadas": dict(incendio_fachadas.DEFECTOS),
-            "instalaciones": dict(incendio_instalaciones.DEFECTOS), "bomberos": dict(incendio_bomberos.DEFECTOS)}
+            "instalaciones": dict(incendio_instalaciones.DEFECTOS), "bomberos": dict(incendio_bomberos.DEFECTOS),
+              "aparcamiento": dict(aparcamiento_cte.DEFECTOS), "rayo": dict(rayo_sua8.DEFECTOS)}
     for datos in salida.values():
         datos["referencia"] = ""
     return salida
@@ -31,7 +33,8 @@ def defectos():
 def apartado_de(clave):
     """Apartado del que depende una fila del panel, o None."""
     return next((a for inicio, a in (("hs6", "radon"), ("si2_reaccion", "fachadas"), ("si4", "instalaciones"),
-                                     ("si5", "bomberos")) if clave.startswith(inicio)), None)
+                                     ("si5", "bomberos"), ("sua9_plazas", "aparcamiento"), ("he6", "aparcamiento"),
+                                     ("sua8", "rayo")) if clave.startswith(inicio)), None)
 
 
 def con_referencia(filas, general):
@@ -57,10 +60,19 @@ def campos(apartado, general):
     return [*_campos(apartado, general), Campo("referencia", "De dónde salen estos datos (certificado, medición, plano)")]
 
 
+def _enteros(apartado):
+    """Claves que cuentan cosas: no admiten decimales."""
+    from .aparcamiento_cte import ENTEROS
+
+    return {"instalaciones": ("hidrantes",), "aparcamiento": ENTEROS}.get(apartado, ())
+
+
 def _campos(apartado, general):
+    from . import aparcamiento_cte as A
     from . import incendio_bomberos as B
     from . import incendio_instalaciones as I
     from . import radon_hs6 as R
+    from . import rayo_sua8 as Y
 
     def opcional(clave, titulo, minimo, maximo, cuando=None):
         return Campo(clave, titulo + " (Sin_fijar: sin declarar)", "opcional", minimo=minimo, maximo=maximo, cuando=cuando)
@@ -97,6 +109,30 @@ def _campos(apartado, general):
                 + [opcional("hidrantes", "Hidrantes exteriores a menos de 100 m de la fachada accesible", 0.0, 100.0),
                    opcional("cocina", "Potencia de la mayor cocina que no es de vivienda, en kW", 0.0, 10000.0),
                    Campo("robotizado", "El aparcamiento es robotizado", "logico")])
+    if apartado == "aparcamiento":
+        otros = lambda v: v["uso"] != "vivienda"
+        return [
+            opcional("plazas", "Plazas de aparcamiento del edificio, también las exteriores; 0 si no hay", 0.0, 100000.0),
+            Campo("uso", "A qué sirve el aparcamiento; sin declarar, al uso del edificio", "opcion", A.USOS),
+            opcional("accesibles", "Plazas accesibles previstas", 0.0, 100000.0),
+            opcional("alojamientos", "Alojamientos del establecimiento", 0.0, 100000.0, lambda v: v["uso"] in ("", "alojamiento")),
+            opcional("reservadas", "Plazas reservadas para usuarios de silla de ruedas en salas con asientos", 0.0, 10000.0, otros),
+            opcional("conduccion", "Plazas con conducción de cables para recarga", 0.0, 100000.0),
+            opcional("estaciones", "Estaciones de recarga previstas", 0.0, 100000.0, otros),
+            Campo("estado_titular", "Edificio de la Administración General del Estado", "logico", cuando=otros),
+        ]
+    if apartado == "rayo":
+        return [
+            opcional("ng", "Ng, impactos por año y km², del mapa de la figura 1.1 del DB-SUA 8", *Y.NG),
+            Campo("entorno", "Situación del edificio (C1)", "opcion", Y.ENTORNO),
+            Campo("estructura", "Estructura (C2)", "opcion", Y.ESTRUCTURA),
+            Campo("cubierta", "Estructura de la cubierta (C2)", "opcion", Y.ESTRUCTURA),
+            Campo("inflamable", "Contenido inflamable (C3)", "opcion", SI_NO),
+            Campo("desocupado", "Edificio no ocupado normalmente (C4)", "logico"),
+            Campo("imprescindible", "Su deterioro corta un servicio imprescindible o daña el ambiente (C5)", "opcion", SI_NO),
+            Campo("peligrosas", "Se manipulan sustancias tóxicas, radiactivas, muy inflamables o explosivas", "opcion", SI_NO),
+            Campo("instalacion", "Instalación de protección contra el rayo", "opcion", Y.INSTALACION),
+        ]
     return ([opcional(clave, titulo, 0.0, 1000.0) for clave, titulo, *_resto in B.MEDIDAS]
             + [Campo(clave, titulo, "opcion", SI_NO) for clave, titulo in B.CONDICIONES])
 
@@ -134,6 +170,11 @@ def aplicar(valores, apartado, nuevos):
     if apartado == "fachadas":
         for clave in ("reaccion", "reaccion_camara"):
             cambio[clave] = fuego.normalizar_reaccion(cambio[clave]) if str(cambio[clave] or "").strip() else ""
+    for clave in _enteros(apartado):
+        if cambio[clave] is not None:
+            if float(cambio[clave]) != int(cambio[clave]):
+                raise ValueError(f"{dict(APARTADOS)[apartado]}: {clave} debe ser un número entero")
+            cambio[clave] = int(cambio[clave])
     datos[apartado] = cambio
     general["datos_cte"] = validar(datos)
     return salida
@@ -141,14 +182,16 @@ def aplicar(valores, apartado, nuevos):
 
 def validar(datos):
     """Los datos si son válidos; ValueError con la clave que no lo es."""
-    from . import fuego, radon_hs6
+    from . import aparcamiento_cte, fuego, radon_hs6, rayo_sua8
 
     if not isinstance(datos, dict):
         raise ValueError("general.datos_cte: diccionario")
     base = defectos()
     if set(datos) - set(base):
         raise ValueError("general.datos_cte: claves desconocidas " + ", ".join(sorted(set(datos) - set(base))))
-    listas = {"barrera": radon_hs6.BARRERAS, "sistema": radon_hs6.SISTEMAS}
+    listas = {"barrera": radon_hs6.BARRERAS, "sistema": radon_hs6.SISTEMAS, "uso": aparcamiento_cte.USOS,
+              "entorno": rayo_sua8.ENTORNO, "estructura": rayo_sua8.ESTRUCTURA, "cubierta": rayo_sua8.ESTRUCTURA,
+              "instalacion": rayo_sua8.INSTALACION}
     textos = ("no_figura", "reaccion", "reaccion_camara", "referencia")
     for apartado, _titulo in APARTADOS:
         grupo = datos.get(apartado, {})
@@ -169,6 +212,8 @@ def validar(datos):
                 valido = valor in [v for _t, v in listas.get(clave, SI_NO)]
             if not valido:
                 raise ValueError(f"{ruta}: valor no válido")
+        if any(grupo.get(c) is not None and grupo[c] != int(grupo[c]) for c in _enteros(apartado)):
+            raise ValueError(f"general.datos_cte.{apartado}: plazas, estaciones e hidrantes son números enteros")
         if any(grupo.get(c) == 0 for c in ("difusion", "espesor", "caudal")):
             raise ValueError("general.datos_cte.radon: la barrera y su ventilación deben ser mayores que cero")
     return datos

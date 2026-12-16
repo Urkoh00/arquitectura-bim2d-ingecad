@@ -176,6 +176,8 @@ CAMPOS_CLONADO_MURO = (
     "name",
     "type_name",
     "tipologia",
+    "fase",
+    "resistencia_fuego",
     "material",
     "level",
     "wall_category",
@@ -197,9 +199,10 @@ CAMPOS_CLONADO_MURO = (
 # ``tipologia``: id de la tipología del elemento (tipologias.py, v1.49.04).
 # ``fase``: fase de reforma (fases.py, v1.49.12).
 # ``resistencia_fuego``: clase declarada, «EI 60» (fuego.py, v1.49.28).
+# ``clase_vidrio`` y ``clase_suelo``: «1(B)1» y de 0 a 3 (seguridad_sua.py, v1.49.30).
 COMUNES = frozenset(
     ("name", "type_name", "material", "level", "level_id", "level_offset", "tipologia", "fase",
-     "resistencia_fuego")
+     "resistencia_fuego", "clase_vidrio", "clase_suelo")
 )
 
 

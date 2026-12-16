@@ -337,8 +337,8 @@ NO_COMPROBADAS = (
      "El plugin no comprueba las franjas REI 60, los encuentros con fachadas ni la clase BROOF(t1) de las cubiertas"),
     ("hs_resto", "DB-HS", "HS 1, 2, 4 y 5 · Humedad, residuos, agua y saneamiento", "DB-HS 1, 2, 4 y 5",
      "El plugin no comprueba estas secciones"),
-    ("sua_resto", "DB-SUA", "SUA 2 a 8 · Impacto, iluminación, ahogamiento, vehículos y rayo", "DB-SUA 2 a 8",
-     "El plugin no comprueba estas secciones"),
+    ("sua_resto", "DB-SUA", "SUA 2 a 7 · Golpes, atrapamiento, encierro, iluminación, ahogamiento y vehículos", "DB-SUA 2 a 7",
+     "Del DB-SUA 2 solo se comprueban los vidrios (1.3)"),
     ("hr", "DB-HR", "HR · Protección frente al ruido", "DB-HR", "El plugin no comprueba el aislamiento acústico"),
     ("se", "DB-SE", "SE · Seguridad estructural", "DB-SE", "Solo la ayuda de flexión y flecha de ESTRUCTURAVERIFICAR"),
 )
@@ -365,7 +365,7 @@ def evaluar(documento):
 def bloque_recintos(dibujo, valores, manejadores):
     """Filas que dependen de los recintos y de su unidad de uso, con una sola lectura del modelo."""
     from . import (accesibilidad_sua9, datos_cte, habitabilidad, incendio_si, particiones_he, planta_recintos, radon_hs6,
-                   ventilacion_hs3)
+                   seguridad_filas, ventilacion_hs3)
     from .biblioteca_termica import cargar
 
     general, tipo_edificio = valores["general"], valores["usos"]["tipo_edificio_cee"]
@@ -376,6 +376,7 @@ def bloque_recintos(dibujo, valores, manejadores):
                   + ventilacion_hs3.filas(modelo, tipo_edificio)
                   + radon_hs6.filas(modelo, general, datos_cte.config(general)["radon"])
                   + accesibilidad_sua9.filas(modelo, tipo_edificio, manejadores)
+                  + seguridad_filas.filas(dibujo, modelo, valores, datos_cte.config(general), manejadores)
                   + incendio_si.filas(dibujo, modelo, tipo_edificio, manejadores)
                   + habitabilidad.filas(modelo, general, tipo_edificio))
     except ValueError as error:

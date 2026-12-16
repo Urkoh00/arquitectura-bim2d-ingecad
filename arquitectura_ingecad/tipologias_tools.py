@@ -107,6 +107,9 @@ def campos_familia(familia):
     if familia != "cubierta":
         ejemplo = {"hueco": "EI2 60-C5", "pilar": "R 90", "forjado": "REI 60"}.get(familia, "EI 60")
         lista.append(Campo("resistencia_fuego", f"Resistencia al fuego (p. ej. {ejemplo}; vacío: sin declarar)"))
+    if familia == "hueco":
+        lista.append(Campo("clase_vidrio", "Clase del vidrio frente a impacto (p. ej. 1(B)1; vacío: sin declarar)",
+                           cuando=lambda v: v.get("type") != "gap"))
     if familia == "muro":
         fachada = lambda v: v.get("wall_category") == "fachada"
         lista += [Campo("reaccion_fuego", "Reacción al fuego de la fachada (p. ej. B-s3,d0; vacío: sin declarar)",
@@ -127,6 +130,7 @@ def planos_de(familia, tipo):
     elif familia == "hueco":
         valores = tipo.get("values") or {}
         planos["type"] = tipo.get("type", "window")
+        planos["clase_vidrio"] = tipo.get("clase_vidrio", "")
         for clave in ("width", "height", "sill", "he_uh"):
             planos[clave] = valores.get(clave)
         for clave in ("frame_material", "glass_material"):
@@ -178,7 +182,7 @@ def tipo_de(familia, planos, base=None):
             tipo["slab_kind"] = planos["slab_kind"]
     if not tipo.get("descripcion"):
         tipo.pop("descripcion", None)
-    for clave in ("resistencia_fuego", "reaccion_fuego", "reaccion_camara"):
+    for clave in ("resistencia_fuego", "reaccion_fuego", "reaccion_camara", "clase_vidrio"):
         if clave in planos:
             tipo[clave] = str(planos[clave] or "").strip()
         if not tipo.get(clave):

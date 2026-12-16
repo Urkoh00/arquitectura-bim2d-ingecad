@@ -58,6 +58,9 @@ def problemas(registro):
     if 'fase' in registro:
         from .fases import problemas as problemas_fase
         errores.extend(problemas_fase(registro))
+    if 'clase_vidrio' in registro or 'clase_suelo' in registro:
+        from .seguridad_sua import problemas as problemas_sua
+        errores.extend(problemas_sua(registro))
     if 'resistencia_fuego' in registro:
         from .fuego import problemas as problemas_fuego
         errores.extend(problemas_fuego(registro))

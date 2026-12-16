@@ -541,6 +541,10 @@ def build(drawing, project="Proyecto", generator="Arquitectura IngeCAD", problem
         issues.append(f"Parámetros del dibujo no válidos ({exc}): resistencia al fuego solo de los elementos")
     aplicar_fuego({m["id"]: m for e in drawing.modelspace()
                    if isinstance((m := metadata(e)), dict) and m.get("id")}, elements, tipologias)
+    # clase del vidrio y del suelo (seguridad_sua.py), en los grupos propios del plugin
+    from .seguridad_sua import aplicar_al_contrato as aplicar_sua
+    aplicar_sua({m["id"]: m for e in drawing.modelspace()
+                 if isinstance((m := metadata(e)), dict) and m.get("id")}, elements, tipologias)
     # last guard: one identity, one GlobalId, also for the derived objects
     # (holes, false ceilings); a repeat is never written to the contract
     ids, kept = set(), []
