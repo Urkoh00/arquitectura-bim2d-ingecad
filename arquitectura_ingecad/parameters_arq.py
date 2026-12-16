@@ -99,6 +99,8 @@ DEFAULTS = {
                 # Radón, fachadas, instalaciones y bomberos (DATOSCTE, v1.49.29):
                 # solo lo declarado; véase datos_cte.defectos().
                 'datos_cte': {},
+                # partidas de la base asignadas a cada grupo y huecos que se descuentan (mediciones.py).
+                'mediciones': {},
                 'g_objetivo': None,
                 'materiales_constructivos': {},
                 'armarios_superficie_util': 'computan',
@@ -288,6 +290,8 @@ def validate_defaults(values):
     validar_config(g.get('he_global', {}))
     from .datos_cte import validar as validar_datos_cte
     validar_datos_cte(g.get('datos_cte', {}))
+    from .mediciones import validar as validar_mediciones
+    validar_mediciones(g.get('mediciones', {}))
     from .tipologias import validar_familia
     for familia, clave in (('pilar', 'column_types'), ('forjado', 'slab_types'), ('cubierta', 'roof_types')):
         values[clave] = validar_familia(familia, values.get(clave) or [])

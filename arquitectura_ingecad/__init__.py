@@ -31,7 +31,7 @@ import os
 from collections import defaultdict
 from pathlib import Path
 
-_VERSION = "1.49.32-dev"
+_VERSION = "1.49.33-dev"
 
 from core.plugins import SEPARATOR, MenuItem, PluginSpec, Submenu, ToolbarItem
 from tools.base import Tool
@@ -110,6 +110,8 @@ TOOL_CLASSES += (BajanteTool, BajanteTexto)
 from .datos_cte_tools import DatosCteTexto, DatosCteTool
 from .seguridad_sua_tools import ClasesSuaTool
 from .iluminacion_tools import IluminacionTexto, IluminacionTool
+from .mediciones_tools import MedicionesTexto, MedicionesTool
+TOOL_CLASSES += (MedicionesTool, MedicionesTexto)
 TOOL_CLASSES += (DatosCteTool, DatosCteTexto, ClasesSuaTool, IluminacionTool, IluminacionTexto)
 from .unidades_tools import UnidadUsoTool, VentilacionTool
 TOOL_CLASSES += (UnidadUsoTool, VentilacionTool)
@@ -342,6 +344,7 @@ def _spec_kwargs() -> dict:
                 MenuItem("Resistencia al fuego (EI, REI, R)", "FUEGOARQ", icon=glyph / "fuego.svg"),
                 MenuItem("Clase de vidrios y suelos (DB-SUA)", "CLASESSUA", icon=glyph / "clasessua.svg"),
                 MenuItem("Iluminación de los recintos (DB-HE 3)", "ILUMINACIONARQ", icon=glyph / "iluminacion.svg"),
+                MenuItem("Mediciones y partidas (BC3)...", "MEDICIONESARQ", icon=glyph / "mediciones.svg"),
                 MenuItem("Fase de reforma (existente, a demoler, nuevo)", "FASEARQ", icon=glyph / "fasearq.svg"),
                 MenuItem("Vista de fases (comparativa, actual, reformado)", "VISTAFASESARQ", icon=glyph / "vistafases.svg"),
                 MenuItem("Crear similar al elemento", "CREARSIMILARARQ",

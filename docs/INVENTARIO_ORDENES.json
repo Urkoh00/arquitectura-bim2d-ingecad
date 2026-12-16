@@ -744,6 +744,31 @@
       }
     },
     {
+      "orden": "-MEDICIONESARQ",
+      "variante_textual": true,
+      "perfil_minimo": "bim",
+      "perfiles": {
+        "planos": {
+          "disponible": false,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        },
+        "bim": {
+          "disponible": true,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        },
+        "termico": {
+          "disponible": true,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        }
+      }
+    },
+    {
       "orden": "-MEMORIACARP",
       "variante_textual": true,
       "perfil_minimo": "planos",
@@ -3381,6 +3406,41 @@
           "alias": [
             "LM"
           ]
+        }
+      }
+    },
+    {
+      "orden": "MEDICIONESARQ",
+      "variante_textual": false,
+      "perfil_minimo": "bim",
+      "perfiles": {
+        "planos": {
+          "disponible": false,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        },
+        "bim": {
+          "disponible": true,
+          "menu": [
+            [
+              "Construcción",
+              "Mediciones y partidas (BC3)..."
+            ]
+          ],
+          "barra": [],
+          "alias": []
+        },
+        "termico": {
+          "disponible": true,
+          "menu": [
+            [
+              "Construcción",
+              "Mediciones y partidas (BC3)..."
+            ]
+          ],
+          "barra": [],
+          "alias": []
         }
       }
     },
