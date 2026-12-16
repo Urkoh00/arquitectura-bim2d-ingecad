@@ -671,7 +671,7 @@ si se cambia de geometría; la validación y el facetado siguen en
 
 Esta guía es para quien vaya a **leer, estudiar o mantener** el código. No sustituye al manual de uso (`docs/MANUAL.md`). Explica cómo está organizado el plugin, qué recorrido hace un elemento desde el clic hasta el IFC y dónde buscar cada cosa.
 
-Versión de referencia: **1.49.26-dev**. El dosier `AUDITORIA_FUENTES` del paquete ofrece el inventario exacto de módulos del núcleo y de la extensión; el ZIP de fuentes conserva el árbol versionado completo.
+Versión de referencia: **1.49.27-dev**. El dosier `AUDITORIA_FUENTES` del paquete ofrece el inventario exacto de módulos del núcleo y de la extensión; el ZIP de fuentes conserva el árbol versionado completo.
 
 ---
 
@@ -801,13 +801,13 @@ Las órdenes solo interactúan: piden puntos, leen opciones y crean las órdenes
 | `levels.py` | NIVELES, NIVELASIGNAR |
 | `entrada_revisada.py` | Contrato de procedencia, hashes y autorización por capa/entidad de las entradas revisadas. |
 | `convert_tools.py` y `conversion_*.py` | LINEASAMURO (de un plano de líneas a muros BIM) |
-| `cotas.py` | COTAMUROS |
+| `cotas.py`, `cotas_asociadas.py` | COTAMUROS y el reactor que mantiene sus cadenas |
 | `superficies.py` | SUPERFICIES |
 | `arq_properties.py`, `tools_v10.py`, `double_click.py` | PROPIEDADESARQ, EDITARARQ, doble clic |
 | `parameters_arq.py` | PARAMETROSARQ, TIPOSMURO, USOSARQ |
 | `quality.py`, `bim_export.py` | ARQVALIDAR, EXPORTARBIM |
 | `bim_dialogs.py`, `element_sheets.py`, `conversion_dialog.py` | Fichas (ventanas de propiedades) |
-| `__init__.py` | Registro del plugin, menú y barra. Además, las **herramientas heredadas** de la v1.5 (ARMARIO, CAMARA, CAPASARQ, URL, VERTICES…), en el menú «Herramientas antiguas». |
+| `__init__.py` | Registro del plugin, menú y barra. Además, las **herramientas heredadas** de la v1.5 (CAPASARQ, CAPASAUTO, VERTICES…), en el menú «Herramientas antiguas». |
 
 ### 3.6 Utilidades
 `compat.py` (adaptación a la API de IngeCAD), `cte_usos.py` (clasificación normativa de recintos), `vendor/` (copias de bibliotecas que IngeCAD no instala).
@@ -1165,10 +1165,9 @@ marca que ya describe otra pieza; `mark_manual` distingue la intención del usua
 de la marca automática que debe cambiar al cambiar las medidas. Las fichas y
 las preguntas de R27 exponen `mark` mediante el mismo normalizador.
 
-Los avisos y la ayuda de ELEMENTOS, SELATRIB, HIPERVINCULO, URL y LISTATEXTOS
-explican su alcance informativo. Este cambio no altera sus menús ni ejecuta
-selecciones, enlaces o copias nuevas. MEMORIACARP se rehace por separado a partir
-de las fuentes BIM; no se confunde la aclaración de avisos con esa implementación.
+ELEMENTOS, SELATRIB, HIPERVINCULO, URL y LISTATEXTOS se retiraron en la
+v1.49.27. MEMORIACARP se rehace a partir
+de las fuentes BIM.
 
 El recorrido de ventana de R27 admite `R27_VALORES_CUADRO` para teclear campos
 QLineEdit de una ficha real antes de aceptarla. R28 lo usa para comparar la edición
@@ -2690,7 +2689,7 @@ Módulos nuevos:
 | Módulo | Función |
 | --- | --- |
 | `geom/origen_local.py` | Origen local para resolver lejos de (0, 0) sin perder precisión. `Result.local` guarda la solución sin trasladar; los consumidores la usan directamente. |
-| `clima_enero.py` | Temperatura y humedad de enero de las 52 capitales (DA DB-HE/2, tabla C.1) y corrección por altitud. |
+| `clima_mensual.py` | Temperatura y humedad mensuales de las 52 capitales (DA DB-HE/2, tabla C.1) y corrección por altitud. Hasta la v1.49.26, `clima_enero.py`. |
 | `conversion_normal.py` | Lleva a normal +Z las entidades de bloques reflejados y trata los giros deformados. |
 | `mensajes_cursor.py` | Resume el mensaje del cursor; el motor sigue recibiendo el mensaje íntegro para resolver sus palabras clave. |
 
@@ -2703,3 +2702,29 @@ Reglas que conviene no romper:
 - En la extensión de IngeTrazo, la huella de cada entidad distingue geometría de aspecto. El documento manda en el material; IngeCAD, en la geometría.
 
 Pruebas: `tests/test_auditoria4_*.py`, con los escenarios en `tests/escenario_auditoria4*.py`.
+
+### Limitaciones resueltas, v1.49.27
+
+Módulos nuevos:
+
+| Módulo | Función |
+| --- | --- |
+| `planta_recintos.py` | Lectura común de los recintos: huecos por lado, barridos de puertas, muebles, escaleras, unidad de uso. La usan todas las comprobaciones; ninguna vuelve a leer el dibujo por su cuenta. |
+| `huecos_planta.py` | Escaleras y huecos de forjado que se descuentan de la superficie útil. Compartido con la extensión de IngeTrazo. |
+| `superficie_construida.py` | Norma 11.3 del RD 1020/1993 por planta. |
+| `geom/circulo.py`, `geom/pasos.py` | Mayor círculo libre; anchuras de paso y recorrido más corto. Python puro, en origen local. |
+| `unidades_tools.py` | UNIDADUSO y VENTILACIONARQ. |
+| `particiones_he.py`, `ventilacion_hs3.py`, `incendio_si.py`, `accesibilidad_sua9.py`, `habitabilidad.py` | Filas del panel. Cada módulo lleva sus tablas como datos y su función `filas`. |
+| `ventanas_recinto.py` | Franja delante de cada ventana, para el amueblado. |
+| `cotas_asociadas.py` | Datos de cada cota de COTAMUROS y reactor que rehace las cadenas. |
+
+Reglas que conviene no romper:
+
+- `cumplimiento._bloque_recintos` lee el modelo una vez y lo pasa a todos. Una comprobación nueva recibe ese modelo.
+- Una norma autonómica es una entrada de `habitabilidad.NORMAS`, con sus provincias y su fuente; no un módulo nuevo ni un caso en el código.
+- Lo que el modelo no contiene (resistencia al fuego, ascensores) sale «REVISAR», nunca «CUMPLE».
+- Cada cota guarda su línea de trazado **en proporción al tramo que mide**. Así sobrevive a mover, girar, escalar, reflejar y copiar sin actualizar nada. No guarde coordenadas en sus datos.
+- `CotasReactor` va detrás de `ArquitecturaReactor`: necesita el contorno ya regenerado.
+- `parcelario.piezas` trabaja en origen local; la superficie de una parcela es siempre `superficie_neta`.
+
+Pruebas: `tests/test_v14927_*.py`.

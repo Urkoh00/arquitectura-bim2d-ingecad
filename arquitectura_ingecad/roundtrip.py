@@ -30,7 +30,10 @@ def snapshot(drawing):
         if r['kind']=='opening' and name and name not in known:
             catalog['opening'].append({'name':name,'type':r['type'],'cabinet':bool(r.get('cabinet')),
               'values':{k:r[k]for k in M.OPEN_FIELDS if k in r},'derivado':True});known.add(name)
-    return {'schema':1,'source_id':str(drawing.header.get('$FINGERPRINTGUID','')),
+    from .huecos_planta import leer
+    huecos=leer(drawing)                 # la extensión recalcula con ellos la superficie útil
+    return {**({'huecos_planta':huecos}if huecos else{}),
+            'schema':1,'source_id':str(drawing.header.get('$FINGERPRINTGUID','')),
             'levels':load(drawing),'records':records,'catalog':catalog,
             'options':copy.deepcopy(defaults['general'])}
 
@@ -174,7 +177,6 @@ def sincronizar_arq(ctx,*args):
 def export_snapshot(drawing):
     """Invalid source models remain exportable as omissions, never editable."""
     try:
-        from .huecos_planta import leer
-        value=snapshot(drawing);value['huecos_planta']=leer(drawing)
+        value=snapshot(drawing)
         M.finite_tree(value);M.digest(value);return value
     except (ValueError,KeyError,TypeError):return None

@@ -1,6 +1,6 @@
 # Manual de Arquitectura para IngeCAD e IngeTrazo
 
-Manual de la versión **1.49.26-dev** · 16-12-2026
+Manual de la versión **1.49.27-dev** · 16-12-2026
 
 Este manual explica cómo funciona el plugin, por tareas y en el orden en que se dibuja un edificio. Está escrito para quien proyecta, no para quien programa. Los cambios de cada versión están en `CHANGELOG.md`.
 
@@ -84,13 +84,14 @@ Léalas antes de confiar en un resultado.
 
 **Del plugin**
 
-- Las condensaciones se comprueban **solo en enero**. Si las hay, el panel dice «REVISAR»: falta hacer el balance anual con un programa reconocido.
-- El plugin no comprueba el círculo inscrito de los recintos, no calcula la superficie construida ni descuenta la escalera de la superficie útil.
-- No comprueba las particiones entre viviendas o con zonas comunes (tabla 3.2 del DB-HE 1), la permeabilidad global n50, el DB-SI, el DB-HS 3 ni el DB-SUA 9. El panel lo indica en gris.
-- Los muebles colocados automáticamente son una propuesta: no tienen en cuenta las ventanas.
-- Las cotas de `COTAMUROS` no siguen a los muros. Si mueve uno, vuelva a acotar.
-- Una parcela con enclaves interiores no se puede escribir en GML.
-- Las órdenes `ARMARIO`, `ELEMENTOS`, `HIPERVINCULO`, `URL`, `LISTATEXTOS` y `SELATRIB` son consultas heredadas sin terminar. Para armarios use `ARMARIOBIM`.
+- **No todo el CTE está en el panel.** No se comprueban el DB-SE, el DB-HR, el DB-SI 2, 4, 5 y 6, el DB-HS 1, 2, 4 y 6 ni el DB-SUA 2 a 8 salvo las escaleras y las barandillas. Salen en gris, como «NO COMPROBADO».
+- **La resistencia al fuego no está en el modelo.** El panel dice qué muros separan viviendas, sectores o locales de riesgo y qué EI se les exige; comprobar que la tienen es cosa suya.
+- **La habitabilidad solo se comprueba en Badajoz y Cáceres**, con el Decreto 10/2019 de Extremadura. En las demás provincias sale «NO COMPROBADO».
+- **La U de los forjados entre viviendas se declara** en `HEGLOBAL`: sus capas no están en el modelo. Con un dato único para todo el edificio.
+- **Los recorridos de evacuación son los más cortos posibles.** El DB-SI los mide por el eje de los pasillos, algo más largos: si el valor queda cerca del límite, mídalo.
+- **La superficie construida se toma del contorno de los muros de cada planta.** Un patio cuenta si no se marca como recinto «exterior descubierto», y un vuelo sin muros no cuenta si no tiene su recinto.
+- **Las cotas de `COTAMUROS` hechas con versiones anteriores** a la 1.49.27 no siguen a los muros. Bórrelas y vuelva a acotar una vez.
+- **Los muebles automáticos son una propuesta.** Ya no tapan ventanas, pero la distribución la decide usted.
 
 **Del IFC que escribe IngeTrazo 0.6.5.1**
 
@@ -667,9 +668,20 @@ El rótulo muestra el nombre y la superficie útil, y «(computa X)» cuando la 
 - **Espacio exterior cubierto** de 0,50 m de fondo o más: computa el 50 %; con menos fondo, nada.
 - **Superficie útil habitable:** la de altura libre de al menos 2,50 m; en baños, aseos, vestíbulos, pasillos y distribuidores basta con 2,20 m (el tipo de estancia se reconoce por su uso o por su nombre, según las opciones generales).
 
-El cuadro da la superficie útil interior, la de espacios exteriores al 50 %, la computable total y la habitable. Cada recinto lleva estos valores en el grupo `ARQ_Recinto` del `.arqbim` y del IGZ; el IFC que escribe IngeTrazo solo incluye sus cantidades propias. No calcula la superficie construida ni comprueba el círculo inscrito.
+El cuadro da la superficie útil interior, la de espacios exteriores al 50 %, la computable total y la habitable. Cada recinto lleva estos valores en el grupo `ARQ_Recinto` del `.arqbim` y del IGZ; el IFC que escribe IngeTrazo solo incluye sus cantidades propias. 
 
-**Normativa por defecto: Extremadura.** El cómputo de superficies aplica el Decreto 10/2019 de la Junta de Extremadura y, con él, que los armarios computan como superficie útil. La escalera interior se modela con ESCALERAARQ; su descuento en la superficie útil requiere revisión manual. La accesibilidad (Decreto 135/2018 de Extremadura, que remite al CTE DB-SUA para el interior de las viviendas) todavía no se comprueba.
+**Escalera y huecos de forjado.** La escalera interior (`ESCALERAARQ`) se descuenta de la superficie útil desde el primer peldaño hasta el último: en la planta de arranque, toda su proyección; en la de llegada, el hueco. La meseta de llegada sí computa. También se descuentan los huecos dibujados en el forjado que pisa el recinto. El valor descontado se guarda en el recinto (`SuperficieEscalera`).
+
+**Superficie construida.** Se calcula por planta con la norma 11.3 del Real Decreto 1020/1993 y sale en el cuadro, en el cuadro por planta y en la línea de órdenes:
+
+- hasta la cara exterior de los muros, y hasta el eje en las medianeras;
+- los porches, terrazas y balcones cubiertos computan al 50 %, o al 100 % si están cerrados por tres de sus cuatro orientaciones;
+- los patios no computan: márquelos con un recinto de tipo exterior descubierto;
+- un recinto de menos de 1,50 m de altura no computa.
+
+**Círculo libre.** Al terminar, la línea de órdenes da el diámetro del mayor círculo que cabe en cada recinto, fuera del barrido de las puertas, de las escaleras y de los muebles dibujados. La comprobación de habitabilidad está en el panel del CTE.
+
+**Normativa por defecto: Extremadura.** El cómputo de superficies aplica el Decreto 10/2019 de la Junta de Extremadura y, con él, que los armarios computan como superficie útil. La accesibilidad se comprueba con el DB-SUA 9 en el panel del CTE; el Decreto 135/2018 de Extremadura remite a él para el interior de las viviendas.
 
 ## Mobiliario: BLOQUE
 
@@ -696,10 +708,11 @@ Con la opción `Recinto`, o marcando en la ficha «Amueblar un recinto por su us
 - Cada mueble queda **con la trasera en una pared** y con espacio libre delante: 60 cm si los hay, 40 cm como mínimo.
 - La cama y el sofá se centran en su pared; la mesita va junto a la cama y la mesa de centro, delante del sofá.
 - Respeta el barrido de las puertas, los pilares y los muebles que ya haya. Funciona igual en estancias giradas.
+- **No tapa ventanas:** un mueble más alto que el antepecho nunca se pone delante. Uno bajo que no va fijo, como la cama o el sofá, solo se coloca bajo una ventana si no cabe en otra pared.
 - Lo que no cabe se omite y se dice. Todo se deshace en un paso.
 - Si hay un elemento con datos dañados, no amuebla: podría ser un obstáculo. El mensaje dice cuál es.
 
-Es una propuesta: revise que no tape una ventana. Un recinto de uso «baño accesible» tiene su propia distribución, con los espacios de giro y transferencia.
+Es una propuesta. Un recinto de uso «baño accesible» tiene su propia distribución, con los espacios de giro y transferencia.
 
 ## Convertir un plano de líneas: LINEASAMURO
 
@@ -1155,7 +1168,17 @@ Después indique el punto superior izquierdo del plano. Si en lugar de pulsar In
 
 Añade la cota total más allá de la cadena; la opción `O` la quita o la vuelve a poner. La opción `T` cambia la altura del texto (0,20 m a escala 1:100). La orden sigue pidiendo líneas hasta pulsar Intro, y cada línea se deshace en un paso.
 
-Los puntos salen del mismo contorno que el modelo 3D, así que las cotas miden las caras reales. Son cotas normales de IngeCAD, que se editan con sus herramientas. Van en la capa `ARQ-COTAS` con el estilo `ARQ`: metros, dos decimales con coma y trazo oblicuo. No son asociativas: si se mueve un muro, hay que volver a acotar.
+Los puntos salen del mismo contorno que el modelo 3D, así que las cotas miden las caras reales. Son cotas normales de IngeCAD, que se editan con sus herramientas. Van en la capa `ARQ-COTAS` con el estilo `ARQ`: metros, dos decimales con coma y trazo oblicuo.
+
+**Siguen a los muros.** Si mueve, estira, añade o borra un muro, un pilar o un hueco, la cadena se vuelve a medir en el mismo paso: un solo Deshacer devuelve el muro y sus cotas. Además:
+
+- las cotas que no cambian se quedan como están;
+- una cota que usted haya borrado no vuelve;
+- una cota cuyos puntos haya cambiado a mano se respeta y deja de seguir a los muros;
+- el texto que haya escrito en una cota se conserva si la cadena mantiene el número de tramos;
+- si mueve, gira o copia la planta con sus cotas, cada copia sigue a sus propios muros.
+
+Si un muro sale de la línea que trazó, la línea se prolonga hasta 8 m para alcanzarlo.
 
 ## Parcela: VERTPOLY
 
@@ -1165,7 +1188,8 @@ Los puntos salen del mismo contorno que el modelo 3D, así que las cotas miden l
 - **Tabla de vértices** (Nº, X, Y y lado al siguiente), editable. Se añaden y quitan vértices, se elige el vértice 1 y se invierte el sentido.
 - **Figura** con la parcela (azul), la parcela catastral importada (naranja, a trazos), las colindantes (gris) y, en rojo, los vértices señalados.
 - **Validación gráfica:** contorno cerrado y simple; superficie y perímetro; diferencia con la superficie catastral (aviso por encima del 10 %); superficie fuera de la parcela catastral y sin incluir; vértices que no coinciden con uno catastral y su desplazamiento; solapes con las colindantes (error) y holguras de hasta 0,50 m entre linderos (aviso).
-- **GML de Catastro:** *Importar GML de Catastro…* lee el GML de parcela descargado de la Sede (referencia, superficie, sistema y contorno) para compararlo; *Usar la geometría catastral* copia ese contorno en la tabla; *Exportar GML de la parcela…* escribe el GML INSPIRE de parcela catastral (anillo exterior cerrado y en sentido antihorario, coordenadas completas) que se usa en una representación gráfica alternativa. Si la parcela catastral tiene **enclaves interiores**, la ficha avisa de su superficie: aquí no se dibujan ni se descuentan, y no se permite escribir el GML, que saldría con más superficie de la real.
+- **GML de Catastro:** *Importar GML de Catastro…* lee el GML de parcela descargado de la Sede (referencia, superficie, sistema y contorno) para compararlo; *Usar la geometría catastral* copia ese contorno en la tabla; *Exportar GML de la parcela…* escribe el GML INSPIRE de parcela catastral (anillo exterior cerrado y en sentido antihorario, coordenadas completas) que se usa en una representación gráfica alternativa.
+- **Enclaves interiores:** una polilínea cerrada que queda dentro de la parcela es un enclave, es decir, suelo que la parcela rodea y que no es suyo. Se descuenta de la superficie, entra en la validación y se escribe en el GML como borde interior. Desígnela junto con la parcela, o téngala en la capa `ARQ-PARCELA`, donde se reconoce sola. *Usar la geometría catastral* trae también los enclaves del GML importado y, al aceptar, se dibujan. Para quitar uno, borre su polilínea. En el cuadro de coordenadas, sus vértices son E1.1, E1.2… Un enclave que sale de la parcela, se corta a sí mismo o pisa a otro impide escribir el GML, y se dice cuál es.
 
 Al aceptar, la polilínea toma los vértices de la tabla y guarda referencia, sistema y superficie catastral; si se marca, se numeran los vértices y se coloca el cuadro de coordenadas en la capa `ARQ-COORD`, y las parcelas catastrales importadas se dibujan en `ARQ-CATASTRO`. Todo es un solo Deshacer. Sin ventana, VERTPOLY escribe el cuadro y la validación en la línea de órdenes. `-VERTPOLY` conserva el trazado punto a punto con listado. Las coordenadas son las del dibujo, en metros: para comparar con Catastro, el dibujo debe estar en las coordenadas UTM del sistema elegido.
 
@@ -1347,7 +1371,7 @@ Este capítulo corresponde al modo **Modelo Térmico**. Son ayudas para proyecta
 
 `PROYECTOARQ` pide la **provincia**, la **altitud**, el norte y los usos del edificio. Con la provincia y la altitud deduce la zona climática por la tabla del Anejo B del DB-HE; también puede fijarla a mano. Al terminar, lista lo que falta.
 
-**La provincia es necesaria**: de ella salen el clima de enero para las condensaciones y la radiación solar.
+**La provincia es necesaria**: de ella salen el clima de los doce meses para las condensaciones, la radiación solar y la norma de habitabilidad.
 
 ### 2. Panel de cumplimiento: CUMPLIMIENTOCTE
 
@@ -1381,13 +1405,16 @@ La U sale de las capas del tipo de muro y de la biblioteca térmica. El nombre d
 
 ### 5. Condensaciones
 
-Se comprueban los muros de **fachada** con sus capas declaradas desde el exterior, en las condiciones del DA DB-HE/2: 20 °C y 55 % de humedad dentro, y la media de enero de la capital de la provincia fuera. Si el proyecto está a más altitud que la capital, se corrige la temperatura (1 °C menos cada 100 m) y la humedad.
+Se comprueban los muros de **fachada** con sus capas declaradas desde el exterior, en las condiciones del DA DB-HE/2: 20 °C y 55 % de humedad dentro, y la media de cada mes en la capital de la provincia fuera. Si el proyecto está a más altitud que la capital, se corrige la temperatura (1 °C menos cada 100 m) y la humedad.
+
+Primero se mira enero. Si condensa, se hace el **balance anual**: cuánta agua se acumula en los meses fríos y cuánta se evapora después.
 
 | Resultado | Qué significa |
 | --- | --- |
-| CUMPLE | En enero no condensa dentro del muro y la cara interior no está demasiado fría |
+| CUMPLE | No condensa dentro del muro, o lo que condensa se evapora en el año sin llegar al aislante. Se da el máximo acumulado, en g/m² |
+| INCUMPLE | El agua no se evapora en el año: se acumula de un año a otro |
+| REVISAR, aislante mojado | Se evapora, pero llega al aislante. El DA no lo admite salvo que se justifique que no le afecta |
 | REVISAR, riesgo de mohos | El factor de temperatura fRsi no llega al mínimo de la zona |
-| REVISAR, condensa en enero | Hay agua dentro del muro. Puede ser admisible si se evapora durante el año: compruébelo con un programa reconocido. Si llega al aislante, no conviene admitirlo |
 
 Los muros en contacto con el terreno están exentos. Los puentes térmicos no se comprueban aquí.
 
@@ -1455,7 +1482,67 @@ Si el Ministerio no tiene el canto del forjado (por ejemplo, 270 mm), su resiste
 
 La biblioteca se guarda en la carpeta de configuración del usuario (en Windows, `%APPDATA%\IngeCAD\arquitectura\biblioteca_termica.json`) y sirve para todos los proyectos; no se copia al dibujo. Las referencias rotas del propio catálogo se avisan al importar. La U que calcula sirve para tantear tipos de muro mientras se dibuja; no sustituye a los programas reconocidos.
 
-### 7. Otras comprobaciones del panel
+### 7. A qué vivienda pertenece cada recinto: UNIDADUSO
+
+En un bloque, el panel necesita saber qué recintos forman cada vivienda y cuáles son zonas comunes. En una vivienda unifamiliar no hace falta: todo es la misma vivienda.
+
+1. Escriba `UNIDADUSO` y designe los rótulos de los recintos, o pulse Intro y haga clic dentro de ellos. `Todos` toma los del dibujo.
+2. Elija `Vivienda`, `Comun`, `Otro` o `Quitar`.
+3. Escriba el nombre de la unidad, por ejemplo `1.º A`. Si ya existe, los recintos se añaden a ella.
+4. En una vivienda, diga si **debe ser accesible**. Márquelo solo en las que obligue la reserva.
+
+Se guarda en los recintos, se deshace en un paso y viaja en el `.arqbim`. Mientras haya recintos sin asignar en un bloque, las filas que lo necesitan quedan «PENDIENTE».
+
+### 8. Particiones entre viviendas y cambio de aire (DB-HE 1)
+
+- **Particiones** (tabla 3.2). Cada muro entre dos viviendas, o entre una vivienda y una zona común, se compara con su límite. Entre plantas se usa la U que declare en `HEGLOBAL` como «U del forjado entre unidades de uso distintas».
+- **Cambio de aire n50** (tabla 3.1.3.b). Se calcula sin ensayo, con el método del Anejo H: la parte opaca con su valor de referencia y cada hueco con su clase de permeabilidad. Solo se exige en edificios nuevos de uso residencial privado de más de 120 m² útiles. Un hueco sin clase declarada lo deja «PENDIENTE».
+
+### 9. Ventilación de las viviendas (DB-HS 3): VENTILACIONARQ
+
+`VENTILACIONARQ` calcula los caudales de cada vivienda con la tabla 2.1, según sus dormitorios, e iguala la admisión y la extracción subiendo la menor. Da también las aberturas de admisión, extracción y paso de la tabla 4.1.
+
+- `Adoptar` guarda los caudales en los recintos; `Quitar` los borra.
+- El panel comprueba los caudales guardados. Si después cambia los usos o añade un dormitorio, lo señala.
+- La **ventilación natural complementaria** de cocinas, comedores, dormitorios y salas se comprueba sola: las ventanas deben abrir al menos 1/20 de la superficie útil. Una corredera de dos hojas abre la mitad.
+- En trasteros y garajes, el panel da el caudal exigible.
+- No se comprueban conductos, extractores ni la campana de la cocina (50 l/s).
+
+El uso de cada recinto decide su papel. Revíselo en su ficha, o elija su clasificación DB HS 3.
+
+### 10. Incendio (DB-SI 1 y DB-SI 3)
+
+| Fila | Qué mira |
+| --- | --- |
+| Superficie del sector | La construida de todo el edificio frente a 2500 m² |
+| Elementos con resistencia al fuego | Enumera los muros entre viviendas y con zonas comunes, los garajes y los trasteros, con la EI exigida. Siempre «REVISAR» |
+| Ocupación | Personas por recinto, con la tabla 2.1. Fuera de las viviendas necesita la clasificación DB SI de la ficha |
+| Salidas y recorridos | De la puerta de cada vivienda a la escalera o a la calle, rodeando escaleras y huecos |
+| Escaleras y puertas | Anchura de la escalera común y de las puertas de las zonas comunes, y si la escalera debe ser protegida por su altura |
+
+### 11. Accesibilidad (DB-SUA 9)
+
+- **Zonas comunes:** anchura de los pasillos (1,10 m en edificios de viviendas y 1,20 m en los demás), giro de Ø 1,50 m en portales y vestíbulos, paso libre de las puertas y Ø 1,20 m libre a cada lado.
+- **Comunicación entre plantas:** avisa cuando hace falta ascensor o rampa.
+- **Viviendas accesibles:** giro en el vestíbulo, las estancias, la cocina y un baño, pasillos de 1,10 m y puertas. Solo en las que marque con `UNIDADUSO`.
+
+Cuentan los muebles dibujados. No se comprueban pendientes, pavimentos, mecanismos ni tiradores. Un paso estrecho junto a una escalera sale «REVISAR»: decida usted si es zona de paso.
+
+### 12. Habitabilidad (Decreto 10/2019 de Extremadura)
+
+En viviendas de Badajoz y Cáceres se comprueban:
+
+| Condición | Mínimo |
+| --- | --- |
+| Superficie útil de la vivienda | 25 m² |
+| Altura libre | 2,50 m; 2,20 m en baños, vestíbulos y pasillos |
+| Círculo libre junto a la puerta | Ø 1,20 m en estancias, cocina, dormitorios, acceso y al menos un baño |
+| Iluminación y ventilación | Huecos de 1/10 y parte practicable de 1/20 de la superficie útil |
+| Pasillos | 1,00 m; estrechamientos de 0,90 m en 0,50 m como mucho |
+
+El círculo evita el barrido de las puertas, las escaleras y los muebles. El panel dice a qué distancia de la puerta cabe: la cercanía que pide la norma la valora usted.
+
+### 13. Otras comprobaciones del panel
 
 - **Escaleras** (DB-SUA 1, 4): véase el capítulo «Escaleras».
 - **Barandillas** (DB-SUA 1, 3.2.1): solo la altura.
@@ -1568,7 +1655,6 @@ Los tres modos se ofrecen en Opciones generales; IFC y comprobaciones normativas
 | `ACTUALIZAEJES` |  | Menú | Menú | Menú |
 | `ALZADOARQ` | AZ | Menú | Menú | Menú |
 | `ALZADOSRECINTO` |  | Menú | Menú | Menú |
-| `ARMARIO` |  | Línea | Línea | Línea |
 | `ARMARIOBIM` |  | Menú + barra | Menú + barra | Menú + barra |
 | `ARQDIAG` |  | Menú | Menú | Menú |
 | `ARQIMPORTAPLANTAGEN` |  | — | Menú | Menú |
@@ -1598,7 +1684,6 @@ Los tres modos se ofrecen en Opciones generales; IFC y comprobaciones normativas
 | `EDITARCOTA` |  | Menú | Menú | Menú |
 | `EDITAREJE` |  | Menú | Menú | Menú |
 | `EJES` |  | Menú | Menú | Menú |
-| `ELEMENTOS` |  | Línea | Línea | Línea |
 | `ESCALERAARQ` |  | Menú | Menú | Menú |
 | `ESTIRAMURO` | EM | Menú + barra | Menú + barra | Menú + barra |
 | `ESTRUCTURACUBIERTA` |  | — | Menú | Menú |
@@ -1608,12 +1693,10 @@ Los tres modos se ofrecen en Opciones generales; IFC y comprobaciones normativas
 | `FORJADO` | FO | Menú + barra | Menú + barra | Menú + barra |
 | `FORMATO` | FP | Menú | Menú | Menú |
 | `HEGLOBAL` |  | — | — | Menú |
-| `HIPERVINCULO` |  | Línea | Línea | Línea |
 | `HUECOARQ` | HU | Línea | Línea | Línea |
 | `HUECOFORJADO` |  | Menú | Menú | Menú |
 | `LEYENDAARQ` | LY | Menú + barra | Menú + barra | Menú + barra |
 | `LINEASAMURO` | LM | Menú + barra | Menú + barra | Menú + barra |
-| `LISTATEXTOS` |  | Línea | Línea | Línea |
 | `MEMORIACARP` |  | Menú | Menú | Menú |
 | `MOVERCARP` |  | Menú | Menú | Menú |
 | `MURO` | MU | Menú + barra | Menú + barra | Menú + barra |
@@ -1635,17 +1718,17 @@ Los tres modos se ofrecen en Opciones generales; IFC y comprobaciones normativas
 | `RECINTO` | RC | Menú + barra | Menú + barra | Menú + barra |
 | `REJILLA` |  | Línea | Línea | Línea |
 | `SECCIONARQ` | SX | Menú | Menú | Menú |
-| `SELATRIB` |  | Línea | Línea | Línea |
 | `SINCRONIZARARQ` |  | — | Menú | Menú |
 | `SOLAR` | SL | Menú | Menú | Menú |
 | `SUPERFICIES` | SU | Menú + barra | Menú + barra | Menú + barra |
 | `TIPOLOGIAS` |  | Menú | Menú | Menú |
 | `TIPOSMURO` | TM | Menú | Menú | Menú |
+| `UNIDADUSO` |  | Menú | Menú | Menú |
 | `UNIONESARQ` | UA | Menú + barra | Menú + barra | Menú + barra |
 | `UNIRMURO` |  | Menú | Menú | Menú |
-| `URL` |  | Línea | Línea | Línea |
 | `USOSARQ` |  | — | — | Menú |
 | `VENTANAARQ` |  | Línea | Línea | Línea |
+| `VENTILACIONARQ` |  | — | — | Menú |
 | `VERTICES` |  | Línea | Línea | Línea |
 | `VERTPOLY` |  | Menú | Menú | Menú |
 | `VISTAFASESARQ` |  | Menú | Menú | Menú |
@@ -1663,25 +1746,28 @@ Los tres modos se ofrecen en Opciones generales; IFC y comprobaciones normativas
 
 | Versión | Fecha | Alcance |
 | --- | --- | --- |
-| 1.49.26-dev | 16-12-2026 | Corrige los hallazgos de la auditoría completa de la 1.49.25 |
+| 1.49.27-dev | 16-12-2026 | Resuelve las limitaciones conocidas del plugin que recogía el manual de la 1.49.26 |
 
 **Lo que notará al trabajar**
 
-- Los edificios girados en coordenadas UTM dan los mismos contornos, recintos, cubiertas y exportación que junto al origen.
-- Exportar un pilar metálico en UTM ya no bloquea IngeCAD.
-- Un edificio amueblado y girado en UTM se exporta sin errores de «sólidos no estancos».
-- La red de pluviales no desaparece al girar, reflejar o copiar una cubierta, y se resuelven las cubiertas en T con los hombros alineados.
-- Las plantas y las puertas en bloques reflejados se convierten bien con `LINEASAMURO`.
-- Los muebles automáticos se arriman a la pared.
-- El rótulo junto al cursor es corto.
-- Puede copiar un edificio con su rejilla de ejes.
-- En IngeTrazo, cambiar colores o agrupar ya no impide ni duplica la reimportación, y se avisa de lo que se haya movido.
+- **Condensaciones** con los doce meses y balance anual del agua.
+- **`SUPERFICIES`** descuenta la escalera, da la superficie construida y el círculo libre de cada recinto.
+- **`UNIDADUSO`**, orden nueva: dice a qué vivienda o zona común pertenece cada recinto.
+- **`VENTILACIONARQ`**, orden nueva: calcula los caudales del DB-HS 3 y los guarda en los recintos.
+- **El panel del CTE** comprueba las particiones entre viviendas, el n50, el DB-HS 3, el DB-SI 1 y 3, el DB-SUA 9 y, en Badajoz y Cáceres, la habitabilidad.
+- **Los muebles automáticos** no tapan las ventanas.
+- **Las cotas de `COTAMUROS`** siguen a los muros.
+- **Las parcelas con enclaves** se dibujan, se descuentan y se escriben en GML.
+
+**Órdenes que desaparecen**
+
+`ARMARIO`, `ELEMENTOS`, `HIPERVINCULO`, `URL`, `LISTATEXTOS` y `SELATRIB`. Eran consultas heredadas sin terminar y ninguna otra función dependía de ellas. Para armarios, use `ARMARIOBIM`. Lo que hubieran dibujado en versiones anteriores se conserva como dibujo normal.
 
 **Resultados que pueden cambiar en un proyecto ya empezado**
 
-- **K del edificio**, en plantas en las que un lado de una estancia da en parte al exterior y en parte a otra estancia.
-- **Condensaciones**: se calculan con el clima de la provincia, no con un valor por zona. Donde antes ponía «INCUMPLE» puede poner «CUMPLE» o «REVISAR». Sin provincia, el resultado queda «PENDIENTE».
-- **Medianeras**: pueden aparecer en «REVISAR».
-- **Perfiles metálicos escalados**: conservan su sección.
+- **Superficie útil y habitable**: bajan en los recintos con escalera o con un hueco de forjado. Cambian el rótulo, el cuadro y el `.arqbim`.
+- **Condensaciones**: donde ponía «REVISAR» puede poner «CUMPLE», si el agua se evapora en el año, o «INCUMPLE», si se acumula.
+- **Panel del CTE**: aparecen filas nuevas, algunas en ámbar o en rojo, sobre asuntos que antes salían en gris.
+- **Cotas de `COTAMUROS` anteriores**: no siguen a los muros. Bórrelas y acote de nuevo una vez.
 
 El historial completo está en `CHANGELOG.md`. Las figuras de este manual proceden de modelos propios de ejemplo.

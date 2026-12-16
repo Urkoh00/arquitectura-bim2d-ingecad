@@ -117,14 +117,15 @@ def test_grid_dimension_size_is_editable_in_native_sheet(plugin):
 
 
 
-def test_hyperlink_layer_is_lazy_and_existing_entities_untouched(plugin):
+def test_la_capa_de_los_hipervinculos_retirados_no_se_crea_y_lo_dibujado_se_conserva(plugin):
     import importlib
     s=Session(plugin);A=importlib.import_module(plugin.tools['MURO'].__module__.rsplit('.',1)[0])
     ctx=s.tool('MURO').ctx;d=s.document.doc
-    A._ensure_layers(ctx);assert 'ARQ-HIPERVINCULOS'not in d.layers
-    A._set_layer(ctx,'ARQ-HIPERVINCULOS');assert 'ARQ-HIPERVINCULOS'in d.layers
+    d.layers.new('ARQ-HIPERVINCULOS')                       # de un dibujo anterior a la v1.49.27
     e=d.modelspace().add_point((1,2),dxfattribs={'layer':'ARQ-HIPERVINCULOS'})
     A._ensure_layers(ctx);assert e.is_alive and e.dxf.layer=='ARQ-HIPERVINCULOS'
+    otro=Session(plugin);A._ensure_layers(otro.tool('MURO').ctx)
+    assert 'ARQ-HIPERVINCULOS'not in otro.document.doc.layers
 
 
 @pytest.mark.parametrize('angle',[0,37,90,147])

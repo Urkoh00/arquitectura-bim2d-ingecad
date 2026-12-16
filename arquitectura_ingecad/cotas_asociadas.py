@@ -71,7 +71,7 @@ def _linea(cota, datos):
     de trazado de una fachada está a la izquierda de p→q."""
     a, b, separacion = _medida(cota)
     p, q = (tuple(a[i] + (b[i] - a[i]) * float(datos[k]) for i in (0, 1)) for k in "pq")
-    lado = 1.0 if separacion >= 0 else -1.0
+    lado = 1.0 if separacion > -IGUAL else -1.0
     return p, q, lado, separacion, float(datos["t"]) * math.dist(a, b)
 
 

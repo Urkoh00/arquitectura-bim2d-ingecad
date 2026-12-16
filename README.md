@@ -11,13 +11,13 @@ IngeCAD + plugin Arquitectura  ──.arqbim──▶  IngeTrazo (extensión)  �
        (planta 2D BIM)                          (modelo 3D)
 ```
 
-**Estado: experimental (v1.49.26-dev).** No usar todavía en proyectos reales.
+**Estado: experimental (v1.49.27-dev).** No usar todavía en proyectos reales.
 
-**Manual de uso:** [`docs/MANUAL.md`](docs/MANUAL.md) ([PDF](docs/MANUAL_v1.49.26-dev.pdf), [Word](docs/MANUAL_v1.49.26-dev.docx)) y [guía rápida](docs/GUIA_RAPIDA.md), también dentro del ZIP.
+**Manual de uso:** [`docs/MANUAL.md`](docs/MANUAL.md) ([PDF](docs/MANUAL_v1.49.27-dev.pdf), [Word](docs/MANUAL_v1.49.27-dev.docx)) y [guía rápida](docs/GUIA_RAPIDA.md), también dentro del ZIP.
 
-La v1.49.26 corrige los hallazgos de la auditoría completa de la 1.49.25: motor geométrico en
-coordenadas UTM, cubiertas y pluviales, comprobaciones del CTE, conversión de planos, amueblado y
-reimportación en IngeTrazo. [Alcance, pruebas y límites](docs/AUDITORIA4_v1.49.26.md). Los cambios
+La v1.49.27 resuelve las limitaciones conocidas de la 1.49.26: balance anual de condensaciones,
+superficie construida, unidades de uso, más secciones del CTE en el panel, cotas que siguen a los
+muros y parcelas con enclaves. [Alcance, pruebas y límites](docs/LIMITACIONES_v1.49.27.md). Los cambios
 de las versiones anteriores están en [`CHANGELOG.md`](CHANGELOG.md).
 
 > Este repositorio es solo el plugin. No es un fork de IngeCAD ni de IngeTrazo, ni tiene

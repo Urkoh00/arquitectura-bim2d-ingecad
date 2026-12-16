@@ -189,7 +189,8 @@ _SECCIONES_BASE = (
             "F falso techo (altura libre bajo él; 0 = hasta el forjado)",
             "T tipo: interior / exterior cubierto (terraza, balcón, porche: 50 %)",
             "Al empezar se abre su ficha; D la vuelve a abrir")),
-        (("SUPERFICIES",), "Cuadro de superficies útiles (Decreto 10/2019 de Extremadura)", (
+        (("SUPERFICIES",), "Cuadro de superficies: útil (Decreto 10/2019 de Extremadura) y construida", (
+            "Descuenta la escalera interior y los huecos de forjado; da el círculo libre de cada recinto",
             "Lo escribe y lo dibuja en la planta donde se indique",
             "A actualiza el existente; T altura del texto")),
         (("PROYECTOARQ",), "Datos de partida del proyecto", (
@@ -224,7 +225,8 @@ _SECCIONES_BASE = (
         (("COTAMUROS",), "Cotas automáticas a través de los muros", (
             "Dos clics a través de los muros acotan todas sus caras, pilares y jambas en cadena",
             "Con la cota total (O la quita); T altura del texto",
-            "Capa ARQ-COTAS, estilo ARQ (cotas normales de IngeCAD)")),
+            "Capa ARQ-COTAS, estilo ARQ (cotas normales de IngeCAD)",
+            "Siguen a los muros; las que borre no vuelven y las que cambie a mano no se tocan")),
         (("CAPASARQ",), "Crea las capas ARQ-*", ()),
         (("LEYENDAARQ",), "Leyenda de capas y materiales (LY)", (
             "Dibuja en la planta las capas ARQ con contenido, con su color, y los materiales en uso",
@@ -338,6 +340,7 @@ _SECCIONES_BASE = (
         (("VERTPOLY", "VERTICES"), "Parcela: vértices, coordenadas y validación gráfica", (
             "Designe la polilínea cerrada de la parcela y, si quiere, las colindantes",
             "Ficha: tabla de vértices editable (X, Y y lado), figura y validación gráfica",
+            "Una polilínea cerrada dentro de la parcela es un enclave: se descuenta y va al GML",
             "Comprueba contorno simple, superficie frente a la catastral, solapes y holguras con colindantes",
             "Importa el GML de parcela de la Sede del Catastro y exporta el GML INSPIRE de la parcela",
             "Aceptar cambia los vértices, numera y coloca el cuadro de coordenadas; un Deshacer",

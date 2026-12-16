@@ -39,7 +39,9 @@ def test_sin_datos_de_partida_todo_queda_pendiente_y_nada_en_verde_falso():
     assert filas["datos"]["estado"] == "PENDIENTE"
     assert filas["he1_u_opacos"]["estado"] == "PENDIENTE"       # sin zona no hay Ulim
     assert filas["he1_k"]["estado"] == "PENDIENTE"
-    assert {filas[c]["estado"] for c in ("si", "hs3", "sua9")} == {"NO COMPROBADO"}
+    assert {filas[c]["estado"] for c in ("si_resto", "hs_resto", "sua_resto", "hr", "se")} == {"NO COMPROBADO"}
+    assert filas["hab"]["estado"] == "PENDIENTE"                # sin provincia no se supone ninguna norma
+    assert filas["sua9_vivienda"]["estado"] == "NO APLICA"
     assert filas["sua1_barreras"]["estado"] == "NO APLICA"
     assert filas["hs5_pluviales"]["estado"] == "NO APLICA"
     assert C.resumen(filas.values())["estado"] == "PENDIENTE"

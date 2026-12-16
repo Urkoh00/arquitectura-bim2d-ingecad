@@ -221,7 +221,7 @@ def test_con_dos_nombres_iguales_no_se_elige():
 
 def test_el_panel_declara_lo_que_no_comprueba():
     claves = {c for c, *_resto in cumplimiento.NO_COMPROBADAS}
-    assert {"he1_particiones", "he1_n50"} <= claves
+    assert {"hr", "se", "si_resto", "hs_resto", "sua_resto"} == claves
 
 
 def test_una_entidad_dentro_de_un_texto_no_pisa_a_la_buena():

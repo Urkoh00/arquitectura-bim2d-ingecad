@@ -222,7 +222,7 @@ def layout(rows, totals, origin, h=0.20):
     rh = 1.8 * h
     x0, y0 = float(origin[0]), float(origin[1])
     total_w = sum(widths)
-    texts = [("CUADRO DE SUPERFICIES ÚTILES", (x0, y0 + 0.9 * h), 1.25 * h, "left")]
+    texts = [("CUADRO DE SUPERFICIES", (x0, y0 + 0.9 * h), 1.25 * h, "left")]
     lines = []
     all_rows = [header] + body + foot
     y = y0
@@ -294,7 +294,7 @@ def layout_por_planta(grupos, total_edificio, origin, h=0.20):
               for i, (_c, w) in enumerate(COLUMNS)]
     rh = 1.8 * h
     x0, y0 = float(origin[0]), float(origin[1])
-    texts = [("CUADRO DE SUPERFICIES ÚTILES POR PLANTA", (x0, y0 + 0.9 * h), 1.25 * h, "left")]
+    texts = [("CUADRO DE SUPERFICIES POR PLANTA", (x0, y0 + 0.9 * h), 1.25 * h, "left")]
     lines = []
     y = y0
     for nombre, header, body, foot in bloques:

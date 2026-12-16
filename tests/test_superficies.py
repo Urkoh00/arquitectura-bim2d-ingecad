@@ -105,7 +105,7 @@ def test_cuadro_de_superficies_en_el_dibujo(plugin):
     t.on_point((10, 5))
     ents = [e for e in s.document.doc.modelspace() if (s.meta(e) or {}).get('kind') == 'area_table']
     texts = [e.dxf.text for e in ents if e.dxftype() == 'TEXT']
-    assert 'CUADRO DE SUPERFICIES ÚTILES' in texts and 'Recinto 1' in texts and 'Recinto 2' in texts
+    assert 'CUADRO DE SUPERFICIES' in texts and 'Recinto 1' in texts and 'Recinto 2' in texts
     assert 'Superficie útil computable' in texts
     total = sup.table(s.document.doc)[1]['computable']
     assert f"{total:.2f}".replace('.', ',') in texts

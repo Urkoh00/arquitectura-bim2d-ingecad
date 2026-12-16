@@ -92,3 +92,15 @@ def test_un_hueco_de_paso_une_los_dos_recintos():
         vecinos = [PR.otro(h, signo) for h, signo in portal["huecos"]]
         assert sorted(v["nombre"] if v else "calle" for v in vecinos) == ["Salón-cocina", "Salón-cocina", "calle"]
         assert all(h["barridos"] for h, _s in portal["huecos"])
+
+
+def test_un_dibujo_con_escalera_vuelve_de_ingetrazo_sin_conflictos():
+    from arquitectura_ingecad import roundtrip as R
+    from arquitectura_ingecad import roundtrip_model as M
+    with Sesion() as s:
+        bloque(s)
+        origen = R.export_snapshot(s.d.doc)
+        assert origen["huecos_planta"]
+        hueco = next(i for i, r in origen["records"].items() if r["kind"] == "opening" and r["type"] == "window")
+        actual, _pendientes = M.propose(origen, hueco, {"height": 1.0})
+        assert R.conflicts(s.d.doc, M.changes(origen, actual)) == {}

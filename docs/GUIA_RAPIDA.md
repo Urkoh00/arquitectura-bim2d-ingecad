@@ -21,7 +21,7 @@ primer trazo.
 **Instalación.** Descomprime el ZIP en una carpeta cualquiera y copia **solo**
 `arquitectura_ingecad` en la carpeta de plugins de IngeCAD 0.8.0; reinícialo y
 activa *Arquitectura*. El perfil por defecto es **Planos 2D**. Guía de la
-versión **1.49.26-dev**.
+versión **1.49.27-dev**.
 
 > Unidades en **metros**; las medidas admiten coma o punto (`0,25`). Donde se pide
 > un **punto**, la coma separa X de Y: `3,4` es el punto (3, 4).
@@ -52,7 +52,7 @@ modelo coherente y con un solo Deshacer por orden.
 1. **`PARAMETROSARQ`**: fija la **escala** (1:50), la **precisión**, el **norte**
    (orienta fachadas y, luego, el soleamiento) y, si vas a sacar datos
    energéticos, la **provincia y la altitud** (con `PROYECTOARQ`, en el
-   perfil Modelo Térmico): de ellas salen la zona climática y el clima de enero.
+   perfil Modelo Térmico): de ellas salen la zona climática y el clima de cada mes.
 2. **`TIPOSMURO`**: define los tipos que usarás —*fachada* 0,25 (con sus capas),
    *partición* 0,10, *medianera* si la hay—. Cada tipo lleva su composición, lo
    que después da el U para la ficha térmica.
@@ -126,16 +126,15 @@ un espacio abierto.
 1. **`RECINTO`**: pincha dentro de cada estancia (salón, cocina, dormitorios, baño,
    aseo, distribuidor, garaje). Se crea el espacio BIM (`IfcSpace`) con su
    superficie útil según el **Decreto 10/2019** de Extremadura.
-2. **`SUPERFICIES`**: inserta el **cuadro de superficies útiles**. La superficie
-   construida no se calcula. Si
-   en `PARAMETROSARQ` marcaste cómo computan los armarios, se respeta ese criterio.
+2. **`SUPERFICIES`**: inserta el **cuadro de superficies** útiles y construida, con
+   la escalera ya descontada. Si en `PARAMETROSARQ` marcaste cómo computan los armarios, se respeta ese criterio.
 
 # Fase 9 — Amueblado (`BLOQUE`)
 
 **`BLOQUE`** inserta mobiliario (camas, sofá, mesa, cocina, sanitarios). Con la
 opción `Recinto`, pulsa dentro de una estancia y se amuebla sola según su uso: cada
-mueble contra una pared, con paso delante y sin invadir las puertas. Es una
-propuesta: comprueba que nada tape una ventana. El amueblado no altera superficies
+mueble contra una pared, con paso delante, sin invadir las puertas ni tapar las
+ventanas. Es una propuesta. El amueblado no altera superficies
 ni recintos.
 
 # Fase 10 — Cubierta y muro hasta cubierta (`CUBIERTAARQ`)
@@ -148,8 +147,8 @@ la misma definición que la planta. (Forjados y sus huecos, con **`FORJADO`** y
 # Fase 11 — Acotación (`COTAMUROS`)
 
 **`COTAMUROS`** genera las **cotas automáticas a través de los muros** (exteriores e
-interiores). Son cotas de los objetos: si luego mueves un muro, re-ejecuta la orden
-para actualizarlas.
+interiores). Son cotas de los objetos: si luego mueves un muro, la cadena se vuelve
+a medir sola.
 
 # Fase 12 — Fachadas y secciones (`ALZADOARQ`, `SECCIONARQ`)
 
@@ -185,8 +184,8 @@ medir:
 - **Transmitancia U** de cada cerramiento, a partir de las capas de su tipo
   (`TIPOSMURO` + biblioteca térmica), con su comprobación frente al U_límite de la
   zona en la ficha de muro.
-- **Condensaciones** en las fachadas, con el clima de enero de la provincia. Si sale
-  «REVISAR», falta el balance anual en un programa reconocido.
+- **Condensaciones** en las fachadas, con el clima mensual de la provincia y el
+  balance anual del agua.
 - **Huecos**: superficie, orientación y, cuando se complete, factor solar y
   permeabilidad.
 

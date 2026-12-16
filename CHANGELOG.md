@@ -1,6 +1,22 @@
 # Historial de Arquitectura para IngeCAD (EXPERIMENTAL)
 
 
+## 1.49.27-dev — 16-12-2026
+
+Resuelve las limitaciones conocidas del plugin que recogía el manual de la v1.49.26. Alcance, fuentes
+y pruebas en `docs/LIMITACIONES_v1.49.27.md`.
+
+- Se retiran las órdenes heredadas sin terminar ARMARIO, ELEMENTOS, HIPERVINCULO, URL, LISTATEXTOS y SELATRIB.
+- Condensaciones: clima de los doce meses de las 52 capitales y balance anual del agua (DA DB-HE/2).
+- Superficies: la escalera y los huecos de forjado se descuentan de la útil; superficie construida por planta (norma 11.3 del RD 1020/1993); círculo libre de cada recinto.
+- UNIDADUSO: vivienda, zona común u otro uso de cada recinto, y vivienda accesible.
+- VENTILACIONARQ: caudales equilibrados y aberturas del DB-HS 3, guardados en los recintos.
+- CUMPLIMIENTOCTE: particiones entre unidades (DB-HE 1, tabla 3.2), n50 (Anejo H), DB-HS 3, DB-SI 1 y 3, DB-SUA 9 y habitabilidad de Extremadura (Decreto 10/2019).
+- BLOQUE: los muebles automáticos no tapan ventanas; el baño accesible tampoco.
+- COTAMUROS: las cadenas siguen a los muros en el mismo paso de Deshacer y respetan lo que el usuario borra o cambia.
+- VERTPOLY: enclaves interiores dibujados, descontados, validados y escritos en el GML.
+- Verificación: @@BATERIA@@
+
 ## 1.49.26-dev — 16-12-2026
 
 Corrige los hallazgos de la auditoría completa de la v1.49.25 (seis partes). Alcance y pruebas en

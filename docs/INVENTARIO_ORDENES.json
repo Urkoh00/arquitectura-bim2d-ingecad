@@ -1345,31 +1345,6 @@
       }
     },
     {
-      "orden": "ARMARIO",
-      "variante_textual": false,
-      "perfil_minimo": "planos",
-      "perfiles": {
-        "planos": {
-          "disponible": true,
-          "menu": [],
-          "barra": [],
-          "alias": []
-        },
-        "bim": {
-          "disponible": true,
-          "menu": [],
-          "barra": [],
-          "alias": []
-        },
-        "termico": {
-          "disponible": true,
-          "menu": [],
-          "barra": [],
-          "alias": []
-        }
-      }
-    },
-    {
       "orden": "ARMARIOBIM",
       "variante_textual": false,
       "perfil_minimo": "planos",
@@ -2542,31 +2517,6 @@
       }
     },
     {
-      "orden": "ELEMENTOS",
-      "variante_textual": false,
-      "perfil_minimo": "planos",
-      "perfiles": {
-        "planos": {
-          "disponible": true,
-          "menu": [],
-          "barra": [],
-          "alias": []
-        },
-        "bim": {
-          "disponible": true,
-          "menu": [],
-          "barra": [],
-          "alias": []
-        },
-        "termico": {
-          "disponible": true,
-          "menu": [],
-          "barra": [],
-          "alias": []
-        }
-      }
-    },
-    {
       "orden": "ESCALERAARQ",
       "variante_textual": false,
       "perfil_minimo": "planos",
@@ -2934,31 +2884,6 @@
       }
     },
     {
-      "orden": "HIPERVINCULO",
-      "variante_textual": false,
-      "perfil_minimo": "planos",
-      "perfiles": {
-        "planos": {
-          "disponible": true,
-          "menu": [],
-          "barra": [],
-          "alias": []
-        },
-        "bim": {
-          "disponible": true,
-          "menu": [],
-          "barra": [],
-          "alias": []
-        },
-        "termico": {
-          "disponible": true,
-          "menu": [],
-          "barra": [],
-          "alias": []
-        }
-      }
-    },
-    {
       "orden": "HUECOARQ",
       "variante_textual": false,
       "perfil_minimo": "planos",
@@ -3127,31 +3052,6 @@
           "alias": [
             "LM"
           ]
-        }
-      }
-    },
-    {
-      "orden": "LISTATEXTOS",
-      "variante_textual": false,
-      "perfil_minimo": "planos",
-      "perfiles": {
-        "planos": {
-          "disponible": true,
-          "menu": [],
-          "barra": [],
-          "alias": []
-        },
-        "bim": {
-          "disponible": true,
-          "menu": [],
-          "barra": [],
-          "alias": []
-        },
-        "termico": {
-          "disponible": true,
-          "menu": [],
-          "barra": [],
-          "alias": []
         }
       }
     },
@@ -4042,31 +3942,6 @@
       }
     },
     {
-      "orden": "SELATRIB",
-      "variante_textual": false,
-      "perfil_minimo": "planos",
-      "perfiles": {
-        "planos": {
-          "disponible": true,
-          "menu": [],
-          "barra": [],
-          "alias": []
-        },
-        "bim": {
-          "disponible": true,
-          "menu": [],
-          "barra": [],
-          "alias": []
-        },
-        "termico": {
-          "disponible": true,
-          "menu": [],
-          "barra": [],
-          "alias": []
-        }
-      }
-    },
-    {
       "orden": "SINCRONIZARARQ",
       "variante_textual": false,
       "perfil_minimo": "bim",
@@ -4280,6 +4155,46 @@
       }
     },
     {
+      "orden": "UNIDADUSO",
+      "variante_textual": false,
+      "perfil_minimo": "planos",
+      "perfiles": {
+        "planos": {
+          "disponible": true,
+          "menu": [
+            [
+              "Construcción",
+              "Unidad de uso de los recintos (vivienda, zona común)"
+            ]
+          ],
+          "barra": [],
+          "alias": []
+        },
+        "bim": {
+          "disponible": true,
+          "menu": [
+            [
+              "Construcción",
+              "Unidad de uso de los recintos (vivienda, zona común)"
+            ]
+          ],
+          "barra": [],
+          "alias": []
+        },
+        "termico": {
+          "disponible": true,
+          "menu": [
+            [
+              "Construcción",
+              "Unidad de uso de los recintos (vivienda, zona común)"
+            ]
+          ],
+          "barra": [],
+          "alias": []
+        }
+      }
+    },
+    {
       "orden": "UNIONESARQ",
       "variante_textual": false,
       "perfil_minimo": "planos",
@@ -4372,31 +4287,6 @@
       }
     },
     {
-      "orden": "URL",
-      "variante_textual": false,
-      "perfil_minimo": "planos",
-      "perfiles": {
-        "planos": {
-          "disponible": true,
-          "menu": [],
-          "barra": [],
-          "alias": []
-        },
-        "bim": {
-          "disponible": true,
-          "menu": [],
-          "barra": [],
-          "alias": []
-        },
-        "termico": {
-          "disponible": true,
-          "menu": [],
-          "barra": [],
-          "alias": []
-        }
-      }
-    },
-    {
       "orden": "USOSARQ",
       "variante_textual": false,
       "perfil_minimo": "termico",
@@ -4445,6 +4335,35 @@
         "termico": {
           "disponible": true,
           "menu": [],
+          "barra": [],
+          "alias": []
+        }
+      }
+    },
+    {
+      "orden": "VENTILACIONARQ",
+      "variante_textual": false,
+      "perfil_minimo": "termico",
+      "perfiles": {
+        "planos": {
+          "disponible": false,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        },
+        "bim": {
+          "disponible": false,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        },
+        "termico": {
+          "disponible": true,
+          "menu": [
+            [
+              "Caudales de ventilación de las viviendas (DB-HS 3)"
+            ]
+          ],
           "barra": [],
           "alias": []
         }
