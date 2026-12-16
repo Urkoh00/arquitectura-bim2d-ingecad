@@ -18,6 +18,7 @@ import math
 import re
 import xml.etree.ElementTree as ET
 
+from .geom import origen_local as OL
 from .geom import polygon as P
 from .geom.soldadura import TOLERANCIA
 
@@ -60,6 +61,29 @@ def limpiar(vertices):
 
 def superficie(anillo):
     return abs(P.area(anillo))
+
+
+def superficie_neta(anillo, interiores=()):
+    """Superficie de la parcela sin sus enclaves interiores."""
+    return superficie(anillo) - sum(superficie(i) for i in interiores)
+
+
+def piezas(anillo, interiores=(), origen=(0.0, 0.0)):
+    """Piezas convexas de la parcela, sin los enclaves, en el origen local dado."""
+    salida = P.convex_parts(P.ccw(OL.lazo_local(anillo, origen)))
+    for interior in interiores:
+        salida = P.subtract(salida, P.ccw(OL.lazo_local(interior, origen)))
+    return salida
+
+
+def contiene(anillo, interior):
+    """``interior`` es un anillo simple y queda entero dentro de ``anillo``."""
+    if len(anillo) < 3 or len(interior) < 3 or autointersecciones(anillo) or autointersecciones(interior):
+        return False
+    origen = OL.elegir(anillo) or (0.0, 0.0)
+    dentro = P.overlap_area(piezas(anillo, origen=origen), piezas(interior, origen=origen))
+    area = superficie(interior)
+    return area > TOLERANCIA and area - dentro <= TOLERANCIA * max(1.0, perimetro(interior))
 
 
 def perimetro(anillo):
@@ -117,25 +141,38 @@ def distancia_a_lindero(punto, anillo):
     return mejor
 
 
-def solape(a, b):
-    """Superficie común de dos anillos simples (m²)."""
-    return P.overlap_area(P.convex_parts(a), P.convex_parts(b))
+def solape(a, b, interiores_a=(), interiores_b=()):
+    """Superficie común de dos parcelas (m²), sin sus enclaves."""
+    origen = OL.elegir(a) or (0.0, 0.0)
+    return P.overlap_area(piezas(a, interiores_a, origen), piezas(b, interiores_b, origen))
 
 
-def holguras(anillo, vecino, limite=HOLGURA):
+def holguras(anillo, vecino, limite=HOLGURA, interiores=()):
     """Vértices de ``anillo`` que quedan cerca del lindero de ``vecino`` sin
-    estar sobre él: (índice, distancia). Lo mismo, cruzado, lo detecta el
+    estar sobre él: (índice, distancia). ``interiores`` son los enclaves de
+    ``vecino``, que también son lindero. Lo mismo, cruzado, lo detecta el
     llamador al invertir los papeles."""
     salida = []
     for i, v in enumerate(anillo):
-        d = distancia_a_lindero(v, vecino)
+        d = min(distancia_a_lindero(v, lindero) for lindero in (vecino, *interiores))
         if TOLERANCIA < d <= limite:
             salida.append((i, d))
     return salida
 
 
+def enclaves_impropios(anillo, interiores):
+    """Textos de los enclaves que no son simples, salen de la parcela o se pisan."""
+    salida = [f"El enclave {k} no es un anillo simple o no queda dentro de la parcela."
+              for k, interior in enumerate(interiores, start=1) if not contiene(anillo, interior)]
+    if not salida:
+        salida = [f"Los enclaves {i + 1} y {j + 1} se pisan."
+                  for i in range(len(interiores)) for j in range(i + 1, len(interiores))
+                  if solape(interiores[i], interiores[j]) > TOLERANCIA]
+    return salida
+
+
 def validar(anillo, *, catastral=None, superficie_catastral=None, colindantes=(),
-            holgura=HOLGURA):
+            holgura=HOLGURA, interiores=(), catastral_interiores=()):
     """Comprobaciones de la validación gráfica. Devuelve una lista de
     ``{"nivel": "error"|"aviso"|"correcto", "texto": str, "vertices": [...]}``."""
     salida = []
@@ -155,11 +192,18 @@ def validar(anillo, *, catastral=None, superficie_catastral=None, colindantes=()
         nota("correcto", "Contorno cerrado y simple.")
     if cruces:
         return salida
-    area = superficie(anillo)
-    nota("correcto", f"Superficie gráfica {area:.2f} m²; perímetro {perimetro(anillo):.2f} m.")
+    malos = enclaves_impropios(anillo, interiores)
+    for texto in malos:
+        nota("error", texto)
+    if malos:
+        return salida
+    area = superficie_neta(anillo, interiores)
+    nota("correcto", f"Superficie gráfica {area:.2f} m²; perímetro {perimetro(anillo):.2f} m."
+         + (f" Descontados {len(interiores)} enclave(s) de {superficie(anillo) - area:.2f} m²."
+            if interiores else ""))
     oficial = superficie_catastral
     if oficial is None and catastral:
-        oficial = superficie(catastral)
+        oficial = superficie_neta(catastral, catastral_interiores)
     if oficial:
         diferencia = area - oficial
         relativa = diferencia / oficial
@@ -167,9 +211,9 @@ def validar(anillo, *, catastral=None, superficie_catastral=None, colindantes=()
                  f"{diferencia:+.2f} m² ({relativa:+.1%}).")
         nota("aviso" if abs(relativa) > DIFERENCIA_SUPERFICIE else "correcto", texto)
     if catastral and len(catastral) >= 3:
-        comun = solape(anillo, catastral)
+        comun = solape(anillo, catastral, interiores, catastral_interiores)
         fuera = area - comun
-        dentro = superficie(catastral) - comun
+        dentro = superficie_neta(catastral, catastral_interiores) - comun
         nota("aviso" if max(fuera, dentro) > TOLERANCIA else "correcto",
              f"Frente a la parcela catastral: {fuera:.2f} m² fuera de ella y "
              f"{dentro:.2f} m² de ella sin incluir.")
@@ -184,11 +228,11 @@ def validar(anillo, *, catastral=None, superficie_catastral=None, colindantes=()
         if len(vecino) < 3:
             continue
         nombre = f"colindante {numero}"
-        comun = solape(anillo, vecino)
+        comun = solape(anillo, vecino, interiores)
         if comun > TOLERANCIA:
             nota("error", f"Solape de {comun:.2f} m² con la {nombre}.")
         propios = holguras(anillo, vecino, holgura)
-        ajenos = holguras(vecino, anillo, holgura)
+        ajenos = holguras(vecino, anillo, holgura, interiores)
         if propios or ajenos:
             mayor = max(d for _i, d in propios + ajenos)
             nota("aviso", f"Holgura con la {nombre}: {len(propios) + len(ajenos)} vértice(s) "
@@ -220,22 +264,12 @@ def _anillo_gml(borde):
     return limpiar([valores[k:k + 2] for k in range(0, len(valores), dimension)])
 
 
-def aviso_interiores(parcela):
-    """Texto de aviso si la parcela leída tiene enclaves interiores, o ""."""
-    interiores = parcela.get("interiores") or []
-    if not interiores:
-        return ""
-    area = sum(superficie(i) for i in interiores)
-    return (f"La parcela {parcela['referencia'] or 'importada'} tiene {len(interiores)} enclave(s) interior(es) "
-            f"de {area:.2f} m² en total. Aquí no se dibujan ni se descuentan, y no se puede escribir su GML.")
-
-
 def leer_gml(texto):
     """Parcelas de un GML de Catastro: ``[{"referencia", "superficie",
     "epsg", "anillo", "interiores"}]``.
 
-    ``interiores`` son los enclaves que el plano no dibuja ni descuenta: quien
-    la use debe avisarlo, porque la superficie del anillo es mayor que la real."""
+    ``interiores`` son los enclaves: suelo que el anillo rodea y que no es de
+    la parcela (``superficie_neta``)."""
     try:
         raiz = ET.fromstring(texto, parser=ET.XMLParser(target=_ArbolGML()))
     except ET.ParseError as error:
@@ -268,30 +302,28 @@ def leer_gml(texto):
 
 def escribir_gml(anillo, *, epsg=SISTEMA_INICIAL, referencia="", identificador="1", interiores=()):
     """GML de parcela catastral para una representación gráfica alternativa.
-    El anillo exterior se escribe en sentido antihorario y cerrado (ISO 19107)."""
+    El anillo exterior se escribe en sentido antihorario y los enclaves en
+    sentido horario, todos cerrados (ISO 19107)."""
     if epsg not in SISTEMAS:
         raise ValueError(f"Sistema de referencia no admitido: EPSG {epsg}")
     identificador = str(identificador)
     if not re.fullmatch(r"[\w.-]+", identificador):
         raise ValueError("El identificador de parcela solo admite letras, números, punto, guion y guion bajo")
-    if interiores:
-        raise ValueError("la parcela tiene enclaves interiores y el GML saldría sin ellos, "
-                         "con más superficie de la real")
-    anillo = limpiar(anillo)
+    anillo, interiores = limpiar(anillo), [limpiar(i) for i in interiores]
     if len(anillo) < 3 or autointersecciones(anillo):
         raise ValueError("La parcela no es un anillo simple de tres o más vértices")
-    if not antihorario(anillo):
-        anillo = anillo[::-1]
-    cerrado = anillo + anillo[:1]
-    # Coordenadas completas (repr): el archivo no recorta la geometría del dibujo.
-    pos = " ".join(f"{x!r} {y!r}" for x, y in cerrado)
+    malos = enclaves_impropios(anillo, interiores)
+    if malos:
+        raise ValueError(" ".join(malos))
+    exterior = _anillo_xml("exterior", anillo if antihorario(anillo) else anillo[::-1])
+    huecos = "".join(_anillo_xml("interior", i[::-1] if antihorario(i) else i) for i in interiores)
     gid = f"ES.LOCAL.CP.{identificador}"
     srs = f"http://www.opengis.net/def/crs/EPSG/0/{epsg}"
     return f'''<?xml version="1.0" encoding="utf-8"?>
 <FeatureCollection xmlns="{NS['wfs']}" xmlns:gml="{NS['gml']}" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:cp="{NS['cp']}" xsi:schemaLocation="http://www.opengis.net/wfs/2.0 http://schemas.opengis.net/wfs/2.0/wfs.xsd {NS['cp']} http://inspire.ec.europa.eu/schemas/cp/4.0/CadastralParcels.xsd" numberMatched="1" numberReturned="1">
 <member>
 <cp:CadastralParcel gml:id="{gid}">
-<cp:areaValue uom="m2">{superficie(anillo)!r}</cp:areaValue>
+<cp:areaValue uom="m2">{superficie_neta(anillo, interiores)!r}</cp:areaValue>
 <cp:beginLifespanVersion xsi:nil="true" nilReason="other:unpopulated"></cp:beginLifespanVersion>
 <cp:endLifespanVersion xsi:nil="true" nilReason="other:unpopulated"></cp:endLifespanVersion>
 <cp:geometry>
@@ -300,12 +332,7 @@ def escribir_gml(anillo, *, epsg=SISTEMA_INICIAL, referencia="", identificador="
 <gml:Surface gml:id="Surface_{gid}.1" srsName="{srs}">
 <gml:patches>
 <gml:PolygonPatch>
-<gml:exterior>
-<gml:LinearRing>
-<gml:posList srsDimension="2" count="{len(cerrado)}">{pos}</gml:posList>
-</gml:LinearRing>
-</gml:exterior>
-</gml:PolygonPatch>
+{exterior}{huecos}</gml:PolygonPatch>
 </gml:patches>
 </gml:Surface>
 </gml:surfaceMember>
@@ -322,6 +349,19 @@ def escribir_gml(anillo, *, epsg=SISTEMA_INICIAL, referencia="", identificador="
 </cp:CadastralParcel>
 </member>
 </FeatureCollection>
+'''
+
+
+def _anillo_xml(borde, anillo):
+    """``gml:exterior`` o ``gml:interior`` con el anillo cerrado."""
+    cerrado = anillo + anillo[:1]
+    # Coordenadas completas (repr): el archivo no recorta la geometría del dibujo.
+    pos = " ".join(f"{x!r} {y!r}" for x, y in cerrado)
+    return f'''<gml:{borde}>
+<gml:LinearRing>
+<gml:posList srsDimension="2" count="{len(cerrado)}">{pos}</gml:posList>
+</gml:LinearRing>
+</gml:{borde}>
 '''
 
 

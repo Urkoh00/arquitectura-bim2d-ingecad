@@ -12,8 +12,8 @@ uses (``junction_edge`` entities), so the dimensions are the real faces.
 
 Dimensions are ordinary IngeCAD DIMENSION entities on ARQ-COTAS with the
 ``ARQ`` dimension style (metres, 2 decimals, comma, tick marks), so the
-user edits them with IngeCAD's own tools.  They are not associative: after
-moving a wall, run COTAMUROS again.
+user edits them with IngeCAD's own tools.  They follow the walls: see
+``cotas_asociadas``.
 """
 from __future__ import annotations
 
@@ -226,8 +226,12 @@ class _StyleCommand:
 
 def _en_uso(dibujo, atributo, nombre):
     """True si alguna entidad del modelo, de un bloque o del papel usa ese estilo o capa:
-    entonces Deshacer no los borra (una cota del usuario quedaría huérfana)."""
+    entonces Deshacer no los borra (una cota del usuario quedaría huérfana).
+
+    Los bloques *D son el dibujo de una cota: la que cuenta es la cota."""
     for bloque in dibujo.blocks:
+        if bloque.name.upper().startswith("*D"):
+            continue
         for entidad in bloque:
             # ``dxf.get`` lanza DXFAttributeError si la entidad no admite el atributo
             # (una LWPOLYLINE no tiene ``dimstyle``): solo se consultan las que lo admiten.
@@ -323,9 +327,10 @@ class CotaMurosTool(_tool_base()):
         from .transactions import SafeArchitecturalCommand
         edges = outline_edges(self.doc.doc)
         pts = crossings(edges, p, q)
-        offset = 0.0
+        offset, modo = 0.0, "muros"
         if len(pts) < 2:                 # outside, parallel to a façade
             pts, offset = facade_points(edges, p, q)
+            modo = "fachada"
         if len(pts) < 2:
             self.ctx.echo("COTAMUROS: la línea no atraviesa ningún muro ni corre paralela a una fachada "
                           "(a menos de 3 m); dibújela de lado a lado o junto a la fachada.")
@@ -336,7 +341,11 @@ class CotaMurosTool(_tool_base()):
         pts = thin_out(pts, minimum)
         away = 1.0 if offset >= 0 else -1.0
         spans = chain(pts, p, q, offset, offset + away * 3.0 * self.h if self.total else None)
-        cmds = [_StyleCommand(self.h)] + dimension_commands(spans, self.doc)
+        from .cotas_asociadas import comandos, datos_comunes
+        claves = [*range(len(pts) - 1), "total"]
+        cmds = [_StyleCommand(self.h)] + comandos(
+            self.doc.doc, [(k, *span) for k, span in zip(claves, spans)], p, q,
+            datos_comunes(modo, self.h, self.total, minimum), self.doc)
         self.ctx.execute(SafeArchitecturalCommand("ARQ COTAS DE MUROS", cmds))
         self.ctx.echo(f"COTAMUROS: {len(pts) - 1} cotas"
                       + (" y la total" if self.total and len(pts) > 2 else "")

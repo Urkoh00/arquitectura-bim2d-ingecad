@@ -201,12 +201,10 @@ def con_enclave():
 def test_los_enclaves_de_una_parcela_no_se_pierden_en_silencio():
     parcela, = PA.leer_gml(con_enclave())
     assert len(parcela["anillo"]) == 4 and len(parcela["interiores"]) == 1
-    aviso = PA.aviso_interiores(parcela)
-    assert "1 enclave" in aviso and "100.00" in aviso
-    with pytest.raises(ValueError, match="enclaves"):
-        PA.escribir_gml(parcela["anillo"], interiores=parcela["interiores"])
+    otra, = PA.leer_gml(PA.escribir_gml(parcela["anillo"], interiores=parcela["interiores"]))
+    assert otra["interiores"] and otra["superficie"] == 1100.0
     sin, = PA.leer_gml(PA.escribir_gml(parcela["anillo"]))
-    assert sin["interiores"] == [] and PA.aviso_interiores(sin) == ""
+    assert sin["interiores"] == [] and sin["superficie"] == 1200.0
 
 
 # ----------------------------------------------------------------- sólidos del mobiliario

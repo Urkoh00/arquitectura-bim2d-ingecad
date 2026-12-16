@@ -26,8 +26,10 @@ def _figura(parent=None):
             super().__init__(parent)
             self.setMinimumSize(380, 380)
             self.parcela, self.catastral, self.colindantes, self.marcados = [], [], [], set()
+            self.enclaves = []
 
-        def mostrar(self, parcela, catastral, colindantes, marcados):
+        def mostrar(self, parcela, catastral, colindantes, marcados, enclaves=()):
+            self.enclaves = list(enclaves)
             self.parcela, self.catastral = parcela, catastral
             self.colindantes, self.marcados = colindantes, set(marcados)
             self.update()
@@ -60,6 +62,8 @@ def _figura(parent=None):
                 anillo(self.catastral, "#e67e22", 1.5, Qt.DashLine)
             if self.parcela:
                 anillo(self.parcela, "#1f5fa8", 2)
+                for enclave in self.enclaves:
+                    anillo(enclave, "#1f5fa8", 2)
                 for numero, p in enumerate(self.parcela, start=1):
                     rojo = numero - 1 in self.marcados
                     pintor.setPen(QPen(QColor("#c0392b" if rojo else "#1f5fa8"), 1))
@@ -79,15 +83,18 @@ def formulario(ctx, cerradas):
                                    QPushButton, QTableWidget, QTableWidgetItem, QVBoxLayout)
     from PySide6.QtGui import QColor
     from .bim_dialogs import _dialog
-    from .parcelario_tools import datos_de
+    from .compat import document_of
+    from .parcelario_tools import datos_de, enclaves_de
 
     dlg, layout, buttons = _dialog(
         ctx, "Arquitectura — Parcela: vértices, coordenadas y validación gráfica",
         "Coordenadas en metros del dibujo (UTM del sistema elegido si la parcela procede de "
         "Catastro). Edite los vértices en la tabla; la figura y la validación se actualizan. "
         "Importe el GML de la parcela descargado de la Sede del Catastro para compararla; las "
-        "demás polilíneas designadas son las colindantes.")
-    estado = {"catastrales": [], "catastral": []}
+        "demás polilíneas designadas son las colindantes, salvo las que quedan dentro de la "
+        "parcela: son enclaves y se descuentan.")
+    estado = {"catastrales": [], "catastral": [], "enclaves": [], "propias": set()}
+    dibujo = getattr(document_of(ctx), "doc", None)
     cuerpo = QHBoxLayout()
     izquierda = QVBoxLayout()
     cuerpo.addLayout(izquierda, 3)
@@ -176,11 +183,17 @@ def formulario(ctx, cerradas):
 
     def colindantes():
         propia = elegir.currentData()
-        vecinos = [a for i, (_e, a) in enumerate(cerradas) if i != propia]
+        vecinos = [a for i, (e, a) in enumerate(cerradas) if i != propia and id(e) not in estado["propias"]]
         return vecinos + [p["anillo"] for p in estado["catastrales"][1:]]
 
     def aviso_enclaves():
-        return " ".join(t for t in map(PA.aviso_interiores, estado["catastrales"]) if t)
+        propios, catastro = estado["enclaves"], (estado["catastrales"] or [{}])[0].get("interiores") or []
+        texto = (f"{len(propios)} enclave(s) de {sum(map(PA.superficie, propios)):.2f} m² descontados."
+                 if propios else "")
+        if len(catastro) != len(propios) and estado["catastrales"]:
+            texto += (f" La parcela catastral tiene {len(catastro)} enclave(s): "
+                      "«Usar la geometría catastral» los trae.")
+        return texto.strip()
 
     def actualizar(*_):
         lista.clear()
@@ -197,15 +210,17 @@ def formulario(ctx, cerradas):
         tabla.blockSignals(bloqueado)
         comprobaciones = PA.validar(anillo, catastral=estado["catastral"] or None,
                                     superficie_catastral=oficial.value() or None,
-                                    colindantes=colindantes())
+                                    colindantes=colindantes(), interiores=estado["enclaves"],
+                                    catastral_interiores=(estado["catastrales"] or [{}])[0].get("interiores") or ())
         for c in comprobaciones:
             elemento = QListWidgetItem(c["texto"])
             elemento.setForeground(QColor(COLOR_NIVEL[c["nivel"]]))
             lista.addItem(elemento)
         marcados = {i for c in comprobaciones if c["nivel"] != "correcto" for i in c["vertices"]}
-        figura.mostrar(anillo, estado["catastral"], colindantes(), marcados)
+        figura.mostrar(anillo, estado["catastral"], colindantes(), marcados, estado["enclaves"])
         # Un solape con una colindante se acepta (se avisa); un anillo roto, no.
-        valido = len(anillo) >= 3 and not PA.autointersecciones(anillo)
+        valido = (len(anillo) >= 3 and not PA.autointersecciones(anillo)
+                  and not PA.enclaves_impropios(anillo, estado["enclaves"]))
         buttons.button(buttons.StandardButton.Ok).setEnabled(valido)
         dlg._arq["comprobaciones"] = comprobaciones
 
@@ -219,6 +234,8 @@ def formulario(ctx, cerradas):
         referencia.setText(guardados.get("referencia", referencia.text()))
         sistema.setCurrentIndex(max(0, sistema.findData(guardados.get("epsg", PA.SISTEMA_INICIAL))))
         oficial.setValue(guardados.get("superficie_catastral") or oficial.value())
+        enclaves = enclaves_de(dibujo, entidad, anillo, cerradas)
+        estado["enclaves"], estado["propias"] = [a for _e, a in enclaves], {id(e) for e, _a in enclaves}
         poner(anillo)
 
     def fila_actual():
@@ -277,14 +294,14 @@ def formulario(ctx, cerradas):
 
     def al_usar():
         if estado["catastral"]:
+            estado["enclaves"] = list(estado["catastrales"][0]["interiores"])
             poner(estado["catastral"])
 
     def al_exportar(*_, nombre=None):
         try:
             texto = PA.escribir_gml(vertices(), epsg=sistema.currentData(),
                                     referencia=referencia.text().strip(),
-                                    interiores=estado["catastrales"][0]["interiores"]
-                                    if estado["catastrales"] else ())
+                                    interiores=estado["enclaves"])
         except ValueError as error:
             mensaje.setText(f"No se puede exportar: {error}")
             return
@@ -305,7 +322,7 @@ def formulario(ctx, cerradas):
     def leer():
         indice = elegir.currentData()
         return {"entidad": None if indice is None else cerradas[indice][0],
-                "anillo": PA.limpiar(vertices()),
+                "anillo": PA.limpiar(vertices()), "enclaves": list(estado["enclaves"]),
                 "referencia": referencia.text().strip(),
                 "epsg": sistema.currentData(),
                 "superficie_catastral": oficial.value() or None,

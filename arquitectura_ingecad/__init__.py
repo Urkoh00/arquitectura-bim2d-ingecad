@@ -173,7 +173,8 @@ def _spec_kwargs() -> dict:
         from .reactor import ArquitecturaReactor
         from .grids import GridReactor
         from .vistas_reactor import GuiasReactor
-        extra["reactors"] = (ArquitecturaReactor(), GridReactor(), GuiasReactor())
+        from .cotas_asociadas import CotasReactor
+        extra["reactors"] = (ArquitecturaReactor(), GridReactor(), GuiasReactor(), CotasReactor())
     if "on_double_click" in fields:
         from .double_click import on_double_click
         extra["on_double_click"] = on_double_click

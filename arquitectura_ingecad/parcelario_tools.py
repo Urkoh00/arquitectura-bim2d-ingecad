@@ -6,7 +6,9 @@
 
 Designe la polilínea cerrada de la parcela y, si quiere, las de sus
 colindantes (por ejemplo, las del DXF de la Sede del Catastro insertado en el
-dibujo). Con ventana se abre la ficha: tabla de vértices editable, figura,
+dibujo). Una polilínea cerrada que queda dentro de la parcela es un enclave: se
+descuenta y sale como borde interior en el GML. Las de la capa ARQ-PARCELA se
+reconocen sin designarlas. Con ventana se abre la ficha: tabla de vértices editable, figura,
 validación gráfica, importación del GML catastral y exportación del GML de la
 parcela. Aceptar cambia los vértices de la polilínea (o la crea), guarda su
 referencia y, si se pide, numera los vértices y coloca el cuadro de
@@ -18,6 +20,7 @@ import json
 from core.commands import Command
 from tools.base import Tool
 
+from .compat import document_of
 from .transactions import SafeArchitecturalCommand
 
 from . import parcelario as PA
@@ -44,6 +47,33 @@ def anillo_de(entidad):
             return None
         return PA.limpiar([(v.dxf.location[0], v.dxf.location[1]) for v in entidad.vertices])
     return None
+
+
+def enclaves_de(dibujo, entidad, anillo, cerradas=()):
+    """[(entidad, anillo)] de los enclaves de la parcela: polilíneas cerradas que
+    quedan dentro de ella, designadas o en la capa ARQ-PARCELA."""
+    vistos, salida = {id(entidad)}, []
+    candidatas = list(cerradas)
+    for otra in (dibujo.modelspace().query("LWPOLYLINE POLYLINE") if dibujo is not None else ()):
+        if otra.dxf.layer == CAPA_PARCELA:
+            try:
+                candidatas.append((otra, anillo_de(otra)))
+            except ValueError:
+                continue
+    for otra, interior in candidatas:
+        if id(otra) in vistos or interior is None or len(interior) < 3:
+            continue
+        vistos.add(id(otra))
+        if PA.contiene(anillo, interior):
+            salida.append((otra, interior))
+    return salida
+
+
+def _mismo_anillo(a, b):
+    """Los dos anillos tienen los mismos vértices, aunque empiecen en otro o giren al revés."""
+    from .geom import polygon as P
+
+    return len(a) == len(b) and all(any(P.mismo_punto(p, q) for q in b) for p in a)
 
 
 def datos_de(entidad):
@@ -154,14 +184,16 @@ class Entidades(Command):
         document.dirty = True
 
 
-def fabricas_cuadro(anillo, origen, altura):
-    """Números de vértice y cuadro de coordenadas (Nº, X, Y, lado) en ARQ-COORD."""
+def fabricas_cuadro(anillo, origen, altura, interiores=()):
+    """Números de vértice y cuadro de coordenadas (Nº, X, Y, lado) en ARQ-COORD.
+    Los vértices del primer enclave son E1.1, E1.2…"""
     import math
 
     fabricas = []
     cx = sum(x for x, _y in anillo) / len(anillo)
     cy = sum(y for _x, y in anillo) / len(anillo)
-    for numero, (x, y) in enumerate(anillo, start=1):
+    for numero, (x, y) in [(n, v) for n, v in enumerate(anillo, start=1)] + [
+            (f"E{k}.{n}", v) for k, i in enumerate(interiores, start=1) for n, v in enumerate(i, start=1)]:
         largo = math.hypot(x - cx, y - cy) or 1.0
         separacion = 1.5 * altura
         posicion = (x + separacion * (x - cx) / largo, y + separacion * (y - cy) / largo)
@@ -172,6 +204,8 @@ def fabricas_cuadro(anillo, origen, altura):
     columnas = (0.0, 4 * altura, 14 * altura, 24 * altura, 31 * altura)
     filas = [("Nº", "X", "Y", "Lado")] + [
         (str(n), f"{x:.3f}", f"{y:.3f}", f"{lado:.3f}") for n, x, y, lado in PA.cuadro(anillo)]
+    for k, interior in enumerate(interiores, start=1):
+        filas += [(f"E{k}.{n}", f"{x:.3f}", f"{y:.3f}", f"{lado:.3f}") for n, x, y, lado in PA.cuadro(interior)]
     paso = 1.8 * altura
     x0, y0 = origen
     for k, fila in enumerate(filas):
@@ -187,20 +221,37 @@ def fabricas_cuadro(anillo, origen, altura):
         fabricas.append(lambda e, x=x0 + columna: e.add_line(
             (x, y0), (x, y0 - len(filas) * paso), dxfattribs={"layer": CAPA_COORD}))
     fabricas.append(lambda e: e.add_text(
-        f"Superficie {PA.superficie(anillo):.2f} m²  ·  perímetro {PA.perimetro(anillo):.2f} m",
+        f"Superficie {PA.superficie_neta(anillo, interiores):.2f} m²  ·  perímetro {PA.perimetro(anillo):.2f} m"
+        + (f"  ·  descontados {len(interiores)} enclave(s)" if interiores else ""),
         dxfattribs={"layer": CAPA_COORD, "height": altura,
                     "insert": (x0, y0 - (len(filas) + 1) * paso)}))
     return fabricas
 
 
-def orden(entidad, resultado):
-    """Un solo paso de Deshacer con todo lo que pide la ficha."""
+def orden(entidad, resultado, actuales=()):
+    """Un solo paso de Deshacer con todo lo que pide la ficha.
+
+    ``actuales``: [(entidad, anillo)] de los enclaves dibujados. Se dibujan los que
+    faltan y se borran los que ya no están en ``resultado["enclaves"]``."""
+    from core.actions import EraseCommand
+
     anillo = PA.limpiar(resultado["anillo"])
     if len(anillo) < 3:
         raise ValueError("La parcela necesita al menos tres vértices distintos")
     datos = {k: resultado[k] for k in ("referencia", "epsg", "superficie_catastral")
              if resultado.get(k) not in (None, "")}
     pasos = [AsegurarCapa(CAPA_PARCELA), GuardarParcela(entidad, anillo, datos)]
+    enclaves = [PA.limpiar(i) for i in resultado.get("enclaves", [i for _e, i in actuales])]
+    malos = PA.enclaves_impropios(anillo, enclaves)
+    if malos:
+        raise ValueError(" ".join(malos))
+    sobran = [e for e, i in actuales if not any(_mismo_anillo(i, otro) for otro in enclaves)]
+    nuevos = [i for i in enclaves if not any(_mismo_anillo(i, otro) for _e, otro in actuales)]
+    if sobran:
+        pasos.append(EraseCommand(sobran))
+    if nuevos:
+        pasos.append(Entidades(lambda e, a=a: e.add_lwpolyline(a, close=True, dxfattribs={"layer": CAPA_PARCELA})
+                               for a in nuevos))
     catastrales = [p["anillo"] for p in resultado.get("dibujar_catastrales", ()) if len(p["anillo"]) >= 3]
     if catastrales:
         pasos += [AsegurarCapa(CAPA_CATASTRO), Entidades(
@@ -211,7 +262,7 @@ def orden(entidad, resultado):
         ys = [y for _x, y in anillo]
         altura = max(0.2, min(2.0, (max(max(xs) - min(xs), max(ys) - min(ys))) / 60))
         origen = resultado.get("origen_cuadro") or (max(xs) + 4 * altura, max(ys))
-        pasos += [AsegurarCapa(CAPA_COORD), Entidades(fabricas_cuadro(anillo, origen, altura))]
+        pasos += [AsegurarCapa(CAPA_COORD), Entidades(fabricas_cuadro(anillo, origen, altura, enclaves))]
     return SafeArchitecturalCommand("ARQ parcela y coordenadas", pasos)
 
 
@@ -253,9 +304,12 @@ class ParcelaTool(Tool):
             else:
                 entidad, anillo = cerradas[0]
                 datos = datos_de(entidad)
+                enclaves = enclaves_de(document_of(self.ctx).doc, entidad, anillo, cerradas[1:])
+                propias = {id(e) for e, _a in enclaves}
                 comprobaciones = PA.validar(
                     anillo, superficie_catastral=datos.get("superficie_catastral"),
-                    colindantes=[a for _e, a in cerradas[1:]])
+                    colindantes=[a for e, a in cerradas[1:] if id(e) not in propias],
+                    interiores=[a for _e, a in enclaves])
                 for linea in informe(anillo, comprobaciones):
                     self.ctx.echo(linea)
             self.ctx.finish()
@@ -266,12 +320,14 @@ class ParcelaTool(Tool):
         if resultado is not None:
             entidad = resultado.pop("entidad")
             try:
-                self.ctx.execute(orden(entidad, resultado))
+                anterior = next((a for e, a in cerradas if e is entidad), PA.limpiar(resultado["anillo"]))
+                actuales = enclaves_de(document_of(self.ctx).doc, entidad, anterior, cerradas)
+                self.ctx.execute(orden(entidad, resultado, actuales))
             except ValueError as error:
                 self.ctx.echo(f"{self.name}: {error}")
             else:
                 self.ctx.echo(f"{self.name}: parcela de {len(PA.limpiar(resultado['anillo']))} "
-                              f"vértices, {PA.superficie(PA.limpiar(resultado['anillo'])):.2f} m².")
+                              f"vértices, {PA.superficie_neta(PA.limpiar(resultado['anillo']), resultado.get('enclaves', [i for _e, i in actuales])):.2f} m².")
         self.ctx.finish()
 
     def on_enter(self):
