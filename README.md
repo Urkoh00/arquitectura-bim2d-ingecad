@@ -13,7 +13,7 @@ IngeCAD + plugin Arquitectura  ──.arqbim──▶  IngeTrazo (extensión)  �
 
 **Estado: experimental (v1.49.26-dev).** No usar todavía en proyectos reales.
 
-**Manual de uso:** [`docs/MANUAL.md`](docs/MANUAL.md) y [guía rápida](docs/GUIA_RAPIDA.md), también dentro del ZIP.
+**Manual de uso:** [`docs/MANUAL.md`](docs/MANUAL.md) ([PDF](docs/MANUAL_v1.49.26-dev.pdf), [Word](docs/MANUAL_v1.49.26-dev.docx)) y [guía rápida](docs/GUIA_RAPIDA.md), también dentro del ZIP.
 
 La v1.49.26 corrige los hallazgos de la auditoría completa de la 1.49.25: motor geométrico en
 coordenadas UTM, cubiertas y pluviales, comprobaciones del CTE, conversión de planos, amueblado y

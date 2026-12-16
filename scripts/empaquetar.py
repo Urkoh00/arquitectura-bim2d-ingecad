@@ -52,7 +52,7 @@ with publicar(out) as temporal, zipfile.ZipFile(temporal, "w", zipfile.ZIP_DEFLA
         for f in sorted((ROOT / carpeta).rglob("*")):
             if (f.is_file() and "__pycache__" not in f.parts
                     and "arq_shared" not in f.parts and f != GUIDE
-                    and not (carpeta == "docs" and f.match("MANUAL_v*.docx"))):  # manuales antiguos
+                    and not (carpeta == "docs" and f.match("MANUAL_v*.*"))):  # manuales antiguos
                 z.write(f, Path(carpeta) / f.relative_to(ROOT / carpeta))
     shared = Path(tmp) / "arq_shared"
     bundle(shared)
