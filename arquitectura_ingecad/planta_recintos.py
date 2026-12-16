@@ -129,17 +129,19 @@ def leer(dibujo):
                 return r
         return None
 
-    huecos = []
+    huecos, ascensores = [], _ascensores(dibujo, avisos)
     for registro in aberturas:
         muro = red.specs.get(registro.get("wall_id"))
         if muro is None or registro.get("cabinet") or registro.get("cabinet_mode"):
             continue
         suelo_hueco = float(registros[muro.id].get("base", 0.0)) + float(registro.get("sill", 0.0))
         hueco = {"id": registro["id"], "registro": registro, "tipo": registro.get("type"), "muro": muro.id,
-                 "base": suelo_hueco, "caras": {}, "recintos": {}, "barridos": []}
+                 "base": suelo_hueco, "caras": {}, "recintos": {}, "barridos": [],
+                 "ascensor": False}
         for cara, dentro, signo in _puntos(muro, registro):
             hueco["caras"][signo] = cara
             hueco["recintos"][signo] = recinto_en(dentro, suelo_hueco, float(registro["height"]))
+            hueco["ascensor"] = hueco["ascensor"] or _en_ascensor(ascensores, dentro, suelo_hueco)
         if hueco["tipo"] == "door":
             try:
                 hueco["barridos"] = [_barrido(f) for f in OP.plan_symbol(muro, registro) if f[0] == "arc"]
@@ -167,7 +169,7 @@ def leer(dibujo):
                     and P.overlap_area(piezas, r["sala"]["pieces"]) > 1e-6):
                 r["muebles"].append({"datos": datos, "contorno": contorno})
     return {"recintos": salida, "huecos": huecos, "red": red, "muros": registros, "avisos": avisos,
-            "pilares": dict(pilares), "forjados": _forjados(dibujo, avisos), "ascensores": _ascensores(dibujo, avisos),
+            "pilares": dict(pilares), "forjados": _forjados(dibujo, avisos), "ascensores": ascensores,
             "por_uso": opciones["usar_usos"], "construida": medir(salida, red, registros)}
 
 
@@ -206,6 +208,15 @@ def _ascensores(dibujo, avisos):
             continue
         salida.append({"datos": datos, "paradas": AS.paradas_del_dibujo(dibujo, datos), "handle": entidad.dxf.handle})
     return salida
+
+
+def _en_ascensor(ascensores, punto, cota):
+    """El punto está dentro del hueco de un ascensor que para en esa cota."""
+    from . import ascensores as AS
+    from .geom import polygon as P
+
+    return any(any(abs(p - cota) <= 0.30 for p in a["paradas"])
+               and any(P.point_in_polygon(punto, lazo) for lazo in AS.huella_planta(a["datos"])) for a in ascensores)
 
 
 def recinto_en(modelo, punto, base, alto=0.5):
@@ -277,9 +288,18 @@ def otro(hueco, signo):
 
 
 def al_exterior(hueco, signo):
-    """El hueco ilumina y ventila desde fuera: exterior, o un recinto exterior del modelo."""
+    """El hueco da fuera: al exterior o a un recinto exterior del modelo. La puerta de un ascensor, no."""
     vecino = otro(hueco, signo)
-    return vecino is None or not vecino["interior"]
+    return not hueco["ascensor"] and (vecino is None or not vecino["interior"])
+
+
+def cota_de_acceso(modelo, comunes):
+    """Cota de la planta de acceso: la más baja con una puerta de las zonas comunes a la calle.
+
+    Sin ninguna dibujada, la de la zona común más próxima a la cota cero."""
+    con_puerta = [r["base"] for r in comunes if not r["grupos"] & {"garaje", "trastero"} and any(
+        h["tipo"] != "window" and al_exterior(h, signo) for h, signo in r["huecos"])]
+    return min(con_puerta) if con_puerta else min((r["base"] for r in comunes), key=lambda b: (abs(b), b))
 
 
 def obstaculos(recinto, *, barridos=True, muebles=True):

@@ -671,7 +671,7 @@ si se cambia de geometría; la validación y el facetado siguen en
 
 Esta guía es para quien vaya a **leer, estudiar o mantener** el código. No sustituye al manual de uso (`docs/MANUAL.md`). Explica cómo está organizado el plugin, qué recorrido hace un elemento desde el clic hasta el IFC y dónde buscar cada cosa.
 
-Versión de referencia: **1.49.27-dev**. El dosier `AUDITORIA_FUENTES` del paquete ofrece el inventario exacto de módulos del núcleo y de la extensión; el ZIP de fuentes conserva el árbol versionado completo.
+Versión de referencia: **1.49.28-dev**. El dosier `AUDITORIA_FUENTES` del paquete ofrece el inventario exacto de módulos del núcleo y de la extensión; el ZIP de fuentes conserva el árbol versionado completo.
 
 ---
 
@@ -2728,3 +2728,20 @@ Reglas que conviene no romper:
 - `parcelario.piezas` trabaja en origen local; la superficie de una parcela es siempre `superficie_neta`.
 
 Pruebas: `tests/test_v14927_*.py`.
+
+### Fuego y ascensores, v1.49.28
+
+| Módulo | Función |
+| --- | --- |
+| `fuego.py`, `fuego_tools.py` | Lectura y comparación de la clase (`resistencia_fuego`), `Declaradas` (elemento o tipología), paso a `FireRating` y orden FUEGOARQ. |
+| `incendio_zonas.py` | Zonas, `exigencia(a, b, altura)` y filas de muros, puertas, medianeras y estructura. Las tablas del DB-SI son datos del módulo. |
+| `ascensores.py`, `ascensor_tools.py` | Datos, símbolo, paradas, accesibilidad y contrato del ascensor; órdenes y ficha. Crear y editar reutilizan las órdenes de la escalera (`modulo`). |
+
+Reglas que conviene no romper:
+
+- La clase de la tipología **no se copia** al elemento: se lee con `Declaradas`. Copiarla daría por retocados los elementos al cambiar el tipo.
+- `planta_recintos.contactos` y `superpuestos` se calculan una vez por lectura y los usan el DB-SI y el DB-HE 1. No vuelva a recorrer los muros en cada comprobación.
+- El ascensor tiene un solo INSERT, en su primera parada. Los símbolos de las demás (`elevator_symbol`) son derivados: los rehace `RegenerateContoursCommand`.
+- Una clase nueva de elemento se añade a todas las listas `KINDS`; busque `'elevator'` para verlas.
+
+Pruebas: `tests/test_v14928_*.py`, con el edificio de `tests/escenario_v14928.py`.

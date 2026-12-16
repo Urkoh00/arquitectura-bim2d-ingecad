@@ -1,6 +1,20 @@
 # Historial de Arquitectura para IngeCAD (EXPERIMENTAL)
 
 
+## 1.49.28-dev — 16-12-2026
+
+Alcance, fuentes y pruebas en `docs/FUEGO_ASCENSORES_v1.49.28.md`.
+
+- FUEGOARQ y TIPOLOGIAS: clase de resistencia al fuego de muros, puertas, pilares, forjados y ascensores; `FireRating` en el contrato y el IFC.
+- CUMPLIMIENTOCTE compara lo declarado con lo exigido: DB-SI 1 (muros, forjados, puertas y ascensores), SI 2 (medianeras) y SI 6 (estructura).
+- ASCENSORARQ: ascensor BIM con hueco, cabina, uno o dos embarques y paradas; símbolo en cada planta, descuento de superficie, interferencias con forjados e IfcTransportElement.
+- DB-SUA 9, 1.1.2: cuándo hace falta ascensor y si el del modelo es accesible en todas las plantas. La escalera reconoce el ascensor como alternativa.
+- DB-HE 1, tabla 3.2: U de cada forjado entre unidades por las capas de su tipología; la de HEGLOBAL solo suple a los que no tienen.
+- Corregido: se pedía EI 60 entre una vivienda y las zonas comunes de su mismo sector.
+- Corregido: un garaje bajo rasante se tomaba por la planta de acceso, y el hueco sin puerta de un ascensor, por una salida a la calle.
+- Corregido: al cambiar la cota de una planta, las escaleras no movían su referencia de bloque.
+- Verificación: @@BATERIA@@
+
 ## 1.49.27-dev — 16-12-2026
 
 Resuelve las limitaciones conocidas del plugin que recogía el manual de la v1.49.26. Alcance, fuentes

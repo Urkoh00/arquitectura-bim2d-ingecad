@@ -132,7 +132,7 @@ def recorridos(modelo, unidades, escaleras, cota_salida):
                     continue
                 vecino, aqui = PR.otro(hueco, signo), hueco["caras"][signo]
                 if vecino is None or not vecino["interior"]:
-                    if abs(base - cota_salida) <= 1.0:
+                    if PR.al_exterior(hueco, signo) and abs(base - cota_salida) <= 1.0:
                         salidas.append((indice[r["id"]], aqui, "exterior"))
                 elif vecino["id"] in indice:
                     if hueco["id"] not in hechos:

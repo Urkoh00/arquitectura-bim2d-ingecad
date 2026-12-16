@@ -173,7 +173,7 @@ def test_cuatro_plantas_sin_ascensor_incumplen_y_con_el_cumplen():
         assert sin["estado"] == "INCUMPLE" and "No hay ninguno" in sin["detalle"][0]["texto"]
         ascensor(s, e)
         con = _fila(s, "sua9_plantas")
-        assert con["estado"] == "CUMPLE" and con["detalle"] == [] and "1 ascensor" in con["valor"]
+        assert con["estado"] == "CUMPLE" and con["detalle"] == [] and "ascensores: 1" in con["valor"]
 
 
 @pytest.mark.parametrize("valores,motivo", [
@@ -271,3 +271,13 @@ def test_ficha_lee_avisa_y_no_deja_aceptar_lo_imposible():
         ok = ficha.findChild(QtWidgets.QDialogButtonBox).button(QtWidgets.QDialogButtonBox.Ok)
         assert not ok.isEnabled()
         ficha.deleteLater()
+
+
+def test_la_puerta_del_ascensor_no_es_una_salida_y_el_acceso_no_es_el_garaje():
+    with Sesion() as s:
+        e = edificio(s, 2, sotano=True)
+        ascensor(s, e, base=-3.0)
+        modelo = PR.leer(s.d.doc)
+        recorridos = incendio_si.recorridos(modelo, PR.unidades(modelo, BLOQUE), [], 0.0)
+        assert [r["salidas"] for r in recorridos if r["base"] == 0.0] == [1, 1]
+        assert "plantas sobre el acceso: 1;" in _fila(s, "sua9_plantas")["valor"]

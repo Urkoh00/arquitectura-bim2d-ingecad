@@ -42,7 +42,7 @@ RAIZ = Path(__file__).resolve().parents[1]
 
 #: Clases que deben estar en una planta y tener geometría.
 CONSTRUCTIVOS = ("IfcWall", "IfcColumn", "IfcBeam", "IfcMember", "IfcSlab", "IfcRoof", "IfcStair",
-                 "IfcRailing", "IfcDoor", "IfcWindow", "IfcCovering", "IfcBuildingElementProxy")
+                 "IfcRailing", "IfcDoor", "IfcWindow", "IfcCovering", "IfcBuildingElementProxy", "IfcTransportElement")
 ESTADOS = {"NEW", "EXISTING", "DEMOLISH", "TEMPORARY", "OTHER", "NOTKNOWN", "UNSET"}
 #: Tolerancia de volumen frente a las cantidades del propio IFC (seis decimales en STEP).
 TOLERANCIA_CANTIDAD = 1e-3

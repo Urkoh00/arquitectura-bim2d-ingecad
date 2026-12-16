@@ -162,7 +162,7 @@ def _plantas(modelo, unidades):
     comun = dict(clave="sua9_plantas", documento="DB-SUA", exigencia="SUA 9 · Comunicación entre plantas", articulo=articulo)
     if not any(u["tipo"] == "comun" for u in unidades.values()) or (len(viviendas) < 2 and not otros):
         return fila(estado="NO APLICA", alcance="Solo en edificios con zonas comunes", **comun)
-    acceso = min(r["base"] for u in unidades.values() if u["tipo"] == "comun" for r in u["recintos"])
+    acceso = PR.cota_de_acceso(modelo, [r for u in unidades.values() if u["tipo"] == "comun" for r in u["recintos"]])
     accesos = {k: min(r["base"] for r in u["recintos"] if r["interior"]) for k, u in viviendas.items()
                if any(r["interior"] for r in u["recintos"])}
 
@@ -197,9 +197,8 @@ def _plantas(modelo, unidades):
     estado = "CUMPLE" if resueltos or not motivos else "INCUMPLE"
     if not motivos and lineas and not resueltos:
         estado, lineas = "REVISAR", [{**linea, "estado": "REVISAR"} for linea in lineas]
-    cuantos = len(modelo["ascensores"])
-    return fila(estado=estado, valor=f"{len(destinos)} plantas sobre el acceso; {fuera} viviendas; {cuantos} "
-                + ("ascensor" if cuantos == 1 else "ascensores"),
+    return fila(estado=estado, valor=f"plantas sobre el acceso: {len(destinos)}; viviendas: {fuera}; "
+                                     f"ascensores: {len(modelo['ascensores'])}",
                 limite="2 plantas, 12 viviendas o 200 m² de otros usos sin ascensor", detalle=lineas,
                 alcance="Cabina, paso, paradas y giro ante la puerta. La norma también admite una rampa accesible, que "
                         "el modelo no contiene. Botonera y señalización no se comprueban. Si no hace falta ascensor, el "

@@ -144,6 +144,31 @@
       }
     },
     {
+      "orden": "-ASCENSORARQ",
+      "variante_textual": true,
+      "perfil_minimo": "planos",
+      "perfiles": {
+        "planos": {
+          "disponible": true,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        },
+        "bim": {
+          "disponible": true,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        },
+        "termico": {
+          "disponible": true,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        }
+      }
+    },
+    {
       "orden": "-AYUDAARQ",
       "variante_textual": true,
       "perfil_minimo": "planos",
@@ -1513,6 +1538,46 @@
       }
     },
     {
+      "orden": "ASCENSORARQ",
+      "variante_textual": false,
+      "perfil_minimo": "planos",
+      "perfiles": {
+        "planos": {
+          "disponible": true,
+          "menu": [
+            [
+              "Construcción",
+              "Ascensor BIM (hueco, cabina y paradas)"
+            ]
+          ],
+          "barra": [],
+          "alias": []
+        },
+        "bim": {
+          "disponible": true,
+          "menu": [
+            [
+              "Construcción",
+              "Ascensor BIM (hueco, cabina y paradas)"
+            ]
+          ],
+          "barra": [],
+          "alias": []
+        },
+        "termico": {
+          "disponible": true,
+          "menu": [
+            [
+              "Construcción",
+              "Ascensor BIM (hueco, cabina y paradas)"
+            ]
+          ],
+          "barra": [],
+          "alias": []
+        }
+      }
+    },
+    {
       "orden": "AYUDAARQ",
       "variante_textual": false,
       "perfil_minimo": "planos",
@@ -2851,6 +2916,46 @@
           "alias": [
             "FP"
           ]
+        }
+      }
+    },
+    {
+      "orden": "FUEGOARQ",
+      "variante_textual": false,
+      "perfil_minimo": "planos",
+      "perfiles": {
+        "planos": {
+          "disponible": true,
+          "menu": [
+            [
+              "Construcción",
+              "Resistencia al fuego (EI, REI, R)"
+            ]
+          ],
+          "barra": [],
+          "alias": []
+        },
+        "bim": {
+          "disponible": true,
+          "menu": [
+            [
+              "Construcción",
+              "Resistencia al fuego (EI, REI, R)"
+            ]
+          ],
+          "barra": [],
+          "alias": []
+        },
+        "termico": {
+          "disponible": true,
+          "menu": [
+            [
+              "Construcción",
+              "Resistencia al fuego (EI, REI, R)"
+            ]
+          ],
+          "barra": [],
+          "alias": []
         }
       }
     },

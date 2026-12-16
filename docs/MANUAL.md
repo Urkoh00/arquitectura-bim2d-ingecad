@@ -1,6 +1,6 @@
 # Manual de Arquitectura para IngeCAD e IngeTrazo
 
-Manual de la versión **1.49.27-dev** · 16-12-2026
+Manual de la versión **1.49.28-dev** · 16-12-2026
 
 Este manual explica cómo funciona el plugin, por tareas y en el orden en que se dibuja un edificio. Está escrito para quien proyecta, no para quien programa. Los cambios de cada versión están en `CHANGELOG.md`.
 
@@ -84,10 +84,11 @@ Léalas antes de confiar en un resultado.
 
 **Del plugin**
 
-- **No todo el CTE está en el panel.** No se comprueban el DB-SE, el DB-HR, el DB-SI 2, 4, 5 y 6, el DB-HS 1, 2, 4 y 6 ni el DB-SUA 2 a 8: salen en gris, como «NO COMPROBADO». Del DB-SUA 1 solo se miran las escaleras y la altura de las barandillas.
-- **La resistencia al fuego no está en el modelo.** El panel dice qué muros separan viviendas, sectores o locales de riesgo y qué EI se les exige; comprobar que la tienen es cosa suya.
+- **No todo el CTE está en el panel.** No se comprueban el DB-SE, el DB-HR, las fachadas y cubiertas del DB-SI 2, el DB-SI 4 y 5, el DB-HS 1, 2, 4 y 6 ni el DB-SUA 2 a 8: salen en gris, como «NO COMPROBADO». Del DB-SUA 1 solo se miran las escaleras y la altura de las barandillas.
+- **La resistencia al fuego se declara, no se calcula.** El panel compara la clase que usted escribe con la exigida. Que el elemento la tenga lo acreditan el fabricante, el ensayo o los anejos del DB-SI.
+- **Lo que el fuego no comprueba:** vigas, escaleras y la estructura de las cubiertas inclinadas. Un muro solo se toma como muro de carga si su clase lleva R. No se reconocen como separación dos muros paralelos con cámara ni se deducen los vestíbulos de independencia.
+- **Del ascensor no se comprueban** la botonera, la señalización ni el cuarto de máquinas. El modelo no contiene rampas.
 - **La habitabilidad solo se comprueba en Badajoz y Cáceres**, con el Decreto 10/2019 de Extremadura. En las demás provincias sale «NO COMPROBADO».
-- **La U de los forjados entre viviendas se declara** en `HEGLOBAL`: sus capas no están en el modelo. Con un dato único para todo el edificio.
 - **Los recorridos de evacuación son los más cortos posibles.** El DB-SI los mide por el eje de los pasillos, algo más largos: si el valor queda cerca del límite, mídalo.
 - **La superficie construida se toma del contorno de los muros de cada planta.** Un patio cuenta si no se marca como recinto «exterior descubierto», y un vuelo sin muros no cuenta si no tiene su recinto.
 - **Las cotas de `COTAMUROS` hechas con versiones anteriores** a la 1.49.27 no siguen a los muros. Bórrelas y vuelva a acotar una vez.
@@ -103,6 +104,7 @@ El modelo `.arqbim` es completo, pero el IFC todavía pierde datos por el camino
 | Puertas y ventanas | No se escriben los huecos ni su relación con el muro; su área no es la real | Compruébelo en el programa que reciba el IFC |
 | Capas de los muros | No se escriben | Entregue los tipos de muro aparte |
 | Coordenadas UTM | El modelo sale junto al origen y el IFC no dice cuánto se desplazó | Anote el desplazamiento que muestra IngeTrazo al importar |
+| Ascensores | Salen como `IfcTransportElement`, con su cabina y su nombre, pero sin el tipo «ELEVATOR» ni sus medidas | Entregue las medidas aparte |
 | Identificadores | Cambian si importa el modelo en un documento nuevo | Reimporte siempre en el mismo documento de IngeTrazo |
 | Datos propios (`ARQ_Recinto`, clasificaciones del CTE, usos) | Se quedan en el `.arqbim` y en el IGZ | No los busque en el IFC |
 
@@ -636,6 +638,32 @@ huella con su contrahuella y el espesor de losa por debajo (0,15 m), y la
 meseta con el espesor de losa. Pset_StairCommon (peldaños, contrahuella y
 huella) y la longitud de recorrido viajan en el modelo de IngeTrazo; el
 IFC escribe el tipo, el material y las cantidades que calcula IngeTrazo.
+
+## Ascensores
+
+`ASCENSORARQ` coloca un ascensor BIM (IfcTransportElement) en la capa `ARQ-ASCENSORES`. Un solo elemento sirve a todas las plantas de su recorrido.
+
+1. Dibuje antes el **hueco** con sus muros en cada planta, y en el muro delantero, el paso con `HUECOARQ`.
+2. Active la planta **más baja** en la que para y escriba `ASCENSORARQ`. Se abre la ficha, con las medidas, la planta y el resultado de accesibilidad.
+3. Señale el **centro del embarque**, en la cara interior del muro delantero del hueco, y después la dirección **hacia dentro**.
+
+| Dato | Por defecto | Qué es |
+| --- | --- | --- |
+| Hueco | 1,60 × 1,75 m | Ancho y fondo entre muros |
+| Cabina | 1,10 × 1,40 × 2,20 m | Ancho, fondo y altura interiores |
+| Puerta | 0,80 m | Paso libre |
+| Embarques | Uno | Uno, dos enfrentados o dos en ángulo |
+| Recorrido | Hasta la planta más alta | Del suelo de la primera parada al de la última |
+
+Si la cabina y sus puertas no caben en el hueco, la ficha lo dice y no deja aceptar.
+
+**Paradas.** Para en todas las plantas de `NIVELES` que quedan dentro del recorrido. Con las capas repartidas por planta, se dibuja en cada una. Si cambia la cota de la planta más alta, el recorrido la sigue; si añade una planta encima, cambie el recorrido en la ficha.
+
+**Editar.** Doble clic o `PROPIEDADESARQ`. `DESPLAZA`, `GIRA`, `SIMETRÍA`, `COPIA` y `ESCALA` uniforme conservan sus datos. `-ASCENSORARQ` pregunta lo mismo por línea, sin ficha.
+
+**Superficies y forjados.** El hueco no computa como superficie útil en ninguna parada. Los forjados que atraviesa necesitan su hueco (`HUECOFORJADO`): si falta, `ARQVALIDAR` lo señala.
+
+Qué se comprueba está en «Comprobaciones del CTE», apartados 10 y 11.
 
 ## Recintos y superficies útiles
 
@@ -1495,7 +1523,9 @@ Se guarda en los recintos, se deshace en un paso y viaja en el `.arqbim`. Mientr
 
 ### 8. Particiones entre viviendas y cambio de aire (DB-HE 1)
 
-- **Particiones** (tabla 3.2). Cada muro entre dos viviendas, o entre una vivienda y una zona común, se compara con su límite. Entre plantas se usa la U que declare en `HEGLOBAL` como «U del forjado entre unidades de uso distintas».
+- **Particiones** (tabla 3.2). Cada muro entre dos viviendas, o entre una vivienda y una zona común, se compara con su límite. 
+
+  Entre plantas, **cada forjado tiene su propia U**, calculada con las capas de su tipología y el flujo de calor ascendente, que es el desfavorable. Para dar capas a un forjado, asígnele una tipología en `TIPOLOGIAS` o cree una desde el catálogo con `CATALOGOEC tipo`. Si un forjado no tiene capas, se usa la U que declare en `HEGLOBAL` como «U de los forjados entre unidades que no tienen capas»; sin ella, queda «PENDIENTE».
 - **Cambio de aire n50** (tabla 3.1.3.b). Se calcula sin ensayo, con el método del Anejo H: la parte opaca con su valor de referencia y cada hueco con su clase de permeabilidad. Solo se exige en edificios nuevos de uso residencial privado de más de 120 m² útiles. Un hueco sin clase declarada lo deja «PENDIENTE».
 
 ### 9. Ventilación de las viviendas (DB-HS 3): VENTILACIONARQ
@@ -1510,21 +1540,60 @@ Se guarda en los recintos, se deshace en un paso y viaja en el `.arqbim`. Mientr
 
 El uso de cada recinto decide su papel. Revíselo en su ficha, o elija su clasificación DB HS 3.
 
-### 10. Incendio (DB-SI 1 y DB-SI 3)
+### 10. Incendio (DB-SI)
 
 | Fila | Qué mira |
 | --- | --- |
 | Superficie del sector | La construida de todo el edificio frente a 2500 m² |
-| Elementos con resistencia al fuego | Enumera los muros entre viviendas y con zonas comunes, los garajes y los trasteros, con la EI exigida. Siempre «REVISAR» |
+| Muros y forjados que separan | La clase declarada frente a la exigida entre zonas |
+| Puertas entre zonas separadas | Clase EI2 con cierre C5, y si hace falta vestíbulo de independencia |
+| Ascensores entre sectores | Puertas E 30, y vestíbulo donde abre a un aparcamiento o local de riesgo |
+| Medianeras | EI 120 en los muros de categoría medianera |
+| Resistencia de la estructura | R de pilares, forjados y muros de carga, según uso y altura (SI 6, tabla 3.1) |
 | Ocupación | Personas por recinto, con la tabla 2.1. Fuera de las viviendas necesita la clasificación DB SI de la ficha |
 | Salidas y recorridos | De la puerta de cada vivienda a la escalera o a la calle, rodeando escaleras y huecos |
 | Escaleras y puertas | Anchura de la escalera común y de las puertas de las zonas comunes, y si la escalera debe ser protegida por su altura |
 
+**Declarar la resistencia al fuego: FUEGOARQ.** Designe muros, puertas, pilares, forjados o ascensores y escriba la clase: `EI 60`, `REI 120`, `R 90`, `E 30` o, en puertas, `EI2 60-C5`.
+
+- Por defecto se guarda en lo designado. Con `Tipo` se guarda en su **tipología** y vale para todos sus elementos, también los que dibuje después. Es lo más cómodo.
+- La clase propia de un elemento prevalece sobre la de su tipología. `Quitar` la borra.
+- También puede escribirla en la ficha de `TIPOLOGIAS`. Las soluciones del catálogo constructivo la traen cuando declaran una sola clase.
+- Se exporta como `FireRating` y llega al IFC en muros, forjados, pilares y puertas.
+
+**Qué se exige entre zonas**
+
+| Entre… | Muros y forjados | Puerta |
+| --- | --- | --- |
+| Dos viviendas | EI 60 | EI2 30-C5 |
+| Una vivienda y las zonas comunes | Nada, dentro del mismo sector | — |
+| Otro uso y el resto del edificio | EI 60 a 180, según uso, altura y si está bajo rasante | La mitad del tiempo del muro, C5 |
+| Garaje de una vivienda, o de hasta 100 m² | EI 90 | EI2 45-C5 |
+| Aparcamiento de más de 100 m² | EI 120 | Vestíbulo de independencia |
+| Trasteros de más de 50, 100 o 500 m² | EI 90, 120 o 180 | EI2 45-C5, o vestíbulo desde 100 m² |
+| Escalera que debe ser protegida | EI 120 | EI2 60-C5 |
+
+En los forjados se pide además la R (`REI`). Un muro que separa varias zonas responde a la más exigente. Un establecimiento docente, administrativo o de residencial público de hasta 500 m² en un edificio de viviendas no tiene que ser sector aparte.
+
 ### 11. Accesibilidad (DB-SUA 9)
 
 - **Zonas comunes:** anchura de los pasillos (1,10 m en edificios de viviendas y 1,20 m en los demás), giro de Ø 1,50 m en portales y vestíbulos, paso libre de las puertas y Ø 1,20 m libre a cada lado.
-- **Comunicación entre plantas:** avisa cuando hace falta ascensor o rampa.
+- **Comunicación entre plantas:** hace falta un ascensor accesible si hay que salvar más de dos plantas, si hay más de 12 viviendas o más de 200 m² útiles de otros usos fuera de la planta de acceso, o si hay una vivienda accesible en otra planta. Sin ascensor en el modelo, la fila sale «INCUMPLE». Si lo resuelve con una rampa, justifíquelo aparte.
 - **Viviendas accesibles:** giro en el vestíbulo, las estancias, la cocina y un baño, pasillos de 1,10 m y puertas. Solo en las que marque con `UNIDADUSO`.
+
+**Qué se le pide al ascensor**
+
+| Condición | Mínimo |
+| --- | --- |
+| Cabina con un embarque o dos enfrentados | 1,00 × 1,25 m; 1,10 × 1,40 m si hay viviendas accesibles o más de 1000 m² de otros usos |
+| Cabina con dos embarques en ángulo | 1,40 × 1,40 m |
+| Paso libre de la puerta | 0,80 m |
+| Paradas | En el acceso y en todas las plantas con viviendas u otros usos, abriendo a una zona común |
+| Ante la puerta, en cada planta | Giro de Ø 1,50 m libre |
+
+La planta de acceso es la más baja con una puerta de las zonas comunes a la calle; el garaje no cuenta.
+
+Un ascensor del modelo que salva el mismo desnivel que una escalera vale como alternativa en el DB-SUA 1: permite contrahuellas de hasta 0,185 m fuera de zonas de uso público, sin marcarlo en la ficha de la escalera.
 
 Cuentan los muebles dibujados. No se comprueban pendientes, pavimentos, mecanismos ni tiradores. Un paso estrecho junto a una escalera sale «REVISAR»: decida usted si es zona de paso.
 
@@ -1609,6 +1678,7 @@ Los tres modos se ofrecen en Opciones generales; IFC y comprobaciones normativas
 | `-ARMARIOBIM` |  | Línea | Línea | Línea |
 | `-ARQDIAG` |  | Línea | Línea | Línea |
 | `-ARQIMPORTAPLANTAGEN` |  | — | Línea | Línea |
+| `-ASCENSORARQ` |  | Línea | Línea | Línea |
 | `-AYUDAARQ` |  | Línea | Línea | Línea |
 | `-BIBLIOTECAHE` |  | — | — | Línea |
 | `-BLOQUE` |  | Línea | Línea | Línea |
@@ -1659,6 +1729,7 @@ Los tres modos se ofrecen en Opciones generales; IFC y comprobaciones normativas
 | `ARQDIAG` |  | Menú | Menú | Menú |
 | `ARQIMPORTAPLANTAGEN` |  | — | Menú | Menú |
 | `ARQVALIDAR` | AV | Menú + barra | Menú + barra | Menú + barra |
+| `ASCENSORARQ` |  | Menú | Menú | Menú |
 | `AYUDAARQ` |  | Menú | Menú | Menú |
 | `BIBLIOTECAHE` |  | — | — | Menú |
 | `BLOQUE` |  | Menú | Menú | Menú |
@@ -1692,6 +1763,7 @@ Los tres modos se ofrecen en Opciones generales; IFC y comprobaciones normativas
 | `FASEARQ` |  | Menú | Menú | Menú |
 | `FORJADO` | FO | Menú + barra | Menú + barra | Menú + barra |
 | `FORMATO` | FP | Menú | Menú | Menú |
+| `FUEGOARQ` |  | Menú | Menú | Menú |
 | `HEGLOBAL` |  | — | — | Menú |
 | `HUECOARQ` | HU | Línea | Línea | Línea |
 | `HUECOFORJADO` |  | Menú | Menú | Menú |
@@ -1738,7 +1810,7 @@ Los tres modos se ofrecen en Opciones generales; IFC y comprobaciones normativas
 
 **Parámetros iniciales de dibujo (m):** puerta 0,90 × 2,10; ventana 1,20 × 1,20, antepecho 0,90. LINEASAMURO conserva sus valores iniciales propios de conversión.
 
-**Variantes textuales disponibles (perfil Térmico):** `-ALZADOARQ`, `-ALZADOSRECINTO`, `-ARMARIOBIM`, `-ARQDIAG`, `-ARQIMPORTAPLANTAGEN`, `-AYUDAARQ`, `-BIBLIOTECAHE`, `-BLOQUE`, `-CARPINTERIA`, `-CUBCSV`, `-CUBEDIT`, `-CUBIERTAARQ`, `-CUMPLIMIENTOCTE`, `-CURVAS3D`, `-EDITARARQ`, `-EDITAREJE`, `-EJES`, `-ESCALERAARQ`, `-ESTRUCTURACUBIERTA`, `-ESTRUCTURAVERIFICAR`, `-EXPORTARBIM`, `-FORJADO`, `-HEGLOBAL`, `-HUECOARQ`, `-LINEASAMURO`, `-MEMORIACARP`, `-MURO`, `-NIVELASIGNAR`, `-NIVELES`, `-PARAMETROSARQ`, `-PERSPECTIVAARQ`, `-PILAR`, `-PILARESENEJES`, `-PLUVIALCUBIERTA`, `-PROPIEDADESARQ`, `-PROYECTOARQ`, `-PUERTAARQ`, `-RECINTO`, `-REJILLA`, `-SECCIONARQ`, `-SINCRONIZARARQ`, `-TIPOLOGIAS`, `-TIPOSMURO`, `-USOSARQ`, `-VENTANAARQ`, `-VERTICES`, `-VERTPOLY`, `-VISTASARQ`.
+**Variantes textuales disponibles (perfil Térmico):** `-ALZADOARQ`, `-ALZADOSRECINTO`, `-ARMARIOBIM`, `-ARQDIAG`, `-ARQIMPORTAPLANTAGEN`, `-ASCENSORARQ`, `-AYUDAARQ`, `-BIBLIOTECAHE`, `-BLOQUE`, `-CARPINTERIA`, `-CUBCSV`, `-CUBEDIT`, `-CUBIERTAARQ`, `-CUMPLIMIENTOCTE`, `-CURVAS3D`, `-EDITARARQ`, `-EDITAREJE`, `-EJES`, `-ESCALERAARQ`, `-ESTRUCTURACUBIERTA`, `-ESTRUCTURAVERIFICAR`, `-EXPORTARBIM`, `-FORJADO`, `-HEGLOBAL`, `-HUECOARQ`, `-LINEASAMURO`, `-MEMORIACARP`, `-MURO`, `-NIVELASIGNAR`, `-NIVELES`, `-PARAMETROSARQ`, `-PERSPECTIVAARQ`, `-PILAR`, `-PILARESENEJES`, `-PLUVIALCUBIERTA`, `-PROPIEDADESARQ`, `-PROYECTOARQ`, `-PUERTAARQ`, `-RECINTO`, `-REJILLA`, `-SECCIONARQ`, `-SINCRONIZARARQ`, `-TIPOLOGIAS`, `-TIPOSMURO`, `-USOSARQ`, `-VENTANAARQ`, `-VERTICES`, `-VERTPOLY`, `-VISTASARQ`.
 
 <!-- FIN_INVENTARIO_ORDENES -->
 
@@ -1746,28 +1818,21 @@ Los tres modos se ofrecen en Opciones generales; IFC y comprobaciones normativas
 
 | Versión | Fecha | Alcance |
 | --- | --- | --- |
-| 1.49.27-dev | 16-12-2026 | Resuelve las limitaciones conocidas del plugin que recogía el manual de la 1.49.26 |
+| 1.49.28-dev | 16-12-2026 | Resistencia al fuego y ascensores en el modelo; U propia de cada forjado entre viviendas |
 
 **Lo que notará al trabajar**
 
-- **Condensaciones** con los doce meses y balance anual del agua.
-- **`SUPERFICIES`** descuenta la escalera, da la superficie construida y el círculo libre de cada recinto.
-- **`UNIDADUSO`**, orden nueva: dice a qué vivienda o zona común pertenece cada recinto.
-- **`VENTILACIONARQ`**, orden nueva: calcula los caudales del DB-HS 3 y los guarda en los recintos.
-- **El panel del CTE** comprueba las particiones entre viviendas, el n50, el DB-HS 3, el DB-SI 1 y 3, el DB-SUA 9 y, en Badajoz y Cáceres, la habitabilidad.
-- **Los muebles automáticos** no tapan las ventanas.
-- **Las cotas de `COTAMUROS`** siguen a los muros.
-- **Las parcelas con enclaves** se dibujan, se descuentan y se escriben en GML.
-
-**Órdenes que desaparecen**
-
-`ARMARIO`, `ELEMENTOS`, `HIPERVINCULO`, `URL`, `LISTATEXTOS` y `SELATRIB`. Eran consultas heredadas sin terminar y ninguna otra función dependía de ellas. Para armarios, use `ARMARIOBIM`. Lo que hubieran dibujado en versiones anteriores se conserva como dibujo normal.
+- **`FUEGOARQ`**, orden nueva: declara la resistencia al fuego de elementos o de tipologías. Las fichas de `TIPOLOGIAS` tienen ese campo.
+- **`ASCENSORARQ`**, orden nueva: ascensor BIM con sus paradas, su dibujo en cada planta y su cabina en 3D.
+- **El panel del CTE** compara lo declarado con lo exigido en muros, forjados, puertas, medianeras, ascensores y estructura, y dice si hace falta ascensor y si el dibujado es accesible.
+- **Los forjados entre viviendas** se comprueban uno a uno, con las capas de su tipología.
 
 **Resultados que pueden cambiar en un proyecto ya empezado**
 
-- **Superficie útil y habitable**: bajan en los recintos con escalera o con un hueco de forjado. Cambian el rótulo, el cuadro y el `.arqbim`.
-- **Condensaciones**: donde ponía «REVISAR» puede poner «CUMPLE», si el agua se evapora en el año, o «INCUMPLE», si se acumula.
-- **Panel del CTE**: aparecen filas nuevas, algunas en ámbar o en rojo, sobre asuntos que antes salían en gris.
-- **Cotas de `COTAMUROS` anteriores**: no siguen a los muros. Bórrelas y acote de nuevo una vez.
+- **Elementos con resistencia al fuego**: donde ponía «REVISAR» pone «PENDIENTE» hasta que declare las clases.
+- **Muros entre una vivienda y las zonas comunes**: ya no aparecen. La versión anterior les pedía EI 60, y el DB-SI solo lo exige entre viviendas.
+- **Comunicación entre plantas**: donde ponía «REVISAR» pone «INCUMPLE» si hace falta ascensor y no está dibujado.
+- **Planta de acceso**: un garaje bajo rasante ya no se toma por el acceso del edificio.
+- **Particiones entre viviendas**: un forjado con capas usa su U calculada, aunque haya una declarada en `HEGLOBAL`.
 
 El historial completo está en `CHANGELOG.md`. Las figuras de este manual proceden de modelos propios de ejemplo.
