@@ -1,6 +1,6 @@
 # Manual de Arquitectura para IngeCAD e IngeTrazo
 
-Manual de la versión **1.49.30-dev** · 16-12-2026
+Manual de la versión **1.49.31-dev** · 16-12-2026
 
 Este manual explica cómo funciona el plugin, por tareas y en el orden en que se dibuja un edificio. Está escrito para quien proyecta, no para quien programa. Los cambios de cada versión están en `CHANGELOG.md`.
 
@@ -84,7 +84,7 @@ Léalas antes de confiar en un resultado.
 
 **Del plugin**
 
-- **No todo el CTE está en el panel.** No se comprueban el DB-SE, el DB-HR, las cubiertas del DB-SI 2, el DB-HS 1, 2 y 4, las aguas residuales del DB-HS 5 ni el DB-SUA 3 a 7: salen en gris, como «NO COMPROBADO». Del DB-SUA 1 solo se miran las escaleras, la altura de las barandillas y la resbaladicidad; del DB-SUA 2, solo los vidrios.
+- **No todo el CTE está en el panel.** No se comprueban el DB-SE, el DB-HR, las cubiertas del DB-SI 2, el DB-HS 1, 2 y 4 ni el DB-SUA 3 a 7: salen en gris, como «NO COMPROBADO». Del DB-SUA 1 solo se miran las escaleras, la altura de las barandillas y la resbaladicidad; del DB-SUA 2, solo los vidrios.
 - **La resistencia al fuego se declara, no se calcula.** El panel compara la clase que usted escribe con la exigida. Que el elemento la tenga lo acreditan el fabricante, el ensayo o los anejos del DB-SI.
 - **Radón, instalaciones y entorno de los bomberos se declaran** en `DATOSCTE`. El panel compara lo que usted escribe con la norma; no comprueba el diseño de las instalaciones, los sellados de la barrera ni el plano de situación.
 - **La clase del vidrio y la del suelo las da el fabricante.** El panel dice dónde hacen falta y las compara. No mira mamparas de ducha, puertas de vidrio sin señalizar, pendientes del suelo ni felpudos.
@@ -92,6 +92,7 @@ Léalas antes de confiar en un resultado.
 - **De las plazas de aparcamiento solo se comprueba el número**, no su tamaño ni su recorrido accesible.
 - **La reacción al fuego de una fachada es la del conjunto, en su uso final.** El plugin no reconoce qué capas interiores quedan sin proteger ni mira petos, celosías o toldos. Tampoco mide la distancia de los huecos al edificio colindante.
 - **Lo que el fuego no comprueba:** vigas, escaleras y la estructura de las cubiertas inclinadas. Un muro solo se toma como muro de carga si su clase lleva R. No se reconocen como separación dos muros paralelos con cámara ni se deducen los vestíbulos de independencia.
+- **De las aguas residuales no se dibujan los ramales ni el colector.** Las distancias se miden en línea recta, sin ver qué hay en medio, y el colector se comprueba como uno solo. No se miran arquetas, registros, sumideros de garaje ni lo que hay cerca de la salida de la ventilación.
 - **Del ascensor no se comprueban** la botonera, la señalización ni el cuarto de máquinas. El modelo no contiene rampas.
 - **La habitabilidad solo se comprueba en Badajoz y Cáceres**, con el Decreto 10/2019 de Extremadura. En las demás provincias sale «NO COMPROBADO».
 - **Los recorridos de evacuación son los más cortos posibles.** El DB-SI los mide por el eje de los pasillos, algo más largos: si el valor queda cerca del límite, mídalo.
@@ -110,6 +111,7 @@ El modelo `.arqbim` es completo, pero el IFC todavía pierde datos por el camino
 | Capas de los muros | No se escriben | Entregue los tipos de muro aparte |
 | Coordenadas UTM | El modelo sale junto al origen y el IFC no dice cuánto se desplazó | Anote el desplazamiento que muestra IngeTrazo al importar |
 | Ascensores | Salen como `IfcTransportElement`, con su cabina y su nombre, pero sin el tipo «ELEVATOR» ni sus medidas | Entregue las medidas aparte |
+| Bajantes de residuales | Salen como `IfcPipeSegment` con su geometría; de sus datos, solo el nombre y el diámetro («B1 DN 110») | Entregue la ventilación aparte |
 | Identificadores | Cambian si importa el modelo en un documento nuevo | Reimporte siempre en el mismo documento de IngeTrazo |
 | Datos propios (`ARQ_Recinto`, clasificaciones del CTE, usos) | Se quedan en el `.arqbim` y en el IGZ | No los busque en el IFC |
 
@@ -669,6 +671,28 @@ Si la cabina y sus puertas no caben en el hueco, la ficha lo dice y no deja acep
 **Superficies y forjados.** El hueco no computa como superficie útil en ninguna parada. Los forjados que atraviesa necesitan su hueco (`HUECOFORJADO`): si falta, `ARQVALIDAR` lo señala.
 
 Qué se comprueba está en «Comprobaciones del CTE», apartados 10 y 11.
+
+## Bajantes de aguas residuales
+
+`BAJANTEARQ` coloca una bajante BIM (IfcPipeSegment) en la capa `ARQ-SANEAMIENTO`. Un solo elemento sirve a todas las plantas que atraviesa.
+
+1. Active la planta **más baja** de la bajante y escriba `BAJANTEARQ`. Se abre la ficha.
+2. Señale el **centro** de cada bajante. La orden sigue hasta Intro y el nombre avanza solo: B1, B2…
+
+| Dato | Por defecto | Qué es |
+| --- | --- | --- |
+| Diámetro nominal | 110 mm | Uno de los de la tabla 4.4 del DB-HS 5 |
+| Altura | Hasta el muro o el forjado más alto | De su planta a la cubierta |
+| Ventilación | Primaria | Primaria, secundaria, terciaria o válvulas de aireación |
+| Prolongación | 1,30 m | Lo que sale sobre la cubierta; si es transitable, 2,00 m como mínimo |
+
+![Bajante junto al inodoro, con su rótulo.](figuras/v14931/bajante_planta.png)
+
+Con las capas repartidas por planta, el símbolo y el rótulo se dibujan en cada una. Para editarla, doble clic o `PROPIEDADESARQ`. `DESPLAZA`, `GIRA`, `SIMETRÍA` y `COPIA` conservan sus datos; `ESCALA` no, porque el diámetro es nominal. `-BAJANTEARQ` pregunta lo mismo por línea, sin ficha.
+
+Las bajantes de **pluviales** no se dibujan aquí: salen de la cubierta (`PLUVIALCUBIERTA`).
+
+Qué se comprueba está en «Comprobaciones del CTE», apartado 18.
 
 ## Recintos y superficies útiles
 
@@ -1730,11 +1754,36 @@ La superficie de captura sale del modelo: cada planta, forjado y cubierta extien
 
 Si el nivel es 4, la instalación no es obligatoria. Con más de 43 m de altura, o con sustancias peligrosas, siempre hace falta una de nivel 1.
 
-### 18. Otras comprobaciones del panel
+### 18. Aguas residuales (DB-HS 5)
+
+1. Amueble los baños y las cocinas con `BLOQUE`, pieza a pieza o con su opción `Recinto`. Cuentan inodoros, lavabos, bidés, duchas, bañeras, fregaderos, lavaderos, lavavajillas y lavadoras.
+2. Coloque las bajantes con `BAJANTEARQ`.
+3. Complete `DATOSCTE`, pestaña Saneamiento.
+
+![Pestaña Saneamiento de DATOSCTE.](figuras/v14931/datos_cte_saneamiento.png)
+
+El panel lleva cada cuarto a la bajante más cercana de su planta y da cuatro filas:
+
+| Fila | Qué comprueba |
+| --- | --- |
+| Desagües de los aparatos | Unidades de desagüe y ramal de cada cuarto. Distancia a la bajante: 4,00 m para lavabo, bidé, fregadero y lavadero; 1,00 m para el inodoro |
+| Bajantes | Diámetro de cada una según sus unidades, sus plantas y los ramales que recibe |
+| Ventilación | Primaria, secundaria o terciaria según las plantas y los ramales; columna necesaria y salida sobre la cubierta |
+| Colector general | Pendiente y diámetro. Si la red es mixta, suma las cubiertas con pluviales. Bombas, si parte de la red queda bajo la acometida |
+
+**Cómo leer las distancias.** Se miden en línea recta desde el centro del aparato. Sale «CUMPLE» solo si también cabría un recorrido en escuadra; si está entre los dos, «REVISAR»: mídalo sobre su trazado.
+
+**Con bote sifónico** la fila queda en «REVISAR», porque el bote no está en el modelo: sitúelo a 2,00 m o menos de la bajante y a 2,50 m o menos de cada aparato.
+
+**Uso privado y público.** Las viviendas de `UNIDADUSO` llevan las unidades de uso privado. Los demás recintos, y los que no tengan unidad asignada en un edificio de varias viviendas, las de uso público.
+
+Un baño o una cocina sin aparatos dibujados deja las filas en «PENDIENTE»: no se da por bueno lo que no se ha contado.
+
+### 19. Otras comprobaciones del panel
 
 - **Escaleras** (DB-SUA 1, 4): véase el capítulo «Escaleras».
 - **Barandillas** (DB-SUA 1, 3.2.1): solo la altura.
-- **Pluviales** (DB-HS 5): canalones, bajantes y sumideros de cubierta.
+- **Pluviales** (DB-HS 5): canalones, bajantes y sumideros de cubierta. Una cubierta sin red de pluviales queda en «PENDIENTE».
 
 **Con qué edición del CTE se ha comprobado.** El informe lo dice al final. Esta versión usa los documentos vigentes el 16-12-2026:
 
@@ -1810,6 +1859,7 @@ Los tres modos se ofrecen en Opciones generales; IFC y comprobaciones normativas
 | `-ARQIMPORTAPLANTAGEN` |  | — | Línea | Línea |
 | `-ASCENSORARQ` |  | Línea | Línea | Línea |
 | `-AYUDAARQ` |  | Línea | Línea | Línea |
+| `-BAJANTEARQ` |  | Línea | Línea | Línea |
 | `-BIBLIOTECAHE` |  | — | — | Línea |
 | `-BLOQUE` |  | Línea | Línea | Línea |
 | `-CARPINTERIA` |  | Línea | Línea | Línea |
@@ -1862,6 +1912,7 @@ Los tres modos se ofrecen en Opciones generales; IFC y comprobaciones normativas
 | `ARQVALIDAR` | AV | Menú + barra | Menú + barra | Menú + barra |
 | `ASCENSORARQ` |  | Menú | Menú | Menú |
 | `AYUDAARQ` |  | Menú | Menú | Menú |
+| `BAJANTEARQ` |  | Menú | Menú | Menú |
 | `BIBLIOTECAHE` |  | — | — | Menú |
 | `BLOQUE` |  | Menú | Menú | Menú |
 | `BORRARREJILLA` |  | Menú | Menú | Menú |
@@ -1943,7 +1994,7 @@ Los tres modos se ofrecen en Opciones generales; IFC y comprobaciones normativas
 
 **Parámetros iniciales de dibujo (m):** puerta 0,90 × 2,10; ventana 1,20 × 1,20, antepecho 0,90. LINEASAMURO conserva sus valores iniciales propios de conversión.
 
-**Variantes textuales disponibles (perfil Térmico):** `-ALZADOARQ`, `-ALZADOSRECINTO`, `-ARMARIOBIM`, `-ARQDIAG`, `-ARQIMPORTAPLANTAGEN`, `-ASCENSORARQ`, `-AYUDAARQ`, `-BIBLIOTECAHE`, `-BLOQUE`, `-CARPINTERIA`, `-CUBCSV`, `-CUBEDIT`, `-CUBIERTAARQ`, `-CUMPLIMIENTOCTE`, `-CURVAS3D`, `-DATOSCTE`, `-EDITARARQ`, `-EDITAREJE`, `-EJES`, `-ESCALERAARQ`, `-ESTRUCTURACUBIERTA`, `-ESTRUCTURAVERIFICAR`, `-EXPORTARBIM`, `-FORJADO`, `-HEGLOBAL`, `-HUECOARQ`, `-LINEASAMURO`, `-MEMORIACARP`, `-MURO`, `-NIVELASIGNAR`, `-NIVELES`, `-PARAMETROSARQ`, `-PERSPECTIVAARQ`, `-PILAR`, `-PILARESENEJES`, `-PLUVIALCUBIERTA`, `-PROPIEDADESARQ`, `-PROYECTOARQ`, `-PUERTAARQ`, `-RECINTO`, `-REJILLA`, `-SECCIONARQ`, `-SINCRONIZARARQ`, `-TIPOLOGIAS`, `-TIPOSMURO`, `-USOSARQ`, `-VENTANAARQ`, `-VERTICES`, `-VERTPOLY`, `-VISTASARQ`.
+**Variantes textuales disponibles (perfil Térmico):** `-ALZADOARQ`, `-ALZADOSRECINTO`, `-ARMARIOBIM`, `-ARQDIAG`, `-ARQIMPORTAPLANTAGEN`, `-ASCENSORARQ`, `-AYUDAARQ`, `-BAJANTEARQ`, `-BIBLIOTECAHE`, `-BLOQUE`, `-CARPINTERIA`, `-CUBCSV`, `-CUBEDIT`, `-CUBIERTAARQ`, `-CUMPLIMIENTOCTE`, `-CURVAS3D`, `-DATOSCTE`, `-EDITARARQ`, `-EDITAREJE`, `-EJES`, `-ESCALERAARQ`, `-ESTRUCTURACUBIERTA`, `-ESTRUCTURAVERIFICAR`, `-EXPORTARBIM`, `-FORJADO`, `-HEGLOBAL`, `-HUECOARQ`, `-LINEASAMURO`, `-MEMORIACARP`, `-MURO`, `-NIVELASIGNAR`, `-NIVELES`, `-PARAMETROSARQ`, `-PERSPECTIVAARQ`, `-PILAR`, `-PILARESENEJES`, `-PLUVIALCUBIERTA`, `-PROPIEDADESARQ`, `-PROYECTOARQ`, `-PUERTAARQ`, `-RECINTO`, `-REJILLA`, `-SECCIONARQ`, `-SINCRONIZARARQ`, `-TIPOLOGIAS`, `-TIPOSMURO`, `-USOSARQ`, `-VENTANAARQ`, `-VERTICES`, `-VERTPOLY`, `-VISTASARQ`.
 
 <!-- FIN_INVENTARIO_ORDENES -->
 
@@ -1951,24 +2002,21 @@ Los tres modos se ofrecen en Opciones generales; IFC y comprobaciones normativas
 
 | Versión | Fecha | Alcance |
 | --- | --- | --- |
-| 1.49.30-dev | 16-12-2026 | Suelos, vidrios, plazas accesibles, recarga eléctrica y protección frente al rayo en el panel del CTE |
+| 1.49.31-dev | 16-12-2026 | Aguas residuales del DB-HS 5: bajantes en el modelo, desagües, ventilación y colector |
 
 **Lo que notará al trabajar**
 
-- **`CLASESSUA`**, orden nueva: declara la clase de los vidrios y de los suelos.
-- **`DATOSCTE`** tiene dos pestañas más, Aparcamiento y Rayo.
-- **`TIPOLOGIAS`**: los huecos tienen un campo para la clase del vidrio.
-- **El panel del CTE** tiene filas nuevas de DB-SUA 1, 2, 8 y 9 y de DB-HE 6.
+- **`BAJANTEARQ`**, orden nueva: coloca las bajantes de aguas residuales.
+- **`DATOSCTE`** tiene una pestaña más, Saneamiento.
+- **El panel del CTE** tiene cuatro filas nuevas del DB-HS 5.
 
 **Errores corregidos**
 
-- **Mover o editar una puerta o una ventana borraba su fase de reforma y su resistencia al fuego.** También al partir su muro.
-- **Al partir un muro, el segundo trozo perdía la fase, la resistencia al fuego y la tipología.**
-
-Si usó fases o `FUEGOARQ` con una versión anterior y después movió carpinterías o partió muros, repase esos elementos.
+- **Una cubierta sin red de pluviales salía «CUMPLE».** Ahora sale «PENDIENTE». Si entregó un informe con esa fila en verde, revíselo.
+- **`PROPIEDADESARQ` no reconocía el símbolo de un ascensor en las plantas superiores.**
 
 **Resultados que pueden cambiar en un proyecto ya empezado**
 
-- **El panel** muestra «PENDIENTE» en las filas nuevas hasta que declare sus datos. Antes salían en gris, sin comprobar.
+- **El panel** muestra «PENDIENTE» en las filas nuevas hasta que coloque las bajantes y declare los datos. Antes las aguas residuales salían en gris, sin comprobar.
 
 El historial completo está en `CHANGELOG.md`. Las figuras de este manual proceden de modelos propios de ejemplo.

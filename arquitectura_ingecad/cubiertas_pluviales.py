@@ -442,7 +442,8 @@ def descriptores(modelo):
 
 def estado(colectores, config):
     avisos = sorted({fila["reason"] for fila in colectores if fila.get("state") == "pendiente"})
-    valor = "pendiente" if avisos else "resuelto" if config.get("enabled") else "sin-red"
+    # Una cubierta sin recogidas no tiene red, aunque la configuración por defecto la active.
+    valor = "pendiente" if avisos else "resuelto" if config.get("enabled") and colectores else "sin-red"
     return {"state": valor, "issues": avisos}
 
 

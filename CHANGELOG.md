@@ -1,6 +1,17 @@
 # Historial de Arquitectura para IngeCAD (EXPERIMENTAL)
 
 
+## 1.49.31-dev — 16-12-2026
+
+Alcance, fuentes y pruebas en `docs/CTE_HS5_RESIDUALES_v1.49.31.md`.
+
+- BAJANTEARQ y -BAJANTEARQ: bajante de aguas residuales BIM, con símbolo y rótulo en cada planta; IfcPipeSegment en el contrato y el IFC.
+- DB-HS 5: unidades de desagüe de los sanitarios del dibujo, ramales, distancias a la bajante, diámetro de las bajantes, ventilación y colector general, separativo o mixto.
+- DATOSCTE: apartado Saneamiento.
+- Corregido: una cubierta sin red de pluviales salía «CUMPLE» en el panel.
+- Corregido: PROPIEDADESARQ no reconocía el símbolo de un ascensor en las plantas superiores.
+- Verificación: @BATERIA@
+
 ## 1.49.30-dev — 16-12-2026
 
 Alcance, fuentes y pruebas en `docs/CTE_SUA_HE6_v1.49.30.md`.

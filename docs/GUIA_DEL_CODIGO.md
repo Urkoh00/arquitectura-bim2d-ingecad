@@ -671,7 +671,7 @@ si se cambia de geometría; la validación y el facetado siguen en
 
 Esta guía es para quien vaya a **leer, estudiar o mantener** el código. No sustituye al manual de uso (`docs/MANUAL.md`). Explica cómo está organizado el plugin, qué recorrido hace un elemento desde el clic hasta el IFC y dónde buscar cada cosa.
 
-Versión de referencia: **1.49.30-dev**. El dosier `AUDITORIA_FUENTES` del paquete ofrece el inventario exacto de módulos del núcleo y de la extensión; el ZIP de fuentes conserva el árbol versionado completo.
+Versión de referencia: **1.49.31-dev**. El dosier `AUDITORIA_FUENTES` del paquete ofrece el inventario exacto de módulos del núcleo y de la extensión; el ZIP de fuentes conserva el árbol versionado completo.
 
 ---
 
@@ -2788,3 +2788,21 @@ Reglas que conviene no romper:
 - Ng no se deduce de la provincia ni de la zona climática: se declara.
 
 Pruebas: `tests/test_v14930_sua.py`.
+
+### Aguas residuales, v1.49.31
+
+| Módulo | Función |
+| --- | --- |
+| `saneamiento_hs5.py` | Tablas 4.1, 4.3 a 4.5 y 4.9 a 4.11 del DB-HS 5 y sus búsquedas. Sin modelo. |
+| `bajantes.py`, `bajante_tools.py` | Datos, símbolo, rótulo, tubo y contrato de la bajante (`kind` «drain»); órdenes y ficha. |
+| `saneamiento_cte.py` | Reparte los cuartos entre las bajantes y da las cuatro filas del panel. |
+
+Reglas que conviene no romper:
+
+- `_sanitarios` lee los muebles del dibujo, no los de `planta_recintos`: aquellos no incluyen los de solo planta, y un aparato sin contar daría un «CUMPLE» falso.
+- `MUEBLES` relaciona el catálogo con la tabla 4.1. Un sanitario nuevo en el catálogo se añade ahí.
+- `seguro` decide las distancias: el modelo no tiene el trazado del ramal, solo la recta.
+- `drain_symbol` y `drain_label` son derivados: los rehace `RegenerateContoursCommand`.
+- Los pluviales no son `drain`: se derivan de la cubierta. Una cubierta sin recogidas da el estado «sin-red», nunca «resuelto».
+
+Pruebas: `tests/test_v14931_*.py`, con la torre de `tests/escenario_v14931.py`.

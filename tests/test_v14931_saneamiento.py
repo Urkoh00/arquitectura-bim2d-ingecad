@@ -282,3 +282,30 @@ def test_altura_y_nombre_propuestos():
         assert BT.siguiente_nombre(s.d.doc) == "B1"
         bajante(s, e["q"]((5.3, 3.7)))
         assert BT.siguiente_nombre(s.d.doc) == "B2"
+
+
+def _cubierta(s, pluviales):
+    from arquitectura_ingecad import cubiertas, cubiertas_cad
+    from arquitectura_ingecad import levels as L
+    from arquitectura_ingecad.cubiertas_pluviales import configuracion
+
+    nivel = max(L.load(s.d.doc)["levels"], key=lambda n: n["elevation"])["id"]
+    fuente = cubiertas.crear_fuente([(-.15, -.15), (8.15, -.15), (8.15, 4.15), (-.15, 4.15)], nivel_id=nivel, desfase=2.7, pendiente=0.4)
+    if pluviales:
+        fuente["drainage"] = {**configuracion(), "intensity": 90.0}
+    s.aplicar(cubiertas_cad.crear(fuente), kind="roof")
+
+
+def test_una_cubierta_sin_red_de_pluviales_no_cumple():
+    from arquitectura_ingecad import cumplimiento
+
+    for pluviales, estado in ((False, "PENDIENTE"), (True, "CUMPLE")):
+        with Sesion() as s:
+            torre(s, 1)
+            _cubierta(s, pluviales)
+            declarar(s, **{**COMPLETOS, "evacuacion": "mixto"})
+            assert cumplimiento.pluviales(s.d.doc)["estado"] == estado
+            texto = _textos(filas(s)["colector"])
+            assert ("sin red de pluviales" in texto) is not pluviales
+            # 8,30 × 4,30 m en proyección, corregidos a 90 mm/h
+            assert ("con 32 m² de cubiertas corregidos y 90 mm/h: necesita 90 mm y tiene 125" in texto) is pluviales

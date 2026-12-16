@@ -11,13 +11,13 @@ IngeCAD + plugin Arquitectura  ──.arqbim──▶  IngeTrazo (extensión)  �
        (planta 2D BIM)                          (modelo 3D)
 ```
 
-**Estado: experimental (v1.49.30-dev).** No usar todavía en proyectos reales.
+**Estado: experimental (v1.49.31-dev).** No usar todavía en proyectos reales.
 
-**Manual de uso:** [`docs/MANUAL.md`](docs/MANUAL.md) ([PDF](docs/MANUAL_v1.49.30-dev.pdf), [Word](docs/MANUAL_v1.49.30-dev.docx)) y [guía rápida](docs/GUIA_RAPIDA.md), también dentro del ZIP.
+**Manual de uso:** [`docs/MANUAL.md`](docs/MANUAL.md) ([PDF](docs/MANUAL_v1.49.31-dev.pdf), [Word](docs/MANUAL_v1.49.31-dev.docx)) y [guía rápida](docs/GUIA_RAPIDA.md), también dentro del ZIP.
 
-La v1.49.30 añade al panel del CTE la resbaladicidad de los suelos, los vidrios, las plazas
-accesibles y el rayo (DB-SUA 1, 2, 8 y 9) y la recarga de vehículos eléctricos (DB-HE 6).
-[Alcance, pruebas y límites](docs/CTE_SUA_HE6_v1.49.30.md). Los cambios
+La v1.49.31 añade las bajantes de aguas residuales al modelo y comprueba con ellas el DB-HS 5:
+desagües de los sanitarios, bajantes, ventilación y colector.
+[Alcance, pruebas y límites](docs/CTE_HS5_RESIDUALES_v1.49.31.md). Los cambios
 de las versiones anteriores están en [`CHANGELOG.md`](CHANGELOG.md).
 
 > Este repositorio es solo el plugin. No es un fork de IngeCAD ni de IngeTrazo, ni tiene

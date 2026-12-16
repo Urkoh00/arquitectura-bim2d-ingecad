@@ -81,7 +81,7 @@ def test_contrato_con_tubo_cerrado_y_datos(grados, origen):
         contrato = s.contrato()
         assert contrato["issues"] == []
         el = next(x for x in contrato["elements"] if x["ifc_class"] == "IfcPipeSegment")
-        assert (el["name"], el["enums"]["PredefinedType"], el["material"]) == ("B1", "RIGIDSEGMENT", "PVC")
+        assert (el["name"], el["enums"]["PredefinedType"], el["material"]) == ("B1 DN 110", "RIGIDSEGMENT", "PVC")
         assert el["quantities"]["Length"] == pytest.approx(5.7 + 1.3) and el["params"]["diameter"] == 110
         assert el["psets"]["ARQ_Saneamiento"]["Ventilacion"] == "Primaria y secundaria"
         aristas = Counter()

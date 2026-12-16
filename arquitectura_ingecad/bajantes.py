@@ -142,7 +142,8 @@ def elementos(dibujo, omitir=()):
         huella = [[x + r * math.cos(2 * math.pi * i / LADOS), y + r * math.sin(2 * math.pi * i / LADOS)] for i in range(LADOS)]
         salida.append({
             "id": datos["id"], "guid": ifc_guid(datos["id"]), "ifc_class": "IfcPipeSegment",
-            "name": datos["name"], "level": datos.get("level", "Planta baja"), "material": "PVC",
+            # IngeTrazo no escribe los psets propios: el diámetro llega al IFC en el nombre.
+            "name": f"{datos['name']} DN {datos['diameter']}", "level": datos.get("level", "Planta baja"), "material": "PVC",
             "type_name": f"Bajante de residuales DN {datos['diameter']}",
             "params": {**datos, "stack": True},
             "enums": {"PredefinedType": "RIGIDSEGMENT"},

@@ -549,10 +549,12 @@ class RegenerateContoursCommand(Command):
         from .architectural import _xdata
         from .levels import load
 
+        if not self.bajantes:
+            return []
         msp = document.doc.modelspace()
         catalogo = load(document.doc)
         hechos = []
-        for entidad in self._current(msp, BA.KIND):
+        for entidad in self.bajantes:
             try:
                 datos = BA.leer(entidad)
             except ValueError as exc:
@@ -656,9 +658,12 @@ class RegenerateContoursCommand(Command):
                 if identidad is not None:
                     nuevo.update(copy.deepcopy(identidad))
             SY.vincular_copias(self.sync)
-            self.removed_labels = self._por_tipos(
+            # Las bajantes se leen en el mismo recorrido del dibujo que los detalles por retirar.
+            detalles = self._por_tipos(
                 msp, ('space_label', 'column_detail', 'opening_symbol', 'opening_mark', 'elevator_symbol',
-                      'drain_symbol', 'drain_label'))
+                      'drain_symbol', 'drain_label', 'drain'))
+            self.bajantes = [e for e in detalles if metadata(e)['kind'] == 'drain']
+            self.removed_labels = [e for e in detalles if metadata(e)['kind'] != 'drain']
             from .architectural import OPENING_LAYER
             self.old_opening_layer_off=(document.doc.layers.get(OPENING_LAYER).is_off()
                                         if OPENING_LAYER in document.doc.layers else None)
