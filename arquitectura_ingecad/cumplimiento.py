@@ -446,7 +446,7 @@ def lineas_texto(filas_panel):
             else:
                 lineas.append(f"    · {d['texto']}")
     from .normativa_fuentes import EN_TRAMITE, edicion
-    presentes = dict.fromkeys(f["documento"] for f in filas_panel)
+    presentes = dict.fromkeys(f["documento"] for f in filas_panel if f["estado"] != "NO COMPROBADO")
     lineas += ["Ediciones: " + "; ".join(e for d in presentes if (e := edicion(d))) + ".", EN_TRAMITE + "."]
     lineas.append("Las filas sin comprobar no se dan por cumplidas; el panel no certifica el proyecto.")
     return lineas

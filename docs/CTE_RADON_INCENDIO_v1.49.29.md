@@ -42,7 +42,17 @@ El apéndice B se leyó por la posición de sus celdas: 2403 municipios de zona 
 
 ## Comprobaciones
 
-@@
+- Batería completa con IngeCAD 0.8.0 e IngeTrazo 0.6.5.1: 5541 correctas, 6 omitidas, 0 fallos.
+  En la pasada completa fallaron dos: una importación sobrante, que se quitó, y una prueba que
+  respondía a las preguntas de `-TIPOLOGIAS`, que ahora son dos más. Corregidas, se repitieron esos
+  ficheros y los de las versiones 1.49.28 y 1.49.29.
+- `scripts/comprobar_fuentes.py` con los cinco PDF oficiales: las 36 tablas registradas coinciden, y la
+  lista de radón leída de nuevo es idéntica a la del código.
+- Cada tabla nueva tiene pruebas con casos que cumplen, que no cumplen y en el límite exacto.
+- Huecos de fachada y de acceso: junto al origen y girados 27,3° en coordenadas UTM, con el mismo resultado.
+- Recorrido completo desde el ZIP: edificio de seis plantas con garaje, local comercial y ascensor; panel,
+  informe, guardar y reabrir, e importación y reimportación en IngeTrazo 0.6.5.1, con 0 errores de
+  esquema y de reglas en el IFC.
 
 ## Qué no se ha comprobado
 

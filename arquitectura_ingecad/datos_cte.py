@@ -59,7 +59,6 @@ def campos(apartado, general):
 
 def _campos(apartado, general):
     from . import incendio_bomberos as B
-    from . import incendio_fachadas as F
     from . import incendio_instalaciones as I
     from . import radon_hs6 as R
 

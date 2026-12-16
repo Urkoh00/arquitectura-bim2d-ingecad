@@ -12,7 +12,7 @@ Alcance, fuentes y pruebas en `docs/CTE_RADON_INCENDIO_v1.49.29.md`.
 - DB-SI 5: vial, espacio de maniobra y huecos de acceso por fachada.
 - DATOSCTE y -DATOSCTE: datos del CTE que no están en el dibujo. PROYECTOARQ ofrece los municipios de la provincia. TIPOLOGIAS admite la reacción al fuego de las fachadas.
 - Corregido: cambiar las capas de un tipo con `TIPOSMURO Nombre = …` borraba su descripción y su resistencia al fuego.
-- Verificación: @@
+- Verificación: batería completa con IngeCAD 0.8.0 e IngeTrazo 0.6.5.1: 5541 correctas, 6 omitidas, 0 fallos. Detalle en el documento de la versión.
 
 ## 1.49.28-dev — 16-12-2026
 
