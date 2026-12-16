@@ -65,6 +65,22 @@ Height is the maximum free height; the volume is integrated over the cells.
 Manual mode ignores the envelope. A legacy ceiling is a cap at floor + manual
 height; a lower slab underside still wins in automatic mode.
 """
+    origen = S._origen_local(room['pieces'])
+    if any(origen):
+        def mover(lazo, signo=1):
+            return [(q[0] - signo*origen[0], q[1] - signo*origen[1]) for q in lazo]
+        salida = _resolver(record, {**room, 'pieces': [mover(p) for p in room['pieces']]},
+                           [{**limit, 'pieces': [mover(p) for p in limit['pieces']]} for limit in limits])
+        salida['faces'] = S._a_absolutas(salida['faces'], origen)
+        for campo in ('cells', 'ceiling_cells'):
+            salida[campo] = [(mover(p, -1), cotas) for p, cotas in salida[campo]]
+        return salida
+    return _resolver(record, room, limits)
+
+
+def _resolver(record, room, limits):
+    """``resolve`` en coordenadas próximas al origen: los recortes contra los
+    forjados no dejan astillas en UTM."""
     anchor = float(record.get('base', 0))
     manual = float(record['height'])
     if not math.isfinite(anchor) or not math.isfinite(manual) or manual <= 0:
@@ -111,6 +127,7 @@ height; a lower slab underside still wins in automatic mode.
             if not math.isfinite(thickness) or thickness <= 0:
                 raise ValueError('El espesor del falso techo debe ser positivo')
             ceiling_cells.append((piece, (upper, upper+thickness)))
+    resolved = S._snap(resolved)
     faces = S.boundary(resolved)
     volume = sum(P.area(p)*(hi-lo) for p, (lo, hi) in resolved)
     return {'faces': faces, 'volume': volume, 'cells': resolved, 'ceiling_cells': ceiling_cells,

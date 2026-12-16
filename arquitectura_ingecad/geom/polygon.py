@@ -22,6 +22,7 @@ import math
 from .soldadura import TOLERANCIA, Soldador
 
 EPS_AREA = 1e-12   # m2: pieces smaller than this are numerical dust
+ALINEADO = 1e-8    # m: un vértice a esta distancia de la cuerda de sus vecinos no es un quiebro
 
 
 def mismo_punto(p, q):
@@ -98,7 +99,10 @@ def dedupe(poly):
             ab, bc = sub(b, a), sub(c, b)
             lab, lbc = math.hypot(*ab), math.hypot(*bc)
             degenerate = lab < 1e-12 or lbc < 1e-12
-            straight = abs(cross(ab, bc)) <= 1e-9 * lab * lbc and dot(ab, bc) > 0
+            # Alineado: por ángulo o porque apenas se separa de la cuerda a–c. Solo por
+            # ángulo, 1e-9 m de ruido en un tramo corto era un quiebro y daba astillas.
+            giro = abs(cross(ab, bc))
+            straight = dot(ab, bc) > 0 and (giro <= 1e-9 * lab * lbc or giro <= ALINEADO * math.dist(a, c))
             if degenerate or straight:
                 pts.pop(i)
                 changed = True
@@ -161,7 +165,10 @@ def convex_intersection(a, b):
 
 def convex_difference(subject, clipper):
     """``subject - clipper`` for convex ccw polygons, as convex pieces that
-    do not overlap each other."""
+    do not overlap each other.
+
+    Si no se tocan, ``subject`` vuelve entero: partirlo por las rectas de un
+    pilar que está a varios metros prolonga su error de giro y deja astillas."""
     pieces = []
     remaining = list(subject)
     n = len(clipper)
@@ -174,6 +181,9 @@ def convex_difference(subject, clipper):
         if outside:
             pieces.append(outside)
         remaining = clip_halfplane(remaining, p, d)
+    if len(pieces) > 1 and (not remaining or 2 * area(remaining) <= ALINEADO * sum(
+            math.dist(remaining[i - 1], remaining[i]) for i in range(len(remaining)))):
+        return [list(subject)]
     return pieces
 
 
@@ -273,6 +283,8 @@ def overlap_area(pieces_a, pieces_b):
 
 def _split_edges(edges, points):
     """Split directed edges at any of ``points`` lying strictly inside them.
+    La distancia admitida es la misma con la que se sueldan los vértices: con una
+    menor, un vértice desviado 1e-9 m no partía la arista y dos recintos se fundían.
     The points are sorted by x and only those in the edge's box are tried
     (the same result; a plan with curved walls has hundreds of each)."""
     import bisect
@@ -293,7 +305,7 @@ def _split_edges(edges, points):
             if not ymin <= p[1] <= ymax:
                 continue
             t = dot(sub(p, a), d) / ll
-            if 1e-9 < t < 1 - 1e-9 and abs(cross(d, sub(p, a))) / length < 1e-9:
+            if 1e-9 < t < 1 - 1e-9 and abs(cross(d, sub(p, a))) / length <= TOLERANCIA:
                 cuts.append((t, p))
         cuts.sort()
         prev = a

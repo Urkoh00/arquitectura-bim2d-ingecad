@@ -187,8 +187,8 @@ def railing_solid(geometry, spec, base, height, voids):
     mid = (spec.lo + spec.hi) / 2.0
     # 1 − 0,80 vale 0,19999… en coma flotante: sin la tolerancia relativa, 2 m
     # entre una separación de 0,25000…1 m daban 7,999… tramos y 8 montantes en
-    # vez de 9 (revisión del 24-11). Tolerancia, no redondeo.
-    count = max(int(math.floor(spec.length / spacing * (1.0 + 1e-9))) + 1, 2)
+    # vez de 9. Una micra de tolerancia, no redondeo: en UTM la longitud varía 1e-9 m.
+    count = max(int(math.floor((spec.length + S.SNAP) / spacing)) + 1, 2)
     step = spec.length / (count - 1)
     pieces = [P.ccw(list(pc)) for pc in geometry["pieces"]]
 

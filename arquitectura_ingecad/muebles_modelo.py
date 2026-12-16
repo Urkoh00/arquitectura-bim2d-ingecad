@@ -4,12 +4,28 @@ import math
 
 from . import muebles, muebles_catalogo
 from .architectural import metadata
-from .geom import polygon, solids
+from .geom import origen_local, polygon, solids
 from .geom.soldadura import TOLERANCIA
 from .clases_mobiliario import clase_exportable
 
 
 def solido(datos):
+    """Sólido en coordenadas del dibujo: ``(caras, volumen, partes)``.
+
+    Se une junto a un origen local: en UTM y con giro, los recortes entre piezas
+    dejaban aristas abiertas y la exportación entera se detenía."""
+    posicion = datos["position"]
+    origen = origen_local.elegir([posicion])
+    if origen is None:
+        return _solido(datos)
+    caras, volumen, partes = _solido({**datos, "position": origen_local.a_local(posicion, origen)})
+
+    def lazo(puntos):
+        return [(*origen_local.a_dibujo(p, origen), p[2]) for p in puntos]
+    return [(lazo(exterior), [lazo(h) for h in huecos]) for exterior, huecos in caras], volumen, partes
+
+
+def _solido(datos):
     """Unión por bandas: el volumen no suma dos veces los encuentros de las piezas."""
     definicion = muebles_catalogo.geometria(datos)
     piezas = definicion["piezas"]

@@ -118,6 +118,37 @@ def _prism_faces(reg, z0, z1):
     return out
 
 
+def _planos_verticales(caras):
+    """{índice: (plano, signo, rectángulo)} con las caras alineadas en un mismo plano.
+
+    Dos caras comparten plano si los extremos de una están SOBRE el de la otra.
+    Comparar normales no basta: en una cara de 5 cm, 1e-9 m de ruido es un giro
+    que a 12 m del origen separa los planos y deja una pared interna. Se empieza
+    por las más largas, que son las que mejor definen el plano."""
+    orden = sorted((i for i, c in enumerate(caras) if c[0][0] == "v"),
+                   key=lambda i: caras[i][2][0][0] - caras[i][2][1][0])
+    planos, salida = [], {}
+    for i in orden:
+        plano, signo, rect = caras[i]
+        p, q = _to3d(plano, rect[0]), _to3d(plano, rect[1])
+        for otro in planos:
+            _v, nx, ny, c = otro
+            if (abs(nx * p[0] + ny * p[1] - c) <= SNAP / 2
+                    and abs(nx * q[0] + ny * q[1] - c) <= SNAP / 2
+                    and abs(nx * plano[2] - ny * plano[1]) < 0.1):
+                if nx * plano[1] + ny * plano[2] < 0:
+                    signo = -signo
+                lo, hi = sorted((nx * p[1] - ny * p[0], nx * q[1] - ny * q[0]))
+                z0, z1 = rect[0][1], rect[2][1]
+                rect = [(lo, z0), (hi, z0), (hi, z1), (lo, z1)]
+                plano = otro
+                break
+        else:
+            planos.append(plano)
+        salida[i] = (plano, signo, rect)
+    return salida
+
+
 def _to3d(plane, pt):
     if plane[0] == "z":
         return (pt[0], pt[1], plane[1])
@@ -161,15 +192,17 @@ def _boundary_local(cells):
     exact = {}
     # caras del mismo plano: se agrupan con tolerancia, no por redondeo (un
     # plano a ambos lados de una frontera de round() dejaba una cara interna)
-    horizontal, vertical = Soldador(), Soldador()
-    for reg, (z0, z1) in cells:
-        for plane, sign, poly in _prism_faces(reg, z0, z1):
-            if plane[0] == "z":
-                k = ("z", horizontal.indice((plane[1], 0.0, 0.0)))
-            else:
-                k = ("v", vertical.indice(plane[1:4]))
-            exact.setdefault(k, plane)            # first exact plane wins
-            planes.setdefault(k, ([], []))[0 if sign > 0 else 1].append(P.ccw(poly))
+    horizontal = Soldador()
+    caras = [cara for reg, (z0, z1) in cells for cara in _prism_faces(reg, z0, z1)]
+    verticales = _planos_verticales(caras)
+    for i, (plane, sign, poly) in enumerate(caras):
+        if plane[0] == "z":
+            k = ("z", horizontal.indice((plane[1], 0.0, 0.0)))
+        else:
+            plane, sign, poly = verticales[i]
+            k = plane
+        exact.setdefault(k, plane)            # first exact plane wins
+        planes.setdefault(k, ([], []))[0 if sign > 0 else 1].append(P.ccw(poly))
     faces = []
     # vértices iguales calculados por dos caminos: se unen con tolerancia, no
     # por redondeo (geom/soldadura.py explica por qué round() no basta)

@@ -207,3 +207,24 @@ def test_los_enclaves_de_una_parcela_no_se_pierden_en_silencio():
         PA.escribir_gml(parcela["anillo"], interiores=parcela["interiores"])
     sin, = PA.leer_gml(PA.escribir_gml(parcela["anillo"]))
     assert sin["interiores"] == [] and PA.aviso_interiores(sin) == ""
+
+
+# ----------------------------------------------------------------- sólidos del mobiliario
+
+def test_los_muebles_girados_en_utm_son_solidos_cerrados():
+    """Uno de cada 27 quedaba abierto y bloqueaba la exportación del edificio entero."""
+    from arquitectura_ingecad import muebles_catalogo, muebles_modelo
+    from arquitectura_ingecad.geom.soldadura import es_estanco
+    malos = []
+    for tipo in muebles_catalogo.tipos():
+        definicion = muebles_catalogo.definicion(tipo)
+        if definicion["solo_2d"]:
+            continue
+        base = {**definicion, "position": (0.0, 0.0), "rotation": 0.0, "base": 0.0}
+        volumen = muebles_modelo.solido(base)[1]
+        for i in range(3):
+            caras, v, _ = muebles_modelo.solido({**base, "rotation": 27.3 + 41.7 * i,
+                                                 "position": (702345.12 + i * 1.37, 4301234.56 + i * .91)})
+            if not es_estanco(caras)[0] or abs(v - volumen) > 1e-9:
+                malos.append((tipo, i))
+    assert not malos

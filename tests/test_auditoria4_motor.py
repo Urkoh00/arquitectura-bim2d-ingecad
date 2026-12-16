@@ -5,6 +5,7 @@ import math
 import random
 
 import pytest
+from ezdxf.math import Matrix44
 
 from arquitectura_ingecad import architectural as MD
 from arquitectura_ingecad import cabinets, exchange
@@ -139,3 +140,69 @@ def test_los_vertices_se_reparten_igual_con_la_caja_envolvente():
         caras, volumen = solids.wall_solid(red.walls[i]["pieces"], w.a, w.u, 0.0, 3.0, spec=w)
         assert es_estanco(caras)[0]
         assert solids.face_volume(caras) == pytest.approx(volumen, abs=1e-9)
+
+
+# ----------------------------------------------------------------- segunda pasada: edificio completo
+
+def _giros(n):
+    for i in range(n):
+        yield Matrix44.z_rotate(math.radians(7.3 + 24.7 * i)) @ Matrix44.translate(
+            702345.12 + 1.37 * i, 4301234.56 + .91 * i, 0)
+
+
+def test_pilares_en_los_encuentros_no_funden_recintos():
+    """Con dos pilares sobre el mismo muro, uno de cada cinco giros unía los dormitorios."""
+    from arquitectura_ingecad import exchange
+    from arquitectura_ingecad.geom import bands, polygon, spaces
+    from core.actions import TransformCommand
+    with Sesion() as s:
+        for a, b in (((0, 0), (12, 0)), ((12, 0), (12, 9)), ((12, 9), (0, 9)), ((0, 9), (0, 0))):
+            s.muro(a, b, .3, reference="izquierda")
+        s.muro((0, 4), (12, 4), .1, reference="eje")
+        s.muro((6, 4), (6, 9), .15, reference="eje")
+        for centro in ((.5, .5), (6, 4), (12, 4)):
+            s.pilar(centro)
+
+        def areas():
+            muros, pilares, _, _ = exchange.read_model(s.d.doc)
+            red = bands.solve_records(muros, pilares)
+            return sorted(abs(polygon.area(h)) for _o, hs in spaces.components(red) for h in hs)
+        local = areas()
+        assert len(local) == 3
+        for matriz in _giros(40):
+            s.h.execute(TransformCommand("T", s.entidades(), matriz))
+            assert areas() == pytest.approx(local, abs=1e-6)
+            s.h.undo()
+
+
+def test_restar_un_pilar_lejano_no_parte_el_muro():
+    from arquitectura_ingecad.geom import polygon
+    muro = [(0.0, 0.0), (5.0, 0.0), (5.0, .3), (0.0, .3)]
+    pilar = [(8.0, .1), (8.3, .1), (8.3, .4), (8.0, .4)]
+    assert polygon.convex_difference(muro, pilar) == [muro]
+
+
+def test_una_cara_corta_desviada_un_nanometro_no_deja_pared_interna():
+    from arquitectura_ingecad.geom import solids
+    from arquitectura_ingecad.geom.soldadura import es_estanco
+    y = 12.0
+    celdas = [([(12.0, 0.0), (12.05, 0.0), (12.05, y + 3e-8), (12.0, y)], (0.0, 2.5)),
+              ([(12.0, y), (12.05, y), (12.05, y + 1), (12.0, y + 1)], (0.0, 2.5))]
+    caras = solids.boundary(celdas)
+    assert es_estanco(caras) == (True, 0)
+    assert len(caras) == 6
+
+
+def test_la_barandilla_tiene_los_mismos_montantes_en_utm():
+    from core.actions import TransformCommand
+    with Sesion() as s:
+        s.muro((14, 11), (20, 11), .15, 1.1, reference="eje", wall_category="defensa",
+               defense_type="barandilla", void_ratio=.5)
+
+        def volumen():
+            return next(e["volume"] for e in s.contrato()["elements"] if e["ifc_class"] == "IfcRailing")
+        local = volumen()
+        for matriz in _giros(40):
+            s.h.execute(TransformCommand("T", s.entidades(), matriz))
+            assert volumen() == pytest.approx(local, abs=1e-6)
+            s.h.undo()
