@@ -39,7 +39,7 @@ También: al designar el símbolo de un ascensor en una planta superior, `PROPIE
 
 ## Comprobaciones
 
-- @BATERIA@
+- Batería completa con IngeCAD 0.8.0 e IngeTrazo 0.6.5.1: 5722 correctas, 6 omitidas, 0 fallos.
 - `scripts/comprobar_fuentes.py` con los cinco PDF oficiales: las 77 tablas registradas coinciden.
 - Cada tabla nueva tiene pruebas con casos que cumplen, que no cumplen y en el límite exacto.
 - Torre de una vivienda por planta junto al origen y girada 27,3° en coordenadas UTM, con el mismo resultado.

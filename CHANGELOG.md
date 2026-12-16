@@ -10,7 +10,7 @@ Alcance, fuentes y pruebas en `docs/CTE_HS5_RESIDUALES_v1.49.31.md`.
 - DATOSCTE: apartado Saneamiento.
 - Corregido: una cubierta sin red de pluviales salía «CUMPLE» en el panel.
 - Corregido: PROPIEDADESARQ no reconocía el símbolo de un ascensor en las plantas superiores.
-- Verificación: @BATERIA@
+- Verificación: batería completa con IngeCAD 0.8.0 e IngeTrazo 0.6.5.1: 5722 correctas, 6 omitidas, 0 fallos.
 
 ## 1.49.30-dev — 16-12-2026
 
