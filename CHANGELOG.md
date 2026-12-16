@@ -10,7 +10,7 @@ Alcance, fuentes y pruebas en `docs/CTE_HE345_v1.49.32.md`.
 - DB-HE 4: demanda de agua caliente (Anejo F), energía mensual (Anejo G) y contribución renovable de cada sistema.
 - DB-HE 5: potencia mínima según la superficie construida y la cubierta no transitable.
 - DATOSCTE: apartados Agua caliente y Fotovoltaica.
-- Verificación: @BATERIA@
+- Verificación: batería completa con IngeCAD 0.8.0 e IngeTrazo 0.6.5.1: 5808 correctas, 6 omitidas, 0 fallos.
 
 ## 1.49.31-dev — 16-12-2026
 

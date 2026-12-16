@@ -32,7 +32,7 @@ y cocinas, y museos).
 
 ## Comprobaciones
 
-- @BATERIA@
+- Batería completa con IngeCAD 0.8.0 e IngeTrazo 0.6.5.1: 5808 correctas, 6 omitidas, 0 fallos.
 - `scripts/comprobar_fuentes.py` con los cinco PDF oficiales: las 95 entradas registradas coinciden.
 - Casos en el límite exacto de cada exigencia, y los dos ejemplos de bomba de calor de los comentarios (71,4 y 35,7 %).
 - Las 52 filas del Anejo G se generaron desde el PDF y cubren las mismas provincias que la tabla de zonas climáticas.
