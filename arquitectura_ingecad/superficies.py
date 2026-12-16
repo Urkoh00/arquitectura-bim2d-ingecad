@@ -53,7 +53,8 @@ def table(drawing, crit=None):
     from .parameters_arq import general_options
     by_use = general_options(drawing)["usar_usos"]
     rows, totals = [], {"useful_interior": 0.0, "exterior_computable": 0.0, "computable": 0.0,
-                        "habitable": 0.0}
+                        "habitable": 0.0, "construida": 0.0, "construida_por_planta": {}}
+    activo, medidos = _planta_activa(drawing), []
     from . import space_envelope as SE
     limits = SE.boundaries(drawing)
     from . import cabinets as C
@@ -93,6 +94,7 @@ def table(drawing, crit=None):
                      "use": m.get("use") or "",
                      "enclosure": m.get("enclosure") or "interior", "height": float(m.get("height") or 0),
                      "net": room["area"], **ev})
+        medidos.append({"registro": {**m, "level": (lvl or "").strip() or activo}, "sala": room})
         if (m.get("enclosure") or "interior") == "interior":
             totals["useful_interior"] += ev["computable"]
         else:
@@ -100,12 +102,23 @@ def table(drawing, crit=None):
         totals["computable"] += ev["computable"]
         if ev["habitable"]:
             totals["habitable"] += ev["computable"]
+    from .superficie_construida import medir
+    for planta in medir(medidos, result, {ident: datos for ident, datos in records}):
+        por_planta = totals["construida_por_planta"]
+        por_planta[planta["planta"]] = por_planta.get(planta["planta"], 0.0) + planta["construida"]
+    totals["construida"] = sum(totals["construida_por_planta"].values())
     return rows, totals
+
+
+def _planta_activa(drawing):
+    from .levels import load
+    cat = load(getattr(drawing, "doc", drawing))
+    return next((v for v in cat["levels"] if v["id"] == cat.get("active")), cat["levels"][0])["name"]
 
 
 def _subtotales_vacios():
     return {"useful_interior": 0.0, "exterior_computable": 0.0,
-            "computable": 0.0, "habitable": 0.0}
+            "computable": 0.0, "habitable": 0.0, "construida": 0.0}
 
 
 def _acumular(dest, r):
@@ -133,8 +146,7 @@ def agrupar_por_planta(rows, totals, drawing):
     redondea para decidir a qué planta pertenece un recinto."""
     from .levels import load
     cat = load(getattr(drawing, "doc", drawing))
-    activo = next((v for v in cat["levels"] if v["id"] == cat.get("active")),
-                  cat["levels"][0])["name"]
+    activo = _planta_activa(drawing)
     # orden por cota (y nombre a igualdad de cota, estable); las plantas que no
     # estén en el catálogo se colocan al final, en el orden en que aparecen.
     orden = [v["name"] for v in sorted(cat["levels"],
@@ -153,6 +165,8 @@ def agrupar_por_planta(rows, totals, drawing):
     nombres = sorted(aparicion,
                      key=lambda n: (rango.get(n, len(orden)), aparicion.index(n)))
     grupos = [grupos_por_nombre[n] for n in nombres]
+    for g in grupos:
+        g["subtotales"]["construida"] = totals.get("construida_por_planta", {}).get(g["planta"], 0.0)
     total = _subtotales_vacios()
     for g in grupos:
         for k in total:
@@ -193,6 +207,8 @@ def table_cells(rows, totals):
         foot.append(["", "Exteriores cubiertos (50 %)", "", "", "", _m2(totals["exterior_computable"]), "", ""])
     foot += [["", "Superficie útil computable", "", "", "", _m2(totals["computable"]), "", ""],
              ["", "Superficie útil habitable", "", "", "", _m2(totals["habitable"]), "", ""]]
+    if totals.get("construida"):
+        foot.append(["", "Superficie construida", "", "", "", _m2(totals["construida"]), "", ""])
     return [c for c, _w in COLUMNS], body, foot
 
 
@@ -288,9 +304,12 @@ def layout_por_planta(grupos, total_edificio, origin, h=0.20):
         lines += ln
         texts += tx
         y -= rh                                           # aire entre plantas
-    fila_total = ["", "TOTAL EDIFICIO — superficie útil computable", "", "", "",
-                  _m2(total_edificio["computable"]), "", ""]
-    ln, tx, y = _bloque_rejilla([fila_total], widths, x0, y, h, rh)
+    filas_total = [["", "TOTAL EDIFICIO — superficie útil computable", "", "", "",
+                    _m2(total_edificio["computable"]), "", ""]]
+    if total_edificio.get("construida"):
+        filas_total.append(["", "TOTAL EDIFICIO — superficie construida", "", "", "",
+                            _m2(total_edificio["construida"]), "", ""])
+    ln, tx, y = _bloque_rejilla(filas_total, widths, x0, y, h, rh)
     lines += ln
     texts += tx
     texts.append((f"Criterio: {criterion()['label']}", (x0, y - 0.9 * h), 0.8 * h, "left"))
@@ -407,9 +426,28 @@ def report(ctx, drawing=None):
     ctx.echo(f"Superficie útil habitable (altura ≥ {_m2(criterion()['habitable_height'])} m; "
              f"≥ {_m2(criterion()['low_rooms_height'])} m en baños, aseos, vestíbulos y pasillos): "
              f"{_m2(totals['habitable'])} m²")
+    if totals["construida"]:
+        ctx.echo(f"Superficie construida (norma 11.3 del RD 1020/1993): {_m2(totals['construida'])} m²"
+                 + (" — " + "; ".join(f"{n}: {_m2(v)} m²" for n, v in totals["construida_por_planta"].items())
+                    if len(totals["construida_por_planta"]) > 1 else ""))
+    _circulos(ctx, drawing if drawing is not None else ctx.document.doc)
     ctx.echo("Los descuelgues parciales hasta 2,20 m en el 40 % de una estancia no se modelan "
              "(cada recinto tiene una sola altura).")
     return rows, totals
+
+
+def _circulos(ctx, dibujo):
+    """Círculo libre más grande de cada recinto interior, fuera de puertas, escaleras y muebles."""
+    from . import planta_recintos as PR
+    from .geom import circulo
+    medidas = []
+    for r in PR.leer(dibujo)["recintos"]:
+        if r["interior"]:
+            diametro, _centro = circulo.mayor(r["sala"]["outer"], r["sala"]["holes"], PR.obstaculos(r))
+            medidas.append(f"{r['nombre']} {_m2(diametro)} m")
+    if medidas:
+        ctx.echo("Círculo libre inscrito (fuera del barrido de las puertas, escaleras y muebles): Ø "
+                 + "; ".join(medidas))
 
 
 def _tool_base():
