@@ -24,6 +24,7 @@ def resumen(ctx, valores=None):
     ctx.echo(f"PROYECTOARQ: emplazamiento {lugar}"
              + (f", {sitio['altitud']:g} m" if sitio['altitud'] is not None else ''))
     ctx.echo(f"  Zona climática: {DP.zona_texto(general)}; norte {general.get('norte', 0.0):g}°")
+    ctx.echo(f"  Radón (DB-HS 6): {DP.radon_texto(sitio['provincia'], sitio['municipio'])}")
     u = valores['usos']
     ctx.echo(f"  Usos: certificado {u['tipo_edificio_cee']}; DB-HE {u['uso_dbhe']}; DB-SI {u['uso_dbsi']}")
     for texto in DP.pendientes(valores):

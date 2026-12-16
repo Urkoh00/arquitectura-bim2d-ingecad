@@ -96,6 +96,9 @@ DEFAULTS = {
                 # U declaradas de suelos y cubierta; véase he_global.DEFECTOS.
                 'he_global': {'intervencion': 'nueva', 'psi': {}, 'u_suelo_terreno': None,
                               'u_suelo_aire': None, 'u_cubierta': None, 'u_forjado_unidades': None, 'referencia': ''},
+                # Radón, fachadas, instalaciones y bomberos (DATOSCTE, v1.49.29):
+                # solo lo declarado; véase datos_cte.defectos().
+                'datos_cte': {},
                 'g_objetivo': None,
                 'materiales_constructivos': {},
                 'armarios_superficie_util': 'computan',
@@ -283,6 +286,8 @@ def validate_defaults(values):
     validar_partida(g)
     from .he_global import validar_config
     validar_config(g.get('he_global', {}))
+    from .datos_cte import validar as validar_datos_cte
+    validar_datos_cte(g.get('datos_cte', {}))
     from .tipologias import validar_familia
     for familia, clave in (('pilar', 'column_types'), ('forjado', 'slab_types'), ('cubierta', 'roof_types')):
         values[clave] = validar_familia(familia, values.get(clave) or [])
@@ -370,6 +375,10 @@ def normalise_type(t, *, nuevo=False):
     if t.get('resistencia_fuego'):
         from .fuego import normalizar as clase_fuego
         out['resistencia_fuego'] = clase_fuego(t['resistencia_fuego'], 'wall')
+    for clave in ('reaccion_fuego', 'reaccion_camara'):
+        if t.get(clave):
+            from .fuego import normalizar_reaccion
+            out[clave] = normalizar_reaccion(t[clave])
     ref = t.get('catalogo')
     if isinstance(ref, dict) and ref.get('codigo'):
         # solución del catálogo de elementos constructivos de la que procede (v1.48.1)

@@ -128,6 +128,12 @@ def texto_html(filas_panel, datos_cabecera):
         partes += [f"<tr><td>{e(f['documento'])}</td><td>{e(f['exigencia'])}</td>"
                    f"<td>{e(f['articulo'])}</td><td>{e(f['alcance'])}</td></tr>" for f in pendientes]
         partes.append("</table>")
+    from .normativa_fuentes import EN_TRAMITE, REVISADO, edicion
+
+    ediciones = [x for x in (edicion(d) for d, _f in _por_documento(filas_panel)) if x]
+    if ediciones:
+        partes += ["<h2>Ediciones del CTE utilizadas</h2>", "<ul>", *(f"<li>{e(x)}</li>" for x in ediciones), "</ul>",
+                   f'<p class="alcance">{e(EN_TRAMITE)}. Ediciones revisadas el {e(REVISADO)}.</p>']
     partes.append("</body></html>")
     return "\n".join(partes) + "\n"
 

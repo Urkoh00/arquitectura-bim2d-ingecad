@@ -220,7 +220,7 @@ def filas(modelo, unidades, altura, cota, tipo_edificio, manejadores, declaradas
         _fila("si1_puertas", "SI 1 · Puertas entre zonas separadas", "DB-SI 1, tablas 1.2 y 2.2", puerta,
               "Clase EI2 con cierre automático C5. Los vestíbulos de independencia no se deducen del dibujo."),
         _fila("si2_medianeras", "SI 2 · Medianeras", "DB-SI 2, 1", vecina,
-              "Muros de categoría medianera. Las fachadas y cubiertas no se comprueban.", "EI 120"),
+              "Muros de categoría medianera.", "EI 120"),
         _fila("si6_estructura", "SI 6 · Resistencia de la estructura", "DB-SI 6, tablas 3.1 y 3.2", resistente,
               "Pilares, forjados y los muros cuya clase lleva R, que se toman por muros de carga. No comprueba vigas, "
               "escaleras ni la estructura de las cubiertas inclinadas."),

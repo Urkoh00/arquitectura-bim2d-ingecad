@@ -216,7 +216,7 @@ class ConfiguracionTexto(PreguntasTexto, Tool):
         campos = [
             opcion("provincia", "Provincia (Anejo B del DB-HE)",
                    [("Sin indicar", "")] + [(p, p) for p in Z.provincias()]),
-            texto("municipio", "Municipio (informativo)"),
+            texto("municipio", "Municipio (decide la zona de radón, DB-HS 6)"),
             medida("altitud", "Altitud sobre el nivel del mar (m)", -500.0, 4000.0,
                    cuando=lambda v: bool(v["provincia"])),
             Campo("manual", "Fijar la zona a mano (documento reconocido autonómico)", "logico"),

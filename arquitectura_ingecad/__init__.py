@@ -31,7 +31,7 @@ import os
 from collections import defaultdict
 from pathlib import Path
 
-_VERSION = "1.49.28-dev"
+_VERSION = "1.49.29-dev"
 
 from core.plugins import SEPARATOR, MenuItem, PluginSpec, Submenu, ToolbarItem
 from tools.base import Tool
@@ -105,6 +105,8 @@ TOOL_CLASSES += (FaseTool, VistaFasesTool)
 from .ascensor_tools import AscensorTexto, AscensorTool
 from .fuego_tools import FuegoTool
 TOOL_CLASSES += (AscensorTool, AscensorTexto, FuegoTool)
+from .datos_cte_tools import DatosCteTexto, DatosCteTool
+TOOL_CLASSES += (DatosCteTool, DatosCteTexto)
 from .unidades_tools import UnidadUsoTool, VentilacionTool
 TOOL_CLASSES += (UnidadUsoTool, VentilacionTool)
 from .parcelario_tools import ParcelaTool, VerticesParcelaTool
@@ -280,6 +282,7 @@ def _spec_kwargs() -> dict:
             MenuItem("Biblioteca térmica (importar el catálogo de la Herramienta Unificada)...", "BIBLIOTECAHE", icon=glyph / "bibliotecahe.svg"),
             MenuItem("K y qsol,jul del edificio, con puentes térmicos...", "HEGLOBAL", icon=glyph / "bibliotecahe.svg"),
             MenuItem("Caudales de ventilación de las viviendas (DB-HS 3)", "VENTILACIONARQ", icon=glyph / "recinto.svg"),
+            MenuItem("Datos del CTE: radón, fachadas, instalaciones y bomberos...", "DATOSCTE", icon=glyph / "fuego.svg"),
             MenuItem("Cumplimiento CTE (semáforo por exigencia)...", "CUMPLIMIENTOCTE", icon=glyph / "validar.svg"),
             MenuItem("Catálogo de elementos constructivos (importar IFC, tipos de muro)...", "CATALOGOEC", icon=glyph / "catalogoec.svg"),
             MenuItem("Importar planta por contrato JSON...", "ARQIMPORTAPLANTAGEN", icon=glyph / "lineasamuro.svg"),

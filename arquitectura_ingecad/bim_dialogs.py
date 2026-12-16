@@ -1972,8 +1972,26 @@ def proyecto_form(ctx, valores):
     for nombre in Z.provincias():
         provincia.addItem(nombre, nombre)
     provincia.setCurrentIndex(max(0, provincia.findData(sitio['provincia'])))
-    municipio = QLineEdit(sitio['municipio'])
-    municipio.setPlaceholderText('Informativo (memoria e informe)')
+    # Lista del apéndice B del DB-HS 6 para la provincia; se puede escribir otro.
+    from . import radon_hs6
+    municipio = QComboBox()
+    municipio.setEditable(True)
+    municipio.setInsertPolicy(QComboBox.NoInsert)
+    municipio.setToolTip('La lista trae los municipios con exigencia de radón (DB-HS 6, apéndice B). Si el suyo no está, '
+                         'escríbalo y confírmelo en DATOSCTE.')
+    radon = QLabel('')
+    radon.setWordWrap(True)
+
+    def cargar_municipios(*_):
+        texto = municipio.currentText()
+        municipio.blockSignals(True)
+        municipio.clear()
+        municipio.addItems([n for n, _z in radon_hs6.municipios(provincia.currentData() or '')])
+        municipio.setEditText(texto)
+        municipio.blockSignals(False)
+    municipio.setEditText(sitio['municipio'])
+    cargar_municipios()
+    provincia.currentIndexChanged.connect(cargar_municipios)
     altitud = _spin(sitio['altitud'] if sitio['altitud'] is not None else 0.0)
     altitud.setRange(-500.0, 4000.0)
     altitud.setDecimals(0)
@@ -1987,7 +2005,8 @@ def proyecto_form(ctx, valores):
     verano = _choice([('Sin fijar', None)] + [(str(n), n) for n in range(1, 5)],
                      general.get('severidad_verano'))
     for etiqueta, control in (('Provincia:', provincia), ('Municipio:', municipio),
-                              ('Altitud:', altitud), ('Zona (Anejo B):', resultado), ('', manual),
+                              ('Radón (DB-HS 6):', radon), ('Altitud:', altitud),
+                              ('Zona (Anejo B):', resultado), ('', manual),
                               ('Zona de invierno:', zona), ('Severidad de verano:', verano)):
         f1.addRow(etiqueta, control)
     layout.addWidget(g1)
@@ -2008,6 +2027,7 @@ def proyecto_form(ctx, valores):
 
     def actualizar(*_):
         a_mano = manual.isChecked()
+        radon.setText(DP.radon_texto(provincia.currentData() or '', municipio.currentText()))
         zona.setEnabled(a_mano)
         verano.setEnabled(a_mano)
         if provincia.currentData():
@@ -2018,20 +2038,20 @@ def proyecto_form(ctx, valores):
         ok = a_mano or bool(provincia.currentData())
         buttons.button(_widgets()[1].Ok).setEnabled(ok)
         pendientes.setText('' if ok else 'Falta la provincia (o fije la zona a mano).')
-    for senal in (provincia.currentIndexChanged, altitud.valueChanged, manual.toggled):
+    for senal in (provincia.currentIndexChanged, municipio.editTextChanged, altitud.valueChanged, manual.toggled):
         senal.connect(actualizar)
     actualizar()
 
     def leer():
         a_mano = manual.isChecked()
         return DP.aplicar(
-            valores, provincia=provincia.currentData() or '', municipio=municipio.text(),
+            valores, provincia=provincia.currentData() or '', municipio=municipio.currentText(),
             altitud=altitud.value() if provincia.currentData() else None,
             zona_manual=zona.currentData() if a_mano else None,
             severidad_manual=verano.currentData() if a_mano else None,
             norte=norte.value(), usos=leer_usos())
     dlg._arq = {'provincia': provincia, 'municipio': municipio, 'altitud': altitud,
-                'resultado': resultado, 'manual': manual, 'zona': zona, 'verano': verano,
+                'resultado': resultado, 'radon': radon, 'manual': manual, 'zona': zona, 'verano': verano,
                 'norte': norte, 'pendientes': pendientes, **controles_usos}
     return dlg, leer
 

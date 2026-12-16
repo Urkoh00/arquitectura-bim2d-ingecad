@@ -223,6 +223,11 @@ _SECCIONES_BASE = (
         (("VENTILACIONARQ",), "Caudales de ventilación del DB-HS 3", (
             "Calcula los de cada vivienda (tabla 2.1), iguala admisión y extracción y da las aberturas (tabla 4.1)",
             "Adoptar los guarda en los recintos; Quitar los borra. CUMPLIMIENTOCTE comprueba los guardados",)),
+        (("DATOSCTE", "-DATOSCTE"), "Datos del CTE que no están en el dibujo", (
+            "Radón: barrera, cámara o despresurización. La zona sale del municipio de PROYECTOARQ (DB-HS 6, apéndice B)",
+            "Fachadas: reacción al fuego, cámara ventilada y arranque accesible al público (DB-SI 2)",
+            "Instalaciones: las previstas, frente a las que pide la tabla 1.1 del DB-SI 4",
+            "Bomberos: vial y espacio de maniobra (DB-SI 5); los huecos de acceso se leen de la fachada",)),
         (("CUMPLIMIENTOCTE", "-CUMPLIMIENTOCTE"), "Panel de cumplimiento del CTE", (
             "Una fila por exigencia (HE 1, SUA 1, HS 5…) con valor, límite, apartado y semáforo",
             "Condensaciones con el clima de los doce meses de la provincia (PROYECTOARQ) y balance anual del agua",

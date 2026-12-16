@@ -1,11 +1,12 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Resumen: sectores, separaciones, ocupación y evacuación que se pueden leer del modelo (DB-SI 1 y 3).
+# Resumen: sectores, separaciones, ocupación y evacuación que se pueden leer del modelo (DB-SI).
 #   (Guía del código: docs/GUIA_DEL_CODIGO.md)
-"""DB-SI 1 y DB-SI 3 con los datos del modelo, sin interfaz.
+"""DB-SI 1 y DB-SI 3 con los datos del modelo, y reunión de las demás secciones, sin interfaz.
 
 Comprueba superficies, ocupación, recorridos, anchuras, tipo de escalera y
 puertas de ascensor. La resistencia al fuego de muros, puertas, forjados y
-pilares está en ``incendio_zonas``.
+pilares está en ``incendio_zonas``; las fachadas, en ``incendio_fachadas``; la
+dotación, en ``incendio_instalaciones``, y los bomberos, en ``incendio_bomberos``.
 
 El recorrido se mide desde la puerta de cada vivienda, que es el origen de
 evacuación, por dentro de las zonas comunes. Es el camino más corto: el
@@ -177,17 +178,26 @@ def filas(dibujo, modelo, tipo_edificio, manejadores):
                      alcance="Hace falta saber qué es vivienda, zona común u otro uso")]
     habitadas = [r["base"] for r in modelo["recintos"] if r["interior"]]
     altura = max(0.0, max(habitadas, default=cota) - cota)
-    from . import fuego, incendio_zonas as Z
+    from . import datos_cte, fuego, incendio_bomberos, incendio_fachadas, incendio_instalaciones, incendio_zonas as Z
     from .parameters_arq import load_defaults
 
-    declaradas = fuego.Declaradas(load_defaults(dibujo))
+    valores = load_defaults(dibujo)
+    declaradas, datos = fuego.Declaradas(valores), datos_cte.config(valores["general"])
     con_escalera = {r["id"] for e in _escaleras(dibujo) if _comun(modelo, unidades, e)
                     for punto, base in ((e["abajo"], e["datos"]["base"]), (e["arriba"], e["datos"]["base"] + e["datos"]["rise"]))
                     if (r := PR.recinto_en(modelo, punto, base + 0.2, 1.0)) is not None}
+    zona = Z.zonas(modelo, unidades, altura, cota, con_escalera)
+    instalaciones = incendio_instalaciones.filas(modelo, unidades, zona, cota, datos["instalaciones"],
+                                                 valores["usos"].get("uso_dbsi", ""))
+    # La distancia de la bomba solo cuenta si el edificio tiene columna seca, porque se exige o porque se declara.
+    columna = datos["instalaciones"]["columna_seca"] == "si" or any(f["clave"] == "si4_columna_seca" for f in instalaciones)
     return [_sector(modelo),
             *Z.filas(modelo, unidades, altura, cota, tipo_edificio, manejadores, declaradas, con_escalera),
-            *_ascensores(modelo, Z.zonas(modelo, unidades, altura, cota, con_escalera), declaradas),
-            *_evacuacion(dibujo, modelo, unidades, altura, cota)]
+            *_ascensores(modelo, zona, declaradas),
+            *incendio_fachadas.filas(modelo, zona, declaradas, valores, datos["fachadas"], cota, manejadores),
+            *_evacuacion(dibujo, modelo, unidades, altura, cota),
+            *instalaciones,
+            *incendio_bomberos.filas(modelo, unidades, altura, cota, datos["bomberos"], columna, manejadores)]
 
 
 def _ascensores(modelo, zona, declaradas):

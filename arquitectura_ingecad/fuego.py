@@ -103,3 +103,34 @@ def aplicar_al_contrato(registros, elementos, valores):
         if clase:
             elemento.setdefault("psets", {}).setdefault(pset, {})["FireRating"] = clase
     return elementos
+
+
+# --- reacción al fuego ---------------------------------------------------------------
+
+REACCION, REACCION_CAMARA = "reaccion_fuego", "reaccion_camara"
+CLASES = "A1 A2 B C D E F".split()
+EJEMPLO_REACCION = "B-s3,d0, A2-s1,d0 o A1"
+_REACCION = re.compile(r"(A1|A2|B|C|D|E|F)(?:\s*-?\s*s\s*([123])\s*[,;.\- ]?\s*d\s*([012]))?(?:-d([2]))?", re.I)
+
+
+def leer_reaccion(texto):
+    """(letra, s, d) de una euroclase de paredes («B-s3,d0»); ValueError si no lo es."""
+    caso = _REACCION.fullmatch(" ".join(str(texto or "").split()))
+    letra = caso[1].upper() if caso else ""
+    completa = caso is not None and caso[2] is not None
+    if not caso or completa != (letra in ("A2", "B", "C", "D")) or (caso[4] and letra != "E"):
+        raise ValueError(f"Reacción al fuego «{texto}» no válida: escriba, por ejemplo, {EJEMPLO_REACCION}")
+    return letra, int(caso[2] or 0), int(caso[3] or caso[4] or 0)
+
+
+def normalizar_reaccion(texto):
+    letra, s, d = leer_reaccion(texto)
+    return f"{letra}-s{s},d{d}" if s else letra + ("-d2" if d else "")
+
+
+def cumple_reaccion(texto, minima):
+    """La euroclase es al menos tan buena como ``minima`` en las tres escalas."""
+    (letra, s, d), (pide, hasta_s, hasta_d) = leer_reaccion(texto), leer_reaccion(minima)
+    if letra == "A1":
+        return True
+    return CLASES.index(letra) <= CLASES.index(pide) and (letra not in "EF") and s <= hasta_s and d <= hasta_d

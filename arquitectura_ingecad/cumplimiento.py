@@ -49,7 +49,7 @@ def detalle(texto, estado, handles=()):
     return {"texto": texto, "estado": estado, "handles": [h for h in handles if h]}
 
 
-def _manejadores(dibujo):
+def manejadores_de(dibujo):
     """{id BIM: handle} de los elementos del dibujo."""
     from .architectural import metadata
 
@@ -333,10 +333,9 @@ def pluviales(dibujo):
 
 
 NO_COMPROBADAS = (
-    ("si_resto", "DB-SI", "SI 2, 4 y 5 · Fachadas, cubiertas, instalaciones y bomberos", "DB-SI 2, 4 y 5",
-     "El plugin no comprueba la propagación por fachadas y cubiertas, las instalaciones de protección ni el "
-     "acceso de bomberos"),
-    ("hs_resto", "DB-HS", "HS 1, 2, 4 y 6 · Humedad, residuos, agua y radón", "DB-HS 1, 2, 4 y 6",
+    ("si_resto", "DB-SI", "SI 2 · Propagación por las cubiertas", "DB-SI 2, 2",
+     "El plugin no comprueba las franjas REI 60, los encuentros con fachadas ni la clase BROOF(t1) de las cubiertas"),
+    ("hs_resto", "DB-HS", "HS 1, 2, 4 y 5 · Humedad, residuos, agua y saneamiento", "DB-HS 1, 2, 4 y 5",
      "El plugin no comprueba estas secciones"),
     ("sua_resto", "DB-SUA", "SUA 2 a 8 · Impacto, iluminación, ahogamiento, vehículos y rayo", "DB-SUA 2 a 8",
      "El plugin no comprueba estas secciones"),
@@ -354,30 +353,35 @@ def evaluar(documento):
     dibujo = documento.doc
     valores = load_defaults(documento)
     general = valores["general"]
-    manejadores = _manejadores(dibujo)
+    manejadores = manejadores_de(dibujo)
     filas_panel = [datos_de_partida(valores)]
     filas_panel += _bloque_he(documento, dibujo, valores, general, manejadores)
     filas_panel += [barreras(dibujo), escaleras(dibujo), pluviales(dibujo)]
-    filas_panel += _bloque_recintos(dibujo, general, valores["usos"]["tipo_edificio_cee"], manejadores)
+    filas_panel += bloque_recintos(dibujo, valores, manejadores)
     filas_panel += [fila(c, d, e, a, "NO COMPROBADO", alcance=t) for c, d, e, a, t in NO_COMPROBADAS]
     return filas_panel
 
 
-def _bloque_recintos(dibujo, general, tipo_edificio, manejadores):
+def bloque_recintos(dibujo, valores, manejadores):
     """Filas que dependen de los recintos y de su unidad de uso, con una sola lectura del modelo."""
-    from . import accesibilidad_sua9, habitabilidad, incendio_si, particiones_he, planta_recintos, ventilacion_hs3
+    from . import (accesibilidad_sua9, datos_cte, habitabilidad, incendio_si, particiones_he, planta_recintos, radon_hs6,
+                   ventilacion_hs3)
     from .biblioteca_termica import cargar
+
+    general, tipo_edificio = valores["general"], valores["usos"]["tipo_edificio_cee"]
 
     try:
         modelo = planta_recintos.leer(dibujo)
         salida = (particiones_he.filas(modelo, general, cargar(), tipo_edificio, manejadores)
                   + ventilacion_hs3.filas(modelo, tipo_edificio)
+                  + radon_hs6.filas(modelo, general, datos_cte.config(general)["radon"])
                   + accesibilidad_sua9.filas(modelo, tipo_edificio, manejadores)
                   + incendio_si.filas(dibujo, modelo, tipo_edificio, manejadores)
                   + habitabilidad.filas(modelo, general, tipo_edificio))
     except ValueError as error:
         return [fila("recintos", "CTE", "Recintos del modelo", "DB-HE 1, DB-HS 3, DB-SI y DB-SUA 9", "PENDIENTE",
                      detalle=[detalle(str(error), "PENDIENTE")], alcance="No se pudieron leer los recintos")]
+    datos_cte.con_referencia(salida, general)
     if modelo["avisos"]:
         salida.append(fila("recintos", "CTE", "Recintos sin resolver", "—", "PENDIENTE",
                            detalle=[detalle(a, "PENDIENTE") for a in modelo["avisos"]],
@@ -441,5 +445,8 @@ def lineas_texto(filas_panel):
                 lineas.append(f"    [{numero}] {d['texto']}")
             else:
                 lineas.append(f"    · {d['texto']}")
+    from .normativa_fuentes import EN_TRAMITE, edicion
+    presentes = dict.fromkeys(f["documento"] for f in filas_panel)
+    lineas += ["Ediciones: " + "; ".join(e for d in presentes if (e := edicion(d))) + ".", EN_TRAMITE + "."]
     lineas.append("Las filas sin comprobar no se dan por cumplidas; el panel no certifica el proyecto.")
     return lineas

@@ -112,6 +112,18 @@ def zona_texto(general):
     return f"{texto} (fijada a mano)"
 
 
+def radon_texto(provincia, municipio):
+    """«Guareña, zona II» del apéndice B del DB-HS 6, o por qué no se sabe."""
+    from .radon_hs6 import buscar
+
+    if not provincia or not str(municipio or "").strip():
+        return "indique provincia y municipio"
+    nombre, zona = buscar(provincia, municipio)
+    if nombre:
+        return f"{nombre}, zona {zona}"
+    return f"«{str(municipio).strip()}» no está en la lista de {provincia}" + (f"; ¿{' o '.join(zona)}?" if zona else "")
+
+
 def pendientes(valores):
     """Datos de partida que faltan o están sin revisar, como frases para el usuario."""
     general = valores["general"]

@@ -293,6 +293,14 @@ def al_exterior(hueco, signo):
     return not hueco["ascensor"] and (vecino is None or not vecino["interior"])
 
 
+def en_fachada(modelo, hueco, signo):
+    """El hueco da fuera y está en un muro de fachada: el de un tabique a una zona sin recinto, como un hueco de
+    ascensor sin ascensor dibujado, no es un hueco de fachada."""
+    from .wall_categories import category
+
+    return al_exterior(hueco, signo) and category(modelo["muros"][hueco["muro"]]) == "fachada"
+
+
 def cota_de_acceso(modelo, comunes):
     """Cota de la planta de acceso: la más baja con una puerta de las zonas comunes a la calle.
 

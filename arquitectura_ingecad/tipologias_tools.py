@@ -107,6 +107,12 @@ def campos_familia(familia):
     if familia != "cubierta":
         ejemplo = {"hueco": "EI2 60-C5", "pilar": "R 90", "forjado": "REI 60"}.get(familia, "EI 60")
         lista.append(Campo("resistencia_fuego", f"Resistencia al fuego (p. ej. {ejemplo}; vacío: sin declarar)"))
+    if familia == "muro":
+        fachada = lambda v: v.get("wall_category") == "fachada"
+        lista += [Campo("reaccion_fuego", "Reacción al fuego de la fachada (p. ej. B-s3,d0; vacío: sin declarar)",
+                        cuando=fachada),
+                  Campo("reaccion_camara", "Reacción al fuego del aislamiento de la cámara ventilada (vacío: sin cámara)",
+                        cuando=fachada)]
     return lista
 
 
@@ -116,7 +122,8 @@ def planos_de(familia, tipo):
     if familia != "cubierta":
         planos["resistencia_fuego"] = tipo.get("resistencia_fuego", "")
     if familia == "muro":
-        planos.update(wall_category=tipo.get("wall_category", "fachada"), capas=capas_texto(tipo.get("layers")))
+        planos.update(wall_category=tipo.get("wall_category", "fachada"), capas=capas_texto(tipo.get("layers")),
+                      reaccion_fuego=tipo.get("reaccion_fuego", ""), reaccion_camara=tipo.get("reaccion_camara", ""))
     elif familia == "hueco":
         valores = tipo.get("values") or {}
         planos["type"] = tipo.get("type", "window")
@@ -171,10 +178,11 @@ def tipo_de(familia, planos, base=None):
             tipo["slab_kind"] = planos["slab_kind"]
     if not tipo.get("descripcion"):
         tipo.pop("descripcion", None)
-    if "resistencia_fuego" in planos:
-        tipo["resistencia_fuego"] = str(planos["resistencia_fuego"] or "").strip()
-    if not tipo.get("resistencia_fuego"):
-        tipo.pop("resistencia_fuego", None)
+    for clave in ("resistencia_fuego", "reaccion_fuego", "reaccion_camara"):
+        if clave in planos:
+            tipo[clave] = str(planos[clave] or "").strip()
+        if not tipo.get(clave):
+            tipo.pop(clave, None)
     try:
         return T.normalizar(familia, tipo)
     except ValueError as error:
