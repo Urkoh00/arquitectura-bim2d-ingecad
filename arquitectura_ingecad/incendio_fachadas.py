@@ -236,15 +236,18 @@ def _separaciones(modelo, zona, declaradas, cota, manejadores):
     for estado, texto, ids, muros in casos:
         lineas.append(detalle(texto, estado, [manejadores.get(i, i) for i in ids]))
         ciegos.update(dict.fromkeys(muros))
-    estados = [c[0] for c in casos]
+    estados, sin_clase = [c[0] for c in casos], {}
     for ident in ciegos:
         muro = modelo["muros"][ident]
         clase = declaradas.de(muro)[0]
         estado = ("PENDIENTE" if not clase else "CUMPLE" if fuego.cumple(clase, "EI", EI_FACHADA) else "INCUMPLE")
         estados.append(estado)
-        if estado != "CUMPLE":
-            lineas.append(detalle(f"{muro.get('type_name') or muro.get('name') or 'Fachada'}: {clase or 'sin declarar'}; la "
-                                  "parte ciega junto al límite entre sectores debe ser EI 60", estado, [manejadores.get(ident, ident)]))
+        nombre = muro.get("type_name") or muro.get("name") or "Fachada"
+        sin_clase.setdefault((estado, nombre, clase), []).append(manejadores.get(ident, ident))
+    for (estado, nombre, clase), handles in sorted(sin_clase.items()):
+        cuantos = f" ({len(handles)})" if len(handles) > 1 else ""
+        lineas.append(detalle(f"{nombre}{cuantos}: {clase or 'sin declarar'}; la parte ciega junto al límite entre sectores "
+                              "debe ser EI 60", estado, handles))
     return fila("si2_huecos", "DB-SI", "SI 2 · Separación entre huecos de fachada", "DB-SI 2, 1.2 y 1.3",
                 peor(estados) if estados else "NO APLICA",
                 valor=f"{len(casos)} parejas a menos de la distancia de control" if casos else "",

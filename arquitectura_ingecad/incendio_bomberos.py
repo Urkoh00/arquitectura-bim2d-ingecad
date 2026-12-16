@@ -54,7 +54,7 @@ def entorno(altura, datos, columna_seca):
         if clave == "columna_bomba" and not columna_seca:
             continue
         limite, valor = separacion(altura) if limite is None else limite, datos[clave]
-        nombre, signo = titulo.rsplit(", en ", 1)[0], "mínimo" if sentido == "min" else "máximo"
+        nombre, signo = titulo.rsplit(", en ", 1)[0].replace(":", ","), "mínimo" if sentido == "min" else "máximo"
         if valor is None:
             salida.append(("PENDIENTE", f"{nombre}: sin declarar, {signo} {_num(limite, 1)} {unidad}"))
             continue

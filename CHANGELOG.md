@@ -1,6 +1,18 @@
 # Historial de Arquitectura para IngeCAD (EXPERIMENTAL)
 
 
+## 1.49.29-dev — 16-12-2026
+
+Alcance, fuentes y pruebas en `docs/CTE_RADON_INCENDIO_v1.49.29.md`.
+
+- Registro de fuentes del CTE: edición, huella y página de cada tabla del código, cotejadas con los PDF oficiales. El informe dice qué ediciones usa.
+- DB-HS 6: zona de radón de 4049 municipios (apéndice B) y comprobación de la barrera, la cámara y la despresurización.
+- DB-SI 2: distancia entre huecos de sectores distintos, franja EI 60 y reacción al fuego de fachadas y cámaras ventiladas.
+- DB-SI 4: dotación de instalaciones de la tabla 1.1 por uso, con el aparcamiento aparte.
+- DB-SI 5: vial, espacio de maniobra y huecos de acceso por fachada.
+- DATOSCTE y -DATOSCTE: datos del CTE que no están en el dibujo. PROYECTOARQ ofrece los municipios de la provincia. TIPOLOGIAS admite la reacción al fuego de las fachadas.
+- Verificación: @@
+
 ## 1.49.28-dev — 16-12-2026
 
 Alcance, fuentes y pruebas en `docs/FUEGO_ASCENSORES_v1.49.28.md`.

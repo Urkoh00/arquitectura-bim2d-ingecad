@@ -1,6 +1,6 @@
 # Manual de Arquitectura para IngeCAD e IngeTrazo
 
-Manual de la versión **1.49.28-dev** · 16-12-2026
+Manual de la versión **1.49.29-dev** · 16-12-2026
 
 Este manual explica cómo funciona el plugin, por tareas y en el orden en que se dibuja un edificio. Está escrito para quien proyecta, no para quien programa. Los cambios de cada versión están en `CHANGELOG.md`.
 
@@ -84,8 +84,10 @@ Léalas antes de confiar en un resultado.
 
 **Del plugin**
 
-- **No todo el CTE está en el panel.** No se comprueban el DB-SE, el DB-HR, las fachadas y cubiertas del DB-SI 2, el DB-SI 4 y 5, el DB-HS 1, 2, 4 y 6 ni el DB-SUA 2 a 8: salen en gris, como «NO COMPROBADO». Del DB-SUA 1 solo se miran las escaleras y la altura de las barandillas.
+- **No todo el CTE está en el panel.** No se comprueban el DB-SE, el DB-HR, las cubiertas del DB-SI 2, el DB-HS 1, 2 y 4, las aguas residuales del DB-HS 5 ni el DB-SUA 2 a 8: salen en gris, como «NO COMPROBADO». Del DB-SUA 1 solo se miran las escaleras y la altura de las barandillas.
 - **La resistencia al fuego se declara, no se calcula.** El panel compara la clase que usted escribe con la exigida. Que el elemento la tenga lo acreditan el fabricante, el ensayo o los anejos del DB-SI.
+- **Radón, instalaciones y entorno de los bomberos se declaran** en `DATOSCTE`. El panel compara lo que usted escribe con la norma; no comprueba el diseño de las instalaciones, los sellados de la barrera ni el plano de situación.
+- **La reacción al fuego de una fachada es la del conjunto, en su uso final.** El plugin no reconoce qué capas interiores quedan sin proteger ni mira petos, celosías o toldos. Tampoco mide la distancia de los huecos al edificio colindante.
 - **Lo que el fuego no comprueba:** vigas, escaleras y la estructura de las cubiertas inclinadas. Un muro solo se toma como muro de carga si su clase lleva R. No se reconocen como separación dos muros paralelos con cámara ni se deducen los vestíbulos de independencia.
 - **Del ascensor no se comprueban** la botonera, la señalización ni el cuarto de máquinas. El modelo no contiene rampas.
 - **La habitabilidad solo se comprueba en Badajoz y Cáceres**, con el Decreto 10/2019 de Extremadura. En las demás provincias sale «NO COMPROBADO».
@@ -1397,7 +1399,9 @@ Este capítulo corresponde al modo **Modelo Térmico**. Son ayudas para proyecta
 
 ### 1. Datos de partida: PROYECTOARQ
 
-`PROYECTOARQ` pide la **provincia**, la **altitud**, el norte y los usos del edificio. Con la provincia y la altitud deduce la zona climática por la tabla del Anejo B del DB-HE; también puede fijarla a mano. Al terminar, lista lo que falta.
+`PROYECTOARQ` pide la **provincia**, el **municipio**, la **altitud**, el norte y los usos del edificio. Con la provincia y la altitud deduce la zona climática por la tabla del Anejo B del DB-HE; también puede fijarla a mano. Al terminar, lista lo que falta.
+
+**El municipio decide la zona de radón** (DB-HS 6). La ficha ofrece los municipios de la provincia que figuran en el apéndice B y dice la zona debajo. Si el suyo no está en la lista, escríbalo.
 
 **La provincia es necesaria**: de ella salen el clima de los doce meses para las condensaciones, la radiación solar y la norma de habitabilidad.
 
@@ -1575,7 +1579,65 @@ El uso de cada recinto decide su papel. Revíselo en su ficha, o elija su clasif
 
 En los forjados se pide además la R (`REI`). Un muro que separa varias zonas responde a la más exigente. Un establecimiento docente, administrativo o de residencial público de hasta 500 m² en un edificio de viviendas no tiene que ser sector aparte.
 
-### 11. Accesibilidad (DB-SUA 9)
+### 11. Fachadas, instalaciones y bomberos (DB-SI 2, 4 y 5): DATOSCTE
+
+Parte de estas exigencias se lee del modelo. El resto no está en un plano de planta: se declara en `DATOSCTE`, una ficha con cuatro pestañas que se guarda con un solo Deshacer. Lo que deje sin declarar sale «PENDIENTE». En «De dónde salen estos datos» anote el certificado, la medición o el plano: aparece en el informe.
+
+| Fila del panel | Se lee del modelo | Se declara |
+| --- | --- | --- |
+| Separación entre huecos de fachada | Distancia y ángulo entre huecos de sectores distintos, y franja entre huecos superpuestos | Clase EI 60 de la fachada, con `FUEGOARQ` |
+| Reacción al fuego de las fachadas | Altura y superficie de cada tipo de fachada | Clase de la fachada y del aislamiento de la cámara ventilada; si el público llega al arranque |
+| Instalaciones de protección | Superficie construida, ocupación y alturas de cada uso | Instalaciones previstas, hidrantes y potencia de las cocinas |
+| Aproximación y espacio de maniobra | Altura de evacuación | Vial, espacio de maniobra y zona forestal |
+| Accesibilidad por fachada | Huecos de cada planta en la fachada de la puerta del edificio | Nada |
+
+**Separación entre huecos.** Solo cuenta entre sectores distintos, locales de riesgo especial alto y escaleras protegidas. Las viviendas y sus zonas comunes son un mismo sector, y entre ellas no se exige.
+
+| Ángulo entre fachadas | 0° (enfrentadas) | 45° | 60° | 90° | 135° | 180° |
+| --- | --- | --- | --- | --- | --- | --- |
+| Distancia mínima (m) | 3,00 | 2,75 | 2,50 | 2,00 | 1,25 | 0,50 |
+
+En vertical hace falta una franja de 1,00 m, que se reduce en lo que vuele el forjado.
+
+**Reacción al fuego.** Escriba la euroclase completa, como `B-s3,d0`, en la tipología del muro (`TIPOLOGIAS`) o, para todo el edificio, en `DATOSCTE`. La de la tipología prevalece.
+
+| Altura de la fachada | Fachada | Aislamiento en cámara ventilada |
+| --- | --- | --- |
+| Hasta 10 m | D-s3,d0 | D-s3,d0 |
+| Más de 10 y hasta 18 m | C-s3,d0 | B-s3,d0 |
+| Más de 18 y hasta 28 m | B-s3,d0 | B-s3,d0 |
+| Más de 28 m | B-s3,d0 | A2-s3,d0 |
+
+En fachadas de hasta 18 m con el arranque accesible al público, los primeros 3,50 m piden B-s3,d0.
+
+**Instalaciones.** El panel aplica la tabla 1.1 del DB-SI 4 a cada uso y lista solo las que hacen falta, con el motivo. El uso de cada establecimiento sale de la clasificación DB SI de sus recintos, en su ficha. El aparcamiento de más de 100 m² se evalúa aparte. Si la exigencia depende de algo que el plugin no sabe, como la carga de fuego de una tienda, sale «REVISAR».
+
+**Bomberos.** Solo se exige con más de 9 m de altura de evacuación descendente. Cada planta necesita en la fachada de acceso un hueco de 0,80 × 1,20 m como mínimo, con alféizar de hasta 1,20 m, y no más de 25 m entre ejes.
+
+Por línea de órdenes, `-DATOSCTE` pregunta un apartado: `Radón`, `Fachadas`, `Instalaciones` o `Bomberos`. `Sin_fijar` borra un número y `""` borra un texto.
+
+### 12. Radón (DB-HS 6)
+
+1. Elija la provincia y el municipio en `PROYECTOARQ`. La zona sale del apéndice B.
+2. Declare la solución en `DATOSCTE`, pestaña Radón.
+
+![Pestaña Radón de DATOSCTE.](figuras/v14929/datos_cte_radon.png)
+
+| Zona | Qué hace falta |
+| --- | --- |
+| I | Una barrera, **o** una cámara de aire ventilada o un local no habitable ventilado bajo los habitables |
+| II | Una barrera **y además** un espacio de contención ventilado o la despresurización del terreno |
+
+- **Lámina:** vale sin cálculo con difusión menor que 10·10⁻¹² m²/s y 2 mm o más. El coeficiente está en la ficha del fabricante.
+- **Barrera calculada:** para otros espesores, o para el hormigón. Se calcula la exhalación (apartado 3.1.2). Sin ventilación declarada se toman 0,1 renovaciones por hora y la altura libre del modelo.
+- **Cámara con ventilación natural:** 10 cm² de aberturas por metro de perímetro.
+- **Después de la obra**, la cámara y la despresurización se comprueban con mediciones.
+
+**Si el municipio no está en la lista**, la fila queda «PENDIENTE» y propone los nombres parecidos: uno mal escrito no puede darse por exento. Cuando lo haya comprobado, márquelo en `DATOSCTE`. La confirmación vale solo para ese municipio.
+
+En un edificio existente puede escribir el promedio anual medido: hasta 300 Bq/m³ no se exige nada; hasta 600, las soluciones de la zona I; por encima, las de la zona II.
+
+### 13. Accesibilidad (DB-SUA 9)
 
 - **Zonas comunes:** anchura de los pasillos (1,10 m en edificios de viviendas y 1,20 m en los demás), giro de Ø 1,50 m en portales y vestíbulos, paso libre de las puertas y Ø 1,20 m libre a cada lado.
 - **Comunicación entre plantas:** hace falta un ascensor accesible si hay que salvar más de dos plantas, si hay más de 12 viviendas o más de 200 m² útiles de otros usos fuera de la planta de acceso, o si hay una vivienda accesible en otra planta. Sin ascensor en el modelo, la fila sale «INCUMPLE». Si lo resuelve con una rampa, justifíquelo aparte.
@@ -1597,7 +1659,7 @@ Un ascensor del modelo que salva el mismo desnivel que una escalera vale como al
 
 Cuentan los muebles dibujados. No se comprueban pendientes, pavimentos, mecanismos ni tiradores. Un paso estrecho junto a una escalera sale «REVISAR»: decida usted si es zona de paso.
 
-### 12. Habitabilidad (Decreto 10/2019 de Extremadura)
+### 14. Habitabilidad (Decreto 10/2019 de Extremadura)
 
 En viviendas de Badajoz y Cáceres se comprueban:
 
@@ -1611,11 +1673,22 @@ En viviendas de Badajoz y Cáceres se comprueban:
 
 El círculo evita el barrido de las puertas, las escaleras y los muebles. El panel dice a qué distancia de la puerta cabe: la cercanía que pide la norma la valora usted.
 
-### 13. Otras comprobaciones del panel
+### 15. Otras comprobaciones del panel
 
 - **Escaleras** (DB-SUA 1, 4): véase el capítulo «Escaleras».
 - **Barandillas** (DB-SUA 1, 3.2.1): solo la altura.
 - **Pluviales** (DB-HS 5): canalones, bajantes y sumideros de cubierta.
+
+**Con qué edición del CTE se ha comprobado.** El informe lo dice al final. Esta versión usa los documentos vigentes el 16-12-2026:
+
+| Documento | Articulado | Comentarios |
+| --- | --- | --- |
+| DB-HE | 14-06-2022 | 22-12-2023 |
+| DB-HS | 14-06-2022 | 12-02-2025 |
+| DB-SUA | 14-06-2022 | 15-07-2024 |
+| DB-SI | 04-03-2025 | 04-03-2025 |
+
+Hay una modificación del CTE en tramitación que aún no se ha aprobado. Compruebe cuál rige su proyecto en la fecha de la licencia.
 
 Fuentes de consulta: [Código Técnico de la Edificación](https://www.codigotecnico.org/) · [Base de precios de la Junta de Extremadura](https://www.juntaex.es/w/base-precios-construccion-2026) · [Catálogo de elementos constructivos del IVE](https://cec.f-ive.es/catalogue).
 
@@ -1688,6 +1761,7 @@ Los tres modos se ofrecen en Opciones generales; IFC y comprobaciones normativas
 | `-CUBIERTAARQ` |  | Línea | Línea | Línea |
 | `-CUMPLIMIENTOCTE` |  | — | — | Línea |
 | `-CURVAS3D` |  | Línea | Línea | Línea |
+| `-DATOSCTE` |  | — | — | Línea |
 | `-EDITARARQ` |  | Línea | Línea | Línea |
 | `-EDITAREJE` |  | Línea | Línea | Línea |
 | `-EJES` |  | Línea | Línea | Línea |
@@ -1748,6 +1822,7 @@ Los tres modos se ofrecen en Opciones generales; IFC y comprobaciones normativas
 | `CUMPLIMIENTOCTE` |  | — | — | Menú |
 | `CURVAMURO` | CM | Menú | Menú | Menú |
 | `CURVAS3D` |  | Menú | Menú | Menú |
+| `DATOSCTE` |  | — | — | Menú |
 | `DEFENSA` |  | Menú | Menú | Menú |
 | `DIAGNOSTICOARQ` |  | Menú | Menú | Menú |
 | `DIVIDEMURO` | DM | Menú | Menú | Menú |
@@ -1810,7 +1885,7 @@ Los tres modos se ofrecen en Opciones generales; IFC y comprobaciones normativas
 
 **Parámetros iniciales de dibujo (m):** puerta 0,90 × 2,10; ventana 1,20 × 1,20, antepecho 0,90. LINEASAMURO conserva sus valores iniciales propios de conversión.
 
-**Variantes textuales disponibles (perfil Térmico):** `-ALZADOARQ`, `-ALZADOSRECINTO`, `-ARMARIOBIM`, `-ARQDIAG`, `-ARQIMPORTAPLANTAGEN`, `-ASCENSORARQ`, `-AYUDAARQ`, `-BIBLIOTECAHE`, `-BLOQUE`, `-CARPINTERIA`, `-CUBCSV`, `-CUBEDIT`, `-CUBIERTAARQ`, `-CUMPLIMIENTOCTE`, `-CURVAS3D`, `-EDITARARQ`, `-EDITAREJE`, `-EJES`, `-ESCALERAARQ`, `-ESTRUCTURACUBIERTA`, `-ESTRUCTURAVERIFICAR`, `-EXPORTARBIM`, `-FORJADO`, `-HEGLOBAL`, `-HUECOARQ`, `-LINEASAMURO`, `-MEMORIACARP`, `-MURO`, `-NIVELASIGNAR`, `-NIVELES`, `-PARAMETROSARQ`, `-PERSPECTIVAARQ`, `-PILAR`, `-PILARESENEJES`, `-PLUVIALCUBIERTA`, `-PROPIEDADESARQ`, `-PROYECTOARQ`, `-PUERTAARQ`, `-RECINTO`, `-REJILLA`, `-SECCIONARQ`, `-SINCRONIZARARQ`, `-TIPOLOGIAS`, `-TIPOSMURO`, `-USOSARQ`, `-VENTANAARQ`, `-VERTICES`, `-VERTPOLY`, `-VISTASARQ`.
+**Variantes textuales disponibles (perfil Térmico):** `-ALZADOARQ`, `-ALZADOSRECINTO`, `-ARMARIOBIM`, `-ARQDIAG`, `-ARQIMPORTAPLANTAGEN`, `-ASCENSORARQ`, `-AYUDAARQ`, `-BIBLIOTECAHE`, `-BLOQUE`, `-CARPINTERIA`, `-CUBCSV`, `-CUBEDIT`, `-CUBIERTAARQ`, `-CUMPLIMIENTOCTE`, `-CURVAS3D`, `-DATOSCTE`, `-EDITARARQ`, `-EDITAREJE`, `-EJES`, `-ESCALERAARQ`, `-ESTRUCTURACUBIERTA`, `-ESTRUCTURAVERIFICAR`, `-EXPORTARBIM`, `-FORJADO`, `-HEGLOBAL`, `-HUECOARQ`, `-LINEASAMURO`, `-MEMORIACARP`, `-MURO`, `-NIVELASIGNAR`, `-NIVELES`, `-PARAMETROSARQ`, `-PERSPECTIVAARQ`, `-PILAR`, `-PILARESENEJES`, `-PLUVIALCUBIERTA`, `-PROPIEDADESARQ`, `-PROYECTOARQ`, `-PUERTAARQ`, `-RECINTO`, `-REJILLA`, `-SECCIONARQ`, `-SINCRONIZARARQ`, `-TIPOLOGIAS`, `-TIPOSMURO`, `-USOSARQ`, `-VENTANAARQ`, `-VERTICES`, `-VERTPOLY`, `-VISTASARQ`.
 
 <!-- FIN_INVENTARIO_ORDENES -->
 
@@ -1818,21 +1893,18 @@ Los tres modos se ofrecen en Opciones generales; IFC y comprobaciones normativas
 
 | Versión | Fecha | Alcance |
 | --- | --- | --- |
-| 1.49.28-dev | 16-12-2026 | Resistencia al fuego y ascensores en el modelo; U propia de cada forjado entre viviendas |
+| 1.49.29-dev | 16-12-2026 | Radón, fachadas, instalaciones contra incendios y bomberos en el panel del CTE; registro de las ediciones de la norma |
 
 **Lo que notará al trabajar**
 
-- **`FUEGOARQ`**, orden nueva: declara la resistencia al fuego de elementos o de tipologías. Las fichas de `TIPOLOGIAS` tienen ese campo.
-- **`ASCENSORARQ`**, orden nueva: ascensor BIM con sus paradas, su dibujo en cada planta y su cabina en 3D.
-- **El panel del CTE** compara lo declarado con lo exigido en muros, forjados, puertas, medianeras, ascensores y estructura, y dice si hace falta ascensor y si el dibujado es accesible.
-- **Los forjados entre viviendas** se comprueban uno a uno, con las capas de su tipología.
+- **`DATOSCTE`**, orden nueva: declara los datos de radón, fachadas, instalaciones y bomberos que no están en el dibujo.
+- **`PROYECTOARQ`** ofrece los municipios de la provincia con exigencia de radón y dice su zona.
+- **`TIPOLOGIAS`**: los muros de fachada tienen dos campos de reacción al fuego.
+- **El panel del CTE** tiene filas nuevas de DB-HS 6 y DB-SI 2, 4 y 5. El informe termina con las ediciones de los documentos utilizados.
 
 **Resultados que pueden cambiar en un proyecto ya empezado**
 
-- **Elementos con resistencia al fuego**: donde ponía «REVISAR» pone «PENDIENTE» hasta que declare las clases.
-- **Muros entre una vivienda y las zonas comunes**: ya no aparecen. La versión anterior les pedía EI 60, y el DB-SI solo lo exige entre viviendas.
-- **Comunicación entre plantas**: donde ponía «REVISAR» pone «INCUMPLE» si hace falta ascensor y no está dibujado.
-- **Planta de acceso**: un garaje bajo rasante ya no se toma por el acceso del edificio.
-- **Particiones entre viviendas**: un forjado con capas usa su U calculada, aunque haya una declarada en `HEGLOBAL`.
+- **El estado global del panel** pasa a «PENDIENTE» hasta que declare los datos nuevos. No ha cambiado su proyecto: antes esas exigencias salían en gris, sin comprobar.
+- **El municipio** ya no es solo informativo. Si lo escribió con una errata, la fila de radón se lo dirá.
 
 El historial completo está en `CHANGELOG.md`. Las figuras de este manual proceden de modelos propios de ejemplo.

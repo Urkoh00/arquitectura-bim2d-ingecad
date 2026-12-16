@@ -394,6 +394,31 @@
       }
     },
     {
+      "orden": "-DATOSCTE",
+      "variante_textual": true,
+      "perfil_minimo": "termico",
+      "perfiles": {
+        "planos": {
+          "disponible": false,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        },
+        "bim": {
+          "disponible": false,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        },
+        "termico": {
+          "disponible": true,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        }
+      }
+    },
+    {
       "orden": "-EDITARARQ",
       "variante_textual": true,
       "perfil_minimo": "planos",
@@ -2282,6 +2307,35 @@
             [
               "Utilidades",
               "Curvas de nivel y perspectiva del terreno..."
+            ]
+          ],
+          "barra": [],
+          "alias": []
+        }
+      }
+    },
+    {
+      "orden": "DATOSCTE",
+      "variante_textual": false,
+      "perfil_minimo": "termico",
+      "perfiles": {
+        "planos": {
+          "disponible": false,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        },
+        "bim": {
+          "disponible": false,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        },
+        "termico": {
+          "disponible": true,
+          "menu": [
+            [
+              "Datos del CTE: radón, fachadas, instalaciones y bomberos..."
             ]
           ],
           "barra": [],

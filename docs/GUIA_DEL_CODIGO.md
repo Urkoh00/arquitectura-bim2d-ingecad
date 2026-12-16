@@ -671,7 +671,7 @@ si se cambia de geometría; la validación y el facetado siguen en
 
 Esta guía es para quien vaya a **leer, estudiar o mantener** el código. No sustituye al manual de uso (`docs/MANUAL.md`). Explica cómo está organizado el plugin, qué recorrido hace un elemento desde el clic hasta el IFC y dónde buscar cada cosa.
 
-Versión de referencia: **1.49.28-dev**. El dosier `AUDITORIA_FUENTES` del paquete ofrece el inventario exacto de módulos del núcleo y de la extensión; el ZIP de fuentes conserva el árbol versionado completo.
+Versión de referencia: **1.49.29-dev**. El dosier `AUDITORIA_FUENTES` del paquete ofrece el inventario exacto de módulos del núcleo y de la extensión; el ZIP de fuentes conserva el árbol versionado completo.
 
 ---
 
@@ -2720,7 +2720,7 @@ Módulos nuevos:
 
 Reglas que conviene no romper:
 
-- `cumplimiento._bloque_recintos` lee el modelo una vez y lo pasa a todos. Una comprobación nueva recibe ese modelo.
+- `cumplimiento.bloque_recintos` lee el modelo una vez y lo pasa a todos. Una comprobación nueva recibe ese modelo.
 - Una norma autonómica es una entrada de `habitabilidad.NORMAS`, con sus provincias y su fuente; no un módulo nuevo ni un caso en el código.
 - Lo que el modelo no contiene (resistencia al fuego, ascensores) sale «REVISAR», nunca «CUMPLE».
 - Cada cota guarda su línea de trazado **en proporción al tramo que mide**. Así sobrevive a mover, girar, escalar, reflejar y copiar sin actualizar nada. No guarde coordenadas en sus datos.
@@ -2745,3 +2745,26 @@ Reglas que conviene no romper:
 - Una clase nueva de elemento se añade a todas las listas `KINDS`; busque `'elevator'` para verlas.
 
 Pruebas: `tests/test_v14928_*.py`, con el edificio de `tests/escenario_v14928.py`.
+
+### Radón, fachadas, instalaciones y bomberos, v1.49.29
+
+| Módulo | Función |
+| --- | --- |
+| `normativa_fuentes.py` | `DOCUMENTOS` (edición y SHA-256 de cada PDF oficial) y `TABLAS` (apartado, página y atributo del código). |
+| `radon_municipios.py` | Apéndice B del DB-HS 6. Lo genera `scripts/generar_radon_municipios.py`: no se edita a mano. |
+| `radon_hs6.py` | Búsqueda del municipio, cálculo de la barrera y fila del panel. |
+| `incendio_fachadas.py` | DB-SI 2, 1: distancias entre huecos, franja EI 60 y reacción al fuego. |
+| `incendio_instalaciones.py` | DB-SI 4: `usos` reparte el edificio y `dotacion` aplica la tabla 1.1. |
+| `incendio_bomberos.py` | DB-SI 5: entorno declarado y huecos de acceso del modelo. |
+| `datos_cte.py`, `datos_cte_tools.py` | Datos declarados (`general.datos_cte`), sus campos y la orden DATOSCTE. |
+| `fuego.py` | Además de la resistencia, las euroclases de reacción (`leer_reaccion`, `cumple_reaccion`). |
+
+Reglas que conviene no romper:
+
+- Una tabla nueva de la norma se transcribe del PDF oficial, se anota en `normativa_fuentes.TABLAS` y se coteja con `python scripts/comprobar_fuentes.py CARPETA`. El guion detecta erratas y páginas cambiadas; que cada cifra esté en su fila lo prueban los casos.
+- Un dato sin declarar es `""` o `None` y deja la fila «PENDIENTE». No le dé un valor supuesto.
+- Un municipio que no está en la lista nunca es «NO APLICA» sin la confirmación del usuario, que guarda municipio y provincia.
+- `dotacion` devuelve `None` en lugar de `True` cuando la exigencia depende de algo que el modelo no sabe: la fila sale «REVISAR».
+- Un hueco es de fachada si lo dice `planta_recintos.en_fachada`. `al_exterior` también acepta los de tabiques que dan a una zona sin recinto.
+
+Pruebas: `tests/test_v14929_*.py`.

@@ -216,7 +216,8 @@ def filas(modelo, unidades, zona, cota, datos, uso_proyecto=""):
         salida.append(fila(f"si4_{clave}", "DB-SI", f"SI 4 · {titulo}", "DB-SI 4, tabla 1.1", peor(estados),
                            valor=(f"declarados: {_num(declarado, 0)}" if clave == "hidrantes" and declarado is not None else
                                   {"si": "prevista", "no": "no prevista"}.get(declarado, "sin declarar")),
-                           limite=f"al menos {necesarios}" if clave == "hidrantes" else "exigida", detalle=lineas,
+                           limite=f"al menos {necesarios}" if clave == "hidrantes" else
+                           "exigida" if any(c[1] for c in casos) else "depende de un dato que falta", detalle=lineas,
                            alcance=f"Superficie construida por usos: {resumen}. Comprueba que está prevista (DATOSCTE), "
                                    "no su diseño ni su alcance"))
     if not pedidas and reparto:

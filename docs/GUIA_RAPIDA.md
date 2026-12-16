@@ -21,7 +21,7 @@ primer trazo.
 **Instalación.** Descomprime el ZIP en una carpeta cualquiera y copia **solo**
 `arquitectura_ingecad` en la carpeta de plugins de IngeCAD 0.8.0; reinícialo y
 activa *Arquitectura*. El perfil por defecto es **Planos 2D**. Guía de la
-versión **1.49.28-dev**.
+versión **1.49.29-dev**.
 
 > Unidades en **metros**; las medidas admiten coma o punto (`0,25`). Donde se pide
 > un **punto**, la coma separa X de Y: `3,4` es el punto (3, 4).
@@ -51,8 +51,9 @@ modelo coherente y con un solo Deshacer por orden.
 
 1. **`PARAMETROSARQ`**: fija la **escala** (1:50), la **precisión**, el **norte**
    (orienta fachadas y, luego, el soleamiento) y, si vas a sacar datos
-   energéticos, la **provincia y la altitud** (con `PROYECTOARQ`, en el
-   perfil Modelo Térmico): de ellas salen la zona climática y el clima de cada mes.
+   energéticos, la **provincia, el municipio y la altitud** (con `PROYECTOARQ`, en
+   el perfil Modelo Térmico): de ellos salen la zona climática, el clima de cada
+   mes y la zona de radón.
 2. **`TIPOSMURO`**: define los tipos que usarás —*fachada* 0,25 (con sus capas),
    *partición* 0,10, *medianera* si la hay—. Cada tipo lleva su composición, lo
    que después da el U para la ficha térmica.
@@ -188,6 +189,10 @@ medir:
   balance anual del agua.
 - **Huecos**: superficie, orientación y, cuando se complete, factor solar y
   permeabilidad.
+
+El mismo perfil tiene el panel del CTE, `CUMPLIMIENTOCTE`. Lo que el plano no
+contiene —solución de radón, reacción al fuego de las fachadas, instalaciones
+contra incendios y entorno para los bomberos— se declara en **`DATOSCTE`**.
 
 > Hoy el plugin **expone** estos datos (zona, usos, superficies por orientación, U
 > por cerramiento) para que los introduzcas en CE3X/CERMA. La **exportación
