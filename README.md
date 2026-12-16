@@ -11,13 +11,12 @@ IngeCAD + plugin Arquitectura  ──.arqbim──▶  IngeTrazo (extensión)  �
        (planta 2D BIM)                          (modelo 3D)
 ```
 
-**Estado: experimental (v1.49.32-dev).** No usar todavía en proyectos reales.
+**Estado: experimental (v1.49.33-dev).** No usar todavía en proyectos reales.
 
-**Manual de uso:** [`docs/MANUAL.md`](docs/MANUAL.md) ([PDF](docs/MANUAL_v1.49.32-dev.pdf), [Word](docs/MANUAL_v1.49.32-dev.docx)) y [guía rápida](docs/GUIA_RAPIDA.md), también dentro del ZIP.
+**Manual de uso:** [`docs/MANUAL.md`](docs/MANUAL.md) ([PDF](docs/MANUAL_v1.49.33-dev.pdf), [Word](docs/MANUAL_v1.49.33-dev.docx)) y [guía rápida](docs/GUIA_RAPIDA.md), también dentro del ZIP.
 
-La v1.49.32 comprueba la iluminación de los recintos, la energía renovable del agua caliente y la
-potencia eléctrica renovable (DB-HE 3, 4 y 5).
-[Alcance, pruebas y límites](docs/CTE_HE345_v1.49.32.md). Los cambios
+La v1.49.33 mide el modelo, asigna las partidas de su base de precios y exporta las mediciones en BC3.
+[Alcance, pruebas y límites](docs/MEDICIONES_BC3_v1.49.33.md). Los cambios
 de las versiones anteriores están en [`CHANGELOG.md`](CHANGELOG.md).
 
 > Este repositorio es solo el plugin. No es un fork de IngeCAD ni de IngeTrazo, ni tiene

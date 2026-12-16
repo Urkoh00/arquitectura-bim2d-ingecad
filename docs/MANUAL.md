@@ -1,6 +1,6 @@
 # Manual de Arquitectura para IngeCAD e IngeTrazo
 
-Manual de la versión **1.49.32-dev** · 16-12-2026
+Manual de la versión **1.49.33-dev** · 16-12-2026
 
 Este manual explica cómo funciona el plugin, por tareas y en el orden en que se dibuja un edificio. Está escrito para quien proyecta, no para quien programa. Los cambios de cada versión están en `CHANGELOG.md`.
 
@@ -14,6 +14,7 @@ Se dibuja la planta, como en cualquier CAD, pero cada muro, pilar, puerta o vent
 - los recintos y el cuadro de superficies útiles;
 - las secciones, los alzados y las perspectivas;
 - el plano de carpintería;
+- las mediciones, en formato BC3, para su programa de presupuestos;
 - el modelo 3D, que se pasa a IngeTrazo, y de ahí a IFC.
 
 No se dibuja un segundo edificio para obtener nada de eso.
@@ -94,6 +95,7 @@ Léalas antes de confiar en un resultado.
 - **Lo que el fuego no comprueba:** vigas, escaleras y la estructura de las cubiertas inclinadas. Un muro solo se toma como muro de carga si su clase lleva R. No se reconocen como separación dos muros paralelos con cámara ni se deducen los vestíbulos de independencia.
 - **De las aguas residuales no se dibujan los ramales ni el colector.** Las distancias se miden en línea recta, sin ver qué hay en medio, y el colector se comprueba como uno solo. No se miran arquetas, registros, sumideros de garaje ni lo que hay cerca de la salida de la ventilación.
 - **La iluminancia, los rendimientos y la producción salen de sus cálculos.** El plugin compara con el DB-HE 3, 4 y 5 lo que usted declara. No hace el cálculo luminotécnico, ni el reparto mensual del agua caliente, ni la producción fotovoltaica. No cubre piscinas climatizadas, calor residual ni lucernarios.
+- **Las mediciones solo contienen lo que está en el modelo.** Faltan movimiento de tierras, cimentación, instalaciones, ayudas y medios auxiliares. Un muro se mide por su superficie, no capa a capa, y el BC3 sale sin precios.
 - **Del ascensor no se comprueban** la botonera, la señalización ni el cuarto de máquinas. El modelo no contiene rampas.
 - **La habitabilidad solo se comprueba en Badajoz y Cáceres**, con el Decreto 10/2019 de Extremadura. En las demás provincias sale «NO COMPROBADO».
 - **Los recorridos de evacuación son los más cortos posibles.** El DB-SI los mide por el eje de los pasillos, algo más largos: si el valor queda cerca del límite, mídalo.
@@ -1331,6 +1333,63 @@ exportador paralelo que dibuje otra geometría.
 
 ![Hoja de alzados interiores obtenida del PDF nativo de IngeCAD.](figuras/v14923/pdf_interiores.png)
 
+## Mediciones en BC3: MEDICIONESARQ
+
+`MEDICIONESARQ` mide el modelo y escribe un fichero BC3 (FIEBDC-3) que abren los programas de presupuestos. Puede asignar a cada elemento las partidas de su base de precios. El fichero lleva las mediciones, sin precios: los pone su programa al cargar la misma base.
+
+![Mediciones de un edificio de ejemplo con una base inventada. La columna «Descuenta huecos» sigue el texto de cada partida.](figuras/v14933/mediciones.png)
+
+### Asignar las partidas
+
+1. Escriba `MEDICIONESARQ`. Arriba aparecen los elementos del modelo, agrupados por tipo, con su cantidad.
+2. La primera vez, pulse **Elegir base…** y busque el `.bc3` de su base. También vale el `.zip` descargado, sin descomprimir. La ruta se recuerda para los demás proyectos.
+3. Señale un elemento. Puede señalar varios con Ctrl o Mayús si llevan la misma partida.
+4. Escriba palabras o un código y pulse **Buscar**. Al señalar una partida se lee su texto completo.
+5. Pulse **Asignar** o haga doble clic en la partida. Repita con las demás: un muro puede llevar la fábrica, el aislamiento y el enfoscado.
+6. Pulse **Guardar**. Las asignaciones quedan en el dibujo, con un solo Deshacer.
+
+**Exportar BC3…** guarda y pide el nombre del fichero. Lo que no tenga partida sale con un código propio en su capítulo: nada se queda fuera.
+
+Para cambiar una partida ya asignada, señálela en la tabla central, corrija **Veces** o **Huecos** y pulse **Asignar** otra vez. **Veces** multiplica la medición: por ejemplo, 2 para un enfoscado por las dos caras.
+
+### Huecos que se descuentan
+
+Cada partida dice en su texto cómo se mide, y el plugin lo aplica:
+
+| El texto de la partida dice | Se descuentan |
+| --- | --- |
+| «deduciendo huecos superiores a 2 m²» | Los de más de 2 m² |
+| «deduciendo huecos» | Todos |
+| «a cinta corrida», «sin deducir huecos» | Ninguno |
+| Nada, u otra regla | Los de más de la superficie general de la ficha, con un asterisco |
+
+Si no está de acuerdo, elija otra opción en **Huecos** antes de asignar. La superficie general empieza en cero: se descuentan todos.
+
+### Cómo se mide cada cosa
+
+| Elemento | Unidad | Otras posibles |
+| --- | --- | --- |
+| Muros y particiones | m², por el eje de la pared ya resuelta: una esquina no se cuenta dos veces | m³, m, ud |
+| Pilares | m³; los de acero, kg | m, ud |
+| Forjados y cubiertas | m² | m³; los forjados, también ud |
+| Estructura de cubierta | m³ la madera, kg el acero | m, ud |
+| Solados, techos y paredes | m² de cada recinto, por zonas secas, húmedas, garajes y exteriores | — |
+| Rodapié | m en zonas secas, sin los huecos que llegan al suelo | — |
+| Puertas, ventanas y armarios | ud | m² |
+| Peldaños | m, uno por peldaño | — |
+| Barandillas, bajantes y canalones | m | ud |
+| Aparatos, muebles y ascensores | ud | Los muebles, también m |
+
+Solo se asignan partidas cuya unidad tenga el elemento. Si no casa, la ficha lo avisa.
+
+- **Reforma:** lo que se conserva no se mide. Lo que se derriba va al capítulo Demoliciones.
+- **Revestimiento exterior:** asígnelo al muro de fachada. El de paredes es solo el interior.
+- **Cada línea lleva el identificador IFC del elemento** detrás del signo `#`, para localizarlo en el modelo.
+
+Las asignaciones son por tipo. Si cambia el espesor o el tipo de un muro, pasa a ser otro elemento y hay que asignarle partida. Vuelva a exportar cuando cambie la planta.
+
+`-MEDICIONESARQ` hace lo mismo por línea, con las opciones `Lista`, `Base`, `Partida`, `Quitar`, `Descuento` y `Exportar`.
+
 ## Comprobaciones y reparación
 
 Antes de exportar, ejecute `ARQVALIDAR`; si avisa de algo, `UNIONESARQ` suele repararlo.
@@ -2071,16 +2130,14 @@ Los tres modos se ofrecen en Opciones generales; IFC y comprobaciones normativas
 
 | Versión | Fecha | Alcance |
 | --- | --- | --- |
-| 1.49.32-dev | 16-12-2026 | Iluminación, agua caliente renovable y generación eléctrica (DB-HE 3, 4 y 5) |
+| 1.49.33-dev | 16-12-2026 | Mediciones del modelo en BC3, con las partidas de su base de precios |
 
 **Lo que notará al trabajar**
 
-- **`ILUMINACIONARQ`**, orden nueva: declara uso, potencia, iluminancia y control de los recintos.
-- **`DATOSCTE`** tiene dos pestañas más, Agua caliente y Fotovoltaica.
-- **El panel del CTE** tiene cinco filas nuevas del DB-HE 3, 4 y 5.
+- **`MEDICIONESARQ`**, orden nueva: mide el modelo, asigna partidas y exporta el BC3.
 
 **Resultados que pueden cambiar en un proyecto ya empezado**
 
-- **El panel** muestra «PENDIENTE» en las filas nuevas hasta que declare los datos. En una vivienda unifamiliar, la iluminación sale «NO APLICA».
+- Ninguno. Los datos nuevos solo se guardan cuando asigna una partida.
 
 El historial completo está en `CHANGELOG.md`. Las figuras de este manual proceden de modelos propios de ejemplo.

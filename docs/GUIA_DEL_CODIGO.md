@@ -671,7 +671,7 @@ si se cambia de geometría; la validación y el facetado siguen en
 
 Esta guía es para quien vaya a **leer, estudiar o mantener** el código. No sustituye al manual de uso (`docs/MANUAL.md`). Explica cómo está organizado el plugin, qué recorrido hace un elemento desde el clic hasta el IFC y dónde buscar cada cosa.
 
-Versión de referencia: **1.49.32-dev**. El dosier `AUDITORIA_FUENTES` del paquete ofrece el inventario exacto de módulos del núcleo y de la extensión; el ZIP de fuentes conserva el árbol versionado completo.
+Versión de referencia: **1.49.33-dev**. El dosier `AUDITORIA_FUENTES` del paquete ofrece el inventario exacto de módulos del núcleo y de la extensión; el ZIP de fuentes conserva el árbol versionado completo.
 
 ---
 
@@ -2826,3 +2826,24 @@ Reglas que conviene no romper:
 - `AGUA_FRIA` usa los nombres de provincia de `zonas_climaticas.TABLA`.
 
 Pruebas: `tests/test_v14932_he345.py`.
+
+### Mediciones y BC3, v1.49.33
+
+| Módulo | Función |
+| --- | --- |
+| `bc3.py` | Formato FIEBDC-3: lee una base (`.bc3` o `.zip`), busca partidas y escribe mediciones. No conoce el modelo. |
+| `mediciones.py` | Mide el contrato y los recintos por grupos, guarda las asignaciones y las reparte en capítulos. |
+| `mediciones_tools.py` | `MEDICIONESARQ` y `-MEDICIONESARQ`. |
+
+Reglas que conviene no romper:
+
+- Se mide el contrato (`exchange.build`), no el dibujo: así coincide con IngeTrazo y el IFC.
+- `bc3.parcial` redondea como los programas de presupuestos: dimensiones a 3 decimales y parcial a 2, con `Decimal`. El total es la suma de los parciales.
+- Cada `Medida` conserva todos sus huecos con su superficie. Los descuentos se aplican al sacar las líneas, porque cada partida tiene su criterio.
+- `criterio_huecos` devuelve `None` si el texto no lo dice o no se entiende. No se adivina.
+- La clave de un grupo decide su código y sus asignaciones: cambiarla deja huérfanas las guardadas.
+- Ninguna base de precios ni código suyo va en el repositorio. Las pruebas usan una inventada.
+
+Las asignaciones están en `general.mediciones` de `PARAMETROSARQ`; la ruta de la base, en `mediciones.json` junto a la biblioteca del usuario.
+
+Pruebas: `tests/test_v14933_mediciones.py`.

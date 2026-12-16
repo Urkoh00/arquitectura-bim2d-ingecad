@@ -378,6 +378,22 @@ def test_la_ficha_asigna_guarda_y_cancela_sin_tocar(base):
         assert s.h.depth == pasos                                                   # nada se guarda hasta pulsar Guardar
         assert a["guardar"]() and s.h.depth == pasos + 1
         assert len(M.config(P.load_defaults(s.d)["general"])["asignaciones"]) == 2
+        # Una partida asignada vuelve a los controles para cambiarle las veces o los huecos.
+        a["elementos"].clearSelection()
+        muro = next(a["elementos"].topLevelItem(i) for i in range(a["elementos"].topLevelItemCount())
+                    if "fachada" in a["elementos"].topLevelItem(i).text(1))
+        muro.setSelected(True)
+        a["busqueda"].setText("E06A010")
+        a["buscar"]()
+        a["resultados"].setCurrentItem(a["resultados"].topLevelItem(0))
+        a["asignar"]()
+        assert a["asignadas"].topLevelItem(0).text(3) == "> 2,00 m²"
+        a["traer"](a["asignadas"].topLevelItem(0))
+        a["veces"].setValue(3)
+        a["huecos"].setCurrentIndex(a["huecos"].count() - 1)
+        a["asignar"]()
+        fila = a["asignadas"].topLevelItem(0)
+        assert a["asignadas"].topLevelItemCount() == 1 and (fila.text(3), fila.text(4)) == ("ninguno", "3,00") and a["veces"].value() == 1
 
 
 @pytest.mark.parametrize("bulge", (0.0, 0.4, -0.7))

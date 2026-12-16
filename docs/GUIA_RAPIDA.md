@@ -21,7 +21,7 @@ primer trazo.
 **Instalación.** Descomprime el ZIP en una carpeta cualquiera y copia **solo**
 `arquitectura_ingecad` en la carpeta de plugins de IngeCAD 0.8.0; reinícialo y
 activa *Arquitectura*. El perfil por defecto es **Planos 2D**. Guía de la
-versión **1.49.32-dev**.
+versión **1.49.33-dev**.
 
 > Unidades en **metros**; las medidas admiten coma o punto (`0,25`). Donde se pide
 > un **punto**, la coma separa X de Y: `3,4` es el punto (3, 4).
@@ -196,6 +196,9 @@ contra incendios, entorno para los bomberos, plazas de aparcamiento, rayo, sanea
 declara en **`DATOSCTE`**. La clase de vidrios y suelos, en **`CLASESSUA`**. Las
 bajantes de aguas residuales se colocan con **`BAJANTEARQ`** y la iluminación de
 los recintos se declara con **`ILUMINACIONARQ`**.
+
+Las mediciones salen con **`MEDICIONESARQ`**: asigne las partidas de su base de
+precios y exporte el BC3 para su programa de presupuestos.
 
 > Hoy el plugin **expone** estos datos (zona, usos, superficies por orientación, U
 > por cerramiento) para que los introduzcas en CE3X/CERMA. La **exportación

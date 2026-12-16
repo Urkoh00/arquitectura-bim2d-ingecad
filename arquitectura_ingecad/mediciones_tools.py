@@ -344,8 +344,22 @@ def formulario(ctx, valores):
             nota.setText(str(error))
             return
         estado["valores"] = nuevos
+        codigo = item.text(0)
+        veces.setValue(1.0)
+        huecos.setCurrentIndex(0)
         pintar()
-        nota.setText(f"{item.text(0)} asignada.")
+        nota.setText(f"{codigo} asignada.")
+
+    def traer(item, *_):
+        """Lleva una partida ya asignada a los controles, para cambiar sus veces o sus huecos."""
+        p = next(p for p in M.config(estado["valores"]["general"])["asignaciones"][senalados()[0].clave] if p["codigo"] == item.text(0))
+        busqueda.setText(p["codigo"])
+        hacer_busqueda()
+        for i in range(resultados.topLevelItemCount()):
+            if resultados.topLevelItem(i).text(0) == p["codigo"]:
+                resultados.setCurrentItem(resultados.topLevelItem(i))
+        veces.setValue(p["factor"])
+        huecos.setCurrentIndex(max(0, huecos.findData(p["huecos"])))
 
     def hacer_quitar():
         grupos, item = senalados(), asignadas.currentItem()
@@ -402,6 +416,7 @@ def formulario(ctx, valores):
     resultados.currentItemChanged.connect(lambda *_: ver_texto())
     resultados.itemDoubleClicked.connect(hacer_asignar)
     asignar.clicked.connect(hacer_asignar)
+    asignadas.itemClicked.connect(traer)
     quitar.clicked.connect(hacer_quitar)
     descuento.valueChanged.connect(cambiar_descuento)
     exportar_.clicked.connect(hacer_exportar)
@@ -411,6 +426,6 @@ def formulario(ctx, valores):
     pintar(medir=True)
     cuadro.resize(980, 760)
     cuadro._arq = {"elementos": elementos, "asignadas": asignadas, "resultados": resultados, "busqueda": busqueda, "buscar": hacer_busqueda,
-                   "asignar": hacer_asignar, "quitar": hacer_quitar, "descuento": descuento, "veces": veces, "huecos": huecos, "base": poner_base,
+                   "asignar": hacer_asignar, "traer": traer, "quitar": hacer_quitar, "descuento": descuento, "veces": veces, "huecos": huecos, "base": poner_base,
                    "guardar": guardar, "nota": nota, "estado": estado}
     return cuadro
