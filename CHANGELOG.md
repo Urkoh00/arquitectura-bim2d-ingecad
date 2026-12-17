@@ -11,7 +11,7 @@ Alcance, fuentes y pruebas en `docs/FIJOS_BROCHALES_Y_AGARRES_v1.49.39.md`.
 - Habitabilidad y DB-HS 3: las ventanas de la cubierta iluminan y ventilan el recinto de debajo.
 - Escaleras por su recorrido: sus puntos se arrastran con agarres, con vista previa y un solo Deshacer.
 - Corregido: un par cortado por un hueco sin brochal se daba por apoyado en ESTRUCTURAVERIFICAR.
-- Verificación: PENDIENTE.
+- Verificación: batería completa con IngeCAD 0.8.0 e IngeTrazo 0.6.5.1: 6230 correctas, 0 fallos, 6 omitidas.
 
 ## 1.49.38-dev — 17-12-2026
 

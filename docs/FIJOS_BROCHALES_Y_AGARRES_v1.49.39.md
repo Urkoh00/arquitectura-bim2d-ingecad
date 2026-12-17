@@ -47,7 +47,7 @@ hueco del forjado. Una escalera simétrica lo sigue siendo, y sus pasamanos no c
 
 ## Comprobaciones
 
-- Batería completa con IngeCAD 0.8.0 e IngeTrazo 0.6.5.1: PENDIENTE.
+- Batería completa con IngeCAD 0.8.0 e IngeTrazo 0.6.5.1: 6230 correctas, 0 fallos, 6 omitidas.
 - Fijos: 128 combinaciones de tipo, apertura, lado, hojas, tapajuntas y protección, en coordenadas UTM y giradas; sólidos cerrados y sin solapes.
 - Brochales: en el origen y en UTM girado, apoyos sobre los pares enteros, reacciones transmitidas y aviso cuando faltan.
 - Memoria y habitabilidad: reparto entre dos recintos, forjado entre medias, marcas estables al mover y nuevas al cambiar medidas, Deshacer.
