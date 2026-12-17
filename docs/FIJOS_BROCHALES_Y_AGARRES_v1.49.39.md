@@ -29,6 +29,9 @@ lados. El peso de la buhardilla no se calcula: sus brochales y los pares que la 
 Se corrige un error: sin brochales, un par cortado se comprobaba como si estuviera apoyado en el borde del hueco. Ahora
 sale «SIN DATOS» con su motivo.
 
+Un dibujo hecho con la 1.49.38 se lee y se exporta igual que antes: sus brochales aparecen cuando se vuelve a aceptar
+su cubierta o su estructura. Hasta entonces, `ARQVALIDAR` avisa de los pares cortados.
+
 ## Ventanas de la cubierta
 
 Una ventana es del recinto que hay justo debajo de su hueco. Se recorren recintos y forjados de arriba abajo: si un forjado
@@ -50,6 +53,7 @@ hueco del forjado. Una escalera simétrica lo sigue siendo, y sus pasamanos no c
 - Memoria y habitabilidad: reparto entre dos recintos, forjado entre medias, marcas estables al mover y nuevas al cambiar medidas, Deshacer.
 - Agarres: cada punto en el origen y en UTM, compensada y con mesetas; la vista previa coincide con lo que se guarda.
 - Recorrido en la ventana real de IngeCAD 0.8.0 (Linux): ficha con fijos, brochales, recinto bajo la cubierta, agarre real con vista previa, soltar, Deshacer y memoria.
+- Un dibujo de la v1.49.38 con ventanas de tejado, buhardilla, estructura, escalera y plano de carpintería da el mismo modelo; solo pide actualizar el plano de carpintería, que ahora incluye las ventanas de la cubierta.
 - BIMvision abrió sin errores los IFC de muestra de las v1.49.36 a v1.49.38 (comprobación del propietario).
 
 ## Qué falta

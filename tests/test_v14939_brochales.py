@@ -114,3 +114,20 @@ def test_siguen_a_la_ventana_con_su_identidad():
         s.h.undo()
         s.h.execute(actions.EraseCommand([_portador(s, "v1")]))
         assert not _barras(CAD.leer(cubierta), "brochal")
+
+
+def test_un_dibujo_de_la_1_49_38_no_cambia_hasta_que_se_resuelve_su_cubierta():
+    with Sesion() as s:
+        cubierta, _g = _casa(s, piezas=(VENTANA,), muros=False)
+        modelo = CAD.leer(cubierta)
+        modelo["structure"] = {**E.configuracion(), "correas": False}
+        s.aplicar(CAD.editar(cubierta, modelo), kind="roof")
+        antigua = CAD.leer(cubierta)
+        antigua["structure"].pop("brochales_en_piezas")
+        antigua["structure"]["identities"] = [i for i in antigua["structure"]["identities"]
+                                              if i["reference"]["role"] != "brochal"]
+        antigua["solution"]["input_fingerprint"] = C.huella_entrada(antigua)      # como la guardó la 1.49.38
+        # ``generar`` no inventa identidades al leer: el dibujo antiguo da sus mismas barras
+        assert not _barras(antigua, "brochal") and len(E.pares_sin_brochal(antigua)) == 4
+        s.aplicar(CAD.editar(cubierta, antigua), kind="roof")
+        assert len(_barras(CAD.leer(cubierta), "brochal")) == 2

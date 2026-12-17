@@ -2980,6 +2980,7 @@ Reglas que conviene no romper:
 - Un fijo a cero no se guarda: el registro de una carpintería sin fijos es el mismo de siempre.
 - Los pares de un hueco con brochales se cortan por el **rectángulo** del hueco en los ejes del faldón; las correas, por el hueco real. Si a un lado no hay un par entero a menos de una separación, no se pone brochal y se avisa.
 - Un par cortado sin brochal sale «SIN DATOS» en `ESTRUCTURAVERIFICAR`. Antes se daba por apoyado en el borde del hueco.
+- `structure.brochales_en_piezas` lo pone `sincronizar_identidades`. Sin él (dibujos de la 1.49.38) no hay brochales en los huecos: `generar` no inventa identidades al leer, así que el dibujo se exporta igual que antes hasta que se vuelve a resolver su cubierta.
 - La marca de una ventana de cubierta se guarda en la pieza (`mark`). `H.poner` la quita si cambia algo más que el punto; la vuelve a dar `memoria_modelo.preparar`.
 - Una ventana de cubierta es del recinto de debajo: `repartir` recorre recintos y forjados de arriba abajo y se queda con lo que nadie tapa.
 - Los agarres de la escalera no tocan sus datos: el gesto cambia el bloque por `ARQ_ESC_PREVIA`, que se retira al soltar o al volver a pedir agarres. Una escalera simétrica sigue siéndolo.

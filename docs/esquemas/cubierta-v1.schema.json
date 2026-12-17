@@ -715,6 +715,10 @@
         "table_include_bim": {
           "type": "boolean"
         },
+        "brochales_en_piezas": {
+          "type": "boolean",
+          "description": "Brochales en los huecos de ventanas de tejado y buhardillas (desde la 1.49.39); falta en dibujos anteriores"
+        },
         "verification": {
           "type": "object",
           "required": [

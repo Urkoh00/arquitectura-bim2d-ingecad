@@ -22,6 +22,7 @@ def configuracion():
         "spacing_d": 1.2,
         "limas": True,
         "brochales": True,
+        "brochales_en_piezas": True,
         "pares": True,
         "correas": True,
         "offset": 0.0,
@@ -359,7 +360,9 @@ def descriptores(modelo):
         origen = base["origen"][:2]
         propios = [(ident, anillo) for ident, anillo, f in huecos if f == faceta["id"]]
         cortes = {"correa": propios, "par": propios}
-        if config["brochales"] and config["pares"]:
+        # Un dibujo de la 1.49.38 no tenía estos brochales ni sus identidades: aparecen al volver
+        # a resolver la cubierta, no al leerla.
+        if config["brochales"] and config["pares"] and config.get("brochales_en_piezas"):
             # El par para en su brochal, que es recto: se corta por el rectángulo del hueco.
             cortes["par"] = []
             for ident, anillo in propios:
@@ -536,6 +539,11 @@ def sincronizar_identidades(modelo):
     config = modelo.get("structure")
     if config is None:
         return
+    if not config.get("brochales_en_piezas"):
+        from .cubiertas import huella_entrada
+
+        config["brochales_en_piezas"] = True
+        modelo["solution"]["input_fingerprint"] = huella_entrada(modelo)
     anteriores = {
         clave_referencia(fila["reference"]): fila["id"]
         for fila in config.get("identities", [])
