@@ -89,10 +89,10 @@ def edit(app,key,ident,values,api,catalog=None):
     replacements={};materials={}
     if not pending:
         scene=api.build_scene(contract,offset=stored.get('survey_offset'))
-        replacements={g.ext['arquitectura']['source_id']:g for g in scene.groups if g.ext['arquitectura']['source_id']in(ident,ident+'-cuerpo')}
+        replacements={g.ext['arquitectura']['source_id']:g for g in scene.groups if g.ext['arquitectura']['source_id']in(ident,ident+'-cuerpo',ident+'-proteccion')}
         materials=scene.materials
     registro = current['records'][ident]
-    familia = {ident}
+    familia = {ident, ident + '-proteccion'}
     if registro.get('cabinet'):
         # La propuesta pertenece al armario completo, aunque su geometría siga pendiente.
         familia.add(ident + '-cuerpo')

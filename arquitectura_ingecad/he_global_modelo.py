@@ -310,6 +310,7 @@ def medir(dibujo):
     from . import puentes_termicos as T
     from .biblioteca_termica import cargar
     from .geom.bands import solve_records
+    from .protecciones import tiene_capialzado
     from .he_global import config
     from .parameters_arq import general_options
     from .unidades_exportacion import exigir_metros
@@ -453,7 +454,7 @@ def medir(dibujo):
         ancho, alto = float(registro["width"]), float(registro["height"])
         lugar = f"{nombre}, {nombre_muro(ident)}"
         encuentro("jamba", 2 * alto, lugar, u, uh, motivo or ("" if uh else "Uh sin declarar"))
-        superior = "capialzado" if datos_hueco["he_proteccion"] == "persiana" else "dintel"
+        superior = "capialzado" if tiene_capialzado(registro) else "dintel"
         encuentro(superior, ancho, lugar, u, uh, motivo or ("" if uh else "Uh sin declarar"))
         if registro["type"] == "window":
             encuentro("alfeizar", ancho, lugar, u, uh, motivo or ("" if uh else "Uh sin declarar"))

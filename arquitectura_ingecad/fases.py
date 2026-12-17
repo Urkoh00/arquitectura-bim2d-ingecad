@@ -142,7 +142,8 @@ def aplicar_al_contrato(registros, elementos):
     hueco de un muro (``<id>`` o ``<id>-hueco``) sigue a su carpintería o, si
     no tiene fase, al muro."""
     for elemento in elementos:
-        registro = registros.get(elemento.get("id"))
+        # Una contraventana o una persiana sigue la fase de su carpintería.
+        registro = registros.get((elemento.get("params") or {}).get("shading_of") or elemento.get("id"))
         if registro is None:
             continue
         anfitrion = registros.get(registro.get("wall_id")) if registro.get("kind") == "opening" else None

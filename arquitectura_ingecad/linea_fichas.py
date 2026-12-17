@@ -300,6 +300,7 @@ def normalizar_pilar(datos, tipos=None, ctx=None):
 
 def campos_carpinteria(ctx, datos, editar=False):
     from . import openings as OP
+    from . import protecciones as PT
     from .parameters_arq import load_defaults
     from .compat import require_document
 
@@ -329,6 +330,10 @@ def campos_carpinteria(ctx, datos, editar=False):
     puerta = lambda v: v["type"] == "door"
     ventana = lambda v: v["type"] == "window"
     con_marco = lambda v: v["type"] != "gap"
+    contraventana = lambda v: con_marco(v) and v["proteccion"] in ("contraventana", "mallorquina")
+    persiana = lambda v: con_marco(v) and v["proteccion"] == "persiana"
+    for clave, valor in PT.DEFECTOS.items():
+        datos.setdefault(clave, valor)
     campos = [
         opcion(
             "_tipo_catalogo",
@@ -425,6 +430,21 @@ def campos_carpinteria(ctx, datos, editar=False):
             [("Alféizar", "alfeizar"), ("Vierteaguas", "vierteaguas"), ("Ventanal", "ventanal")],
             ventana,
         ),
+        opcion("proteccion", "Contraventana o persiana",
+               [("Ninguna", "ninguna"), *((PT.NOMBRES[k], k) for k in PT.TIPOS[1:])], con_marco),
+        opcion("proteccion_apertura", "Apertura de la contraventana",
+               [("Abatible", "abatible"), ("Corredera", "corredera")], contraventana),
+        Campo("proteccion_hojas", "Hojas de la contraventana, 0 = según el ancho", "entero", minimo=0, maximo=4,
+              cuando=contraventana),
+        medida("proteccion_cierre", "Contraventana: 0 abierta, 1 cerrada. Persiana: bajada de 0 a 1", 0.0, 1.0,
+               cuando=lambda v: contraventana(v) or persiana(v)),
+        opcion("proteccion_cajon", "Cajón de la persiana",
+               [("Compacto, sobre el cerco", "compacto"), ("Exterior, sobre la fachada", "exterior"),
+                ("En el dintel", "dintel")], persiana),
+        medida("proteccion_alto_cajon", "Alto del cajón (m)", 0.08, 0.5,
+               cuando=lambda v: persiana(v) and v["proteccion_cajon"] != "dintel"),
+        texto("proteccion_material", "Material de la contraventana o persiana, vacío = el habitual",
+              lambda v: contraventana(v) or persiana(v)),
         texto("frame_material", "Material del cerco", con_marco),
         texto("leaf_material", "Material de la hoja", con_marco),
         texto("glass_material", "Material del vidrio", ventana),
@@ -477,10 +497,12 @@ def campos_carpinteria(ctx, datos, editar=False):
                 "leaf_material",
                 "glass_material",
                 "sill_material",
+                *(clave for clave in PT.CLAVES if clave != "proteccion_cierre"),
             )
             from .he_huecos import validar as validar_he
             definicion = dict(elegido["values"])
             definicion.update(OP.parametros_tapajuntas(definicion))
+            definicion.setdefault("proteccion", "ninguna")
             valores.update(validar_he(definicion))
             valores.update({k: deepcopy(v) for k, v in definicion.items() if k in copiables})
             valores.update(type=elegido["type"], type_name=elegido["name"])
@@ -490,6 +512,11 @@ def campos_carpinteria(ctx, datos, editar=False):
                 valores.update(load_defaults(require_document(ctx))["window"])
             valores["operation"] = OP.OPERATIONS[valor][0]
             valores["leaves"] = 1 if valor != "gap" else 0
+        if clave == "proteccion":
+            if valores["proteccion_material"] in ("", PT.MATERIALES.get(valores["proteccion"], "")):
+                valores["proteccion_material"] = PT.MATERIALES.get(valor, "")
+            if valor != valores["proteccion"]:
+                valores["he_proteccion"] = PT.TERMICA.get(valor, "ninguna")
         if clave == "leaves" and valores["type"] == "door" and valor not in (1, 2):
             raise ValueError("Una puerta admite una o dos hojas")
 
@@ -519,7 +546,7 @@ def normalizar_carpinteria(datos, validar=True):
         salida.pop("leaf", None)
         salida.pop("leaf2", None)
     if tipo == "gap":
-        salida.update(leaves=0, face="centrada", frame_width=0.0, frame_depth=0.0, operation="")
+        salida.update(leaves=0, face="centrada", frame_width=0.0, frame_depth=0.0, operation="", proteccion="ninguna")
         for clave in (
             "sill_kind",
             "frame_material",

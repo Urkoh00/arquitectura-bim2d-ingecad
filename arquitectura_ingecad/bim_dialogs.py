@@ -1003,10 +1003,12 @@ def _int_spin(value, lo, hi):
 CARPENTRY_MATERIALS = ("Madera", "Aluminio", "PVC", "Acero", "Vidrio", "Vidrio laminar",
                        "Piedra", "Mármol", "Hormigón polímero")
 PREVIEW_COLORS = {"frame": (138, 90, 51), "leaf": (176, 122, 72), "glass": (158, 195, 230),
-                  "sill": (216, 210, 196), "handle": (140, 146, 153), "trim": (138, 90, 51)}
+                  "sill": (216, 210, 196), "handle": (140, 146, 153), "trim": (138, 90, 51),
+                  "shutter": (150, 100, 58), "slat": (186, 138, 90), "guide": (150, 155, 160), "box": (190, 192, 195)}
 
 PREVIEW_PARTS = (("sill", "alféizar"), ("frame", "marco"), ("leaf", "hojas"),
-                 ("glass", "vidrio"), ("trim", "tapajuntas"), ("handle", "manilla"))
+                 ("glass", "vidrio"), ("trim", "tapajuntas"), ("handle", "manilla"),
+                 ("guide", "guías"), ("slat", "lamas o tablero"), ("shutter", "contraventana"), ("box", "cajón"))
 
 
 def _papeles_carpinteria(piezas):
@@ -1041,6 +1043,7 @@ def carpentry_preview(get_record, wall_thickness=0.25):
     from PySide6.QtGui import QBrush, QColor, QFont, QPainter, QPen, QPolygonF
     from PySide6.QtWidgets import QWidget
     from . import openings as OP
+    from . import protecciones as PT
     from .geom import junctions as J
 
     class Preview(QWidget):
@@ -1050,10 +1053,13 @@ def carpentry_preview(get_record, wall_thickness=0.25):
             self.error = ""
 
         def sample(self):
-            rec = OP.normalise({**get_record(), "offset": 0.4})
+            rec = get_record()
+            # Una hoja abierta sale del hueco: la muestra de muro se alarga por los dos lados.
+            margin = 0.4 + max(PT.alcance(rec))
+            rec = OP.normalise({**rec, "offset": margin})
             width = float(rec.get("width") or 0.9)
             spec = J.walls_from_records([("muestra", {"id": "muestra", "kind": "wall",
-                                                      "a": [0.0, 0.0], "b": [width + 0.8, 0.0],
+                                                      "a": [0.0, 0.0], "b": [width + 2 * margin, 0.0],
                                                       "thickness": wall_thickness, "height": 3.0,
                                                       "reference": "eje", "bulge": .2 if rec.get("curve_mode")=="curva" else 0.})])[0]
             return spec, rec, width
@@ -1064,7 +1070,7 @@ def carpentry_preview(get_record, wall_thickness=0.25):
             qp.fillRect(self.rect(), QColor(250, 250, 248))
             try:
                 spec, rec, width = self.sample()
-                pieces = OP.carpentry_parts(spec, rec, 0.0)
+                pieces = OP.carpentry_parts(spec, rec, 0.0) + PT.piezas(spec, rec, 0.0)
                 _papeles_carpinteria(pieces)
                 plan = OP.plan_symbol(spec, rec)
                 self.error = ""
@@ -1075,8 +1081,8 @@ def carpentry_preview(get_record, wall_thickness=0.25):
                 return
             W, H = self.width(), self.height()
             z1 = float(rec["sill"]) + float(rec["height"])
-            top = max(z1 + 0.2, 2.4)
-            span = width + 0.8
+            top = max(z1 + (0.6 if PT.tipo(rec) != "ninguna" else 0.2), 2.4)
+            span = width + 2 * float(rec["offset"])
             # One metric scale for both views; each has a reserved vertical band.
             import math
             points = [(0, spec.lo), (span, spec.hi)]
@@ -1142,6 +1148,8 @@ def carpentry_preview(get_record, wall_thickness=0.25):
                 else:
                     a, b, _p, _q, lo, hi = part["box"]
                     qp.drawPolygon(QPolygonF([E(a, lo), E(b, lo), E(b, hi), E(a, hi)]))
+                    for z in part.get("rayado", ()):
+                        qp.drawLine(E(a, z), E(b, z))
             # La ficha reutiliza el símbolo puro que podrán usar los alzados de memoria.
             qp.setPen(QPen(QColor(90, 90, 90), 0.8, Qt.DashLine))
             for trazo in OP.simbolos_apertura_alzado(rec):
@@ -1196,7 +1204,9 @@ def carpentry_form(ctx, record, *, editing=False):
     opening dialog of a free BIM editor studied in audit R10 (S2): groups,
     the result seen while it is defined, what each figure means."""
     from PySide6.QtWidgets import QComboBox, QHBoxLayout, QLabel, QLineEdit, QVBoxLayout, QWidget
+    from . import lamina_aperturas as LA
     from . import openings as OP
+    from . import protecciones as PT
     QDialog, _, _, QFormLayout, QGroupBox, *_ = _widgets()
     d = OP.normalise({"type": record.get("type", "door"), "width": record.get("width", 0.9),
                       "sill": record.get("sill", 0.0), "height": record.get("height", 2.1),
@@ -1206,9 +1216,36 @@ def carpentry_form(ctx, record, *, editing=False):
                                    "Modelo de puerta, ventana o hueco. Las medidas de hoja son las de la "
                                    "hoja; el hueco se calcula con el cerco. El dibujo de la derecha es el "
                                    "que se obtendrá en planta y en 3D.")
+    from PySide6.QtCore import Qt
+    from PySide6.QtWidgets import QScrollArea
     body = QHBoxLayout()
-    left = QVBoxLayout()
-    body.addLayout(left, 3)
+    # La columna de datos se desplaza: la ficha cabe en una pantalla corriente.
+    columna = QWidget()
+    left = QVBoxLayout(columna)
+    left.setContentsMargins(0, 0, 4, 0)
+    zona = QScrollArea()
+    zona.setWidgetResizable(True)
+    zona.setFrameShape(QScrollArea.NoFrame)
+    zona.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+    zona.setWidget(columna)
+    body.addWidget(zona, 3)
+
+    def elegir(valores):
+        for clave, valor in valores.items():
+            control = laminas[clave]
+            if control is leaves:
+                control.setValue(valor)
+            else:
+                control.setCurrentIndex(control.findData(valor))
+
+    dibujos, mostrar_aperturas = LA.lamina(elegir)
+    dibujos_proteccion, mostrar_protecciones = LA.lamina(elegir)
+    caja_dibujos = QGroupBox("Apertura", dlg)
+    QVBoxLayout(caja_dibujos).addWidget(dibujos)
+    caja_protecciones = QGroupBox("Contraventana o persiana", dlg)
+    QVBoxLayout(caja_protecciones).addWidget(dibujos_proteccion)
+    layout.addWidget(caja_dibujos)
+    layout.addWidget(caja_protecciones)
     model = QGroupBox("Modelo y medidas", dlg)
     f = QFormLayout(model)
     tipos = [("Puerta", "door"), ("Ventana", "window"), ("Hueco (sin carpintería)", "gap")]
@@ -1278,6 +1315,28 @@ def carpentry_form(ctx, record, *, editing=False):
     if not editing:
         f.addRow("Bisagra oscilobatiente:", hinge)
     left.addWidget(model)
+    valores_pt = {**PT.DEFECTOS, **{k: d[k] for k in PT.CLAVES if k in d}}
+    grupo_pt = QGroupBox("Contraventana o persiana", dlg)
+    fp = QFormLayout(grupo_pt)
+    pt_tipo = _choice([("Ninguna", "ninguna"), *((PT.NOMBRES[k], k) for k in PT.TIPOS[1:])], valores_pt["proteccion"])
+    pt_apertura = _choice([("Abatible", "abatible"), ("Corredera", "corredera")], valores_pt["proteccion_apertura"])
+    pt_hojas = _int_spin(valores_pt["proteccion_hojas"], 0, 4)
+    pt_hojas.setSpecialValueText("Según el ancho")
+    pt_estado = _choice([("Abierta", 0.0), ("Cerrada", 1.0)], 1.0 if valores_pt["proteccion_cierre"] == 1.0 else 0.0)
+    pt_bajada = _int_spin(round(100 * valores_pt["proteccion_cierre"]), 0, 100)
+    pt_bajada.setSuffix(" %")
+    pt_cajon = _choice([("Compacto, sobre el cerco", "compacto"), ("Exterior, sobre la fachada", "exterior"),
+                        ("En el dintel (no se dibuja)", "dintel")], valores_pt["proteccion_cajon"])
+    pt_alto = _spin(valores_pt["proteccion_alto_cajon"], positive=True)
+    pt_material = QComboBox()
+    pt_material.setEditable(True)
+    pt_material.addItems(CARPENTRY_MATERIALS)
+    pt_material.setCurrentText(valores_pt["proteccion_material"])
+    for label, w in (("Elemento:", pt_tipo), ("Apertura:", pt_apertura), ("Hojas:", pt_hojas), ("Se dibuja:", pt_estado),
+                     ("Bajada:", pt_bajada), ("Cajón:", pt_cajon), ("Alto del cajón:", pt_alto), ("Material:", pt_material)):
+        fp.addRow(label, w)
+    left.addWidget(grupo_pt)
+    laminas = {"operation": operation, "leaves": leaves, "proteccion": pt_tipo, "proteccion_apertura": pt_apertura}
     frame_box = QGroupBox("Cerco y remate", dlg)
     ff = QFormLayout(frame_box)
     for label, w in (("Ajuste del cerco:", face), ("Cara desde la que se mide:", setback_from), ("Retranqueo desde esa cara:", setback), ("Ancho de jamba:", frame_w),
@@ -1334,6 +1393,8 @@ def carpentry_form(ctx, record, *, editing=False):
     g.addRow('Nivel:', nivel)
     _ocultar_identificacion_bim(g, (name, material, ifc))
     left.addWidget(ident)
+    left.addStretch()
+    zona.setMinimumWidth(columna.sizeHint().width() + 24)
     right = QVBoxLayout()
     status = QLabel("")
     status.setWordWrap(True)
@@ -1348,6 +1409,8 @@ def carpentry_form(ctx, record, *, editing=False):
     if incluye(perfil_activo(), TERMICO):
         from .he_fichas import construir
         panel_he = construir(ctx, d)
+
+    ultima = {"proteccion": valores_pt["proteccion"]}
 
     def show(widget, on, form=f):
         widget.setVisible(on)
@@ -1383,6 +1446,8 @@ def carpentry_form(ctx, record, *, editing=False):
                 from .curved_carpentry import validate
                 validate(v)
                 piezas = OP.carpentry_parts(_sample_spec(v), {**v, "offset": 0.4}, 0.0) if not out else []
+                if not out:
+                    piezas = piezas + PT.piezas(_sample_spec(v), {**v, "offset": 0.4}, 0.0)
                 _papeles_carpinteria(piezas)
             except (ValueError, KeyError, TypeError) as exc:
                 out.append(str(exc))
@@ -1435,6 +1500,31 @@ def carpentry_form(ctx, record, *, editing=False):
         show(m_glass, window, mf)
         show(m_sill, window and sill_kind.currentData() != "ventanal", mf)
         ifc.setText(OP.IFC[kind] if kind != "gap" else "IfcOpeningElement")
+        clase = pt_tipo.currentData()
+        contraventana, persiana = clase in ("contraventana", "mallorquina"), clase == "persiana"
+        caja_dibujos.setVisible(kind != "gap")
+        caja_protecciones.setVisible(kind != "gap")
+        grupo_pt.setVisible(kind != "gap")
+        for w in (pt_apertura, pt_hojas, pt_estado):
+            show(w, contraventana, fp)
+        for w in (pt_bajada, pt_cajon):
+            show(w, persiana, fp)
+        show(pt_alto, persiana and pt_cajon.currentData() != "dintel", fp)
+        show(pt_material, clase != "ninguna", fp)
+        pt_hojas.setMaximum(2 if pt_apertura.currentData() == "corredera" else 4)
+        elegido = {clave: control.value() if control is leaves else control.currentData() for clave, control in laminas.items()}
+        mostrar_aperturas(kind, LA.APERTURAS[kind], elegido)
+        if kind != "gap":
+            mostrar_protecciones("window", LA.PROTECCIONES, elegido)
+        if panel_he is not None:
+            termica = panel_he[4]["he_proteccion"]
+            dibujada = kind != "gap" and clase != "ninguna"
+            if dibujada or ultima["proteccion"] != "ninguna":      # al quitarla, se quita también su dato térmico
+                bloqueada = termica.blockSignals(True)
+                termica.setCurrentIndex(termica.findData(PT.TERMICA.get(clase, "ninguna")))
+                termica.blockSignals(bloqueada)
+            termica.setEnabled(not dibujada)
+        ultima["proteccion"] = clase
         try:
             v = read()
         except ValueError as exc:
@@ -1505,13 +1595,24 @@ def carpentry_form(ctx, record, *, editing=False):
         if place is not None:
             values.update(offset=offset.value(), side=side.currentData(), hinge=hinge.currentData())
         values.update(panel_he[1]() if panel_he is not None else validar_he(d))
+        clase = pt_tipo.currentData()
+        values["proteccion"] = clase if values["type"] != "gap" else "ninguna"
+        if values["proteccion"] != "ninguna":
+            values.update(proteccion_apertura=pt_apertura.currentData(), proteccion_hojas=pt_hojas.value(),
+                          proteccion_cierre=pt_bajada.value() / 100 if clase == "persiana" else pt_estado.currentData(),
+                          proteccion_cajon=pt_cajon.currentData(), proteccion_alto_cajon=pt_alto.value(),
+                          proteccion_material=pt_material.currentText().strip())
+            values["he_proteccion"] = PT.TERMICA[clase]
+        elif valores_pt["proteccion"] != "ninguna" and panel_he is None:
+            values["he_proteccion"] = "ninguna"
         return normalizar_carpinteria(values, validar=False)
 
     preview = carpentry_preview(read, float(record.get("_wall_thickness") or 0.25))
+    preview.setMinimumSize(320, 280)
     if panel_he is None:
         right.addWidget(preview, 1)
     else:
-        from PySide6.QtWidgets import QScrollArea, QTabWidget
+        from PySide6.QtWidgets import QTabWidget
         pestanas = QTabWidget()
         pestanas.addTab(preview, "Vista previa")
         desplazamiento = QScrollArea()
@@ -1528,6 +1629,20 @@ def carpentry_form(ctx, record, *, editing=False):
     body.addWidget(rightw, 2)
     fill_operations()
     last = {"kind": d["type"]}
+    material_pt = {"clase": valores_pt["proteccion"]}
+
+    def proteccion_cambia(*_):
+        antes, ahora = material_pt["clase"], pt_tipo.currentData()
+        if pt_material.currentText().strip() in ("", PT.MATERIALES.get(antes, "")):
+            pt_material.setCurrentText(PT.MATERIALES.get(ahora, ""))
+        material_pt["clase"] = ahora
+        refresh()
+    pt_tipo.currentIndexChanged.connect(proteccion_cambia)
+    for w in (pt_apertura, pt_estado, pt_cajon):
+        w.currentIndexChanged.connect(refresh)
+    for w in (pt_hojas, pt_bajada, pt_alto):
+        w.valueChanged.connect(refresh)
+    pt_material.currentTextChanged.connect(refresh)
     armario = {"elegido": False}
 
     def kind_changed(*_):
@@ -1626,8 +1741,11 @@ def carpentry_form(ctx, record, *, editing=False):
         materiales = (
             ('frame_material', m_frame), ('leaf_material', m_leaf),
             ('glass_material', m_glass), ('sill_material', m_sill),
-            ('handle_material', m_manilla),
+            ('handle_material', m_manilla), ('proteccion_material', pt_material),
         )
+        opciones += (('proteccion', pt_tipo), ('proteccion_apertura', pt_apertura), ('proteccion_cajon', pt_cajon))
+        medidas += (('proteccion_hojas', pt_hojas), ('proteccion_alto_cajon', pt_alto))
+        valores.setdefault('proteccion', 'ninguna')
         for clave, control in medidas:
             if clave in valores:
                 control.setValue(valores[clave])
@@ -1645,7 +1763,9 @@ def carpentry_form(ctx, record, *, editing=False):
         material.setText(valores.get('material', ''))
         refresh()
     catalog_choice.currentIndexChanged.connect(select_catalog)
-    dlg._arq = dict(tapajuntas_umbral=tapajuntas_umbral, tapajuntas_ancho=tapajuntas_ancho, tapajuntas_espesor=tapajuntas_espesor, tapajuntas_caras=tapajuntas_caras, catalog_choice=catalog_choice,typ=typ, operation=operation, hinge=hinge, main_leaf=principal,
+    dlg._arq = dict(dibujos=dibujos, dibujos_proteccion=dibujos_proteccion, proteccion=pt_tipo, proteccion_apertura=pt_apertura,
+                    proteccion_hojas=pt_hojas, proteccion_estado=pt_estado, proteccion_bajada=pt_bajada, proteccion_cajon=pt_cajon,
+                    proteccion_alto_cajon=pt_alto, proteccion_material=pt_material, tapajuntas_umbral=tapajuntas_umbral, tapajuntas_ancho=tapajuntas_ancho, tapajuntas_espesor=tapajuntas_espesor, tapajuntas_caras=tapajuntas_caras, catalog_choice=catalog_choice,typ=typ, operation=operation, hinge=hinge, main_leaf=principal,
                     angle=angulo_apertura, handle_height=altura_manilla,
                     handle_material=m_manilla, handles_mode=hojas_manillas,
                     handles=cantidad_manillas, leaves=leaves, preset=preset, leaf=leaf, leaf2=leaf2,
@@ -1668,6 +1788,8 @@ def carpentry_form(ctx, record, *, editing=False):
 
     buttons.accepted.disconnect(dlg.accept)
     buttons.accepted.connect(aceptar)
+    pantalla = dlg.screen().availableGeometry() if dlg.screen() is not None else None
+    dlg.resize(1040, min(920, pantalla.height() - 60) if pantalla is not None else 900)
 
     def leer():
         return {"type": ARMARIO} if armario["elegido"] else read()

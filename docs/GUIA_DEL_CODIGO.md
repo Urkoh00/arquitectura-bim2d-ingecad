@@ -671,7 +671,7 @@ si se cambia de geometría; la validación y el facetado siguen en
 
 Esta guía es para quien vaya a **leer, estudiar o mantener** el código. No sustituye al manual de uso (`docs/MANUAL.md`). Explica cómo está organizado el plugin, qué recorrido hace un elemento desde el clic hasta el IFC y dónde buscar cada cosa.
 
-Versión de referencia: **1.49.35-dev**. El dosier `AUDITORIA_FUENTES` del paquete ofrece el inventario exacto de módulos del núcleo y de la extensión; el ZIP de fuentes conserva el árbol versionado completo.
+Versión de referencia: **1.49.36-dev**. El dosier `AUDITORIA_FUENTES` del paquete ofrece el inventario exacto de módulos del núcleo y de la extensión; el ZIP de fuentes conserva el árbol versionado completo.
 
 ---
 
@@ -2900,3 +2900,22 @@ Reglas que conviene no romper:
 - `resolver` de una vista vinculada al edificio no calcula nada si no recibe el modelo: la paleta y los agarres la llaman en cada selección.
 
 Pruebas: `tests/test_v14935_de_una_vez.py` y `tests/ventana_v14935_recorrido.py`, que recorre las cinco funciones en la ventana de IngeCAD.
+
+### Contraventanas, persianas y láminas, v1.49.36
+
+| Módulo | Función |
+| --- | --- |
+| `protecciones.py` | Datos (`validar`), piezas 3D, planta, textos y alcance sobre la fachada de contraventanas, mallorquinas y persianas. |
+| `lamina_aperturas.py` | Botones con dibujo de la ficha. `trazos` los saca de las mismas piezas que la carpintería. |
+
+Reglas que conviene no romper:
+
+- La protección vive en el registro de la carpintería (`proteccion*`). `openings.normalise` quita esas claves si no hay protección: un registro antiguo no cambia.
+- En el contrato es un elemento derivado, `<id>-proteccion`, de clase `IfcShadingDevice`. Su `host` es la carpintería: así la vista sabe qué editar. `params.shading_of` sirve a las fases.
+- `descuento_marco` es lo único que la protección cambia en la carpintería: el cajón compacto baja el cerco. Lo usan las piezas, la altura de la manilla y el símbolo del alzado.
+- `he_proteccion` se deduce de lo dibujado en `normalise`. No la escriba aparte.
+- Un paño de lamas es un solo sólido en diente de sierra. Un sólido por lama multiplicaría por tres las caras y alargaría los alzados.
+- Cambiar la protección altera la planta: en IngeTrazo queda pendiente hasta sincronizar (`roundtrip_model.PLAN_FIELDS`).
+- Los nombres del IFC se ponen en el contrato (`exchange.nombre_muro`, `nombre_carpinteria`) y los comparte la extensión. El del recinto, solo en `ifc_directo.py`.
+
+Pruebas: `tests/test_v14936_protecciones.py` y `tests/ventana_v14936_recorrido.py`.

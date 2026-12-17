@@ -37,7 +37,8 @@ PSET = {"IfcBeam": "Pset_BeamCommon", "IfcMember": "Pset_MemberCommon",
         "IfcRoof": "Pset_RoofCommon", "IfcWall": "Pset_WallCommon", "IfcColumn": "Pset_ColumnCommon", "IfcSpace": "Pset_SpaceCommon",
         "IfcRailing": "Pset_RailingCommon",
         "IfcCovering": "Pset_CoveringCommon", "IfcDoor": "Pset_DoorCommon",
-        "IfcWindow": "Pset_WindowCommon", "IfcBuildingElementProxy":"Pset_BuildingElementProxyCommon"}
+        "IfcWindow": "Pset_WindowCommon", "IfcBuildingElementProxy":"Pset_BuildingElementProxyCommon",
+        "IfcShadingDevice": "Pset_ShadingDeviceCommon"}
 
 
 def ifc_guid(hex_id):
@@ -389,6 +390,9 @@ def build(drawing, project="Proyecto", generator="Arquitectura IngeCAD", problem
             o = OP.normalise(o)
             from .level_layers import opening_level
             opening_storey=opening_level(drawing,o,m)['name']
+            choque = OP.PT.ocupa_vecinos(spec, o, ops)
+            if choque:
+                issues.append(f"Muro {m.get('name') or ident}: {choque}")
             if o.get('cabinet'):
                 from .cabinets import niche_warning
                 aviso=niche_warning(m,o.get('cabinet_mode','nicho'))
@@ -431,6 +435,9 @@ def build(drawing, project="Proyecto", generator="Arquitectura IngeCAD", problem
                     issues.append('IFC: dimensiones curvas y relaciones de huecos no fiables en el ensayo del exportador oficial; las medidas de origen permanecen en el contrato.')
                 fillings.append(_filling(o, spec, {**m, "_external": el["is_external"]}, opening_storey,
                                          ifc_guid(void_id), ident))
+                proteccion = _proteccion(o, spec, m, opening_storey, bool(el["is_external"]))
+                if proteccion is not None:
+                    fillings.append(proteccion)
         elements.append(el)
         elements.extend(fillings)
     for ident, m in columns:
@@ -617,6 +624,8 @@ def wall_type_data(el, record, thickness, issues=None, *, lados=None):
     layers=record.get('layers') or []
     el['material']=record.get('material') or ''
     el['type_name']=record.get('type_name') or ''
+    if _sin_nombre(record,'Muro'):
+        el['name']=nombre_muro({**record,'thickness':thickness},record.get('wall_category') or el['params'].get('wall_category'))
     common=el['psets'].setdefault('Pset_WallCommon',{})
     arq=el['psets'].setdefault('ARQ_IngeCAD',{})
     common.pop('Reference',None);common.pop('FireRating',None);arq.pop('Material',None)
@@ -733,21 +742,10 @@ def _door_enums(o):
     return {"PredefinedType": "WINDOW", "PartitioningType": part.get(o["leaves"], "NOTDEFINED")}
 
 
-def _filling(o, spec, wall_meta, level, void_guid, wall_id):
-    """IfcDoor/IfcWindow filling a wall's hole (IfcRelFillsElement in the
-    IFC), built of its real pieces: frame, leaves, glass and sill
-    (``openings.carpentry_parts``, the same record and rules as its plan
-    symbol). Each face says which piece it belongs to (``part``); the pieces
-    are listed in ``parts`` with their material. The volume is that of the
-    pieces, not of the hole."""
-    from . import openings as OP
-    base = float(wall_meta.get("base", 0.0))
-    o = OP.normalise(o)
-    s0, s1, f0, f1, z0, z1 = OP.filling_box(spec, o, base)
-    pieces = OP.carpentry_parts(spec, o, base)
-    spec = OP.carpentry_spec(spec, o)          # a curved wall: the planar carpentry on its chord
+def _solidos(pieces, spec, base):
+    """(caras, piezas, volumen) de las piezas de una carpintería o de su protección."""
     faces, parts, volume = [], [], 0.0
-    for k, piece in enumerate(pieces):
+    for piece in pieces:
         if 'faces' in piece:
             box,vol=piece['faces'],piece['volume']
         elif 'boxes' in piece:
@@ -769,21 +767,99 @@ def _filling(o, spec, wall_meta, level, void_guid, wall_id):
         parts.append({"name": piece["name"], "role": piece["role"], "material": piece["material"],
                       "faces": len(box), "volume": vol})
         volume += vol
+    return faces, parts, volume
+
+
+def _repartir_piezas(el, parts):
+    """Cada cara recuerda a qué pieza pertenece (``part``)."""
+    start = 0
+    for k, part in enumerate(parts):
+        for face in el["faces"][start:start + part["faces"]]:
+            face["part"] = k
+        start += part.pop("faces")
+    el["parts"] = parts
+
+
+def _proteccion(o, spec, wall_meta, level, exterior):
+    """``IfcShadingDevice`` de la contraventana o la persiana de una carpintería, o None."""
+    from . import protecciones as PT
+
+    if PT.tipo(o) == "ninguna":
+        return None
+    base = float(wall_meta.get("base", 0.0))
+    o = OP.normalise(o)
+    clase = o["proteccion"]
+    faces, parts, volume = _solidos(PT.piezas(spec, o, base), OP.carpentry_spec(spec, o), base)
+    s0, s1, _f0, _f1, z0, z1 = OP.filling_box(spec, o, base)
+    xs, ys = ([v[eje] for outer, _holes in faces for v in outer] for eje in (0, 1))
+    m = {"name": f"{PT.NOMBRES[clase]} de {nombre_carpinteria(o, s1 - s0, z1 - z0)}",
+         "type_name": PT.descripcion(o), "material": o["proteccion_material"], "height": z1 - z0, "base": z0}
+    el = _element(o["id"] + "-proteccion", "IfcShadingDevice", m, faces, volume,
+                  (max(xs) - min(xs)) * (max(ys) - min(ys)), level)
+    _repartir_piezas(el, parts)
+    el["host"] = o["id"]
+    el["enums"] = {"PredefinedType": "SHUTTER"}
+    el["psets"]["Pset_ShadingDeviceCommon"].update(IsExternal=exterior)
+    arq = el["psets"]["ARQ_IngeCAD"]
+    for clave in ("Thickness", "Reference"):
+        arq.pop(clave, None)
+    arq.update({"Carpinteria": o["id"], "Proteccion": PT.NOMBRES[clase]})
+    if clase == "persiana":
+        arq.update(Cajon=PT.NOMBRES_CAJON[o["proteccion_cajon"]], Bajada=o["proteccion_cierre"])
+    else:
+        arq.update(Hojas=PT.hojas(o), Apertura=o["proteccion_apertura"], Cerrada=bool(o["proteccion_cierre"]))
+    el["params"].update({clave: o[clave] for clave in PT.CLAVES}, shading_of=o["id"], width=s1 - s0)
+    el["quantities"] = {"Height": z1 - z0, "Width": s1 - s0, "Area": (s1 - s0) * (z1 - z0)}
+    el["footprint"] = []
+    return el
+
+
+def nombre_carpinteria(o, ancho, alto):
+    """«P1 · 0,80 × 2,10»: la marca de la memoria, o la clase, y el hueco."""
+    medida = f"{ancho:.2f} × {alto:.2f}".replace(".", ",")
+    return f"{o.get('mark') or OP.NAMES[o['type']]} · {medida}"
+
+
+def _sin_nombre(registro, generico):
+    """El usuario no ha puesto nombre: está vacío o es el genérico de la clase."""
+    return str(registro.get("name") or "").strip().casefold() in ("", generico.casefold())
+
+
+def nombre_muro(registro, categoria):
+    """El tipo del muro o, si no tiene, su categoría y su espesor."""
+    from .wall_categories import CATEGORIES
+
+    titulo = next((t.split(" (")[0] for t, valor in CATEGORIES if valor == categoria), "Muro")
+    espesor = f"{float(registro['thickness']):.2f}".replace(".", ",")
+    return registro.get("type_name") or f"{titulo} de {espesor} m"
+
+
+def _filling(o, spec, wall_meta, level, void_guid, wall_id):
+    """IfcDoor/IfcWindow filling a wall's hole (IfcRelFillsElement in the
+    IFC), built of its real pieces: frame, leaves, glass and sill
+    (``openings.carpentry_parts``, the same record and rules as its plan
+    symbol). Each face says which piece it belongs to (``part``); the pieces
+    are listed in ``parts`` with their material. The volume is that of the
+    pieces, not of the hole."""
+    from . import openings as OP
+    base = float(wall_meta.get("base", 0.0))
+    o = OP.normalise(o)
+    s0, s1, f0, f1, z0, z1 = OP.filling_box(spec, o, base)
+    pieces = OP.carpentry_parts(spec, o, base)
+    spec = OP.carpentry_spec(spec, o)          # a curved wall: the planar carpentry on its chord
+    faces, parts, volume = _solidos(pieces, spec, base)
     if not faces:                              # nothing left of it (a frame wider than the hole)
         fake = {"offset": s0, "width": s1 - s0, "sill": z0 - base, "height": z1 - z0}
         faces = S.opening_box(spec.a, spec.u, spec.n, f0, f1, fake, base)
         volume = (s1 - s0) * (f1 - f0) * (z1 - z0)
     cls = OP.IFC[o["type"]]
-    m = {"name": o.get("name") or OP.NAMES[o["type"]], "type_name": o.get("type_name") or "",
+    generico = "Armario" if o.get("cabinet") else OP.NAMES[o["type"]]
+    propio = o.get("name") if o.get("cabinet") or not _sin_nombre(o, generico) else nombre_carpinteria(o, s1 - s0, z1 - z0)
+    m = {"name": propio or OP.NAMES[o["type"]], "type_name": o.get("type_name") or "",
          "material": o.get("material") or "", "height": z1 - z0, "base": z0}
     el = _element(o["id"], cls, m, faces, volume, (s1 - s0) * (f1 - f0), level)
     if parts:
-        start = 0
-        for k, part in enumerate(parts):
-            for face in el["faces"][start:start + part["faces"]]:
-                face["part"] = k
-            start += part.pop("faces")
-        el["parts"] = parts
+        _repartir_piezas(el, parts)
     el["params"].update({k:o.get(k) for k in ("curve_mode","facet_sagitta","width_reference")})
     el["params"]["main_leaf"] = OP.normalise(o)["main_leaf"]
     el["fills"] = void_guid

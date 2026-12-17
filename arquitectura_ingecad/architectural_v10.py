@@ -139,6 +139,7 @@ def opening_record(wall, offset, width, sill, height, kind, existing=None, **bim
         OP.frame_band(band_spec,band_rec)
         if spec.curved and rec.get("curve_mode")=="curva":
             OP.carpentry_parts(spec,rec,float(meta.get("base",0.)))
+        OP.PT.piezas(spec,rec,0.0)              # la protección cabe en este muro, o se dice por qué no
     drawing=wall.doc
     openings=[p for p in _find_openings(drawing,meta['id']) if p.get('id')!=rec['id']]
     validate_wall({**meta,'openings':sorted(openings+[rec],key=lambda o:o['offset'])})
@@ -324,6 +325,8 @@ def edit_opening(entity,*,offset=None,width=None,sill=None,height=None,
     if 'mark' in v3 and v3['mark'] != (d or {}).get('mark', ''):
         v3['mark_manual'] = bool(v3['mark'])
     if not d or d.get('kind')!='opening':raise ValueError('Entidad no es una carpintería ARQ')
+    if v3.get('proteccion')=='ninguna' and OP.PT.tipo(d)!='ninguna' and v3.get('he_proteccion') in (None,d.get('he_proteccion')):
+        v3['he_proteccion']='ninguna'           # el dato térmico era el del elemento que se quita
     if d.get('cabinet') and 'type' in v3 and not v3.get('cabinet'):
         # Una sustitución genérica no convierte un armario ni hereda sus
         # banderas; su edición explícita sigue usando la misma API.

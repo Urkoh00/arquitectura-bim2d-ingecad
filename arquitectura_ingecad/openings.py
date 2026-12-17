@@ -34,6 +34,7 @@ from __future__ import annotations
 import math
 
 from .he_huecos import CLAVES as CLAVES_HE
+from . import protecciones as PT
 from .geom.soldadura import TOLERANCIA
 
 TYPES = ("door", "window", "gap")
@@ -47,7 +48,7 @@ V3_KEYS = ("tapajuntas_umbral", "tapajuntas_ancho", "tapajuntas_espesor", "tapaj
            "frame_material", "leaf_material", "glass_material", "sill_material",
            "curve_mode", "facet_sagitta", "width_reference", "cabinet", "niche_depth", "cabinet_mode", "body_material", "mark", "mark_manual", "main_leaf", "handle_height", "handle_material", "handles_mode", "handles",
            "tamano_hoja", "forzar_par", "tramo_armario", "tramo_posicion", "maletero", "altura_division", "longitud_maxima", "altura_puertas",
-           "tipologia") + CLAVES_HE
+           "tipologia") + CLAVES_HE + PT.CLAVES
 # opening type (IFC names, as in the properties dialog)
 OPERATIONS = {
     "door": ("SWINGING", "SLIDING"),
@@ -232,6 +233,13 @@ def normalise(rec):
     if out['curve_mode']=='curva':out.pop('chord',None)
     from .curved_carpentry import validate
     validate(out)
+    proteccion = PT.validar(out)
+    for clave in PT.CLAVES:
+        out.pop(clave, None)
+    if proteccion:
+        out.update(proteccion)
+        # La protección dibujada es la que cuenta en el DB-HE: no se declara dos veces.
+        out["he_proteccion"] = PT.TERMICA[proteccion["proteccion"]]
     return out
 
 
@@ -450,6 +458,8 @@ def plan_symbol(spec, rec):
     if rec.get('cabinet'):
         from .cabinets import symbols
         return symbols(spec,rec)
+    if PT.tipo(rec) != "ninguna":
+        return plan_symbol(spec, PT.sin_proteccion(rec)) + PT.simbolo(spec, rec)
     if getattr(spec,'curved',False) and rec.get('curve_mode')=='curva':
         from .curved_carpentry import symbol
         return symbol(spec,rec)
@@ -629,7 +639,7 @@ def simbolos_apertura_alzado(rec):
         inicio = float(rec["offset"]) + float(rec["frame_width"])
         ancho = float(rec["width"]) - 2 * float(rec["frame_width"])
         numero = max(1, int(rec["leaves"]))
-        altura = float(rec["sill"]) + float(rec["height"]) / 2
+        altura = float(rec["sill"]) + (float(rec["height"]) - PT.descuento_marco(rec)) / 2
         trazos = []
         for indice in range(numero):
             izquierda = inicio + ancho * (indice + 0.2) / numero
@@ -645,7 +655,7 @@ def simbolos_apertura_alzado(rec):
     inicio = float(rec["offset"]) + ancho_marco
     final = float(rec["offset"]) + float(rec["width"]) - ancho_marco
     inferior = float(rec["sill"]) + (0.005 if rec["type"] == "door" else ancho_marco)
-    superior = float(rec["sill"]) + float(rec["height"]) - ancho_marco
+    superior = float(rec["sill"]) + float(rec["height"]) - PT.descuento_marco(rec) - ancho_marco
     numero = max(1, int(rec["leaves"]))
     if rec["type"] == "door" and numero == 2:
         division = inicio + float(rec["leaf"])
@@ -715,7 +725,7 @@ def part_material(rec, role):
 def limites_verticales_hoja(registro, base=0.0):
     """Mismos límites para construir la hoja y validar la altura de su manilla."""
     suelo = base + float(registro.get("sill", 0))
-    alto = float(registro["height"])
+    alto = float(registro["height"]) - PT.descuento_marco(registro)
     marco = float(registro.get("frame_width", 0.05 if registro["type"] == "window" else 0.03))
     puerta = registro["type"] == "door"
     con_marco = 0 < 2 * marco < float(registro["width"]) and 2 * marco < alto
@@ -914,7 +924,7 @@ def carpentry_parts(spec, rec, base):
     s0 = float(rec["offset"])
     s1 = s0 + float(rec["width"])
     z0 = float(base) + float(rec["sill"])
-    z1 = z0 + float(rec["height"])
+    z1 = z0 + float(rec["height"]) - PT.descuento_marco(rec)      # un cajón compacto va sobre el cerco
     fw = max(0.0, float(rec.get("frame_width") or 0.0))
     sg = rec["side"]
     out = []

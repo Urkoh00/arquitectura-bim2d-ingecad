@@ -45,6 +45,7 @@ LONGITUDES = frozenset(
         "tapajuntas_umbral",
         "tapajuntas_ancho",
         "tapajuntas_espesor",
+        "proteccion_alto_cajon",
         "tamano_hoja",
         "altura_division",
         "longitud_maxima",
@@ -252,7 +253,9 @@ ESQUEMAS = MappingProxyType(
             "cabinet cabinet_mode maletero altura_division altura_puertas niche_depth "
             "leaf leaf2 leaves side hinge main_leaf frame_width frame_depth leaf_thickness "
             "handles handles_mode handle_height handle_material operation curve_mode "
-            "facet_sagitta width_reference tapajuntas_umbral tapajuntas_ancho tapajuntas_espesor tapajuntas_caras",
+            "facet_sagitta width_reference tapajuntas_umbral tapajuntas_ancho tapajuntas_espesor tapajuntas_caras "
+            "proteccion proteccion_hojas proteccion_apertura proteccion_cierre proteccion_cajon "
+            "proteccion_alto_cajon proteccion_material",
             (
                 Variante(
                     "cabinet",

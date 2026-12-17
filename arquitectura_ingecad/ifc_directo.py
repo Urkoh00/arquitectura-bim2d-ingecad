@@ -32,7 +32,7 @@ COLORES = {"glass": (0.65, 0.82, 0.90, 0.60), "frame": (0.45, 0.33, 0.24, 0.0), 
            "IfcColumn": (0.62, 0.62, 0.62, 0.0), "IfcRoof": (0.70, 0.36, 0.26, 0.0), "IfcSpace": (0.55, 0.75, 0.90, 0.75),
            "IfcCovering": (0.93, 0.93, 0.90, 0.0), "IfcStair": (0.76, 0.73, 0.68, 0.0), "IfcBeam": (0.60, 0.46, 0.30, 0.0),
            "IfcMember": (0.66, 0.51, 0.34, 0.0), "IfcRailing": (0.40, 0.42, 0.45, 0.0),
-           "IfcSanitaryTerminal": (0.96, 0.96, 0.97, 0.0)}
+           "IfcSanitaryTerminal": (0.96, 0.96, 0.97, 0.0), "IfcShadingDevice": (0.55, 0.42, 0.28, 0.0)}
 GRIS = (0.78, 0.78, 0.78, 0.0)
 MEDIDA_CANTIDAD = {"Area": "IFCQUANTITYAREA", "Volume": "IFCQUANTITYVOLUME", "Weight": "IFCQUANTITYWEIGHT"}
 USOS = {"TipoDeEdificio": "TipoDeEdificio", "UsoDBHE": "UsoDBHE", "UsoDBSI": "UsoDBSI",
@@ -443,7 +443,8 @@ class Escritor:
                 propios[campo] = atributos.get(campo)
         if clase == "IfcSpace":
             numero = (elemento["psets"].get("Pset_SpaceCommon") or {}).get("Reference")
-            cabeza[0] = str(numero or nombre)
+            # Muchos visores solo enseñan Name: lleva el número y el nombre; LongName, el nombre.
+            cabeza[0] = f"{numero} · {nombre}" if numero and str(numero) != nombre else str(numero or nombre)
             propios.update(LongName=nombre, CompositionType=Enum("ELEMENT"), ElevationWithFlooring=float(p.get("base") or 0.0))
         else:
             cabeza.append(ident)

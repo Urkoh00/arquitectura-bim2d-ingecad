@@ -21,7 +21,7 @@ primer trazo.
 **Instalación.** Descomprime el ZIP en una carpeta cualquiera y copia **solo**
 `arquitectura_ingecad` en la carpeta de plugins de IngeCAD 0.8.0; reinícialo y
 activa *Arquitectura*. El perfil por defecto es **Planos 2D**. Guía de la
-versión **1.49.35-dev**.
+versión **1.49.36-dev**.
 
 > Unidades en **metros**; las medidas admiten coma o punto (`0,25`). Donde se pide
 > un **punto**, la coma separa X de Y: `3,4` es el punto (3, 4).
@@ -103,6 +103,10 @@ identidad (`IfcDoor` / `IfcWindow`). Coloca:
 - la **puerta de entrada**, las **puertas de paso** (dormitorios, baño, aseo) y, si
   quieres, la **puerta de paso al garaje**;
 - **ventanas** en salón, dormitorios y baño.
+
+Arriba de la ficha, elige la **apertura** en los dibujos. En la segunda fila puedes
+añadir **contraventana, mallorquina o persiana**: se dibuja en planta y alzado, se
+mide y sale en el IFC.
 
 Órdenes vinculadas sueltas: **`PUERTAARQ`**, **`VENTANAARQ`**, **`HUECOARQ`**. Para
 ajustar una con cotas en vivo, **`MOVERCARP`**.

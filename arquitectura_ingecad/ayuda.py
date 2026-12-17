@@ -167,6 +167,7 @@ _SECCIONES_BASE = (
         (("CARPINTERIA",), "Puertas, ventanas, huecos y armarios en muros y particiones", (
             "Clic en la cara hacia la que abre",
             "AR o el tipo Armario de la ficha pasan a ARMARIOBIM",
+            "En la ficha, la apertura se elige sobre dibujos; la segunda fila añade contraventana, mallorquina o persiana",
             "P/V/H tipo; un número o N = ancho de hoja (puerta; 62/72/82/92 = hojas "
             "normalizadas) o de hueco",
             "Hojas 1/2 (2 0,625), T apertura abatible/corredera/fija/oscilobatiente, I punto de inserción "

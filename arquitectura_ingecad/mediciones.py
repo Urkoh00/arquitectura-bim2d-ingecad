@@ -310,6 +310,10 @@ def _elemento(el, nichos=()):
         resumen = f"{nombre} {tipo + ', ' if tipo else ''}de {_cm(ancho)} × {_cm(alto)} m, {hojas} hoja{'' if hojas == 1 else 's'}"
         return (f"{nombre.lower()}|{tipo}|{ancho:.3f}|{alto:.3f}|{hojas}|{p.get('operation')}|{material}", "CAR", resumen, "ud",
                 {"m2": (ancho, None, alto), **sola}, (), 1)
+    if clase == "IfcShadingDevice":
+        ancho, alto = q["Width"], q["Height"]
+        return (f"proteccion|{tipo}|{ancho:.3f}|{alto:.3f}", "CAR", f"{tipo}, para hueco de {_cm(ancho)} × {_cm(alto)} m", "ud",
+                {"m2": (ancho, None, alto), **sola}, (), 1)
     if clase == "IfcCovering":
         techo = (el.get("enums") or {}).get("PredefinedType") == "CEILING"
         nombre = "Falso techo" if techo else el["name"]

@@ -1,6 +1,6 @@
 # Manual de Arquitectura para IngeCAD e IngeTrazo
 
-Manual de la versión **1.49.35-dev** · 17-12-2026
+Manual de la versión **1.49.36-dev** · 17-12-2026
 
 Este manual explica cómo funciona el plugin, por tareas y en el orden en que se dibuja un edificio. Está escrito para quien proyecta, no para quien programa. Los cambios de cada versión están en `CHANGELOG.md`.
 
@@ -104,6 +104,8 @@ Léalas antes de confiar en un resultado.
 - **Las cotas de `COTAMUROS` hechas con versiones anteriores** a la 1.49.27 no siguen a los muros. Bórrelas y vuelva a acotar una vez.
 - **`COTAEXTERIOR` no acota muros curvos** ni chaflanes de menos de 0,50 m. Con varios edificios en la misma planta, acota todos.
 - **Las cotas y las etiquetas no se copian con `COPIARPLANTA`.** En la planta nueva, use `COTAEXTERIOR` y la opción `T` de `ETIQUETAARQ`.
+- **Las contraventanas no llevan bisagras, topes ni barra corredera detallada**, y no se colocan en muros curvos. En muros curvos, la persiana va dentro del hueco.
+- **El cajón de persiana en el dintel no se dibuja** ni resta volumen al muro. Su puente térmico sí se cuenta.
 - **Los muebles automáticos son una propuesta.** Ya no tapan ventanas, pero la distribución la decide usted.
 
 **Del IFC que escribe el plugin**
@@ -508,6 +510,10 @@ Cada pilar es un solo paso de `Deshacer`, con los muros y recintos ya actualizad
 
 **Representación en planta.** Las puertas se dibujan con las jambas del cerco con su rebaje, la hoja con su grueso (4 cm) y el arco de giro. Las ventanas se dibujan con las jambas, los perfiles de cada hoja con su vidrio, la marca de encuentro entre hojas y el alféizar cerrando el hueco. Las correderas muestran sus carriles. El símbolo se regenera con la carpintería: si cambia el muro o la ficha, cambia el dibujo. En 3D, la carpintería se construye con sus piezas reales, a partir de los mismos datos: el marco (un anillo alrededor del hueco; en las puertas, con un umbral de 5 mm), las hojas donde cierran, los perfiles y el vidrio de cada hoja de ventana y el alféizar. Cada pieza lleva su material; el vidrio se ve translúcido en IngeTrazo.
 
+**Elegir la apertura.** Arriba de la ficha hay un dibujo de cada apertura: fija, abatible, oscilobatiente o corredera, con sus hojas. Pulse uno y se rellenan los campos «Apertura» y «Hojas». Para otro número de hojas, escríbalo en su campo.
+
+![Ficha de una ventana con mallorquina: arriba, los dibujos de apertura y de protección.](figuras/v14936/ficha.png)
+
 **Ficha de carpintería.** Al empezar la orden se abre una ficha, como en MURO y PILAR, con el modelo que se va a insertar: tipo (puerta, ventana o hueco), apertura, hojas, hoja normalizada o a medida, segunda hoja, ancho del hueco, altura, antepecho, ajuste y medidas del cerco, remate, nombre, tipo, material y clase IFC. En las puertas muestra al momento el paso libre según el DB-SUA. Si se cancela, la orden termina. La opción `D` la vuelve a abrir durante la orden; las opciones de la tabla siguen sirviendo para cambios rápidos. A la derecha de la ficha, un dibujo del alzado y de la planta muestra el resultado mientras se define, y debajo se indican el paso libre y las piezas que tendrá en 3D. En la ficha se eligen también los materiales del marco, las hojas, el vidrio y el alféizar. Si el cerco no cabe en el hueco, la ficha lo explica y no deja aceptar.
 
 **Editar una carpintería existente.** `PROPIEDADESARQ` sobre su símbolo abre la misma ficha, con su posición en el muro: distancia desde el inicio, cara hacia la que abre y bisagra. Conserva su identidad.
@@ -539,6 +545,30 @@ Cada pilar es un solo paso de `Deshacer`, con los muros y recintos ya actualizad
 **Valores de partida.** Puerta de una hoja de 825 mm, cerco de 3 cm (hueco de 0,885 m) y 2,10 m de altura. Ventana de 1,20 × 1,20 m, dos hojas abatibles, antepecho de 0,90 m y alféizar. Hueco de 0,90 × 2,10 m.
 
 **Hojas y accesibilidad.** UNE 56803 normaliza las hojas de 625, 725 y 825 mm; la de 925 mm es una medida comercial y el programa lo avisa. Al crear una puerta se muestra su paso libre: el DB-SUA pide 0,80 m en el marco y 0,78 m con la hoja abierta para un itinerario accesible. El valor real depende del cerco del fabricante.
+
+### Contraventanas, mallorquinas y persianas
+
+La segunda fila de dibujos de la ficha añade una protección exterior a la puerta o la ventana. Es un elemento propio del modelo: se ve en planta, alzados y 3D, se mide y sale en el IFC.
+
+![Mallorquina, persiana a media altura y contraventana corredera, en alzado y en planta.](figuras/v14936/alzado_planta.png)
+
+| Campo | Qué hace |
+| --- | --- |
+| **Elemento** | Contraventana (tablero ciego), mallorquina (lamas) o persiana enrollable |
+| **Apertura** | Abatible o corredera, en contraventanas y mallorquinas |
+| **Hojas** | «Según el ancho» pone una hasta 0,70 m (1,00 m en correderas) y dos si es mayor. Abatibles, hasta 4; correderas, 1 o 2 |
+| **Se dibuja** | Abierta o cerrada. No cambia la medición ni la marca |
+| **Bajada** | De 0 % a 100 %, en persianas |
+| **Cajón** | Compacto: va dentro del hueco y el cerco baja esa altura. Exterior: cajón y guías sobre la fachada. En el dintel: no se dibuja |
+| **Material** | Madera en contraventanas y mallorquinas; aluminio en persianas, salvo que escriba otro |
+
+- **Sitio para la persiana.** Con cajón compacto o en el dintel hacen falta 3 cm entre el cerco y la cara exterior. Si no los hay, la ficha lo dice: retranquee el cerco o elija el cajón exterior.
+- **Hojas abiertas.** Si una hoja choca con otra carpintería del mismo muro o sobresale de su extremo, `ARQVALIDAR` y `EXPORTARBIM` lo avisan. Con tres o cuatro hojas, se pliegan sobre la fachada a cada lado.
+- **Con una sola hoja**, la contraventana abre hacia la jamba de la bisagra.
+- **DB-HE 1.** El campo «Protección móvil» se rellena solo con lo que haya dibujado. El factor solar del conjunto lo da el fabricante.
+- **Quitarla:** elija «Ninguna».
+
+Para cambiarla en una ventana ya colocada use `PROPIEDADESARQ`. `-CARPINTERIA` y `-VENTANAARQ` preguntan lo mismo por texto. Para ponerla en muchas a la vez, guárdela en una tipología de `TIPOLOGIAS` y aplíquela.
 
 **En muros curvos** la carpintería es plana: va sobre la cuerda entre las dos jambas, que son radiales. El ancho que se indica es el de la carpintería (la cuerda). Si la curva es tan cerrada que el cerco no cabe en el espesor del muro, el programa lo avisa.
 
@@ -1256,7 +1286,7 @@ reconstruye al actualizar; no se promete compatibilidad de dibujos antiguos.
 
 Después indique el punto superior izquierdo del plano. Si en lugar de pulsar Intro designa directamente un punto, el plano se genera con las opciones por defecto.
 
-**Marcas.** Las piezas iguales comparten marca: P (puertas), V (ventanas), H (huecos) y A (frentes de armario). Dos piezas son iguales cuando coinciden su tipo, material, apertura, hojas, medidas, cerco, antepecho y forma (plana o curva); la posición y la mano no cuentan. Las marcas se guardan en el dibujo y no cambian al regenerar: si modifica una puerta, recibe la marca de otro tipo igual o una nueva. Para poner una marca a mano, escríbala en la ficha de `PROPIEDADESARQ` (o en `-PROPIEDADESARQ`): se aplica a todas las piezas iguales, y se rechaza si ya la usa otro tipo distinto. Una marca vacía vuelve a la numeración automática.
+**Marcas.** Las piezas iguales comparten marca: P (puertas), V (ventanas), H (huecos) y A (frentes de armario). Dos piezas son iguales cuando coinciden su tipo, material, apertura, hojas, medidas, cerco, antepecho, contraventana o persiana y forma (plana o curva); la posición y la mano no cuentan. Las marcas se guardan en el dibujo y no cambian al regenerar: si modifica una puerta, recibe la marca de otro tipo igual o una nueva. Para poner una marca a mano, escríbala en la ficha de `PROPIEDADESARQ` (o en `-PROPIEDADESARQ`): se aplica a todas las piezas iguales, y se rechaza si ya la usa otro tipo distinto. Una marca vacía vuelve a la numeración automática.
 
 **Fichas.** Cada marca tiene una ficha con el alzado visto desde el exterior, el símbolo de apertura, cotas reales (con el estilo de cota activo), la sección horizontal con el espesor de muro más frecuente, el número de unidades y sus plantas, las manos, los materiales del cerco, la hoja y el vidrio, la superficie del hueco y los recintos a los que da. Las carpinterías curvas se dibujan desarrolladas y se rotulan «desarrollo». Las ventanas fijas y los huecos figuran «sin mano».
 
@@ -2053,6 +2083,8 @@ Por línea: `EXPORTARBIM ifc casa.ifc`, `EXPORTARBIM arqbim casa` o `EXPORTARBIM
 - **Muros:** su eje, su cuerpo entero y los huecos restados aparte. También las uniones entre ellos.
 - **Capas:** el material y el espesor de cada capa, situadas desde la cara exterior. Un muro sin tipo lleva una sola capa.
 - **Tipos:** uno por cada muro, puerta, ventana, pilar o forjado distinto.
+- **Nombres:** un muro se llama como su tipo («Fachada ladrillo visto 26 cm») o, sin tipo, por su clase y espesor («Partición de 0,10 m»). Una carpintería, por su marca y su hueco («P1 · 0,80 × 2,10»); la marca la pone `MEMORIACARP`. Un recinto, por su número y su nombre («1 · Salón»). Si usted escribe un nombre en la ficha, se respeta.
+- **Contraventanas y persianas:** como `IfcShadingDevice`, con su carpintería anotada.
 - **Puertas y ventanas:** unidas a su hueco y a su muro, con su mano de apertura y sus piezas por material.
 - **Mobiliario y sanitarios:** con su clase IFC, no como objetos genéricos.
 - **Propiedades y cantidades:** las normalizadas en sus conjuntos oficiales; las del plugin, en conjuntos `ARQ_`.
@@ -2272,6 +2304,7 @@ Los tres modos se ofrecen en Opciones generales; IFC y comprobaciones normativas
 | Versión | Fecha | Alcance |
 | --- | --- | --- |
 | 1.49.35-dev | 17-12-2026 | Hacer de una vez lo que se hacía pieza a pieza |
+| 1.49.36-dev | 17-12-2026 | Contraventanas y persianas, apertura sobre dibujos y nombres en el IFC |
 
 **Lo que notará al trabajar**
 

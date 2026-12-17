@@ -271,6 +271,12 @@ def audit(drawing):
             from . import cabinets as CB
             try:OP.cut_band(specs[host],m);list(CB.fronts(specs[host],OP.normalise(m)))
             except ValueError as exc:why=str(exc)
+        if why is None and m.get("proteccion", "ninguna") != "ninguna":
+            from . import protecciones as PT
+            try:
+                PT.piezas(specs[host], m, 0.0)
+            except ValueError as error:
+                why = str(error)
         if why:
             problems.append(_problem("hueco", f"{_label(m)}: {why}.", [e, wall_e], [m["id"], host]))
             continue

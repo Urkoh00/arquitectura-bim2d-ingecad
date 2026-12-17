@@ -11,7 +11,7 @@ from .geom import junctions as J
 
 WALL_FIELDS = frozenset('type_name material thickness height layers wall_category orden_capas cara_exterior'.split())
 OPEN_FIELDS = frozenset(('type_name','material','width','height','sill','operation') + OP.V3_KEYS)
-PLAN_FIELDS = frozenset('thickness width height sill offset reference side niche_depth cabinet_mode wall_category'.split())
+PLAN_FIELDS = frozenset('thickness width height sill offset reference side niche_depth cabinet_mode wall_category'.split()) | frozenset(OP.PT.CLAVES)
 
 
 def digest(value):
@@ -129,5 +129,9 @@ def preview_contract(contract,snapshot,ident):
         body=C.body_element(spec,r,wall,original['level'])
         if original.get('level_id'):body['level_id']=original['level_id']
         out['elements']=[body if e['id']==body['id']else e for e in out['elements']]
+    proteccion=E._proteccion(r,spec,wall,original['level'],bool(host.get('is_external',False)))
+    if proteccion is not None:
+        if original.get('level_id'):proteccion['level_id']=original['level_id']
+        out['elements']=[proteccion if e['id']==proteccion['id']else e for e in out['elements']]
     out['elements']=[front if e['id']==ident else e for e in out['elements']]
     return out

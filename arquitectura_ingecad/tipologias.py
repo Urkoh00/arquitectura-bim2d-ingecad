@@ -32,6 +32,8 @@ import uuid
 from copy import deepcopy
 from pathlib import Path
 
+from .protecciones import CLAVES as CLAVES_PROTECCION
+
 FORMATO = "arquitectura-tipologias"
 VERSION = 1
 TOLERANCIA_CAMPO = 1e-6
@@ -57,7 +59,7 @@ CAMPOS_HUECO = ("width", "height", "sill", "operation", "leaves", "frame_width",
                 "frame_material", "leaf_material", "glass_material", "leaf_thickness", "sill_kind",
                 "sill_material", "tapajuntas_ancho", "tapajuntas_espesor", "tapajuntas_caras",
                 "tapajuntas_umbral", "handle_material", "he_uh", "he_clase_aire",
-                "he_fraccion_vidrio", "he_g_vidrio", "he_proteccion", "he_g_protegido", "he_referencia")
+                "he_fraccion_vidrio", "he_g_vidrio", "he_proteccion", "he_g_protegido", "he_referencia") + CLAVES_PROTECCION
 
 
 def _plano(texto):
@@ -231,6 +233,8 @@ def valores_de(familia, tipo):
 
 def _valor_elemento(familia, registro, clave):
     valor = registro.get(clave)
+    if clave == "proteccion":
+        return valor or "ninguna"
     if familia == "cubierta" and clave == "thickness" and isinstance(valor, dict):
         return valor.get("value")
     if familia == "cubierta" and clave == "layers":
@@ -382,7 +386,7 @@ def desde_elemento(familia, registro, nombre):
             tipo["orden_capas"] = registro["orden_capas"]
     elif familia == "hueco":
         tipo = {"name": nombre, "type": registro["type"],
-                "values": {k: deepcopy(registro[k]) for k in CAMPOS_HUECO if k in registro}}
+                "values": {"proteccion": "ninguna", **{k: deepcopy(registro[k]) for k in CAMPOS_HUECO if k in registro}}}
     elif familia == "pilar":
         tipo = {"name": nombre, **{k: registro[k] for k in CAMPOS_PILAR if k in registro}}
     elif familia == "forjado":

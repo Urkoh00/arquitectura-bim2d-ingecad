@@ -178,7 +178,7 @@ class Dibujante:
             f"{fila['marca']} · {tipo}{desarrollo}\n{fila['unidades']} ud · {plantas}",
             ancho_tarjeta - 2 * self.altura,
         )
-        for parte in medidas["plantillas"]:
+        for parte in [*medidas["plantillas"], *self.persiana(fila)]:
             if "box" in parte:
                 inicio, final, _, _, inferior, superior = parte["box"]
                 puntos = [
@@ -278,6 +278,9 @@ class Dibujante:
             textos[2:4] = ["Sin cerco, hojas ni vidrio"]
         if registro["leaves"] == 2:
             textos.insert(1, "Hoja principal: " + principal(fila))
+        proteccion = openings.PT.descripcion(registro)
+        if proteccion:
+            textos.append(proteccion)
         manilla = next((p for p in medidas["plantillas"] if p["role"] == "handle"), None)
         if manilla:
             # La misma altura que la memoria (eje de giro de la manilla, no el
@@ -309,6 +312,17 @@ class Dibujante:
         )
         return alto_real
 
+    def persiana(self, fila):
+        """Cajón y guías, recogida. Una contraventana abierta sale de la ficha: se describe con texto."""
+        from .geom.junctions import Wall
+
+        registro = fila["medidas"]["registro"]
+        if openings.PT.tipo(registro) != "persiana" or registro.get("curve_mode") == "curva":
+            return []
+        ancho, origen = fila["medidas"]["ancho"], fila["medidas"]["origen_s"]
+        muro = Wall("memoria", (0.0, 0.0), (origen + ancho + 1.0, 0.0), fila["espesor_muro"], "eje")
+        return openings.PT.piezas(muro, {**registro, "offset": origen, "width": ancho, "proteccion_cierre": 0.0}, 0.0)
+
     def seccion_horizontal(self, fila, x, y, ancho_texto):
         from .geom.junctions import Wall
         from ezdxf import bbox
@@ -324,6 +338,8 @@ class Dibujante:
             "curve_mode": "plana",
             "cabinet": False,
         }
+        if openings.PT.tipo(registro) != "persiana":
+            registro = openings.PT.sin_proteccion(registro)      # las hojas abiertas no caben en la ficha
         espesor = fila["espesor_muro"]
         muro = Wall("memoria", (0.0, 0.0), (ancho + 0.6, 0.0), espesor, "eje")
         registro = openings.normalise(registro)
@@ -416,6 +432,8 @@ class Dibujante:
                         "Frente de armario"
                         if definicion["prefijo"] == "A"
                         else openings.NAMES[definicion["type"]]
+                        + (" + " + openings.PT.NOMBRES[definicion["proteccion"]["proteccion"]].lower()
+                           if definicion.get("proteccion") else "")
                     ),
                     self.longitud(fila["medidas"]["ancho"])
                     + " × "

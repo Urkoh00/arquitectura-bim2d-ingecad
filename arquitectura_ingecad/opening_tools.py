@@ -194,6 +194,8 @@ class CarpinteriaTool(Tool):
             txt = f"Hueco {f(v['width'])} x {f(v['height'])}"
             if v["sill"]:
                 txt += f", antepecho {f(v['sill'])}"
+        if OP.PT.tipo(v) != "ninguna":
+            txt += ", " + OP.PT.NOMBRES[v["proteccion"]].lower()
         mode = {"libre": "libre",
                 "distancia": f"{'centro' if self.anchor == 'medio' else 'jamba'} a {f(self.distance)} m "
                              "de la esquina",

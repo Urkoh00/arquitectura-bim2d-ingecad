@@ -396,6 +396,13 @@ PROPIEDADES = {
         "SmokeStop": "IfcBoolean", "FireExit": "IfcBoolean", "WaterTightnessRating": "IfcLabel",
         "MechanicalLoadRating": "IfcLabel", "WindLoadRating": "IfcLabel",
     },
+    "Pset_ShadingDeviceCommon": {
+        "Reference": "IfcIdentifier", "Status": "ENUM", "MechanicalOperated": "IfcBoolean",
+        "SolarTransmittance": "IfcPositiveRatioMeasure", "SolarReflectance": "IfcPositiveRatioMeasure",
+        "VisibleLightTransmittance": "IfcPositiveRatioMeasure", "VisibleLightReflectance": "IfcPositiveRatioMeasure",
+        "ThermalTransmittance": "IfcThermalTransmittanceMeasure", "IsExternal": "IfcBoolean",
+        "Roughness": "IfcLabel", "SurfaceColor": "IfcLabel",
+    },
     "Pset_SpaceCommon": {
         "Reference": "IfcIdentifier", "IsExternal": "IfcBoolean", "GrossPlannedArea": "IfcAreaMeasure",
         "NetPlannedArea": "IfcAreaMeasure", "PubliclyAccessible": "IfcBoolean", "HandicapAccessible": "IfcBoolean",
