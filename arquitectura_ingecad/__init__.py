@@ -198,7 +198,7 @@ def _spec_kwargs() -> dict:
     from .muros_agarres import AgarresArquitectura
     agarres = AgarresArquitectura()
     extra['grip_handlers'] = {
-        tipo: agarres for tipo in ('LWPOLYLINE', 'LINE', 'ARC', 'TEXT', 'HATCH')
+        tipo: agarres for tipo in ('LWPOLYLINE', 'LINE', 'ARC', 'TEXT', 'HATCH', 'INSERT')
     }
     from .paleta_arq import secciones
     extra['properties_sections'] = secciones

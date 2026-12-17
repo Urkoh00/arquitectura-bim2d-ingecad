@@ -137,6 +137,8 @@ class AgarresArquitectura:
         self.vistas = AgarresVista()
         from .cubiertas_huecos_tools import AgarrePieza
         self.tejado = AgarrePieza()
+        from .escaleras_agarres import AgarresRecorrido
+        self.escaleras = AgarresRecorrido()
 
     def propietarios(self, entidad):
         datos = metadata(entidad) or {}
@@ -157,6 +159,8 @@ class AgarresArquitectura:
         return None, indice
 
     def grips(self, entidad):
+        if entidad.dxftype() == 'INSERT':
+            return self.escaleras.grips(entidad)
         vista = self.vistas.grips(entidad)
         if vista is not None:
             return vista
@@ -186,6 +190,8 @@ class AgarresArquitectura:
         return None
 
     def move(self, entidad, indice, papel, punto):
+        if entidad.dxftype() == 'INSERT':
+            return self.escaleras.move(entidad, indice, punto)
         if (metadata(entidad) or {}).get('role') in ('guia', 'guia_camara'):
             return self.vistas.move(entidad, indice, papel, punto)
         if papel == self.tejado.PAPEL:
@@ -219,6 +225,8 @@ class AgarresArquitectura:
         return True
 
     def drop(self, contexto, entidad, indice, papel, punto):
+        if entidad.dxftype() == 'INSERT':
+            return self.escaleras.drop(contexto, entidad, indice, punto)
         if (metadata(entidad) or {}).get('role') in ('guia', 'guia_camara'):
             return self.vistas.drop(contexto, entidad, indice, papel, punto)
         if papel == self.tejado.PAPEL:
