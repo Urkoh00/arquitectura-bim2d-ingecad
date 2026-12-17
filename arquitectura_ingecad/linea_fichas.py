@@ -555,6 +555,8 @@ def normalizar_carpinteria(datos, validar=True):
             "sill_material",
         ):
             salida.pop(clave, None)
+    if salida.get("proteccion", "ninguna") == "ninguna":
+        salida = {**OP.PT.sin_proteccion(salida), "proteccion": "ninguna"}     # sin los datos de la que no hay
     problemas = OP.dimension_problems(salida) if validar else []
     if problemas:
         raise ValueError("; ".join(problemas))

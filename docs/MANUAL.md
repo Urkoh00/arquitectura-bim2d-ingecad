@@ -546,6 +546,16 @@ Cada pilar es un solo paso de `Deshacer`, con los muros y recintos ya actualizad
 
 **Hojas y accesibilidad.** UNE 56803 normaliza las hojas de 625, 725 y 825 mm; la de 925 mm es una medida comercial y el programa lo avisa. Al crear una puerta se muestra su paso libre: el DB-SUA pide 0,80 m en el marco y 0,78 m con la hoja abierta para un itinerario accesible. El valor real depende del cerco del fabricante.
 
+**En muros curvos** la carpintería es plana: va sobre la cuerda entre las dos jambas, que son radiales. El ancho que se indica es el de la carpintería (la cuerda). Si la curva es tan cerrada que el cerco no cabe en el espesor del muro, el programa lo avisa.
+
+En planta, el símbolo (hoja y giro, cerco, vidrio, alféizar) se dibuja en la capa ARQ-CARPINTERIA y se agrupa con la carpintería.
+
+**Manillas.** En las puertas abatibles, cada hoja activa lleva manillas por las dos caras. En las puertas de dos hojas, la opción «Hojas con manillas por ambas caras» permite ponerlas solo en la hoja activa (por defecto) o en las dos; la hoja principal se conserva. En las ventanas abatibles y oscilobatientes se elige una o dos manillas interiores en la hoja principal. Con dos, la altura que se escriba es la del centro de la pareja; con 0 se reparten a tercios de la hoja. Si no caben, la ficha lo dice y no acepta esas medidas. Las correderas conservan un solo herraje, también representado con la L compartida. Las mismas opciones están en `-CARPINTERIA`, `-PUERTAARQ` y `-VENTANAARQ`. Las manillas aparecen también en las secciones, los alzados y el modelo 3D. Los brazos de 5 y 12 cm se miden sobre el eje de la L; la sección cuadrada es de 12 mm. La caja que la rodea es mayor y solo sirve de referencia: su volumen no se utiliza como volumen de material. La manilla conserva las medidas de sus brazos; si no cabe en la hoja, se rechaza la combinación y se explica el motivo. La puerta conserva la palanca perpendicular al canto libre. La ventana cerrada (0°) lleva la palanca vertical; al abrirla se representa como la de puerta. La altura indica el pivote de accionamiento, no el centro de su caja envolvente. En las hojas curvas, la L se coloca en su tangente y no se curva con el marco.
+
+**Precisión de la curva.** «Precisión de la curva (flecha máxima)» es la separación admitida entre el arco y los segmentos que lo representan. Solo se activa, o se pregunta por la línea de órdenes, al elegir geometría curva; no afecta a una carpintería plana.
+
+**Carpintería en muros curvos.** La ficha de carpintería permite elegir **plana** (en la cuerda entre las jambas) o **curva**: la ventana fija, la ventana corredera y la puerta corredera siguen el arco del muro, con el mismo facetado en planta y en 3D. Las puertas y ventanas abatibles curvas no se admiten (aviso). El ancho y la posición se miden sobre el arco, por el eje o por una cara. La posición en el espesor admite también **«a distancia»**: un retranqueo desde la cara de apertura o la opuesta, que debe caber en el espesor. `CURVAMURO` conserva las carpinterías y su posición. El IFC de IngeTrazo todavía no conserva las dimensiones ni las relaciones de los huecos curvos.
+
 ### Contraventanas, mallorquinas y persianas
 
 La segunda fila de dibujos de la ficha añade una protección exterior a la puerta o la ventana. Es un elemento propio del modelo: se ve en planta, alzados y 3D, se mide y sale en el IFC.
@@ -569,16 +579,6 @@ La segunda fila de dibujos de la ficha añade una protección exterior a la puer
 - **Quitarla:** elija «Ninguna».
 
 Para cambiarla en una ventana ya colocada use `PROPIEDADESARQ`. `-CARPINTERIA` y `-VENTANAARQ` preguntan lo mismo por texto. Para ponerla en muchas a la vez, guárdela en una tipología de `TIPOLOGIAS` y aplíquela.
-
-**En muros curvos** la carpintería es plana: va sobre la cuerda entre las dos jambas, que son radiales. El ancho que se indica es el de la carpintería (la cuerda). Si la curva es tan cerrada que el cerco no cabe en el espesor del muro, el programa lo avisa.
-
-En planta, el símbolo (hoja y giro, cerco, vidrio, alféizar) se dibuja en la capa ARQ-CARPINTERIA y se agrupa con la carpintería.
-
-**Manillas.** En las puertas abatibles, cada hoja activa lleva manillas por las dos caras. En las puertas de dos hojas, la opción «Hojas con manillas por ambas caras» permite ponerlas solo en la hoja activa (por defecto) o en las dos; la hoja principal se conserva. En las ventanas abatibles y oscilobatientes se elige una o dos manillas interiores en la hoja principal. Con dos, la altura que se escriba es la del centro de la pareja; con 0 se reparten a tercios de la hoja. Si no caben, la ficha lo dice y no acepta esas medidas. Las correderas conservan un solo herraje, también representado con la L compartida. Las mismas opciones están en `-CARPINTERIA`, `-PUERTAARQ` y `-VENTANAARQ`. Las manillas aparecen también en las secciones, los alzados y el modelo 3D. Los brazos de 5 y 12 cm se miden sobre el eje de la L; la sección cuadrada es de 12 mm. La caja que la rodea es mayor y solo sirve de referencia: su volumen no se utiliza como volumen de material. La manilla conserva las medidas de sus brazos; si no cabe en la hoja, se rechaza la combinación y se explica el motivo. La puerta conserva la palanca perpendicular al canto libre. La ventana cerrada (0°) lleva la palanca vertical; al abrirla se representa como la de puerta. La altura indica el pivote de accionamiento, no el centro de su caja envolvente. En las hojas curvas, la L se coloca en su tangente y no se curva con el marco.
-
-**Precisión de la curva.** «Precisión de la curva (flecha máxima)» es la separación admitida entre el arco y los segmentos que lo representan. Solo se activa, o se pregunta por la línea de órdenes, al elegir geometría curva; no afecta a una carpintería plana.
-
-**Carpintería en muros curvos.** La ficha de carpintería permite elegir **plana** (en la cuerda entre las jambas) o **curva**: la ventana fija, la ventana corredera y la puerta corredera siguen el arco del muro, con el mismo facetado en planta y en 3D. Las puertas y ventanas abatibles curvas no se admiten (aviso). El ancho y la posición se miden sobre el arco, por el eje o por una cara. La posición en el espesor admite también **«a distancia»**: un retranqueo desde la cara de apertura o la opuesta, que debe caber en el espesor. `CURVAMURO` conserva las carpinterías y su posición. El IFC de IngeTrazo todavía no conserva las dimensiones ni las relaciones de los huecos curvos.
 
 ### Tapajuntas y espesor del muro
 
