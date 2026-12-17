@@ -682,34 +682,6 @@ desde antes de la esquina hasta después. `Compensar` fija cuántos peldaños
 se reparten a cada lado: con más, el lado estrecho es más ancho. Si los
 peldaños se juntan demasiado, la orden lo dice y no la dibuja.
 
-### Dibujar la escalera por su recorrido
-
-1. En la ficha, elija la forma **Por su recorrido** y acepte.
-2. Pulse los puntos por los que pasa, como en una polilínea. La vista previa enseña los peldaños que ya caben y la línea de órdenes, cuántos faltan.
-3. Termine con `Intro`, o con `J` para que el último tramo tenga el largo justo.
-
-| Opción | Efecto |
-| --- | --- |
-| `L` (Lado), antes del primer punto | Pulsar por el centro, por el lado izquierdo o por el derecho. El lado sirve para apoyarla en una pared |
-| `J` (Ajustar) | Alarga o acorta el último tramo para que la huella sea la pedida |
-| `C` / `M` | Compensar las esquinas o poner mesetas |
-| `R` (Retroceder) | Quita el último punto |
-
-- **Compensada, con `Intro`:** la huella sale de repartir el recorrido entre los peldaños.
-- **Con mesetas:** se usa la huella pedida, o la mayor que quepa. Lo que sobra de cada tramo alarga su meseta. Un lado corto entre dos esquinas queda como una sola meseta.
-- La huella se mide en la línea de huella: el centro de la escalera o, si mide más de 1 m, a 50 cm del lado estrecho.
-
-![Escalera por recorrido junto a dos paredes, en planta y en sección, con su hueco en el forjado.](figuras/v14937/planta_seccion.png)
-
-### Pasamanos, barandillas y hueco del forjado
-
-![Ficha de la escalera.](figuras/v14937/ficha.png)
-
-- **Pasamanos interior y exterior.** El interior es el del lado del giro; en las rectas, el izquierdo al subir. Cada lado puede llevar un **pasamanos** para la pared o una **barandilla** con barrotes cada 10 cm. La altura inicial es de 0,95 m, con 0,30 m de prolongación en los extremos.
-- **Hueco en el forjado de arriba.** Se abre al colocar la escalera, si hay un forjado a la cota de llegada. **Todo** abre lo que ocupa la escalera y, en U, también el ojo. **Solo donde faltan 2,20 m** deja el forjado sobre los primeros peldaños.
-- El hueco **sigue a la escalera**: si la mueve, la cambia o la borra, el forjado se corrige en el mismo `Deshacer`. Si coloca antes la escalera y después el forjado, también se abre.
-- Los huecos que usted dibuje no se tocan. Si uno ya cubre la escalera, no se abre otro. Si el hueco cruza el borde del forjado u otro hueco, la orden lo avisa y hay que abrirlo con `HUECOFORJADO`.
-
 **Medidas.** `Anchura` del tramo (1,00 m por defecto), `Desnivel` total,
 `Peldaños` (contrahuellas) y `Huella` (0,28 m). El desnivel inicial es la
 distancia del nivel activo al nivel superior. Al cambiarlo, la orden
@@ -765,6 +737,34 @@ huella con su contrahuella y el espesor de losa por debajo (0,15 m), y la
 meseta con el espesor de losa. Pset_StairCommon (peldaños, contrahuella y
 huella) y la longitud de recorrido viajan en el `.arqbim` y en el IFC del
 plugin. El IFC de IngeTrazo escribe el tipo, el material y sus cantidades.
+
+### Dibujar la escalera por su recorrido
+
+1. En la ficha, elija la forma **Por su recorrido** y acepte.
+2. Pulse los puntos por los que pasa, como en una polilínea. La vista previa enseña los peldaños que ya caben y la línea de órdenes, cuántos faltan.
+3. Termine con `Intro`, o con `J` para que el último tramo tenga el largo justo.
+
+| Opción | Efecto |
+| --- | --- |
+| `L` (Lado), antes del primer punto | Pulsar por el centro, por el lado izquierdo o por el derecho. El lado sirve para apoyarla en una pared |
+| `J` (Ajustar) | Alarga o acorta el último tramo para que la huella sea la pedida |
+| `C` / `M` | Compensar las esquinas o poner mesetas |
+| `R` (Retroceder) | Quita el último punto |
+
+- **Compensada, con `Intro`:** la huella sale de repartir el recorrido entre los peldaños.
+- **Con mesetas:** se usa la huella pedida, o la mayor que quepa. Lo que sobra de cada tramo alarga su meseta. Un lado corto entre dos esquinas queda como una sola meseta.
+- La huella se mide en la línea de huella: el centro de la escalera o, si mide más de 1 m, a 50 cm del lado estrecho.
+
+![Escalera por recorrido junto a dos paredes, en planta y en sección, con su hueco en el forjado.](figuras/v14937/planta_seccion.png)
+
+### Pasamanos, barandillas y hueco del forjado
+
+![Ficha de la escalera.](figuras/v14937/ficha.png)
+
+- **Pasamanos interior y exterior.** El interior es el del lado del giro; en las rectas, el izquierdo al subir. Cada lado puede llevar un **pasamanos** para la pared o una **barandilla** con barrotes cada 10 cm. La altura inicial es de 0,95 m, con 0,30 m de prolongación en los extremos.
+- **Hueco en el forjado de arriba.** Se abre al colocar la escalera, si hay un forjado a la cota de llegada. **Todo** abre lo que ocupa la escalera y, en U, también el ojo. **Solo donde faltan 2,20 m** deja el forjado sobre los primeros peldaños.
+- El hueco **sigue a la escalera**: si la mueve, la cambia o la borra, el forjado se corrige en el mismo `Deshacer`. Si coloca antes la escalera y después el forjado, también se abre.
+- Los huecos que usted dibuje no se tocan. Si uno ya cubre la escalera, no se abre otro. Si el hueco cruza el borde del forjado u otro hueco, la orden lo avisa y hay que abrirlo con `HUECOFORJADO`.
 
 ## Ascensores
 

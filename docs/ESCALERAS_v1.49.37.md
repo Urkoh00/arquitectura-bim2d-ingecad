@@ -24,10 +24,11 @@ DB-SUA con comentarios, de los ficheros aportados por el propietario: SUA 1, 4.1
 
 ## Comprobaciones
 
-- Batería completa con IngeCAD 0.8.0 e IngeTrazo 0.6.5.1: PENDIENTE.
+- Batería completa con IngeCAD 0.8.0 e IngeTrazo 0.6.5.1: 6106 correctas, 0 fallos, 6 omitidas.
 - 480 escaleras de 10 formas y 3 anchuras, en coordenadas UTM y reflejadas: sólidos cerrados y volumen exacto.
 - Los peldaños llenan la planta de la escalera sin huecos ni solapes.
 - IFC sin errores de esquema ni de reglas; llega a IngeTrazo con sus pasamanos y sale en su IFC.
+- Un dibujo hecho con la v1.49.36 da las mismas escaleras: mismos identificadores, medidas y sólidos.
 - Recorrido en la ventana real de IngeCAD 0.8.0 (Linux): ficha, puntos, ajuste, Deshacer, mover, sección, guardar y abrir.
 
 ## Qué falta

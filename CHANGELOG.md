@@ -11,7 +11,7 @@ Alcance, fuentes y pruebas en `docs/ESCALERAS_v1.49.37.md`.
 - El hueco del forjado se abre al colocar la escalera, la sigue y se cierra con ella, en el mismo Deshacer.
 - La ficha de la escalera enseña el valor y el límite de lo que no cumple.
 - Corregido: las novedades del manual seguían siendo las de la 1.49.35.
-- Verificación: batería completa con IngeCAD 0.8.0 e IngeTrazo 0.6.5.1: PENDIENTE.
+- Verificación: batería completa con IngeCAD 0.8.0 e IngeTrazo 0.6.5.1: 6106 correctas, 0 fallos, 6 omitidas.
 
 ## 1.49.36-dev — 17-12-2026
 
