@@ -515,7 +515,7 @@ def _u_cubierta(u, motivo, nombre, datos):
                   else "declare la U de la cubierta (o dibuje la cubierta con capas)")
 
 
-def _techo(sala, encima, result, cubiertas, datos, descubierta, atravesados):
+def _techo(sala, encima, result, cubiertas, datos, descubierta, atravesados=None):
     """[(área, U, motivo)] del techo de la sala, repartido entre las cubiertas que lo
     tapan. Lo que no tapa ninguna toma la U declarada."""
     if descubierta <= 1e-3:
@@ -530,7 +530,8 @@ def _techo(sala, encima, result, cubiertas, datos, descubierta, atravesados):
         if area <= 1e-3:
             continue
         if u == HUECO:
-            atravesados[nombre["pieza"]["id"]] = nombre
+            if atravesados is not None:         # sus ventanas y buhardillas se cuentan aparte
+                atravesados[nombre["pieza"]["id"]] = nombre
             libres = [parte for libre in libres for parte in P.convex_difference(libre, piezas[0])]
             resto -= area
             continue
