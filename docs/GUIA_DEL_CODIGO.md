@@ -671,7 +671,7 @@ si se cambia de geometría; la validación y el facetado siguen en
 
 Esta guía es para quien vaya a **leer, estudiar o mantener** el código. No sustituye al manual de uso (`docs/MANUAL.md`). Explica cómo está organizado el plugin, qué recorrido hace un elemento desde el clic hasta el IFC y dónde buscar cada cosa.
 
-Versión de referencia: **1.49.37-dev**. El dosier `AUDITORIA_FUENTES` del paquete ofrece el inventario exacto de módulos del núcleo y de la extensión; el ZIP de fuentes conserva el árbol versionado completo.
+Versión de referencia: **1.49.38-dev**. El dosier `AUDITORIA_FUENTES` del paquete ofrece el inventario exacto de módulos del núcleo y de la extensión; el ZIP de fuentes conserva el árbol versionado completo.
 
 ---
 
@@ -2939,3 +2939,28 @@ Reglas que conviene no romper:
 - Los pasamanos llevan `railing_of`: por él siguen la fase de la escalera, se miden en metros y no cuentan como muros en las interferencias.
 
 Pruebas: `tests/test_v14937_escaleras.py` y `tests/ventana_v14937_recorrido.py`.
+
+### Tejados y secciones, v1.49.38
+
+| Módulo | Función |
+| --- | --- |
+| `cubiertas_huecos.py` | Geometría pura de ventanas de tejado y buhardillas: datos, hueco en el faldón y celdas de cada sólido. |
+| `cubiertas_huecos_modelo.py` | Sus elementos del contrato: huecos, ventanas, paredes y cubierta. |
+| `cubiertas_huecos_cad.py` | Su dibujo en planta y `reconciliar`, que pasa a los datos lo que el usuario mueve, copia o borra. |
+| `cubiertas_huecos_tools.py` | Órdenes, ficha, edición y agarre. |
+| `vistas_quebrada.py` | La línea por tramos: datos, texto, trazado en planta y agarres. |
+| `vistas_cotas.py`, `vistas_cotas_tools.py` | Qué alturas se acotan, cómo se dibujan, y la orden `COTASVISTA`. |
+
+Reglas que conviene no romper:
+
+- Las piezas viven en la cubierta (`openings`). No hay otra fuente. `huella_entrada` no las cuenta: perforan los paños ya resueltos.
+- Los muros se recortan con la cubierta **entera** (`celdas_cubierta`). Solo el sólido pide `perforada=True`.
+- Una pieza que no cabe no lanza un error al leer la cubierta: `resolver` la devuelve con su motivo. El error lo da la orden que la coloca.
+- `openings_drawn` lleva el manejador de la cubierta: en una copia, que aún no tiene portadores, no debe parecer que se han borrado.
+- `comprobar` mira la pieza la última. Si tropieza con otra, la que sobra es la que se está poniendo.
+- `leer(entidad, marco=…)`: tras deshacer una simetría, el marco guardado no vale. Dentro de una orden se usa el que da el reactor.
+- Los quiebros son relativos a la línea: `[posición, desplazamiento hacia donde se mira]`. Invertir la mirada cambia su signo; reflejar la guía, no.
+- En una sección quebrada, cada corte lleva `contornos`; el relleno sigue usando `anillos`.
+- Las cotas de una vista son líneas y textos con papel `cota`, no entidades `DIMENSION`: así cuentan para saber si la vista está al día y no dejan bloques sueltos al actualizar.
+
+Pruebas: `tests/test_v14938_tejado.py`, `tests/test_v14938_vistas.py` y `tests/ventana_v14938_recorrido.py`.

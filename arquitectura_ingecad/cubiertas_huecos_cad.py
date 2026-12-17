@@ -33,11 +33,12 @@ COLOR = 4
 SIN_ABRIR = 1            # rojo: no cabe donde está
 
 
-def _punto(portador, datos):
-    """Punto del dibujo en el que está ahora el portador."""
+def _punto(portador, datos, marcos):
+    """Punto del dibujo en el que está ahora el portador. ``marcos``: lo que acaba de hacer
+    el anfitrión con cada entidad, si se conoce."""
     from .frame import Affine, read_frame
 
-    marco = read_frame(portador)
+    marco = marcos.get(portador.dxf.handle) or read_frame(portador)
     return tuple(Affine(marco).point(datos["anchor"])) if marco is not None else tuple(datos["anchor"])
 
 
@@ -54,7 +55,7 @@ def portadores(filas):
     return salida
 
 
-def reconciliar(entidad, anterior, modelo, propios, de_copias):
+def reconciliar(entidad, anterior, modelo, propios, de_copias, marcos):
     """La cubierta con lo que el usuario ha hecho a sus portadores.
 
     ``de_copias``: puntos del dibujo de las piezas de las cubiertas copiadas de
@@ -75,12 +76,12 @@ def reconciliar(entidad, anterior, modelo, propios, de_copias):
                 salida.append(pieza)
             continue
         original, *copias = encontrados
-        punto = _punto(*original)
+        punto = _punto(*original, marcos)
         if math.dist(punto, original[1]["anchor"]) > TOLERANCIA and math.dist(punto, _en_dibujo(modelo, pieza)) > TOLERANCIA:
             pieza = {**pieza, "xy": local(punto)}
         salida.append(pieza)
         for copia in copias:
-            punto = _punto(*copia)
+            punto = _punto(*copia, marcos)
             if not any(math.dist(punto, otro) <= TOLERANCIA for otro in de_copias):
                 salida.append({**pieza, "id": uuid.uuid4().hex, "xy": local(punto)})
     nuevo = {**modelo, H.CLAVE: salida}

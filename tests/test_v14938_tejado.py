@@ -181,6 +181,52 @@ def test_la_cubierta_se_lleva_sus_piezas_y_su_copia_tiene_las_suyas():
         assert len(_piezas(cubierta)) == 2 and len(s.de_clase(HC.PIEZA)) == 2
 
 
+def test_simetria_giro_y_escala_conservan_las_piezas_en_su_faldon():
+    from core import actions
+
+    with Sesion() as s:
+        cubierta, _g = _casa(s, muros=False)
+        volumen = C.solido(CAD.leer(cubierta))[1]
+        for orden, factor in ((lambda e: actions.mirror_entities(e, (0, 0), (0, 1), keep_source=False), 1.0),
+                              (lambda e: actions.rotate_entities(e, (3, 3), 40.0), 1.0),
+                              (lambda e: actions.mirror_entities(e, (1, 2), (5, 3), keep_source=False), 1.0)):
+            for seleccion in ([cubierta], s.entidades()):
+                s.h.execute(orden(list(seleccion)))
+                modelo = CAD.leer(cubierta)
+                assert [m for *_x, m in H.resolver(modelo)] == ["", ""], H.resolver(modelo)
+                assert C.solido(modelo)[1] == pytest.approx(volumen * factor, rel=1e-9)
+                assert len(s.de_clase(HC.PIEZA)) == 2
+        for _vez in range(6):
+            s.h.undo()
+        assert _piezas(cubierta)["v1"]["xy"] == pytest.approx([9.0, 1.6])
+        with_copy = actions.mirror_entities([cubierta], (-1, 0), (-1, 1), keep_source=True)
+        s.h.execute(with_copy)
+        assert len(s.de_clase("roof")) == 2 and len(s.de_clase(HC.PIEZA)) == 4
+
+
+def test_otra_simetria_despues_de_deshacer_la_primera():
+    """IngeCAD deshace una simetría sin devolver su marco: la siguiente partía del equivocado."""
+    from core import actions
+
+    for piezas in ((), (VENTANA,)):
+        with Sesion() as s:
+            cubierta, _g = _casa(s, piezas=piezas, muros=False)
+            espejo = lambda: actions.mirror_entities([cubierta], (0, 0), (0, 1), keep_source=False)
+            s.h.execute(espejo())
+            s.h.undo()
+            s.h.execute(actions.move_entities([cubierta], 5.0, 0.0))
+            assert CAD.leer(cubierta)["origin_xy"] == pytest.approx([5.0, 0.0])
+            s.h.execute(espejo())
+            assert len(H.lista(CAD.leer(cubierta))) == len(s.de_clase(HC.PIEZA)) == len(piezas)
+            if piezas:
+                s.h.undo()
+                portador = _portador(s, "v1")
+                s.h.execute(actions.mirror_entities([portador], (0, 0), (0, 1), keep_source=False))
+                s.h.undo()
+                s.h.execute(actions.move_entities([_portador(s, "v1")], -1.0, 0.0))
+                assert _piezas(cubierta)["v1"]["xy"] == pytest.approx([8.0, 1.6])
+
+
 def test_una_cubierta_sin_piezas_no_cambia():
     with Sesion() as s:
         cubierta, _g = _casa(s, piezas=())

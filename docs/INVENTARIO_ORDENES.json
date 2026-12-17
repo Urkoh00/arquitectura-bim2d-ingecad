@@ -269,6 +269,31 @@
       }
     },
     {
+      "orden": "-BUHARDILLA",
+      "variante_textual": true,
+      "perfil_minimo": "planos",
+      "perfiles": {
+        "planos": {
+          "disponible": true,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        },
+        "bim": {
+          "disponible": true,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        },
+        "termico": {
+          "disponible": true,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        }
+      }
+    },
+    {
       "orden": "-CARPINTERIA",
       "variante_textual": true,
       "perfil_minimo": "planos",
@@ -1294,6 +1319,31 @@
       }
     },
     {
+      "orden": "-VENTANATEJADO",
+      "variante_textual": true,
+      "perfil_minimo": "planos",
+      "perfiles": {
+        "planos": {
+          "disponible": true,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        },
+        "bim": {
+          "disponible": true,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        },
+        "termico": {
+          "disponible": true,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        }
+      }
+    },
+    {
       "orden": "-VERTICES",
       "variante_textual": true,
       "perfil_minimo": "planos",
@@ -1926,6 +1976,52 @@
       }
     },
     {
+      "orden": "BUHARDILLA",
+      "variante_textual": false,
+      "perfil_minimo": "planos",
+      "perfiles": {
+        "planos": {
+          "disponible": true,
+          "menu": [
+            [
+              "Forjados y cubiertas",
+              "Buhardilla"
+            ]
+          ],
+          "barra": [],
+          "alias": [
+            "BH"
+          ]
+        },
+        "bim": {
+          "disponible": true,
+          "menu": [
+            [
+              "Forjados y cubiertas",
+              "Buhardilla"
+            ]
+          ],
+          "barra": [],
+          "alias": [
+            "BH"
+          ]
+        },
+        "termico": {
+          "disponible": true,
+          "menu": [
+            [
+              "Forjados y cubiertas",
+              "Buhardilla"
+            ]
+          ],
+          "barra": [],
+          "alias": [
+            "BH"
+          ]
+        }
+      }
+    },
+    {
       "orden": "CAPASARQ",
       "variante_textual": false,
       "perfil_minimo": "planos",
@@ -2298,6 +2394,52 @@
           ],
           "alias": [
             "CT"
+          ]
+        }
+      }
+    },
+    {
+      "orden": "COTASVISTA",
+      "variante_textual": false,
+      "perfil_minimo": "planos",
+      "perfiles": {
+        "planos": {
+          "disponible": true,
+          "menu": [
+            [
+              "Documentación",
+              "Cotas de alturas de un alzado o una sección"
+            ]
+          ],
+          "barra": [],
+          "alias": [
+            "CV"
+          ]
+        },
+        "bim": {
+          "disponible": true,
+          "menu": [
+            [
+              "Documentación",
+              "Cotas de alturas de un alzado o una sección"
+            ]
+          ],
+          "barra": [],
+          "alias": [
+            "CV"
+          ]
+        },
+        "termico": {
+          "disponible": true,
+          "menu": [
+            [
+              "Documentación",
+              "Cotas de alturas de un alzado o una sección"
+            ]
+          ],
+          "barra": [],
+          "alias": [
+            "CV"
           ]
         }
       }
@@ -4904,6 +5046,52 @@
           "menu": [],
           "barra": [],
           "alias": []
+        }
+      }
+    },
+    {
+      "orden": "VENTANATEJADO",
+      "variante_textual": false,
+      "perfil_minimo": "planos",
+      "perfiles": {
+        "planos": {
+          "disponible": true,
+          "menu": [
+            [
+              "Forjados y cubiertas",
+              "Ventana de tejado"
+            ]
+          ],
+          "barra": [],
+          "alias": [
+            "VJ"
+          ]
+        },
+        "bim": {
+          "disponible": true,
+          "menu": [
+            [
+              "Forjados y cubiertas",
+              "Ventana de tejado"
+            ]
+          ],
+          "barra": [],
+          "alias": [
+            "VJ"
+          ]
+        },
+        "termico": {
+          "disponible": true,
+          "menu": [
+            [
+              "Forjados y cubiertas",
+              "Ventana de tejado"
+            ]
+          ],
+          "barra": [],
+          "alias": [
+            "VJ"
+          ]
         }
       }
     },

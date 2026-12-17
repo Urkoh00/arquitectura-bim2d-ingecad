@@ -54,6 +54,15 @@ _SECCIONES_BASE = (
             "La variante con guion pregunta los mismos datos sin abrir cuadros",
             "Muro: restricción Hasta cubierta, hasta su superficie inferior",
             "El automático admite las referencias convexas y L; rechaza patios y arranques desfasados")),
+        (("VENTANATEJADO", "-VENTANATEJADO"), "Ventana de tejado sobre un faldón (VJ)", (
+            "Elija las medidas en la ficha y señale su centro; se orienta sola y abre su hueco en la cubierta",
+            "Un aspa en el cursor: ahí no cabe; al pulsar se dice el motivo",
+            "Mover, Copiar y Borrar de IngeCAD, o su agarre central; doble clic abre su ficha",
+            "Sin la U en su ficha, la K del DB-HE 1 queda pendiente")),
+        (("BUHARDILLA", "-BUHARDILLA"), "Buhardilla con su ventana, apoyada en el faldón (BH)", (
+            "Señale el centro del frente; cubierta a dos aguas, a un agua o plana",
+            "Debe caber entera en un faldón, sin pasar de la cumbrera ni cruzar una lima",
+            "Crea paredes, ventana, cubierta y hueco en un solo Deshacer")),
         (("MEDICIONESARQ", "-MEDICIONESARQ"), "Mediciones del modelo y exportación a BC3, sin precios", (
             "Agrupa muros, forjados, carpintería, acabados e instalaciones por tipo y los mide en m², m³, m, ud o kg",
             "Elegir base: su base de precios en .bc3 o .zip; se recuerda para todos los proyectos",
@@ -347,6 +356,8 @@ _SECCIONES_BASE = (
     ("Secciones y alzados", (
         (("SECCIONARQ", "-SECCIONARQ"), "Sección del edificio desde el modelo BIM", (
             "Dos puntos de la línea de corte, el lado hacia el que se mira y el punto de inserción",
+            "Quebrada: pulse las esquinas de la línea; Retroceder quita la última e Intro termina",
+            "cOtas: la vista nace con sus cotas de alturas",
             "Rellena lo cortado, dibuja lo que se ve detrás sin líneas ocultas, los niveles "
             "y la marca en planta",
             "Nombre, Profundidad (lo que se ve detrás) · Actualizar: regenera todas las vistas",
@@ -354,6 +365,10 @@ _SECCIONES_BASE = (
             "Seleccione la guía: extremos, centro, mirada y profundidad; la paleta ofrece cambios frecuentes",
             "Doble clic o PROPIEDADESARQ: editar nombre, línea, mirada y profundidad en un Deshacer",
             "Las variantes con guion usan las mismas preguntas, sin ventanas")),
+        (("COTASVISTA",), "Cotas de alturas de alzados y secciones (CV)", (
+            "Designe la vista, o toDas; Huecos, Niveles y Total encienden o apagan cada fila; Quitar las retira",
+            "Huecos: antepechos y dinteles; Niveles: plantas en un alzado, caras de los forjados en una sección",
+            "Se rehacen con Actualizar")),
         (("PERSPECTIVAARQ", "-PERSPECTIVAARQ"), "Perspectiva geométrica del modelo, sin escala", (
             "Observador en planta, objetivo e inserción; previsualización sin alterar el modelo",
             "Ojo y Objetivo: altura sobre Planta; Angulo, Alcance y Marco regulan el encuadre",

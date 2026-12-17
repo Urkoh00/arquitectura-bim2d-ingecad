@@ -86,7 +86,7 @@ class RegenerateContoursCommand(Command):
     def do(self, document):
         from .cubiertas_cad import ActualizarCubiertas
         if self.cubiertas is None:
-            self.cubiertas = ActualizarCubiertas(self.identidades_copias)
+            self.cubiertas = ActualizarCubiertas(self.identidades_copias, self.marcos_operacion)
         self.cubiertas.do(document)
         completado = False
         try:

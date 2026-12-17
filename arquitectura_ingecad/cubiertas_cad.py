@@ -106,7 +106,9 @@ def _transformar(modelo, afin, catalogo):
     return C.resolver(nuevo)
 
 
-def leer(entidad, catalogo=None):
+def leer(entidad, catalogo=None, *, marco=None):
+    """La cubierta tal como está en el dibujo. ``marco``: la transformación que acaba de
+    aplicar el anfitrión, si se conoce (tras deshacer una simetría, la guardada no vale)."""
     from . import frame
     from .levels import load
 
@@ -116,7 +118,7 @@ def leer(entidad, catalogo=None):
     C.validar_solucion(modelo)
     catalogo = catalogo or load(entidad.doc)
     nivel(modelo, catalogo)
-    marco = frame.read_frame(entidad)
+    marco = frame.read_frame(entidad) if marco is None else marco
     if frame.moved(marco):
         modelo = _transformar(modelo, frame.Affine(marco), catalogo)
     esperados = [
@@ -223,8 +225,9 @@ class ActualizarCubiertas(Command):
     name = "ARQ cubierta y muros dependientes"
     needs_regen = True
 
-    def __init__(self, identidades=None):
+    def __init__(self, identidades=None, marcos=None):
         self.identidades = deepcopy(identidades or {})
+        self.marcos = marcos or {}
         self.cambios = None
         self.anteriores = []
         self.nuevas = []
@@ -264,7 +267,7 @@ class ActualizarCubiertas(Command):
         cambios = []
         # El manejador más antiguo conserva la identidad; la copia (más reciente) estrena ids.
         for entidad, anterior in sorted(fuentes, key=lambda f: int(f[0].dxf.handle, 16)):
-            modelo = leer(entidad, catalogo)
+            modelo = leer(entidad, catalogo, marco=self.marcos.get(entidad.dxf.handle))
             identidad = self.identidades.get(entidad.dxf.handle, {})
             if modelo["id"] in vistas:
                 registros = [
@@ -290,7 +293,7 @@ class ActualizarCubiertas(Command):
                 self.ids_copias[entidad.dxf.handle] = mapeo
                 de_copias.setdefault(anterior["id"], []).extend(
                     HC._en_dibujo(modelo, pieza) for pieza in modelo.get("openings", []))
-                modelo = HC.reconciliar(entidad, anterior, modelo, [], [])
+                modelo = HC.reconciliar(entidad, anterior, modelo, [], [], self.marcos)
             else:
                 originales.append(len(cambios))
             vistas.add(modelo["id"])
@@ -314,7 +317,7 @@ class ActualizarCubiertas(Command):
         for indice in originales:
             entidad, anterior, modelo, *resto = cambios[indice]
             nuevo = HC.reconciliar(entidad, anterior, modelo, portadores.get(anterior["id"], []),
-                                   de_copias.get(anterior["id"], []))
+                                   de_copias.get(anterior["id"], []), self.marcos)
             cambios[indice] = (entidad, anterior, nuevo, *resto)
             modelos[nuevo["id"]] = nuevo
         previos = {aviso for _e, anterior, *_r in cambios if anterior.get("openings") for aviso in HC.avisos(anterior)}

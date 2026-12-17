@@ -6,7 +6,6 @@ from __future__ import annotations
 
 import math
 
-from . import cubiertas as C
 from . import cubiertas_huecos as H
 from .geom import dominio_cubierta as D
 from .geom import solido_afin as A

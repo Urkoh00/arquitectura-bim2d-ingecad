@@ -221,7 +221,7 @@ assert len(seccion['quiebros']) == 1 and seccion['cotas_alturas'] == ['huecos', 
 estados = mod('vistas_estado').estados(ventana.document.doc)
 assert all(e['estado'] == 'al día' for *_x, e in estados), estados
 foto('alzados.png', (16, -3, 16 + 80, 11), 'BLACK')
-foto('alzado.png', (57, -2.2, 78, 9.5), 'BLACK')
+foto('alzado.png', (57, -2.2, 80, 9.5), 'BLACK')
 foto('seccion.png', (16.5, -16.5, 35.5, -4.5), 'BLACK')
 foto('linea.png', (-2.6, -2.4, 13.2, 11.6), 'BLACK')
 

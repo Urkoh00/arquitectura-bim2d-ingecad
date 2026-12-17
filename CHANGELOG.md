@@ -1,6 +1,18 @@
 # Historial de Arquitectura para IngeCAD (EXPERIMENTAL)
 
 
+## 1.49.38-dev — 17-12-2026
+
+Alcance, fuentes y pruebas en `docs/TEJADOS_Y_SECCIONES_v1.49.38.md`.
+
+- VENTANATEJADO y BUHARDILLA: piezas sobre el faldón con su hueco en la cubierta; planta, alzados, 3D, IFC (`IfcWindow` SKYLIGHT, huecos y rellenos), mediciones y DB-HE 1.
+- Las piezas siguen a Mover, Copiar, Borrar y a su cubierta; si dejan de caber, se avisa y no se exportan.
+- SECCIONARQ, opción Q: sección quebrada por tramos paralelos, con agarres y datos en la ficha.
+- COTASVISTA y opción O de SECCIONARQ y ALZADOARQ: cotas de alturas de huecos, plantas o forjados y total.
+- ESTRUCTURACUBIERTA: pares y correas se interrumpen en los huecos, con aviso de los brochales que faltan.
+- Corregido: tras deshacer una simetría de una cubierta, la orden siguiente podía fallar con «Contorno CAD de cubierta alterado».
+- Verificación: PENDIENTE.
+
 ## 1.49.37-dev — 17-12-2026
 
 Alcance, fuentes y pruebas en `docs/ESCALERAS_v1.49.37.md`.

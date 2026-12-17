@@ -1,6 +1,6 @@
 # Manual de Arquitectura para IngeCAD e IngeTrazo
 
-Manual de la versión **1.49.37-dev** · 17-12-2026
+Manual de la versión **1.49.38-dev** · 17-12-2026
 
 Este manual explica cómo funciona el plugin, por tareas y en el orden en que se dibuja un edificio. Está escrito para quien proyecta, no para quien programa. Los cambios de cada versión están en `CHANGELOG.md`.
 
@@ -108,6 +108,9 @@ Léalas antes de confiar en un resultado.
 - **El cajón de persiana en el dintel no se dibuja** ni resta volumen al muro. Su puente térmico sí se cuenta.
 - **La escalera no tiene bocel, zancas ni tramos en arco.** Para cambiar los puntos de una escalera por recorrido hay que dibujarla de nuevo.
 - **La barandilla de la escalera no sigue por el borde del hueco** en la planta de arriba: use `DEFENSA`.
+- **De las ventanas de tejado y las buhardillas** no se dibujan tapajuntas, cerco de estanquidad ni remates. No entran en `MEMORIACARP`, ni cuentan en la habitabilidad ni en la comprobación de vidrios del DB-SUA 2.
+- **Una buhardilla se apoya en el faldón.** No se resuelven las que continúan la fachada hacia arriba ni las que ocupan dos faldones.
+- **La sección quebrada** tiene todos sus tramos paralelos. No hay secciones con tramos en ángulo ni alzados quebrados.
 - **Los muebles automáticos son una propuesta.** Ya no tapan ventanas, pero la distribución la decide usted.
 
 **Del IFC que escribe el plugin**
@@ -652,6 +655,30 @@ ofrecen. La comprobación de barras no sustituye al cálculo estructural complet
 a sus apoyos o uniones ni al criterio del técnico. El cambio de modo no modifica
 una cubierta ya guardada ni elimina su subestructura.
 
+**Ventanas de tejado y buhardillas.** `VENTANATEJADO` (abreviatura `VJ`) y `BUHARDILLA` (`BH`) abren una ficha con sus medidas y después piden el sitio: el centro de la ventana, o el centro del frente de la buhardilla. La pieza se orienta sola con su faldón. Puede colocar varias seguidas; `Intro` termina.
+
+![Planta de la cubierta con una buhardilla y tres ventanas de tejado, y su alzado con cotas de alturas.](figuras/v14938/planta_alzado.png)
+
+- **Mientras mueve el cursor se ve la pieza en su sitio.** Si ahí no cabe, se ve un aspa; al pulsar, la orden dice por qué.
+- **Se manejan como cualquier dibujo.** Muévalas, cópielas o bórrelas con las órdenes de IngeCAD, o arrástrelas con su agarre central. El hueco de la cubierta las sigue, en el mismo `Deshacer`.
+- **Doble clic abre su ficha**, no la de la cubierta. Por texto, use `-PROPIEDADESARQ`.
+- **Si mueve, gira, refleja o copia la cubierta, van con ella.** Si cambia la cubierta y una pieza deja de caber, no se borra: queda en rojo, sin abrir hueco y sin exportarse, y `ARQVALIDAR` dice el motivo.
+
+![Fichas de la buhardilla y de la ventana de tejado.](figuras/v14938/fichas.png)
+
+| Pieza | Qué se elige |
+| --- | --- |
+| Ventana de tejado | Ancho, largo medido por el faldón, apertura (proyectante, giratoria o fija), marco, material |
+| Buhardilla | Ancho, altura del frente, cubierta (a dos aguas, a un agua o plana), pendiente, vuelo, espesores y su ventana |
+
+El antepecho de la buhardilla se mide desde el faldón, en la cara exterior del frente. Una cubierta a un agua debe tener menos pendiente que el faldón. La buhardilla entera debe caber en un solo faldón: no puede pasar de la cumbrera ni cruzar una lima.
+
+**En el modelo.** La ventana es un `IfcWindow` (SKYLIGHT) que rellena su hueco de la cubierta. La buhardilla son sus paredes, su ventana y su cubierta, apoyadas exactamente en el faldón. Todo entra en las mediciones, y la superficie de la cubierta se mide sin los huecos.
+
+**En el DB-HE 1.** La K del edificio cuenta las ventanas de tejado y las buhardillas con la U que escriba en su ficha. Sin ella, la comprobación queda pendiente. El plugin no calcula la ganancia solar de los huecos de la cubierta: si los hay, el qsol,jul queda pendiente.
+
+**En la estructura.** Los pares y las correas se interrumpen en el hueco. El plugin no dibuja ni calcula los brochales: `ARQVALIDAR` dice cuántas barras quedan cortadas.
+
 **Formas que resuelve sola.** Rectangulares, en L, en U, en T (también con los dos hombros alineados) y en cruz, con aleros y piñones, giradas y en coordenadas UTM. Si una combinación no tiene solución, la orden dice por qué.
 
 **Reparto de bajantes.** Si el agua de un alero supera lo que admite un solo bajante, la orden propone repartirla entre varios y pide que lo acepte. Esa aceptación se conserva al mover, girar, reflejar o copiar la cubierta. Cambiar la superficie, la intensidad de lluvia, la pendiente, la sección del canalón o la distancia máxima obliga a aceptar otra vez.
@@ -1023,6 +1050,25 @@ Solo enciende o apaga las capas de fase (y las de sus niveles), con Deshacer. Al
 - Si mueve la línea o cambia su profundidad, la vista pasa a ser una vista por línea normal.
 
 **Opciones.** `Nombre` cambia la letra o el número que se propone. `Profundidad` limita lo que se ve detrás de la línea, en metros (`Todo`, por defecto, lo ve todo).
+
+**Sección quebrada.** En `SECCIONARQ`, escriba `Q`. El primer tramo da la dirección; después pulse cada esquina de la línea. Cada punto avanza o salta, según hacia dónde mueva más el cursor, así que no hace falta afinar. `R` quita la última esquina e `Intro` termina. Luego indique el lado hacia el que se mira y dónde va la vista.
+
+![Línea de corte quebrada en planta y su sección, con cotas de alturas.](figuras/v14938/seccion_quebrada.png)
+
+- La sección sale seguida: los saltos no se dibujan, y lo que continúa al otro lado es una sola línea.
+- En planta, cada esquina lleva su ángulo en trazo grueso.
+- Seleccione la guía para mover cada salto y cada tramo con su agarre. Al mover o girar la guía entera, la línea conserva su forma.
+- En la ficha de la vista, `Quiebros` admite los datos escritos: `4,50:1,20; 8:0` significa que a 4,50 m la línea pasa a 1,20 m hacia donde se mira, y a 8 m vuelve a su sitio. `Recta` los quita.
+
+**Cotas de alturas.** Con la opción `O` de `SECCIONARQ` y `ALZADOARQ`, las vistas nuevas llevan sus cotas a la izquierda. Se recuerda mientras el dibujo esté abierto. Para las vistas ya hechas, use `COTASVISTA` (`CV`): designe la vista, o `D` para todas. `Quitar` las retira.
+
+| Fila, de dentro afuera | Qué mide |
+| --- | --- |
+| Huecos | Antepechos y dinteles de las puertas y ventanas que se ven de frente o se cortan |
+| Plantas o forjados | En un alzado, las plantas. En una sección, las caras de los forjados y los techos: alturas libres y cantos |
+| Total | Del suelo a lo más alto |
+
+Las filas se eligen en la orden o en la ficha de la vista. Las cotas son parte del dibujo de la vista, no cotas editables: se rehacen con `Actualizar` y van en la capa `ARQ-VISTA-COTAS`. Las distancias menores que la «cota mínima» de `PARAMETROSARQ` se unen a la siguiente.
 
 **Alzado por cara.** En `ALZADOARQ`, escriba `Cara`, designe una cara longitudinal
 recta del muro y coloque la vista después de ver su previsualización. El alcance
@@ -2203,6 +2249,7 @@ Los tres modos se ofrecen en Opciones generales; IFC y comprobaciones normativas
 | `-BAJANTEARQ` |  | Línea | Línea | Línea |
 | `-BIBLIOTECAHE` |  | — | — | Línea |
 | `-BLOQUE` |  | Línea | Línea | Línea |
+| `-BUHARDILLA` |  | Línea | Línea | Línea |
 | `-CARPINTERIA` |  | Línea | Línea | Línea |
 | `-COPIARPLANTA` |  | Línea | Línea | Línea |
 | `-CUBCSV` |  | Línea | Línea | Línea |
@@ -2244,6 +2291,7 @@ Los tres modos se ofrecen en Opciones generales; IFC y comprobaciones normativas
 | `-TIPOSMURO` |  | Línea | Línea | Línea |
 | `-USOSARQ` |  | — | — | Línea |
 | `-VENTANAARQ` |  | Línea | Línea | Línea |
+| `-VENTANATEJADO` |  | Línea | Línea | Línea |
 | `-VERTICES` |  | Línea | Línea | Línea |
 | `-VERTPOLY` |  | Línea | Línea | Línea |
 | `-VISTASARQ` |  | Línea | Línea | Línea |
@@ -2261,6 +2309,7 @@ Los tres modos se ofrecen en Opciones generales; IFC y comprobaciones normativas
 | `BLOQUE` |  | Menú | Menú | Menú |
 | `BORRARREJILLA` |  | Menú | Menú | Menú |
 | `BORRATRAMO` |  | Menú | Menú | Menú |
+| `BUHARDILLA` | BH | Menú | Menú | Menú |
 | `CAPASARQ` |  | Menú | Menú | Menú |
 | `CAPASAUTO` |  | Menú | Menú | Menú |
 | `CARAEXTERIOR` |  | — | — | Menú |
@@ -2270,6 +2319,7 @@ Los tres modos se ofrecen en Opciones generales; IFC y comprobaciones normativas
 | `COPIARPLANTA` | CN | Menú + barra | Menú + barra | Menú + barra |
 | `COTAEXTERIOR` | CX | Menú + barra | Menú + barra | Menú + barra |
 | `COTAMUROS` | CT | Menú + barra | Menú + barra | Menú + barra |
+| `COTASVISTA` | CV | Menú | Menú | Menú |
 | `CREARSIMILARARQ` |  | Menú + barra | Menú + barra | Menú + barra |
 | `CUBCSV` |  | Menú | Menú | Menú |
 | `CUBEDIT` |  | Menú | Menú | Menú |
@@ -2333,6 +2383,7 @@ Los tres modos se ofrecen en Opciones generales; IFC y comprobaciones normativas
 | `UNIRMURO` |  | Menú | Menú | Menú |
 | `USOSARQ` |  | — | — | Menú |
 | `VENTANAARQ` |  | Línea | Línea | Línea |
+| `VENTANATEJADO` | VJ | Menú | Menú | Menú |
 | `VENTILACIONARQ` |  | — | — | Menú |
 | `VERTICES` |  | Línea | Línea | Línea |
 | `VERTPOLY` |  | Menú | Menú | Menú |
@@ -2343,7 +2394,7 @@ Los tres modos se ofrecen en Opciones generales; IFC y comprobaciones normativas
 
 **Parámetros iniciales de dibujo (m):** puerta 0,90 × 2,10; ventana 1,20 × 1,20, antepecho 0,90. LINEASAMURO conserva sus valores iniciales propios de conversión.
 
-**Variantes textuales disponibles (perfil Térmico):** `-ALZADOARQ`, `-ALZADOSRECINTO`, `-ARMARIOBIM`, `-ARQDIAG`, `-ARQIMPORTAPLANTAGEN`, `-ASCENSORARQ`, `-AYUDAARQ`, `-BAJANTEARQ`, `-BIBLIOTECAHE`, `-BLOQUE`, `-CARPINTERIA`, `-COPIARPLANTA`, `-CUBCSV`, `-CUBEDIT`, `-CUBIERTAARQ`, `-CUMPLIMIENTOCTE`, `-CURVAS3D`, `-DATOSCTE`, `-EDITARARQ`, `-EDITAREJE`, `-EJES`, `-ESCALERAARQ`, `-ESTRUCTURACUBIERTA`, `-ESTRUCTURAVERIFICAR`, `-EXPORTARBIM`, `-FORJADO`, `-HEGLOBAL`, `-HUECOARQ`, `-ILUMINACIONARQ`, `-LINEASAMURO`, `-MEDICIONESARQ`, `-MEMORIACARP`, `-MURO`, `-NIVELASIGNAR`, `-NIVELES`, `-PARAMETROSARQ`, `-PERSPECTIVAARQ`, `-PILAR`, `-PILARESENEJES`, `-PLUVIALCUBIERTA`, `-PROPIEDADESARQ`, `-PROYECTOARQ`, `-PUERTAARQ`, `-RECINTO`, `-REJILLA`, `-SECCIONARQ`, `-SINCRONIZARARQ`, `-TIPOLOGIAS`, `-TIPOSMURO`, `-USOSARQ`, `-VENTANAARQ`, `-VERTICES`, `-VERTPOLY`, `-VISTASARQ`.
+**Variantes textuales disponibles (perfil Térmico):** `-ALZADOARQ`, `-ALZADOSRECINTO`, `-ARMARIOBIM`, `-ARQDIAG`, `-ARQIMPORTAPLANTAGEN`, `-ASCENSORARQ`, `-AYUDAARQ`, `-BAJANTEARQ`, `-BIBLIOTECAHE`, `-BLOQUE`, `-BUHARDILLA`, `-CARPINTERIA`, `-COPIARPLANTA`, `-CUBCSV`, `-CUBEDIT`, `-CUBIERTAARQ`, `-CUMPLIMIENTOCTE`, `-CURVAS3D`, `-DATOSCTE`, `-EDITARARQ`, `-EDITAREJE`, `-EJES`, `-ESCALERAARQ`, `-ESTRUCTURACUBIERTA`, `-ESTRUCTURAVERIFICAR`, `-EXPORTARBIM`, `-FORJADO`, `-HEGLOBAL`, `-HUECOARQ`, `-ILUMINACIONARQ`, `-LINEASAMURO`, `-MEDICIONESARQ`, `-MEMORIACARP`, `-MURO`, `-NIVELASIGNAR`, `-NIVELES`, `-PARAMETROSARQ`, `-PERSPECTIVAARQ`, `-PILAR`, `-PILARESENEJES`, `-PLUVIALCUBIERTA`, `-PROPIEDADESARQ`, `-PROYECTOARQ`, `-PUERTAARQ`, `-RECINTO`, `-REJILLA`, `-SECCIONARQ`, `-SINCRONIZARARQ`, `-TIPOLOGIAS`, `-TIPOSMURO`, `-USOSARQ`, `-VENTANAARQ`, `-VENTANATEJADO`, `-VERTICES`, `-VERTPOLY`, `-VISTASARQ`.
 
 <!-- FIN_INVENTARIO_ORDENES -->
 
@@ -2351,13 +2402,17 @@ Los tres modos se ofrecen en Opciones generales; IFC y comprobaciones normativas
 
 | Versión | Fecha | Alcance |
 | --- | --- | --- |
-| 1.49.35-dev | 17-12-2026 | Hacer de una vez lo que se hacía pieza a pieza |
 | 1.49.36-dev | 17-12-2026 | Contraventanas y persianas, apertura sobre dibujos y nombres en el IFC |
 | 1.49.37-dev | 17-12-2026 | Escaleras por su recorrido, compensadas, con pasamanos y hueco del forjado |
+| 1.49.38-dev | 17-12-2026 | Ventanas de tejado, buhardillas, sección quebrada y cotas de alturas |
 
 **Lo que notará al trabajar**
 
-- **Escalera por su recorrido:** en `ESCALERAARQ`, elija esa forma y pulse los puntos por los que pasa. La orden dice cuántos peldaños faltan.
+- **Ventanas de tejado y buhardillas:** `VENTANATEJADO` y `BUHARDILLA` se colocan con un punto, y el hueco de la cubierta se abre solo.
+- **Sección quebrada:** opción `Q` de `SECCIONARQ`.
+- **Cotas de alturas** en alzados y secciones: opción `O` al crearlos, o `COTASVISTA` en los que ya tenga.
+- **Corregido:** si deshacía una simetría de una cubierta, la siguiente orden sobre ella podía fallar.
+- **Escalera por su recorrido:** en `ESCALERAARQ`, elija esa forma y pulse los puntos por los que pasa. La orden dice cuántos peldaños faltan (1.49.37).
 - **Peldaños compensados** en las esquinas, también en las escaleras en L y en U.
 - **Pasamanos y barandillas** en cada lado de la escalera, en planta, alzados, 3D, IFC y mediciones.
 - **El hueco del forjado se abre solo** al colocar la escalera, y la sigue si la mueve o la cambia.
