@@ -541,8 +541,8 @@ def _etiqueta_eje_muro(etiqueta, elemento, desplazamiento):
     if elemento["ifc_class"] != "IfcWall":
         return
     parametros = elemento["params"]
-    if parametros.get("bulge"):
-        return
+    if parametros.get("bulge") or "a" not in parametros:
+        return                              # curvo, o pared de buhardilla sin eje
     cota_base = float(parametros["base"])
     etiqueta["axis"] = {}
     for extremo, nombre in (("a", "start"), ("b", "end")):

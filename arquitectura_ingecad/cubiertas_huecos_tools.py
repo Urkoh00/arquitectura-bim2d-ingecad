@@ -341,9 +341,14 @@ class PiezaTejadoTool(Tool):
             return []
         try:
             _entidad, modelo = debajo(self.lista, cursor)
-            return muestra(self.valores, modelo, cursor)
         except ValueError:
             return []
+        try:
+            return muestra(self.valores, modelo, cursor)
+        except ValueError:
+            # Hay cubierta, pero la pieza no cabe: un aspa. Al pulsar se dice el motivo.
+            (x, y), k = cursor[:2], self.valores["width"] / 4
+            return [((x - k, y - k), (x + k, y + k)), ((x - k, y + k), (x + k, y - k))]
 
     def on_enter(self):
         self.ctx.finish()

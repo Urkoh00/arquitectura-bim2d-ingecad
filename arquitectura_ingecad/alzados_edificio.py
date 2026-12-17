@@ -19,6 +19,7 @@ from copy import deepcopy
 GUIA = "guia_edificio"
 MARGEN = 1.5              # m, de lo más saliente a la línea del alzado
 SEPARACION = 3.0          # m, entre dibujos: cabe el rótulo de los niveles
+PARA_COTAS = 3.0          # m más, si llevan sus cotas de alturas a la izquierda
 RUMBOS = ("NORTE", "NORESTE", "ESTE", "SURESTE", "SUR", "SUROESTE", "OESTE", "NOROESTE")
 #: lo que no agranda el edificio aunque esté en el modelo
 SIN_VOLUMEN = ("IfcSpace", "IfcGrid", "IfcVirtualElement", "IfcFurniture")
@@ -114,7 +115,7 @@ def preparar(contexto, insercion=(0.0, 0.0), margen=MARGEN, **extra):
         datos = resolver({"tipo": "alzado", "nombre": nombre, "profundidad": None, "insert": [x, y], **extra,
                           GUIA: {"n": [float(n[0]), float(n[1])], "margen": float(margen)}}, lectura)
         cambios.append(VistaArq(datos, comun=comun))
-        x += math.dist(datos["p"], datos["q"]) + SEPARACION
+        x += math.dist(datos["p"], datos["q"]) + SEPARACION + (PARA_COTAS if extra.get("cotas_alturas") else 0.0)
     return cambios
 
 

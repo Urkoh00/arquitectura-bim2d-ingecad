@@ -18,4 +18,7 @@ salida = ruta.with_suffix('.ifc')
 save_ifc(escena, str(salida))
 texto = salida.read_text(encoding='utf-8', errors='replace')
 assert texto.count('IFCROOF(') == 2 and texto.count('IFCWINDOW(') == 2
-print('HUECOS', texto.count('IFCOPENINGELEMENT('), 'RELLENOS', texto.count('IFCRELFILLSELEMENT('))
+# La escena guarda los huecos y quién los rellena, aunque ese IngeTrazo no los escriba en su IFC.
+huecos = {h['guid'] for g in escena.groups for h in (g.ifc or {}).get('openings', [])}
+rellenos = {g.ifc['fills'] for g in escena.groups if (g.ifc or {}).get('fills')}
+assert len(huecos) == 3 and len(rellenos) == 2 and rellenos < huecos

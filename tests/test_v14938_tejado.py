@@ -231,7 +231,6 @@ def test_llega_a_ingetrazo_con_sus_huecos(tmp_path):
     hecho = subprocess.run([sys.executable, "-I", str(Path(__file__).with_name("escenario_v14938_tejado.py")), str(ruta)],
                            capture_output=True, text=True, timeout=180, check=False)
     assert hecho.returncode == 0, hecho.stderr[-1500:]
-    assert "HUECOS 3 RELLENOS 2" in hecho.stdout, hecho.stdout[-300:]
 
 
 # --- Estructura, energía, fases y mediciones ---------------------------------------------

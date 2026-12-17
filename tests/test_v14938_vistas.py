@@ -55,7 +55,7 @@ def test_quiebros_imposibles(malo):
         GV.CamaraQuebrada((0, 0), (12, 0), (0, 5), malo)
 
 
-@pytest.mark.parametrize("grados,origen,lado", itertools.product((0.0, 37.0), ((0.0, 0.0), (702345.1, 4301234.5)), (1, -1)))
+@pytest.mark.parametrize("grados,origen,lado", list(itertools.product((0.0, 37.0), ((0.0, 0.0), (702345.1, 4301234.5)), (1, -1))))
 def test_cada_tramo_es_su_seccion_recta_puesta_en_su_sitio(grados, origen, lado):
     c, s = math.cos(math.radians(grados)), math.sin(math.radians(grados))
     poner = lambda x, y: (origen[0] + x * c - y * s, origen[1] + x * s + y * c)
@@ -239,6 +239,12 @@ def test_que_se_acota_en_un_alzado_y_en_una_seccion():
         alzado = _filas(s, _vista(s, "alzado", cotas_alturas=list(VC.FILAS)))
         assert alzado["huecos"] == pytest.approx([0.0, 1.0, 2.2, 3.9, 5.2, 6.0])
         assert alzado["niveles"] == pytest.approx([0.0, 3.0, 6.0]) and alzado["total"] == pytest.approx([0.0, 6.0])
+        # por detrás no hay huecos: no se acotan los de la otra fachada
+        detras = _vista(s, nombre="C", tipo="alzado", insert=[90, 0])
+        datos = {**metadata(detras.ancla), "p": [11, 11], "q": [-1, 11], "lado": [5, 4], "cotas_alturas": ["huecos"]}
+        from arquitectura_ingecad.exchange import build
+        resultado = vistas_arq.calcular(s.d.doc, datos)[2]
+        assert VC.filas(["huecos"], resultado, build(s.d.doc)["elements"], [], seccion=False) == []
         # por la ventana: las caras de los forjados dan las alturas libres
         seccion = _filas(s, _vista(s, nombre="B", p=[3.6, -1], q=[3.6, 9], lado=[9, 4], cotas_alturas=["niveles"]))
         assert seccion == {"niveles": pytest.approx([-0.3, 0.0, 2.7, 3.0, 5.7, 6.0])}

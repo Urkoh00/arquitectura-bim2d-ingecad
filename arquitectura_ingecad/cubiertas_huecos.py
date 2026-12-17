@@ -41,9 +41,9 @@ PREDEFINIDOS = {"dos_aguas": "GABLE_ROOF", "un_agua": "SHED_ROOF", "plana": "FLA
 INICIALES = {
     "ventana": {"tipo": "ventana", "name": "", "width": 0.78, "length": 1.18, "operation": "proyectante",
                 "frame_width": 0.06, "u_value": None, "air_class": 0, "material": "Madera"},
-    "buhardilla": {"tipo": "buhardilla", "name": "", "width": 1.80, "front_height": 1.50, "roof_shape": "dos_aguas",
+    "buhardilla": {"tipo": "buhardilla", "name": "", "width": 1.80, "front_height": 1.20, "roof_shape": "dos_aguas",
                    "pitch": 0.50, "overhang": 0.20, "roof_thickness": 0.15, "wall_thickness": 0.15,
-                   "win_width": 1.00, "win_height": 1.00, "win_sill": 0.30, "win_leaves": 2,
+                   "win_width": 1.00, "win_height": 0.90, "win_sill": 0.30, "win_leaves": 2,
                    "u_value": None, "air_class": 0, "u_opaque": None,
                    "material": "Sin definir"},
 }

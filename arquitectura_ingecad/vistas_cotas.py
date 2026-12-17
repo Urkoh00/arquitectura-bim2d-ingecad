@@ -16,6 +16,8 @@ Son parte del dibujo de la vista: salen de los mismos sólidos, se rehacen con
 """
 from __future__ import annotations
 
+import math
+
 from .presentacion import longitud
 
 CLAVE = "cotas_alturas"
@@ -25,6 +27,7 @@ CAPA = "ARQ-VISTA-COTAS"
 TINTA = (2, 13)
 PRIMERA = 5.0            # alturas de texto, de lo dibujado a la primera fila
 ENTRE = 5.0              # alturas de texto, entre filas
+CASI = 0.8               # parte del hueco que debe verse para acotarlo
 MISMA = 1e-4             # m: dos cotas a la misma altura
 
 
@@ -63,6 +66,14 @@ def _caras(registro):
         yield from (cara["outer"] if isinstance(cara, dict) else cara[0])
 
 
+def _de_frente(visto, hueco):
+    """Se ve casi entero, a lo ancho y a lo alto: ni de canto ni a través de otra ventana."""
+    ancho = max(math.dist(p[:2], q[:2]) for p in hueco for q in hueco)
+    alto = max(p[2] for p in hueco) - min(p[2] for p in hueco)
+    s, z = [p[0] for p in visto], [p[1] for p in visto]
+    return max(s) - min(s) >= CASI * ancho and max(z) - min(z) >= CASI * alto
+
+
 def filas(elegidas, resultado, elementos, niveles, *, seccion, suelo=0.0, minimo=0.0):
     """[(fila, alturas)] con al menos dos alturas cada una."""
     from .vistas_origen import identificadores
@@ -71,8 +82,11 @@ def filas(elegidas, resultado, elementos, niveles, *, seccion, suelo=0.0, minimo
         return []
     bajo, alto = resultado["cotas"]
     base = min(suelo, alto) if bajo < suelo else bajo
-    vistas = {i for _a, _b, quien in resultado["vistos"] for i in identificadores(quien)}
-    vistas |= {c["id"] for c in resultado["cortes"]}
+    cortados = {c["id"] for c in resultado["cortes"]}
+    cajas = {}
+    for a, b, quien in resultado["vistos"]:
+        for i in identificadores(quien):
+            cajas.setdefault(i, []).extend((a, b))
     por_id = {e["id"]: e for e in elementos}
     huecos = {h["guid"]: h for e in elementos for h in e.get("openings") or ()}
     salida = []
@@ -84,12 +98,15 @@ def filas(elegidas, resultado, elementos, niveles, *, seccion, suelo=0.0, minimo
         if fila == "huecos":
             propias = set()
             for e in elementos:
-                if e["id"] not in vistas or e["ifc_class"] not in ("IfcDoor", "IfcWindow"):
+                if e["ifc_class"] not in ("IfcDoor", "IfcWindow") or e["id"] not in cortados | cajas.keys():
                     continue
                 if (por_id.get(e.get("host")) or {}).get("ifc_class") != "IfcWall":
                     continue                        # una ventana de tejado no tiene antepecho
                 # El hueco, no la carpintería: sin vierteaguas ni tapajuntas.
-                zs = [p[2] for p in _caras(huecos.get(e.get("fills")) or e)]
+                puntos = list(_caras(huecos.get(e.get("fills")) or e))
+                zs = [p[2] for p in puntos]
+                if e["id"] not in cortados and not _de_frente(cajas[e["id"]], puntos):
+                    continue
                 propias |= {min(zs), max(zs)}
             if not any(map(dentro, propias)):
                 continue
