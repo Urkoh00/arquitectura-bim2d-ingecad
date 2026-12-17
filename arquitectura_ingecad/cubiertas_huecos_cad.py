@@ -113,21 +113,19 @@ def avisos_dibujo(dibujo, omitir=()):
         nombre = datos.get("name") or "Cubierta"
         salida += [(entidad, f"{nombre}: {aviso}") for aviso in avisos(datos)]
         if (datos.get("structure") or {}).get("enabled"):
-            from .cubiertas_estructura import descriptores
+            from .cubiertas_estructura import pares_sin_brochal
 
-            huecos = {p["id"] for p in H.lista(datos)}
-            sueltas = [b for b in descriptores(datos)
-                       if any(huecos & set(lado["source_edge_ids"])
-                              for borde in b["reference"].get("borders", []) for lado in borde)]
-            if sueltas:
-                salida.append((entidad, f"{nombre}: {len(sueltas)} barras se interrumpen en ventanas o buhardillas; "
-                               "disponga y calcule sus brochales, que el plugin no dibuja"))
+            sueltos = pares_sin_brochal(datos)
+            if sueltos:
+                salida.append((entidad, f"{nombre}: {len(sueltos)} pares se interrumpen en ventanas o buhardillas sin "
+                               "brochal que los recoja; active los brochales o deje un par entero a cada lado"))
     return salida
 
 
 def dibujar(espacio, fuente, modelo, elevacion):
     """Portadores y detalles de las piezas de una cubierta."""
     from .frame import set_frame
+    from .memoria_plano import escala_rotulos
 
     creadas = []
     base = elevacion + modelo["base_offset"]
@@ -150,6 +148,10 @@ def dibujar(espacio, fuente, modelo, elevacion):
         for anillo, cerrado in detalles:
             trazo = espacio.add_lwpolyline(anillo, close=cerrado, dxfattribs={**atributos, "elevation": base})
             creadas.append(_xdata(espacio, trazo, {**comun, "kind": DETALLE}))
+        if pieza.get("mark") and not motivo and (escala := escala_rotulos(espacio.doc)):
+            rotulo = espacio.add_text(pieza["mark"], dxfattribs={"layer": CAPA, "height": 0.0025 * escala})
+            rotulo.dxf.insert = (x, y, base)
+            creadas.append(_xdata(espacio, rotulo, {**comun, "kind": DETALLE, "role": "mark"}))
     return creadas
 
 

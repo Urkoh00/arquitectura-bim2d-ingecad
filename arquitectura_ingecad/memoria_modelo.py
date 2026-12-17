@@ -61,6 +61,14 @@ def leer(dibujo):
             pieza["posicion"] = muro.point(hueco["offset"] + hueco["width"] / 2, 0.0)
             pieza["muro_id"] = muro.id
             piezas.append(pieza)
+    if any((metadata(entidad) or {}).get("openings") for entidad in dibujo.modelspace()
+           if (metadata(entidad) or {}).get("kind") == "roof"):
+        from .cubiertas_huecos_recintos import carpinterias
+        from .planta_recintos import forjados
+
+        for pieza in carpinterias(dibujo, indice_recintos, forjados(dibujo, [])):
+            pieza["nivel"] = niveles.get(pieza["nivel_id"], "Sin nivel")
+            piezas.append(pieza)
     return piezas
 
 
@@ -71,6 +79,9 @@ def estado_fuentes(dibujo):
         registro = metadata(entidad) or {}
         if registro.get("kind") in ("wall", "opening", "space"):
             datos.append(registro)
+        elif registro.get("kind") == "roof" and registro.get("openings"):
+            datos.append({clave: registro.get(clave) for clave in (
+                "kind", "id", "openings", "level_id", "base_offset", "origin_xy", "edges", "thickness")})
     from .parameters_arq import general_options
 
     generales = general_options(dibujo)
@@ -110,6 +121,7 @@ def preparar(dibujo):
             nuevo_registro = {**registro, "mark": marcas[registro["id"]], "mark_manual": False}
             if registro != nuevo_registro:
                 ordenes.append(EditArchitecturalCommand(entidad, nuevo_registro))
+    ordenes += _marcas_en_cubiertas(dibujo, marcas)
     registro_catalogo = {"kind": TIPO_CATALOGO, "schema": 1, "catalogo": nuevo}
     if entidad_catalogo is None:
         if CAPA_CATALOGO not in dibujo.layers:
@@ -125,6 +137,22 @@ def preparar(dibujo):
     elif metadata(entidad_catalogo) != registro_catalogo:
         ordenes.append(EditArchitecturalCommand(entidad_catalogo, registro_catalogo))
     return grupos, SafeArchitecturalCommand("ARQ marcas de carpintería", ordenes)
+
+
+def _marcas_en_cubiertas(dibujo, marcas):
+    """Las ventanas de una cubierta guardan su marca en la propia pieza."""
+    from .architectural_v10 import EditArchitecturalCommand
+
+    ordenes = []
+    for entidad in dibujo.modelspace():
+        registro = metadata(entidad) or {}
+        if registro.get("kind") != "roof" or not registro.get("openings"):
+            continue
+        piezas = [{**p, "mark": marcas[p["id"]]} if p["id"] in marcas else {k: v for k, v in p.items() if k != "mark"}
+                  for p in registro["openings"]]
+        if piezas != registro["openings"]:
+            ordenes.append(EditArchitecturalCommand(entidad, {**registro, "openings": piezas}))
+    return ordenes
 
 
 def _indice_recintos(dibujo):
@@ -184,6 +212,8 @@ def recintos_vecinos(dibujo, muro, registro, nivel_id, *, indice=None, solo_cara
 
 def transmitancia(pieza, biblioteca):
     """Estimación por áreas proyectadas, sin inventar el puente lineal del fabricante."""
+    if pieza["definicion"].get("u_declarada"):
+        return pieza["definicion"]["u_declarada"]
     if not biblioteca or pieza["registro"]["type"] != "window":
         return None
     from . import biblioteca_termica as termica

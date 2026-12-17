@@ -300,8 +300,13 @@ def test_los_pares_se_interrumpen_en_el_hueco_y_se_avisa():
         for barra in barras:
             medio = [(barra["a"][i] + barra["b"][i]) / 2 for i in (0, 1)]
             assert barra["role"] != "par" or not C.D.contiene(medio, hueco)
-        textos = " ".join(map(str, quality.audit_architecture(s.d)["incidencias"]))
-        assert "brochales" in textos
+        textos = lambda: " ".join(map(str, quality.audit_architecture(s.d)["incidencias"]))
+        # Desde la v1.49.39 los recogen dos brochales; solo se avisa si faltan.
+        assert sum(b["role"] == "brochal" for b in barras) == 2 and "sin brochal" not in textos()
+        modelo = CAD.leer(cubierta)
+        modelo["structure"]["brochales"] = False
+        s.aplicar(CAD.editar(cubierta, modelo), kind="roof")
+        assert "sin brochal" in textos()
         s.h.execute(actions.move_entities([_portador(s, "b1")], 1.0, 0.0))
         assert E.generar(CAD.leer(cubierta)) and _piezas(cubierta)["b1"]["xy"][0] == pytest.approx(6.0)
 

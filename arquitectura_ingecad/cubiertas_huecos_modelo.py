@@ -103,9 +103,26 @@ def _ventana(modelo, pieza, sitio, trazado, base, planta, _cuerpos):
     return [el]
 
 
+def ventana_de_buhardilla(modelo, pieza, sitio, base):
+    """(muro del frente, registro de su ventana, cota del faldón en su cara exterior).
+
+    La carpintería es la misma de VENTANAARQ, sobre el eje del frente: recorrido hacia la
+    derecha mirando cuesta arriba, el interior queda a su izquierda, que es el lado 1."""
+    from .geom import junctions as J
+
+    ident, e, ancho = pieza["id"], pieza["wall_thickness"], pieza["win_width"]
+    ox, oy = modelo["origin_xy"]
+    a, b = ((p[0] + ox, p[1] + oy) for p in (sitio.xy(-pieza["width"] / 2, e / 2), sitio.xy(pieza["width"] / 2, e / 2)))
+    registro = {"id": ident + "-ventana", "type": "window", "offset": (pieza["width"] - ancho) / 2, "width": ancho,
+                "height": pieza["win_height"], "sill": pieza["win_sill"], "leaves": pieza["win_leaves"], "side": 1,
+                "face": "centrada", "leaf": ancho / pieza["win_leaves"], "name": "Ventana de " + H.nombre(pieza)}
+    if pieza["win_leaves"] == 2:
+        registro["leaf2"] = ancho / 2
+    return J.Wall(ident + "-frente", a, b, e, "eje", bulge=0), registro, sitio.z + base
+
+
 def _buhardilla(modelo, pieza, sitio, trazado, base, planta, cuerpos):
     from .exchange import _faces_json, _filling, ifc_guid
-    from .geom import junctions as J
 
     nombre, ident, e = H.nombre(pieza), pieza["id"], pieza["wall_thickness"]
     material = pieza["material"]
@@ -139,16 +156,7 @@ def _buhardilla(modelo, pieza, sitio, trazado, base, planta, cuerpos):
                                       modelo, base))
     frente["openings"] = [{"id": hueco_id, "guid": ifc_guid(hueco_id), "name": "Hueco de ventana de " + nombre, "kind": "window",
                            "params": {"base": cota + antepecho, "height": alto, "width": ancho}, "faces": _faces_json(caras)}]
-    # La carpintería es la misma de VENTANAARQ, sobre el eje del frente: recorrido hacia la
-    # derecha mirando cuesta arriba, el interior queda a su izquierda, que es el lado 1.
-    ox, oy = modelo["origin_xy"]
-    a, b = ((p[0] + ox, p[1] + oy) for p in (sitio.xy(-pieza["width"] / 2, e / 2), sitio.xy(pieza["width"] / 2, e / 2)))
-    eje = J.Wall(frente["id"], a, b, e, "eje", bulge=0)
-    ventana = {"id": ident + "-ventana", "type": "window", "offset": (pieza["width"] - ancho) / 2, "width": ancho,
-               "height": alto, "sill": antepecho, "leaves": pieza["win_leaves"], "side": 1, "face": "centrada", "leaf": ancho / pieza["win_leaves"],
-               "name": "Ventana de " + nombre}
-    if pieza["win_leaves"] == 2:
-        ventana["leaf2"] = ancho / 2
+    eje, ventana, _cota = ventana_de_buhardilla(modelo, pieza, sitio, base)
     el = _filling(ventana, eje, {"base": cota, "thickness": e, "_external": True}, planta, ifc_guid(hueco_id), frente["id"])
     el["params"]["dormer_of"] = modelo["id"]
     if pieza["u_value"] is not None:

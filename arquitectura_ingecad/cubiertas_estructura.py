@@ -229,6 +229,28 @@ def _en_hueco(punto, huecos):
                  if any(D.en_tramo(punto, a, b) for a, b in D.segmentos(anillo))), None)
 
 
+def _rectangulo(faceta, base, anillo):
+    """(s0, s1, d0, d1) del hueco en los ejes del paño, o None si ese rectángulo se sale de él."""
+    origen = base["origen"][:2]
+    en = lambda eje: [math.fsum((p[i] - origen[i]) * eje[i] for i in range(2)) for p in anillo]
+    s, d = en(base["eje_s"]), en(base["eje_d"])
+    caja = (min(s), max(s), min(d), max(d))
+    esquinas = _esquinas(base, caja)
+    if all(D.contiene(p, faceta["outer"]) and not any(D.contiene(p, h) for h in faceta["holes"]) for p in esquinas):
+        return caja
+    return None
+
+
+def _punto_base(base, s, d):
+    return [base["origen"][i] + base["eje_s"][i] * s + base["eje_d"][i] * d for i in range(2)]
+
+
+def _esquinas(base, caja):
+    s0, s1, d0, d1 = caja
+    puntos = [_punto_base(base, s, d) for s, d in ((s0, d0), (s1, d0), (s1, d1), (s0, d1))]
+    return puntos if D.area(puntos) > 0 else puntos[::-1]
+
+
 def _tramos(faceta, origen, direccion):
     """Interseca una recta con el paño y sus huecos; no la sustituye por su caja."""
     parametros = []
@@ -325,7 +347,7 @@ def descriptores(modelo):
                 {"edge": _referencia_arista(arista)},
             )
     # Los pares y las correas se interrumpen en las ventanas y las buhardillas.
-    huecos = []
+    huecos, cajas = [], []
     if modelo.get("openings"):
         from .cubiertas_huecos import resolver as resolver_piezas
 
@@ -336,7 +358,15 @@ def descriptores(modelo):
         base["eje_s"] = _lateral(modelo, faceta, base["eje_s"])
         origen = base["origen"][:2]
         propios = [(ident, anillo) for ident, anillo, f in huecos if f == faceta["id"]]
-        perforada = {**faceta, "holes": [*faceta["holes"], *(anillo for _ident, anillo in propios)]}
+        cortes = {"correa": propios, "par": propios}
+        if config["brochales"] and config["pares"]:
+            # El par para en su brochal, que es recto: se corta por el rectángulo del hueco.
+            cortes["par"] = []
+            for ident, anillo in propios:
+                caja = _rectangulo(faceta, base, anillo)
+                cortes["par"].append((ident, _esquinas(base, caja) if caja else anillo))
+                if caja:
+                    cajas.append((ident, faceta, base, caja))
         if (config["pares"] or config["correas"]) and math.hypot(
             *base["eje_d"]
         ) <= TOLERANCIA:
@@ -355,6 +385,8 @@ def descriptores(modelo):
         ):
             if not habilitado:
                 continue
+            propios = cortes[papel]
+            perforada = {**faceta, "holes": [*faceta["holes"], *(anillo for _ident, anillo in propios)]}
             coordenadas = [
                 math.fsum((p[i] - origen[i]) * transversal[i] for i in range(2))
                 for p in faceta["outer"]
@@ -440,12 +472,63 @@ def descriptores(modelo):
                 "source_edge_ids": fuentes,
                 "end_support_references": extremos_declarados,
             }
+        for ident, faceta, base, caja in cajas:
+            _brochales_de_hueco(modelo, ident, faceta, base, caja, resultado, agregar)
     claves = [clave_referencia(barra["reference"]) for barra in resultado]
     if len(claves) != len(set(claves)):
         raise ValueError(
             "Incidencias de estructura ambiguas; no se emparejan barras por proximidad"
         )
     return resultado
+
+
+def _brochales_de_hueco(modelo, ident, faceta, base, caja, resultado, agregar):
+    """Dos brochales que recogen los pares cortados por una ventana o una buhardilla.
+
+    Van del par entero más próximo de un lado al del otro. Si a algún lado no hay
+    un par entero que los reciba, no se inventa el apoyo: quedan sin poner y se avisa."""
+    s0, s1, d0, d1 = caja
+    origen = base["origen"][:2]
+    eje = lambda punto, cual: math.fsum((punto[i] - origen[i]) * base[cual][i] for i in range(2))
+    pares = [b for b in resultado if b["role"] == "par" and b["facet_ids"] == [faceta["id"]]]
+    borde = clave_referencia([{"facet_ids": [], "source_edge_ids": [ident]}])
+    if not any(clave_referencia(extremo) == borde for b in pares for extremo in b["reference"]["borders"]):
+        return                              # ningún par lo cruza: la pieza cabe entre dos
+    lados = []
+    for d in (d0, d1):
+        izquierda, derecha = None, None
+        for par in pares:
+            s = eje(par["a"], "eje_s")
+            extremos = sorted((eje(par["a"], "eje_d"), eje(par["b"], "eje_d")))
+            if not extremos[0] + TOLERANCIA < d < extremos[1] - TOLERANCIA:
+                continue
+            if s < s0 - TOLERANCIA and (izquierda is None or s > izquierda[0]):
+                izquierda = (s, par)
+            elif s > s1 + TOLERANCIA and (derecha is None or s < derecha[0]):
+                derecha = (s, par)
+        lados.append((d, izquierda, derecha))
+    paso = modelo["structure"]["spacing_s"]
+    if any(a is None or b is None or s0 - a[0] > paso + TOLERANCIA or b[0] - s1 > paso + TOLERANCIA for _d, a, b in lados):
+        return
+    buhardilla = next(p for p in modelo["openings"] if p["id"] == ident)["tipo"] == "buhardilla"
+    for nombre, (d, a, b) in zip(("bajo", "alto"), lados):
+        agregar("brochal", _punto_base(base, a[0], d), _punto_base(base, b[0], d), [faceta["id"]], {
+            "facet_ids": [faceta["id"]], "side": nombre,
+            "border": [{"facet_ids": [], "source_edge_ids": [ident]}]})
+        resultado[-1]["support_declaration"] = {
+            "kind": "opening-edge", "opening_id": ident, "source_edge_ids": [ident], "dormer": buhardilla,
+            "end_support_references": [[deepcopy(x[1]["reference"])] for x in (a, b)]}
+
+
+def pares_sin_brochal(modelo):
+    """Pares y correas cortados por una ventana o una buhardilla cuyo extremo no recoge nadie."""
+    piezas = {p["id"] for p in modelo.get("openings") or ()}
+    barras_ = descriptores(modelo)
+    puestos = {b["support_declaration"]["opening_id"] for b in barras_
+               if b.get("support_declaration", {}).get("kind") == "opening-edge"}
+    sueltos = piezas - puestos
+    return [b for b in barras_ if b["role"] == "par"
+            and any(sueltos & set(lado["source_edge_ids"]) for borde in b["reference"]["borders"] for lado in borde)]
 
 
 def sincronizar_identidades(modelo):

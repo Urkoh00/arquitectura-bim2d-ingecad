@@ -65,7 +65,7 @@ def normalizar(datos):
     tipo = datos.get("tipo")
     if tipo not in TIPOS:
         raise ValueError("Pieza de cubierta desconocida: " + str(tipo))
-    salida = {**INICIALES[tipo], **{k: v for k, v in datos.items() if k in INICIALES[tipo] or k in ("id", "xy")}}
+    salida = {**INICIALES[tipo], **{k: v for k, v in datos.items() if k in INICIALES[tipo] or k in ("id", "xy", "mark")}}
     for clave in (MEDIDAS | NO_NEGATIVAS) & salida.keys():
         valor = salida[clave]
         if isinstance(valor, bool) or not isinstance(valor, (int, float)) or not math.isfinite(valor):
@@ -79,6 +79,8 @@ def normalizar(datos):
             raise ValueError(f"{TIPOS[tipo]}: la U debe estar entre 0 y 10 W/m²K, o sin fijar")
     if isinstance(salida["air_class"], bool) or salida["air_class"] not in range(5):
         raise ValueError(f"{TIPOS[tipo]}: la clase de permeabilidad al aire es 1, 2, 3, 4 o sin declarar (0)")
+    if "mark" in salida:                        # la pone MEMORIACARP
+        salida["mark"] = str(salida["mark"] or "").strip()
     for clave in ("name", "material"):
         salida[clave] = str(salida[clave] or "").strip()
     if tipo == "ventana":
@@ -414,6 +416,9 @@ def poner(modelo, pieza):
     posicion = next((i for i, p in enumerate(actuales) if p["id"] == pieza["id"]), None)
     if posicion is None:
         actuales.append(pieza)
+    elif "mark" in actuales[posicion] and any(pieza.get(k) != v for k, v in actuales[posicion].items() if k not in ("xy", "mark")):
+        # Ya no es la misma carpintería: su marca la vuelve a dar MEMORIACARP.
+        actuales[posicion] = {k: v for k, v in pieza.items() if k != "mark"}
     else:
         actuales[posicion] = pieza
     nuevo[CLAVE] = actuales

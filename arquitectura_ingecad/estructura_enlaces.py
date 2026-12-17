@@ -51,10 +51,23 @@ def transferir(modelo, casos):
                     "Brochal de R34 sin enlace resuelto a sus miembros de apoyo"
                 )
         caso["apoyos"] = "Enlaces de montaje de R34 en el borde identificado del patio"
+        if declaracion.get("kind") == "opening-edge":
+            caso["apoyos"] = "Los dos pares enteros a los lados de la ventana o la buhardilla"
+            if declaracion.get("dormer"):
+                # Su peso llega al brochal y a los pares de los lados: no se da por comprobado.
+                receptores = [casos[enlace[0]] for enlace in enlaces[ident] if enlace]
+                for afectado in [caso, *receptores]:
+                    afectado["motivos"].append("Falta el peso de la buhardilla, que el plugin no calcula")
 
+    from .cubiertas_huecos import resolver
+
+    abiertos = {pieza["id"] for pieza, _s, _t, motivo in resolver(modelo) if not motivo}
     for ident, caso in casos.items():
         if caso["papel"] != "par":
             continue
+        # Extremos que nacen del borde de una ventana o una buhardilla.
+        en_pieza = sum(bool(abiertos & set(lado["source_edge_ids"]))
+                       for borde in caso["pieza"]["reference"]["borders"] for lado in borde)
         for indice, punto in enumerate((caso["pieza"]["a"], caso["pieza"]["b"])):
             en_patio = any(
                 dominio.en_tramo(punto[:2], a, b)
@@ -83,6 +96,9 @@ def transferir(modelo, casos):
                     <= TOLERANCIA
                 ]
                 receptores = declarados or esquinas
+            brochales = [c for c in receptores if c["papel"] == "brochal"]
+            if en_pieza and brochales:
+                receptores = brochales
             if len(receptores) == 1:
                 receptor = receptores[0]
                 enlaces[ident][indice] = (receptor["id"], _posicion(punto, receptor))
@@ -96,6 +112,9 @@ def transferir(modelo, casos):
                         "Reacción en encuentro ambiguo: falta el enlace resistente"
                     )
 
+        recogidos = sum(casos[e[0]]["papel"] == "brochal" for e in enlaces[ident] if e)
+        if en_pieza > recogidos:
+            caso["motivos"].append("Par interrumpido por una ventana o una buhardilla, sin brochal que lo recoja")
     pendientes = {ident: 0 for ident in casos}
     for extremos in enlaces.values():
         for enlace in extremos:

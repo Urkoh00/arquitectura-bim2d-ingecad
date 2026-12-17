@@ -9,7 +9,7 @@ Sin provincia en PROYECTOARQ no se supone ninguna norma.
 """
 from __future__ import annotations
 
-from . import fijos
+from . import cubiertas_huecos_recintos, fijos
 from . import planta_recintos as PR
 from .cumplimiento import _num, detalle, fila, peor
 from .geom import circulo
@@ -66,6 +66,10 @@ def luz_y_aire(recinto):
         else:
             continue
         aire += practicable(registro)
+    for pieza, parte in recinto.get("cubierta", ()):
+        de_luz, de_aire = cubiertas_huecos_recintos.luz_y_aire(pieza)
+        luz += de_luz * parte
+        aire += de_aire * parte
     return luz, aire
 
 
@@ -192,7 +196,8 @@ def _luz(viviendas, n):
                 valor=f"{len(estados)} estancias" if estados else "", limite="1/10 y 1/20 de la superficie útil",
                 detalle=lineas,
                 alcance=f"{n['nombre']}. Superficie del hueco; en puertas, su fracción de vidrio. Una corredera "
-                        "de dos hojas abre la mitad")
+                        "de dos hojas abre la mitad. Las ventanas de tejado y de buhardilla cuentan para el "
+                        "recinto que tienen debajo, si no hay un forjado entre los dos")
 
 
 def _pasillos(viviendas, n):

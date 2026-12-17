@@ -206,11 +206,13 @@ class Dibujante:
         simbolo.update(
             offset=medidas["origen_s"], width=ancho / medidas["factor_s"], curve_mode="plana"
         )
-        for trazo in openings.simbolos_apertura_alzado(simbolo):
+        for trazo in medidas.get("simbolo") if "simbolo" in medidas else openings.simbolos_apertura_alzado(simbolo):
             self.contorno([vista(punto) for punto in trazo], cerrado=False, papel="operation")
-        self.linea(
-            (origen_x - self.altura, suelo), (origen_x + ancho + self.altura, suelo), papel="floor"
-        )
+        tejado = fila["definicion"].get("lugar") == "tejado"
+        if not tejado:
+            self.linea(
+                (origen_x - self.altura, suelo), (origen_x + ancho + self.altura, suelo), papel="floor"
+            )
         if antepecho > 0:
             for borde in (origen_x, origen_x + ancho):
                 self.linea(
@@ -254,7 +256,7 @@ class Dibujante:
                 "hoja",
             )
         siguiente = suelo - desplazamiento - 4 * self.altura
-        if self.seccion:
+        if self.seccion and not tejado:
             siguiente = self.seccion_horizontal(
                 fila, origen_x, siguiente, ancho_tarjeta - margen - self.altura
             )
@@ -274,6 +276,15 @@ class Dibujante:
             superficie,
             "Ubicación: " + localizacion(fila),
         ]
+        if fila["definicion"].get("lugar"):
+            pendientes = sorted(pieza["pendiente"] for pieza in fila["piezas"])
+            rango = f"{pendientes[0]:.0f}°" + (f" a {pendientes[-1]:.0f}°" if pendientes[-1] - pendientes[0] >= 0.5 else "")
+            if tejado:
+                textos[0] = "Vista perpendicular al faldón · apertura " + fila["definicion"]["apertura"]
+                textos[1] = f"{self.longitud(ancho)} × {self.longitud(alto)} m · faldón de {rango}"
+            else:
+                textos[1] += " sobre el faldón (cara exterior)"
+                textos.insert(2, f"En buhardilla · faldón de {rango}")
         if registro["type"] == "gap":
             textos[2:4] = ["Sin cerco, hojas ni vidrio"]
         if registro["leaves"] == 2:
@@ -433,7 +444,9 @@ class Dibujante:
                     (
                         "Frente de armario"
                         if definicion["prefijo"] == "A"
-                        else openings.NAMES[definicion["type"]]
+                        else (definicion["type_name"] if definicion.get("lugar") == "tejado"
+                              else openings.NAMES[definicion["type"]])
+                        + (" de buhardilla" if definicion.get("lugar") == "buhardilla" else "")
                         + (" con fijos" if definicion.get("fijos") else "")
                         + (" + " + openings.PT.NOMBRES[definicion["proteccion"]["proteccion"]].lower()
                            if definicion.get("proteccion") else "")
@@ -450,7 +463,7 @@ class Dibujante:
                         if fila["medidas"]["hojas"]
                         else "—"
                     ),
-                    openings.OPERATION_NAMES.get(definicion["operation"]) or "sin carpintería",
+                    definicion.get("apertura") or openings.OPERATION_NAMES.get(definicion["operation"]) or "sin carpintería",
                     manos(fila),
                     principal(fila),
                     (

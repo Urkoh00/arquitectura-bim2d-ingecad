@@ -307,6 +307,11 @@ def actualizar(ctx):
     return cambios
 
 
+def escala_rotulos(dibujo):
+    """Escala del primer plano que pide rótulos en planta, o None."""
+    return next((datos["config"]["escala"] for _e, datos in planos(dibujo) if datos["config"].get("rotulos")), None)
+
+
 def crear_rotulos(documento):
     dibujo = documento.doc
     configuraciones = [
@@ -322,6 +327,8 @@ def crear_rotulos(documento):
     for configuracion in configuraciones:
         for fila in memoria_modelo.filas(grupos, configuracion):
             for pieza in fila["piezas"]:
+                if "cubierta" in pieza:
+                    continue                    # la lleva el dibujo de la propia cubierta
                 por_origen.setdefault(
                     pieza["origen"], (pieza, fila["marca"], configuracion["escala"])
                 )

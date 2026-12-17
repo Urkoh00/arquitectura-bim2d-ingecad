@@ -76,8 +76,10 @@ def leer(dibujo):
 
     Recinto: id, registro (efectivo), sala, util (sin escalera, armarios ni
     huecos), nombre, grupos, unidad, huecos, muebles, handle y base. Hueco: id,
-    registro, tipo, muro, recintos ({signo: recinto}), caras y barridos."""
+    registro, tipo, muro, recintos ({signo: recinto}), caras y barridos. ``cubierta``:
+    [(ventana de tejado o buhardilla, parte de su hueco que le toca)]."""
     from . import cabinets as C
+    from . import cubiertas_huecos_recintos as HR
     from . import huecos_planta as HP
     from . import muebles, muebles_catalogo
     from . import openings as OP
@@ -119,7 +121,7 @@ def leer(dibujo):
                        "base": float(efectivo.get("base", 0.0)), "unidad": str(m.get("unidad_uso") or "").strip(),
                        "tipo_unidad": m.get("unidad_tipo") or "", "accesible": bool(m.get("unidad_accesible")),
                        "interior": (m.get("enclosure") or "interior") == "interior",
-                       "caja": P.bbox(sala["pieces"]), "huecos": [], "muebles": [],
+                       "caja": P.bbox(sala["pieces"]), "huecos": [], "muebles": [], "cubierta": [],
                        "sin_suelo": [c for c, *_ in HP.en_recinto(efectivo, sala, suelo)]})
 
     def recinto_en(punto, base, alto):
@@ -171,12 +173,17 @@ def leer(dibujo):
             if (r["base"] - 0.30 <= datos["base"] < r["base"] + float(r["registro"]["height"])
                     and P.overlap_area(piezas, r["sala"]["pieces"]) > 1e-6):
                 r["muebles"].append({"datos": datos, "contorno": contorno})
+    losas = forjados(dibujo, avisos)
+    for ventana in HR.leer(dibujo, avisos):
+        capas = [{"base": r["base"], "partes": r["sala"]["pieces"], "recinto": r} for r in salida]
+        for capa, parte in HR.repartir(ventana, capas, losas):
+            capa["recinto"]["cubierta"].append((ventana["pieza"], parte))
     return {"recintos": salida, "huecos": huecos, "red": red, "muros": registros, "avisos": avisos,
-            "pilares": dict(pilares), "forjados": _forjados(dibujo, avisos), "ascensores": ascensores,
+            "pilares": dict(pilares), "forjados": losas, "ascensores": ascensores,
             "por_uso": opciones["usar_usos"], "construida": medir(salida, red, registros)}
 
 
-def _forjados(dibujo, avisos):
+def forjados(dibujo, avisos):
     """Forjados del dibujo con sus piezas en planta y su manejador."""
     from .architectural import metadata
     from .slabs import read, region

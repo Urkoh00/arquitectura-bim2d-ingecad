@@ -7,7 +7,7 @@ import re
 from . import openings
 from .geom.soldadura import TOLERANCIA
 
-PREFIJOS = {"door": "P", "window": "V", "gap": "H"}
+PREFIJOS = {"door": "P", "window": "V", "gap": "H"}      # A: armarios; T: ventanas de tejado
 
 
 def iguales(primera, segunda, tolerancia=TOLERANCIA):
@@ -261,7 +261,7 @@ def asignar_marcas(piezas, catalogo=None):
     """Devuelve grupos y catálogo sin modificar la entrada ni reutilizar marcas retiradas."""
     catalogo = deepcopy(catalogo or {"version": 1, "tipos": [], "siguientes": {}})
     anteriores = catalogo["tipos"]
-    siguientes = {letra: int(catalogo.get("siguientes", {}).get(letra, 1)) for letra in "PVHA"}
+    siguientes = {letra: int(catalogo.get("siguientes", {}).get(letra, 1)) for letra in "PVHAT"}
     for tipo in anteriores:
         letra = tipo["definicion"]["prefijo"]
         marca = validar_marca(tipo["marca"], letra)
