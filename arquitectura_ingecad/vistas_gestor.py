@@ -14,6 +14,7 @@ def inventario(contexto):
     for ancla, datos, diagnostico in estados(require_document(contexto).doc):
         referencia = datos.get('guia_recinto', {}).get('space_id', '')
         modo = ('Interior de recinto' if referencia else 'Cara de muro' if 'guia_cara' in datos
+                else 'Edificio' if 'guia_edificio' in datos
                 else 'Cámara' if datos['tipo'] == 'perspectiva' else 'Línea libre')
         filas.append({'ancla': ancla, 'id': datos['id'], 'nombre': datos['nombre'],
                       'tipo': datos['tipo'], 'modo': modo, 'referencia': referencia,

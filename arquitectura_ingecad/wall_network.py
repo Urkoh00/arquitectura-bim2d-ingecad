@@ -338,6 +338,26 @@ class RegenerateContoursCommand(Command):
         from . import openings as OP
         ops=[o for lst in getattr(self,'opening_records',{}).values() for o in lst]
         return OP.opening_cuts(self.opening_specs,ops)
+    def _cortes_de_planta(self,drawing,nivel,muros):
+        """Los huecos que se ven en la planta de ``nivel``: los suyos y los de otra
+        que, por su altura, la atraviesan. Un muro de dos plantas no muestra abajo
+        la ventana de arriba."""
+        from . import openings as OP
+        from .level_layers import opening_level
+        from .levels import load
+        elegidos=[]
+        for ident,lista in getattr(self,'opening_records',{}).items():
+            muro=muros.get(ident)
+            if muro is None:
+                elegidos+=lista
+                continue
+            for hueco in lista:
+                suelo=float(muro.get('base',0))+float(hueco.get('sill',0))
+                corte=float(nivel['elevation'])+1.0
+                if (opening_level(drawing,hueco,muro)['id']==nivel['id']
+                        or suelo<=nivel['elevation'] and corte<suelo+float(hueco['height'])):
+                    elegidos.append(hueco)
+        return OP.opening_cuts(self.opening_specs,elegidos)
     def _new_symbols(self,document):
         """Plan drawing of every door/window (frame, leaves and swing,
         glazing, sill), derived from its record."""
@@ -698,7 +718,8 @@ class RegenerateContoursCommand(Command):
                 data=load(document)
                 self.level_segments=None
                 if data.get('layer_managed'):
-                    self.level_segments=[(lv['id'],J.plan_items(SP.network_at(result,lv['elevation']+1e-7),self._opening_cuts()))for lv in data['levels']]
+                    self.level_segments=[(lv['id'],J.plan_items(SP.network_at(result,lv['elevation']+1e-7),
+                        self._cortes_de_planta(document.doc,lv,dict(records))))for lv in data['levels']]
                 frentes_completos = {
                     ident for ident, huecos in self.opening_records.items()
                     if any(hueco.get('cabinet_mode') == 'tabique'

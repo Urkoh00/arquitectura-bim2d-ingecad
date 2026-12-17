@@ -16,7 +16,7 @@ from .validacion_fuentes import exigir
 from .wall_constraints import resolve
 
 
-CAMPOS = ('guia_cara', 'guia_recinto', 'recorte_cercano', 'cota_minima', 'cota_maxima')
+CAMPOS = ('guia_cara', 'guia_recinto', 'guia_edificio', 'recorte_cercano', 'cota_minima', 'cota_maxima')
 
 
 def _muro(dibujo, identificador, lectura=None):
@@ -38,6 +38,9 @@ def resolver(dibujo, datos, lectura=None):
     if 'guia_recinto' in datos:
         from .vistas_recinto import resolver as resolver_recinto
         return resolver_recinto(dibujo, datos, lectura)
+    if 'guia_edificio' in datos:
+        from .alzados_edificio import resolver as resolver_edificio
+        return resolver_edificio(datos, lectura)
     if 'guia_cara' not in datos:
         return datos
     nuevos = deepcopy(datos)

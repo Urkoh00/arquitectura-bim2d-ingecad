@@ -147,7 +147,8 @@ def estado(documento):
     dibujo = documento.doc
     if APPID_COTA not in dibujo.appids or not cadenas(dibujo):
         return None
-    return {"bordes": cotas.outline_edges(dibujo), "muros": _muros(dibujo)}
+    niveles = {c["datos"].get("nivel") for c in cadenas(dibujo)}
+    return {"bordes": {n: cotas.outline_edges(dibujo, n) for n in niveles}, "muros": _muros(dibujo)}
 
 
 def _muros(dibujo):
@@ -159,14 +160,17 @@ def _muros(dibujo):
 def cambios(documento, antes):
     """[(cotas que se quitan, tramos que se dibujan)] de las cadenas que ya no miden la planta."""
     dibujo = documento.doc
-    bordes = cotas.outline_edges(dibujo)
-    if bordes == antes["bordes"]:
+    plantas = {n: cotas.outline_edges(dibujo, n) for n in antes["bordes"]}
+    if plantas == antes["bordes"]:
         return []
     borrados = bool(antes["muros"] - _muros(dibujo))
     salida = []
     for cadena in cadenas(dibujo):
         datos, linea = cadena["datos"], (cadena["p"], cadena["q"], cadena["datos"], cadena["lado"], cadena["t"])
-        viejos, *_ = trazar(antes["bordes"], *linea, alargar=False)
+        bordes = plantas.get(datos.get("nivel"))
+        if bordes is None or bordes == antes["bordes"][datos.get("nivel")]:
+            continue
+        viejos, *_ = trazar(antes["bordes"][datos.get("nivel")], *linea, alargar=False)
         tramos_antes = _tramos(viejos, datos)
         # Qué tramo mide cada cota. La que no mide ninguno la ha cambiado el usuario: no se toca.
         puestas = {}
@@ -207,15 +211,17 @@ def cambios(documento, antes):
 def comandos(dibujo, tramos, p, q, comun, documento, textos=None):
     """Órdenes nativas de cota para ``tramos`` = [(clave, a, b, sitio)], cada una con sus datos."""
     salida = []
+    capa = cotas.capa_de(dibujo, comun.get("nivel"))
     for clave, a, b, sitio in tramos:
-        orden = cotas.dimension_commands([(a, b, sitio)], documento)[0]
+        orden = cotas.dimension_commands([(a, b, sitio)], documento, capa)[0]
         salida.append(_CotaLigada(orden, describir((a, b, sitio), p, q, {
             **comun, "papel": "total" if clave == "total" else "parcial"}), (textos or {}).get(clave)))
     return salida
 
 
-def datos_comunes(modo, altura, total, minimo):
-    return {"cadena": uuid.uuid4().hex[:12], "modo": modo, "h": altura, "total": bool(total), "minimo": minimo}
+def datos_comunes(modo, altura, total, minimo, nivel=None):
+    return {"cadena": uuid.uuid4().hex[:12], "modo": modo, "h": altura, "total": bool(total), "minimo": minimo,
+            **({"nivel": nivel} if nivel is not None else {})}
 
 
 class _CotaLigada(Command):
@@ -272,7 +278,7 @@ class SeguirMuros(Command):
                 tramos.append((clave, a, b, (a[0] + n[0] * separacion, a[1] + n[1] * separacion)))
                 if modelo is not None and modelo[0].dxf.get("text", "") not in ("", "<>"):
                     textos[clave] = modelo[0].dxf.text
-            comun = {k: c["datos"].get(k) for k in ("cadena", "modo", "h", "total", "minimo")}
+            comun = {k: c["datos"][k] for k in ("cadena", "modo", "h", "total", "minimo", "nivel") if k in c["datos"]}
             self.pasos += comandos(documento.doc, tramos, c["p"], c["q"], comun, documento, textos)
 
     def do(self, document):

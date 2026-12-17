@@ -325,6 +325,9 @@ def crear_rotulos(documento):
                 por_origen.setdefault(
                     pieza["origen"], (pieza, fila["marca"], configuracion["escala"])
                 )
+    from .etiquetas import con_etiqueta
+    for identificador in con_etiqueta(dibujo):
+        por_origen.pop(identificador, None)      # ya lleva su etiqueta: la marca no se repite
     hechos = []
     if CAPA_ROTULOS not in dibujo.layers:
         dibujo.layers.new(CAPA_ROTULOS, dxfattribs={"color": 6})

@@ -45,7 +45,9 @@ def test_ordenes_ayuda_y_perfiles_conservan_el_inventario(plugin):
                              # v1.49.32: iluminación de los recintos.
                              "ILUMINACIONARQ", "-ILUMINACIONARQ",
                              # v1.49.33: mediciones en BC3.
-                             "MEDICIONESARQ", "-MEDICIONESARQ"}
+                             "MEDICIONESARQ", "-MEDICIONESARQ",
+                             # v1.49.35: hacer de una vez lo que se hacía pieza a pieza.
+                             "COPIARPLANTA", "-COPIARPLANTA", "COTAEXTERIOR", "ETIQUETAARQ"}
     # v1.49.07: se retiran ARQMIGRAR y las heredadas sin datos BIM PUERTA, VENTANA, ESCALERA y TRAMA;
     # v1.49.09: también CAMARA y SUPERFICIE (la superficie útil la da SUPERFICIES).
     retiradas = {"ARQMIGRAR", "PUERTA", "VENTANA", "ESCALERA", "TRAMA", "CAMARA", "SUPERFICIE",

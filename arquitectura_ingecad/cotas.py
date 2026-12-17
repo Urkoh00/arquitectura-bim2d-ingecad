@@ -129,14 +129,39 @@ def facade_points(edges, p, q, reach=3.0, tol_deg=1.0):
     return pts, -face
 
 
-def outline_edges(drawing):
-    """The derived wall/column outline of the plan, as plain geometry."""
+def nivel_de_trabajo(documento):
+    """La planta activa, si el dibujo tiene varias superpuestas; None si no hay que distinguirlas."""
+    from .levels import load
+    catalogo = load(documento)
+    if catalogo.get("layer_managed") and len(catalogo["levels"]) > 1:
+        return catalogo["active"]
+    return None
+
+
+def capa_de(dibujo, nivel, prefijo=DIM_LAYER):
+    """La capa de la planta: se enciende y se apaga con ella."""
+    if nivel is None:
+        return prefijo
+    from .level_layers import suffix
+    from .levels import load
+    catalogo = load(dibujo)
+    return prefijo + suffix(catalogo, nivel) if any(v["id"] == nivel for v in catalogo["levels"]) else prefijo
+
+
+def outline_edges(drawing, nivel=None):
+    """The derived wall/column outline of the plan, as plain geometry.
+
+    With ``nivel``, only that storey's: the storeys of a building lie one
+    over another in the drawing."""
     from .architectural import metadata
     edges = []
     for e in drawing.modelspace():
         if e.dxftype() not in ("LINE", "ARC"):
             continue
-        if (metadata(e) or {}).get("kind") != "junction_edge":
+        datos = metadata(e) or {}
+        if datos.get("kind") != "junction_edge":
+            continue
+        if nivel is not None and datos.get("display_level_id", nivel) != nivel:
             continue
         if e.dxftype() == "LINE":
             edges.append(("line", (e.dxf.start.x, e.dxf.start.y), (e.dxf.end.x, e.dxf.end.y)))
@@ -164,12 +189,12 @@ def thin_out(points, minimum):
     return out
 
 
-def ensure_style(drawing, text_height=0.20):
+def ensure_style(drawing, text_height=0.20, capa=DIM_LAYER):
     """Layer ARQ-COTAS and dimension style ARQ (metres at 1:100: 2 mm
     text, ticks, two decimals with a comma).  True when the style was
     created; for an existing style, the sizes it had (to undo the change)."""
-    if DIM_LAYER not in drawing.layers:
-        drawing.layers.add(DIM_LAYER, color=2)
+    if capa not in drawing.layers:
+        drawing.layers.add(capa, color=2)
     created = DIM_STYLE not in drawing.dimstyles
     st = drawing.dimstyles.new(DIM_STYLE) if created else drawing.dimstyles.get(DIM_STYLE)
     h = float(text_height)
@@ -195,13 +220,13 @@ class _StyleCommand:
     """Create layer + dimension style once; undo removes what it created."""
     name = "ARQ ESTILO DE COTAS"
 
-    def __init__(self, h):
-        self.h, self.made_style, self.made_layer = h, False, False
+    def __init__(self, h, capa=DIM_LAYER):
+        self.h, self.capa, self.made_style, self.made_layer = h, capa, False, False
 
     def do(self, document):
         d = document.doc
-        self.made_layer = DIM_LAYER not in d.layers
-        self.made_style = ensure_style(d, self.h)
+        self.made_layer = self.capa not in d.layers
+        self.made_style = ensure_style(d, self.h, self.capa)
 
     def undo(self, document):
         d = document.doc
@@ -216,12 +241,12 @@ class _StyleCommand:
             except (ValueError, KeyError) as exc:
                 import logging
                 logging.getLogger(__name__).warning('Estilo de cota %s no retirado: %s', DIM_STYLE, exc)
-        if self.made_layer and DIM_LAYER in d.layers and not _en_uso(d, 'layer', DIM_LAYER):
+        if self.made_layer and self.capa in d.layers and not _en_uso(d, 'layer', self.capa):
             try:
-                d.layers.remove(DIM_LAYER)
+                d.layers.remove(self.capa)
             except (ValueError, KeyError) as exc:
                 import logging
-                logging.getLogger(__name__).warning('Capa de cota %s no retirada: %s', DIM_LAYER, exc)
+                logging.getLogger(__name__).warning('Capa de cota %s no retirada: %s', self.capa, exc)
 
 
 def _en_uso(dibujo, atributo, nombre):
@@ -255,7 +280,7 @@ def chain(points, p, q, offset=0.0, total_offset=None):
     return out
 
 
-def dimension_commands(spans, documento=None):
+def dimension_commands(spans, documento=None, capa=DIM_LAYER):
     from core import actions
     from .presentacion import anulaciones_cota
 
@@ -277,7 +302,7 @@ def dimension_commands(spans, documento=None):
             )
 
         comando = actions.AddDimensionCommand(crear)
-        comando.layer = DIM_LAYER
+        comando.layer = capa
         cmds.append(comando)
     return cmds
 
@@ -325,7 +350,9 @@ class CotaMurosTool(_tool_base()):
 
     def _make(self, p, q):
         from .transactions import SafeArchitecturalCommand
-        edges = outline_edges(self.doc.doc)
+        nivel = nivel_de_trabajo(self.doc)
+        edges = outline_edges(self.doc.doc, nivel)
+        capa = capa_de(self.doc.doc, nivel)
         pts = crossings(edges, p, q)
         offset, modo = 0.0, "muros"
         if len(pts) < 2:                 # outside, parallel to a façade
@@ -343,15 +370,15 @@ class CotaMurosTool(_tool_base()):
         spans = chain(pts, p, q, offset, offset + away * 3.0 * self.h if self.total else None)
         from .cotas_asociadas import comandos, datos_comunes
         claves = [*range(len(pts) - 1), "total"]
-        cmds = [_StyleCommand(self.h)] + comandos(
+        cmds = [_StyleCommand(self.h, capa)] + comandos(
             self.doc.doc, [(k, *span) for k, span in zip(claves, spans)], p, q,
-            datos_comunes(modo, self.h, self.total, minimum), self.doc)
+            datos_comunes(modo, self.h, self.total, minimum, nivel), self.doc)
         self.ctx.execute(SafeArchitecturalCommand("ARQ COTAS DE MUROS", cmds))
         self.ctx.echo(f"COTAMUROS: {len(pts) - 1} cotas"
                       + (" y la total" if self.total and len(pts) > 2 else "")
                       + (f" (omitidas {full - len(pts)} distancias menores de {minimum:g} m)".replace(".", ",")
                          if full > len(pts) else "")
-                      + f" en la capa {DIM_LAYER}. Siga con otra línea o Intro para terminar.")
+                      + f" en la capa {capa}. Siga con otra línea o Intro para terminar.")
 
     def on_option(self, text):
         t = str(text).strip().lower()

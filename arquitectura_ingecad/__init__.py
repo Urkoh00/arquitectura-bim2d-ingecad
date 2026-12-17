@@ -31,7 +31,7 @@ import os
 from collections import defaultdict
 from pathlib import Path
 
-_VERSION = "1.49.34-dev"
+_VERSION = "1.49.35-dev"
 
 from core.plugins import SEPARATOR, MenuItem, PluginSpec, Submenu, ToolbarItem
 from tools.base import Tool
@@ -185,7 +185,10 @@ def _spec_kwargs() -> dict:
         from .grids import GridReactor
         from .vistas_reactor import GuiasReactor
         from .cotas_asociadas import CotasReactor
-        extra["reactors"] = (ArquitecturaReactor(), GridReactor(), GuiasReactor(), CotasReactor())
+        from .cotas_exteriores import CotasExterioresReactor
+        from .etiquetas import EtiquetasReactor
+        extra["reactors"] = (ArquitecturaReactor(), GridReactor(), GuiasReactor(), CotasReactor(),
+                             CotasExterioresReactor(), EtiquetasReactor())
     if "on_double_click" in fields:
         from .double_click import on_double_click
         extra["on_double_click"] = on_double_click
@@ -223,6 +226,10 @@ def _spec_kwargs() -> dict:
     herramientas.update({t.name: t for t in (CubEditarTool, CubEditarTexto, CubCsvTool, CubCsvTexto)})
     from .cubiertas_estructura_tools import EstructuraCubiertaTool, EstructuraCubiertaTexto
     herramientas.update({tool.name: tool for tool in (EstructuraCubiertaTool, EstructuraCubiertaTexto)})
+    from .copia_plantas_tools import CopiarPlantaTool, CopiarPlantaTexto
+    from .cotas_exteriores_tools import CotaExteriorTool
+    from .etiquetas_tools import EtiquetaTool
+    herramientas.update({tool.name: tool for tool in (CopiarPlantaTool, CopiarPlantaTexto, CotaExteriorTool, EtiquetaTool)})
     from .estructura_tools import EstructuraVerificarTool, EstructuraVerificarTexto
     herramientas.update({tool.name: tool for tool in (EstructuraVerificarTool, EstructuraVerificarTexto)})
     from .cubiertas_pluviales_tools import PluvialCubiertaTool, PluvialCubiertaTexto
@@ -257,7 +264,7 @@ def _spec_kwargs() -> dict:
         "EM": "ESTIRAMURO", "PM": "PARTEMURO", "DM": "DIVIDEMURO",
         "UA": "UNIONESARQ", "PI": "PILAR", "CA": "CARPINTERIA", "PT": "PUERTAARQ",
         "HU": "HUECOARQ", "RC": "RECINTO", "FO": "FORJADO", "NI": "NIVELES",
-        "CU": "CUBIERTAARQ", "CT": "COTAMUROS", "TM": "TIPOSMURO",
+        "CU": "CUBIERTAARQ", "CT": "COTAMUROS", "CX": "COTAEXTERIOR", "CN": "COPIARPLANTA", "ET": "ETIQUETAARQ", "TM": "TIPOSMURO",
         "LM": "LINEASAMURO", "EB": "EXPORTARBIM", "AV": "ARQVALIDAR",
         "EA": "EDITARARQ", "PV": "PARTICIONVIRTUAL",
         "AZ": "ALZADOARQ", "SX": "SECCIONARQ", "SU": "SUPERFICIES",
@@ -294,6 +301,7 @@ def _spec_kwargs() -> dict:
             MenuItem("Importar planta por contrato JSON...", "ARQIMPORTAPLANTAGEN", icon=glyph / "lineasamuro.svg"),
             MenuItem("Niveles y planta activa...", "NIVELES", icon=glyph / "niveles.svg"),
             MenuItem("Asignar selección a nivel...", "NIVELASIGNAR", icon=glyph / "nivelasignar.svg"),
+            MenuItem("Copiar a otras plantas...", "COPIARPLANTA", icon=glyph / "copiarplanta.svg"),
             Submenu("Forjados y cubiertas", (
                 MenuItem("Forjado horizontal con huecos...", "FORJADO", icon=glyph / "forjado.svg"),
                 MenuItem("Añadir hueco a forjado", "HUECOFORJADO", icon=glyph / "huecoforjado.svg"),
@@ -368,6 +376,8 @@ def _spec_kwargs() -> dict:
                 MenuItem("Pilares en intersecciones", "PILARESENEJES", icon=glyph / "pilaresenejes.svg"),
                 MenuItem("Actualizar rejillas", "ACTUALIZAEJES", icon=glyph / "actualizaejes.svg"),
                 MenuItem("Cotas automáticas a través de los muros", "COTAMUROS", icon=glyph / "cotamuros.svg"),
+                MenuItem("Acotar todo el exterior de la planta", "COTAEXTERIOR", icon=glyph / "cotaexterior.svg"),
+                MenuItem("Etiquetas de carpinterías, muros y pilares", "ETIQUETAARQ", icon=glyph / "etiqueta.svg"),
                 MenuItem("Cuadro de superficies útiles", "SUPERFICIES", icon=glyph / "superficies.svg"),
                 MenuItem("Leyenda de capas y materiales", "LEYENDAARQ", icon=glyph / "leyenda.svg"),
             )),
@@ -407,6 +417,9 @@ def _spec_kwargs() -> dict:
             ToolbarItem("Cubierta", "CUBIERTAARQ", icon=glyph / "cubierta.svg"),
             ToolbarItem("Recinto", "RECINTO", icon=glyph / "recinto.svg"),
             ToolbarItem("Cotas de muros", "COTAMUROS", icon=glyph / "cotamuros.svg"),
+            ToolbarItem("Cotas del exterior", "COTAEXTERIOR", icon=glyph / "cotaexterior.svg"),
+            ToolbarItem("Etiquetas", "ETIQUETAARQ", icon=glyph / "etiqueta.svg"),
+            ToolbarItem("Copiar a otras plantas", "COPIARPLANTA", icon=glyph / "copiarplanta.svg"),
             ToolbarItem("Cuadro de superficies", "SUPERFICIES", icon=glyph / "superficies.svg"),
             ToolbarItem("Leyenda", "LEYENDAARQ", icon=glyph / "leyenda.svg"),
             ToolbarItem("Propiedades BIM", "PROPIEDADESARQ", icon=glyph / "propiedades.svg"),

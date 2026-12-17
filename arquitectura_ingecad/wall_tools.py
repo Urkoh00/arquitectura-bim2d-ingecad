@@ -223,6 +223,9 @@ def _is_thickness(txt):
 class MuroCarasTool(WallTypeChoice, _MuroV10):
     """MURO with face swap, property capture and the T/L end gesture."""
     name = "MURO"
+    #: opción «cUatro muros» en curso (muros_rectangulo.py), o None
+    rectangulo = None
+    admite_rectangulo = True
 
     #: the single F5 shortcut of the main window while MURO is active
     _shortcut = None
@@ -291,6 +294,11 @@ class MuroCarasTool(WallTypeChoice, _MuroV10):
             self.type_candidates, self.choosing_type = None, False      # Intro: generic wall
             self._status()
             self._reprompt()
+            return
+        if self.rectangulo is not None and not self.pending:
+            if not self.rectangulo.intro():
+                self.rectangulo = None
+                self._reprompt()
             return
         if self._tab_place():
             return
@@ -387,10 +395,13 @@ class MuroCarasTool(WallTypeChoice, _MuroV10):
         return True
 
     def _reprompt(self):
+        if self.rectangulo is not None:
+            self.rectangulo.pedir()
+            return
         lab = self._type_label()
         self.prompt(f"MURO ({lab}): siguiente punto o longitud; [Tipo/Espesor/Altura/Cota/Referencia/Invertir/iGual/Fin]:"
                     if self.startpoint is not None else
-                    f"MURO ({lab}): espesor total o primer punto; [Tipo/Fachada/Partición/Medianera/Sótano/Altura/Cota/Referencia/Invertir/iGual/Fin]:")
+                    f"MURO ({lab}): espesor total o primer punto; [Tipo/Fachada/Partición/Medianera/Sótano/Altura/Cota/Referencia/Invertir/iGual/cUatro muros/Fin]:")
 
     def _status(self):
         side = {"izquierda": "cara derecha (cuerpo a la izquierda)",
@@ -399,6 +410,7 @@ class MuroCarasTool(WallTypeChoice, _MuroV10):
 
     def start(self):
         self.capturing = False
+        self.rectangulo = None
         super().start()
         if getattr(self, "bim", None) is not None and "layers" not in self.bim:
             # defaults: the type with the default thickness, if exactly one
@@ -421,6 +433,20 @@ class MuroCarasTool(WallTypeChoice, _MuroV10):
             if self._tab_lock(txt):
                 self._tab_place()
             return True
+        if not self.pending and not getattr(self, "choosing_type", False) and getattr(
+                self, "type_candidates", None) is None:
+            if self.rectangulo is not None:
+                if self.rectangulo.opcion(text):
+                    return True
+                if txt in ("s", "salir"):
+                    self.rectangulo = None
+                    self._reprompt()
+                    return True
+            elif self.admite_rectangulo and txt in ("u", "cuatro") and self.startpoint is None:
+                from .muros_rectangulo import CuatroMuros
+                self.rectangulo = CuatroMuros(self)
+                self._reprompt()
+                return True
         from .wall_categories import CATEGORIES
         choices={k:k for _,k in CATEGORIES}
         choices.update({'fachada':'fachada','sótano':'sotano','partición':'particion','tabique':'particion'})
@@ -446,6 +472,8 @@ class MuroCarasTool(WallTypeChoice, _MuroV10):
             self.reference = {"izquierda": "derecha", "derecha": "izquierda"}.get(
                 self.reference, "izquierda")
             self._status()
+            if self.rectangulo is not None:
+                self._reprompt()
             return True
         if not self.pending and self.startpoint is None and _is_number_text(txt):
             # before the first point a number is the TOTAL thickness (after
@@ -492,6 +520,8 @@ class MuroCarasTool(WallTypeChoice, _MuroV10):
         return D.best_side(self.startpoint, end, self.thickness, self.reference, geo)
 
     def preview_segments(self, cursor):
+        if self.rectangulo is not None:
+            return self.rectangulo.contorno(cursor)
         if self.startpoint is None or self.pending is not None:
             return []
         self._last_cursor = cursor
@@ -546,10 +576,14 @@ class MuroCarasTool(WallTypeChoice, _MuroV10):
         """IngeCAD 0.8: length and angle of the wall being drawn and its
         distance to the nearest parallel walls, with real text. A typed
         number is the length (IngeCAD's direct distance)."""
-        dims = self._temp_dims(cursor)
+        from . import temp_dims as TD
+        if self.rectangulo is not None:
+            self.rectangulo.contorno(cursor)
+            dims = self.rectangulo.cotas(TD.world_per_px(self.ctx))
+        else:
+            dims = self._temp_dims(cursor)
         if not dims:
             return []
-        from . import temp_dims as TD
         try:
             return TD.entities(_document(self.ctx).doc, dims, TD.world_per_px(self.ctx))
         except ERRORES_ORDEN:
@@ -592,6 +626,9 @@ class MuroCarasTool(WallTypeChoice, _MuroV10):
 
     def on_point(self, p):
         self._walls_cache = None
+        if self.rectangulo is not None and not self.pending and not self.capturing:
+            self.rectangulo.punto(p)
+            return
         engancha_tab = False
         if getattr(self, "tab_locks", None) and self.tab_ready():
             end = self._tab_point(p)          # a click with fixed values: they rule
@@ -707,6 +744,7 @@ class DefensaTool(MuroCarasTool):
     """
     name = "DEFENSA"
     sheet = False                        # tools_v10.MuroTool.start: sin ficha
+    admite_rectangulo = False
 
     def start(self):
         from . import defensas as DF

@@ -30,6 +30,7 @@ INTRODUCCION = (
 _SECCIONES_BASE = (
     ("Muros", (
         (("MURO",), "Muro BIM encadenado", (
+            "U: cuatro muros por dos esquinas; tras la primera valen también sus medidas (5x4)",
             "I o F5 cambia la cara de referencia; G toma las propiedades de otro muro",
             "Antes del primer punto, un número es el ESPESOR TOTAL (ofrece los tipos que lo tienen)",
             "T elige un tipo del catálogo (Termoarcilla, PYL, multicapa...; ver TIPOSMURO)",
@@ -203,6 +204,11 @@ _SECCIONES_BASE = (
             "Seleccione el forjado y dibuje el perímetro del hueco; Intro para confirmar",)),
         (("NIVELES",), "Niveles del edificio y planta activa", ()),
         (("NIVELASIGNAR",), "Asigna la selección a un nivel", ()),
+        (("COPIARPLANTA", "-COPIARPLANTA"), "Copia una planta, o lo seleccionado, a otros niveles (CN)", (
+            "Con elementos seleccionados copia solo esos; sin selección, la planta activa entera",
+            "Marque las plantas de destino y las clases de elementos; un solo Deshacer",
+            "Ajusta la altura de muros, pilares y escaleras si la planta de destino es más alta o más baja",
+            "No repite lo que ya está en el destino; no copia cubiertas, ascensores ni bajantes")),
     )),
     ("Recintos y superficies", (
         (("RECINTO",), "Espacio BIM (IfcSpace) con un clic dentro de la estancia", (
@@ -264,7 +270,16 @@ _SECCIONES_BASE = (
             "Dos clics a través de los muros acotan todas sus caras, pilares y jambas en cadena",
             "Con la cota total (O la quita); T altura del texto",
             "Capa ARQ-COTAS, estilo ARQ (cotas normales de IngeCAD)",
+            "Con varias plantas, acota solo la activa y en su capa (ARQ-COTAS@P00)",
             "Siguen a los muros; las que borre no vuelven y las que cambie a mano no se tocan")),
+        (("COTAEXTERIOR",), "Acota de una vez todo el exterior de la planta activa (CX)", (
+            "Intro acota todas las fachadas: huecos, quiebros y total, de dentro afuera",
+            "D distancia de la primera fila a la fachada; T altura del texto; H con o sin huecos",
+            "Sigue a los muros y los huecos; repetir la orden rehace todas las cotas exteriores")),
+        (("ETIQUETAARQ",), "Etiqueta una carpintería, un muro o un pilar (ET)", (
+            "Designe el elemento y el sitio del texto; T etiqueta todas las carpinterías de la planta",
+            "Completa: marca y medidas, capas del muro o marca y sección del pilar; B breve",
+            "El texto se lee del elemento: cambia con él, se mueve con él y desaparece si lo borra")),
         (("CAPASARQ",), "Crea las capas ARQ-*", ()),
         (("LEYENDAARQ",), "Leyenda de capas y materiales (LY)", (
             "Dibuja en la planta las capas ARQ con contenido, con su color, y los materiales en uso",
@@ -342,6 +357,7 @@ _SECCIONES_BASE = (
             "La variante con guion pregunta por texto, sin ventanas ni selectores")),
         (("ALZADOARQ", "-ALZADOARQ"), "Alzado desde el modelo BIM, sin cortar", (
             "Línea del alzado, lado hacia el que se mira e inserción; mismas opciones",
+            "U: los cuatro alzados del edificio de una vez, con su nombre por orientación (norte del proyecto)",
             "Cara: designe una cara longitudinal recta; Alcance limita desde dónde se mira",
             "El alzado por cara conserva muro y planta; Linea vuelve a los cuatro puntos",
             "Su ficha cambia la distancia; pasar a Por línea desvincula expresamente los extremos",

@@ -154,6 +154,10 @@ def normalizar(ancla, valores):
     nuevos['lado'] = [(a + b) / 2 + n for a, b, n in zip(nuevos['p'], nuevos['q'], normal)]
     if 'profundidad' in valores:
         nuevos['profundidad'] = profundidad(valores['profundidad'])
+    if 'guia_edificio' in nuevos and (
+            any(math.dist(nuevos[c], anteriores[c]) > TOLERANCIA for c in ('p', 'q'))
+            or sentido != mirada(anteriores) or nuevos['profundidad'] != anteriores['profundidad']):
+        nuevos.pop('guia_edificio')         # la línea ya es del usuario, no del edificio
     camara(nuevos)
     return nuevos
 

@@ -504,9 +504,13 @@ def crear_herramientas(Tool):
             self.alcance_cara = 2.0
             self.guia = None
             self.proyeccion = []
+            self.cuatro = False
             self._pedir()
 
         def _pedir(self):
+            if self.cuatro:
+                self.prompt(f"{self.name}: punto de inserción de los cuatro alzados:")
+                return
             if self.por_cara:
                 if self.guia is None:
                     self.prompt(f"{self.name}: designe una cara longitudinal recta "
@@ -518,7 +522,7 @@ def crear_herramientas(Tool):
             n = len(self.puntos)
             linea = "la línea de corte" if self.tipo == "seccion" else "la línea del alzado"
             if n == 0:
-                extra = "/Cara/Alcance" if self.tipo == 'alzado' else ""
+                extra = "/Cara/Alcance/cUatro" if self.tipo == 'alzado' else ""
                 self.prompt(f"{self.name} {self.nombre}: primer punto de {linea} "
                             f"[Nombre/Profundidad/Actualizar/Obsoletas{extra}]:")
             elif n == 1:
@@ -556,6 +560,9 @@ def crear_herramientas(Tool):
                     self.guia = None
                     self.proyeccion = []
                     self._pedir()
+                return True
+            if self.tipo == 'alzado' and self.esperando is None and clave in ('u', 'cuatro', 'edificio'):
+                self._preparar_cuatro()
                 return True
             if self.esperando == "nombre":
                 self.esperando = None
@@ -603,6 +610,9 @@ def crear_herramientas(Tool):
             if self.esperando:
                 self.ctx.echo("Responda antes a la pregunta")
                 return
+            if self.cuatro:
+                self._colocar_cuatro(punto)
+                return
             if self.por_cara:
                 self._punto_cara(punto)
                 return
@@ -632,6 +642,34 @@ def crear_herramientas(Tool):
             self.ctx.echo(f"{self.name}: {r.get('cortados', 0)} elementos cortados, "
                           f"{r.get('lineas', 0)} líneas vistas. «Actualizar» la regenera "
                           "desde el modelo.")
+            self.ctx.finish()
+
+        def _preparar_cuatro(self):
+            from .alzados_edificio import preparar
+            self.puntos, self.guia, self.por_cara, self.proyeccion = [], None, False, []
+            try:
+                for cambio in preparar(self.ctx):
+                    datos, _cam, resultado, _huella = calcular(self.dibujo, cambio.datos)
+                    x, y = datos['insert']
+                    self.proyeccion += [((a[0] + x, a[1] + y), (b[0] + x, b[1] + y))
+                                        for a, b, _ident in resultado['vistos']]
+                self.cuatro = True
+            except (ValueError, RuntimeError) as error:
+                self.ctx.echo(f'{self.name}: {error}')
+                self.proyeccion = []
+            self._pedir()
+
+        def _colocar_cuatro(self, punto):
+            from .alzados_edificio import generar as generar_serie
+            try:
+                cambios = generar_serie(self.ctx, punto)
+            except (ValueError, RuntimeError) as error:
+                self.ctx.echo(f'{self.name}: {error}')
+                self.cuatro, self.proyeccion = False, []
+                self._pedir()
+                return
+            self.ctx.echo(f"{self.name}: alzados " + ', '.join(c.datos['nombre'] for c in cambios)
+                          + ". «Actualizar» los rehace y los ajusta al edificio; un solo Deshacer los retira.")
             self.ctx.finish()
 
         def _datos_linea(self, lado=None):
@@ -688,6 +726,8 @@ def crear_herramientas(Tool):
         def overlay(self, cursor):
             from .vistas_guias import geometria
 
+            if self.cuatro:
+                return {}
             if self.por_cara:
                 datos = self.guia
             elif len(self.puntos) >= 2:
@@ -706,8 +746,8 @@ def crear_herramientas(Tool):
 
         def preview_segments(self, cursor):
             # No se reconstruye el contrato durante el movimiento del ratón.
-            if ((self.por_cara and self.guia is None)
-                    or (not self.por_cara and len(self.puntos) != 3)):
+            if not self.cuatro and ((self.por_cara and self.guia is None)
+                                    or (not self.por_cara and len(self.puntos) != 3)):
                 return []
             return [((a[0] + cursor[0], a[1] + cursor[1]),
                      (b[0] + cursor[0], b[1] + cursor[1])) for a, b in self.proyeccion]

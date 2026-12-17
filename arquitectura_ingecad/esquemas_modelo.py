@@ -285,7 +285,7 @@ ESQUEMAS = MappingProxyType(
             "outer", "holes edges slope thickness origin_xy drainage structure"
         ),
         "arq_view": _esquema(
-            "p q lado", "profundidad insert nombre tipo version schema guia_cara guia_recinto "
+            "p q lado", "profundidad insert nombre tipo version schema guia_cara guia_recinto guia_edificio "
             "recorte_cercano cota_minima cota_maxima perspectiva drawing_handles"
         ),
         "furniture": _esquema(

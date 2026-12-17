@@ -40,6 +40,12 @@ def resolve_arch_entity(doc, picked):
             if info.get('kind')==want and info.get('id')==data.get(key):
                 return entity, ''
         return None, 'No se encuentra el elemento BIM original.'
+    if data.get('kind') in ('arq_label', 'arq_label_leader'):
+        registros = {m['id']: (e, m) for e in doc.doc.modelspace() if (m := metadata(e) or {}).get('id')}
+        if data['kind'] == 'arq_label_leader':
+            data = registros.get(data.get('label_id'), (None, {}))[1]
+        entidad = registros.get(data.get('target_id'), (None, {}))[0]
+        return (entidad, '') if entidad is not None else (None, 'No se encuentra el elemento de esta etiqueta.')
     if data.get('kind') != 'junction_edge':
         return None, 'La entidad seleccionada no pertenece al plugin Arquitectura.'
     identifiers=list(data.get('wall_ids') or [])
