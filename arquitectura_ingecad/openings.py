@@ -34,6 +34,7 @@ from __future__ import annotations
 import math
 
 from .he_huecos import CLAVES as CLAVES_HE
+from . import fijos as FJ
 from . import protecciones as PT
 from .geom.soldadura import TOLERANCIA
 
@@ -48,7 +49,7 @@ V3_KEYS = ("tapajuntas_umbral", "tapajuntas_ancho", "tapajuntas_espesor", "tapaj
            "frame_material", "leaf_material", "glass_material", "sill_material",
            "curve_mode", "facet_sagitta", "width_reference", "cabinet", "niche_depth", "cabinet_mode", "body_material", "mark", "mark_manual", "main_leaf", "handle_height", "handle_material", "handles_mode", "handles",
            "tamano_hoja", "forzar_par", "tramo_armario", "tramo_posicion", "maletero", "altura_division", "longitud_maxima", "altura_puertas",
-           "tipologia") + CLAVES_HE + PT.CLAVES
+           "tipologia") + CLAVES_HE + PT.CLAVES + FJ.CLAVES
 # opening type (IFC names, as in the properties dialog)
 OPERATIONS = {
     "door": ("SWINGING", "SLIDING"),
@@ -134,6 +135,11 @@ def dimension_problems(rec):
             continue
         if not math.isfinite(v) or v < 0:
             out.append(f"{name} negativo o no válido ({rec[key]})")
+    if not out:
+        try:
+            FJ.validar({**DEFAULTS.get(rec.get("type"), {}), **rec})
+        except (ValueError, TypeError) as error:
+            out.append(str(error))
     if 'angle' in rec:
         try:
             angulo = float(rec['angle'])
@@ -212,7 +218,7 @@ def normalise(rec):
         # on a curved wall the carpentry is planar: its width is the chord
         # between the jambs (``chord``), the record's ``width`` runs along the wall
         real = float(out['width'] if out['curve_mode']=='curva' else (out.get("chord") or out["width"]))
-        clear = real - 2 * float(out["frame_width"])
+        clear = real - FJ.laterales(out) - 2 * float(out["frame_width"])
         if clear <= 0:
             out["frame_width"], clear = 0.0, real
         if out["leaves"] == 1:
@@ -240,6 +246,10 @@ def normalise(rec):
         out.update(proteccion)
         # La protección dibujada es la que cuenta en el DB-HE: no se declara dos veces.
         out["he_proteccion"] = PT.TERMICA[proteccion["proteccion"]]
+    panos = FJ.validar(out)
+    for clave in FJ.CLAVES:
+        out.pop(clave, None)
+    out.update(panos)
     return out
 
 
@@ -465,6 +475,8 @@ def plan_symbol(spec, rec):
         return symbol(spec,rec)
     if getattr(spec, "curved", False):
         return plan_symbol(*proxy(spec, rec))
+    if FJ.tiene(rec):
+        return plan_symbol(spec, FJ.modulo(rec)) + _planta_fijos(spec, rec)
     s0 = float(rec["offset"])
     s1 = s0 + float(rec["width"])
     pt = spec.point
@@ -611,16 +623,41 @@ def plan_symbol(spec, rec):
             if rec['operation'] == 'TILTANDTURN' and indice == indice_hoja_principal(rec):
                 out.append(("poly", [pt(inicio, cara), pt((inicio + final) / 2, cara + sg * paso * 0.18),
                                       pt(final, cara)], False))
-    proj = SILL_PROJECTION.get(rec.get("sill_kind"), 0.0)
-    if proj > 0:
-        ext, e = (spec.lo, -1) if sg > 0 else (spec.hi, 1)
-        a, b = s0 - SILL_OVERHANG, s1 + SILL_OVERHANG
-        out.append(("poly", [pt(a, ext), pt(a, ext + e * proj), pt(b, ext + e * proj),
-                             pt(b, ext)], True))
+    out += _planta_remate(spec, rec)
     from .manillas import simbolos as simbolos_manilla
     if not (rec['operation'] in ('SIDEHUNG', 'TILTANDTURN') and float(rec['angle']) > 1e-9):
         out.extend(simbolos_manilla(piezas, pt))
     return out
+
+
+def _planta_remate(spec, rec):
+    """El alféizar o el vierteaguas, en planta."""
+    proj = SILL_PROJECTION.get(rec.get("sill_kind"), 0.0) if rec["type"] == "window" else 0.0
+    if proj <= 0 or rec.get("_modulo"):
+        return []
+    ext, e = (spec.lo, -1) if rec["side"] > 0 else (spec.hi, 1)
+    a, b = float(rec["offset"]) - SILL_OVERHANG, float(rec["offset"]) + float(rec["width"]) + SILL_OVERHANG
+    return [("poly", [spec.point(a, ext), spec.point(a, ext + e * proj), spec.point(b, ext + e * proj),
+                      spec.point(b, ext)], True)]
+
+
+def _planta_fijos(spec, rec):
+    """Jambas exteriores y vidrio de los fijos laterales, molduras y remate de toda la carpintería."""
+    pt, out = spec.point, []
+    f0, f1 = frame_band(spec, rec)
+    s0, s1, fw = float(rec["offset"]), float(rec["offset"]) + float(rec["width"]), float(rec["frame_width"])
+    medio, grueso = (f0 + f1) / 2, min(GLASS_THICKNESS, (f1 - f0) * 0.6) / 2
+    inicio, final, _superior = FJ.medidas(rec)
+    for hay, jamba, vidrio in ((inicio, (s0, s0 + fw), (s0 + fw, s0 + inicio)), (final, (s1 - fw, s1), (s1 - final, s1 - fw))):
+        if not hay:
+            continue
+        for (a, b), (p, q) in ((jamba, (f0, f1)), (vidrio, (medio - grueso, medio + grueso))):
+            out.append(("poly", [pt(a, p), pt(b, p), pt(b, q), pt(a, q)], True))
+    for pieza in _con_tapajuntas([], rec, 0.0, spec):
+        if pieza["trim_part"] == "jamb":
+            a, b, p, q, _lo, _hi = pieza["box"]
+            out.append(("poly", [pt(a, p), pt(b, p), pt(b, q), pt(a, q)], True))
+    return out + _planta_remate(spec, rec)
 
 
 def indice_hoja_principal(rec):
@@ -635,6 +672,8 @@ def simbolos_apertura_alzado(rec):
     rec = normalise(rec)
     if rec["type"] == "gap" or rec["operation"] == "FIXED":
         return []
+    if FJ.tiene(rec):
+        return simbolos_apertura_alzado(FJ.modulo(rec))
     if rec["operation"] == "SLIDING":
         inicio = float(rec["offset"]) + float(rec["frame_width"])
         ancho = float(rec["width"]) - 2 * float(rec["frame_width"])
@@ -724,6 +763,7 @@ def part_material(rec, role):
 
 def limites_verticales_hoja(registro, base=0.0):
     """Mismos límites para construir la hoja y validar la altura de su manilla."""
+    registro = FJ.modulo(registro)
     suelo = base + float(registro.get("sill", 0))
     alto = float(registro["height"]) - PT.descuento_marco(registro)
     marco = float(registro.get("frame_width", 0.05 if registro["type"] == "window" else 0.03))
@@ -830,7 +870,7 @@ def _con_tapajuntas(piezas, registro, base, spec):
     ancho = float(registro.get('tapajuntas_ancho', 0))
     espesor = float(registro.get('tapajuntas_espesor', .018))
     caras = registro.get('tapajuntas_caras', 'ambas')
-    if not ancho or not espesor or caras == 'ninguna' or spec is None:
+    if not ancho or not espesor or caras == 'ninguna' or spec is None or registro.get('_modulo'):
         return piezas
     s0 = float(registro['offset']) + float(registro.get('frame_width', 0))
     s1 = float(registro['offset']) + float(registro['width']) - float(registro.get('frame_width', 0))
@@ -937,6 +977,8 @@ def carpentry_parts(spec, rec, base):
                         "box": (a, b, p, q, lo, hi)})
 
     door = rec["type"] == "door"
+    if FJ.tiene(rec):
+        return _piezas_con_fijos(spec, rec, base, f0, f1, (s0, s1, z0, z1))
     if fw > 0 and 2 * fw < s1 - s0 and 2 * fw < z1 - z0:
         # the frame is ONE ring around the hole (jambs, head and, in a door,
         # a 5 mm threshold under the leaf): its face is the outline of the
@@ -1004,12 +1046,39 @@ def carpentry_parts(spec, rec, base):
         gt = min(GLASS_THICKNESS, (q - p) * 0.6)
         gm = (p + q) / 2
         add("glass", (a + pr + g, b - pr - g, gm - gt / 2, gm + gt / 2, zb + pr + g, zt - pr - g), tag)
-    proj = SILL_PROJECTION.get(rec.get("sill_kind"), 0.0)
-    if proj > 0:
-        ext, e = (spec.lo, -1) if sg > 0 else (spec.hi, 1)
-        p, q = sorted((ext, ext + e * proj))
-        add("sill", (s0 - SILL_OVERHANG, s1 + SILL_OVERHANG, p, q, z0 - SILL_THICKNESS, z0))
+    out += _remate(spec, rec, base)
     return _con_manilla(out, rec, base, spec)
+
+
+def _remate(spec, rec, base):
+    """El alféizar o el vierteaguas, bajo todo el hueco."""
+    proj = SILL_PROJECTION.get(rec.get("sill_kind"), 0.0) if rec["type"] == "window" else 0.0
+    if proj <= 0 or rec.get("_modulo"):
+        return []
+    s0, z0 = float(rec["offset"]), float(base) + float(rec["sill"])
+    ext, e = (spec.lo, -1) if rec["side"] > 0 else (spec.hi, 1)
+    p, q = sorted((ext, ext + e * proj))
+    return [{"name": PART_NAMES["sill"], "role": "sill", "material": part_material(rec, "sill"),
+             "box": (s0 - SILL_OVERHANG, s0 + float(rec["width"]) + SILL_OVERHANG, p, q, z0 - SILL_THICKNESS, z0)}]
+
+
+def _piezas_con_fijos(spec, rec, base, f0, f1, hueco):
+    """Un solo cerco con todas sus luces, los vidrios fijos y las hojas del módulo que se abre."""
+    s0, s1, z0, z1 = hueco
+    modulo = FJ.modulo(rec)
+    partes = carpentry_parts(spec, modulo, base)
+    cerco = next(p for p in partes if p["role"] == "frame")
+    luces = FJ.luces(rec, z0)
+    anillo = lambda a, b, c, d: [(a, c), (b, c), (b, d), (a, d)]
+    contorno = anillo(s0, s1, z0, z1)
+    out = [{**cerco, "prism": (contorno, [*cerco["prism"][1], *(anillo(*luz) for _n, luz in luces)], f0, f1)}]
+    out += [p for p in partes if p["role"] != "frame"]
+    medio, grueso, g = (f0 + f1) / 2, min(GLASS_THICKNESS, (f1 - f0) * 0.6) / 2, PART_GAP
+    material = str(rec.get("glass_material") or FJ.VIDRIO)
+    out += [{"name": nombre, "role": "glass", "material": material,
+             "box": (a + g, b - g, medio - grueso, medio + grueso, c + g, d - g)} for nombre, (a, b, c, d) in luces]
+    out += _remate(spec, rec, base)
+    return _con_tapajuntas(out, rec, base, spec)
 
 
 def carpentry_spec(spec, rec):

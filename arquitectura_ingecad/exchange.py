@@ -741,6 +741,12 @@ def _door_enums(o):
                   else ("SINGLE_SWING_LEFT" if left else "SINGLE_SWING_RIGHT"))
         return {"PredefinedType": "DOOR", "OperationType": op}
     part = {1: "SINGLE_PANEL", 2: "DOUBLE_PANEL_VERTICAL", 3: "TRIPLE_PANEL_VERTICAL"}
+    if OP.FJ.tiene(o):
+        inicio, final, superior = OP.FJ.medidas(o)
+        panos = o["leaves"] + bool(inicio) + bool(final)
+        if superior:
+            return {"PredefinedType": "WINDOW", "PartitioningType": "DOUBLE_PANEL_HORIZONTAL" if panos == 1 else "USERDEFINED"}
+        return {"PredefinedType": "WINDOW", "PartitioningType": part.get(panos, "USERDEFINED")}
     return {"PredefinedType": "WINDOW", "PartitioningType": part.get(o["leaves"], "NOTDEFINED")}
 
 
@@ -866,6 +872,8 @@ def _filling(o, spec, wall_meta, level, void_guid, wall_id):
     el["params"]["main_leaf"] = OP.normalise(o)["main_leaf"]
     el["fills"] = void_guid
     el["enums"] = _door_enums(o)
+    if el["enums"].get("PartitioningType") == "USERDEFINED":
+        el["attributes"] = {"UserDefinedPartitioningType": f"{o['leaves']} hojas, {OP.FJ.descripcion(o).lower()}"}
     if o.get('cabinet'):
         el['enums']['PredefinedType']='USERDEFINED'
         if o['leaves']>2:
@@ -889,6 +897,9 @@ def _filling(o, spec, wall_meta, level, void_guid, wall_id):
     if o.get('tapajuntas_ancho', 0):
         el['params'].update({clave: o.get(clave) for clave in (
             'tapajuntas_ancho', 'tapajuntas_espesor', 'tapajuntas_caras')})
+    if OP.FJ.tiene(o):
+        el["params"].update({clave: o[clave] for clave in OP.FJ.CLAVES if clave in o})
+        el["psets"]["ARQ_IngeCAD"]["Fijos"] = OP.FJ.descripcion(o)
     # the canonical opening type, not a translated word (audit R10, S3)
     el["params"]["operation"] = OP.normalise(o)["operation"]
     common = el["psets"].setdefault(PSET[cls], {})

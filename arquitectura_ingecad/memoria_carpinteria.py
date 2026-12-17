@@ -171,6 +171,10 @@ def definir(muro, registro):
         plano, trasladado = openings.proxy(muro, registro)
         caras = openings.caras_tapajuntas(plano, trasladado)
         definicion["tapajuntas_caras"] = "ambas" if len(caras) == 2 else caras[0]
+    fijos = openings.FJ.definicion(registro)
+    if fijos:
+        definicion["fijos"] = fijos
+        definicion["materiales"]["glass"] = definicion["materiales"]["glass"] or openings.FJ.VIDRIO
     proteccion = openings.PT.definicion(registro)
     if proteccion:
         definicion["proteccion"] = proteccion

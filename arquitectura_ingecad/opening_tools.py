@@ -175,7 +175,7 @@ class CarpinteriaTool(Tool):
     def _width(self):
         v = self.v
         if v["type"] == "door" and v.get('curve_mode')!='curva':
-            return OP.door_width(v["leaf"], v["leaves"], v.get("leaf2") or 0.0, v["frame_width"])
+            return OP.door_width(v["leaf"], v["leaves"], v.get("leaf2") or 0.0, v["frame_width"]) + OP.FJ.laterales(v)
         return float(v["width"])
 
     def _summary(self):
@@ -196,6 +196,8 @@ class CarpinteriaTool(Tool):
                 txt += f", antepecho {f(v['sill'])}"
         if OP.PT.tipo(v) != "ninguna":
             txt += ", " + OP.PT.NOMBRES[v["proteccion"]].lower()
+        if OP.FJ.tiene(v):
+            txt += ", " + OP.FJ.descripcion(v).lower()
         mode = {"libre": "libre",
                 "distancia": f"{'centro' if self.anchor == 'medio' else 'jamba'} a {f(self.distance)} m "
                              "de la esquina",

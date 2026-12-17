@@ -320,6 +320,7 @@ def medir(dibujo):
     from . import puentes_termicos as T
     from .biblioteca_termica import cargar
     from .geom.bands import solve_records
+    from .fijos import tiene as tiene_fijos
     from .protecciones import tiene_capialzado
     from .he_global import config
     from .parameters_arq import general_options
@@ -459,7 +460,7 @@ def medir(dibujo):
             "motivo": "" if uh is not None else "Uh sin declarar (ficha del hueco, datos HE)",
             "orientacion": geometria.get("orientacion"),
             "g": solares["g"], "Fsh": solares["Fsh"], "FF": solares["FF"], "motivo_solar": solares["motivo"],
-            "sin_vidrio": registro["type"] == "door" and datos_hueco["he_fraccion_vidrio"] == 0,
+            "sin_vidrio": registro["type"] == "door" and datos_hueco["he_fraccion_vidrio"] == 0 and not tiene_fijos(registro),
         })
         u, motivo = u_de_muro(ident)
         ancho, alto = float(registro["width"]), float(registro["height"])

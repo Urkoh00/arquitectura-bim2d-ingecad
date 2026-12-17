@@ -334,6 +334,9 @@ def campos_carpinteria(ctx, datos, editar=False):
     persiana = lambda v: con_marco(v) and v["proteccion"] == "persiana"
     for clave, valor in PT.DEFECTOS.items():
         datos.setdefault(clave, valor)
+    plana = lambda v: con_marco(v) and v["curve_mode"] != "curva"
+    for clave in OP.FJ.CLAVES:
+        datos.setdefault(clave, 0.0)
     campos = [
         opcion(
             "_tipo_catalogo",
@@ -383,6 +386,9 @@ def campos_carpinteria(ctx, datos, editar=False):
             "Ancho del hueco (m)",
             cuando=lambda v: not puerta(v) or v["curve_mode"] == "curva",
         ),
+        medida("fijo_inicio", "Fijo lateral del inicio, cerco incluido, 0 = sin él (m)", 0.0, cuando=plana),
+        medida("fijo_final", "Fijo lateral del final, cerco incluido, 0 = sin él (m)", 0.0, cuando=plana),
+        medida("fijo_superior", "Montante superior fijo, cerco incluido, 0 = sin él (m)", 0.0, cuando=plana),
         Campo('angle', 'Ángulo de apertura, 0 = cerrada (grados)', 'angulo', minimo=0, maximo=180,
               cuando=lambda v: con_marco(v) and v['operation'] in ('SWINGING', 'SIDEHUNG', 'TILTANDTURN')),
         medida("height", "Altura (m)"),
@@ -447,7 +453,7 @@ def campos_carpinteria(ctx, datos, editar=False):
               lambda v: contraventana(v) or persiana(v)),
         texto("frame_material", "Material del cerco", con_marco),
         texto("leaf_material", "Material de la hoja", con_marco),
-        texto("glass_material", "Material del vidrio", ventana),
+        texto("glass_material", "Material del vidrio", lambda v: ventana(v) or (con_marco(v) and OP.FJ.tiene(v))),
         texto("sill_material", "Material del remate", ventana),
         texto("mark", "Marca de memoria"),
         *identidad(),
@@ -498,11 +504,14 @@ def campos_carpinteria(ctx, datos, editar=False):
                 "glass_material",
                 "sill_material",
                 *(clave for clave in PT.CLAVES if clave != "proteccion_cierre"),
+                *OP.FJ.CLAVES,
             )
             from .he_huecos import validar as validar_he
             definicion = dict(elegido["values"])
             definicion.update(OP.parametros_tapajuntas(definicion))
             definicion.setdefault("proteccion", "ninguna")
+            for campo in OP.FJ.CLAVES:
+                definicion.setdefault(campo, 0.0)
             valores.update(validar_he(definicion))
             valores.update({k: deepcopy(v) for k, v in definicion.items() if k in copiables})
             valores.update(type=elegido["type"], type_name=elegido["name"])
@@ -536,17 +545,18 @@ def normalizar_carpinteria(datos, validar=True):
         salida["leaf2"] = salida.get("leaf2", 0.0) if salida["leaves"] == 2 else 0.0
         ancho = OP.door_width(
             salida["leaf"], salida["leaves"], salida["leaf2"], salida["frame_width"]
-        )
+        ) + OP.FJ.laterales(salida)
         if salida.get("curve_mode") != "curva":
             salida["width"] = ancho
         salida["leaf2"] = salida["leaf2"] or (salida["leaf"] if salida["leaves"] == 2 else 0.0)
-        for clave in ("sill_kind", "glass_material", "sill_material"):
+        for clave in ("sill_kind", "sill_material") + (() if OP.FJ.tiene(salida) else ("glass_material",)):
             salida.pop(clave, None)
     else:
         salida.pop("leaf", None)
         salida.pop("leaf2", None)
     if tipo == "gap":
-        salida.update(leaves=0, face="centrada", frame_width=0.0, frame_depth=0.0, operation="", proteccion="ninguna")
+        salida.update(leaves=0, face="centrada", frame_width=0.0, frame_depth=0.0, operation="", proteccion="ninguna",
+                      **dict.fromkeys(OP.FJ.CLAVES, 0.0))
         for clave in (
             "sill_kind",
             "frame_material",

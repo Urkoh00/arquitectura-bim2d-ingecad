@@ -270,7 +270,7 @@ class Dibujante:
             "Exterior · " + manos(fila),
             f"{self.longitud(ancho)} × {self.longitud(alto)} m · antepecho {self.longitud(antepecho)} m",
             "Cerco: " + materiales["frame"] + " · hoja: " + materiales["leaf"],
-            "Vidrio: " + (materiales["glass"] if registro["type"] == "window" else "sin vidrio"),
+            "Vidrio: " + (materiales["glass"] if registro["type"] == "window" or openings.FJ.tiene(registro) else "sin vidrio"),
             superficie,
             "Ubicación: " + localizacion(fila),
         ]
@@ -278,6 +278,8 @@ class Dibujante:
             textos[2:4] = ["Sin cerco, hojas ni vidrio"]
         if registro["leaves"] == 2:
             textos.insert(1, "Hoja principal: " + principal(fila))
+        if openings.FJ.tiene(registro):
+            textos.append(openings.FJ.descripcion(registro))
         proteccion = openings.PT.descripcion(registro)
         if proteccion:
             textos.append(proteccion)
@@ -432,6 +434,7 @@ class Dibujante:
                         "Frente de armario"
                         if definicion["prefijo"] == "A"
                         else openings.NAMES[definicion["type"]]
+                        + (" con fijos" if definicion.get("fijos") else "")
                         + (" + " + openings.PT.NOMBRES[definicion["proteccion"]["proteccion"]].lower()
                            if definicion.get("proteccion") else "")
                     ),

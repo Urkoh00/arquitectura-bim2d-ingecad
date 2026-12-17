@@ -178,6 +178,10 @@ def suelos(modelo, unidades, uso_de_unidad, escaleras):
 
 
 def _es_de_vidrio(registro, clase):
+    from .fijos import tiene
+
+    if tiene(registro):
+        return True                     # su vidrio fijo llega al suelo, junto a la puerta
     material = PR.llano(registro.get("leaf_material"))
     return bool(clase) or "vidrio" in material or "cristal" in material
 

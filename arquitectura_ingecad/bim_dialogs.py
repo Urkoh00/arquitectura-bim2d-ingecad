@@ -1315,6 +1315,15 @@ def carpentry_form(ctx, record, *, editing=False):
     if not editing:
         f.addRow("Bisagra oscilobatiente:", hinge)
     left.addWidget(model)
+    grupo_fijos = QGroupBox("Fijos laterales y montante superior", dlg)
+    fj = QFormLayout(grupo_fijos)
+    fijos = {clave: _spin(d.get(clave) or 0.0) for clave in OP.FJ.CLAVES}
+    for clave, label in (("fijo_inicio", "Fijo en el lado del inicio (m):"), ("fijo_final", "Fijo en el lado del final (m):"),
+                         ("fijo_superior", "Montante superior (m):")):
+        fijos[clave].setToolTip("Desde el borde del hueco hasta la hoja, con su cerco. 0 = sin fijo.")
+        fijos[clave].setSpecialValueText("Sin fijo")
+        fj.addRow(label, fijos[clave])
+    left.addWidget(grupo_fijos)
     valores_pt = {**PT.DEFECTOS, **{k: d[k] for k in PT.CLAVES if k in d}}
     grupo_pt = QGroupBox("Contraventana o persiana", dlg)
     fp = QFormLayout(grupo_pt)
@@ -1497,7 +1506,9 @@ def carpentry_form(ctx, record, *, editing=False):
         show(setback_from, kind != "gap" and face.currentData() == "distancia", ff)
         frame_box.setVisible(kind != "gap")
         mats.setVisible(kind != "gap")
-        show(m_glass, window, mf)
+        plana = kind != "gap" and curve_mode.currentData() != "curva"
+        grupo_fijos.setVisible(plana)
+        show(m_glass, window or plana and any(w.value() for w in fijos.values()), mf)
         show(m_sill, window and sill_kind.currentData() != "ventanal", mf)
         ifc.setText(OP.IFC[kind] if kind != "gap" else "IfcOpeningElement")
         clase = pt_tipo.currentData()
@@ -1531,7 +1542,7 @@ def carpentry_form(ctx, record, *, editing=False):
             invalidar(str(exc) + ".")
             return
         if door:
-            hole.setText(f"{v['width']:.3f} m de ancho (hojas + cerco)".replace(".", ","))
+            hole.setText(f"{v['width']:.3f} m de ancho (hojas, cerco y fijos)".replace(".", ","))
         errores, pieces = evaluar(v)
         notes = list(errores)
         if door and v.get('curve_mode')=='curva':
@@ -1590,6 +1601,9 @@ def carpentry_form(ctx, record, *, editing=False):
         values.update(tapajuntas_umbral=tapajuntas_umbral.value(), tapajuntas_ancho=tapajuntas_ancho.value(),
                       tapajuntas_espesor=tapajuntas_espesor.value(),
                       tapajuntas_caras=tapajuntas_caras.currentData())
+        # El grupo se oculta en un vano y en una carpintería curva: ahí no hay fijos.
+        con_fijos = values["type"] != "gap" and values["curve_mode"] != "curva"
+        values.update({clave: control.value() if con_fijos else 0.0 for clave, control in fijos.items()})
         if values["type"] == "window" and values["operation"] == "TILTANDTURN":
             values["hinge"] = hinge.currentData()
         if place is not None:
@@ -1673,7 +1687,7 @@ def carpentry_form(ctx, record, *, editing=False):
     typ.currentIndexChanged.connect(kind_changed)
     for w in (leaves, leaf, leaf2, frame_w, frame_d, width, height, sill, setback,
               altura_manilla, angulo_apertura, cantidad_manillas, tapajuntas_ancho,
-              tapajuntas_espesor, tapajuntas_umbral):
+              tapajuntas_espesor, tapajuntas_umbral, *fijos.values()):
         w.valueChanged.connect(refresh)
     ref_state={'curve_mode':d['curve_mode'],'width_reference':d['width_reference']}
     def reference_changed(*_):
@@ -1686,7 +1700,7 @@ def carpentry_form(ctx, record, *, editing=False):
                 # conserva el valor inicial aunque el usuario haya editado las hojas.
                 ancho_actual = OP.door_width(
                     leaf.value(), leaves.value(), leaf2.value(), frame_w.value()
-                )
+                ) + fijos["fijo_inicio"].value() + fijos["fijo_final"].value()
             # En edición manda la cara elegida ahora, no la guardada al abrir.
             cara_actual = side.currentData() if place is not None else int(d.get('side', 1))
             ancho_eje = OP.span_of(spec, ancho_actual, ref_state, cara_actual)
@@ -1744,6 +1758,9 @@ def carpentry_form(ctx, record, *, editing=False):
             ('handle_material', m_manilla), ('proteccion_material', pt_material),
         )
         opciones += (('proteccion', pt_tipo), ('proteccion_apertura', pt_apertura), ('proteccion_cajon', pt_cajon))
+        medidas += tuple(fijos.items())
+        for clave in fijos:
+            valores.setdefault(clave, 0.0)
         medidas += (('proteccion_hojas', pt_hojas), ('proteccion_alto_cajon', pt_alto))
         valores.setdefault('proteccion', 'ninguna')
         for clave, control in medidas:
@@ -1763,7 +1780,7 @@ def carpentry_form(ctx, record, *, editing=False):
         material.setText(valores.get('material', ''))
         refresh()
     catalog_choice.currentIndexChanged.connect(select_catalog)
-    dlg._arq = dict(dibujos=dibujos, dibujos_proteccion=dibujos_proteccion, proteccion=pt_tipo, proteccion_apertura=pt_apertura,
+    dlg._arq = dict(**fijos, dibujos=dibujos, dibujos_proteccion=dibujos_proteccion, proteccion=pt_tipo, proteccion_apertura=pt_apertura,
                     proteccion_hojas=pt_hojas, proteccion_estado=pt_estado, proteccion_bajada=pt_bajada, proteccion_cajon=pt_cajon,
                     proteccion_alto_cajon=pt_alto, proteccion_material=pt_material, tapajuntas_umbral=tapajuntas_umbral, tapajuntas_ancho=tapajuntas_ancho, tapajuntas_espesor=tapajuntas_espesor, tapajuntas_caras=tapajuntas_caras, catalog_choice=catalog_choice,typ=typ, operation=operation, hinge=hinge, main_leaf=principal,
                     angle=angulo_apertura, handle_height=altura_manilla,

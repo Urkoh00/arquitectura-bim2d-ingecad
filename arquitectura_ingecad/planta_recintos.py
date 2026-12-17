@@ -61,7 +61,10 @@ def _barrido(figura):
 
 
 def _puntos(muro, registro):
-    """Centro del vano en cada cara y un punto justo detrás de ella."""
+    """Centro del vano en cada cara y un punto justo detrás de ella. Con fijos, el de lo que se abre."""
+    from .fijos import modulo
+
+    registro = modulo(registro)
     s = float(registro["offset"]) + float(registro["width"]) / 2
     return [(tuple(muro.point(s, cara)), tuple(muro.point(s, cara + signo * SONDA)), signo)
             for cara, signo in ((muro.hi, 1), (muro.lo, -1))]

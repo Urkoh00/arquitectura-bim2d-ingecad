@@ -9,6 +9,7 @@ Sin provincia en PROYECTOARQ no se supone ninguna norma.
 """
 from __future__ import annotations
 
+from . import fijos
 from . import planta_recintos as PR
 from .cumplimiento import _num, detalle, fila, peor
 from .geom import circulo
@@ -39,6 +40,9 @@ def practicable(registro):
     """m² que abre una ventana o puerta exterior; una corredera de dos hojas abre la mitad."""
     if registro.get("operation") == "FIXED":
         return 0.0
+    from .fijos import modulo
+
+    registro = modulo(registro)                     # los fijos iluminan, pero no ventilan
     area = float(registro["width"]) * float(registro["height"])
     if registro.get("operation") == "SLIDING" and int(registro.get("leaves") or 1) >= 2:
         return area / 2
@@ -56,7 +60,9 @@ def luz_y_aire(recinto):
         if hueco["tipo"] == "window":
             luz += area
         elif hueco["tipo"] == "door":
-            luz += area * float(registro.get("he_fraccion_vidrio") or 0.0)
+            hoja = fijos.modulo(registro)
+            luz += (float(hoja["width"]) * float(hoja["height"]) * float(registro.get("he_fraccion_vidrio") or 0.0)
+                    + fijos.area_vidrio(registro))
         else:
             continue
         aire += practicable(registro)

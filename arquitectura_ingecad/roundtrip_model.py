@@ -11,7 +11,7 @@ from .geom import junctions as J
 
 WALL_FIELDS = frozenset('type_name material thickness height layers wall_category orden_capas cara_exterior'.split())
 OPEN_FIELDS = frozenset(('type_name','material','width','height','sill','operation') + OP.V3_KEYS)
-PLAN_FIELDS = frozenset('thickness width height sill offset reference side niche_depth cabinet_mode wall_category'.split()) | frozenset(OP.PT.CLAVES)
+PLAN_FIELDS = frozenset('thickness width height sill offset reference side niche_depth cabinet_mode wall_category'.split()) | frozenset(OP.PT.CLAVES + OP.FJ.CLAVES)
 
 
 def digest(value):

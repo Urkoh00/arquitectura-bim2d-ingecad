@@ -120,10 +120,11 @@ def preparar_cambio(entidad, clave, valor, contexto):
         valores = {**datos, 'width': _medida_hueco(entidad, datos), clave: valor}
         if clave == 'leaf':
             from .architectural import finite
+            from . import fijos as FJ
             from .openings import door_width
             valores['leaf'] = finite(valor, True)
             valores['width'] = door_width(valores['leaf'], datos['leaves'],
-                                         datos.get('leaf2', 0), datos['frame_width'])
+                                         datos.get('leaf2', 0), datos['frame_width']) + FJ.laterales(datos)
         return [cambio_propiedades(contexto, entidad, valores)]
     if clave in ('longitud', 'centro_x', 'centro_y'):
         numero = float(valor)
