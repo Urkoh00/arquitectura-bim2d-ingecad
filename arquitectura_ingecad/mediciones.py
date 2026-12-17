@@ -265,6 +265,10 @@ def _elemento(el, nichos=()):
     material = "" if material == "Sin definir" else material
     sola = {"ud": (None, None, None)}
     papel = p.get("role")
+    if p.get("railing_of"):
+        largo = q["Length"]
+        return (f"pasamanos|{tipo}|{p['height']:.3f}|{material}", "CAR", f"{tipo}, de {_cm(p['height'])} m de alto, {material.lower()}", "m",
+                {"m": (largo, None, None), **sola}, (), 1)
     if clase in ("IfcWall", "IfcRailing"):
         return _muro(el, q, p, tipo, material, nichos)
     if clase == "IfcColumn":

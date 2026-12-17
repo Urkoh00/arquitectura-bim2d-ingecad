@@ -108,7 +108,7 @@ def _escaleras(dibujo):
             tramo = E.disposicion(datos)["tramos"][-1]
             salida.append({"datos": datos, "handle": entidad.dxf.handle,
                            "abajo": E.a_planta(datos, E.disposicion(datos)["tramos"][0]["eje"][0]),
-                           "arriba": E.a_planta(datos, tramo["eje"][1])})
+                           "arriba": E.a_planta(datos, tramo["eje"][-1])})
     return salida
 
 

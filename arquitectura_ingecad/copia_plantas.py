@@ -168,7 +168,11 @@ class _Plan:
             if clase == "wall":
                 self.muros[anterior] = datos["id"]
         elif clase == "slab":
+            antiguos = datos.get("hole_ids", ())
             datos["hole_ids"] = [uuid.uuid4().hex for _ in datos.get("holes", ())]
+            if datos.get("stair_holes"):      # siguen siendo de escalera: se revisan al terminar la orden
+                datos["stair_holes"] = {nuevo: datos["stair_holes"][viejo] for viejo, nuevo in
+                                        zip(antiguos, datos["hole_ids"]) if viejo in datos["stair_holes"]}
         elif clase == "space":
             datos["height"] = self._altura_nueva(antes)
             if any(datos.get(k) for k in DE_LA_UNIDAD):

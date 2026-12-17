@@ -101,6 +101,9 @@ _SECCIONES_BASE = (
         (("ESCALERAARQ", "-ESCALERAARQ"), "Escalera: ficha gráfica o entrada por texto", (
             "Arranque (centro del primer peldaño) y dirección de subida",
             "Tipo, Anchura, Desnivel, Peldaños, Huella, Uso (general o restringido), Giro (izquierda o derecha)",
+            "Por su recorrido: señale los puntos; Lado, aJustar el último tramo, Compensar o Meseta, Retroceder",
+            "Esquinas con meseta o peldaños compensados; pasamanos o barandilla en cada lado",
+            "Abre el hueco en el forjado de arriba, que sigue a la escalera",
             "Al insertarla informa del DB-SUA 1, 4; CUMPLIMIENTOCTE la incluye; se exporta como IfcStair",)),
         (("ASCENSORARQ", "-ASCENSORARQ"), "Ascensor: hueco, cabina, puertas y recorrido", (
             "Centro del embarque, en la cara interior del muro del hueco, y dirección hacia dentro",

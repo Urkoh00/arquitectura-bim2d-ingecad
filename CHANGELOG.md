@@ -1,6 +1,18 @@
 # Historial de Arquitectura para IngeCAD (EXPERIMENTAL)
 
 
+## 1.49.37-dev — 17-12-2026
+
+Alcance, fuentes y pruebas en `docs/ESCALERAS_v1.49.37.md`.
+
+- ESCALERAARQ: escalera por su recorrido, pulsando puntos por el centro o por un lado, con los peldaños que faltan y ajuste del último tramo.
+- Peldaños compensados en las esquinas, también en L y en U; DB-SUA 1 de los tramos curvos, en uso general y restringido.
+- Pasamanos y barandillas en cada lado: planta, 3D, IFC (`IfcRailing`), mediciones y comprobación del DB-SUA 1, 4.2.4.
+- El hueco del forjado se abre al colocar la escalera, la sigue y se cierra con ella, en el mismo Deshacer.
+- La ficha de la escalera enseña el valor y el límite de lo que no cumple.
+- Corregido: las novedades del manual seguían siendo las de la 1.49.35.
+- Verificación: batería completa con IngeCAD 0.8.0 e IngeTrazo 0.6.5.1: PENDIENTE.
+
 ## 1.49.36-dev — 17-12-2026
 
 Alcance, fuentes y pruebas en `docs/CONTRAVENTANAS_Y_PERSIANAS_v1.49.36.md`.

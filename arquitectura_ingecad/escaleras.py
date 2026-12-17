@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Resumen: escalera BIM (recta, en L, en U): datos, trazado en planta, sólido y DB-SUA 1, 4.
+# Resumen: escalera BIM (recta, en L, en U o por su recorrido): datos, trazado en planta, sólido y DB-SUA 1, 4.
 """Escalera BIM: un solo juego de datos del que salen la planta, el sólido y las
 comprobaciones del DB-SUA.
 
@@ -12,20 +12,30 @@ Marco local: el origen es el centro del primer peldaño (arranque) y el eje +x
 es el sentido de subida del primer tramo. En L y U el giro es a la izquierda
 (+y); una escalera a la derecha se guarda con ``mirrored`` igual que un bloque
 con simetría, de modo que SIMETRÍA de IngeCAD y la ficha dicen lo mismo.
+
+Una escalera «por su recorrido» guarda en ``path`` su eje en ese mismo marco. Esa
+y las de L y U con peldaños compensados (``corner``) se calculan en
+``escaleras_trazado``; los pasamanos, en ``escaleras_pasamanos``.
 """
 import hashlib
 import json
 import math
 import uuid
 
-from .geom.polygon import area
+from . import escaleras_trazado as T
+from .geom.polygon import area, convex_parts, is_convex
+from .geom.regiones import ring
 from .geom.soldadura import TOLERANCIA
 
 CAPA = "ARQ-ESCALERAS"
 KIND = "stair"
 # Presupuesto geométrico del editor, no un límite del CTE. Evita reservar millones de peldaños.
 MAX_CONTRAHUELLAS = 10000
-TIPOS = {"recta": "Recta", "l": "En L (meseta en esquina)", "u": "En U (meseta de media vuelta)"}
+TIPOS = {"recta": "Recta", "l": "En L (meseta en esquina)", "u": "En U (meseta de media vuelta)",
+         "trazado": "Por su recorrido"}
+ESQUINAS = {"meseta": "Meseta", "compensada": "Peldaños compensados"}
+PASAMANOS = {"ninguno": "Ninguno", "pasamanos": "Pasamanos en la pared", "barandilla": "Barandilla"}
+HUECOS = {"no": "No abrirlo", "todo": "Todo lo que ocupa la escalera", "altura": "Solo donde faltan 2,20 m de altura libre"}
 USOS = {"general": "Uso general", "restringido": "Uso restringido"}
 #: Tipo IFC (IfcStairTypeEnum, común a IFC4 e IFC4X3) de cada forma.
 TIPO_IFC = {"recta": "STRAIGHT_RUN_STAIR", "l": "QUARTER_TURN_STAIR", "u": "HALF_TURN_STAIR"}
@@ -47,8 +57,20 @@ POR_DEFECTO = {
     "mirrored": False,
     "base": 0.0,
     "name": "Escalera",
+    "corner": "meseta",
+    "winders": 3.0,
+    "path": [],
+    "handrail_inner": "ninguno",
+    "handrail_outer": "ninguno",
+    "handrail_height": 0.95,
+    "handrail_extend": 0.30,
+    "slab_hole": "no",
 }
-NUMERICOS = ("width", "rise", "going", "waist", "gap", "landing", "rotation", "base")
+NUMERICOS = ("width", "rise", "going", "waist", "gap", "landing", "rotation", "base", "winders",
+             "handrail_height", "handrail_extend")
+LISTAS = {"stair_type": (TIPOS, "tipo recta, l, u o trazado"), "use": (USOS, "uso general o restringido"),
+          "corner": (ESQUINAS, "esquinas con meseta o compensada"), "handrail_inner": (PASAMANOS, "pasamanos no válido"),
+          "handrail_outer": (PASAMANOS, "pasamanos no válido"), "slab_hole": (HUECOS, "hueco del forjado: no, todo o altura")}
 
 
 def _real(valor, campo):
@@ -86,10 +108,9 @@ def normalizar(valores):
     if peldaños > MAX_CONTRAHUELLAS:
         raise ValueError(f'Escalera: máximo {MAX_CONTRAHUELLAS} contrahuellas por elemento')
     datos['risers'] = int(peldaños)
-    if datos["stair_type"] not in TIPOS:
-        raise ValueError("Escalera: tipo recta, l o u")
-    if datos["use"] not in USOS:
-        raise ValueError("Escalera: uso general o restringido")
+    for campo, (tabla, motivo) in LISTAS.items():
+        if datos[campo] not in tabla:
+            raise ValueError("Escalera: " + motivo)
     for campo in ("public", "lift", "mirrored"):
         if type(datos[campo]) is not bool:
             raise ValueError(f'Escalera: «{campo}» debe ser lógico')
@@ -98,11 +119,112 @@ def normalizar(valores):
             raise ValueError(f"Escalera: «{campo}» debe ser positivo")
     if datos["gap"] < 0:
         raise ValueError("Escalera: el ojo no puede ser negativo")
-    minimo = 2 if datos["stair_type"] == "recta" else 4
+    if not 0 <= datos["winders"] <= 20:
+        raise ValueError("Escalera: entre 0 y 20 peldaños compensados a cada lado de la esquina")
+    if not 0.5 <= datos["handrail_height"] <= 1.5 or not 0 <= datos["handrail_extend"] <= 1:
+        raise ValueError("Escalera: pasamanos entre 0,50 y 1,50 m de alto, prolongado como mucho 1 m")
+    minimo = {"recta": 2, "trazado": 3}.get(datos["stair_type"], 4)
     if datos["risers"] < minimo:
         raise ValueError(f"Escalera: al menos {minimo} peldaños para este tipo")
     datos["name"] = str(datos["name"]).strip() or "Escalera"
+    if datos["stair_type"] == "trazado":
+        datos["path"] = [list(p) for p in T.limpiar(datos["path"])]
+        if math.dist(datos["path"][0], (0, 0)) > 1e-6 or abs(datos["path"][1][1]) > 1e-6 or datos["path"][1][0] <= 0:
+            raise ValueError("Escalera: el recorrido empieza en el arranque y sube hacia +x")
+    else:
+        datos["path"] = []
+    if por_trazado(datos):
+        resuelta = _resolver(datos)            # lo que no se puede construir se dice aquí
+        try:
+            ring(T.franja(resuelta["trazado"], resuelta["lineas"][0], resuelta["lineas"][-1]))
+        except ValueError:
+            raise ValueError("Escalera: el recorrido se cruza consigo mismo") from None
+        if datos["stair_type"] == "trazado" and datos["corner"] == "compensada":
+            datos["going"] = resuelta["huella"]
     return datos
+
+
+# --- Escalera por su recorrido ----------------------------------------------------
+
+def por_trazado(datos):
+    """Las de L y U con meseta conservan su cálculo de siempre."""
+    return datos["stair_type"] == "trazado" or (datos["stair_type"] in ("l", "u") and datos.get("corner") == "compensada")
+
+
+def recorrido(datos):
+    """Eje de la escalera en su marco local. El de una L o una U compensada sale de su huella."""
+    if datos["stair_type"] == "trazado":
+        return datos["path"]
+    a, medio = datos["width"], datos["width"] / 2
+    largo = (datos["risers"] - 1) * datos["going"]
+    radio = min(medio, T.A_50)
+    vueltas, ojo = (1, 0.0) if datos["stair_type"] == "l" else (2, datos["gap"])
+    lado = (largo - vueltas * radio * math.pi / 2 - ojo) / 2
+    if lado < 0.05:
+        raise ValueError("Escalera: faltan peldaños para dar la vuelta con esta anchura")
+    if vueltas == 1:
+        return [[0.0, 0.0], [lado + medio, 0.0], [lado + medio, lado + medio]]
+    return [[0.0, 0.0], [lado + medio, 0.0], [lado + medio, a + ojo], [0.0, a + ojo]]
+
+
+def _resolver(datos):
+    """Trazado, contrahuellas y huella real de una escalera por su recorrido."""
+    eje = T.Trazado(recorrido(datos), datos["width"])
+    if datos["corner"] == "compensada":
+        lineas, huella_ = T.compensada(eje, datos["risers"], datos["winders"])
+        cuentas = [datos["risers"]]
+    else:
+        lineas, huella_, cuentas = T.con_mesetas(eje, datos["risers"], datos["going"])
+    return {"trazado": eje, "lineas": lineas, "huella": huella_, "cuentas": cuentas}
+
+
+def huella(datos):
+    """Huella real, medida en la línea de huella."""
+    return _resolver(datos)["huella"] if por_trazado(datos) else datos["going"]
+
+
+def _disposicion_trazado(datos):
+    r, c = _resolver(datos), contrahuella(datos)
+    eje, lineas = r["trazado"], r["lineas"]
+    salida = {"tramos": [], "mesetas": [], "trazado": eje, "lineas": lineas}
+    curva = eje.curva(eje.huella_en() if datos["corner"] == "compensada" else eje.ancho / 2)
+    previas = 0
+    for cuenta in r["cuentas"]:
+        propias = lineas[previas:previas + cuenta]
+        if previas:
+            salida["mesetas"].append({"contorno": T.franja(eje, lineas[previas - 1], propias[0]), "cota": previas * c})
+        camino = [propias[0].punto, *(p for s, p in curva.muestras() if propias[0].s + 1e-6 < s < propias[-1].s - 1e-6),
+                  propias[-1].punto]
+        salida["tramos"].append({
+            "peldanos": cuenta,
+            "huellas": [{"contorno": T.franja(eje, a, b), "cota": (previas + k) * c}
+                        for k, (a, b) in enumerate(zip(propias, propias[1:]), 1)],
+            "contrahuellas": [(v.derecha, v.izquierda) for v in propias],
+            "eje": camino, "largo": propias[-1].s - propias[0].s,
+            "contorno": T.franja(eje, propias[0], propias[-1]) if cuenta > 1 else []})
+        previas += cuenta
+    salida["camino"] = [p for _s, p in curva.muestras()]
+    return salida
+
+
+def eje_y_lineas(datos):
+    """(Trazado, contrahuellas) de cualquier escalera: de ahí salen los pasamanos y el ojo."""
+    if por_trazado(datos):
+        r = _resolver(datos)
+        return r["trazado"], r["lineas"]
+    a, h, cuentas = datos["width"], datos["going"], tramos(datos)
+    uno = (cuentas[0] - 1) * h
+    if datos["stair_type"] == "recta":
+        eje, desfase = T.Trazado([(0, 0), (uno, 0)], a), 0.0
+    elif datos["stair_type"] == "l":
+        eje = T.Trazado([(0, 0), (uno + a / 2, 0), (uno + a / 2, a / 2 + max((cuentas[1] - 1) * h, 0.01))], a)
+        desfase = 0.0
+    else:
+        fondo, ida = max(datos["landing"], a), a + datos["gap"]
+        x = uno + fondo - a / 2
+        eje = T.Trazado([(0, 0), (x, 0), (x, ida), (min(uno - (cuentas[1] - 1) * h, uno - 0.01), ida)], a)
+        desfase = fondo - a
+    return eje, T.rectas(eje, [(0, 0.0, cuentas[0]), (len(eje.largos) - 1, desfase, sum(cuentas[1:]))], h)
 
 
 def contrahuella(datos):
@@ -114,6 +236,8 @@ def tramos(datos):
     n = datos["risers"]
     if datos["stair_type"] == "recta":
         return [n]
+    if por_trazado(datos):
+        return _resolver(datos)["cuentas"]
     primero = (n + 1) // 2
     return [primero, n - primero]
 
@@ -134,6 +258,8 @@ def disposicion(datos):
     h = datos["going"]
     c = contrahuella(datos)
     medio = a / 2
+    if por_trazado(datos):
+        return _disposicion_trazado(datos)
     cuentas = tramos(datos)
     salida = {"tramos": [], "mesetas": []}
 
@@ -195,12 +321,13 @@ def simbolo(datos):
     forma = disposicion(datos)
     trazos = []
     for tramo in forma["tramos"]:
-        trazos.append({"points": tramo["contorno"], "closed": True})
+        if tramo["contorno"]:
+            trazos.append({"points": tramo["contorno"], "closed": True})
         for linea in tramo["contrahuellas"]:
             trazos.append({"points": list(linea), "closed": False})
     for meseta in forma["mesetas"]:
         trazos.append({"points": meseta["contorno"], "closed": True})
-    camino = [p for tramo in forma["tramos"] for p in tramo["eje"]]
+    camino = forma.get("camino") or [p for tramo in forma["tramos"] for p in tramo["eje"]]
     trazos.append({"points": camino, "closed": False})
     (x0, y0), (x1, y1) = camino[-2], camino[-1]
     largo = math.hypot(x1 - x0, y1 - y0)
@@ -214,6 +341,8 @@ def simbolo(datos):
     # Arranque: un pequeño cuadrado en el primer peldaño, como el círculo de los planos.
     lado = min(0.05, datos["width"] / 10)
     trazos.append({"points": _rect(-lado, -lado, lado, lado), "closed": True})
+    from .escaleras_pasamanos import planta
+    trazos += [{"points": linea, "closed": False} for linea in planta(datos)]
     return [{"points": [[float(v) for v in p] for p in t["points"]], "closed": t["closed"]} for t in trazos]
 
 
@@ -256,8 +385,12 @@ def celdas(datos):
         perfil = [a_planta(datos, p) for p in meseta["contorno"]]
         superior = meseta["cota"]
         salida.append((perfil, (base + max(0.0, superior - datos["waist"]), base + superior)))
-    # Un perfil horario se invierte: el sólido espera contornos antihorarios.
-    return [(perfil if _area(perfil) > 0 else perfil[::-1], cotas) for perfil, cotas in salida]
+    # Un perfil horario se invierte: el sólido espera contornos antihorarios y convexos.
+    salida = [(perfil if _area(perfil) > 0 else perfil[::-1], cotas) for perfil, cotas in salida]
+    if not por_trazado(datos):
+        return salida
+    return [(pieza, cotas) for perfil, cotas in salida
+            for pieza in ([perfil] if is_convex(perfil) else convex_parts(perfil))]
 
 
 def _area(poligono):
@@ -267,6 +400,9 @@ def _area(poligono):
 
 def longitud_recorrido(datos):
     """Longitud de la línea de huella en planta."""
+    if por_trazado(datos):
+        lineas = _resolver(datos)["lineas"]
+        return lineas[-1].s - lineas[0].s
     return math.fsum(t["largo"] for t in disposicion(datos)["tramos"]) + (
         datos["width"] if datos["stair_type"] in ("l", "u") else 0.0)
 
@@ -276,6 +412,7 @@ def longitud_recorrido(datos):
 #: Anchura útil mínima del tramo (tabla 4.1), uso general; el proyectista elige la fila.
 ANCHURA_GENERAL = 1.00
 ANCHURA_RESTRINGIDO = 0.80
+MEDIDA_CURVA = 5e-5              # m: precisión con que se mide sobre una curva
 
 
 def comprobaciones(datos):
@@ -285,8 +422,9 @@ def comprobaciones(datos):
     estado es CUMPLE, INCUMPLE o REVISAR (lo que depende de datos que el plugin
     no conoce, como la fila de la tabla 4.1 o la evacuación)."""
     c = contrahuella(datos)
-    h = datos["going"]
+    h = huella(datos)
     a = datos["width"]
+    curva = por_trazado(datos) and datos["corner"] == "compensada" and bool(_resolver(datos)["trazado"].giros)
     salida = []
 
     def regla(criterio, valor, limite, cumple, revisar=False):
@@ -299,6 +437,8 @@ def comprobaciones(datos):
         regla("Contrahuella", m(c), "≤ 0,200 m", c <= 0.20 + TOLERANCIA)
         regla("Huella", m(h), "≥ 0,220 m", h >= 0.22 - TOLERANCIA)
         regla("Anchura del tramo", m(a), "≥ 0,800 m", a >= ANCHURA_RESTRINGIDO - TOLERANCIA)
+        if curva:
+            salida += _curvos(datos, restringido=True)
         return salida
     maxima = 0.175 if (datos["public"] or not datos["lift"]) else 0.185
     regla("Huella", m(h), "≥ 0,280 m", h >= 0.28 - TOLERANCIA)
@@ -312,17 +452,110 @@ def comprobaciones(datos):
     limite_tramo = 2.25 if (datos["public"] or not datos["lift"]) else 3.20
     regla("Altura salvada por tramo", m(altura_tramo), f"≤ {limite_tramo:.2f} m".replace(".", ","),
           altura_tramo <= limite_tramo + TOLERANCIA)
+    if curva:
+        salida += _curvos(datos, restringido=False)
     # La tabla 4.1 y DB-SI 3 dependen del uso y la ocupación, no solo del ancho.
     # Sin esos datos no se selecciona silenciosamente la fila de «casos restantes».
     regla("Anchura del tramo", m(a), "Según uso y ocupación: tabla 4.1 y DB-SI 3",
           False, revisar=a >= ANCHURA_RESTRINGIDO - TOLERANCIA)
-    if datos["stair_type"] in ("l", "u"):
+    if datos["stair_type"] in ("l", "u") and not curva:
         fondo = a if datos["stair_type"] == "l" else max(datos["landing"], a)
         regla("Longitud de la meseta", m(fondo), "≥ 1,000 m y ≥ anchura", fondo >= max(1.0, a) - TOLERANCIA)
+    elif datos["stair_type"] == "trazado":
+        for k, fondo in enumerate(_fondos(datos), 1):
+            regla(f"Longitud de la meseta {k}", m(fondo), "≥ 1,000 m y ≥ anchura", fondo >= max(1.0, a) - TOLERANCIA)
     if datos["rise"] > 0.55 + TOLERANCIA:
-        lados = "ambos lados" if a > 1.20 + TOLERANCIA or not datos["lift"] else "un lado"
-        salida.append(("Pasamanos", f"desnivel {m(datos['rise'])}", f"continuo en {lados}", "REVISAR"))
+        salida.append(_pasamanos(datos, m))
     return salida
+
+
+def _fondos(datos):
+    """Longitud de cada meseta: la del giro, medida por su eje, no menor que su lado más corto."""
+    r, previas, salida = _resolver(datos), 0, []
+    for cuenta in r["cuentas"][:-1]:
+        previas += cuenta
+        a, b = r["lineas"][previas - 1], r["lineas"][previas]
+        ancho = max(b.ui - a.ui, b.ud - a.ud)
+        salida.append(min(datos["width"], ancho) if b.s - a.s < datos["width"] else b.s - a.s)
+    return salida
+
+
+def _curvos(datos, restringido):
+    """Lo que el DB-SUA 1 añade a los peldaños de los tramos curvos: 4.1 punto 2 o 4.2.1 punto 3."""
+    r, c, a = _resolver(datos), contrahuella(datos), datos["width"]
+    eje, lineas = r["trazado"], r["lineas"]
+
+    def m(valor):
+        return f"{valor:.3f}".replace(".", ",") + " m"
+
+    def fila(criterio, valor, limite, cumple):
+        return (criterio, valor, limite, "CUMPLE" if cumple else "INCUMPLE")
+
+    ancho = max(T.huellas_a(eje, lineas, 0.0, "ancho"))
+    salida = [fila("Huella en el lado ancho", m(ancho), "≤ 0,440 m", ancho <= 0.44 + TOLERANCIA)]
+    if restringido:
+        estrecho = min(T.huellas_a(eje, lineas, 0.0, "estrecho"))
+        return [*salida, fila("Huella en el lado estrecho", m(estrecho), "≥ 0,050 m", estrecho >= 0.05 - TOLERANCIA)]
+    if a < T.A_50:
+        return salida
+    dentro = T.huellas_a(eje, lineas, T.A_50, "estrecho")
+    fuera = T.huellas_a(eje, lineas, T.A_50, "ancho")
+    salida.append(fila("Huella a 50 cm del borde interior", m(min(dentro)), "≥ 0,280 m", min(dentro) >= 0.28 - MEDIDA_CURVA))
+    pasos = [2 * c + h for h in (*dentro, *fuera)]
+    salida.append(fila("2C + H a 50 cm de los dos bordes", f"{m(min(pasos))[:-2]} a {m(max(pasos))}", "0,540 a 0,700 m",
+                       min(pasos) >= 0.54 - MEDIDA_CURVA and max(pasos) <= 0.70 + MEDIDA_CURVA))
+    # 4.2.2 punto 5: no cuenta como anchura útil la zona con huella menor de 17 cm.
+    perdida, paso = 0.0, 0.01
+    while perdida < a and min(T.huellas_a(eje, lineas, perdida, "estrecho")) < 0.17 - TOLERANCIA:
+        perdida += paso
+    salida.append(("Anchura útil en la curva", m(a - perdida), "Según uso y ocupación: tabla 4.1 y DB-SI 3",
+                   "REVISAR" if a - perdida >= ANCHURA_RESTRINGIDO - TOLERANCIA else "INCUMPLE"))
+    if datos["public"]:
+        salida.append(("Tramo curvo en zona pública", "compensado",
+                       "No en hospitalización ni en centros infantiles, de primaria o secundaria", "REVISAR"))
+    return salida
+
+
+def _pasamanos(datos, m):
+    """DB-SUA 1, 4.2.4, con los pasamanos del modelo. Lo que falta no es un incumplimiento: puede no estar dibujado."""
+    ambos = datos["width"] > 1.20 + TOLERANCIA or not datos["lift"]
+    puestos = [datos[k] for k in ("handrail_inner", "handrail_outer") if datos[k] != "ninguno"]
+    limite = f"continuo en {'ambos lados' if ambos else 'un lado'}, de 0,90 a 1,10 m de alto"
+    if not puestos:
+        return ("Pasamanos", f"desnivel {m(datos['rise'])}, sin dibujar", limite, "REVISAR")
+    valor = f"{len(puestos)} a {m(datos['handrail_height'])}"
+    if not 0.90 - TOLERANCIA <= datos["handrail_height"] <= 1.10 + TOLERANCIA:
+        return ("Pasamanos", valor, limite, "INCUMPLE")
+    if datos["public"] or not datos["lift"]:
+        limite += ", prolongado 0,30 m en los extremos"
+        if datos["handrail_extend"] < 0.30 - TOLERANCIA:
+            return ("Pasamanos", valor + f", prolongado {m(datos['handrail_extend'])}", limite, "REVISAR")
+    if len(puestos) < (2 if ambos else 1) or datos["width"] > 4.0:
+        return ("Pasamanos", valor, limite + ("; intermedio cada 4 m" if datos["width"] > 4.0 else ""), "REVISAR")
+    return ("Pasamanos", valor, limite, "CUMPLE")
+
+
+def tipo_ifc(datos):
+    """IfcStairTypeEnum por el giro total y por cómo se resuelve."""
+    if not por_trazado(datos):
+        return TIPO_IFC[datos["stair_type"]]
+    eje = _resolver(datos)["trazado"]
+    if not eje.giros:
+        return "STRAIGHT_RUN_STAIR"
+    giro = "WINDING" if datos["corner"] == "compensada" else "TURN"
+    cuartos = round(abs(eje.giro_total) / (math.pi / 2))
+    if not eje.mismo_sentido() or cuartos not in (1, 2, 3) or abs(abs(eje.giro_total) - cuartos * math.pi / 2) > 0.05:
+        return "NOTDEFINED"
+    juntos = len(eje.giros) == 1 or max(eje.rectos[1:-1]) < datos["width"] / 2
+    return {1: "QUARTER_", 2: "HALF_" if juntos else "TWO_QUARTER_", 3: "THREE_QUARTER_"}[cuartos] + giro + "_STAIR"
+
+
+def nombre_tipo(datos):
+    if datos["stair_type"] in ("l", "u") and datos["corner"] == "compensada":
+        return f"En {datos['stair_type'].upper()}, con peldaños compensados"
+    if datos["stair_type"] == "trazado" and datos["corner"] == "compensada" and len(datos["path"]) > 2:
+        return TIPOS["trazado"] + ", con peldaños compensados"
+    return TIPOS[datos["stair_type"]]
 
 
 def estado(datos):
@@ -363,7 +596,7 @@ def elementos(dibujo, omitir=()):
         volumen = math.fsum(abs(_area(perfil)) * (z1 - z0) for perfil, (z0, z1) in prismas)
         if not caras or volumen <= 0:
             raise ValueError("Escalera sin geometría física: " + datos["name"])
-        huella = huella_planta(datos)
+        planta = huella_planta(datos)
         c = contrahuella(datos)
         salida.append({
             "id": datos["id"],
@@ -372,18 +605,19 @@ def elementos(dibujo, omitir=()):
             "name": datos["name"],
             "level": datos.get("level", "Planta baja"),
             "material": "Hormigón armado",
-            "type_name": TIPOS[datos["stair_type"]],
+            "type_name": nombre_tipo(datos),
             "params": dict(datos),
-            "enums": {"PredefinedType": TIPO_IFC[datos["stair_type"]]},
+            "enums": {"PredefinedType": tipo_ifc(datos)},
             "psets": {
                 "Pset_StairCommon": {
                     "NumberOfRiser": datos["risers"],
                     "NumberOfTreads": sum(n - 1 for n in tramos(datos)),
                     "RiserHeight": c,
-                    "TreadLength": datos["going"],
+                    "TreadLength": huella(datos),
+                    **_psets_curvos(datos),
                 },
                 "ARQ_Escalera": {
-                    "Tipo": TIPOS[datos["stair_type"]],
+                    "Tipo": nombre_tipo(datos),
                     "Uso": USOS[datos["use"]],
                     "Anchura": datos["width"],
                     "Desnivel": datos["rise"],
@@ -392,9 +626,22 @@ def elementos(dibujo, omitir=()):
                 },
             },
             "volume": volumen,
-            "plan_area": math.fsum(abs(_area(p)) for p in huella),
+            "plan_area": math.fsum(abs(_area(p)) for p in planta),
             "quantities": {"Length": longitud_recorrido(datos), "NetVolume": volumen},
             "faces": _faces_json(caras),
-            "footprint": [[[list(p) for p in poligono], []] for poligono in huella],
+            "footprint": [[[list(p) for p in poligono], []] for poligono in planta],
         })
+        from .escaleras_pasamanos import elementos as elementos_pasamanos
+        salida.extend(elementos_pasamanos(datos))
     return salida
+
+
+def _psets_curvos(datos):
+    if not (por_trazado(datos) and datos["corner"] == "compensada"):
+        return {}
+    r = _resolver(datos)
+    if not r["trazado"].giros:
+        return {}
+    e = r["trazado"].huella_en()
+    return {"WalkingLineOffset": min(e, datos["width"] - e), "TreadLengthAtOffset": r["huella"],
+            "TreadLengthAtInnerSide": min(T.huellas_a(r["trazado"], r["lineas"], 0.0, "estrecho"))}

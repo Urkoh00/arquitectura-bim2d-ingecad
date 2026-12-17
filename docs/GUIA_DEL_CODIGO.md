@@ -671,7 +671,7 @@ si se cambia de geometría; la validación y el facetado siguen en
 
 Esta guía es para quien vaya a **leer, estudiar o mantener** el código. No sustituye al manual de uso (`docs/MANUAL.md`). Explica cómo está organizado el plugin, qué recorrido hace un elemento desde el clic hasta el IFC y dónde buscar cada cosa.
 
-Versión de referencia: **1.49.36-dev**. El dosier `AUDITORIA_FUENTES` del paquete ofrece el inventario exacto de módulos del núcleo y de la extensión; el ZIP de fuentes conserva el árbol versionado completo.
+Versión de referencia: **1.49.37-dev**. El dosier `AUDITORIA_FUENTES` del paquete ofrece el inventario exacto de módulos del núcleo y de la extensión; el ZIP de fuentes conserva el árbol versionado completo.
 
 ---
 
@@ -2919,3 +2919,23 @@ Reglas que conviene no romper:
 - Los nombres del IFC se ponen en el contrato (`exchange.nombre_muro`, `nombre_carpinteria`) y los comparte la extensión. El del recinto, solo en `ifc_directo.py`.
 
 Pruebas: `tests/test_v14936_protecciones.py` y `tests/ventana_v14936_recorrido.py`.
+
+### Escaleras, v1.49.37
+
+| Módulo | Función |
+| --- | --- |
+| `escaleras_trazado.py` | Geometría pura. `Trazado` es el eje con sus paralelas; `compensada` y `con_mesetas` dan las contrahuellas (`Linea`). |
+| `escaleras_pasamanos.py` | Recorrido en el espacio, sólidos, planta e `IfcRailing` de cada lado. |
+| `escaleras_hueco.py` | `revisar` compara los huecos de los forjados con los que piden las escaleras; `HuecosEscaleraReactor` lo hace tras cada orden. |
+
+Reglas que conviene no romper:
+
+- Las escaleras recta, en L y en U **con meseta** conservan su cálculo. `por_trazado` decide qué camino se sigue; `eje_y_lineas` da el eje y las contrahuellas de cualquiera.
+- En una compensada por recorrido, `going` es un resultado. Con mesetas es la huella pedida: la real la da `huella(datos)`.
+- `e` es la distancia al borde izquierdo. La línea de marcha es concéntrica al vértice interior de cada esquina; los bordes van en inglete.
+- La dirección de las contrahuellas es el giro repartido en una rampa (`_direccion`). Así, los bordes nunca se cruzan si el lado estrecho es positivo, y eso es lo que se comprueba.
+- El pasamanos tiene las caras superior e inferior en triángulos: entre dos juntas oblicuas, una cara de cuatro vértices puede no ser plana.
+- El forjado guarda de quién es cada hueco en `stair_holes`. El identificador del hueco sale de la pareja escalera y forjado, y no cambia al mover la escalera.
+- Los pasamanos llevan `railing_of`: por él siguen la fase de la escalera, se miden en metros y no cuentan como muros en las interferencias.
+
+Pruebas: `tests/test_v14937_escaleras.py` y `tests/ventana_v14937_recorrido.py`.

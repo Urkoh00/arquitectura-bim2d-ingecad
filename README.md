@@ -11,12 +11,12 @@ IngeCAD + plugin Arquitectura  ──.arqbim──▶  IngeTrazo (extensión)  �
        (planta 2D BIM)                          (modelo 3D)
 ```
 
-**Estado: experimental (v1.49.36-dev).** No usar todavía en proyectos reales.
+**Estado: experimental (v1.49.37-dev).** No usar todavía en proyectos reales.
 
-**Manual de uso:** [`docs/MANUAL.md`](docs/MANUAL.md) ([PDF](docs/MANUAL_v1.49.36-dev.pdf), [Word](docs/MANUAL_v1.49.36-dev.docx)) y [guía rápida](docs/GUIA_RAPIDA.md), también dentro del ZIP.
+**Manual de uso:** [`docs/MANUAL.md`](docs/MANUAL.md) ([PDF](docs/MANUAL_v1.49.37-dev.pdf), [Word](docs/MANUAL_v1.49.37-dev.docx)) y [guía rápida](docs/GUIA_RAPIDA.md), también dentro del ZIP.
 
-La v1.49.36 añade contraventanas, mallorquinas y persianas, la apertura elegida sobre dibujos y nombres útiles en el IFC.
-[Alcance, pruebas y límites](docs/CONTRAVENTANAS_Y_PERSIANAS_v1.49.36.md). Los cambios
+La v1.49.37 dibuja escaleras por su recorrido, con peldaños compensados, pasamanos, barandillas y el hueco del forjado.
+[Alcance, pruebas y límites](docs/ESCALERAS_v1.49.37.md). Los cambios
 de las versiones anteriores están en [`CHANGELOG.md`](CHANGELOG.md).
 
 > Este repositorio es solo el plugin. No es un fork de IngeCAD ni de IngeTrazo, ni tiene

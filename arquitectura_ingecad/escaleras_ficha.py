@@ -25,10 +25,15 @@ def formulario(ctx, valores):
 
     from .bim_dialogs import _choice, _parent, _spin
 
-    inicial = escaleras.normalizar(deepcopy(valores))
+    from .escalera_tools import comprobar
+
+    # En la inserción por recorrido todavía no hay puntos: se enseña un tramo recto de muestra.
+    inicial = comprobar(deepcopy(valores))
+    por_dibujar = not inicial['path']
     ficha = QDialog(_parent(ctx))
     ficha.setWindowTitle('Escalera — geometría y planta')
-    ficha.resize(620, 700)
+    pantalla = ficha.screen().availableGeometry() if ficha.screen() is not None else None
+    ficha.resize(660, min(900, pantalla.height() - 60) if pantalla is not None else 860)
     exterior = QVBoxLayout(ficha)
     contenido = QWidget()
     principal = QVBoxLayout(contenido)
@@ -39,8 +44,8 @@ def formulario(ctx, valores):
     principal.addWidget(QLabel(f"Planta: {inicial.get('level', 'Nivel activo')} · Cota de arranque: {inicial['base']:.3f} m"))
     campos = QFormLayout()
     controles = {}
-    for clave, etiqueta in [('stair_type', 'Forma'), ('use', 'Uso')]:
-        opciones = escaleras.TIPOS if clave == 'stair_type' else escaleras.USOS
+    for clave, etiqueta in [('stair_type', 'Forma'), ('corner', 'Esquinas'), ('use', 'Uso')]:
+        opciones = escaleras.LISTAS[clave][0]
         controles[clave] = _choice([(titulo, valor) for valor, titulo in opciones.items()], inicial[clave])
         campos.addRow(etiqueta, controles[clave])
         if clave == 'use' and not perfiles.incluye(perfiles.perfil_activo(), perfiles.TERMICO):
@@ -53,6 +58,13 @@ def formulario(ctx, valores):
         control.setRange(0 if clave == 'gap' else 0.001, 10000)
         controles[clave] = control
         campos.addRow(titulo + ' (m)', control)
+    compensar = _spin(inicial['winders'])
+    compensar.setSuffix('')
+    compensar.setDecimals(1)
+    compensar.setSingleStep(1.0)
+    compensar.setRange(0, 20)
+    controles['winders'] = compensar
+    campos.addRow('Compensados a cada lado de la esquina', compensar)
     peldaños = QSpinBox()
     peldaños.setRange(2, escaleras.MAX_CONTRAHUELLAS)
     peldaños.setValue(inicial['risers'])
@@ -68,6 +80,18 @@ def formulario(ctx, valores):
         campos.addRow(control)
         if clave in ('public', 'lift') and not perfiles.incluye(perfiles.perfil_activo(), perfiles.TERMICO):
             control.hide()
+    for clave, titulo in [('handrail_inner', 'Pasamanos interior (izquierdo al subir, en las rectas)'),
+                          ('handrail_outer', 'Pasamanos exterior (derecho al subir, en las rectas)'),
+                          ('slab_hole', 'Hueco en el forjado de arriba')]:
+        tabla = escaleras.LISTAS[clave][0]
+        controles[clave] = _choice([(texto, valor) for valor, texto in tabla.items()], inicial[clave])
+        campos.addRow(titulo, controles[clave])
+    for clave, titulo, menor, mayor in [('handrail_height', 'Altura del pasamanos (m)', 0.5, 1.5),
+                                        ('handrail_extend', 'Prolongación en los extremos (m)', 0.0, 1.0)]:
+        control = _spin(inicial[clave])
+        control.setRange(menor, mayor)
+        controles[clave] = control
+        campos.addRow(titulo, control)
     principal.addLayout(campos)
     calculadas = QLabel()
     principal.addWidget(calculadas)
@@ -78,7 +102,7 @@ def formulario(ctx, valores):
     def leer():
         nuevos = deepcopy(inicial)
         for clave, control in controles.items():
-            if clave in ('stair_type', 'use'):
+            if clave in escaleras.LISTAS:
                 nuevos[clave] = control.currentData()
             elif clave in ('mirrored', 'public', 'lift'):
                 nuevos[clave] = control.isChecked()
@@ -86,14 +110,23 @@ def formulario(ctx, valores):
                 nuevos[clave] = control.text()
             else:
                 nuevos[clave] = control.value()
-        return escaleras.normalizar(nuevos)
+        if por_dibujar:
+            return comprobar(nuevos)
+        return escaleras.normalizar({**nuevos, 'path': inicial['path'] if nuevos['stair_type'] == 'trazado' else []})
+
+    def muestra():
+        """Lo que se dibuja: la escalera o, si falta su recorrido, una en L con las mismas medidas."""
+        datos = leer()
+        if datos['stair_type'] != 'trazado' or datos['path']:
+            return datos
+        return escaleras.normalizar({**datos, 'stair_type': 'l', 'risers': max(4, datos['risers'])})
 
     class Vista(QWidget):
         def paintEvent(self, evento):
             pintor = QPainter(self)
             pintor.fillRect(self.rect(), QColor('white'))
             try:
-                datos = leer()
+                datos = muestra()
                 locales = {**datos, 'position': [0, 0], 'rotation': 0}
                 trazos = [{'points': [escaleras.a_planta(locales, p) for p in trazo['points']],
                            'closed': trazo['closed']} for trazo in escaleras.simbolo(datos)]
@@ -120,18 +153,35 @@ def formulario(ctx, valores):
                 pintor.drawText(self.rect(), Qt.AlignCenter, 'Revise las medidas de la escalera')
 
     vista = Vista()
-    vista.setMinimumSize(300, 180)
+    vista.setMinimumSize(300, 220)
     principal.addWidget(vista)
     principal.removeWidget(aviso)
     principal.addWidget(aviso)
 
     def actualizar(*_):
+        forma = controles['stair_type'].currentData()
+        compensada = controles['corner'].currentData() == 'compensada'
+        con_pasamanos = any(controles[k].currentData() != 'ninguno' for k in ('handrail_inner', 'handrail_outer'))
+        for clave, visible in (('corner', forma != 'recta'), ('winders', forma != 'recta' and compensada),
+                               ('landing', forma == 'u' and not compensada), ('gap', forma == 'u'),
+                               ('mirrored', forma in ('l', 'u')), ('handrail_height', con_pasamanos),
+                               ('handrail_extend', con_pasamanos)):
+            controles[clave].setVisible(visible)
+            if campos.labelForField(controles[clave]) is not None:
+                campos.labelForField(controles[clave]).setVisible(visible)
         try:
-            datos = leer()
-            calculadas.setText(f"Contrahuella: {escaleras.contrahuella(datos):.4f} m · Tramos: {escaleras.tramos(datos)}")
+            datos = muestra()
+            real = escaleras.huella(datos)
+            texto = f"Contrahuella: {escaleras.contrahuella(datos):.4f} m · Huella: {real:.4f} m"
+            texto += " · Tramos: " + " + ".join(map(str, escaleras.tramos(datos)))
+            texto = texto.replace('.', ',')
+            if forma == 'trazado' and not inicial['path']:
+                texto += "\nAl aceptar, señale en el plano los puntos por los que pasa. El dibujo es una muestra en L."
+            calculadas.setText(texto)
             if perfiles.incluye(perfiles.perfil_activo(), perfiles.TERMICO):
                 aviso.setText('DB-SUA: comprobación parcial y orientativa. No certifica el cumplimiento.\n' +
-                              '\n'.join(f'{titulo}: {estado}' for titulo, _v, _l, estado in escaleras.comprobaciones(datos)))
+                              '\n'.join(f'{titulo}: {estado}' + ('' if estado == 'CUMPLE' else f' · {valor} (límite {limite})')
+                                        for titulo, valor, limite, estado in escaleras.comprobaciones(datos)))
             else:
                 aviso.clear()
         except ValueError as error:

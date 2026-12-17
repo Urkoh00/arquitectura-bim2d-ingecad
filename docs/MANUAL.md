@@ -1,6 +1,6 @@
 # Manual de Arquitectura para IngeCAD e IngeTrazo
 
-Manual de la versión **1.49.36-dev** · 17-12-2026
+Manual de la versión **1.49.37-dev** · 17-12-2026
 
 Este manual explica cómo funciona el plugin, por tareas y en el orden en que se dibuja un edificio. Está escrito para quien proyecta, no para quien programa. Los cambios de cada versión están en `CHANGELOG.md`.
 
@@ -106,6 +106,8 @@ Léalas antes de confiar en un resultado.
 - **Las cotas y las etiquetas no se copian con `COPIARPLANTA`.** En la planta nueva, use `COTAEXTERIOR` y la opción `T` de `ETIQUETAARQ`.
 - **Las contraventanas no llevan bisagras, topes ni barra corredera detallada**, y no se colocan en muros curvos. En muros curvos, la persiana va dentro del hueco.
 - **El cajón de persiana en el dintel no se dibuja** ni resta volumen al muro. Su puente térmico sí se cuenta.
+- **La escalera no tiene bocel, zancas ni tramos en arco.** Para cambiar los puntos de una escalera por recorrido hay que dibujarla de nuevo.
+- **La barandilla de la escalera no sigue por el borde del hueco** en la planta de arriba: use `DEFENSA`.
 - **Los muebles automáticos son una propuesta.** Ya no tapan ventanas, pero la distribución la decide usted.
 
 **Del IFC que escribe el plugin**
@@ -666,11 +668,47 @@ Mientras el reparto está pendiente **no se dibuja ni se exporta ninguna pieza d
 del nivel activo. Se pide el **arranque**, el centro del primer peldaño, y
 la **dirección de subida**; la vista previa sigue al cursor.
 
+![Cuatro escaleras hechas con la orden: en L y en U compensadas, por recorrido compensada y por recorrido con mesetas.](figuras/v14937/formas.png)
+
 **Tipos.** **Recta**: un tramo. **En L**: dos tramos con una meseta
 cuadrada en la esquina. **En U**: dos tramos que suben en sentidos opuestos,
 separados por un ojo de 0,10 m, con una meseta de media vuelta. La meseta
 está a la mitad de los peldaños. `Giro` decide si el segundo tramo gira a
 la izquierda o a la derecha.
+
+**Esquinas.** En L, en U y por recorrido puede elegir **meseta** o
+**peldaños compensados**. En la compensada, los peldaños giran poco a poco
+desde antes de la esquina hasta después. `Compensar` fija cuántos peldaños
+se reparten a cada lado: con más, el lado estrecho es más ancho. Si los
+peldaños se juntan demasiado, la orden lo dice y no la dibuja.
+
+### Dibujar la escalera por su recorrido
+
+1. En la ficha, elija la forma **Por su recorrido** y acepte.
+2. Pulse los puntos por los que pasa, como en una polilínea. La vista previa enseña los peldaños que ya caben y la línea de órdenes, cuántos faltan.
+3. Termine con `Intro`, o con `J` para que el último tramo tenga el largo justo.
+
+| Opción | Efecto |
+| --- | --- |
+| `L` (Lado), antes del primer punto | Pulsar por el centro, por el lado izquierdo o por el derecho. El lado sirve para apoyarla en una pared |
+| `J` (Ajustar) | Alarga o acorta el último tramo para que la huella sea la pedida |
+| `C` / `M` | Compensar las esquinas o poner mesetas |
+| `R` (Retroceder) | Quita el último punto |
+
+- **Compensada, con `Intro`:** la huella sale de repartir el recorrido entre los peldaños.
+- **Con mesetas:** se usa la huella pedida, o la mayor que quepa. Lo que sobra de cada tramo alarga su meseta. Un lado corto entre dos esquinas queda como una sola meseta.
+- La huella se mide en la línea de huella: el centro de la escalera o, si mide más de 1 m, a 50 cm del lado estrecho.
+
+![Escalera por recorrido junto a dos paredes, en planta y en sección, con su hueco en el forjado.](figuras/v14937/planta_seccion.png)
+
+### Pasamanos, barandillas y hueco del forjado
+
+![Ficha de la escalera.](figuras/v14937/ficha.png)
+
+- **Pasamanos interior y exterior.** El interior es el del lado del giro; en las rectas, el izquierdo al subir. Cada lado puede llevar un **pasamanos** para la pared o una **barandilla** con barrotes cada 10 cm. La altura inicial es de 0,95 m, con 0,30 m de prolongación en los extremos.
+- **Hueco en el forjado de arriba.** Se abre al colocar la escalera, si hay un forjado a la cota de llegada. **Todo** abre lo que ocupa la escalera y, en U, también el ojo. **Solo donde faltan 2,20 m** deja el forjado sobre los primeros peldaños.
+- El hueco **sigue a la escalera**: si la mueve, la cambia o la borra, el forjado se corrige en el mismo `Deshacer`. Si coloca antes la escalera y después el forjado, también se abre.
+- Los huecos que usted dibuje no se tocan. Si uno ya cubre la escalera, no se abre otro. Si el hueco cruza el borde del forjado u otro hueco, la orden lo avisa y hay que abrirlo con `HUECOFORJADO`.
 
 **Medidas.** `Anchura` del tramo (1,00 m por defecto), `Desnivel` total,
 `Peldaños` (contrahuellas) y `Huella` (0,28 m). El desnivel inicial es la
@@ -700,9 +738,19 @@ de cada criterio que no cumple:
   según el uso); meseta de 1,00 m o más y no menor que la anchura.
 - **Uso restringido**: contrahuella ≤ 0,20 m, huella ≥ 0,22 m y anchura ≥
   0,80 m.
-- **Pasamanos**: con más de 0,55 m de desnivel se recuerda que hace falta
-  pasamanos continuo (en ambos lados si la anchura pasa de 1,20 m). El
-  plugin no lo dibuja, así que queda como «REVISAR».
+- **Tramos compensados, uso general**: huella ≥ 0,28 m a 50 cm del borde
+  interior y ≤ 0,44 m en el lado ancho; 2C + H a 50 cm de los dos bordes; y
+  anchura útil, sin la zona con huella menor de 0,17 m. En zona pública queda
+  para revisar: no se admiten en hospitalización ni en centros infantiles, de
+  primaria o de secundaria.
+- **Tramos compensados, uso restringido**: huella ≥ 0,05 m en el lado
+  estrecho y ≤ 0,44 m en el ancho.
+- **Pasamanos**: con más de 0,55 m de desnivel se comprueban los lados que
+  lo llevan (los dos si la anchura pasa de 1,20 m o no hay ascensor), su
+  altura (de 0,90 a 1,10 m) y su prolongación. Si falta alguno queda en
+  «REVISAR», porque puede no estar dibujado.
+
+Una compensada es un solo tramo: sin ascensor no puede salvar más de 2,25 m.
 
 Una escalera recta de 2,80 m sin ascensor no cumple: salva más de 2,25 m
 en un solo tramo. En L o en U, con la meseta a media altura, sí cumple.
@@ -711,8 +759,8 @@ en un solo tramo. En L o en U, con la meseta a media altura, sí cumple.
 cada escalera; el doble clic la selecciona.
 
 **Exportación.** Llega a IngeTrazo e IFC como **IfcStair**, con el tipo
-IFC según la forma (STRAIGHT_RUN_STAIR, QUARTER_TURN_STAIR o
-HALF_TURN_STAIR) y material hormigón armado. El sólido es escalonado: cada
+IFC según la forma (por ejemplo STRAIGHT_RUN_STAIR, QUARTER_TURN_STAIR o
+HALF_WINDING_STAIR) y material hormigón armado. El sólido es escalonado: cada
 huella con su contrahuella y el espesor de losa por debajo (0,15 m), y la
 meseta con el espesor de losa. Pset_StairCommon (peldaños, contrahuella y
 huella) y la longitud de recorrido viajan en el `.arqbim` y en el IFC del
@@ -2305,13 +2353,13 @@ Los tres modos se ofrecen en Opciones generales; IFC y comprobaciones normativas
 | --- | --- | --- |
 | 1.49.35-dev | 17-12-2026 | Hacer de una vez lo que se hacía pieza a pieza |
 | 1.49.36-dev | 17-12-2026 | Contraventanas y persianas, apertura sobre dibujos y nombres en el IFC |
+| 1.49.37-dev | 17-12-2026 | Escaleras por su recorrido, compensadas, con pasamanos y hueco del forjado |
 
 **Lo que notará al trabajar**
 
-- **`COPIARPLANTA`** repite una planta en las demás, con las alturas ajustadas.
-- **`COTAEXTERIOR`** acota todas las fachadas con un `Intro`.
-- **`ETIQUETAARQ`** rotula todas las carpinterías de la planta, y también muros y pilares.
-- **`ALZADOARQ` > `U`** dibuja los cuatro alzados, con el nombre de su orientación.
-- **`MURO` > `U`** dibuja una estancia rectangular por dos esquinas.
-- **Corregido:** con varias plantas, `COTAMUROS` acotaba también los muros de las otras.
-- **Corregido:** en un muro de dos plantas, la ventana de una abría también un hueco en el plano de la otra.
+- **Escalera por su recorrido:** en `ESCALERAARQ`, elija esa forma y pulse los puntos por los que pasa. La orden dice cuántos peldaños faltan.
+- **Peldaños compensados** en las esquinas, también en las escaleras en L y en U.
+- **Pasamanos y barandillas** en cada lado de la escalera, en planta, alzados, 3D, IFC y mediciones.
+- **El hueco del forjado se abre solo** al colocar la escalera, y la sigue si la mueve o la cambia.
+- **Contraventanas, mallorquinas y persianas** en la ficha de la carpintería, con la apertura elegida sobre dibujos (1.49.36).
+- **Nombres útiles en el IFC** para muros, carpinterías y recintos (1.49.36).

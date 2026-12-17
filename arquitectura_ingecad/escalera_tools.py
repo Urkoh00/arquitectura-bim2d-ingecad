@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Resumen: ESCALERAARQ: inserción deshacible de una escalera BIM (recta, en L o en U) como bloque CAD.
+# Resumen: ESCALERAARQ: inserción deshacible de una escalera BIM (recta, en L, en U o por su recorrido) como bloque CAD.
 """Orden ESCALERAARQ.
 
 Pide el arranque (centro del primer peldaño) y la dirección de subida. Las
@@ -7,6 +7,10 @@ opciones cambian tipo, anchura, desnivel, peldaños, huella, uso y giro antes
 de situarla. El INSERT es el único portador de los datos (``escaleras``); su
 bloque se comparte por geometría y se retira al deshacer si nadie lo usa.
 Al insertarla se informa de su comprobación DB-SUA 1, 4.
+
+Con el tipo «Por su recorrido» se pulsan los puntos por los que pasa, como una
+polilínea: por el eje o por uno de sus lados. La vista previa dibuja los
+peldaños que caben y la línea de órdenes dice cuántos faltan.
 """
 import math
 
@@ -14,6 +18,7 @@ from core.actions import AddEntityCommand
 from tools.base import Tool
 
 from . import escaleras
+from . import escaleras_trazado as T
 from .architectural import _xdata
 from .incidencias_ejecucion import ERRORES_ORDEN
 
@@ -26,7 +31,14 @@ OPCIONES = (
     (("huella", "h"), "going", "Huella (m)"),
     (("uso", "u"), "use", "Uso"),
     (("giro", "g"), "mirrored", "Giro de la meseta"),
+    (("esquinas", "e"), "corner", "Esquinas"),
+    (("compensar", "n"), "winders", "Peldaños compensados a cada lado de la esquina"),
+    (("interior", "i"), "handrail_inner", "Pasamanos del lado interior (izquierdo al subir, en las rectas)"),
+    (("exterior", "x"), "handrail_outer", "Pasamanos del lado exterior (derecho al subir, en las rectas)"),
+    (("pasamanos", "b"), "handrail_height", "Altura del pasamanos (m)"),
+    (("forjado", "o"), "slab_hole", "Hueco en el forjado de arriba"),
 )
+SITIOS = {"eje": "por el centro", "izquierda": "por el lado izquierdo, subiendo", "derecha": "por el lado derecho, subiendo"}
 GIROS = {"izquierda": False, "derecha": True}
 
 
@@ -106,6 +118,59 @@ def resumen(datos):
             f"anchura {datos['width']:.2f} m".replace(".", ","))
 
 
+def comprobar(valores):
+    """``normalizar`` que admite una escalera por recorrido antes de dibujarlo."""
+    if valores.get("stair_type") != "trazado" or valores.get("path"):
+        return escaleras.normalizar(valores)
+    largo = (int(valores["risers"]) - 1) * float(valores["going"])
+    return {**escaleras.normalizar({**valores, "path": [[0.0, 0.0], [max(largo, 1e-3), 0.0]]}),
+            "going": float(valores["going"]), "path": []}
+
+
+def eje_dibujado(puntos, sitio, ancho):
+    """Eje de la escalera a partir de los puntos pulsados por su centro o por un lado."""
+    puntos = T.limpiar(puntos)
+    if sitio == "eje":
+        return puntos
+    return T.Trazado(puntos, ancho).paralela(ancho if sitio == "izquierda" else 0.0).puntos
+
+
+def en_local(eje):
+    """(arranque, giro en grados, recorrido en el marco de la escalera)."""
+    (x0, y0), (x1, y1) = eje[:2]
+    angulo = math.atan2(y1 - y0, x1 - x0)
+    c, s = math.cos(angulo), math.sin(angulo)
+    local = [[(x - x0) * c + (y - y0) * s, (y - y0) * c - (x - x0) * s] for x, y in eje]
+    local[0], local[1][1] = [0.0, 0.0], 0.0
+    return (x0, y0), math.degrees(angulo), local
+
+
+def medida(eje, valores):
+    """(m de línea de huella, m que hacen falta con la huella pedida)."""
+    trazado = T.Trazado(eje, valores["width"])
+    largo = trazado.curva(trazado.huella_en()).largo
+    return largo, (valores["risers"] - 1) * valores["going"]
+
+
+def ajustar(eje, valores):
+    """El mismo recorrido con el último tramo del largo justo para la huella pedida."""
+    largo, hace_falta = medida(eje, valores)
+    trazado = T.Trazado(eje, valores["width"])
+    if valores["corner"] == "meseta" and trazado.giros:
+        h = valores["going"]
+        anteriores = sum(n if (n := math.floor(r / h + 1e-7) + 1) >= 3 or k == 0 else 0 for k, r in enumerate(trazado.rectos[:-1]))
+        quedan = valores["risers"] - anteriores
+        if quedan < 2:
+            raise ValueError("el recorrido ya es más largo de lo necesario antes del último tramo")
+        diferencia = (quedan - 1) * h - trazado.rectos[-1]
+    else:
+        diferencia = hace_falta - largo
+    if trazado.rectos[-1] + diferencia < 0.05:
+        raise ValueError("el recorrido ya es más largo de lo necesario antes del último tramo")
+    u = trazado.u[-1]
+    return [*eje[:-1], (eje[-1][0] + u[0] * diferencia, eje[-1][1] + u[1] * diferencia)]
+
+
 def desnivel_por_defecto(dibujo):
     """Distancia del nivel activo al siguiente, si hay uno por encima."""
     from .levels import load
@@ -125,10 +190,12 @@ class EscaleraTool(Tool):
 
         self.name = type(self).name
         self.arranque = None
+        self.puntos, self.sitio = [], "eje"
         documento = require_document(self.ctx)
         # Las últimas medidas usadas en este dibujo (como ARMARIOBIM); no se guardan en el DXF.
         ultimos = getattr(documento, "_arq_opciones_escalera", {})
-        self.values = dict(escaleras.POR_DEFECTO, **ultimos)
+        self.values = dict(escaleras.POR_DEFECTO, slab_hole="todo", **{k: v for k, v in ultimos.items() if k != "slab_hole"})
+        self.values["slab_hole"] = ultimos.get("slab_hole", "todo")
         desnivel, cota = desnivel_por_defecto(documento.doc)
         if desnivel is not None and "rise" not in ultimos:
             self.values["rise"] = desnivel
@@ -148,17 +215,81 @@ class EscaleraTool(Tool):
             self.values = leer()
         self._prompt()
 
+    def _por_puntos(self):
+        return self.values["stair_type"] == "trazado"
+
     def _prompt(self):
+        if self._por_puntos() and self.puntos:
+            self._prompt_recorrido()
+            return
         try:
-            datos = escaleras.normalizar(self.values)
+            datos = comprobar(self.values)
             self.ctx.echo("ESCALERAARQ: " + resumen(datos))
         except ValueError as error:
             self.ctx.echo("ESCALERAARQ: " + str(error))
+        if self._por_puntos():
+            self.prompt(f"ESCALERAARQ: primer punto, {SITIOS[self.sitio]}, o [Lado/Tipo/Anchura/Desnivel/Peldaños/Huella/Uso/"
+                        "Esquinas/compeNsar/Interior/eXterior/pasamanos (B)/fOrjado/Fin]:")
+            return
         if self.arranque is None:
             self.prompt("ESCALERAARQ: arranque (centro del primer peldaño) o "
                         "[Tipo/Anchura/Desnivel/Peldaños/Huella/Uso/Giro/Fin]:")
         else:
             self.prompt("ESCALERAARQ: dirección de subida:")
+
+    def _prompt_recorrido(self):
+        texto = ""
+        if len(self.puntos) > 1:
+            try:
+                largo, total = medida(self._eje(self.puntos), self.values)
+                faltan = math.ceil((total - largo) / self.values["going"] - 1e-6)
+                texto = (f" ({largo:.2f} m; faltan {faltan} peldaños, {total - largo:.2f} m)" if faltan > 0 else
+                         f" ({largo:.2f} m; caben los {self.values['risers']} peldaños)").replace(".", ",")
+            except ValueError as error:
+                self.ctx.echo("ESCALERAARQ: " + str(error))
+        otra = "Meseta en las esquinas" if self.values["corner"] == "compensada" else "Compensar las esquinas"
+        self.prompt(f"ESCALERAARQ: siguiente punto{texto}, Intro para terminar o [aJustar el último tramo a la huella/"
+                    f"{otra}/Retroceder/Fin]:")
+
+    def _eje(self, puntos):
+        return eje_dibujado(puntos, self.sitio, self.values["width"])
+
+    def _opcion_recorrido(self, opcion):
+        if opcion in ("lado", "l") and not self.puntos:
+            orden = list(SITIOS)
+            self.sitio = orden[(orden.index(self.sitio) + 1) % 3]
+        elif not self.puntos:
+            return False
+        elif opcion in ("retroceder", "r"):
+            self.puntos.pop()
+        elif opcion in ("m", "meseta", "meseta en las esquinas"):
+            self.values["corner"] = "meseta"
+        elif opcion in ("c", "compensar", "compensar las esquinas"):
+            self.values["corner"] = "compensada"
+        elif opcion in ("j", "ajustar", "ajustar el último tramo a la huella"):
+            if len(self.puntos) < 2:
+                self.ctx.echo("ESCALERAARQ: señale antes al menos dos puntos")
+            else:
+                try:
+                    self.puntos, self.sitio = ajustar(self._eje(self.puntos), self.values), "eje"
+                except ValueError as error:
+                    self.ctx.echo("ESCALERAARQ: " + str(error))
+                else:
+                    self._insertar_recorrido()
+                    return True
+        else:
+            return False
+        self._prompt()
+        return True
+
+    def _insertar_recorrido(self):
+        try:
+            arranque, angulo, local = en_local(self._eje(self.puntos))
+        except ValueError as error:
+            self.ctx.echo("ESCALERAARQ: " + str(error))
+            self._prompt()
+            return
+        self._insertar(arranque, angulo, {**self.values, "path": local})
 
     def _angulo(self, punto):
         dx = punto[0] - self.arranque[0]
@@ -168,12 +299,30 @@ class EscaleraTool(Tool):
         return math.degrees(math.atan2(dy, dx))
 
     def on_point(self, p):
+        if self._por_puntos():
+            punto = (float(p[0]), float(p[1]))
+            if self.puntos and math.dist(punto, self.puntos[-1]) <= 1e-6:
+                return
+            self.puntos.append(punto)
+            self.last_point = punto
+            self._prompt()
+            return
         if self.arranque is None:
             self.arranque = (float(p[0]), float(p[1]))
             self._prompt()
             return
         try:
-            orden = insertar(self.ctx, self.arranque, self._angulo(p), self.values)
+            angulo = self._angulo(p)
+        except ValueError as error:
+            self.ctx.echo(f"ESCALERAARQ: no se inserta ({error})")
+            self.arranque = None
+            self._prompt()
+            return
+        self._insertar(self.arranque, angulo, self.values)
+
+    def _insertar(self, arranque, angulo, valores):
+        try:
+            orden = insertar(self.ctx, arranque, angulo, valores)
         except ERRORES_ORDEN as error:
             self.ctx.echo(f"ESCALERAARQ: no se inserta ({error})")
             self.arranque = None
@@ -181,11 +330,18 @@ class EscaleraTool(Tool):
             return
         from .compat import require_document
 
-        require_document(self.ctx)._arq_opciones_escalera = {
+        documento = require_document(self.ctx)
+        documento._arq_opciones_escalera = {
             clave: orden.datos[clave] for clave in escaleras.POR_DEFECTO
-            if clave not in ("rotation", "base", "name")}
+            if clave not in ("rotation", "base", "name", "path")}
+        documento._arq_opciones_escalera["going"] = valores["going"]          # la pedida, no la que ha salido
         from . import perfiles
         self.ctx.echo('ESCALERAARQ: escalera insertada.')
+        if orden.datos["slab_hole"] != "no":
+            from .escaleras_hueco import motivo_de
+            motivo = motivo_de(documento.doc, orden.datos["id"])
+            if motivo:
+                self.ctx.echo("ESCALERAARQ: " + motivo)
         if perfiles.incluye(perfiles.perfil_activo(), perfiles.TERMICO):
             self.ctx.echo('DB-SUA 1, 4 (comprobación parcial): ' + escaleras.estado(orden.datos))
             for criterio, valor, limite, estado in escaleras.comprobaciones(orden.datos):
@@ -195,13 +351,10 @@ class EscaleraTool(Tool):
 
     def _pedir(self, campo, pregunta):
         actual = self.values[campo]
-        if campo == "stair_type":
-            elegido = self.ctx.ask_choice(pregunta, list(escaleras.TIPOS.values()),
-                                          escaleras.TIPOS[actual])
-            return next((k for k, v in escaleras.TIPOS.items() if v == elegido), None)
-        if campo == "use":
-            elegido = self.ctx.ask_choice(pregunta, list(escaleras.USOS.values()), escaleras.USOS[actual])
-            return next((k for k, v in escaleras.USOS.items() if v == elegido), None)
+        if campo in escaleras.LISTAS:
+            tabla = escaleras.LISTAS[campo][0]
+            elegido = self.ctx.ask_choice(pregunta, list(tabla.values()), tabla[actual])
+            return next((k for k, v in tabla.items() if v == elegido), None)
         if campo == "mirrored":
             elegido = self.ctx.ask_choice(pregunta, list(GIROS), "derecha" if actual else "izquierda")
             return GIROS.get(elegido)
@@ -216,6 +369,8 @@ class EscaleraTool(Tool):
         if opcion in ("fin", "f"):
             self.ctx.finish()
             return True
+        if self._por_puntos() and self._opcion_recorrido(opcion):
+            return True
         for palabras, campo, pregunta in OPCIONES:
             if opcion not in palabras:
                 continue
@@ -229,7 +384,7 @@ class EscaleraTool(Tool):
                 try:
                     if campo == "rise":
                         candidata["risers"] = escaleras.peldanos_recomendados(valor)
-                    nuevos = escaleras.normalizar(candidata)
+                    nuevos = comprobar(candidata)
                 except ValueError as error:
                     self.ctx.echo("ESCALERAARQ: " + str(error))
                 else:
@@ -239,7 +394,28 @@ class EscaleraTool(Tool):
             return True
         return False
 
+    def _previa_recorrido(self, cursor):
+        puntos = [*self.puntos, (float(cursor[0]), float(cursor[1]))]
+        try:
+            eje = self._eje(puntos)
+            largo, _total = medida(eje, self.values)
+            caben = math.floor(largo / self.values["going"] + 1e-6) + 1
+            arranque, angulo, local = en_local(eje)
+            # Mientras el recorrido se queda corto, se ven los peldaños que ya caben.
+            return dict(escaleras.normalizar({**self.values, "risers": max(3, min(self.values["risers"], caben)), "path": local}),
+                        position=list(arranque), rotation=angulo)
+        except ValueError:
+            return None
+
     def preview_segments(self, cursor):
+        if self._por_puntos():
+            if not self.puntos or cursor is None:
+                return []
+            datos = self._previa_recorrido(cursor)
+            if datos is None:
+                puntos = [*self.puntos, tuple(cursor[:2])]
+                return list(zip(puntos, puntos[1:]))
+            return self._segmentos(datos)
         try:
             if self.arranque is None:
                 punto, angulo = cursor, 0.0
@@ -249,6 +425,10 @@ class EscaleraTool(Tool):
                          rotation=angulo)
         except ValueError:
             return []
+        return self._segmentos(datos)
+
+    @staticmethod
+    def _segmentos(datos):
         segmentos = []
         for trazo in escaleras.simbolo(datos):
             puntos = [escaleras.a_planta(datos, p) for p in trazo["points"]]
@@ -258,6 +438,9 @@ class EscaleraTool(Tool):
         return segmentos
 
     def on_enter(self):
+        if self._por_puntos() and len(self.puntos) > 1:
+            self._insertar_recorrido()
+            return
         self.ctx.finish()
 
     def on_cancel(self):
@@ -272,8 +455,8 @@ def campos_edicion():
     campos = []
     for _palabras, clave, titulo in OPCIONES:
         opciones = ()
-        if clave in ('stair_type', 'use', 'mirrored'):
-            tabla = escaleras.TIPOS if clave == 'stair_type' else escaleras.USOS if clave == 'use' else GIROS
+        if clave == 'mirrored' or clave in escaleras.LISTAS:
+            tabla = GIROS if clave == 'mirrored' else escaleras.LISTAS[clave][0]
             opciones = (tuple((etiqueta, valor) for valor, etiqueta in tabla.items())
                         if clave != 'mirrored' else tuple(tabla.items()))
         tipo = 'opcion' if opciones else 'entero' if clave == 'risers' else 'numero'
@@ -298,7 +481,7 @@ class EscaleraTexto(PreguntasTexto, EscaleraTool):
                 try:
                     if clave == 'rise':
                         candidata['risers'] = escaleras.peldanos_recomendados(candidata['rise'])
-                    nuevos = escaleras.normalizar(candidata)
+                    nuevos = comprobar(candidata)
                 except ValueError as error:
                     # La medida se puede corregir sin cerrar la orden ni perder el arranque.
                     raise ErrorValidacionCampo(str(error), clave) from error

@@ -283,7 +283,7 @@ ESQUEMAS = MappingProxyType(
             "boundary islands number use enclosure ceiling height_mode cte "
             "unidad_uso unidad_tipo unidad_accesible ventilacion",
         ),
-        "slab": _esquema("outer thickness base", "holes slab_kind openings"),
+        "slab": _esquema("outer thickness base", "holes slab_kind openings stair_holes"),
         "roof": _esquema(
             "outer", "holes edges slope thickness origin_xy drainage structure"
         ),
@@ -297,7 +297,8 @@ ESQUEMAS = MappingProxyType(
         ),
         "stair": _esquema(
             "stair_type width rise risers going base position",
-            "use public lift waist gap landing rotation mirrored ifc_class schema",
+            "use public lift waist gap landing rotation mirrored ifc_class schema "
+            "corner winders path handrail_inner handrail_outer handrail_height handrail_extend slab_hole",
         ),
         "elevator": _esquema(
             "cabin_width cabin_depth shaft_width shaft_depth door_width doors rise base position",

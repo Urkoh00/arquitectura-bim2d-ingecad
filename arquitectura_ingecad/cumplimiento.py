@@ -298,8 +298,8 @@ def escaleras(dibujo):
                 valor=_cuantos(cuantas, "escalera", "escaleras") if cuantas else "",
                 limite="H ≥ 0,28; C 0,13–0,175/0,185; 54 ≤ 2C+H ≤ 70 cm", detalle=lineas,
                 alcance="Huella, contrahuella, tramos, anchura (fila «otros casos» de la tabla 4.1) y "
-                        "mesetas de las escaleras de ESCALERAARQ; los pasamanos y la evacuación (DB-SI) "
-                        "se revisan aparte")
+                        "mesetas de las escaleras de ESCALERAARQ; la evacuación (DB-SI) "
+                        "se revisa aparte")
 
 
 def pluviales(dibujo):

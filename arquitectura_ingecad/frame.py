@@ -324,6 +324,8 @@ def transform_record(m, aff, entity=None, hosts=None):
         new['level_offset'] = desfase
         for campo in ('width', 'going', 'landing', 'gap'):
             new[campo] = float(m[campo]) * aff.scale
+        if m.get('path'):
+            new['path'] = [[float(v) * aff.scale for v in punto] for punto in m['path']]
         for campo in ('rise', 'waist'):
             new[campo] = float(m[campo]) * aff.kz
         angulo = math.radians(float(m.get('rotation', 0)))

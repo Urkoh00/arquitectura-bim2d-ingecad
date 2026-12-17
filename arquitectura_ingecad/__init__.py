@@ -31,7 +31,7 @@ import os
 from collections import defaultdict
 from pathlib import Path
 
-_VERSION = "1.49.36-dev"
+_VERSION = "1.49.37-dev"
 
 from core.plugins import SEPARATOR, MenuItem, PluginSpec, Submenu, ToolbarItem
 from tools.base import Tool
@@ -187,8 +187,9 @@ def _spec_kwargs() -> dict:
         from .cotas_asociadas import CotasReactor
         from .cotas_exteriores import CotasExterioresReactor
         from .etiquetas import EtiquetasReactor
+        from .escaleras_hueco import HuecosEscaleraReactor
         extra["reactors"] = (ArquitecturaReactor(), GridReactor(), GuiasReactor(), CotasReactor(),
-                             CotasExterioresReactor(), EtiquetasReactor())
+                             CotasExterioresReactor(), EtiquetasReactor(), HuecosEscaleraReactor())
     if "on_double_click" in fields:
         from .double_click import on_double_click
         extra["on_double_click"] = on_double_click
