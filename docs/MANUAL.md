@@ -108,6 +108,7 @@ Léalas antes de confiar en un resultado.
 
 - No se ha abierto todavía en programas comerciales. Haga una prueba con un proyecto pequeño.
 - Las puertas, las ventanas, los muebles y las escaleras son sólidos: en otro programa se ven y se miden, pero no se editan como piezas paramétricas.
+- Los canalones y las bajantes de pluviales salen como objetos genéricos, con su nombre, su geometría y sus datos.
 - No lleva las fronteras entre recintos y cerramientos que piden algunos programas de cálculo energético.
 - El plugin escribe el IFC, pero no lo lee: los cambios hechos en otro programa no vuelven al dibujo.
 

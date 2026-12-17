@@ -13,6 +13,8 @@ exportación a IngeTrazo se mantiene igual.
 
 ### Comprobaciones
 
+- Batería completa con IngeCAD 0.8.0 e IngeTrazo 0.6.5.1: 5950 correctas, 6 omitidas, 0 fallos.
+- Desde el ZIP, sin IfcOpenShell: cuatro edificios guardados y reabiertos, con el IFC válido y todas sus mediciones BC3 enlazadas por identificador.
 - 288 modelos distintos, recogidos de las propias pruebas: 0 errores de esquema y de reglas; el volumen y la posición de cada
   elemento coinciden con los del modelo.
 - El validador del proyecto (`scripts/validar_ifc.py`) no da errores ni avisos en un edificio de tres plantas.
@@ -22,6 +24,7 @@ exportación a IngeTrazo se mantiene igual.
 ### Qué falta
 
 - Abrirlo en programas comerciales.
+- Clase propia para canalones y bajantes de pluviales, que hoy son genéricos.
 - Fronteras de espacio, carpintería paramétrica, perfiles metálicos como perfil y escaleras por tramos.
 
 ## LINEASAMURO

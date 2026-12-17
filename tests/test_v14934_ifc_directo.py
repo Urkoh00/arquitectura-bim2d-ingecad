@@ -265,6 +265,32 @@ def test_el_mobiliario_conserva_la_clase_que_declara(tmp_path):
     assert declaradas and all(m.by_guid(g).is_a() == clase for g, clase in declaradas.items())
 
 
+@pytest.mark.parametrize("grados,origen", LUGARES)
+def test_rejilla_y_particion_virtual(tmp_path, grados, origen):
+    from arquitectura_ingecad import grids
+    from arquitectura_ingecad import particiones_virtuales as VP
+
+    a = math.radians(grados)
+
+    def q(x, y):
+        return (origen[0] + x * math.cos(a) - y * math.sin(a), origen[1] + x * math.sin(a) + y * math.cos(a))
+    with Sesion() as s:
+        for p, r in (((0, 0), (6, 0)), ((6, 0), (6, 4)), ((6, 4), (0, 4)), ((0, 4), (0, 0))):
+            s.aplicar(A.create_wall(q(*p), q(*r), 0.2, 2.7, reference="eje"))
+        s.aplicar(VP.create([q(3, 0.1), q(3, 3.9)]))
+        s.recinto(q(1, 1), "Salón")
+        s.ctx.execute(grids.create_grid(q(0, 0), {"x": "1x6", "y": "1x4", "angle": grados}))
+        contrato, m, _a = _modelo(s, tmp_path / "e.ifc")
+        _geometria(contrato, m)
+    rejilla = m.by_type("IfcGrid")[0]
+    assert sorted(e.AxisTag for e in (*rejilla.UAxes, *rejilla.VAxes)) == ["1", "2", "A", "B"]
+    largos = sorted(math.dist(*(p.Coordinates for p in e.AxisCurve.Points)) for e in (*rejilla.UAxes, *rejilla.VAxes))
+    esperados = sorted(math.dist(*e["points"]) for e in contrato["reference_grids"]["grids"][0]["axes"])
+    assert largos == pytest.approx(esperados)
+    virtual = m.by_type("IfcVirtualElement")[0]
+    assert virtual.GlobalId == contrato["virtual_partitions"][0]["guid"] and virtual.ContainedInStructure
+
+
 def test_fase_de_reforma(tmp_path):
     from ifcopenshell.util.element import get_psets
 
