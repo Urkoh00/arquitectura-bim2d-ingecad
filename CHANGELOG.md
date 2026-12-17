@@ -10,7 +10,7 @@ Alcance, fuentes y pruebas en `docs/IFC_DIRECTO_Y_LINEASAMURO_v1.49.34.md`.
 - LINEASAMURO: puertas y ventanas sobre muros sin interrumpir, capas en otros idiomas y códigos normalizados, multilíneas, polilíneas con grosor, rellenos que rodean recintos, descarte de peldaños y avisos de escala y paralelismo.
 - LINEASAMURO: el edificio se resuelve una vez y no una por ventana; un plano de 180 muros pasa de 12 a 3 segundos.
 - LINEASAMURO: en la vista previa, un clic cambia un hueco o quita un muro.
-- Verificación: batería completa con IngeCAD 0.8.0 e IngeTrazo 0.6.5.1: 5950 correctas, 6 omitidas, 0 fallos.
+- Verificación: batería completa con IngeCAD 0.8.0 e IngeTrazo 0.6.5.1: 5953 correctas, 6 omitidas, 0 fallos.
 
 ## 1.49.33-dev — 16-12-2026
 

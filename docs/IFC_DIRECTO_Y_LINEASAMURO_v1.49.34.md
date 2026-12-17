@@ -13,7 +13,7 @@ exportación a IngeTrazo se mantiene igual.
 
 ### Comprobaciones
 
-- Batería completa con IngeCAD 0.8.0 e IngeTrazo 0.6.5.1: 5950 correctas, 6 omitidas, 0 fallos.
+- Batería completa con IngeCAD 0.8.0 e IngeTrazo 0.6.5.1: 5953 correctas, 6 omitidas, 0 fallos.
 - Desde el ZIP, sin IfcOpenShell: cuatro edificios guardados y reabiertos, con el IFC válido y todas sus mediciones BC3 enlazadas por identificador.
 - 288 modelos distintos, recogidos de las propias pruebas: 0 errores de esquema y de reglas; el volumen y la posición de cada
   elemento coinciden con los del modelo.
