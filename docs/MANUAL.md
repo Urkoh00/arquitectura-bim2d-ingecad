@@ -1,6 +1,6 @@
 # Manual de Arquitectura para IngeCAD e IngeTrazo
 
-Manual de la versión **1.49.33-dev** · 16-12-2026
+Manual de la versión **1.49.34-dev** · 16-12-2026
 
 Este manual explica cómo funciona el plugin, por tareas y en el orden en que se dibuja un edificio. Está escrito para quien proyecta, no para quien programa. Los cambios de cada versión están en `CHANGELOG.md`.
 
@@ -15,12 +15,13 @@ Se dibuja la planta, como en cualquier CAD, pero cada muro, pilar, puerta o vent
 - las secciones, los alzados y las perspectivas;
 - el plano de carpintería;
 - las mediciones, en formato BC3, para su programa de presupuestos;
-- el modelo 3D, que se pasa a IngeTrazo, y de ahí a IFC.
+- el modelo BIM, en IFC, para otros programas, y en `.arqbim`, para IngeTrazo.
 
 No se dibuja un segundo edificio para obtener nada de eso.
 
 ```
-IngeCAD + plugin  ──EXPORTARBIM──▶  .arqbim  ──Importar──▶  IngeTrazo (IGZ)  ──▶  IFC
+IngeCAD + plugin  ──EXPORTARBIM──┬──▶  IFC  ──▶  otros programas BIM
+                                 └──▶  .arqbim  ──Importar──▶  IngeTrazo (IGZ)
 ```
 
 **Es un programa experimental.** No lo use todavía en un proyecto real sin guardar antes una copia y sin revisar el resultado. Un informe sin incidencias no acredita que el edificio cumpla la normativa.
@@ -38,7 +39,7 @@ El ZIP trae una carpeta para cada programa. No hace falta instalar Python.
 3. Reinicie IngeCAD y active *Arquitectura* en el gestor de complementos. Active también su barra si la quiere a la vista.
 4. Escriba `ARQDIAG` y compruebe que la versión es la que acaba de copiar.
 
-**En IngeTrazo**, si va a obtener el 3D o el IFC:
+**En IngeTrazo**, si va a trabajar el modelo en 3D:
 
 1. Abra *Extensiones > Abrir carpeta de plugins*.
 2. Copie en ella **la carpeta `arquitectura_ingetrazo` completa**. Debe quedar `…/plugins/arquitectura_ingetrazo/__init__.py`, sin otra carpeta en medio.
@@ -103,9 +104,16 @@ Léalas antes de confiar en un resultado.
 - **Las cotas de `COTAMUROS` hechas con versiones anteriores** a la 1.49.27 no siguen a los muros. Bórrelas y vuelva a acotar una vez.
 - **Los muebles automáticos son una propuesta.** Ya no tapan ventanas, pero la distribución la decide usted.
 
+**Del IFC que escribe el plugin**
+
+- No se ha abierto todavía en programas comerciales. Haga una prueba con un proyecto pequeño.
+- Las puertas, las ventanas, los muebles y las escaleras son sólidos: en otro programa se ven y se miden, pero no se editan como piezas paramétricas.
+- No lleva las fronteras entre recintos y cerramientos que piden algunos programas de cálculo energético.
+- El plugin escribe el IFC, pero no lo lee: los cambios hechos en otro programa no vuelven al dibujo.
+
 **Del IFC que escribe IngeTrazo 0.6.5.1**
 
-El modelo `.arqbim` es completo, pero el IFC todavía pierde datos por el camino:
+Si necesita un IFC, use el del plugin. El de IngeTrazo todavía pierde datos por el camino:
 
 | Asunto | Qué ocurre | Qué hacer |
 | --- | --- | --- |
@@ -130,7 +138,7 @@ El perfil decide qué órdenes aparecen en el menú y en la barra, qué campos m
 
 **Modo inicial: 2D.** En Opciones generales puede elegir 2D, 2D+BIM o 2D+BIM+Normativa; el cambio se aplica al reiniciar. Todos conservan el mismo modelo. IFC y normativa continúan en desarrollo. `ARQDIAG` muestra el modo activo.
 
-**Datos para el certificado energético.** El modelo lleva la zona climática, los usos, la orientación, las superficies por cerramiento, la U de cada uno y los huecos. Los programas que leen IFC lo reciben a través de IngeTrazo, con las limitaciones del capítulo anterior; en CE3X o CERMA se transcriben a mano. No hay exportación directa a ninguno de ellos.
+**Datos para el certificado energético.** El modelo lleva la zona climática, los usos, la orientación, las superficies por cerramiento, la U de cada uno y los huecos. Los programas que leen IFC lo reciben en el que escribe el plugin, con las limitaciones del capítulo anterior; en CE3X o CERMA se transcriben a mano. No hay exportación directa a ninguno de ellos.
 
 ## Conceptos básicos
 
@@ -293,7 +301,7 @@ Aquí se guardan también las capas y la tolerancia que usa `LINEASAMURO`.
 
 `MURO` y `-MURO` permiten elegir la **cara exterior**: Automática, Izquierda o Derecha, según el sentido de dibujo. En Automática manda la geometría: es exterior la cara que da al contorno exterior del edificio. Los patios se declaran como recintos «exterior descubierto» y los porches como «exterior cubierto»; el nombre de un recinto no basta para hacerlo exterior. Si un muro no tiene un único lado exterior, por ejemplo una medianera o un edificio todavía abierto, `ARQVALIDAR` pide indicarlo: no se adivina.
 
-La exportación conserva el lado exterior y la posición de cada capa en el espesor del muro. Esto no garantiza que el IFC que escribe IngeTrazo represente ya todas esas relaciones de material: la exportación IFC sigue siendo experimental.
+La exportación conserva el lado exterior y la posición de cada capa en el espesor del muro. El IFC del plugin lleva las capas en ese mismo orden y posición. El de IngeTrazo todavía no las escribe en los muros.
 
 | Escriba | Hace |
 | --- | --- |
@@ -646,8 +654,8 @@ IFC según la forma (STRAIGHT_RUN_STAIR, QUARTER_TURN_STAIR o
 HALF_TURN_STAIR) y material hormigón armado. El sólido es escalonado: cada
 huella con su contrahuella y el espesor de losa por debajo (0,15 m), y la
 meseta con el espesor de losa. Pset_StairCommon (peldaños, contrahuella y
-huella) y la longitud de recorrido viajan en el modelo de IngeTrazo; el
-IFC escribe el tipo, el material y las cantidades que calcula IngeTrazo.
+huella) y la longitud de recorrido viajan en el `.arqbim` y en el IFC del
+plugin. El IFC de IngeTrazo escribe el tipo, el material y sus cantidades.
 
 ## Ascensores
 
@@ -782,9 +790,14 @@ Es una propuesta. Un recinto de uso «baño accesible» tiene su propia distribu
 
 **Carpintería en una sola capa.** Si puertas y ventanas están en la misma capa, asígnela a **«Carpintería (puerta o ventana según el dibujo)»**: cada hueco se lee por lo que tiene dibujado. Un giro (arco o polilínea con curva) hace una puerta, de una o dos hojas, con su mano y su cara de apertura; las líneas de marco y vidrio dentro del espesor del muro hacen una ventana; sin nada dibujado, es un vano. No hace falta separar puertas y ventanas en capas. Asignar la capa a «Puertas» o a «Ventanas» es una orden: convierte **todos** sus huecos en ese tipo. Las excepciones que el dibujo no distingue (puertas correderas o balconeras sin arco, que se leerían como ventanas) se corrigen con «Designar gráficamente», asignando esas líneas a «Puertas». La primera vez, el cuadro propone la categoría de cada capa por su nombre (*pared*, *pilar*, *carp*, *escal*…; las de *cámara* y *cota* quedan sin convertir), y lista también las capas de las entidades que están dentro de bloques: si la planta es un bloque, cada línea se clasifica por su propia capa. En LINEASAMURO, la altura de puertas (2,10 m) y la de ventanas (1,20 m con antepecho de 0,90 m) son valores iniciales propios de la conversión. Las ventanas nuevas de CARPINTERIA toman las medidas de PARAMETROSARQ (sin configuración guardada, antepecho de 0,90 m). Ajuste los elementos convertidos con `PROPIEDADESARQ`.
 
-**Antes de convertir.** El plano debe estar **a escala real y en metros**: un muro de 25 cm debe medir 0,25. Muchos planos antiguos están dibujados a otra escala (1/4, 1/5…). Si los giros de las puertas miden menos de 0,35, `LINEASAMURO` se detiene sin tocar el dibujo y propone el factor; escale el dibujo con `ESCALA` desde un punto y repita. Las capas **apagadas o inutilizadas no se leen**: apague las de mobiliario, textos, sanitarios, escaleras o referencias en lugar de borrarlas. En «Designar gráficamente» puede pulsar objetos uno a uno o, pulsando en vacío, abrir una **ventana**: hacia la derecha toma lo que queda dentro; hacia la izquierda, lo que toca. También se reconocen huecos en muros curvos (dos arcos concéntricos interrumpidos), con carpintería plana en la cuerda.
+**Antes de convertir.** El plano debe estar **a escala real y en metros**: un muro de 25 cm debe medir 0,25. Muchos planos antiguos están dibujados a otra escala (1/4, 1/5…). Si los giros de las puertas miden menos de 0,35, `LINEASAMURO` se detiene sin tocar el dibujo y propone el factor. Lo mismo hace si el plano está en milímetros o en centímetros. Escale el dibujo con `ESCALA` desde un punto y repita. Las capas **apagadas o inutilizadas no se leen**: apague las de mobiliario, textos, sanitarios, escaleras o referencias en lugar de borrarlas. En «Designar gráficamente» puede pulsar objetos uno a uno o, pulsando en vacío, abrir una **ventana**: hacia la derecha toma lo que queda dentro; hacia la izquierda, lo que toca. También se reconocen huecos en muros curvos (dos arcos concéntricos interrumpidos), con carpintería plana en la cuerda.
 
-**Revisar la previsualización.** Antes de confirmar, la planta muestra cada hueco con su símbolo: las puertas con su giro, las ventanas con su vidrio y los vanos con una X. Compruebe sobre todo las puertas dobles, las puertas de las particiones finas y los pasos abiertos entre machones. Lo que salga mal se corrige con «Designar gráficamente» antes de confirmar, o después con `PROPIEDADESARQ`.
+**Corregir con un clic.** En la vista previa, pulse sobre lo que salga mal:
+
+- **Un hueco** pasa a ventana, a vano, a nada (muro macizo) y vuelve a lo que se leyó en el plano.
+- **Un muro** se quita de la conversión; otro clic lo repone. Sus líneas siguen a la vista.
+
+**Revisar la previsualización.** Antes de confirmar, la planta muestra cada hueco con su símbolo: las puertas con su giro, las ventanas con su vidrio y los vanos con una X. Compruebe sobre todo las puertas dobles, las puertas de las particiones finas y los pasos abiertos entre machones. Lo que no se arregle con un clic se corrige con «Designar gráficamente» antes de confirmar, o después con `PROPIEDADESARQ`.
 
 **Puertas dobles, jambas y correderas.** Dos giros con bisagras opuestas que abren hacia el mismo lado forman una puerta de dos hojas, también si son desiguales. El ancho del hueco se mide entre las jambas dibujadas (con 5 mm de tolerancia), no por el radio del giro. Las hojas paralelas solapadas de una corredera pueden ser de puerta o de ventana: si el dibujo no lo aclara, la vista previa avisa y deja un vano; desígnelas como «Puertas» o «Ventanas». Lo mismo ocurre con la corredera de bolsillo. Los encuentros oblicuos en L, T o X se distinguen mejor de los huecos.
 
@@ -800,6 +813,9 @@ Es una propuesta. Un recinto de uso «baño accesible» tiene su propia distribu
 
 - Dos líneas paralelas separadas un espesor de muro son las caras de un muro recto.
 - Dos arcos concéntricos separados un espesor de muro son un muro curvo. Valen entidades ARC y tramos curvos de polilínea; si abarcan más de media circunferencia, se crean dos muros.
+- Una puerta o una ventana dibujada sobre un muro **sin interrumpir** abre su hueco, también si es un bloque. La puerta se lee por su giro y la ventana, por las líneas que quedan dentro del muro. La vista previa avisa de cuántas son.
+- Una multilínea, una polilínea con grosor de muro o un relleno que rodea un recinto también son muros.
+- Cuatro o más líneas iguales y equidistantes (entre 20 y 36 cm) son peldaños: no se leen como muros.
 - Un hueco del tamaño de una carpintería en un muro recto es una puerta si tiene un giro dibujado, una ventana si tiene vidrio y un vano si no tiene nada.
 
 **Opciones.**
@@ -814,11 +830,12 @@ Es una propuesta. Un recinto de uso «baño accesible» tiene su propia distribu
 
 **Planos reales.** LINEASAMURO está pensado también para planos de estudio dibujados por capas:
 
-- **Capas por nombre.** Reconoce las capas por su nombre: *pared* o *muro* para las caras, *pilar* para los pilares, *carp*, *puerta* o *ventana* para la carpintería. Las opciones `K`, `L` y `R` las fijan. Así, las escaleras, las cotas, el mobiliario y las líneas de cámara (capas con *cámara* o *aislamiento*) no se leen como muros.
+- **Capas por nombre.** Reconoce las capas por su nombre: *pared*, *muro* o *fábrica* para las caras, *pilar* para los pilares, *carp*, *puerta* o *ventana* para la carpintería. También en inglés, francés, italiano, alemán y portugués, y con los códigos `A-WALL`, `A-DOOR`, `A-GLAZ`, `S-COLS`… Las opciones `K`, `L` y `R` las fijan. Así, las escaleras, las cotas, el mobiliario y las líneas de cámara (capas con *cámara* o *aislamiento*) no se leen como muros.
 - **Bloques.** Si la planta está dentro de un bloque, la lee sin modificarlo.
 - **Dibujos antiguos.** Lee la polilínea «pesada» (POLYLINE) de los dibujos R12 y anteriores igual que las líneas y las polilíneas actuales: tramos rectos, arcos por abombamiento y pilares de contorno cerrado. Las polilíneas 3D se dejan para revisión manual. Si no encuentra muros pero sí los encuentra con los espesores en centímetros, milímetros o decímetros, lo dice y propone el factor de `ESCALA` (por ejemplo, 0,01 para un plano en centímetros).
 - **Medianeras.** Una medianera dibujada con su cara interior se cierra con la línea paralela de otra capa que recorre más longitud de su cara (los tramos de un mismo límite se suman), normalmente el límite con el vecino. Si dos líneas a distinto espesor empatan, toma la más próxima y lo avisa.
 - **Pilares.** Los dibujados como contorno cerrado se convierten en `PILAR`.
+- **Caras poco paralelas.** En un plano levantado o dibujado a mano, si muchas caras se quedan sin pareja por esa razón, la vista previa dice cuántos metros se ganarían con un paralelismo de 0,03 m.
 - **Líneas sin pareja.** Las líneas de muro que se quedan sin pareja no se ocultan: quedan seleccionadas para revisarlas o dibujar esos muros con `MURO`.
 
 Las puertas se crean de 2,10 m de altura; las ventanas, de 1,20 m con antepecho de 0,90 m. Los muros se crean por su eje. Ajuste tipos, alturas y carpinterías después.
@@ -1384,7 +1401,7 @@ Solo se asignan partidas cuya unidad tenga el elemento. Si no casa, la ficha lo 
 
 - **Reforma:** lo que se conserva no se mide. Lo que se derriba va al capítulo Demoliciones.
 - **Revestimiento exterior:** asígnelo al muro de fachada. El de paredes es solo el interior.
-- **Cada línea lleva el identificador del elemento** detrás del signo `#`: el mismo del `.arqbim`. El IFC que escribe IngeTrazo pone otros, así que no sirve para enlazar la medición con ese IFC.
+- **Cada línea lleva el identificador del elemento** detrás del signo `#`: el mismo del `.arqbim`. Es también el del IFC que escribe el plugin, de modo que la medición se puede enlazar con el modelo. El IFC de IngeTrazo pone otros.
 
 Las asignaciones son por tipo. Si cambia el espesor o el tipo de un muro, pasa a ser otro elemento y hay que asignarle partida. Vuelva a exportar cuando cambie la planta.
 
@@ -1922,17 +1939,50 @@ Hay una modificación del CTE en tramitación que aún no se ha aprobado. Compru
 
 Fuentes de consulta: [Código Técnico de la Edificación](https://www.codigotecnico.org/) · [Base de precios de la Junta de Extremadura](https://www.juntaex.es/w/base-precios-construccion-2026) · [Catálogo de elementos constructivos del IVE](https://cec.f-ive.es/catalogue).
 
-## Pasar el modelo a IngeTrazo y a IFC
+## Exportar el modelo: IFC e IngeTrazo
 
-**De IngeCAD a IngeTrazo**
+`EXPORTARBIM` escribe el modelo del edificio. Usted elige qué ficheros quiere:
+
+| Opción | Para qué |
+| --- | --- |
+| **Modelo para IngeTrazo (.arqbim)** | Seguir trabajando en 3D en IngeTrazo, con ida y vuelta de cambios |
+| **IFC4 (.ifc)** | Entregar el modelo o abrirlo en otro programa BIM |
+| **Los dos ficheros** | Ambas cosas, con los mismos elementos e identificadores |
+
+![Ficha de EXPORTARBIM.](figuras/v14934/exportar.png)
 
 1. Active el modo **2D+BIM** (o el que incluye normativa) y reinicie si acaba de cambiarlo.
 2. Ejecute `ARQVALIDAR` y resuelva las incidencias.
-3. Ejecute `EXPORTARBIM` y guarde el fichero `.arqbim`. Si la orden ofrece continuar dejando fuera elementos con problemas, lea la lista: el modelo no estará completo.
-4. En IngeTrazo, use *Importar arquitectura IngeCAD (.arqbim)…*.
-5. Revise plantas, geometría y materiales, y guarde el IGZ.
+3. Ejecute `EXPORTARBIM`, elija los ficheros y dónde guardarlos. La elección se recuerda para la próxima vez.
+4. Si la orden ofrece continuar dejando fuera elementos con problemas, lea la lista: el modelo no estará completo.
 
-**De IngeTrazo a IFC.** Exporte con la orden de IngeTrazo y abra el fichero en el programa que vaya a recibirlo. Lea antes el capítulo «Limitaciones conocidas».
+Por línea: `EXPORTARBIM ifc casa.ifc`, `EXPORTARBIM arqbim casa` o `EXPORTARBIM ambos casa`. `-EXPORTARBIM` pregunta lo mismo sin abrir la ficha.
+
+### Qué lleva el IFC
+
+![Edificio de ejemplo, dibujado a partir del IFC que escribe el plugin.](figuras/v14934/ifc_edificio.png)
+
+- **Estructura:** proyecto, parcela, edificio y plantas con su cota. Cada elemento está en su planta y los recintos también.
+- **Muros:** su eje, su cuerpo entero y los huecos restados aparte. También las uniones entre ellos.
+- **Capas:** el material y el espesor de cada capa, situadas desde la cara exterior. Un muro sin tipo lleva una sola capa.
+- **Tipos:** uno por cada muro, puerta, ventana, pilar o forjado distinto.
+- **Puertas y ventanas:** unidas a su hueco y a su muro, con su mano de apertura y sus piezas por material.
+- **Mobiliario y sanitarios:** con su clase IFC, no como objetos genéricos.
+- **Propiedades y cantidades:** las normalizadas en sus conjuntos oficiales; las del plugin, en conjuntos `ARQ_`.
+- **Identificadores:** los mismos en cada exportación y en las mediciones BC3.
+- **Norte, rejillas, fases de reforma y particiones virtuales.**
+
+Si el dibujo está en coordenadas UTM, la parcela lleva el desplazamiento y el edificio conserva su posición real.
+
+Si un muro tiene capas, pero no se sabe cuál es su cara exterior, la orden lo avisa: use `CARAEXTERIOR`.
+
+### De IngeCAD a IngeTrazo
+
+1. Exporte el `.arqbim`.
+2. En IngeTrazo, use *Importar arquitectura IngeCAD (.arqbim)…*.
+3. Revise plantas, geometría y materiales, y guarde el IGZ.
+
+Para entregar un IFC use el del plugin. El que exporta IngeTrazo recoge lo que haya añadido allí, pero pierde datos: lea «Limitaciones conocidas».
 
 ### Actualizar el modelo después de cambiar la planta
 
@@ -2130,14 +2180,16 @@ Los tres modos se ofrecen en Opciones generales; IFC y comprobaciones normativas
 
 | Versión | Fecha | Alcance |
 | --- | --- | --- |
-| 1.49.33-dev | 16-12-2026 | Mediciones del modelo en BC3, con las partidas de su base de precios |
+| 1.49.34-dev | 17-12-2026 | IFC escrito por el plugin y mejoras de LINEASAMURO |
 
 **Lo que notará al trabajar**
 
-- **`MEDICIONESARQ`**, orden nueva: mide el modelo, asigna partidas y exporta el BC3.
+- **`EXPORTARBIM`** abre una ficha para elegir el `.arqbim`, el IFC o los dos. El IFC ya no necesita IngeTrazo.
+- **`LINEASAMURO`** lee puertas y ventanas aunque el muro esté dibujado sin interrumpir, reconoce capas en otros idiomas y descarta escaleras.
+- En la vista previa de `LINEASAMURO`, un clic cambia un hueco o quita un muro.
 
 **Resultados que pueden cambiar en un proyecto ya empezado**
 
-- Ninguno. Los datos nuevos solo se guardan cuando asigna una partida.
+- Ninguno en los edificios ya dibujados. Un mismo plano puede dar más huecos y menos muros falsos si lo convierte de nuevo.
 
 El historial completo está en `CHANGELOG.md`. Las figuras de este manual proceden de modelos propios de ejemplo.

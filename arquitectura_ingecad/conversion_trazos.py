@@ -85,6 +85,7 @@ def huecos_sobre_muro(muros, huecos, hojas):
 
     nuevos = []
     giros = _giros(muros, hojas)
+    rectas = [s for entidad, papel in hojas if papel in ("carpinteria", "ventanas") for s in _pieces(entidad)[0]]
     for k, (a, b, espesor) in enumerate(muros):
         largo = math.dist(a, b)
         u = ((b[0] - a[0]) / largo, (b[1] - a[1]) / largo)
@@ -95,17 +96,14 @@ def huecos_sobre_muro(muros, huecos, hojas):
                 ocupado.append((inicio, fin))
                 nuevos.append((k, (inicio + fin) / 2, fin - inicio, "door", bisagra, lado))
         dentro, jambas = [], []
-        for entidad, papel in hojas:
-            if papel not in ("carpinteria", "ventanas"):
+        for x0, y0, x1, y1 in rectas:
+            (s0, o0), (s1, o1) = _local(a, u, (x0, y0)), _local(a, u, (x1, y1))
+            if max(abs(o0), abs(o1)) > espesor / 2 + 0.005 or min(s0, s1) < -0.02 or max(s0, s1) > largo + 0.02:
                 continue
-            for x0, y0, x1, y1 in _pieces(entidad)[0]:
-                (s0, o0), (s1, o1) = _local(a, u, (x0, y0)), _local(a, u, (x1, y1))
-                if max(abs(o0), abs(o1)) > espesor / 2 + 0.005 or min(s0, s1) < -0.02 or max(s0, s1) > largo + 0.02:
-                    continue
-                if abs(s1 - s0) >= VENTANA[0] and abs(o1 - o0) <= 0.01 and max(abs(o0), abs(o1)) < espesor / 2 - 0.004:
-                    dentro.append((min(s0, s1), max(s0, s1)))
-                elif abs(s1 - s0) <= 0.01:
-                    jambas.append((s0 + s1) / 2)
+            if abs(s1 - s0) >= VENTANA[0] and abs(o1 - o0) <= 0.01 and max(abs(o0), abs(o1)) < espesor / 2 - 0.004:
+                dentro.append((min(s0, s1), max(s0, s1)))
+            elif abs(s1 - s0) <= 0.01:
+                jambas.append((s0 + s1) / 2)
         unidos = []
         for tramo in sorted(dentro):
             if unidos and tramo[0] <= unidos[-1][1] + 0.03:

@@ -625,6 +625,8 @@ def analyse(drawing, lo, hi, classification, tmin=.07, tmax=.5, height=3.,
     reader=Reader([],[],inside_leaves)
     details=[]
     cabinet_vetoes=0
+    from .conversion_evidence import CaraExterior
+    cara_exterior=CaraExterior(result[0])
     from ezdxf import bbox
     for op in result[1]:
         k,pos,width,kind,hinge,face=op;a,b,_t=result[0][k];length=math.dist(a,b)
@@ -651,9 +653,9 @@ def analyse(drawing, lo, hi, classification, tmin=.07, tmax=.5, height=3.,
         if len(votes)==1:kind=votes.pop()
         elif len(votes)>1:warnings.append('Hueco con clasificaciones contradictorias; conserva lectura geométrica')
         if kind=='window':
-            from .conversion_evidence import exterior_side,window_frame
+            from .conversion_evidence import window_frame
             interior,placement=window_frame(reader,center,width,((b[0]-a[0])/length,(b[1]-a[1])/length),_t,
-                                            exterior_side(result[0],k,pos))
+                                            cara_exterior(k,pos))
             if interior is not None:face=interior
             if placement:attrs=placement
             else:

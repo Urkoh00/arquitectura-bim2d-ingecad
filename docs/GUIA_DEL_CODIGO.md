@@ -671,7 +671,7 @@ si se cambia de geometría; la validación y el facetado siguen en
 
 Esta guía es para quien vaya a **leer, estudiar o mantener** el código. No sustituye al manual de uso (`docs/MANUAL.md`). Explica cómo está organizado el plugin, qué recorrido hace un elemento desde el clic hasta el IFC y dónde buscar cada cosa.
 
-Versión de referencia: **1.49.33-dev**. El dosier `AUDITORIA_FUENTES` del paquete ofrece el inventario exacto de módulos del núcleo y de la extensión; el ZIP de fuentes conserva el árbol versionado completo.
+Versión de referencia: **1.49.34-dev**. El dosier `AUDITORIA_FUENTES` del paquete ofrece el inventario exacto de módulos del núcleo y de la extensión; el ZIP de fuentes conserva el árbol versionado completo.
 
 ---
 
@@ -705,7 +705,8 @@ Versión de referencia: **1.49.33-dev**. El dosier `AUDITORIA_FUENTES` del paque
                      ├─ dibuja contornos, símbolos y rótulos
                      └─ space_envelope.outline ......... recintos (geom/spaces)
 
- EXPORTARBIM ──► bim_export → exchange.build ──► fichero .arqbim (JSON)
+ EXPORTARBIM ──► bim_export → exchange.build ─┬► fichero .arqbim (JSON)
+                                              └► ifc_directo ──► fichero IFC4
                      ├─ geom/solids ......... sólidos 3D cerrados desde la misma huella
                      └─ cantidades, Psets, relaciones
                                                      │
@@ -776,7 +777,8 @@ Se puede probar sin IngeCAD. Es la parte más delicada y la mejor probada.
 | Módulo | Qué hace |
 |---|---|
 | `exchange.py` | **El contrato `.arqbim`:** `read_model` lee el dibujo y `build` compone elementos, sólidos, cantidades, Psets, niveles y relaciones. |
-| `bim_export.py` | Orden EXPORTARBIM (escribe el fichero). |
+| `bim_export.py` | Orden EXPORTARBIM: ficha, elección de ficheros y avisos. |
+| `ifc_directo.py`, `ifc_esquema.py` | IFC4 desde el contrato, sin bibliotecas; tabla del esquema. |
 | `arquitectura_ingetrazo/arquitectura_bim.py` | Extensión de IngeTrazo: valida el contrato y crea grupos, capas y materiales. |
 | `arquitectura_ingetrazo/_arqbim_sync.py` | Reimportación por identificador, sin duplicar. |
 | `arquitectura_ingetrazo/_arq_edit.py` | Panel «Propiedades de Arquitectura» en IngeTrazo: proponer cambios de tipo y medidas y exportar el `.arqcambios`. |
@@ -2847,3 +2849,31 @@ Reglas que conviene no romper:
 Las asignaciones están en `general.mediciones` de `PARAMETROSARQ`; la ruta de la base, en `mediciones.json` junto a la biblioteca del usuario.
 
 Pruebas: `tests/test_v14933_mediciones.py`.
+
+### IFC directo, v1.49.34
+
+| Módulo | Función |
+| --- | --- |
+| `ifc_directo.py` | Contrato → IFC4. `Fichero` numera las entidades, `Marco` cambia de sistema local y `Escritor` recorre el modelo. |
+| `ifc_esquema.py` | Atributos, enumerados, tipos, cantidades y propiedades de IFC4. Solo datos, generados desde el esquema oficial. |
+
+Reglas que conviene no romper:
+
+- **No se calcula geometría nueva.** Todo sale de `exchange.build`. El muro entero llega por el parámetro `cuerpos`, porque el contrato lleva el muro ya agujereado.
+- El hueco de un muro curvo también llega por `cuerpos`, 1 cm más ancho que el muro por cada cara: con caras coincidentes la resta falla.
+- Cada número se escribe en el sistema local del elemento. La parcela lleva el desplazamiento de las coordenadas lejanas.
+- El GUID de una relación sale de los identificadores de lo que une: dos exportaciones iguales dan el mismo fichero.
+- Una capa o un componente de material pertenece a un solo conjunto. `unica` comparte entidades; para esas, `compuestos`.
+- La puerta abre hacia +Y de su sistema local: de eso depende `OperationType`.
+- IfcOpenShell solo se usa en las pruebas.
+
+Pruebas: `tests/test_v14934_ifc_directo.py`.
+
+### LINEASAMURO, v1.49.34
+
+| Módulo | Función |
+| --- | --- |
+| `conversion_capas.py` | Papel de una capa por su nombre, en varios idiomas. |
+| `conversion_trazos.py` | Huecos sobre muro continuo, peldaños y polilíneas con grosor. |
+
+`Plan.pulsar` cambia un hueco o retira un muro de la vista previa. `Plan.fuentes_finales` decide qué líneas se ocultan después de esos cambios. Pruebas: `tests/test_v14934_lineasamuro.py`.

@@ -47,11 +47,12 @@ def analyse_ranges(drawing,lo,hi,classification,tmin,tmax,height,parallel,origin
     old_count=len(ops)
     walls,ops,recovered=recover_terminal_doors(walls,ops,reader)
     details.extend(reader.attributes(walls,ops[old_count:]))
-    from .conversion_evidence import exterior_side,window_frame
+    from .conversion_evidence import CaraExterior,window_frame
+    cara_exterior=CaraExterior(walls)
     for number,(k,pos,width,kind,hinge,side)in enumerate(ops):
         if kind!='window':continue
         a,b,t=walls[k];length=math.dist(a,b);u=((b[0]-a[0])/length,(b[1]-a[1])/length);mid=(a[0]+u[0]*pos,a[1]+u[1]*pos)
-        interior,placement=window_frame(reader,mid,width,u,t,exterior_side(walls,k,pos))
+        interior,placement=window_frame(reader,mid,width,u,t,cara_exterior(k,pos))
         if placement:
             details[number]=placement;ops[number]=(k,pos,width,kind,hinge,interior)
     # Terminal evidence may need a transverse wall from another category.

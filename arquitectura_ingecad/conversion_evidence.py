@@ -45,15 +45,25 @@ def recover_terminal_doors(walls,ops,reader):
     return walls,ops,count
 
 
-def exterior_side(walls,k,pos):
-    """Interior sign from the existing canonical envelope, if unambiguous."""
-    from .geom import junctions as J,spaces
-    specs=[J.Wall(str(i),a,b,t,'eje')for i,(a,b,t)in enumerate(walls)]
-    result=J.solve(specs);rings=[outer for outer,holes in spaces.components(result)]
-    w=specs[k];a=w.point(pos,w.hi+.02);b=w.point(pos,w.lo-.02)
-    inside=lambda p:any(spaces._inside(p,ring) for ring in rings)
-    hi,lo=inside(a),inside(b)
-    return 1 if hi and not lo else -1 if lo and not hi else None
+class CaraExterior:
+    """Lado interior de cada muro según el contorno del edificio: el modelo se resuelve una vez, al primer uso."""
+
+    def __init__(self, walls):
+        self.walls, self._resuelto = walls, None
+
+    def __call__(self, k, pos):
+        """1 o -1 hacia el interior; None si no es inequívoco."""
+        from .geom import junctions as J, spaces
+        if self._resuelto is None:
+            specs = [J.Wall(str(i), a, b, t, 'eje') for i, (a, b, t) in enumerate(self.walls)]
+            self._resuelto = specs, [outer for outer, _holes in spaces.components(J.solve(specs))]
+        specs, rings = self._resuelto
+        w = specs[k]
+
+        def inside(p):
+            return any(spaces._inside(p, ring) for ring in rings)
+        hi, lo = inside(w.point(pos, w.hi + .02)), inside(w.point(pos, w.lo - .02))
+        return 1 if hi and not lo else -1 if lo and not hi else None
 
 
 def window_frame(reader,mid,width,u,t,interior=None):

@@ -278,3 +278,13 @@ def test_pulsar_fuera_no_cambia_nada(plugin):
     antes = (list(t.conversion_preview.result[1]), set(t.conversion_preview.retirados))
     t.on_point((8.5, 2.0))
     assert (list(t.conversion_preview.result[1]), set(t.conversion_preview.retirados)) == antes
+
+
+def test_el_edificio_se_resuelve_una_sola_vez(monkeypatch):
+    """Antes se resolvían todos los muros del plano por cada ventana."""
+    from arquitectura_ingecad.geom import junctions as J
+
+    veces, original = [], J.solve
+    monkeypatch.setattr(J, "solve", lambda *a, **k: veces.append(1) or original(*a, **k))
+    Plano(bloques=True).leer()
+    assert len(veces) == 1
