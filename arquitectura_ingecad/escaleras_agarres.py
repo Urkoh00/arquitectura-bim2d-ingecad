@@ -84,10 +84,19 @@ class AgarresRecorrido:
         if (entidad.dxftype() != "INSERT" or registro.get("kind") != escaleras.KIND
                 or registro.get("stair_type") != "trazado"):
             return None
-        from .muros_agarres import disponible
+        from types import SimpleNamespace
 
+        from .level_layers import require_unlocked
+
+        capas = entidad.doc.layers
+        if entidad.dxf.layer in capas:
+            capa = capas.get(entidad.dxf.layer)
+            if not capa.is_on() or capa.is_frozen() or capa.is_locked():
+                return None
         try:
-            return escaleras.leer(entidad) if disponible(entidad) else None
+            # La planta no cuenta: una escalera sube de una a otra y su capa ya dice si se ve.
+            require_unlocked(SimpleNamespace(doc=entidad.doc), entidad)
+            return escaleras.leer(entidad)
         except ValueError:
             return None
 
