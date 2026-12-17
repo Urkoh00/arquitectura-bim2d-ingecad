@@ -28,11 +28,12 @@ de la memoria y el dato del DB-HE 1.
 
 ## Comprobaciones
 
-- Batería completa con IngeCAD 0.8.0 e IngeTrazo 0.6.5.1: PENDIENTE.
+- Batería completa con IngeCAD 0.8.0 e IngeTrazo 0.6.5.1: 6027 correctas, 0 fallos, 6 omitidas.
 - 1.872 combinaciones de carpintería, cara, bisagra, ajuste, tapajuntas y protección: sólidos cerrados, volumen exacto y ningún
   solape con el muro, el cerco, la manilla ni el alféizar.
 - IFC sin errores de esquema ni de reglas, con cada volumen y posición contrastados con IfcOpenShell.
 - Importación en IngeTrazo, guardado en IGZ e IFC exportado desde allí con sus `IfcShadingDevice`.
+- Un dibujo hecho con la v1.49.35 da el mismo modelo, salvo los nombres: mismos identificadores, medidas y sólidos.
 - Recorrido en la ventana real de IngeCAD 0.8.0 (Linux): elegir los dibujos, colocar, deshacer, memoria, alzados, guardar y abrir.
 
 ## Qué falta
