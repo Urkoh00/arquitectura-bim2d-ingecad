@@ -108,7 +108,7 @@ Léalas antes de confiar en un resultado.
 
 **Del IFC que escribe el plugin**
 
-- No se ha abierto todavía en programas comerciales. Haga una prueba con un proyecto pequeño.
+- Se ha visto bien en un visor de internet (17-12-2026). No se ha abierto todavía en programas de proyecto comerciales: haga una prueba con un proyecto pequeño.
 - Las puertas, las ventanas, los muebles y las escaleras son sólidos: en otro programa se ven y se miden, pero no se editan como piezas paramétricas.
 - Los canalones y las bajantes de pluviales salen como objetos genéricos, con su nombre, su geometría y sus datos.
 - No lleva las fronteras entre recintos y cerramientos que piden algunos programas de cálculo energético.

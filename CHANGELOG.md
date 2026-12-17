@@ -12,7 +12,7 @@ Alcance, fuentes y pruebas en `docs/DE_UNA_VEZ_v1.49.35.md`.
 - MURO, opción U: cuatro muros por dos esquinas o por sus medidas, sin repetir el muro común.
 - Corregido: COTAMUROS medía a la vez todas las plantas superpuestas; ahora acota la activa, en su capa.
 - Corregido: un muro de varias plantas mostraba en cada una los huecos de las demás.
-- Verificación: batería completa con IngeCAD 0.8.0 e IngeTrazo 0.6.5.1: PENDIENTE.
+- Verificación: batería completa con IngeCAD 0.8.0 e IngeTrazo 0.6.5.1: 5991 correctas, 0 fallos, 6 omitidas.
 
 ## 1.49.34-dev — 17-12-2026
 

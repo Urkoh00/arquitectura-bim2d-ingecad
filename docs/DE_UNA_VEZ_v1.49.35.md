@@ -24,11 +24,12 @@ las vistas derivadas, las marcas de carpintería y las capas por nivel.
 
 ## Comprobaciones
 
-- Batería completa con IngeCAD 0.8.0 e IngeTrazo 0.6.5.1: PENDIENTE.
+- Batería completa con IngeCAD 0.8.0 e IngeTrazo 0.6.5.1: 5991 correctas, 0 fallos, 6 omitidas.
 - Recorrido en la ventana real de IngeCAD 0.8.0, escribiendo las órdenes: cuatro muros, cotas, etiquetas, copia a dos
   plantas con su ficha y cuatro alzados.
 - El IFC de un edificio copiado a tres plantas es válido, sin errores de esquema ni de reglas.
 - Edificio girado y en coordenadas UTM.
+- El propietario ha abierto en un visor de internet el IFC de ejemplo de la v1.49.34: capas, huecos y tabique correctos.
 - Copia de armarios, muros curvos, barandillas, fases, huecos de forjado, escaleras, mobiliario y particiones virtuales.
 
 ## Qué falta
