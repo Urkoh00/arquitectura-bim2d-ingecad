@@ -210,6 +210,16 @@ def test_las_uniones_de_muros(tmp_path):
     assert {(u.RelatingConnectionType, u.RelatedConnectionType) for u in uniones} <= {("ATSTART", "ATEND"), ("ATEND", "ATSTART")}
 
 
+def test_un_tabique_se_une_al_costado_de_la_fachada(tmp_path):
+    with Sesion() as s:
+        _recinto(s)
+        tabique = X.ifc_guid(X.metadata(s.aplicar(A.create_wall((3, 0), (3, 4), 0.1, 2.7, reference="eje")))["id"])
+        _c, m, _a = _modelo(s, tmp_path / "e.ifc")
+    suyas = [u for u in m.by_type("IfcRelConnectsPathElements") if u.RelatedElement.GlobalId == tabique]
+    assert sorted(u.RelatedConnectionType for u in suyas) == ["ATEND", "ATSTART"]
+    assert {u.RelatingConnectionType for u in suyas} == {"ATPATH"} and len(m.by_type("IfcRelConnectsPathElements")) == 6
+
+
 @pytest.mark.parametrize("bulge", (0.4, -0.7))
 def test_muro_curvo_con_huecos(tmp_path, bulge):
     with Sesion() as s:

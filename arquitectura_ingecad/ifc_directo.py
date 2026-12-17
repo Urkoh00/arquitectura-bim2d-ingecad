@@ -637,17 +637,19 @@ class Escritor:
             lejos = [math.dist(p[k], punto) for k in ("a", "b")]
             cerca = float(p["thickness"])
             return "ATSTART" if lejos[0] <= min(cerca, lejos[1]) else "ATEND" if lejos[1] <= cerca else "ATPATH"
+        def unir(uno, unos, otro, otros):
+            clave = tuple(sorted(((uno, unos), (otro, otros))))
+            if uno == otro or clave in hechas or any(w not in self.hechos or self.hechos[w][3] != "IfcWall" for w in (uno, otro)):
+                return
+            hechas.add(clave)
+            self.relacion("IfcRelConnectsPathElements", "|".join(map("-".join, clave)), None, self.hechos[uno][0], self.hechos[otro][0],
+                          [], [], Enum(otros), Enum(unos))
         for nudo in self.c["joins"]["nodes"]:
-            muros = [w for w in nudo["walls"] if w in self.hechos and self.hechos[w][3] == "IfcWall"]
-            for i, uno in enumerate(muros):
-                for otro in muros[i + 1:]:
-                    unos, otros = extremo(uno, nudo["point"]), extremo(otro, nudo["point"])
-                    clave = tuple(sorted(((uno, unos), (otro, otros))))
-                    if uno == otro or clave in hechas:
-                        continue
-                    hechas.add(clave)
-                    self.relacion("IfcRelConnectsPathElements", "|".join(map("-".join, clave)), None, self.hechos[uno][0], self.hechos[otro][0],
-                                  [], [], Enum(otros), Enum(unos))
+            for i, uno in enumerate(nudo["walls"]):
+                for otro in nudo["walls"][i + 1:]:
+                    unir(uno, extremo(uno, nudo["point"]), otro, extremo(otro, nudo["point"]))
+        for te in self.c["joins"]["tees"]:                # un muro que muere en el costado de otro
+            unir(te["host"], "ATPATH", te["wall"], "ATEND" if te["end"] else "ATSTART")
         for planta in {id(v): v for v in self.plantas.values()}.values():
             if planta["recintos"]:
                 self.relacion("IfcRelAggregates", "recintos|" + planta["nombre"], planta["ref"], planta["recintos"])

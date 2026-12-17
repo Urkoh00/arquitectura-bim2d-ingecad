@@ -6,7 +6,7 @@
 Alcance, fuentes y pruebas en `docs/IFC_DIRECTO_Y_LINEASAMURO_v1.49.34.md`.
 
 - EXPORTARBIM escribe el `.arqbim`, el IFC4 o los dos, a elección. La elección se recuerda.
-- IFC escrito por el plugin, sin IngeTrazo ni bibliotecas: huecos y rellenos, capas y tipos, uniones de muros, propiedades, cantidades, rejillas, fases y particiones virtuales, con los identificadores del modelo.
+- IFC escrito por el plugin, sin IngeTrazo ni bibliotecas: huecos y rellenos, capas y tipos, uniones de muros en esquina y en T, propiedades, cantidades, rejillas, fases y particiones virtuales, con los identificadores del modelo.
 - LINEASAMURO: puertas y ventanas sobre muros sin interrumpir, capas en otros idiomas y códigos normalizados, multilíneas, polilíneas con grosor, rellenos que rodean recintos, descarte de peldaños y avisos de escala y paralelismo.
 - LINEASAMURO: el edificio se resuelve una vez y no una por ventana; un plano de 180 muros pasa de 12 a 3 segundos.
 - LINEASAMURO: en la vista previa, un clic cambia un hueco o quita un muro.
