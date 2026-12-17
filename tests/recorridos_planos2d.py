@@ -25,6 +25,7 @@ ESPECIALES = {
     "FASEARQ", "VISTAFASESARQ", "VERTPOLY", "VERTICES", "CURVAS3D", "FORMATO", "SOLAR",
     "UNIDADUSO", "VENTILACIONARQ", "ASCENSORARQ", "BAJANTEARQ", "FUEGOARQ", "CLASESSUA",
     "ILUMINACIONARQ",
+    "COPIARPLANTA", "COTAEXTERIOR", "ETIQUETAARQ",
 }
 RECORRIDOS = (set(RESPUESTAS) | ESPECIALES) - CONSULTAS
 
@@ -49,6 +50,11 @@ def preparar(spec, nombre):
         rejilla.on_option("x 1x3")
         rejilla.on_option("y 1x4")
         rejilla.on_point((50, 0))
+    if base == "COPIARPLANTA":
+        niveles = modulo("levels")
+        catalogo = niveles.load(sesion.document)
+        catalogo["levels"].append({"id": "n1", "name": "Planta primera", "elevation": 3.0})
+        niveles.apply(sesion.ctx, catalogo)
     if base == "HUECOFORJADO":
         forjado = sesion.herramienta("FORJADO")
         puntos(forjado, (30, 0), (36, 0), (36, 5), (30, 5))
@@ -252,8 +258,23 @@ def ejecutar(sesion, nombre, monkeypatch):
         monkeypatch.setattr(fichas, "wall_properties", lambda ctx, datos: (
             modulo("linea_fichas").normalizar_muro(ctx, dict(datos, height=3.5))
         ))
+    if nombre == "COPIARPLANTA":
+        ficha = modulo("copia_plantas_tools")
+        monkeypatch.setattr(modulo("bim_dialogs"), "available", lambda ctx: True)
+        monkeypatch.setattr(ficha, "formulario", lambda ctx, opciones: (
+            SimpleNamespace(exec=lambda: 1),
+            lambda: {"origen": opciones.inicial, "clases": ["wall", "opening"], "destinos": ["n1"], "ajustar": True}))
     herramienta = sesion.herramienta(nombre)
     responder(herramienta)
+    if base == "COPIARPLANTA":
+        return
+    if base == "COTAEXTERIOR":
+        herramienta.on_enter()
+        return
+    if base == "ETIQUETAARQ":
+        herramienta.on_option("Todas")
+        herramienta.on_enter()
+        return
     if base == 'PERSPECTIVAARQ':
         puntos(herramienta, (-8, -8), (3, 2), (20, 0))
         return

@@ -344,7 +344,6 @@ class RegenerateContoursCommand(Command):
         la ventana de arriba."""
         from . import openings as OP
         from .level_layers import opening_level
-        from .levels import load
         elegidos=[]
         for ident,lista in getattr(self,'opening_records',{}).items():
             muro=muros.get(ident)
