@@ -31,9 +31,10 @@ como ya hacían los muros.
 
 ## Comprobaciones
 
-- Batería completa con IngeCAD 0.8.0 e IngeTrazo 0.6.5.1: PENDIENTE.
+- Batería completa con IngeCAD 0.8.0 e IngeTrazo 0.6.5.1: 6185 correctas, 0 fallos, 6 omitidas.
 - Sólidos cerrados y volumen exacto del hueco en tres giros, con tres formas de buhardilla, en el origen y en coordenadas UTM.
 - IFC sin errores de esquema ni de reglas. Cada sólido, con sus huecos restados, mide lo mismo en IfcOpenShell.
+- Un dibujo hecho con la v1.49.37, con cubierta y vistas, da el mismo modelo y sus vistas siguen al día.
 - Llega a IngeTrazo con sus huecos y rellenos. Ese IngeTrazo no escribe los huecos en su IFC; el IFC directo del plugin, sí.
 - El área cortada de una sección quebrada es la suma de las secciones rectas de sus tramos.
 - Recorrido en la ventana real de IngeCAD 0.8.0 (Linux): fichas, colocar, mover, borrar, doble clic, alzados, sección, guardar y abrir.

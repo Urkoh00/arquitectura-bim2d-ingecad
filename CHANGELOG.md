@@ -11,7 +11,7 @@ Alcance, fuentes y pruebas en `docs/TEJADOS_Y_SECCIONES_v1.49.38.md`.
 - COTASVISTA y opción O de SECCIONARQ y ALZADOARQ: cotas de alturas de huecos, plantas o forjados y total.
 - ESTRUCTURACUBIERTA: pares y correas se interrumpen en los huecos, con aviso de los brochales que faltan.
 - Corregido: tras deshacer una simetría de una cubierta, la orden siguiente podía fallar con «Contorno CAD de cubierta alterado».
-- Verificación: PENDIENTE.
+- Verificación: batería completa con IngeCAD 0.8.0 e IngeTrazo 0.6.5.1: 6185 correctas, 0 fallos, 6 omitidas.
 
 ## 1.49.37-dev — 17-12-2026
 
