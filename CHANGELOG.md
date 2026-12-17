@@ -1,6 +1,19 @@
 # Historial de Arquitectura para IngeCAD (EXPERIMENTAL)
 
 
+## 1.49.35-dev — 17-12-2026
+
+Alcance, fuentes y pruebas en `docs/DE_UNA_VEZ_v1.49.35.md`.
+
+- COPIARPLANTA y -COPIARPLANTA: copia una planta, o lo seleccionado, a otros niveles, con identidades nuevas y alturas ajustadas.
+- COTAEXTERIOR: huecos, quiebros y total de todas las fachadas de la planta activa; siguen al edificio.
+- ETIQUETAARQ: etiquetas de carpinterías, muros y pilares que leen el elemento y lo siguen; opción para rotular todas las carpinterías.
+- ALZADOARQ, opción U: los cuatro alzados del edificio, con el nombre de su orientación.
+- MURO, opción U: cuatro muros por dos esquinas o por sus medidas, sin repetir el muro común.
+- Corregido: COTAMUROS medía a la vez todas las plantas superpuestas; ahora acota la activa, en su capa.
+- Corregido: un muro de varias plantas mostraba en cada una los huecos de las demás.
+- Verificación: batería completa con IngeCAD 0.8.0 e IngeTrazo 0.6.5.1: PENDIENTE.
+
 ## 1.49.34-dev — 17-12-2026
 
 Alcance, fuentes y pruebas en `docs/IFC_DIRECTO_Y_LINEASAMURO_v1.49.34.md`.

@@ -89,6 +89,7 @@ def resolver(datos, lectura):
 def preparar(contexto, insercion=(0.0, 0.0), margen=MARGEN):
     """Las cuatro vistas en fila a partir de ``insercion``, sin escribir nada."""
     from .compat import require_document
+    from .exchange import build
     from .parameters_arq import general_options
     from .unidades_exportacion import exigir_metros
     from .vistas_arq import VistaArq, vistas
@@ -97,7 +98,9 @@ def preparar(contexto, insercion=(0.0, 0.0), margen=MARGEN):
     documento = require_document(contexto)
     dibujo = documento.doc
     exigir_metros(dibujo, "ALZADOARQ")
-    lectura = leer(dibujo)
+    modelo = build(dibujo)
+    lectura = leer(dibujo, modelo)
+    comun = {"modelo": modelo, "lectura": lectura}      # las cuatro leen el edificio una vez
     norte = general_options(documento).get("norte")
     usados = {m["nombre"] for _e, m in vistas(dibujo)}
     x, y = map(float, insercion[:2])
@@ -110,7 +113,7 @@ def preparar(contexto, insercion=(0.0, 0.0), margen=MARGEN):
         usados.add(nombre)
         datos = resolver({"tipo": "alzado", "nombre": nombre, "profundidad": None, "insert": [x, y],
                           GUIA: {"n": [float(n[0]), float(n[1])], "margen": float(margen)}}, lectura)
-        cambios.append(VistaArq(datos))
+        cambios.append(VistaArq(datos, comun=comun))
         x += math.dist(datos["p"], datos["q"]) + SEPARACION
     return cambios
 

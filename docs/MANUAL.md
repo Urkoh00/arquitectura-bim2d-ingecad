@@ -1,6 +1,6 @@
 # Manual de Arquitectura para IngeCAD e IngeTrazo
 
-Manual de la versión **1.49.34-dev** · 16-12-2026
+Manual de la versión **1.49.35-dev** · 17-12-2026
 
 Este manual explica cómo funciona el plugin, por tareas y en el orden en que se dibuja un edificio. Está escrito para quien proyecta, no para quien programa. Los cambios de cada versión están en `CHANGELOG.md`.
 
@@ -102,6 +102,8 @@ Léalas antes de confiar en un resultado.
 - **Los recorridos de evacuación son los más cortos posibles.** El DB-SI los mide por el eje de los pasillos, algo más largos: si el valor queda cerca del límite, mídalo.
 - **La superficie construida se toma del contorno de los muros de cada planta.** Un patio cuenta si no se marca como recinto «exterior descubierto», y un vuelo sin muros no cuenta si no tiene su recinto.
 - **Las cotas de `COTAMUROS` hechas con versiones anteriores** a la 1.49.27 no siguen a los muros. Bórrelas y vuelva a acotar una vez.
+- **`COTAEXTERIOR` no acota muros curvos** ni chaflanes de menos de 0,50 m. Con varios edificios en la misma planta, acota todos.
+- **Las cotas y las etiquetas no se copian con `COPIARPLANTA`.** En la planta nueva, use `COTAEXTERIOR` y la opción `T` de `ETIQUETAARQ`.
 - **Los muebles automáticos son una propuesta.** Ya no tapan ventanas, pero la distribución la decide usted.
 
 **Del IFC que escribe el plugin**
@@ -346,6 +348,26 @@ El catálogo inicial trae particiones de placa de yeso laminado y fábricas de t
 
 Las capas de cada nivel llevan `@` y el código fijo del nivel (`ARQ-MUROS@P00`, `ARQ-MUROS@P01`, `ARQ-MUROS@S01`…; P00 es el nivel más próximo a la cota 0); su descripción tiene el nombre, que se puede cambiar sin afectarlas. Las capas de versiones anteriores, con clave hexadecimal, se renombran solas al primer cambio del modelo o al aceptar `NIVELES`. Esta organización se activa desde `NIVELES`; abrir un dibujo no cambia sus capas. Con la barra oculta se usa la orden `NIVELES ESTADO <id> on|frozen|locked 0|1`.
 
+### Copiar una planta a otras: COPIARPLANTA
+
+`COPIARPLANTA` (abreviatura `CN`) repite una planta, o parte de ella, en otros niveles. Las plantas deben estar definidas antes en `NIVELES`.
+
+![Ficha de COPIARPLANTA.](figuras/v14935/ficha_copiar.png)
+
+1. Si quiere copiar solo algunos elementos, selecciónelos antes. Sin selección se propone la planta activa entera.
+2. Marque las plantas de destino.
+3. Desmarque lo que no quiera copiar. Las carpinterías van siempre con su muro.
+4. Acepte. Un solo `Deshacer` retira todas las copias.
+
+- **Cada copia es un elemento nuevo**, con su propia identidad BIM. Cambiar la planta baja no cambia las demás.
+- **Alturas.** Si la planta de destino es más alta o más baja, los muros y pilares que llegan al techo, los recintos y las escaleras se ajustan a ella. Los antepechos y los muretes no cambian. Para conservar todas las medidas, desmarque «Ajustar las alturas».
+- **Muros ligados a una planta superior.** La copia se liga a la planta que tiene encima. En la última planta quedan con altura fija, y la orden lo avisa.
+- **Lo que ya esté en el destino no se repite.** Puede volver a ejecutar la orden sin duplicar muros.
+- **No se copian** las cubiertas, los ascensores ni las bajantes, que son de todo el edificio. Los recintos copiados no pertenecen a ninguna vivienda: asígnela con `UNIDADUSO`.
+- Si una ventana no cabe en la planta de destino, la orden lo dice y no copia nada.
+
+`-COPIARPLANTA` pregunta lo mismo por la línea de órdenes.
+
 **CAPASARQ** crea de una vez las capas `ARQ-*`. **CAPASAUTO** reparte lo seleccionado en las capas que le corresponden.
 
 ## Muros rectos
@@ -363,6 +385,14 @@ Las capas de cada nivel llevan `@` y el código fijo del nivel (`ARQ-MUROS@P00`,
 | `R` | Referencia: eje, izquierda o derecha |
 | `I` o `F5` | Invierte la cara por la que se dibuja |
 | `G` | Toma espesor, altura, tipo y material de otro muro que se designa |
+| `U` | Cuatro muros por dos esquinas (solo antes del primer punto) |
+
+**Cuatro muros por dos esquinas.** Con `U`, antes del primer punto, se dibuja una estancia rectangular de una vez:
+
+1. Marque una esquina.
+2. Marque la opuesta, o escriba las medidas: `5x4`, o `5`, `Intro`, `4`. Con decimales, `5,20x3,80`.
+
+La referencia del muro decide qué se mide: a ejes, por fuera (cuerpo a la izquierda) o por dentro (cuerpo a la derecha). `I` o `F5` la cambia y el mensaje lo dice. `Giro` inclina el rectángulo. Si un lado coincide con un muro que ya existe, no se dibuja otra vez: dos estancias contiguas comparten su muro. `Intro` sale de la opción.
 
 **Cotas temporales al dibujar.** Tras el primer punto, `MURO` muestra junto al tramo su longitud y su ángulo (`2,24 y un arco con 0,0°`), en naranja, y en azul la distancia desde el extremo del tramo hasta la cara paralela más cercana de otro muro a cada lado. Escribir un número da la longitud del tramo en la dirección del cursor (la distancia directa de IngeCAD). Las cotas tienen el mismo tamaño en pantalla con cualquier zoom y no se dibujan.
 
@@ -392,7 +422,7 @@ Si una edición dejaría una carpintería fuera del muro, la orden se detiene y 
 
 `altura = elevación superior + desfase de coronación − elevación base − desfase de base`
 
-Si cambia la elevación de un nivel, se recalculan los muros, forjados y recintos afectados con un solo `Deshacer`. No se acepta una altura nula o negativa, un nivel eliminado ni un cambio que deje sin cabida a una carpintería. Un muro que atraviesa varias plantas se dibuja en cada una, y cada recinto toma solo su tramo. Las carpinterías de ese muro se sitúan respecto a su arranque: en una planta alta, indique el antepecho medido desde la base del muro.
+Si cambia la elevación de un nivel, se recalculan los muros, forjados y recintos afectados con un solo `Deshacer`. No se acepta una altura nula o negativa, un nivel eliminado ni un cambio que deje sin cabida a una carpintería. Un muro que atraviesa varias plantas se dibuja en cada una, con los huecos de esa planta, y cada recinto toma solo su tramo. Las carpinterías de ese muro se sitúan respecto a su arranque: en una planta alta, indique el antepecho medido desde la base del muro.
 
 ## Barandillas y antepechos: DEFENSA
 
@@ -905,6 +935,15 @@ Solo enciende o apaga las capas de fase (y las de sus niveles), con Deshacer. Al
 - **Alzado:** no corta; dibuja todo lo que se ve desde la línea, con las carpinterías y sus piezas.
 - En las dos vistas se dibujan las líneas de los niveles con su cota y su nombre, y el título («SECCIÓN A-A'», «ALZADO 1»).
 
+**Los cuatro alzados de una vez.** En `ALZADOARQ`, escriba `U` y marque dónde empieza la serie. Se dibujan los cuatro alzados del edificio, uno al lado de otro, en un solo `Deshacer`.
+
+![Los cuatro alzados de un edificio de tres plantas.](figuras/v14935/alzados.png)
+
+- Las direcciones salen de la fachada más larga, aunque el edificio esté girado.
+- Cada alzado lleva el nombre de su orientación (NORTE, SURESTE…), según el norte de `PROYECTOARQ` o `PARAMETROSARQ`.
+- Al `Actualizar`, la línea vuelve a situarse por fuera de todo lo construido, aunque el edificio haya crecido.
+- Si mueve la línea o cambia su profundidad, la vista pasa a ser una vista por línea normal.
+
 **Opciones.** `Nombre` cambia la letra o el número que se propone. `Profundidad` limita lo que se ve detrás de la línea, en metros (`Todo`, por defecto, lo ve todo).
 
 **Alzado por cara.** En `ALZADOARQ`, escriba `Cara`, designe una cara longitudinal
@@ -1257,6 +1296,53 @@ Los puntos salen del mismo contorno que el modelo 3D, así que las cotas miden l
 - si mueve, gira o copia la planta con sus cotas, cada copia sigue a sus propios muros.
 
 Si un muro sale de la línea que trazó, la línea se prolonga hasta 8 m para alcanzarlo.
+
+**Varias plantas.** Las plantas están una encima de otra en el dibujo. `COTAMUROS` acota solo la planta activa y deja las cotas en la capa de esa planta (`ARQ-COTAS@P00`), que se apaga con ella. Las cadenas hechas antes de la 1.49.35 siguen midiendo todas las plantas: en un edificio de varias, bórrelas y vuelva a acotar.
+
+## Cotas de todo el exterior: COTAEXTERIOR
+
+`COTAEXTERIOR` (abreviatura `CX`) e `Intro` acotan todas las fachadas de la planta activa. No hay que designar nada.
+
+![Planta acotada con COTAEXTERIOR y rotulada con ETIQUETAARQ.](figuras/v14935/planta.png)
+
+Cada lado lleva hasta tres filas, de dentro afuera:
+
+1. **Huecos:** las jambas de puertas y ventanas, con las esquinas.
+2. **Quiebros:** las esquinas de la fachada, si tiene entrantes o salientes.
+3. **Total:** la medida de ese lado del edificio.
+
+Una fila que repetiría la anterior no se dibuja.
+
+| Opción | Efecto |
+| --- | --- |
+| `D` | Distancia de la fachada a la primera fila (1,00 m) |
+| `T` | Altura del texto (0,20 m, para escala 1:100) |
+| `H` | Con huecos o sin ellos |
+
+**Siguen al edificio**, como las de `COTAMUROS`: se vuelven a medir en el mismo `Deshacer`. Las que borre no vuelven y las que cambie a mano no se tocan. Si aparta una fila, las cotas nuevas de esa fila salen en la misma línea.
+
+Repetir la orden rehace todas las cotas exteriores de la planta, también las borradas.
+
+## Etiquetas: ETIQUETAARQ
+
+`ETIQUETAARQ` (abreviatura `ET`) rotula carpinterías, muros y pilares. El texto no se escribe: se lee del elemento.
+
+| Elemento | Etiqueta completa | Etiqueta breve (`B`) |
+| --- | --- | --- |
+| Puerta, ventana o hueco | Marca, ancho y alto | Marca |
+| Muro | Tipo, espesor y sus capas, una por línea | Tipo y espesor |
+| Pilar | Marca en la rejilla y sección | Sección |
+
+1. Designe el elemento.
+2. Marque el sitio del texto. Si queda lejos, se dibuja una línea con flecha.
+
+**`T` rotula de una vez todas las carpinterías** de la planta activa que aún no tengan etiqueta. `A` cambia la altura del texto.
+
+- Las marcas (P1, V2…) son las de `MEMORIACARP`. Una carpintería con etiqueta no repite el rótulo automático de ese plano.
+- La etiqueta se mueve con su elemento, cambia si cambian sus datos y desaparece si lo borra. Todo entra en el mismo `Deshacer`.
+- Al copiar un elemento con su etiqueta, la copia señala al elemento copiado.
+- Si escribe otro texto a mano, se respeta y deja de actualizarse. Para recuperar el automático, borre la etiqueta y póngala otra vez.
+- Doble clic en la etiqueta abre la ficha de su elemento.
 
 ## Parcela: VERTPOLY
 
@@ -2038,6 +2124,7 @@ Los tres modos se ofrecen en Opciones generales; IFC y comprobaciones normativas
 | `-BIBLIOTECAHE` |  | — | — | Línea |
 | `-BLOQUE` |  | Línea | Línea | Línea |
 | `-CARPINTERIA` |  | Línea | Línea | Línea |
+| `-COPIARPLANTA` |  | Línea | Línea | Línea |
 | `-CUBCSV` |  | Línea | Línea | Línea |
 | `-CUBEDIT` |  | Línea | Línea | Línea |
 | `-CUBIERTAARQ` |  | Línea | Línea | Línea |
@@ -2100,6 +2187,8 @@ Los tres modos se ofrecen en Opciones generales; IFC y comprobaciones normativas
 | `CARPINTERIA` | CA | Menú + barra | Menú + barra | Menú + barra |
 | `CATALOGOEC` |  | — | — | Menú |
 | `CLASESSUA` |  | Menú | Menú | Menú |
+| `COPIARPLANTA` | CN | Menú + barra | Menú + barra | Menú + barra |
+| `COTAEXTERIOR` | CX | Menú + barra | Menú + barra | Menú + barra |
 | `COTAMUROS` | CT | Menú + barra | Menú + barra | Menú + barra |
 | `CREARSIMILARARQ` |  | Menú + barra | Menú + barra | Menú + barra |
 | `CUBCSV` |  | Menú | Menú | Menú |
@@ -2120,6 +2209,7 @@ Los tres modos se ofrecen en Opciones generales; IFC y comprobaciones normativas
 | `ESTIRAMURO` | EM | Menú + barra | Menú + barra | Menú + barra |
 | `ESTRUCTURACUBIERTA` |  | — | Menú | Menú |
 | `ESTRUCTURAVERIFICAR` |  | — | — | Menú |
+| `ETIQUETAARQ` | ET | Menú + barra | Menú + barra | Menú + barra |
 | `EXPORTARBIM` | EB | — | Menú + barra | Menú + barra |
 | `FASEARQ` |  | Menú | Menú | Menú |
 | `FORJADO` | FO | Menú + barra | Menú + barra | Menú + barra |
@@ -2173,7 +2263,7 @@ Los tres modos se ofrecen en Opciones generales; IFC y comprobaciones normativas
 
 **Parámetros iniciales de dibujo (m):** puerta 0,90 × 2,10; ventana 1,20 × 1,20, antepecho 0,90. LINEASAMURO conserva sus valores iniciales propios de conversión.
 
-**Variantes textuales disponibles (perfil Térmico):** `-ALZADOARQ`, `-ALZADOSRECINTO`, `-ARMARIOBIM`, `-ARQDIAG`, `-ARQIMPORTAPLANTAGEN`, `-ASCENSORARQ`, `-AYUDAARQ`, `-BAJANTEARQ`, `-BIBLIOTECAHE`, `-BLOQUE`, `-CARPINTERIA`, `-CUBCSV`, `-CUBEDIT`, `-CUBIERTAARQ`, `-CUMPLIMIENTOCTE`, `-CURVAS3D`, `-DATOSCTE`, `-EDITARARQ`, `-EDITAREJE`, `-EJES`, `-ESCALERAARQ`, `-ESTRUCTURACUBIERTA`, `-ESTRUCTURAVERIFICAR`, `-EXPORTARBIM`, `-FORJADO`, `-HEGLOBAL`, `-HUECOARQ`, `-ILUMINACIONARQ`, `-LINEASAMURO`, `-MEDICIONESARQ`, `-MEMORIACARP`, `-MURO`, `-NIVELASIGNAR`, `-NIVELES`, `-PARAMETROSARQ`, `-PERSPECTIVAARQ`, `-PILAR`, `-PILARESENEJES`, `-PLUVIALCUBIERTA`, `-PROPIEDADESARQ`, `-PROYECTOARQ`, `-PUERTAARQ`, `-RECINTO`, `-REJILLA`, `-SECCIONARQ`, `-SINCRONIZARARQ`, `-TIPOLOGIAS`, `-TIPOSMURO`, `-USOSARQ`, `-VENTANAARQ`, `-VERTICES`, `-VERTPOLY`, `-VISTASARQ`.
+**Variantes textuales disponibles (perfil Térmico):** `-ALZADOARQ`, `-ALZADOSRECINTO`, `-ARMARIOBIM`, `-ARQDIAG`, `-ARQIMPORTAPLANTAGEN`, `-ASCENSORARQ`, `-AYUDAARQ`, `-BAJANTEARQ`, `-BIBLIOTECAHE`, `-BLOQUE`, `-CARPINTERIA`, `-COPIARPLANTA`, `-CUBCSV`, `-CUBEDIT`, `-CUBIERTAARQ`, `-CUMPLIMIENTOCTE`, `-CURVAS3D`, `-DATOSCTE`, `-EDITARARQ`, `-EDITAREJE`, `-EJES`, `-ESCALERAARQ`, `-ESTRUCTURACUBIERTA`, `-ESTRUCTURAVERIFICAR`, `-EXPORTARBIM`, `-FORJADO`, `-HEGLOBAL`, `-HUECOARQ`, `-ILUMINACIONARQ`, `-LINEASAMURO`, `-MEDICIONESARQ`, `-MEMORIACARP`, `-MURO`, `-NIVELASIGNAR`, `-NIVELES`, `-PARAMETROSARQ`, `-PERSPECTIVAARQ`, `-PILAR`, `-PILARESENEJES`, `-PLUVIALCUBIERTA`, `-PROPIEDADESARQ`, `-PROYECTOARQ`, `-PUERTAARQ`, `-RECINTO`, `-REJILLA`, `-SECCIONARQ`, `-SINCRONIZARARQ`, `-TIPOLOGIAS`, `-TIPOSMURO`, `-USOSARQ`, `-VENTANAARQ`, `-VERTICES`, `-VERTPOLY`, `-VISTASARQ`.
 
 <!-- FIN_INVENTARIO_ORDENES -->
 
@@ -2181,16 +2271,14 @@ Los tres modos se ofrecen en Opciones generales; IFC y comprobaciones normativas
 
 | Versión | Fecha | Alcance |
 | --- | --- | --- |
-| 1.49.34-dev | 17-12-2026 | IFC escrito por el plugin y mejoras de LINEASAMURO |
+| 1.49.35-dev | 17-12-2026 | Hacer de una vez lo que se hacía pieza a pieza |
 
 **Lo que notará al trabajar**
 
-- **`EXPORTARBIM`** abre una ficha para elegir el `.arqbim`, el IFC o los dos. El IFC ya no necesita IngeTrazo.
-- **`LINEASAMURO`** lee puertas y ventanas aunque el muro esté dibujado sin interrumpir, reconoce capas en otros idiomas y descarta escaleras.
-- En la vista previa de `LINEASAMURO`, un clic cambia un hueco o quita un muro.
-
-**Resultados que pueden cambiar en un proyecto ya empezado**
-
-- Ninguno en los edificios ya dibujados. Un mismo plano puede dar más huecos y menos muros falsos si lo convierte de nuevo.
-
-El historial completo está en `CHANGELOG.md`. Las figuras de este manual proceden de modelos propios de ejemplo.
+- **`COPIARPLANTA`** repite una planta en las demás, con las alturas ajustadas.
+- **`COTAEXTERIOR`** acota todas las fachadas con un `Intro`.
+- **`ETIQUETAARQ`** rotula todas las carpinterías de la planta, y también muros y pilares.
+- **`ALZADOARQ` > `U`** dibuja los cuatro alzados, con el nombre de su orientación.
+- **`MURO` > `U`** dibuja una estancia rectangular por dos esquinas.
+- **Corregido:** con varias plantas, `COTAMUROS` acotaba también los muros de las otras.
+- **Corregido:** en un muro de dos plantas, la ventana de una abría también un hueco en el plano de la otra.

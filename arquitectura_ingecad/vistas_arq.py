@@ -104,8 +104,11 @@ def _insercion(ancla, datos):
         return tuple(map(float, datos["insert"][:2]))
 
 
-def calcular(dibujo, datos):
-    """La previsualización y el dibujo definitivo comparten contrato, cámara y proyector."""
+def calcular(dibujo, datos, comun=None):
+    """La previsualización y el dibujo definitivo comparten contrato, cámara y proyector.
+
+    ``comun``: diccionario que comparten las vistas de una misma operación, para
+    leer el edificio una sola vez."""
     from .exchange import build
     if datos['tipo'] == 'perspectiva':
         from .perspectiva_modelo import resolver
@@ -113,8 +116,11 @@ def calcular(dibujo, datos):
         from .vistas_cara import resolver
     from .vistas_estado import camara, contexto, entrada, elementos_en_vista, proyectar
 
-    modelo = build(dibujo)
-    lectura = contexto(dibujo, modelo)
+    comun = {} if comun is None else comun
+    if not comun:
+        comun['modelo'] = build(dibujo)
+        comun['lectura'] = contexto(dibujo, comun['modelo'])
+    modelo, lectura = comun['modelo'], comun['lectura']
     resueltos = resolver(dibujo, datos, lectura)
     cam = camara(resueltos)
     elementos = elementos_en_vista(lectura, resueltos, cam) if resueltos.get('guia_recinto') else modelo['elements']
@@ -130,7 +136,8 @@ class VistaArq(Command):
     name = "ARQ VISTA"
     needs_regen = True
 
-    def __init__(self, datos, ancla=None):
+    def __init__(self, datos, ancla=None, comun=None):
+        self.comun = comun
         self.datos = deepcopy(datos)
         self.ancla = ancla
         self.datos.setdefault("id", uuid.uuid4().hex)
@@ -188,7 +195,8 @@ class VistaArq(Command):
         espacio = dibujo.modelspace()
         d = self.datos
         opciones = self.opciones
-        d, cam, resultado, self.entrada = calcular(dibujo, d)
+        # Dibujar una vista no cambia el edificio: las de la misma orden lo leen una vez.
+        d, cam, resultado, self.entrada = calcular(dibujo, d, self.comun)
         self.datos = d
         self.origenes = resultado['fuentes']
         x0, y0 = d["insert"]
@@ -466,10 +474,10 @@ def actualizar(ctx, solo_obsoletas=False, identificadores=None):
         ctx.echo("No hay vistas obsoletas que actualizar" if solo_obsoletas
                  else "No hay secciones ni alzados que actualizar")
         return []
-    cambios = []
+    cambios, comun = [], {}
     for ancla, datos in existentes:
         nuevos = dict(datos, insert=list(_insercion(ancla, datos)))
-        cambios.append(VistaArq(nuevos, ancla))
+        cambios.append(VistaArq(nuevos, ancla, comun))
     ctx.execute(SafeArchitecturalCommand("ARQ Actualizar vistas", cambios))
     return cambios
 
@@ -649,7 +657,7 @@ def crear_herramientas(Tool):
             self.puntos, self.guia, self.por_cara, self.proyeccion = [], None, False, []
             try:
                 for cambio in preparar(self.ctx):
-                    datos, _cam, resultado, _huella = calcular(self.dibujo, cambio.datos)
+                    datos, _cam, resultado, _huella = calcular(self.dibujo, cambio.datos, cambio.comun)
                     x, y = datos['insert']
                     self.proyeccion += [((a[0] + x, a[1] + y), (b[0] + x, b[1] + y))
                                         for a, b, _ident in resultado['vistos']]

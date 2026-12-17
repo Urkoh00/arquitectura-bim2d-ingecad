@@ -11,12 +11,12 @@ IngeCAD + plugin Arquitectura  ──.arqbim──▶  IngeTrazo (extensión)  �
        (planta 2D BIM)                          (modelo 3D)
 ```
 
-**Estado: experimental (v1.49.34-dev).** No usar todavía en proyectos reales.
+**Estado: experimental (v1.49.35-dev).** No usar todavía en proyectos reales.
 
-**Manual de uso:** [`docs/MANUAL.md`](docs/MANUAL.md) ([PDF](docs/MANUAL_v1.49.34-dev.pdf), [Word](docs/MANUAL_v1.49.34-dev.docx)) y [guía rápida](docs/GUIA_RAPIDA.md), también dentro del ZIP.
+**Manual de uso:** [`docs/MANUAL.md`](docs/MANUAL.md) ([PDF](docs/MANUAL_v1.49.35-dev.pdf), [Word](docs/MANUAL_v1.49.35-dev.docx)) y [guía rápida](docs/GUIA_RAPIDA.md), también dentro del ZIP.
 
-La v1.49.34 escribe el IFC directamente, con huecos, capas y tipos, y mejora la conversión de planos.
-[Alcance, pruebas y límites](docs/IFC_DIRECTO_Y_LINEASAMURO_v1.49.34.md). Los cambios
+La v1.49.35 copia plantas, acota todo el exterior, rotula las carpinterías y dibuja los cuatro alzados de una vez.
+[Alcance, pruebas y límites](docs/DE_UNA_VEZ_v1.49.35.md). Los cambios
 de las versiones anteriores están en [`CHANGELOG.md`](CHANGELOG.md).
 
 > Este repositorio es solo el plugin. No es un fork de IngeCAD ni de IngeTrazo, ni tiene

@@ -95,7 +95,7 @@ def de_clase(clase):
     return [(e, m) for e in ventana.document.doc.modelspace() if (m := meta(e) or {}).get('kind') == clase]
 
 
-def foto(nombre, caja):
+def foto(nombre, caja, color='COLOR'):
     """Guarda en PNG la zona ``caja`` del dibujo, con las capas tal como están."""
     from ezdxf.addons.drawing import Frontend, RenderContext, config
     from ezdxf.addons.drawing.matplotlib import MatplotlibBackend
@@ -106,7 +106,7 @@ def foto(nombre, caja):
     figura = plt.figure(figsize=(12, 12 * alto / ancho), dpi=150)
     ejes = figura.add_axes([0, 0, 1, 1])
     Frontend(RenderContext(ventana.document.doc), MatplotlibBackend(ejes), config=config.Configuration(
-        background_policy=config.BackgroundPolicy.WHITE, color_policy=config.ColorPolicy.COLOR,
+        background_policy=config.BackgroundPolicy.WHITE, color_policy=config.ColorPolicy[color],
         lineweight_scaling=0.6)).draw_layout(ventana.document.doc.modelspace(), finalize=False)
     ejes.set_aspect('auto')
     ejes.axis('off')
@@ -163,7 +163,7 @@ intro()
 esperar()
 etiquetas = mod('etiquetas').etiquetas(ventana.document.doc)
 assert len(etiquetas) == 5, mensajes[-6:]
-foto('planta.png', (-4, -4, 15, 14))
+foto('planta.png', (-2.3, -2.3, 12.4, 12.4), 'BLACK')
 
 # 5. La planta entera a las otras dos, con la ficha real
 def marcar(dialogo):

@@ -294,6 +294,31 @@
       }
     },
     {
+      "orden": "-COPIARPLANTA",
+      "variante_textual": true,
+      "perfil_minimo": "planos",
+      "perfiles": {
+        "planos": {
+          "disponible": true,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        },
+        "bim": {
+          "disponible": true,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        },
+        "termico": {
+          "disponible": true,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        }
+      }
+    },
+    {
       "orden": "-CUBCSV",
       "variante_textual": true,
       "perfil_minimo": "planos",
@@ -2125,6 +2150,107 @@
       }
     },
     {
+      "orden": "COPIARPLANTA",
+      "variante_textual": false,
+      "perfil_minimo": "planos",
+      "perfiles": {
+        "planos": {
+          "disponible": true,
+          "menu": [
+            [
+              "Copiar a otras plantas..."
+            ]
+          ],
+          "barra": [
+            "Copiar a otras plantas"
+          ],
+          "alias": [
+            "CN"
+          ]
+        },
+        "bim": {
+          "disponible": true,
+          "menu": [
+            [
+              "Copiar a otras plantas..."
+            ]
+          ],
+          "barra": [
+            "Copiar a otras plantas"
+          ],
+          "alias": [
+            "CN"
+          ]
+        },
+        "termico": {
+          "disponible": true,
+          "menu": [
+            [
+              "Copiar a otras plantas..."
+            ]
+          ],
+          "barra": [
+            "Copiar a otras plantas"
+          ],
+          "alias": [
+            "CN"
+          ]
+        }
+      }
+    },
+    {
+      "orden": "COTAEXTERIOR",
+      "variante_textual": false,
+      "perfil_minimo": "planos",
+      "perfiles": {
+        "planos": {
+          "disponible": true,
+          "menu": [
+            [
+              "Documentación",
+              "Acotar todo el exterior de la planta"
+            ]
+          ],
+          "barra": [
+            "Cotas del exterior"
+          ],
+          "alias": [
+            "CX"
+          ]
+        },
+        "bim": {
+          "disponible": true,
+          "menu": [
+            [
+              "Documentación",
+              "Acotar todo el exterior de la planta"
+            ]
+          ],
+          "barra": [
+            "Cotas del exterior"
+          ],
+          "alias": [
+            "CX"
+          ]
+        },
+        "termico": {
+          "disponible": true,
+          "menu": [
+            [
+              "Documentación",
+              "Acotar todo el exterior de la planta"
+            ]
+          ],
+          "barra": [
+            "Cotas del exterior"
+          ],
+          "alias": [
+            "CX"
+          ]
+        }
+      }
+    },
+    {
       "orden": "COTAMUROS",
       "variante_textual": false,
       "perfil_minimo": "planos",
@@ -2944,6 +3070,58 @@
           ],
           "barra": [],
           "alias": []
+        }
+      }
+    },
+    {
+      "orden": "ETIQUETAARQ",
+      "variante_textual": false,
+      "perfil_minimo": "planos",
+      "perfiles": {
+        "planos": {
+          "disponible": true,
+          "menu": [
+            [
+              "Documentación",
+              "Etiquetas de carpinterías, muros y pilares"
+            ]
+          ],
+          "barra": [
+            "Etiquetas"
+          ],
+          "alias": [
+            "ET"
+          ]
+        },
+        "bim": {
+          "disponible": true,
+          "menu": [
+            [
+              "Documentación",
+              "Etiquetas de carpinterías, muros y pilares"
+            ]
+          ],
+          "barra": [
+            "Etiquetas"
+          ],
+          "alias": [
+            "ET"
+          ]
+        },
+        "termico": {
+          "disponible": true,
+          "menu": [
+            [
+              "Documentación",
+              "Etiquetas de carpinterías, muros y pilares"
+            ]
+          ],
+          "barra": [
+            "Etiquetas"
+          ],
+          "alias": [
+            "ET"
+          ]
         }
       }
     },

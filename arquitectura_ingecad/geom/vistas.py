@@ -486,7 +486,11 @@ def vistos(elementos, cam, cortados=()):
             for j in _candidatas(celdas, a, b):
                 if j == i:
                     continue
-                ocultos.extend(_tramos_ocultos(a, b, caras[j]))
+                tapados = _tramos_ocultos(a, b, caras[j])
+                if any(l0 <= 1e-9 and l1 >= 1.0 - 1e-9 for l0, l1 in tapados):
+                    ocultos = [(0.0, 1.0)]      # tapada del todo: no hace falta mirar más caras
+                    break
+                ocultos.extend(tapados)
                 if j < n_reales:
                     ocultos.extend(_costura(a, b, cara, caras[j]))
             libre = 0.0

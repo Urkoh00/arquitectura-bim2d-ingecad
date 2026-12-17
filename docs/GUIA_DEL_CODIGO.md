@@ -671,7 +671,7 @@ si se cambia de geometría; la validación y el facetado siguen en
 
 Esta guía es para quien vaya a **leer, estudiar o mantener** el código. No sustituye al manual de uso (`docs/MANUAL.md`). Explica cómo está organizado el plugin, qué recorrido hace un elemento desde el clic hasta el IFC y dónde buscar cada cosa.
 
-Versión de referencia: **1.49.34-dev**. El dosier `AUDITORIA_FUENTES` del paquete ofrece el inventario exacto de módulos del núcleo y de la extensión; el ZIP de fuentes conserva el árbol versionado completo.
+Versión de referencia: **1.49.35-dev**. El dosier `AUDITORIA_FUENTES` del paquete ofrece el inventario exacto de módulos del núcleo y de la extensión; el ZIP de fuentes conserva el árbol versionado completo.
 
 ---
 
@@ -2877,3 +2877,26 @@ Pruebas: `tests/test_v14934_ifc_directo.py`.
 | `conversion_trazos.py` | Huecos sobre muro continuo, peldaños y polilíneas con grosor. |
 
 `Plan.pulsar` cambia un hueco o retira un muro de la vista previa. `Plan.fuentes_finales` decide qué líneas se ocultan después de esos cambios. Pruebas: `tests/test_v14934_lineasamuro.py`.
+
+### De una vez, v1.49.35
+
+| Módulo | Función |
+| --- | --- |
+| `copia_plantas.py`, `copia_plantas_tools.py` | COPIARPLANTA. `_Plan.registro` da el registro de cada copia; `CopiarPlantas` las crea. |
+| `cotas_exteriores.py`, `cotas_exteriores_tools.py` | COTAEXTERIOR. `lados` busca lo que se ve desde cada dirección; `CotasExterioresReactor` las mantiene. |
+| `etiquetas.py`, `etiquetas_tools.py` | ETIQUETAARQ. `texto_de` lee el elemento; `cambios` decide qué etiquetas poner al día. |
+| `alzados_edificio.py` | Opción `U` de ALZADOARQ. La clave `guia_edificio` de la vista la vincula al edificio. |
+| `muros_rectangulo.py` | Opción `U` de MURO. `tramos_libres` evita repetir un muro existente. |
+
+Reglas que conviene no romper:
+
+- **Todo lo que mide una planta filtra por nivel.** Las plantas están superpuestas en el dibujo: `cotas.outline_edges(dibujo, nivel)`. `cotas.nivel_de_trabajo` devuelve `None` si solo hay una.
+- `cotas.capa_de` da la capa de la planta. Con el sufijo `@P00`, la capa sigue los estados del nivel sin más código.
+- La copia de un muro se registra antes que sus carpinterías: `_Plan.muros` traduce los identificadores.
+- `CopiarPlantas` valida todo en el constructor. La ficha lo construye para comprobar, sin escribir nada.
+- Una cota exterior se identifica por su fila y sus dos puntos, sin redondear. El contorno solo se resuelve si cambia el dibujo de la planta.
+- Una etiqueta no guarda su desfase: se compara la posición del elemento antes y después de la orden.
+- Rehacer una copia crea entidades nuevas: `SeguirElementos` rehace su plan si las suyas ya no viven.
+- `resolver` de una vista vinculada al edificio no calcula nada si no recibe el modelo: la paleta y los agarres la llaman en cada selección.
+
+Pruebas: `tests/test_v14935_de_una_vez.py` y `tests/ventana_v14935_recorrido.py`, que recorre las cinco funciones en la ventana de IngeCAD.
