@@ -269,6 +269,10 @@ def _elemento(el, nichos=()):
         largo = q["Length"]
         return (f"pasamanos|{tipo}|{p['height']:.3f}|{material}", "CAR", f"{tipo}, de {_cm(p['height'])} m de alto, {material.lower()}", "m",
                 {"m": (largo, None, None), **sola}, (), 1)
+    if clase == "IfcWall" and p.get("dormer_of"):
+        # Paredes de una buhardilla: triángulos y frentes con su ventana ya descontada.
+        return (f"buhardilla|{tipo}|{material}", "MUR", _frase(tipo, "", material), "m2",
+                _superficie(q["NetSideArea"], q["Width"]), (), 1)
     if clase in ("IfcWall", "IfcRailing"):
         return _muro(el, q, p, tipo, material, nichos)
     if clase == "IfcColumn":
@@ -308,7 +312,9 @@ def _elemento(el, nichos=()):
                 medidas, (), 1)
     if clase in ("IfcDoor", "IfcWindow"):
         armario = bool(p.get("cabinet"))
-        nombre = "Armario" if armario else "Puerta" if clase == "IfcDoor" else "Ventana"
+        nombre = ("Armario" if armario else "Puerta" if clase == "IfcDoor"
+                  else "Ventana de tejado" if p.get("roof_window") else "Ventana")
+        tipo = p["operation"] if p.get("roof_window") else tipo
         ancho, alto = q["Width"], q["Height"]
         hojas = int(p.get("leaves") or 1)
         resumen = f"{nombre} {tipo + ', ' if tipo else ''}de {_cm(ancho)} × {_cm(alto)} m, {hojas} hoja{'' if hojas == 1 else 's'}"

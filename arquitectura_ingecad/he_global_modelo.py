@@ -117,8 +117,15 @@ def _u_capas(capas, elemento, zona, biblioteca):
     return calculo["U"], ""
 
 
+#: en el lugar de la U: ahí la cubierta está abierta por una ventana de tejado o una buhardilla
+HUECO = "hueco"
+
+
 def _cubiertas(dibujo, zona, biblioteca):
-    """[(piezas, U, motivo, nombre)] de las cubiertas BIM del dibujo, sin sus patios."""
+    """[(piezas, U, motivo, nombre)] de las cubiertas BIM del dibujo, sin sus patios.
+
+    Los huecos de sus ventanas y buhardillas van aparte, con ``HUECO`` y su parte de ``energia``."""
+    from .cubiertas_huecos import energia
     from .architectural import metadata
     from .cubiertas_cad import leer
 
@@ -135,6 +142,9 @@ def _cubiertas(dibujo, zona, biblioteca):
         piezas = P.convex_parts(exterior)
         for patio in patios:
             piezas = P.subtract(piezas, patio)
+        for parte in energia(registro):
+            piezas = [trozo for pieza in piezas for trozo in P.convex_difference(pieza, P.ccw(list(parte["anillo"])))]
+            salida.append(([P.ccw(list(parte["anillo"]))], HUECO, "", parte))
         salida.append((piezas, u, motivo, registro.get("name") or "Cubierta"))
     return salida
 
@@ -364,6 +374,7 @@ def medir(dibujo):
     area_muro = {}
     tipo_muro = {}
     suelos, techos = [], []
+    en_cubierta = {}                                # ventanas de tejado y buhardillas sobre los recintos
     base_minima = min((s["base"] for s in salas), default=0.0)
     for sala in salas:
         tramos = _tramos(sala, salas, result, registros)
@@ -382,7 +393,7 @@ def medir(dibujo):
             suelos.append((sala, "terreno", sala["area"]))
         elif sala["area"] - bajo > 1e-3:
             suelos.append((sala, "aire", sala["area"] - bajo))
-        partes_techo = _techo(sala, encima, result, cubiertas, datos, sala["area"] - sobre)
+        partes_techo = _techo(sala, encima, result, cubiertas, datos, sala["area"] - sobre, en_cubierta)
         if sala["area"] - sobre > 1e-3:
             techos.extend((sala, *parte) for parte in partes_techo)
         u_suelo = datos["u_suelo_terreno"] if en_terreno else datos["u_suelo_aire"]
@@ -477,6 +488,18 @@ def medir(dibujo):
     for sala, area, u, motivo in techos:
         opacos.append({"descripcion": f"Techo de {sala['nombre']} (cubierta)", "tipo": "cubierta",
                        "btr": 1, "area": area, "U": u, "motivo": motivo})
+    from .cubiertas_huecos import nombre as nombre_pieza
+    for parte in en_cubierta.values():
+        pieza, titulo = parte["pieza"], nombre_pieza(parte["pieza"])
+        huecos.append({"descripcion": titulo if pieza["tipo"] == "ventana" else "Ventana de " + titulo, "btr": 1,
+                       "area": parte["ventana"], "U": pieza["u_value"], "clase_aire": pieza["air_class"],
+                       "motivo": "" if pieza["u_value"] is not None else "U sin declarar en su ficha",
+                       "orientacion": None, "g": None, "Fsh": None, "FF": None, "sin_vidrio": False,
+                       "motivo_solar": "hueco de la cubierta: el plugin no calcula su ganancia solar"})
+        if parte["opaco"]:
+            opacos.append({"descripcion": "Paredes y cubierta de " + titulo, "tipo": "cubierta", "btr": 1,
+                           "area": parte["opaco"], "U": pieza["u_opaque"],
+                           "motivo": "" if pieza["u_opaque"] is not None else "U de paredes y cubierta sin declarar en su ficha"})
     return {"opacos": opacos, "huecos": huecos, "encuentros": encuentros,
             "volumen": sum(s["volumen"] for s in salas), "area_util": sum(s["area"] for s in salas),
             "recintos": len(salas), "pendientes": pendientes}
@@ -492,7 +515,7 @@ def _u_cubierta(u, motivo, nombre, datos):
                   else "declare la U de la cubierta (o dibuje la cubierta con capas)")
 
 
-def _techo(sala, encima, result, cubiertas, datos, descubierta):
+def _techo(sala, encima, result, cubiertas, datos, descubierta, atravesados):
     """[(área, U, motivo)] del techo de la sala, repartido entre las cubiertas que lo
     tapan. Lo que no tapa ninguna toma la U declarada."""
     if descubierta <= 1e-3:
@@ -505,6 +528,11 @@ def _techo(sala, encima, result, cubiertas, datos, descubierta):
     for piezas, u, motivo, nombre in cubiertas:
         area = _area_comun(libres, piezas)
         if area <= 1e-3:
+            continue
+        if u == HUECO:
+            atravesados[nombre["pieza"]["id"]] = nombre
+            libres = [parte for libre in libres for parte in P.convex_difference(libre, piezas[0])]
+            resto -= area
             continue
         for pieza in piezas:                  # cada metro cuadrado, una sola cubierta
             libres = [parte for libre in libres for parte in P.convex_difference(libre, pieza)]
@@ -519,6 +547,6 @@ def _u_techo_en(tramo, cubiertas, datos):
     """(U, motivo) del techo junto a un tramo de fachada."""
     punto = tuple((tramo["a"][i] + tramo["b"][i]) / 2 - tramo["normal"][i] * MARGEN for i in range(2))
     for piezas, u, motivo, nombre in cubiertas:
-        if any(P.point_in_polygon(punto, pieza) for pieza in piezas):
+        if u != HUECO and any(P.point_in_polygon(punto, pieza) for pieza in piezas):
             return _u_cubierta(u, motivo, nombre, datos)
     return _u_cubierta(None, "", "", datos)

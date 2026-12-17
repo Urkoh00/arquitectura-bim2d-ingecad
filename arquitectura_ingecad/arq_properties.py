@@ -288,6 +288,10 @@ class ArqPropiedadesTool(Tool):
                 if editar(self.ctx, picked):
                     self.ctx.finish()
                 return
+            from .cubiertas_huecos_tools import editar_pieza
+            if picked is not None and editar_pieza(self.ctx, picked):
+                self.ctx.finish()
+                return
             entity, error=resolve_arch_entity(require_document(self.ctx), picked)
             if entity is None:
                 self.ctx.echo('PROPIEDADESARQ: '+error)

@@ -107,6 +107,8 @@ def _categoria(elemento):
     parametros = elemento.get("params") or {}
     if clase == "IfcColumn":
         return "pilar"
+    if parametros.get("dormer_of"):
+        return None                           # la buhardilla nace de su cubierta
     if parametros.get("railing_of"):
         return None                           # el pasamanos va con su escalera
     if clase in ("IfcWall", "IfcRailing"):

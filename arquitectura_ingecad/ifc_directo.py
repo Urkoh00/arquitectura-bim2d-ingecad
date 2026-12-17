@@ -460,7 +460,7 @@ class Escritor:
                 eje = self.f.crear("IfcIndexedPolyCurve", lista, [Tipado("IfcArcIndex", (1, 2, 3))], False)
             else:
                 eje = self.f.crear("IfcPolyline", [self.punto(*p) for p in puntos])
-        entero = self.cuerpos.get(elemento["id"]) if clase == "IfcWall" else None
+        entero = self.cuerpos.get(elemento["id"]) if clase in ("IfcWall", "IfcRoof") else None
         if isinstance(entero, dict):
             piezas, tipo = self.solido([{"outer": o, "holes": h} for o, h in entero["faces"]], marco)
         elif entero:

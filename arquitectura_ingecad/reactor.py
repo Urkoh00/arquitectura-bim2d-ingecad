@@ -26,7 +26,8 @@ from .architectural import APPID, metadata
 from .frame import FRAME_APPID
 from .incidencias_ejecucion import ERRORES_DATOS
 
-KINDS = ("wall", "column", "space", "opening", "virtual_partition", "slab", "roof", "furniture", "stair", "elevator", "drain")
+KINDS = ("wall", "column", "space", "opening", "virtual_partition", "slab", "roof", "furniture", "stair", "elevator", "drain",
+         "roof_opening")   # portador de una ventana de tejado: se mueve, se copia y se borra solo
 #: entidades que llevan un elemento BIM: los forjados son sombreados (HATCH)
 TIPOS = ("LWPOLYLINE", "HATCH", "INSERT", "POINT")   # POINT: registros v1.2.4 sin migrar
 

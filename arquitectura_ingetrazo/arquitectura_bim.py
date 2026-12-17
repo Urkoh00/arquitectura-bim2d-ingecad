@@ -62,8 +62,8 @@ def _clases_mobiliario():
 
 
 
-ONLY_FOR = {"material_layers": {"IfcWall"}, "openings": {"IfcWall","IfcSlab"},
-            "fills": {"IfcDoor", "IfcWindow"}, "host": {"IfcDoor", "IfcWindow", "IfcBuildingElementProxy", "IfcCovering", "IfcShadingDevice", "IfcRailing"},
+ONLY_FOR = {"material_layers": {"IfcWall"}, "openings": {"IfcWall","IfcSlab","IfcRoof"},
+            "fills": {"IfcDoor", "IfcWindow"}, "host": {"IfcDoor", "IfcWindow", "IfcBuildingElementProxy", "IfcCovering", "IfcShadingDevice", "IfcRailing", "IfcWall", "IfcRoof"},
             "parts": {"IfcDoor", "IfcWindow", "IfcBuildingElementProxy", "IfcShadingDevice"}}
 
 # colours of the carpentry's pieces by the material's name (the plugin sends

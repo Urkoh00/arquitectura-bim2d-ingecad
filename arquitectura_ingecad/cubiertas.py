@@ -28,7 +28,8 @@ def huella_entrada(modelo):
     # «solution» es el resultado; «representation» es presentación (curvas,
     # flechas, cotas, nombres, cuadro): ninguno es entrada geométrica, así que
     # no invalidan la solución. Cambiar la representación no re-resuelve.
-    ignoradas = {"solution", "representation"}
+    # «openings» son las ventanas y buhardillas: perforan los paños ya resueltos.
+    ignoradas = {"solution", "representation", "openings", "openings_drawn"}
     entrada = {clave: valor for clave, valor in modelo.items() if clave not in ignoradas}
     texto = json.dumps(
         entrada, sort_keys=True, ensure_ascii=False, separators=(",", ":"), allow_nan=False
@@ -180,12 +181,16 @@ def validar_fuente(modelo):
             from .cubiertas_pluviales import validar as validar_pluviales
 
             validar_pluviales(modelo["drainage"])
+        if "openings" in modelo:
+            from .cubiertas_huecos import validar as validar_piezas
+
+            validar_piezas(modelo["openings"])
         _numero(modelo["thickness"]["value"], "Espesor", positivo=True)
         if modelo["thickness"]["direction"] not in ("vertical", "normal"):
             raise ValueError("Criterio de espesor desconocido")
         identificadores = {modelo["id"]}
         anillos = [modelo["outer"], *modelo["holes"]]
-        registros = [*anillos, *modelo["edges"], *modelo["layers"]]
+        registros = [*anillos, *modelo["edges"], *modelo["layers"], *modelo.get("openings", [])]
         registros += [vertice for anillo in anillos for vertice in anillo["vertices"]]
         for registro in registros:
             identificador = registro["id"]
@@ -607,9 +612,18 @@ def plano_inferior(modelo, faceta):
     return plano
 
 
-def celdas_cubierta(modelo, elevacion=0.0):
+def celdas_cubierta(modelo, elevacion=0.0, *, perforada=False):
+    """Celdas (polígono, plano inferior, plano superior) de la cubierta, en el dibujo.
+
+    Sin ``perforada`` es la cubierta entera: la que limita los muros. Con ella faltan
+    los huecos de las ventanas y las buhardillas, como en el sólido que se exporta."""
     validar_solucion(modelo)
     resultado = []
+    huecos = []
+    if perforada and modelo.get("openings"):
+        from .cubiertas_huecos import abiertos
+
+        huecos = abiertos(modelo)
     origen = modelo["origin_xy"]
     base = elevacion + modelo["base_offset"]
     for faceta in modelo["solution"]["facets"]:
@@ -621,7 +635,12 @@ def celdas_cubierta(modelo, elevacion=0.0):
                 plano["point"][1] + origen[1],
                 plano["point"][2] + base,
             ]
-        for pieza in D.celdas(faceta["outer"], faceta["holes"]):
+        piezas = D.celdas(faceta["outer"], faceta["holes"])
+        for anillo, identificador in huecos:
+            if identificador == faceta["id"]:
+                piezas = [p for p in map(D.limpiar, D.restar(piezas, anillo))
+                          if len(p) >= 3 and D.area(p) > TOLERANCIA**2]
+        for pieza in piezas:
             poligono = [(p[0] + origen[0], p[1] + origen[1]) for p in pieza]
             resultado.append((poligono, inferior, superior))
     return resultado
@@ -630,7 +649,7 @@ def celdas_cubierta(modelo, elevacion=0.0):
 def solido(modelo, elevacion=0.0):
     from .geom.solido_afin import frontera
 
-    return frontera(celdas_cubierta(modelo, elevacion))
+    return frontera(celdas_cubierta(modelo, elevacion, perforada=True))
 
 
 def aristas(modelo):

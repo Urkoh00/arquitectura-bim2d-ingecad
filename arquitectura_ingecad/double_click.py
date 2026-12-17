@@ -21,6 +21,9 @@ def on_double_click(ctx, entity):
     if es_pieza(entity):
         from .vistas_modelo import editar
         return editar(ctx, entity)
+    from .cubiertas_huecos_tools import editar_pieza
+    if editar_pieza(ctx, entity):
+        return True
     fuente, _motivo = resolve_arch_entity(documento, entity)
     return editar_propiedades(ctx, fuente) if fuente is not None else False
 

@@ -285,7 +285,7 @@ ESQUEMAS = MappingProxyType(
         ),
         "slab": _esquema("outer thickness base", "holes slab_kind openings stair_holes"),
         "roof": _esquema(
-            "outer", "holes edges slope thickness origin_xy drainage structure"
+            "outer", "holes edges slope thickness origin_xy drainage structure openings openings_drawn"
         ),
         "arq_view": _esquema(
             "p q lado", "profundidad insert nombre tipo version schema guia_cara guia_recinto guia_edificio "

@@ -223,6 +223,12 @@ def _limite(punto, identificador, aristas):
     return sorted(referencias, key=clave_referencia)
 
 
+def _en_hueco(punto, huecos):
+    """El borde de una ventana o una buhardilla es el límite de la barra que interrumpe."""
+    return next(([{"facet_ids": [], "source_edge_ids": [ident]}] for ident, anillo in huecos
+                 if any(D.en_tramo(punto, a, b) for a, b in D.segmentos(anillo))), None)
+
+
 def _tramos(faceta, origen, direccion):
     """Interseca una recta con el paño y sus huecos; no la sustituye por su caja."""
     parametros = []
@@ -318,10 +324,19 @@ def descriptores(modelo):
                 arista["facet_ids"],
                 {"edge": _referencia_arista(arista)},
             )
+    # Los pares y las correas se interrumpen en las ventanas y las buhardillas.
+    huecos = []
+    if modelo.get("openings"):
+        from .cubiertas_huecos import resolver as resolver_piezas
+
+        huecos = [(pieza["id"], trazado["hueco"], sitio.faceta["id"])
+                  for pieza, sitio, trazado, motivo in resolver_piezas(modelo) if not motivo]
     for faceta in facetas.values():
         base = C.base_local(faceta)
         base["eje_s"] = _lateral(modelo, faceta, base["eje_s"])
         origen = base["origen"][:2]
+        propios = [(ident, anillo) for ident, anillo, f in huecos if f == faceta["id"]]
+        perforada = {**faceta, "holes": [*faceta["holes"], *(anillo for _ident, anillo in propios)]}
         if (config["pares"] or config["correas"]) and math.hypot(
             *base["eje_d"]
         ) <= TOLERANCIA:
@@ -357,11 +372,11 @@ def descriptores(modelo):
                 if posicion >= maximo - TOLERANCIA or posicion <= minimo + TOLERANCIA:
                     continue
                 punto = [origen[i] + transversal[i] * posicion for i in range(2)]
-                for a, b in _tramos(faceta, punto, direccion):
+                for a, b in _tramos(perforada, punto, direccion):
                     bordes = sorted(
                         [
-                            _limite(a, faceta["id"], aristas),
-                            _limite(b, faceta["id"], aristas),
+                            _en_hueco(a, propios) or _limite(a, faceta["id"], aristas),
+                            _en_hueco(b, propios) or _limite(b, faceta["id"], aristas),
                         ],
                         key=clave_referencia,
                     )

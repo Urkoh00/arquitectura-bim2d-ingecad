@@ -222,6 +222,14 @@ def filas(dibujo):
         if (metadata(entidad) or {}).get("kind") == "roof":
             registro = leer(entidad)
             resultado.append(_fila(registro, general, _opaco(registro, general, biblioteca)))
+            from .cubiertas_huecos import energia, nombre
+
+            for parte in energia(registro):
+                pieza = parte["pieza"]
+                ventana = {"id": pieza["id"], "type": "window", "name": nombre(pieza), "he_envolvente": "si",
+                           "he_uh": pieza["u_value"], "he_clase_aire": pieza["air_class"]}
+                resultado.append(_fila(ventana, general, he_huecos.comprobar(
+                    ventana, general, geometria={"motivo": "Hueco de la cubierta: calcule su ganancia solar aparte"})))
     return resultado
 
 

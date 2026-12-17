@@ -529,8 +529,10 @@ def build(drawing, project="Proyecto", generator="Arquitectura IngeCAD", problem
     from .slabs import elements as slab_elements
     elements.extend(slab_elements(drawing,skip))
     from .cubiertas_cad import avisos_pluviales, elementos as elementos_cubierta
-    elements.extend(elementos_cubierta(drawing, skip))
+    elements.extend(elementos_cubierta(drawing, skip, cuerpos))
     issues.extend(texto for _entidad, texto in avisos_pluviales(drawing, skip))
+    from .cubiertas_huecos_cad import avisos_dibujo as avisos_tejado
+    issues.extend(texto for _entidad, texto in avisos_tejado(drawing, skip))
     from .muebles_modelo import elementos as elementos_mobiliario
     elements.extend(elementos_mobiliario(drawing, skip))
     from .escaleras import elementos as elementos_escalera

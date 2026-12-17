@@ -55,6 +55,9 @@ class PropiedadesTexto(PreguntasTexto, Tool):
             self.preguntar([Campo('fuente', 'Elemento original', 'opcion', tuple(opciones))],
                            {'fuente': ''}, aceptar_fuente)
             return
+        from .cubiertas_huecos_tools import editar_por_texto
+        if detalle is not None and editar_por_texto(self, detalle):
+            return
         entidad, error = resolve_arch_entity(require_document(self.ctx), detalle)
         if entidad is None:
             self.ctx.echo(self.name + ': ' + error)

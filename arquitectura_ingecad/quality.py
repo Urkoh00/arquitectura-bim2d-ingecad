@@ -57,6 +57,9 @@ def audit_architecture(document):
         from .cubiertas_cad import avisos_pluviales
         for entidad, texto in avisos_pluviales(drawing):
             localizar(texto, [entidad], [metadata(entidad)['id']])
+        from .cubiertas_huecos_cad import avisos_dibujo as avisos_tejado
+        for entidad, texto in avisos_tejado(drawing):
+            localizar(texto, [entidad], [metadata(entidad)['id']])
     for _entidad, datos in sources:
         if catalogo_valido and datos.get('height_constraint') == 'roof':
             from .levels import load

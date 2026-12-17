@@ -9,11 +9,12 @@ from core.commands import Command
 from . import cubiertas as C
 from .architectural import _xdata, metadata, reenlazar
 from .geom.soldadura import TOLERANCIA
+from . import cubiertas_huecos_cad as HC
 from .cubiertas_estructura_cad import DERIVADOS as DERIVADOS_ESTRUCTURA
 from .cubiertas_pluviales_cad import RED, CUADRO, ETIQUETA
 from .cubiertas_representacion_cad import DERIVADOS as DERIVADOS_REPRESENTACION
 
-DERIVADOS = (*DERIVADOS_ESTRUCTURA, RED, CUADRO, ETIQUETA, *DERIVADOS_REPRESENTACION)
+DERIVADOS = (*DERIVADOS_ESTRUCTURA, RED, CUADRO, ETIQUETA, *DERIVADOS_REPRESENTACION, *HC.DERIVADOS)
 
 PREFIJO_GRUPO = "CUBIERTA_ARQ_"
 
@@ -99,6 +100,9 @@ def _transformar(modelo, afin, catalogo):
             (afin.ey[1] * gx - afin.ex[1] * gy) * afin.kz / afin.det,
             (-afin.ey[0] * gx + afin.ex[0] * gy) * afin.kz / afin.det,
         ]
+    from .cubiertas_huecos import transformar
+
+    transformar(nuevo, modelo, afin)
     return C.resolver(nuevo)
 
 
@@ -183,6 +187,8 @@ def editar(entidad, modelo):
     anterior = leer(entidad)
     modelo = deepcopy(modelo)
     modelo["id"] = anterior["id"]
+    if HC.DIBUJADAS in anterior:
+        modelo[HC.DIBUJADAS] = anterior[HC.DIBUJADAS]
     if modelo["mode"] != "manual":
         modelo["solution"] = anterior["solution"]
     preparado = C.resolver(modelo)
@@ -252,6 +258,9 @@ class ActualizarCubiertas(Command):
         catalogo = load(documento)
         vistas = set()
         modelos = {}
+        portadores = HC.portadores(filas)
+        originales = []
+        de_copias = {}
         cambios = []
         # El manejador más antiguo conserva la identidad; la copia (más reciente) estrena ids.
         for entidad, anterior in sorted(fuentes, key=lambda f: int(f[0].dxf.handle, 16)):
@@ -264,6 +273,7 @@ class ActualizarCubiertas(Command):
                     *modelo["holes"],
                     *modelo["edges"],
                     *modelo["layers"],
+                    *modelo.get("openings", []),
                 ]
                 registros += [v for a in [modelo["outer"], *modelo["holes"]] for v in a["vertices"]]
                 registros += modelo["solution"]["facets"]
@@ -278,6 +288,11 @@ class ActualizarCubiertas(Command):
                     conservar_aceptacion(modelo)
                 modelo = C.resolver(_remapear_ids(modelo, mapeo))
                 self.ids_copias[entidad.dxf.handle] = mapeo
+                de_copias.setdefault(anterior["id"], []).extend(
+                    HC._en_dibujo(modelo, pieza) for pieza in modelo.get("openings", []))
+                modelo = HC.reconciliar(entidad, anterior, modelo, [], [])
+            else:
+                originales.append(len(cambios))
             vistas.add(modelo["id"])
             modelos[modelo["id"]] = modelo
             if red_pendiente(modelo) and not red_pendiente(anterior):
@@ -296,6 +311,17 @@ class ActualizarCubiertas(Command):
                     else None,
                 )
             )
+        for indice in originales:
+            entidad, anterior, modelo, *resto = cambios[indice]
+            nuevo = HC.reconciliar(entidad, anterior, modelo, portadores.get(anterior["id"], []),
+                                   de_copias.get(anterior["id"], []))
+            cambios[indice] = (entidad, anterior, nuevo, *resto)
+            modelos[nuevo["id"]] = nuevo
+        previos = {aviso for _e, anterior, *_r in cambios if anterior.get("openings") for aviso in HC.avisos(anterior)}
+        nuevos = [aviso for _e, _a, modelo, *_r in cambios for aviso in HC.avisos(modelo) if aviso not in previos]
+        if nuevos:
+            documento._arq_aviso_cubiertas = "; ".join(
+                [*filter(None, [getattr(documento, "_arq_aviso_cubiertas", None)]), *nuevos])
         for entidad, anterior in filas:
             if anterior.get("kind") == "wall" and anterior.get("height_constraint") == "roof":
                 modelo = modelos.get(anterior.get("roof_id"))
@@ -366,6 +392,8 @@ class ActualizarCubiertas(Command):
                 for _entidad, _antes, modelo, _puntos, _marco in self.cambios:
                     if modelo["kind"] == "roof":
                         necesarias.update(capas_activas(modelo))
+                        if modelo.get("openings"):
+                            necesarias[HC.CAPA] = HC.COLOR
                 # Solo se poseen las capas ausentes: una capa del usuario conserva
                 # sus atributos y no se retira al deshacer esta regeneración.
                 self.capas_representacion = [
@@ -464,6 +492,8 @@ class ActualizarCubiertas(Command):
 
                     self.nuevas.extend(dibujar_representacion(
                         espacio, entidad, modelo, nivel(modelo, catalogo)["elevation"]))
+                    self.nuevas.extend(HC.dibujar(
+                        espacio, entidad, modelo, nivel(modelo, catalogo)["elevation"]))
             else:
                 for entidad in self.nuevas:
                     reenlazar(espacio, entidad)
@@ -490,8 +520,16 @@ class ActualizarCubiertas(Command):
                     documento.doc.groups.new(nombre)
                 grupo = documento.doc.groups.get(nombre)
                 grupo.set_data(
-                    [entidad, *[e for e in self.nuevas if metadata(e)["roof_id"] == modelo["id"]]]
+                    [entidad, *[e for e in self.nuevas if metadata(e)["roof_id"] == modelo["id"]
+                                and metadata(e)["kind"] not in HC.DERIVADOS]]
                 )
+                grupo.dxf.selectable = 1
+            for identificador, miembros in HC.grupos(self.nuevas).items():
+                nombre = PREFIJO_GRUPO + "P_" + identificador
+                if nombre not in documento.doc.groups:
+                    documento.doc.groups.new(nombre)
+                grupo = documento.doc.groups.get(nombre)
+                grupo.set_data(miembros)
                 grupo.dxf.selectable = 1
             diccionario = documento.doc.rootdict.get("ACAD_GROUP")
             for nombre, (grupo, _miembros) in self.grupos.items():
@@ -567,7 +605,7 @@ def avisos_pluviales(dibujo, omitir=()):
     return salida
 
 
-def elementos(dibujo, omitir=()):
+def elementos(dibujo, omitir=(), cuerpos=None):
     from .exchange import _element
     from .levels import load
 
@@ -607,11 +645,30 @@ def elementos(dibujo, omitir=()):
             "GrossVolume": volumen,
             "NetVolume": volumen,
         }
+        piezas = []
+        if modelo.get("openings"):
+            from .cubiertas_huecos import perdida
+            from .cubiertas_huecos_modelo import elementos as elementos_huecos
+            from .cubiertas_huecos_modelo import huecos_de
+            from .geom.solido_afin import frontera
+
+            huecos = huecos_de(modelo, planta["elevation"])
+            if huecos:
+                quitado = perdida(modelo)
+                elemento["openings"] = huecos
+                elemento["quantities"].update(NetArea=cantidades["area_faldones"] - quitado["area_faldones"],
+                                              GrossVolume=volumen + quitado["volumen"])
+                cantidades["area_huecos"] = quitado["area_faldones"]
+                cantidades["volumen_material"] = volumen
+                if cuerpos is not None:
+                    cuerpos[elemento["id"]] = {"faces": frontera(C.celdas_cubierta(modelo, planta["elevation"]))[0]}
+            piezas = elementos_huecos(modelo, planta, cuerpos)
         elemento["psets"]["ARQ_Cubierta"] = cantidades
         elemento["enums"] = {
             "PredefinedType": "FLAT_ROOF" if modelo["mode"] == "flat" else "FREEFORM"
         }
         resultado.append(elemento)
+        resultado.extend(piezas)
         from .cubiertas_estructura_cad import elementos as elementos_estructura
         resultado.extend(elementos_estructura(modelo, planta))
         from .cubiertas_pluviales_cad import elementos as elementos_pluviales

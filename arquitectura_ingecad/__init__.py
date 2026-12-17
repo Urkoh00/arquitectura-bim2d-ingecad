@@ -227,6 +227,8 @@ def _spec_kwargs() -> dict:
     herramientas.update({t.name: t for t in (CubEditarTool, CubEditarTexto, CubCsvTool, CubCsvTexto)})
     from .cubiertas_estructura_tools import EstructuraCubiertaTool, EstructuraCubiertaTexto
     herramientas.update({tool.name: tool for tool in (EstructuraCubiertaTool, EstructuraCubiertaTexto)})
+    from .cubiertas_huecos_tools import BuhardillaTexto, BuhardillaTool, VentanaTejadoTexto, VentanaTejadoTool
+    herramientas.update({t.name: t for t in (VentanaTejadoTool, VentanaTejadoTexto, BuhardillaTool, BuhardillaTexto)})
     from .copia_plantas_tools import CopiarPlantaTool, CopiarPlantaTexto
     from .cotas_exteriores_tools import CotaExteriorTool
     from .etiquetas_tools import EtiquetaTool
@@ -269,7 +271,7 @@ def _spec_kwargs() -> dict:
         "LM": "LINEASAMURO", "EB": "EXPORTARBIM", "AV": "ARQVALIDAR",
         "EA": "EDITARARQ", "PV": "PARTICIONVIRTUAL",
         "AZ": "ALZADOARQ", "SX": "SECCIONARQ", "SU": "SUPERFICIES",
-        "LY": "LEYENDAARQ",
+        "LY": "LEYENDAARQ", "VJ": "VENTANATEJADO", "BH": "BUHARDILLA",
         # Los nombres de las rutinas LISP del usuario que traducen.
         "FP": "FORMATO", "SL": "SOLAR",
     }
@@ -308,6 +310,8 @@ def _spec_kwargs() -> dict:
                 MenuItem("Añadir hueco a forjado", "HUECOFORJADO", icon=glyph / "huecoforjado.svg"),
                 SEPARATOR,
                 MenuItem("Cubierta", "CUBIERTAARQ", icon=glyph / "cubierta.svg"),
+                MenuItem("Ventana de tejado", "VENTANATEJADO", icon=glyph / "ventanatejado.svg"),
+                MenuItem("Buhardilla", "BUHARDILLA", icon=glyph / "buhardilla.svg"),
                 MenuItem("Editar y regenerar cubierta", "CUBEDIT", icon=glyph / "cubierta.svg"),
                 MenuItem("Cuadro de superficies de cubierta a CSV", "CUBCSV",
                          icon=glyph / "cubierta.svg"),
