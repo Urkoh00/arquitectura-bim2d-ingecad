@@ -430,6 +430,8 @@ def _etiqueta_material_muro(etiqueta, elemento):
     if elemento["ifc_class"] != "IfcWall":
         return
     parametros = elemento["params"]
+    if "reference" not in parametros:
+        return                              # una pared de buhardilla no tiene eje ni capas
     espesor = float(parametros["thickness"])
     referencia = parametros["reference"]
     if referencia not in ("eje", "izquierda", "derecha"):

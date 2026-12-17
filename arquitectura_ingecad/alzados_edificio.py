@@ -86,7 +86,7 @@ def resolver(datos, lectura):
     return nuevos
 
 
-def preparar(contexto, insercion=(0.0, 0.0), margen=MARGEN):
+def preparar(contexto, insercion=(0.0, 0.0), margen=MARGEN, **extra):
     """Las cuatro vistas en fila a partir de ``insercion``, sin escribir nada."""
     from .compat import require_document
     from .exchange import build
@@ -111,17 +111,17 @@ def preparar(contexto, insercion=(0.0, 0.0), margen=MARGEN):
         while nombre in usados:
             nombre, numero = f"{base} ({numero})", numero + 1
         usados.add(nombre)
-        datos = resolver({"tipo": "alzado", "nombre": nombre, "profundidad": None, "insert": [x, y],
+        datos = resolver({"tipo": "alzado", "nombre": nombre, "profundidad": None, "insert": [x, y], **extra,
                           GUIA: {"n": [float(n[0]), float(n[1])], "margen": float(margen)}}, lectura)
         cambios.append(VistaArq(datos, comun=comun))
         x += math.dist(datos["p"], datos["q"]) + SEPARACION
     return cambios
 
 
-def generar(contexto, insercion, margen=MARGEN):
+def generar(contexto, insercion, margen=MARGEN, **extra):
     """Dibuja los cuatro alzados en un solo Deshacer."""
     from .transactions import SafeArchitecturalCommand
 
-    cambios = preparar(contexto, insercion, margen)
+    cambios = preparar(contexto, insercion, margen, **extra)
     contexto.execute(SafeArchitecturalCommand("ARQ alzados del edificio", cambios))
     return cambios

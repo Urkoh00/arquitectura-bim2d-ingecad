@@ -16,7 +16,8 @@ from .validacion_fuentes import exigir
 from .wall_constraints import resolve
 
 
-CAMPOS = ('guia_cara', 'guia_recinto', 'guia_edificio', 'recorte_cercano', 'cota_minima', 'cota_maxima')
+CAMPOS = ('guia_cara', 'guia_recinto', 'guia_edificio', 'recorte_cercano', 'cota_minima', 'cota_maxima',
+          'quiebros', 'cotas_alturas')
 
 
 def _muro(dibujo, identificador, lectura=None):

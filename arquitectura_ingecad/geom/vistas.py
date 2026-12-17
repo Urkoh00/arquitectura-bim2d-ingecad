@@ -110,6 +110,24 @@ class Camara:
         return out
 
 
+class CamaraQuebrada(Camara):
+    """Sección por tramos paralelos: ``quiebros`` = ``[[s, t], …]`` sobre la línea p-q.
+
+    Cada tramo es una cámara propia, con la misma dirección y la misma
+    profundidad contada desde su plano de corte."""
+
+    def __init__(self, p, q, lado, quiebros, profundidad=None, **recorte):
+        from ..vistas_quebrada import tramos, validar
+
+        super().__init__(p, q, lado, True, profundidad, **recorte)
+        self.quiebros = validar(quiebros, self.largo)
+        self.tramos = []
+        for s0, s1, t in tramos(quiebros, self.largo):
+            a, b = (tuple(self.p[i] + self.u[i] * s + self.d[i] * t for i in (0, 1)) for s in (s0, s1))
+            delante = tuple(a[i] + self.d[i] for i in (0, 1))
+            self.tramos.append((s0, Camara(a, b, delante, True, profundidad, **recorte)))
+
+
 class _Proyeccion(Camara):
     """Coordenadas locales reutilizadas solo mientras se calcula una vista."""
 
@@ -558,8 +576,97 @@ def _puntos(rectas):
     return out
 
 
+def _abrir(anillo, junta, vecinos):
+    """Contorno de un corte sin lo que comparte, en ``s = junta``, con su continuación.
+
+    ``vecinos``: intervalos de z del mismo elemento al otro lado. Devuelve
+    ``[(puntos, cerrado)]``."""
+    n = len(anillo)
+    en_junta = [abs(anillo[i][0] - junta) <= 1e-6 and abs(anillo[(i + 1) % n][0] - junta) <= 1e-6 for i in range(n)]
+    if not any(en_junta) or not vecinos:
+        return [(anillo, True)]
+    salida, actual = [], []
+    inicio = next(i for i in range(n) if en_junta[i]) + 1
+    for k in range(n):
+        i = (inicio + k) % n
+        a, b = anillo[i], anillo[(i + 1) % n]
+        if not en_junta[i]:
+            actual = actual or [a]
+            actual.append(b)
+            continue
+        if actual:
+            salida.append((actual, False))
+            actual = []
+        z0, z1 = sorted((a[1], b[1]))
+        libre = z0
+        for v0, v1 in [*sorted(vecinos), (z1, z1)]:
+            if min(v0, z1) - libre > 1e-6:
+                salida.append(([(junta, libre), (junta, min(v0, z1))], False))
+            libre = max(libre, v1)
+    if actual:
+        salida.append((actual, False))
+    return salida
+
+
+def _vista_quebrada(elementos, cam):
+    """Los tramos, uno detrás de otro. Una línea que sigue al otro lado del salto es una sola."""
+    partes = []
+    for s0, tramo in cam.tramos:
+        parcial = vista(elementos, tramo)
+        mover = lambda v, s=s0: (v[0] + s, v[1])
+        partes.append(([{**c, "anillos": [[mover(v) for v in r] for r in c["anillos"]]} for c in parcial["cortes"]],
+                       [(mover(a), mover(b), quien) for a, b, quien in parcial["vistos"]]))
+    juntas = [s0 for s0, _t in cam.tramos[1:]]
+    en_junta = lambda cortados, quien, s: [
+        tuple(sorted((r[i][1], r[(i + 1) % len(r)][1]))) for c in cortados if c["id"] == quien for r in c["anillos"]
+        for i in range(len(r)) if abs(r[i][0] - s) <= 1e-6 and abs(r[(i + 1) % len(r)][0] - s) <= 1e-6]
+    cortados = []
+    for numero, (cortes_, _vistos) in enumerate(partes):
+        lados = [(juntas[i], partes[otro][0]) for i, otro in ((numero - 1, numero - 1), (numero, numero + 1))
+                 if 0 <= i < len(juntas)]
+        for c in cortes_:
+            contornos = []
+            for anillo in c["anillos"]:
+                trozos = [(anillo, True)]
+                for s, vecina in lados:
+                    trozos = [t for puntos, cerrado in trozos for t in (
+                        _abrir(puntos, s, en_junta(vecina, c["id"], s)) if cerrado
+                        else _quitar(puntos, s, en_junta(vecina, c["id"], s)))]
+                contornos += trozos
+            cortados.append({**c, "contornos": contornos})
+    segs = _sin_duplicados([s for _c, vistos_ in partes for s in vistos_])
+    zs = [v[1] for c in cortados for r in c["anillos"] for v in r] + [v[1] for a, b, _ in segs for v in (a, b)]
+    return {"cortes": cortados, "vistos": segs, "largo": cam.largo, "cotas": (min(zs), max(zs)) if zs else (0.0, 0.0)}
+
+
+def _quitar(puntos, junta, vecinos):
+    """Como ``_abrir``, para un contorno ya abierto en la otra junta."""
+    salida, actual = [], [puntos[0]]
+    for a, b in zip(puntos, puntos[1:]):
+        if vecinos and abs(a[0] - junta) <= 1e-6 and abs(b[0] - junta) <= 1e-6:
+            if len(actual) > 1:
+                salida.append((actual, False))
+            z0, z1 = sorted((a[1], b[1]))
+            libre = z0
+            for v0, v1 in [*sorted(vecinos), (z1, z1)]:
+                if min(v0, z1) - libre > 1e-6:
+                    salida.append(([(junta, libre), (junta, min(v0, z1))], False))
+                libre = max(libre, v1)
+            actual = [b]
+        else:
+            actual.append(b)
+    if len(actual) > 1:
+        salida.append((actual, False))
+    return salida
+
+
 def vista(elementos, cam):
-    """{'cortes': [...], 'vistos': [...], 'largo', 'cotas'}: la vista completa."""
+    """{'cortes': [...], 'vistos': [...], 'largo', 'cotas'}: la vista completa.
+
+    En una sección quebrada cada corte lleva además sus ``contornos``
+    ``[(puntos, cerrado)]``, sin las líneas de los saltos."""
+    if getattr(cam, "tramos", None):
+        return _vista_quebrada(elementos, cam)
     elementos = [e for e in elementos if e.get("ifc_class") in CLASES and e.get("faces")]
     # Nada de este contexto se conserva en la cámara recibida ni entre órdenes.
     cam = _Proyeccion(cam)

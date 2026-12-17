@@ -181,6 +181,12 @@ class GuiasReactor:
                 if not transformacion.uniform:
                     raise ValueError('La guía no admite una escala desigual; edite su definición en la ficha')
                 inicial, final = geometria[0][:2]
+                if datos.get('quiebros'):
+                    # La guía es la línea entera; la vista guarda su línea de referencia.
+                    if not all(math.dist(transformacion.point(p), q) <= 1e-7
+                               for p, q in zip(antes['geometria'][0], geometria[0])):
+                        raise ValueError('La línea quebrada se edita con sus agarres o en la ficha de la vista')
+                    inicial, final = (tuple(transformacion.point(datos[c])) for c in ('p', 'q'))
                 if datos['tipo'] == 'perspectiva':
                     nuevos = normalizar(ancla, {'ojo_x': inicial[0], 'ojo_y': inicial[1],
                                                'objetivo_x': final[0], 'objetivo_y': final[1]})
@@ -196,6 +202,9 @@ class GuiasReactor:
                     valores['mirada'] = 1 if cruz > 0 else -1
                     if datos['profundidad'] is not None:
                         valores['profundidad'] = datos['profundidad'] * transformacion.scale
+                    if datos.get('quiebros'):
+                        valores['quiebros'] = [[s * transformacion.scale, t * transformacion.scale]
+                                               for s, t in datos['quiebros']]
                 nuevos = normalizar(ancla, valores)
                 comandos.append(VistaArq(nuevos, ancla))
             except (ValueError, KeyError, TypeError) as error:

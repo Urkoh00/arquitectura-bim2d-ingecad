@@ -24,7 +24,8 @@ def resumir(datos, elementos, fuentes, niveles):
         "niveles": niveles,
     }
     # Las vistas libres conservan exactamente su huella anterior.
-    campos = ('guia_cara', 'guia_recinto', 'guia_edificio', 'recorte_cercano', 'cota_minima', 'cota_maxima', 'perspectiva')
+    campos = ('guia_cara', 'guia_recinto', 'guia_edificio', 'recorte_cercano', 'cota_minima', 'cota_maxima', 'perspectiva',
+              'quiebros', 'cotas_alturas')
     instantanea['camara'].update({clave: datos[clave] for clave in campos if clave in datos})
     canonico = json.dumps(
         instantanea,

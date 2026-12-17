@@ -25,7 +25,7 @@ ESPECIALES = {
     "FASEARQ", "VISTAFASESARQ", "VERTPOLY", "VERTICES", "CURVAS3D", "FORMATO", "SOLAR",
     "UNIDADUSO", "VENTILACIONARQ", "ASCENSORARQ", "BAJANTEARQ", "FUEGOARQ", "CLASESSUA",
     "ILUMINACIONARQ",
-    "COPIARPLANTA", "COTAEXTERIOR", "ETIQUETAARQ",
+    "COPIARPLANTA", "COTAEXTERIOR", "ETIQUETAARQ", "VENTANATEJADO", "BUHARDILLA", "COTASVISTA",
 }
 RECORRIDOS = (set(RESPUESTAS) | ESPECIALES) - CONSULTAS
 
@@ -92,7 +92,11 @@ def preparar(spec, nombre):
         sesion.contorno = sesion.document.doc.modelspace().add_lwpolyline(
             [(20, 20), (26, 20), (26, 26), (20, 26)], close=True
         )
-    if base in {"CUBEDIT", "PLUVIALCUBIERTA"}:
+    if base == 'COTASVISTA':
+        modulo('vistas_arq').generar(sesion.ctx, {
+            'tipo': 'alzado', 'nombre': 'Cotas', 'p': [-1, -2], 'q': [11, -2],
+            'lado': [5, 4], 'profundidad': None, 'insert': [20, 0]})
+    if base in {"CUBEDIT", "PLUVIALCUBIERTA", "VENTANATEJADO", "BUHARDILLA"}:
         niveles = modulo("levels").load(sesion.document)
         modelo = modulo("cubiertas").crear_fuente(
             [(20, 20), (26, 20), (26, 26), (20, 26)],
@@ -159,6 +163,20 @@ def ejecutar(sesion, nombre, monkeypatch):
     if base == "ASCENSORARQ":
         puntos(sesion.herramienta(nombre), (30, 30), (32, 30))
         assert len(sesion.entidades("elevator")) == 1
+        return
+    if base == "COTASVISTA":
+        herramienta = sesion.herramienta(nombre)
+        assert herramienta.on_option("Huecos") and herramienta.on_option("toDas")
+        assert sesion.datos(sesion.entidades("arq_view")[0])["cotas_alturas"] == ["niveles", "total"]
+        return
+    if base in {"VENTANATEJADO", "BUHARDILLA"}:
+        herramienta = sesion.herramienta(nombre)
+        valores = {} if base == "VENTANATEJADO" else {"width": "1,20", "front_height": "0,70", "win_width": "0,60",
+                                                      "win_height": "0,40", "win_sill": "0,15"}
+        responder(herramienta, valores) if nombre.startswith("-") else herramienta.valores.update(
+            {k: float(v.replace(",", ".")) for k, v in valores.items()})
+        herramienta.on_point((23.0, 21.0 if base == "VENTANATEJADO" else 20.4))
+        assert len(sesion.entidades("roof_opening")) == 1, sesion.salida[-2:]
         return
     if base == "BAJANTEARQ":
         puntos(sesion.herramienta(nombre), (30, 30))

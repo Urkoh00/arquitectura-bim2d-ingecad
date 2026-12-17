@@ -87,7 +87,7 @@ def normalizar(ancla, valores):
         from .perspectiva_edicion import normalizar as normalizar_camara
         return normalizar_camara(ancla, valores)
     permitidos = {'accion', 'nombre', 'p', 'q', 'p_x', 'p_y', 'q_x', 'q_y',
-                  'profundidad', 'mirada', 'modo', 'distancia'}
+                  'profundidad', 'mirada', 'modo', 'distancia', 'quiebros', 'cotas_alturas'}
     if set(valores) - permitidos:
         raise ValueError('Hay campos de vista desconocidos')
     anteriores = datos_actuales(ancla)
@@ -100,6 +100,24 @@ def normalizar(ancla, valores):
         if not nombre:
             raise ErrorValidacionCampo('El nombre de vista no puede estar vacío', 'nombre')
         nuevos['nombre'] = nombre
+    if 'cotas_alturas' in valores:
+        from .vistas_cotas import leer as leer_cotas
+        try:
+            elegidas = leer_cotas(valores['cotas_alturas'])
+        except ValueError as error:
+            raise ErrorValidacionCampo(str(error), 'cotas_alturas') from error
+        nuevos.pop('cotas_alturas', None)
+        if elegidas:
+            nuevos['cotas_alturas'] = elegidas
+    if 'quiebros' in valores:
+        from .vistas_quebrada import leer as leer_quiebros
+        try:
+            quiebros = leer_quiebros(valores['quiebros'])
+        except ValueError as error:
+            raise ErrorValidacionCampo(str(error), 'quiebros') from error
+        nuevos.pop('quiebros', None)
+        if quiebros:
+            nuevos['quiebros'] = quiebros
     vinculado = 'recinto' if 'guia_recinto' in nuevos else 'cara' if 'guia_cara' in nuevos else 'linea'
     modo = valores.get('modo', vinculado)
     if modo not in ('cara', 'linea', 'recinto'):
@@ -149,6 +167,9 @@ def normalizar(ancla, valores):
             raise ValueError('La mirada debe indicar izquierda o derecha de la línea')
     if valores.get('accion') == 'invertir':
         sentido *= -1
+    if sentido != mirada(anteriores) and nuevos.get('quiebros') and 'quiebros' not in valores:
+        # La línea de corte no se mueve al invertir la mirada: cambia el signo de sus saltos.
+        nuevos['quiebros'] = [[s, -t] for s, t in nuevos['quiebros']]
     direccion = [(b - a) / largo for a, b in zip(nuevos['p'], nuevos['q'])]
     normal = [-direccion[1] * sentido, direccion[0] * sentido]
     nuevos['lado'] = [(a + b) / 2 + n for a, b, n in zip(nuevos['p'], nuevos['q'], normal)]

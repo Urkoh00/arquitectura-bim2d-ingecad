@@ -23,16 +23,19 @@ def geometria(datos, escala=50):
     medio = tuple((a + b) / 2 for a, b in zip(inicial, final))
     flecha = min(0.0035 * escala, cam.largo / 4)
     extremo = tuple(medio[i] + cam.d[i] * flecha for i in (0, 1))
-    segmentos = [(inicial, final), (medio, extremo)]
+    linea = [(inicial, final)]
+    if datos.get('quiebros'):
+        from .vistas_quebrada import en_planta
+        linea = [tuple(en_planta(cam))]
+    segmentos = [*linea, (medio, extremo)]
     for signo in (-1, 1):
         ala = tuple(extremo[i] - cam.d[i] * flecha * .3
                     + cam.u[i] * flecha * .2 * signo for i in (0, 1))
         segmentos.append((extremo, ala))
     limite = []
     if cam.profundidad is not None:
-        posterior = [tuple(p[i] + cam.d[i] * cam.profundidad for i in (0, 1))
-                     for p in (inicial, final)]
-        limite = [(inicial, posterior[0]), (posterior[0], posterior[1]), (posterior[1], final)]
+        posterior = [tuple(p[i] + cam.d[i] * cam.profundidad for i in (0, 1)) for p in linea[0]]
+        limite = [(linea[0][0], posterior[0]), *zip(posterior, posterior[1:]), (posterior[-1], linea[0][-1])]
     return segmentos, limite
 
 
@@ -56,6 +59,9 @@ def cambio_agarre(ancla, papel, destino):
     cam = camara(datos)
     medio = tuple(cam.p[i] + cam.u[i] * cam.largo / 2 for i in (0, 1))
     valores = {'accion': 'editar'}
+    from .vistas_quebrada import mover_agarre
+    if (quiebros := mover_agarre(cam, papel, destino)) is not None:
+        return {**valores, 'quiebros': quiebros}
     if 'guia_recinto' in datos:
         if papel != 'arq_vista_profundidad':
             raise ValueError('La guía sigue el recinto; pase expresamente a Por línea')
@@ -70,6 +76,10 @@ def cambio_agarre(ancla, papel, destino):
         else:
             raise ValueError('La guía sigue la cara; cambie expresamente a Por línea')
     elif papel in PAPELES[:2]:
+        if papel == PAPELES[1] and datos.get('quiebros'):
+            # El final está en el último tramo: se lleva a la línea de referencia.
+            t = datos['quiebros'][-1][1]
+            destino = [destino[i] - cam.d[i] * t for i in (0, 1)]
         valores['p' if papel == PAPELES[0] else 'q'] = destino
     elif papel == PAPELES[2]:
         desplazamiento = tuple(a - b for a, b in zip(destino, medio))
@@ -158,8 +168,11 @@ class AgarresVista:
             final = tuple(cam.p[i] + cam.u[i] * cam.largo for i in (0, 1))
             distancia = cam.profundidad if cam.profundidad is not None else max(1.0, longitud * 3)
             posterior = tuple(medio[i] + cam.d[i] * distancia for i in (0, 1))
+            from .vistas_quebrada import agarres, en_planta
+            if datos.get('quiebros'):
+                final = en_planta(cam)[-1]
             return [(*cam.p, PAPELES[0]), (*final, PAPELES[1]), (*medio, PAPELES[2]),
-                    (*direccion, PAPELES[3]), (*posterior, PAPELES[4])]
+                    (*direccion, PAPELES[3]), (*posterior, PAPELES[4]), *agarres(cam)]
         except ValueError:
             return []
 
@@ -183,7 +196,11 @@ class AgarresVista:
             posterior = [tuple(p[i] + cam.d[i] * profundidad for i in (0, 1))
                          for p in (inicial, final)]
             # Solo cambia la geometría del portador que el anfitrión ha capturado.
-            entidad.set_points([inicial, final, posterior[1], posterior[0], inicial], format='xy')
+            puntos = [inicial, final, posterior[1], posterior[0], inicial]
+            if datos.get('quiebros'):
+                from .vistas_quebrada import en_planta
+                puntos = en_planta(cam)
+            entidad.set_points(puntos, format='xy')
             entidad.dxf.color = 2
             return True
         except ValueError:

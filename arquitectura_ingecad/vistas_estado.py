@@ -38,6 +38,12 @@ def camara(datos):
     if datos['tipo'] == 'perspectiva':
         from .perspectiva_modelo import camara as conica
         return conica(datos)
+    if datos.get("quiebros"):
+        if datos["tipo"] != "seccion":
+            raise ValueError("Solo una sección puede ser quebrada")
+        return geometria.CamaraQuebrada(
+            datos["p"], datos["q"], datos["lado"], datos["quiebros"], datos.get("profundidad"),
+            cota_minima=datos.get("cota_minima"), cota_maxima=datos.get("cota_maxima"))
     cam = geometria.Camara(
         datos["p"],
         datos["q"],
@@ -73,6 +79,8 @@ def dentro_del_alcance(elemento, cam):
         return cam.contiene(elemento)
     if elemento.get("ifc_class") not in geometria.CLASES:
         return False
+    if getattr(cam, 'tramos', None):
+        return any(dentro_del_alcance(elemento, tramo) for _s, tramo in cam.tramos)
     for cara in elemento.get("faces", []):
         exterior = cara["outer"] if isinstance(cara, dict) else cara[0]
         recortado = [cam.local(punto) for punto in exterior]

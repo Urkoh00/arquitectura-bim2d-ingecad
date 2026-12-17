@@ -85,6 +85,13 @@ def campos(ctx, entidad):
                                    'numero', cuando=_por_linea, decimales=None))
         lista.append(Campo('mirada', 'Mirada respecto a la línea', 'opcion',
                            (('Izquierda', 1), ('Derecha', -1)), cuando=_por_linea))
+        if datos['tipo'] == 'seccion':
+            from .vistas_quebrada import mostrar
+            valores['quiebros'] = mostrar(actuales.get('quiebros'))
+            lista.append(Campo('quiebros', 'Quiebros (posición:desplazamiento; … o Recta)', cuando=_por_linea))
+        from .vistas_cotas import OPCIONES
+        valores['cotas_alturas'] = '+'.join(actuales.get('cotas_alturas') or ())
+        lista.append(Campo('cotas_alturas', 'Cotas de alturas', 'opcion', OPCIONES, cuando=_editando))
         lista.append(Campo('profundidad', 'Profundidad visible (m o Todo)', cuando=_por_linea))
     return lista, valores, informacion
 
@@ -186,7 +193,7 @@ def formulario(ctx, entidad):
         accion.setCurrentIndex(accion.findData('editar'))
         modo = controles['modo'].currentData() if 'modo' in controles else 'linea'
         for campo in campos_editables:
-            if campo.clave in ('nombre', 'modo'):
+            if campo.clave in ('nombre', 'modo', 'cotas_alturas'):
                 continue
             controles[campo.clave].setEnabled((modo in ('cara', 'recinto')) == (campo.clave == 'distancia'))
 

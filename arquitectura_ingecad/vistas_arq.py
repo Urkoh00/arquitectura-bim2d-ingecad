@@ -156,6 +156,9 @@ class VistaArq(Command):
         deseado["ARQ-VISTA-TIERRA"] = (7, centesimas(opciones["grosor_tierra"]))
         deseado["ARQ-VISTA-VISTO"] = (7, centesimas(opciones["grosor_visto"]))
         deseado["ARQ-VISTA-RELLENO"] = (int(opciones["vista_color"]), 13)
+        if self.datos.get("cotas_alturas"):
+            from .vistas_cotas import CAPA, TINTA
+            deseado[CAPA] = TINTA
         for nombre, (color, grosor) in deseado.items():
             if nombre not in dibujo.layers:
                 capa = dibujo.layers.new(nombre, dxfattribs={"color": color})
@@ -196,8 +199,10 @@ class VistaArq(Command):
         d = self.datos
         opciones = self.opciones
         # Dibujar una vista no cambia el edificio: las de la misma orden lo leen una vez.
+        self.comun = {} if self.comun is None else self.comun
         d, cam, resultado, self.entrada = calcular(dibujo, d, self.comun)
         self.datos = d
+        self.elementos = self.comun['modelo']['elements']
         self.origenes = resultado['fuentes']
         x0, y0 = d["insert"]
 
@@ -217,9 +222,9 @@ class VistaArq(Command):
             for anillo in corte["anillos"]:
                 relleno.paths.add_polyline_path([xy(*v) for v in anillo], is_closed=True)
             self._detalle(espacio, relleno, "relleno", corte['id'])
-            for anillo in corte["anillos"]:
+            for anillo, cerrado in corte.get("contornos") or [(r, True) for r in corte["anillos"]]:
                 self._detalle(espacio, espacio.add_lwpolyline(
-                    [xy(*v) for v in anillo], close=True,
+                    [xy(*v) for v in anillo], close=cerrado,
                     dxfattribs={"layer": "ARQ-VISTA-CORTE"}), "corte", corte['id'])
         for a, b, identificador in resultado["vistos"]:
             self._detalle(espacio, espacio.add_line(
@@ -252,6 +257,7 @@ class VistaArq(Command):
                 dxfattribs={"layer": "ARQ-VISTA-TEXTOS", "height": TEXTO,
                             "insert": xy(cam.largo + 0.6, z + 0.03)}), "nivel")
             n_niveles += 1
+        self._cotas(documento, espacio, resultado, catalogo, suelo, xy)
         titulo = f"{TIPOS[d['tipo']]} {d['nombre']}"
         if d["tipo"] == "seccion":
             titulo = f"{TIPOS['seccion']} {d['nombre']}-{d['nombre']}'"
@@ -262,6 +268,22 @@ class VistaArq(Command):
         self._guia(espacio, cam)
         self.resumen = {"cortados": len(resultado["cortes"]),
                         "lineas": len(resultado["vistos"]), "niveles": n_niveles}
+
+    def _cotas(self, documento, espacio, resultado, catalogo, suelo, xy):
+        """Filas de cotas de alturas a la izquierda de lo dibujado (``vistas_cotas``)."""
+        from . import vistas_cotas as VC
+
+        if not self.datos.get(VC.CLAVE):
+            return
+        cadenas = VC.filas(self.datos[VC.CLAVE], resultado, self.elementos, catalogo.get("levels", []),
+                           seccion=self.datos["tipo"] == "seccion", suelo=suelo,
+                           minimo=float(self.opciones.get("cota_minima", 0.0)))
+        if not cadenas:
+            return
+        izquierda = min([0.0, *(v[0] for c in resultado["cortes"] for r in c["anillos"] for v in r),
+                         *(v[0] for a, b, _i in resultado["vistos"] for v in (a, b))])
+        for entidad in VC.dibujar(espacio, cadenas, izquierda - 1.0, 0.0025 * self.opciones["escala"], xy, documento):
+            self._detalle(espacio, entidad, "cota")
 
     def _encuadre(self, espacio, cam, xy):
         self._detalle(espacio, espacio.add_lwpolyline(
@@ -275,11 +297,22 @@ class VistaArq(Command):
     def _marca(self, espacio, cam):
         """Línea de corte en planta: tramos gruesos en los extremos, flechas
         hacia donde se mira y la letra de la sección."""
-        p, u, d = cam.p, cam.u, cam.d
+        from .vistas_quebrada import en_planta
+
+        u, d = cam.u, cam.d
         escala = self.opciones['escala']
-        largo = min(0.006 * escala, cam.largo / 3)
+        linea = en_planta(cam)
+        # En una sección quebrada, cada esquina de la línea lleva su ángulo en trazo grueso.
+        for i in range(1, len(linea) - 1):
+            for otra in (linea[i - 1], linea[i + 1]):
+                tramo = math.dist(linea[i], otra)
+                k = min(0.004 * escala, tramo / 3) / tramo
+                self._detalle(espacio, espacio.add_line(
+                    linea[i], tuple(linea[i][j] + (otra[j] - linea[i][j]) * k for j in (0, 1)),
+                    dxfattribs={"layer": "ARQ-VISTA-MARCAS"}), "marca")
+        largo = min(0.006 * escala, math.dist(*linea[:2]) / 3, math.dist(*linea[-2:]) / 3)
         flecha = min(0.0035 * escala, cam.largo / 4)
-        for extremo, signo in ((p, 1), ((p[0] + u[0] * cam.largo, p[1] + u[1] * cam.largo), -1)):
+        for extremo, signo in ((linea[0], 1), (linea[-1], -1)):
             interior = (extremo[0] + u[0] * largo * signo, extremo[1] + u[1] * largo * signo)
             self._detalle(espacio, espacio.add_line(
                 extremo, interior, dxfattribs={"layer": "ARQ-VISTA-MARCAS"}), "marca")
@@ -362,6 +395,7 @@ class VistaArq(Command):
                     espacio.unlink_entity(e)
             if inicial:
                 self._dibujar(documento)
+                self.comun = self.elementos = None      # el diario no retiene el edificio entero
                 self.nuevos = [e for e in espacio if e.dxf.handle not in originales]
                 self.datos_nuevos = {"kind": KIND, "schema": 1, "version": VERSION,
                                      **{k: self.datos[k] for k in (
@@ -496,6 +530,8 @@ def crear_herramientas(Tool):
     """Las herramientas se crean con la clase Tool del núcleo (inyectada para
     poder probar el módulo sin ventana)."""
 
+    from .vistas_guias import geometria as geometria_guia
+
     class VistaTool(Tool):
         name = "SECCIONARQ"
         tipo = "seccion"
@@ -513,9 +549,30 @@ def crear_herramientas(Tool):
             self.guia = None
             self.proyeccion = []
             self.cuatro = False
+            self.quebrada = False
+            self.trazo = None
+            self.definida = None
+            self.con_cotas = bool(getattr(require_document(self.ctx), "_arq_cotas_de_vistas", False))
             self._pedir()
 
+        def _cotas_elegidas(self):
+            from .vistas_cotas import FILAS
+            return {'cotas_alturas': list(FILAS)} if self.con_cotas else {}
+
         def _pedir(self):
+            if self.quebrada and self.definida is None:
+                if self.trazo is None:
+                    self.prompt(f"{self.name} {self.nombre}: " + (
+                        "primer punto de la línea quebrada:" if not self.puntos
+                        else "fin del primer tramo, que da la dirección:"))
+                elif not self.por_lado:
+                    self.prompt(f"{self.name}: siguiente esquina; Intro para terminar [Retroceder]:")
+                else:
+                    self.prompt(f"{self.name}: punto del lado hacia el que se mira:")
+                return
+            if self.quebrada:
+                self.prompt(f"{self.name}: punto de inserción de la vista:")
+                return
             if self.cuatro:
                 self.prompt(f"{self.name}: punto de inserción de los cuatro alzados:")
                 return
@@ -530,7 +587,8 @@ def crear_herramientas(Tool):
             n = len(self.puntos)
             linea = "la línea de corte" if self.tipo == "seccion" else "la línea del alzado"
             if n == 0:
-                extra = "/Cara/Alcance/cUatro" if self.tipo == 'alzado' else ""
+                extra = "/Cara/Alcance/cUatro" if self.tipo == 'alzado' else "/Quebrada"
+                extra += "/cOtas" + ("=Sí" if self.con_cotas else "=No")
                 self.prompt(f"{self.name} {self.nombre}: primer punto de {linea} "
                             f"[Nombre/Profundidad/Actualizar/Obsoletas{extra}]:")
             elif n == 1:
@@ -571,6 +629,24 @@ def crear_herramientas(Tool):
                 return True
             if self.tipo == 'alzado' and self.esperando is None and clave in ('u', 'cuatro', 'edificio'):
                 self._preparar_cuatro()
+                return True
+            if self.esperando is None and clave in ('o', 'cotas', 'cotas=sí', 'cotas=no'):
+                from .compat import require_document
+                self.con_cotas = not self.con_cotas
+                require_document(self.ctx)._arq_cotas_de_vistas = self.con_cotas
+                self.ctx.echo(f"{self.name}: " + ("con cotas de alturas a la izquierda de la vista." if self.con_cotas
+                                                  else "sin cotas de alturas."))
+                self._pedir()
+                return True
+            if self.tipo == 'seccion' and self.esperando is None and clave in ('q', 'quebrada') and not self.puntos:
+                self.quebrada, self.por_lado = True, False
+                self._pedir()
+                return True
+            if self.quebrada and self.esperando is None and clave in ('r', 'retroceder') and self.trazo is not None:
+                if not self.trazo.retroceder():
+                    self.ctx.echo('No hay más esquinas que quitar')
+                self.por_lado = False
+                self._pedir()
                 return True
             if self.esperando == "nombre":
                 self.esperando = None
@@ -621,6 +697,9 @@ def crear_herramientas(Tool):
             if self.cuatro:
                 self._colocar_cuatro(punto)
                 return
+            if self.quebrada:
+                self._punto_quebrada(punto)
+                return
             if self.por_cara:
                 self._punto_cara(punto)
                 return
@@ -636,7 +715,7 @@ def crear_herramientas(Tool):
             p, q, lado, insercion = self.puntos
             datos = {"tipo": self.tipo, "nombre": self.nombre, "p": list(p), "q": list(q),
                      "lado": list(lado), "profundidad": self.profundidad,
-                     "insert": list(insercion)}
+                     "insert": list(insercion), **self._cotas_elegidas()}
             try:
                 vista = generar(self.ctx, datos)
             except (ValueError, RuntimeError) as error:
@@ -651,6 +730,35 @@ def crear_herramientas(Tool):
                           f"{r.get('lineas', 0)} líneas vistas. «Actualizar» la regenera "
                           "desde el modelo.")
             self.ctx.finish()
+
+        def _punto_quebrada(self, punto):
+            """Esquinas de la línea, lado al que se mira e inserción."""
+            from .vistas_quebrada import Trazo
+
+            punto = tuple(map(float, punto[:2]))
+            try:
+                if self.definida is not None:
+                    vista = generar(self.ctx, {**self.definida, "insert": list(punto), **self._cotas_elegidas()})
+                    r = vista.resumen
+                    self.ctx.echo(f"{self.name}: sección quebrada en {len(self.definida['quiebros']) + 1} tramos, "
+                                  f"{r.get('cortados', 0)} elementos cortados y {r.get('lineas', 0)} líneas vistas.")
+                    self.ctx.finish()
+                    return
+                if not self.puntos:
+                    self.puntos.append(punto)
+                elif self.trazo is None:
+                    self.trazo = Trazo(self.puntos[0], punto)
+                elif not self.por_lado:
+                    self.trazo.poner(punto)
+                else:
+                    definida = {"tipo": self.tipo, "nombre": self.nombre, "profundidad": self.profundidad,
+                                "insert": [0.0, 0.0], **self.trazo.datos(punto)}
+                    _datos, _cam, resultado, _huella = calcular(self.dibujo, definida)
+                    self.proyeccion = [(a, b) for a, b, _ident in resultado['vistos']]
+                    self.definida = definida
+            except (ValueError, RuntimeError) as error:
+                self.ctx.echo(f"{self.name}: {error}")
+            self._pedir()
 
         def _preparar_cuatro(self):
             from .alzados_edificio import preparar
@@ -670,7 +778,7 @@ def crear_herramientas(Tool):
         def _colocar_cuatro(self, punto):
             from .alzados_edificio import generar as generar_serie
             try:
-                cambios = generar_serie(self.ctx, punto)
+                cambios = generar_serie(self.ctx, punto, **self._cotas_elegidas())
             except (ValueError, RuntimeError) as error:
                 self.ctx.echo(f'{self.name}: {error}')
                 self.cuatro, self.proyeccion = False, []
@@ -717,7 +825,7 @@ def crear_herramientas(Tool):
                     self.guia.update(tipo='alzado', nombre=self.nombre)
                     self._preparar_cara()
                 else:
-                    datos = dict(self.guia, nombre=self.nombre, insert=list(punto[:2]))
+                    datos = dict(self.guia, nombre=self.nombre, insert=list(punto[:2]), **self._cotas_elegidas())
                     cambio = generar(self.ctx, datos)
                     self.ctx.echo(f"{self.name}: {cambio.resumen['lineas']} líneas vistas; "
                                   'Actualizar conserva el vínculo con la cara y su planta.')
@@ -736,6 +844,8 @@ def crear_herramientas(Tool):
 
             if self.cuatro:
                 return {}
+            if self.quebrada:
+                return {'chosen': self._linea_quebrada(cursor)}
             if self.por_cara:
                 datos = self.guia
             elif len(self.puntos) >= 2:
@@ -752,15 +862,38 @@ def crear_herramientas(Tool):
             except ValueError:
                 return {}
 
+        def _linea_quebrada(self, cursor):
+            if self.definida is not None:
+                segmentos, limite = geometria_guia(self.definida)
+                return [*zip(segmentos[0], segmentos[0][1:]), *segmentos[1:], *limite]
+            if self.trazo is None:
+                return [(self.puntos[0], tuple(cursor[:2]))] if self.puntos else []
+            puntos = [self.trazo.xy(v) for v in self.trazo.puntos]
+            if not self.por_lado:
+                try:
+                    puntos.append(self.trazo.xy(self.trazo.siguiente(cursor)))
+                except ValueError:
+                    pass
+            return list(zip(puntos, puntos[1:]))
+
         def preview_segments(self, cursor):
             # No se reconstruye el contrato durante el movimiento del ratón.
-            if not self.cuatro and ((self.por_cara and self.guia is None)
+            if self.quebrada and self.definida is None:
+                return []
+            if not self.cuatro and not self.quebrada and ((self.por_cara and self.guia is None)
                                     or (not self.por_cara and len(self.puntos) != 3)):
                 return []
             return [((a[0] + cursor[0], a[1] + cursor[1]),
                      (b[0] + cursor[0], b[1] + cursor[1])) for a, b in self.proyeccion]
 
         def on_enter(self):
+            if self.quebrada and self.trazo is not None and not self.por_lado:
+                if self.trazo.completo:
+                    self.por_lado = True
+                else:
+                    self.ctx.echo(f"{self.name}: el último punto es un salto; señale el final de su tramo")
+                self._pedir()
+                return
             self.ctx.finish()
 
     class AlzadoTool(VistaTool):

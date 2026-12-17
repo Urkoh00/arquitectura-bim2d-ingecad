@@ -230,6 +230,8 @@ def _spec_kwargs() -> dict:
     from .cubiertas_huecos_tools import BuhardillaTexto, BuhardillaTool, VentanaTejadoTexto, VentanaTejadoTool
     herramientas.update({t.name: t for t in (VentanaTejadoTool, VentanaTejadoTexto, BuhardillaTool, BuhardillaTexto)})
     from .copia_plantas_tools import CopiarPlantaTool, CopiarPlantaTexto
+    from .vistas_cotas_tools import CotasVistaTool
+    herramientas[CotasVistaTool.name] = CotasVistaTool
     from .cotas_exteriores_tools import CotaExteriorTool
     from .etiquetas_tools import EtiquetaTool
     herramientas.update({tool.name: tool for tool in (CopiarPlantaTool, CopiarPlantaTexto, CotaExteriorTool, EtiquetaTool)})
@@ -271,7 +273,7 @@ def _spec_kwargs() -> dict:
         "LM": "LINEASAMURO", "EB": "EXPORTARBIM", "AV": "ARQVALIDAR",
         "EA": "EDITARARQ", "PV": "PARTICIONVIRTUAL",
         "AZ": "ALZADOARQ", "SX": "SECCIONARQ", "SU": "SUPERFICIES",
-        "LY": "LEYENDAARQ", "VJ": "VENTANATEJADO", "BH": "BUHARDILLA",
+        "LY": "LEYENDAARQ", "VJ": "VENTANATEJADO", "BH": "BUHARDILLA", "CV": "COTASVISTA",
         # Los nombres de las rutinas LISP del usuario que traducen.
         "FP": "FORMATO", "SL": "SOLAR",
     }
@@ -370,6 +372,7 @@ def _spec_kwargs() -> dict:
                 MenuItem("Plano de carpintería (fichas, cotas y tabla)", "MEMORIACARP", icon=glyph / "carpinteria.svg"),
                 MenuItem("Sección desde el modelo", "SECCIONARQ", icon=glyph / "seccionarq.svg"),
                 MenuItem("Alzado desde el modelo", "ALZADOARQ", icon=glyph / "alzadoarq.svg"),
+                MenuItem("Cotas de alturas de un alzado o una sección", "COTASVISTA", icon=glyph / "cotasvista.svg"),
                 MenuItem("Alzados interiores de un recinto", "ALZADOSRECINTO", icon=glyph / "alzadoarq.svg"),
                 MenuItem("Gestionar vistas del proyecto", "VISTASARQ", icon=glyph / "propiedades.svg"),
                 MenuItem("Perspectiva geométrica", "PERSPECTIVAARQ",
