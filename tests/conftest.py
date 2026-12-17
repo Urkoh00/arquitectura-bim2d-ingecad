@@ -7,6 +7,7 @@
 """
 import os
 import sys
+import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -14,6 +15,8 @@ ROOT = Path(__file__).resolve().parents[1]
 # La batería prueba todas las funciones: perfil Modelo Térmico, que lo incluye
 # todo. Las pruebas de los perfiles fijan el suyo (tests/test_perfiles.py).
 os.environ.setdefault("ARQ_PERFIL", "termico")
+# La elección de .arqbim o IFC se recuerda en la carpeta del usuario: aquí, en una que no existe.
+os.environ.setdefault("ARQ_CONFIG_EXPORTACION", str(Path(tempfile.mkdtemp(prefix="arq_exportacion_")) / "exportacion.json"))
 INGECAD = Path(os.environ.get("INGECAD_SRC", ROOT.parent / "ingecad")).resolve()
 
 for p in (str(ROOT), str(INGECAD)):

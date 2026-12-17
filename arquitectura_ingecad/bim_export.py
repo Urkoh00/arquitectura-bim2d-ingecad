@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Resumen: EXPORTARBIM: escribe el fichero .arqbim (el contrato que lee la extensión de IngeTrazo).
+# Resumen: EXPORTARBIM: escribe el .arqbim (el contrato que lee la extensión de IngeTrazo), el IFC o los dos.
 #   (Guía del código: docs/GUIA_DEL_CODIGO.md)
 """EXPORTARBIM: write the ``.arqbim`` contract for IngeTrazo.
 
@@ -10,7 +10,106 @@ with IngeTrazo's own classes; IngeTrazo then saves IGZ and exports IFC.
 """
 from __future__ import annotations
 
+import json
+import os
 from pathlib import Path
+
+#: salida: (rótulo, extensiones que se escriben)
+SALIDAS = {
+    "arqbim": ("Modelo para IngeTrazo (.arqbim)", (".arqbim",)),
+    "ifc": ("IFC4 (.ifc)", (".ifc",)),
+    "ambos": ("Los dos ficheros", (".arqbim", ".ifc")),
+}
+
+
+def _ruta_preferencia():
+    from .tipologias import ruta_biblioteca
+
+    propia = os.environ.get("ARQ_CONFIG_EXPORTACION")
+    return Path(propia) if propia else ruta_biblioteca().with_name("exportacion.json")
+
+
+def salida_preferida():
+    """Lo que se exportó la última vez; al principio, el .arqbim."""
+    try:
+        dato = json.loads(_ruta_preferencia().read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return "arqbim"
+    salida = dato.get("salida") if isinstance(dato, dict) else None
+    return salida if salida in SALIDAS else "arqbim"
+
+
+def recordar_salida(salida):
+    """Guarda la elección para la próxima vez. No poder guardarla no impide exportar."""
+    from .escritura import abrir_atomico
+
+    ruta = _ruta_preferencia()
+    if salida == salida_preferida():
+        return
+    try:
+        ruta.parent.mkdir(parents=True, exist_ok=True)
+        with abrir_atomico(ruta, modo_json=True) as fichero:
+            json.dump({"salida": salida}, fichero)
+    except OSError:
+        pass
+
+
+def rutas_de(destino, salida):
+    """{extensión: ruta} de lo que se va a escribir."""
+    destino = Path(destino)
+    base = destino.with_suffix("") if destino.suffix.lower() in (".arqbim", ".ifc") else destino
+    return {extension: base.with_name(base.name + extension) for extension in SALIDAS[salida][1]}
+
+
+def formulario(ctx, destino, salida):
+    """Ficha con lo que se exporta y dónde. ``_arq``: piezas para las pruebas."""
+    from PySide6.QtWidgets import QButtonGroup, QDialogButtonBox, QFileDialog, QHBoxLayout, QLabel, QLineEdit, QPushButton, QRadioButton
+
+    from .bim_dialogs import _dialog
+    ficha, disposicion, botones = _dialog(
+        ctx, "Exportar modelo BIM", "El .arqbim se abre en IngeTrazo con la extensión de Arquitectura. "
+        "El IFC se abre directamente en otros programas BIM. Los dos llevan los mismos elementos.")
+    ficha.setMinimumWidth(560)
+    grupo, opciones = QButtonGroup(ficha), {}
+    for clave, (rotulo, _extensiones) in SALIDAS.items():
+        opciones[clave] = QRadioButton(rotulo)
+        grupo.addButton(opciones[clave])
+        disposicion.addWidget(opciones[clave])
+    opciones[salida].setChecked(True)
+    ruta, examinar, resumen = QLineEdit(str(destino)), QPushButton("Examinar…"), QLabel()
+    resumen.setWordWrap(True)
+    fila = QHBoxLayout()
+    for pieza in (QLabel("Fichero:"), ruta, examinar):
+        fila.addWidget(pieza)
+    disposicion.addLayout(fila)
+    disposicion.addWidget(resumen)
+    disposicion.addWidget(botones)
+
+    def elegida():
+        return next(clave for clave, boton in opciones.items() if boton.isChecked())
+
+    def mostrar(*_):
+        texto = ruta.text().strip()
+        botones.button(QDialogButtonBox.Ok).setEnabled(bool(texto))
+        if texto:
+            rutas = rutas_de(texto, elegida()).values()
+            existe = [r.name for r in rutas if r.is_file()]
+            resumen.setText("Se escribirá " + " y ".join(r.name for r in rutas) + "."
+                            + (f" Se reemplaza {' y '.join(existe)}." if existe else ""))
+
+    def buscar():
+        extension = SALIDAS[elegida()][1][0]
+        nombre, _f = QFileDialog.getSaveFileName(ficha, "Exportar modelo BIM", str(rutas_de(ruta.text() or "arquitectura", elegida())[extension]),
+                                                 f"{SALIDAS[elegida()][0]} (*{extension})")
+        if nombre:
+            ruta.setText(nombre)
+    for boton in opciones.values():
+        boton.toggled.connect(mostrar)
+    ruta.textChanged.connect(mostrar)
+    examinar.clicked.connect(buscar)
+    mostrar()
+    ficha._arq = {"opciones": opciones, "ruta": ruta, "resumen": resumen, "leer": lambda: (ruta.text().strip(), elegida())}
+    return ficha
 
 
 def aviso_ifc(version):
@@ -44,23 +143,19 @@ def aviso_ifc(version):
 
 
 def _choose_path(ctx):
-    from .compat import dialog_parent
     from .bim_dialogs import available
     if not available(ctx):
         ctx.echo('EXPORTARBIM: el selector requiere una ventana; indique una ruta o use -EXPORTARBIM.')
         return None
-    window = dialog_parent(ctx)
     try:
-        from PySide6.QtWidgets import QFileDialog
-        suggested = 'arquitectura.arqbim'
         doc_path = getattr(getattr(ctx, 'document', None), 'path', None)
-        if doc_path:
-            suggested = str(Path(doc_path).with_suffix('.arqbim'))
-        name, _f = QFileDialog.getSaveFileName(window, 'Exportar modelo BIM para IngeTrazo',
-                                               suggested, 'Arquitectura BIM (*.arqbim)')
-        return Path(name).expanduser().resolve() if name else None
+        ficha = formulario(ctx, Path(doc_path).with_suffix('') if doc_path else 'arquitectura', salida_preferida())
+        if ficha.exec() != ficha.DialogCode.Accepted:
+            return None
+        ruta, salida = ficha._arq["leer"]()
+        return Path(ruta).expanduser().resolve(), salida
     except (ImportError, RuntimeError, TypeError) as exc:
-        ctx.echo('No se puede abrir el selector de archivos: ' + str(exc))
+        ctx.echo('No se puede abrir la ficha de exportación: ' + str(exc))
         return None
 
 
@@ -100,7 +195,8 @@ def _confirmar_milimetros(ctx, ayuda):
     return dialogo.exec() == QDialog.DialogCode.Accepted and aceptar.isChecked()
 
 
-def exportar_bim(ctx, *args, escalar_mm=False):
+def exportar_bim(ctx, *args, escalar_mm=False, salida=None):
+    """EXPORTARBIM [arqbim|ifc|ambos] [ruta]. Sin palabra, manda la extensión de la ruta."""
     from .exchange import write
     document = ctx.document
     if document is None:
@@ -113,6 +209,8 @@ def exportar_bim(ctx, *args, escalar_mm=False):
     if args and str(args[-1]).casefold() == '--escalar-mm':
         args = args[:-1]
         escalar_mm = True
+    if args and str(args[0]).casefold() in SALIDAS:
+        salida, args = str(args[0]).casefold(), args[1:]
     if units not in (0, 6):
         ayuda = ('El contrato exige metros. Consulte UNITS (alias UN) y la ayuda de '
                  'unidades de IngeCAD. Para milímetros puede confirmar «escalar ×0,001 '
@@ -130,12 +228,19 @@ def exportar_bim(ctx, *args, escalar_mm=False):
         except (ValueError, TypeError, ArithmeticError) as error:
             ctx.echo('EXPORTARBIM: conversión rechazada: ' + str(error))
             return None
-    dest = Path(' '.join(map(str, args))).expanduser().resolve() if args else _choose_path(ctx)
-    if dest is None:
-        ctx.echo('EXPORTARBIM cancelado.')
-        return None
-    if dest.suffix.lower() != '.arqbim':
-        dest = dest.with_suffix('.arqbim')
+    if args:
+        dest = Path(' '.join(map(str, args))).expanduser().resolve()
+        salida = salida or {'.ifc': 'ifc', '.arqbim': 'arqbim'}.get(dest.suffix.lower()) or salida_preferida()
+    elif salida is not None and getattr(document, 'path', None):
+        dest = Path(document.path).expanduser().resolve().with_suffix('')
+    else:
+        elegido = _choose_path(ctx)
+        if elegido is None:
+            ctx.echo('EXPORTARBIM cancelado.')
+            return None
+        dest, salida = elegido if isinstance(elegido, tuple) else (elegido, 'arqbim')
+        recordar_salida(salida)
+    rutas = rutas_de(dest, salida)
     from . import integrity as IG
     problems = IG.audit(document.doc)
     problemas_documento = IG.document_problems(problems)
@@ -160,7 +265,8 @@ def exportar_bim(ctx, *args, escalar_mm=False):
     try:
         name = Path(getattr(document, 'path', '') or 'Proyecto').stem
         data = write(
-            document.doc, dest, exigir_elementos=True,
+            document.doc, rutas.get('.arqbim'), exigir_elementos=True,
+            **({'ifc': rutas['.ifc']} if '.ifc' in rutas else {}),
             project=name, problems=problems, source_insunits=origen_mm,
         )
     except (ValueError, OSError) as exc:
@@ -175,15 +281,21 @@ def exportar_bim(ctx, *args, escalar_mm=False):
     vol = sum(e['volume'] for e in data['elements'] if e['ifc_class'] in ('IfcWall', 'IfcColumn'))
     rec = f', {spaces} recintos' if spaces else ''
     rec += f', {doors} puertas, {windows} ventanas y {gaps} huecos' if doors or windows or gaps else ''
-    ctx.echo(f'EXPORTARBIM: {dest.name} — {walls} muros, {cols} pilares{rec}, '
-             f'volumen construido {vol:.3f} m³. Ábralo en IngeTrazo (extensión arquitectura_bim).')
-    from .version_ingetrazo import detectar
-    ctx.echo(aviso_ifc(detectar()))
-    for aviso in avisos_limitaciones(data):
+    nombres = ' y '.join(r.name for r in rutas.values())
+    ctx.echo(f'EXPORTARBIM: {nombres} — {walls} muros, {cols} pilares{rec}, '
+             f'volumen construido {vol:.3f} m³.'
+             + (' Ábralo en IngeTrazo (extensión arquitectura_bim).' if '.arqbim' in rutas else ''))
+    if '.arqbim' in rutas:
+        from .version_ingetrazo import detectar
+        if '.ifc' not in rutas:
+            ctx.echo(aviso_ifc(detectar()))
+        for aviso in avisos_limitaciones(data):
+            ctx.echo("  Aviso: " + aviso)
+    for aviso in data.get('ifc_avisos', ()):
         ctx.echo("  Aviso: " + aviso)
     shown = {p['text'] for p in problems}
     for issue in data['issues']:
-        if issue not in shown:
+        if issue not in shown and ('.arqbim' in rutas or not issue.startswith('IFC:')):
             ctx.echo('  Aviso: ' + issue)
     if problems:
         ctx.echo(f'  Omitidos {len(IG.omitted_handles(problems))} elementos con problemas (ver arriba).')

@@ -266,11 +266,15 @@ def _exposed_length(outline, result, *, propias=None):
 
 
 def build(drawing, project="Proyecto", generator="Arquitectura IngeCAD", problems=None,
-          source_insunits=None):
+          source_insunits=None, cuerpos=None):
     """The contract of the drawing.  ``problems`` (from ``integrity.audit``,
     computed here when not given) are not fatal: the elements they concern
     are left out and the problems are listed in ``issues`` and ``problems``.
-    The operator has already seen them in EXPORTARBIM's dialog."""
+    The operator has already seen them in EXPORTARBIM's dialog.
+
+    ``cuerpos`` recoge, si se pasa un diccionario, el muro sin huecos de cada
+    muro: ``[(cota inferior, cota superior, piezas en planta)]`` o, bajo una
+    cubierta, ``{"faces": caras}``. Lo usa la exportación directa a IFC."""
     from . import integrity as IG
     if problems is None:
         problems = IG.audit(drawing)
@@ -327,9 +331,13 @@ def build(drawing, project="Proyecto", generator="Arquitectura IngeCAD", problem
                 cubierta = encontrar(drawing, m['roof_id'], catalogo)
                 elevacion = nivel(cubierta, catalogo)['elevation']
                 faces, volume = solido_muro(geo['bands'], spec, m, cubierta, elevacion, ops)
-                _caras_brutas, volumen_bruto_cubierta = solido_muro(
+                caras_brutas, volumen_bruto_cubierta = solido_muro(
                     geo['bands'], spec, m, cubierta, elevacion)
+                if cuerpos is not None:
+                    cuerpos[ident] = {"faces": caras_brutas}
             else:
+                if cuerpos is not None:
+                    cuerpos[ident] = [(lo, hi, franja["pieces"]) for lo, hi, franja in geo["bands"]]
                 faces, volume = S.layered_wall_solid(geo["bands"], spec, float(m.get("base", 0.0)), ops)
             el = _element(ident, "IfcWall", m, faces, volume, geo["area"], level)
             # tipo IFC según la categoría (wall_categories.IFC_TYPES)
@@ -407,6 +415,11 @@ def build(drawing, project="Proyecto", generator="Arquitectura IngeCAD", problem
             # the void is derived from the door/window: the door keeps the
             # record's identity, its hole gets a stable one of its own
             void_id = o["id"] + "-hueco" if filled else o["id"]
+            if cuerpos is not None and spec.curved:
+                # Las caras del hueco no deben coincidir con las del muro: un
+                # programa que reste uno de otro no sabría qué lado quitar.
+                cuerpos[void_id] = S.prism_solid(OP.cut_polygon(spec, o, 0.01), float(m.get("base", 0.0)) + float(o["sill"]),
+                                                 float(o["height"]))[0]
             el["openings"].append({"id": void_id, "guid": ifc_guid(void_id),
                                    "name": ("Hueco de " + (o.get("name") or OP.NAMES[o["type"]]))
                                    if filled else (o.get("name") or "Hueco"),
@@ -927,13 +940,31 @@ def comprobar_estanqueidad(data):
                          + '. ARQVALIDAR localiza los elementos.')
 
 
-def write(drawing, path, *, exigir_elementos=False, **kw):
+def write(drawing, path, *, exigir_elementos=False, ifc=None, **kw):
+    """Escribe el ``.arqbim`` en ``path`` y el IFC en ``ifc``; cualquiera puede ser None.
+
+    Los dos salen del mismo contrato. El IFC se prepara antes de tocar el disco:
+    si el modelo no se puede escribir, no queda un fichero nuevo y otro viejo."""
     from .escritura import abrir_atomico
 
-    data = build(drawing, **kw)
+    cuerpos = {} if ifc is not None else None
+    data = build(drawing, cuerpos=cuerpos, **kw) if ifc is not None else build(drawing, **kw)
     if exigir_elementos and not data['elements']:
         raise ValueError('No hay muros ni pilares BIM que exportar.')
     comprobar_estanqueidad(data)
-    with abrir_atomico(path, modo_json=True) as fichero:
-        json.dump(data, fichero, ensure_ascii=False, separators=(",", ":"))
+    contenido = None
+    if ifc is not None:
+        from pathlib import Path
+
+        from . import _VERSION
+        from .ifc_directo import texto
+
+        contenido, avisos = texto(data, cuerpos, version=_VERSION, nombre=Path(ifc).name)
+        data['ifc_avisos'] = avisos
+    if path is not None:
+        with abrir_atomico(path, modo_json=True) as fichero:
+            json.dump({k: v for k, v in data.items() if k != 'ifc_avisos'}, fichero, ensure_ascii=False, separators=(",", ":"))
+    if contenido is not None:
+        with abrir_atomico(ifc, modo_json=True) as fichero:
+            fichero.write(contenido)
     return data

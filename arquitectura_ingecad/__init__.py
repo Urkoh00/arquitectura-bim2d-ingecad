@@ -31,7 +31,7 @@ import os
 from collections import defaultdict
 from pathlib import Path
 
-_VERSION = "1.49.33-dev"
+_VERSION = "1.49.34-dev"
 
 from core.plugins import SEPARATOR, MenuItem, PluginSpec, Submenu, ToolbarItem
 from tools.base import Tool
@@ -374,7 +374,7 @@ def _spec_kwargs() -> dict:
             MenuItem("Convertir líneas de un plano en muros y huecos", "LINEASAMURO", icon=glyph / "lineasamuro.svg"),
             Submenu("Intercambio BIM", (
                 MenuItem("Sincronizar cambios de IngeTrazo", "SINCRONIZARARQ", icon=glyph / "exportarbim.svg"),
-                MenuItem("Exportar modelo BIM para IngeTrazo (.arqbim)", "EXPORTARBIM", icon=glyph / "exportarbim.svg"),
+                MenuItem("Exportar modelo BIM (.arqbim, IFC)...", "EXPORTARBIM", icon=glyph / "exportarbim.svg"),
             )),
             # Utilidades: parcela y terreno con su ficha (VERTPOLY y CURVAS3D) y
             # las rutinas del usuario FORMATO (hoja a escala) y SOLAR. -VERTPOLY y

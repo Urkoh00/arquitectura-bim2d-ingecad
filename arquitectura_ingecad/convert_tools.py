@@ -192,16 +192,18 @@ def choose_layers(present, walls=None, columns=None, carpentry=None):
     wall layers and none is in the window, walls are an EMPTY set, never
     «every layer»: furniture or dimensions must not become walls (review of
     24-11); the order says so and converts nothing."""
-    def pick(chosen, hints):
+    from .conversion_capas import rol_de_capa
+
+    def pick(chosen, hints, papeles):
         if chosen:
             return {c for c in present if c.lower() in {x.lower() for x in chosen}}
-        found = {c for c in present if _hint(c, hints)}
+        found = {c for c in present if _hint(c, hints) or rol_de_capa(c) in papeles}
         return found
-    w = pick(walls, WALL_HINTS)
+    w = pick(walls, WALL_HINTS, ("muros", "medianeras", "particiones"))
     if not w and not walls:
         w = None                          # nothing chosen and no name says so
-    c = pick(columns, COLUMN_HINTS)
-    k = pick(carpentry, CARPENTRY_HINTS)
+    c = pick(columns, COLUMN_HINTS, ("pilares",))
+    k = pick(carpentry, CARPENTRY_HINTS, ("carpinteria", "puertas", "ventanas", "vanos"))
     if w is not None:
         c -= w
         k -= w
@@ -606,7 +608,7 @@ class LineasAMuroTool(Tool):
 
     def _prompt(self):
         if self.conversion_preview is not None:
-            self.prompt("LINEASAMURO: previsualización [Confirmar/Cancelar]; Intro confirma:")
+            self.prompt("LINEASAMURO: previsualización; pulse un hueco para cambiarlo o un muro para quitarlo [Confirmar/Cancelar]; Intro confirma:")
             return
         if self.pick_role:
             if self.pick_first is not None:
@@ -723,6 +725,8 @@ class LineasAMuroTool(Tool):
             self._prompt()
             return
         if self.conversion_preview is not None:
+            cambio = self.conversion_preview.pulsar(p)
+            self.ctx.echo('LINEASAMURO: ' + (cambio or 'pulse sobre un hueco o un muro de la vista previa.'))
             return
         if self.first is None:
             self.first = p

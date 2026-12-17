@@ -14,6 +14,8 @@ import copy
 import math
 from dataclasses import dataclass, field
 
+from .conversion_capas import rol_de_capa
+from .conversion_trazos import caras_de_trazo_grueso, huecos_sobre_muro, peldanos
 from .entrada_revisada import es_capa_revisada, filtrar_huecos
 
 ROLES = {'muros': 'Muros', 'medianeras': 'Medianeras', 'particiones': 'Particiones',
@@ -99,14 +101,75 @@ class Plan:
     review_segments: list = field(default_factory=list)
     opening_reader: object = field(default=None,repr=False)
     _preview_symbols: object = field(default=None,init=False,repr=False)
+    _leidos: dict = field(default_factory=dict,init=False,repr=False)
     reviewed_source: object = field(default=None, repr=False)
     curved_roles: list = field(default_factory=list)
+
+    #: muros retirados con un clic: (curvo, índice)
+    retirados: set = field(default_factory=set)
+
+    def pulsar(self, punto):
+        """Un clic en la vista previa: un hueco pasa a ventana, puerta, vano o nada; un muro se quita o se repone.
+
+        Devuelve lo que ha cambiado, o None si allí no hay nada."""
+        from .geom.junctions import Wall
+        punto = (float(punto[0]), float(punto[1]))
+        mejor = None
+        for curvo, muros, huecos in ((False, self.result[0], self.result[1]), (True, self.result[3], self.curved_openings)):
+            for k, datos in enumerate(muros):
+                muro = Wall('clic', *datos[:3], 'eje', bulge=datos[3] if curvo else 0.0)
+                s, o = muro.local(punto)
+                if not -0.05 <= s <= muro.length + 0.05 or abs(o) > muro.thickness / 2 + 0.10:
+                    continue
+                if mejor is None or abs(o) < mejor[0]:
+                    dentro = [n for n, h in enumerate(huecos) if h[0] == k and abs(s - h[1]) <= h[2] / 2]
+                    mejor = (abs(o), curvo, k, dentro[0] if dentro else None, huecos)
+        if mejor is None:
+            return None
+        _d, curvo, k, numero, huecos = mejor
+        self._preview_symbols = None
+        if numero is None or (curvo, k) in self.retirados:
+            self.retirados ^= {(curvo, k)}
+            return 'Muro quitado de la conversión' if (curvo, k) in self.retirados else 'Muro repuesto'
+        _k, pos, ancho, tipo, bisagra, lado = huecos[numero]
+        nuevo = {'door': 'window', 'window': 'void', 'void': 'nada', 'nada': 'door'}[tipo]
+        if numero not in self._leidos.setdefault(curvo, {}):
+            self._leidos[curvo][numero] = (tipo, bisagra, lado, None if curvo else self.opening_details[numero])
+        antes = self._leidos[curvo][numero]
+        # Al volver a lo que se leyó en el plano se recuperan su mano y sus hojas.
+        bisagra, lado, detalle = antes[1:] if nuevo == antes[0] else (-1, 1, {})
+        huecos[numero] = (k, pos, ancho, nuevo, bisagra, lado)
+        if not curvo:
+            self.opening_details[numero] = dict(detalle)
+        return {'door': 'Puerta', 'window': 'Ventana', 'void': 'Vano', 'nada': 'Hueco quitado: el muro queda macizo'}[nuevo]
+
+    def fuentes_finales(self):
+        """Lo dibujado que se sustituye: las líneas de un muro o un hueco quitados siguen a la vista."""
+        from .convert_tools import _segments
+        from .geom.junctions import Wall
+        quitados = [Wall('clic', *(self.result[3] if curvo else self.result[0])[k][:3], 'eje',
+                         bulge=self.result[3][k][3] if curvo else 0.0) for curvo, k in self.retirados]
+        tramos = [(w, 0.0, w.length) for w in quitados]
+        for curvo, muros, huecos in ((False, self.result[0], self.result[1]), (True, self.result[3], self.curved_openings)):
+            tramos += [(Wall('clic', *muros[h[0]][:3], 'eje', bulge=muros[h[0]][3] if curvo else 0.0), h[1] - h[2] / 2, h[1] + h[2] / 2)
+                       for h in huecos if h[3] == 'nada']
+        if not tramos:
+            return self.sources
+
+        def suyo(entidad):
+            puntos = [((s[0] + s[2]) / 2, (s[1] + s[3]) / 2) for s in _segments(entidad)]
+            return bool(puntos) and any(all(lo - 0.05 <= w.local(q)[0] <= hi + 0.05 and abs(w.local(q)[1]) <= w.thickness / 2 + hi - lo
+                                            if w not in quitados else abs(w.local(q)[1]) <= w.thickness / 2 + 0.05 and -0.05 <= w.local(q)[0] <= hi + 0.05
+                                            for q in puntos) for w, lo, hi in tramos)
+        return [e for e in self.sources if not suyo(e)]
 
     @property
     def segments(self):
         from .geom.junctions import Wall
-        lines = [(a, b) for a, b, _t in self.result[0]]
-        for a,b,t,bulge in self.result[3]:
+        lines = [(a, b) for k, (a, b, _t) in enumerate(self.result[0]) if (False, k) not in self.retirados]
+        for k, (a,b,t,bulge) in enumerate(self.result[3]):
+            if (True, k) in self.retirados:
+                continue
             spec=Wall('preview',a,b,t,'eje',bulge=bulge)
             points=spec.run(0.,a,b)
             lines.extend(zip(points,points[1:]))
@@ -127,6 +190,7 @@ class Plan:
         curves=[Wall('preview',a,b,t,'eje',bulge=bulge) for a,b,t,bulge in self.result[3]]
         for hosts,operations in ((walls,self.result[1]),(curves,self.curved_openings)):
             for number,(k,pos,width,kind,hinge,side) in enumerate(operations):
+                if kind=='nada' or (hosts is curves,k) in self.retirados:continue
                 spec=hosts[k];s0,s1=pos-width/2,pos+width/2
                 if kind=='void':
                     groups[kind].extend([(spec.point(s0,spec.lo),spec.point(s1,spec.hi)),
@@ -173,17 +237,6 @@ def layers_present(drawing):
     return sorted(found)
 
 
-# Name hints, checked in this order (the first that matches wins). A carpentry
-# layer goes to «carpinteria» (the drawing decides), not to doors or windows.
-_GUESS = (('camara', None), ('cámara', None), ('aislam', None), ('cota', None), ('armario', 'armarios'),
-          ('escal', 'escaleras'), ('barand', 'barandillas'), ('reja', 'rejas'),
-          ('medianer', 'medianeras'), ('tabique', 'particiones'), ('partici', 'particiones'),
-          ('pilar', 'pilares'), ('soporte', 'pilares'),
-          ('puert', 'puertas'), ('ventan', 'ventanas'), ('carp', 'carpinteria'),
-          ('hueco', 'vanos'),
-          ('pared', 'muros'), ('muro', 'muros'), ('cerramiento', 'muros'), ('fachada', 'muros'))
-
-
 def guess_roles(layers):
     """{layer: role} proposed from the layer names; the operator confirms or
     changes them in the sheet. Layers with no hint are left out (not converted)."""
@@ -197,11 +250,9 @@ def guess_roles(layers):
         if n.startswith('arq-'):
             if n in canonical:out[name]=canonical[n]
             continue
-        for hint, role in _GUESS:
-            if hint in n:
-                if role:
-                    out[name] = role
-                break
+        role = rol_de_capa(name)
+        if role:
+            out[name] = role
     return out
 
 
@@ -226,30 +277,43 @@ def fingerprint(drawing):
     return digest.hexdigest()
 
 
-def _outlines(entity):
+RECINTO_MINIMO = 0.60      # m: lado menor de un recinto rodeado por un muro relleno
+
+
+def _borde_de_rayado(path):
+    if not hasattr(path, 'vertices'):
+        # A polygon made of native HATCH line edges needs no flattening.
+        edges=list(path.edges)
+        if not edges or any(type(e).__name__!='LineEdge' for e in edges):
+            raise ValueError('Rayado con aristas curvas: revisión manual')
+        if any(math.dist(e.end,edges[(i+1)%len(edges)].start)>1e-8
+               for i,e in enumerate(edges)):
+            raise ValueError('Contorno de rayado abierto: revisión manual')
+        return [tuple(e.start) for e in edges]
+    if any(abs(p[2]) > 1e-12 for p in path.vertices):
+        raise ValueError('Rayado curvo: revisión manual')
+    return [tuple(p[:2]) for p in path.vertices]
+
+
+def _outlines(entity, con_huecos=False):
     typ = entity.dxftype()
     if typ in ('SOLID', 'TRACE'):
         if any(abs(p.z)>1e-8 for p in entity.wcs_vertices()):
             raise ValueError('Relleno fuera del plano XY: revisión manual')
         return [[(float(p.x), float(p.y)) for p in entity.wcs_vertices()]]
     if typ == 'HATCH':
-        # Reject holes/curved paths rather than filling them silently.
+        # Un muro relleno puede rodear recintos: todos sus bordes son caras. Los
+        # demás rayados con agujeros, y los de borde curvo, quedan sin leer.
         paths = list(entity.paths)
-        if len(paths) != 1:
+        if len(paths) != 1 and not (con_huecos and paths):
             raise ValueError('Rayado con agujeros: revisión manual')
-        if not hasattr(paths[0], 'vertices'):
-            # A polygon made of native HATCH line edges needs no flattening.
-            # Curved boundaries/holes stay manual rather than being filled.
-            edges=list(paths[0].edges)
-            if not edges or any(type(e).__name__!='LineEdge' for e in edges):
-                raise ValueError('Rayado con aristas curvas: revisión manual')
-            if any(math.dist(e.end,edges[(i+1)%len(edges)].start)>1e-8
-                   for i,e in enumerate(edges)):
-                raise ValueError('Contorno de rayado abierto: revisión manual')
-            return [[tuple(e.start) for e in edges]]
-        if any(abs(p[2]) > 1e-12 for p in paths[0].vertices):
-            raise ValueError('Rayado curvo: revisión manual')
-        return [[tuple(p[:2]) for p in paths[0].vertices]]
+        bordes = [_borde_de_rayado(path) for path in paths]
+        # Un agujero más estrecho que una habitación no es un recinto: es una
+        # cámara, una rejilla… y rellenarlo inventaría el muro.
+        if len(bordes) > 1 and sum(min(max(p[i] for p in b) - min(p[i] for p in b) for i in (0, 1)) < RECINTO_MINIMO
+                                   for b in bordes):
+            raise ValueError('Rayado con agujeros: revisión manual')
+        return bordes
     return None
 
 
@@ -267,6 +331,9 @@ def hidden_layers(drawing):
 
 
 SWING_MIN = 0.35        # m: a door's swing (or a leaf) is never smaller than this
+
+
+GIRO_ENORME = 20.0      # ningún giro llega a 20 m: el plano está en cm o en mm
 
 
 def scale_check(leaves):
@@ -293,6 +360,11 @@ def scale_check(leaves):
         return
     radii.sort()
     r = radii[len(radii) // 2]
+    if r >= GIRO_ENORME:
+        unidad, factor = ('milímetros', '0,001') if r >= 200 else ('centímetros', '0,01')
+        raise ValueError(
+            f'el plano parece dibujado en {unidad}: los giros de las puertas miden {r:.0f} de radio y en metros '
+            f'medirían en torno a 0,80. Redúzcalo con ESCALA (factor {factor}) desde un punto y repita LINEASAMURO')
     if r >= SWING_MIN or r <= 0:
         return
     k = max(2, round(0.8 / r))
@@ -302,6 +374,26 @@ def scale_check(leaves):
         f'{fmt(r)} de radio y a escala real medirían en torno a 0,80. Probablemente está '
         f'dibujado a 1/{k}: escale el dibujo con ESCALA (factor {k}) desde un punto y repita '
         f'LINEASAMURO')
+
+
+PARALELISMO_AMPLIO = 0.03   # m: el de un levantamiento, que es el que se propone
+
+
+def aviso_paralelismo(doc, lo, hi, tmin, tmax, parallel, resultado):
+    """Avisa, con cifras, cuando quedan caras sin pareja solo porque no son bien paralelas."""
+    from .convert_tools import detect_all
+
+    def sueltas(leido):
+        return math.fsum(math.dist(f[:2], f[2:4]) for f in leido[5] if math.dist(f[:2], f[2:4]) > 1.0)
+    antes = sueltas(resultado)
+    if parallel >= PARALELISMO_AMPLIO or antes < 2.0:
+        return []
+    ahora = sueltas(detect_all(doc, lo, hi, tmin, tmax, {'WALL'}, {'COLUMN'}, {'OPENING'}, PARALELISMO_AMPLIO))
+    if ahora > 0.7 * antes:
+        return []
+    metros = lambda v: f'{v:.1f}'.replace('.', ',')  # noqa: E731
+    return [f'{metros(antes)} m de caras de muro no tienen pareja porque no son bien paralelas; con un paralelismo de 0,03 m '
+            f'quedarían {metros(ahora)} m. Cámbielo y repita.']
 
 
 def analyse(drawing, lo, hi, classification, tmin=.07, tmax=.5, height=3.,
@@ -387,6 +479,10 @@ def analyse(drawing, lo, hi, classification, tmin=.07, tmax=.5, height=3.,
             leaf = classification.leaf_role(part, insert_layer, forced) if depth else role
             if not leaf:
                 return
+            if part.dxftype() == 'MLINE':
+                for child in part.virtual_entities():
+                    emit(child, source, insert_layer, leaf, depth + 1)
+                return
             # Un bloque reflejado entrega sus arcos y polilíneas con extrusión −Z:
             # se leen en una copia equivalente; la fuente no se toca.
             part = en_planta(part)
@@ -416,13 +512,15 @@ def analyse(drawing, lo, hi, classification, tmin=.07, tmax=.5, height=3.,
                 elif typ == 'HATCH':z=[part.dxf.elevation.z]
                 if any(abs(float(v))>1e-8 for v in z):
                     raise ValueError('Entidad con elevación: revisión manual')
-                outlines = _outlines(part)
+                outlines = _outlines(part, con_huecos=leaf in WALLS)
             except ValueError as exc:
                 rechazados[str(exc), part.dxf.layer] += 1
                 return
             entities = []
             if outlines:
                 entities = [msp.add_lwpolyline(p, close=True, dxfattribs={'layer': inherited}) for p in outlines]
+            elif leaf in WALLS and (gruesa := caras_de_trazo_grueso(part, tmin, tmax)):
+                entities = [msp.add_line(a, b, dxfattribs={'layer': inherited}) for a, b in gruesa]
             elif part.dxftype() == 'POLYLINE':
                 # read as the equivalent LWPOLYLINE (same vertices and bulges)
                 points, closed = C.polyline_vertices(part)
@@ -447,6 +545,13 @@ def analyse(drawing, lo, hi, classification, tmin=.07, tmax=.5, height=3.,
         if role=='escaleras':warnings.append(f'Escaleras: {count} objetos clasificados; se conservan como dibujo; redibújelas con ESCALERAARQ')
         else:warnings.append(f'{ROLES[role]}: {count} objetos clasificados; geometría conservada; autoría BIM pendiente')
     scale_check(leaves)
+    lineas = [v for v in msp if v.dxf.layer == 'WALL' and v.dxftype() == 'LINE']
+    escalera = peldanos([(v.dxf.start.x, v.dxf.start.y, v.dxf.end.x, v.dxf.end.y) for v in lineas])
+    for indice in escalera:
+        msp.delete_entity(lineas[indice])
+    if escalera:
+        warnings.append(f'{len(escalera)} líneas iguales y equidistantes son peldaños, no muros: se conservan como dibujo; '
+                        'dibuje la escalera con ESCALERAARQ')
     read_lo,read_hi=lo,hi
     if selected_handles is not None:
         from ezdxf import bbox
@@ -456,6 +561,8 @@ def analyse(drawing, lo, hi, classification, tmin=.07, tmax=.5, height=3.,
             read_hi=(bounds.extmax.x+1e-6,bounds.extmax.y+1e-6)
     recognition={}
     result = C.detect_all(doc, read_lo, read_hi, tmin, tmax, {'WALL'}, {'COLUMN'}, {'OPENING'}, parallel,recognition)
+    if classification.reviewed_source is None:
+        warnings.extend(aviso_paralelismo(doc, read_lo, read_hi, tmin, tmax, parallel, result))
     from .conversion_curves import recover
     x0,x1=sorted((read_lo[0],read_hi[0]));y0,y1=sorted((read_lo[1],read_hi[1]))
     inside_leaves=[]
@@ -466,7 +573,11 @@ def analyse(drawing, lo, hi, classification, tmin=.07, tmax=.5, height=3.,
             inside_leaves.append((entity,role))
     curved, curved_ops, curve_warnings = recover(result[3], inside_leaves)
     warnings.extend(curve_warnings)
-    result=(*result[:3],curved,*result[4:])
+    sobre_muro = [] if classification.reviewed_source is not None else huecos_sobre_muro(result[0], result[1], inside_leaves)
+    if sobre_muro:
+        recognition['attributes'] = [*recognition['attributes'], *({} for _ in sobre_muro)]
+        warnings.append(f'{len(sobre_muro)} huecos leídos de su carpintería, porque el muro está dibujado sin interrumpir')
+    result=(result[0],[*result[1],*sobre_muro],result[2],curved,*result[4:])
     used = [];unpaired=result[5]
     from .geom.junctions import Wall
     curve_specs=[Wall('source-check',a,b,t,'eje',bulge=bulge) for a,b,t,bulge in curved]
@@ -646,17 +757,18 @@ def commit(ctx, plan):
     walls,ops,_src,curved,cols,_loose,_blocks=plan.result
     if len(plan.curved_roles) != len(curved):
         raise ValueError('Clasificación de muros curvos incompleta; vuelva a analizar')
-    if not walls and not curved and not cols:return False
-    commands=[create_wall(a,b,float(t),plan.height,0.,'eje',name=ROLES[plan.wall_roles[k]],
+    fuera = plan.retirados
+    if len(fuera) == len(walls) + len(curved) and not cols:return False
+    commands=[None if (False, k) in fuera else create_wall(a,b,float(t),plan.height,0.,'eje',name=ROLES[plan.wall_roles[k]],
                           type_name=ROLES[plan.wall_roles[k]],wall_role=plan.wall_roles[k]) for k,(a,b,t) in enumerate(walls)]
     curved_commands = [
-        create_wall(a, b, float(t), plan.height, 0., 'eje', bulge=bulge,
+        None if (True, indice) in fuera else create_wall(a, b, float(t), plan.height, 0., 'eje', bulge=bulge,
                     name=ROLES[plan.curved_roles[indice]],
                     type_name=ROLES[plan.curved_roles[indice]],
                     wall_role=plan.curved_roles[indice])
         for indice, (a, b, t, bulge) in enumerate(curved)
     ]
-    steps=list(commands)+curved_commands
+    steps=[c for c in (*commands, *curved_commands) if c is not None]
     # DeferredCommand rebuilds against newly recreated wall entities on redo.
     # Allocate source identities outside its factory, never afresh on redo.
     import uuid
@@ -664,6 +776,7 @@ def commit(ctx, plan):
     def openings(_doc):
         out=[]
         for number,(k,pos,w,kind,hinge,face) in enumerate(ops):
+            if kind=='nada' or commands[k] is None:continue
             sill=.9 if kind=='window' else 0.
             h=min(1.2 if kind=='window' else 2.1,plan.height-sill)
             if h<=0:raise ValueError('Altura insuficiente para ventana')
@@ -672,6 +785,7 @@ def commit(ctx, plan):
                        hinge=int(hinge>0),side=1 if face>=0 else -1,
                        **(plan.opening_details[number] if plan.opening_details else {})))
         for number,(k,pos,w,kind,hinge,face) in enumerate(plan.curved_openings,start=len(ops)):
+            if kind=='nada' or curved_commands[k] is None:continue
             sill=.9 if kind=='window' else 0.
             h=min(1.2 if kind=='window' else 2.1,plan.height-sill)
             if h<=0:raise ValueError('Altura insuficiente para ventana')
@@ -681,9 +795,10 @@ def commit(ctx, plan):
         return SafeArchitecturalCommand('Huecos reconocidos',out)
     steps.append(DeferredCommand('Huecos reconocidos',openings))
     steps += [column_command(*column_values(p,plan.height)) for p in cols]
-    if plan.origin=='ocultar' and plan.sources:
+    fuentes = plan.fuentes_finales()
+    if plan.origin=='ocultar' and fuentes:
         if ORIGIN_LAYER not in doc.doc.layers:steps.insert(0,NewLayerCommand(ORIGIN_LAYER,color=8))
-        steps += [MoveToLayerCommand(plan.sources,ORIGIN_LAYER),_LayerOff(ORIGIN_LAYER)]
-    elif plan.origin=='borrar':steps.append(EraseCommand(plan.sources))
+        steps += [MoveToLayerCommand(fuentes,ORIGIN_LAYER),_LayerOff(ORIGIN_LAYER)]
+    elif plan.origin=='borrar':steps.append(EraseCommand(fuentes))
     apply_architectural_change(ctx,SafeArchitecturalCommand('Conversión confirmada',steps),kind='opening')
     return True

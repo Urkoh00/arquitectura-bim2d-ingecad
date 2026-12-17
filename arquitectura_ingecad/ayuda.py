@@ -137,7 +137,9 @@ _SECCIONES_BASE = (
             "Dos clics enmarcan la zona; E espesores mín./máx., A altura",
             "O líneas de origen: ocultar en capa apagada / borrar / conservar",
             "Dos arcos concéntricos a un espesor de muro = muro curvo",
-            "Reconoce las capas por su nombre (pared/muro, pilar, carpintería) o K/L/R las fija",
+            "Reconoce las capas por su nombre, también en otros idiomas, o K/L/R las fija",
+            "Lee puertas y ventanas aunque el muro esté dibujado sin interrumpir",
+            "En la vista previa, un clic cambia un hueco (ventana, puerta, vano, nada) o quita un muro",
             "Lee dentro de los bloques sin cambiarlos; medianeras con una sola cara",
             "P paralelismo de muros antiguos; las líneas sin pareja quedan seleccionadas")),
     )),
@@ -289,7 +291,9 @@ _SECCIONES_BASE = (
             "-ARQDIAG escribe el mismo informe sin cuadros; -ARQDIAG copiar también lo copia")),
     )),
     ("Intercambio BIM y energía", (
-        (("EXPORTARBIM",), "Modelo para IngeTrazo (.arqbim)", (
+        (("EXPORTARBIM",), "Modelo BIM: .arqbim para IngeTrazo, IFC o los dos", (
+            "EXPORTARBIM abre la ficha; EXPORTARBIM ifc ruta (o arqbim, o ambos) escribe sin preguntar",
+            "El IFC lleva huecos, capas, tipos y los mismos identificadores que el .arqbim",
             "Antes comprueba el dibujo; si hay problemas, los muestra resaltados y usted "
             "decide exportar sin ellos o corregir",)),
         (("SINCRONIZARARQ",), "Trae al dibujo los cambios hechos en IngeTrazo", ()),

@@ -2963,7 +2963,7 @@
           "menu": [
             [
               "Intercambio BIM",
-              "Exportar modelo BIM para IngeTrazo (.arqbim)"
+              "Exportar modelo BIM (.arqbim, IFC)..."
             ]
           ],
           "barra": [
@@ -2978,7 +2978,7 @@
           "menu": [
             [
               "Intercambio BIM",
-              "Exportar modelo BIM para IngeTrazo (.arqbim)"
+              "Exportar modelo BIM (.arqbim, IFC)..."
             ]
           ],
           "barra": [

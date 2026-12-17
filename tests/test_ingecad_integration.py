@@ -43,7 +43,7 @@ def junction_edges(spec_module, document):
             if (spec_module.metadata(e) or {}).get('kind') == 'junction_edge']
 
 def test_spec(plugin):
-    assert plugin.version == '1.49.33-dev'
+    assert plugin.version == '1.49.34-dev'
     assert 'EXPORTARBIM' in plugin.commands and 'UNIONESARQ' in plugin.commands
 
 @pytest.mark.parametrize('name,expected', [('36.dxf', 16), ('35.dxf', 16), ('34.dxf', 8)])
@@ -176,7 +176,7 @@ def test_unionesarq_pide_regeneracion(plugin):
 
 def test_exportarbim_dialogo_con_ventana_real(plugin, tmp_path, monkeypatch):
     """ctx.host es la ventana principal: host.window es un MÉTODO de Qt."""
-    from PySide6.QtWidgets import QApplication, QMainWindow, QFileDialog, QWidget
+    from PySide6.QtWidgets import QApplication, QDialog, QMainWindow, QWidget
     app = QApplication.instance() or QApplication([])
     src = tmp_path / '34.dxf'; shutil.copy(DXF / '34.dxf', src)
     class Win(QMainWindow):
@@ -187,12 +187,13 @@ def test_exportarbim_dialogo_con_ventana_real(plugin, tmp_path, monkeypatch):
     win.tools = Tools(win.history)
     dest = tmp_path / 'dlg.arqbim'
     seen = {}
-    def fake(parent, *a, **k):
-        seen['parent'] = parent
-        if not (parent is None or isinstance(parent, QWidget)):
+    def fake(ficha):
+        seen['parent'] = ficha.parent()
+        if not isinstance(ficha.parent(), QWidget):
             raise TypeError('wrong argument types')
-        return str(dest), ''
-    monkeypatch.setattr(QFileDialog, 'getSaveFileName', staticmethod(fake))
+        ficha._arq['ruta'].setText(str(dest))
+        return QDialog.DialogCode.Accepted
+    monkeypatch.setattr(QDialog, 'exec', fake)
     out = []
     data = plugin.commands['EXPORTARBIM'](PluginContext(host=win, echo=out.append))
     assert seen['parent'] is win, out

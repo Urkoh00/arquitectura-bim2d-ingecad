@@ -25,7 +25,9 @@ class ArchivoTexto(PreguntasTexto, Tool):
             self.ctx.finish()
         elif self.orden_original == "EXPORTARBIM":
             documento = require_document(self.ctx)
-            ruta = Path(getattr(documento, "path", "") or "arquitectura.dxf").with_suffix(".arqbim")
+            from .bim_export import SALIDAS, salida_preferida
+
+            ruta = Path(getattr(documento, "path", "") or "arquitectura.dxf").with_suffix("")
             from .integrity import audit
 
             self._problemas = audit(documento.doc)
@@ -36,7 +38,8 @@ class ArchivoTexto(PreguntasTexto, Tool):
                 self.ctx.echo(type(self).name + ': ' + problemas_documento[0]['text'])
                 self.ctx.finish()
                 return
-            campos = [texto("ruta", "Archivo de destino .arqbim")]
+            campos = [opcion("salida", "Qué se exporta", [(rotulo, clave) for clave, (rotulo, _e) in SALIDAS.items()]),
+                      texto("ruta", "Archivo de destino")]
             if int(documento.doc.header.get('$INSUNITS', 0)) == 4:
                 campos.append(Campo('escalar_mm',
                                     'Confirmar escalado ×0,001 y exportar una copia en metros',
@@ -47,7 +50,7 @@ class ArchivoTexto(PreguntasTexto, Tool):
                 campos.append(
                     Campo("continuar", "Exportar omitiendo los elementos con problemas", "logico")
                 )
-            self.preguntar(campos, {"ruta": str(ruta), "continuar": False}, self._exportar)
+            self.preguntar(campos, {"salida": salida_preferida(), "ruta": str(ruta), "continuar": False}, self._exportar)
         elif self.orden_original == "ARQIMPORTAPLANTAGEN":
             self.preguntar([texto("ruta", "Archivo JSON de planta")], {"ruta": ""},
                            self._importar_planta)
@@ -87,7 +90,7 @@ class ArchivoTexto(PreguntasTexto, Tool):
         self.ctx.finish()
 
     def _exportar(self, valores):
-        from .bim_export import exportar_bim
+        from .bim_export import exportar_bim, recordar_salida
         from .integrity import highlight
 
         if self._problemas and not valores["continuar"]:
@@ -100,7 +103,8 @@ class ArchivoTexto(PreguntasTexto, Tool):
         if not valores["ruta"].strip():
             raise ValueError("Indique un archivo de destino")
         try:
-            exportar_bim(self.ctx, valores["ruta"], escalar_mm=valores.get("escalar_mm", False))
+            recordar_salida(valores["salida"])
+            exportar_bim(self.ctx, valores["ruta"], escalar_mm=valores.get("escalar_mm", False), salida=valores["salida"])
         except OSError as error:
             self.ctx.echo("EXPORTARBIM: " + str(error))
             self.ctx.finish()
