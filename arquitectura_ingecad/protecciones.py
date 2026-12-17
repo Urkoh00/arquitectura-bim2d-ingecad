@@ -353,6 +353,26 @@ def ocupa_vecinos(muro, registro, otros):
     return ""
 
 
+def choques(muros, huecos):
+    """[(texto, id de la carpintería)] de las hojas abiertas que no caben, para ARQVALIDAR."""
+    from .geom import junctions as J
+
+    salida = []
+    for muro in muros:
+        suyos = [h for h in huecos if h.get("wall_id") == muro.get("id")]
+        if not any(tipo(h) != "ninguna" for h in suyos):
+            continue
+        try:
+            forma = J.walls_from_records([(muro["id"], muro)])[0]
+            for h in suyos:
+                motivo = ocupa_vecinos(forma, h, suyos)
+                if motivo:
+                    salida.append((f"Carpintería {h.get('mark') or h.get('name') or h['id'][:8]}: {motivo}", h["id"]))
+        except (ValueError, KeyError, TypeError):
+            continue                      # un dato ilegible ya lo señala la comprobación de integridad
+    return salida
+
+
 # --- textos ------------------------------------------------------------------------
 
 def descripcion(registro):

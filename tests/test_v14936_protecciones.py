@@ -214,6 +214,10 @@ def test_avisa_si_la_hoja_abierta_choca():
         for x in (1.0, 2.5):
             s.aplicar(A.create_opening(m, x, 1.2, 0.9, 1.2, kind="window", proteccion="contraventana"), kind="opening")
         avisos = X.build(s.d.doc)["issues"]
+        from arquitectura_ingecad.quality import audit_architecture
+        informe = audit_architecture(s.d)
+        choques = [x for x in informe["localizables"] if "choca con otra" in x["text"]]
+        assert len(choques) == 2 and all(len(x["handles"]) == 1 for x in choques)
     assert any("choca con otra carpintería" in a for a in avisos)
 
 

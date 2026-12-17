@@ -140,6 +140,9 @@ def audit_architecture(document):
         issues += _space_issues(drawing)
     from .memoria_plano import avisos
     issues += avisos(drawing)
+    from .protecciones import choques as choques_proteccion
+    for texto, ident in choques_proteccion([d for _e, d in sources], [d for _e, d in openings]):
+        localizar(texto, [e for e, d in openings if d.get('id') == ident], [ident])
     if any(e.dxftype()=='LWPOLYLINE' and e.closed for e,_ in sources):
         issues.append('Hay muros de versiones antiguas (contorno cerrado): se leen, pero conviene redibujarlos con MURO')
     if sources and not outlines:
