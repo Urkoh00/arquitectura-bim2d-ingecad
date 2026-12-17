@@ -75,7 +75,7 @@ def campos(modelo):
         ("pares", "Pares"),
         ("correas", "Correas"),
         ("limas", "Vigas de lima"),
-        ("brochales", "Brochales de huecos existentes"),
+        ("brochales", "Brochales de patios, ventanas y buhardillas"),
     ):
         lista.append(Campo(clave, titulo, "logico", cuando=configurar))
     for papel in E.PAPELES:

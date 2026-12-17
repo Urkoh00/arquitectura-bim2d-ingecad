@@ -1,6 +1,18 @@
 # Historial de Arquitectura para IngeCAD (EXPERIMENTAL)
 
 
+## 1.49.39-dev — 17-12-2026
+
+Alcance, fuentes y pruebas en `docs/FIJOS_BROCHALES_Y_AGARRES_v1.49.39.md`.
+
+- Fijos laterales y montante superior en puertas y ventanas: ficha, planta, alzados, 3D, IFC, memoria de carpintería, mediciones, habitabilidad y DB-SUA 2.
+- ESTRUCTURACUBIERTA: brochales en los huecos de ventanas de tejado y buhardillas, que recogen los pares cortados; ESTRUCTURAVERIFICAR los comprueba.
+- MEMORIACARP: ventanas de tejado (marca T) y de buhardilla, con su ficha y su rótulo en planta.
+- Habitabilidad y DB-HS 3: las ventanas de la cubierta iluminan y ventilan el recinto de debajo.
+- Escaleras por su recorrido: sus puntos se arrastran con agarres, con vista previa y un solo Deshacer.
+- Corregido: un par cortado por un hueco sin brochal se daba por apoyado en ESTRUCTURAVERIFICAR.
+- Verificación: PENDIENTE.
+
 ## 1.49.38-dev — 17-12-2026
 
 Alcance, fuentes y pruebas en `docs/TEJADOS_Y_SECCIONES_v1.49.38.md`.

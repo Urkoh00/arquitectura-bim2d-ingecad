@@ -12,7 +12,6 @@ from __future__ import annotations
 import math
 
 from . import cubiertas_huecos as H
-from .geom import dominio_cubierta as D
 from .geom import polygon as P
 
 MISMA_PLANTA = 0.30      # m: lo que puede variar el suelo de un recinto respecto a su forjado

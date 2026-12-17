@@ -671,7 +671,7 @@ si se cambia de geometría; la validación y el facetado siguen en
 
 Esta guía es para quien vaya a **leer, estudiar o mantener** el código. No sustituye al manual de uso (`docs/MANUAL.md`). Explica cómo está organizado el plugin, qué recorrido hace un elemento desde el clic hasta el IFC y dónde buscar cada cosa.
 
-Versión de referencia: **1.49.38-dev**. El dosier `AUDITORIA_FUENTES` del paquete ofrece el inventario exacto de módulos del núcleo y de la extensión; el ZIP de fuentes conserva el árbol versionado completo.
+Versión de referencia: **1.49.39-dev**. El dosier `AUDITORIA_FUENTES` del paquete ofrece el inventario exacto de módulos del núcleo y de la extensión; el ZIP de fuentes conserva el árbol versionado completo.
 
 ---
 
@@ -2964,3 +2964,24 @@ Reglas que conviene no romper:
 - Las cotas de una vista son líneas y textos con papel `cota`, no entidades `DIMENSION`: así cuentan para saber si la vista está al día y no dejan bloques sueltos al actualizar.
 
 Pruebas: `tests/test_v14938_tejado.py`, `tests/test_v14938_vistas.py` y `tests/ventana_v14938_recorrido.py`.
+
+### Fijos, brochales y agarres de la escalera, v1.49.39
+
+| Módulo | Función |
+| --- | --- |
+| `fijos.py` | Fijos laterales y montante: datos, validación y `modulo`, la parte que se abre como una carpintería propia. |
+| `cubiertas_huecos_recintos.py` | A qué recintos dan las ventanas de la cubierta, y sus unidades de `MEMORIACARP`. |
+| `escaleras_agarres.py` | Agarres del recorrido de una escalera, su vista previa y la orden al soltar. |
+| `cubiertas_estructura.py` | `_brochales_de_hueco` y `pares_sin_brochal`. |
+
+Reglas que conviene no romper:
+
+- Con fijos, `width` sigue siendo el hueco entero. La hoja, los símbolos y la manilla salen de `FJ.modulo(rec)`; el cerco, el vidrio fijo y la planta de los laterales, de `_piezas_con_fijos`. `_modulo=True` evita dos tapajuntas y dos protecciones.
+- Un fijo a cero no se guarda: el registro de una carpintería sin fijos es el mismo de siempre.
+- Los pares de un hueco con brochales se cortan por el **rectángulo** del hueco en los ejes del faldón; las correas, por el hueco real. Si a un lado no hay un par entero a menos de una separación, no se pone brochal y se avisa.
+- Un par cortado sin brochal sale «SIN DATOS» en `ESTRUCTURAVERIFICAR`. Antes se daba por apoyado en el borde del hueco.
+- La marca de una ventana de cubierta se guarda en la pieza (`mark`). `H.poner` la quita si cambia algo más que el punto; la vuelve a dar `memoria_modelo.preparar`.
+- Una ventana de cubierta es del recinto de debajo: `repartir` recorre recintos y forjados de arriba abajo y se queda con lo que nadie tapa.
+- Los agarres de la escalera no tocan sus datos: el gesto cambia el bloque por `ARQ_ESC_PREVIA`, que se retira al soltar o al volver a pedir agarres. Una escalera simétrica sigue siéndolo.
+
+Pruebas: `tests/test_v14939_fijos.py`, `tests/test_v14939_brochales.py`, `tests/test_v14939_ventanas_cubierta.py`, `tests/test_v14939_agarres_escalera.py` y `tests/ventana_v14939_recorrido.py`.

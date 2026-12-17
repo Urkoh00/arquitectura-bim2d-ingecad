@@ -79,7 +79,7 @@ _SECCIONES_BASE = (
             "Aplicar propuesta conserva las referencias y usa un único Deshacer")),
         (("ESTRUCTURACUBIERTA", "-ESTRUCTURACUBIERTA"), "Subestructura derivada de la cubierta", (
             "Designe la cubierta o una de sus barras; pares en d y correas en s",
-            "Separaciones en planta, vigas de cumbrera y de lima; brochales de huecos existentes",
+            "Separaciones en planta, vigas de cumbrera y de lima; brochales de patios y de ventanas de tejado y buhardillas",
             "Generar / actualizar, Cuadro en planta o Retirar estructura; un solo Deshacer",
             "En Modelo BIM: material, sección y densidad por papel; CSV con ruta escrita",
             "La variante con guion usa las mismas funciones sin cuadros ni selectores")),

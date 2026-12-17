@@ -1,6 +1,6 @@
 # Manual de Arquitectura para IngeCAD e IngeTrazo
 
-Manual de la versión **1.49.38-dev** · 17-12-2026
+Manual de la versión **1.49.39-dev** · 17-12-2026
 
 Este manual explica cómo funciona el plugin, por tareas y en el orden en que se dibuja un edificio. Está escrito para quien proyecta, no para quien programa. Los cambios de cada versión están en `CHANGELOG.md`.
 
@@ -106,9 +106,10 @@ Léalas antes de confiar en un resultado.
 - **Las cotas y las etiquetas no se copian con `COPIARPLANTA`.** En la planta nueva, use `COTAEXTERIOR` y la opción `T` de `ETIQUETAARQ`.
 - **Las contraventanas no llevan bisagras, topes ni barra corredera detallada**, y no se colocan en muros curvos. En muros curvos, la persiana va dentro del hueco.
 - **El cajón de persiana en el dintel no se dibuja** ni resta volumen al muro. Su puente térmico sí se cuenta.
-- **La escalera no tiene bocel, zancas ni tramos en arco.** Para cambiar los puntos de una escalera por recorrido hay que dibujarla de nuevo.
+- **La escalera no tiene bocel, zancas ni tramos en arco.** Los puntos de su recorrido se arrastran, pero para añadir uno hay que dibujarla de nuevo.
 - **La barandilla de la escalera no sigue por el borde del hueco** en la planta de arriba: use `DEFENSA`.
-- **De las ventanas de tejado y las buhardillas** no se dibujan tapajuntas, cerco de estanquidad ni remates. No entran en `MEMORIACARP`, ni cuentan en la habitabilidad ni en la comprobación de vidrios del DB-SUA 2.
+- **De las ventanas de tejado y las buhardillas** no se dibujan tapajuntas, cerco de estanquidad ni remates, y no entran en la comprobación de vidrios del DB-SUA 2. El peso de la buhardilla sobre sus brochales no se calcula.
+- **Los fijos** son rectos: no los hay en carpinterías curvas, en vanos ni en armarios, y no se dividen con travesaños.
 - **Una buhardilla se apoya en el faldón.** No se resuelven las que continúan la fachada hacia arriba ni las que ocupan dos faldones.
 - **La sección quebrada** tiene todos sus tramos paralelos. No hay secciones con tramos en ángulo ni alzados quebrados.
 - **Los muebles automáticos son una propuesta.** Ya no tapan ventanas, pero la distribución la decide usted.
@@ -604,6 +605,18 @@ que usan sus piezas, memoria y cantidades. En muros curvos se conserva la
 carpintería plana sobre su cuerda; no se añaden tapajuntas curvos.
 La ficha muestra las caras realmente construidas antes de aceptar.
 
+### Fijos laterales y montante
+
+En el grupo **Fijos laterales y montante superior** de la ficha de una puerta o ventana se escriben las medidas de los fijos de cada lado y del montante, desde el borde del hueco y con su cerco. Cero es sin fijo. El hueco crece con ellos; la hoja no cambia.
+
+![Puerta con dos fijos laterales y montante.](figuras/v14939/ficha_puerta.png)
+
+- Todo va en un mismo cerco, con un vidrio en cada fijo. La parte que se abre conserva su apertura, su manilla, su contraventana o persiana y sus tapajuntas.
+- **En planta** se ven los fijos laterales; el montante, no, porque queda por encima del corte.
+- Iluminan pero no ventilan. Una puerta con fijos cuenta como puerta de vidrio en el DB-SUA 2.
+- En el plano de carpintería, en las mediciones y en el IFC (`PartitioningType` definido por el usuario) se describen sus medidas.
+- No se admiten en carpinterías curvas, en vanos ni en armarios.
+
 ## Armarios: ARMARIOBIM
 
 `ARMARIOBIM` tiene tres modos. El inicial es **Frente en partición**.
@@ -677,7 +690,11 @@ El antepecho de la buhardilla se mide desde el faldón, en la cara exterior del 
 
 **En el DB-HE 1.** La K del edificio cuenta las ventanas de tejado y las buhardillas con la U que escriba en su ficha. Sin ella, la comprobación queda pendiente. El plugin no calcula la ganancia solar de los huecos de la cubierta: si los hay, el qsol,jul queda pendiente.
 
-**En la estructura.** Los pares y las correas se interrumpen en el hueco. El plugin no dibuja ni calcula los brochales: `ARQVALIDAR` dice cuántas barras quedan cortadas.
+**En la estructura.** Si la estructura lleva brochales, cada hueco tiene dos, arriba y abajo, que recogen los pares cortados y los llevan a los pares enteros de los lados. `ESTRUCTURAVERIFICAR` comprueba los brochales y esos pares con la carga añadida. Sin brochales, o si a un lado no hay un par entero cerca, los pares cortados salen «SIN DATOS» y `ARQVALIDAR` lo avisa. El peso de la buhardilla no se calcula: sus brochales y los pares que la reciben quedan «SIN DATOS» hasta que usted lo compruebe.
+
+![Brochales de una buhardilla y dos ventanas de tejado.](figuras/v14939/brochales.png)
+
+**En el plano de carpintería y en la habitabilidad.** Las ventanas de tejado llevan la marca T; las de buhardilla, una V propia. Cuentan para la iluminación y la ventilación del recinto que tienen debajo, si no hay un forjado entre los dos; si una coge dos recintos, se reparte. Una ventana de tejado fija ilumina pero no ventila.
 
 **Formas que resuelve sola.** Rectangulares, en L, en U, en T (también con los dos hombros alineados) y en cruz, con aleros y piñones, giradas y en coordenadas UTM. Si una combinación no tiene solución, la orden dice por qué.
 
@@ -792,6 +809,12 @@ plugin. El IFC de IngeTrazo escribe el tipo, el material y sus cantidades.
 - **Hueco en el forjado de arriba.** Se abre al colocar la escalera, si hay un forjado a la cota de llegada. **Todo** abre lo que ocupa la escalera y, en U, también el ojo. **Solo donde faltan 2,20 m** deja el forjado sobre los primeros peldaños.
 - El hueco **sigue a la escalera**: si la mueve, la cambia o la borra, el forjado se corrige en el mismo `Deshacer`. Si coloca antes la escalera y después el forjado, también se abre.
 - Los huecos que usted dibuje no se tocan. Si uno ya cubre la escalera, no se abre otro. Si el hueco cruza el borde del forjado u otro hueco, la orden lo avisa y hay que abrirlo con `HUECOFORJADO`.
+
+### Cambiar el recorrido con los agarres
+
+Designe una escalera por su recorrido: cada punto tiene un agarre, y otro en el centro de su lado más largo la mueve entera. Al arrastrar se ve la escalera que saldrá; si ahí no cabe, solo se ve el recorrido. Al soltar se guarda, con su hueco del forjado, en un solo `Deshacer`, y la línea de órdenes da la nueva huella y lo que no cumple. Si no se puede construir, no cambia nada y se dice por qué. Llevar un punto sobre el de al lado lo quita.
+
+![La escalera tras arrastrar su último punto.](figuras/v14939/escalera.png)
 
 ## Ascensores
 
@@ -1380,13 +1403,17 @@ reconstruye al actualizar; no se promete compatibilidad de dibujos antiguos.
 
 Después indique el punto superior izquierdo del plano. Si en lugar de pulsar Intro designa directamente un punto, el plano se genera con las opciones por defecto.
 
-**Marcas.** Las piezas iguales comparten marca: P (puertas), V (ventanas), H (huecos) y A (frentes de armario). Dos piezas son iguales cuando coinciden su tipo, material, apertura, hojas, medidas, cerco, antepecho, contraventana o persiana y forma (plana o curva); la posición y la mano no cuentan. Las marcas se guardan en el dibujo y no cambian al regenerar: si modifica una puerta, recibe la marca de otro tipo igual o una nueva. Para poner una marca a mano, escríbala en la ficha de `PROPIEDADESARQ` (o en `-PROPIEDADESARQ`): se aplica a todas las piezas iguales, y se rechaza si ya la usa otro tipo distinto. Una marca vacía vuelve a la numeración automática.
+**Marcas.** Las piezas iguales comparten marca: P (puertas), V (ventanas), H (huecos), A (frentes de armario) y T (ventanas de tejado). La ventana de una buhardilla es una V, distinta de las de los muros. Dos piezas son iguales cuando coinciden su tipo, material, apertura, hojas, medidas, cerco, antepecho, contraventana o persiana y forma (plana o curva); la posición y la mano no cuentan. Las marcas se guardan en el dibujo y no cambian al regenerar: si modifica una puerta, recibe la marca de otro tipo igual o una nueva. Para poner una marca a mano, escríbala en la ficha de `PROPIEDADESARQ` (o en `-PROPIEDADESARQ`): se aplica a todas las piezas iguales, y se rechaza si ya la usa otro tipo distinto. Una marca vacía vuelve a la numeración automática.
 
 **Fichas.** Cada marca tiene una ficha con el alzado visto desde el exterior, el símbolo de apertura, cotas reales (con el estilo de cota activo), la sección horizontal con el espesor de muro más frecuente, el número de unidades y sus plantas, las manos, los materiales del cerco, la hoja y el vidrio, la superficie del hueco y los recintos a los que da. Las carpinterías curvas se dibujan desarrolladas y se rotulan «desarrollo». Las ventanas fijas y los huecos figuran «sin mano».
 
 **Tabla.** Resume marca, unidades, tipo, ancho por alto, número y ancho de las hojas, apertura, manos, materiales, superficie por unidad y total, y plantas y recintos. Se dibuja con la tabla de IngeCAD, en líneas y textos, para que se conserve igual en DXF y DWG.
 
 **Transmitancia.** Si el vidrio y el marco de la carpintería figuran con esos nombres en `BIBLIOTECAHE`, la ficha da una U estimada por áreas y la rotula «sin ψ», porque no incluye el puente térmico lineal del fabricante. Si falta algún dato, pone «sin datos». No sustituye al cálculo de la certificación energética.
+
+**Ventanas de la cubierta.** La ficha de una ventana de tejado la dibuja vista de frente sobre el faldón, con su pendiente; la de una buhardilla mide el antepecho desde el faldón. Su rótulo de marca va con el dibujo de la cubierta.
+
+![Plano de carpintería con fijos, ventanas de tejado y la ventana de una buhardilla.](figuras/v14939/memoria.png)
 
 **Actualizar.** El plano queda en capas bloqueadas para no estropearlo por accidente. Si después cambia alguna carpintería, `ARQVALIDAR` avisa de que el plano está desactualizado. Escriba `MEMORIACARP Actualizar`: todos los planos del dibujo se rehacen en su sitio, con sus opciones, sin preguntar nada y en un solo Deshacer. Para mover el plano, desbloquee sus capas, desplácelo y vuelva a bloquearlas: Actualizar lo rehace donde esté. Los rótulos de marca en planta se mueven con su carpintería.
 
@@ -1986,7 +2013,7 @@ En viviendas de Badajoz y Cáceres se comprueban:
 | Iluminación y ventilación | Huecos de 1/10 y parte practicable de 1/20 de la superficie útil |
 | Pasillos | 1,00 m; estrechamientos de 0,90 m en 0,50 m como mucho |
 
-El círculo evita el barrido de las puertas, las escaleras y los muebles. El panel dice a qué distancia de la puerta cabe: la cercanía que pide la norma la valora usted.
+Las ventanas de tejado y de buhardilla cuentan para el recinto que tienen debajo, salvo si hay un forjado entre medias; los fijos de una carpintería iluminan pero no ventilan. El círculo evita el barrido de las puertas, las escaleras y los muebles. El panel dice a qué distancia de la puerta cabe: la cercanía que pide la norma la valora usted.
 
 ### 15. Suelos y vidrios (DB-SUA 1 y 2): CLASESSUA
 
@@ -2402,13 +2429,18 @@ Los tres modos se ofrecen en Opciones generales; IFC y comprobaciones normativas
 
 | Versión | Fecha | Alcance |
 | --- | --- | --- |
-| 1.49.36-dev | 17-12-2026 | Contraventanas y persianas, apertura sobre dibujos y nombres en el IFC |
 | 1.49.37-dev | 17-12-2026 | Escaleras por su recorrido, compensadas, con pasamanos y hueco del forjado |
 | 1.49.38-dev | 17-12-2026 | Ventanas de tejado, buhardillas, sección quebrada y cotas de alturas |
+| 1.49.39-dev | 17-12-2026 | Fijos y montantes, brochales, ventanas de cubierta en memoria y habitabilidad, agarres de la escalera |
 
 **Lo que notará al trabajar**
 
-- **Ventanas de tejado y buhardillas:** `VENTANATEJADO` y `BUHARDILLA` se colocan con un punto, y el hueco de la cubierta se abre solo.
+- **Fijos laterales y montante** en la ficha de puertas y ventanas.
+- **Brochales** en los huecos de ventanas de tejado y buhardillas, calculados con `ESTRUCTURAVERIFICAR`.
+- **Las ventanas de la cubierta** tienen marca en `MEMORIACARP` y cuentan en la habitabilidad.
+- **Arrastre los puntos** de una escalera por su recorrido con sus agarres.
+- **Corregido:** un par cortado por un hueco sin brochal se daba por apoyado.
+- **Ventanas de tejado y buhardillas:** `VENTANATEJADO` y `BUHARDILLA` se colocan con un punto, y el hueco de la cubierta se abre solo (1.49.38).
 - **Sección quebrada:** opción `Q` de `SECCIONARQ`.
 - **Cotas de alturas** en alzados y secciones: opción `O` al crearlos, o `COTASVISTA` en los que ya tenga.
 - **Corregido:** si deshacía una simetría de una cubierta, la siguiente orden sobre ella podía fallar.
@@ -2416,5 +2448,3 @@ Los tres modos se ofrecen en Opciones generales; IFC y comprobaciones normativas
 - **Peldaños compensados** en las esquinas, también en las escaleras en L y en U.
 - **Pasamanos y barandillas** en cada lado de la escalera, en planta, alzados, 3D, IFC y mediciones.
 - **El hueco del forjado se abre solo** al colocar la escalera, y la sigue si la mueve o la cambia.
-- **Contraventanas, mallorquinas y persianas** en la ficha de la carpintería, con la apertura elegida sobre dibujos (1.49.36).
-- **Nombres útiles en el IFC** para muros, carpinterías y recintos (1.49.36).
