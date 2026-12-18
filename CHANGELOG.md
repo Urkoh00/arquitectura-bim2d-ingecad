@@ -1,6 +1,18 @@
 # Historial de Arquitectura para IngeCAD (EXPERIMENTAL)
 
 
+## 1.49.43-dev — 18-12-2026
+
+Alcance, fuentes y pruebas en `docs/USABILIDAD_Y_CARACOL_v1.49.43.md`.
+
+- Cotas de la selección: distancia libre de un muro a sus vecinos paralelos («Vecino A» y «Vecino B»). Escribir otra mueve el muro con sus esquinas y sus muros en T. Candado: el muro sigue a su vecino tras cualquier edición, en el mismo Deshacer. COTAVECINO lo hace por texto.
+- Menú del botón derecho: sección «Arquitectura» con las órdenes que valen para lo seleccionado.
+- FICHAARQ y -FICHAARQ: ficha única para un elemento, para varios iguales (se aplica solo lo cambiado) o para cada grupo de una mezcla.
+- Escalera de caracol: planta, sólido, DB-SUA 1 de tramo curvo, pasamanos, hueco e IFC (`SPIRAL_STAIR`).
+- Escalera por su recorrido: agarres de punto nuevo y PUNTOESCALERA para añadir o quitar puntos.
+- PROYECTOARQ: en Extremadura, la zona climática sale del municipio (documento reconocido CTE-DR-052/16), que prevalece sobre la tabla del Anejo B; y el radón dice que no hay exigencia cuando el municipio no figura en el apéndice B.
+- Verificación: PENDIENTE.
+
 ## 1.49.42-dev — 18-12-2026
 
 Corrección de la 1.49.41, con los climas oficiales aportados por el propietario. Detalle en `docs/SOMBRA_GEOMETRICA_v1.49.41.md`, apartado «v1.49.42».

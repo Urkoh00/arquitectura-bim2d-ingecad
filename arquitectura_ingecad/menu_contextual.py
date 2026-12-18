@@ -5,7 +5,7 @@
 
 IngeCAD 0.8.0 construye el menú del botón derecho sin ofrecer a los complementos
 un sitio en él. Sin sustituir nada suyo, el plugin anota la selección cuando se
-suelta el botón derecho sobre el plano y, cuando IngeCAD muestra su menú, le añade
+pulsa el botón derecho sobre el plano y, cuando IngeCAD muestra su menú, le añade
 arriba una sección «Arquitectura» con las órdenes que valen para lo seleccionado:
 la ficha única, la cota a los vecinos, copiar a otras plantas, etiquetar…
 Cada entrada lanza la orden con la selección, como si se escribiera.
@@ -114,7 +114,7 @@ class MenuContextual:
         from PySide6.QtWidgets import QApplication, QMenu
 
         tipo = evento.type()
-        if observado is self.viewport and tipo == QEvent.MouseButtonRelease and evento.button() == Qt.RightButton:
+        if observado is self.viewport and tipo == QEvent.MouseButtonPress and evento.button() == Qt.RightButton:
             self.preparar()
             if self.pendiente is not None:
                 QApplication.instance().installEventFilter(self.filtro)

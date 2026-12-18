@@ -29,7 +29,7 @@ def test_la_zona_del_municipio(provincia, municipio, zona, nombre):
 
 def test_prevalece_sobre_la_tabla_y_no_pide_altitud():
     valores = P.load_defaults(ezdxf.new())
-    # Piornal está a más de 1100 m: la tabla del Anejo B daría D3 también, pero Fregenal (C3 a 580 m) lo distingue.
+    # Con 580 m de altitud la tabla daría D3; el documento da C3 a Fregenal de la Sierra.
     assert Z.zona("Badajoz", 580) == "D3"
     nuevo = DP.aplicar(valores, provincia="Badajoz", municipio="fregenal de la sierra", altitud=None)
     general = nuevo["general"]
@@ -73,3 +73,9 @@ def test_la_ficha_muestra_la_zona_del_municipio():
     assert "D3" in a["resultado"].text() and "DR-052/16" in a["resultado"].text()
     assert leer()["general"]["emplazamiento"]["origen_zona"] == "documento"
     app.processEvents()
+
+
+def test_el_radon_de_un_municipio_conocido():
+    assert DP.radon_texto("Badajoz", "Fregenal de la Sierra") == (
+        "Fregenal de la Sierra: no figura en el apéndice B del DB-HS 6; sin exigencia de radón")
+    assert "no está en la lista" in DP.radon_texto("Badajoz", "Fregenal de la Sierr")

@@ -148,6 +148,12 @@ def radon_texto(provincia, municipio):
     nombre, zona = buscar(provincia, municipio)
     if nombre:
         return f"{nombre}, zona {zona}"
+    from . import zonas_climaticas as Z
+
+    conocido, _zona = Z.municipal(provincia, municipio)
+    if conocido:
+        # El municipio existe (documento de la comunidad): que no esté en el apéndice es el dato.
+        return f"{conocido}: no figura en el apéndice B del DB-HS 6; sin exigencia de radón"
     return f"«{str(municipio).strip()}» no está en la lista de {provincia}" + (f"; ¿{' o '.join(zona)}?" if zona else "")
 
 

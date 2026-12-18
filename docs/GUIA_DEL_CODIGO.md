@@ -671,7 +671,7 @@ si se cambia de geometría; la validación y el facetado siguen en
 
 Esta guía es para quien vaya a **leer, estudiar o mantener** el código. No sustituye al manual de uso (`docs/MANUAL.md`). Explica cómo está organizado el plugin, qué recorrido hace un elemento desde el clic hasta el IFC y dónde buscar cada cosa.
 
-Versión de referencia: **1.49.42-dev**. El dosier `AUDITORIA_FUENTES` del paquete ofrece el inventario exacto de módulos del núcleo y de la extensión; el ZIP de fuentes conserva el árbol versionado completo.
+Versión de referencia: **1.49.43-dev**. El dosier `AUDITORIA_FUENTES` del paquete ofrece el inventario exacto de módulos del núcleo y de la extensión; el ZIP de fuentes conserva el árbol versionado completo.
 
 ---
 
@@ -3033,3 +3033,26 @@ Reglas que conviene no romper:
 Pruebas: `tests/test_v14941_sombras_geometricas.py`, `tests/clima_sintetico.py` y `tests/ventana_v14941_recorrido.py`.
 
 **v1.49.42.** `clima_referencia.clave` reconoce un clima por la primera línea o por el nombre del fichero: el oficial (`zonaC3.met`, `zonaC3c.met`, `zonaAlfa1c.met`) o el del ejemplo del documento (`C3_peninsula`). En el IFC directo, `planta_de` devuelve la parcela para los obstáculos (`shading_kind = "obstaculo"`): se contienen en el `IfcSite`, no en una planta.
+
+### Usabilidad, caracol y zona por municipio, v1.49.43
+
+| Módulo | Función |
+| --- | --- |
+| `muros_vecinos.py` | Distancia libre a los muros paralelos de cada lado (`vecinos`), traslado que estira esquinas y muros en T (`comandos_traslado`) y candados (`SeguirCandados`). |
+| `cotas_muro_modelo.py`, `cotas_seleccion.py` | Cotas «Vecino A» y «Vecino B» de la selección y su botón de candado (`alternar_candado`). |
+| `cota_vecino_tools.py` | `COTAVECINO`, lo mismo por la línea de órdenes. |
+| `menu_contextual.py` | Sección «Arquitectura» del menú del botón derecho (`ENTRADAS`, `entradas`, `completar`). |
+| `ficha_unica.py`, `ficha_tools.py` | `FICHAARQ` y `-FICHAARQ`: ficha de uno, de varios iguales (solo lo cambiado) o de cada grupo de una mezcla. |
+| `escaleras_caracol.py` | `Espiral`: la caracol con la interfaz de `Trazado`; `contrahuellas` radiales. |
+| `escaleras_agarres.py`, `escalera_puntos_tools.py` | Agarres de punto nuevo y `PUNTOESCALERA`. |
+| `zonas_municipios.py` | Zona de cada municipio de Extremadura (CTE-DR-052/16), generado por `scripts/generar_zonas_extremadura.py`. |
+
+Reglas que conviene no romper:
+
+- **Candados.** Se guardan en el muro que sigue (`candados`: vecino, lado y distancia libre). `ArchitecturalRegeneration` y `reactor.SyncCommand` ejecutan `SeguirCandados` tras regenerar, en el mismo Deshacer; si traslada algo, vuelve a regenerar. Un candado cuyo vecino ya no existe o ya no es paralelo no se fuerza. Las copias no lo heredan (`sync`, `CAMPOS_CLONADO_MURO`).
+- **Menú contextual.** IngeCAD 0.8.0 no ofrece gancho: el plugin escucha la pulsación del botón derecho en el viewport (IngeCAD abre su menú al pulsar) y completa el `QMenu` cuando se muestra. No sustituye ningún método del anfitrión.
+- **Ficha de varios.** `cambios` nunca copia lo que identifica o sitúa a cada elemento (`PROPIOS`). Todo va en un `SafeArchitecturalCommand` con `validar_conjunto`.
+- **Caracol.** Menos de una vuelta (`GIRO_MAXIMO`), para que la planta no se solape. La huella se mide en la línea de huella (centro, o a 50 cm del núcleo si mide más de 1 m). Se comprueba como tramo curvo y sale como `SPIRAL_STAIR`.
+- **Zona por municipio.** `origen_zona = "documento"`: prevalece sobre la tabla del Anejo B y se valida contra el documento, como la de la tabla.
+
+Pruebas: `tests/test_v14943_*.py` y `tests/ventana_v14943_recorrido.py`.

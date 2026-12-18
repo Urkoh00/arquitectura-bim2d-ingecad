@@ -694,6 +694,31 @@
       }
     },
     {
+      "orden": "-FICHAARQ",
+      "variante_textual": true,
+      "perfil_minimo": "planos",
+      "perfiles": {
+        "planos": {
+          "disponible": true,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        },
+        "bim": {
+          "disponible": true,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        },
+        "termico": {
+          "disponible": true,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        }
+      }
+    },
+    {
       "orden": "-FORJADO",
       "variante_textual": true,
       "perfil_minimo": "planos",
@@ -2541,6 +2566,52 @@
       }
     },
     {
+      "orden": "COTAVECINO",
+      "variante_textual": false,
+      "perfil_minimo": "planos",
+      "perfiles": {
+        "planos": {
+          "disponible": true,
+          "menu": [
+            [
+              "Documentación",
+              "Cota de un muro a su vecino, con candado"
+            ]
+          ],
+          "barra": [],
+          "alias": [
+            "VC"
+          ]
+        },
+        "bim": {
+          "disponible": true,
+          "menu": [
+            [
+              "Documentación",
+              "Cota de un muro a su vecino, con candado"
+            ]
+          ],
+          "barra": [],
+          "alias": [
+            "VC"
+          ]
+        },
+        "termico": {
+          "disponible": true,
+          "menu": [
+            [
+              "Documentación",
+              "Cota de un muro a su vecino, con candado"
+            ]
+          ],
+          "barra": [],
+          "alias": [
+            "VC"
+          ]
+        }
+      }
+    },
+    {
       "orden": "CREARSIMILARARQ",
       "variante_textual": false,
       "perfil_minimo": "planos",
@@ -3164,7 +3235,7 @@
           "menu": [
             [
               "Construcción",
-              "Escalera BIM (recta, en L o en U)"
+              "Escalera BIM (recta, en L, en U, por su recorrido o de caracol)"
             ]
           ],
           "barra": [],
@@ -3175,7 +3246,7 @@
           "menu": [
             [
               "Construcción",
-              "Escalera BIM (recta, en L o en U)"
+              "Escalera BIM (recta, en L, en U, por su recorrido o de caracol)"
             ]
           ],
           "barra": [],
@@ -3186,7 +3257,7 @@
           "menu": [
             [
               "Construcción",
-              "Escalera BIM (recta, en L o en U)"
+              "Escalera BIM (recta, en L, en U, por su recorrido o de caracol)"
             ]
           ],
           "barra": [],
@@ -3443,6 +3514,52 @@
           ],
           "barra": [],
           "alias": []
+        }
+      }
+    },
+    {
+      "orden": "FICHAARQ",
+      "variante_textual": false,
+      "perfil_minimo": "planos",
+      "perfiles": {
+        "planos": {
+          "disponible": true,
+          "menu": [
+            [
+              "Construcción",
+              "Ficha de la selección: uno, varios o una mezcla"
+            ]
+          ],
+          "barra": [],
+          "alias": [
+            "FA"
+          ]
+        },
+        "bim": {
+          "disponible": true,
+          "menu": [
+            [
+              "Construcción",
+              "Ficha de la selección: uno, varios o una mezcla"
+            ]
+          ],
+          "barra": [],
+          "alias": [
+            "FA"
+          ]
+        },
+        "termico": {
+          "disponible": true,
+          "menu": [
+            [
+              "Construcción",
+              "Ficha de la selección: uno, varios o una mezcla"
+            ]
+          ],
+          "barra": [],
+          "alias": [
+            "FA"
+          ]
         }
       }
     },
@@ -4666,6 +4783,46 @@
           "alias": [
             "PT"
           ]
+        }
+      }
+    },
+    {
+      "orden": "PUNTOESCALERA",
+      "variante_textual": false,
+      "perfil_minimo": "planos",
+      "perfiles": {
+        "planos": {
+          "disponible": true,
+          "menu": [
+            [
+              "Construcción",
+              "Añadir o quitar puntos del recorrido de una escalera"
+            ]
+          ],
+          "barra": [],
+          "alias": []
+        },
+        "bim": {
+          "disponible": true,
+          "menu": [
+            [
+              "Construcción",
+              "Añadir o quitar puntos del recorrido de una escalera"
+            ]
+          ],
+          "barra": [],
+          "alias": []
+        },
+        "termico": {
+          "disponible": true,
+          "menu": [
+            [
+              "Construcción",
+              "Añadir o quitar puntos del recorrido de una escalera"
+            ]
+          ],
+          "barra": [],
+          "alias": []
         }
       }
     },

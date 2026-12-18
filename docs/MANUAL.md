@@ -1,6 +1,6 @@
 # Manual de Arquitectura para IngeCAD e IngeTrazo
 
-Manual de la versión **1.49.42-dev** · 18-12-2026
+Manual de la versión **1.49.43-dev** · 18-12-2026
 
 Este manual explica cómo funciona el plugin, por tareas y en el orden en que se dibuja un edificio. Está escrito para quien proyecta, no para quien programa. Los cambios de cada versión están en `CHANGELOG.md`.
 
@@ -106,7 +106,10 @@ Léalas antes de confiar en un resultado.
 - **Las cotas y las etiquetas no se copian con `COPIARPLANTA`.** En la planta nueva, use `COTAEXTERIOR` y la opción `T` de `ETIQUETAARQ`.
 - **Las contraventanas no llevan bisagras, topes ni barra corredera detallada**, y no se colocan en muros curvos. En muros curvos, la persiana va dentro del hueco.
 - **El cajón de persiana en el dintel no se dibuja** ni resta volumen al muro. Su puente térmico sí se cuenta.
-- **La escalera no tiene bocel, zancas ni tramos en arco.** Los puntos de su recorrido se arrastran, pero para añadir uno hay que dibujarla de nuevo.
+- **La escalera no tiene bocel ni zancas.** La de caracol no pasa de una vuelta y su núcleo es un hueco, no un pilar.
+- **Las cotas a vecinos** solo miden muros rectos y paralelos de la misma planta. Un candado no se fuerza si los muros dejan de ser paralelos o el vecino se borra.
+- **El menú del botón derecho** se completa sin ayuda de IngeCAD, que no ofrece un sitio a los complementos: si una versión futura cambia su menú, puede dejar de salir la sección Arquitectura (las órdenes siguen funcionando).
+- **La zona por municipio** solo está para Extremadura; en otras comunidades con documento propio, fíjela a mano.
 - **La barandilla de la escalera no sigue por el borde del hueco** en la planta de arriba: use `DEFENSA`.
 - **De las ventanas de tejado y las buhardillas** no se dibujan tapajuntas, cerco de estanquidad ni remates, y no entran en la comprobación de vidrios del DB-SUA 2. El peso de la buhardilla sobre sus brochales no se calcula.
 - **Los fijos** son rectos: no los hay en carpinterías curvas, en vanos ni en armarios, y no se dividen con travesaños.
@@ -426,6 +429,26 @@ La referencia del muro decide qué se mide: a ejes, por fuera (cuerpo a la izqui
 Si una edición dejaría una carpintería fuera del muro, la orden se detiene y no cambia nada.
 
 **Propiedades.** `PROPIEDADESARQ` abre la ficha BIM del muro, pilar, carpintería o recinto designado; se designa por su contorno, su símbolo o su rótulo. Los cambios conservan la identidad del elemento y se deshacen en un paso. `EDITARARQ` hace lo mismo y, sin ficha disponible, edita los datos del muro por la línea de órdenes.
+
+**Cota a los muros vecinos y candado.** Al seleccionar un muro recto salen, además de su longitud y su espesor, sus cotas **Vecino A** y **Vecino B**: la distancia libre, de cara a cara, hasta el muro paralelo más próximo de cada lado (A, a la izquierda del sentido del muro). Pulse la cota y escriba otra medida: el muro se traslada, y sus esquinas y los muros que acometen a él en T le siguen, en un solo `Deshacer`.
+
+![Cotas de un tabique a sus dos vecinos.](figuras/v14943/cotas_vecinos_planta.png)
+
+El botón del **candado**, junto a cada cota a vecino, la bloquea: desde entonces el muro **sigue a ese vecino**. Si el vecino se mueve, con sus cotas, la paleta, sus agarres o las órdenes de IngeCAD, el muro se mueve lo mismo, en el mismo `Deshacer`. Si se mueven los dos juntos, no cambia nada. Para cambiar una medida bloqueada, quite antes el candado. Una copia del muro no lleva el candado. `COTAVECINO` hace lo mismo por la línea de órdenes: designe el muro, elija el lado y escriba la distancia, `C` (candado) o `Q` (quitarlo).
+
+**Ficha única: FICHAARQ.** Una sola orden para lo que tenga seleccionado:
+
+- **un elemento**: su ficha completa, la del doble clic;
+- **varios iguales** (muros, pilares, puertas o ventanas del mismo tipo, recintos): la ficha del primero. Al aceptar, **solo lo que cambie** se aplica a todos; lo demás de cada uno se conserva;
+- **una mezcla**: un cuadro con los grupos de la selección. **Editar…** abre la ficha del grupo; **Solo este grupo** deja seleccionados solo esos elementos.
+
+![Ficha de una selección con un muro y cinco ventanas.](figuras/v14943/ficha_mezcla.png)
+
+`-FICHAARQ` pregunta lo mismo por la línea de órdenes.
+
+**Menú del botón derecho.** Con elementos del plugin seleccionados, el menú de IngeCAD lleva arriba la sección **Arquitectura**, con las órdenes que valen para lo seleccionado: la ficha, la cota a los vecinos, crear otro igual, dividir el muro, copiar a otras plantas, etiquetar, la resistencia al fuego, la fase de reforma o los puntos de una escalera. Cada entrada lanza la orden con la selección.
+
+![Menú del botón derecho con un muro seleccionado.](figuras/v14943/menu_contextual.png)
 
 **Categoría del muro.** `MURO`, su ficha y `TIPOSMURO` ofrecen **Fachada**, **Partición**, **Medianera** y **Muro de sótano**, que van a las capas `ARQ-MUROS`, `ARQ-PARTICIONES`, `ARQ-MEDIANERAS` y `ARQ-SOTANO`. Cambiar la categoría cambia la capa y conserva la identidad BIM. Al exportar, la partición es `IfcWall` PARTITIONING; la fachada, USERDEFINED con ObjectType EXTERNALWALL; la medianera, USERDEFINED con PARTYWALL; y el muro de sótano, USERDEFINED con BASEMENTWALL, como los escribe un modelador IFC de referencia y como los piden los programas de cálculo energético. Fachada, medianera y sótano son exteriores (`IsExternal`), y medianera y sótano llevan su marca (medianera, contacto con el terreno). `LINEASAMURO` usa las mismas categorías.
 
@@ -858,6 +881,22 @@ plugin. El IFC de IngeTrazo escribe el tipo, el material y sus cantidades.
 Designe una escalera por su recorrido: cada punto tiene un agarre, y otro en el centro de su lado más largo la mueve entera. Al arrastrar se ve la escalera que saldrá; si ahí no cabe, solo se ve el recorrido. Al soltar se guarda, con su hueco del forjado, en un solo `Deshacer`, y la línea de órdenes da la nueva huella y lo que no cumple. Si no se puede construir, no cambia nada y se dice por qué. Llevar un punto sobre el de al lado lo quita.
 
 ![La escalera tras arrastrar su último punto.](figuras/v14939/escalera.png)
+
+**Puntos nuevos.** En el centro de cada lado hay un agarre de **punto nuevo** (en el lado más largo, a un cuarto, porque el centro mueve toda la escalera): arrastrarlo añade un punto. `PUNTOESCALERA`, también en el menú del botón derecho, hace lo mismo señalando sitios: cada uno se añade al lado más cercano y, antes del arranque o más allá de la llegada, prolonga la escalera; con `Quitar`, borra el punto más próximo. Cada cambio es un `Deshacer`.
+
+### Escalera de caracol
+
+En la ficha, elija la forma **De caracol** e indique la **anchura** del peldaño (del núcleo al borde), el **radio del núcleo**, el **giro total** y las contrahuellas. El arranque es el centro del primer peldaño y la dirección, la de subida; sube girando a la izquierda, o a la derecha con **Giro a la derecha**.
+
+![Ficha de una escalera de caracol de 300°.](figuras/v14943/ficha_caracol.png)
+
+- Los peldaños son sectores iguales, con las contrahuellas hacia el centro. La **huella** se mide en la línea de huella: en el centro del peldaño o, si mide más de 1 m, a 50 cm del núcleo.
+- Se comprueba como **tramo curvo** del DB-SUA 1: huella a 50 cm del borde interior y en el borde exterior, 2C + H y anchura útil. En uso general es difícil que cumpla; en uso restringido, más fácil.
+- El giro es **menor que una vuelta**, para que la planta no se solape consigo misma.
+- Lleva pasamanos y hueco en el forjado como las demás, y sale en el IFC como `IfcStair` `SPIRAL_STAIR`.
+- Por texto, `-ESCALERAARQ` con `Tipo` caracol y las opciones `Vuelta` y núcleo (`K`).
+
+![Escalera de caracol y escalera por recorrido con un punto añadido.](figuras/v14943/planta.png)
 
 ## Ascensores
 
@@ -1788,6 +1827,10 @@ Este capítulo corresponde al modo **Modelo Térmico**. Son ayudas para proyecta
 
 **El municipio decide la zona de radón** (DB-HS 6). La ficha ofrece los municipios de la provincia que figuran en el apéndice B y dice la zona debajo. Si el suyo no está en la lista, escríbalo.
 
+**En Extremadura, el municipio decide también la zona climática.** La Junta de Extremadura tiene un documento reconocido del CTE (CTE-DR-052/16) con la zona de cada uno de sus 387 municipios, que prevalece sobre la tabla del Anejo B. En Badajoz y Cáceres, la ficha ofrece todos los municipios; al elegir uno, la zona sale del documento y no hace falta la altitud. Sin municipio, se usa la tabla con la altitud. La zona del documento y la de la tabla no siempre coinciden: manda la del documento.
+
+![Zona climática por el municipio en Extremadura.](figuras/v14943/ficha_proyecto.png)
+
 **La provincia es necesaria**: de ella salen el clima de los doce meses para las condensaciones, la radiación solar y la norma de habitabilidad.
 
 ### 2. Panel de cumplimiento: CUMPLIMIENTOCTE
@@ -2354,6 +2397,7 @@ Los tres modos se ofrecen en Opciones generales; IFC y comprobaciones normativas
 | `-ESTRUCTURACUBIERTA` |  | — | Línea | Línea |
 | `-ESTRUCTURAVERIFICAR` |  | — | — | Línea |
 | `-EXPORTARBIM` |  | — | Línea | Línea |
+| `-FICHAARQ` |  | Línea | Línea | Línea |
 | `-FORJADO` |  | Línea | Línea | Línea |
 | `-HEGLOBAL` |  | — | — | Línea |
 | `-HUECOARQ` |  | Línea | Línea | Línea |
@@ -2411,6 +2455,7 @@ Los tres modos se ofrecen en Opciones generales; IFC y comprobaciones normativas
 | `COTAEXTERIOR` | CX | Menú + barra | Menú + barra | Menú + barra |
 | `COTAMUROS` | CT | Menú + barra | Menú + barra | Menú + barra |
 | `COTASVISTA` | CV | Menú | Menú | Menú |
+| `COTAVECINO` | VC | Menú | Menú | Menú |
 | `CREARSIMILARARQ` |  | Menú + barra | Menú + barra | Menú + barra |
 | `CUBCSV` |  | Menú | Menú | Menú |
 | `CUBEDIT` |  | Menú | Menú | Menú |
@@ -2433,6 +2478,7 @@ Los tres modos se ofrecen en Opciones generales; IFC y comprobaciones normativas
 | `ETIQUETAARQ` | ET | Menú + barra | Menú + barra | Menú + barra |
 | `EXPORTARBIM` | EB | — | Menú + barra | Menú + barra |
 | `FASEARQ` |  | Menú | Menú | Menú |
+| `FICHAARQ` | FA | Menú | Menú | Menú |
 | `FORJADO` | FO | Menú + barra | Menú + barra | Menú + barra |
 | `FORMATO` | FP | Menú | Menú | Menú |
 | `FUEGOARQ` |  | Menú | Menú | Menú |
@@ -2462,6 +2508,7 @@ Los tres modos se ofrecen en Opciones generales; IFC y comprobaciones normativas
 | `PROPIEDADESARQ` |  | Menú + barra | Menú + barra | Menú + barra |
 | `PROYECTOARQ` |  | — | — | Menú |
 | `PUERTAARQ` | PT | Línea | Línea | Línea |
+| `PUNTOESCALERA` |  | Menú | Menú | Menú |
 | `RECINTO` | RC | Menú + barra | Menú + barra | Menú + barra |
 | `REJILLA` |  | Línea | Línea | Línea |
 | `SECCIONARQ` | SX | Menú | Menú | Menú |
@@ -2486,7 +2533,7 @@ Los tres modos se ofrecen en Opciones generales; IFC y comprobaciones normativas
 
 **Parámetros iniciales de dibujo (m):** puerta 0,90 × 2,10; ventana 1,20 × 1,20, antepecho 0,90. LINEASAMURO conserva sus valores iniciales propios de conversión.
 
-**Variantes textuales disponibles (perfil Térmico):** `-ALZADOARQ`, `-ALZADOSRECINTO`, `-ARMARIOBIM`, `-ARQDIAG`, `-ARQIMPORTAPLANTAGEN`, `-ASCENSORARQ`, `-AYUDAARQ`, `-BAJANTEARQ`, `-BALCON`, `-BIBLIOTECAHE`, `-BLOQUE`, `-BUHARDILLA`, `-CARPINTERIA`, `-COPIARPLANTA`, `-CUBCSV`, `-CUBEDIT`, `-CUBIERTAARQ`, `-CUMPLIMIENTOCTE`, `-CURVAS3D`, `-DATOSCTE`, `-EDITARARQ`, `-EDITAREJE`, `-EJES`, `-ESCALERAARQ`, `-ESTRUCTURACUBIERTA`, `-ESTRUCTURAVERIFICAR`, `-EXPORTARBIM`, `-FORJADO`, `-HEGLOBAL`, `-HUECOARQ`, `-ILUMINACIONARQ`, `-LINEASAMURO`, `-MEDICIONESARQ`, `-MEMORIACARP`, `-MURO`, `-NIVELASIGNAR`, `-NIVELES`, `-OBSTACULOARQ`, `-PARAMETROSARQ`, `-PERSPECTIVAARQ`, `-PILAR`, `-PILARESENEJES`, `-PLUVIALCUBIERTA`, `-PROPIEDADESARQ`, `-PROYECTOARQ`, `-PUERTAARQ`, `-RECINTO`, `-REJILLA`, `-SECCIONARQ`, `-SINCRONIZARARQ`, `-TIPOLOGIAS`, `-TIPOSMURO`, `-USOSARQ`, `-VENTANAARQ`, `-VENTANATEJADO`, `-VERTICES`, `-VERTPOLY`, `-VISTASARQ`.
+**Variantes textuales disponibles (perfil Térmico):** `-ALZADOARQ`, `-ALZADOSRECINTO`, `-ARMARIOBIM`, `-ARQDIAG`, `-ARQIMPORTAPLANTAGEN`, `-ASCENSORARQ`, `-AYUDAARQ`, `-BAJANTEARQ`, `-BALCON`, `-BIBLIOTECAHE`, `-BLOQUE`, `-BUHARDILLA`, `-CARPINTERIA`, `-COPIARPLANTA`, `-CUBCSV`, `-CUBEDIT`, `-CUBIERTAARQ`, `-CUMPLIMIENTOCTE`, `-CURVAS3D`, `-DATOSCTE`, `-EDITARARQ`, `-EDITAREJE`, `-EJES`, `-ESCALERAARQ`, `-ESTRUCTURACUBIERTA`, `-ESTRUCTURAVERIFICAR`, `-EXPORTARBIM`, `-FICHAARQ`, `-FORJADO`, `-HEGLOBAL`, `-HUECOARQ`, `-ILUMINACIONARQ`, `-LINEASAMURO`, `-MEDICIONESARQ`, `-MEMORIACARP`, `-MURO`, `-NIVELASIGNAR`, `-NIVELES`, `-OBSTACULOARQ`, `-PARAMETROSARQ`, `-PERSPECTIVAARQ`, `-PILAR`, `-PILARESENEJES`, `-PLUVIALCUBIERTA`, `-PROPIEDADESARQ`, `-PROYECTOARQ`, `-PUERTAARQ`, `-RECINTO`, `-REJILLA`, `-SECCIONARQ`, `-SINCRONIZARARQ`, `-TIPOLOGIAS`, `-TIPOSMURO`, `-USOSARQ`, `-VENTANAARQ`, `-VENTANATEJADO`, `-VERTICES`, `-VERTPOLY`, `-VISTASARQ`.
 
 <!-- FIN_INVENTARIO_ORDENES -->
 
@@ -2494,18 +2541,20 @@ Los tres modos se ofrecen en Opciones generales; IFC y comprobaciones normativas
 
 | Versión | Fecha | Alcance |
 | --- | --- | --- |
-| 1.49.40-dev | 18-12-2026 | Lamas, aletas y toldos; BALCON; sombra de los huecos medida en el dibujo |
 | 1.49.41-dev | 18-12-2026 | Sombra geométrica con el clima de referencia, obstáculos remotos, doble carpintería y perfil de obstrucción |
 | 1.49.42-dev | 18-12-2026 | Climas del CTE por sus nombres oficiales; obstáculos en la parcela del IFC |
+| 1.49.43-dev | 18-12-2026 | Cota a vecinos con candado, menú del botón derecho, ficha única, escalera de caracol y puntos nuevos; zona por municipio en Extremadura |
 
 **Lo que notará al trabajar**
 
+- **Cotas a los muros vecinos** al seleccionar un muro, con **candado** para que siga a su vecino (1.49.43).
+- **Menú del botón derecho** con las órdenes del plugin para lo seleccionado.
+- **`FICHAARQ`**: una ficha para uno, para varios iguales o para cada grupo de una mezcla.
+- **Escalera de caracol** y **puntos nuevos** en el recorrido de una escalera (`PUNTOESCALERA` y agarres).
+- **En Extremadura, la zona climática sale del municipio.**
 - **Los climas oficiales del CTE se reconocen tal como se descargan** (`zonaC3.met`, `zonaC3c.met`…) (1.49.42).
 - **Corregido:** el obstáculo remoto salía en el IFC dentro de la planta baja; ahora cuelga de la parcela.
 - **La sombra de cada hueco se calcula con la geometría** y el clima de referencia, y las sombras se suman como superficie (elija la carpeta de climas con `BIBLIOTECAHE climas`) (1.49.41).
 - **`OBSTACULOARQ`**: edificios vecinos que dan sombra.
 - **Doble carpintería** en la ficha de ventanas y puertas, con la U del conjunto.
 - **`BIBLIOTECAHE perfil`**: perfil de obstrucción de cada hueco.
-- **Lamas fijas, aletas y toldo** en la ficha de puertas y ventanas (1.49.40).
-- **`BALCON`**: balcón con su barandilla en un solo paso.
-- **La sombra de cada hueco sale del dibujo:** retranqueo, voladizos (balcones, forjados y aleros) y lamas, y el listado dice de dónde sale.

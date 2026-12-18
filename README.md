@@ -11,12 +11,12 @@ IngeCAD + plugin Arquitectura  ──.arqbim──▶  IngeTrazo (extensión)  �
        (planta 2D BIM)                          (modelo 3D)
 ```
 
-**Estado: experimental (v1.49.42-dev).** No usar todavía en proyectos reales.
+**Estado: experimental (v1.49.43-dev).** No usar todavía en proyectos reales.
 
-**Manual de uso:** [`docs/MANUAL.md`](docs/MANUAL.md) ([PDF](docs/MANUAL_v1.49.42-dev.pdf), [Word](docs/MANUAL_v1.49.42-dev.docx)) y [guía rápida](docs/GUIA_RAPIDA.md), también dentro del ZIP.
+**Manual de uso:** [`docs/MANUAL.md`](docs/MANUAL.md) ([PDF](docs/MANUAL_v1.49.43-dev.pdf), [Word](docs/MANUAL_v1.49.43-dev.docx)) y [guía rápida](docs/GUIA_RAPIDA.md), también dentro del ZIP.
 
-La v1.49.41 calcula la sombra de cada hueco con la geometría del edificio y el clima de referencia del CTE: jambas y dintel, balcones, aleros, lamas, aletas, edificios vecinos (OBSTACULOARQ) y el propio edificio, sumadas como superficie. Añade la doble carpintería de rehabilitación y el perfil de obstrucción para los programas de certificación. La v1.49.42 lee los climas por los nombres de los ficheros oficiales del CTE y cuelga los obstáculos de la parcela en el IFC.
-[Alcance, pruebas y límites](docs/SOMBRA_GEOMETRICA_v1.49.41.md). Los cambios
+La v1.49.43 trae la cota de un muro a sus vecinos con candado, el menú del botón derecho con las órdenes del plugin, una ficha única para cualquier selección, la escalera de caracol y puntos nuevos en el recorrido de una escalera. En Extremadura, la zona climática sale del municipio (documento reconocido CTE-DR-052/16).
+[Alcance, pruebas y límites](docs/USABILIDAD_Y_CARACOL_v1.49.43.md). Los cambios
 de las versiones anteriores están en [`CHANGELOG.md`](CHANGELOG.md).
 
 > Este repositorio es solo el plugin. No es un fork de IngeCAD ni de IngeTrazo, ni tiene

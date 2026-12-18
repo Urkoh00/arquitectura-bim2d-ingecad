@@ -20,7 +20,7 @@ NOMBRE = 'arq_cotas_seleccion'
 TITULOS = {'inicio': 'Libre inicio', 'fin': 'Libre fin',
            'hueco': 'Hueco', 'hoja': 'Hoja principal',
            'longitud': 'Longitud de referencia', 'espesor': 'Espesor',
-           'vecino_a': 'A vecino', 'vecino_b': 'A vecino'}
+           'vecino_a': 'Vecino A', 'vecino_b': 'Vecino B'}
 VECINOS = ('vecino_a', 'vecino_b')
 
 

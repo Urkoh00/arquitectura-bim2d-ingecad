@@ -152,11 +152,25 @@ def ficha(ctx, seleccion):
         accion, indice = elegir()
         entidades = lista[indice][1]
         if accion == "seleccionar":
-            ctx.select(entidades)
+            seleccionar(ctx, entidades)
             return True
         ficha_de_grupo(ctx, entidades)
         return True
     return True
+
+
+def seleccionar(ctx, entidades):
+    """Deja seleccionadas ``entidades``. Desde una orden se hace cuando termina, que vacía la selección."""
+    if hasattr(ctx, "select"):
+        ctx.select(entidades)
+        return
+    servicios = getattr(ctx, "services", None)
+    if servicios is None or not hasattr(servicios, "select_entities"):
+        return
+    from PySide6.QtCore import QTimer
+
+    lista = list(entidades)
+    QTimer.singleShot(0, lambda: servicios.select_entities(lista))
 
 
 def formulario(ctx, lista):
