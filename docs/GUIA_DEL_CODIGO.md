@@ -671,7 +671,7 @@ si se cambia de geometría; la validación y el facetado siguen en
 
 Esta guía es para quien vaya a **leer, estudiar o mantener** el código. No sustituye al manual de uso (`docs/MANUAL.md`). Explica cómo está organizado el plugin, qué recorrido hace un elemento desde el clic hasta el IFC y dónde buscar cada cosa.
 
-Versión de referencia: **1.49.39-dev**. El dosier `AUDITORIA_FUENTES` del paquete ofrece el inventario exacto de módulos del núcleo y de la extensión; el ZIP de fuentes conserva el árbol versionado completo.
+Versión de referencia: **1.49.40-dev**. El dosier `AUDITORIA_FUENTES` del paquete ofrece el inventario exacto de módulos del núcleo y de la extensión; el ZIP de fuentes conserva el árbol versionado completo.
 
 ---
 
@@ -2986,3 +2986,25 @@ Reglas que conviene no romper:
 - Los agarres de la escalera no tocan sus datos: el gesto cambia el bloque por `ARQ_ESC_PREVIA`, que se retira al soltar o al volver a pedir agarres. Una escalera simétrica sigue siéndolo.
 
 Pruebas: `tests/test_v14939_fijos.py`, `tests/test_v14939_brochales.py`, `tests/test_v14939_ventanas_cubierta.py`, `tests/test_v14939_agarres_escalera.py` y `tests/ventana_v14939_recorrido.py`.
+
+### Sombras de los huecos, v1.49.40
+
+| Módulo | Función |
+| --- | --- |
+| `sombras.py` | Tabla 18 (lamas), `voladizo` medido en el modelo y `combinar`. Puro: viaja a la extensión. |
+| `sombras_fijas.py` | Lamas fijas, aletas y toldo de una carpintería: datos, piezas, planta y texto. |
+| `balcones.py`, `balcon_tools.py` | `BALCON`: forjado de la clase «balcón» y su defensa, en un Deshacer. |
+| `he_envolvente.py` | `superficies_voladizo` y `voladizo_hueco`; columnas de sombra del listado. |
+| `he_huecos.py` | `_del_modelo` y `sombras_modelo`: retranqueo, voladizo y lamas. |
+
+Reglas que conviene no romper:
+
+- La opción «Del modelo» de `he_obstaculo` conserva la clave `retranqueo`: los dibujos antiguos ganan el voladizo y las lamas sin cambiar sus datos.
+- Varias sombras se combinan tomando el **menor** Fsh; nunca se multiplican: el DA no lo dice.
+- El voladizo se mide en secciones a lo ancho del hueco, a ambos lados de cada vértice: vale el menor vuelo y la mayor separación. Un forjado que no cubre todo el ancho, o que está por debajo del dintel, no cuenta. Si hay varios, el más próximo por encima.
+- Con retranqueo, L se suma desde el acristalamiento (nota de la tabla 16).
+- Entre dos ángulos de la tabla 18 se toma el valor que da menos sombra; fuera de ella, o con D/L > 1, Fsh = 1.
+- Las aletas no tienen tabla: se dibujan y exportan, pero no se concede su sombra. El toldo es una protección móvil: pone `he_proteccion = otra` si no había otra.
+- Cada elemento es un `IfcShadingDevice` con `host`: lamas `JALOUSIE`, toldo `AWNING`, aletas `USERDEFINED` con `ObjectType` «Aletas».
+
+Pruebas: `tests/test_v14940_sombras.py` y `tests/ventana_v14940_recorrido.py`.

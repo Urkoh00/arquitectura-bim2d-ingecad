@@ -1,6 +1,16 @@
 # Historial de Arquitectura para IngeCAD (EXPERIMENTAL)
 
 
+## 1.49.40-dev — 18-12-2026
+
+Alcance, fuentes y pruebas en `docs/SOMBRAS_v1.49.40.md`.
+
+- Lamas fijas (horizontales o verticales), aletas laterales y toldo en puertas y ventanas: ficha, ficha por texto, planta, alzados, 3D, IFC (`IfcShadingDevice` JALOUSIE, USERDEFINED y AWNING), mediciones y memoria de carpintería.
+- BALCON y -BALCON: forjado de la clase «balcón» con su barandilla, balaustrada o antepecho, en un solo Deshacer.
+- DB-HE 1: el voladizo se mide en el dibujo (balcones, forjados que vuelan y aleros de cubierta) y las lamas fijas cuentan con la tabla 18 del DA DB-HE/1. Varias sombras: el menor Fsh.
+- Listado de la envolvente: columnas de cada sombra, la causa del Fsh aplicado y las medidas del voladizo.
+- Verificación: PENDIENTE.
+
 ## 1.49.39-dev — 17-12-2026
 
 Alcance, fuentes y pruebas en `docs/FIJOS_BROCHALES_Y_AGARRES_v1.49.39.md`.

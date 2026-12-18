@@ -219,6 +219,31 @@
       }
     },
     {
+      "orden": "-BALCON",
+      "variante_textual": true,
+      "perfil_minimo": "planos",
+      "perfiles": {
+        "planos": {
+          "disponible": true,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        },
+        "bim": {
+          "disponible": true,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        },
+        "termico": {
+          "disponible": true,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        }
+      }
+    },
+    {
       "orden": "-BIBLIOTECAHE",
       "variante_textual": true,
       "perfil_minimo": "termico",
@@ -1826,6 +1851,52 @@
           ],
           "barra": [],
           "alias": []
+        }
+      }
+    },
+    {
+      "orden": "BALCON",
+      "variante_textual": false,
+      "perfil_minimo": "planos",
+      "perfiles": {
+        "planos": {
+          "disponible": true,
+          "menu": [
+            [
+              "Forjados y cubiertas",
+              "Balcón o voladizo con su barandilla"
+            ]
+          ],
+          "barra": [],
+          "alias": [
+            "BL"
+          ]
+        },
+        "bim": {
+          "disponible": true,
+          "menu": [
+            [
+              "Forjados y cubiertas",
+              "Balcón o voladizo con su barandilla"
+            ]
+          ],
+          "barra": [],
+          "alias": [
+            "BL"
+          ]
+        },
+        "termico": {
+          "disponible": true,
+          "menu": [
+            [
+              "Forjados y cubiertas",
+              "Balcón o voladizo con su barandilla"
+            ]
+          ],
+          "barra": [],
+          "alias": [
+            "BL"
+          ]
         }
       }
     },

@@ -1,6 +1,6 @@
 # Manual de Arquitectura para IngeCAD e IngeTrazo
 
-Manual de la versión **1.49.39-dev** · 17-12-2026
+Manual de la versión **1.49.40-dev** · 18-12-2026
 
 Este manual explica cómo funciona el plugin, por tareas y en el orden en que se dibuja un edificio. Está escrito para quien proyecta, no para quien programa. Los cambios de cada versión están en `CHANGELOG.md`.
 
@@ -617,6 +617,17 @@ En el grupo **Fijos laterales y montante superior** de la ficha de una puerta o 
 - En el plano de carpintería, en las mediciones y en el IFC (`PartitioningType` definido por el usuario) se describen sus medidas.
 - No se admiten en carpinterías curvas, en vanos ni en armarios.
 
+### Lamas fijas, aletas y toldo
+
+En el grupo **Lamas fijas, aletas y toldo** de la ficha de una puerta o ventana se añaden los elementos de sombra que van delante del hueco. Cada uno se dibuja en planta, alzado y 3D, se mide y llega al IFC como `IfcShadingDevice` de su carpintería.
+
+![Ventana con lamas verticales, aleta y toldo.](figuras/v14940/ficha_sombras.png)
+
+- **Lamas fijas**, horizontales o verticales, sobre dos montantes a la distancia de la fachada que elija. En las horizontales el ángulo β las inclina hacia abajo por fuera; en las verticales, σ las gira desde la normal a la fachada, en sentido horario visto desde arriba. Su sombra sale de la tabla 18 del DA DB-HE/1.
+- **Aletas** a uno o a los dos lados, con su fondo. El DA no tiene tabla para ellas: se dibujan y viajan al modelo, pero el plugin no concede su sombra.
+- **Toldo** sobre el hueco, dibujado desplegado con su salida e inclinación. Es una protección móvil: entra en el g con la protección, como la persiana.
+- No caben con una contraventana delante, ni el toldo con el cajón exterior de una persiana: la ficha dice por qué.
+
 ## Armarios: ARMARIOBIM
 
 `ARMARIOBIM` tiene tres modos. El inicial es **Frente en partición**.
@@ -632,6 +643,14 @@ En el grupo **Fijos laterales y montante superior** de la ficha de una puerta o 
 `FORJADO` crea un forjado **horizontal**: indique nombre, material, espesor y desfase de la **cara superior** respecto al nivel activo (el espesor crece hacia abajo). Dibuje el contorno en planta y pulse Intro; con la opción `Hueco` dibuje cada hueco y ciérrelo con Intro; otro Intro confirma todo. Esc cancela; `Retroceder` o `U` quita el último punto. Se admiten contornos cóncavos con huecos interiores que no se corten. `HUECOFORJADO` añade un hueco a un forjado existente. Cada forjado tiene clase: forjado entre plantas (se exporta como IfcSlab FLOOR), solera apoyada en el terreno (BASESLAB, exterior y en contacto con el terreno) o cubierta plana (ROOF, exterior); se elige en la ficha o, antes del primer punto, con las opciones Forjado, Solera o Cubierta.
 
 Las propiedades (nombre, material, clase, espesor, desfase, quitar huecos) se cambian con `PROPIEDADESARQ`. El sombreado del forjado guarda su contorno real: no lo borre como si fuera auxiliar. FORJADO sigue siendo horizontal; la cubierta inclinada se crea con CUBIERTAARQ. El falso techo se define en el recinto y se representa y exporta desde ese límite superior. La ficha de `FORJADO` se abre con los valores de PARAMETROSARQ > Forjados, y CUBIERTAARQ crea la cubierta plana o inclinada según PARAMETROSARQ > Cubiertas.
+
+### Balcones: BALCON
+
+`BALCON` crea un balcón o voladizo: elija en su ficha el vuelo, el canto, la cota y la defensa, y señale dos puntos del frente sobre la cara de la fachada y el lado hacia el que vuela. Crea un forjado de la clase «balcón» y una barandilla, balaustrada o antepecho en sus tres bordes libres, en un solo `Deshacer`. Después se edita como forjado y como defensa.
+
+![Balcón de la planta primera sobre una ventana, y lamas con aleta en otra.](figuras/v14940/planta.png)
+
+El balcón sombrea las ventanas de la planta de debajo: véase «Sombra de los huecos» en el DB-HE 1.
 
 ## Cubiertas, estructura y pluviales
 
@@ -688,7 +707,7 @@ El antepecho de la buhardilla se mide desde el faldón, en la cara exterior del 
 
 **En el modelo.** La ventana es un `IfcWindow` (SKYLIGHT) que rellena su hueco de la cubierta. La buhardilla son sus paredes, su ventana y su cubierta, apoyadas exactamente en el faldón. Todo entra en las mediciones, y la superficie de la cubierta se mide sin los huecos.
 
-**En el DB-HE 1.** La K del edificio cuenta las ventanas de tejado y las buhardillas con la U que escriba en su ficha. Sin ella, la comprobación queda pendiente. El plugin no calcula la ganancia solar de los huecos de la cubierta: si los hay, el qsol,jul queda pendiente.
+**En el DB-HE 1.** El alero de la cubierta cuenta como voladizo de las ventanas de debajo. La K del edificio cuenta las ventanas de tejado y las buhardillas con la U que escriba en su ficha. Sin ella, la comprobación queda pendiente. El plugin no calcula la ganancia solar de los huecos de la cubierta: si los hay, el qsol,jul queda pendiente.
 
 **En la estructura.** Si la estructura lleva brochales, cada hueco tiene dos, arriba y abajo, que recogen los pares cortados y los llevan a los pares enteros de los lados. `ESTRUCTURAVERIFICAR` comprueba los brochales y esos pares con la carga añadida. Sin brochales, o si a un lado no hay un par entero cerca, los pares cortados salen «SIN DATOS» y `ARQVALIDAR` lo avisa. El peso de la buhardilla no se calcula: sus brochales y los pares que la reciben quedan «SIN DATOS» hasta que usted lo compruebe.
 
@@ -1821,6 +1840,14 @@ El control solar del hueco informa del **objetivo del proyecto**; no certifica
 el qsol,jul global del edificio. Las clases mínimas reglamentarias de aire son
 2 en α/A/B y 3 en C/D/E. El retranqueo se obtiene del vidrio y exterior reales;
 las protecciones móviles necesitan una prestación conjunta declarada.
+
+**Sombra de los huecos.** Con la opción «Del modelo: retranqueo, voladizo y lamas», el Fsh sale del dibujo:
+
+- el **retranqueo**, del vidrio a la cara exterior (tabla 17);
+- el **voladizo** más próximo por encima del hueco: un balcón, un forjado que vuela o el alero de la cubierta. Se mide su vuelo, el menor a lo ancho del hueco, y su separación al dintel; con retranqueo, el vuelo cuenta desde el vidrio (tabla 16). Un vuelo que no cubre todo el ancho no se concede;
+- las **lamas fijas** de la carpintería (tabla 18).
+
+Si hay varias, se toma la que más sombra da (el menor Fsh): el DA no dice cómo combinarlas, y así nunca se concede más de lo que hay. La pestaña DB-HE 1 muestra cada una y la elegida, y el listado de la envolvente añade las columnas `Fsh_causa`, `Fsh_retranqueo`, `Fsh_voladizo`, `Fsh_lamas` y las medidas del voladizo. Las aletas y los obstáculos lejanos todavía no se calculan; si los hay, declare un Fsh justificado.
 Contraste las condiciones del producto y el DB-HE oficial en el portal CTE.
 
 **CATALOGOEC** guarda el catálogo de elementos constructivos del usuario: soluciones de fachada (FC), partición (PT), forjado (FJ) y cubierta (QB), con sus capas, materiales y prestaciones (masa, aislamiento acústico, resistencia al fuego, U declarada). El plugin **no distribuye** el catálogo: exporte en IFC las soluciones que necesite desde la aplicación web del catálogo e impórtelas; se guardan en su carpeta de configuración, para todos los proyectos, nunca en el dibujo.
@@ -2274,6 +2301,7 @@ Los tres modos se ofrecen en Opciones generales; IFC y comprobaciones normativas
 | `-ASCENSORARQ` |  | Línea | Línea | Línea |
 | `-AYUDAARQ` |  | Línea | Línea | Línea |
 | `-BAJANTEARQ` |  | Línea | Línea | Línea |
+| `-BALCON` |  | Línea | Línea | Línea |
 | `-BIBLIOTECAHE` |  | — | — | Línea |
 | `-BLOQUE` |  | Línea | Línea | Línea |
 | `-BUHARDILLA` |  | Línea | Línea | Línea |
@@ -2332,6 +2360,7 @@ Los tres modos se ofrecen en Opciones generales; IFC y comprobaciones normativas
 | `ASCENSORARQ` |  | Menú | Menú | Menú |
 | `AYUDAARQ` |  | Menú | Menú | Menú |
 | `BAJANTEARQ` |  | Menú | Menú | Menú |
+| `BALCON` | BL | Menú | Menú | Menú |
 | `BIBLIOTECAHE` |  | — | — | Menú |
 | `BLOQUE` |  | Menú | Menú | Menú |
 | `BORRARREJILLA` |  | Menú | Menú | Menú |
@@ -2421,7 +2450,7 @@ Los tres modos se ofrecen en Opciones generales; IFC y comprobaciones normativas
 
 **Parámetros iniciales de dibujo (m):** puerta 0,90 × 2,10; ventana 1,20 × 1,20, antepecho 0,90. LINEASAMURO conserva sus valores iniciales propios de conversión.
 
-**Variantes textuales disponibles (perfil Térmico):** `-ALZADOARQ`, `-ALZADOSRECINTO`, `-ARMARIOBIM`, `-ARQDIAG`, `-ARQIMPORTAPLANTAGEN`, `-ASCENSORARQ`, `-AYUDAARQ`, `-BAJANTEARQ`, `-BIBLIOTECAHE`, `-BLOQUE`, `-BUHARDILLA`, `-CARPINTERIA`, `-COPIARPLANTA`, `-CUBCSV`, `-CUBEDIT`, `-CUBIERTAARQ`, `-CUMPLIMIENTOCTE`, `-CURVAS3D`, `-DATOSCTE`, `-EDITARARQ`, `-EDITAREJE`, `-EJES`, `-ESCALERAARQ`, `-ESTRUCTURACUBIERTA`, `-ESTRUCTURAVERIFICAR`, `-EXPORTARBIM`, `-FORJADO`, `-HEGLOBAL`, `-HUECOARQ`, `-ILUMINACIONARQ`, `-LINEASAMURO`, `-MEDICIONESARQ`, `-MEMORIACARP`, `-MURO`, `-NIVELASIGNAR`, `-NIVELES`, `-PARAMETROSARQ`, `-PERSPECTIVAARQ`, `-PILAR`, `-PILARESENEJES`, `-PLUVIALCUBIERTA`, `-PROPIEDADESARQ`, `-PROYECTOARQ`, `-PUERTAARQ`, `-RECINTO`, `-REJILLA`, `-SECCIONARQ`, `-SINCRONIZARARQ`, `-TIPOLOGIAS`, `-TIPOSMURO`, `-USOSARQ`, `-VENTANAARQ`, `-VENTANATEJADO`, `-VERTICES`, `-VERTPOLY`, `-VISTASARQ`.
+**Variantes textuales disponibles (perfil Térmico):** `-ALZADOARQ`, `-ALZADOSRECINTO`, `-ARMARIOBIM`, `-ARQDIAG`, `-ARQIMPORTAPLANTAGEN`, `-ASCENSORARQ`, `-AYUDAARQ`, `-BAJANTEARQ`, `-BALCON`, `-BIBLIOTECAHE`, `-BLOQUE`, `-BUHARDILLA`, `-CARPINTERIA`, `-COPIARPLANTA`, `-CUBCSV`, `-CUBEDIT`, `-CUBIERTAARQ`, `-CUMPLIMIENTOCTE`, `-CURVAS3D`, `-DATOSCTE`, `-EDITARARQ`, `-EDITAREJE`, `-EJES`, `-ESCALERAARQ`, `-ESTRUCTURACUBIERTA`, `-ESTRUCTURAVERIFICAR`, `-EXPORTARBIM`, `-FORJADO`, `-HEGLOBAL`, `-HUECOARQ`, `-ILUMINACIONARQ`, `-LINEASAMURO`, `-MEDICIONESARQ`, `-MEMORIACARP`, `-MURO`, `-NIVELASIGNAR`, `-NIVELES`, `-PARAMETROSARQ`, `-PERSPECTIVAARQ`, `-PILAR`, `-PILARESENEJES`, `-PLUVIALCUBIERTA`, `-PROPIEDADESARQ`, `-PROYECTOARQ`, `-PUERTAARQ`, `-RECINTO`, `-REJILLA`, `-SECCIONARQ`, `-SINCRONIZARARQ`, `-TIPOLOGIAS`, `-TIPOSMURO`, `-USOSARQ`, `-VENTANAARQ`, `-VENTANATEJADO`, `-VERTICES`, `-VERTPOLY`, `-VISTASARQ`.
 
 <!-- FIN_INVENTARIO_ORDENES -->
 
@@ -2429,13 +2458,16 @@ Los tres modos se ofrecen en Opciones generales; IFC y comprobaciones normativas
 
 | Versión | Fecha | Alcance |
 | --- | --- | --- |
-| 1.49.37-dev | 17-12-2026 | Escaleras por su recorrido, compensadas, con pasamanos y hueco del forjado |
 | 1.49.38-dev | 17-12-2026 | Ventanas de tejado, buhardillas, sección quebrada y cotas de alturas |
 | 1.49.39-dev | 17-12-2026 | Fijos y montantes, brochales, ventanas de cubierta en memoria y habitabilidad, agarres de la escalera |
+| 1.49.40-dev | 18-12-2026 | Lamas, aletas y toldos; BALCON; sombra de los huecos medida en el dibujo |
 
 **Lo que notará al trabajar**
 
-- **Fijos laterales y montante** en la ficha de puertas y ventanas.
+- **Lamas fijas, aletas y toldo** en la ficha de puertas y ventanas.
+- **`BALCON`**: balcón con su barandilla en un solo paso.
+- **La sombra de cada hueco sale del dibujo:** retranqueo, voladizos (balcones, forjados y aleros) y lamas, y el listado dice de dónde sale.
+- **Fijos laterales y montante** en la ficha de puertas y ventanas (1.49.39).
 - **Brochales** en los huecos de ventanas de tejado y buhardillas, calculados con `ESTRUCTURAVERIFICAR`.
 - **Las ventanas de la cubierta** tienen marca en `MEMORIACARP` y cuentan en la habitabilidad.
 - **Arrastre los puntos** de una escalera por su recorrido con sus agarres.
@@ -2444,7 +2476,3 @@ Los tres modos se ofrecen en Opciones generales; IFC y comprobaciones normativas
 - **Sección quebrada:** opción `Q` de `SECCIONARQ`.
 - **Cotas de alturas** en alzados y secciones: opción `O` al crearlos, o `COTASVISTA` en los que ya tenga.
 - **Corregido:** si deshacía una simetría de una cubierta, la siguiente orden sobre ella podía fallar.
-- **Escalera por su recorrido:** en `ESCALERAARQ`, elija esa forma y pulse los puntos por los que pasa. La orden dice cuántos peldaños faltan (1.49.37).
-- **Peldaños compensados** en las esquinas, también en las escaleras en L y en U.
-- **Pasamanos y barandillas** en cada lado de la escalera, en planta, alzados, 3D, IFC y mediciones.
-- **El hueco del forjado se abre solo** al colocar la escalera, y la sigue si la mueve o la cambia.
