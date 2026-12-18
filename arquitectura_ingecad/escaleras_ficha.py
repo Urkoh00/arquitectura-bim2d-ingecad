@@ -58,6 +58,18 @@ def formulario(ctx, valores):
         control.setRange(0 if clave == 'gap' else 0.001, 10000)
         controles[clave] = control
         campos.addRow(titulo + ' (m)', control)
+    giro = _spin(inicial['turn'])
+    giro.setSuffix(' °')
+    giro.setDecimals(1)
+    giro.setSingleStep(15.0)
+    from .escaleras_caracol import GIRO_MAXIMO, GIRO_MINIMO, NUCLEO_MAXIMO
+    giro.setRange(GIRO_MINIMO, GIRO_MAXIMO)
+    controles['turn'] = giro
+    campos.addRow('Giro total de la caracol', giro)
+    nucleo = _spin(inicial['core'])
+    nucleo.setRange(0.0, NUCLEO_MAXIMO)
+    controles['core'] = nucleo
+    campos.addRow('Radio del núcleo (m)', nucleo)
     compensar = _spin(inicial['winders'])
     compensar.setSuffix('')
     compensar.setDecimals(1)
@@ -162,9 +174,12 @@ def formulario(ctx, valores):
         forma = controles['stair_type'].currentData()
         compensada = controles['corner'].currentData() == 'compensada'
         con_pasamanos = any(controles[k].currentData() != 'ninguno' for k in ('handrail_inner', 'handrail_outer'))
-        for clave, visible in (('corner', forma != 'recta'), ('winders', forma != 'recta' and compensada),
+        caracol = forma == 'caracol'
+        for clave, visible in (('corner', forma not in ('recta', 'caracol')),
+                               ('winders', forma not in ('recta', 'caracol') and compensada),
                                ('landing', forma == 'u' and not compensada), ('gap', forma == 'u'),
-                               ('mirrored', forma in ('l', 'u')), ('handrail_height', con_pasamanos),
+                               ('going', not caracol), ('turn', caracol), ('core', caracol),
+                               ('mirrored', forma in ('l', 'u', 'caracol')), ('handrail_height', con_pasamanos),
                                ('handrail_extend', con_pasamanos)):
             controles[clave].setVisible(visible)
             if campos.labelForField(controles[clave]) is not None:

@@ -121,7 +121,12 @@ _SECCIONES_BASE = (
             "Por su recorrido: señale los puntos; Lado, aJustar el último tramo, Compensar o Meseta, Retroceder",
             "Esquinas con meseta o peldaños compensados; pasamanos o barandilla en cada lado",
             "Abre el hueco en el forjado de arriba, que sigue a la escalera",
+            "De caracol: Vuelta (giro total, menos de una vuelta) y núcleo (K), con las reglas de tramo curvo",
             "Al insertarla informa del DB-SUA 1, 4; CUMPLIMIENTOCTE la incluye; se exporta como IfcStair",)),
+        (("PUNTOESCALERA",), "Añade o quita puntos del recorrido de una escalera dibujada", (
+            "Designe la escalera y señale sitios: cada uno se añade al lado más cercano",
+            "Antes del arranque o más allá de la llegada, la prolonga; Quitar borra el punto más próximo",
+            "También con los agarres de punto nuevo, en el centro de cada lado; un Deshacer por cambio",)),
         (("ASCENSORARQ", "-ASCENSORARQ"), "Ascensor: hueco, cabina, puertas y recorrido", (
             "Centro del embarque, en la cara interior del muro del hueco, y dirección hacia dentro",
             "Hueco (ancho y fondo), Cabina, Puerta (paso libre), Embarques (uno, enfrentados o en ángulo), Recorrido",

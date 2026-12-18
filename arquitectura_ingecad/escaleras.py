@@ -15,7 +15,8 @@ con simetría, de modo que SIMETRÍA de IngeCAD y la ficha dicen lo mismo.
 
 Una escalera «por su recorrido» guarda en ``path`` su eje en ese mismo marco. Esa
 y las de L y U con peldaños compensados (``corner``) se calculan en
-``escaleras_trazado``; los pasamanos, en ``escaleras_pasamanos``.
+``escaleras_trazado``; la de caracol (giro ``turn`` alrededor de un núcleo de radio
+``core``), en ``escaleras_caracol``; los pasamanos, en ``escaleras_pasamanos``.
 """
 import hashlib
 import json
@@ -32,13 +33,14 @@ KIND = "stair"
 # Presupuesto geométrico del editor, no un límite del CTE. Evita reservar millones de peldaños.
 MAX_CONTRAHUELLAS = 10000
 TIPOS = {"recta": "Recta", "l": "En L (meseta en esquina)", "u": "En U (meseta de media vuelta)",
-         "trazado": "Por su recorrido"}
+         "trazado": "Por su recorrido", "caracol": "De caracol"}
 ESQUINAS = {"meseta": "Meseta", "compensada": "Peldaños compensados"}
 PASAMANOS = {"ninguno": "Ninguno", "pasamanos": "Pasamanos en la pared", "barandilla": "Barandilla"}
 HUECOS = {"no": "No abrirlo", "todo": "Todo lo que ocupa la escalera", "altura": "Solo donde faltan 2,20 m de altura libre"}
 USOS = {"general": "Uso general", "restringido": "Uso restringido"}
 #: Tipo IFC (IfcStairTypeEnum, común a IFC4 e IFC4X3) de cada forma.
-TIPO_IFC = {"recta": "STRAIGHT_RUN_STAIR", "l": "QUARTER_TURN_STAIR", "u": "HALF_TURN_STAIR"}
+TIPO_IFC = {"recta": "STRAIGHT_RUN_STAIR", "l": "QUARTER_TURN_STAIR", "u": "HALF_TURN_STAIR",
+            "caracol": "SPIRAL_STAIR"}
 
 #: Valores por defecto: vivienda de uso general con ascensor no obligatorio.
 POR_DEFECTO = {
@@ -65,10 +67,12 @@ POR_DEFECTO = {
     "handrail_height": 0.95,
     "handrail_extend": 0.30,
     "slab_hole": "no",
+    "turn": 300.0,
+    "core": 0.10,
 }
 NUMERICOS = ("width", "rise", "going", "waist", "gap", "landing", "rotation", "base", "winders",
-             "handrail_height", "handrail_extend")
-LISTAS = {"stair_type": (TIPOS, "tipo recta, l, u o trazado"), "use": (USOS, "uso general o restringido"),
+             "handrail_height", "handrail_extend", "turn", "core")
+LISTAS = {"stair_type": (TIPOS, "tipo recta, l, u, trazado o caracol"), "use": (USOS, "uso general o restringido"),
           "corner": (ESQUINAS, "esquinas con meseta o compensada"), "handrail_inner": (PASAMANOS, "pasamanos no válido"),
           "handrail_outer": (PASAMANOS, "pasamanos no válido"), "slab_hole": (HUECOS, "hueco del forjado: no, todo o altura")}
 
@@ -123,7 +127,7 @@ def normalizar(valores):
         raise ValueError("Escalera: entre 0 y 20 peldaños compensados a cada lado de la esquina")
     if not 0.5 <= datos["handrail_height"] <= 1.5 or not 0 <= datos["handrail_extend"] <= 1:
         raise ValueError("Escalera: pasamanos entre 0,50 y 1,50 m de alto, prolongado como mucho 1 m")
-    minimo = {"recta": 2, "trazado": 3}.get(datos["stair_type"], 4)
+    minimo = {"recta": 2, "trazado": 3, "caracol": 3}.get(datos["stair_type"], 4)
     if datos["risers"] < minimo:
         raise ValueError(f"Escalera: al menos {minimo} peldaños para este tipo")
     datos["name"] = str(datos["name"]).strip() or "Escalera"
@@ -139,7 +143,7 @@ def normalizar(valores):
             ring(T.franja(resuelta["trazado"], resuelta["lineas"][0], resuelta["lineas"][-1]))
         except ValueError:
             raise ValueError("Escalera: el recorrido se cruza consigo mismo") from None
-        if datos["stair_type"] == "trazado" and datos["corner"] == "compensada":
+        if (datos["stair_type"] == "trazado" and datos["corner"] == "compensada") or datos["stair_type"] == "caracol":
             datos["going"] = resuelta["huella"]
     return datos
 
@@ -148,7 +152,8 @@ def normalizar(valores):
 
 def por_trazado(datos):
     """Las de L y U con meseta conservan su cálculo de siempre."""
-    return datos["stair_type"] == "trazado" or (datos["stair_type"] in ("l", "u") and datos.get("corner") == "compensada")
+    return datos["stair_type"] in ("trazado", "caracol") or (
+        datos["stair_type"] in ("l", "u") and datos.get("corner") == "compensada")
 
 
 def recorrido(datos):
@@ -169,6 +174,12 @@ def recorrido(datos):
 
 def _resolver(datos):
     """Trazado, contrahuellas y huella real de una escalera por su recorrido."""
+    if datos["stair_type"] == "caracol":
+        from .escaleras_caracol import Espiral, contrahuellas
+
+        eje = Espiral(datos["width"], datos["core"], datos["turn"])
+        lineas, huella_ = contrahuellas(eje, datos["risers"])
+        return {"trazado": eje, "lineas": lineas, "huella": huella_, "cuentas": [datos["risers"]]}
     eje = T.Trazado(recorrido(datos), datos["width"])
     if datos["corner"] == "compensada":
         lineas, huella_ = T.compensada(eje, datos["risers"], datos["winders"])
@@ -424,7 +435,8 @@ def comprobaciones(datos):
     c = contrahuella(datos)
     h = huella(datos)
     a = datos["width"]
-    curva = por_trazado(datos) and datos["corner"] == "compensada" and bool(_resolver(datos)["trazado"].giros)
+    curva = datos["stair_type"] == "caracol" or (
+        por_trazado(datos) and datos["corner"] == "compensada" and bool(_resolver(datos)["trazado"].giros))
     salida = []
 
     def regla(criterio, valor, limite, cumple, revisar=False):
@@ -537,7 +549,7 @@ def _pasamanos(datos, m):
 
 def tipo_ifc(datos):
     """IfcStairTypeEnum por el giro total y por cómo se resuelve."""
-    if not por_trazado(datos):
+    if not por_trazado(datos) or datos["stair_type"] == "caracol":
         return TIPO_IFC[datos["stair_type"]]
     eje = _resolver(datos)["trazado"]
     if not eje.giros:
@@ -637,7 +649,7 @@ def elementos(dibujo, omitir=()):
 
 
 def _psets_curvos(datos):
-    if not (por_trazado(datos) and datos["corner"] == "compensada"):
+    if not (datos["stair_type"] == "caracol" or (por_trazado(datos) and datos["corner"] == "compensada")):
         return {}
     r = _resolver(datos)
     if not r["trazado"].giros:

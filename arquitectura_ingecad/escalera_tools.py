@@ -37,6 +37,8 @@ OPCIONES = (
     (("exterior", "x"), "handrail_outer", "Pasamanos del lado exterior (derecho al subir, en las rectas)"),
     (("pasamanos", "b"), "handrail_height", "Altura del pasamanos (m)"),
     (("forjado", "o"), "slab_hole", "Hueco en el forjado de arriba"),
+    (("vuelta", "v"), "turn", "Giro total de la caracol (grados)"),
+    (("nucleo", "núcleo", "k"), "core", "Radio del núcleo de la caracol (m)"),
 )
 SITIOS = {"eje": "por el centro", "izquierda": "por el lado izquierdo, subiendo", "derecha": "por el lado derecho, subiendo"}
 GIROS = {"izquierda": False, "derecha": True}
@@ -232,8 +234,9 @@ class EscaleraTool(Tool):
                         "Esquinas/compeNsar/Interior/eXterior/pasamanos (B)/fOrjado/Fin]:")
             return
         if self.arranque is None:
+            caracol = "/Vuelta/núcleo (K)" if self.values.get("stair_type") == "caracol" else ""
             self.prompt("ESCALERAARQ: arranque (centro del primer peldaño) o "
-                        "[Tipo/Anchura/Desnivel/Peldaños/Huella/Uso/Giro/Fin]:")
+                        f"[Tipo/Anchura/Desnivel/Peldaños/Huella/Uso/Giro{caracol}/Fin]:")
         else:
             self.prompt("ESCALERAARQ: dirección de subida:")
 

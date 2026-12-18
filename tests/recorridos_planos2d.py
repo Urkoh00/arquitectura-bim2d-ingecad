@@ -26,6 +26,7 @@ ESPECIALES = {
     "UNIDADUSO", "VENTILACIONARQ", "ASCENSORARQ", "BAJANTEARQ", "FUEGOARQ", "CLASESSUA",
     "ILUMINACIONARQ",
     "COPIARPLANTA", "COTAEXTERIOR", "ETIQUETAARQ", "VENTANATEJADO", "BUHARDILLA", "COTASVISTA", "BALCON", "OBSTACULOARQ",
+    "COTAVECINO", "FICHAARQ", "PUNTOESCALERA",
 }
 RECORRIDOS = (set(RESPUESTAS) | ESPECIALES) - CONSULTAS
 
@@ -91,6 +92,10 @@ def preparar(spec, nombre):
     if base == "OBSTACULOARQ":
         sesion.vecino = sesion.document.doc.modelspace().add_lwpolyline(
             [(60, 60), (68, 60), (68, 64), (60, 64)], close=True)
+    if base == "PUNTOESCALERA":
+        local = modulo("escalera_tools").en_local([(40.0, 40.0), (43.0, 40.0), (43.0, 42.0)])
+        modulo("escalera_tools").insertar(sesion.ctx, local[0], local[1], {
+            "stair_type": "trazado", "corner": "compensada", "path": local[2], "risers": 16, "rise": 2.8})
     if base == "CUBIERTAARQ":
         sesion.contorno = sesion.document.doc.modelspace().add_lwpolyline(
             [(20, 20), (26, 20), (26, 26), (20, 26)], close=True
@@ -193,6 +198,31 @@ def ejecutar(sesion, nombre, monkeypatch):
         responder(herramienta, {"height": "9"}) if nombre.startswith("-") else herramienta.valores.update(height=9.0)
         herramienta.on_selection([sesion.vecino])
         assert len(sesion.entidades("shade_obstacle")) == 1, sesion.salida[-2:]
+        return
+    if base == "COTAVECINO":
+        herramienta = sesion.herramienta(nombre)
+        herramienta.on_selection(sesion.entidades("wall")[:1])        # el muro sur: su vecino es el norte
+        assert herramienta.on_option("C")
+        assert sesion.datos(sesion.entidades("wall")[0])["candados"], sesion.salida[-2:]
+        return
+    if base == "FICHAARQ":
+        if nombre == base:
+            fichas = modulo("bim_dialogs")
+            monkeypatch.setattr(fichas, "available", lambda ctx: True)
+            monkeypatch.setattr(fichas, "wall_properties", lambda ctx, datos: (
+                modulo("linea_fichas").normalizar_muro(ctx, dict(datos, height=3.5))))
+        herramienta = sesion.herramienta(nombre)
+        herramienta.on_selection(sesion.entidades("wall"))
+        if nombre.startswith("-"):
+            responder(herramienta, {"height": "3,5"})
+        assert {sesion.datos(e)["height"] for e in sesion.entidades("wall")} == {3.5}, sesion.salida[-2:]
+        return
+    if base == "PUNTOESCALERA":
+        herramienta = sesion.herramienta(nombre)
+        herramienta.on_selection(sesion.entidades("stair"))
+        herramienta.on_point((44.5, 43.5))
+        herramienta.on_enter()
+        assert len(sesion.datos(sesion.entidades("stair")[0])["path"]) == 4, sesion.salida[-2:]
         return
     if base == "BAJANTEARQ":
         puntos(sesion.herramienta(nombre), (30, 30))

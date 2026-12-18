@@ -59,7 +59,7 @@ def test_geometria_y_contrahuella_sin_redondeo(plugin):
 
 def test_datos_no_validos(plugin):
     E = modulo(plugin, "escaleras")
-    for malos in ({"width": 0}, {"risers": 1}, {"stair_type": "caracol"}, {"rise": float("nan")},
+    for malos in ({"width": 0}, {"risers": 1}, {"stair_type": "helicoidal"}, {"rise": float("nan")},
                   {"stair_type": "u", "risers": 3}, {"use": "otro"}, {"gap": -0.1}):
         with pytest.raises(ValueError):
             E.normalizar(malos)

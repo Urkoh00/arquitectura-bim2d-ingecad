@@ -4,7 +4,10 @@
 """Agarres del recorrido de una escalera.
 
 Cada punto del recorrido es un agarre, y otro en el centro de su lado más largo
-lleva la escalera entera. Al arrastrar se ve la escalera que saldría o, si ahí no
+lleva la escalera entera. En el centro de cada lado hay además un agarre de
+**punto nuevo**: arrastrarlo añade un punto al recorrido (en el lado más largo
+está a un cuarto, porque el centro es el de toda la escalera). Llevar un punto
+sobre el de al lado lo quita. Al arrastrar se ve la escalera que saldría o, si ahí no
 cabe, solo el recorrido. Al soltar se guarda con un Deshacer; si no es posible, no cambia nada
 y se dice el motivo.
 
@@ -22,7 +25,7 @@ from .architectural import metadata
 from .escaleras_edicion import EditarEscalera
 from .incidencias_ejecucion import ERRORES_ORDEN
 
-PUNTO, TODA = "arq_escalera_punto", "center"
+PUNTO, TODA, NUEVO = "arq_escalera_punto", "center", "arq_escalera_nuevo"
 PREVIA = "ARQ_ESC_PREVIA"
 
 
@@ -34,6 +37,16 @@ def en_planta(datos):
 def centro(puntos):
     a, b = max(zip(puntos, puntos[1:]), key=lambda lado: math.dist(*lado))
     return ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
+
+
+def nuevos_puntos(puntos):
+    """Sitio del agarre de punto nuevo de cada lado: el centro, o un cuarto en el lado más largo."""
+    largo = max(range(len(puntos) - 1), key=lambda k: math.dist(puntos[k], puntos[k + 1]))
+    salida = []
+    for k, (a, b) in enumerate(zip(puntos, puntos[1:])):
+        t = 0.25 if k == largo else 0.5
+        salida.append((a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t))
+    return salida
 
 
 def con_puntos(datos, puntos):
@@ -51,13 +64,20 @@ def con_puntos(datos, puntos):
 
 
 def arrastrados(datos, indice, destino):
-    """Puntos del recorrido con uno, o todos, llevados a ``destino``."""
+    """Puntos del recorrido con uno, o todos, llevados a ``destino``; o con uno nuevo.
+
+    Índices: los puntos, luego el de toda la escalera y luego uno de punto nuevo por lado."""
     puntos, destino = en_planta(datos), (float(destino[0]), float(destino[1]))
     if not all(map(math.isfinite, destino)):
         raise ValueError("el agarre necesita un punto finito")
     if indice < len(puntos):
         puntos[indice] = destino
         return puntos
+    if indice > len(puntos):
+        lado = indice - len(puntos) - 1
+        if not 0 <= lado < len(puntos) - 1:
+            raise ValueError("ese lado del recorrido no existe")
+        return [*puntos[:lado + 1], destino, *puntos[lado + 1:]]
     c = centro(puntos)
     return [(x + destino[0] - c[0], y + destino[1] - c[1]) for x, y in puntos]
 
@@ -106,7 +126,8 @@ class AgarresRecorrido:
             return None
         retirar_previa(entidad.doc)
         puntos = en_planta(datos)
-        return [*((x, y, PUNTO) for x, y in puntos), (*centro(puntos), TODA)]
+        return [*((x, y, PUNTO) for x, y in puntos), (*centro(puntos), TODA),
+                *((x, y, NUEVO) for x, y in nuevos_puntos(puntos))]
 
     def move(self, entidad, indice, destino):
         datos = self.datos(entidad)
@@ -168,7 +189,7 @@ class CambiarRecorrido(Command):
                 self.contexto.echo(f"Escalera sin modificar: {error}")
                 return
             self.cambio = cambio
-            if self.indice < len(datos["path"]):
+            if self.indice != len(datos["path"]):
                 self.contexto.echo("Escalera: " + resumen(nuevos))
                 for criterio, valor, limite, estado in escaleras.comprobaciones(nuevos):
                     if estado == "INCUMPLE":
@@ -179,3 +200,43 @@ class CambiarRecorrido(Command):
     def undo(self, documento):
         if self.cambio is not None:
             self.cambio.undo(documento)
+
+
+# ------------------------------------------------------------------ PUNTOESCALERA
+
+def insertar(datos, punto):
+    """Puntos del recorrido con ``punto`` añadido en el lado más cercano (o como nuevo extremo)."""
+    puntos = en_planta(datos)
+    p = (float(punto[0]), float(punto[1]))
+    mejor = None
+    for k, (a, b) in enumerate(zip(puntos, puntos[1:])):
+        d = (b[0] - a[0], b[1] - a[1])
+        largo2 = d[0] ** 2 + d[1] ** 2
+        t = ((p[0] - a[0]) * d[0] + (p[1] - a[1]) * d[1]) / largo2
+        q = (a[0] + d[0] * min(1.0, max(0.0, t)), a[1] + d[1] * min(1.0, max(0.0, t)))
+        if mejor is None or math.dist(p, q) < mejor[0]:
+            mejor = (math.dist(p, q), k, t)
+    _d, k, t = mejor
+    if k == 0 and t < 0:
+        return [p, *puntos]                       # antes del arranque: la escalera empieza ahí
+    if k == len(puntos) - 2 and t > 1:
+        return [*puntos, p]                       # más allá de la llegada: la prolonga
+    return [*puntos[:k + 1], p, *puntos[k + 1:]]
+
+
+def quitar(datos, punto):
+    """Puntos del recorrido sin el más cercano a ``punto``."""
+    puntos = en_planta(datos)
+    if len(puntos) <= 2:
+        raise ValueError("el recorrido necesita al menos dos puntos")
+    k = min(range(len(puntos)), key=lambda i: math.dist(puntos[i], punto))
+    return puntos[:k] + puntos[k + 1:]
+
+
+def cambio(entidad, datos, puntos, nombre="ARQ puntos de escalera"):
+    """Orden con un Deshacer que deja la escalera con esos puntos; ValueError si no se puede."""
+    from .level_layers import RouteLevels
+    from .transactions import SafeArchitecturalCommand
+
+    nuevos = con_puntos(datos, puntos)
+    return SafeArchitecturalCommand(nombre, [_Recolocar(entidad, nuevos), RouteLevels()]), nuevos

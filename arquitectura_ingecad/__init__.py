@@ -106,7 +106,8 @@ from .ascensor_tools import AscensorTexto, AscensorTool
 from .fuego_tools import FuegoTool
 from .cota_vecino_tools import CotaVecinoTool
 from .ficha_tools import FichaTexto, FichaTool
-TOOL_CLASSES += (AscensorTool, AscensorTexto, FuegoTool, CotaVecinoTool, FichaTool, FichaTexto)
+from .escalera_puntos_tools import PuntoEscaleraTool
+TOOL_CLASSES += (AscensorTool, AscensorTexto, FuegoTool, CotaVecinoTool, FichaTool, FichaTexto, PuntoEscaleraTool)
 from .bajante_tools import BajanteTexto, BajanteTool
 TOOL_CLASSES += (BajanteTool, BajanteTexto)
 from .datos_cte_tools import DatosCteTexto, DatosCteTool
@@ -365,7 +366,8 @@ def _spec_kwargs() -> dict:
                 MenuItem("Abrir un vano en un muro (partirlo)", "PARTEMURO", icon=glyph / "partemuro.svg"),
                 MenuItem("Unir dos muros alineados", "UNIRMURO", icon=glyph / "unirmuro.svg"),
                 MenuItem("Pilar BIM", "PILAR", icon=glyph / "pilar.svg"),
-                MenuItem("Escalera BIM (recta, en L o en U)", "ESCALERAARQ", icon=glyph / "escalera.svg"),
+                MenuItem("Escalera BIM (recta, en L, en U, por su recorrido o de caracol)", "ESCALERAARQ", icon=glyph / "escalera.svg"),
+                MenuItem("Añadir o quitar puntos del recorrido de una escalera", "PUNTOESCALERA", icon=glyph / "escalera.svg"),
                 MenuItem("Ascensor BIM (hueco, cabina y paradas)", "ASCENSORARQ", icon=glyph / "ascensor.svg"),
                 MenuItem("Bajante de aguas residuales", "BAJANTEARQ", icon=glyph / "bajante.svg"),
                 MenuItem("Recinto (espacio BIM) por clic", "RECINTO", icon=glyph / "recinto.svg"),
