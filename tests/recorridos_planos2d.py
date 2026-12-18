@@ -25,7 +25,7 @@ ESPECIALES = {
     "FASEARQ", "VISTAFASESARQ", "VERTPOLY", "VERTICES", "CURVAS3D", "FORMATO", "SOLAR",
     "UNIDADUSO", "VENTILACIONARQ", "ASCENSORARQ", "BAJANTEARQ", "FUEGOARQ", "CLASESSUA",
     "ILUMINACIONARQ",
-    "COPIARPLANTA", "COTAEXTERIOR", "ETIQUETAARQ", "VENTANATEJADO", "BUHARDILLA", "COTASVISTA",
+    "COPIARPLANTA", "COTAEXTERIOR", "ETIQUETAARQ", "VENTANATEJADO", "BUHARDILLA", "COTASVISTA", "BALCON",
 }
 RECORRIDOS = (set(RESPUESTAS) | ESPECIALES) - CONSULTAS
 
@@ -177,6 +177,13 @@ def ejecutar(sesion, nombre, monkeypatch):
             {k: float(v.replace(",", ".")) for k, v in valores.items()})
         herramienta.on_point((23.0, 21.0 if base == "VENTANATEJADO" else 20.4))
         assert len(sesion.entidades("roof_opening")) == 1, sesion.salida[-2:]
+        return
+    if base == "BALCON":
+        herramienta = sesion.herramienta(nombre)
+        responder(herramienta, {"vuelo": "0,90"}) if nombre.startswith("-") else herramienta.valores.update(vuelo=0.9)
+        for punto in ((40.0, 40.0), (42.5, 40.0), (41.0, 38.0)):
+            herramienta.on_point(punto)
+        assert [sesion.datos(e)["slab_kind"] for e in sesion.entidades("slab")].count("balcon") == 1, sesion.salida[-2:]
         return
     if base == "BAJANTEARQ":
         puntos(sesion.herramienta(nombre), (30, 30))

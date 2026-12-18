@@ -19,7 +19,6 @@ El módulo es puro: también viaja a la extensión de IngeTrazo.
 """
 from __future__ import annotations
 
-import math
 
 TOLERANCIA = 0.005           # m: un forjado que nace a menos de esto de la cara sigue siendo vuelo
 EPSILON = 1e-6               # m: se mide a ambos lados de cada vértice, no sobre él
