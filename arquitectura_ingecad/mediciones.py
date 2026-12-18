@@ -242,6 +242,8 @@ def medir(dibujo):
         estado = el.get("status")
         if estado == "EXISTING" or el["ifc_class"] == "IfcSpace" or "cabinet_id" in el["params"]:
             continue                                  # el cuerpo de un armario se cuenta con su frente
+        if el["params"].get("shading_kind") == "obstaculo":
+            continue                                  # un edificio vecino no se construye
         clave, capitulo, resumen, unidad_, medidas, huecos, uds = _elemento(el, nichos)
         nombre = el["name"] if el["name"].endswith(el.get("level") or "") else f"{el['name']}, {el.get('level') or 'sin planta'}"
         grupo(clave, capitulo, resumen, unidad_, estado == "DEMOLISH").medidas.append(
@@ -320,6 +322,8 @@ def _elemento(el, nichos=()):
         resumen = f"{nombre} {tipo + ', ' if tipo else ''}de {_cm(ancho)} × {_cm(alto)} m, {hojas} hoja{'' if hojas == 1 else 's'}"
         return (f"{nombre.lower()}|{tipo}|{ancho:.3f}|{alto:.3f}|{hojas}|{p.get('operation')}|{material}", "CAR", resumen, "ud",
                 {"m2": (ancho, None, alto), **sola}, (), 1)
+    if clase == "IfcShadingDevice" and p.get("shading_kind") == "obstaculo":
+        return (f"obstaculo|{el['name']}", "", el["name"], "ud", sola, (), 1)
     if clase == "IfcShadingDevice":
         ancho, alto = q["Width"], q["Height"]
         return (f"proteccion|{tipo}|{ancho:.3f}|{alto:.3f}", "CAR", f"{tipo}, para hueco de {_cm(ancho)} × {_cm(alto)} m", "ud",

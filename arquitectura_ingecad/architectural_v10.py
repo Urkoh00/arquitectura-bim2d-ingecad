@@ -140,6 +140,8 @@ def opening_record(wall, offset, width, sill, height, kind, existing=None, **bim
         if spec.curved and rec.get("curve_mode")=="curva":
             OP.carpentry_parts(spec,rec,float(meta.get("base",0.)))
         OP.PT.piezas(spec,rec,0.0)              # la protección cabe en este muro, o se dice por qué no
+        if OP.DB.tiene(OP.normalise(rec)):
+            OP.DB.comprobar_sitio(spec,OP.normalise(rec))
     drawing=wall.doc
     openings=[p for p in _find_openings(drawing,meta['id']) if p.get('id')!=rec['id']]
     validate_wall({**meta,'openings':sorted(openings+[rec],key=lambda o:o['offset'])})

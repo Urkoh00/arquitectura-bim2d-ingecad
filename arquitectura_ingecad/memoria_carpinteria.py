@@ -175,6 +175,9 @@ def definir(muro, registro):
     if fijos:
         definicion["fijos"] = fijos
         definicion["materiales"]["glass"] = definicion["materiales"]["glass"] or openings.FJ.VIDRIO
+    doble = openings.DB.definicion(registro)
+    if doble:
+        definicion["doble"] = doble
     sombras = openings.SF.definicion(registro)
     if sombras:
         definicion["sombras"] = sombras

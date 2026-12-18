@@ -257,7 +257,8 @@ ESQUEMAS = MappingProxyType(
             "proteccion proteccion_hojas proteccion_apertura proteccion_cierre proteccion_cajon "
             "proteccion_alto_cajon proteccion_material fijo_inicio fijo_final fijo_superior "
             "lamas lamas_angulo lamas_ancho lamas_paso lamas_separacion lamas_material aleta_inicio aleta_final "
-            "aletas_espesor aletas_material toldo toldo_salida toldo_angulo toldo_material",
+            "aletas_espesor aletas_material toldo toldo_salida toldo_angulo toldo_material doble doble_operation "
+            "doble_leaves doble_frame_width doble_frame_depth doble_material doble_glass_material doble_uh doble_rs",
             (
                 Variante(
                     "cabinet",

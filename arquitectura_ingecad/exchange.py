@@ -439,6 +439,14 @@ def build(drawing, project="Proyecto", generator="Arquitectura IngeCAD", problem
                 if proteccion is not None:
                     fillings.append(proteccion)
                 fillings.extend(_sombras_fijas(o, spec, m, opening_storey, bool(el["is_external"])))
+                if OP.DB.tiene(o):
+                    try:
+                        OP.DB.comprobar_sitio(spec, o)
+                    except ValueError as error:
+                        issues.append(f"Muro {m.get('name') or ident}: {error}")
+                    else:
+                        fillings.append(_filling(OP.DB.segunda(o), spec, {**m, "_external": el["is_external"]},
+                                                 opening_storey, ifc_guid(void_id), ident))
         elements.append(el)
         elements.extend(fillings)
     for ident, m in columns:
@@ -529,6 +537,8 @@ def build(drawing, project="Proyecto", generator="Arquitectura IngeCAD", problem
             elements.append(_ceiling(ident, m, room, base + height, level, envelope["ceiling_cells"]))
     from .slabs import elements as slab_elements
     elements.extend(slab_elements(drawing,skip))
+    from .obstaculos import elements as obstaculos
+    elements.extend(obstaculos(drawing, skip))
     from .cubiertas_cad import avisos_pluviales, elementos as elementos_cubierta
     elements.extend(elementos_cubierta(drawing, skip, cuerpos))
     issues.extend(texto for _entidad, texto in avisos_pluviales(drawing, skip))

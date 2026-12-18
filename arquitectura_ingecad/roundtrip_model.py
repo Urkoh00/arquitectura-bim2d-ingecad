@@ -11,7 +11,7 @@ from .geom import junctions as J
 
 WALL_FIELDS = frozenset('type_name material thickness height layers wall_category orden_capas cara_exterior'.split())
 OPEN_FIELDS = frozenset(('type_name','material','width','height','sill','operation') + OP.V3_KEYS)
-PLAN_FIELDS = frozenset('thickness width height sill offset reference side niche_depth cabinet_mode wall_category'.split()) | frozenset(OP.PT.CLAVES + OP.FJ.CLAVES + OP.SF.CLAVES)
+PLAN_FIELDS = frozenset('thickness width height sill offset reference side niche_depth cabinet_mode wall_category'.split()) | frozenset(OP.PT.CLAVES + OP.FJ.CLAVES + OP.SF.CLAVES + OP.DB.CLAVES)
 
 
 def digest(value):
@@ -133,6 +133,11 @@ def preview_contract(contract,snapshot,ident):
     if proteccion is not None:
         if original.get('level_id'):proteccion['level_id']=original['level_id']
         out['elements']=[proteccion if e['id']==proteccion['id']else e for e in out['elements']]
+    if OP.DB.tiene(OP.normalise(r)):
+        otra=E._filling(OP.DB.segunda(OP.normalise(r)),spec,{**wall,'_external':host.get('is_external',False)},
+                        original['level'],original.get('fills'),wall['id'])
+        if original.get('level_id'):otra['level_id']=original['level_id']
+        out['elements']=[otra if e['id']==otra['id']else e for e in out['elements']]
     for sombra in E._sombras_fijas(r,spec,wall,original['level'],bool(host.get('is_external',False))):
         if original.get('level_id'):sombra['level_id']=original['level_id']
         out['elements']=[sombra if e['id']==sombra['id']else e for e in out['elements']]

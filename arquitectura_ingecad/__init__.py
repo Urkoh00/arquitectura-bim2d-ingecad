@@ -231,6 +231,8 @@ def _spec_kwargs() -> dict:
     herramientas.update({t.name: t for t in (VentanaTejadoTool, VentanaTejadoTexto, BuhardillaTool, BuhardillaTexto)})
     from .balcon_tools import BalconTexto, BalconTool
     herramientas.update({t.name: t for t in (BalconTool, BalconTexto)})
+    from .obstaculo_tools import ObstaculoTexto, ObstaculoTool
+    herramientas.update({t.name: t for t in (ObstaculoTool, ObstaculoTexto)})
     from .copia_plantas_tools import CopiarPlantaTool, CopiarPlantaTexto
     from .vistas_cotas_tools import CotasVistaTool
     herramientas[CotasVistaTool.name] = CotasVistaTool
@@ -275,7 +277,7 @@ def _spec_kwargs() -> dict:
         "LM": "LINEASAMURO", "EB": "EXPORTARBIM", "AV": "ARQVALIDAR",
         "EA": "EDITARARQ", "PV": "PARTICIONVIRTUAL",
         "AZ": "ALZADOARQ", "SX": "SECCIONARQ", "SU": "SUPERFICIES",
-        "LY": "LEYENDAARQ", "VJ": "VENTANATEJADO", "BH": "BUHARDILLA", "BL": "BALCON", "CV": "COTASVISTA",
+        "LY": "LEYENDAARQ", "VJ": "VENTANATEJADO", "BH": "BUHARDILLA", "BL": "BALCON", "OB": "OBSTACULOARQ", "CV": "COTASVISTA",
         # Los nombres de las rutinas LISP del usuario que traducen.
         "FP": "FORMATO", "SL": "SOLAR",
     }
@@ -313,6 +315,7 @@ def _spec_kwargs() -> dict:
                 MenuItem("Forjado horizontal con huecos...", "FORJADO", icon=glyph / "forjado.svg"),
                 MenuItem("Añadir hueco a forjado", "HUECOFORJADO", icon=glyph / "huecoforjado.svg"),
                 MenuItem("Balcón o voladizo con su barandilla", "BALCON", icon=glyph / "balcon.svg"),
+                MenuItem("Obstáculo de sombra (edificio vecino, tapia)", "OBSTACULOARQ", icon=glyph / "obstaculo.svg"),
                 SEPARATOR,
                 MenuItem("Cubierta", "CUBIERTAARQ", icon=glyph / "cubierta.svg"),
                 MenuItem("Ventana de tejado", "VENTANATEJADO", icon=glyph / "ventanatejado.svg"),

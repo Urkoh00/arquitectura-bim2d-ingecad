@@ -1074,6 +1074,8 @@ def carpentry_preview(get_record, wall_thickness=0.25):
                 pieces = OP.carpentry_parts(spec, rec, 0.0) + PT.piezas(spec, rec, 0.0)
                 for elemento in OP.SF.presentes(rec):
                     pieces += [p.get("unrolled", p) for p in OP.SF.piezas(spec, rec, 0.0, elemento)]
+                if OP.DB.tiene(rec):
+                    pieces += OP.carpentry_parts(spec, OP.DB.segunda(rec), 0.0)
                 _papeles_carpinteria(pieces)
                 plan = OP.plan_symbol(spec, rec)
                 self.error = ""
@@ -1358,6 +1360,48 @@ def carpentry_form(ctx, record, *, editing=False):
                          ("toldo_material", "Material del toldo:")):
         fs.addRow(label, sf[clave])
     left.addWidget(grupo_sf)
+    valores_db = {**OP.DB.DEFECTOS, **{k: d[k] for k in OP.DB.CLAVES if k in d}}
+    grupo_db = QGroupBox("Doble carpintería (otra por fuera, en el mismo hueco)", dlg)
+    fd = QFormLayout(grupo_db)
+    db = {"doble": QCheckBox("Añadir la segunda carpintería, enrasada con la cara exterior"),
+          "doble_operation": _choice([("Corredera", "SLIDING"), ("Abatible", "SIDEHUNG"), ("Fija", "FIXED")],
+                                     valores_db["doble_operation"]),
+          "doble_leaves": QSpinBox(), "doble_frame_width": _spin(valores_db["doble_frame_width"]),
+          "doble_frame_depth": _spin(valores_db["doble_frame_depth"]),
+          "doble_material": QLineEdit(valores_db["doble_material"]),
+          "doble_glass_material": QLineEdit(valores_db["doble_glass_material"]),
+          "doble_uh": _spin(valores_db["doble_uh"] or 0.0), "doble_rs": _spin(valores_db["doble_rs"] or 0.0)}
+    db["doble"].setChecked(bool(valores_db["doble"]))
+    db["doble_leaves"].setRange(1, 4)
+    db["doble_leaves"].setValue(int(valores_db["doble_leaves"]))
+    for clave, sufijo in (("doble_uh", " W/m²K"), ("doble_rs", " m²K/W")):
+        db[clave].setSuffix(sufijo)
+        db[clave].setRange(0.0, 10.0)
+        db[clave].setSpecialValueText("Sin declarar")
+    for clave, label in (("doble", ""), ("doble_operation", "Apertura de la segunda:"), ("doble_leaves", "Hojas:"),
+                         ("doble_frame_width", "Cerco:"), ("doble_frame_depth", "Fondo del cerco:"),
+                         ("doble_material", "Material:"), ("doble_glass_material", "Vidrio:"),
+                         ("doble_uh", "U de la segunda:"), ("doble_rs", "Rs de la cámara entre las dos:")):
+        fd.addRow(label, db[clave])
+    left.addWidget(grupo_db)
+
+    def leer_doble(activa):
+        if not activa or not db["doble"].isChecked():
+            return {"doble": False}
+        return {"doble": True, "doble_operation": db["doble_operation"].currentData(),
+                "doble_leaves": db["doble_leaves"].value(), "doble_frame_width": db["doble_frame_width"].value(),
+                "doble_frame_depth": db["doble_frame_depth"].value(), "doble_material": db["doble_material"].text().strip(),
+                "doble_glass_material": db["doble_glass_material"].text().strip(),
+                "doble_uh": db["doble_uh"].value() or None, "doble_rs": db["doble_rs"].value() or None}
+
+    def poner_doble(valores):
+        db["doble"].setChecked(bool(valores.get("doble")))
+        db["doble_operation"].setCurrentIndex(db["doble_operation"].findData(valores.get("doble_operation", "SLIDING")))
+        db["doble_leaves"].setValue(int(valores.get("doble_leaves") or 2))
+        for clave in ("doble_frame_width", "doble_frame_depth", "doble_uh", "doble_rs"):
+            db[clave].setValue(float(valores.get(clave) or OP.DB.DEFECTOS[clave] or 0.0))
+        for clave in ("doble_material", "doble_glass_material"):
+            db[clave].setText(str(valores.get(clave) or OP.DB.DEFECTOS[clave]))
 
     def leer_sombras(activas):
         if not activas:
@@ -1566,6 +1610,10 @@ def carpentry_form(ctx, record, *, editing=False):
         plana = kind != "gap" and curve_mode.currentData() != "curva"
         grupo_fijos.setVisible(plana)
         grupo_sf.setVisible(plana)
+        grupo_db.setVisible(plana)
+        for clave, control in db.items():
+            if clave != "doble":
+                control.setEnabled(db["doble"].isChecked())
         con_lamas = sf["lamas"].currentData() != "ninguna"
         for clave in ("lamas_angulo", "lamas_ancho", "lamas_paso", "lamas_separacion", "lamas_material"):
             sf[clave].setEnabled(con_lamas)
@@ -1670,6 +1718,7 @@ def carpentry_form(ctx, record, *, editing=False):
         con_fijos = values["type"] != "gap" and values["curve_mode"] != "curva"
         values.update({clave: control.value() if con_fijos else 0.0 for clave, control in fijos.items()})
         values.update(leer_sombras(con_fijos))
+        values.update(leer_doble(con_fijos))
         if values["type"] == "window" and values["operation"] == "TILTANDTURN":
             values["hinge"] = hinge.currentData()
         if place is not None:
@@ -1757,6 +1806,7 @@ def carpentry_form(ctx, record, *, editing=False):
         w.valueChanged.connect(refresh)
     sf["lamas"].currentIndexChanged.connect(refresh)
     sf["toldo"].toggled.connect(refresh)
+    db["doble"].toggled.connect(refresh)
     ref_state={'curve_mode':d['curve_mode'],'width_reference':d['width_reference']}
     def reference_changed(*_):
         spec=record.get('_wall_spec')
@@ -1828,6 +1878,7 @@ def carpentry_form(ctx, record, *, editing=False):
         opciones += (('proteccion', pt_tipo), ('proteccion_apertura', pt_apertura), ('proteccion_cajon', pt_cajon))
         medidas += tuple(fijos.items())
         poner_sombras({**OP.SF.DEFECTOS, **valores})
+        poner_doble({**OP.DB.DEFECTOS, **valores})
         for clave in fijos:
             valores.setdefault(clave, 0.0)
         medidas += (('proteccion_hojas', pt_hojas), ('proteccion_alto_cajon', pt_alto))
@@ -1849,7 +1900,7 @@ def carpentry_form(ctx, record, *, editing=False):
         material.setText(valores.get('material', ''))
         refresh()
     catalog_choice.currentIndexChanged.connect(select_catalog)
-    dlg._arq = dict(**fijos, **sf, dibujos=dibujos, dibujos_proteccion=dibujos_proteccion, proteccion=pt_tipo, proteccion_apertura=pt_apertura,
+    dlg._arq = dict(**fijos, **sf, **db, dibujos=dibujos, dibujos_proteccion=dibujos_proteccion, proteccion=pt_tipo, proteccion_apertura=pt_apertura,
                     proteccion_hojas=pt_hojas, proteccion_estado=pt_estado, proteccion_bajada=pt_bajada, proteccion_cajon=pt_cajon,
                     proteccion_alto_cajon=pt_alto, proteccion_material=pt_material, tapajuntas_umbral=tapajuntas_umbral, tapajuntas_ancho=tapajuntas_ancho, tapajuntas_espesor=tapajuntas_espesor, tapajuntas_caras=tapajuntas_caras, catalog_choice=catalog_choice,typ=typ, operation=operation, hinge=hinge, main_leaf=principal,
                     angle=angulo_apertura, handle_height=altura_manilla,

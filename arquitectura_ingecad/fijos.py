@@ -88,10 +88,11 @@ def modulo(registro):
     if not tiene(registro):
         return registro
     from .protecciones import descuento_marco, sin_proteccion
+    from .doble import sin_doble
     from .sombras_fijas import sin_sombras
 
     inicio, final, superior = medidas(registro)
-    salida = sin_sombras(sin_proteccion(sin_fijos(registro)))
+    salida = sin_doble(sin_sombras(sin_proteccion(sin_fijos(registro))))
     if salida.get("chord"):
         salida["chord"] = float(salida["chord"]) - inicio - final
     salida.update(offset=float(registro.get("offset") or 0.0) + inicio, width=float(registro["width"]) - inicio - final,

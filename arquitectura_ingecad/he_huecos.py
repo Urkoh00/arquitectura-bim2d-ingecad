@@ -36,7 +36,7 @@ OPCIONES = {
         ("Otra protección móvil", "otra"),
     ),
     "he_obstaculo": (
-        ("Del modelo: retranqueo, voladizo y lamas", "retranqueo"),
+        ("Del modelo: cálculo geométrico con el clima, o tablas", "retranqueo"),
         ("Sin obstáculos (confirmado)", "sin_obstaculos"),
         ("Voladizo (medidas declaradas)", "voladizo"),
         ("Fsh conjunto justificado", "declarado"),
@@ -190,9 +190,14 @@ def factores_solares(registro, geometria):
             if profundidad is None:
                 salida["motivo"] = "Retranqueo real sin resolver"
                 return salida
-            sombras = _del_modelo(registro, geometria, orientacion, profundidad)
-            sombra, causa = combinar(sombras)
-            salida.update(sombras=sombras, causa=NOMBRES_SOMBRA.get(causa, ""))
+            if geometria.get("sombra"):
+                # Todas las sombras juntas, sin contar dos veces lo que tapan a la vez.
+                sombra = geometria["sombra"]["Fsh"]
+                salida.update(sombras={"geométrico": sombra}, causa="cálculo geométrico")
+            else:
+                sombras = _del_modelo(registro, geometria, orientacion, profundidad)
+                sombra, causa = combinar(sombras)
+                salida.update(sombras=sombras, causa=NOMBRES_SOMBRA.get(causa, ""))
         else:
             vuelo = datos["he_voladizo_vuelo"]
             separacion = datos["he_voladizo_separacion"]
@@ -218,12 +223,29 @@ def _del_modelo(registro, geometria, orientacion, profundidad):
     return sombras
 
 
+def uh_efectiva(registro, datos=None):
+    """(U del hueco, motivo si falta). Con doble carpintería, la U del conjunto (UNE-EN ISO 10077-1)."""
+    from .doble import tiene, u_conjunto
+
+    datos = datos or validar(registro)
+    if datos["he_uh"] is None:
+        return None, "Uh del conjunto sin declarar (marco, vidrio y cajón si existe)"
+    if not tiene(registro):
+        return datos["he_uh"], ""
+    u = u_conjunto(datos["he_uh"], registro.get("doble_uh"), registro.get("doble_rs"))
+    if u is None:
+        return None, "Doble carpintería: declare la U de la segunda y la resistencia de la cámara (Rs)"
+    return u, ""
+
+
 def sombras_modelo(registro, geometria):
     """(sombras {causa: Fsh}, causa) de lo dibujado, para el listado; ({}, '') si no se miden."""
     datos = validar(registro)
     if datos["he_obstaculo"] != "retranqueo" or not geometria.get("orientacion") or geometria.get("retranqueo") is None:
         return {}, ""
     sombras = _del_modelo(registro, geometria, geometria["orientacion"], geometria["retranqueo"])
+    if geometria.get("sombra"):
+        return sombras, "cálculo geométrico"
     return sombras, NOMBRES_SOMBRA.get(combinar(sombras)[1], "")
 
 
@@ -276,9 +298,10 @@ def comprobar(registro, proyecto, *, geometria=None):
         motivo = ""
         if registro.get("type") == "door" and fraccion is None:
             motivo = "Declare la fracción semitransparente de la puerta (0 a 1)"
-        elif datos["he_uh"] is None:
-            motivo = "Uh del conjunto sin declarar (marco, vidrio y cajón si existe)"
-        resultado["transmitancia"] = _criterio(datos["he_uh"], u_lim(elemento, zona), motivo)
+        uh, motivo_uh = uh_efectiva(registro, datos)
+        if not motivo and motivo_uh:
+            motivo = motivo_uh
+        resultado["transmitancia"] = _criterio(uh, u_lim(elemento, zona), motivo)
         minima = 2 if zona in ("alfa", "A", "B") else 3
         clase = datos["he_clase_aire"]
         resultado["aire"] = {

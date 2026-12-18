@@ -37,6 +37,7 @@ from .he_huecos import CLAVES as CLAVES_HE
 from . import fijos as FJ
 from . import protecciones as PT
 from . import sombras_fijas as SF
+from . import doble as DB
 from .geom.soldadura import TOLERANCIA
 
 TYPES = ("door", "window", "gap")
@@ -50,7 +51,7 @@ V3_KEYS = ("tapajuntas_umbral", "tapajuntas_ancho", "tapajuntas_espesor", "tapaj
            "frame_material", "leaf_material", "glass_material", "sill_material",
            "curve_mode", "facet_sagitta", "width_reference", "cabinet", "niche_depth", "cabinet_mode", "body_material", "mark", "mark_manual", "main_leaf", "handle_height", "handle_material", "handles_mode", "handles",
            "tamano_hoja", "forzar_par", "tramo_armario", "tramo_posicion", "maletero", "altura_division", "longitud_maxima", "altura_puertas",
-           "tipologia") + CLAVES_HE + PT.CLAVES + FJ.CLAVES + SF.CLAVES
+           "tipologia") + CLAVES_HE + PT.CLAVES + FJ.CLAVES + SF.CLAVES + DB.CLAVES
 # opening type (IFC names, as in the properties dialog)
 OPERATIONS = {
     "door": ("SWINGING", "SLIDING"),
@@ -140,6 +141,7 @@ def dimension_problems(rec):
         try:
             FJ.validar({**DEFAULTS.get(rec.get("type"), {}), **rec})
             SF.validar(rec)
+            DB.validar(rec)
         except (ValueError, TypeError) as error:
             out.append(str(error))
     if 'angle' in rec:
@@ -254,6 +256,10 @@ def normalise(rec):
     out.update(sombras)
     if sombras.get("toldo") and out.get("he_proteccion", "ninguna") == "ninguna":
         out["he_proteccion"] = "otra"            # el toldo es una protección móvil
+    doble = DB.validar(out)
+    for clave in DB.CLAVES:
+        out.pop(clave, None)
+    out.update(doble)
     panos = FJ.validar(out)
     for clave in FJ.CLAVES:
         out.pop(clave, None)
@@ -478,6 +484,8 @@ def plan_symbol(spec, rec):
         return symbols(spec,rec)
     if SF.presentes(rec):
         return plan_symbol(spec, SF.sin_sombras(rec)) + SF.simbolo(spec, rec)
+    if DB.tiene(rec):
+        return plan_symbol(spec, DB.sin_doble(rec)) + plan_symbol(spec, DB.segunda(rec))
     if PT.tipo(rec) != "ninguna":
         return plan_symbol(spec, PT.sin_proteccion(rec)) + PT.simbolo(spec, rec)
     if getattr(spec,'curved',False) and rec.get('curve_mode')=='curva':

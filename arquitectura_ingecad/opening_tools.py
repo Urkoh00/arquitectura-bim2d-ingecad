@@ -198,6 +198,8 @@ class CarpinteriaTool(Tool):
             txt += ", " + OP.PT.NOMBRES[v["proteccion"]].lower()
         if OP.FJ.tiene(v):
             txt += ", " + OP.FJ.descripcion(v).lower()
+        if OP.DB.tiene(v):
+            txt += ", doble carpintería"
         if OP.SF.presentes(v):
             txt += ", " + ", ".join(OP.SF.NOMBRES[e].lower() for e in OP.SF.presentes(v))
         mode = {"libre": "libre",

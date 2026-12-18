@@ -34,6 +34,12 @@ COLUMNAS = (
     "voladizo_L_m",
     "voladizo_D_m",
     "voladizo_de",
+    "Fsh_geometrico",
+    "Fsh_directa",
+    "Fsh_difusa",
+    "sombra_de",
+    "clima",
+    "doble_ventana",
 )
 
 
@@ -68,6 +74,9 @@ def geometria_hueco(registro, muro, especificacion, lado, norte):
     normalizado = openings.normalise(registro)
     try:
         piezas = openings.carpentry_parts(especificacion, normalizado, 0)
+        if openings.DB.tiene(normalizado):
+            # Con doble carpintería cuenta el vidrio de la exterior: es el que recibe el sol.
+            piezas = openings.carpentry_parts(especificacion, openings.DB.segunda(normalizado), 0)
     except ValueError as error:
         # Una carpintería que no se puede formar no detiene la tabla de toda la envolvente.
         return {"orientacion": orientacion, "motivo": str(error)}
@@ -94,6 +103,7 @@ def preparar(dibujo):
         raise ValueError("Revise ARQVALIDAR antes del informe térmico: " + "; ".join(avisos))
     lados = lados_para_capas(solve_records(muros, pilares), read_spaces(dibujo), muros) if muros else {}
     return {
+        "dibujo": dibujo,
         "voladizos": superficies_voladizo(dibujo),
         "muros": dict(muros),
         "especificaciones": {m.id: m for m in walls_from_records(muros)},
@@ -166,7 +176,55 @@ def contexto(registro, modelo, general):
         vuelo = voladizo_hueco(registro, muro, especificacion, lado, modelo.get("voladizos"))
         if vuelo:
             geometria["voladizo"] = vuelo
+        sombra = sombra_geometrica(registro, muro, especificacion, lado, geometria, modelo, general)
+        geometria.update(sombra)
     return geometria
+
+
+def _escena(modelo):
+    """Caras del modelo que pueden dar sombra, leídas una vez por informe."""
+    if "_escena" not in modelo:
+        from .exchange import build
+        from .sombras_geom import escena
+
+        modelo["_escena"] = escena(build(modelo["dibujo"])["elements"])
+    return modelo["_escena"]
+
+
+def hueco_en_su_vidrio(registro, muro, especificacion, lado, retranqueo):
+    """``sombras_geom.Hueco`` en el plano del vidrio más exterior."""
+    from . import openings
+    from .sombras_geom import Hueco
+
+    signo = 1 if lado == "izquierda" else -1
+    cara = especificacion.hi if signo > 0 else especificacion.lo
+    rec = openings.normalise(registro)
+    n = (especificacion.n[0] * signo, especificacion.n[1] * signo)
+    x, y = especificacion.point(float(rec["offset"]), cara)
+    origen = (x - n[0] * retranqueo, y - n[1] * retranqueo, float(muro.get("base", 0.0)) + float(rec["sill"]))
+    return Hueco(origen, especificacion.u, n, float(rec["width"]), float(rec["height"]))
+
+
+def sombra_geometrica(registro, muro, especificacion, lado, geometria, modelo, general):
+    """{'sombra': resultado de ``sombras_geom.factor`` y su perfil} o {'motivo_clima': por qué no}."""
+    from .clima_referencia import clima
+    from .sombras_geom import factor, perfil
+
+    if modelo.get("dibujo") is None or geometria.get("retranqueo") is None:
+        return {}
+    try:
+        datos = clima(general)
+    except ValueError as error:
+        return {"motivo_clima": str(error)}
+    propios = {registro["id"], registro["id"] + "-doble"}
+    grupos = [g for g in _escena(modelo) if g[0] not in propios]
+    hueco = hueco_en_su_vidrio(registro, muro, especificacion, lado, geometria["retranqueo"])
+    resultado = factor(hueco, grupos, datos, float(general.get("norte", 0.0) or 0.0))
+    lejanos = [g for g in grupos if g[0] != registro.get("wall_id")]
+    if registro.get("wall_id") in resultado["nombres"]:
+        resultado["nombres"][registro["wall_id"]] = "Jambas y dintel"
+    resultado.update(clima=datos["nombre"], perfil=perfil(hueco, lejanos))
+    return {"sombra": resultado}
 
 
 def _fila(registro, general, resultado, geometria=None):
@@ -210,7 +268,21 @@ def _fila(registro, general, resultado, geometria=None):
         "voladizo_L_m": (geometria.get("voladizo") or {}).get("vuelo"),
         "voladizo_D_m": (geometria.get("voladizo") or {}).get("separacion"),
         "voladizo_de": (geometria.get("voladizo") or {}).get("nombre", ""),
+        "Fsh_geometrico": (geometria.get("sombra") or {}).get("Fsh"),
+        "Fsh_directa": (geometria.get("sombra") or {}).get("directa"),
+        "Fsh_difusa": (geometria.get("sombra") or {}).get("difusa"),
+        "sombra_de": _desglose(geometria.get("sombra")),
+        "clima": (geometria.get("sombra") or {}).get("clima", geometria.get("motivo_clima", "")),
+        "doble_ventana": "sí" if registro.get("doble") else "",
     }
+
+
+def _desglose(sombra):
+    """«Balcón 0,46; Aleta 0,87»: el Fsh que daría cada elemento solo."""
+    if not sombra:
+        return ""
+    partes = sorted(sombra["por_elemento"].items(), key=lambda par: par[1])
+    return "; ".join(f"{sombra['nombres'][g]} {v:.2f}".replace(".", ",") for g, v in partes)
 
 
 def _opaco(registro, general, biblioteca):
@@ -316,6 +388,57 @@ def escribir_csv(dibujo, ruta):
     datos = filas(dibujo)
     with abrir_atomico(ruta) as fichero:
         escritor = csv.DictWriter(fichero, fieldnames=COLUMNAS, delimiter=";", lineterminator="\n")
+        escritor.writeheader()
+        escritor.writerows(datos)
+    return ruta
+
+
+def perfiles(dibujo):
+    """Filas del perfil de obstrucción de cada hueco: lo que tapa el horizonte desde su centro.
+
+    Cuentan los obstáculos y el resto del edificio; no el muro del propio hueco, cuyas
+    jambas y dintel van como retranqueo en esos programas."""
+    from .parameters_arq import general_options
+    from .sombras_geom import perfil
+
+    general = general_options(dibujo)
+    norte = float(general.get("norte", 0.0) or 0.0)
+    modelo = preparar(dibujo)
+    salida = []
+    for registro in modelo["huecos"]:
+        muro = modelo["muros"].get(registro.get("wall_id"))
+        if muro is None:
+            continue
+        from .capas_envolvente import lado_exterior
+
+        lado = lado_exterior(muro, modelo["lados"])
+        especificacion = modelo["especificaciones"][registro["wall_id"]]
+        geometria = geometria_hueco(registro, muro, especificacion, lado, norte)
+        if not geometria.get("orientacion"):
+            continue
+        hueco = hueco_en_su_vidrio(registro, muro, especificacion, lado, geometria["retranqueo"])
+        fachada = math.degrees(math.atan2(hueco.n[0], hueco.n[1])) - norte
+        lejanos = [g for g in _escena(modelo) if g[0] not in (registro["id"], registro.get("wall_id"))]
+        for relativo, elevacion in perfil(hueco, lejanos):
+            norte_ = (fachada + relativo) % 360.0
+            sur = norte_ - 180.0                       # 0 al sur, negativo hacia el este, como el .MET
+            salida.append({"id": registro["id"], "nombre": registro.get("name") or registro.get("mark", ""),
+                           "orientacion": geometria["orientacion"], "azimut_relativo": f"{relativo:.1f}",
+                           "azimut_desde_norte": f"{norte_:.1f}", "azimut_desde_sur": f"{sur:.1f}",
+                           "elevacion": f"{elevacion:.1f}"})
+    return salida
+
+
+def escribir_perfiles(dibujo, ruta):
+    from .escritura import abrir_atomico
+
+    ruta = Path(ruta)
+    if ruta.suffix.lower() != ".csv":
+        raise ValueError("La ruta de los perfiles debe terminar en .csv")
+    datos = perfiles(dibujo)
+    columnas = ("id", "nombre", "orientacion", "azimut_relativo", "azimut_desde_norte", "azimut_desde_sur", "elevacion")
+    with abrir_atomico(ruta) as fichero:
+        escritor = csv.DictWriter(fichero, fieldnames=columnas, delimiter=";", lineterminator="\n")
         escritor.writeheader()
         escritor.writerows(datos)
     return ruta

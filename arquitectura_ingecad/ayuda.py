@@ -63,6 +63,10 @@ _SECCIONES_BASE = (
             "Elija vuelo, canto y defensa en la ficha; señale dos puntos del frente y el lado hacia el que vuela",
             "Es un forjado de la clase «balcón» y una defensa en sus tres bordes libres, en un solo Deshacer",
             "Sombrea las ventanas de debajo: el cálculo térmico mide su vuelo y su separación")),
+        (("OBSTACULOARQ", "-OBSTACULOARQ"), "Obstáculo de sombra: edificio vecino, tapia o arbolado (OB)", (
+            "Elija altura y cota en la ficha y designe polilíneas cerradas con su contorno",
+            "No es parte del edificio: no mide ni cuenta en superficies; da sombra a los huecos",
+            "Se exporta como IfcShadingDevice «Obstáculo remoto»")),
         (("BUHARDILLA", "-BUHARDILLA"), "Buhardilla con su ventana, apoyada en el faldón (BH)", (
             "Señale el centro del frente; cubierta a dos aguas, a un agua o plana",
             "Debe caber entera en un faldón, sin pasar de la cumbrera ni cruzar una lima",

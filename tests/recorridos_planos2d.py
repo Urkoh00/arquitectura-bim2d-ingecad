@@ -25,7 +25,7 @@ ESPECIALES = {
     "FASEARQ", "VISTAFASESARQ", "VERTPOLY", "VERTICES", "CURVAS3D", "FORMATO", "SOLAR",
     "UNIDADUSO", "VENTILACIONARQ", "ASCENSORARQ", "BAJANTEARQ", "FUEGOARQ", "CLASESSUA",
     "ILUMINACIONARQ",
-    "COPIARPLANTA", "COTAEXTERIOR", "ETIQUETAARQ", "VENTANATEJADO", "BUHARDILLA", "COTASVISTA", "BALCON",
+    "COPIARPLANTA", "COTAEXTERIOR", "ETIQUETAARQ", "VENTANATEJADO", "BUHARDILLA", "COTASVISTA", "BALCON", "OBSTACULOARQ",
 }
 RECORRIDOS = (set(RESPUESTAS) | ESPECIALES) - CONSULTAS
 
@@ -88,6 +88,9 @@ def preparar(spec, nombre):
         espacio = sesion.document.doc.modelspace()
         sesion.curvas = [espacio.add_lwpolyline([(70, 20 + k), (74, 21 + k), (78, 20 + k)])
                          for k in range(3)]
+    if base == "OBSTACULOARQ":
+        sesion.vecino = sesion.document.doc.modelspace().add_lwpolyline(
+            [(60, 60), (68, 60), (68, 64), (60, 64)], close=True)
     if base == "CUBIERTAARQ":
         sesion.contorno = sesion.document.doc.modelspace().add_lwpolyline(
             [(20, 20), (26, 20), (26, 26), (20, 26)], close=True
@@ -184,6 +187,12 @@ def ejecutar(sesion, nombre, monkeypatch):
         for punto in ((40.0, 40.0), (42.5, 40.0), (41.0, 38.0)):
             herramienta.on_point(punto)
         assert [sesion.datos(e)["slab_kind"] for e in sesion.entidades("slab")].count("balcon") == 1, sesion.salida[-2:]
+        return
+    if base == "OBSTACULOARQ":
+        herramienta = sesion.herramienta(nombre)
+        responder(herramienta, {"height": "9"}) if nombre.startswith("-") else herramienta.valores.update(height=9.0)
+        herramienta.on_selection([sesion.vecino])
+        assert len(sesion.entidades("shade_obstacle")) == 1, sesion.salida[-2:]
         return
     if base == "BAJANTEARQ":
         puntos(sesion.herramienta(nombre), (30, 30))

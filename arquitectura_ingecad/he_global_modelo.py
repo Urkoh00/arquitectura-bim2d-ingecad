@@ -454,10 +454,10 @@ def medir(dibujo):
         nombre = f"{clase} {registro.get('mark') or str(registro['id'])[:6]}"
         geometria = HE.contexto(registro, modelo, general)
         solares = he_huecos.factores_solares(registro, geometria)
-        uh = datos_hueco["he_uh"]
+        uh, motivo_uh = he_huecos.uh_efectiva(registro, datos_hueco)
         huecos.append({
             "descripcion": nombre, "btr": 1, "area": area, "U": uh, "clase_aire": datos_hueco["he_clase_aire"],
-            "motivo": "" if uh is not None else "Uh sin declarar (ficha del hueco, datos HE)",
+            "motivo": "" if uh is not None else motivo_uh,
             "orientacion": geometria.get("orientacion"),
             "g": solares["g"], "Fsh": solares["Fsh"], "FF": solares["FF"], "motivo_solar": solares["motivo"],
             "sin_vidrio": registro["type"] == "door" and datos_hueco["he_fraccion_vidrio"] == 0 and not tiene_fijos(registro),

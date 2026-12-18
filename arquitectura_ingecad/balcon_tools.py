@@ -143,21 +143,36 @@ class BalconTexto(PreguntasTexto, BalconTool):
 
 def formulario(ctx, valores):
     """(diálogo, leer) con los datos del balcón."""
+    nota = ("Señale dos puntos del frente sobre la cara de la fachada y el lado hacia el que vuela. "
+            "Es un forjado de la clase «balcón» con su defensa: sombrea las ventanas de debajo.")
+    ficha, leer = ficha_campos(ctx, "Balcón o voladizo", campos(), {**B.POR_DEFECTO, **deepcopy(valores)},
+                               B.normalizar, nota, resumen)
+    controles = ficha._arq
+
+    def defensa(*_):
+        controles["altura_barandilla"].setEnabled(controles["barandilla"].currentData() != "ninguna")
+
+    controles["barandilla"].currentIndexChanged.connect(defensa)
+    defensa()
+    return ficha, leer
+
+
+def ficha_campos(ctx, titulo, lista, inicial, normalizar, nota="", resumen_=None):
+    """(diálogo, leer) sencillo para una lista de ``Campo``: números, opciones y textos."""
     from PySide6.QtWidgets import (QComboBox, QDialog, QDialogButtonBox, QDoubleSpinBox, QFormLayout, QLabel,
                                    QLineEdit, QVBoxLayout)
 
     from .bim_dialogs import _parent
 
-    inicial = {**B.POR_DEFECTO, **deepcopy(valores)}
     ficha = QDialog(_parent(ctx))
-    ficha.setWindowTitle("Balcón o voladizo")
+    ficha.setWindowTitle(titulo)
     principal = QVBoxLayout(ficha)
     forma, controles = QFormLayout(), {}
-    for campo in campos():
+    for campo in lista:
         if campo.tipo == "opcion":
             control = QComboBox()
-            for titulo, valor in campo.opciones:
-                control.addItem(titulo, valor)
+            for nombre, valor in campo.opciones:
+                control.addItem(nombre, valor)
             control.setCurrentIndex(control.findData(inicial[campo.clave]))
         elif campo.tipo == "texto":
             control = QLineEdit(str(inicial[campo.clave]))
@@ -165,16 +180,16 @@ def formulario(ctx, valores):
             control = QDoubleSpinBox()
             control.setDecimals(3)
             control.setSingleStep(0.05)
-            control.setRange(-10.0 if campo.clave == "cota" else 0.01, 100.0)
+            control.setRange(campo.minimo if campo.minimo is not None else -1e5, campo.maximo or 1e5)
             control.setSuffix(" m")
             control.setValue(inicial[campo.clave])
         controles[campo.clave] = control
         forma.addRow(campo.titulo, control)
     principal.addLayout(forma)
-    nota = QLabel("Señale dos puntos del frente sobre la cara de la fachada y el lado hacia el que vuela. "
-                  "Es un forjado de la clase «balcón» con su defensa: sombrea las ventanas de debajo.")
-    nota.setWordWrap(True)
-    principal.addWidget(nota)
+    if nota:
+        texto = QLabel(nota)
+        texto.setWordWrap(True)
+        principal.addWidget(texto)
     aviso = QLabel()
     aviso.setWordWrap(True)
     principal.addWidget(aviso)
@@ -185,7 +200,7 @@ def formulario(ctx, valores):
 
     def leer():
         datos = {}
-        for campo in campos():
+        for campo in lista:
             control = controles[campo.clave]
             if campo.tipo == "opcion":
                 datos[campo.clave] = control.currentData()
@@ -193,20 +208,22 @@ def formulario(ctx, valores):
                 datos[campo.clave] = control.text()
             else:
                 datos[campo.clave] = control.value()
-        return B.normalizar(datos)
+        return normalizar({**inicial, **datos})
 
     def actualizar(*_):
         try:
-            aviso.setText(resumen(leer()))
-            controles["altura_barandilla"].setEnabled(controles["barandilla"].currentData() != "ninguna")
+            datos = leer()
+            aviso.setText(resumen_(datos) if resumen_ else "")
+            botones.button(QDialogButtonBox.Ok).setEnabled(True)
         except ValueError as error:
             aviso.setText(str(error))
+            botones.button(QDialogButtonBox.Ok).setEnabled(False)
 
     for control in controles.values():
         senal = getattr(control, "valueChanged", None) or getattr(control, "currentIndexChanged", None) \
             or control.textChanged
         senal.connect(actualizar)
     ficha._arq = {**controles, "aviso": aviso}
-    ficha.resize(420, 360)
+    ficha.resize(420, 300 + 30 * len(lista))
     actualizar()
     return ficha, leer

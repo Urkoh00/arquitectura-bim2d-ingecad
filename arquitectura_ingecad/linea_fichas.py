@@ -339,6 +339,9 @@ def campos_carpinteria(ctx, datos, editar=False):
         datos.setdefault(clave, 0.0)
     for clave, valor in OP.SF.DEFECTOS.items():
         datos.setdefault(clave, valor)
+    for clave, valor in OP.DB.DEFECTOS.items():
+        datos.setdefault(clave, valor)
+    doble = lambda v: plana(v) and v["doble"]
     lamas = lambda v: plana(v) and v["lamas"] != "ninguna"
     aletas = lambda v: plana(v) and (v["aleta_inicio"] or v["aleta_final"])
     toldo = lambda v: plana(v) and v["toldo"]
@@ -472,6 +475,18 @@ def campos_carpinteria(ctx, datos, editar=False):
         medida("toldo_salida", "Salida del toldo (m)", 0.3, 4.0, cuando=toldo),
         Campo("toldo_angulo", "Inclinación del toldo (grados)", "numero", minimo=0.0, maximo=80.0, cuando=toldo),
         texto("toldo_material", "Material del toldo", toldo),
+        Campo("doble", "Doble carpintería: otra por fuera, en el mismo hueco", "logico", cuando=plana),
+        opcion("doble_operation", "Apertura de la segunda",
+               [("Corredera", "SLIDING"), ("Abatible", "SIDEHUNG"), ("Fija", "FIXED")], doble),
+        Campo("doble_leaves", "Hojas de la segunda", "entero", minimo=1, maximo=4, cuando=doble),
+        medida("doble_frame_width", "Cerco de la segunda (m)", 0.02, 0.2, cuando=doble),
+        medida("doble_frame_depth", "Fondo del cerco de la segunda (m)", 0.03, 0.2, cuando=doble),
+        texto("doble_material", "Material de la segunda", doble),
+        texto("doble_glass_material", "Vidrio de la segunda", doble),
+        Campo("doble_uh", "U de la segunda, sin_fijar = sin declarar (W/m²K)", "opcional", minimo=0.1, maximo=10.0,
+              cuando=doble),
+        Campo("doble_rs", "Resistencia de la cámara entre las dos, sin_fijar = sin declarar (m²K/W)", "opcional",
+              minimo=0.0, maximo=10.0, cuando=doble),
         texto("frame_material", "Material del cerco", con_marco),
         texto("leaf_material", "Material de la hoja", con_marco),
         texto("glass_material", "Material del vidrio", lambda v: ventana(v) or (con_marco(v) and OP.FJ.tiene(v))),
@@ -527,6 +542,7 @@ def campos_carpinteria(ctx, datos, editar=False):
                 *(clave for clave in PT.CLAVES if clave != "proteccion_cierre"),
                 *OP.FJ.CLAVES,
                 *OP.SF.CLAVES,
+                *OP.DB.CLAVES,
             )
             from .he_huecos import validar as validar_he
             definicion = dict(elegido["values"])
@@ -535,6 +551,8 @@ def campos_carpinteria(ctx, datos, editar=False):
             for campo in OP.FJ.CLAVES:
                 definicion.setdefault(campo, 0.0)
             for campo, valor in OP.SF.DEFECTOS.items():
+                definicion.setdefault(campo, valor)
+            for campo, valor in OP.DB.DEFECTOS.items():
                 definicion.setdefault(campo, valor)
             valores.update(validar_he(definicion))
             valores.update({k: deepcopy(v) for k, v in definicion.items() if k in copiables})
@@ -581,7 +599,7 @@ def normalizar_carpinteria(datos, validar=True):
     if tipo == "gap":
         salida.update(leaves=0, face="centrada", frame_width=0.0, frame_depth=0.0, operation="", proteccion="ninguna",
                       **dict.fromkeys(OP.FJ.CLAVES, 0.0), lamas="ninguna", aleta_inicio=0.0, aleta_final=0.0,
-                      toldo=False)
+                      toldo=False, doble=False)
         for clave in (
             "sill_kind",
             "frame_material",
@@ -594,6 +612,8 @@ def normalizar_carpinteria(datos, validar=True):
         salida = {**OP.PT.sin_proteccion(salida), "proteccion": "ninguna"}     # sin los datos de la que no hay
     if not OP.SF.presentes({**salida, "type": tipo}):
         salida = OP.SF.sin_sombras(salida)
+    if not OP.DB.tiene({**salida, "type": tipo}):
+        salida = {**OP.DB.sin_doble(salida), "doble": False}
     problemas = OP.dimension_problems(salida) if validar else []
     if problemas:
         raise ValueError("; ".join(problemas))

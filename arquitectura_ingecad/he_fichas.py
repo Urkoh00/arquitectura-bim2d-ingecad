@@ -187,6 +187,15 @@ def construir(ctx, registro):
                     f"\nOrientación {geometria['orientacion']}; "
                     f"R del vidrio = {geometria['retranqueo']:g} m"
                 )
+            if geometria.get("sombra"):
+                sombra = geometria["sombra"]
+                detalle += (f"\nCálculo geométrico con el clima {sombra['clima']}: directa {sombra['directa']:.2f}, "
+                            f"difusa {sombra['difusa']:.2f}")
+                if sombra["por_elemento"]:
+                    from .he_envolvente import _desglose
+                    detalle += "\nCada elemento solo: " + _desglose(sombra)
+            elif geometria.get("motivo_clima"):
+                detalle += f"\nTablas del DA DB-HE/1 ({geometria['motivo_clima']})"
             if geometria.get("voladizo"):
                 vuelo = geometria["voladizo"]
                 detalle += f"\nVoladizo: {vuelo['nombre']}, L = {vuelo['vuelo']:.2f} m, D = {vuelo['separacion']:.2f} m"

@@ -378,7 +378,10 @@ def biblioteca_he(ctx, *args):
                                             zona (α,A,B,C,D,E; por defecto C) y condensaciones
                                             (Glaser). Vale para muro, cubierta o suelo.
       BIBLIOTECAHE zona [X]                 consulta o fija la zona climática de invierno del
-                                            proyecto (la usan las fichas de tipo de muro)"""
+                                            proyecto (la usan las fichas de tipo de muro)
+      BIBLIOTECAHE climas [carpeta]         consulta o elige la carpeta de climas de referencia
+                                            (.MET del CTE) para el cálculo geométrico de sombras
+      BIBLIOTECAHE perfil ruta.csv          perfil de obstrucción de cada hueco, para CE3X o HULC"""
     palabras = " ".join(str(a) for a in args).strip()
     orden, _, resto = palabras.partition(" ")
     orden, resto = orden.casefold(), resto.strip()
@@ -414,6 +417,26 @@ def biblioteca_he(ctx, *args):
             ctx.echo(f"BIBLIOTECAHE: verano = {datos['severidad_verano']}; "
                      f"g objetivo del proyecto = {datos['g_objetivo']} (no es qsol,jul).")
             return datos
+        if orden == "climas":
+            from .clima_referencia import carpeta, disponibles, elegir
+            if resto:
+                hallados = elegir(Path(resto).expanduser())
+                ctx.echo(f"BIBLIOTECAHE: carpeta de climas elegida, con {len(hallados)} climas "
+                         "(para todos los proyectos).")
+                return hallados
+            hallados = disponibles()
+            ctx.echo(f"BIBLIOTECAHE: climas en «{carpeta()}»: {len(hallados)}." if hallados else
+                     "BIBLIOTECAHE: sin climas de referencia; elija la carpeta de los .MET del CTE con "
+                     "«BIBLIOTECAHE climas <carpeta>».")
+            return hallados
+        if orden == "perfil":
+            from .compat import require_document
+            from .he_envolvente import escribir_perfiles
+            if not resto:
+                raise ValueError("Indique la ruta escrita del CSV de perfiles")
+            ruta = escribir_perfiles(require_document(ctx).doc, Path(resto).expanduser())
+            ctx.echo(f"BIBLIOTECAHE: perfiles de obstrucción guardados en {ruta}.")
+            return ruta
         if orden == "importar":
             ruta = Path(resto).expanduser() if resto else None
             if ruta is None:
