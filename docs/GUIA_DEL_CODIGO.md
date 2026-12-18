@@ -671,7 +671,7 @@ si se cambia de geometría; la validación y el facetado siguen en
 
 Esta guía es para quien vaya a **leer, estudiar o mantener** el código. No sustituye al manual de uso (`docs/MANUAL.md`). Explica cómo está organizado el plugin, qué recorrido hace un elemento desde el clic hasta el IFC y dónde buscar cada cosa.
 
-Versión de referencia: **1.49.41-dev**. El dosier `AUDITORIA_FUENTES` del paquete ofrece el inventario exacto de módulos del núcleo y de la extensión; el ZIP de fuentes conserva el árbol versionado completo.
+Versión de referencia: **1.49.42-dev**. El dosier `AUDITORIA_FUENTES` del paquete ofrece el inventario exacto de módulos del núcleo y de la extensión; el ZIP de fuentes conserva el árbol versionado completo.
 
 ---
 
@@ -3031,3 +3031,5 @@ Reglas que conviene no romper:
 - La segunda carpintería es otro `IfcWindow`/`IfcDoor` que rellena el mismo hueco, con id `<id>-doble`. Si no cabe, no se crea y se dice por qué.
 
 Pruebas: `tests/test_v14941_sombras_geometricas.py`, `tests/clima_sintetico.py` y `tests/ventana_v14941_recorrido.py`.
+
+**v1.49.42.** `clima_referencia.clave` reconoce un clima por la primera línea o por el nombre del fichero: el oficial (`zonaC3.met`, `zonaC3c.met`, `zonaAlfa1c.met`) o el del ejemplo del documento (`C3_peninsula`). En el IFC directo, `planta_de` devuelve la parcela para los obstáculos (`shading_kind = "obstaculo"`): se contienen en el `IfcSite`, no en una planta.

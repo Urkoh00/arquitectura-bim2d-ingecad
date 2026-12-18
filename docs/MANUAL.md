@@ -1,6 +1,6 @@
 # Manual de Arquitectura para IngeCAD e IngeTrazo
 
-Manual de la versión **1.49.41-dev** · 18-12-2026
+Manual de la versión **1.49.42-dev** · 18-12-2026
 
 Este manual explica cómo funciona el plugin, por tareas y en el orden en que se dibuja un edificio. Está escrito para quien proyecta, no para quien programa. Los cambios de cada versión están en `CHANGELOG.md`.
 
@@ -666,7 +666,7 @@ Los edificios de enfrente, un muro de la parcela o un arbolado denso dan sombra.
 
 ![Bloque de enfrente al sur de la casa.](figuras/v14941/emplazamiento.png)
 
-El obstáculo cuenta en la sombra de los huecos y en el perfil de obstrucción; llega al IFC como `IfcShadingDevice` «Obstáculo remoto», pero no se mide ni se presupuesta. `-OBSTACULOARQ` hace lo mismo por la línea de órdenes.
+El obstáculo cuenta en la sombra de los huecos y en el perfil de obstrucción; llega al IFC como `IfcShadingDevice` «Obstáculo remoto», colgado de la parcela y no de una planta, y no se mide ni se presupuesta. `-OBSTACULOARQ` hace lo mismo por la línea de órdenes.
 
 ### Balcones: BALCON
 
@@ -1877,7 +1877,7 @@ las protecciones móviles necesitan una prestación conjunta declarada.
 
 Cuentan la radiación directa, la difusa del cielo y la reflejada por el suelo. El toldo, las persianas y las contraventanas son **protecciones móviles**: no entran aquí, sino en el g con la protección. La pestaña DB-HE 1 muestra el Fsh y lo que quita cada elemento por sí solo; el listado de la envolvente añade `Fsh_geometrico`, `Fsh_directa`, `Fsh_difusa`, `sombra_de` y `clima`.
 
-*El clima.* Hacen falta los ficheros `.MET` de los climas de referencia del CTE (documento «Climas de referencia», en el portal del CTE). Guárdelos en una carpeta y elíjala una vez con `BIBLIOTECAHE climas <carpeta>`: vale para todos los proyectos. Se usa el de la zona climática y la provincia de `PROYECTOARQ`.
+*El clima.* Hacen falta los ficheros `.MET` de los climas de referencia del CTE, que se descargan del portal del CTE. Descomprímalos en una carpeta y elíjala una vez con `BIBLIOTECAHE climas <carpeta>`: vale para todos los proyectos. Se usa el de la zona climática y la provincia de `PROYECTOARQ`: `zonaC3.met` en la península, Baleares, Ceuta y Melilla, y `zonaC3c.met` en Canarias (`zonaAlfa3c.met` en las zonas α). Con el clima C3 real, la sombra de las jambas de una ventana con el cerco centrado en un muro de 30 cm da 0,67, lo mismo que la tabla 17 del DA.
 
 *Sin clima*, el Fsh sale de las tablas del DA: retranqueo (tabla 17), voladizo medido (tabla 16) y lamas (tabla 18), tomando la que más sombra da. El panel dice por qué no se calculó.
 
@@ -2494,21 +2494,18 @@ Los tres modos se ofrecen en Opciones generales; IFC y comprobaciones normativas
 
 | Versión | Fecha | Alcance |
 | --- | --- | --- |
-| 1.49.39-dev | 17-12-2026 | Fijos y montantes, brochales, ventanas de cubierta en memoria y habitabilidad, agarres de la escalera |
 | 1.49.40-dev | 18-12-2026 | Lamas, aletas y toldos; BALCON; sombra de los huecos medida en el dibujo |
 | 1.49.41-dev | 18-12-2026 | Sombra geométrica con el clima de referencia, obstáculos remotos, doble carpintería y perfil de obstrucción |
+| 1.49.42-dev | 18-12-2026 | Climas del CTE por sus nombres oficiales; obstáculos en la parcela del IFC |
 
 **Lo que notará al trabajar**
 
-- **La sombra de cada hueco se calcula con la geometría** y el clima de referencia, y las sombras se suman como superficie (elija la carpeta de climas con `BIBLIOTECAHE climas`).
+- **Los climas oficiales del CTE se reconocen tal como se descargan** (`zonaC3.met`, `zonaC3c.met`…) (1.49.42).
+- **Corregido:** el obstáculo remoto salía en el IFC dentro de la planta baja; ahora cuelga de la parcela.
+- **La sombra de cada hueco se calcula con la geometría** y el clima de referencia, y las sombras se suman como superficie (elija la carpeta de climas con `BIBLIOTECAHE climas`) (1.49.41).
 - **`OBSTACULOARQ`**: edificios vecinos que dan sombra.
 - **Doble carpintería** en la ficha de ventanas y puertas, con la U del conjunto.
 - **`BIBLIOTECAHE perfil`**: perfil de obstrucción de cada hueco.
 - **Lamas fijas, aletas y toldo** en la ficha de puertas y ventanas (1.49.40).
 - **`BALCON`**: balcón con su barandilla en un solo paso.
 - **La sombra de cada hueco sale del dibujo:** retranqueo, voladizos (balcones, forjados y aleros) y lamas, y el listado dice de dónde sale.
-- **Fijos laterales y montante** en la ficha de puertas y ventanas (1.49.39).
-- **Brochales** en los huecos de ventanas de tejado y buhardillas, calculados con `ESTRUCTURAVERIFICAR`.
-- **Las ventanas de la cubierta** tienen marca en `MEMORIACARP` y cuentan en la habitabilidad.
-- **Arrastre los puntos** de una escalera por su recorrido con sus agarres.
-- **Corregido:** un par cortado por un hueco sin brochal se daba por apoyado.

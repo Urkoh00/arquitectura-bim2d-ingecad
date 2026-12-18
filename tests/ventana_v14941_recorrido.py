@@ -157,7 +157,7 @@ esperar()
 # 0. La carpeta de climas y los datos del proyecto
 climas = salida / 'climas'
 climas.mkdir(exist_ok=True)
-(climas / 'zonaC3.met').write_text(sintetico(40.0, 'C3_peninsula'), encoding='latin-1')
+(climas / 'zonaC3.met').write_text(sintetico(40.0, 'zonaC3.met'), encoding='latin-1')
 orden(f'BIBLIOTECAHE climas {climas}')
 assert any('1 climas' in m for m in mensajes), mensajes[-3:]
 P = mod('parameters_arq')

@@ -78,7 +78,7 @@ def test_elegir_la_carpeta_e_identificar_el_clima(tmp_path, monkeypatch):
     assert CR.identificador(GENERAL) == "c3_peninsula"
     assert CR.identificador({**GENERAL, "emplazamiento": {"provincia": "Palmas, Las"}}) == "c3_canarias"
     assert len(CR.clima(GENERAL)["horas"]) == 744
-    with pytest.raises(ValueError, match="d3_peninsula"):
+    with pytest.raises(ValueError, match="D3 de la península"):
         CR.clima({**GENERAL, "zona_cte": "D"})
     with pytest.raises(ValueError, match="sin fijar"):
         CR.identificador({"norte": 0})
@@ -360,3 +360,38 @@ def test_una_puerta_ciega_no_rompe_los_perfiles(tmp_path):
         filas = list(csv.DictReader((tmp_path / "perfiles.csv").read_text(encoding="utf-8-sig").splitlines(),
                                     delimiter=";"))
         assert len({f["id"] for f in filas}) == 1 and len(filas) == 18
+
+
+# --- v1.49.42: los nombres oficiales de los climas y el obstáculo en la parcela -----------
+
+@pytest.mark.parametrize("fichero,general,esperado", (
+    ("zonaC3.met", GENERAL, "zonac3.met"),
+    ("zonaC3c.met", {**GENERAL, "emplazamiento": {"provincia": "Palmas, Las"}}, "zonac3c.met"),
+    ("zonaAlfa1c.met", {**GENERAL, "zona_cte": "alfa", "severidad_verano": 1,
+                        "emplazamiento": {"provincia": "Santa Cruz de Tenerife"}}, "zonaalfa1c.met"),
+))
+def test_los_climas_oficiales_por_su_nombre(tmp_path, monkeypatch, fichero, general, esperado):
+    destino = tmp_path / "met"
+    destino.mkdir()
+    for nombre in ("zonaC3.met", "zonaC3c.met", "zonaAlfa1c.met", "zonaD3.met"):
+        (destino / nombre).write_text(sintetico(40.0, nombre).replace("\n", "\r\n"), encoding="latin-1")
+    (destino / "leeme.txt").write_text("Archivos climáticos", encoding="latin-1")
+    monkeypatch.setenv("ARQ_CONFIG_CLIMAS", str(tmp_path / "climas.json"))
+    assert len(CR.elegir(destino)) == 4
+    assert CR.clima(general)["nombre"].casefold() == esperado
+    with pytest.raises(ValueError, match="E1"):
+        CR.clima({**GENERAL, "zona_cte": "E", "severidad_verano": 1})
+
+
+def test_el_obstaculo_cuelga_de_la_parcela(tmp_path):
+    from tests.test_v14934_ifc_directo import _modelo
+
+    with Sesion() as s:
+        s.muro((0, 0), (8, 0), 0.3, 3.0, cara_exterior="derecha")
+        _obstaculo(s, [(-10, -12), (20, -12), (20, -20), (-10, -20)], height=12.0, name="Bloque de enfrente")
+        _contrato, ifc, _avisos = _modelo(s, tmp_path / "parcela.ifc")
+        (obstaculo,) = [e for e in ifc.by_type("IfcShadingDevice") if e.ObjectType == "Obstáculo remoto"]
+        (contenedor,) = [r.RelatingStructure for r in obstaculo.ContainedInStructure]
+        assert contenedor.is_a("IfcSite")
+        muro = ifc.by_type("IfcWall")[0]
+        assert muro.ContainedInStructure[0].RelatingStructure.is_a("IfcBuildingStorey")

@@ -408,6 +408,9 @@ class Escritor:
         lugar = f.crear("IfcLocalPlacement", None, self.ejes((*self.suelo.o, 0.0)))
         parcela = self.raiz("IfcSite", ifc_guid(f"parcela|{nombre}"), "Parcela", None, None, lugar, None, None,
                             Enum("ELEMENT"), None, None, None, None, None)
+        # Lo que está en la parcela y no es del edificio: los obstáculos remotos.
+        self.parcela = {"ref": parcela, "lugar": lugar, "marco": Marco(self.suelo.o, 0.0), "recintos": [], "contiene": [],
+                        "nombre": "Parcela"}
         lugar = f.crear("IfcLocalPlacement", lugar, self.ejes())
         edificio = self.raiz("IfcBuilding", ifc_guid(f"edificio|{nombre}"), nombre, None, None, lugar, None, None,
                              Enum("ELEMENT"), None, None, None)
@@ -429,6 +432,8 @@ class Escritor:
             self.relacion("IfcRelAggregates", "edificio", edificio, refs)
 
     def planta_de(self, elemento):
+        if (elemento.get("params") or {}).get("shading_kind") == "obstaculo":
+            return self.parcela                      # un edificio vecino no está en ninguna planta del nuestro
         return self.plantas.get(elemento.get("level_id")) or self.plantas.get(elemento.get("level")) or next(iter(self.plantas.values()))
 
     # Elementos
@@ -651,7 +656,7 @@ class Escritor:
                     unir(uno, extremo(uno, nudo["point"]), otro, extremo(otro, nudo["point"]))
         for te in self.c["joins"]["tees"]:                # un muro que muere en el costado de otro
             unir(te["host"], "ATPATH", te["wall"], "ATEND" if te["end"] else "ATSTART")
-        for planta in {id(v): v for v in self.plantas.values()}.values():
+        for planta in [*{id(v): v for v in self.plantas.values()}.values(), self.parcela]:
             if planta["recintos"]:
                 self.relacion("IfcRelAggregates", "recintos|" + planta["nombre"], planta["ref"], planta["recintos"])
             if planta["contiene"]:

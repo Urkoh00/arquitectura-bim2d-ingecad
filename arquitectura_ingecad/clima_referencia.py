@@ -4,15 +4,37 @@
 """Los climas de referencia del CTE son ficheros del Ministerio que tiene el usuario.
 
 El plugin no los distribuye. ``BIBLIOTECAHE climas <carpeta>`` deja elegida la
-carpeta para todos los proyectos. Cada fichero se reconoce por su primera línea
-(«C3_peninsula», «A3_canarias»…), que es la que fija el documento «Climas de
-referencia» (febrero de 2017); el nombre del fichero no importa.
+carpeta para todos los proyectos. Cada fichero se reconoce por su primera línea o
+por su nombre: el de los ficheros oficiales («zonaC3.met» en la península, Baleares,
+Ceuta y Melilla; «zonaC3c.met» y «zonaAlfa1c.met» en Canarias) o el del ejemplo del
+documento «Climas de referencia» («C3_peninsula»).
 """
 from __future__ import annotations
 
 import json
 import os
+import re
 from pathlib import Path
+
+_OFICIAL = re.compile(r"zona(alfa|α|[a-e])([1-4])(c?)(?:\.met)?", re.IGNORECASE)
+_EJEMPLO = re.compile(r"(alfa|α|[a-e])([1-4])_(peninsula|península|canarias)", re.IGNORECASE)
+
+
+def clave(texto):
+    """«c3_peninsula», «alfa1_canarias»… del nombre o la primera línea de un .MET, o None."""
+    texto = str(texto or "").strip()
+    caso = _OFICIAL.fullmatch(texto)
+    if caso:
+        zona, verano, canarias = caso.groups()
+        lugar = "canarias" if canarias else "peninsula"
+    else:
+        caso = _EJEMPLO.fullmatch(texto)
+        if not caso:
+            return None
+        zona, verano, lugar = caso.groups()
+        lugar = "canarias" if lugar.casefold() == "canarias" else "peninsula"
+    zona = zona.casefold()
+    return f"{'alfa' if zona in ('alfa', 'α') else zona}{verano}_{lugar}"
 
 _leidos = {}
 
@@ -34,7 +56,7 @@ def carpeta():
 
 
 def disponibles(ruta=None):
-    """{identificador en minúsculas: ruta} de los .MET de la carpeta."""
+    """{clave del clima: ruta} de los .MET de la carpeta (véase ``clave``)."""
     base = Path(ruta or carpeta())
     if not str(ruta or carpeta()) or not base.is_dir():
         return {}
@@ -47,8 +69,9 @@ def disponibles(ruta=None):
                 primera = entrada.readline().strip()
         except OSError:
             continue
-        if primera:
-            salida[primera.casefold()] = fichero
+        propia = clave(primera) or clave(fichero.name)
+        if propia:
+            salida.setdefault(propia, fichero)
     return salida
 
 
@@ -67,7 +90,7 @@ def elegir(ruta):
 
 
 def identificador(general):
-    """«c3_peninsula», «α3_canarias»…, o ValueError con lo que falta."""
+    """«c3_peninsula», «alfa3_canarias»…, o ValueError con lo que falta."""
     from .he_global import es_canarias, zona_completa
 
     zona = zona_completa(general)
@@ -76,21 +99,26 @@ def identificador(general):
     canarias = es_canarias(general)
     if canarias is None:
         raise ValueError("Indique la provincia en PROYECTOARQ: el clima distingue Canarias")
-    return f"{zona}_{'canarias' if canarias else 'peninsula'}".casefold()
+    propia = clave(f"{zona}_{'canarias' if canarias else 'peninsula'}")
+    if propia is None:
+        raise ValueError(f"Zona climática «{zona}» no reconocida")
+    return propia
 
 
 def clima(general):
     """Julio del clima de la zona del proyecto (``sombras_geom.leer_met``), o ValueError."""
     from .sombras_geom import leer_met
 
-    clave = identificador(general)
+    buscada = identificador(general)
     hallados = disponibles()
     if not hallados:
         raise ValueError("Sin climas de referencia: elija su carpeta con «BIBLIOTECAHE climas <carpeta>»")
-    alternativas = {clave, clave.replace("α", "alfa")}
-    ruta = next((hallados[k] for k in alternativas if k in hallados), None)
+    ruta = hallados.get(buscada)
     if ruta is None:
-        raise ValueError(f"No hay clima «{clave}» en la carpeta de climas")
+        zona, lugar = buscada.split("_")
+        oficial = f"zona{zona.capitalize() if zona == 'alfa' else zona.upper()}{'c' if lugar == 'canarias' else ''}.met"
+        raise ValueError(f"Falta el clima {zona.upper() if zona != 'alfa' else zona} de "
+                         f"{'Canarias' if lugar == 'canarias' else 'la península'} ({oficial}) en la carpeta de climas")
     marca = (str(ruta), ruta.stat().st_mtime_ns)
     if marca not in _leidos:
         _leidos.clear()

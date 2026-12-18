@@ -48,8 +48,28 @@
 - Recorrido en la ventana real de IngeCAD 0.8.0: `BIBLIOTECAHE climas`, `OBSTACULOARQ` con su ficha, Deshacer y Rehacer, doble carpintería desde la ficha, Fsh geométrico de la fachada sur y perfiles.
 - Las pruebas usan un clima sintético (sol calculado y cielo despejado), no el del CTE.
 
+## v1.49.42: con los climas oficiales
+
+El propietario aportó los 32 ficheros `.MET` del CTE (paquete del 18-04-2014). Dos correcciones:
+
+- **Nombres.** Los ficheros oficiales se llaman `zonaC3.met` (península, Baleares, Ceuta y Melilla) y `zonaC3c.met` (Canarias; `zonaAlfa1c.met` en las zonas α), y su primera línea repite ese nombre. La v1.49.41 solo reconocía la forma del ejemplo del documento (`C3_peninsula`), así que con los ficheros reales pasaba a las tablas. Ahora se admiten las dos.
+- **Obstáculos en la parcela.** BIMvision mostraba el bloque vecino dentro de «Planta baja». Un edificio vecino no pertenece a ninguna planta del nuestro: se contiene en el `IfcSite`. Su geometría ya era correcta (extrusión cerrada, volumen positivo); que se vea como una lámina se debe al color plano del visor.
+
+**Resultados con los climas reales** (ventana de 1,20 × 1,30 al sur, muro de 0,30 m):
+
+| Caso | C3 | B4 | E1 | α3 (Canarias) | Tabla del DA |
+| --- | --- | --- | --- | --- | --- |
+| Cerco a haces exteriores | 0,93 | 0,93 | 0,94 | 0,93 | 1,00 |
+| Cerco centrado | 0,67 | 0,66 | 0,68 | 0,68 | 0,67 (tabla 17) |
+| Cerco a haces interiores | 0,48 | 0,47 | 0,51 | 0,56 | 0,39 (tabla 17) |
+| Aleta de 0,50 m | 0,82 | 0,82 | 0,82 | 0,81 | sin tabla |
+| Balcón de 1,00 m encima | 0,49 | 0,48 | 0,52 | 0,68 | 0,64 (tabla 16) |
+
+- Con el cerco centrado, el cálculo coincide con la tabla 17.
+- Con el cerco a haces interiores, la tabla es más prudente: da menos Fsh que el cálculo.
+- Bajo un balcón, el cálculo da más sombra que la tabla 16 en la península. En Canarias el sol de julio va más alto, la directa casi no llega y manda la difusa.
+
 ## Qué falta
 
-- Probarlo con los `.MET` del CTE: el propietario debe aportarlos.
 - Vegetación con transparencia; obstáculos con cubierta inclinada.
 - Probar las órdenes a mano en Windows.
