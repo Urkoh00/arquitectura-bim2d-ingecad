@@ -7,7 +7,7 @@ Corrección de la 1.49.41, con los climas oficiales aportados por el propietario
 
 - Corregido: los ficheros oficiales de los climas de referencia (`zonaC3.met`, `zonaC3c.met`, `zonaAlfa1c.met`…) no se reconocían, y el cálculo geométrico pasaba a las tablas. Ahora se reconocen por su nombre o su primera línea; se sigue admitiendo la forma del documento (`C3_peninsula`).
 - Corregido: en el IFC directo, el obstáculo remoto se contenía en una planta del edificio. Ahora se contiene en la parcela (`IfcSite`).
-- Verificación: PENDIENTE.
+- Verificación: batería completa con IngeCAD 0.8.0 e IngeTrazo 0.6.5.1: 6286 correctas, 0 fallos, 6 omitidas.
 
 ## 1.49.41-dev — 18-12-2026
 
