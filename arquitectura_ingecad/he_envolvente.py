@@ -170,7 +170,15 @@ def contexto(registro, modelo, general):
 
 
 def _fila(registro, general, resultado, geometria=None):
+    from .he_huecos import sombras_modelo
+
     geometria = geometria or {}
+    sombras, causa = {}, ""
+    if registro.get("type") in ("door", "window") and geometria:
+        try:
+            sombras, causa = sombras_modelo(registro, geometria)
+        except ValueError:
+            sombras, causa = {}, ""     # la comprobación del hueco ya dice qué dato falta
     transmitancia = resultado["transmitancia"]
     aire = resultado["aire"]
     solar = resultado["solar"]
@@ -197,8 +205,8 @@ def _fila(registro, general, resultado, geometria=None):
         "motivo_solar": solar["motivo"],
         "referencia": registro.get("he_referencia", ""),
         "alcance": resultado["alcance"],
-        "Fsh_causa": solar.get("causa", ""),
-        **{f"Fsh_{c}": solar.get("sombras", {}).get(c) for c in ("retranqueo", "voladizo", "lamas")},
+        "Fsh_causa": causa,
+        **{f"Fsh_{c}": sombras.get(c) for c in ("retranqueo", "voladizo", "lamas")},
         "voladizo_L_m": (geometria.get("voladizo") or {}).get("vuelo"),
         "voladizo_D_m": (geometria.get("voladizo") or {}).get("separacion"),
         "voladizo_de": (geometria.get("voladizo") or {}).get("nombre", ""),

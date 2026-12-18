@@ -218,6 +218,15 @@ def _del_modelo(registro, geometria, orientacion, profundidad):
     return sombras
 
 
+def sombras_modelo(registro, geometria):
+    """(sombras {causa: Fsh}, causa) de lo dibujado, para el listado; ({}, '') si no se miden."""
+    datos = validar(registro)
+    if datos["he_obstaculo"] != "retranqueo" or not geometria.get("orientacion") or geometria.get("retranqueo") is None:
+        return {}, ""
+    sombras = _del_modelo(registro, geometria, geometria["orientacion"], geometria["retranqueo"])
+    return sombras, NOMBRES_SOMBRA.get(combinar(sombras)[1], "")
+
+
 def _solar(registro, proyecto, geometria):
     severidad = proyecto.get("severidad_verano")
     limite = proyecto.get("g_objetivo")
