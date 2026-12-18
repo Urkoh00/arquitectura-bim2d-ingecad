@@ -347,3 +347,16 @@ def test_la_ficha_lee_la_doble_carpinteria():
     assert not DB.tiene(OP.normalise({**registro, **leer()}))
     assert not ficha.grab().isNull()
     app.processEvents()
+
+
+@pytest.mark.usefixtures("climas")
+def test_una_puerta_ciega_no_rompe_los_perfiles(tmp_path):
+    with Sesion() as s:
+        muro = s.muro((0, 0), (8, 0), 0.3, 3.0, cara_exterior="derecha")
+        s.aplicar(create_opening(muro, 1.0, 0.9, 0.0, 2.1, "door"), kind="opening")
+        s.aplicar(create_opening(muro, 4.0, 1.2, 0.9, 1.3, "window"), kind="opening")
+        HE.escribir_perfiles(s.d.doc, tmp_path / "perfiles.csv")
+        HE.escribir_csv(s.d.doc, tmp_path / "envolvente.csv")
+        filas = list(csv.DictReader((tmp_path / "perfiles.csv").read_text(encoding="utf-8-sig").splitlines(),
+                                    delimiter=";"))
+        assert len({f["id"] for f in filas}) == 1 and len(filas) == 18

@@ -944,6 +944,31 @@
       }
     },
     {
+      "orden": "-OBSTACULOARQ",
+      "variante_textual": true,
+      "perfil_minimo": "planos",
+      "perfiles": {
+        "planos": {
+          "disponible": true,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        },
+        "bim": {
+          "disponible": true,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        },
+        "termico": {
+          "disponible": true,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        }
+      }
+    },
+    {
       "orden": "-PARAMETROSARQ",
       "variante_textual": true,
       "perfil_minimo": "planos",
@@ -4147,6 +4172,52 @@
           "barra": [],
           "alias": [
             "NI"
+          ]
+        }
+      }
+    },
+    {
+      "orden": "OBSTACULOARQ",
+      "variante_textual": false,
+      "perfil_minimo": "planos",
+      "perfiles": {
+        "planos": {
+          "disponible": true,
+          "menu": [
+            [
+              "Forjados y cubiertas",
+              "Obstáculo de sombra (edificio vecino, tapia)"
+            ]
+          ],
+          "barra": [],
+          "alias": [
+            "OB"
+          ]
+        },
+        "bim": {
+          "disponible": true,
+          "menu": [
+            [
+              "Forjados y cubiertas",
+              "Obstáculo de sombra (edificio vecino, tapia)"
+            ]
+          ],
+          "barra": [],
+          "alias": [
+            "OB"
+          ]
+        },
+        "termico": {
+          "disponible": true,
+          "menu": [
+            [
+              "Forjados y cubiertas",
+              "Obstáculo de sombra (edificio vecino, tapia)"
+            ]
+          ],
+          "barra": [],
+          "alias": [
+            "OB"
           ]
         }
       }

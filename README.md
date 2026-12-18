@@ -11,12 +11,12 @@ IngeCAD + plugin Arquitectura  ──.arqbim──▶  IngeTrazo (extensión)  �
        (planta 2D BIM)                          (modelo 3D)
 ```
 
-**Estado: experimental (v1.49.40-dev).** No usar todavía en proyectos reales.
+**Estado: experimental (v1.49.41-dev).** No usar todavía en proyectos reales.
 
-**Manual de uso:** [`docs/MANUAL.md`](docs/MANUAL.md) ([PDF](docs/MANUAL_v1.49.40-dev.pdf), [Word](docs/MANUAL_v1.49.40-dev.docx)) y [guía rápida](docs/GUIA_RAPIDA.md), también dentro del ZIP.
+**Manual de uso:** [`docs/MANUAL.md`](docs/MANUAL.md) ([PDF](docs/MANUAL_v1.49.41-dev.pdf), [Word](docs/MANUAL_v1.49.41-dev.docx)) y [guía rápida](docs/GUIA_RAPIDA.md), también dentro del ZIP.
 
-La v1.49.40 añade lamas fijas, aletas y toldos en las carpinterías, la orden BALCON y la sombra de los huecos medida en el dibujo: voladizos de balcones, forjados y aleros, lamas y su combinación.
-[Alcance, pruebas y límites](docs/SOMBRAS_v1.49.40.md). Los cambios
+La v1.49.41 calcula la sombra de cada hueco con la geometría del edificio y el clima de referencia del CTE: jambas y dintel, balcones, aleros, lamas, aletas, edificios vecinos (OBSTACULOARQ) y el propio edificio, sumadas como superficie. Añade la doble carpintería de rehabilitación y el perfil de obstrucción para los programas de certificación.
+[Alcance, pruebas y límites](docs/SOMBRA_GEOMETRICA_v1.49.41.md). Los cambios
 de las versiones anteriores están en [`CHANGELOG.md`](CHANGELOG.md).
 
 > Este repositorio es solo el plugin. No es un fork de IngeCAD ni de IngeTrazo, ni tiene

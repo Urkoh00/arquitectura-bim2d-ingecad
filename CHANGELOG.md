@@ -1,6 +1,18 @@
 # Historial de Arquitectura para IngeCAD (EXPERIMENTAL)
 
 
+## 1.49.41-dev — 18-12-2026
+
+Alcance, fuentes y pruebas en `docs/SOMBRA_GEOMETRICA_v1.49.41.md`.
+
+- DB-HE 1: Fsh;obst por cálculo geométrico con el clima de referencia del CTE (julio): unión de las sombras sobre el vidrio de jambas y dintel, balcones, aleros, lamas, aletas, obstáculos remotos y el resto del edificio; directa, difusa y reflejada. El toldo y las demás protecciones móviles no entran. Sin clima, tablas del DA con el motivo.
+- BIBLIOTECAHE climas: carpeta de los `.MET` de los climas de referencia, para todos los proyectos.
+- OBSTACULOARQ y -OBSTACULOARQ: edificios vecinos como prismas que dan sombra; `IfcShadingDevice` «Obstáculo remoto», fuera de las mediciones.
+- Doble carpintería: segunda carpintería exterior en el mismo hueco (ficha, ficha por texto, planta, 3D, IFC con dos rellenos, memoria) y U del conjunto según UNE-EN ISO 10077-1.
+- BIBLIOTECAHE perfil: perfil de obstrucción de cada hueco, para los programas de certificación.
+- Listado de la envolvente: Fsh geométrico, sus componentes, lo que quita cada elemento, el clima y la doble ventana.
+- Verificación: PENDIENTE.
+
 ## 1.49.40-dev — 18-12-2026
 
 Alcance, fuentes y pruebas en `docs/SOMBRAS_v1.49.40.md`.

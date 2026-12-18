@@ -1,6 +1,6 @@
 # Manual de Arquitectura para IngeCAD e IngeTrazo
 
-Manual de la versión **1.49.40-dev** · 18-12-2026
+Manual de la versión **1.49.41-dev** · 18-12-2026
 
 Este manual explica cómo funciona el plugin, por tareas y en el orden en que se dibuja un edificio. Está escrito para quien proyecta, no para quien programa. Los cambios de cada versión están en `CHANGELOG.md`.
 
@@ -112,6 +112,8 @@ Léalas antes de confiar en un resultado.
 - **Los fijos** son rectos: no los hay en carpinterías curvas, en vanos ni en armarios, y no se dividen con travesaños.
 - **Una buhardilla se apoya en el faldón.** No se resuelven las que continúan la fachada hacia arriba ni las que ocupan dos faldones.
 - **La sección quebrada** tiene todos sus tramos paralelos. No hay secciones con tramos en ángulo ni alzados quebrados.
+- **La sombra geométrica necesita los climas de referencia del CTE**, que el plugin no distribuye. La vegetación no se modela salvo como obstáculo opaco, y un obstáculo es un prisma de altura uniforme.
+- **La doble carpintería** va siempre enrasada con la cara exterior y no se combina con una persiana de guías en el hueco.
 - **Los muebles automáticos son una propuesta.** Ya no tapan ventanas, pero la distribución la decide usted.
 
 **Del IFC que escribe el plugin**
@@ -134,6 +136,7 @@ Si necesita un IFC, use el del plugin. El de IngeTrazo todavía pierde datos por
 | Coordenadas UTM | El modelo sale junto al origen y el IFC no dice cuánto se desplazó | Anote el desplazamiento que muestra IngeTrazo al importar |
 | Ascensores | Salen como `IfcTransportElement`, con su cabina y su nombre, pero sin el tipo «ELEVATOR» ni sus medidas | Entregue las medidas aparte |
 | Bajantes de residuales | Salen como `IfcPipeSegment` con su geometría; de sus datos, solo el nombre y el diámetro («B1 DN 110») | Entregue la ventilación aparte |
+| Lamas, aletas, toldos y obstáculos | Salen como `IfcShadingDevice` con su geometría, pero sin su tipo (`PredefinedType`) | Use el IFC del plugin |
 | Identificadores | Cambian si importa el modelo en un documento nuevo | Reimporte siempre en el mismo documento de IngeTrazo |
 | Datos propios (`ARQ_Recinto`, clasificaciones del CTE, usos) | Se quedan en el `.arqbim` y en el IGZ | No los busque en el IFC |
 
@@ -624,7 +627,7 @@ En el grupo **Lamas fijas, aletas y toldo** de la ficha de una puerta o ventana 
 ![Ventana con lamas verticales, aleta y toldo.](figuras/v14940/ficha_sombras.png)
 
 - **Lamas fijas**, horizontales o verticales, sobre dos montantes a la distancia de la fachada que elija. En las horizontales el ángulo β las inclina hacia abajo por fuera; en las verticales, σ las gira desde la normal a la fachada, en sentido horario visto desde arriba. Su sombra sale de la tabla 18 del DA DB-HE/1.
-- **Aletas** a uno o a los dos lados, con su fondo. El DA no tiene tabla para ellas: se dibujan y viajan al modelo, pero el plugin no concede su sombra.
+- **Aletas** a uno o a los dos lados, con su fondo. Su sombra se calcula con la geometría cuando hay clima de referencia (véase «Sombra de los huecos»).
 - **Toldo** sobre el hueco, dibujado desplegado con su salida e inclinación. Es una protección móvil: entra en el g con la protección, como la persiana.
 - No caben con una contraventana delante, ni el toldo con el cajón exterior de una persiana: la ficha dice por qué.
 
@@ -643,6 +646,27 @@ En el grupo **Lamas fijas, aletas y toldo** de la ficha de una puerta o ventana 
 `FORJADO` crea un forjado **horizontal**: indique nombre, material, espesor y desfase de la **cara superior** respecto al nivel activo (el espesor crece hacia abajo). Dibuje el contorno en planta y pulse Intro; con la opción `Hueco` dibuje cada hueco y ciérrelo con Intro; otro Intro confirma todo. Esc cancela; `Retroceder` o `U` quita el último punto. Se admiten contornos cóncavos con huecos interiores que no se corten. `HUECOFORJADO` añade un hueco a un forjado existente. Cada forjado tiene clase: forjado entre plantas (se exporta como IfcSlab FLOOR), solera apoyada en el terreno (BASESLAB, exterior y en contacto con el terreno) o cubierta plana (ROOF, exterior); se elige en la ficha o, antes del primer punto, con las opciones Forjado, Solera o Cubierta.
 
 Las propiedades (nombre, material, clase, espesor, desfase, quitar huecos) se cambian con `PROPIEDADESARQ`. El sombreado del forjado guarda su contorno real: no lo borre como si fuera auxiliar. FORJADO sigue siendo horizontal; la cubierta inclinada se crea con CUBIERTAARQ. El falso techo se define en el recinto y se representa y exporta desde ese límite superior. La ficha de `FORJADO` se abre con los valores de PARAMETROSARQ > Forjados, y CUBIERTAARQ crea la cubierta plana o inclinada según PARAMETROSARQ > Cubiertas.
+
+### Doble carpintería
+
+En rehabilitación es habitual dejar la ventana existente y poner otra por fuera, casi siempre corredera. En el grupo **Doble carpintería** de la ficha marque «Añadir la segunda carpintería»: elija su apertura (corredera, abatible o fija), sus hojas, su cerco, sus materiales y, para el DB-HE, su U y la resistencia de la cámara entre las dos (Rs).
+
+![Ficha con la doble carpintería.](figuras/v14941/ficha_doble.png)
+
+- La segunda va enrasada con la cara exterior del muro, en el mismo hueco. Mueva la existente hacia el interior con su posición en el espesor; si no caben las dos, la ficha lo dice.
+- En planta se dibujan las dos; en 3D y en el IFC son dos ventanas que rellenan el mismo hueco.
+- **U del conjunto** (UNE-EN ISO 10077-1, a la que remite el DA DB-HE/1): U = 1 / (1/U1 − 0,13 + Rs − 0,04 + 1/U2). Sin U2 o sin Rs, la U queda pendiente y el panel lo dice.
+- **g del conjunto**: decláralo en la pestaña DB-HE 1. Para dos vidrios sencillos, la tabla 11 del DA da 0,68.
+- La sombra se calcula desde el vidrio de la exterior.
+- No se combina con una persiana de guías en el hueco.
+
+### Obstáculos remotos: OBSTACULOARQ
+
+Los edificios de enfrente, un muro de la parcela o un arbolado denso dan sombra. Dibuje su contorno en planta con una polilínea cerrada, ejecute `OBSTACULOARQ`, indique su altura, la cota de arranque y un nombre, y designe la polilínea. Se convierte en un prisma, en la capa `ARQ-OBSTACULOS`. La polilínea original se borra, todo en un `Deshacer`.
+
+![Bloque de enfrente al sur de la casa.](figuras/v14941/emplazamiento.png)
+
+El obstáculo cuenta en la sombra de los huecos y en el perfil de obstrucción; llega al IFC como `IfcShadingDevice` «Obstáculo remoto», pero no se mide ni se presupuesta. `-OBSTACULOARQ` hace lo mismo por la línea de órdenes.
 
 ### Balcones: BALCON
 
@@ -1827,6 +1851,8 @@ Fuente: [DA DB-HE/2, edición de octubre de 2013](https://www.codigotecnico.org/
 | `BIBLIOTECAHE zona <X>` | Fija la zona climática de invierno (α, A, B, C, D, E) **guardada en el dibujo** (viaja con el DXF, como el norte). Sin fijarla, la comprobación DB-HE 1 de la ficha de muro avisa en vez de suponer una zona |
 | `BIBLIOTECAHE verano <1…4> [g_objetivo]` | En Modelo Térmico, fija la severidad de verano y un objetivo solar del proyecto. No supone un g límite reglamentario. `sin_fijar` retira el dato |
 | `BIBLIOTECAHE envolvente <ruta.csv>` | En Modelo Térmico, exporta U de muros y cubiertas y los tres criterios de huecos, incluidos pendientes y motivos. Ruta escrita, sin selector |
+| `BIBLIOTECAHE climas [carpeta]` | Elige la carpeta de los `.MET` de los climas de referencia del CTE, para todos los proyectos; sin carpeta, dice cuál está elegida |
+| `BIBLIOTECAHE perfil <ruta.csv>` | Perfil de obstrucción de cada hueco, cada 10° de azimut, para los programas de certificación |
 | `BIBLIOTECAHE` | Muestra el fichero, el catálogo de origen y los recuentos |
 
 En **Modelo Térmico**, la ficha habitual de carpintería incorpora la pestaña
@@ -1841,13 +1867,21 @@ el qsol,jul global del edificio. Las clases mínimas reglamentarias de aire son
 2 en α/A/B y 3 en C/D/E. El retranqueo se obtiene del vidrio y exterior reales;
 las protecciones móviles necesitan una prestación conjunta declarada.
 
-**Sombra de los huecos.** Con la opción «Del modelo: retranqueo, voladizo y lamas», el Fsh sale del dibujo:
+**Sombra de los huecos.** Con la opción «Del modelo: cálculo geométrico con el clima, o tablas», el Fsh;obst sale del dibujo.
 
-- el **retranqueo**, del vidrio a la cara exterior (tabla 17);
-- el **voladizo** más próximo por encima del hueco: un balcón, un forjado que vuela o el alero de la cubierta. Se mide su vuelo, el menor a lo ancho del hueco, y su separación al dintel; con retranqueo, el vuelo cuenta desde el vidrio (tabla 16). Un vuelo que no cubre todo el ancho no se concede;
-- las **lamas fijas** de la carpintería (tabla 18).
+*Cálculo geométrico.* Es el método que describe la Guía de aplicación del DB-HE: la parte de la radiación que los elementos fijos bloquean antes de llegar al vidrio. Para cada hora de julio del clima de referencia de la zona se proyecta sobre el vidrio la sombra de todo lo que hay delante, y se **suma como superficie**. La parte en la que dos sombras coinciden se cuenta una sola vez: un balcón y una aleta juntos no se multiplican ni se toma el menor. Entran:
 
-Si hay varias, se toma la que más sombra da (el menor Fsh): el DA no dice cómo combinarlas, y así nunca se concede más de lo que hay. La pestaña DB-HE 1 muestra cada una y la elegida, y el listado de la envolvente añade las columnas `Fsh_causa`, `Fsh_retranqueo`, `Fsh_voladizo`, `Fsh_lamas` y las medidas del voladizo. Las aletas y los obstáculos lejanos todavía no se calculan; si los hay, declare un Fsh justificado.
+- las **jambas y el dintel**, según el espesor del muro y la posición de la carpintería;
+- balcones, forjados que vuelan, aleros, lamas y aletas;
+- los **obstáculos remotos** (`OBSTACULOARQ`) y el resto del propio edificio: un ala que sombrea a la otra.
+
+Cuentan la radiación directa, la difusa del cielo y la reflejada por el suelo. El toldo, las persianas y las contraventanas son **protecciones móviles**: no entran aquí, sino en el g con la protección. La pestaña DB-HE 1 muestra el Fsh y lo que quita cada elemento por sí solo; el listado de la envolvente añade `Fsh_geometrico`, `Fsh_directa`, `Fsh_difusa`, `sombra_de` y `clima`.
+
+*El clima.* Hacen falta los ficheros `.MET` de los climas de referencia del CTE (documento «Climas de referencia», en el portal del CTE). Guárdelos en una carpeta y elíjala una vez con `BIBLIOTECAHE climas <carpeta>`: vale para todos los proyectos. Se usa el de la zona climática y la provincia de `PROYECTOARQ`.
+
+*Sin clima*, el Fsh sale de las tablas del DA: retranqueo (tabla 17), voladizo medido (tabla 16) y lamas (tabla 18), tomando la que más sombra da. El panel dice por qué no se calculó.
+
+*Perfil de obstrucción.* `BIBLIOTECAHE perfil ruta.csv` escribe, para cada hueco, la elevación del horizonte tapado cada 10° de azimut, para el patrón de sombras de los programas de certificación. Cuenta los obstáculos y el resto del edificio, no las jambas del propio hueco, que esos programas piden como retranqueo.
 Contraste las condiciones del producto y el DB-HE oficial en el portal CTE.
 
 **CATALOGOEC** guarda el catálogo de elementos constructivos del usuario: soluciones de fachada (FC), partición (PT), forjado (FJ) y cubierta (QB), con sus capas, materiales y prestaciones (masa, aislamiento acústico, resistencia al fuego, U declarada). El plugin **no distribuye** el catálogo: exporte en IFC las soluciones que necesite desde la aplicación web del catálogo e impórtelas; se guardan en su carpeta de configuración, para todos los proyectos, nunca en el dibujo.
@@ -2330,6 +2364,7 @@ Los tres modos se ofrecen en Opciones generales; IFC y comprobaciones normativas
 | `-MURO` |  | Línea | Línea | Línea |
 | `-NIVELASIGNAR` |  | Línea | Línea | Línea |
 | `-NIVELES` |  | Línea | Línea | Línea |
+| `-OBSTACULOARQ` |  | Línea | Línea | Línea |
 | `-PARAMETROSARQ` |  | Línea | Línea | Línea |
 | `-PERSPECTIVAARQ` |  | Línea | Línea | Línea |
 | `-PILAR` |  | Línea | Línea | Línea |
@@ -2415,6 +2450,7 @@ Los tres modos se ofrecen en Opciones generales; IFC y comprobaciones normativas
 | `MUROPARALELO` | MP | Menú + barra | Menú + barra | Menú + barra |
 | `NIVELASIGNAR` |  | Menú | Menú | Menú |
 | `NIVELES` | NI | Menú | Menú | Menú |
+| `OBSTACULOARQ` | OB | Menú | Menú | Menú |
 | `PARAMETROSARQ` |  | Menú | Menú | Menú |
 | `PARTEMURO` | PM | Menú | Menú | Menú |
 | `PARTICIONVIRTUAL` | PV | Menú | Menú | Menú |
@@ -2450,7 +2486,7 @@ Los tres modos se ofrecen en Opciones generales; IFC y comprobaciones normativas
 
 **Parámetros iniciales de dibujo (m):** puerta 0,90 × 2,10; ventana 1,20 × 1,20, antepecho 0,90. LINEASAMURO conserva sus valores iniciales propios de conversión.
 
-**Variantes textuales disponibles (perfil Térmico):** `-ALZADOARQ`, `-ALZADOSRECINTO`, `-ARMARIOBIM`, `-ARQDIAG`, `-ARQIMPORTAPLANTAGEN`, `-ASCENSORARQ`, `-AYUDAARQ`, `-BAJANTEARQ`, `-BALCON`, `-BIBLIOTECAHE`, `-BLOQUE`, `-BUHARDILLA`, `-CARPINTERIA`, `-COPIARPLANTA`, `-CUBCSV`, `-CUBEDIT`, `-CUBIERTAARQ`, `-CUMPLIMIENTOCTE`, `-CURVAS3D`, `-DATOSCTE`, `-EDITARARQ`, `-EDITAREJE`, `-EJES`, `-ESCALERAARQ`, `-ESTRUCTURACUBIERTA`, `-ESTRUCTURAVERIFICAR`, `-EXPORTARBIM`, `-FORJADO`, `-HEGLOBAL`, `-HUECOARQ`, `-ILUMINACIONARQ`, `-LINEASAMURO`, `-MEDICIONESARQ`, `-MEMORIACARP`, `-MURO`, `-NIVELASIGNAR`, `-NIVELES`, `-PARAMETROSARQ`, `-PERSPECTIVAARQ`, `-PILAR`, `-PILARESENEJES`, `-PLUVIALCUBIERTA`, `-PROPIEDADESARQ`, `-PROYECTOARQ`, `-PUERTAARQ`, `-RECINTO`, `-REJILLA`, `-SECCIONARQ`, `-SINCRONIZARARQ`, `-TIPOLOGIAS`, `-TIPOSMURO`, `-USOSARQ`, `-VENTANAARQ`, `-VENTANATEJADO`, `-VERTICES`, `-VERTPOLY`, `-VISTASARQ`.
+**Variantes textuales disponibles (perfil Térmico):** `-ALZADOARQ`, `-ALZADOSRECINTO`, `-ARMARIOBIM`, `-ARQDIAG`, `-ARQIMPORTAPLANTAGEN`, `-ASCENSORARQ`, `-AYUDAARQ`, `-BAJANTEARQ`, `-BALCON`, `-BIBLIOTECAHE`, `-BLOQUE`, `-BUHARDILLA`, `-CARPINTERIA`, `-COPIARPLANTA`, `-CUBCSV`, `-CUBEDIT`, `-CUBIERTAARQ`, `-CUMPLIMIENTOCTE`, `-CURVAS3D`, `-DATOSCTE`, `-EDITARARQ`, `-EDITAREJE`, `-EJES`, `-ESCALERAARQ`, `-ESTRUCTURACUBIERTA`, `-ESTRUCTURAVERIFICAR`, `-EXPORTARBIM`, `-FORJADO`, `-HEGLOBAL`, `-HUECOARQ`, `-ILUMINACIONARQ`, `-LINEASAMURO`, `-MEDICIONESARQ`, `-MEMORIACARP`, `-MURO`, `-NIVELASIGNAR`, `-NIVELES`, `-OBSTACULOARQ`, `-PARAMETROSARQ`, `-PERSPECTIVAARQ`, `-PILAR`, `-PILARESENEJES`, `-PLUVIALCUBIERTA`, `-PROPIEDADESARQ`, `-PROYECTOARQ`, `-PUERTAARQ`, `-RECINTO`, `-REJILLA`, `-SECCIONARQ`, `-SINCRONIZARARQ`, `-TIPOLOGIAS`, `-TIPOSMURO`, `-USOSARQ`, `-VENTANAARQ`, `-VENTANATEJADO`, `-VERTICES`, `-VERTPOLY`, `-VISTASARQ`.
 
 <!-- FIN_INVENTARIO_ORDENES -->
 
@@ -2458,13 +2494,17 @@ Los tres modos se ofrecen en Opciones generales; IFC y comprobaciones normativas
 
 | Versión | Fecha | Alcance |
 | --- | --- | --- |
-| 1.49.38-dev | 17-12-2026 | Ventanas de tejado, buhardillas, sección quebrada y cotas de alturas |
 | 1.49.39-dev | 17-12-2026 | Fijos y montantes, brochales, ventanas de cubierta en memoria y habitabilidad, agarres de la escalera |
 | 1.49.40-dev | 18-12-2026 | Lamas, aletas y toldos; BALCON; sombra de los huecos medida en el dibujo |
+| 1.49.41-dev | 18-12-2026 | Sombra geométrica con el clima de referencia, obstáculos remotos, doble carpintería y perfil de obstrucción |
 
 **Lo que notará al trabajar**
 
-- **Lamas fijas, aletas y toldo** en la ficha de puertas y ventanas.
+- **La sombra de cada hueco se calcula con la geometría** y el clima de referencia, y las sombras se suman como superficie (elija la carpeta de climas con `BIBLIOTECAHE climas`).
+- **`OBSTACULOARQ`**: edificios vecinos que dan sombra.
+- **Doble carpintería** en la ficha de ventanas y puertas, con la U del conjunto.
+- **`BIBLIOTECAHE perfil`**: perfil de obstrucción de cada hueco.
+- **Lamas fijas, aletas y toldo** en la ficha de puertas y ventanas (1.49.40).
 - **`BALCON`**: balcón con su barandilla en un solo paso.
 - **La sombra de cada hueco sale del dibujo:** retranqueo, voladizos (balcones, forjados y aleros) y lamas, y el listado dice de dónde sale.
 - **Fijos laterales y montante** en la ficha de puertas y ventanas (1.49.39).
@@ -2472,7 +2512,3 @@ Los tres modos se ofrecen en Opciones generales; IFC y comprobaciones normativas
 - **Las ventanas de la cubierta** tienen marca en `MEMORIACARP` y cuentan en la habitabilidad.
 - **Arrastre los puntos** de una escalera por su recorrido con sus agarres.
 - **Corregido:** un par cortado por un hueco sin brochal se daba por apoyado.
-- **Ventanas de tejado y buhardillas:** `VENTANATEJADO` y `BUHARDILLA` se colocan con un punto, y el hueco de la cubierta se abre solo (1.49.38).
-- **Sección quebrada:** opción `Q` de `SECCIONARQ`.
-- **Cotas de alturas** en alzados y secciones: opción `O` al crearlos, o `COTASVISTA` en los que ya tenga.
-- **Corregido:** si deshacía una simetría de una cubierta, la siguiente orden sobre ella podía fallar.

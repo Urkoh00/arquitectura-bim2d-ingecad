@@ -414,8 +414,8 @@ def perfiles(dibujo):
         lado = lado_exterior(muro, modelo["lados"])
         especificacion = modelo["especificaciones"][registro["wall_id"]]
         geometria = geometria_hueco(registro, muro, especificacion, lado, norte)
-        if not geometria.get("orientacion"):
-            continue
+        if not geometria.get("orientacion") or geometria.get("retranqueo") is None:
+            continue                               # sin vidrio no hay perfil que dar
         hueco = hueco_en_su_vidrio(registro, muro, especificacion, lado, geometria["retranqueo"])
         fachada = math.degrees(math.atan2(hueco.n[0], hueco.n[1])) - norte
         lejanos = [g for g in _escena(modelo) if g[0] not in (registro["id"], registro.get("wall_id"))]

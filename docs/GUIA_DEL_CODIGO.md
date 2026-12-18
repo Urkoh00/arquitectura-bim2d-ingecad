@@ -671,7 +671,7 @@ si se cambia de geometría; la validación y el facetado siguen en
 
 Esta guía es para quien vaya a **leer, estudiar o mantener** el código. No sustituye al manual de uso (`docs/MANUAL.md`). Explica cómo está organizado el plugin, qué recorrido hace un elemento desde el clic hasta el IFC y dónde buscar cada cosa.
 
-Versión de referencia: **1.49.40-dev**. El dosier `AUDITORIA_FUENTES` del paquete ofrece el inventario exacto de módulos del núcleo y de la extensión; el ZIP de fuentes conserva el árbol versionado completo.
+Versión de referencia: **1.49.41-dev**. El dosier `AUDITORIA_FUENTES` del paquete ofrece el inventario exacto de módulos del núcleo y de la extensión; el ZIP de fuentes conserva el árbol versionado completo.
 
 ---
 
@@ -3008,3 +3008,26 @@ Reglas que conviene no romper:
 - Cada elemento es un `IfcShadingDevice` con `host`: lamas `JALOUSIE`, toldo `AWNING`, aletas `USERDEFINED` con `ObjectType` «Aletas».
 
 Pruebas: `tests/test_v14940_sombras.py` y `tests/ventana_v14940_recorrido.py`.
+
+### Sombra geométrica, obstáculos y doble carpintería, v1.49.41
+
+| Módulo | Función |
+| --- | --- |
+| `sombras_geom.py` | Puro. `leer_met` (julio de un clima de referencia), `hacia_el_sol`, `escena`, `Hueco`, `soleado` (unión de sombras), `factor` (directa, difusa y reflejada) y `perfil`. |
+| `clima_referencia.py` | Carpeta de los `.MET` del CTE (para todos los proyectos) y el clima de la zona del proyecto. |
+| `obstaculos.py`, `obstaculo_tools.py` | `OBSTACULOARQ`: prisma vecino, `IfcShadingDevice` USERDEFINED «Obstáculo remoto», fuera de las mediciones. |
+| `doble.py` | Doble carpintería: segunda carpintería enrasada con la cara exterior, sitio y U del conjunto (UNE-EN ISO 10077-1). |
+| `he_envolvente.py` | `sombra_geometrica`, `hueco_en_su_vidrio`, `perfiles` y `escribir_perfiles`. |
+| `he_huecos.py` | `uh_efectiva`; el Fsh geométrico manda sobre las tablas cuando hay clima. |
+
+Reglas que conviene no romper:
+
+- La sombra es la **unión** de las sombras proyectadas sobre el vidrio (`geom.polygon.subtract`): nunca el producto ni el menor. Lo de cada elemento solo se informa.
+- Cuenta la irradiación de julio (directa, difusa isótropa del cielo y reflejada del suelo con albedo 0,2), como Fsh;obst de qsol;jul. El sol se calcula en los días 1, 16 y 31; cada hora toma el más próximo.
+- El vidrio es el de la carpintería **más exterior**: con doble carpintería, el de la segunda.
+- El toldo, las persianas y las contraventanas son móviles: no entran en la escena. Entran el muro anfitrión (jambas y dintel), lamas, aletas, obstáculos y el resto del edificio.
+- Sin clima o sin zona, se usan las tablas del DA y el motivo queda en `motivo_clima`.
+- El azimut del `.MET` cuenta desde el sur, negativo al este. El perfil usa el mismo convenio y el azimut relativo crece en sentido horario.
+- La segunda carpintería es otro `IfcWindow`/`IfcDoor` que rellena el mismo hueco, con id `<id>-doble`. Si no cabe, no se crea y se dice por qué.
+
+Pruebas: `tests/test_v14941_sombras_geometricas.py`, `tests/clima_sintetico.py` y `tests/ventana_v14941_recorrido.py`.
