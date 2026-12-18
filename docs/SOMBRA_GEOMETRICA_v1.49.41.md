@@ -39,7 +39,7 @@
 
 ## Comprobaciones
 
-- Batería completa con IngeCAD 0.8.0 e IngeTrazo 0.6.5.1: PENDIENTE.
+- Batería completa con IngeCAD 0.8.0 e IngeTrazo 0.6.5.1: 6282 correctas, 0 fallos, 6 omitidas.
 - Unión: voladizo y aleta juntos dan menos que cada uno, pero más que su producto; un elemento repetido no da más sombra. Un caso con solución exacta (sol a 45° de frente).
 - Jambas y dintel: más sombra cuanto más grueso el muro y más interior la carpintería. Frente a la tabla 17 del DA, con el cerco centrado en 0,30 m: 0,62 calculado y 0,67 en tabla.
 - Lejos del origen y girado, con el norte girado igual: el mismo Fsh.

@@ -11,7 +11,7 @@ Alcance, fuentes y pruebas en `docs/SOMBRA_GEOMETRICA_v1.49.41.md`.
 - Doble carpintería: segunda carpintería exterior en el mismo hueco (ficha, ficha por texto, planta, 3D, IFC con dos rellenos, memoria) y U del conjunto según UNE-EN ISO 10077-1.
 - BIBLIOTECAHE perfil: perfil de obstrucción de cada hueco, para los programas de certificación.
 - Listado de la envolvente: Fsh geométrico, sus componentes, lo que quita cada elemento, el clima y la doble ventana.
-- Verificación: PENDIENTE.
+- Verificación: batería completa con IngeCAD 0.8.0 e IngeTrazo 0.6.5.1: 6282 correctas, 0 fallos, 6 omitidas.
 
 ## 1.49.40-dev — 18-12-2026
 
