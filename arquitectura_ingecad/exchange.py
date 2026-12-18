@@ -390,7 +390,7 @@ def build(drawing, project="Proyecto", generator="Arquitectura IngeCAD", problem
             o = OP.normalise(o)
             from .level_layers import opening_level
             opening_storey=opening_level(drawing,o,m)['name']
-            choque = OP.PT.ocupa_vecinos(spec, o, ops)
+            choque = OP.PT.ocupa_vecinos(spec, o, ops) or OP.SF.ocupa_vecinos(spec, o, ops)
             if choque:
                 issues.append(f"Muro {m.get('name') or ident}: {choque}")
             if o.get('cabinet'):
@@ -438,6 +438,7 @@ def build(drawing, project="Proyecto", generator="Arquitectura IngeCAD", problem
                 proteccion = _proteccion(o, spec, m, opening_storey, bool(el["is_external"]))
                 if proteccion is not None:
                     fillings.append(proteccion)
+                fillings.extend(_sombras_fijas(o, spec, m, opening_storey, bool(el["is_external"])))
         elements.append(el)
         elements.extend(fillings)
     for ident, m in columns:
@@ -820,6 +821,42 @@ def _proteccion(o, spec, wall_meta, level, exterior):
     el["quantities"] = {"Height": z1 - z0, "Width": s1 - s0, "Area": (s1 - s0) * (z1 - z0)}
     el["footprint"] = []
     return el
+
+
+def _sombras_fijas(o, spec, wall_meta, level, exterior):
+    """Un ``IfcShadingDevice`` por cada lama, aleta o toldo de la carpintería."""
+    from . import sombras_fijas as SF
+
+    o = OP.normalise(o)
+    salida = []
+    base = float(wall_meta.get("base", 0.0))
+    s0, s1, _f0, _f1, z0, z1 = OP.filling_box(spec, o, base)
+    for elemento in SF.presentes(o):
+        faces, parts, volume = _solidos(SF.piezas(spec, o, base, elemento), OP.carpentry_spec(spec, o), base)
+        xs, ys, zs = ([v[eje] for outer, _holes in faces for v in outer] for eje in (0, 1, 2))
+        material = o[{"lamas": "lamas_material", "aletas": "aletas_material", "toldo": "toldo_material"}[elemento]]
+        m = {"name": f"{SF.NOMBRES[elemento]} de {nombre_carpinteria(o, s1 - s0, z1 - z0)}",
+             "type_name": SF.descripcion(o, elemento), "material": material, "height": max(zs) - min(zs), "base": min(zs)}
+        el = _element(f"{o['id']}-{elemento}", "IfcShadingDevice", m, faces, volume,
+                      (max(xs) - min(xs)) * (max(ys) - min(ys)), level)
+        _repartir_piezas(el, parts)
+        el["host"] = o["id"]
+        el["enums"] = {"PredefinedType": SF.IFC[elemento]}
+        if SF.IFC[elemento] == "USERDEFINED":
+            el["attributes"] = {"ObjectType": SF.NOMBRES[elemento]}
+        el["psets"]["Pset_ShadingDeviceCommon"].update(IsExternal=exterior)
+        if elemento != "toldo":
+            el["psets"]["Pset_ShadingDeviceCommon"]["MechanicalOperated"] = False
+        arq = el["psets"]["ARQ_IngeCAD"]
+        for clave in ("Thickness", "Reference"):
+            arq.pop(clave, None)
+        arq.update({"Carpinteria": o["id"], "Sombra": SF.NOMBRES[elemento], "Descripcion": SF.descripcion(o, elemento)})
+        claves = [c for c in SF.CLAVES if c.startswith({"lamas": "lamas", "aletas": "alet", "toldo": "toldo"}[elemento])]
+        el["params"].update({c: o[c] for c in claves if c in o}, shading_of=o["id"], shading_kind=elemento)
+        el["quantities"] = {"Height": max(zs) - min(zs), "Width": max(s1 - s0, 0.0), "Area": (s1 - s0) * (z1 - z0)}
+        el["footprint"] = []
+        salida.append(el)
+    return salida
 
 
 def nombre_carpinteria(o, ancho, alto):

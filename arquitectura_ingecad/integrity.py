@@ -277,6 +277,14 @@ def audit(drawing):
                 PT.piezas(specs[host], m, 0.0)
             except ValueError as error:
                 why = str(error)
+        if why is None and host in specs:
+            from . import openings as OP
+            from . import sombras_fijas as SF
+            try:
+                for elemento in SF.presentes(m):
+                    SF.piezas(specs[host], m, 0.0, elemento)
+            except ValueError as error:
+                why = str(error)
         if why:
             problems.append(_problem("hueco", f"{_label(m)}: {why}.", [e, wall_e], [m["id"], host]))
             continue

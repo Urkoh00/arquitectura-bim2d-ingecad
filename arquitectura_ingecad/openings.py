@@ -36,6 +36,7 @@ import math
 from .he_huecos import CLAVES as CLAVES_HE
 from . import fijos as FJ
 from . import protecciones as PT
+from . import sombras_fijas as SF
 from .geom.soldadura import TOLERANCIA
 
 TYPES = ("door", "window", "gap")
@@ -49,7 +50,7 @@ V3_KEYS = ("tapajuntas_umbral", "tapajuntas_ancho", "tapajuntas_espesor", "tapaj
            "frame_material", "leaf_material", "glass_material", "sill_material",
            "curve_mode", "facet_sagitta", "width_reference", "cabinet", "niche_depth", "cabinet_mode", "body_material", "mark", "mark_manual", "main_leaf", "handle_height", "handle_material", "handles_mode", "handles",
            "tamano_hoja", "forzar_par", "tramo_armario", "tramo_posicion", "maletero", "altura_division", "longitud_maxima", "altura_puertas",
-           "tipologia") + CLAVES_HE + PT.CLAVES + FJ.CLAVES
+           "tipologia") + CLAVES_HE + PT.CLAVES + FJ.CLAVES + SF.CLAVES
 # opening type (IFC names, as in the properties dialog)
 OPERATIONS = {
     "door": ("SWINGING", "SLIDING"),
@@ -138,6 +139,7 @@ def dimension_problems(rec):
     if not out:
         try:
             FJ.validar({**DEFAULTS.get(rec.get("type"), {}), **rec})
+            SF.validar(rec)
         except (ValueError, TypeError) as error:
             out.append(str(error))
     if 'angle' in rec:
@@ -246,6 +248,12 @@ def normalise(rec):
         out.update(proteccion)
         # La protección dibujada es la que cuenta en el DB-HE: no se declara dos veces.
         out["he_proteccion"] = PT.TERMICA[proteccion["proteccion"]]
+    sombras = SF.validar(out)
+    for clave in SF.CLAVES:
+        out.pop(clave, None)
+    out.update(sombras)
+    if sombras.get("toldo") and out.get("he_proteccion", "ninguna") == "ninguna":
+        out["he_proteccion"] = "otra"            # el toldo es una protección móvil
     panos = FJ.validar(out)
     for clave in FJ.CLAVES:
         out.pop(clave, None)
@@ -468,6 +476,8 @@ def plan_symbol(spec, rec):
     if rec.get('cabinet'):
         from .cabinets import symbols
         return symbols(spec,rec)
+    if SF.presentes(rec):
+        return plan_symbol(spec, SF.sin_sombras(rec)) + SF.simbolo(spec, rec)
     if PT.tipo(rec) != "ninguna":
         return plan_symbol(spec, PT.sin_proteccion(rec)) + PT.simbolo(spec, rec)
     if getattr(spec,'curved',False) and rec.get('curve_mode')=='curva':

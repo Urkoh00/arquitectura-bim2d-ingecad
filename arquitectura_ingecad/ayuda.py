@@ -59,6 +59,10 @@ _SECCIONES_BASE = (
             "Un aspa en el cursor: ahí no cabe; al pulsar se dice el motivo",
             "Mover, Copiar y Borrar de IngeCAD, o su agarre central; doble clic abre su ficha",
             "Sin la U en su ficha, la K del DB-HE 1 queda pendiente")),
+        (("BALCON", "-BALCON"), "Balcón o voladizo con su barandilla (BL)", (
+            "Elija vuelo, canto y defensa en la ficha; señale dos puntos del frente y el lado hacia el que vuela",
+            "Es un forjado de la clase «balcón» y una defensa en sus tres bordes libres, en un solo Deshacer",
+            "Sombrea las ventanas de debajo: el cálculo térmico mide su vuelo y su separación")),
         (("BUHARDILLA", "-BUHARDILLA"), "Buhardilla con su ventana, apoyada en el faldón (BH)", (
             "Señale el centro del frente; cubierta a dos aguas, a un agua o plana",
             "Debe caber entera en un faldón, sin pasar de la cumbrera ni cruzar una lima",

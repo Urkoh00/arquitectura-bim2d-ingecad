@@ -16,10 +16,11 @@ LAYER='ARQ-FORJADOS'
 #   clave -> (nombre visible, PredefinedType, IsExternal, contacto con el terreno)
 KINDS={'forjado':('Forjado entre plantas','FLOOR',False,False),
        'solera':('Solera (apoyada en el terreno)','BASESLAB',True,True),
-       'cubierta':('Cubierta plana','ROOF',True,False)}
+       'cubierta':('Cubierta plana','ROOF',True,False),
+       'balcon':('Balcón o voladizo','FLOOR',True,False)}
 DEFAULT_KIND='forjado'
 #: nombre corto de cada clase, para el tipo IFC por defecto
-SHORT={'forjado':'Forjado','solera':'Solera','cubierta':'Cubierta plana'}
+SHORT={'forjado':'Forjado','solera':'Solera','cubierta':'Cubierta plana','balcon':'Balcón'}
 
 
 from .geom import regiones

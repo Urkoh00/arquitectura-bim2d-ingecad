@@ -337,6 +337,11 @@ def campos_carpinteria(ctx, datos, editar=False):
     plana = lambda v: con_marco(v) and v["curve_mode"] != "curva"
     for clave in OP.FJ.CLAVES:
         datos.setdefault(clave, 0.0)
+    for clave, valor in OP.SF.DEFECTOS.items():
+        datos.setdefault(clave, valor)
+    lamas = lambda v: plana(v) and v["lamas"] != "ninguna"
+    aletas = lambda v: plana(v) and (v["aleta_inicio"] or v["aleta_final"])
+    toldo = lambda v: plana(v) and v["toldo"]
     campos = [
         opcion(
             "_tipo_catalogo",
@@ -451,6 +456,22 @@ def campos_carpinteria(ctx, datos, editar=False):
                cuando=lambda v: persiana(v) and v["proteccion_cajon"] != "dintel"),
         texto("proteccion_material", "Material de la contraventana o persiana, vacío = el habitual",
               lambda v: contraventana(v) or persiana(v)),
+        opcion("lamas", "Lamas fijas delante del hueco",
+               [("Ninguna", "ninguna"), ("Horizontales", "horizontales"), ("Verticales", "verticales")], plana),
+        Campo("lamas_angulo", "Ángulo de las lamas: β horizontales, σ verticales (grados)", "numero",
+              minimo=-89.0, maximo=89.0, cuando=lamas),
+        medida("lamas_ancho", "Ancho de lama (m)", 0.03, 0.6, cuando=lamas),
+        medida("lamas_paso", "Paso entre lamas (m)", 0.03, 1.0, cuando=lamas),
+        medida("lamas_separacion", "Separación de las lamas a la fachada (m)", 0.02, 1.5, cuando=lamas),
+        texto("lamas_material", "Material de las lamas", lamas),
+        medida("aleta_inicio", "Aleta del lado del inicio, fondo; 0 = sin ella (m)", 0.0, 3.0, cuando=plana),
+        medida("aleta_final", "Aleta del lado del final, fondo; 0 = sin ella (m)", 0.0, 3.0, cuando=plana),
+        medida("aletas_espesor", "Espesor de las aletas (m)", 0.02, 0.6, cuando=aletas),
+        texto("aletas_material", "Material de las aletas", aletas),
+        Campo("toldo", "Toldo sobre el hueco", "logico", cuando=plana),
+        medida("toldo_salida", "Salida del toldo (m)", 0.3, 4.0, cuando=toldo),
+        Campo("toldo_angulo", "Inclinación del toldo (grados)", "numero", minimo=0.0, maximo=80.0, cuando=toldo),
+        texto("toldo_material", "Material del toldo", toldo),
         texto("frame_material", "Material del cerco", con_marco),
         texto("leaf_material", "Material de la hoja", con_marco),
         texto("glass_material", "Material del vidrio", lambda v: ventana(v) or (con_marco(v) and OP.FJ.tiene(v))),
@@ -505,6 +526,7 @@ def campos_carpinteria(ctx, datos, editar=False):
                 "sill_material",
                 *(clave for clave in PT.CLAVES if clave != "proteccion_cierre"),
                 *OP.FJ.CLAVES,
+                *OP.SF.CLAVES,
             )
             from .he_huecos import validar as validar_he
             definicion = dict(elegido["values"])
@@ -512,6 +534,8 @@ def campos_carpinteria(ctx, datos, editar=False):
             definicion.setdefault("proteccion", "ninguna")
             for campo in OP.FJ.CLAVES:
                 definicion.setdefault(campo, 0.0)
+            for campo, valor in OP.SF.DEFECTOS.items():
+                definicion.setdefault(campo, valor)
             valores.update(validar_he(definicion))
             valores.update({k: deepcopy(v) for k, v in definicion.items() if k in copiables})
             valores.update(type=elegido["type"], type_name=elegido["name"])
@@ -556,7 +580,8 @@ def normalizar_carpinteria(datos, validar=True):
         salida.pop("leaf2", None)
     if tipo == "gap":
         salida.update(leaves=0, face="centrada", frame_width=0.0, frame_depth=0.0, operation="", proteccion="ninguna",
-                      **dict.fromkeys(OP.FJ.CLAVES, 0.0))
+                      **dict.fromkeys(OP.FJ.CLAVES, 0.0), lamas="ninguna", aleta_inicio=0.0, aleta_final=0.0,
+                      toldo=False)
         for clave in (
             "sill_kind",
             "frame_material",
@@ -567,6 +592,8 @@ def normalizar_carpinteria(datos, validar=True):
             salida.pop(clave, None)
     if salida.get("proteccion", "ninguna") == "ninguna":
         salida = {**OP.PT.sin_proteccion(salida), "proteccion": "ninguna"}     # sin los datos de la que no hay
+    if not OP.SF.presentes({**salida, "type": tipo}):
+        salida = OP.SF.sin_sombras(salida)
     problemas = OP.dimension_problems(salida) if validar else []
     if problemas:
         raise ValueError("; ".join(problemas))

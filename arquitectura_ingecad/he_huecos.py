@@ -8,6 +8,9 @@ Este módulo puro también viaja a la extensión; no carga el anfitrión.
 
 import math
 
+from .sombras import NOMBRES as NOMBRES_SOMBRA
+from .sombras import combinar, factor_lamas
+
 DEFECTOS = {
     "he_envolvente": "pendiente",
     "he_uh": None,
@@ -33,7 +36,7 @@ OPCIONES = {
         ("Otra protección móvil", "otra"),
     ),
     "he_obstaculo": (
-        ("Retranqueo del modelo", "retranqueo"),
+        ("Del modelo: retranqueo, voladizo y lamas", "retranqueo"),
         ("Sin obstáculos (confirmado)", "sin_obstaculos"),
         ("Voladizo (medidas declaradas)", "voladizo"),
         ("Fsh conjunto justificado", "declarado"),
@@ -187,9 +190,9 @@ def factores_solares(registro, geometria):
             if profundidad is None:
                 salida["motivo"] = "Retranqueo real sin resolver"
                 return salida
-            sombra = factor_retranqueo(
-                orientacion, profundidad, registro["width"], registro["height"]
-            )
+            sombras = _del_modelo(registro, geometria, orientacion, profundidad)
+            sombra, causa = combinar(sombras)
+            salida.update(sombras=sombras, causa=NOMBRES_SOMBRA.get(causa, ""))
         else:
             vuelo = datos["he_voladizo_vuelo"]
             separacion = datos["he_voladizo_separacion"]
@@ -199,6 +202,20 @@ def factores_solares(registro, geometria):
             sombra = factor_voladizo(orientacion, vuelo, separacion, registro["height"])
     salida.update(g=factor, Fsh=sombra)
     return salida
+
+
+def _del_modelo(registro, geometria, orientacion, profundidad):
+    """{causa: Fsh} de lo que hay dibujado: retranqueo, voladizo y lamas fijas."""
+    sombras = {"retranqueo": factor_retranqueo(orientacion, profundidad, registro["width"], registro["height"])}
+    vuelo = geometria.get("voladizo")
+    if vuelo:
+        # Con retranqueo, L se mide desde el acristalamiento (nota de la tabla 16).
+        sombras["voladizo"] = factor_voladizo(orientacion, vuelo["vuelo"] + profundidad, vuelo["separacion"],
+                                              registro["height"])
+    if (registro.get("lamas") or "ninguna") != "ninguna":
+        sombras["lamas"] = factor_lamas(orientacion, registro["lamas"], float(registro.get("lamas_angulo", 0.0)),
+                                        float(registro["lamas_ancho"]), float(registro["lamas_paso"]))[0]
+    return sombras
 
 
 def _solar(registro, proyecto, geometria):
@@ -215,6 +232,7 @@ def _solar(registro, proyecto, geometria):
         return _criterio(motivo=factores["motivo"])
     resultado = _criterio(factores["g"] * factores["Fsh"], limite, objetivo=True)
     resultado["Fsh"] = factores["Fsh"]
+    resultado.update({clave: factores[clave] for clave in ("sombras", "causa") if clave in factores})
     return resultado
 
 

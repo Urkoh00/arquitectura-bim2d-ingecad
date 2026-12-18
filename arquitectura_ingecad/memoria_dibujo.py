@@ -294,6 +294,8 @@ class Dibujante:
         proteccion = openings.PT.descripcion(registro)
         if proteccion:
             textos.append(proteccion)
+        if openings.SF.presentes(registro):
+            textos.append(openings.SF.resumen(registro))
         manilla = next((p for p in medidas["plantillas"] if p["role"] == "handle"), None)
         if manilla:
             # La misma altura que la memoria (eje de giro de la manilla, no el

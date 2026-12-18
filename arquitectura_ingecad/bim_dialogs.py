@@ -1004,11 +1004,12 @@ CARPENTRY_MATERIALS = ("Madera", "Aluminio", "PVC", "Acero", "Vidrio", "Vidrio l
                        "Piedra", "Mármol", "Hormigón polímero")
 PREVIEW_COLORS = {"frame": (138, 90, 51), "leaf": (176, 122, 72), "glass": (158, 195, 230),
                   "sill": (216, 210, 196), "handle": (140, 146, 153), "trim": (138, 90, 51),
-                  "shutter": (150, 100, 58), "slat": (186, 138, 90), "guide": (150, 155, 160), "box": (190, 192, 195)}
+                  "shutter": (150, 100, 58), "slat": (186, 138, 90), "post": (150, 155, 160), "fin": (200, 198, 192), "canvas": (214, 120, 80), "guide": (150, 155, 160), "box": (190, 192, 195)}
 
 PREVIEW_PARTS = (("sill", "alféizar"), ("frame", "marco"), ("leaf", "hojas"),
                  ("glass", "vidrio"), ("trim", "tapajuntas"), ("handle", "manilla"),
-                 ("guide", "guías"), ("slat", "lamas o tablero"), ("shutter", "contraventana"), ("box", "cajón"))
+                 ("guide", "guías"), ("slat", "lamas o tablero"), ("shutter", "contraventana"), ("box", "cajón"),
+                 ("post", "montantes"), ("fin", "aletas"), ("canvas", "lona"))
 
 
 def _papeles_carpinteria(piezas):
@@ -1055,7 +1056,7 @@ def carpentry_preview(get_record, wall_thickness=0.25):
         def sample(self):
             rec = get_record()
             # Una hoja abierta sale del hueco: la muestra de muro se alarga por los dos lados.
-            margin = 0.4 + max(PT.alcance(rec))
+            margin = 0.4 + max(*PT.alcance(rec), *OP.SF.alcance(rec))
             rec = OP.normalise({**rec, "offset": margin})
             width = float(rec.get("width") or 0.9)
             spec = J.walls_from_records([("muestra", {"id": "muestra", "kind": "wall",
@@ -1071,6 +1072,8 @@ def carpentry_preview(get_record, wall_thickness=0.25):
             try:
                 spec, rec, width = self.sample()
                 pieces = OP.carpentry_parts(spec, rec, 0.0) + PT.piezas(spec, rec, 0.0)
+                for elemento in OP.SF.presentes(rec):
+                    pieces += [p.get("unrolled", p) for p in OP.SF.piezas(spec, rec, 0.0, elemento)]
                 _papeles_carpinteria(pieces)
                 plan = OP.plan_symbol(spec, rec)
                 self.error = ""
@@ -1324,6 +1327,60 @@ def carpentry_form(ctx, record, *, editing=False):
         fijos[clave].setSpecialValueText("Sin fijo")
         fj.addRow(label, fijos[clave])
     left.addWidget(grupo_fijos)
+    from PySide6.QtWidgets import QCheckBox
+
+    valores_sf = {**OP.SF.DEFECTOS, **{k: d[k] for k in OP.SF.CLAVES if k in d}}
+    grupo_sf = QGroupBox("Lamas fijas, aletas y toldo", dlg)
+    fs = QFormLayout(grupo_sf)
+    sf = {"lamas": _choice([("Ninguna", "ninguna"), ("Horizontales", "horizontales"), ("Verticales", "verticales")],
+                           valores_sf["lamas"])}
+    for clave in ("lamas_angulo", "toldo_angulo"):
+        sf[clave] = _spin(valores_sf[clave])
+        sf[clave].setSuffix(" °")
+        sf[clave].setRange(-89.0 if clave == "lamas_angulo" else 0.0, 89.0)
+    sf["lamas_angulo"].setToolTip("Horizontales: β, inclinación hacia abajo por fuera. "
+                                  "Verticales: σ desde la normal a la fachada, positivo en sentido horario.")
+    for clave in ("lamas_ancho", "lamas_paso", "lamas_separacion", "aleta_inicio", "aleta_final", "aletas_espesor",
+                  "toldo_salida"):
+        sf[clave] = _spin(valores_sf[clave])
+    for clave in ("aleta_inicio", "aleta_final"):
+        sf[clave].setSpecialValueText("Sin aleta")
+    for clave in ("lamas_material", "aletas_material", "toldo_material"):
+        sf[clave] = QLineEdit(valores_sf[clave])
+    sf["toldo"] = QCheckBox("Toldo sobre el hueco")
+    sf["toldo"].setChecked(bool(valores_sf["toldo"]))
+    for clave, label in (("lamas", "Lamas fijas:"), ("lamas_angulo", "Ángulo de las lamas:"),
+                         ("lamas_ancho", "Ancho de lama:"), ("lamas_paso", "Paso entre lamas:"),
+                         ("lamas_separacion", "Separación a la fachada:"), ("lamas_material", "Material de las lamas:"),
+                         ("aleta_inicio", "Aleta del lado del inicio:"), ("aleta_final", "Aleta del lado del final:"),
+                         ("aletas_espesor", "Espesor de las aletas:"), ("aletas_material", "Material de las aletas:"),
+                         ("toldo", ""), ("toldo_salida", "Salida del toldo:"), ("toldo_angulo", "Inclinación del toldo:"),
+                         ("toldo_material", "Material del toldo:")):
+        fs.addRow(label, sf[clave])
+    left.addWidget(grupo_sf)
+
+    def leer_sombras(activas):
+        if not activas:
+            return {"lamas": "ninguna", "aleta_inicio": 0.0, "aleta_final": 0.0, "toldo": False}
+        salida = {"lamas": sf["lamas"].currentData(), "toldo": sf["toldo"].isChecked()}
+        for clave, control in sf.items():
+            if clave in salida:
+                continue
+            salida[clave] = control.text().strip() if isinstance(control, QLineEdit) else control.value()
+        return salida
+
+    def poner_sombras(valores):
+        for clave, control in sf.items():
+            if clave not in valores:
+                continue
+            if clave == "lamas":
+                control.setCurrentIndex(control.findData(valores[clave]))
+            elif clave == "toldo":
+                control.setChecked(bool(valores[clave]))
+            elif isinstance(control, QLineEdit):
+                control.setText(str(valores[clave]))
+            else:
+                control.setValue(float(valores[clave]))
     valores_pt = {**PT.DEFECTOS, **{k: d[k] for k in PT.CLAVES if k in d}}
     grupo_pt = QGroupBox("Contraventana o persiana", dlg)
     fp = QFormLayout(grupo_pt)
@@ -1508,6 +1565,14 @@ def carpentry_form(ctx, record, *, editing=False):
         mats.setVisible(kind != "gap")
         plana = kind != "gap" and curve_mode.currentData() != "curva"
         grupo_fijos.setVisible(plana)
+        grupo_sf.setVisible(plana)
+        con_lamas = sf["lamas"].currentData() != "ninguna"
+        for clave in ("lamas_angulo", "lamas_ancho", "lamas_paso", "lamas_separacion", "lamas_material"):
+            sf[clave].setEnabled(con_lamas)
+        for clave in ("aletas_espesor", "aletas_material"):
+            sf[clave].setEnabled(bool(sf["aleta_inicio"].value() or sf["aleta_final"].value()))
+        for clave in ("toldo_salida", "toldo_angulo", "toldo_material"):
+            sf[clave].setEnabled(sf["toldo"].isChecked())
         show(m_glass, window or plana and any(w.value() for w in fijos.values()), mf)
         show(m_sill, window and sill_kind.currentData() != "ventanal", mf)
         ifc.setText(OP.IFC[kind] if kind != "gap" else "IfcOpeningElement")
@@ -1604,6 +1669,7 @@ def carpentry_form(ctx, record, *, editing=False):
         # El grupo se oculta en un vano y en una carpintería curva: ahí no hay fijos.
         con_fijos = values["type"] != "gap" and values["curve_mode"] != "curva"
         values.update({clave: control.value() if con_fijos else 0.0 for clave, control in fijos.items()})
+        values.update(leer_sombras(con_fijos))
         if values["type"] == "window" and values["operation"] == "TILTANDTURN":
             values["hinge"] = hinge.currentData()
         if place is not None:
@@ -1687,8 +1753,10 @@ def carpentry_form(ctx, record, *, editing=False):
     typ.currentIndexChanged.connect(kind_changed)
     for w in (leaves, leaf, leaf2, frame_w, frame_d, width, height, sill, setback,
               altura_manilla, angulo_apertura, cantidad_manillas, tapajuntas_ancho,
-              tapajuntas_espesor, tapajuntas_umbral, *fijos.values()):
+              tapajuntas_espesor, tapajuntas_umbral, *fijos.values(), sf["aleta_inicio"], sf["aleta_final"]):
         w.valueChanged.connect(refresh)
+    sf["lamas"].currentIndexChanged.connect(refresh)
+    sf["toldo"].toggled.connect(refresh)
     ref_state={'curve_mode':d['curve_mode'],'width_reference':d['width_reference']}
     def reference_changed(*_):
         spec=record.get('_wall_spec')
@@ -1759,6 +1827,7 @@ def carpentry_form(ctx, record, *, editing=False):
         )
         opciones += (('proteccion', pt_tipo), ('proteccion_apertura', pt_apertura), ('proteccion_cajon', pt_cajon))
         medidas += tuple(fijos.items())
+        poner_sombras({**OP.SF.DEFECTOS, **valores})
         for clave in fijos:
             valores.setdefault(clave, 0.0)
         medidas += (('proteccion_hojas', pt_hojas), ('proteccion_alto_cajon', pt_alto))
@@ -1780,7 +1849,7 @@ def carpentry_form(ctx, record, *, editing=False):
         material.setText(valores.get('material', ''))
         refresh()
     catalog_choice.currentIndexChanged.connect(select_catalog)
-    dlg._arq = dict(**fijos, dibujos=dibujos, dibujos_proteccion=dibujos_proteccion, proteccion=pt_tipo, proteccion_apertura=pt_apertura,
+    dlg._arq = dict(**fijos, **sf, dibujos=dibujos, dibujos_proteccion=dibujos_proteccion, proteccion=pt_tipo, proteccion_apertura=pt_apertura,
                     proteccion_hojas=pt_hojas, proteccion_estado=pt_estado, proteccion_bajada=pt_bajada, proteccion_cajon=pt_cajon,
                     proteccion_alto_cajon=pt_alto, proteccion_material=pt_material, tapajuntas_umbral=tapajuntas_umbral, tapajuntas_ancho=tapajuntas_ancho, tapajuntas_espesor=tapajuntas_espesor, tapajuntas_caras=tapajuntas_caras, catalog_choice=catalog_choice,typ=typ, operation=operation, hinge=hinge, main_leaf=principal,
                     angle=angulo_apertura, handle_height=altura_manilla,

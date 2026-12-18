@@ -27,6 +27,13 @@ COLUMNAS = (
     "motivo_solar",
     "referencia",
     "alcance",
+    "Fsh_causa",
+    "Fsh_retranqueo",
+    "Fsh_voladizo",
+    "Fsh_lamas",
+    "voladizo_L_m",
+    "voladizo_D_m",
+    "voladizo_de",
 )
 
 
@@ -87,12 +94,62 @@ def preparar(dibujo):
         raise ValueError("Revise ARQVALIDAR antes del informe térmico: " + "; ".join(avisos))
     lados = lados_para_capas(solve_records(muros, pilares), read_spaces(dibujo), muros) if muros else {}
     return {
+        "voladizos": superficies_voladizo(dibujo),
         "muros": dict(muros),
         "especificaciones": {m.id: m for m in walls_from_records(muros)},
         "lados": lados,
         "huecos": huecos,
         "pilares": pilares,
     }
+
+
+def superficies_voladizo(dibujo):
+    """Forjados y cubiertas que pueden volar sobre un hueco, para ``sombras.voladizo``."""
+    from .architectural import metadata
+    from .slabs import read as leer_forjado
+
+    salida = []
+    niveles = None
+    for entidad in dibujo.modelspace():
+        datos = metadata(entidad) or {}
+        try:
+            if datos.get("kind") == "slab" and entidad.dxftype() == "HATCH":
+                forjado = leer_forjado(entidad, vincular=False)
+                salida.append({"id": forjado["id"], "nombre": forjado.get("name") or "Forjado",
+                               "celdas": [([forjado["outer"], *forjado.get("holes", [])],
+                                           lambda _p, z=forjado["base"]: z)]})
+            elif datos.get("kind") == "roof":
+                from . import cubiertas as C
+                from .cubiertas_cad import leer
+                from .levels import load
+
+                modelo = leer(entidad)
+                if niveles is None:
+                    niveles = {n["id"]: float(n["elevation"]) for n in load(dibujo)["levels"]}
+                celdas = C.celdas_cubierta(modelo, niveles.get(modelo["level_id"], 0.0), perforada=True)
+                salida.append({"id": modelo["id"], "nombre": modelo.get("name") or "Cubierta",
+                               "celdas": [([poligono], lambda p, plano=bajo: C.cota(plano, p))
+                                          for poligono, bajo, _alto in celdas]})
+        except ValueError:
+            continue                    # ARQVALIDAR ya dice qué le pasa a ese elemento
+    return salida
+
+
+def voladizo_hueco(registro, muro, especificacion, lado, superficies):
+    """{'id', 'nombre', 'vuelo', 'separacion'} del voladizo sobre el hueco, o None."""
+    from . import openings
+    from .sombras import voladizo
+
+    if lado not in ("izquierda", "derecha") or especificacion.curved or not superficies:
+        return None
+    signo = 1 if lado == "izquierda" else -1
+    cara = especificacion.hi if signo > 0 else especificacion.lo
+    rec = openings.normalise(registro)
+    fachada = {"origen": especificacion.point(0.0, cara), "t": especificacion.u,
+               "n": (especificacion.n[0] * signo, especificacion.n[1] * signo),
+               "s0": float(rec["offset"]), "s1": float(rec["offset"]) + float(rec["width"])}
+    cota = float(muro.get("base", 0.0)) + float(rec["sill"]) + float(rec["height"])
+    return voladizo(fachada, superficies, cota)
 
 
 def contexto(registro, modelo, general):
@@ -103,9 +160,13 @@ def contexto(registro, modelo, general):
     if muro is None:
         return {"motivo": "Designe el muro para resolver la orientación y el retranqueo reales"}
     lado = lado_exterior(muro, modelo["lados"])
-    return geometria_hueco(
-        registro, muro, modelo["especificaciones"][identificador], lado, general.get("norte", 0)
-    )
+    especificacion = modelo["especificaciones"][identificador]
+    geometria = geometria_hueco(registro, muro, especificacion, lado, general.get("norte", 0))
+    if geometria.get("orientacion"):
+        vuelo = voladizo_hueco(registro, muro, especificacion, lado, modelo.get("voladizos"))
+        if vuelo:
+            geometria["voladizo"] = vuelo
+    return geometria
 
 
 def _fila(registro, general, resultado, geometria=None):
@@ -136,6 +197,11 @@ def _fila(registro, general, resultado, geometria=None):
         "motivo_solar": solar["motivo"],
         "referencia": registro.get("he_referencia", ""),
         "alcance": resultado["alcance"],
+        "Fsh_causa": solar.get("causa", ""),
+        **{f"Fsh_{c}": solar.get("sombras", {}).get(c) for c in ("retranqueo", "voladizo", "lamas")},
+        "voladizo_L_m": (geometria.get("voladizo") or {}).get("vuelo"),
+        "voladizo_D_m": (geometria.get("voladizo") or {}).get("separacion"),
+        "voladizo_de": (geometria.get("voladizo") or {}).get("nombre", ""),
     }
 
 

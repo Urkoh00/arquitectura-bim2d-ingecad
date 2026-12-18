@@ -187,8 +187,14 @@ def construir(ctx, registro):
                     f"\nOrientación {geometria['orientacion']}; "
                     f"R del vidrio = {geometria['retranqueo']:g} m"
                 )
+            if geometria.get("voladizo"):
+                vuelo = geometria["voladizo"]
+                detalle += f"\nVoladizo: {vuelo['nombre']}, L = {vuelo['vuelo']:.2f} m, D = {vuelo['separacion']:.2f} m"
             if salida["solar"].get("Fsh") is not None:
                 detalle += f"\nFsh aplicado = {salida['solar']['Fsh']:g}"
+                if salida["solar"].get("causa"):
+                    partes = ", ".join(f"{c} {v:g}" for c, v in salida["solar"]["sombras"].items())
+                    detalle += f" por {salida['solar']['causa']} (el menor de: {partes})"
             resultado.setText(he_huecos.resumen(salida) + detalle)
         except ValueError as error:
             resultado.setText("PENDIENTE · " + str(error))

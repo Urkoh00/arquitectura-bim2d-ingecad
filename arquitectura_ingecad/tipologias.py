@@ -33,6 +33,7 @@ from copy import deepcopy
 from pathlib import Path
 
 from .fijos import CLAVES as CLAVES_FIJOS
+from .sombras_fijas import CLAVES as CLAVES_SOMBRAS
 from .protecciones import CLAVES as CLAVES_PROTECCION
 
 FORMATO = "arquitectura-tipologias"
@@ -60,7 +61,7 @@ CAMPOS_HUECO = ("width", "height", "sill", "operation", "leaves", "frame_width",
                 "frame_material", "leaf_material", "glass_material", "leaf_thickness", "sill_kind",
                 "sill_material", "tapajuntas_ancho", "tapajuntas_espesor", "tapajuntas_caras",
                 "tapajuntas_umbral", "handle_material", "he_uh", "he_clase_aire",
-                "he_fraccion_vidrio", "he_g_vidrio", "he_proteccion", "he_g_protegido", "he_referencia") + CLAVES_PROTECCION + CLAVES_FIJOS
+                "he_fraccion_vidrio", "he_g_vidrio", "he_proteccion", "he_g_protegido", "he_referencia") + CLAVES_PROTECCION + CLAVES_FIJOS + CLAVES_SOMBRAS
 
 
 def _plano(texto):

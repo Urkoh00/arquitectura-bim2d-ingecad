@@ -255,7 +255,9 @@ ESQUEMAS = MappingProxyType(
             "handles handles_mode handle_height handle_material operation curve_mode "
             "facet_sagitta width_reference tapajuntas_umbral tapajuntas_ancho tapajuntas_espesor tapajuntas_caras "
             "proteccion proteccion_hojas proteccion_apertura proteccion_cierre proteccion_cajon "
-            "proteccion_alto_cajon proteccion_material fijo_inicio fijo_final fijo_superior",
+            "proteccion_alto_cajon proteccion_material fijo_inicio fijo_final fijo_superior "
+            "lamas lamas_angulo lamas_ancho lamas_paso lamas_separacion lamas_material aleta_inicio aleta_final "
+            "aletas_espesor aletas_material toldo toldo_salida toldo_angulo toldo_material",
             (
                 Variante(
                     "cabinet",
