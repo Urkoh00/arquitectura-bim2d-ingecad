@@ -92,6 +92,7 @@ def sync_changes(drawing, tol=1e-9, notes=None, marcos=None):
         if es_copia:
             new["id"] = uuid.uuid4().hex
             new["copied_from"] = m["id"]
+            new.pop("candados", None)     # una copia no sigue al vecino del original
             if m['kind']=='slab':new['hole_ids']=[uuid.uuid4().hex for _ in range(max(0,len(e.paths)-1))]
             changed = True
         if new.get('kind') in ('wall', 'column') and new.get('height_constraint')=='level':

@@ -2245,7 +2245,9 @@ def proyecto_form(ctx, valores):
         texto = municipio.currentText()
         municipio.blockSignals(True)
         municipio.clear()
-        municipio.addItems([n for n, _z in radon_hs6.municipios(provincia.currentData() or '')])
+        propia = provincia.currentData() or ''
+        # Con documento reconocido por municipios, todos los municipios; si no, los del radón.
+        municipio.addItems(Z.municipios(propia) or [n for n, _z in radon_hs6.municipios(propia)])
         municipio.setEditText(texto)
         municipio.blockSignals(False)
     municipio.setEditText(sitio['municipio'])
@@ -2255,7 +2257,8 @@ def proyecto_form(ctx, valores):
     altitud.setRange(-500.0, 4000.0)
     altitud.setDecimals(0)
     altitud.setSuffix(' m')
-    altitud.setToolTip('Altitud del emplazamiento sobre el nivel del mar (no la de la capital).')
+    altitud.setToolTip('Altitud del emplazamiento sobre el nivel del mar (no la de la capital). '
+                       'En Extremadura decide el municipio (documento reconocido CTE-DR-052/16).')
     resultado = QLabel('')
     resultado.setWordWrap(True)
     manual = QCheckBox('Fijar la zona a mano (documento reconocido de la comunidad autónoma)')
@@ -2265,7 +2268,7 @@ def proyecto_form(ctx, valores):
                      general.get('severidad_verano'))
     for etiqueta, control in (('Provincia:', provincia), ('Municipio:', municipio),
                               ('Radón (DB-HS 6):', radon), ('Altitud:', altitud),
-                              ('Zona (Anejo B):', resultado), ('', manual),
+                              ('Zona:', resultado), ('', manual),
                               ('Zona de invierno:', zona), ('Severidad de verano:', verano)):
         f1.addRow(etiqueta, control)
     layout.addWidget(g1)
@@ -2289,7 +2292,16 @@ def proyecto_form(ctx, valores):
         radon.setText(DP.radon_texto(provincia.currentData() or '', municipio.currentText()))
         zona.setEnabled(a_mano)
         verano.setEnabled(a_mano)
-        if provincia.currentData():
+        nombre, valor = (Z.municipal(provincia.currentData(), municipio.currentText())
+                         if provincia.currentData() and municipio.currentText().strip() else (None, None))
+        if nombre:
+            from .zonas_municipios import FUENTE
+            resultado.setText(f'{valor}  ({FUENTE}: {nombre}; prevalece sobre la tabla)'
+                              + ('  — no se usa: zona fijada a mano' if a_mano else ''))
+        elif valor is not None:
+            resultado.setText('Municipio no reconocido en el documento de la comunidad'
+                              + ('; ¿' + ' o '.join(valor) + '?' if valor else ''))
+        elif provincia.currentData():
             calculada = Z.zona(provincia.currentData(), altitud.value())
             resultado.setText(f'{calculada}  ({Z.FUENTE})' + ('  — no se usa: zona fijada a mano' if a_mano else ''))
         else:

@@ -118,6 +118,7 @@ class SyncCommand(Command):
 
     def __init__(self, antes=None):
         self._regen = None
+        self._candados = None
         self._anteriores = set(antes or ())
         self._captura_anterior = deepcopy(antes or {})
         self._identidades = None
@@ -214,8 +215,11 @@ class SyncCommand(Command):
                 self._regen = regeneracion
                 if self._identidades is None:
                     self._guardar_identidades(document, anteriores)
+                from .muros_vecinos import SeguirCandados
+                self._candados = SeguirCandados()
             else:
                 self._regen.do(document)
+            self._candados.do(document)       # los muros con candado siguen al vecino movido
         except ValueError as error:
             if any((datos := metadata(e) or {}).get('kind') == 'roof'
                    or datos.get('height_constraint') == 'roof' for e in document.doc.modelspace()):
@@ -230,6 +234,8 @@ class SyncCommand(Command):
         if self._regen is not None:
             document._arq_reacting = True
             try:
+                if self._candados is not None:
+                    self._candados.undo(document)
                 self._regen.undo(document)
             finally:
                 document._arq_reacting = False

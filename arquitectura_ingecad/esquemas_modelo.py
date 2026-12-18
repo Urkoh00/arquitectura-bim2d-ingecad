@@ -230,7 +230,7 @@ ESQUEMAS = MappingProxyType(
     {
         "wall": _esquema(
             "a b thickness height base",
-            "reference bulge openings",
+            "reference bulge openings candados",
             RESTRICCIONES
             + (
                 Variante(

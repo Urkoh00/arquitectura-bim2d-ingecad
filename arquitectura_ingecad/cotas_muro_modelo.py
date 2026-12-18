@@ -87,12 +87,24 @@ def medir(ctx, entidad):
         else:
             motivos['espesor'] = ('Espesor definido por capas; '
                                   'cambie el tipo desde la ficha o paleta')
+    from . import muros_vecinos as MV
+
+    cercanos = MV.vecinos(registro, muros)
+    for rol, vecino in sorted(cercanos.items()):
+        valores[rol] = vecino['distancia']
+        if MV.bloqueado(registro, rol):
+            motivos[rol] = 'Cota con candado: quítelo para cambiarla'
+        elif any(c['lado'] != MV.LADOS[rol] for c in MV.candados(registro)):
+            motivos[rol] = 'El muro tiene candado al otro lado: quítelo para moverlo'
+        else:
+            editables.append(rol)
     firma = json.dumps({'muros': muros, 'registro': registro, 'seccion': seccion},
                        sort_keys=True, allow_nan=False, ensure_ascii=False)
     return {'familia': 'wall', 'id': registro['id'], 'entidad': entidad,
             'documento': documento, 'revision': documento.revision, 'registro': registro,
             'spec': spec, 'muros': muros, 'seccion': seccion, 'valores': valores,
-            'editables': tuple(editables), 'motivos': motivos, 'firma': firma}
+            'editables': tuple(editables), 'motivos': motivos, 'firma': firma,
+            'vecinos': cercanos, 'candados': {rol: bool(MV.bloqueado(registro, rol)) for rol in cercanos}}
 
 
 def dimensiones(datos, pixel, documento):
@@ -104,6 +116,12 @@ def dimensiones(datos, pixel, documento):
         cotas['espesor'] = TD.Dim(spec.point(posicion, spec.lo), spec.point(posicion, spec.hi),
                                  spec.u, 35 * pixel, TD.fmt(spec.thickness, documento),
                                  role='espesor')
+    for rol, vecino in datos.get('vecinos', {}).items():
+        lado, distancia = vecino['lado'], vecino['distancia']
+        s = (vecino['tramo'][0] + vecino['tramo'][1]) / 2
+        cara = spec.hi if lado > 0 else spec.lo
+        cotas[rol] = TD.Dim(spec.point(s, cara), spec.point(s, cara + lado * distancia), spec.u, 0.0,
+                            TD.fmt(distancia, documento), role=rol, locked=datos['candados'].get(rol, False))
     return cotas
 
 
@@ -159,9 +177,41 @@ def aplicar(ctx, anterior, rol, texto):
         raise ValueError('La medida debe ser positiva')
     if abs(valor - actual['valores'][rol]) <= TOLERANCIA:
         return False
+    if rol in actual.get('vecinos', {}):
+        from . import muros_vecinos as MV
+        vector = MV.desplazamiento(actual['registro'], rol, valor, actual['valores'][rol])
+        comandos = MV.comandos_traslado(actual['entidad'], vector)
+        validar_conjunto(documento, comandos)
+        ctx.execute(SafeArchitecturalCommand('ARQ cota a vecino',
+                                            [*comandos, ArchitecturalRegeneration()]))
+        return True
     campo = 'thickness' if rol == 'espesor' else 'longitud'
     comandos = preparar_cambio(actual['entidad'], campo, valor, ctx)
     validar_conjunto(documento, comandos)
     ctx.execute(SafeArchitecturalCommand('ARQ cota de muro',
                                         [*comandos, ArchitecturalRegeneration()]))
     return True
+
+
+def alternar_candado(ctx, anterior, rol):
+    """Pone o quita el candado de la cota a un vecino, en un Deshacer. Devuelve si queda puesto."""
+    from .architectural_v10 import EditArchitecturalCommand, axis_points
+    from . import muros_vecinos as MV
+
+    documento = require_document(ctx)
+    if documento is not anterior['documento'] or documento.revision != anterior['revision']:
+        raise ValueError('El dibujo ha cambiado; vuelva a seleccionar la cota')
+    actual = medir(ctx, anterior['entidad'])
+    vecino = actual.get('vecinos', {}).get(rol)
+    if vecino is None:
+        raise ValueError('Esa cota no mide hasta un muro vecino')
+    registro = actual['registro']
+    if MV.bloqueado(registro, rol):
+        nuevo, puesto, nombre = MV.quitar_candado(registro, rol), False, 'ARQ quitar candado de cota'
+    else:
+        nuevo, puesto, nombre = (MV.poner_candado(registro, rol, vecino['id'], vecino['distancia']), True,
+                                 'ARQ candado de cota')
+    ctx.execute(SafeArchitecturalCommand(nombre, [EditArchitecturalCommand(actual['entidad'], nuevo,
+                                                                            points=axis_points(nuevo)),
+                                                  ArchitecturalRegeneration()]))
+    return puesto

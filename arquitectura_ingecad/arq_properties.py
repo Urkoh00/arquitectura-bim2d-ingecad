@@ -177,6 +177,29 @@ def cambio_propiedades_multiple(ctx, entidades, values):
     return aplicadas, incompatibles
 
 
+def con_muro(entidad, registro):
+    """Registro de una carpintería con los datos de su muro que necesita la ficha (espesor, medida vista)."""
+    from . import openings as OP
+    from .geom.junctions import walls_from_records
+
+    anfitrion = next(
+        (metadata(elemento) for elemento in entidad.doc.modelspace()
+         if (metadata(elemento) or {}).get('id') == registro.get('wall_id')),
+        None,
+    )
+    if not anfitrion:
+        return registro
+    especificacion = walls_from_records([(anfitrion['id'], anfitrion)])[0]
+    return {
+        **registro,
+        '_wall_spec': especificacion,
+        '_wall_thickness': especificacion.thickness,
+        '_display_width': OP.measure_of(
+            especificacion, registro['width'], registro, int(registro.get('side', 1))
+        ),
+    }
+
+
 def editar_propiedades(contexto, entidad):
     """Atiende la ficha propia, incluso al cancelar; sin Qt devuelve False."""
     from . import bim_dialogs
@@ -233,24 +256,7 @@ def editar_propiedades(contexto, entidad):
     elif registro['kind'] == 'column':
         valores = bim_dialogs.column_properties(contexto, registro)
     elif registro['kind'] == 'opening':
-        from . import openings as OP
-        from .geom.junctions import walls_from_records
-
-        anfitrion = next(
-            (metadata(elemento) for elemento in entidad.doc.modelspace()
-             if (metadata(elemento) or {}).get('id') == registro.get('wall_id')),
-            None,
-        )
-        if anfitrion:
-            especificacion = walls_from_records([(anfitrion['id'], anfitrion)])[0]
-            registro = {
-                **registro,
-                '_wall_spec': especificacion,
-                '_wall_thickness': especificacion.thickness,
-                '_display_width': OP.measure_of(
-                    especificacion, registro['width'], registro, int(registro.get('side', 1))
-                ),
-            }
+        registro = con_muro(entidad, registro)
         if registro.get('cabinet'):
             from .cabinets import form
 

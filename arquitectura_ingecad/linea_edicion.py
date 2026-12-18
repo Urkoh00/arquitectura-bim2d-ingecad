@@ -184,6 +184,10 @@ class PropiedadesTexto(PreguntasTexto, Tool):
             return
         self.preguntar(campos, datos, self._guardar, cambiar)
 
+    def _aplicar_a_varios(self, valores):
+        """-FICHAARQ lo sustituye para llevar lo cambiado a todo un grupo."""
+        return False
+
     def _guardar(self, datos):
         from .arq_properties import cambio_propiedades
         from .transactions import apply_architectural_change
@@ -204,6 +208,8 @@ class PropiedadesTexto(PreguntasTexto, Tool):
             valores = F.normalizar_forjado(datos)
         else:
             valores = datos
+        if self._aplicar_a_varios(valores):
+            return
         cambio = cambio_propiedades(self.ctx, self.entity, valores)
         apply_architectural_change(self.ctx, cambio, kind=self._kind)
         if self.orden_original == "PROPIEDADESARQ":

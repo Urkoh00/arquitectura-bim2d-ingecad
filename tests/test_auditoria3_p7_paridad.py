@@ -53,7 +53,9 @@ def test_ordenes_ayuda_y_perfiles_conservan_el_inventario(plugin):
                              # v1.49.40: balcones que sombrean los huecos.
                              "BALCON", "-BALCON",
                              # v1.49.41: obstáculos remotos de sombra.
-                             "OBSTACULOARQ", "-OBSTACULOARQ"}
+                             "OBSTACULOARQ", "-OBSTACULOARQ",
+                             # v1.49.43: cota de un muro a su vecino, con candado.
+                             "COTAVECINO", "FICHAARQ", "-FICHAARQ"}
     # v1.49.07: se retiran ARQMIGRAR y las heredadas sin datos BIM PUERTA, VENTANA, ESCALERA y TRAMA;
     # v1.49.09: también CAMARA y SUPERFICIE (la superficie útil la da SUPERFICIES).
     retiradas = {"ARQMIGRAR", "PUERTA", "VENTANA", "ESCALERA", "TRAMA", "CAMARA", "SUPERFICIE",

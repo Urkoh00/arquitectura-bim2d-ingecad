@@ -293,6 +293,11 @@ _SECCIONES_BASE = (
             "Capa ARQ-COTAS, estilo ARQ (cotas normales de IngeCAD)",
             "Con varias plantas, acota solo la activa y en su capa (ARQ-COTAS@P00)",
             "Siguen a los muros; las que borre no vuelven y las que cambie a mano no se tocan")),
+        (("COTAVECINO",), "Distancia de un muro a su vecino paralelo, con candado (VC)", (
+            "Al seleccionar un muro recto salen sus cotas a los muros paralelos de cada lado",
+            "Escriba otra distancia: el muro se traslada y sus esquinas y muros en T le siguen",
+            "El candado junto a la cota hace que el muro siga a ese vecino cuando se mueva",
+            "Por texto: designe el muro, elija el lado (A/B) y escriba la distancia, C o Q")),
         (("COTAEXTERIOR",), "Acota de una vez todo el exterior de la planta activa (CX)", (
             "Intro acota todas las fachadas: huecos, quiebros y total, de dentro afuera",
             "D distancia de la primera fila a la fachada; T altura del texto; H con o sin huecos",
@@ -308,6 +313,11 @@ _SECCIONES_BASE = (
         (("CAPASAUTO",), "Distribuye lo seleccionado en las capas ARQ-*", ()),
     )),
     ("Datos BIM y comprobación", (
+        (("FICHAARQ", "-FICHAARQ"), "Ficha única de la selección: uno, varios o una mezcla (FA)", (
+            "Un elemento: su ficha completa, la del doble clic",
+            "Varios iguales: la ficha del primero; lo que cambie se aplica a todos, lo demás se conserva",
+            "Una mezcla: elija el grupo (Muros, Ventanas, Pilares…) para editarlo o quedarse solo con él",
+            "Un solo Deshacer; también en el menú del botón derecho")),
         (("PROPIEDADESARQ",), "Ficha del elemento de Arquitectura, incluido mobiliario", (
             "Designe su contorno, su símbolo o su rótulo; doble clic abre la misma ficha",)),
         (("CREARSIMILARARQ",), "Crea otro elemento desde la definición del seleccionado", (

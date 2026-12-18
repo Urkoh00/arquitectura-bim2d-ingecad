@@ -104,7 +104,9 @@ from .fases_tools import FaseTool, VistaFasesTool
 TOOL_CLASSES += (FaseTool, VistaFasesTool)
 from .ascensor_tools import AscensorTexto, AscensorTool
 from .fuego_tools import FuegoTool
-TOOL_CLASSES += (AscensorTool, AscensorTexto, FuegoTool)
+from .cota_vecino_tools import CotaVecinoTool
+from .ficha_tools import FichaTexto, FichaTool
+TOOL_CLASSES += (AscensorTool, AscensorTexto, FuegoTool, CotaVecinoTool, FichaTool, FichaTexto)
 from .bajante_tools import BajanteTexto, BajanteTool
 TOOL_CLASSES += (BajanteTool, BajanteTexto)
 from .datos_cte_tools import DatosCteTexto, DatosCteTool
@@ -204,9 +206,17 @@ def _spec_kwargs() -> dict:
     extra['properties_sections'] = secciones
     from .cotas_seleccion import instalar as instalar_cotas, antes as cancelar_cota
     extra['on_selection_changed'] = instalar_cotas
+    from .menu_contextual import instalar as instalar_menu
+
+    def al_seleccionar(ctx, *args):
+        instalar_menu(ctx)
+        return instalar_cotas(ctx, *args)
+    extra['on_selection_changed'] = al_seleccionar
+
     def al_abrir(ctx, *args):
         install_level_toolbar(ctx, *args)
         instalar_cotas(ctx)
+        instalar_menu(ctx)
     if "on_regen_done" in fields:
         def al_regenerar(ctx, *args):
             install_level_toolbar(ctx, *args)
@@ -277,7 +287,7 @@ def _spec_kwargs() -> dict:
         "LM": "LINEASAMURO", "EB": "EXPORTARBIM", "AV": "ARQVALIDAR",
         "EA": "EDITARARQ", "PV": "PARTICIONVIRTUAL",
         "AZ": "ALZADOARQ", "SX": "SECCIONARQ", "SU": "SUPERFICIES",
-        "LY": "LEYENDAARQ", "VJ": "VENTANATEJADO", "BH": "BUHARDILLA", "BL": "BALCON", "OB": "OBSTACULOARQ", "CV": "COTASVISTA",
+        "LY": "LEYENDAARQ", "VJ": "VENTANATEJADO", "BH": "BUHARDILLA", "BL": "BALCON", "OB": "OBSTACULOARQ", "CV": "COTASVISTA", "VC": "COTAVECINO", "FA": "FICHAARQ",
         # Los nombres de las rutinas LISP del usuario que traducen.
         "FP": "FORMATO", "SL": "SOLAR",
     }
@@ -362,6 +372,7 @@ def _spec_kwargs() -> dict:
                 MenuItem("Unidad de uso de los recintos (vivienda, zona común)", "UNIDADUSO", icon=glyph / "usos.svg"),
                 MenuItem("Editar entidad arquitectónica", "EDITARARQ", icon=glyph / "editar.svg"),
                 MenuItem("Propiedades BIM del elemento", "PROPIEDADESARQ", icon=glyph / "propiedades.svg"),
+                MenuItem("Ficha de la selección: uno, varios o una mezcla", "FICHAARQ", icon=glyph / "propiedades.svg"),
                 MenuItem("Resistencia al fuego (EI, REI, R)", "FUEGOARQ", icon=glyph / "fuego.svg"),
                 MenuItem("Clase de vidrios y suelos (DB-SUA)", "CLASESSUA", icon=glyph / "clasessua.svg"),
                 MenuItem("Iluminación de los recintos (DB-HE 3)", "ILUMINACIONARQ", icon=glyph / "iluminacion.svg"),
@@ -390,6 +401,7 @@ def _spec_kwargs() -> dict:
                 MenuItem("Pilares en intersecciones", "PILARESENEJES", icon=glyph / "pilaresenejes.svg"),
                 MenuItem("Actualizar rejillas", "ACTUALIZAEJES", icon=glyph / "actualizaejes.svg"),
                 MenuItem("Cotas automáticas a través de los muros", "COTAMUROS", icon=glyph / "cotamuros.svg"),
+                MenuItem("Cota de un muro a su vecino, con candado", "COTAVECINO", icon=glyph / "cotamuros.svg"),
                 MenuItem("Acotar todo el exterior de la planta", "COTAEXTERIOR", icon=glyph / "cotaexterior.svg"),
                 MenuItem("Etiquetas de carpinterías, muros y pilares", "ETIQUETAARQ", icon=glyph / "etiqueta.svg"),
                 MenuItem("Cuadro de superficies útiles", "SUPERFICIES", icon=glyph / "superficies.svg"),

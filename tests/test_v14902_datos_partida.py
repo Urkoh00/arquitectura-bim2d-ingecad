@@ -37,7 +37,7 @@ def test_tabla_completa_y_nombres_alternativos():
 def test_datos_de_partida_por_tabla_y_coherencia():
     valores = P.load_defaults(ezdxf.new())
     assert len(DP.pendientes(valores)) == 4
-    nuevo = DP.aplicar(valores, provincia='badajoz', municipio='Mérida', altitud=217, norte=12)
+    nuevo = DP.aplicar(valores, provincia='badajoz', municipio='', altitud=217, norte=12)
     general = nuevo['general']
     assert (general['zona_cte'], general['severidad_verano']) == ('C', 4)
     assert general['emplazamiento']['origen_zona'] == 'tabla'

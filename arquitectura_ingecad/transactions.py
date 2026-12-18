@@ -22,11 +22,21 @@ class ArchitecturalRegeneration(Command):
     name = 'ARQ encuentros derivados'
     needs_regen = True
     def __init__(self):
+        from .muros_vecinos import SeguirCandados
         self.inner = RegenerateContoursCommand()
+        self.candados = SeguirCandados()       # los muros con candado siguen a su vecino
 
     def do(self, document):
         self.inner.do(document)
+        completado = False
+        try:
+            self.candados.do(document)
+            completado = True
+        finally:
+            if not completado:
+                self.inner.undo(document)
     def undo(self, document):
+        self.candados.undo(document)
         self.inner.undo(document)
         self.removed_handles = self.inner.removed_handles
 

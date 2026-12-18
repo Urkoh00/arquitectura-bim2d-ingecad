@@ -19,7 +19,9 @@ from .identidad_plugin import IDENTIFICADOR
 NOMBRE = 'arq_cotas_seleccion'
 TITULOS = {'inicio': 'Libre inicio', 'fin': 'Libre fin',
            'hueco': 'Hueco', 'hoja': 'Hoja principal',
-           'longitud': 'Longitud de referencia', 'espesor': 'Espesor'}
+           'longitud': 'Longitud de referencia', 'espesor': 'Espesor',
+           'vecino_a': 'A vecino', 'vecino_b': 'A vecino'}
+VECINOS = ('vecino_a', 'vecino_b')
 
 
 class Lienzo(QWidget):
@@ -68,6 +70,19 @@ class CotasSeleccion(QObject):
             boton.clicked.connect(lambda comprobado=False, r=rol: self.editar(r))
             boton.hide()
             self.botones[rol] = boton
+        # Candado de las cotas a los muros vecinos: el muro sigue a su vecino.
+        self.candados = {}
+        for rol in VECINOS:
+            boton = QToolButton(viewport)
+            boton.setObjectName('arq_candado_' + rol)
+            boton.setAccessibleName('Candado de la cota a vecino')
+            boton.setStyleSheet(
+                'QToolButton {background:rgba(255,255,255,220);color:#0f141b;font-size:10pt;'
+                'border:1px solid transparent;padding:3px;}'
+                'QToolButton:hover,QToolButton:focus {background:#ffdc82;border:1px solid #a56a11;}')
+            boton.clicked.connect(lambda comprobado=False, r=rol: self.alternar(r))
+            boton.hide()
+            self.candados[rol] = boton
         self.editor = QLineEdit(viewport)
         self.editor.setObjectName('arq_cota_editor')
         self.editor.setAccessibleName('Editar cota en metros; admite cm')
@@ -89,7 +104,7 @@ class CotasSeleccion(QObject):
         self.rol = None
         self.editor.hide()
         self.lienzo.hide()
-        for boton in self.botones.values():
+        for boton in (*self.botones.values(), *self.candados.values()):
             boton.hide()
         self.datos = None
         self.encuadre = None
@@ -105,7 +120,7 @@ class CotasSeleccion(QObject):
         self.setObjectName('')
         self.datos = None
         self.temporizador.stop()
-        for widget in (self.lienzo, self.editor, *self.botones.values()):
+        for widget in (self.lienzo, self.editor, *self.botones.values(), *self.candados.values()):
             widget.hide()
             widget.deleteLater()
         self.deleteLater()
@@ -191,6 +206,10 @@ class CotasSeleccion(QObject):
             if rol == 'espesor':
                 ayuda = self.datos.get('motivos', {}).get(rol,
                     'Espesor entre caras del muro. Se conserva su referencia de dibujo.')
+            if rol in VECINOS:
+                ayuda = self.datos.get('motivos', {}).get(rol,
+                    'Distancia libre hasta el muro paralelo. Escriba otra para mover el muro: '
+                    'sus esquinas y los muros que acometen a él le siguen.')
             boton.setToolTip(ayuda)
             boton.setFocusPolicy(Qt.StrongFocus if editable else Qt.NoFocus)
             # Un botón informativo no roba el clic al plano.
@@ -217,6 +236,18 @@ class CotasSeleccion(QObject):
             boton.setGeometry(rect)
             boton.show()
             boton.raise_()
+            if rol in VECINOS:
+                candado = self.candados[rol]
+                puesto = self.datos.get('candados', {}).get(rol, False)
+                candado.setText('🔒' if puesto else '🔓')
+                candado.setToolTip('Quitar el candado: la distancia deja de mantenerse' if puesto else
+                                   'Poner candado: el muro mantendrá esta distancia si el vecino se mueve')
+                lado = candado.sizeHint()
+                sitio = QRect(rect.right() + 3, rect.top(), lado.width(), rect.height())
+                ocupadas.append(sitio)
+                candado.setGeometry(sitio)
+                candado.show()
+                candado.raise_()
         self.lienzo.segmentos = segmentos
         self.lienzo.show()
         self.lienzo.lower()
@@ -224,6 +255,27 @@ class CotasSeleccion(QObject):
         if self.rol:
             self.editor.setGeometry(self.botones[self.rol].geometry())
             self.editor.raise_()
+
+    def alternar(self, rol):
+        """Pone o quita el candado de la cota a un vecino."""
+        self.refrescar()
+        ctx = self.contexto()
+        if ctx is None or self.datos is None or rol not in self.datos.get('vecinos', {}):
+            return
+        self.aplicando = True
+        try:
+            fuente = self.datos['entidad']
+            from .cotas_muro_modelo import alternar_candado
+            puesto = alternar_candado(ctx, self.datos, rol)
+        except (ValueError, KeyError) as error:
+            ctx.echo('Candado no cambiado: ' + str(error))
+            return
+        finally:
+            self.aplicando = False
+        ctx.echo('Cota a vecino: ' + ('con candado; el muro seguirá a su vecino' if puesto else 'sin candado'))
+        ctx.select(modelo.representantes(ctx, fuente))
+        self.clave = None
+        self.refrescar()
 
     def editar(self, rol):
         self.refrescar()

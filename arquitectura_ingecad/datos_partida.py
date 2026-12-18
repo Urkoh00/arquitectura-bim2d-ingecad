@@ -6,21 +6,22 @@ PROYECTOARQ los reúne en un solo paso. Se guardan en ``general`` y ``usos``
 de PARAMETROSARQ, dentro del DXF, con un solo Deshacer:
 
 * ``general.emplazamiento``: provincia y altitud (deciden la zona por la
-  Tabla a-Anejo B del DB-HE), municipio (informativo) y ``origen_zona``:
-  «tabla» si la zona sale de la tabla y «manual» si se fija a mano (documento
-  reconocido de una comunidad autónoma, BIBLIOTECAHE zona…).
+  Tabla a-Anejo B del DB-HE), municipio y ``origen_zona``: «tabla» si la zona
+  sale de la tabla; «documento» si sale del documento reconocido de la
+  comunidad autónoma por el municipio (``zonas_municipios``), que prevalece
+  sobre la tabla; y «manual» si se fija a mano (BIBLIOTECAHE zona…).
 * ``general.zona_cte`` y ``general.severidad_verano``: lo que usan los cálculos.
 * ``general.datos_partida_confirmados``: el técnico ha revisado norte y usos.
   Un norte 0° o un uso por defecto no se distinguen de un dato real; esta
   marca evita tomarlos por revisados.
 
-Con ``origen_zona`` «tabla», una zona guardada que no coincide con la tabla
-se rechaza: no puede haber dos verdades en el mismo dibujo.
+Con ``origen_zona`` «tabla» o «documento», una zona guardada que no coincide
+con su fuente se rechaza: no puede haber dos verdades en el mismo dibujo.
 """
 import copy
 import math
 
-ORIGENES = ("", "tabla", "manual")
+ORIGENES = ("", "tabla", "documento", "manual")
 EMPLAZAMIENTO = {"provincia": "", "municipio": "", "altitud": None, "origen_zona": ""}
 
 
@@ -45,9 +46,19 @@ def validar(general):
                                 or not math.isfinite(altitud) or not -500 <= altitud <= 4000):
         raise ValueError("general.emplazamiento.altitud: metros sobre el nivel del mar (−500 a 4000)")
     if sitio["origen_zona"] not in ORIGENES:
-        raise ValueError("general.emplazamiento.origen_zona: tabla o manual")
+        raise ValueError("general.emplazamiento.origen_zona: tabla, documento o manual")
     if sitio["provincia"]:
         Z.provincia(sitio["provincia"])
+    if sitio["origen_zona"] == "documento":
+        from .zonas_municipios import REFERENCIA
+
+        nombre, valor = Z.municipal(sitio["provincia"], sitio["municipio"])
+        if nombre is None:
+            raise ValueError(f"«{sitio['municipio']}» no está en el documento reconocido de {sitio['provincia'] or 'la provincia'}")
+        if (general.get("zona_cte"), general.get("severidad_verano")) != Z.separar(valor):
+            raise ValueError(
+                f"La zona guardada ({Z.unir(general.get('zona_cte'), general.get('severidad_verano'))}) "
+                f"no coincide con la del {REFERENCIA} para {nombre} ({valor}); fíjela como manual o corrija el emplazamiento")
     if sitio["origen_zona"] == "tabla":
         if not sitio["provincia"] or altitud is None:
             raise ValueError("Zona por tabla: indique provincia y altitud")
@@ -85,9 +96,21 @@ def aplicar(valores, *, provincia, municipio="", altitud=None, zona_manual=None,
             raise ValueError("Severidad de verano: entero de 1 a 4")
         general["severidad_verano"] = severidad_manual
     else:
-        if not canonica or altitud is None:
-            raise ValueError("Indique provincia y altitud, o fije la zona a mano")
-        general["zona_cte"], general["severidad_verano"] = Z.separar(Z.zona(canonica, altitud))
+        nombre, valor = Z.municipal(canonica, sitio["municipio"]) if sitio["municipio"] else (None, None)
+        if nombre:
+            # Documento reconocido de la comunidad autónoma: prevalece sobre la tabla (DB-HE, apartado 4).
+            sitio.update(municipio=nombre, origen_zona="documento")
+            general["zona_cte"], general["severidad_verano"] = Z.separar(valor)
+        elif valor is not None:
+            from .zonas_municipios import REFERENCIA
+
+            raise ValueError(f"«{sitio['municipio']}» no está en el {REFERENCIA} de {canonica}"
+                             + (f"; ¿{' o '.join(valor)}?" if valor else "")
+                             + ". Escríbalo como en el documento, déjelo en blanco para usar la altitud o fije la zona a mano")
+        else:
+            if not canonica or altitud is None:
+                raise ValueError("Indique provincia y altitud, o fije la zona a mano")
+            general["zona_cte"], general["severidad_verano"] = Z.separar(Z.zona(canonica, altitud))
     general["emplazamiento"] = sitio
     if norte is not None:
         general["norte"] = float(norte)
@@ -109,6 +132,10 @@ def zona_texto(general):
     sitio = emplazamiento(general)
     if sitio["origen_zona"] == "tabla":
         return f"{texto} (Anejo B: {sitio['provincia']}, {sitio['altitud']:g} m)"
+    if sitio["origen_zona"] == "documento":
+        from .zonas_municipios import REFERENCIA
+
+        return f"{texto} ({REFERENCIA}: {sitio['municipio']})"
     return f"{texto} (fijada a mano)"
 
 
@@ -142,7 +169,7 @@ def pendientes(valores):
 def marcar_manual(general, zona=None, severidad=None):
     """Una zona o severidad fijada fuera de PROYECTOARQ deja de ser «de la tabla»."""
     sitio = emplazamiento(general)
-    if sitio["origen_zona"] != "tabla":
+    if sitio["origen_zona"] not in ("tabla", "documento"):
         return
     if (zona is not None and zona != general.get("zona_cte")) or (
             severidad is not None and severidad != general.get("severidad_verano")):

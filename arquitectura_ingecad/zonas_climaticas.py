@@ -12,7 +12,9 @@ verano (1…4). El plugin guarda la letra en ``general.zona_cte`` («alfa» para
 α) y la cifra en ``general.severidad_verano``.
 
 Una comunidad autónoma puede publicar documentos reconocidos con zonas por
-municipio (DB-HE, apartado 4): en ese caso, la zona se fija a mano.
+municipio (DB-HE, apartado 4), que prevalecen sobre la tabla. Los que trae el
+plugin están en ``zonas_municipios`` (hoy, Extremadura: CTE-DR-052/16) y se
+consultan con ``municipal``; para los demás, la zona se fija a mano.
 """
 import math
 import unicodedata
@@ -115,6 +117,34 @@ def zona(nombre_provincia, altitud):
         if hasta is None or altitud <= hasta:
             return valor
     raise AssertionError("tabla sin tramo final")
+
+
+def municipal(nombre_provincia, municipio):
+    """(municipio como lo escribe el documento, zona) del documento reconocido de la
+    provincia; (None, [parecidos]) si no está; (None, None) si la provincia no tiene."""
+    import difflib
+
+    from .radon_hs6 import _formas, clave
+    from .zonas_municipios import MUNICIPIOS
+
+    lista = MUNICIPIOS.get(nombre_provincia)
+    if not lista:
+        return None, None
+    pedido = _formas(municipio)
+    for nombre, valor in lista.items():
+        if pedido & _formas(nombre):
+            return nombre, valor
+    formas = {forma: nombre for nombre in lista for forma in _formas(nombre)}
+    parecidos = [formas[f] for f in difflib.get_close_matches(clave(municipio), formas, n=3, cutoff=0.78)]
+    return None, list(dict.fromkeys(parecidos))
+
+
+def municipios(nombre_provincia):
+    """Municipios del documento reconocido de la provincia, por orden alfabético ([] si no tiene)."""
+    from .radon_hs6 import clave
+    from .zonas_municipios import MUNICIPIOS
+
+    return sorted(MUNICIPIOS.get(nombre_provincia, ()), key=clave)
 
 
 def separar(valor):
