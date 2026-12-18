@@ -29,7 +29,9 @@
 
 ## Comprobaciones
 
-- Batería completa con IngeCAD 0.8.0 e IngeTrazo 0.6.5.1: PENDIENTE.
+- Batería completa con IngeCAD 0.8.0 e IngeTrazo 0.6.5.1: 6256 correctas, 0 fallos, 6 omitidas.
+- IFC de muestra: 0 errores de esquema y de reglas en IfcOpenShell.
+- Un dibujo de la v1.49.39 da el mismo modelo, plano de carpintería y estructura.
 - Voladizo en el origen y en UTM girado: vuelo y separación exactos, borde sesgado, hueco en el vuelo, forjado bajo el dintel y el más próximo de dos.
 - Alero de la cubierta como voladizo de una ventana de la fachada del alero.
 - Lamas, aletas y toldo en 60 combinaciones de tipo, lado, dirección y ángulo: sólidos cerrados, todos por delante de la fachada; σ gira en sentido horario.
