@@ -15,7 +15,7 @@ left of a→b):
 * ``type``: ``door`` | ``window`` | ``gap`` (a plain opening, «vano»).
 * ``leaves`` 1 | 2; ``leaf`` (main leaf) and ``leaf2`` (second leaf; for a
   door 2 × leaf when 0), ``frame_width`` (each jamb of the frame) and
-  ``frame_depth`` (0 = automatic: 0,15 m for a door, 0,05 m for a window,
+  ``frame_depth`` (0 = automatic: 0,15 m for a door, 0,07 m for a window,
   never more than the wall thickness).
   Door: width = leaf (+ leaf2) + 2 · frame_width.
 * ``side`` +1 | -1: the face the door swings to / the window opens to
@@ -77,6 +77,8 @@ COMMERCIAL_LEAVES = {"92"}
 SUA_FRAME_MIN = 0.80
 SUA_OPEN_MIN = 0.78
 LEAF_THICKNESS = 0.040
+#: m: fondo automático del cerco de una ventana (``frame_depth`` = 0)
+VENTANA_FONDO = 0.07
 
 DEFAULTS = {
     "door": {"tapajuntas_ancho": 0.0, "tapajuntas_espesor": .018, "tapajuntas_caras": "ambas", "leaves": 1, "leaf": 0.825, "leaf2": 0.0, "frame_width": 0.03, "frame_depth": 0.0,
@@ -319,7 +321,8 @@ def frame_band(spec, rec):
     if not math.isfinite(depth) or depth < 0:
         raise ValueError("Profundidad de cerco inválida")
     if depth == 0:
-        depth = min(0.15 if rec["type"] == "door" else 0.05, t)
+        # Ventana: 7 cm, el fondo habitual de un perfil de PVC o de aluminio con rotura de puente.
+        depth = min(0.15 if rec["type"] == "door" else VENTANA_FONDO, t)
     if depth > t + 1e-9:
         raise ValueError("El cerco no cabe en el espesor disponible")
     face = rec.get("face", "centrada")
@@ -571,8 +574,10 @@ def plan_symbol(spec, rec):
                 out.append(('poly', [at(direction * (abscisa - sh), sg * (h - fondo))
                                      for abscisa, fondo in dict.fromkeys(firma)], False))
         return out
-    # window: frame jambs, the leaves (profiles with their glass), the mark
-    # where two leaves meet, the sill on the exterior face closing the hole
+    # window: the frame seen from above (its bottom member, from jamb to jamb,
+    # under the cutting plane), the jambs, the leaves (profiles with their
+    # glass), the mark where two leaves meet, the sill on the exterior face
+    out.append(("poly", [pt(s0, f0), pt(s1, f0), pt(s1, f1), pt(s0, f1)], True))
     if fw > 0:
         for a, b in ((s0, s0 + fw), (s1 - fw, s1)):
             out.append(("poly", [pt(a, f0), pt(b, f0), pt(b, f1), pt(a, f1)], True))
