@@ -1,6 +1,15 @@
 # Historial de ARQBIM (antes «Arquitectura») para IngeCAD (EXPERIMENTAL)
 
 
+## 1.49.48-dev — 22-12-2026
+
+- **Ventanas en planta** (tras el vídeo 04 del plugin estudiado): el cerco se dibuja visto desde arriba, de jamba a jamba y con su fondo, en la misma banda que el marco 3D. El fondo automático del cerco de ventana pasa de 5 a 7 cm (`openings.VENTANA_FONDO`), limitado por el espesor del muro; los fondos dados no cambian.
+- **Rampas:** pasamanos sobre **montantes** (4 cm, cada 1,50 m como mucho) o **barandilla de barrotes** (16 mm, 10 cm libres), que van de la pisada a la cara inferior de cada pasamanos sin atravesarlo (`railing_type`; IFC `HANDRAIL` o `BALUSTRADE`).
+- **Zócalo de protección** de 5 × 10 cm en los lados elegidos (`kerb`, `kerb_height`): sólido cerrado, cara interior en planta e `IfcRailing` propio `USERDEFINED` «Zócalo de protección».
+- **Pendiente transversal** (`cross_slope`), comprobada (≤ 2 % en itinerario accesible) y exportada en `ARQ_Rampa`; no inclina el sólido.
+- **DB-SUA:** zócalo ≥ 10 cm en los lados libres (REVISAR cuando falta, porque el plugin no sabe qué lado va contra un paramento) y barrera de protección con desnivel de más de 55 cm (DB-SUA 1, 3.1).
+- Probado con IngeTrazo 0.6.6 (rampa en U con barandilla y zócalos, curva con montantes): 0 errores.
+
 ## 1.49.47-dev — 21-12-2026
 
 - **Rampas en L, en U y curvas** (`RAMPAARQ`, opción `TIpo`): dos brazos iguales con meseta de giro (cuadrada en L, de media vuelta con ojo en U), o un arco con el radio de su eje. Las piezas se sueldan en un solo sólido cerrado (`rampas_trazado`).

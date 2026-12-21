@@ -37,6 +37,11 @@ TIPOS = {"recta": "Recta", "l": "En L (meseta en esquina)", "u": "En U (meseta d
          "curva": "Curva"}
 USOS = {"personas": "Personas", "vehiculos": "Aparcamiento: vehículos y personas"}
 PASAMANOS = {"ninguno": "Ninguno", "un_lado": "En un lado", "ambos": "En ambos lados"}
+#: Lo que sostiene el pasamanos: montantes cada ``rampas_pasamanos.PASO_SOPORTE`` o
+#: barrotes con ``rampas_pasamanos.CLARO`` libre entre ellos (barrera de protección).
+SOPORTES = {"pasamanos": "Pasamanos sobre montantes", "barandilla": "Barandilla de barrotes"}
+#: Zócalo de protección de los lados libres (DB-SUA 1, 4.3.4): mismos puestos que el pasamanos.
+ZOCALOS = PASAMANOS
 #: Presupuesto del editor, no un límite del CTE: evita miles de tramos por un dato erróneo.
 MAX_TRAMOS = 200
 
@@ -55,6 +60,10 @@ POR_DEFECTO = {
     "handrails": "ambos",
     "handrail_height": 0.95,  # m sobre la pisada (DB-SUA 1, 4.3.4: 0,90 a 1,10)
     "handrail_extend": 0.30,  # m de prolongación horizontal en los extremos
+    "railing_type": "pasamanos",
+    "kerb": "ninguno",        # zócalo de protección en los lados libres
+    "kerb_height": 0.10,      # m sobre la pisada (DB-SUA 1, 4.3.4: 10 cm como mínimo)
+    "cross_slope": 0.0,       # % de pendiente transversal (DB-SUA 1, 4.3.1: 2 % como máximo)
     "gap": 0.20,              # ojo entre los dos brazos de una U
     "radius": 6.0,            # radio del eje de una rampa curva
     "rotation": 0.0,
@@ -63,15 +72,19 @@ POR_DEFECTO = {
     "name": "Rampa",
 }
 NUMERICOS = ("width", "rise", "slope", "max_run", "landing", "start_landing", "end_landing", "waist",
-             "handrail_height", "handrail_extend", "gap", "radius", "rotation", "base")
+             "handrail_height", "handrail_extend", "kerb_height", "cross_slope", "gap", "radius",
+             "rotation", "base")
 #: Nombre de cada dato en los mensajes (el usuario no ve las claves internas).
 TITULOS = {"width": "anchura", "rise": "desnivel", "slope": "pendiente", "max_run": "longitud máxima de tramo",
            "landing": "meseta entre tramos", "start_landing": "superficie horizontal al principio",
            "end_landing": "superficie horizontal al final", "waist": "espesor de la losa", "rotation": "giro",
            "base": "cota", "x": "x", "y": "y", "handrail_height": "altura del pasamanos",
-           "handrail_extend": "prolongación del pasamanos", "gap": "ojo", "radius": "radio", "accessible": "itinerario accesible", "mirrored": "simetría"}
+           "handrail_extend": "prolongación del pasamanos", "kerb_height": "altura del zócalo",
+           "cross_slope": "pendiente transversal", "gap": "ojo", "radius": "radio", "accessible": "itinerario accesible", "mirrored": "simetría"}
 LISTAS = {"ramp_type": (TIPOS, "tipo recta, l, u o curva"), "use": (USOS, "uso personas o vehiculos"),
-          "handrails": (PASAMANOS, "pasamanos ninguno, un_lado o ambos")}
+          "handrails": (PASAMANOS, "pasamanos ninguno, un_lado o ambos"),
+          "railing_type": (SOPORTES, "soporte pasamanos o barandilla"),
+          "kerb": (ZOCALOS, "zócalo ninguno, un_lado o ambos")}
 
 
 def _real(valor, campo):
@@ -108,7 +121,8 @@ def normalizar(valores):
     for campo in ("width", "rise", "slope", "waist", "landing"):
         if datos[campo] <= 0:
             raise ValueError(f"Rampa: {TITULOS[campo]} mayor que cero")
-    for campo in ("max_run", "start_landing", "end_landing", "gap", "handrail_extend"):
+    for campo in ("max_run", "start_landing", "end_landing", "gap", "handrail_extend", "kerb_height",
+                  "cross_slope"):
         if datos[campo] < 0:
             raise ValueError(f"Rampa: {TITULOS[campo]} no menor que cero")
     if datos["slope"] > 100:
@@ -119,6 +133,10 @@ def normalizar(valores):
         raise ValueError(f"Rampa: más de {MAX_TRAMOS} tramos; revise el desnivel y la pendiente")
     if not 0.5 <= datos["handrail_height"] <= 1.5 or datos["handrail_extend"] > 1.0:
         raise ValueError("Rampa: pasamanos entre 0,50 y 1,50 m de alto, prolongado como mucho 1 m")
+    if datos["kerb"] != "ninguno" and not 0.02 <= datos["kerb_height"] <= 0.50:
+        raise ValueError("Rampa: zócalo entre 0,02 y 0,50 m de alto")
+    if datos["cross_slope"] > 10.0:
+        raise ValueError("Rampa: pendiente transversal de más del 10 %; revise el dato")
     if datos["ramp_type"] == "curva":
         if datos["radius"] - datos["width"] / 2 < 0.10:
             raise ValueError("Rampa: el radio del eje debe pasar de la mitad de la anchura en 0,10 m al menos")
@@ -478,6 +496,9 @@ def comprobaciones(datos):
     pendiente = pendiente_desfavorable(datos)
     regla("Pendiente" + (" en el borde interior" if datos["ramp_type"] == "curva" else ""),
           pc(round(pendiente, 2)), f"≤ {pc(maxima)} ({caso})", pendiente <= maxima + 1e-9)
+    if datos["accessible"]:
+        regla("Pendiente transversal", pc(datos["cross_slope"]), "≤ 2 % (itinerario accesible)",
+              datos["cross_slope"] <= 2.0 + 1e-9)
     n = tramos(datos)
     largo = longitud_inclinada(datos) / n
     limite = tramo_maximo_norma(datos)
@@ -519,6 +540,21 @@ def comprobaciones(datos):
         if datos["accessible"]:
             regla("Prolongación del pasamanos", m(datos["handrail_extend"]), "≥ 0,30 m en los extremos",
                   datos["handrail_extend"] >= 0.30 - TOLERANCIA)
+    if datos["rise"] > 0.55 + TOLERANCIA:
+        # DB-SUA 1, 3.1: un lado libre sobre un desnivel de más de 55 cm necesita barrera.
+        barrera = datos["handrails"] == "ambos" and datos["railing_type"] == "barandilla"
+        regla("Barrera de protección (desnivel > 0,55 m)",
+              SOPORTES[datos["railing_type"]].lower() + ", " + PASAMANOS[datos["handrails"]].lower(),
+              "barandilla en los lados libres (DB-SUA 1, 3.1)", barrera, revisar=not barrera)
+    if datos["accessible"]:
+        if datos["kerb"] == "ninguno":
+            regla("Zócalo de protección", "ninguno",
+                  "≥ 0,10 m en los lados libres (no junto a un paramento)", False, revisar=True)
+        else:
+            alto_ok = datos["kerb_height"] >= 0.10 - TOLERANCIA
+            regla("Zócalo de protección", f"{ZOCALOS[datos['kerb']].lower()}, {m(datos['kerb_height'])}",
+                  "≥ 0,10 m en los lados libres" + ("" if datos["kerb"] == "ambos" else " (el otro, junto a un paramento)"),
+                  alto_ok and datos["kerb"] == "ambos", revisar=alto_ok)
     return salida
 
 
@@ -607,6 +643,10 @@ def elementos(dibujo, omitir=()):
                     "Tramos": n,
                     "LongitudTramo": longitud_inclinada(datos) / n,
                     "Pasamanos": PASAMANOS[datos["handrails"]],
+                    "SoportePasamanos": SOPORTES[datos["railing_type"]],
+                    "Zocalo": ZOCALOS[datos["kerb"]],
+                    "AlturaZocalo": datos["kerb_height"] if datos["kerb"] != "ninguno" else 0.0,
+                    "PendienteTransversal": datos["cross_slope"],
                     "ItinerarioAccesible": datos["accessible"],
                     "DBSUA": estado(datos),
                 },

@@ -306,7 +306,7 @@ ESQUEMAS = MappingProxyType(
         "ramp": _esquema(
             "ramp_type width rise slope base position",
             "accessible use max_run landing start_landing end_landing waist handrails rotation mirrored "
-            "ifc_class schema handrail_height handrail_extend gap radius",
+            "ifc_class schema handrail_height handrail_extend gap radius railing_type kerb kerb_height cross_slope",
         ),
         "elevator": _esquema(
             "cabin_width cabin_depth shaft_width shaft_depth door_width doors rise base position",

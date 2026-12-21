@@ -1,6 +1,6 @@
 # Manual de ARQBIM para IngeCAD e IngeTrazo
 
-Manual de la versión **1.49.47-dev** · 21-12-2026
+Manual de la versión **1.49.48-dev** · 22-12-2026
 
 Este manual explica cómo funciona el plugin, por tareas y en el orden en que se dibuja un edificio. Está escrito para quien proyecta, no para quien programa. Los cambios de cada versión están en `CHANGELOG.md`.
 
@@ -568,7 +568,7 @@ Cada pilar es un solo paso de `Deshacer`, con los muros y recintos ya actualizad
 
 `CARPINTERIA` inserta puertas (IfcDoor), ventanas (IfcWindow) y huecos sin carpintería en un muro o partición. Cada una abre su hueco en el muro, en planta y en 3D, y lo acompaña si el muro se mueve. El tipo se elige en su ficha o con las opciones `P`, `V` y `H`; el tipo **Armario** (o la opción `AR`) pasa la orden a `ARMARIOBIM`, que tiene su propia ficha. `PUERTAARQ`, `VENTANAARQ` y `HUECOARQ` son la misma orden con ese tipo de partida: no están en el menú, pero se pueden escribir.
 
-**Representación en planta.** Las puertas se dibujan con las jambas del cerco con su rebaje, la hoja con su grueso (4 cm) y el arco de giro. Las ventanas se dibujan con las jambas, los perfiles de cada hoja con su vidrio, la marca de encuentro entre hojas y el alféizar cerrando el hueco. Las correderas muestran sus carriles. El símbolo se regenera con la carpintería: si cambia el muro o la ficha, cambia el dibujo. En 3D, la carpintería se construye con sus piezas reales, a partir de los mismos datos: el marco (un anillo alrededor del hueco; en las puertas, con un umbral de 5 mm), las hojas donde cierran, los perfiles y el vidrio de cada hoja de ventana y el alféizar. Cada pieza lleva su material; el vidrio se ve translúcido en IngeTrazo.
+**Representación en planta.** Las puertas se dibujan con las jambas del cerco con su rebaje, la hoja con su grueso (4 cm) y el arco de giro. Las ventanas se dibujan con el cerco visto desde arriba, de jamba a jamba y con su fondo real (7 cm si no se indica otro, o el espesor del muro si es menor), las jambas, los perfiles de cada hoja con su vidrio, la marca de encuentro entre hojas y el alféizar cerrando el hueco. Las correderas muestran sus carriles. El símbolo se regenera con la carpintería: si cambia el muro o la ficha, cambia el dibujo. En 3D, la carpintería se construye con sus piezas reales, a partir de los mismos datos: el marco (un anillo alrededor del hueco; en las puertas, con un umbral de 5 mm), las hojas donde cierran, los perfiles y el vidrio de cada hoja de ventana y el alféizar. Cada pieza lleva su material; el vidrio se ve translúcido en IngeTrazo.
 
 **Elegir la apertura.** Arriba de la ficha hay un dibujo de cada apertura: fija, abatible, oscilobatiente o corredera, con sus hojas. Pulse uno y se rellenan los campos «Apertura» y «Hojas». Para otro número de hojas, escríbalo en su campo.
 
@@ -602,7 +602,7 @@ Cada pilar es un solo paso de `Deshacer`, con los muros y recintos ya actualizad
 | `R` | Remate de ventana: alféizar, vierteaguas o ventanal |
 | `B` / `S` | Invierte la bisagra o el sentido de la última carpintería |
 
-**Valores de partida.** Puerta de una hoja de 825 mm, cerco de 3 cm (hueco de 0,885 m) y 2,10 m de altura. Ventana de 1,20 × 1,20 m, dos hojas abatibles, antepecho de 0,90 m y alféizar. Hueco de 0,90 × 2,10 m.
+**Valores de partida.** Puerta de una hoja de 825 mm, cerco de 3 cm (hueco de 0,885 m) y 2,10 m de altura. Ventana de 1,20 × 1,20 m, dos hojas abatibles, cerco de 5 cm de ancho y 7 cm de fondo, antepecho de 0,90 m y alféizar. Hueco de 0,90 × 2,10 m.
 
 **Hojas y accesibilidad.** UNE 56803 normaliza las hojas de 625, 725 y 825 mm; la de 925 mm es una medida comercial y el programa lo avisa. Al crear una puerta se muestra su paso libre: el DB-SUA pide 0,80 m en el marco y 0,78 m con la hoja abierta para un itinerario accesible. El valor real depende del cerco del fabricante.
 
@@ -942,12 +942,18 @@ En la ficha, elija la forma **De caracol** e indique la **anchura** del peldaño
 | `U` Uso | Personas, o aparcamiento con vehículos y personas |
 | `T` Tramo | Longitud máxima de tramo; 0 = la de la norma |
 | `M` Mesetas | Meseta entre tramos y superficies horizontales al principio y al final |
-| `PA` Pasamanos | Ninguno, en un lado o en ambos; su altura y su prolongación |
+| `PA` Pasamanos | Ninguno, en un lado o en ambos; sobre montantes o barandilla de barrotes; su altura y su prolongación |
+| `Z` Zócalo | Zócalo de protección: ninguno, en un lado o en ambos, y su altura (0,10 m) |
+| `TR` Transversal | Pendiente transversal, en % |
 | `E` Espesor | Espesor de la losa, en vertical |
 
 **Con giro.** En **L**, la rampa se reparte en dos brazos iguales; entre ellos va una meseta cuadrada de lado igual al mayor de la anchura y la meseta, con el segundo brazo enrasado por fuera. En **U**, la meseta de media vuelta tiene el fondo de la meseta y abarca los dos brazos y el ojo; el segundo brazo vuelve en sentido contrario. Las dos giran a la izquierda al subir; para girar a la derecha, use `SIMETRÍA`. Si un brazo pasa de la longitud máxima de tramo, se parte en tramos con mesetas, igual en los dos. La **curva** sigue un arco con el radio de su eje, con sus tramos y mesetas a lo largo de él, y no puede dar una vuelta entera.
 
-**Pasamanos en 3D.** Siguen los bordes de la pisada, a 7 cm hacia dentro y a la altura indicada (0,95 m por defecto), también por las mesetas, y se prolongan en horizontal en los extremos (0,30 m). En un itinerario accesible llevan además un segundo pasamanos a 0,70 m. «En un lado» pone el izquierdo al subir, que es el del interior del giro. Cada lado es un `IfcRailing` que pertenece a la rampa.
+**Pasamanos en 3D.** Siguen los bordes de la pisada, a 7 cm hacia dentro y a la altura indicada (0,95 m por defecto), también por las mesetas, y se prolongan en horizontal en los extremos (0,30 m). En un itinerario accesible llevan además un segundo pasamanos a 0,70 m. «En un lado» pone el izquierdo al subir, que es el del interior del giro. Los sostienen **montantes** de 4 cm cada 1,50 m como mucho o, si elige **barandilla**, **barrotes** de 16 mm con 10 cm libres entre ellos como mucho; unos y otros van de la pisada a la cara inferior de cada pasamanos, sin atravesarlo. Cada lado es un `IfcRailing` que pertenece a la rampa (`HANDRAIL` o `BALUSTRADE`).
+
+**Zócalo de protección.** Una banda de 5 cm de ancho y 10 cm de alto (o la altura indicada), pegada al borde, sobre la pisada de los tramos y las mesetas. En planta se dibuja su cara interior. Es un `IfcRailing` propio (`USERDEFINED`, «Zócalo de protección»), porque puede ir sin pasamanos.
+
+**Pendiente transversal.** Es un dato de la rampa, que se comprueba y se exporta en `ARQ_Rampa`; el sólido 3D se dibuja con la pisada horizontal a lo ancho.
 
 **En planta** se dibuja el contorno con una diagonal en cada tramo, para distinguirlo de las mesetas, y la flecha de subida. Las superficies horizontales del principio y el final se dibujan con una cruz: son suelo de la planta, no parte de la rampa. **En 3D** la rampa es una losa del espesor indicado bajo la pisada, que no baja del suelo de arranque. DESPLAZA, GIRA, SIMETRÍA y ESCALA la conservan, y el doble clic abre su ficha.
 
@@ -958,7 +964,10 @@ En la ficha, elija la forma **De caracol** e indique la **anchura** del peldaño
 - **superficies horizontales** de 1,20 m al principio y al final, en itinerario accesible;
 - **pasamanos:** en ambos lados, con las mesetas, si es accesible, la pendiente llega al 6 % y salva más de 18,5 cm; en los demás casos, al menos en un lado, si la pendiente llega al 6 % y salva más de 55 cm. Altura de 0,90 a 1,10 m y, en itinerario accesible, prolongación de 0,30 m;
 - **con giro:** la meseta de cambio de dirección no estrecha la rampa y, en itinerario accesible, deja un giro de 1,50 m;
-- **curva:** la pendiente se mide en el borde interior, que es el más desfavorable, y en itinerario accesible el radio debe ser de 30 m como mínimo.
+- **curva:** la pendiente se mide en el borde interior, que es el más desfavorable, y en itinerario accesible el radio debe ser de 30 m como mínimo;
+- **pendiente transversal:** el 2 % como máximo en itinerario accesible;
+- **zócalo:** en itinerario accesible, de 10 cm como mínimo en los lados libres. Como el programa no sabe qué lado va contra un paramento, sin zócalo, o con zócalo en un solo lado, sale «REVISAR»;
+- **barrera de protección:** si salva más de 55 cm, los lados libres necesitan barandilla (DB-SUA 1, 3.1). Con barandilla en ambos lados cumple; si no, sale «REVISAR».
 
 **IFC.** Se exporta como `IfcRamp`, con `STRAIGHT_RUN_RAMP` (un tramo), `TWO_STRAIGHT_RUN_RAMP` (dos), `QUARTER_TURN_RAMP` (en L), `HALF_TURN_RAMP` (en U), `SPIRAL_RAMP` (curva) o `USERDEFINED` con su descripción (con más tramos), `Pset_RampCommon` (pendiente y si es accesible) y el grupo `ARQ_Rampa`. En las mediciones se mide por la superficie de pisada.
 
@@ -2609,12 +2618,13 @@ Los tres modos se ofrecen en Opciones generales; IFC y comprobaciones normativas
 
 | Versión | Fecha | Alcance |
 | --- | --- | --- |
-| 1.49.45-dev | 21-12-2026 | Nombre visible ARQBIM; guías de construcción por grupos (`GUIA`, `GUIAS`); adaptada a IngeCAD 0.8.1 (selector de nivel junto a la capa) |
 | 1.49.46-dev | 21-12-2026 | Rampas BIM rectas (`RAMPAARQ`): tramos y mesetas, DB-SUA 1, 4.3, IfcRamp en IngeTrazo y en el IFC directo |
 | 1.49.47-dev | 21-12-2026 | Rampas en L, en U y curvas; pasamanos de las rampas en 3D (IfcRailing) |
+| 1.49.48-dev | 22-12-2026 | Ventanas en planta con el cerco completo; rampas con zócalo, montantes, barrotes y pendiente transversal |
 
 **Lo que notará al trabajar**
 
+- **Ventanas en planta con su cerco** (1.49.48): el cerco se ve de jamba a jamba con su fondo real, ahora de 7 cm por defecto, igual que en 3D. **Rampas** con zócalo de protección, pasamanos sobre montantes o barandilla de barrotes, y comprobación de la pendiente transversal y de la barrera de protección.
 - **Rampas con giro y pasamanos en 3D** (1.49.47): `RAMPAARQ` hace también rampas en L, en U y curvas, y modela sus pasamanos, con el segundo a 0,70 m en itinerario accesible.
 - **Rampas BIM** (1.49.46): `RAMPAARQ` dibuja rampas rectas con sus tramos y mesetas a partir del desnivel y la pendiente, comprueba el DB-SUA 1, 4.3 y las exporta como `IfcRamp`.
 - **El plugin se llama ARQBIM** en el gestor de plugins, los menús, las fichas y el IFC (1.49.45). Los dibujos, ajustes y capas `ARQ-*` de antes siguen valiendo: el identificador interno no cambia.

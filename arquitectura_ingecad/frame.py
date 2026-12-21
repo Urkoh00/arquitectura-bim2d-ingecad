@@ -342,7 +342,8 @@ def transform_record(m, aff, entity=None, hosts=None):
         desfase = float(m.get('level_offset', 0)) * aff.kz + aff.o[2]
         new['base'] = suelo + desfase
         new['level_offset'] = desfase
-        # La altura y la prolongación del pasamanos son medidas de uso, como en la escalera: no se escalan.
+        # La altura y la prolongación del pasamanos y la altura del zócalo son medidas de uso,
+        # como en la escalera: no se escalan. La pendiente transversal es un porcentaje.
         for campo in ('width', 'max_run', 'landing', 'start_landing', 'end_landing', 'gap', 'radius'):
             if campo in m:
                 new[campo] = float(m[campo]) * aff.scale

@@ -31,7 +31,9 @@ OPCIONES = (
     (("uso", "u"), ("use",)),
     (("tramo", "t"), ("max_run",)),
     (("mesetas", "m"), ("landing", "start_landing", "end_landing")),
-    (("pasamanos", "pa"), ("handrails", "handrail_height", "handrail_extend")),
+    (("pasamanos", "pa"), ("handrails", "railing_type", "handrail_height", "handrail_extend")),
+    (("zocalo", "z"), ("kerb", "kerb_height")),
+    (("transversal", "tr"), ("cross_slope",)),
     (("espesor", "e"), ("waist",)),
     (("nombre", "n"), ("name",)),
 )
@@ -42,10 +44,15 @@ CAMPOS = (("ramp_type", "Tipo"), ("radius", "Radio del eje (m)"), ("gap", "Ojo e
           ("landing", "Meseta entre tramos; en L y en U, la de giro (m)"), ("start_landing", "Superficie horizontal al principio (m)"),
           ("end_landing", "Superficie horizontal al final (m)"), ("handrails", "Pasamanos"),
           ("handrail_height", "Altura del pasamanos (m)"), ("handrail_extend", "Prolongación del pasamanos (m)"),
+          ("railing_type", "Soporte del pasamanos"), ("kerb", "Zócalo de protección"),
+          ("kerb_height", "Altura del zócalo (m)"), ("cross_slope", "Pendiente transversal (%)"),
           ("waist", "Espesor de la losa (m)"), ("name", "Nombre"))
-TABLAS = {"ramp_type": RA.TIPOS, "use": RA.USOS, "handrails": RA.PASAMANOS}
+TABLAS = {"ramp_type": RA.TIPOS, "use": RA.USOS, "handrails": RA.PASAMANOS, "railing_type": RA.SOPORTES,
+          "kerb": RA.ZOCALOS}
 #: Cuándo se pregunta cada dato que solo vale para un tipo.
-CUANDO = {"radius": lambda v: v.get("ramp_type") == "curva", "gap": lambda v: v.get("ramp_type") == "u"}
+CUANDO = {"radius": lambda v: v.get("ramp_type") == "curva", "gap": lambda v: v.get("ramp_type") == "u",
+          "railing_type": lambda v: v.get("handrails", "ambos") != "ninguno",
+          "kerb_height": lambda v: v.get("kerb", "ninguno") != "ninguno"}
 
 
 def campos_edicion():
@@ -53,7 +60,8 @@ def campos_edicion():
     salida = []
     for clave, titulo in CAMPOS:
         if clave in TABLAS:
-            salida.append(Campo(clave, titulo, "opcion", opciones=tuple((t, v) for v, t in TABLAS[clave].items())))
+            salida.append(Campo(clave, titulo, "opcion", opciones=tuple((t, v) for v, t in TABLAS[clave].items()),
+                                cuando=CUANDO.get(clave)))
         elif clave == "accessible":
             salida.append(Campo(clave, titulo, "logico"))
         elif clave == "name":

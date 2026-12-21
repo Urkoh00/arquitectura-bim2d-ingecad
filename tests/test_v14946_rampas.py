@@ -178,7 +178,8 @@ def test_por_linea_de_ordenes():
 @pytest.mark.parametrize("grados,origen", LUGARES)
 def test_contrato_ifcramp_con_solido_cerrado(grados, origen):
     with Sesion() as s:
-        RT.insertar(s.ctx, origen, grados, {"rise": 1.2, "slope": 6.0, "accessible": True})
+        RT.insertar(s.ctx, origen, grados, {"rise": 1.2, "slope": 6.0, "accessible": True,
+                                          "railing_type": "barandilla", "kerb": "ambos"})
         contrato = s.contrato()
         el = next(x for x in contrato["elements"] if x["ifc_class"] == "IfcRamp")
         assert el["enums"]["PredefinedType"] == "USERDEFINED"                  # 3 tramos

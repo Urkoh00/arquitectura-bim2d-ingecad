@@ -116,7 +116,7 @@ def test_ventana_a_distancia_fija_centrada_y_maxima(plugin):
     # una ventana de dos hojas: dos jambas del marco y dos hojas (perfiles), el vidrio de
     # cada hoja, la marca donde se encuentran y el alféizar exterior que cierra el hueco
     kinds = sorted(e.dxftype() for e in _symbols(s, by_x[xs[0]]['id']))
-    assert kinds == ['LINE'] * 3 + ['LWPOLYLINE'] * 6  # Incluye la L de la manilla.
+    assert kinds == ['LINE'] * 3 + ['LWPOLYLINE'] * 7  # El cerco visto desde arriba y la L de la manilla.
     assert not [i for i in s.issues() if 'Contorno' in i]
 
 
