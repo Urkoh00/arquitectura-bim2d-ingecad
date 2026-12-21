@@ -1,6 +1,13 @@
 # Historial de Arquitectura para IngeCAD (EXPERIMENTAL)
 
 
+## 1.49.44-dev — 21-12-2026
+
+- IngeTrazo 0.6.6 pasa a ser la versión ensayada (`VERSION_ENSAYADA`, CI y manual). No se mantiene compatibilidad con versiones anteriores.
+- Los escenarios R48 y R50 toman la versión ensayada en lugar de un literal; una prueba exige que coincida con el IngeTrazo de la batería.
+- Manual: aviso sobre la tabla BIM nueva de IngeTrazo 0.6.6, que no muestra la planta ni el tipo de los elementos del plugin y repite los errores de cantidades del IFC de IngeTrazo (incidencia T-23 del registro).
+- Verificación: batería completa con IngeCAD 0.8.0 e IngeTrazo 0.6.6: 6334 correctas, 0 fallos, 6 omitidas.
+
 ## 1.49.43-dev — 18-12-2026
 
 Alcance, fuentes y pruebas en `docs/USABILIDAD_Y_CARACOL_v1.49.43.md`.
