@@ -11,7 +11,7 @@ Alcance, fuentes y pruebas en `docs/USABILIDAD_Y_CARACOL_v1.49.43.md`.
 - Escalera de caracol: planta, sólido, DB-SUA 1 de tramo curvo, pasamanos, hueco e IFC (`SPIRAL_STAIR`).
 - Escalera por su recorrido: agarres de punto nuevo y PUNTOESCALERA para añadir o quitar puntos.
 - PROYECTOARQ: en Extremadura, la zona climática sale del municipio (documento reconocido CTE-DR-052/16), que prevalece sobre la tabla del Anejo B; y el radón dice que no hay exigencia cuando el municipio no figura en el apéndice B.
-- Verificación: PENDIENTE.
+- Verificación: batería completa con IngeCAD 0.8.0 e IngeTrazo 0.6.5.1: 6332 correctas, 0 fallos, 6 omitidas. Además, las 189 pruebas que usan IngeTrazo pasan con IngeTrazo 0.6.6 (1 omitida).
 
 ## 1.49.42-dev — 18-12-2026
 

@@ -32,7 +32,7 @@
 
 ## Comprobaciones
 
-- Batería completa con IngeCAD 0.8.0 e IngeTrazo 0.6.5.1: PENDIENTE.
+- Batería completa con IngeCAD 0.8.0 e IngeTrazo 0.6.5.1: 6332 correctas, 0 fallos, 6 omitidas. Las 189 pruebas que usan IngeTrazo pasan también con IngeTrazo 0.6.6 (1 omitida).
 - Cota a vecinos en el origen y en UTM girado 27°: traslado exacto, esquinas y T estirados, un Deshacer. Candado: el muro sigue al vecino movido con su cota y con la paleta.
 - Ficha de varios: cambia solo lo cambiado en tres muros y en dos ventanas.
 - Caracol: sectores iguales, contrahuellas radiales, sólido cerrado y planta igual al sector de corona, en el origen y en UTM, a izquierdas y a derechas; IFC con `SPIRAL_STAIR` y geometría válida.
