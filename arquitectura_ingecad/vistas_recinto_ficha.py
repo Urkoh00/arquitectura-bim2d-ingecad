@@ -15,7 +15,7 @@ def formulario(contexto, entidad):
 
     lista = tramos(leer(require_document(contexto).doc), metadata(entidad)['id'])
     cuadro, disposicion, botones = _dialog(
-        contexto, 'Arquitectura — Alzados interiores de recinto',
+        contexto, 'ARQBIM — Alzados interiores de recinto',
         'Elija los lados numerados en el contorno interior. Después coloque la serie en el dibujo.')
     casillas = QListWidget()
     casillas.setObjectName('recinto_tramos')

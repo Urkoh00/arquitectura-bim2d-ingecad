@@ -256,7 +256,7 @@ def form(ctx,record=None):
             break
     datos.setdefault('accion_armario', 'insertar')
     ficha, disposicion, botones = _dialog(
-        ctx, 'Arquitectura — Armario',
+        ctx, 'ARQBIM — Armario',
         'Frente en partición: llena el tramo entre mochetas. El maletero llega al techo disponible.'
     )
     ficha.resize(820, 900)
@@ -590,7 +590,7 @@ def tabla_armarios(contexto, entidades):
     from .bim_dialogs import _dialog
 
     ficha, disposicion, botones = _dialog(
-        contexto, 'Arquitectura — Tabla de armarios',
+        contexto, 'ARQBIM — Tabla de armarios',
         'Cambiar apertura o maletero conserva el frente y su identidad. Actualice después la memoria.'
     )
     tabla = QTableWidget(len(entidades), 4)

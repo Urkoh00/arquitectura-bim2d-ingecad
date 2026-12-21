@@ -671,7 +671,7 @@ si se cambia de geometría; la validación y el facetado siguen en
 
 Esta guía es para quien vaya a **leer, estudiar o mantener** el código. No sustituye al manual de uso (`docs/MANUAL.md`). Explica cómo está organizado el plugin, qué recorrido hace un elemento desde el clic hasta el IFC y dónde buscar cada cosa.
 
-Versión de referencia: **1.49.44-dev**. El dosier `AUDITORIA_FUENTES` del paquete ofrece el inventario exacto de módulos del núcleo y de la extensión; el ZIP de fuentes conserva el árbol versionado completo.
+Versión de referencia: **1.49.45-dev**. El nombre visible del plugin es **ARQBIM**; el identificador (`arquitectura_ingecad`), el paquete y el APPID de XDATA no cambian, para que los dibujos y ajustes anteriores sigan valiendo. Con IngeCAD 0.8.1 (`api_version=3`) el selector de nivel es un `BarControl` (`level_layers.selector_de_nivel`) y `on_deactivate` retira los filtros Qt (`al_desactivar`); con 0.8.0 se detecta la ausencia de esos campos y se sigue usando la barra propia con temporizador. El dosier `AUDITORIA_FUENTES` del paquete ofrece el inventario exacto de módulos del núcleo y de la extensión; el ZIP de fuentes conserva el árbol versionado completo.
 
 ---
 
@@ -3045,6 +3045,7 @@ Pruebas: `tests/test_v14941_sombras_geometricas.py`, `tests/clima_sintetico.py` 
 | `ficha_unica.py`, `ficha_tools.py` | `FICHAARQ` y `-FICHAARQ`: ficha de uno, de varios iguales (solo lo cambiado) o de cada grupo de una mezcla. |
 | `escaleras_caracol.py` | `Espiral`: la caracol con la interfaz de `Trazado`; `contrahuellas` radiales. |
 | `escaleras_agarres.py`, `escalera_puntos_tools.py` | Agarres de punto nuevo y `PUNTOESCALERA`. |
+| `guias.py`, `guias_tools.py` | Guías de construcción por grupos (`GUIA`, `GUIAS`): XLINE de IngeCAD en capas `ARQ-GUIA-*` que no se imprimen; reutiliza `add_xline`, `NewLayerCommand`, `LayerPropertyCommand` y `EraseCommand` en una sola orden compuesta. |
 | `zonas_municipios.py` | Zona de cada municipio de Extremadura (CTE-DR-052/16), generado por `scripts/generar_zonas_extremadura.py`. |
 
 Reglas que conviene no romper:

@@ -60,7 +60,7 @@ def _validated(dlg,buttons,read):
 def grid_form(ctx,values):
     from PySide6.QtWidgets import QLineEdit,QFormLayout,QDoubleSpinBox,QCheckBox,QComboBox,QHBoxLayout,QTabWidget,QWidget
     from .bim_dialogs import _dialog
-    dlg,layout,buttons=_dialog(ctx,'Arquitectura — Rejilla estructural',
+    dlg,layout,buttons=_dialog(ctx,'ARQBIM — Rejilla estructural',
         'Fije el número de ejes y las separaciones. Al aceptar se pide el punto de inserción en el dibujo.')
     tabs=QTabWidget();layout.addWidget(tabs);spacing=QWidget();tables=QHBoxLayout(spacing);tabs.addTab(spacing,'Número de ejes y separaciones');edit={};readers={}
     for key,label,default in [('x','X','3x5'),('y','Y','2x4')]:
@@ -92,7 +92,7 @@ def grid_form(ctx,values):
 def spacing_form(ctx,values):
     from PySide6.QtWidgets import QHBoxLayout
     from .bim_dialogs import _dialog
-    dlg,layout,buttons=_dialog(ctx,'Arquitectura — Separaciones de rejilla',
+    dlg,layout,buttons=_dialog(ctx,'ARQBIM — Separaciones de rejilla',
         'Cambiar un vano desplaza los ejes siguientes y sus pilares. Se conservan identificadores y marcas; un Deshacer restaura todo.')
     row=QHBoxLayout();layout.addLayout(row);parts={};readers={}
     for key,label in [('x','X'),('y','Y')]:
@@ -357,7 +357,7 @@ def axis_form(ctx,entity):
     from PySide6.QtWidgets import QLineEdit,QFormLayout,QDoubleSpinBox,QCheckBox,QComboBox
     from .bim_dialogs import _dialog
     m=G.metadata(entity);points=G.endpoints(entity);scale=float(m.get('scale',100.))
-    dlg,layout,buttons=_dialog(ctx,'Arquitectura — Eje estructural',
+    dlg,layout,buttons=_dialog(ctx,'ARQBIM — Eje estructural',
         'Editar extremos, marca y representación. Los pilares vinculados y las cotas se actualizan en un Deshacer.')
     form=QFormLayout();label=QLineEdit(m['label']);form.addRow('Marca',label);coords=[]
     for i,p in enumerate(points):

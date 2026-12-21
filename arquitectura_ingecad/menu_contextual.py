@@ -60,9 +60,9 @@ def de_la_seleccion(ctx, seleccion):
 
 
 def completar(menu, ctx, opciones):
-    """Añade la sección «Arquitectura» al principio de ``menu``."""
+    """Añade la sección «ARQBIM» al principio de ``menu``."""
     primera = menu.actions()[0] if menu.actions() else None
-    seccion = menu.insertSection(primera, "Arquitectura") if primera is not None else menu.addSection("Arquitectura")
+    seccion = menu.insertSection(primera, "ARQBIM") if primera is not None else menu.addSection("ARQBIM")
     seccion.setObjectName(NOMBRE)
     for texto, orden in opciones:
         accion = menu.addAction(texto) if primera is None else None
@@ -158,3 +158,26 @@ def instalar(ctx, *args):
     if actual is not None and getattr(actual, "_arq", None) is not None:
         return actual._arq
     return MenuContextual(ctx, viewport)
+
+
+def retirar():
+    """Quita los filtros del menú contextual de todas las ventanas (desactivar el plugin)."""
+    from PySide6.QtCore import QObject
+    from PySide6.QtWidgets import QApplication
+
+    app = QApplication.instance()
+    if app is None:
+        return 0
+    quitados = 0
+    for ventana in app.allWidgets():
+        for filtro in ventana.findChildren(QObject, NOMBRE):
+            dueno = getattr(filtro, "_arq", None)
+            if dueno is None:
+                continue
+            dueno.olvidar()
+            ventana.removeEventFilter(filtro)
+            filtro._arq = None
+            filtro.setObjectName("")
+            filtro.deleteLater()
+            quitados += 1
+    return quitados

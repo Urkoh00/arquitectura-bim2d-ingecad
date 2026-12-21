@@ -175,7 +175,8 @@ def test_sin_dibujo_se_informa_del_entorno_sin_inventar_un_modelo(plugin):
     assert not informe['dibujo_activo']
     assert 'elementos' not in informe
     assert 'No hay un dibujo activo.' in '\n'.join(salida)
-    assert informe['versiones']['IngeCAD'] == '0.8.0'
+    from core.version import __version__
+    assert informe['versiones']['IngeCAD'] == __version__      # la del IngeCAD de la batería
 
 
 def test_un_catalogo_de_niveles_invalido_no_impide_el_diagnostico(plugin):

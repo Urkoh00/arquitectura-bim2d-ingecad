@@ -95,7 +95,7 @@ def elegir(contexto, fuentes):
     from .bim_dialogs import _dialog
 
     cuadro, disposicion, botones = _dialog(
-        contexto, 'Arquitectura — Elegir elemento original',
+        contexto, 'ARQBIM — Elegir elemento original',
         'La línea pertenece a varios elementos. Seleccione cuál desea editar; Cancelar no cambia el modelo.')
     lista = QListWidget()
     for entidad in fuentes:

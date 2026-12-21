@@ -205,7 +205,7 @@ def formulario(ctx, modelo, resolver_apoyos):
     lista, iniciales = campos(modelo)
     cuadro, disposicion, botones = _dialog(
         ctx,
-        "Arquitectura — Comprobación previa de subestructura",
+        "ARQBIM — Comprobación previa de subestructura",
         "Esquema par-hilera. Reacciones puntuales y carga triangular de limas. "
         + modelo_estructural.calculo.ALCANCE,
     )

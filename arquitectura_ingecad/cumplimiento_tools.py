@@ -116,7 +116,7 @@ def panel(ctx):
         abierto.close()
     estado = {"contexto": ctx, "documento": None}
     cuadro, disposicion, botones = _dialog(
-        ctx, "Arquitectura — Cumplimiento CTE",
+        ctx, "ARQBIM — Cumplimiento CTE",
         "Una fila por exigencia con las comprobaciones que hace el plugin. "
         "Doble clic en un elemento para ir a él.")
     cuadro.setModal(False)

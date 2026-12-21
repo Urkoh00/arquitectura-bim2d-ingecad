@@ -41,7 +41,7 @@ def test_sin_ventana_la_ayuda_sale_en_la_linea_de_ordenes(plugin):
     from arquitectura_ingecad.ayuda import mostrar_ayuda
     eco = []
     mostrar_ayuda(SimpleNamespace(echo=eco.append), "9.9")
-    assert eco[0].startswith("=== Plugin Arquitectura 9.9")
+    assert eco[0].startswith("=== Plugin ARQBIM 9.9")
     assert any(l.startswith("BIBLIOTECAHE") for l in eco)
 
 

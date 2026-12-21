@@ -89,7 +89,7 @@ def test_la_seccion_se_anade_arriba_y_lanza_la_orden():
     ctx = type('C', (), {'run_command': lambda self, *o: lanzadas.extend(o)})()
     M.completar(menu, ctx, [('Ficha…', 'FICHAARQ'), ('Cota a los muros vecinos', 'COTAVECINO')])
     textos = [a.text() for a in menu.actions()]
-    assert textos[:3] == ['Arquitectura', 'Ficha…', 'Cota a los muros vecinos'] and textos[-1] == 'Borrar'
+    assert textos[:3] == ['ARQBIM', 'Ficha…', 'Cota a los muros vecinos'] and textos[-1] == 'Borrar'
     menu.actions()[2].trigger()
     assert lanzadas == ['COTAVECINO']
     app.processEvents()

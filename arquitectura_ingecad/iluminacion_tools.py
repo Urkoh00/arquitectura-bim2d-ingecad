@@ -109,7 +109,7 @@ def formulario(ctx, valores, cuantos):
     from .bim_dialogs import _dialog
 
     cuadro, disposicion, botones = _dialog(
-        ctx, "Arquitectura — Iluminación de los recintos",
+        ctx, "ARQBIM — Iluminación de los recintos",
         f"{cuantos} recinto{'' if cuantos == 1 else 's'}. Lo que aparezca como «{VARIOS}» conserva el valor de cada uno. "
         "CUMPLIMIENTOCTE calcula el VEEI y la potencia por m².")
     forma, controles, ancho = QFormLayout(), {}, 0

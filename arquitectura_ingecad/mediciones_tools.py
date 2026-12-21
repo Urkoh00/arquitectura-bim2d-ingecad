@@ -200,7 +200,7 @@ def formulario(ctx, valores):
     documento = document_of(ctx)
     estado = {"valores": valores, "guardados": valores, "grupos": [], "base": None}
     cuadro = QDialog(_parent(ctx))
-    cuadro.setWindowTitle("Arquitectura — Mediciones del modelo")
+    cuadro.setWindowTitle("ARQBIM — Mediciones del modelo")
     principal = QVBoxLayout(cuadro)
 
     def tabla(cabeceras, ancha, multiple=False):

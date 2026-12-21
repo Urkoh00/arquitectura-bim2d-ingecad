@@ -16,9 +16,9 @@ def test_ci_pasa_un_solo_paquete_al_comprobador(tmp_path):
     patron = shlex.split(linea)[2]
     dist = tmp_path / "dist"
     dist.mkdir()
-    instalable = dist / "Arquitectura_Ingecad_vprueba.zip"
+    instalable = dist / "ARQBIM_IngeCAD_vprueba.zip"
     instalable.touch()
-    (dist / "Arquitectura_Ingecad_fuentes_vprueba.zip").touch()
+    (dist / "ARQBIM_IngeCAD_fuentes_vprueba.zip").touch()
     argumentos = glob.glob(str(tmp_path / patron))
     assert argumentos == [str(instalable)], (
         "argparse exige un paquete, no ambos ZIP de dist"

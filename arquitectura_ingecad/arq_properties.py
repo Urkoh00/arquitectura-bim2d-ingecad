@@ -47,7 +47,7 @@ def resolve_arch_entity(doc, picked):
         entidad = registros.get(data.get('target_id'), (None, {}))[0]
         return (entidad, '') if entidad is not None else (None, 'No se encuentra el elemento de esta etiqueta.')
     if data.get('kind') != 'junction_edge':
-        return None, 'La entidad seleccionada no pertenece al plugin Arquitectura.'
+        return None, 'La entidad seleccionada no pertenece al plugin ARQBIM.'
     identifiers=list(data.get('wall_ids') or [])
     if not identifiers:
         return None, 'Segmento sin origen BIM: ejecute UNIONESARQ para regenerarlo.'
@@ -164,7 +164,7 @@ def cambio_propiedades_multiple(ctx, entidades, values):
     for entidad in entidades:
         registro = metadata(entidad) or {}
         if 'kind' not in registro:
-            incompatibles.append((registro.get('id'), 'No es un elemento del plugin Arquitectura'))
+            incompatibles.append((registro.get('id'), 'No es un elemento del plugin ARQBIM'))
             continue
         try:
             comandos.append(cambio_propiedades(ctx, entidad, values))

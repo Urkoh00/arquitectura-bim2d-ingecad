@@ -344,3 +344,17 @@ def antes(ctx, evento):
         controlador = viewport.findChild(QObject, NOMBRE, Qt.FindDirectChildrenOnly)
         if controlador is not None:
             controlador.cancelar()
+
+
+def retirar():
+    """Cierra los controladores de cotas de todas las ventanas (desactivar el plugin)."""
+    from PySide6.QtWidgets import QApplication
+
+    app = QApplication.instance()
+    if app is None:
+        return 0
+    controladores = {c for ventana in app.allWidgets()
+                     for c in ventana.findChildren(QObject, NOMBRE) if isinstance(c, CotasSeleccion)}
+    for controlador in controladores:
+        controlador.cerrar()
+    return len(controladores)

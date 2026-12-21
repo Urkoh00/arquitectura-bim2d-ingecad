@@ -5,7 +5,7 @@
 #   (Guía del código: docs/GUIA_DEL_CODIGO.md)
 # -*- coding: utf-8 -*-
 """
-Arquitectura — plugin de dibujo arquitectónico para IngeCAD
+ARQBIM — plugin de dibujo arquitectónico para IngeCAD
 Origen: versión 0.9 (ampliada desde la 1.0 con identidad BIM)
 
 Comandos:
@@ -31,7 +31,7 @@ import os
 from collections import defaultdict
 from pathlib import Path
 
-_VERSION = "1.49.44-dev"
+_VERSION = "1.49.45-dev"
 
 from core.plugins import SEPARATOR, MenuItem, PluginSpec, Submenu, ToolbarItem
 from tools.base import Tool
@@ -108,6 +108,8 @@ from .cota_vecino_tools import CotaVecinoTool
 from .ficha_tools import FichaTexto, FichaTool
 from .escalera_puntos_tools import PuntoEscaleraTool
 TOOL_CLASSES += (AscensorTool, AscensorTexto, FuegoTool, CotaVecinoTool, FichaTool, FichaTexto, PuntoEscaleraTool)
+from .guias_tools import GuiaTool, GuiasTool
+TOOL_CLASSES += (GuiaTool, GuiasTool)
 from .bajante_tools import BajanteTexto, BajanteTool
 TOOL_CLASSES += (BajanteTool, BajanteTexto)
 from .datos_cte_tools import DatosCteTexto, DatosCteTool
@@ -193,6 +195,15 @@ def _spec_kwargs() -> dict:
         from .escaleras_hueco import HuecosEscaleraReactor
         extra["reactors"] = (ArquitecturaReactor(), GridReactor(), GuiasReactor(), CotasReactor(),
                              CotasExterioresReactor(), EtiquetasReactor(), HuecosEscaleraReactor())
+    if "bar_controls" in fields:
+        # IngeCAD con el nivel 3 del contrato: el selector de nivel va junto a la capa
+        # actual y el anfitrión lo refresca; no hacen falta barra ni temporizador.
+        from core.plugins import BarControl
+        from .level_layers import selector_de_nivel, refrescar_selector
+        extra["api_version"] = 3
+        extra["bar_controls"] = (BarControl("nivel", selector_de_nivel, refrescar_selector),)
+    if "on_deactivate" in fields:
+        extra["on_deactivate"] = al_desactivar
     if "on_double_click" in fields:
         from .double_click import on_double_click
         extra["on_double_click"] = on_double_click
@@ -353,6 +364,8 @@ def _spec_kwargs() -> dict:
                 MenuItem("Mover carpintería con cotas temporales", "MOVERCARP", icon=glyph / "movercarp.svg"),
             )),
             Submenu("Construcción", (
+                MenuItem("Guías de construcción (dos puntos, paralelas, pendiente, dividir…)", "GUIA", icon=glyph / "guia.svg"),
+                MenuItem("Mostrar, ocultar o borrar guías por grupos", "GUIAS", icon=glyph / "guias.svg"),
                 MenuItem("Muro 2D arquitectónico", "MURO", icon=glyph / "muro.svg"),
                 MenuItem("Muro curvo (inicio, fin y punto de paso)", "MUROCURVO", icon=glyph / "murocurvo.svg"),
                 MenuItem("Curvar o enderezar un muro", "CURVAMURO", icon=glyph / "curvamuro.svg"),
@@ -430,7 +443,7 @@ def _spec_kwargs() -> dict:
             )),
             SEPARATOR,
             MenuItem("Diagnóstico del plugin", "ARQDIAG", icon=glyph / "arqdiag.svg"),
-            MenuItem("Ayuda Arquitectura", "AYUDAARQ", icon=glyph / "ayudaarq.svg"),
+            MenuItem("Ayuda de ARQBIM", "AYUDAARQ", icon=glyph / "ayudaarq.svg"),
         ), perfil),
         toolbar=perfiles.filtrar_barra((
             ToolbarItem("Muro", "MURO", icon=glyph / "muro.svg"),
@@ -460,10 +473,19 @@ def _spec_kwargs() -> dict:
 
 
 def plugin_spec() -> PluginSpec:
-    return PluginSpec(id="arquitectura_ingecad", name="Arquitectura", **_spec_kwargs())
+    return PluginSpec(id="arquitectura_ingecad", name="ARQBIM", **_spec_kwargs())
 
 
-PLUGIN = PluginSpec(id="arquitectura_ingecad", name="Arquitectura", **_spec_kwargs())
+def al_desactivar(_ctx=None):
+    """``on_deactivate`` (nivel 3): retira lo que el plugin instaló en las ventanas
+    (filtros del menú contextual, de Tab y de cotas) para que nada quede vivo."""
+    from . import cotas_seleccion, menu_contextual, tabulador
+    menu_contextual.retirar()
+    cotas_seleccion.retirar()
+    tabulador.retirar()
+
+
+PLUGIN = PluginSpec(id="arquitectura_ingecad", name="ARQBIM", **_spec_kwargs())
 
 # Reexportaciones deliberadas: conservan las referencias de las órdenes existentes.
 __all__ = [

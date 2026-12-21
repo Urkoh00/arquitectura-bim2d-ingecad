@@ -383,7 +383,7 @@ def formulario(ctx, modelo):
 
     ficha, disposicion, botones = _dialog(
         ctx,
-        "Arquitectura — Cubierta",
+        "ARQBIM — Cubierta",
         "Planta, sólido y mediciones proceden de la misma solución. "
         "Las coordenadas de paños son locales.",
     )

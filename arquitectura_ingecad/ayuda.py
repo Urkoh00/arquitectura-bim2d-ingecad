@@ -123,6 +123,15 @@ _SECCIONES_BASE = (
             "Abre el hueco en el forjado de arriba, que sigue a la escalera",
             "De caracol: Vuelta (giro total, menos de una vuelta) y núcleo (K), con las reglas de tramo curvo",
             "Al insertarla informa del DB-SUA 1, 4; CUMPLIMIENTOCTE la incluye; se exporta como IfcStair",)),
+        (("GUIA",), "Guías de construcción: rectas infinitas en capas que no se imprimen", (
+            "Dos puntos por defecto; Horizontal, Vertical, Ángulo y PEndiente (en %) por un punto",
+            "PAralelas: serie de distancias acumuladas (3 4 2,5) desde una guía, línea o cara de muro",
+            "Normal a una recta por un punto; Dividir un tramo en N partes; Elemento: sobre la cara de un muro",
+            "Grupo: General, Estructura, Distribución, Fachadas o Replanteo, cada uno en su capa ARQ-GUIA-*",
+            "Un Deshacer por guía o serie; no son elementos BIM: no se exportan ni se miden",)),
+        (("GUIAS",), "Muestra, oculta o borra las guías de un grupo o de todos", (
+            "Mostrar, Ocultar o Borrar, y luego el grupo o Todas; informa de cuántas hay en cada grupo",
+            "Un Deshacer por cambio; ERASE o SUPR borran una guía suelta",)),
         (("PUNTOESCALERA",), "Añade o quita puntos del recorrido de una escalera dibujada", (
             "Designe la escalera y señale sitios: cada uno se añade al lado más cercano",
             "Antes del arranque o más allá de la llegada, la prolonga; Quitar borra el punto más próximo",
@@ -323,7 +332,7 @@ _SECCIONES_BASE = (
             "Varios iguales: la ficha del primero; lo que cambie se aplica a todos, lo demás se conserva",
             "Una mezcla: elija el grupo (Muros, Ventanas, Pilares…) para editarlo o quedarse solo con él",
             "Un solo Deshacer; también en el menú del botón derecho")),
-        (("PROPIEDADESARQ",), "Ficha del elemento de Arquitectura, incluido mobiliario", (
+        (("PROPIEDADESARQ",), "Ficha del elemento de ARQBIM, incluido mobiliario", (
             "Designe su contorno, su símbolo o su rótulo; doble clic abre la misma ficha",)),
         (("CREARSIMILARARQ",), "Crea otro elemento desde la definición del seleccionado", (
             "Muro recto o curvo, defensa, pilar, puerta, ventana o mueble",
@@ -497,7 +506,7 @@ def _etiqueta(nombres):
 
 def texto(version: str) -> list[str]:
     """La ayuda en líneas de texto, ordenada por secciones y con columnas alineadas."""
-    lineas = [f"=== Plugin Arquitectura {version} — órdenes ===",
+    lineas = [f"=== Plugin ARQBIM {version} — órdenes ===",
               *textwrap.wrap(INTRODUCCION, 100)]
     ancho = 22
     for titulo, entradas in secciones_visibles():
@@ -561,7 +570,7 @@ def dialogo(ctx, version: str):
     from .compat import dialog_parent
 
     dlg = QDialog(dialog_parent(ctx))
-    dlg.setWindowTitle(f"Ayuda de Arquitectura {version}")
+    dlg.setWindowTitle(f"Ayuda de ARQBIM {version}")
     dlg.resize(1100, 760)
     principal = QVBoxLayout(dlg)
     intro = QLabel(INTRODUCCION)

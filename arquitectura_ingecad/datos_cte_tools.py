@@ -39,7 +39,7 @@ def formulario(ctx, valores):
     from .bim_dialogs import _dialog
 
     cuadro, disposicion, botones = _dialog(
-        ctx, "Arquitectura — Datos del CTE que no están en el dibujo",
+        ctx, "ARQBIM — Datos del CTE que no están en el dibujo",
         "Radón, fachadas, instalaciones contra incendios, bomberos, aparcamiento, protección contra el rayo, saneamiento, "
         "agua caliente y fotovoltaica. "
         "Lo que deje sin declarar queda PENDIENTE en CUMPLIMIENTOCTE.")

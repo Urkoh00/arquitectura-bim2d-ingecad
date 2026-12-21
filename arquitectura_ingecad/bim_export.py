@@ -67,7 +67,7 @@ def formulario(ctx, destino, salida):
 
     from .bim_dialogs import _dialog
     ficha, disposicion, botones = _dialog(
-        ctx, "Exportar modelo BIM", "El .arqbim se abre en IngeTrazo con la extensión de Arquitectura. "
+        ctx, "Exportar modelo BIM", "El .arqbim se abre en IngeTrazo con la extensión de ARQBIM. "
         "El IFC se abre directamente en otros programas BIM. Los dos llevan los mismos elementos.")
     ficha.setMinimumWidth(560)
     grupo, opciones = QButtonGroup(ficha), {}

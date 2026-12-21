@@ -98,7 +98,7 @@ def element_form(ctx,kind,record=None):
         for w in dlg.findChildren(QComboBox):w.currentIndexChanged.connect(lambda *_: preview.update())
         dlg._element_preview=preview
         return dlg,read
-    dlg,layout,buttons=B._dialog(ctx,'Arquitectura — '+TITLES[kind],
+    dlg,layout,buttons=B._dialog(ctx,'ARQBIM — '+TITLES[kind],
         'Defina parámetros, material e identificación. Ficha auxiliar: no inserta ni exporta elementos BIM.')
     body=QHBoxLayout();left=QWidget();stack=QVBoxLayout(left)
     geometry=QGroupBox('Geometría y colocación');form=QFormLayout(geometry);stack.addWidget(geometry);editors={}

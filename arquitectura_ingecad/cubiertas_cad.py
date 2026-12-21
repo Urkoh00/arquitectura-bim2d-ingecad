@@ -685,4 +685,4 @@ def notificar_pendientes(ctx):
     aviso = getattr(documento, "_arq_aviso_cubiertas", None)
     if aviso:
         documento._arq_aviso_cubiertas = None
-        ctx.echo("Arquitectura: " + aviso)
+        ctx.echo("ARQBIM: " + aviso)

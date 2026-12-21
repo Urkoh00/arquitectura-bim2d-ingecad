@@ -32,7 +32,7 @@ def test_html_transcribe_las_filas_por_documento_y_no_certifica():
     texto = I.texto_html(filas, datos)
     assert texto.startswith("<!DOCTYPE html>") and texto.rstrip().endswith("</html>")
     assert "<td>casa.dxf</td>" in texto and "<td>08-12-2026</td>" in texto
-    assert "Arquitectura para IngeCAD 9.9" in texto
+    assert "ARQBIM para IngeCAD 9.9" in texto
     # los documentos en orden y cada exigencia comprobada con su estado, valor y límite
     posiciones = [texto.index(f"<h2>{d}</h2>") for d in ("CTE", "DB-HE", "DB-HS", "DB-SUA")]
     assert posiciones == sorted(posiciones)

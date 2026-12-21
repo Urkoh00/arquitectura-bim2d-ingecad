@@ -271,7 +271,7 @@ esperar_popup(leer_menu)
 centro = ventana.viewport.rect().center()
 QTest.mouseClick(ventana.viewport, Qt.RightButton, Qt.NoModifier, centro)
 QTest.qWait(300)
-assert vistos[:2] == ['Arquitectura', 'Ficha…'], vistos
+assert vistos[:2] == ['ARQBIM', 'Ficha…'], vistos
 assert 'Cota a los muros vecinos' in vistos and 'Copiar a otras plantas' in vistos, vistos
 
 # 4. FICHAARQ con una mezcla de muros y ventanas: quedarse solo con las ventanas

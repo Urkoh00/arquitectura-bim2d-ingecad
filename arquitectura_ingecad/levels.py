@@ -256,7 +256,7 @@ def form(ctx,data):
     from PySide6.QtCore import Qt
     from PySide6.QtWidgets import QTableWidget,QTableWidgetItem,QDoubleSpinBox,QComboBox,QPushButton,QHBoxLayout,QMessageBox
     from .bim_dialogs import _dialog
-    dlg,layout,buttons=_dialog(ctx,'Arquitectura — Niveles',
+    dlg,layout,buttons=_dialog(ctx,'ARQBIM — Niveles',
         'Al aceptar se vinculan los elementos sin nivel al nivel más próximo a cota cero sin moverlos. Cambiar una cota desplaza solo sus elementos asociados. El nivel activo configura los nuevos muros y pilares.')
     table=QTableWidget(0,2);table.setHorizontalHeaderLabels(['Nombre','Cota nominal (m)']);layout.addWidget(table)
     active=QComboBox();layout.addWidget(active)
@@ -474,7 +474,7 @@ def asignar(ctx,*args):
     if selection is None:
         tools=getattr(getattr(ctx,'host',None),'tools',None)
         selection=list(tools.selected_entities())if tools else[]
-    dlg,layout,buttons=_dialog(ctx,'Arquitectura — Asignar nivel','Seleccione fuentes BIM antes de ejecutar la orden. Los huecos siguen a su muro anfitrión.')
+    dlg,layout,buttons=_dialog(ctx,'ARQBIM — Asignar nivel','Seleccione fuentes BIM antes de ejecutar la orden. Los huecos siguen a su muro anfitrión.')
     box=QComboBox()
     for v in data['levels']:box.addItem(v['name'],v['id'])
     box.setCurrentIndex(max(0,box.findData(data['active'])));layout.addWidget(box)

@@ -1,4 +1,4 @@
-# Plugin Arquitectura para IngeCAD
+# Plugin ARQBIM para IngeCAD
 
 Esta carpeta es el plugin. Se instala copiándola en la carpeta de plugins de IngeCAD.
 

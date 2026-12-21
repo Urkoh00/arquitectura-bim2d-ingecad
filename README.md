@@ -1,4 +1,4 @@
-# Arquitectura BIM-2D para IngeCAD
+# ARQBIM — Arquitectura BIM-2D para IngeCAD
 
 Plugin de arquitectura para [IngeCAD](https://github.com/ingelibre/ingecad): dibujo de
 plantas en 2D, con la agilidad de un CAD de arquitectura, en el que cada muro, pilar, puerta o
@@ -7,13 +7,17 @@ propiedades y relaciones). El modelo se transfiere a
 [IngeTrazo](https://github.com/ingelibre/ingetrazo), que lo representa en 3D y lo exporta a IFC.
 
 ```
-IngeCAD + plugin Arquitectura  ──.arqbim──▶  IngeTrazo (extensión)  ──▶  IGZ  ──▶  IFC
+IngeCAD + plugin ARQBIM        ──.arqbim──▶  IngeTrazo (extensión)  ──▶  IGZ  ──▶  IFC
        (planta 2D BIM)                          (modelo 3D)
 ```
 
-**Estado: experimental (v1.49.44-dev).** No usar todavía en proyectos reales.
+**ARQBIM** es el nombre visible del plugin desde la 1.49.45 (antes, «Arquitectura»). El
+identificador interno (`arquitectura_ingecad`) y las capas `ARQ-*` no cambian: los dibujos y
+ajustes anteriores siguen valiendo.
 
-**Manual de uso:** [`docs/MANUAL.md`](docs/MANUAL.md) ([PDF](docs/MANUAL_v1.49.44-dev.pdf), [Word](docs/MANUAL_v1.49.44-dev.docx)) y [guía rápida](docs/GUIA_RAPIDA.md), también dentro del ZIP.
+**Estado: experimental (v1.49.45-dev).** No usar todavía en proyectos reales.
+
+**Manual de uso:** [`docs/MANUAL.md`](docs/MANUAL.md) ([PDF](docs/MANUAL_v1.49.45-dev.pdf), [Word](docs/MANUAL_v1.49.45-dev.docx)) y [guía rápida](docs/GUIA_RAPIDA.md), también dentro del ZIP.
 
 La v1.49.43 trae la cota de un muro a sus vecinos con candado, el menú del botón derecho con las órdenes del plugin, una ficha única para cualquier selección, la escalera de caracol y puntos nuevos en el recorrido de una escalera. En Extremadura, la zona climática sale del municipio (documento reconocido CTE-DR-052/16).
 [Alcance, pruebas y límites](docs/USABILIDAD_Y_CARACOL_v1.49.43.md). Los cambios

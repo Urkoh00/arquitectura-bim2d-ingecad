@@ -160,7 +160,7 @@ def wall_form(ctx, record=None, types=None):
     types=[normalise_type(t) for t in _types_of(ctx, types)]
     if d.get('type_name') and d.get('layers') and not any(t['name']==d['type_name'] for t in types):
         types.append(normalise_type({**d, 'name': d['type_name']}))
-    dlg,layout,buttons=_dialog(ctx,'Arquitectura — Muro',
+    dlg,layout,buttons=_dialog(ctx,'ARQBIM — Muro',
         'Elija un tipo de muro del catálogo del dibujo (TIPOSMURO) o defina uno genérico. '
         'Los datos se guardan en el DXF y viajan al modelo BIM.')
     tgroup=QGroupBox('Tipo de muro',dlg)
@@ -309,7 +309,7 @@ def wall_types_form(ctx, types):
     from .parameters_arq import normalise_type, sort_types, _num
     data=[normalise_type(t) for t in types]
     dlg=QDialog(_parent(ctx))
-    dlg.setWindowTitle('Arquitectura — Tipos de muro (TIPOSMURO)')
+    dlg.setWindowTitle('ARQBIM — Tipos de muro (TIPOSMURO)')
     dlg.resize(720,460)
     main=QVBoxLayout(dlg)
     info=QLabel('Tipos nuevos de envolvente: capas de exterior a interior. Particiones: desde la cara '
@@ -588,7 +588,7 @@ def _grupos_usos(dlg, layout, usos):
 def usos_form(ctx, usos):
     """(dialog, read) of USOSARQ: the three classifications of the building,
     each on its own (they are never deduced from one another)."""
-    dlg,layout,buttons=_dialog(ctx,'Arquitectura — Usos del edificio (USOSARQ)',
+    dlg,layout,buttons=_dialog(ctx,'ARQBIM — Usos del edificio (USOSARQ)',
         'Tres clasificaciones independientes del Código Técnico y del certificado energético. '
         'Se guardan en el dibujo y se exportan al proyecto IFC y a cada espacio.')
     read,controles=_grupos_usos(dlg,layout,usos)
@@ -608,7 +608,7 @@ def opening_properties(ctx,kind, record=None, wall_length=None, wall_height=None
     QDialog,_,_,QFormLayout,QGroupBox,_,_,QLineEdit,_=_widgets()
     d=record or {};door=kind in ('puerta','door')
     label='Puerta' if door else 'Ventana'
-    dlg,layout,buttons=_dialog(ctx,'Arquitectura — '+label,
+    dlg,layout,buttons=_dialog(ctx,'ARQBIM — '+label,
        'La carpintería queda vinculada al muro seleccionado. Posición y dimensiones en metros.')
     section=QGroupBox('Geometría del hueco',dlg)
     form=QFormLayout(section)
@@ -698,7 +698,7 @@ def column_form(ctx, record=None, anchor=None):
     from .parameters_arq import DEFAULTS
     documento = document_of(ctx)
     tipos = load_defaults(documento)['wall_types'] if documento is not None else DEFAULTS['wall_types']
-    dlg,layout,buttons=_dialog(ctx,'Arquitectura — Pilar',
+    dlg,layout,buttons=_dialog(ctx,'ARQBIM — Pilar',
        'Defina la sección, el punto de inserción y las propiedades BIM del pilar. '
        'La posición se marca con el ratón, con las referencias a objetos de IngeCAD.')
     geo=QGroupBox('Sección',dlg)
@@ -836,7 +836,7 @@ def architectural_defaults_dialog(ctx, current):
     from copy import deepcopy
     data=deepcopy(current)
     dlg=QDialog(_parent(ctx))
-    dlg.setWindowTitle('Arquitectura — Parámetros iniciales (PARAMETROSARQ)')
+    dlg.setWindowTitle('ARQBIM — Parámetros iniciales (PARAMETROSARQ)')
     dlg.resize(450,510)
     main=QVBoxLayout(dlg)
     info=QLabel('Valores iniciales para elementos nuevos. Las clases de materiales se guardan en el DXF '
@@ -1217,7 +1217,7 @@ def carpentry_form(ctx, record, *, editing=False):
                       "sill": record.get("sill", 0.0), "height": record.get("height", 2.1),
                       "offset": record.get("offset", 0.0),
                       **{k: v for k, v in record.items() if k not in ("width", "sill", "height", "offset")}})
-    dlg, layout, buttons = _dialog(ctx, "Arquitectura — Carpintería",
+    dlg, layout, buttons = _dialog(ctx, "ARQBIM — Carpintería",
                                    "Modelo de puerta, ventana o hueco. Las medidas de hoja son las de la "
                                    "hoja; el hueco se calcula con el cerco. El dibujo de la derecha es el "
                                    "que se obtendrá en planta y en 3D.")
@@ -1959,7 +1959,7 @@ def space_form(ctx, record, by_use=None):
     from PySide6.QtWidgets import QCheckBox, QLineEdit
     QDialog, _, _, QFormLayout, QGroupBox, *_ = _widgets()
     d = record or {}
-    dlg, layout, buttons = _dialog(ctx, "Arquitectura — Recinto",
+    dlg, layout, buttons = _dialog(ctx, "ARQBIM — Recinto",
                                    "Espacio BIM (IfcSpace). Contorno por caras interiores de muros o por polilínea; "
                                    "aquí se definen su nombre, uso y alturas.")
     group = QGroupBox("Recinto", dlg)
@@ -2062,7 +2062,7 @@ def problems_form(ctx, problems):
     from . import integrity as IG
     QDialog, _, _, _, _, QVBoxLayout, _, _, QLabel = _widgets()
     dlg = QDialog(_parent(ctx))
-    dlg.setWindowTitle("Arquitectura — Comprobación antes de exportar")
+    dlg.setWindowTitle("ARQBIM — Comprobación antes de exportar")
     dlg.setMinimumWidth(620)
     layout = QVBoxLayout(dlg)
     head = QLabel(f"Se han encontrado {len(problems)} problemas ({IG.summary(problems)}). "
@@ -2137,7 +2137,7 @@ def parallel_walls_form(ctx, valores, types=None):
     from .parameters_arq import normalise_type, sort_types, _num
     tipos = [normalise_type(t) for t in _types_of(ctx, types)]
     dlg, layout, buttons = _dialog(
-        ctx, 'Arquitectura — Muros paralelos',
+        ctx, 'ARQBIM — Muros paralelos',
         'Defina los muros antes de designar la línea base (cara de muro, eje, línea o arco). '
         'Con varios muros, cada uno se coloca a la distancia indicada de la cara del anterior. '
         'Todas las medidas en metros.')
@@ -2221,7 +2221,7 @@ def proyecto_form(ctx, valores):
     general = valores['general']
     sitio = DP.emplazamiento(general)
     dlg, layout, buttons = _dialog(
-        ctx, 'Arquitectura — Datos de partida del proyecto (PROYECTOARQ)',
+        ctx, 'ARQBIM — Datos de partida del proyecto (PROYECTOARQ)',
         'Emplazamiento, zona climática, norte y usos: los datos de los que dependen las '
         'comprobaciones del CTE. Se guardan en el dibujo con un solo Deshacer.')
     g1 = QGroupBox('Emplazamiento y zona climática', dlg)

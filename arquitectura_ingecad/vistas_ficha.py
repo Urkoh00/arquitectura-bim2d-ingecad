@@ -122,7 +122,7 @@ def formulario(ctx, entidad):
     lista, valores, informacion = campos(ctx, entidad)
     cuadro, disposicion, botones = _dialog(
         ctx,
-        "Arquitectura — Vista derivada",
+        "ARQBIM — Vista derivada",
         "La guía cambia la vista; mover el dibujo cambia su colocación. "
         "Las ediciones conservan identidad y notas, con un solo Deshacer.",
     )

@@ -115,7 +115,7 @@ def seleccionar(entidad):
 def control(etiqueta):
     for i in range(panel.tree.topLevelItemCount()):
         cabecera = panel.tree.topLevelItem(i)
-        if not cabecera.text(0).startswith('Arquitectura'):
+        if not cabecera.text(0).startswith('ARQBIM'):
             continue
         for j in range(cabecera.childCount()):
             item = cabecera.child(j)
@@ -245,7 +245,7 @@ def doble_clic_mueble(aceptar):
             return
         temporizador.stop()
         try:
-            assert ficha.windowTitle() == 'Arquitectura — Editar mobiliario'
+            assert ficha.windowTitle() == 'ARQBIM — Editar mobiliario'
             assert ficha._arq['galeria'].isHidden()
             atendidos.append(ficha.windowTitle())
             if aceptar:

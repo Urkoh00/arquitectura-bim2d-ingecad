@@ -282,8 +282,19 @@ def set_state(ctx, ident, prop, value):
         apply_architectural_change(ctx,change)
 
 
+def barra_nativa():
+    """True si IngeCAD coloca él mismo los controles del plugin (``BarControl``, nivel 3)."""
+    try:
+        from core.plugins import BarControl  # noqa: F401
+    except ImportError:
+        return False
+    return True
+
+
 def install_toolbar(ctx, *_):
-    """Public 0.8 toolbar handle; on 0.7 the commands remain available."""
+    """Public 0.8 toolbar handle; on 0.7 the commands remain available.
+    Con el nivel 3 del contrato no hace nada: el selector es un ``BarControl``."""
+    if barra_nativa():return
     getter=getattr(ctx,'toolbar',None)
     if not callable(getter):return
     _monitor_toolbar(ctx)
@@ -291,8 +302,23 @@ def install_toolbar(ctx, *_):
     except (AttributeError,TypeError):return
     if bar is None or bar.property('arq_levels_installed'):return
     from PySide6.QtCore import QTimer
+    widget=selector_de_nivel(ctx,bar)
+    bar.addWidget(widget);bar.setProperty('arq_levels_installed',True)
+    bar._arq_level_controls=widget._arq_controles
+    timer=QTimer(widget);timer.timeout.connect(widget._arq_controles['refresh']);timer.start(500)
+    widget._timer=timer
+    widget._arq_controles['refresh']()
+
+
+def selector_de_nivel(ctx,padre=None):
+    """El selector de nivel (nivel activo y estado de sus capas) como un widget.
+
+    En IngeCAD con ``bar_controls`` (nivel 3 del contrato) el anfitrión lo coloca
+    junto a la capa actual y llama a :func:`refrescar_selector` cuando cambian el
+    dibujo, la selección o las capas: no hace falta temporizador. En IngeCAD 0.8 se
+    añade a la barra propia del plugin y un temporizador lo refresca."""
     from PySide6.QtWidgets import QWidget,QHBoxLayout,QLabel,QComboBox,QToolButton
-    widget=QWidget(bar);row=QHBoxLayout(widget);row.setContentsMargins(4,0,4,0)
+    widget=QWidget(padre);row=QHBoxLayout(widget);row.setContentsMargins(4,0,4,0)
     current_layer=QLabel();row.addWidget(current_layer)
     row.addWidget(QLabel('Nivel:'));combo=QComboBox();combo.setMinimumContentsLength(14);row.addWidget(combo)
     controls={}
@@ -333,11 +359,14 @@ def install_toolbar(ctx, *_):
         except ValueError as exc:ctx.echo(str(exc))
         refresh()
     combo.currentIndexChanged.connect(active)
-    bar.addWidget(widget);bar.setProperty('arq_levels_installed',True)
-    bar._arq_level_controls={'widget':widget,'active':combo,'current_layer':current_layer,**controls,'refresh':refresh}
-    timer=QTimer(widget);timer.timeout.connect(refresh);timer.start(500)
-    widget._timer=timer
-    refresh()
+    widget._arq_controles={'widget':widget,'active':combo,'current_layer':current_layer,**controls,'refresh':refresh}
+    return widget
+
+
+def refrescar_selector(_ctx,widget):
+    """``BarControl.refresh``: el anfitrión avisa de que el dibujo o sus capas cambiaron."""
+    controles=getattr(widget,'_arq_controles',None)
+    if controles is not None:controles['refresh']()
 
 
 def tagged(command,record):

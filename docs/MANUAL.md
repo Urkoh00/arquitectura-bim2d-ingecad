@@ -1,6 +1,6 @@
-# Manual de Arquitectura para IngeCAD e IngeTrazo
+# Manual de ARQBIM para IngeCAD e IngeTrazo
 
-Manual de la versión **1.49.44-dev** · 21-12-2026
+Manual de la versión **1.49.45-dev** · 21-12-2026
 
 Este manual explica cómo funciona el plugin, por tareas y en el orden en que se dibuja un edificio. Está escrito para quien proyecta, no para quien programa. Los cambios de cada versión están en `CHANGELOG.md`.
 
@@ -360,7 +360,7 @@ El catálogo inicial trae particiones de placa de yeso laminado y fábricas de t
 
 **Espesor genérico del forjado.** En la ficha de NIVELES, con una planta seleccionada y sin forjado real elegido, el campo «Espesor genérico del forjado» guarda el espesor del forjado de esa planta (su cara superior es la cota de la planta). La figura acota con él la cara inferior y la altura libre, indicando que es genérico, y FORJADO lo propone como espesor inicial cuando esa planta es la activa. Con un forjado real elegido, el mismo campo cambia el espesor de ese forjado. `-NIVELES` lo pide al crear o editar una planta (0 = sin definir).
 
-**Nivel activo.** La barra de herramientas Arquitectura muestra la capa activa, la lista de **niveles** y tres botones para el nivel elegido: **Encendido/Apagado**, **Utilizable/Inutilizado** y **Bloqueado/Desbloqueado**. Si la barra está oculta, actívela en el gestor de plugins. Los botones cambian las capas de ese nivel con las órdenes de capas de IngeCAD, y se deshacen con `Deshacer`. Si se cambia una de esas capas desde IngeCAD, el selector lo refleja; si las capas de un nivel no coinciden, indica «mixto» y no se pueden crear elementos en él hasta igualarlas. Con el nivel bloqueado, las órdenes del plugin no editan sus elementos, tampoco un muro que pase por él. Apagar o inutilizar solo afecta a la vista: la exportación conserva el modelo completo.
+**Nivel activo.** Con IngeCAD 0.8.1 o posterior, el selector de nivel aparece en la barra de propiedades, **junto a la capa actual**, y se actualiza solo al abrir otro dibujo o cambiar capas. Con IngeCAD 0.8.0 está en la barra de herramientas ARQBIM (si está oculta, actívela en el gestor de plugins). Muestra la capa activa, la lista de **niveles** y tres botones para el nivel elegido: **Encendido/Apagado**, **Utilizable/Inutilizado** y **Bloqueado/Desbloqueado**. Los botones cambian las capas de ese nivel con las órdenes de capas de IngeCAD, y se deshacen con `Deshacer`. Si se cambia una de esas capas desde IngeCAD, el selector lo refleja; si las capas de un nivel no coinciden, indica «mixto» y no se pueden crear elementos en él hasta igualarlas. Con el nivel bloqueado, las órdenes del plugin no editan sus elementos, tampoco un muro que pase por él. Apagar o inutilizar solo afecta a la vista: la exportación conserva el modelo completo.
 
 Las capas de cada nivel llevan `@` y el código fijo del nivel (`ARQ-MUROS@P00`, `ARQ-MUROS@P01`, `ARQ-MUROS@S01`…; P00 es el nivel más próximo a la cota 0); su descripción tiene el nombre, que se puede cambiar sin afectarlas. Las capas de versiones anteriores, con clave hexadecimal, se renombran solas al primer cambio del modelo o al aceptar `NIVELES`. Esta organización se activa desde `NIVELES`; abrir un dibujo no cambia sus capas. Con la barra oculta se usa la orden `NIVELES ESTADO <id> on|frozen|locked 0|1`.
 
@@ -385,6 +385,31 @@ Las capas de cada nivel llevan `@` y el código fijo del nivel (`ARQ-MUROS@P00`,
 `-COPIARPLANTA` pregunta lo mismo por la línea de órdenes.
 
 **CAPASARQ** crea de una vez las capas `ARQ-*`. **CAPASAUTO** reparte lo seleccionado en las capas que le corresponden.
+
+## Guías de construcción: GUIA y GUIAS
+
+Las **guías** son rectas infinitas que ayudan a dibujar: se trazan antes que los muros (ejes de fachada, crujías, el replanteo de una medianera) y luego se dibuja forzando sobre ellas y sobre sus cruces. Son rectas de construcción de IngeCAD (XLINE) en capas que **no se imprimen** y **no son elementos BIM**: no se exportan, no se miden y no aparecen en las vistas.
+
+Cada guía pertenece a un **grupo**, con su capa y su color: **General** (`ARQ-GUIA-GENERAL`, cian), **Estructura** (rojo), **Distribución** (verde), **Fachadas** (azul) y **Replanteo** (magenta). Así se pueden ocultar o borrar las de estructura sin tocar las demás.
+
+`GUIA` dibuja guías una tras otra hasta Intro. Por defecto pide **dos puntos**. Opciones:
+
+| Opción | Qué hace |
+| --- | --- |
+| `H` Horizontal, `V` Vertical | Guía por cada punto señalado |
+| `A` Ángulo | Pide el ángulo en grados y luego puntos de paso |
+| `PE` Pendiente | Pide la pendiente en % (8 = 8 %, la de una rampa) y luego puntos de paso |
+| `PA` Paralelas | Pide una serie de distancias **acumuladas** (`3 4 2,5` coloca guías a 3, 7 y 9,5 m), designe la recta de partida (una guía, una línea, un tramo recto de polilínea o la cara de un muro) y señale el lado |
+| `N` Normal | Perpendicular a una recta designada, por el punto que se señale |
+| `D` Dividir | Pide el número de partes y dos puntos: pone guías perpendiculares en cada división |
+| `E` Elemento | Guía sobre la cara de un muro recto (la más próxima al clic, o su línea de referencia), sobre una línea o sobre un tramo de polilínea |
+| `G` Grupo | Grupo de las guías siguientes |
+
+Cada guía, o cada serie de paralelas o divisiones, es **un Deshacer**. Los valores elegidos (grupo, ángulo, pendiente, distancias, partes) se recuerdan para la siguiente vez.
+
+`GUIAS` informa de cuántas guías hay en cada grupo y si están visibles, y permite **Mostrar**, **Ocultar** o **Borrar** las de un grupo o todas (un Deshacer). Una guía suelta se borra como cualquier objeto, con `ERASE` o Supr.
+
+**Límite conocido.** IngeCAD sigue forzando sobre las guías de un grupo oculto (su forzado de objetos no mira si la capa está apagada). Mientras no lo cambie, para dibujar sin ellas, bórrelas con `GUIAS Borrar` (se recuperan con Deshacer) o desactive el forzado de intersección.
 
 ## Muros rectos
 
@@ -2484,6 +2509,8 @@ Los tres modos se ofrecen en Opciones generales; IFC y comprobaciones normativas
 | `FORJADO` | FO | Menú + barra | Menú + barra | Menú + barra |
 | `FORMATO` | FP | Menú | Menú | Menú |
 | `FUEGOARQ` |  | Menú | Menú | Menú |
+| `GUIA` |  | Menú | Menú | Menú |
+| `GUIAS` |  | Menú | Menú | Menú |
 | `HEGLOBAL` |  | — | — | Menú |
 | `HUECOARQ` | HU | Línea | Línea | Línea |
 | `HUECOFORJADO` |  | Menú | Menú | Menú |
@@ -2543,12 +2570,15 @@ Los tres modos se ofrecen en Opciones generales; IFC y comprobaciones normativas
 
 | Versión | Fecha | Alcance |
 | --- | --- | --- |
-| 1.49.42-dev | 18-12-2026 | Climas del CTE por sus nombres oficiales; obstáculos en la parcela del IFC |
 | 1.49.43-dev | 18-12-2026 | Cota a vecinos con candado, menú del botón derecho, ficha única, escalera de caracol y puntos nuevos; zona por municipio en Extremadura |
 | 1.49.44-dev | 21-12-2026 | Comprobada con IngeTrazo 0.6.6; aviso sobre la tabla BIM nueva de IngeTrazo |
+| 1.49.45-dev | 21-12-2026 | Nombre visible ARQBIM; guías de construcción por grupos (`GUIA`, `GUIAS`); adaptada a IngeCAD 0.8.1 (selector de nivel junto a la capa) |
 
 **Lo que notará al trabajar**
 
+- **El plugin se llama ARQBIM** en el gestor de plugins, los menús, las fichas y el IFC (1.49.45). Los dibujos, ajustes y capas `ARQ-*` de antes siguen valiendo: el identificador interno no cambia.
+- **Guías de construcción** por grupos que no se imprimen: `GUIA` (dos puntos, horizontal, vertical, ángulo, pendiente en %, paralelas acumuladas, normal, dividir, sobre un muro) y `GUIAS` (mostrar, ocultar, borrar).
+- **Con IngeCAD 0.8.1, el selector de nivel está junto a la capa actual** y se actualiza sin temporizador; al desactivar el plugin no queda nada instalado en la ventana.
 - **Cotas a los muros vecinos** al seleccionar un muro, con **candado** para que siga a su vecino (1.49.43).
 - **Menú del botón derecho** con las órdenes del plugin para lo seleccionado.
 - **`FICHAARQ`**: una ficha para uno, para varios iguales o para cada grupo de una mezcla.

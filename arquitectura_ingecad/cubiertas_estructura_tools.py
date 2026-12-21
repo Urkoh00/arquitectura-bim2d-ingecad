@@ -190,7 +190,7 @@ def formulario(ctx, modelo):
     lista, iniciales = campos(modelo)
     cuadro, disposicion, botones = _dialog(
         ctx,
-        "Arquitectura — Subestructura de cubierta",
+        "ARQBIM — Subestructura de cubierta",
         "Las barras derivan de los paños. La separación se mide en planta; "
         "secciones reales perpendiculares al eje. Cubicación bruta, sin descontar encuentros.",
     )

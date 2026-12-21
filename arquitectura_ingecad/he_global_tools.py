@@ -110,7 +110,7 @@ def formulario(ctx, planos):
     from .bim_dialogs import _dialog
 
     cuadro, disposicion, botones = _dialog(
-        ctx, "Arquitectura — Datos de K y qsol,jul",
+        ctx, "ARQBIM — Datos de K y qsol,jul",
         "Grupos del atlas de puentes térmicos (DA DB-HE/3) y U de suelos y cubierta sin capas.")
     lista = campos()
     controles = {}

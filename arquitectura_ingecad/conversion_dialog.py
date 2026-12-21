@@ -15,7 +15,7 @@ def classification_form(ctx, drawing, current):
 
     dialogo, disposicion, botones = _dialog(
         ctx,
-        "Arquitectura — LINEASAMURO",
+        "ARQBIM — LINEASAMURO",
         "Clasifique por capas o designe objetos. Las capas REV-* necesitan "
         "procedencia válida y confirmación por entidad. Revise la vista previa antes de convertir.",
     )

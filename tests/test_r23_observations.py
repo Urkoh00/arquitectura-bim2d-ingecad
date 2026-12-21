@@ -138,9 +138,16 @@ def test_public_toolbar_or_graceful_07_fallback(plugin, qt):
         def plugin_toolbar(self,*_):return bar
     ctx=PluginContext(host=Host(),echo=s.out.append);N=module(s,'level_layers')
     N.install_toolbar(ctx)
-    if not callable(getattr(ctx,'toolbar',None)):
+    if N.barra_nativa():
+        # Nivel 3 del contrato: el selector es un BarControl que el anfitrión coloca y refresca.
+        assert not bar.property('arq_levels_installed')
+        control,=plugin.bar_controls
+        assert control.id=='nivel' and plugin.api_version==3
+        widget=control.create(ctx);control.refresh(ctx,widget);controls=widget._arq_controles
+    elif not callable(getattr(ctx,'toolbar',None)):
         assert not bar.property('arq_levels_installed');return
-    controls=bar._arq_level_controls
+    else:
+        controls=bar._arq_level_controls
     assert 'Capa: 0'==controls['current_layer'].text()
     assert controls['active'].currentText()=='Planta baja'
     controls['active'].setCurrentIndex(controls['active'].findData(high['id']))
@@ -350,7 +357,7 @@ def test_public_veto_callback_installs_available_toolbar(plugin,qt):
     N.install_toolbar(ctx);assert not bar.property('arq_levels_installed')
     current[0]=bar
     assert N.before_command(ctx,None)is None
-    assert bool(bar.property('arq_levels_installed')) is callable(getattr(ctx,'toolbar',None))
+    assert bool(bar.property('arq_levels_installed')) is (callable(getattr(ctx,'toolbar',None)) and not N.barra_nativa())
     bar.close()
 
 
@@ -368,7 +375,8 @@ def test_real_qt_host_toolbar_enabled_after_document_open(plugin,qt):
     plugin.on_document_open(ctx,s.document)
     host.bar=QToolBar(host);host.addToolBar(host.bar)
     QTest.qWait(650)
-    assert bool(host.bar.property('arq_levels_installed')) is callable(getattr(ctx,'toolbar',None))
+    nativa=module(s,'level_layers').barra_nativa()
+    assert bool(host.bar.property('arq_levels_installed')) is (callable(getattr(ctx,'toolbar',None)) and not nativa)
     if getattr(plugin,'on_regen_done',None):plugin.on_regen_done(ctx,'Model')
     host.deleteLater();qt.processEvents()
 

@@ -159,7 +159,7 @@ def formulario(ctx, modelo):
     lista, iniciales = campos(modelo)
     cuadro, disposicion, botones = _dialog(
         ctx,
-        "Arquitectura — Pluviales de cubierta",
+        "ARQBIM — Pluviales de cubierta",
         "Tributarias por máxima pendiente. A–E son preajustes editables; la intensidad "
         "de proyecto debe contrastarse con el apéndice B del DB-HS 5. "
         "El resultado no sustituye el proyecto completo de evacuación.",

@@ -1836,7 +1836,7 @@
           "disponible": true,
           "menu": [
             [
-              "Ayuda Arquitectura"
+              "Ayuda de ARQBIM"
             ]
           ],
           "barra": [],
@@ -1846,7 +1846,7 @@
           "disponible": true,
           "menu": [
             [
-              "Ayuda Arquitectura"
+              "Ayuda de ARQBIM"
             ]
           ],
           "barra": [],
@@ -1856,7 +1856,7 @@
           "disponible": true,
           "menu": [
             [
-              "Ayuda Arquitectura"
+              "Ayuda de ARQBIM"
             ]
           ],
           "barra": [],
@@ -3694,6 +3694,86 @@
             [
               "Construcción",
               "Resistencia al fuego (EI, REI, R)"
+            ]
+          ],
+          "barra": [],
+          "alias": []
+        }
+      }
+    },
+    {
+      "orden": "GUIA",
+      "variante_textual": false,
+      "perfil_minimo": "planos",
+      "perfiles": {
+        "planos": {
+          "disponible": true,
+          "menu": [
+            [
+              "Construcción",
+              "Guías de construcción (dos puntos, paralelas, pendiente, dividir…)"
+            ]
+          ],
+          "barra": [],
+          "alias": []
+        },
+        "bim": {
+          "disponible": true,
+          "menu": [
+            [
+              "Construcción",
+              "Guías de construcción (dos puntos, paralelas, pendiente, dividir…)"
+            ]
+          ],
+          "barra": [],
+          "alias": []
+        },
+        "termico": {
+          "disponible": true,
+          "menu": [
+            [
+              "Construcción",
+              "Guías de construcción (dos puntos, paralelas, pendiente, dividir…)"
+            ]
+          ],
+          "barra": [],
+          "alias": []
+        }
+      }
+    },
+    {
+      "orden": "GUIAS",
+      "variante_textual": false,
+      "perfil_minimo": "planos",
+      "perfiles": {
+        "planos": {
+          "disponible": true,
+          "menu": [
+            [
+              "Construcción",
+              "Mostrar, ocultar o borrar guías por grupos"
+            ]
+          ],
+          "barra": [],
+          "alias": []
+        },
+        "bim": {
+          "disponible": true,
+          "menu": [
+            [
+              "Construcción",
+              "Mostrar, ocultar o borrar guías por grupos"
+            ]
+          ],
+          "barra": [],
+          "alias": []
+        },
+        "termico": {
+          "disponible": true,
+          "menu": [
+            [
+              "Construcción",
+              "Mostrar, ocultar o borrar guías por grupos"
             ]
           ],
           "barra": [],

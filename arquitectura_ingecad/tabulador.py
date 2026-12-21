@@ -127,3 +127,20 @@ def install(ctx):
     app.installEventFilter(_FILTER)
     app._arq_tab_filter = _FILTER
     return True
+
+
+def retirar():
+    """Quita el filtro de Tab, si se instaló (desactivar el plugin)."""
+    global _FILTER
+    try:
+        from PySide6.QtWidgets import QApplication
+    except ERRORES_ORDEN:
+        return False
+    app = QApplication.instance()
+    filtro = _FILTER if _FILTER is not None else getattr(app, "_arq_tab_filter", None)
+    _FILTER = None
+    if app is None or filtro is None:
+        return False
+    app.removeEventFilter(filtro)
+    app._arq_tab_filter = None
+    return True

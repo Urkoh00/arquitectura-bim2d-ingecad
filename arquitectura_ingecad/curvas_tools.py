@@ -157,7 +157,7 @@ def formulario(ctx, pares):
     from .bim_dialogs import _dialog
 
     dlg, layout, buttons = _dialog(
-        ctx, "Arquitectura — Curvas de nivel y perspectiva del terreno",
+        ctx, "ARQBIM — Curvas de nivel y perspectiva del terreno",
         "Cada curva lleva su cota (la que ya tenga la polilínea, o la que asigne con base y "
         "equidistancia en el orden de la tabla). La perspectiva se dibuja en 2D a la derecha "
         "del plano, como un alzado: es una vista de alambre, sin ocultar curvas.")

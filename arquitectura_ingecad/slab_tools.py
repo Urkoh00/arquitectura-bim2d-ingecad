@@ -22,7 +22,7 @@ def form(ctx,record=None,inicial=None):
     from .levels import load
     data=load(require_document(ctx));rec=record or inicial or{}
     lv=_nivel(data,rec)
-    dlg,layout,buttons=_dialog(ctx,'Arquitectura — Forjado horizontal',
+    dlg,layout,buttons=_dialog(ctx,'ARQBIM — Forjado horizontal',
         'El contorno y los huecos se dibujan en planta. La cara superior se mide respecto del nivel; el espesor crece hacia abajo.')
     fields=QFormLayout();name=QLineEdit(rec.get('name','Forjado'));material=QLineEdit(rec.get('material','Sin definir'));fields.addRow('Nombre',name);fields.addRow('Material',material)
     # clase: forjado, solera o cubierta (tipo IFC y contacto con exterior o terreno)

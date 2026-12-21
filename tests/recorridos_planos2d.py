@@ -26,7 +26,7 @@ ESPECIALES = {
     "UNIDADUSO", "VENTILACIONARQ", "ASCENSORARQ", "BAJANTEARQ", "FUEGOARQ", "CLASESSUA",
     "ILUMINACIONARQ",
     "COPIARPLANTA", "COTAEXTERIOR", "ETIQUETAARQ", "VENTANATEJADO", "BUHARDILLA", "COTASVISTA", "BALCON", "OBSTACULOARQ",
-    "COTAVECINO", "FICHAARQ", "PUNTOESCALERA",
+    "COTAVECINO", "FICHAARQ", "PUNTOESCALERA", "GUIA", "GUIAS",
 }
 RECORRIDOS = (set(RESPUESTAS) | ESPECIALES) - CONSULTAS
 
@@ -92,6 +92,9 @@ def preparar(spec, nombre):
     if base == "OBSTACULOARQ":
         sesion.vecino = sesion.document.doc.modelspace().add_lwpolyline(
             [(60, 60), (68, 60), (68, 64), (60, 64)], close=True)
+    if base == "GUIAS":
+        guias = modulo("guias")
+        sesion.ctx.execute(guias.crear(sesion.document, [((50.0, 50.0), 0.0)], "General"))
     if base == "PUNTOESCALERA":
         local = modulo("escalera_tools").en_local([(40.0, 40.0), (43.0, 40.0), (43.0, 42.0)])
         modulo("escalera_tools").insertar(sesion.ctx, local[0], local[1], {
@@ -216,6 +219,18 @@ def ejecutar(sesion, nombre, monkeypatch):
         if nombre.startswith("-"):
             responder(herramienta, {"height": "3,5"})
         assert {sesion.datos(e)["height"] for e in sesion.entidades("wall")} == {3.5}, sesion.salida[-2:]
+        return
+    if base == "GUIA":
+        herramienta = sesion.herramienta(nombre)
+        herramienta.on_point((50.0, 50.0))
+        herramienta.on_point((53.0, 54.0))
+        herramienta.on_enter()
+        assert sum(e.dxftype() == "XLINE" for e in sesion.document.doc.modelspace()) == 1, sesion.salida[-2:]
+        return
+    if base == "GUIAS":
+        herramienta = sesion.herramienta(nombre)
+        herramienta.on_option("Ocultar")
+        herramienta.on_option("Todas")
         return
     if base == "PUNTOESCALERA":
         herramienta = sesion.herramienta(nombre)

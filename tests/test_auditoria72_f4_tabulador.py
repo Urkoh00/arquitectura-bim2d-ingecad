@@ -11,14 +11,16 @@ SPEC = cargar_perfil()
 
 @pytest.mark.parametrize("tecla", ["tab", "backtab"])
 @pytest.mark.parametrize("respuesta", [False, True, "error"])
-def test_filtro_respetar_respuesta_y_texto(tecla, respuesta):
+def test_filtro_respetar_respuesta_y_texto(tecla, respuesta, monkeypatch):
     from PySide6.QtCore import QEvent, Qt
     from PySide6.QtGui import QKeyEvent
     from PySide6.QtWidgets import QApplication, QLineEdit
 
     app = QApplication.instance() or QApplication([])
     tabulador = modulo("tabulador")
-    assert not tabulador.host_offers_tab()
+    # El filtro propio es el camino de IngeCAD 0.8.0; con 0.8.1 el anfitrión da Tab a la
+    # herramienta (Tool.on_tab) y no se instala. Aquí se prueba el filtro en ambos.
+    monkeypatch.setattr(tabulador, "host_offers_tab", lambda: False)
     entrada = QLineEdit()
     entrada.setText("12,5")
     llamados = []
