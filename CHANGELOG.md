@@ -1,4 +1,13 @@
-# Historial de Arquitectura para IngeCAD (EXPERIMENTAL)
+# Historial de ARQBIM (antes «Arquitectura») para IngeCAD (EXPERIMENTAL)
+
+
+## 1.49.45-dev — 21-12-2026
+
+- **Nombre visible ARQBIM** en el gestor de plugins, los menús, el menú del botón derecho, los títulos de las fichas, la ayuda, el IFC directo (`IfcApplication`), los informes, el BC3, el manual y los paquetes (`ARQBIM_IngeCAD_v….zip`). El identificador `arquitectura_ingecad`, el paquete, el APPID de XDATA, las capas `ARQ-*` y los ajustes guardados no cambian: los dibujos anteriores siguen valiendo.
+- **Guías de construcción** (`GUIA`, `GUIAS`): rectas XLINE de IngeCAD en capas `ARQ-GUIA-*` que no se imprimen, por grupos (General, Estructura, Distribución, Fachadas, Replanteo). Dos puntos, horizontal, vertical, ángulo, pendiente en %, paralelas con distancias acumuladas, normal, dividir en N partes y sobre la cara de un muro. Un Deshacer por guía o serie; mostrar, ocultar y borrar por grupos. No son elementos BIM.
+- **IngeCAD 0.8.1** (rama `release-0.8.1`): con el nivel 3 del contrato (`api_version=3`), el selector de nivel es un `BarControl` junto a la capa actual, sin temporizador, y `on_deactivate` retira los filtros del menú contextual, de Tab y de cotas. Tab lo da el propio IngeCAD (`Tool.on_tab`). Con IngeCAD 0.8.0 todo sigue como antes (se detectan los campos).
+- **Corregido con IngeCAD 0.8.1:** las opciones de varias palabras que empiezan como una orden del plugin («tipo de apertura», «punto de inserción») se cortaban en el primer espacio, porque el autocompletado de órdenes añade ahora su sugerencia («TIPOLOGIAS») y el plugin leía el texto con ella. Se lee solo lo tecleado.
+- Verificación: batería completa con IngeCAD 0.8.1 (`648bde8`) e IngeTrazo 0.6.6: 6353 correctas, 0 fallos, 6 omitidas. Con IngeCAD 0.8.0, las 443 pruebas de las partes tocadas pasan.
 
 
 ## 1.49.44-dev — 21-12-2026
