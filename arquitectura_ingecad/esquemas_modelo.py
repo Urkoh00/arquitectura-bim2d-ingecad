@@ -303,6 +303,11 @@ ESQUEMAS = MappingProxyType(
             "use public lift waist gap landing rotation mirrored ifc_class schema "
             "corner winders path handrail_inner handrail_outer handrail_height handrail_extend slab_hole",
         ),
+        "ramp": _esquema(
+            "ramp_type width rise slope base position",
+            "accessible use max_run landing start_landing end_landing waist handrails rotation mirrored "
+            "ifc_class schema",
+        ),
         "elevator": _esquema(
             "cabin_width cabin_depth shaft_width shaft_depth door_width doors rise base position",
             "cabin_height rotation mirrored ifc_class schema",
@@ -364,5 +369,5 @@ def propiedades_clonado_muro(registro):
 
 # Mobiliario y escaleras conservan su orden propia; no se derivan a forjados.
 TIPOS_EDITABLES = tuple(
-    tipo for tipo in ESQUEMAS if tipo not in ("furniture", "stair", "elevator", "drain", "parameters_arq")
+    tipo for tipo in ESQUEMAS if tipo not in ("furniture", "stair", "ramp", "elevator", "drain", "parameters_arq")
 )

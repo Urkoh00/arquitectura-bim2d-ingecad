@@ -6,7 +6,7 @@ from .esquemas_modelo import ESQUEMAS, faltantes
 
 NOMBRES = {'wall': 'Muro', 'column': 'Pilar', 'opening': 'Carpintería', 'space': 'Recinto',
            'slab': 'Forjado', 'roof': 'Cubierta', 'arq_view': 'Vista', 'furniture': 'Mueble',
-           'stair': 'Escalera', 'elevator': 'Ascensor', 'drain': 'Bajante'}
+           'stair': 'Escalera', 'ramp': 'Rampa', 'elevator': 'Ascensor', 'drain': 'Bajante'}
 PUNTOS = frozenset(('a', 'b', 'center', 'seed', 'p', 'q', 'lado', 'position'))
 NUMEROS = frozenset(('height', 'base', 'thickness', 'offset', 'width', 'depth', 'sill', 'rise', 'going'))
 

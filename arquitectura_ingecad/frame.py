@@ -29,7 +29,7 @@ import math
 from .incidencias_ejecucion import ERRORES_DATOS
 
 FRAME_APPID = "ARQMARCO"
-KINDS = ("wall", "column", "opening", "space", "slab", "furniture", "stair", "elevator", "drain")
+KINDS = ("wall", "column", "opening", "space", "slab", "furniture", "stair", "ramp", "elevator", "drain")
 TOL = 1e-9
 
 
@@ -328,6 +328,26 @@ def transform_record(m, aff, entity=None, hosts=None):
             new['path'] = [[float(v) * aff.scale for v in punto] for punto in m['path']]
         for campo in ('rise', 'waist'):
             new[campo] = float(m[campo]) * aff.kz
+        angulo = math.radians(float(m.get('rotation', 0)))
+        nuevo_eje = aff.vector((math.cos(angulo), math.sin(angulo)))
+        new['position'] = aff.point(m['position'])
+        new['rotation'] = math.degrees(math.atan2(nuevo_eje[1], nuevo_eje[0]))
+        new['mirrored'] = bool(m.get('mirrored')) != aff.mirrored
+    elif kind == 'ramp':
+        # Como la escalera: una semejanza conserva la pendiente; sus medidas siguen a ESCALA.
+        if not aff.uniform or aff.kz <= 0:
+            raise ValueError('Rampa: escala en planta no uniforme o inversión vertical; '
+                             'revise sus medidas antes de exportar')
+        suelo = float(m['base']) - float(m.get('level_offset', 0))
+        desfase = float(m.get('level_offset', 0)) * aff.kz + aff.o[2]
+        new['base'] = suelo + desfase
+        new['level_offset'] = desfase
+        for campo in ('width', 'max_run', 'landing', 'start_landing', 'end_landing'):
+            new[campo] = float(m[campo]) * aff.scale
+        for campo in ('rise', 'waist'):
+            new[campo] = float(m[campo]) * aff.kz
+        # La pendiente sigue al cociente de escalas (igual con una semejanza en 3D).
+        new['slope'] = float(m['slope']) * aff.kz / aff.scale
         angulo = math.radians(float(m.get('rotation', 0)))
         nuevo_eje = aff.vector((math.cos(angulo), math.sin(angulo)))
         new['position'] = aff.point(m['position'])

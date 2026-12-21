@@ -169,6 +169,7 @@ def validate_contract(data):
     allowed = {"IfcBeam", "IfcMember", "IfcRoof", "IfcWall", "IfcColumn", "IfcDoor", "IfcWindow", "IfcSpace", "IfcCovering", "IfcSlab", "IfcBuildingElementProxy",
                "IfcRailing",          # defensas (barandillas), v1.29
                "IfcStair",            # escaleras, v1.49.10
+               "IfcRamp",             # rampas, v1.49.46
                "IfcTransportElement",  # ascensores, v1.49.28
                "IfcPipeSegment",       # bajantes de residuales, v1.49.31
                "IfcShadingDevice"}     # contraventanas y persianas, v1.49.36
@@ -764,7 +765,7 @@ def build_scene(data, offset=None):
                 "IfcRoof": "ARQ-CUBIERTAS", "IfcWall": "ARQ-MUROS", "IfcColumn": "ARQ-PILARES", "IfcSpace": "ARQ-RECINTOS",
                 "IfcCovering": "ARQ-PILARES", "IfcDoor": "ARQ-CARPINTERIA",
                 "IfcWindow": "ARQ-CARPINTERIA", "IfcSlab":"ARQ-FORJADOS", "IfcBuildingElementProxy":"ARQ-ARMARIOS",
-                "IfcRailing": "ARQ-DEFENSAS", "IfcStair": "ARQ-ESCALERAS", "IfcTransportElement": "ARQ-ASCENSORES",
+                "IfcRailing": "ARQ-DEFENSAS", "IfcStair": "ARQ-ESCALERAS", "IfcRamp": "ARQ-RAMPAS", "IfcTransportElement": "ARQ-ASCENSORES",
                 "IfcPipeSegment": "ARQ-SANEAMIENTO", "IfcShadingDevice": "ARQ-PROTECCIONES"}
     if any(el["ifc_class"]=="IfcRailing" or (el.get("params") or {}).get("defense_type") for el in data["elements"]):
         scene.layers.append(Layer("ARQ-DEFENSAS",color=(.45,.47,.50)))
@@ -778,6 +779,8 @@ def build_scene(data, offset=None):
         scene.layers.append(Layer("ARQ-PLUVIALES", color=(.2, .65, .75)))
     if any(el['ifc_class'] == 'IfcStair' for el in data['elements']):
         scene.layers.append(Layer('ARQ-ESCALERAS', color=(0.60, 0.55, 0.50)))
+    if any(el['ifc_class'] == 'IfcRamp' for el in data['elements']):
+        scene.layers.append(Layer('ARQ-RAMPAS', color=(0.62, 0.60, 0.56)))
     if any(el['ifc_class'] == 'IfcTransportElement' for el in data['elements']):
         scene.layers.append(Layer('ARQ-ASCENSORES', color=(0.55, 0.60, 0.65)))
     if any(el['ifc_class'] == 'IfcPipeSegment' for el in data['elements']):

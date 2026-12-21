@@ -83,7 +83,7 @@ class PropiedadesTexto(PreguntasTexto, Tool):
         self.entity = entidad
         datos = deepcopy(metadata(entidad))
         self._kind = datos["kind"]
-        if self._kind not in (*TIPOS_EDITABLES, 'furniture', 'stair', 'elevator', 'drain'):
+        if self._kind not in (*TIPOS_EDITABLES, 'furniture', 'stair', 'ramp', 'elevator', 'drain'):
             self.ctx.echo('La entidad no dispone de esta ficha de edición.')
             return
         if self.orden_original == "EDITARARQ" and self._kind not in ("wall", "opening", "space"):
@@ -116,6 +116,11 @@ class PropiedadesTexto(PreguntasTexto, Tool):
         if self._kind == 'stair':
             from .escalera_tools import campos_edicion
             from .escaleras import leer
+            self.preguntar(campos_edicion(), leer(entidad), self._guardar)
+            return
+        if self._kind == 'ramp':
+            from .rampa_tools import campos_edicion
+            from .rampas import leer
             self.preguntar(campos_edicion(), leer(entidad), self._guardar)
             return
         if self._kind == 'elevator':

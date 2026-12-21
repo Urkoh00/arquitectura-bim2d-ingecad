@@ -31,7 +31,7 @@ from .architectural import metadata
 from .incidencias_ejecucion import ERRORES_DATOS
 
 GROUP_PREFIX = "ARQ_"
-KINDS = ("wall", "column", "opening", "space", "slab", "virtual_partition", "furniture", "stair", "elevator", "drain")
+KINDS = ("wall", "column", "opening", "space", "slab", "virtual_partition", "furniture", "stair", "ramp", "elevator", "drain")
 
 
 def _handle_key(entity):
@@ -163,7 +163,7 @@ def sync_changes(drawing, tol=1e-9, notes=None, marcos=None):
             if anfitrion != new.get('space_id'):
                 new['space_id'] = anfitrion
                 changed = True
-        if new.get('kind') in ('furniture', 'stair', 'elevator', 'drain'):
+        if new.get('kind') in ('furniture', 'stair', 'ramp', 'elevator', 'drain'):
             if new.get('level_id'):
                 objetivo, cambia = _mueble_level_offset(new, drawing, tol)
                 if objetivo is not None and cambia:

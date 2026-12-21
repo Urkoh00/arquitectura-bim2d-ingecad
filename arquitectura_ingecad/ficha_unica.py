@@ -22,7 +22,7 @@ from .architectural import metadata
 #: Clases que se editan juntas con la ficha de una de ellas.
 VARIOS = ("wall", "column", "opening", "space")
 NOMBRES = {"wall": "Muros", "column": "Pilares", "opening": "Carpinterías", "space": "Recintos",
-           "slab": "Forjados", "roof": "Cubiertas", "stair": "Escaleras", "furniture": "Muebles",
+           "slab": "Forjados", "roof": "Cubiertas", "stair": "Escaleras", "ramp": "Rampas", "furniture": "Muebles",
            "elevator": "Ascensores", "drain": "Bajantes", "virtual_partition": "Particiones virtuales",
            "roof_opening": "Ventanas de cubierta"}
 #: Lo que identifica o sitúa a cada elemento: nunca se copia de uno a otros.

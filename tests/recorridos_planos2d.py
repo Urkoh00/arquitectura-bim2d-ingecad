@@ -26,7 +26,7 @@ ESPECIALES = {
     "UNIDADUSO", "VENTILACIONARQ", "ASCENSORARQ", "BAJANTEARQ", "FUEGOARQ", "CLASESSUA",
     "ILUMINACIONARQ",
     "COPIARPLANTA", "COTAEXTERIOR", "ETIQUETAARQ", "VENTANATEJADO", "BUHARDILLA", "COTASVISTA", "BALCON", "OBSTACULOARQ",
-    "COTAVECINO", "FICHAARQ", "PUNTOESCALERA", "GUIA", "GUIAS",
+    "COTAVECINO", "FICHAARQ", "PUNTOESCALERA", "GUIA", "GUIAS", "RAMPAARQ",
 }
 RECORRIDOS = (set(RESPUESTAS) | ESPECIALES) - CONSULTAS
 
@@ -170,6 +170,10 @@ def ejecutar(sesion, nombre, monkeypatch):
         herramienta.on_selection(sesion.entidades("wall")[:1])
         assert herramienta.on_option("Demoler")
         assert sesion.datos(sesion.entidades("wall")[0])["fase"] == "demoler"
+        return
+    if base == "RAMPAARQ":
+        puntos(sesion.herramienta(nombre), (40, 40), (45, 40))
+        assert len(sesion.entidades("ramp")) == 1
         return
     if base == "ASCENSORARQ":
         puntos(sesion.herramienta(nombre), (30, 30), (32, 30))

@@ -200,8 +200,8 @@ def _plantas(modelo, unidades):
     return fila(estado=estado, valor=f"plantas sobre el acceso: {len(destinos)}; viviendas: {fuera}; "
                                      f"ascensores: {len(modelo['ascensores'])}",
                 limite="2 plantas, 12 viviendas o 200 m² de otros usos sin ascensor", detalle=lineas,
-                alcance="Cabina, paso, paradas y giro ante la puerta. La norma también admite una rampa accesible, que "
-                        "el modelo no contiene. Botonera y señalización no se comprueban. Si no hace falta ascensor, el "
+                alcance="Cabina, paso, paradas y giro ante la puerta. La norma también admite una rampa accesible "
+                        "(RAMPAARQ, que comprueba SUA 1, 4.3), pero aquí solo se busca el ascensor. Botonera y señalización no se comprueban. Si no hace falta ascensor, el "
                         "proyecto debe prever dónde instalarlo", **comun)
 
 

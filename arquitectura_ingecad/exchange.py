@@ -548,6 +548,8 @@ def build(drawing, project="Proyecto", generator="Arquitectura IngeCAD", problem
     elements.extend(elementos_mobiliario(drawing, skip))
     from .escaleras import elementos as elementos_escalera
     elements.extend(elementos_escalera(drawing, skip))
+    from .rampas import elementos as elementos_rampa
+    elements.extend(elementos_rampa(drawing, skip))
     from .ascensores import elementos as elementos_ascensor
     elements.extend(elementos_ascensor(drawing, skip))
     from .bajantes import elementos as elementos_bajante

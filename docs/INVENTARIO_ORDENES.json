@@ -1194,6 +1194,31 @@
       }
     },
     {
+      "orden": "-RAMPAARQ",
+      "variante_textual": true,
+      "perfil_minimo": "planos",
+      "perfiles": {
+        "planos": {
+          "disponible": true,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        },
+        "bim": {
+          "disponible": true,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        },
+        "termico": {
+          "disponible": true,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        }
+      }
+    },
+    {
       "orden": "-RECINTO",
       "variante_textual": true,
       "perfil_minimo": "planos",
@@ -4899,6 +4924,46 @@
             [
               "Construcción",
               "Añadir o quitar puntos del recorrido de una escalera"
+            ]
+          ],
+          "barra": [],
+          "alias": []
+        }
+      }
+    },
+    {
+      "orden": "RAMPAARQ",
+      "variante_textual": false,
+      "perfil_minimo": "planos",
+      "perfiles": {
+        "planos": {
+          "disponible": true,
+          "menu": [
+            [
+              "Construcción",
+              "Rampa BIM recta (tramos, mesetas y DB-SUA 1, 4.3)"
+            ]
+          ],
+          "barra": [],
+          "alias": []
+        },
+        "bim": {
+          "disponible": true,
+          "menu": [
+            [
+              "Construcción",
+              "Rampa BIM recta (tramos, mesetas y DB-SUA 1, 4.3)"
+            ]
+          ],
+          "barra": [],
+          "alias": []
+        },
+        "termico": {
+          "disponible": true,
+          "menu": [
+            [
+              "Construcción",
+              "Rampa BIM recta (tramos, mesetas y DB-SUA 1, 4.3)"
             ]
           ],
           "barra": [],

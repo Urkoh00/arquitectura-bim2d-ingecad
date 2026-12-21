@@ -66,6 +66,15 @@ CLASES = {
             ).split()),
         },
         "IfcStairType", ("PredefinedType",)),
+    "IfcRamp": (
+        ("PredefinedType",),
+        {
+            "PredefinedType": frozenset((
+                "STRAIGHT_RUN_RAMP TWO_STRAIGHT_RUN_RAMP QUARTER_TURN_RAMP TWO_QUARTER_TURN_RAMP HALF_TURN_RAMP "
+                "SPIRAL_RAMP USERDEFINED NOTDEFINED "
+            ).split()),
+        },
+        "IfcRampType", ("PredefinedType",)),
     "IfcRailing": (
         ("PredefinedType",),
         {
@@ -368,6 +377,12 @@ PROPIEDADES = {
         "RequiredHeadroom": "IfcPositiveLengthMeasure", "HandicapAccessible": "IfcBoolean",
         "HasNonSkidSurface": "IfcBoolean", "IsExternal": "IfcBoolean",
         "ThermalTransmittance": "IfcThermalTransmittanceMeasure", "FireRating": "IfcLabel", "FireExit": "IfcBoolean",
+    },
+    "Pset_RampCommon": {
+        "Reference": "IfcIdentifier", "Status": "ENUM", "RequiredHeadroom": "IfcPositiveLengthMeasure",
+        "RequiredSlope": "IfcPlaneAngleMeasure", "HandicapAccessible": "IfcBoolean",
+        "HasNonSkidSurface": "IfcBoolean", "FireExit": "IfcBoolean", "IsExternal": "IfcBoolean",
+        "ThermalTransmittance": "IfcThermalTransmittanceMeasure", "FireRating": "IfcLabel",
     },
     "Pset_RailingCommon": {
         "Reference": "IfcIdentifier", "Status": "ENUM", "Height": "IfcPositiveLengthMeasure",

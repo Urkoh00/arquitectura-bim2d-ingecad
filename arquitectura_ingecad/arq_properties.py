@@ -21,7 +21,7 @@ def resolve_arch_entity(doc, picked):
     if picked is None:
         return None, 'No se ha seleccionado una entidad.'
     data=metadata(picked) or {}
-    if data.get('kind') in (*TIPOS_EDITABLES, 'furniture', 'stair', 'elevator', 'drain'):
+    if data.get('kind') in (*TIPOS_EDITABLES, 'furniture', 'stair', 'ramp', 'elevator', 'drain'):
         return picked, ''
     if str(data.get("kind", "")).startswith("roof_") and data.get("roof_id"):
         for entidad in doc.doc.modelspace():
@@ -130,6 +130,9 @@ def cambio_propiedades(ctx, entity, values):
     if kind == 'stair':
         from .escaleras_edicion import EditarEscalera
         return EditarEscalera(entity, values)
+    if kind == 'ramp':
+        from .rampa_tools import EditarRampa
+        return EditarRampa(entity, values)
     if kind == 'elevator':
         from .ascensor_tools import EditarAscensor
         return EditarAscensor(entity, values)
@@ -218,6 +221,11 @@ def editar_propiedades(contexto, entidad):
         from .escaleras import leer as leer_escalera
         from .escaleras_ficha import formulario
         ficha, leer = formulario(contexto, leer_escalera(entidad))
+        valores = leer() if ficha.exec() == 1 else None
+    elif registro['kind'] == 'ramp':
+        from .rampa_tools import formulario
+        from .rampas import leer as leer_rampa
+        ficha, leer = formulario(contexto, leer_rampa(entidad))
         valores = leer() if ficha.exec() == 1 else None
     elif registro['kind'] == 'elevator':
         from .ascensor_tools import formulario

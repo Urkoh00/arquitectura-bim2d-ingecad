@@ -21,7 +21,7 @@ primer trazo.
 **Instalación.** Descomprime el ZIP en una carpeta cualquiera y copia **solo**
 `arquitectura_ingecad` en la carpeta de plugins de IngeCAD 0.8.0; reinícialo y
 activa *Arquitectura*. El perfil por defecto es **Planos 2D**. Guía de la
-versión **1.49.45-dev**.
+versión **1.49.46-dev**.
 
 > Unidades en **metros**; las medidas admiten coma o punto (`0,25`). Donde se pide
 > un **punto**, la coma separa X de Y: `3,4` es el punto (3, 4).

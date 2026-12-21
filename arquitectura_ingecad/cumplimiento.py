@@ -302,6 +302,36 @@ def escaleras(dibujo):
                         "se revisa aparte")
 
 
+def rampas(dibujo):
+    """Pendiente, tramos, anchura, mesetas y pasamanos de las rampas BIM (DB-SUA 1, 4.3)."""
+    from . import rampas as R
+    from .architectural import metadata
+
+    lineas, estados, cuantas = [], [], 0
+    for entidad in dibujo.modelspace():
+        if (metadata(entidad) or {}).get("kind") != R.KIND:
+            continue
+        cuantas += 1
+        try:
+            datos = R.leer(entidad)
+        except ValueError as error:
+            estados.append("PENDIENTE")
+            lineas.append(detalle(f"Rampa ({entidad.dxf.handle}): {error}", "PENDIENTE", [entidad.dxf.handle]))
+            continue
+        nombre = _nombre(datos, "Rampa")
+        for criterio, valor, limite, estado in R.comprobaciones(datos):
+            estados.append(estado)
+            if estado != "CUMPLE":
+                lineas.append(detalle(f"{nombre}: {criterio.lower()} {valor} (límite {limite})", estado,
+                                      [entidad.dxf.handle]))
+    return fila("sua1_rampas", "DB-SUA", "SUA 1 · Rampas", "DB-SUA 1, 4.3", peor(estados),
+                valor=_cuantos(cuantas, "rampa", "rampas") if cuantas else "",
+                limite="Pendiente 6–12 %; tramos ≤ 9/15 m; mesetas ≥ 1,50 m", detalle=lineas,
+                alcance="Pendiente, longitud de tramos, anchura, mesetas, superficies horizontales y "
+                        "pasamanos declarados de las rampas de RAMPAARQ. No se comprueban la pendiente "
+                        "transversal, el zócalo ni los obstáculos ante el arranque")
+
+
 def pluviales(dibujo):
     """Estado del dimensionado de pluviales de cada cubierta (DB-HS 5, 4.2)."""
     from .architectural import metadata
@@ -356,7 +386,7 @@ def evaluar(documento):
     manejadores = manejadores_de(dibujo)
     filas_panel = [datos_de_partida(valores)]
     filas_panel += _bloque_he(documento, dibujo, valores, general, manejadores)
-    filas_panel += [barreras(dibujo), escaleras(dibujo), pluviales(dibujo)]
+    filas_panel += [barreras(dibujo), escaleras(dibujo), rampas(dibujo), pluviales(dibujo)]
     filas_panel += bloque_recintos(dibujo, valores, manejadores)
     filas_panel += [fila(c, d, e, a, "NO COMPROBADO", alcance=t) for c, d, e, a, t in NO_COMPROBADAS]
     return filas_panel

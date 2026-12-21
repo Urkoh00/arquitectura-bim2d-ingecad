@@ -483,7 +483,7 @@ class RegenerateContoursCommand(Command):
         items=self.sync if which=='new' else list(reversed(self.sync))
         for e,old,new,old_frame in items:
             if e.is_alive:
-                if new.get('kind') in ('furniture', 'stair', 'elevator', 'drain') and e.dxftype() == 'INSERT':
+                if new.get('kind') in ('furniture', 'stair', 'ramp', 'elevator', 'drain') and e.dxftype() == 'INSERT':
                     from ezdxf.math import Vec3
                     actual = e.ocs().to_wcs(e.dxf.insert)
                     suelo = (new['base'] - new.get('level_offset', 0) if which == 'new'
@@ -669,7 +669,7 @@ class RegenerateContoursCommand(Command):
                        for e,new in SY.sync_changes(document.doc, notes=self.sync_notes, marcos=self.marcos_operacion)]
             self.suelos_bloques = {e.dxf.handle: e.ocs().to_wcs(e.dxf.insert).z
                                      for e, _anterior, nuevo, _marco in self.sync
-                                     if nuevo.get('kind') in ('furniture', 'stair', 'elevator', 'drain') and e.dxftype() == 'INSERT'}
+                                     if nuevo.get('kind') in ('furniture', 'stair', 'ramp', 'elevator', 'drain') and e.dxftype() == 'INSERT'}
             # Rehacer puede recrear el eje con otro manejador CAD. Su identidad BIM
             # debe ser la de la primera copia, antes de derivar sus caras y vínculos.
             for entidad, anterior, nuevo, marco in self.sync:

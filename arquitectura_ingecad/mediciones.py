@@ -337,6 +337,10 @@ def _elemento(el, nichos=()):
     if clase == "IfcStair":
         return (f"escalera|{tipo}|{p.get('width')}|{material}", "EST", _frase("Peldañeado de escalera", f"de {_cm(p['width'])} m de ancho", material),
                 "m", {"m": (p["width"], None, None)}, (), int(p["risers"]))
+    if clase == "IfcRamp":
+        return (f"rampa|{tipo}|{p.get('width')}|{material}", "EST",
+                _frase("Rampa", f"de {_cm(p['width'])} m de ancho y pendiente {p['slope']:g} %".replace(".", ","), material),
+                "m2", {"m2": (q["GrossArea"], None, None)}, (), 1)
     if clase == "IfcTransportElement":
         return f"ascensor|{tipo}|{p.get('doors')}", "ELE", tipo or "Ascensor", "ud", sola, (), 1
     if p.get("kind") == "furniture" or "furniture_type" in p:

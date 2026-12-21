@@ -38,11 +38,11 @@ VISTAS = {"comparativa": frozenset(), "actual": frozenset({"nuevo"}),
 NOMBRES_VISTA = {"comparativa": "Comparativa", "actual": "Estado actual",
                  "reformado": "Estado reformado"}
 # Clases de elemento que admiten fase.
-KINDS = ("wall", "opening", "column", "slab", "roof", "stair", "elevator", "drain", "furniture")
+KINDS = ("wall", "opening", "column", "slab", "roof", "stair", "ramp", "elevator", "drain", "furniture")
 # Capa de partida de los elementos que se dibujan con su propia entidad (el
 # muro y la carpintería se dibujan con sus contornos y símbolos derivados).
 CAPAS_PROPIAS = {"column": "ARQ-PILARES", "slab": "ARQ-FORJADOS", "roof": "ARQ-CUBIERTAS",
-                 "stair": "ARQ-ESCALERAS", "elevator": "ARQ-ASCENSORES", "drain": "ARQ-SANEAMIENTO",
+                 "stair": "ARQ-ESCALERAS", "ramp": "ARQ-RAMPAS", "elevator": "ARQ-ASCENSORES", "drain": "ARQ-SANEAMIENTO",
                  "furniture": "ARQ-MOBILIARIO"}
 # Un tramo de contorno compartido por muros de fases distintas se dibuja con
 # la que permanece: lo existente antes que lo nuevo, y esto antes que lo demolido.

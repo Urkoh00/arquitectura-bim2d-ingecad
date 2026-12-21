@@ -41,7 +41,7 @@ from pathlib import Path
 RAIZ = Path(__file__).resolve().parents[1]
 
 #: Clases que deben estar en una planta y tener geometría.
-CONSTRUCTIVOS = ("IfcWall", "IfcColumn", "IfcBeam", "IfcMember", "IfcSlab", "IfcRoof", "IfcStair",
+CONSTRUCTIVOS = ("IfcWall", "IfcColumn", "IfcBeam", "IfcMember", "IfcSlab", "IfcRoof", "IfcStair", "IfcRamp",
                  "IfcRailing", "IfcDoor", "IfcWindow", "IfcCovering", "IfcBuildingElementProxy", "IfcTransportElement",
                  "IfcPipeSegment", "IfcShadingDevice")
 ESTADOS = {"NEW", "EXISTING", "DEMOLISH", "TEMPORARY", "OTHER", "NOTKNOWN", "UNSET"}

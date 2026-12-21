@@ -27,7 +27,7 @@ from .levels import load
 
 CLASES = {"wall": "Muros y barandillas", "opening": "Carpinterías y armarios", "column": "Pilares",
           "slab": "Forjados", "space": "Recintos", "virtual_partition": "Particiones virtuales",
-          "furniture": "Mobiliario", "stair": "Escaleras"}
+          "furniture": "Mobiliario", "stair": "Escaleras", "ramp": "Rampas"}
 #: no se copian: un solo elemento atraviesa o remata el edificio
 DEL_EDIFICIO = {"roof": "cubiertas", "elevator": "ascensores", "drain": "bajantes"}
 #: un muro o un pilar llega al techo si le falta menos que esto (forjado incluido)

@@ -1,6 +1,13 @@
 # Historial de ARQBIM (antes «Arquitectura») para IngeCAD (EXPERIMENTAL)
 
 
+## 1.49.46-dev — 21-12-2026
+
+- **Rampas BIM rectas** (`RAMPAARQ`, `-RAMPAARQ`), idea del estudio del plugin «Arquitectura» de maxQtu (sin su código). Desnivel y pendiente dan la longitud; si pasa de la longitud máxima de tramo (9 m accesible, 15 m en general), tramos iguales con mesetas. Superficies horizontales de arranque y llegada, pasamanos declarados, espesor de losa.
+- Un solo sólido cerrado (sección longitudinal extruida), con DESPLAZA, GIRA, SIMETRÍA y ESCALA, ficha con la sección dibujada, edición y doble clic.
+- **DB-SUA 1, 4.3:** pendiente (12/16 %; 10/8/6 % en itinerario accesible según el tramo), longitud de tramos, anchura, mesetas, superficies horizontales y pasamanos. Fila «SUA 1 · Rampas» en `CUMPLIMIENTOCTE`.
+- **IfcRamp** en el contrato, en la extensión de IngeTrazo (capa `ARQ-RAMPAS`) y en el IFC directo (`STRAIGHT_RUN_RAMP`, `TWO_STRAIGHT_RUN_RAMP`, `Pset_RampCommon` con `RequiredSlope` en radianes), interferencias y mediciones (m² de pisada).
+
 ## 1.49.45-dev — 21-12-2026
 
 - **Nombre visible ARQBIM** en el gestor de plugins, los menús, el menú del botón derecho, los títulos de las fichas, la ayuda, el IFC directo (`IfcApplication`), los informes, el BC3, el manual y los paquetes (`ARQBIM_IngeCAD_v….zip`). El identificador `arquitectura_ingecad`, el paquete, el APPID de XDATA, las capas `ARQ-*` y los ajustes guardados no cambian: los dibujos anteriores siguen valiendo.

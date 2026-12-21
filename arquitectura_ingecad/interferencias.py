@@ -31,7 +31,7 @@ from .geom.soldadura import TOLERANCIA
 #: Solape mínimo en planta para considerar un choque: 1 mm².
 AREA_MINIMA = 1e-6
 
-NOMBRES = {"pilar": "Pilar", "hueco": "Hueco", "mueble": "Mueble", "escalera": "Escalera",
+NOMBRES = {"pilar": "Pilar", "hueco": "Hueco", "mueble": "Mueble", "escalera": "Escalera", "rampa": "Rampa",
            "ascensor": "Ascensor", "muro": "Muro", "forjado": "Forjado"}
 PARES = {
     frozenset(("pilar",)), frozenset(("pilar", "hueco")), frozenset(("pilar", "mueble")),
@@ -42,11 +42,15 @@ PARES = {
     frozenset(("forjado", "hueco")), frozenset(("forjado", "escalera")),
     frozenset(("pilar", "ascensor")), frozenset(("mueble", "ascensor")), frozenset(("escalera", "ascensor")),
     frozenset(("ascensor", "muro")), frozenset(("ascensor",)), frozenset(("forjado", "ascensor")),
+    frozenset(("pilar", "rampa")), frozenset(("mueble", "rampa")), frozenset(("rampa", "muro")),
+    frozenset(("rampa", "hueco")), frozenset(("rampa", "escalera")), frozenset(("rampa", "ascensor")),
+    frozenset(("forjado", "rampa")), frozenset(("rampa",)),
 }
 MOTIVOS = {
     frozenset(("forjado", "escalera")): "la escalera atraviesa el forjado: falta el hueco de forjado",
     frozenset(("forjado", "ascensor")): "el ascensor atraviesa el forjado: falta el hueco de forjado",
     frozenset(("forjado", "hueco")): "el forjado atraviesa el hueco",
+    frozenset(("forjado", "rampa")): "la rampa atraviesa el forjado: falta el hueco de forjado",
 }
 
 
@@ -117,6 +121,8 @@ def _categoria(elemento):
         return "escalera"
     if clase == "IfcTransportElement":
         return "ascensor"
+    if clase == "IfcRamp":
+        return "rampa"
     if clase == "IfcSlab":
         return "forjado"
     if clase in ("IfcDoor", "IfcWindow"):

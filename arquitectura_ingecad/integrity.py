@@ -27,7 +27,7 @@ import math
 
 from .architectural import APPID, metadata
 
-KINDS = ("wall", "column", "opening", "space", "slab", "roof", "furniture", "stair", "elevator", "drain")
+KINDS = ("wall", "column", "opening", "space", "slab", "roof", "furniture", "stair", "ramp", "elevator", "drain")
 NAMES = {
     "wall": "Muro",
     "column": "Pilar",
@@ -37,6 +37,7 @@ NAMES = {
     "roof": "Cubierta",
     "furniture": "Mueble",
     "stair": "Escalera",
+    "ramp": "Rampa",
     "elevator": "Ascensor",
     "drain": "Bajante",
 }
@@ -162,6 +163,12 @@ def audit(drawing):
             from .escaleras import leer as leer_escalera
             try:
                 leer_escalera(e)
+            except (ValueError, TypeError, KeyError) as error:
+                bad.append(str(error))
+        if kind == 'ramp':
+            from .rampas import leer as leer_rampa
+            try:
+                leer_rampa(e)
             except (ValueError, TypeError, KeyError) as error:
                 bad.append(str(error))
         if kind == 'elevator':

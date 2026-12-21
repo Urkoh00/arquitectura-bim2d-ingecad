@@ -671,7 +671,7 @@ si se cambia de geometría; la validación y el facetado siguen en
 
 Esta guía es para quien vaya a **leer, estudiar o mantener** el código. No sustituye al manual de uso (`docs/MANUAL.md`). Explica cómo está organizado el plugin, qué recorrido hace un elemento desde el clic hasta el IFC y dónde buscar cada cosa.
 
-Versión de referencia: **1.49.45-dev**. El nombre visible del plugin es **ARQBIM**; el identificador (`arquitectura_ingecad`), el paquete y el APPID de XDATA no cambian, para que los dibujos y ajustes anteriores sigan valiendo. Con IngeCAD 0.8.1 (`api_version=3`) el selector de nivel es un `BarControl` (`level_layers.selector_de_nivel`) y `on_deactivate` retira los filtros Qt (`al_desactivar`); con 0.8.0 se detecta la ausencia de esos campos y se sigue usando la barra propia con temporizador. El dosier `AUDITORIA_FUENTES` del paquete ofrece el inventario exacto de módulos del núcleo y de la extensión; el ZIP de fuentes conserva el árbol versionado completo.
+Versión de referencia: **1.49.46-dev**. El nombre visible del plugin es **ARQBIM**; el identificador (`arquitectura_ingecad`), el paquete y el APPID de XDATA no cambian, para que los dibujos y ajustes anteriores sigan valiendo. Con IngeCAD 0.8.1 (`api_version=3`) el selector de nivel es un `BarControl` (`level_layers.selector_de_nivel`) y `on_deactivate` retira los filtros Qt (`al_desactivar`); con 0.8.0 se detecta la ausencia de esos campos y se sigue usando la barra propia con temporizador. El dosier `AUDITORIA_FUENTES` del paquete ofrece el inventario exacto de módulos del núcleo y de la extensión; el ZIP de fuentes conserva el árbol versionado completo.
 
 ---
 
@@ -2363,6 +2363,7 @@ la caja, en lugar de tomar el centro de la envolvente de la L vertical.
   `validacion_fuentes`. `exchange.build` añade `escaleras.elementos`; la
   extensión admite `IfcStair` y la lleva a `ARQ-ESCALERAS`.
 - `cumplimiento.escaleras(dibujo)`: fila `sua1_escaleras`.
+- `cumplimiento.rampas(dibujo)`: fila `sua1_rampas`.
 - Excepciones: ninguna `except Exception` ni `except:` en las fuentes
   (`tests/test_v14910_excepciones.py` lo comprueba con el AST). En la
   frontera de una orden se captura `incidencias_ejecucion.ERRORES_ORDEN`
@@ -3045,6 +3046,7 @@ Pruebas: `tests/test_v14941_sombras_geometricas.py`, `tests/clima_sintetico.py` 
 | `ficha_unica.py`, `ficha_tools.py` | `FICHAARQ` y `-FICHAARQ`: ficha de uno, de varios iguales (solo lo cambiado) o de cada grupo de una mezcla. |
 | `escaleras_caracol.py` | `Espiral`: la caracol con la interfaz de `Trazado`; `contrahuellas` radiales. |
 | `escaleras_agarres.py`, `escalera_puntos_tools.py` | Agarres de punto nuevo y `PUNTOESCALERA`. |
+| `rampas.py`, `rampa_tools.py` | Rampa BIM recta (`RAMPAARQ`, `-RAMPAARQ`): tramos y mesetas a partir del desnivel y la pendiente, sección longitudinal extruida a lo ancho (un sólido cerrado), DB-SUA 1, 4.3 e `IfcRamp`. Sigue el patrón de la escalera (INSERT con XDATA; crear y editar con `CrearEscalera` y `EditarEscalera` de `modulo` propio). Tipo `ramp` en los registros de tipos (`frame`, `sync`, `integrity`, `levels`…). |
 | `guias.py`, `guias_tools.py` | Guías de construcción por grupos (`GUIA`, `GUIAS`): XLINE de IngeCAD en capas `ARQ-GUIA-*` que no se imprimen; reutiliza `add_xline`, `NewLayerCommand`, `LayerPropertyCommand` y `EraseCommand` en una sola orden compuesta. |
 | `zonas_municipios.py` | Zona de cada municipio de Extremadura (CTE-DR-052/16), generado por `scripts/generar_zonas_extremadura.py`. |
 

@@ -9,7 +9,7 @@ from core.commands import Command
 from .architectural import metadata
 
 KEY='ARQ_BIM_LEVELS'
-KINDS=('wall','column','space','slab','roof','furniture','stair','elevator','drain')
+KINDS=('wall','column','space','slab','roof','furniture','stair','ramp','elevator','drain')
 #: Código corto del nivel: da nombre a sus capas (ARQ-MUROS@P00).
 PATRON_CODIGO=re.compile(r'^[A-Z0-9]{1,8}$')
 

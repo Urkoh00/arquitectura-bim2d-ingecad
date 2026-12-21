@@ -31,7 +31,7 @@ import os
 from collections import defaultdict
 from pathlib import Path
 
-_VERSION = "1.49.45-dev"
+_VERSION = "1.49.46-dev"
 
 from core.plugins import SEPARATOR, MenuItem, PluginSpec, Submenu, ToolbarItem
 from tools.base import Tool
@@ -110,6 +110,8 @@ from .escalera_puntos_tools import PuntoEscaleraTool
 TOOL_CLASSES += (AscensorTool, AscensorTexto, FuegoTool, CotaVecinoTool, FichaTool, FichaTexto, PuntoEscaleraTool)
 from .guias_tools import GuiaTool, GuiasTool
 TOOL_CLASSES += (GuiaTool, GuiasTool)
+from .rampa_tools import RampaTexto, RampaTool
+TOOL_CLASSES += (RampaTool, RampaTexto)
 from .bajante_tools import BajanteTexto, BajanteTool
 TOOL_CLASSES += (BajanteTool, BajanteTexto)
 from .datos_cte_tools import DatosCteTexto, DatosCteTool
@@ -381,6 +383,7 @@ def _spec_kwargs() -> dict:
                 MenuItem("Pilar BIM", "PILAR", icon=glyph / "pilar.svg"),
                 MenuItem("Escalera BIM (recta, en L, en U, por su recorrido o de caracol)", "ESCALERAARQ", icon=glyph / "escalera.svg"),
                 MenuItem("Añadir o quitar puntos del recorrido de una escalera", "PUNTOESCALERA", icon=glyph / "escalera.svg"),
+                MenuItem("Rampa BIM recta (tramos, mesetas y DB-SUA 1, 4.3)", "RAMPAARQ", icon=glyph / "rampa.svg"),
                 MenuItem("Ascensor BIM (hueco, cabina y paradas)", "ASCENSORARQ", icon=glyph / "ascensor.svg"),
                 MenuItem("Bajante de aguas residuales", "BAJANTEARQ", icon=glyph / "bajante.svg"),
                 MenuItem("Recinto (espacio BIM) por clic", "RECINTO", icon=glyph / "recinto.svg"),

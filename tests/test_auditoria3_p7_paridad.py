@@ -57,7 +57,9 @@ def test_ordenes_ayuda_y_perfiles_conservan_el_inventario(plugin):
                              # v1.49.43: cota de un muro a su vecino, con candado.
                              "COTAVECINO", "FICHAARQ", "-FICHAARQ", "PUNTOESCALERA",
                              # v1.49.45: guías de construcción por grupos.
-                             "GUIA", "GUIAS"}
+                             "GUIA", "GUIAS",
+                             # v1.49.46: rampas BIM.
+                             "RAMPAARQ", "-RAMPAARQ"}
     # v1.49.07: se retiran ARQMIGRAR y las heredadas sin datos BIM PUERTA, VENTANA, ESCALERA y TRAMA;
     # v1.49.09: también CAMARA y SUPERFICIE (la superficie útil la da SUPERFICIES).
     retiradas = {"ARQMIGRAR", "PUERTA", "VENTANA", "ESCALERA", "TRAMA", "CAMARA", "SUPERFICIE",
