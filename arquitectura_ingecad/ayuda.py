@@ -123,11 +123,13 @@ _SECCIONES_BASE = (
             "Abre el hueco en el forjado de arriba, que sigue a la escalera",
             "De caracol: Vuelta (giro total, menos de una vuelta) y núcleo (K), con las reglas de tramo curvo",
             "Al insertarla informa del DB-SUA 1, 4; CUMPLIMIENTOCTE la incluye; se exporta como IfcStair",)),
-        (("RAMPAARQ", "-RAMPAARQ"), "Rampa recta: ficha gráfica o entrada por texto", (
+        (("RAMPAARQ", "-RAMPAARQ"), "Rampa recta, en L, en U o curva: ficha gráfica o entrada por texto", (
+            "TIpo: recta, l, u (ojo entre brazos) o curva (radio del eje); giro a la derecha con SIMETRÍA",
             "Arranque del primer tramo (en el eje) y dirección de subida",
             "Anchura, Desnivel, PEndiente (en %), ACcesible (itinerario accesible), Uso (personas o aparcamiento)",
             "Tramo: longitud máxima (0 = 9 m accesible, 15 m en general); parte la rampa en tramos iguales",
-            "Mesetas entre tramos y superficies horizontales al principio y al final; PAsamanos declarados",
+            "Mesetas entre tramos y superficies horizontales al principio y al final",
+            "PAsamanos en 3D por los bordes, con su altura y prolongación; segundo a 0,70 m si es accesible",
             "Al insertarla informa del DB-SUA 1, 4.3; CUMPLIMIENTOCTE la incluye; se exporta como IfcRamp",)),
         (("GUIA",), "Guías de construcción: rectas infinitas en capas que no se imprimen", (
             "Dos puntos por defecto; Horizontal, Vertical, Ángulo y PEndiente (en %) por un punto",

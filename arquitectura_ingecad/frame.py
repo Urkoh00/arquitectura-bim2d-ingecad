@@ -342,8 +342,10 @@ def transform_record(m, aff, entity=None, hosts=None):
         desfase = float(m.get('level_offset', 0)) * aff.kz + aff.o[2]
         new['base'] = suelo + desfase
         new['level_offset'] = desfase
-        for campo in ('width', 'max_run', 'landing', 'start_landing', 'end_landing'):
-            new[campo] = float(m[campo]) * aff.scale
+        # La altura y la prolongación del pasamanos son medidas de uso, como en la escalera: no se escalan.
+        for campo in ('width', 'max_run', 'landing', 'start_landing', 'end_landing', 'gap', 'radius'):
+            if campo in m:
+                new[campo] = float(m[campo]) * aff.scale
         for campo in ('rise', 'waist'):
             new[campo] = float(m[campo]) * aff.kz
         # La pendiente sigue al cociente de escalas (igual con una semejanza en 3D).

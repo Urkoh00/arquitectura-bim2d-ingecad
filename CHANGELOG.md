@@ -1,6 +1,13 @@
 # Historial de ARQBIM (antes «Arquitectura») para IngeCAD (EXPERIMENTAL)
 
 
+## 1.49.47-dev — 21-12-2026
+
+- **Rampas en L, en U y curvas** (`RAMPAARQ`, opción `TIpo`): dos brazos iguales con meseta de giro (cuadrada en L, de media vuelta con ojo en U), o un arco con el radio de su eje. Las piezas se sueldan en un solo sólido cerrado (`rampas_trazado`).
+- **Pasamanos en 3D** de todas las rampas: por los bordes de la pisada, también en las mesetas, prolongados en horizontal; segundo pasamanos a 0,70 m en itinerario accesible. Un `IfcRailing` por lado con `host` en la rampa (`rampas_pasamanos`, que reutiliza el tubo del pasamanos de la escalera).
+- **DB-SUA 1, 4.3:** meseta de cambio de dirección (anchura; giro de 1,50 m si es accesible), pendiente de la curva en el borde interior, radio ≥ 30 m en itinerario accesible, altura (0,90–1,10 m) y prolongación (0,30 m) del pasamanos.
+- IFC: `QUARTER_TURN_RAMP`, `HALF_TURN_RAMP` y `SPIRAL_RAMP`. Probado con IngeTrazo 0.6.6: 0 errores.
+
 ## 1.49.46-dev — 21-12-2026
 
 - **Rampas BIM rectas** (`RAMPAARQ`, `-RAMPAARQ`), idea del estudio del plugin «Arquitectura» de maxQtu (sin su código). Desnivel y pendiente dan la longitud; si pasa de la longitud máxima de tramo (9 m accesible, 15 m en general), tramos iguales con mesetas. Superficies horizontales de arranque y llegada, pasamanos declarados, espesor de losa.

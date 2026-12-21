@@ -1,6 +1,6 @@
 # Manual de ARQBIM para IngeCAD e IngeTrazo
 
-Manual de la versión **1.49.46-dev** · 21-12-2026
+Manual de la versión **1.49.47-dev** · 21-12-2026
 
 Este manual explica cómo funciona el plugin, por tareas y en el orden en que se dibuja un edificio. Está escrito para quien proyecta, no para quien programa. Los cambios de cada versión están en `CHANGELOG.md`.
 
@@ -98,7 +98,7 @@ Léalas antes de confiar en un resultado.
 - **La iluminancia, los rendimientos y la producción salen de sus cálculos.** El plugin compara con el DB-HE 3, 4 y 5 lo que usted declara. No hace el cálculo luminotécnico, ni el reparto mensual del agua caliente, ni la producción fotovoltaica. No cubre piscinas climatizadas, calor residual ni lucernarios.
 - **Las mediciones solo contienen lo que está en el modelo.** Faltan movimiento de tierras, cimentación, instalaciones, ayudas y medios auxiliares. Un muro se mide por su superficie, no capa a capa, y el BC3 sale sin precios.
 - **Del ascensor no se comprueban** la botonera, la señalización ni el cuarto de máquinas.
-- **Las rampas son rectas.** Las de tramos con giro y las curvas llegarán después. Sus pasamanos se declaran y se comprueban, pero no se dibujan en 3D. No se comprueban la pendiente transversal ni el zócalo.
+- **De las rampas no se comprueban** la pendiente transversal, el zócalo ni los obstáculos ante el arranque. Las curvas dan como mucho una vuelta, y sus pasamanos no llevan soportes ni barrotes.
 - **La habitabilidad solo se comprueba en Badajoz y Cáceres**, con el Decreto 10/2019 de Extremadura. En las demás provincias sale «NO COMPROBADO».
 - **Los recorridos de evacuación son los más cortos posibles.** El DB-SI los mide por el eje de los pasillos, algo más largos: si el valor queda cerca del límite, mídalo.
 - **La superficie construida se toma del contorno de los muros de cada planta.** Un patio cuenta si no se marca como recinto «exterior descubierto», y un vuelo sin muros no cuenta si no tiene su recinto.
@@ -928,12 +928,13 @@ En la ficha, elija la forma **De caracol** e indique la **anchura** del peldaño
 
 ## Rampas
 
-`RAMPAARQ` coloca una rampa BIM recta (IfcRamp) en la capa `ARQ-RAMPAS`. Pide el **arranque del primer tramo**, en el eje de la rampa, y la **dirección de subida**. Con ficha, se abre antes un cuadro con todos los datos y la sección longitudinal dibujada; `-RAMPAARQ` pregunta cada dato en la línea de órdenes.
+`RAMPAARQ` coloca una rampa BIM (IfcRamp) en la capa `ARQ-RAMPAS`: **recta**, **en L**, **en U** o **curva**. Pide el **arranque del primer tramo**, en el eje de la rampa, y la **dirección de subida**. Con ficha, se abre antes un cuadro con todos los datos y la sección longitudinal dibujada; `-RAMPAARQ` pregunta cada dato en la línea de órdenes.
 
 **La pendiente manda.** Usted indica el desnivel y la pendiente, y la longitud en planta sale sola: 0,50 m al 6 % son 8,33 m. Si esa longitud pasa de la longitud máxima de tramo, la rampa se parte en **tramos iguales** con **mesetas** entre ellos. La longitud máxima es de 9 m en un itinerario accesible y de 15 m en los demás casos (DB-SUA 1, 4.3.2); en un aparcamiento con vehículos y personas, fuera de un itinerario accesible, no se limita. Puede fijar otra más corta con la opción `Tramo`.
 
 | Opción | Dato |
 |---|---|
+| `TI` Tipo | Recta, en L, en U o curva; con la U pide el ojo entre los brazos, y con la curva el radio de su eje |
 | `A` Anchura | Anchura útil de la rampa |
 | `D` Desnivel | Altura que salva |
 | `PE` Pendiente | En % (6 = 6 %) |
@@ -941,8 +942,12 @@ En la ficha, elija la forma **De caracol** e indique la **anchura** del peldaño
 | `U` Uso | Personas, o aparcamiento con vehículos y personas |
 | `T` Tramo | Longitud máxima de tramo; 0 = la de la norma |
 | `M` Mesetas | Meseta entre tramos y superficies horizontales al principio y al final |
-| `PA` Pasamanos | Ninguno, en un lado o en ambos (declarados) |
+| `PA` Pasamanos | Ninguno, en un lado o en ambos; su altura y su prolongación |
 | `E` Espesor | Espesor de la losa, en vertical |
+
+**Con giro.** En **L**, la rampa se reparte en dos brazos iguales; entre ellos va una meseta cuadrada de lado igual al mayor de la anchura y la meseta, con el segundo brazo enrasado por fuera. En **U**, la meseta de media vuelta tiene el fondo de la meseta y abarca los dos brazos y el ojo; el segundo brazo vuelve en sentido contrario. Las dos giran a la izquierda al subir; para girar a la derecha, use `SIMETRÍA`. Si un brazo pasa de la longitud máxima de tramo, se parte en tramos con mesetas, igual en los dos. La **curva** sigue un arco con el radio de su eje, con sus tramos y mesetas a lo largo de él, y no puede dar una vuelta entera.
+
+**Pasamanos en 3D.** Siguen los bordes de la pisada, a 7 cm hacia dentro y a la altura indicada (0,95 m por defecto), también por las mesetas, y se prolongan en horizontal en los extremos (0,30 m). En un itinerario accesible llevan además un segundo pasamanos a 0,70 m. «En un lado» pone el izquierdo al subir, que es el del interior del giro. Cada lado es un `IfcRailing` que pertenece a la rampa.
 
 **En planta** se dibuja el contorno con una diagonal en cada tramo, para distinguirlo de las mesetas, y la flecha de subida. Las superficies horizontales del principio y el final se dibujan con una cruz: son suelo de la planta, no parte de la rampa. **En 3D** la rampa es una losa del espesor indicado bajo la pisada, que no baja del suelo de arranque. DESPLAZA, GIRA, SIMETRÍA y ESCALA la conservan, y el doble clic abre su ficha.
 
@@ -951,9 +956,11 @@ En la ficha, elija la forma **De caracol** e indique la **anchura** del peldaño
 - **longitud de cada tramo** (9 o 15 m) y **mesetas** entre tramos de 1,50 m como mínimo;
 - **anchura:** 1,20 m como mínimo en itinerario accesible; en los demás casos depende de la evacuación (DB-SI 3) y sale «REVISAR»;
 - **superficies horizontales** de 1,20 m al principio y al final, en itinerario accesible;
-- **pasamanos:** en ambos lados, con las mesetas, si es accesible, la pendiente llega al 6 % y salva más de 18,5 cm; en los demás casos, al menos en un lado, si la pendiente llega al 6 % y salva más de 55 cm.
+- **pasamanos:** en ambos lados, con las mesetas, si es accesible, la pendiente llega al 6 % y salva más de 18,5 cm; en los demás casos, al menos en un lado, si la pendiente llega al 6 % y salva más de 55 cm. Altura de 0,90 a 1,10 m y, en itinerario accesible, prolongación de 0,30 m;
+- **con giro:** la meseta de cambio de dirección no estrecha la rampa y, en itinerario accesible, deja un giro de 1,50 m;
+- **curva:** la pendiente se mide en el borde interior, que es el más desfavorable, y en itinerario accesible el radio debe ser de 30 m como mínimo.
 
-**IFC.** Se exporta como `IfcRamp`, con `STRAIGHT_RUN_RAMP` (un tramo), `TWO_STRAIGHT_RUN_RAMP` (dos) o `USERDEFINED` con su descripción (más), `Pset_RampCommon` (pendiente y si es accesible) y el grupo `ARQ_Rampa`. En las mediciones se mide por la superficie de pisada.
+**IFC.** Se exporta como `IfcRamp`, con `STRAIGHT_RUN_RAMP` (un tramo), `TWO_STRAIGHT_RUN_RAMP` (dos), `QUARTER_TURN_RAMP` (en L), `HALF_TURN_RAMP` (en U), `SPIRAL_RAMP` (curva) o `USERDEFINED` con su descripción (con más tramos), `Pset_RampCommon` (pendiente y si es accesible) y el grupo `ARQ_Rampa`. En las mediciones se mide por la superficie de pisada.
 
 ## Ascensores
 
@@ -2602,12 +2609,13 @@ Los tres modos se ofrecen en Opciones generales; IFC y comprobaciones normativas
 
 | Versión | Fecha | Alcance |
 | --- | --- | --- |
-| 1.49.44-dev | 21-12-2026 | Comprobada con IngeTrazo 0.6.6; aviso sobre la tabla BIM nueva de IngeTrazo |
 | 1.49.45-dev | 21-12-2026 | Nombre visible ARQBIM; guías de construcción por grupos (`GUIA`, `GUIAS`); adaptada a IngeCAD 0.8.1 (selector de nivel junto a la capa) |
 | 1.49.46-dev | 21-12-2026 | Rampas BIM rectas (`RAMPAARQ`): tramos y mesetas, DB-SUA 1, 4.3, IfcRamp en IngeTrazo y en el IFC directo |
+| 1.49.47-dev | 21-12-2026 | Rampas en L, en U y curvas; pasamanos de las rampas en 3D (IfcRailing) |
 
 **Lo que notará al trabajar**
 
+- **Rampas con giro y pasamanos en 3D** (1.49.47): `RAMPAARQ` hace también rampas en L, en U y curvas, y modela sus pasamanos, con el segundo a 0,70 m en itinerario accesible.
 - **Rampas BIM** (1.49.46): `RAMPAARQ` dibuja rampas rectas con sus tramos y mesetas a partir del desnivel y la pendiente, comprueba el DB-SUA 1, 4.3 y las exporta como `IfcRamp`.
 - **El plugin se llama ARQBIM** en el gestor de plugins, los menús, las fichas y el IFC (1.49.45). Los dibujos, ajustes y capas `ARQ-*` de antes siguen valiendo: el identificador interno no cambia.
 - **Guías de construcción** por grupos que no se imprimen: `GUIA` (dos puntos, horizontal, vertical, ángulo, pendiente en %, paralelas acumuladas, normal, dividir, sobre un muro) y `GUIAS` (mostrar, ocultar, borrar).

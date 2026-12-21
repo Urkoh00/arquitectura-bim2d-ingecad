@@ -23,6 +23,7 @@ from .linea_campos import Campo, PreguntasTexto
 
 #: (palabras de la opción, [claves que pregunta])
 OPCIONES = (
+    (("tipo", "ti"), ("ramp_type", "radius", "gap")),
     (("anchura", "a"), ("width",)),
     (("desnivel", "d"), ("rise",)),
     (("pendiente", "pe"), ("slope",)),
@@ -30,17 +31,21 @@ OPCIONES = (
     (("uso", "u"), ("use",)),
     (("tramo", "t"), ("max_run",)),
     (("mesetas", "m"), ("landing", "start_landing", "end_landing")),
-    (("pasamanos", "pa"), ("handrails",)),
+    (("pasamanos", "pa"), ("handrails", "handrail_height", "handrail_extend")),
     (("espesor", "e"), ("waist",)),
     (("nombre", "n"), ("name",)),
 )
-CAMPOS = (("width", "Anchura (m)"), ("rise", "Desnivel que salva (m)"), ("slope", "Pendiente (%)"),
+CAMPOS = (("ramp_type", "Tipo"), ("radius", "Radio del eje (m)"), ("gap", "Ojo entre los brazos (m)"),
+          ("width", "Anchura (m)"), ("rise", "Desnivel que salva (m)"), ("slope", "Pendiente (%)"),
           ("accessible", "En un itinerario accesible"), ("use", "Uso"),
           ("max_run", "Longitud máxima de tramo (m; 0 = la de la norma)"),
-          ("landing", "Meseta entre tramos (m)"), ("start_landing", "Superficie horizontal al principio (m)"),
+          ("landing", "Meseta entre tramos; en L y en U, la de giro (m)"), ("start_landing", "Superficie horizontal al principio (m)"),
           ("end_landing", "Superficie horizontal al final (m)"), ("handrails", "Pasamanos"),
+          ("handrail_height", "Altura del pasamanos (m)"), ("handrail_extend", "Prolongación del pasamanos (m)"),
           ("waist", "Espesor de la losa (m)"), ("name", "Nombre"))
-TABLAS = {"use": RA.USOS, "handrails": RA.PASAMANOS}
+TABLAS = {"ramp_type": RA.TIPOS, "use": RA.USOS, "handrails": RA.PASAMANOS}
+#: Cuándo se pregunta cada dato que solo vale para un tipo.
+CUANDO = {"radius": lambda v: v.get("ramp_type") == "curva", "gap": lambda v: v.get("ramp_type") == "u"}
 
 
 def campos_edicion():
@@ -56,7 +61,7 @@ def campos_edicion():
         elif clave == "slope":
             salida.append(Campo(clave, titulo, "real", minimo=0.01, maximo=100.0, decimales=None))
         else:
-            salida.append(Campo(clave, titulo, "numero", minimo=0.0, decimales=None))
+            salida.append(Campo(clave, titulo, "numero", minimo=0.0, decimales=None, cuando=CUANDO.get(clave)))
     return salida
 
 
@@ -86,7 +91,9 @@ def insertar(ctx, punto, angulo, valores):
 
 def resumen(datos):
     n = RA.tramos(datos)
-    return (f"{RA.TIPOS[datos['ramp_type']].lower()}, anchura {datos['width']:.2f} m, desnivel {datos['rise']:.2f} m, "
+    tipo = RA.TIPOS[datos["ramp_type"]].lower() + (
+        f" de radio {datos['radius']:.2f} m" if datos["ramp_type"] == "curva" else "")
+    return (f"{tipo}, anchura {datos['width']:.2f} m, desnivel {datos['rise']:.2f} m, "
             f"pendiente {datos['slope']:g} %, {n} tramo{'s' if n > 1 else ''} de "
             f"{RA.longitud_inclinada(datos) / n:.2f} m, longitud {RA.longitud_total(datos):.2f} m, "
             f"{'itinerario accesible' if datos['accessible'] else 'no accesible'}, "
@@ -123,7 +130,7 @@ class RampaTool(Tool):
             self.ctx.echo(f"{self.name}: {error}")
         self.prompt(f"{self.name}: " + (
             "arranque del primer tramo, en el eje, o "
-            "[Anchura/Desnivel/PEndiente/ACcesible/Uso/Tramo/Mesetas/PAsamanos/Espesor/Nombre/Fin]:"
+            "[TIpo/Anchura/Desnivel/PEndiente/ACcesible/Uso/Tramo/Mesetas/PAsamanos/Espesor/Nombre/Fin]:"
             if self.arranque is None else "dirección de subida:"))
 
     def _angulo(self, punto):
@@ -161,7 +168,7 @@ class RampaTool(Tool):
         if claves is None:
             return False
         for campo in campos_edicion():
-            if campo.clave not in claves:
+            if campo.clave not in claves or not campo.visible(self.values):
                 continue
             valor = self._pedir(campo)
             if valor is not None:
@@ -286,7 +293,11 @@ def formulario(ctx, valores):
             pintor.setRenderHint(QPainter.Antialiasing)
             pintor.fillRect(self.rect(), QColor("white"))
             try:
-                seccion = RA.perfil(leer())
+                datos = leer()
+                if RA.con_giro(datos):
+                    self._planta(pintor, datos)
+                    return
+                seccion = RA.perfil(datos)
             except ValueError:
                 pintor.drawText(self.rect(), Qt.AlignCenter, "Revise las medidas")
                 return
@@ -300,8 +311,22 @@ def formulario(ctx, valores):
             for a, b in zip(q, q[1:] + q[:1]):
                 pintor.drawLine(a, b)
 
+        def _planta(self, pintor, datos):
+            """En L, en U y curva: la planta, que es lo que cambia con el tipo."""
+            datos = {**datos, "position": [0.0, 0.0], "rotation": 0.0}
+            trazos = [(t["points"], t["closed"]) for t in RA.simbolo(datos)]
+            xs, ys = zip(*(p for puntos, _c in trazos for p in puntos))
+            escala = min((self.width() - 20) / max(max(xs) - min(xs), 1e-6),
+                         (self.height() - 20) / max(max(ys) - min(ys), 1e-6))
+            pintor.setPen(QPen(QColor("#34495e"), 1.0))
+            for puntos, cerrado in trazos:
+                q = [QPointF(10 + (x - min(xs)) * escala, self.height() - 10 - (y - min(ys)) * escala)
+                     for x, y in puntos]
+                for a, b in zip(q, q[1:] + q[:1] if cerrado else q[1:]):
+                    pintor.drawLine(a, b)
+
     vista = Vista()
-    vista.setMinimumSize(320, 120)
+    vista.setMinimumSize(320, 160)
     principal.addWidget(vista, 1)
     aviso = QLabel()
     aviso.setWordWrap(True)

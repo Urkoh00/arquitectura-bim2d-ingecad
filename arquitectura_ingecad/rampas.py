@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Resumen: rampa BIM recta: datos, tramos y mesetas, símbolo en planta, sólido, DB-SUA 1, 4.3 y contrato IfcRamp.
+# Resumen: rampa BIM (recta, en L, en U o curva): datos, tramos y mesetas, planta, sólido, DB-SUA 1, 4.3 e IfcRamp.
 #   (Guía del código: docs/GUIA_DEL_CODIGO.md)
 """Rampa BIM: un solo juego de datos del que salen la planta, el sólido y las
 comprobaciones del DB-SUA 1, 4.3.
@@ -16,10 +16,10 @@ pendiente. Si pasa de la longitud máxima de tramo (9 m en itinerario
 accesible, 15 m en los demás casos), la rampa se parte en tramos iguales con
 mesetas intermedias. Ninguna medida se redondea.
 
-Esta versión hace rampas rectas (``STRAIGHT_RUN_RAMP``; con mesetas
-intermedias, ``TWO_STRAIGHT_RUN_RAMP`` en IFC si son dos tramos). Las rampas
-con giro y las curvas quedan para más adelante. Los pasamanos se declaran
-(``handrails``) y se comprueban, pero no se modelan en 3D.
+La recta se resuelve aquí. En L, en U y curva, las piezas, el sólido soldado y
+los bordes salen de ``rampas_trazado``; los pasamanos en 3D (también de la
+recta), de ``rampas_pasamanos``. En L y en U la rampa tiene dos brazos con los
+mismos tramos; la meseta de giro va entre ellos.
 """
 from __future__ import annotations
 
@@ -33,7 +33,8 @@ from .geom.soldadura import TOLERANCIA
 
 CAPA = "ARQ-RAMPAS"
 KIND = "ramp"
-TIPOS = {"recta": "Recta"}
+TIPOS = {"recta": "Recta", "l": "En L (meseta en esquina)", "u": "En U (meseta de media vuelta)",
+         "curva": "Curva"}
 USOS = {"personas": "Personas", "vehiculos": "Aparcamiento: vehículos y personas"}
 PASAMANOS = {"ninguno": "Ninguno", "un_lado": "En un lado", "ambos": "En ambos lados"}
 #: Presupuesto del editor, no un límite del CTE: evita miles de tramos por un dato erróneo.
@@ -52,19 +53,24 @@ POR_DEFECTO = {
     "end_landing": 1.20,      # y al final
     "waist": 0.20,            # espesor de la losa, medido en vertical
     "handrails": "ambos",
+    "handrail_height": 0.95,  # m sobre la pisada (DB-SUA 1, 4.3.4: 0,90 a 1,10)
+    "handrail_extend": 0.30,  # m de prolongación horizontal en los extremos
+    "gap": 0.20,              # ojo entre los dos brazos de una U
+    "radius": 6.0,            # radio del eje de una rampa curva
     "rotation": 0.0,
     "mirrored": False,
     "base": 0.0,
     "name": "Rampa",
 }
 NUMERICOS = ("width", "rise", "slope", "max_run", "landing", "start_landing", "end_landing", "waist",
-             "rotation", "base")
+             "handrail_height", "handrail_extend", "gap", "radius", "rotation", "base")
 #: Nombre de cada dato en los mensajes (el usuario no ve las claves internas).
 TITULOS = {"width": "anchura", "rise": "desnivel", "slope": "pendiente", "max_run": "longitud máxima de tramo",
            "landing": "meseta entre tramos", "start_landing": "superficie horizontal al principio",
            "end_landing": "superficie horizontal al final", "waist": "espesor de la losa", "rotation": "giro",
-           "base": "cota", "x": "x", "y": "y", "accessible": "itinerario accesible", "mirrored": "simetría"}
-LISTAS = {"ramp_type": (TIPOS, "tipo recta"), "use": (USOS, "uso personas o vehiculos"),
+           "base": "cota", "x": "x", "y": "y", "handrail_height": "altura del pasamanos",
+           "handrail_extend": "prolongación del pasamanos", "gap": "ojo", "radius": "radio", "accessible": "itinerario accesible", "mirrored": "simetría"}
+LISTAS = {"ramp_type": (TIPOS, "tipo recta, l, u o curva"), "use": (USOS, "uso personas o vehiculos"),
           "handrails": (PASAMANOS, "pasamanos ninguno, un_lado o ambos")}
 
 
@@ -102,7 +108,7 @@ def normalizar(valores):
     for campo in ("width", "rise", "slope", "waist", "landing"):
         if datos[campo] <= 0:
             raise ValueError(f"Rampa: {TITULOS[campo]} mayor que cero")
-    for campo in ("max_run", "start_landing", "end_landing"):
+    for campo in ("max_run", "start_landing", "end_landing", "gap", "handrail_extend"):
         if datos[campo] < 0:
             raise ValueError(f"Rampa: {TITULOS[campo]} no menor que cero")
     if datos["slope"] > 100:
@@ -111,6 +117,13 @@ def normalizar(valores):
         raise ValueError("Rampa: un tramo de menos de 0,50 m no es un tramo")
     if datos["rise"] / (datos["slope"] / 100) / max(datos["max_run"] or math.inf, 0.5) > MAX_TRAMOS:
         raise ValueError(f"Rampa: más de {MAX_TRAMOS} tramos; revise el desnivel y la pendiente")
+    if not 0.5 <= datos["handrail_height"] <= 1.5 or datos["handrail_extend"] > 1.0:
+        raise ValueError("Rampa: pasamanos entre 0,50 y 1,50 m de alto, prolongado como mucho 1 m")
+    if datos["ramp_type"] == "curva":
+        if datos["radius"] - datos["width"] / 2 < 0.10:
+            raise ValueError("Rampa: el radio del eje debe pasar de la mitad de la anchura en 0,10 m al menos")
+        if longitud_total(datos) / datos["radius"] >= 2 * math.pi - 1e-6:
+            raise ValueError("Rampa: la curva da una vuelta completa o más; aumente el radio o la pendiente")
     datos["name"] = str(datos["name"]).strip() or "Rampa"
     return datos
 
@@ -123,12 +136,26 @@ def longitud_inclinada(datos):
 
 
 def tramos(datos):
-    """Número de tramos: los iguales y mínimos que caben en la longitud máxima."""
+    """Número de tramos: los iguales y mínimos que caben en la longitud máxima.
+    En L y en U, el doble de los de cada brazo."""
     maximo = datos["max_run"] or tramo_maximo_norma(datos)
     largo = longitud_inclinada(datos)
+    if datos["ramp_type"] in ("l", "u"):
+        return 2 * (1 if not maximo else max(1, math.ceil(largo / 2 / maximo - TOLERANCIA)))
     if not maximo:
         return 1
     return max(1, math.ceil(largo / maximo - TOLERANCIA))
+
+
+def con_giro(datos):
+    return datos["ramp_type"] != "recta"
+
+
+def forma(datos):
+    """Disposición de ``rampas_trazado`` (en L, en U o curva)."""
+    from . import rampas_trazado as T
+
+    return T.disposicion(datos)
 
 
 def disposicion(datos):
@@ -158,12 +185,18 @@ def disposicion(datos):
 
 
 def cuerpo(datos):
-    """Las piezas que forman el sólido: tramos y mesetas intermedias."""
+    """Las piezas que forman el sólido de una recta (y el eje de una curva): tramos y mesetas
+    intermedias, una tras otra."""
+    if datos["ramp_type"] in ("l", "u"):
+        raise ValueError("Rampa en L o en U: use rampas_trazado")
     return [p for p in disposicion(datos) if p["tipo"] in ("tramo", "meseta")]
 
 
 def longitud_total(datos):
-    """Longitud en planta de la rampa (tramos y mesetas intermedias), m."""
+    """Longitud del eje de la rampa (tramos y mesetas, también la de giro), m."""
+    if datos["ramp_type"] in ("l", "u"):
+        n = tramos(datos)
+        return longitud_inclinada(datos) + (n - 2) * datos["landing"] + forma(datos)["largo_giro"]
     piezas = cuerpo(datos)
     return piezas[-1]["x1"] - piezas[0]["x0"]
 
@@ -215,10 +248,65 @@ def _rect(x0, y0, x1, y1):
     return [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
 
 
+def _flecha(a, b, w):
+    """Línea de subida con su punta, de a hasta b."""
+    largo = math.dist(a, b)
+    if largo <= TOLERANCIA:
+        return []
+    ux, uy = (b[0] - a[0]) / largo, (b[1] - a[1]) / largo
+    punta = min(0.15, w / 2, largo / 3)
+    return [{"points": [a, b], "closed": False},
+            {"points": [(b[0] - ux * punta - uy * punta / 2, b[1] - uy * punta + ux * punta / 2), b,
+                        (b[0] - ux * punta + uy * punta / 2, b[1] - uy * punta - ux * punta / 2)], "closed": False}]
+
+
+def _zona(poligono):
+    """Superficie horizontal de arranque o llegada: contorno con una cruz."""
+    a, b, c, d = poligono
+    return [{"points": poligono, "closed": True}, {"points": [a, c], "closed": False},
+            {"points": [b, d], "closed": False}]
+
+
+def _simbolo_con_giro(datos):
+    from . import rampas_trazado as T
+
+    f = forma(datos)
+    w = datos["width"]
+    trazos = []
+    for p in f["piezas"]:
+        if p["tipo"] == "tramo":
+            fin = (p["o"][0] + p["d"][0] * p["largo"], p["o"][1] + p["d"][1] * p["largo"])
+            contorno = T._rect_orientado(p["o"], fin, (-p["d"][1], p["d"][0]), w)
+            trazos.append({"points": contorno, "closed": True})
+            trazos.append({"points": [contorno[0], contorno[2]], "closed": False})
+        elif p["tipo"] == "meseta":
+            trazos.append({"points": p["poligono"], "closed": True})
+        else:
+            izquierdo = [q[:2] for q in f["bordes"]["izquierdo"]]
+            derecho = [q[:2] for q in f["bordes"]["derecho"]]
+            trazos.append({"points": derecho + izquierdo[::-1], "closed": True})
+            # Juntas entre tramos y mesetas: radios del arco.
+            for plano in cuerpo(datos)[1:]:
+                trazos.append({"points": [T._en_arco(datos["radius"], plano["x0"], -w / 2),
+                                          T._en_arco(datos["radius"], plano["x0"], w / 2)], "closed": False})
+            trazos.append({"points": f["eje"], "closed": False})
+    for zona in f["zonas"]:
+        trazos += _zona(zona)
+    for a, b in f["flechas"]:
+        trazos += _flecha(a, b, w / 2)
+    return trazos
+
+
 def simbolo(datos):
     """Trazos locales del bloque: contorno, juntas entre tramos y mesetas, una diagonal
-    por tramo (lo distingue de una meseta), la flecha de subida por el eje y los
-    pasamanos declarados."""
+    por tramo (lo distingue de una meseta), la flecha de subida por el eje y el eje de
+    los pasamanos."""
+    from .rampas_pasamanos import planta
+
+    if con_giro(datos):
+        trazos = _simbolo_con_giro(datos)
+        trazos += [{"points": linea, "closed": False} for linea in planta(datos)]
+        return [{"points": [[float(v) for v in p[:2]] for p in t["points"]], "closed": t["closed"]} for t in trazos]
     piezas = cuerpo(datos)
     w = datos["width"] / 2
     x0, x1 = piezas[0]["x0"], piezas[-1]["x1"]
@@ -240,11 +328,8 @@ def simbolo(datos):
         trazos.append({"points": [(b - punta, punta / 2), (b, 0.0), (b - punta, -punta / 2)], "closed": False})
         # Tramo en pendiente: diagonales finas, como en los planos (distinguen tramo de meseta).
         trazos.append({"points": [(pieza["x0"], -w), (pieza["x1"], w)], "closed": False})
-    if datos["handrails"] != "ninguno":
-        lado = (w - 0.05,) if datos["handrails"] == "un_lado" else (w - 0.05, -(w - 0.05))
-        for y in lado:
-            trazos.append({"points": [(x0, y), (x1, y)], "closed": False})
-    return [{"points": [[float(v) for v in p] for p in t["points"]], "closed": t["closed"]} for t in trazos]
+    trazos += [{"points": linea, "closed": False} for linea in planta(datos)]
+    return [{"points": [[float(v) for v in p[:2]] for p in t["points"]], "closed": t["closed"]} for t in trazos]
 
 
 def nombre_bloque(datos):
@@ -263,7 +348,18 @@ def registro(punto, angulo, valores):
 
 
 def huella_planta(datos):
-    """Polígono en planta de la rampa, sin arranque ni llegada (para el contrato)."""
+    """Polígonos en planta de la rampa, sin arranque ni llegada (para el contrato)."""
+    if con_giro(datos):
+        poligonos = [t["points"] for t in _simbolo_con_giro(datos)
+                     if t["closed"] and len(t["points"]) >= 3]
+        zonas = {tuple(map(tuple, z)) for z in forma(datos)["zonas"]}
+        salida = []
+        for poligono in poligonos:
+            if tuple(map(tuple, poligono)) in zonas:
+                continue
+            contorno = [a_planta(datos, p) for p in poligono]
+            salida.append(contorno if area(contorno) > 0 else contorno[::-1])
+        return salida
     piezas = cuerpo(datos)
     w = datos["width"] / 2
     contorno = [a_planta(datos, p) for p in _rect(piezas[0]["x0"], -w, piezas[-1]["x1"], w)]
@@ -274,7 +370,17 @@ def huella_planta(datos):
 
 def caras(datos):
     """Caras del sólido en coordenadas del dibujo: la sección longitudinal extruida a lo
-    ancho. Un único cuerpo cerrado y orientado hacia fuera."""
+    ancho (en L, en U y curva, las piezas soldadas de ``rampas_trazado``). Un único
+    cuerpo cerrado y orientado hacia fuera."""
+    if con_giro(datos):
+        from . import rampas_trazado as T
+
+        base = datos["base"]
+        salida = [([(*a_planta(datos, v[:2]), base + v[2]) for v in cara], [])
+                  for cara in T.caras_locales(datos)]
+        if datos.get("mirrored"):
+            salida = [(cara[::-1], huecos) for cara, huecos in salida]
+        return salida
     seccion = perfil(datos)
     w = datos["width"] / 2
     base = datos["base"]
@@ -298,11 +404,25 @@ def caras(datos):
 
 
 def volumen(datos):
+    if con_giro(datos):
+        from .geom.solids import face_volume
+
+        return abs(face_volume(caras(datos)))
     return abs(area(perfil(datos))) * datos["width"]
 
 
 def superficie_pisada(datos):
     """Superficie de la cara de pisada (en verdadera magnitud), m²."""
+    if con_giro(datos):
+        from . import rampas_trazado as T
+        from .geom.solids import _newell
+
+        total = []
+        for cara in T.caras_locales(datos):
+            normal, superficie = _newell(cara)
+            if normal[2] > 1e-6:          # mira hacia arriba: pisada (el fondo mira hacia abajo)
+                total.append(superficie)
+        return math.fsum(total)
     return math.fsum(math.hypot(p["x1"] - p["x0"], p["z1"] - p["z0"]) for p in cuerpo(datos)) \
         * datos["width"]
 
@@ -321,6 +441,13 @@ def pendiente_maxima(datos):
     if datos["use"] == "vehiculos":
         return 16.0, "aparcamiento, vehículos y personas"
     return 12.0, "caso general"
+
+
+def pendiente_desfavorable(datos):
+    """Pendiente (%) en el lado más desfavorable: en una curva, el borde interior."""
+    if datos["ramp_type"] != "curva":
+        return datos["slope"]
+    return datos["slope"] * datos["radius"] / (datos["radius"] - datos["width"] / 2)
 
 
 def pasamanos_exigido(datos):
@@ -348,7 +475,9 @@ def comprobaciones(datos):
         return f"{valor:g}".replace(".", ",") + " %"
 
     maxima, caso = pendiente_maxima(datos)
-    regla("Pendiente", pc(datos["slope"]), f"≤ {pc(maxima)} ({caso})", datos["slope"] <= maxima + 1e-9)
+    pendiente = pendiente_desfavorable(datos)
+    regla("Pendiente" + (" en el borde interior" if datos["ramp_type"] == "curva" else ""),
+          pc(round(pendiente, 2)), f"≤ {pc(maxima)} ({caso})", pendiente <= maxima + 1e-9)
     n = tramos(datos)
     largo = longitud_inclinada(datos) / n
     limite = tramo_maximo_norma(datos)
@@ -360,9 +489,19 @@ def comprobaciones(datos):
     else:
         regla("Anchura", m(a), "Según evacuación: DB-SI 3 y tabla 4.1 del DB-SUA 1",
               False, revisar=a >= 1.00 - TOLERANCIA)
-    if n > 1:
+    if n > (2 if datos["ramp_type"] in ("l", "u") else 1):
         regla("Longitud de las mesetas intermedias", m(datos["landing"]), "≥ 1,50 m",
               datos["landing"] >= 1.50 - TOLERANCIA)
+    if datos["ramp_type"] in ("l", "u"):
+        # Cambio de dirección: la anchura no se reduce; en itinerario accesible, giro de 1,50 m.
+        lado = forma(datos)["lado_giro"]
+        minimo = max(a, 1.50) if datos["accessible"] else a
+        regla("Meseta de cambio de dirección", m(lado),
+              f"≥ {m(minimo)}" + (" (giro de 1,50 m)" if datos["accessible"] else " (la anchura)"),
+              lado >= minimo - TOLERANCIA)
+    if datos["ramp_type"] == "curva" and datos["accessible"]:
+        regla("Radio de curvatura", m(datos["radius"]), "≥ 30,00 m (itinerario accesible)",
+              datos["radius"] >= 30.0 - TOLERANCIA)
     if datos["accessible"]:
         for criterio, valor in (("Superficie horizontal al principio", datos["start_landing"]),
                                 ("Superficie horizontal al final", datos["end_landing"])):
@@ -374,6 +513,12 @@ def comprobaciones(datos):
               ("continuo en ambos lados, incluidas las mesetas" if exigido == "ambos"
                else "continuo al menos en un lado"),
               orden.index(datos["handrails"]) >= orden.index(exigido))
+    if datos["handrails"] != "ninguno":
+        regla("Altura del pasamanos", m(datos["handrail_height"]), "0,90 a 1,10 m",
+              0.90 - TOLERANCIA <= datos["handrail_height"] <= 1.10 + TOLERANCIA)
+        if datos["accessible"]:
+            regla("Prolongación del pasamanos", m(datos["handrail_extend"]), "≥ 0,30 m en los extremos",
+                  datos["handrail_extend"] >= 0.30 - TOLERANCIA)
     return salida
 
 
@@ -387,12 +532,24 @@ def estado(datos):
 
 
 def tipo_ifc(datos):
-    """IfcRampTypeEnum (común a IFC4 e IFC4X3): uno o dos tramos rectos."""
-    return {1: "STRAIGHT_RUN_RAMP", 2: "TWO_STRAIGHT_RUN_RAMP"}.get(tramos(datos), "USERDEFINED")
+    """IfcRampTypeEnum (común a IFC4 e IFC4X3)."""
+    n = tramos(datos)
+    if datos["ramp_type"] == "l":
+        return "QUARTER_TURN_RAMP" if n == 2 else "USERDEFINED"
+    if datos["ramp_type"] == "u":
+        return "HALF_TURN_RAMP" if n == 2 else "USERDEFINED"
+    if datos["ramp_type"] == "curva":
+        return "SPIRAL_RAMP"
+    return {1: "STRAIGHT_RUN_RAMP", 2: "TWO_STRAIGHT_RUN_RAMP"}.get(n, "USERDEFINED")
 
 
 def nombre_tipo(datos):
     n = tramos(datos)
+    if datos["ramp_type"] in ("l", "u"):
+        texto = "En " + datos["ramp_type"].upper()
+        return texto + ("" if n == 2 else f", {n} tramos con mesetas")
+    if datos["ramp_type"] == "curva":
+        return f"Curva, radio {datos['radius']:.2f} m".replace(".", ",") + ("" if n == 1 else f", {n} tramos")
     return "Recta" + ("" if n == 1 else f", {n} tramos con mesetas")
 
 
@@ -461,4 +618,6 @@ def elementos(dibujo, omitir=()):
             "faces": _faces_json(caras(datos)),
             "footprint": [[[list(p) for p in poligono], []] for poligono in huella_planta(datos)],
         })
+        from .rampas_pasamanos import elementos as elementos_pasamanos
+        salida.extend(elementos_pasamanos(datos))
     return salida
