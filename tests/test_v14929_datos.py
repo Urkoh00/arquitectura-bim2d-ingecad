@@ -91,7 +91,9 @@ def test_proyectoarq_ofrece_los_municipios_de_la_provincia(qapp):
         _sitio(s)
         cuadro, leer = proyecto_form(s.ctx, PA.load_defaults(s.d))
         municipio, provincia = cuadro._arq["municipio"], cuadro._arq["provincia"]
-        assert municipio.currentText() == "Mérida" and municipio.count() == len(R.municipios("Badajoz")) > 100
+        # Badajoz tiene documento reconocido de zonas (v1.49.43): la ficha ofrece todos sus municipios.
+        from arquitectura_ingecad import zonas_climaticas as Z
+        assert municipio.currentText() == "Mérida" and municipio.count() == len(Z.municipios("Badajoz")) == 165
         assert "zona II" in cuadro._arq["radon"].text()
         assert leer()["general"]["emplazamiento"]["municipio"] == "Mérida"
         provincia.setCurrentIndex(provincia.findData("Cádiz"))
