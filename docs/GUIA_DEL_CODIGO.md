@@ -671,7 +671,7 @@ si se cambia de geometría; la validación y el facetado siguen en
 
 Esta guía es para quien vaya a **leer, estudiar o mantener** el código. No sustituye al manual de uso (`docs/MANUAL.md`). Explica cómo está organizado el plugin, qué recorrido hace un elemento desde el clic hasta el IFC y dónde buscar cada cosa.
 
-Versión de referencia: **1.49.43-dev**. El dosier `AUDITORIA_FUENTES` del paquete ofrece el inventario exacto de módulos del núcleo y de la extensión; el ZIP de fuentes conserva el árbol versionado completo.
+Versión de referencia: **1.49.44-dev**. El dosier `AUDITORIA_FUENTES` del paquete ofrece el inventario exacto de módulos del núcleo y de la extensión; el ZIP de fuentes conserva el árbol versionado completo.
 
 ---
 
@@ -821,7 +821,7 @@ Las órdenes solo interactúan: piden puntos, leen opciones y crean las órdenes
 - **Datos BIM:** `metadata(entidad)` los lee y `_xdata(msp, entidad, registro)` los escribe. Son un diccionario JSON con, al menos, `kind` (`wall`, `column`, `opening`, `space`, `slab`, `virtual_partition`…), `id` (identidad persistente, uuid) y `schema`. **Nunca se escribe XDATA a mano fuera de esas funciones.**
 - **Órdenes deshacibles:** todo cambio pasa por una orden de IngeCAD (`AddEntityCommand`, `EditArchitecturalCommand`…) y, si toca la planta, por `apply_architectural_change`.
 - **Errores de usuario:** las funciones de 3.2 lanzan `ValueError` con un mensaje en español. Las órdenes de 3.5 lo capturan y lo muestran (`ctx.echo`). La orden sigue viva.
-- **Versiones del anfitrión (directriz del propietario, 18-11-2026):** IngeCAD e IngeTrazo aún no son estables, así que **solo se trabaja con la última versión publicada de cada uno** (en esta entrega, IngeCAD 0.8.0 e IngeTrazo 0.6.5.1). No hace falta probar ni mantener versiones anteriores. El código que ya distingue versiones (`hasattr`) puede quedarse, pero no se añade más.
+- **Versiones del anfitrión (directriz del propietario, 18-11-2026):** IngeCAD e IngeTrazo aún no son estables, así que **solo se trabaja con la última versión publicada de cada uno** (en esta entrega, IngeCAD 0.8.0 e IngeTrazo 0.6.6). No hace falta probar ni mantener versiones anteriores. El código que ya distingue versiones (`hasattr`) puede quedarse, pero no se añade más.
 - **Archivos antiguos (misma directriz):** el plugin aún no se usa profesionalmente, así que no hace falta que los dibujos o contratos de versiones anteriores sigan funcionando. Las migraciones no son prioritarias. Esto cambiará cuando la depuración coincida con un IFC que pueda entregarse con confianza a otras aplicaciones de cálculo (térmico, estructural, instalaciones): desde entonces, la compatibilidad con archivos anteriores será obligatoria.
 - **Sin marcas comerciales** en código, comentarios ni interfaz. Se describe el comportamiento, no el programa que lo inspira.
 - **Código que viaja a IngeTrazo:** los módulos de `scripts/bundle_roundtrip.py` (geometría, carpinterías, contrato, defensas, particiones) **no pueden importar IngeCAD al cargarse**. Si necesitan algo del anfitrión, lo importan dentro de la función que lo usa.

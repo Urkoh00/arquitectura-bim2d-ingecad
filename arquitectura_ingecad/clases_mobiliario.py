@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Resumen: clases físicas concretas del catálogo admitidas por IngeTrazo 0.6.5.1.
+# Resumen: clases físicas concretas del catálogo admitidas por el IngeTrazo ensayado (VERSION_ENSAYADA).
 CLASES_MOBILIARIO = frozenset({
     'IfcFurniture', 'IfcSystemFurnitureElement', 'IfcSanitaryTerminal',
     'IfcElectricAppliance', 'IfcElectricDistributionBoard', 'IfcSpaceHeater',

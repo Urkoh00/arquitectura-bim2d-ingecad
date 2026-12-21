@@ -7,6 +7,7 @@ import sys
 import uuid
 from pathlib import Path
 
+from arquitectura_ingecad.version_ingetrazo import VERSION_ENSAYADA
 from tests import test_r34_estructura_cad as estructuras
 from tests.escenarios_r27 import modulo
 
@@ -53,7 +54,7 @@ def test_cadena_real_modelador_objetivo_y_rechazo_de_capas(plugin, tmp_path):
     script = Path(__file__).parents[1] / "scripts" / "verificar_cadena_r48.py"
     comando = [
         sys.executable, "-I", str(script), str(ruta),
-        "--version-ingetrazo", "0.6.5.1",
+        "--version-ingetrazo", VERSION_ENSAYADA,
     ]
     proceso = subprocess.run(
         comando,

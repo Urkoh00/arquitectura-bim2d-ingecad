@@ -66,3 +66,22 @@ def test_rechaza_un_instalable_incompleto_o_desactualizado(paquete, defecto):
     contenido.seek(0)
     with zipfile.ZipFile(contenido) as archivo, pytest.raises(ValueError):
         comprobar_contenido(archivo)
+
+
+def test_version_ensayada_es_la_del_ingetrazo_de_las_pruebas():
+    # La versión que el plugin declara ensayada es la del IngeTrazo con que pasa la batería.
+    import ast
+    import os
+    from arquitectura_ingecad.version_ingetrazo import VERSION_ENSAYADA
+
+    fuente = Path(os.environ["INGETRAZO_SRC"]) / "core" / "version.py"
+    arbol = ast.parse(fuente.read_text(encoding="utf-8"))
+    version = next(n.value.value for n in arbol.body if isinstance(n, ast.Assign)
+                   and getattr(n.targets[0], "id", "") == "__version__")
+    assert VERSION_ENSAYADA == version
+
+
+def test_escenarios_toman_la_version_ensayada_sin_literales():
+    for nombre in ("escenarios_r50.py", "test_r48_cadena_real.py"):
+        texto = (RAIZ / "tests" / nombre).read_text(encoding="utf-8")
+        assert "VERSION_ENSAYADA" in texto and '"0.6.' not in texto, nombre

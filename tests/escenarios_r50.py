@@ -37,7 +37,8 @@ def ejecutar(ruta, modo):
     assert json.dumps(escena.plugin_data, sort_keys=True) == original
     assert [g.ifc for g in escena.groups] == etiquetas and escena.version == version
     # La comparación se ensaya con la publicación actual, sin desactivar sus invariantes.
-    assert informe["version_ingetrazo"] == "0.6.5.1"
+    from arq_shared.version_ingetrazo import VERSION_ENSAYADA  # proceso aislado: copia de la extensión
+    assert informe["version_ingetrazo"] == VERSION_ENSAYADA
     muro = next(g for g in escena.groups if g.ifc["class"] == "IfcWall")
     identidad = muro.ext["arquitectura"]["source_id"]
     if modo == "cantidades":

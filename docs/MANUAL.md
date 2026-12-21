@@ -1,6 +1,6 @@
 # Manual de Arquitectura para IngeCAD e IngeTrazo
 
-Manual de la versión **1.49.43-dev** · 18-12-2026
+Manual de la versión **1.49.44-dev** · 21-12-2026
 
 Este manual explica cómo funciona el plugin, por tareas y en el orden en que se dibuja un edificio. Está escrito para quien proyecta, no para quien programa. Los cambios de cada versión están en `CHANGELOG.md`.
 
@@ -26,7 +26,7 @@ IngeCAD + plugin  ──EXPORTARBIM──┬──▶  IFC  ──▶  otros pro
 
 **Es un programa experimental.** No lo use todavía en un proyecto real sin guardar antes una copia y sin revisar el resultado. Un informe sin incidencias no acredita que el edificio cumpla la normativa.
 
-Es software libre (GPL-3.0-or-later). Esta versión se ha comprobado con IngeCAD 0.8.0 e IngeTrazo 0.6.5.1.
+Es software libre (GPL-3.0-or-later). Esta versión se ha comprobado con IngeCAD 0.8.0 e IngeTrazo 0.6.6.
 
 ## Instalación
 
@@ -127,7 +127,7 @@ Léalas antes de confiar en un resultado.
 - No lleva las fronteras entre recintos y cerramientos que piden algunos programas de cálculo energético.
 - El plugin escribe el IFC, pero no lo lee: los cambios hechos en otro programa no vuelven al dibujo.
 
-**Del IFC que escribe IngeTrazo 0.6.5.1**
+**Del IFC que escribe IngeTrazo 0.6.6**
 
 Si necesita un IFC, use el del plugin. El de IngeTrazo todavía pierde datos por el camino:
 
@@ -142,6 +142,8 @@ Si necesita un IFC, use el del plugin. El de IngeTrazo todavía pierde datos por
 | Lamas, aletas, toldos y obstáculos | Salen como `IfcShadingDevice` con su geometría, pero sin su tipo (`PredefinedType`) | Use el IFC del plugin |
 | Identificadores | Cambian si importa el modelo en un documento nuevo | Reimporte siempre en el mismo documento de IngeTrazo |
 | Datos propios (`ARQ_Recinto`, clasificaciones del CTE, usos) | Se quedan en el `.arqbim` y en el IGZ | No los busque en el IFC |
+
+**La tabla BIM de IngeTrazo 0.6.6.** IngeTrazo 0.6.6 trae una tabla BIM para las hojas. Con los elementos del plugin, esa tabla deja vacía la columna de planta y no muestra el tipo del catálogo, aunque el IFC sí conserva las plantas. Además, sus cantidades tienen los mismos errores de la tabla anterior (longitud de los muros con inglete, área de puertas y ventanas). Para cuadros y mediciones, use los del plugin.
 
 ## Los tres modos de trabajo
 
@@ -2127,7 +2129,7 @@ Las ventanas de tejado y de buhardilla cuentan para el recinto que tienen debajo
 2. Escriba la **clase del suelo**, de 0 a 3, o el resultado del ensayo, como `Rd 40`.
 3. Escriba la **clase del vidrio** según la UNE-EN 12600, como `1(B)1`. Escriba `barrera` si una barandilla protege el vidrio.
 
-Intro deja un dato como está y `Quitar` lo borra. Con `Tipo`, la clase del vidrio se guarda en la tipología de la carpintería; también puede escribirla en `TIPOLOGIAS`. Las dos clases se exportan en el `.arqbim` y se conservan en el IGZ, pero IngeTrazo 0.6.5.1 todavía no las escribe en el IFC.
+Intro deja un dato como está y `Quitar` lo borra. Con `Tipo`, la clase del vidrio se guarda en la tipología de la carpintería; también puede escribirla en `TIPOLOGIAS`. Las dos clases se exportan en el `.arqbim` y se conservan en el IGZ, pero IngeTrazo 0.6.6 todavía no las escribe en el IFC.
 
 **Qué suelo se exige.** Solo en hoteles, uso sanitario, docente, comercial, administrativo y pública concurrencia. En viviendas y sus zonas comunes no se exige.
 
@@ -2541,9 +2543,9 @@ Los tres modos se ofrecen en Opciones generales; IFC y comprobaciones normativas
 
 | Versión | Fecha | Alcance |
 | --- | --- | --- |
-| 1.49.41-dev | 18-12-2026 | Sombra geométrica con el clima de referencia, obstáculos remotos, doble carpintería y perfil de obstrucción |
 | 1.49.42-dev | 18-12-2026 | Climas del CTE por sus nombres oficiales; obstáculos en la parcela del IFC |
 | 1.49.43-dev | 18-12-2026 | Cota a vecinos con candado, menú del botón derecho, ficha única, escalera de caracol y puntos nuevos; zona por municipio en Extremadura |
+| 1.49.44-dev | 21-12-2026 | Comprobada con IngeTrazo 0.6.6; aviso sobre la tabla BIM nueva de IngeTrazo |
 
 **Lo que notará al trabajar**
 
