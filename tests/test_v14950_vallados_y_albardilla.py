@@ -71,7 +71,8 @@ def test_vallado_de_malla_postes_cada_dos_metros_y_medio():
 @pytest.mark.parametrize("clase, medio", [("plana", 0.05), ("izquierda", 0.04), ("derecha", 0.04)])
 def test_albardilla_ifccovering_propio_sobre_el_antepecho(clase, medio):
     with Sesion() as s:
-        muro = _defensa(s, (0, 0), (4, 0), "antepecho", coping=clase)
+        # Sin vuelo (desde la 1.49.51 lo lleva por defecto; tests/test_v14951_… lo prueba).
+        muro = _defensa(s, (0, 0), (4, 0), "antepecho", coping=clase, coping_overhang=0.0)
         ident = metadata(muro)["id"]
         peto, alb = _elementos(s)
         assert peto["psets"]["ARQ_Defensa"]["Albardilla"] == DF.COPINGS[clase]
@@ -86,7 +87,7 @@ def test_albardilla_ifccovering_propio_sobre_el_antepecho(clase, medio):
 
 def test_albardilla_vierte_hacia_el_lado_elegido():
     with Sesion() as s:
-        _defensa(s, (0, 0), (4, 0), "antepecho", coping="izquierda")
+        _defensa(s, (0, 0), (4, 0), "antepecho", coping="izquierda", coping_overhang=0.0)
         _peto, alb = _elementos(s)
         # Dibujado hacia +X, la izquierda es +Y: allí la albardilla es más baja.
         arriba = [v for f in alb["faces"] for v in (f["outer"] if isinstance(f, dict) else f[0]) if v[2] > 1.10 + 1e-9]

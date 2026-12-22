@@ -151,7 +151,6 @@ def dibujar(espacio, fuente, modelo, elevacion):
 
     if opciones.get("flechas", True):
         capa = _capa(documento, FLECHA)
-        unidad = opciones.get("pendiente_unidad", "%")
         for flecha in R.flechas_pendiente(modelo):
             ox, oy, _oz = flecha["origen"]
             dx, dy = flecha["direccion"]
