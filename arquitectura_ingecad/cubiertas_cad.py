@@ -16,8 +16,10 @@ from .cubiertas_representacion_cad import DERIVADOS as DERIVADOS_REPRESENTACION
 
 #: Marca en planta de cada cazoleta de la formación de pendientes (v1.49.53).
 CAZOLETA = "roof_drain_mark"
+#: Rótulo en planta del pavimento elevado sobre plots, con su cota (v1.49.54).
+PAVIMENTO = "roof_finish_tag"
 DERIVADOS = (*DERIVADOS_ESTRUCTURA, RED, CUADRO, ETIQUETA, *DERIVADOS_REPRESENTACION, *HC.DERIVADOS,
-             CAZOLETA)
+             CAZOLETA, PAVIMENTO)
 
 PREFIJO_GRUPO = "CUBIERTA_ARQ_"
 
@@ -517,6 +519,20 @@ class ActualizarCubiertas(Command):
                             _xdata(espacio, dibujo, {"kind": CAZOLETA, "derived": True, "drain_id": cazoleta["id"],
                                                      "roof_id": modelo["id"], "level_id": modelo["level_id"]})
                             self.nuevas.append(dibujo)
+                    if modelo.get("raised_finish"):
+                        from .cubiertas_acabado import medidas
+
+                        medida = medidas(modelo)
+                        mayor = max(medida["piezas"], key=C.D.area)
+                        centro = C.D.centroide(mayor)
+                        cota = nivel(modelo, catalogo)["elevation"] + modelo["base_offset"] + medida["cota_superior"]
+                        texto = f"PAVIMENTO SOBRE PLOTS {cota:+.2f}".replace(".", ",")
+                        rotulo = espacio.add_text(texto, dxfattribs={
+                            "layer": entidad.dxf.layer, "height": 0.15,
+                            "insert": (centro[0] + modelo["origin_xy"][0], centro[1] + modelo["origin_xy"][1] + 0.3)})
+                        _xdata(espacio, rotulo, {"kind": PAVIMENTO, "derived": True, "roof_id": modelo["id"],
+                                                 "level_id": modelo["level_id"]})
+                        self.nuevas.append(rotulo)
                     from .cubiertas_estructura_cad import dibujar as dibujar_estructura
                     self.nuevas.extend(dibujar_estructura(
                         espacio, entidad, modelo, nivel(modelo, catalogo)['elevation']))
@@ -636,9 +652,13 @@ def avisos_pluviales(dibujo, omitir=()):
     for entidad in dibujo.modelspace():
         datos = metadata(entidad) or {}
         if entidad.dxf.handle not in omitir and datos.get("kind") == "roof":
+            from .cubiertas_acabado import avisos as avisos_acabado
             from .cubiertas_formacion import avisos as avisos_formacion
+            from .levels import load
 
-            avisos = (C.avisos_peto(datos) if datos.get("parapet") else []) + avisos_formacion(datos)
+            elevacion = next((n["elevation"] for n in load(dibujo)["levels"] if n["id"] == datos.get("level_id")), 0.0)
+            avisos = ((C.avisos_peto(datos) if datos.get("parapet") else []) + avisos_formacion(datos)
+                      + avisos_acabado(datos, elevacion))
             salida += [(entidad, f"{datos.get('name') or 'Cubierta ' + datos['id'][:8]}: {aviso}")
                        for aviso in avisos]
         if entidad.dxf.handle not in omitir and datos.get("kind") == "roof" and red_pendiente(datos):
@@ -724,6 +744,8 @@ def elementos(dibujo, omitir=(), cuerpos=None):
         resultado.extend(piezas)
         if modelo.get("parapet"):
             resultado.append(_peto(modelo, planta))
+        if modelo.get("raised_finish"):
+            resultado.append(_acabado(modelo, planta))
         from .cubiertas_estructura_cad import elementos as elementos_estructura
         resultado.extend(elementos_estructura(modelo, planta))
         from .cubiertas_pluviales_cad import elementos as elementos_pluviales
@@ -762,6 +784,41 @@ def _peto(modelo, planta):
     if C.avisos_peto(modelo):
         elemento["psets"]["ARQ_IngeCAD"]["Aviso"] = "; ".join(C.avisos_peto(modelo))
     elemento["footprint"] = [[list(map(list, p)), []] for p in franja]
+    return elemento
+
+
+def _acabado(modelo, planta):
+    """El pavimento elevado sobre plots: un IfcCovering FLOORING horizontal, por dentro del
+    peto, sobre la formación de pendientes (``cubiertas_acabado``)."""
+    from . import cubiertas_acabado as A
+    from .exchange import _element
+    from .geom.solido_afin import frontera, horizontal
+
+    acabado = modelo["raised_finish"]
+    medida = A.medidas(modelo)
+    base = planta["elevation"] + modelo["base_offset"]
+    origen = modelo["origin_xy"]
+    piezas = [[(p[0] + origen[0], p[1] + origen[1]) for p in pieza] for pieza in medida["piezas"]]
+    abajo, arriba = horizontal(base + medida["cota_inferior"]), horizontal(base + medida["cota_superior"])
+    caras, volumen = frontera([(pieza, abajo, arriba) for pieza in piezas])
+    datos = {"name": f"Pavimento sobre plots de {modelo['name'].lower()}", "height": acabado["thickness"],
+             "base": base + medida["cota_inferior"], "thickness": acabado["thickness"],
+             "material": acabado["material"]}
+    elemento = _element(modelo["id"] + "-acabado", "IfcCovering", datos, caras, volumen, medida["area"],
+                        planta["name"])
+    elemento["enums"] = {"PredefinedType": "FLOORING"}
+    elemento["host"] = modelo["id"]
+    elemento["params"]["roof_finish"] = True
+    elemento["quantities"] = {"Width": acabado["thickness"], "GrossArea": medida["area"],
+                              "NetArea": medida["area"], "NetVolume": volumen}
+    elemento["psets"]["ARQ_IngeCAD"].update(
+        Cubierta=modelo["id"], Categoria="pavimento elevado sobre plots",
+        CotaAcabado=base + medida["cota_superior"], PlotMinimo=medida["plot_minimo"],
+        PlotMaximo=medida["plot_maximo"], ModuloBaldosa=acabado["module"], PlotsEstimados=medida["plots"])
+    avisos = A.avisos(modelo, planta["elevation"])
+    if avisos:
+        elemento["psets"]["ARQ_IngeCAD"]["Aviso"] = "; ".join(avisos)
+    elemento["footprint"] = [[list(map(list, p)), []] for p in piezas]
     return elemento
 
 

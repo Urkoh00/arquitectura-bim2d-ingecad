@@ -1,6 +1,16 @@
 # Historial de ARQBIM-CTEX (antes «Arquitectura») para IngeCAD (EXPERIMENTAL)
 
 
+## 1.49.54-dev — 22-12-2026
+
+- **Pavimento horizontal sobre plots** (`cubiertas_acabado`): `modelo["raised_finish"] = {"thickness", "gap", "module", "material"}`, solo en cubierta plana.
+  - Ocupa la cubierta menos la franja del peto; cara superior horizontal a `gap + thickness` sobre lo más alto de la cubierta bajo él (vértices de los trozos y de los paños que caen dentro).
+  - Exporta un `IfcCovering` FLOORING (`cubiertas_cad._acabado`) con cota, plots mínimo y máximo, módulo y plots estimados; en IngeTrazo, capa ARQ-CUBIERTAS.
+  - Avisos (DB SUA 1, 3.2.1): peto por debajo de 0,90 m sobre el pavimento, o de 1,10 m con más de 6 m de desnivel; pavimento que llega a lados sin peto.
+  - Campos «Pavimento sobre plots» en la ficha; rótulo en planta con la cota (`roof_finish_tag`).
+- Estudio de los vídeos 11 (conexión con IngeTrazo) y 01 (interfaz): `claude/ESTUDIO_videos_11_y_01_exportacion_por_niveles_e_interfaz_2026-12-22.md`.
+- Probado con IngeTrazo 0.6.6 (cubierta en L con formación, peto, pavimento y pluviales): 0 errores; el IFC lleva `IfcCovering` FLOORING.
+
 ## 1.49.53-dev — 22-12-2026
 
 - **Formación de pendientes de la cubierta plana** (`cubiertas_formacion`), tras la indicación del propietario sobre la cubierta «mal llamada plana»:

@@ -344,6 +344,10 @@ def validar_fuente(modelo):
             from .cubiertas_formacion import validar as validar_formacion
 
             validar_formacion(modelo)
+        if "raised_finish" in modelo:
+            from .cubiertas_acabado import validar as validar_acabado
+
+            validar_acabado(modelo)
         if "openings" in modelo:
             from .cubiertas_huecos import validar as validar_piezas
 

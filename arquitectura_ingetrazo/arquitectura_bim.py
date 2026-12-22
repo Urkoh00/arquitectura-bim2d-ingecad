@@ -842,6 +842,7 @@ def build_scene(data, offset=None):
         g = Group(mesh, name=el.get("name") or el["ifc_class"])
         g.layer = ("ARQ-PLUVIALES" if el.get("params", {}).get("drainage")
                    else 'ARQ-MOBILIARIO' if el.get('params', {}).get('furniture_type')
+                   else "ARQ-CUBIERTAS" if (el.get("params") or {}).get("roof_finish")
                    else "ARQ-TECHOS" if (el.get("enums") or {}).get("PredefinedType") == "CEILING"
                    else "ARQ-DEFENSAS" if (el.get("params") or {}).get("defense_type")
                    else layer_of.get(el["ifc_class"]))

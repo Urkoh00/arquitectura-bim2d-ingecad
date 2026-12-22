@@ -5,6 +5,7 @@ from copy import deepcopy
 from dataclasses import replace
 
 from . import cubiertas as C
+from . import cubiertas_acabado as A
 from .linea_campos import Campo
 from .pendientes import valor_modelo
 
@@ -105,6 +106,9 @@ def campos(modelo, catalogo):
         "peto_altura": (modelo.get("parapet") or {}).get("height", 0.0),
         "peto_espesor": (modelo.get("parapet") or {}).get("thickness", C.PETO_ESPESOR),
         "formacion": (modelo.get("formation") or {}).get("slope", 0.0),
+        "acabado_espesor": (modelo.get("raised_finish") or {}).get("thickness", 0.0),
+        **{"acabado_" + k: (modelo.get("raised_finish") or A.ACABADO)[v]
+           for k, v in (("camara", "gap"), ("modulo", "module"), ("material", "material"))},
     }
     hay_formacion = bool(modelo.get("formation"))
     lista = [
@@ -122,6 +126,14 @@ def campos(modelo, catalogo):
         Campo("formacion", "Formación de pendientes hacia las cazoletas (%; 0, sin formación)",
               "pendiente", minimo=0.0,
               cuando=lambda v: v.get("mode") == "flat" and hay_formacion),
+        Campo("acabado_espesor", "Pavimento sobre plots: espesor de la baldosa (m; 0, sin pavimento)",
+              "numero", minimo=0.0, cuando=lambda v: v.get("mode") == "flat"),
+        Campo("acabado_camara", "Pavimento sobre plots: altura mínima del plot (m)", "numero", minimo=0.0,
+              cuando=lambda v: v.get("mode") == "flat" and (v.get("acabado_espesor") or 0) > 0),
+        Campo("acabado_modulo", "Pavimento sobre plots: lado de la baldosa (m)", "numero", minimo=0.2,
+              cuando=lambda v: v.get("mode") == "flat" and (v.get("acabado_espesor") or 0) > 0),
+        Campo("acabado_material", "Pavimento sobre plots: material",
+              cuando=lambda v: v.get("mode") == "flat" and (v.get("acabado_espesor") or 0) > 0),
         Campo("peto_altura", "Peto: altura sobre la cubierta (m; 0, sin peto)", "numero",
               minimo=0.0),
         Campo("peto_espesor", "Peto: espesor (m)", "numero", minimo=1e-3,
@@ -274,6 +286,14 @@ def aplicar_campos(modelo, valores):
             nuevo["parapet"]["edges"] = con
     else:
         nuevo.pop("parapet", None)
+    espesor = float(valores.get("acabado_espesor") or 0)
+    if nuevo["mode"] == "flat" and espesor > 0:
+        nuevo["raised_finish"] = {"thickness": espesor,
+                                  "gap": float(valores.get("acabado_camara", A.ACABADO["gap"])),
+                                  "module": float(valores.get("acabado_modulo") or A.ACABADO["module"]),
+                                  "material": str(valores.get("acabado_material") or A.ACABADO["material"]).strip()}
+    else:
+        nuevo.pop("raised_finish", None)
     if nuevo.get("formation"):
         pendiente = float(valores.get("formacion") or 0)
         if nuevo["mode"] != "flat" or pendiente <= 0:

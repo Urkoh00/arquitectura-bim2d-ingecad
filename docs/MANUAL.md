@@ -1,6 +1,6 @@
 # Manual de ARQBIM-CTEX para IngeCAD e IngeTrazo
 
-Manual de la versión **1.49.53-dev** · 22-12-2026
+Manual de la versión **1.49.54-dev** · 22-12-2026
 
 Este manual explica cómo funciona el plugin, por tareas y en el orden en que se dibuja un edificio. Está escrito para quien proyecta, no para quien programa. Los cambios de cada versión están en `CHANGELOG.md`.
 
@@ -820,6 +820,13 @@ En una cubierta inclinada el peto es poco habitual; en Portugal se usa en cierto
 - `PLUVIALCUBIERTA` dimensiona entonces una cazoleta y su bajante por cada punto de recogida, con el área que recoge (DB HS 5, tabla 4.8), y comprueba el número mínimo de sumideros de la tabla 4.6. Mientras falten cazoletas, la red queda pendiente con su aviso, sin impedir la cubierta.
 - Se avisa («REVISAR») si la pendiente queda fuera del 1 al 5 %.
 - Limitaciones: cada cazoleta debe ver entera el área que recoge (en un contorno muy quebrado, añada otra) y aún no se admiten patios en una cubierta con formación de pendientes.
+
+**Pavimento horizontal sobre plots.** En una cubierta plana transitable, el pavimento puede ir flotante sobre soportes regulables (plots), horizontal, mientras el agua sigue corriendo por debajo hacia las cazoletas. En la ficha de la cubierta plana, «Pavimento sobre plots» pide el espesor de la baldosa (0,03 m; 0 = sin pavimento), la altura mínima del plot (0,03 m), el lado de la baldosa (0,60 m) y su material:
+
+- Ocupa la cubierta por dentro del peto. Su cara superior queda horizontal, a la altura mínima del plot más el espesor de la baldosa sobre lo más alto de la cubierta que cubre; los plots crecen hacia las cazoletas.
+- En planta se rotula «PAVIMENTO SOBRE PLOTS» con su cota.
+- Se exporta como `IfcCovering` FLOORING, con la cota del pavimento, la altura mínima y máxima de los plots, el lado de la baldosa y una estimación del número de plots.
+- Avisa («REVISAR») si el peto queda por debajo de la protección del DB SUA 1 sobre el pavimento (0,90 m; 1,10 m si el desnivel pasa de 6 m) y si el pavimento llega a lados sin peto, que necesitan otra protección (`DEFENSA`).
 
 Los canalones y bajantes de cubierta se exportan como `IfcPipeSegment` y las cazoletas como `IfcWasteTerminal`, ya no como `IfcBuildingElementProxy`.
 
@@ -2678,12 +2685,13 @@ Los tres modos se ofrecen en Opciones generales; IFC y comprobaciones normativas
 
 | Versión | Fecha | Alcance |
 | --- | --- | --- |
-| 1.49.51-dev | 22-12-2026 | Nombre ARQBIM-CTEX; meseta partida en diagonal o en abanico; bordes de forjado por lado; barandilla de listones; vuelo de la albardilla; peto de cubierta plana y tejas en planta |
 | 1.49.52-dev | 22-12-2026 | Peto por lados, con vuelo y en inclinadas, con aviso del canalón oculto; meseta partida en U; generar las plantas por número, altura libre y canto |
 | 1.49.53-dev | 22-12-2026 | Formación de pendientes de la cubierta plana hacia sus cazoletas (`CAZOLETA`); pluviales con su clase IFC |
+| 1.49.54-dev | 22-12-2026 | Pavimento horizontal sobre plots en la cubierta plana transitable |
 
 **Lo que notará al trabajar**
 
+- **Pavimento sobre plots** (1.49.54): la cubierta plana transitable puede llevar un pavimento horizontal sobre plots encima de su formación de pendientes, por dentro del peto, con su cota, la altura de los plots y el aviso de protección del DB SUA 1.
 - **Formación de pendientes** (1.49.53): `CAZOLETA` pone las cazoletas de una cubierta plana y esta se resuelve en paños de poca pendiente hacia ellas, con sus limahoyas y limatesas, su cuña de formación medida y una cazoleta y su bajante por punto de recogida en `PLUVIALCUBIERTA`.
 - **Peto en cualquier cubierta, meseta partida en U y plantas generadas** (1.49.52): el peto puede ir solo en los lados elegidos, sigue el vuelo y se apoya en los faldones; en una inclinada avisa si pasa de 0,25 m o si tiene detrás un canalón oculto; la escalera en U admite la meseta partida en diagonal o en abanico; NIVELES genera las plantas a partir de su número, la altura libre y el canto.
 - **ARQBIM-CTEX y mejoras de escaleras, forjados, defensas y cubiertas** (1.49.51): el plugin se llama ARQBIM-CTEX. La escalera en L admite la meseta partida en diagonal o en abanico; `BORDEFORJADO` da a cada lado del forjado un canto escalonado o un descuelgue; `DEFENSA` añade los listones y el vuelo de la albardilla; la cubierta plana puede llevar peto y los faldones, tejas dibujadas en planta.
