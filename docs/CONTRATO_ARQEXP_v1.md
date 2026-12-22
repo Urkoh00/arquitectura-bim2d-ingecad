@@ -1,0 +1,135 @@
+# Contrato `.arqexp` v1 — expediente del proyecto para MEMORIAS-CTEX
+
+- **Esquema:** `arqbim-ctex.expediente/1`.
+- **Lo escribe:** ARQBIM-CTEX desde la v1.49.58-dev (orden `EXPEDIENTEARQ`).
+- **Lo lee:** MEMORIAS-CTEX.
+- **Referencia de forma:** `arquitectura_ingecad/expediente.py` (`ESQUEMA`, `CLAVES`, `ESTADOS`, `validar`). Si este documento y el código discrepan, manda el código, y la discrepancia es un error que hay que corregir aquí.
+- **Ejemplo:** `docs/ejemplo_v1.arqexp`. Es un edificio de prueba de 10 × 8 m con un recinto, una ventana, zona C4 y Badajoz; tiene 51 comprobaciones.
+
+## 1. Reglas generales
+
+1. **Formato.** JSON en UTF-8, con extensión `.arqexp`. Se escribe de forma atómica y no se escribe si `validar` encuentra errores.
+2. **Versión.** El lector rechaza cualquier `esquema` distinto de `arqbim-ctex.expediente/1`.
+   - Un cambio que solo añade claves mantiene el `/1`. El lector debe ignorar las claves que no conozca.
+   - Quitar una clave o cambiar su significado obliga a pasar a `/2`.
+3. **Identidad.** Los elementos se citan por su **identidad BIM** (`id`, 32 caracteres hexadecimales). Esa identidad se conserva al guardar y abrir el dibujo. Nunca se usa el manejador del DXF.
+4. **Nada se presume:**
+   - Una exigencia que el plugin no comprueba va como `NO COMPROBADO`.
+   - Un dato que falta va como `null`, o el estado `PENDIENTE` con su motivo.
+   - Un bloque que no se pudo leer vale `null` y aparece en `incompletos`.
+5. **Unidades.** Metros, m², W/m²K y grados; el sufijo del nombre lo indica cuando hace falta (`U_W_m2K`, `norte_grados`). Los números no finitos se escriben como `null`.
+6. **Huella.** `huella_modelo` es el SHA-256 (64 caracteres hexadecimales) de los metadatos BIM ordenados y de los parámetros del dibujo.
+   - Cambia en cuanto cambia un elemento o un parámetro.
+   - No depende de la fecha ni del orden de las entidades.
+   - La memoria guarda la huella con la que se redactó. Si no coincide con la del expediente nuevo, los apartados afectados pasan a «desactualizado».
+
+## 2. Claves de primer nivel (todas obligatorias)
+
+| Clave | Tipo | Contenido |
+|---|---|---|
+| `esquema` | texto | `arqbim-ctex.expediente/1` |
+| `generador` | objeto | `programa` (`ARQBIM-CTEX`) y `version` (p. ej. `1.49.60-dev`) |
+| `fecha` | texto | ISO 8601 local, en segundos |
+| `huella_modelo` | texto | SHA-256 (§1.6) |
+| `proyecto` | objeto o null | Datos de partida (§3) |
+| `niveles` | objeto o null | Catálogo de plantas (§4) |
+| `superficies` | objeto o null | Cuadro de superficies (§5) |
+| `soluciones` | objeto o null | Tipos constructivos (§6) |
+| `envolvente` | lista o null | DB-HE 1 por elemento (§7) |
+| `comprobaciones` | lista | Filas de CUMPLIMIENTOCTE (§8) |
+| `resumen` | objeto | `estado` (el peor entre las exigencias que no son ayudas) y `por_estado` (recuento) |
+| `normativa` | lista | `{documento, edicion, revisado}` para cada documento básico citado |
+| `incompletos` | lista | `{bloque, motivo}` de cada bloque que no se pudo leer |
+| `no_incluido` | lista de textos | Lo que el v1 aún no lleva: agentes; catastro y urbanismo; instalaciones calculadas; mediciones; documentos aportados |
+
+## 3. `proyecto`
+
+| Campo | Tipo | Notas |
+|---|---|---|
+| `emplazamiento` | objeto | `provincia`, `municipio`, `altitud` (m o null) y `origen_zona` («manual», «municipio»…) |
+| `zona` | objeto | `invierno` (A–E, α o null), `verano` (1–4 o null) y `texto` legible («C4», «sin fijar») |
+| `norte_grados` | número | Norte del dibujo |
+| `datos_confirmados` | booleano | El usuario confirmó los datos de partida en PROYECTOARQ |
+| `usos` | objeto | `tipo_edificio_cee`, `uso_dbhe`, `carga_dbhe`, `horario_dbhe` y `uso_dbsi` |
+| `pendientes` | lista de textos | Datos de partida que faltan, en lenguaje llano |
+
+## 4. `niveles`
+
+Es el catálogo de plantas tal como lo guarda el plugin:
+- `schema`;
+- `active`, el id de la planta activa;
+- `levels`, una lista de `{id, name, elevation, codigo}`, con `elevation` en metros.
+
+## 5. `superficies`
+
+- `criterio`: el criterio de cómputo; por ejemplo `extremadura_2019`, que es el Decreto 10/2019, art. 2.3.
+- `recintos`: una lista. Las claves salen del cuadro SUPERFICIES y están en inglés:
+  - `name`, `level` y `use`;
+  - `enclosure` (`interior` o `exterior`);
+  - `height`;
+  - `net`, `useful`, `factor` y `computable`;
+  - `habitable` (booleano), `notes` y `criterion`.
+- `totales`:
+  - `useful_interior`, `exterior_computable`, `computable` y `habitable`;
+  - `construida`;
+  - `construida_por_planta`, un objeto `{planta: m²}`.
+
+## 6. `soluciones`
+
+Hay cinco listas: `muros`, `pilares`, `forjados`, `cubiertas` y `huecos`. Cada entrada lleva:
+- `nombre`;
+- `elementos`: cuántos elementos del dibujo usan el tipo. Un 0 significa que el tipo está en el catálogo pero no se usa;
+- `definicion`: el tipo tal como lo guarda el plugin. En los muros va `layers` como `[[espesor_m, material], …]`, de una cara a la otra según `orden_capas`, y además `thickness`, `wall_category` e `id`.
+
+**Lo que no lleva en el v1:** las propiedades térmicas de cada capa (las da la biblioteca térmica del usuario) ni la procedencia del tipo (Ministerio, catálogo autonómico o usuario).
+
+## 7. `envolvente`
+
+Una fila por elemento de la envolvente térmica. Salen de `he_envolvente.filas`.
+
+| Campos | Contenido |
+|---|---|
+| `tipo`, `id`, `nombre`, `referencia` | Qué elemento es (`wall`, `opening`, `roof`, `slab`…) |
+| `zona_invierno`, `severidad_verano`, `clima` | Clima aplicado |
+| `U_W_m2K`, `U_lim_W_m2K`, `estado_U`, `motivo_U` | Transmitancia frente a su límite |
+| `clase_aire`, `clase_minima`, `estado_aire`, `motivo_aire` | Permeabilidad, solo en los huecos |
+| `g_efectivo`, `g_objetivo`, `estado_solar`, `motivo_solar` y `Fsh*` | Control solar, solo en los huecos |
+| `orientacion` | Orientación del elemento |
+| `retranqueo_m`, `voladizo_*`, `doble_ventana`, `sombra_de` | Sombras y retranqueos |
+| `alcance` | Qué se ha comprobado y qué no |
+
+## 8. `comprobaciones`
+
+Una fila por exigencia, en el orden del panel CUMPLIMIENTOCTE. El v1 lleva 51 claves: `datos`, `he1_*`, `hs*`, `sua*`, `si*`, `he3_veei`, `he4`, `he5`, `he6`, `hab_*`, `si_resto`, `hs_resto`, `sua_resto`, `hr` y `se`.
+
+| Campo | Tipo | Contenido |
+|---|---|---|
+| `clave` | texto | Identificador estable: la memoria puede usarlo para enlazar un apartado |
+| `documento` | texto | `CTE`, `DB-HE`, `DB-SI`, `DB-SUA`, `DB-HS`, `DB-HR`, `DB-SE` o `Habitabilidad` (norma autonómica) |
+| `exigencia` | texto | Nombre legible |
+| `articulo` | texto | Artículo o tabla de la norma |
+| `estado` | texto | Uno de `INCUMPLE`, `PENDIENTE`, `REVISAR`, `CUMPLE`, `NO APLICA` y `NO COMPROBADO` (de peor a mejor para el resumen; `NO COMPROBADO` nunca cuenta como cumplimiento) |
+| `valor`, `limite` | texto | Valor obtenido y límite, ya redactados con sus unidades |
+| `alcance` | texto | Qué cubre la comprobación y qué no |
+| `ayuda` | booleano | `true` si es una ayuda orientativa, no una exigencia. No entra en el resumen |
+| `detalle` | lista | `{texto, estado, elementos: [id…]}` por elemento o motivo |
+| `origen` | texto | `calculo` (cálculo de ARQBIM-CTEX). MEMORIAS-CTEX puede añadir `calculo_externo` o `usuario` en su propia copia; el plugin nunca los escribe |
+
+## 9. Lo que hace el lector de MEMORIAS-CTEX con el contrato
+
+1. Comprueba `esquema` y la forma, con las mismas reglas que `validar`, y rechaza el fichero si no cumple. El `.arqbim` de ArqLISP v5.9 es otro formato.
+2. Muestra `incompletos`, `proyecto.pendientes` y `no_incluido` como tareas pendientes de la memoria.
+3. Guarda `huella_modelo` y `generador.version` con cada redacción.
+4. Nunca convierte `NO COMPROBADO` ni `PENDIENTE` en un texto de cumplimiento.
+
+## 10. Previsto para versiones siguientes (sin fecha)
+
+Se añadirán sin romper el `/1`:
+- `agentes`;
+- `trabajo` (tipo de encargo y título);
+- catastro y urbanismo;
+- `instalaciones`;
+- `mediciones` (ruta y huella del BC3);
+- `documentos` aportados;
+- la procedencia de cada tipo constructivo;
+- las propiedades térmicas de sus capas.

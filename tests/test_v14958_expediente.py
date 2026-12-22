@@ -97,3 +97,12 @@ def test_la_orden_y_su_variante_de_texto(tmp_path):
     assert any("EXPEDIENTEARQ" in m and "casa.arqexp" in m for m in mensajes)
     T.orden_texto(ctx, str(tmp_path / "b.arqexp"))
     assert (tmp_path / "b.arqexp").is_file()
+
+
+def test_el_documento_del_contrato_describe_lo_mismo_que_el_codigo():
+    from pathlib import Path
+
+    texto = (Path(__file__).resolve().parents[1] / "docs" / "CONTRATO_ARQEXP_v1.md").read_text(encoding="utf-8")
+    assert E.ESQUEMA in texto and E.EXTENSION in texto
+    assert all(f"`{clave}`" in texto for clave in E.CLAVES)
+    assert all(f"`{estado}`" in texto for estado in E.ESTADOS)
