@@ -12,6 +12,10 @@ RED = "roof_drainage"
 CUADRO = "roof_drainage_schedule"
 ETIQUETA = "roof_drainage_tag"
 NOMBRES = {"canalon": "Canalón", "bajante": "Bajante", "cazoleta": "Cazoleta"}
+#: Clase y tipo IFC4 de cada pieza (v1.49.53; antes, IfcBuildingElementProxy): IngeTrazo los
+#: admite y así los leen como red de saneamiento los programas de instalaciones.
+CLASES = {"canalon": ("IfcPipeSegment", "GUTTER"), "bajante": ("IfcPipeSegment", "RIGIDSEGMENT"),
+          "cazoleta": ("IfcWasteTerminal", "ROOFDRAIN")}
 
 
 def punto_global(modelo, punto, elevacion):
@@ -51,6 +55,10 @@ def dibujar(espacio, fuente, modelo, elevacion):
         for indice, colector in enumerate(resumen["tributarias"], 1):
             a, b = colector["a"], colector["b"]
             largo = math.dist(a, b)
+            if largo <= 0:
+                # Una cazoleta: la etiqueta, junto a ella.
+                a, b = a, [a[0] + 0.3, a[1]]
+                largo = 0.3
             punto = [
                 (a[0] + b[0]) / 2 - (b[1] - a[1]) / largo * 0.3 + modelo["origin_xy"][0],
                 (a[1] + b[1]) / 2 + (b[0] - a[0]) / largo * 0.3 + modelo["origin_xy"][1],
@@ -154,7 +162,7 @@ def elementos(modelo, nivel):
         }
         elemento = _element(
             pieza["id"],
-            "IfcBuildingElementProxy",
+            CLASES[papel][0],
             registro,
             caras,
             volumen,
@@ -174,8 +182,7 @@ def elementos(modelo, nivel):
             drainage=True,
             hidden=pieza.get("hidden", False),
         )
-        elemento["enums"] = {"PredefinedType": "USERDEFINED"}
-        elemento["attributes"] = {"ObjectType": NOMBRES[papel]}
+        elemento["enums"] = {"PredefinedType": CLASES[papel][1]}
         elemento["quantities"] = {
             "Length": largo,
             "NetVolume": volumen,

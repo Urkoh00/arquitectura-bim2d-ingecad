@@ -120,8 +120,11 @@ def tributarias(modelo):
     recoge su área y tiene descarga propia: no se vuelve a sumar al alero.
     """
     from . import cubiertas as C
+    from . import cubiertas_formacion as F
 
     C.validar_solucion(modelo)
+    if F.tiene(modelo):
+        return F.tributarias(modelo)
     aristas = C.clasificar_aristas(modelo)
     facetas = {f["id"]: f for f in modelo["solution"]["facets"]}
     salidas = {ident: TR.salidas_faceta(f, aristas) for ident, f in facetas.items()}
@@ -173,7 +176,11 @@ def tributarias(modelo):
 
 def preparar_orientaciones(modelo):
     from . import cubiertas as C
+    from . import cubiertas_formacion as F
 
+    if F.tiene(modelo):
+        modelo["drainage"]["directions"] = []      # sin canalones: nada que orientar
+        return
     aristas = C.clasificar_aristas(modelo)
     config = modelo["drainage"]
     anteriores = {
@@ -246,6 +253,10 @@ def _descriptores_completos(modelo):
     if not config or not config["enabled"]:
         return [], []
     validar(config)
+    from . import cubiertas_formacion as F
+
+    if F.tiene(modelo):
+        return _descriptores_formacion(modelo, config)
     from . import cubiertas_reparto as R
 
     propuesta, planes = R.preparar(modelo)
@@ -420,6 +431,50 @@ def _descriptores_completos(modelo):
             tramo["downspout_mm"] = diametros_reales[
                 clave_referencia(tramo["reference"])
             ]
+    return piezas, colectores
+
+
+def _descriptores_formacion(modelo, config):
+    """Cubierta plana con formación de pendientes: una cazoleta y su bajante por cada punto
+    de recogida, con la bajante de la tabla 4.8 para el área que recoge, y el número de
+    sumideros de la tabla 4.6 del DB HS 5 para toda la cubierta."""
+    from . import cubiertas_formacion as F
+
+    filas = tributarias(modelo)
+    total = math.fsum(f["area"] for f in filas)
+    minimo = HS.minimo_sumideros(total)
+    if len(filas) < minimo:
+        # Mientras se van poniendo cazoletas, la red queda pendiente sin impedir la cubierta.
+        raise HS.CapacidadFueraDeTabla(
+            f"Cazoletas insuficientes para la tabla 4.6 del DB HS 5: {total:.0f} m² "
+            f"piden {minimo} y hay {len(filas)}")
+    cota = F.cota_cazoletas(modelo)
+    suelo = config["ground_offset"] - modelo["base_offset"]
+    if cota - suelo <= TOLERANCIA:
+        raise ValueError("La cota de suelo debe quedar por debajo de la recogida de agua")
+    piezas, colectores = [], []
+    for fila in filas:
+        diametro = HS.bajante(fila["area"], config["intensity"])
+        q = fila["a"]
+        referencias = [fila["reference"]]
+        comun = {
+            "a": [q[0], q[1], cota],
+            "b": [q[0], q[1], suelo],
+            "area": fila["area"],
+            "diameter_mm": diametro,
+            "material": config["material"],
+            "wall": config["wall"],
+        }
+        piezas.append({**comun, "reference": {"role": "bajante", "collectors": referencias},
+                       "role": "bajante"})
+        piezas.append({**comun, "reference": {"role": "cazoleta", "collectors": referencias},
+                       "role": "cazoleta", "filter_area_m2": 1.75 * math.pi * (diametro / 2000) ** 2})
+        colectores.append({
+            "reference": fila["reference"], "a": q, "b": q, "role": "sumidero",
+            "area": fila["area"],
+            "area_corrected": HS.superficie_corregida(fila["area"], config["intensity"]),
+            "patio": False, "segments": [], "downspout_mm": diametro,
+        })
     return piezas, colectores
 
 

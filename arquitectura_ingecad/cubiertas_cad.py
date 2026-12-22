@@ -14,7 +14,10 @@ from .cubiertas_estructura_cad import DERIVADOS as DERIVADOS_ESTRUCTURA
 from .cubiertas_pluviales_cad import RED, CUADRO, ETIQUETA
 from .cubiertas_representacion_cad import DERIVADOS as DERIVADOS_REPRESENTACION
 
-DERIVADOS = (*DERIVADOS_ESTRUCTURA, RED, CUADRO, ETIQUETA, *DERIVADOS_REPRESENTACION, *HC.DERIVADOS)
+#: Marca en planta de cada cazoleta de la formación de pendientes (v1.49.53).
+CAZOLETA = "roof_drain_mark"
+DERIVADOS = (*DERIVADOS_ESTRUCTURA, RED, CUADRO, ETIQUETA, *DERIVADOS_REPRESENTACION, *HC.DERIVADOS,
+             CAZOLETA)
 
 PREFIJO_GRUPO = "CUBIERTA_ARQ_"
 
@@ -58,6 +61,11 @@ def _transformar(modelo, afin, catalogo):
             estructura['table_insert'] = [punto[i] - transformado[i] for i in range(2)]
     origen = modelo["origin_xy"]
     nuevo["origin_xy"] = afin.point(origen)
+    if nuevo.get("formation"):
+        for cazoleta in nuevo["formation"]["drains"]:
+            punto = afin.point([origen[i] + cazoleta["xy"][i] for i in range(2)])
+            cazoleta["xy"] = [punto[i] - nuevo["origin_xy"][i] for i in range(2)]
+        nuevo["formation"]["slope"] *= afin.kz / afin.scale
     for anillo in [nuevo["outer"], *nuevo["holes"]]:
         for vertice in anillo["vertices"]:
             global_xy = [origen[i] + vertice["xy"][i] for i in range(2)]
@@ -496,6 +504,19 @@ class ActualizarCubiertas(Command):
                                 "kind": "roof_edge", "role": "peto", "a": list(a), "b": list(b), "facet_ids": [],
                                 "roof_id": modelo["id"], "level_id": modelo["level_id"]})
                             self.nuevas.append(dibujo)
+                    for cazoleta in (modelo.get("formation") or {}).get("drains", []):
+                        # Cuadrado de 0,20 m con su aspa: la cazoleta, con o sin red dimensionada.
+                        x, y = [cazoleta["xy"][i] + modelo["origin_xy"][i] for i in range(2)]
+                        r = 0.10
+                        for dibujo in (
+                            espacio.add_lwpolyline([(x - r, y - r), (x + r, y - r), (x + r, y + r), (x - r, y + r)],
+                                                   close=True, dxfattribs={"layer": entidad.dxf.layer}),
+                            espacio.add_line((x - r, y - r), (x + r, y + r), dxfattribs={"layer": entidad.dxf.layer}),
+                            espacio.add_line((x - r, y + r), (x + r, y - r), dxfattribs={"layer": entidad.dxf.layer}),
+                        ):
+                            _xdata(espacio, dibujo, {"kind": CAZOLETA, "derived": True, "drain_id": cazoleta["id"],
+                                                     "roof_id": modelo["id"], "level_id": modelo["level_id"]})
+                            self.nuevas.append(dibujo)
                     from .cubiertas_estructura_cad import dibujar as dibujar_estructura
                     self.nuevas.extend(dibujar_estructura(
                         espacio, entidad, modelo, nivel(modelo, catalogo)['elevation']))
@@ -614,9 +635,12 @@ def avisos_pluviales(dibujo, omitir=()):
     salida = []
     for entidad in dibujo.modelspace():
         datos = metadata(entidad) or {}
-        if entidad.dxf.handle not in omitir and datos.get("kind") == "roof" and datos.get("parapet"):
+        if entidad.dxf.handle not in omitir and datos.get("kind") == "roof":
+            from .cubiertas_formacion import avisos as avisos_formacion
+
+            avisos = (C.avisos_peto(datos) if datos.get("parapet") else []) + avisos_formacion(datos)
             salida += [(entidad, f"{datos.get('name') or 'Cubierta ' + datos['id'][:8]}: {aviso}")
-                       for aviso in C.avisos_peto(datos)]
+                       for aviso in avisos]
         if entidad.dxf.handle not in omitir and datos.get("kind") == "roof" and red_pendiente(datos):
             salida.append((entidad, f"Cubierta {datos.get('name') or datos['id'][:8]}: red de pluviales "
                            "pendiente; no se exporta ninguna pieza. "
@@ -683,6 +707,16 @@ def elementos(dibujo, omitir=(), cuerpos=None):
                     cuerpos[elemento["id"]] = {"faces": frontera(C.celdas_cubierta(modelo, planta["elevation"]))[0]}
             piezas = elementos_huecos(modelo, planta, cuerpos)
         elemento["psets"]["ARQ_Cubierta"] = cantidades
+        if modelo.get("formation"):
+            from . import cubiertas_formacion as F
+
+            cantidades["formacion_pendientes"] = {
+                "pendiente_pct": modelo["formation"]["slope"] * 100,
+                "cazoletas": len(modelo["formation"]["drains"]),
+                "espesor_maximo": F.espesor_maximo(modelo),
+            }
+            if F.avisos(modelo):
+                cantidades["aviso"] = "; ".join(F.avisos(modelo))
         elemento["enums"] = {
             "PredefinedType": "FLAT_ROOF" if modelo["mode"] == "flat" else "FREEFORM"
         }

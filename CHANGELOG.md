@@ -1,6 +1,20 @@
 # Historial de ARQBIM-CTEX (antes «Arquitectura») para IngeCAD (EXPERIMENTAL)
 
 
+## 1.49.53-dev — 22-12-2026
+
+- **Formación de pendientes de la cubierta plana** (`cubiertas_formacion`), tras la indicación del propietario sobre la cubierta «mal llamada plana»:
+  - `modelo["formation"] = {"slope", "drains": [{"id", "xy"}]}`, solo en el modo plano;
+  - cada cazoleta recoge su celda de Voronoi recortada por el contorno; la celda se divide en triángulos desde la cazoleta, con el pie de la perpendicular de cada lado como vértice, y cada vértice queda a pendiente × distancia: paños planos de pendiente entre `slope` y `slope·√2`, limahoyas hacia la cazoleta y limatesas a la misma cota a los dos lados;
+  - identidades de paño deterministas (`uuid5` de cubierta, cazoleta y orden);
+  - cara inferior horizontal (`plano_inferior`) y cuña de formación en `medir`;
+  - se rechaza una celda que no se ve desde su cazoleta y, por ahora, los patios;
+  - aviso fuera del 1 al 5 % (DB HS 1, tabla 2.9) en `avisos_pluviales`, la comprobación y el Pset.
+- **Orden `CAZOLETA`** (`cubiertas_formacion_tools`): pone o quita cazoletas por punto, un Deshacer cada una; opciones `Quitar`, `Poner` y `Pendiente`. Campo «Formación de pendientes» en la ficha de la cubierta. En planta, cuadrado con aspa (`roof_drain_mark`).
+- **Pluviales con formación**: una cazoleta y su bajante por punto de recogida (`_descriptores_formacion`), DN por la tabla 4.8 y mínimo de sumideros de la tabla 4.6 del DB HS 5; mientras falten, la red queda pendiente sin impedir la cubierta.
+- **Clases IFC de la red de pluviales**: canalón `IfcPipeSegment` GUTTER, bajante `IfcPipeSegment` RIGIDSEGMENT, cazoleta `IfcWasteTerminal` ROOFDRAIN (antes `IfcBuildingElementProxy`). La extensión de IngeTrazo admite `IfcWasteTerminal`. IngeTrazo 0.6.6 aún no escribe el `PredefinedType` de clases fuera de su perfil de entrega: sale sin él.
+- Probado con IngeTrazo 0.6.6 (cubierta en L con tres cazoletas, peto y pluviales): 0 errores.
+
 ## 1.49.52-dev — 22-12-2026
 
 - **Peto por lados.** `parapet["edges"]` elige los lados del contorno exterior (sin él, todos); inglete entre lados con peto y testero recto en sus extremos (`cubiertas.franja_peto`). Casilla «Lado n: con peto» en la ficha. La coronación queda a la altura indicada sobre lo más alto de la cubierta bajo el peto.

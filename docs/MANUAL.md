@@ -1,6 +1,6 @@
 # Manual de ARQBIM-CTEX para IngeCAD e IngeTrazo
 
-Manual de la versión **1.49.52-dev** · 22-12-2026
+Manual de la versión **1.49.53-dev** · 22-12-2026
 
 Este manual explica cómo funciona el plugin, por tareas y en el orden en que se dibuja un edificio. Está escrito para quien proyecta, no para quien programa. Los cambios de cada versión están en `CHANGELOG.md`.
 
@@ -810,6 +810,18 @@ El antepecho de la buhardilla se mide desde el faldón, en la cara exterior del 
 - Se exporta como un `IfcWall` PARAPET propio de la cubierta, con su medición y los lados que ocupa.
 
 En una cubierta inclinada el peto es poco habitual; en Portugal se usa en ciertos lados como límite, de 0,25 m como mucho. Por eso la comprobación y el IFC avisan («REVISAR») cuando en una inclinada el peto pasa de 0,25 m o está delante de un alero: el agua vierte contra él y necesita un **canalón oculto** tras el peto, punto conflictivo que conviene resolver y revisar con cuidado. En una cubierta plana no se avisa.
+
+**Formación de pendientes de la cubierta plana.** La cubierta mal llamada plana no es horizontal: sobre el forjado, una capa de formación de pendientes lleva el agua a las **cazoletas** con planos de poca pendiente, del 1 al 5 % en el DB HS 1 (tabla 2.9). Con `CAZOLETA` designe, sobre una cubierta plana, el punto de cada cazoleta; puede ir contra el peto. Cada punto es un Deshacer:
+
+- Cada cazoleta recoge la parte de la cubierta que tiene más cerca. La superficie sube desde ella con la pendiente indicada (1,5 % por omisión; opción `Pendiente`) y se resuelve en paños planos: las **limahoyas** llegan a la cazoleta y las **limatesas** separan lo que vierte a cada una, a la misma cota por los dos lados. Ningún paño queda más inclinado que la pendiente × 1,41.
+- Las cazoletas quedan a la cota de arranque de la cubierta. La cara inferior es horizontal, a su espesor bajo ellas, y la formación añade su cuña: el volumen y la medición la incluyen, y la orden dice cuánto sube en su punto más alto.
+- En planta se dibujan las limas y cada cazoleta con su aspa. El IFC lleva la pendiente, el número de cazoletas y el espesor máximo de la formación en el juego `ARQ_Cubierta`.
+- `Quitar` retira la cazoleta más cercana; sin ninguna, la cubierta vuelve a ser horizontal. En la ficha, «Formación de pendientes» cambia la pendiente; con 0 se quita la formación.
+- `PLUVIALCUBIERTA` dimensiona entonces una cazoleta y su bajante por cada punto de recogida, con el área que recoge (DB HS 5, tabla 4.8), y comprueba el número mínimo de sumideros de la tabla 4.6. Mientras falten cazoletas, la red queda pendiente con su aviso, sin impedir la cubierta.
+- Se avisa («REVISAR») si la pendiente queda fuera del 1 al 5 %.
+- Limitaciones: cada cazoleta debe ver entera el área que recoge (en un contorno muy quebrado, añada otra) y aún no se admiten patios en una cubierta con formación de pendientes.
+
+Los canalones y bajantes de cubierta se exportan como `IfcPipeSegment` y las cazoletas como `IfcWasteTerminal`, ya no como `IfcBuildingElementProxy`.
 
 **Tejas en planta.** En la pestaña «Representación», «Tejas en planta» dibuja en cada faldón un **rayado** en el sentido de la pendiente o la **trama de tejas**, con las filas paralelas al alero (capa `ARQ-CUB-TEJAS`). «Material delante de la pendiente» rotula las flechas como «TEJA CERÁMICA · 30 %», con el material de la cubierta. Se rehacen al editar la cubierta.
 
@@ -2569,6 +2581,7 @@ Los tres modos se ofrecen en Opciones generales; IFC y comprobaciones normativas
 | `CARAEXTERIOR` |  | — | — | Menú |
 | `CARPINTERIA` | CA | Menú + barra | Menú + barra | Menú + barra |
 | `CATALOGOEC` |  | — | — | Menú |
+| `CAZOLETA` |  | Menú | Menú | Menú |
 | `CLASESSUA` |  | Menú | Menú | Menú |
 | `COPIARPLANTA` | CN | Menú + barra | Menú + barra | Menú + barra |
 | `COTAEXTERIOR` | CX | Menú + barra | Menú + barra | Menú + barra |
@@ -2665,12 +2678,13 @@ Los tres modos se ofrecen en Opciones generales; IFC y comprobaciones normativas
 
 | Versión | Fecha | Alcance |
 | --- | --- | --- |
-| 1.49.50-dev | 22-12-2026 | Isometrías del edificio (`ISOMETRIAARQ`); barandilla de vidrio, vallado de malla y albardilla del antepecho |
 | 1.49.51-dev | 22-12-2026 | Nombre ARQBIM-CTEX; meseta partida en diagonal o en abanico; bordes de forjado por lado; barandilla de listones; vuelo de la albardilla; peto de cubierta plana y tejas en planta |
 | 1.49.52-dev | 22-12-2026 | Peto por lados, con vuelo y en inclinadas, con aviso del canalón oculto; meseta partida en U; generar las plantas por número, altura libre y canto |
+| 1.49.53-dev | 22-12-2026 | Formación de pendientes de la cubierta plana hacia sus cazoletas (`CAZOLETA`); pluviales con su clase IFC |
 
 **Lo que notará al trabajar**
 
+- **Formación de pendientes** (1.49.53): `CAZOLETA` pone las cazoletas de una cubierta plana y esta se resuelve en paños de poca pendiente hacia ellas, con sus limahoyas y limatesas, su cuña de formación medida y una cazoleta y su bajante por punto de recogida en `PLUVIALCUBIERTA`.
 - **Peto en cualquier cubierta, meseta partida en U y plantas generadas** (1.49.52): el peto puede ir solo en los lados elegidos, sigue el vuelo y se apoya en los faldones; en una inclinada avisa si pasa de 0,25 m o si tiene detrás un canalón oculto; la escalera en U admite la meseta partida en diagonal o en abanico; NIVELES genera las plantas a partir de su número, la altura libre y el canto.
 - **ARQBIM-CTEX y mejoras de escaleras, forjados, defensas y cubiertas** (1.49.51): el plugin se llama ARQBIM-CTEX. La escalera en L admite la meseta partida en diagonal o en abanico; `BORDEFORJADO` da a cada lado del forjado un canto escalonado o un descuelgue; `DEFENSA` añade los listones y el vuelo de la albardilla; la cubierta plana puede llevar peto y los faldones, tejas dibujadas en planta.
 - **Isometrías, vallados y albardillas** (1.49.50): `ISOMETRIAARQ` dibuja las isometrías NE, NO, SE y SO del edificio. `DEFENSA` añade la barandilla de vidrio, el vallado de malla y la albardilla del antepecho.

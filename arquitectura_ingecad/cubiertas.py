@@ -340,6 +340,10 @@ def validar_fuente(modelo):
             validar_pluviales(modelo["drainage"])
         if "parapet" in modelo:
             validar_peto(modelo)
+        if "formation" in modelo:
+            from .cubiertas_formacion import validar as validar_formacion
+
+            validar_formacion(modelo)
         if "openings" in modelo:
             from .cubiertas_huecos import validar as validar_piezas
 
@@ -507,16 +511,22 @@ def resolver(modelo, *, panos_manuales=None):
         if len(niveles) != 1:
             raise ValueError("La cubierta plana requiere una única cota de arranque")
         referencias = [lado["id"] for lado in modelo["edges"] if lado["role"] == "eave"]
-        facetas = [
-            {
-                "id": _identidad_pano(referencias, anteriores, set()),
-                "source_edge_ids": referencias,
-                "outer": exterior,
-                "holes": patios,
-                "plane": {"point": [*exterior[0], next(iter(niveles))], "gradient": [0.0, 0.0]},
-            }
-        ]
-        algoritmo = {"name": "Plano horizontal validado", "version": "arq.1"}
+        if modelo.get("formation"):
+            from .cubiertas_formacion import facetas as facetas_formacion
+
+            facetas = facetas_formacion(modelo, exterior, next(iter(niveles)))
+            algoritmo = {"name": "Formación de pendientes hacia cazoletas", "version": "arq.1"}
+        else:
+            facetas = [
+                {
+                    "id": _identidad_pano(referencias, anteriores, set()),
+                    "source_edge_ids": referencias,
+                    "outer": exterior,
+                    "holes": patios,
+                    "plane": {"point": [*exterior[0], next(iter(niveles))], "gradient": [0.0, 0.0]},
+                }
+            ]
+            algoritmo = {"name": "Plano horizontal validado", "version": "arq.1"}
     else:
         aleros = [lado for lado in modelo["edges"] if lado["role"] == "eave"]
         if not aleros or any(lado["role"] == "manual" for lado in modelo["edges"]):
@@ -701,7 +711,9 @@ def validar_solucion(modelo):
         piezas.append(celdas)
     if abs(math.fsum(D.area(p) for grupo in piezas for p in grupo) - esperado) > error_area:
         raise ValueError("Los paños no cubren exactamente el dominio")
-    if any(l["id"] not in referencias for l in modelo["edges"] if l["role"] == "eave"):
+    if not modelo.get("formation") and any(
+        l["id"] not in referencias for l in modelo["edges"] if l["role"] == "eave"
+    ):
         raise ValueError("Alero sin paño asociado")
     for indice, faceta in enumerate(facetas):
         for anterior in facetas[:indice]:
@@ -734,7 +746,11 @@ def medir(modelo):
             area_real.append(superficie * factor)
             integral.append(superficie * cota(plano, D.centroide(pieza)))
             espesor_vertical = modelo["thickness"]["value"]
-            if modelo["thickness"]["direction"] == "normal":
+            if modelo.get("formation"):
+                from .cubiertas_formacion import cota_cazoletas
+
+                espesor_vertical += cota(plano, D.centroide(pieza)) - cota_cazoletas(modelo)
+            elif modelo["thickness"]["direction"] == "normal":
                 espesor_vertical *= factor
             material.append(superficie * espesor_vertical)
     exterior = [v["xy"] for v in modelo["outer"]["vertices"]]
@@ -763,6 +779,13 @@ def medir(modelo):
 
 
 def plano_inferior(modelo, faceta):
+    if modelo.get("formation"):
+        # La formación de pendientes va sobre la cara superior horizontal del soporte: la
+        # cara inferior de la cubierta queda a su espesor bajo las cazoletas.
+        from .cubiertas_formacion import cota_cazoletas
+
+        return {"point": [*faceta["plane"]["point"][:2], cota_cazoletas(modelo) - modelo["thickness"]["value"]],
+                "gradient": [0.0, 0.0]}
     plano = deepcopy(faceta["plane"])
     descenso = modelo["thickness"]["value"]
     if modelo["thickness"]["direction"] == "normal":

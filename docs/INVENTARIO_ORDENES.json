@@ -2392,6 +2392,46 @@
       }
     },
     {
+      "orden": "CAZOLETA",
+      "variante_textual": false,
+      "perfil_minimo": "planos",
+      "perfiles": {
+        "planos": {
+          "disponible": true,
+          "menu": [
+            [
+              "Forjados y cubiertas",
+              "Cazoletas y formación de pendientes de la cubierta plana"
+            ]
+          ],
+          "barra": [],
+          "alias": []
+        },
+        "bim": {
+          "disponible": true,
+          "menu": [
+            [
+              "Forjados y cubiertas",
+              "Cazoletas y formación de pendientes de la cubierta plana"
+            ]
+          ],
+          "barra": [],
+          "alias": []
+        },
+        "termico": {
+          "disponible": true,
+          "menu": [
+            [
+              "Forjados y cubiertas",
+              "Cazoletas y formación de pendientes de la cubierta plana"
+            ]
+          ],
+          "barra": [],
+          "alias": []
+        }
+      }
+    },
+    {
       "orden": "CLASESSUA",
       "variante_textual": false,
       "perfil_minimo": "planos",

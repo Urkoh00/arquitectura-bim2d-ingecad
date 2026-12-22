@@ -27,7 +27,7 @@ ESPECIALES = {
     "ILUMINACIONARQ",
     "COPIARPLANTA", "COTAEXTERIOR", "ETIQUETAARQ", "VENTANATEJADO", "BUHARDILLA", "COTASVISTA", "BALCON", "OBSTACULOARQ",
     "COTAVECINO", "FICHAARQ", "PUNTOESCALERA", "GUIA", "GUIAS", "RAMPAARQ", "ESQUINAMURO",
-    "ISOMETRIAARQ", "BORDEFORJADO",
+    "ISOMETRIAARQ", "BORDEFORJADO", "CAZOLETA",
 }
 RECORRIDOS = (set(RESPUESTAS) | ESPECIALES) - CONSULTAS
 
@@ -96,6 +96,11 @@ def preparar(spec, nombre):
     if base == "OBSTACULOARQ":
         sesion.vecino = sesion.document.doc.modelspace().add_lwpolyline(
             [(60, 60), (68, 60), (68, 64), (60, 64)], close=True)
+    if base == "CAZOLETA":
+        cubiertas = modulo("cubiertas")
+        fuente = cubiertas.crear_fuente([(40, 0), (52, 0), (52, 8), (40, 8)], modo="flat", pendiente=0,
+                                        nivel_id=modulo("levels").load(sesion.document.doc)["active"])
+        sesion.ctx.execute(modulo("cubiertas_cad").crear(cubiertas.resolver(fuente)))
     if base == "GUIAS":
         guias = modulo("guias")
         sesion.ctx.execute(guias.crear(sesion.document, [((50.0, 50.0), 0.0)], "General"))
@@ -367,6 +372,10 @@ def ejecutar(sesion, nombre, monkeypatch):
         return
     if base in {"SECCIONARQ", "ALZADOARQ"}:
         puntos(herramienta, (-1, -2), (11, -2), (5, 4), (20, -10))
+        return
+    if base == "CAZOLETA":
+        puntos(herramienta, (43, 4))
+        herramienta.on_enter()
         return
     if base == "BORDEFORJADO":
         sesion.servicios.designada = sesion.entidades("slab")[0]

@@ -104,7 +104,9 @@ def campos(modelo, catalogo):
         "material": modelo["material"],
         "peto_altura": (modelo.get("parapet") or {}).get("height", 0.0),
         "peto_espesor": (modelo.get("parapet") or {}).get("thickness", C.PETO_ESPESOR),
+        "formacion": (modelo.get("formation") or {}).get("slope", 0.0),
     }
+    hay_formacion = bool(modelo.get("formation"))
     lista = [
         Campo(
             "mode",
@@ -117,9 +119,12 @@ def campos(modelo, catalogo):
         ),
         Campo("base_offset", "Desfase vertical (m)", "numero"),
         Campo("thickness", "Espesor (m)", "numero", minimo=1e-7),
-        Campo("peto_altura", "Peto perimetral: altura sobre la cubierta (m; 0, sin peto)", "numero",
+        Campo("formacion", "Formación de pendientes hacia las cazoletas (%; 0, sin formación)",
+              "pendiente", minimo=0.0,
+              cuando=lambda v: v.get("mode") == "flat" and hay_formacion),
+        Campo("peto_altura", "Peto: altura sobre la cubierta (m; 0, sin peto)", "numero",
               minimo=0.0),
-        Campo("peto_espesor", "Peto perimetral: espesor (m)", "numero", minimo=1e-3,
+        Campo("peto_espesor", "Peto: espesor (m)", "numero", minimo=1e-3,
               cuando=lambda v: (v.get("peto_altura") or 0) > 0),
         Campo(
             "direction",
@@ -269,6 +274,12 @@ def aplicar_campos(modelo, valores):
             nuevo["parapet"]["edges"] = con
     else:
         nuevo.pop("parapet", None)
+    if nuevo.get("formation"):
+        pendiente = float(valores.get("formacion") or 0)
+        if nuevo["mode"] != "flat" or pendiente <= 0:
+            nuevo.pop("formation")          # las cazoletas se vuelven a poner con CAZOLETA
+        else:
+            nuevo["formation"]["slope"] = pendiente
     nuevo["thickness"] = {
         "value": modelo["thickness"]["value"]
         if valores["thickness"] == modelo["thickness"]["value"]

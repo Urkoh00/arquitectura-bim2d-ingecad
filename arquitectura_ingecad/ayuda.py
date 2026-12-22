@@ -254,6 +254,11 @@ _SECCIONES_BASE = (
         (("BORDEFORJADO",), "Borde de un lado del forjado: recto, escalonado o con descuelgue", (
             "Designe el forjado cerca del lado; cada lado, un Deshacer",
             "Tipo, eScalones, Retranqueo (por escalón, o ancho del descuelgue), Descuelgue")),
+        (("CAZOLETA",), "Cazoletas y formación de pendientes de la cubierta plana", (
+            "Cada punto sobre una cubierta plana pone una cazoleta; cada punto, un Deshacer",
+            "La cubierta forma paños de poca pendiente hacia sus cazoletas (1,5 % por omisión)",
+            "Quitar retira la más cercana; Pendiente cambia el % de las nuevas",
+            "PLUVIALCUBIERTA dimensiona las cazoletas y sus bajantes (DB HS 5)")),
         (("HUECOFORJADO",), "Añade un hueco a un forjado", (
             "Seleccione el forjado y dibuje el perímetro del hueco; Intro para confirmar",)),
         (("NIVELES",), "Niveles del edificio y planta activa", ()),

@@ -31,7 +31,7 @@ import os
 from collections import defaultdict
 from pathlib import Path
 
-_VERSION = "1.49.52-dev"
+_VERSION = "1.49.53-dev"
 
 from core.plugins import SEPARATOR, MenuItem, PluginSpec, Submenu, ToolbarItem
 from tools.base import Tool
@@ -116,6 +116,8 @@ from .isometrias import IsometriaTool
 TOOL_CLASSES += (IsometriaTool,)
 from .slab_tools import BordeForjadoTool
 TOOL_CLASSES += (BordeForjadoTool,)
+from .cubiertas_formacion_tools import CazoletaTool
+TOOL_CLASSES += (CazoletaTool,)
 from .rampa_tools import RampaTexto, RampaTool
 TOOL_CLASSES += (RampaTool, RampaTexto)
 from .bajante_tools import BajanteTexto, BajanteTool
@@ -357,6 +359,8 @@ def _spec_kwargs() -> dict:
                 MenuItem("Subestructura de cubierta", "ESTRUCTURACUBIERTA", icon=glyph / "estructura_cubierta.svg"),
                 MenuItem("Verificar subestructura", "ESTRUCTURAVERIFICAR", icon=glyph / "estructura_cubierta.svg"),
                 MenuItem("Pluviales de cubierta", "PLUVIALCUBIERTA", icon=glyph / "pluvial_cubierta.svg"),
+                MenuItem("Cazoletas y formación de pendientes de la cubierta plana", "CAZOLETA",
+                         icon=glyph / "cazoleta.svg"),
             )),
             MenuItem("Crear capas ARQ", "CAPASARQ", icon=glyph / "capasarq.svg"),
             MenuItem("Biblioteca de amueblado 2D...", "BLOQUE", icon=glyph / "mobiliario.svg"),
@@ -561,6 +565,7 @@ __all__ = [
     'EsquinaMuroTool',
     'IsometriaTool',
     'BordeForjadoTool',
+    'CazoletaTool',
     'VentanaArqTool',
     'VentanaArqTool2',
     'VertPolyTool',

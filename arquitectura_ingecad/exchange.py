@@ -38,7 +38,9 @@ PSET = {"IfcBeam": "Pset_BeamCommon", "IfcMember": "Pset_MemberCommon",
         "IfcRailing": "Pset_RailingCommon",
         "IfcCovering": "Pset_CoveringCommon", "IfcDoor": "Pset_DoorCommon",
         "IfcWindow": "Pset_WindowCommon", "IfcBuildingElementProxy":"Pset_BuildingElementProxyCommon",
-        "IfcShadingDevice": "Pset_ShadingDeviceCommon"}
+        "IfcShadingDevice": "Pset_ShadingDeviceCommon",
+        # Red de pluviales de cubierta (v1.49.53): canalones, bajantes y cazoletas.
+        "IfcPipeSegment": "Pset_PipeSegmentTypeCommon", "IfcWasteTerminal": "Pset_WasteTerminalTypeCommon"}
 
 
 def ifc_guid(hex_id):

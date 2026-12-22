@@ -171,7 +171,8 @@ def validate_contract(data):
                "IfcStair",            # escaleras, v1.49.10
                "IfcRamp",             # rampas, v1.49.46
                "IfcTransportElement",  # ascensores, v1.49.28
-               "IfcPipeSegment",       # bajantes de residuales, v1.49.31
+               "IfcPipeSegment",       # bajantes de residuales, v1.49.31; y de pluviales, v1.49.53
+               "IfcWasteTerminal",     # cazoletas de cubierta, v1.49.53
                "IfcShadingDevice"}     # contraventanas y persianas, v1.49.36
     clases_mobiliario = _clases_mobiliario()
     allowed |= clases_mobiliario
@@ -783,7 +784,8 @@ def build_scene(data, offset=None):
         scene.layers.append(Layer('ARQ-RAMPAS', color=(0.62, 0.60, 0.56)))
     if any(el['ifc_class'] == 'IfcTransportElement' for el in data['elements']):
         scene.layers.append(Layer('ARQ-ASCENSORES', color=(0.55, 0.60, 0.65)))
-    if any(el['ifc_class'] == 'IfcPipeSegment' for el in data['elements']):
+    if any(el['ifc_class'] == 'IfcPipeSegment' and not (el.get('params') or {}).get('drainage')
+           for el in data['elements']):
         scene.layers.append(Layer('ARQ-SANEAMIENTO', color=(0.75, 0.45, 0.20)))
     if any(el['ifc_class'] == 'IfcShadingDevice' for el in data['elements']):
         scene.layers.append(Layer('ARQ-PROTECCIONES', color=(0.55, 0.42, 0.28)))
