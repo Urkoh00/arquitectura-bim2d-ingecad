@@ -1126,8 +1126,9 @@ def comprobar_estanqueidad(data):
                          + '. ARQVALIDAR localiza los elementos.')
 
 
-def write(drawing, path, *, exigir_elementos=False, ifc=None, **kw):
+def write(drawing, path, *, exigir_elementos=False, ifc=None, familias=None, **kw):
     """Escribe el ``.arqbim`` en ``path`` y el IFC en ``ifc``; cualquiera puede ser None.
+    ``familias``: solo esas (``familias_exportacion``), para una revisión parcial.
 
     Los dos salen del mismo contrato. El IFC se prepara antes de tocar el disco:
     si el modelo no se puede escribir, no queda un fichero nuevo y otro viejo."""
@@ -1135,6 +1136,10 @@ def write(drawing, path, *, exigir_elementos=False, ifc=None, **kw):
 
     cuerpos = {} if ifc is not None else None
     data = build(drawing, cuerpos=cuerpos, **kw) if ifc is not None else build(drawing, **kw)
+    if familias is not None:
+        from .familias_exportacion import filtrar
+
+        data = filtrar(data, familias)
     if exigir_elementos and not data['elements']:
         raise ValueError('No hay muros ni pilares BIM que exportar.')
     comprobar_estanqueidad(data)

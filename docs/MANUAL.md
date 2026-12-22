@@ -1,6 +1,6 @@
 # Manual de ARQBIM-CTEX para IngeCAD e IngeTrazo
 
-Manual de la versión **1.49.55-dev** · 22-12-2026
+Manual de la versión **1.49.56-dev** · 22-12-2026
 
 Este manual explica cómo funciona el plugin, por tareas y en el orden en que se dibuja un edificio. Está escrito para quien proyecta, no para quien programa. Los cambios de cada versión están en `CHANGELOG.md`.
 
@@ -2022,6 +2022,7 @@ Fuente: [DA DB-HE/2, edición de octubre de 2013](https://www.codigotecnico.org/
 
 | Orden | Qué hace |
 | --- | --- |
+| `BIBLIOTECAHE descargar` | **Descarga e importa** el catálogo público de la Herramienta Unificada que mantiene el IETcc-CSIC: 761 materiales, 428 composiciones (177 fachadas, 188 cubiertas, suelos, medianeras y particiones), 258 vidrios y 17 marcos. Hace falta conexión a internet. Conserva los materiales añadidos desde el catálogo autonómico |
 | `BIBLIOTECAHE importar` | Importa el `BDCatalogo.bdc` de la instalación (si hay uno en `C:\ProgramasCTEyCEE`) o el que se elija; también acepta el `.bdc.utf8.gz` del IETcc o un ZIP |
 | `BIBLIOTECAHE importar <ruta>` | Importa ese fichero |
 | `BIBLIOTECAHE complementar <ruta>` | Añade los materiales de otro `.bdc` que falten en el catálogo importado, p. ej. la librería genérica `LibreriaMatCALENERGT.bdc` de CALENER-GT. El catálogo importado prevalece: un material del mismo nombre no se toca. Vuelva a complementar después de cada `importar`, que sustituye la biblioteca entera |
@@ -2095,6 +2096,19 @@ Si el Ministerio no tiene el canto del forjado (por ejemplo, 270 mm), su resiste
 **Contraste con los forjados del IVE.** Con el BDCatalogo de la Herramienta Unificada y la librería de CALENER-GT, la U coincide con la declarada (±0,005 W/m²K) en los forjados unidireccionales, reticulares y de losa maciza. Difiere en las losas alveolares (el IVE usa su propia resistencia tabulada, entre un 0,2 % y un 3 %), en FJ0130CE (el IVE calcula el entrevigado cerámico con λ 0,95, la del «Forjado cerámico» genérico) y en FJ0235OE (el IVE calcula el EPS moldeado enrasado de 350 mm con la λ del entrevigado de hormigón de 300 mm). El reticular de picón y el recuperable de 400 mm no tienen datos térmicos en ninguna de las tres fuentes.
 
 La biblioteca se guarda en la carpeta de configuración del usuario (en Windows, `%APPDATA%\IngeCAD\arquitectura\biblioteca_termica.json`) y sirve para todos los proyectos; no se copia al dibujo. Las referencias rotas del propio catálogo se avisan al importar. La U que calcula sirve para tantear tipos de muro mientras se dibuja; no sustituye a los programas reconocidos.
+
+
+**Preselección por clima (PRESELECCIONHE).** Muestra las soluciones multicapa de sus bibliotecas que pueden cumplir el DB-HE en una zona climática y descarta las demás, con el motivo:
+
+- **Qué recorre:** las composiciones del catálogo del Ministerio (BIBLIOTECAHE) y las soluciones del catálogo autonómico importado (CATALOGOEC), por elemento: fachadas, cubiertas, suelos, en contacto con el terreno, medianeras y particiones con espacios no habitables, y huecos.
+- **Plantillas del Ministerio.** Sus composiciones traen el aislante por definir («AT», «Aquí va el aislante»). La orden calcula el **espesor de aislante que necesita cada una en la zona**, en escalones de 1 cm, con el aislante que elija (EPS de λ 0,037 por omisión). Descarta las que no tienen capa de aislante y no cumplen, y las que necesitarían más del máximo (20 cm por omisión).
+- **Qué comprueba:** U frente a U límite (DB-HE 1, tabla 3.1.1.a), el factor fRsi frente al riesgo de mohos y, con la provincia del proyecto (PROYECTOARQ), las condensaciones con su balance anual (DA DB-HE/2). En las soluciones autonómicas de cubierta y forjado, cuyo orden de capas no está confirmado, solo U y fRsi.
+- **Huecos:** cada vidrio con cada marco, con la fracción de marco indicada (0,25 por omisión): U_H = (1 − FM)·U_g + FM·U_m.
+- **Resultado:** APTA, DESCARTADA (con el motivo) o SIN DATOS. Las aptas salen primero y, entre ellas, las más delgadas; en los huecos, las de menor U.
+- «Crear tipo de muro con la elegida» la convierte en tipo de muro del dibujo (fachada, medianera o muro en contacto con el terreno), con un Deshacer.
+- `-PRESELECCIONHE fachada zona D todas` da la lista por línea; `aislante «nombre»`, `max 15` y `marco 0,3` cambian el aislante, el máximo en cm y la fracción de marco.
+
+Es una preselección elemento a elemento: el edificio cumple, o no, con el coeficiente global K (HEGLOBAL) y, en verano, con qsol;jul.
 
 ### 7. A qué vivienda pertenece cada recinto: UNIDADUSO
 
@@ -2436,6 +2450,12 @@ Fuentes de consulta: [Código Técnico de la Edificación](https://www.codigotec
 
 Por línea: `EXPORTARBIM ifc casa.ifc`, `EXPORTARBIM arqbim casa` o `EXPORTARBIM ambos casa`. `-EXPORTARBIM` pregunta lo mismo sin abrir la ficha.
 
+**Exportar solo algunas familias, para revisiones parciales.** En la ficha, «Familias que se exportan» deja elegir: muros y revestimientos; pilares y vigas; puertas, ventanas y protecciones; forjados, suelos y techos; cubiertas, petos y pavimentos de cubierta; escaleras, rampas y barandillas; recintos; instalaciones; mobiliario; y plantas 2D de referencia. Por línea, `EXPORTARBIM ambos familias=muros,carpinteria revision` (o `todas`); `-EXPORTARBIM` las pregunta.
+
+- Lo que depende de algo que no se exporta tampoco se exporta, con aviso: una ventana sin su muro, por ejemplo.
+- El peto, la pavimentación sobre plots y la estructura de la cubierta van con las cubiertas aunque sean muros o vigas.
+- **Use otro nombre de fichero.** Si reimporta en IngeTrazo una exportación parcial con el nombre del modelo completo, se retiraría lo que falta. La ficha lo recuerda.
+
 ### Qué lleva el IFC
 
 ![Edificio de ejemplo, dibujado a partir del IFC que escribe el plugin.](figuras/v14934/ifc_edificio.png)
@@ -2558,6 +2578,7 @@ Los tres modos se ofrecen en Opciones generales; IFC y comprobaciones normativas
 | `-PILAR` |  | Línea | Línea | Línea |
 | `-PILARESENEJES` |  | Línea | Línea | Línea |
 | `-PLUVIALCUBIERTA` |  | Línea | Línea | Línea |
+| `-PRESELECCIONHE` |  | — | — | Línea |
 | `-PROPIEDADESARQ` |  | Línea | Línea | Línea |
 | `-PROYECTOARQ` |  | — | — | Línea |
 | `-PUERTAARQ` |  | Línea | Línea | Línea |
@@ -2656,6 +2677,7 @@ Los tres modos se ofrecen en Opciones generales; IFC y comprobaciones normativas
 | `PILARESENEJES` |  | Menú | Menú | Menú |
 | `PIVOTAMURO` |  | Menú | Menú | Menú |
 | `PLUVIALCUBIERTA` |  | Menú | Menú | Menú |
+| `PRESELECCIONHE` |  | — | — | Menú |
 | `PROPIEDADESARQ` |  | Menú + barra | Menú + barra | Menú + barra |
 | `PROYECTOARQ` |  | — | — | Menú |
 | `PUERTAARQ` | PT | Línea | Línea | Línea |
@@ -2685,7 +2707,7 @@ Los tres modos se ofrecen en Opciones generales; IFC y comprobaciones normativas
 
 **Parámetros iniciales de dibujo (m):** puerta 0,90 × 2,10; ventana 1,20 × 1,20, antepecho 0,90. LINEASAMURO conserva sus valores iniciales propios de conversión.
 
-**Variantes textuales disponibles (perfil Térmico):** `-ALZADOARQ`, `-ALZADOSRECINTO`, `-ARMARIOBIM`, `-ARQDIAG`, `-ARQIMPORTAPLANTAGEN`, `-ASCENSORARQ`, `-AYUDAARQ`, `-BAJANTEARQ`, `-BALCON`, `-BIBLIOTECAHE`, `-BLOQUE`, `-BUHARDILLA`, `-CARPINTERIA`, `-COPIARPLANTA`, `-CUBCSV`, `-CUBEDIT`, `-CUBIERTAARQ`, `-CUMPLIMIENTOCTE`, `-CURVAS3D`, `-DATOSCTE`, `-EDITARARQ`, `-EDITAREJE`, `-EJES`, `-ESCALERAARQ`, `-ESTRUCTURACUBIERTA`, `-ESTRUCTURAVERIFICAR`, `-EXPORTARBIM`, `-FICHAARQ`, `-FORJADO`, `-HEGLOBAL`, `-HUECOARQ`, `-ILUMINACIONARQ`, `-LINEASAMURO`, `-MEDICIONESARQ`, `-MEMORIACARP`, `-MURO`, `-NIVELASIGNAR`, `-NIVELES`, `-OBSTACULOARQ`, `-PARAMETROSARQ`, `-PERSPECTIVAARQ`, `-PILAR`, `-PILARESENEJES`, `-PLUVIALCUBIERTA`, `-PROPIEDADESARQ`, `-PROYECTOARQ`, `-PUERTAARQ`, `-RAMPAARQ`, `-RECINTO`, `-REJILLA`, `-SECCIONARQ`, `-SINCRONIZARARQ`, `-TIPOLOGIAS`, `-TIPOSMURO`, `-USOSARQ`, `-VENTANAARQ`, `-VENTANATEJADO`, `-VERTICES`, `-VERTPOLY`, `-VISTASARQ`.
+**Variantes textuales disponibles (perfil Térmico):** `-ALZADOARQ`, `-ALZADOSRECINTO`, `-ARMARIOBIM`, `-ARQDIAG`, `-ARQIMPORTAPLANTAGEN`, `-ASCENSORARQ`, `-AYUDAARQ`, `-BAJANTEARQ`, `-BALCON`, `-BIBLIOTECAHE`, `-BLOQUE`, `-BUHARDILLA`, `-CARPINTERIA`, `-COPIARPLANTA`, `-CUBCSV`, `-CUBEDIT`, `-CUBIERTAARQ`, `-CUMPLIMIENTOCTE`, `-CURVAS3D`, `-DATOSCTE`, `-EDITARARQ`, `-EDITAREJE`, `-EJES`, `-ESCALERAARQ`, `-ESTRUCTURACUBIERTA`, `-ESTRUCTURAVERIFICAR`, `-EXPORTARBIM`, `-FICHAARQ`, `-FORJADO`, `-HEGLOBAL`, `-HUECOARQ`, `-ILUMINACIONARQ`, `-LINEASAMURO`, `-MEDICIONESARQ`, `-MEMORIACARP`, `-MURO`, `-NIVELASIGNAR`, `-NIVELES`, `-OBSTACULOARQ`, `-PARAMETROSARQ`, `-PERSPECTIVAARQ`, `-PILAR`, `-PILARESENEJES`, `-PLUVIALCUBIERTA`, `-PRESELECCIONHE`, `-PROPIEDADESARQ`, `-PROYECTOARQ`, `-PUERTAARQ`, `-RAMPAARQ`, `-RECINTO`, `-REJILLA`, `-SECCIONARQ`, `-SINCRONIZARARQ`, `-TIPOLOGIAS`, `-TIPOSMURO`, `-USOSARQ`, `-VENTANAARQ`, `-VENTANATEJADO`, `-VERTICES`, `-VERTPOLY`, `-VISTASARQ`.
 
 <!-- FIN_INVENTARIO_ORDENES -->
 
@@ -2693,12 +2715,13 @@ Los tres modos se ofrecen en Opciones generales; IFC y comprobaciones normativas
 
 | Versión | Fecha | Alcance |
 | --- | --- | --- |
-| 1.49.53-dev | 22-12-2026 | Formación de pendientes de la cubierta plana hacia sus cazoletas (`CAZOLETA`); pluviales con su clase IFC |
 | 1.49.54-dev | 22-12-2026 | Pavimento horizontal sobre plots en la cubierta plana transitable |
 | 1.49.55-dev | 22-12-2026 | En IngeTrazo, capas por familia y planta en carpetas, y plantas 2D de referencia |
+| 1.49.56-dev | 22-12-2026 | Exportación por familias; `BIBLIOTECAHE descargar`; preselección de soluciones por clima (`PRESELECCIONHE`) |
 
 **Lo que notará al trabajar**
 
+- **Exportación por familias, catálogo del Ministerio en un paso y preselección por clima** (1.49.56): EXPORTARBIM deja elegir las familias, para revisiones parciales; `BIBLIOTECAHE descargar` trae el catálogo público de la Herramienta Unificada; `PRESELECCIONHE` muestra las soluciones que pueden cumplir en la zona, con el aislante que necesitan, y descarta las demás.
 - **Capas por planta y plantas de referencia en IngeTrazo** (1.49.55): cada familia tiene su carpeta con una capa por planta, para ver una sola planta del modelo, y la carpeta `ARQ-PLANTAS` trae la planta 2D de cada nivel a su cota.
 - **Pavimento sobre plots** (1.49.54): la cubierta plana transitable puede llevar un pavimento horizontal sobre plots encima de su formación de pendientes, por dentro del peto, con su cota, la altura de los plots y el aviso de protección del DB SUA 1.
 - **Formación de pendientes** (1.49.53): `CAZOLETA` pone las cazoletas de una cubierta plana y esta se resuelve en paños de poca pendiente hacia ellas, con sus limahoyas y limatesas, su cuña de formación medida y una cazoleta y su bajante por punto de recogida en `PLUVIALCUBIERTA`.

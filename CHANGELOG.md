@@ -1,6 +1,20 @@
 # Historial de ARQBIM-CTEX (antes «Arquitectura») para IngeCAD (EXPERIMENTAL)
 
 
+## 1.49.56-dev — 22-12-2026
+
+- **Exportación por familias** (`familias_exportacion`), tras el vídeo 11:
+  - diez familias; casillas en la ficha de EXPORTARBIM, `familias=` por línea y en -EXPORTARBIM;
+  - `filtrar` quita lo que depende de lo quitado (anfitrión ausente), recorta las uniones a los muros que quedan y avisa de que la exportación es parcial (`partial_export`);
+  - el peto, el pavimento sobre plots y la estructura de la cubierta van con las cubiertas.
+- **`BIBLIOTECAHE descargar`** (`biblioteca_termica.descargar`): trae la copia pública del catálogo de la Herramienta Unificada que mantiene el IETcc-CSIC y la importa; conserva los materiales añadidos desde el catálogo autonómico. No se distribuye con el plugin.
+- **Preselección por clima** (`preseleccion_clima`, orden `PRESELECCIONHE` y `-PRESELECCIONHE`):
+  - recorre las composiciones del Ministerio y las soluciones del catálogo autonómico por elemento, y los vidrios con los marcos;
+  - en las plantillas del Ministerio («AT», «Aquí va el aislante») calcula el espesor de aislante para la U límite de la zona, en escalones de 1 cm; descarta las que no tienen capa de aislante o superan el máximo;
+  - comprueba con `higrotermia.comprobar`: U, fRsi y condensaciones con el clima de la provincia;
+  - APTA, DESCARTADA con motivo o SIN DATOS; crea el tipo de muro de la elegida.
+- El catálogo autonómico (IVE) no se puede completar desde el plugin: su aplicación exige iniciar sesión y no publica sus datos ni condiciones de uso. Se sigue importando con CATALOGOEC desde los IFC que exporte el usuario.
+
 ## 1.49.55-dev — 22-12-2026
 
 Tras el vídeo 11 del plugin estudiado (exportación por niveles).

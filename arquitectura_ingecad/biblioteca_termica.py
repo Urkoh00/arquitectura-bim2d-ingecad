@@ -50,6 +50,12 @@ RESISTENCIAS_SUPERFICIALES = {
     "ascendente": (0.10, 0.04),    # cubiertas y techos (flujo hacia arriba)
     "descendente": (0.17, 0.04),   # suelos sobre el exterior (flujo hacia abajo)
 }
+#: Copia pública del catálogo de la Herramienta Unificada que mantiene el IETcc-CSIC en el
+#: repositorio de su conversor a EnvolventeCTE (licencia MIT del programa; el catálogo es
+#: del Ministerio). ``BIBLIOTECAHE descargar`` la trae al ordenador del usuario; el plugin
+#: no la distribuye.
+DESCARGA = ("https://raw.githubusercontent.com/pachi/hulc2envolventecte/master/"
+            "src/parsers/BDCatalogo.bdc.utf8.gz")
 #: carpetas donde suele instalarse la Herramienta Unificada en Windows
 CARPETAS_INSTALACION = (
     r"C:\ProgramasCTEyCEE\CTEHE2019",
@@ -204,6 +210,33 @@ def importar(ruta) -> dict:
     if not bib["materiales"]:
         raise ValueError(f"{origen}: no contiene ningún bloque MATERIAL; ¿es un catálogo .bdc?")
     return bib
+
+
+def descargar(url=DESCARGA, abrir=None) -> tuple[dict, Path]:
+    """Descarga el catálogo público, lo importa y conserva los materiales que el usuario
+    hubiera añadido (p. ej. desde el catálogo autonómico). ``abrir``: para las pruebas."""
+    import urllib.error
+    import urllib.request
+
+    abrir = abrir or (lambda u: urllib.request.urlopen(u, timeout=60))
+    try:
+        with abrir(url) as respuesta:
+            datos = respuesta.read()
+    except (urllib.error.URLError, OSError) as error:
+        raise OSError(f"no se pudo descargar el catálogo ({error}); impórtelo desde la instalación "
+                      "de la Herramienta Unificada con «BIBLIOTECAHE importar»") from error
+    carpeta = ruta_usuario().parent
+    carpeta.mkdir(parents=True, exist_ok=True)
+    copia = carpeta / "BDCatalogo.bdc.utf8.gz"
+    copia.write_bytes(datos)
+    bib = importar(copia)
+    bib["origen"]["url"] = url
+    anterior = cargar()
+    if anterior:
+        for nombre, material in anterior.get("materiales", {}).items():
+            if nombre not in bib["materiales"]:
+                bib["materiales"][nombre] = material
+    return bib, copia
 
 
 def complementar(bib: dict, ruta) -> tuple[dict, list[str]]:
@@ -367,6 +400,9 @@ def biblioteca_he(ctx, *args):
       BIBLIOTECAHE                          estado: fichero, origen y recuentos
       BIBLIOTECAHE importar [ruta]          importa el catálogo .bdc (sin ruta: el de la
                                             instalación o el que se elija)
+      BIBLIOTECAHE descargar                descarga el catálogo público de la Herramienta
+                                            Unificada (IETcc) y lo importa, sin perder los
+                                            materiales añadidos desde el catálogo autonómico
       BIBLIOTECAHE complementar ruta        añade los materiales de otro .bdc que falten
                                             (p. ej. LibreriaMatCALENERGT.bdc); prevalece
                                             el catálogo importado
@@ -437,6 +473,14 @@ def biblioteca_he(ctx, *args):
             ruta = escribir_perfiles(require_document(ctx).doc, Path(resto).expanduser())
             ctx.echo(f"BIBLIOTECAHE: perfiles de obstrucción guardados en {ruta}.")
             return ruta
+        if orden == "descargar":
+            bib, ruta = descargar()
+            destino = guardar(bib)
+            ctx.echo(f"BIBLIOTECAHE: descargado el catálogo público de la Herramienta Unificada: "
+                     f"{_resumen(bib)}.")
+            ctx.echo(f"  Guardada en {destino} (para todos los proyectos; no se copia al dibujo). "
+                     f"Copia del catálogo en {ruta}.")
+            return bib
         if orden == "importar":
             ruta = Path(resto).expanduser() if resto else None
             if ruta is None:

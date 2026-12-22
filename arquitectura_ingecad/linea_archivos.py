@@ -39,7 +39,10 @@ class ArchivoTexto(PreguntasTexto, Tool):
                 self.ctx.finish()
                 return
             campos = [opcion("salida", "Qué se exporta", [(rotulo, clave) for clave, (rotulo, _e) in SALIDAS.items()]),
-                      texto("ruta", "Archivo de destino")]
+                      texto("ruta", "Archivo de destino"),
+                      texto("familias", "Familias (todas, o separadas por comas: muros, estructura, "
+                            "carpinteria, forjados, cubiertas, escaleras, recintos, instalaciones, "
+                            "mobiliario, plantas)")]
             if int(documento.doc.header.get('$INSUNITS', 0)) == 4:
                 campos.append(Campo('escalar_mm',
                                     'Confirmar escalado ×0,001 y exportar una copia en metros',
@@ -50,7 +53,8 @@ class ArchivoTexto(PreguntasTexto, Tool):
                 campos.append(
                     Campo("continuar", "Exportar omitiendo los elementos con problemas", "logico")
                 )
-            self.preguntar(campos, {"salida": salida_preferida(), "ruta": str(ruta), "continuar": False}, self._exportar)
+            self.preguntar(campos, {"salida": salida_preferida(), "ruta": str(ruta), "familias": "todas",
+                                    "continuar": False}, self._exportar)
         elif self.orden_original == "ARQIMPORTAPLANTAGEN":
             self.preguntar([texto("ruta", "Archivo JSON de planta")], {"ruta": ""},
                            self._importar_planta)
@@ -61,7 +65,7 @@ class ArchivoTexto(PreguntasTexto, Tool):
                 opcion(
                     "accion",
                     "Biblioteca térmica",
-                    [(t.capitalize(), t) for t in ("estado", "importar", "buscar", "u",
+                    [(t.capitalize(), t) for t in ("estado", "descargar", "importar", "buscar", "u",
                                                    "he", "zona", "verano", "envolvente")],
                 ),
                 texto("ruta", "Ruta del catálogo o del CSV",
@@ -102,9 +106,13 @@ class ArchivoTexto(PreguntasTexto, Tool):
             return
         if not valores["ruta"].strip():
             raise ValueError("Indique un archivo de destino")
+        from .familias_exportacion import CLAVES, leer as leer_familias
+
+        familias = leer_familias(valores.get("familias") or "todas")
         try:
             recordar_salida(valores["salida"])
-            exportar_bim(self.ctx, valores["ruta"], escalar_mm=valores.get("escalar_mm", False), salida=valores["salida"])
+            exportar_bim(self.ctx, valores["ruta"], escalar_mm=valores.get("escalar_mm", False), salida=valores["salida"],
+                         familias=None if set(familias) == set(CLAVES) else familias)
         except OSError as error:
             self.ctx.echo("EXPORTARBIM: " + str(error))
             self.ctx.finish()

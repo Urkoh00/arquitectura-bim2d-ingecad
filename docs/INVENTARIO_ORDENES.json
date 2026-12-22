@@ -1119,6 +1119,31 @@
       }
     },
     {
+      "orden": "-PRESELECCIONHE",
+      "variante_textual": true,
+      "perfil_minimo": "termico",
+      "perfiles": {
+        "planos": {
+          "disponible": false,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        },
+        "bim": {
+          "disponible": false,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        },
+        "termico": {
+          "disponible": true,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        }
+      }
+    },
+    {
       "orden": "-PROPIEDADESARQ",
       "variante_textual": true,
       "perfil_minimo": "planos",
@@ -4938,6 +4963,35 @@
             [
               "Forjados y cubiertas",
               "Pluviales de cubierta"
+            ]
+          ],
+          "barra": [],
+          "alias": []
+        }
+      }
+    },
+    {
+      "orden": "PRESELECCIONHE",
+      "variante_textual": false,
+      "perfil_minimo": "termico",
+      "perfiles": {
+        "planos": {
+          "disponible": false,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        },
+        "bim": {
+          "disponible": false,
+          "menu": [],
+          "barra": [],
+          "alias": []
+        },
+        "termico": {
+          "disponible": true,
+          "menu": [
+            [
+              "Preselección de soluciones constructivas por clima (DB-HE)..."
             ]
           ],
           "barra": [],

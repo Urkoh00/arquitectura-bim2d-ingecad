@@ -63,7 +63,10 @@ def rutas_de(destino, salida):
 
 def formulario(ctx, destino, salida):
     """Ficha con lo que se exporta y dónde. ``_arq``: piezas para las pruebas."""
-    from PySide6.QtWidgets import QButtonGroup, QDialogButtonBox, QFileDialog, QHBoxLayout, QLabel, QLineEdit, QPushButton, QRadioButton
+    from PySide6.QtWidgets import (QButtonGroup, QCheckBox, QDialogButtonBox, QFileDialog, QGridLayout,
+                                   QGroupBox, QHBoxLayout, QLabel, QLineEdit, QPushButton, QRadioButton)
+
+    from .familias_exportacion import FAMILIAS
 
     from .bim_dialogs import _dialog
     ficha, disposicion, botones = _dialog(
@@ -82,8 +85,20 @@ def formulario(ctx, destino, salida):
     for pieza in (QLabel("Fichero:"), ruta, examinar):
         fila.addWidget(pieza)
     disposicion.addLayout(fila)
+    # Revisión parcial (v1.49.56): qué familias se exportan.
+    caja = QGroupBox("Familias que se exportan")
+    rejilla = QGridLayout(caja)
+    familias = {}
+    for indice, (clave, rotulo) in enumerate(FAMILIAS):
+        familias[clave] = QCheckBox(rotulo)
+        familias[clave].setChecked(True)
+        rejilla.addWidget(familias[clave], indice // 2, indice % 2)
+    disposicion.addWidget(caja)
     disposicion.addWidget(resumen)
     disposicion.addWidget(botones)
+
+    def marcadas():
+        return [clave for clave, caja_familia in familias.items() if caja_familia.isChecked()]
 
     def elegida():
         return next(clave for clave, boton in opciones.items() if boton.isChecked())
@@ -91,11 +106,15 @@ def formulario(ctx, destino, salida):
     def mostrar(*_):
         texto = ruta.text().strip()
         botones.button(QDialogButtonBox.Ok).setEnabled(bool(texto))
+        botones.button(QDialogButtonBox.Ok).setEnabled(bool(texto) and bool(marcadas()))
         if texto:
             rutas = rutas_de(texto, elegida()).values()
             existe = [r.name for r in rutas if r.is_file()]
+            parcial = len(marcadas()) < len(familias)
             resumen.setText("Se escribirá " + " y ".join(r.name for r in rutas) + "."
-                            + (f" Se reemplaza {' y '.join(existe)}." if existe else ""))
+                            + (f" Se reemplaza {' y '.join(existe)}." if existe else "")
+                            + (" Exportación parcial: reimpórtela en IngeTrazo con otro nombre que el "
+                               "del modelo completo, o se retiraría lo que falta." if parcial else ""))
 
     def buscar():
         extension = SALIDAS[elegida()][1][0]
@@ -105,10 +124,13 @@ def formulario(ctx, destino, salida):
             ruta.setText(nombre)
     for boton in opciones.values():
         boton.toggled.connect(mostrar)
+    for caja_familia in familias.values():
+        caja_familia.toggled.connect(mostrar)
     ruta.textChanged.connect(mostrar)
     examinar.clicked.connect(buscar)
     mostrar()
-    ficha._arq = {"opciones": opciones, "ruta": ruta, "resumen": resumen, "leer": lambda: (ruta.text().strip(), elegida())}
+    ficha._arq = {"opciones": opciones, "ruta": ruta, "resumen": resumen, "familias": familias,
+                  "leer": lambda: (ruta.text().strip(), elegida(), marcadas())}
     return ficha
 
 
@@ -152,8 +174,8 @@ def _choose_path(ctx):
         ficha = formulario(ctx, Path(doc_path).with_suffix('') if doc_path else 'arquitectura', salida_preferida())
         if ficha.exec() != ficha.DialogCode.Accepted:
             return None
-        ruta, salida = ficha._arq["leer"]()
-        return Path(ruta).expanduser().resolve(), salida
+        ruta, salida, familias = ficha._arq["leer"]()
+        return Path(ruta).expanduser().resolve(), salida, familias
     except (ImportError, RuntimeError, TypeError) as exc:
         ctx.echo('No se puede abrir la ficha de exportación: ' + str(exc))
         return None
@@ -195,8 +217,9 @@ def _confirmar_milimetros(ctx, ayuda):
     return dialogo.exec() == QDialog.DialogCode.Accepted and aceptar.isChecked()
 
 
-def exportar_bim(ctx, *args, escalar_mm=False, salida=None):
-    """EXPORTARBIM [arqbim|ifc|ambos] [ruta]. Sin palabra, manda la extensión de la ruta."""
+def exportar_bim(ctx, *args, escalar_mm=False, salida=None, familias=None):
+    """EXPORTARBIM [arqbim|ifc|ambos] [familias=muros,cubiertas] [ruta]. Sin palabra, manda la
+    extensión de la ruta; sin familias, se exportan todas."""
     from .exchange import write
     document = ctx.document
     if document is None:
@@ -211,6 +234,14 @@ def exportar_bim(ctx, *args, escalar_mm=False, salida=None):
         escalar_mm = True
     if args and str(args[0]).casefold() in SALIDAS:
         salida, args = str(args[0]).casefold(), args[1:]
+    if args and str(args[0]).casefold().startswith('familias='):
+        from .familias_exportacion import leer as leer_familias
+        try:
+            familias = leer_familias(str(args[0]).split('=', 1)[1])
+        except ValueError as error:
+            ctx.echo('EXPORTARBIM: ' + str(error))
+            return None
+        args = args[1:]
     if units not in (0, 6):
         ayuda = ('El contrato exige metros. Consulte UNITS (alias UN) y la ayuda de '
                  'unidades de IngeCAD. Para milímetros puede confirmar «escalar ×0,001 '
@@ -238,7 +269,8 @@ def exportar_bim(ctx, *args, escalar_mm=False, salida=None):
         if elegido is None:
             ctx.echo('EXPORTARBIM cancelado.')
             return None
-        dest, salida = elegido if isinstance(elegido, tuple) else (elegido, 'arqbim')
+        dest, salida, elegidas = elegido if isinstance(elegido, tuple) else (elegido, 'arqbim', None)
+        familias = familias if familias is not None else elegidas
         recordar_salida(salida)
     rutas = rutas_de(dest, salida)
     from . import integrity as IG
@@ -268,6 +300,7 @@ def exportar_bim(ctx, *args, escalar_mm=False, salida=None):
             document.doc, rutas.get('.arqbim'), exigir_elementos=True,
             **({'ifc': rutas['.ifc']} if '.ifc' in rutas else {}),
             project=name, problems=problems, source_insunits=origen_mm,
+            **({'familias': familias} if familias is not None else {}),
         )
     except (ValueError, OSError) as exc:
         ctx.echo(f'EXPORTARBIM: {exc}')

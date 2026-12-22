@@ -259,6 +259,11 @@ _SECCIONES_BASE = (
             "La cubierta forma paños de poca pendiente hacia sus cazoletas (1,5 % por omisión)",
             "Quitar retira la más cercana; Pendiente cambia el % de las nuevas",
             "PLUVIALCUBIERTA dimensiona las cazoletas y sus bajantes (DB HS 5)")),
+        (("PRESELECCIONHE", "-PRESELECCIONHE"), "Soluciones multicapa que pueden cumplir en la zona climática", (
+            "Fachadas, cubiertas, suelos, terreno, medianeras o huecos, de las bibliotecas del usuario",
+            "Calcula el aislante que necesitan las plantillas del Ministerio y descarta las demás",
+            "U frente a U límite, riesgo de mohos y condensaciones con el clima de la provincia",
+            "«Crear tipo de muro» convierte la elegida; -PRESELECCIONHE fachada zona D todas")),
         (("HUECOFORJADO",), "Añade un hueco a un forjado", (
             "Seleccione el forjado y dibuje el perímetro del hueco; Intro para confirmar",)),
         (("NIVELES",), "Niveles del edificio y planta activa", ()),

@@ -31,7 +31,7 @@ import os
 from collections import defaultdict
 from pathlib import Path
 
-_VERSION = "1.49.55-dev"
+_VERSION = "1.49.56-dev"
 
 from core.plugins import SEPARATOR, MenuItem, PluginSpec, Submenu, ToolbarItem
 from tools.base import Tool
@@ -283,6 +283,9 @@ def _spec_kwargs() -> dict:
     from .vistas_gestor import mostrar as gestor_vistas
     comandos['VISTASARQ'] = gestor_vistas
     comandos['-ARQDIAG'] = arqdiag_texto
+    from .preseleccion_tools import preseleccion_he, texto as preseleccion_texto
+    comandos['PRESELECCIONHE'] = preseleccion_he
+    comandos['-PRESELECCIONHE'] = lambda ctx, *args: preseleccion_texto(ctx, " ".join(map(str, args)))
     from .linea_ordenes import crear_variantes
     herramientas.update(crear_variantes(herramientas, comandos))
     from . import perfiles
@@ -339,6 +342,8 @@ def _spec_kwargs() -> dict:
             MenuItem("Datos del CTE: radón, incendio, aparcamiento, rayo, saneamiento y renovables...", "DATOSCTE", icon=glyph / "fuego.svg"),
             MenuItem("Cumplimiento CTE (semáforo por exigencia)...", "CUMPLIMIENTOCTE", icon=glyph / "validar.svg"),
             MenuItem("Catálogo de elementos constructivos (importar IFC, tipos de muro)...", "CATALOGOEC", icon=glyph / "catalogoec.svg"),
+            MenuItem("Preselección de soluciones constructivas por clima (DB-HE)...", "PRESELECCIONHE",
+                     icon=glyph / "catalogoec.svg"),
             MenuItem("Importar planta por contrato JSON...", "ARQIMPORTAPLANTAGEN", icon=glyph / "lineasamuro.svg"),
             MenuItem("Niveles y planta activa...", "NIVELES", icon=glyph / "niveles.svg"),
             MenuItem("Asignar selección a nivel...", "NIVELASIGNAR", icon=glyph / "nivelasignar.svg"),
