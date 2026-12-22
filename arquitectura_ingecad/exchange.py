@@ -613,7 +613,12 @@ def build(drawing, project="Proyecto", generator="Arquitectura IngeCAD", problem
         for el in elements:
             vincular_nivel(el, byname)
         level_rows=[{**v,'guid':ifc_guid(v['id'])}for v in catalog['levels']]
-    else:level_rows=[{'name':n,'elevation':z}for n,z in sorted(levels.items(),key=lambda kv:kv[1])]
+        from .plantas_referencia import por_nivel
+        plantas, avisos_plantas = por_nivel(drawing, catalog)
+        issues += avisos_plantas
+    else:
+        level_rows=[{'name':n,'elevation':z}for n,z in sorted(levels.items(),key=lambda kv:kv[1])]
+        plantas=[]
     return {
         # Una copia escalada desde mm no es el origen editable (otra huella): sin edición de vuelta.
         "roundtrip": None if source_insunits else __import__(__package__+".roundtrip",fromlist=["export_snapshot"]).export_snapshot(drawing),
@@ -632,6 +637,8 @@ def build(drawing, project="Proyecto", generator="Arquitectura IngeCAD", problem
         "elements": elements,
         # particiones virtuales: límites de recinto sin geometría (IfcVirtualElement
         # cuando IngeTrazo lo admita; véase particiones_virtuales.py)
+        # plantas 2D por nivel, de referencia en IngeTrazo (v1.49.55); no van al IFC
+        **({"plan_references": plantas} if plantas else {}),
         "virtual_partitions": [{"id": p["id"], "guid": ifc_guid(p["id"]), "ifc_class": "IfcVirtualElement",
                                 "level": p["level"], "base": p["base"], "height": p["height"],
                                 "points": [list(q) for q in p["points"]]} for p in partitions],

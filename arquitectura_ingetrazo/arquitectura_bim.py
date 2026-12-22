@@ -253,6 +253,17 @@ def validate_contract(data):
             raise ValueError('Puntos de partición virtual no válidos')
         if any(math.dist(a, b) <= 1e-6 for a, b in zip(puntos, puntos[1:])):
             raise ValueError('Tramo degenerado de partición virtual')
+    plantas = data.get('plan_references', [])
+    if not isinstance(plantas, list) or len(plantas) > 1000:
+        raise ValueError('Plantas de referencia no válidas')
+    for planta in plantas:
+        segmentos = planta.get('segments') if isinstance(planta, dict) else None
+        if (not isinstance(planta, dict) or planta.get('level') not in levels
+                or type(planta.get('elevation')) not in (int, float)
+                or not isinstance(segmentos, list) or len(segmentos) > 200000
+                or any(not isinstance(s, list) or len(s) != 4
+                       or any(type(v) not in (int, float) for v in s) for s in segmentos)):
+            raise ValueError('Planta de referencia no válida')
     refs=data.get('reference_grids',{})
     if not isinstance(refs,dict):raise ValueError('Referencias de rejilla no válidas')
     if refs.get('ifc_grid_exported',False) is not False:raise ValueError('IfcGrid no está soportado por este contrato')
@@ -706,6 +717,75 @@ def _ocultar_costuras_coplanares(malla, originales):
             arista.hidden = True
 
 
+#: Separador entre la familia y la planta en el nombre de capa (v1.49.55).
+SEPARADOR_PLANTA = " · "
+CAPA_PLANTAS = "ARQ-PLANTAS"
+
+
+def _capas_por_planta(escena, cotas):
+    """Una capa por familia y planta, dentro de la carpeta de la familia: «ARQ-MUROS ·
+    Planta baja» en «ARQ-MUROS». Así se enciende o apaga cada planta del modelo. La capa
+    hereda el color, la visibilidad y la opacidad de su familia; la de la familia se
+    quita si ya no la usa nadie."""
+    from core.layers import Layer
+
+    familias = {capa.name: capa for capa in escena.layers}
+    nuevas = {}
+    for grupo in escena.groups:
+        planta = ((grupo.ifc or {}).get("storey") or {}).get("name")
+        familia = familias.get(grupo.layer)
+        if not planta or familia is None:
+            continue
+        nombre = grupo.layer + SEPARADOR_PLANTA + planta
+        if nombre not in nuevas:
+            nuevas[nombre] = (familia.name, cotas.get(planta, 0.0), Layer(
+                nombre, visible=familia.visible, color=familia.color, folder=familia.name,
+                opacity=familia.opacity))
+        grupo.layer = nombre
+    if not nuevas:
+        return
+    usadas = {g.layer for g in escena.groups}
+    orden = []
+    for capa in escena.layers:
+        if capa.name in usadas:
+            orden.append(capa)
+        orden += [c for _f, _z, c in sorted((v for v in nuevas.values() if v[0] == capa.name),
+                                            key=lambda v: (v[1], v[2].name))]
+    escena.layers[:] = orden
+    carpetas = list(getattr(escena, "layer_folders", None) or [])
+    for capa in orden:
+        if capa.folder and capa.folder not in carpetas:
+            carpetas.append(capa.folder)
+    escena.layer_folders = carpetas
+
+
+def _crear_plantas_referencia(escena, plantas, local):
+    """La planta 2D de cada nivel, a su cota, como aristas de un grupo sin etiqueta IFC:
+    solo referencia en IngeTrazo, en la carpeta «ARQ-PLANTAS», una capa por planta."""
+    from core.group import Group
+    from core.layers import Layer
+    from core.mesh import Mesh
+    from PySide6.QtGui import QVector3D
+
+    if not plantas:
+        return
+    carpetas = list(getattr(escena, "layer_folders", None) or [])
+    if CAPA_PLANTAS not in carpetas:
+        escena.layer_folders = carpetas + [CAPA_PLANTAS]
+    for planta in sorted(plantas, key=lambda p: p["elevation"]):
+        capa = CAPA_PLANTAS + SEPARADOR_PLANTA + planta["level"]
+        escena.layers.append(Layer(capa, color=(0.35, 0.35, 0.38), folder=CAPA_PLANTAS))
+        malla = Mesh()
+        z = planta["elevation"] + 0.001          # 1 mm sobre el nivel: no se confunde con el suelo
+        for x1, y1, x2, y2 in planta["segments"]:
+            malla.add_edge(QVector3D(*local((x1, y1, z))), QVector3D(*local((x2, y2, z))))
+        grupo = Group(malla, name="Planta " + planta["level"])
+        grupo.layer = capa
+        grupo.ext = {"arquitectura": {"schema": 3, "kind": "plan_reference", "level": planta["level"],
+                                     "level_id": planta.get("level_id")}}
+        escena.groups.append(grupo)
+
+
 def _crear_ayudas_virtuales(escena, registros, local):
     """La lectura conserva el registro; solo la representación depende del escritor.
 
@@ -886,6 +966,8 @@ def build_scene(data, offset=None):
                                for p in parts]
         g.ext = {"arquitectura": {"schema": 3, "source_id": el["id"], **record}}
         scene.groups.append(g)
+    _capas_por_planta(scene, levels)
+    _crear_plantas_referencia(scene, data.get('plan_references', []), local)
     _crear_ayudas_virtuales(scene, data.get('virtual_partitions', []), local)
     if data.get('virtual_partitions'):
         monitor = _auxiliar_revision('_arq_virtuales')

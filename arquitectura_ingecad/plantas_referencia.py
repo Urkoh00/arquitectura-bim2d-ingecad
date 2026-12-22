@@ -1,0 +1,91 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Resumen: las plantas 2D del dibujo, como segmentos por nivel, para llevarlas a IngeTrazo de referencia.
+"""Plantas 2D de referencia para IngeTrazo.
+
+Cada nivel lleva su planta tal como está dibujada en IngeCAD: las líneas, polilíneas,
+arcos, círculos, elipses y curvas de las capas de ese nivel (sufijo ``@código``) y de los
+elementos que lo declaran. Los arcos y curvas se aproximan con una flecha de 1 cm. Los
+textos, cotas, sombreados e imágenes no se llevan. Las capas apagadas o inutilizadas
+tampoco. En IngeTrazo es solo referencia: no se exporta al IFC."""
+from ezdxf.lldxf.const import DXFError
+
+from .architectural import metadata
+
+#: Flecha máxima al aproximar arcos y curvas (m).
+FLECHA = 0.01
+#: Límite de segmentos por nivel: un dibujo enorme no debe inflar el modelo.
+MAXIMO = 200000
+#: Portadores editables que no son lo que se ve en planta: el eje del muro (sus caras
+#: las dibujan las aristas de encuentro).
+PORTADORES = {"wall"}
+TIPOS = {"LINE", "LWPOLYLINE", "POLYLINE", "ARC", "CIRCLE", "ELLIPSE", "SPLINE"}
+
+
+def _segmentos(entidad):
+    from ezdxf import path
+
+    tipo = entidad.dxftype()
+    if tipo == "INSERT":
+        for virtual in entidad.virtual_entities():
+            yield from _segmentos(virtual)
+        return
+    if tipo not in TIPOS:
+        return
+    if tipo == "LINE":
+        a, b = entidad.dxf.start, entidad.dxf.end
+        yield (a.x, a.y, b.x, b.y)
+        return
+    puntos = list(path.make_path(entidad).flattening(FLECHA))
+    for a, b in zip(puntos, puntos[1:]):
+        if (a.x, a.y) != (b.x, b.y):
+            yield (a.x, a.y, b.x, b.y)
+
+
+def _visible(dibujo, nombre):
+    capa = dibujo.layers.get(nombre) if nombre in dibujo.layers else None
+    return capa is None or (capa.is_on() and not capa.is_frozen())
+
+
+def por_nivel(dibujo, catalogo):
+    """[{"level_id", "level", "elevation", "segments": [[x1, y1, x2, y2], ...]}], un registro
+    por nivel con algo dibujado. Avisos aparte: ``(registros, avisos)``."""
+    from .level_layers import suffix
+
+    sufijos = {nivel["id"]: suffix(catalogo, nivel["id"]) for nivel in catalogo["levels"]}
+    segmentos = {nivel["id"]: [] for nivel in catalogo["levels"]}
+    unico = catalogo["levels"][0]["id"] if len(catalogo["levels"]) == 1 else None
+    entidades = list(dibujo.modelspace())
+    # Nivel de cada elemento BIM, para las líneas derivadas que lo citan (caras de muro…).
+    de_elemento = {d["id"]: d["level_id"] for e in entidades
+                   if (d := metadata(e) or {}).get("id") and d.get("level_id") in segmentos}
+    avisos = []
+    for entidad in entidades:
+        capa = entidad.dxf.layer
+        if not _visible(dibujo, capa):
+            continue
+        datos = metadata(entidad) or {}
+        if datos.get("kind") in PORTADORES:
+            continue
+        citados = [*(datos.get("wall_ids") or []), datos.get("roof_id"), datos.get("host")]
+        nivel = (datos.get("level_id") if datos.get("level_id") in segmentos
+                 else next((de_elemento[c] for c in citados if c in de_elemento), None)
+                 or next((ident for ident, sufijo in sufijos.items() if capa.endswith(sufijo)), None)
+                 or unico)
+        if nivel is None:
+            continue
+        try:
+            segmentos[nivel].extend(_segmentos(entidad))
+        except (ValueError, TypeError, AttributeError, DXFError) as error:
+            avisos.append(f"Planta de referencia: se omite una entidad {entidad.dxftype()} ({error})")
+    registros = []
+    for nivel in catalogo["levels"]:
+        lista = segmentos[nivel["id"]]
+        if not lista:
+            continue
+        if len(lista) > MAXIMO:
+            avisos.append(f"Planta de referencia de {nivel['name']}: {len(lista)} segmentos; "
+                          f"se llevan los primeros {MAXIMO}")
+            lista = lista[:MAXIMO]
+        registros.append({"level_id": nivel["id"], "level": nivel["name"], "elevation": nivel["elevation"],
+                          "segments": [list(s) for s in lista]})
+    return registros, avisos
