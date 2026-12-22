@@ -207,3 +207,33 @@ def test_capa_estanca_al_vapor_no_bloquea(termica):
     clima = {"t": 0.0, "hr": 90.0, "texto": "prueba", "meses": None}
     fila, = [f for f in P.preseleccionar("cubierta", "C", termica, clima=clima) if f["nombre"] == "Chapa"]
     assert fila["estado"] in (P.APTA, P.DESCARTADA) and fila["U"] is not None
+
+
+def _solucion(codigo, capas, u=None):
+    return {"codigo": codigo, "familia": "PT", "denominacion": "Partición", "espesor": sum(e for _m, e, _p in capas),
+            "capas": [{"material": m, "espesor": e, "propiedades": p} for m, e, p in capas],
+            "comunes": {"ThermalTransmitance": u} if u else {}}
+
+
+def test_catalogo_autonomico_con_datos_propios_o_u_declarada(termica):
+    """v1.49.57: un material sin equivalente en el Ministerio se evalúa con los datos del
+    catálogo; si tampoco trae λ (fábricas con «T»), se juzga con la U que declara."""
+    lana = ("M Lana mineral 0,032 W/mK", 0.08, {"ThermalConductivity": 0.032, "MassDensity": 40.0,
+                                                 "SpecificHeatCapacity": 1000.0,
+                                                 "FactorResistenciaDifusionVaporAgua": 1.0})
+    fabrica = ("Fábrica LH cerámico hueco triple de 11,5 cm (11,5-14 cm)", 0.115,
+               {"ResistenciaTermica": "T", "MassDensity": 1045.0})
+    catalogo = {"soluciones": {
+        "PT9a": _solucion("PT9a", [("Enlucido", 0.015, {}), lana, ("Enlucido", 0.015, {})]),
+        "PT9b": _solucion("PT9b", [fabrica, lana], u=0.27),
+        "PT9c": _solucion("PT9c", [fabrica], u=1.71),
+        "PT9d": _solucion("PT9d", [fabrica]),
+    }}
+    antes = len(termica["materiales"])
+    filas = {f["nombre"]: f for f in P.preseleccionar("medianera", "D", termica, catalogo)}
+    assert filas["PT9a"]["estado"] == P.APTA and "con datos del catálogo" in filas["PT9a"]["revisar"]
+    assert filas["PT9b"]["estado"] == P.APTA and filas["PT9b"]["U"] == pytest.approx(0.27)
+    assert "U declarada" in filas["PT9b"]["revisar"]
+    assert filas["PT9c"]["estado"] == P.DESCARTADA and "declarada" in filas["PT9c"]["motivos"][0]
+    assert filas["PT9d"]["estado"] == P.SIN_DATOS
+    assert len(termica["materiales"]) == antes              # la biblioteca del usuario no cambia

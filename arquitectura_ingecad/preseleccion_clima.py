@@ -151,29 +151,64 @@ def _ministerio(termica, elemento, zona, clima, aislante, espesor_maximo):
 
 
 def _autonomico(catalogo, termica, elemento, zona, clima):
-    from .catalogo_constructivo import contrastar
+    from .catalogo_constructivo import contrastar, material_termico
 
     if not catalogo or elemento not in FAMILIAS_IVE:
         return
     familia, ordenada = FAMILIAS_IVE[elemento]
+    # Copia de trabajo: los materiales sin equivalente en el Ministerio se evalúan con los
+    # datos del propio catálogo, como hace CATALOGOEC al crear un tipo. No se guarda nada.
+    termica = {**termica, "materiales": dict(termica["materiales"])}
     for codigo, sol in sorted(catalogo.get("soluciones", {}).items()):
         if sol.get("familia") != familia:
             continue
         fila = _fila("Catálogo autonómico", codigo, elemento, sol.get("espesor"))
         fila["denominacion"] = sol.get("denominacion", "")
         contraste = contrastar(sol, termica)
-        capas = []
-        for c in contraste["capas"]:
+        capas, propios = [], []
+        for c, capa in zip(contraste["capas"], sol["capas"]):
             nombre = c.get("ministerio") or (c.get("interpolado") or {}).get("nombre")
             if nombre is None:
-                fila["motivos"].append(f"«{c['material']}» sin equivalente en el Ministerio")
+                datos = material_termico(capa)
+                if datos is None:
+                    fila["motivos"].append(f"«{c['material']}» sin equivalente en el Ministerio ni λ en el catálogo")
+                else:
+                    nombre = c["material"]
+                    termica["materiales"].setdefault(nombre, datos)
+                    propios.append(nombre)
             capas.append((nombre, float(c["espesor"])))
+        if propios:
+            fila["propios"] = sorted(set(propios))
         if fila["motivos"]:
-            yield fila
+            yield _con_u_declarada(fila, sol, elemento, zona)
             continue
         fila["capas"] = capas
         # Las condensaciones solo con el orden de capas confirmado (exterior → interior).
-        yield _juzgar(fila, termica, capas, elemento, zona, clima if ordenada else None)
+        _juzgar(fila, termica, capas, elemento, zona, clima if ordenada else None)
+        if fila.get("propios"):
+            nota = "sin equivalente en el Ministerio, con datos del catálogo: " + ", ".join(fila["propios"])
+            fila["revisar"] = "; ".join(x for x in (fila.get("revisar"), nota) if x)
+        yield fila
+
+
+def _con_u_declarada(fila, sol, elemento, zona):
+    """Sin datos para recalcularla (p. ej. fábricas con «ResistenciaTermica = T»), se juzga
+    con la U que declara el propio catálogo, que se calculó con su proyecto y parámetros."""
+    u = (sol.get("comunes") or {}).get("ThermalTransmitance")
+    if not isinstance(u, (int, float)) or u <= 0:
+        return fila
+    limite = H.u_lim(elemento, zona)
+    frsi = 1.0 - 0.25 * u
+    faltan = "; ".join(fila["motivos"])
+    fila.update(U=u, U_lim=limite, motivos=[], capas=[])
+    if u > limite + 1e-12:
+        fila["motivos"].append(f"U {u:.2f} > {limite:.2f} W/m²K (declarada por el catálogo)".replace(".", ","))
+    if frsi < H.FRSI_MIN[zona]:
+        fila["motivos"].append(f"fRsi {frsi:.2f} < {H.FRSI_MIN[zona]:.2f}: riesgo de mohos".replace(".", ","))
+    fila["estado"] = DESCARTADA if fila["motivos"] else APTA
+    fila["revisar"] = ("U declarada por el catálogo, no recalculada con el Ministerio; condensaciones sin "
+                       "evaluar. Falta: " + faltan)
+    return fila
 
 
 def _huecos(termica, zona, fraccion_marco):

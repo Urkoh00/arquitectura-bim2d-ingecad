@@ -1,6 +1,13 @@
 # Historial de ARQBIM-CTEX (antes «Arquitectura») para IngeCAD (EXPERIMENTAL)
 
 
+## 1.49.57-dev — 22-12-2026
+
+- **Preselección con el catálogo autonómico** (`preseleccion_clima._autonomico`, `_con_u_declarada`), tras importar las exportaciones del propietario (17 forjados y 11 particiones nuevos):
+  - un material sin equivalente en el Ministerio se evalúa con los datos del catálogo (`catalogo_constructivo.material_termico`), en una copia de trabajo de la biblioteca, que no se guarda;
+  - si tampoco trae λ (fábricas cerámicas con «ResistenciaTermica = T»), se juzga con la U que declara el catálogo, señalada y sin condensaciones;
+  - no se escriben equivalencias nuevas de fábricas: ningún ladrillo del Ministerio reproduce la U declarada por el catálogo (rangos y densidades distintos).
+
 ## 1.49.56-dev — 22-12-2026
 
 - **Exportación por familias** (`familias_exportacion`), tras el vídeo 11:

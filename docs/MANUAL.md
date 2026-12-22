@@ -1,6 +1,6 @@
 # Manual de ARQBIM-CTEX para IngeCAD e IngeTrazo
 
-Manual de la versión **1.49.56-dev** · 22-12-2026
+Manual de la versión **1.49.57-dev** · 22-12-2026
 
 Este manual explica cómo funciona el plugin, por tareas y en el orden en que se dibuja un edificio. Está escrito para quien proyecta, no para quien programa. Los cambios de cada versión están en `CHANGELOG.md`.
 
@@ -2103,6 +2103,7 @@ La biblioteca se guarda en la carpeta de configuración del usuario (en Windows,
 - **Qué recorre:** las composiciones del catálogo del Ministerio (BIBLIOTECAHE) y las soluciones del catálogo autonómico importado (CATALOGOEC), por elemento: fachadas, cubiertas, suelos, en contacto con el terreno, medianeras y particiones con espacios no habitables, y huecos.
 - **Plantillas del Ministerio.** Sus composiciones traen el aislante por definir («AT», «Aquí va el aislante»). La orden calcula el **espesor de aislante que necesita cada una en la zona**, en escalones de 1 cm, con el aislante que elija (EPS de λ 0,037 por omisión). Descarta las que no tienen capa de aislante y no cumplen, y las que necesitarían más del máximo (20 cm por omisión).
 - **Qué comprueba:** U frente a U límite (DB-HE 1, tabla 3.1.1.a), el factor fRsi frente al riesgo de mohos y, con la provincia del proyecto (PROYECTOARQ), las condensaciones con su balance anual (DA DB-HE/2). En las soluciones autonómicas de cubierta y forjado, cuyo orden de capas no está confirmado, solo U y fRsi.
+- **Soluciones del catálogo autonómico.** Sus materiales se emparejan con los del Ministerio, que prevalece. Si alguno no tiene equivalente, se usan los datos del propio catálogo, con aviso y sin tocar su biblioteca. Si ni así se puede recalcular, porque el IFC no trae la resistencia de las fábricas («T»), se juzga con la U que declara el catálogo, señalada como tal y sin evaluar condensaciones.
 - **Huecos:** cada vidrio con cada marco, con la fracción de marco indicada (0,25 por omisión): U_H = (1 − FM)·U_g + FM·U_m.
 - **Resultado:** APTA, DESCARTADA (con el motivo) o SIN DATOS. Las aptas salen primero y, entre ellas, las más delgadas; en los huecos, las de menor U.
 - «Crear tipo de muro con la elegida» la convierte en tipo de muro del dibujo (fachada, medianera o muro en contacto con el terreno), con un Deshacer.
@@ -2715,12 +2716,13 @@ Los tres modos se ofrecen en Opciones generales; IFC y comprobaciones normativas
 
 | Versión | Fecha | Alcance |
 | --- | --- | --- |
-| 1.49.54-dev | 22-12-2026 | Pavimento horizontal sobre plots en la cubierta plana transitable |
 | 1.49.55-dev | 22-12-2026 | En IngeTrazo, capas por familia y planta en carpetas, y plantas 2D de referencia |
 | 1.49.56-dev | 22-12-2026 | Exportación por familias; `BIBLIOTECAHE descargar`; preselección de soluciones por clima (`PRESELECCIONHE`) |
+| 1.49.57-dev | 22-12-2026 | La preselección por clima evalúa las soluciones autonómicas con materiales sin equivalente en el Ministerio |
 
 **Lo que notará al trabajar**
 
+- **Más soluciones autonómicas en la preselección** (1.49.57): las que usan materiales sin equivalente en el Ministerio ya no quedan «sin datos»; se evalúan con los datos del catálogo o con la U que este declara, y se señala.
 - **Exportación por familias, catálogo del Ministerio en un paso y preselección por clima** (1.49.56): EXPORTARBIM deja elegir las familias, para revisiones parciales; `BIBLIOTECAHE descargar` trae el catálogo público de la Herramienta Unificada; `PRESELECCIONHE` muestra las soluciones que pueden cumplir en la zona, con el aislante que necesitan, y descarta las demás.
 - **Capas por planta y plantas de referencia en IngeTrazo** (1.49.55): cada familia tiene su carpeta con una capa por planta, para ver una sola planta del modelo, y la carpeta `ARQ-PLANTAS` trae la planta 2D de cada nivel a su cota.
 - **Pavimento sobre plots** (1.49.54): la cubierta plana transitable puede llevar un pavimento horizontal sobre plots encima de su formación de pendientes, por dentro del peto, con su cota, la altura de los plots y el aviso de protección del DB SUA 1.
