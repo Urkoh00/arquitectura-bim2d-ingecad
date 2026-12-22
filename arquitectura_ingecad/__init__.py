@@ -31,7 +31,7 @@ import os
 from collections import defaultdict
 from pathlib import Path
 
-_VERSION = "1.49.48-dev"
+_VERSION = "1.49.49-dev"
 
 from core.plugins import SEPARATOR, MenuItem, PluginSpec, Submenu, ToolbarItem
 from tools.base import Tool
@@ -110,6 +110,8 @@ from .escalera_puntos_tools import PuntoEscaleraTool
 TOOL_CLASSES += (AscensorTool, AscensorTexto, FuegoTool, CotaVecinoTool, FichaTool, FichaTexto, PuntoEscaleraTool)
 from .guias_tools import GuiaTool, GuiasTool
 TOOL_CLASSES += (GuiaTool, GuiasTool)
+from .esquina_muros import EsquinaMuroTool
+TOOL_CLASSES += (EsquinaMuroTool,)
 from .rampa_tools import RampaTexto, RampaTool
 TOOL_CLASSES += (RampaTool, RampaTexto)
 from .bajante_tools import BajanteTexto, BajanteTool
@@ -375,6 +377,7 @@ def _spec_kwargs() -> dict:
                 MenuItem("Defensa (barandilla, balaustrada o antepecho)", "DEFENSA", icon=glyph / "defensa.svg"),
                 MenuItem("Partición virtual (límite de recinto sin muro)", "PARTICIONVIRTUAL", icon=glyph / "particionvirtual.svg"),
                 MenuItem("Alargar o acortar muro hasta una línea", "ESTIRAMURO", icon=glyph / "estiramuro.svg"),
+                MenuItem("Cerrar dos muros en esquina", "ESQUINAMURO", icon=glyph / "esquinamuro.svg"),
                 MenuItem("Mover un extremo de muro", "PIVOTAMURO", icon=glyph / "pivotamuro.svg"),
                 MenuItem("Dividir un tramo en partes iguales con muros", "DIVIDEMURO", icon=glyph / "dividemuro.svg"),
                 MenuItem("Borrar un tramo de muro (entre cruces)", "BORRATRAMO", icon=glyph / "borratramo.svg"),
@@ -548,6 +551,7 @@ __all__ = [
     'Tool',
     'ToolbarItem',
     'UnirMuroTool',
+    'EsquinaMuroTool',
     'VentanaArqTool',
     'VentanaArqTool2',
     'VertPolyTool',

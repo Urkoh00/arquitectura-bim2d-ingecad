@@ -1,6 +1,6 @@
 # Manual de ARQBIM para IngeCAD e IngeTrazo
 
-Manual de la versión **1.49.48-dev** · 22-12-2026
+Manual de la versión **1.49.49-dev** · 22-12-2026
 
 Este manual explica cómo funciona el plugin, por tareas y en el orden en que se dibuja un edificio. Está escrito para quien proyecta, no para quien programa. Los cambios de cada versión están en `CHANGELOG.md`.
 
@@ -389,7 +389,7 @@ Las capas de cada nivel llevan `@` y el código fijo del nivel (`ARQ-MUROS@P00`,
 
 ## Guías de construcción: GUIA y GUIAS
 
-Las **guías** son rectas infinitas que ayudan a dibujar: se trazan antes que los muros (ejes de fachada, crujías, el replanteo de una medianera) y luego se dibuja forzando sobre ellas y sobre sus cruces. Son rectas de construcción de IngeCAD (XLINE) en capas que **no se imprimen** y **no son elementos BIM**: no se exportan, no se miden y no aparecen en las vistas.
+Las **guías** son rectas infinitas, y círculos, que ayudan a dibujar: se trazan antes que los muros (ejes de fachada, crujías, el replanteo de una medianera) y luego se dibuja forzando sobre ellas y sobre sus cruces. Son rectas de construcción (XLINE) y círculos (CIRCLE) de IngeCAD en capas que **no se imprimen** y **no son elementos BIM**: no se exportan, no se miden y no aparecen en las vistas.
 
 Cada guía pertenece a un **grupo**, con su capa y su color: **General** (`ARQ-GUIA-GENERAL`, cian), **Estructura** (rojo), **Distribución** (verde), **Fachadas** (azul) y **Replanteo** (magenta). Así se pueden ocultar o borrar las de estructura sin tocar las demás.
 
@@ -404,11 +404,13 @@ Cada guía pertenece a un **grupo**, con su capa y su color: **General** (`ARQ-G
 | `N` Normal | Perpendicular a una recta designada, por el punto que se señale |
 | `D` Dividir | Pide el número de partes y dos puntos: pone guías perpendiculares en cada división |
 | `E` Elemento | Guía sobre la cara de un muro recto (la más próxima al clic, o su línea de referencia), sobre una línea o sobre un tramo de polilínea |
+| `S` Simétricas | Pide el ángulo a cada lado, en grados (`30`) o como pendiente (`8%`), designe la recta de referencia (guía, línea, tramo de polilínea o cara de muro) y señale el punto de paso: dos guías, una a cada lado de la referencia (un faldón a dos aguas, un par de rampas). Se puede designar otra referencia y seguir |
+| `C` Círculo | Señale el centro y el radio, con un punto o escrito (`2,5`); `Intro` repite el último radio. Sirve para distancias desde un punto: el alcance de una manguera, un radio de giro, una distancia de evacuación |
 | `G` Grupo | Grupo de las guías siguientes |
 
-Cada guía, o cada serie de paralelas o divisiones, es **un Deshacer**. Los valores elegidos (grupo, ángulo, pendiente, distancias, partes) se recuerdan para la siguiente vez.
+Cada guía, cada círculo, cada par simétrico o cada serie de paralelas o divisiones es **un Deshacer**. Los valores elegidos (grupo, ángulo, pendiente, distancias, partes, valor simétrico, radio) se recuerdan para la siguiente vez.
 
-`GUIAS` informa de cuántas guías hay en cada grupo y si están visibles, y permite **Mostrar**, **Ocultar** o **Borrar** las de un grupo o todas (un Deshacer). Una guía suelta se borra como cualquier objeto, con `ERASE` o Supr.
+`GUIAS` informa de cuántas guías (rectas y círculos) hay en cada grupo y si están visibles, y permite **Mostrar**, **Ocultar** o **Borrar** las de un grupo o todas (un Deshacer). Una guía suelta se borra como cualquier objeto, con `ERASE` o Supr.
 
 **Límite conocido.** IngeCAD sigue forzando sobre las guías de un grupo oculto (su forzado de objetos no mira si la capa está apagada). Mientras no lo cambie, para dibujar sin ellas, bórrelas con `GUIAS Borrar` (se recuperan con Deshacer) o desactive el forzado de intersección.
 
@@ -448,6 +450,7 @@ La referencia del muro decide qué se mide: a ejes, por fuera (cuerpo a la izqui
 | --- | --- |
 | `MUROPARALELO` | Muro paralelo a una cara, una línea o un arco: distancia, línea base, lado de la paralela y lado del espesor. Sobre un muro curvo, un ARC o un CIRCLE crea un muro concéntrico (un círculo da dos medias circunferencias), y sus extremos llegan a las caras de los muros vecinos, rectos o curvos. Un clic en vacío encadena otro paralelo desde la cara alejada del último. Abre la ficha «Muros paralelos» (tipo, espesor, distancia, número de muros, altura y cota base); por texto, `Número` y `Ficha` |
 | `ESTIRAMURO` | Alarga o acorta el extremo designado hasta un punto, una línea o la cara de otro muro (T o L) |
+| `ESQUINAMURO` | Cierra dos muros rectos en esquina (L) de una vez. Designe cada uno por la parte que se conserva: los dos llegan al cruce de sus líneas de referencia, el que no alcanza se alarga y el que se pasa se recorta. Un solo Deshacer |
 | `PIVOTAMURO` | Mueve un extremo; el otro queda fijo |
 | `DIVIDEMURO` | Divide el espacio entre dos puntos en N partes iguales con muros perpendiculares (radiales, si los dos puntos están en la misma cara o eje de un muro curvo); con `L` fija su longitud, sin ella llegan al muro de enfrente |
 | `BORRATRAMO` | Borra el tramo de muro entre dos cruces (o entre un cruce y el extremo) |
@@ -2546,6 +2549,7 @@ Los tres modos se ofrecen en Opciones generales; IFC y comprobaciones normativas
 | `EDITAREJE` |  | Menú | Menú | Menú |
 | `EJES` |  | Menú | Menú | Menú |
 | `ESCALERAARQ` |  | Menú | Menú | Menú |
+| `ESQUINAMURO` |  | Menú | Menú | Menú |
 | `ESTIRAMURO` | EM | Menú + barra | Menú + barra | Menú + barra |
 | `ESTRUCTURACUBIERTA` |  | — | Menú | Menú |
 | `ESTRUCTURAVERIFICAR` |  | — | — | Menú |
@@ -2618,12 +2622,13 @@ Los tres modos se ofrecen en Opciones generales; IFC y comprobaciones normativas
 
 | Versión | Fecha | Alcance |
 | --- | --- | --- |
-| 1.49.46-dev | 21-12-2026 | Rampas BIM rectas (`RAMPAARQ`): tramos y mesetas, DB-SUA 1, 4.3, IfcRamp en IngeTrazo y en el IFC directo |
 | 1.49.47-dev | 21-12-2026 | Rampas en L, en U y curvas; pasamanos de las rampas en 3D (IfcRailing) |
 | 1.49.48-dev | 22-12-2026 | Ventanas en planta con el cerco completo; rampas con zócalo, montantes, barrotes y pendiente transversal |
+| 1.49.49-dev | 22-12-2026 | Guías simétricas y círculos de guía; `ESQUINAMURO`: dos muros en esquina de una vez |
 
 **Lo que notará al trabajar**
 
+- **Guías simétricas y círculos de guía; esquina de dos muros** (1.49.49): `GUIA` ofrece `Simétricas` (dos guías a ± un ángulo o una pendiente de una recta) y `Círculo`. `ESQUINAMURO` cierra en L dos muros de una vez, alargando uno y recortando el otro.
 - **Ventanas en planta con su cerco** (1.49.48): el cerco se ve de jamba a jamba con su fondo real, ahora de 7 cm por defecto, igual que en 3D. **Rampas** con zócalo de protección, pasamanos sobre montantes o barandilla de barrotes, y comprobación de la pendiente transversal y de la barrera de protección.
 - **Rampas con giro y pasamanos en 3D** (1.49.47): `RAMPAARQ` hace también rampas en L, en U y curvas, y modela sus pasamanos, con el segundo a 0,70 m en itinerario accesible.
 - **Rampas BIM** (1.49.46): `RAMPAARQ` dibuja rampas rectas con sus tramos y mesetas a partir del desnivel y la pendiente, comprueba el DB-SUA 1, 4.3 y las exporta como `IfcRamp`.

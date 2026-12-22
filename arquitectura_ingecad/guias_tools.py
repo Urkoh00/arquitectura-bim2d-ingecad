@@ -7,11 +7,15 @@ GUIA dibuja guías una tras otra hasta Intro; cada clic que completa guías es u
 Deshacer. Por defecto, dos puntos. Opciones: Horizontal, Vertical, Ángulo,
 PEndiente (en %), PAralelas (serie de distancias acumuladas desde una recta),
 Normal (perpendicular a una recta por un punto), Dividir (entre dos puntos, en N
-partes), Elemento (sobre la cara de un muro o una línea) y Grupo.
+partes), Elemento (sobre la cara de un muro o una línea), Simétricas (dos guías a
+± un ángulo o una pendiente de una recta, por un punto), Círculo (centro y radio,
+por un punto o escrito) y Grupo.
 
 GUIAS es la orden de texto que muestra, oculta o borra un grupo o todos.
 """
 from __future__ import annotations
+
+import math
 
 from tools.base import Tool
 
@@ -31,10 +35,15 @@ MODOS = {
     "div_a": "primer extremo del tramo que dividir",
     "div_b": "segundo extremo",
     "ele": "designe un muro recto, una línea o un tramo de polilínea",
+    "sim_recta": "designe la recta de referencia (guía, línea, muro o tramo de polilínea)",
+    "sim_paso": "punto de paso de las dos guías",
+    "cir_centro": "centro del círculo",
+    "cir_radio": "radio (escrito o por un punto)",
 }
 ESPERAS = {"ang": "ángulo en grados", "pen": "pendiente en % (8 = 8 %)",
            "dist": "distancias, acumuladas y separadas por espacios (3 4 2,5)",
-           "div": "número de partes", "gru": "grupo [General/Estructura/Distribución/Fachadas/Replanteo]"}
+           "div": "número de partes",
+           "sim": "ángulo a cada lado, en grados (30) o en pendiente (8%)", "gru": "grupo [General/Estructura/Distribución/Fachadas/Replanteo]"}
 
 
 class GuiaTool(Tool):
@@ -45,6 +54,8 @@ class GuiaTool(Tool):
     _pendiente = 8.0
     _distancias = (1.0,)
     _partes = 2
+    _simetrico = "8%"
+    _radio = 1.0
 
     def start(self):
         self.name = type(self).name
@@ -57,14 +68,16 @@ class GuiaTool(Tool):
     # --- indicaciones -------------------------------------------------------------------
     def _pedir(self):
         grupo = type(self)._grupo
-        self.entity_picker = self.modo in ("par_recta", "nor_recta", "ele")
+        self.entity_picker = self.modo in ("par_recta", "nor_recta", "ele", "sim_recta")
         if self.espera is not None:
             self.prompt(f"GUIA ({grupo}): {ESPERAS[self.espera]} <{self._por_defecto()}>:")
             return
         texto = MODOS[self.modo] if not (self.modo == "dos" and self.primero) else "segundo punto"
         if self.modo == "dos" and self.primero is None:
             self.prompt(f"GUIA ({grupo}): {texto} o [Horizontal/Vertical/Ángulo/PEndiente/PAralelas/"
-                        "Normal/Dividir/Elemento/Grupo]:")
+                        "Normal/Dividir/Elemento/Simétricas/Círculo/Grupo]:")
+        elif self.modo == "cir_radio":
+            self.prompt(f"GUIA ({grupo}): {texto} <{type(self)._radio:g}>:".replace(".", ","))
         else:
             self.prompt(f"GUIA ({grupo}): {texto}:")
 
@@ -72,11 +85,12 @@ class GuiaTool(Tool):
         cls = type(self)
         valor = {"ang": f"{cls._angulo:g}", "pen": f"{cls._pendiente:g}",
                  "dist": " ".join(f"{d:g}" for d in cls._distancias),
-                 "div": str(cls._partes), "gru": cls._grupo}[self.espera]
+                 "div": str(cls._partes), "sim": cls._simetrico, "gru": cls._grupo}[self.espera]
         return valor.replace(".", ",")
 
     def wants_raw_text(self):
-        return self.espera is not None
+        # El radio se escribe como un número: no es una coordenada.
+        return self.espera is not None or self.modo == "cir_radio"
 
     # --- puntos -------------------------------------------------------------------------
     def on_point(self, punto):
@@ -97,13 +111,20 @@ class GuiaTool(Tool):
                 self._dibujar([(p, cls._angulo)])
             elif self.modo == "pen":
                 self._dibujar([(p, G.de_pendiente(cls._pendiente))])
-            elif self.modo in ("par_recta", "nor_recta"):
+            elif self.modo in ("par_recta", "nor_recta", "sim_recta"):
                 self._designar_recta(p)
             elif self.modo == "par_lado":
                 base, grados = self.recta
                 self._dibujar(G.paralelas(base, grados, cls._distancias, p))
             elif self.modo == "nor_paso":
                 self._dibujar([G.normal(self.recta[1], p)])
+            elif self.modo == "sim_paso":
+                self._dibujar(G.simetricas(self.recta[1], G.abertura_de_texto(cls._simetrico), p))
+                self.modo, self.recta = "sim_recta", None
+            elif self.modo == "cir_centro":
+                self.primero, self.modo = p, "cir_radio"
+            elif self.modo == "cir_radio":
+                self._circulo(math.dist(self.primero, p))
             elif self.modo == "div_a":
                 self.primero, self.modo = p, "div_b"
             elif self.modo == "div_b":
@@ -131,7 +152,14 @@ class GuiaTool(Tool):
     def _designar_recta(self, p):
         base, grados = G.de_entidad(self._entidad_en(p), p)
         self.recta = (base, grados)
-        self.modo = "par_lado" if self.modo == "par_recta" else "nor_paso"
+        self.modo = {"par_recta": "par_lado", "nor_recta": "nor_paso", "sim_recta": "sim_paso"}[self.modo]
+
+    def _circulo(self, radio):
+        centro = self.primero
+        circulo = G.circulo(centro, radio)
+        self.ctx.execute(G.crear_circulos(self.documento, [circulo], type(self)._grupo))
+        type(self)._radio = circulo[1]
+        self.primero, self.modo = None, "cir_centro"
 
     def _dibujar(self, guias):
         self.ctx.execute(G.crear(self.documento, guias, type(self)._grupo))
@@ -143,6 +171,13 @@ class GuiaTool(Tool):
         clave = G._llano(texto)
         if self.espera is not None:
             return self._valor(clave)
+        if self.modo == "cir_radio":
+            try:
+                self._circulo(float(clave.replace(",", ".")) if clave else type(self)._radio)
+            except ValueError as error:
+                self.ctx.echo(f"GUIA: {error}.")
+            self._pedir()
+            return True
         if self.primero is not None and self.modo == "dos":
             return False
         cambios = {"h": "hor", "horizontal": "hor", "v": "ver", "vertical": "ver",
@@ -160,6 +195,10 @@ class GuiaTool(Tool):
             self.espera = "div"
         elif clave in ("g", "grupo"):
             self.espera = "gru"
+        elif clave in ("s", "simetricas"):
+            self.espera = "sim"
+        elif clave in ("c", "circulo"):
+            self.modo, self.primero, self.recta = "cir_centro", None, None
         else:
             return False
         self._pedir()
@@ -177,6 +216,9 @@ class GuiaTool(Tool):
                     cls._grupo = grupo
                 elif espera == "dist":
                     cls._distancias = tuple(G.distancias_de_texto(clave))
+                elif espera == "sim":
+                    G.abertura_de_texto(clave)
+                    cls._simetrico = clave.strip().replace(" ", "")
                 elif espera == "div":
                     partes = int(clave)
                     if partes < 2:
@@ -192,7 +234,8 @@ class GuiaTool(Tool):
             self._pedir()
             return True
         self.espera = None
-        siguiente = {"ang": "ang", "pen": "pen", "dist": "par_recta", "div": "div_a"}.get(espera)
+        siguiente = {"ang": "ang", "pen": "pen", "dist": "par_recta", "div": "div_a",
+                     "sim": "sim_recta"}.get(espera)
         if siguiente:
             self.modo, self.primero, self.recta = siguiente, None, None
         self._pedir()
@@ -201,6 +244,9 @@ class GuiaTool(Tool):
     def on_enter(self):
         if self.espera is not None:
             self._valor("")
+            return
+        if self.modo == "cir_radio":
+            self.on_option("")
             return
         if self.modo != "dos" or self.primero is not None:
             self.modo, self.primero, self.recta = "dos", None, None

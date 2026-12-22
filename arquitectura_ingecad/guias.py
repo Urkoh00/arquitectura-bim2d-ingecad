@@ -1,9 +1,10 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Resumen: guías de construcción por grupos: rectas infinitas en capas que no se imprimen.
+# Resumen: guías de construcción por grupos: rectas infinitas y círculos en capas que no se imprimen.
 #   (Guía del código: docs/GUIA_DEL_CODIGO.md)
 """Guías de construcción.
 
-Una guía es una recta infinita (XLINE de IngeCAD) en una capa que no se imprime.
+Una guía es una recta infinita (XLINE de IngeCAD) o un círculo (CIRCLE) en una capa
+que no se imprime.
 Cada grupo tiene su capa (``ARQ-GUIA-GENERAL``, ``ARQ-GUIA-ESTRUCTURA``…), así se
 ven, se ocultan o se borran por grupos sin tocar el resto del dibujo. Las guías no
 llevan datos BIM: no se exportan, no se miden y no entran en las vistas.
@@ -16,7 +17,7 @@ from __future__ import annotations
 
 import math
 
-from core.actions import EraseCommand, add_xline
+from core.actions import EraseCommand, add_circle, add_xline
 from core.commands import CompositeCommand
 from core.layers import LayerPropertyCommand, NewLayerCommand
 
@@ -29,6 +30,8 @@ GRUPOS = {
     "Replanteo": ("ARQ-GUIA-REPLANTEO", 6),
 }
 PREFIJO = "ARQ-GUIA-"
+#: Tipos de entidad que son guías dentro de sus capas.
+TIPOS = ("XLINE", "CIRCLE")
 #: Por debajo de esta distancia dos puntos no definen dirección.
 MINIMO = 1e-9
 
@@ -51,7 +54,7 @@ def capa(grupo):
 
 
 def es_guia(entidad):
-    return entidad.dxftype() == "XLINE" and str(entidad.dxf.layer).upper().startswith(PREFIJO)
+    return entidad.dxftype() in TIPOS and str(entidad.dxf.layer).upper().startswith(PREFIJO)
 
 
 # --- geometría: cada guía es (punto, ángulo en grados) --------------------------------------
@@ -71,6 +74,32 @@ def por_dos_puntos(p, q):
 def de_pendiente(porcentaje):
     """Ángulo, en grados, de una pendiente en tanto por ciento (8 % → 4,57°)."""
     return math.degrees(math.atan(float(porcentaje) / 100.0))
+
+
+def abertura_de_texto(texto):
+    """Ángulo, en grados, de un par de guías simétricas: ``"30"`` son 30°; ``"8%"``, la
+    pendiente del 8 %. Ha de quedar entre 0° y 90°, sin llegar a ninguno."""
+    limpio = str(texto).strip().replace(",", ".")
+    if limpio.endswith("%"):
+        valor = de_pendiente(float(limpio[:-1]))
+    else:
+        valor = float(limpio)
+    if not math.isfinite(valor) or not 0.0 < valor < 90.0:
+        raise ValueError("el ángulo ha de estar entre 0 y 90° (o una pendiente positiva en %)")
+    return valor
+
+
+def simetricas(grados, abertura, por):
+    """Dos guías por ``por``, a ``abertura`` grados a cada lado de la dirección ``grados``."""
+    return [(_punto(por), grados + abertura), (_punto(por), grados - abertura)]
+
+
+def circulo(centro, radio):
+    """Círculo de guía (centro, radio); ValueError si el radio no es positivo."""
+    radio = float(radio)
+    if not math.isfinite(radio) or radio <= MINIMO:
+        raise ValueError("el radio ha de ser positivo")
+    return (_punto(centro), radio)
 
 
 def distancias_de_texto(texto):
@@ -208,11 +237,26 @@ def crear(documento, guias, grupo):
     return CompositeCommand("ARQ GUÍAS", ordenes)
 
 
+def crear_circulos(documento, circulos, grupo):
+    """Orden (un solo Deshacer) que dibuja los círculos [(centro, radio)] en el grupo,
+    con ``add_circle`` de IngeCAD y la capa fijada."""
+    if grupo not in GRUPOS:
+        raise ValueError(f"grupo de guías desconocido: {grupo}")
+    if not circulos:
+        raise ValueError("no hay círculos que dibujar")
+    ordenes = _capa_lista(documento, grupo)
+    for centro, radio in circulos:
+        orden = add_circle(*circulo(centro, radio))
+        orden.layer = capa(grupo)
+        ordenes.append(orden)
+    return CompositeCommand("ARQ GUÍAS", ordenes)
+
+
 def del_grupo(documento, grupo=None):
-    """Las guías del grupo (o todas, con ``grupo=None``) del espacio modelo."""
+    """Las guías, rectas y círculos, del grupo (o todas, con ``grupo=None``) del espacio modelo."""
     capas = {capa(grupo)} if grupo else {c for c, _color in GRUPOS.values()}
     return [e for e in documento.doc.modelspace()
-            if e.dxftype() == "XLINE" and str(e.dxf.layer).upper() in capas]
+            if e.dxftype() in TIPOS and str(e.dxf.layer).upper() in capas]
 
 
 def visibles(documento, visible, grupo=None):

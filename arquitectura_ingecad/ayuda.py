@@ -103,6 +103,9 @@ _SECCIONES_BASE = (
         (("ESTIRAMURO",), "Alarga o acorta un muro", (
             "Hasta un punto, una línea o la cara de otro muro (encuentro en T o en L)",
             "Un muro curvo sigue su circunferencia")),
+        (("ESQUINAMURO",), "Cierra dos muros rectos en esquina (L)", (
+            "Designe cada muro por la parte que se conserva",
+            "Uno se alarga y el otro se recorta; un solo Deshacer")),
         (("PIVOTAMURO",), "Mueve un extremo de un muro", (
             "Un muro curvo conserva su ángulo de arco",)),
         (("DIVIDEMURO",), "Divide un tramo en partes iguales", (
@@ -131,8 +134,10 @@ _SECCIONES_BASE = (
             "Mesetas entre tramos y superficies horizontales al principio y al final",
             "PAsamanos en 3D por los bordes, con su altura y prolongación; segundo a 0,70 m si es accesible",
             "Al insertarla informa del DB-SUA 1, 4.3; CUMPLIMIENTOCTE la incluye; se exporta como IfcRamp",)),
-        (("GUIA",), "Guías de construcción: rectas infinitas en capas que no se imprimen", (
+        (("GUIA",), "Guías de construcción: rectas infinitas y círculos en capas que no se imprimen", (
             "Dos puntos por defecto; Horizontal, Vertical, Ángulo y PEndiente (en %) por un punto",
+            "Simétricas: dos guías a ± un ángulo (30) o una pendiente (8%) de una recta, por un punto",
+            "Círculo: centro y radio, por un punto o escrito",
             "PAralelas: serie de distancias acumuladas (3 4 2,5) desde una guía, línea o cara de muro",
             "Normal a una recta por un punto; Dividir un tramo en N partes; Elemento: sobre la cara de un muro",
             "Grupo: General, Estructura, Distribución, Fachadas o Replanteo, cada uno en su capa ARQ-GUIA-*",

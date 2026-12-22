@@ -1,6 +1,12 @@
 # Historial de ARQBIM (antes «Arquitectura») para IngeCAD (EXPERIMENTAL)
 
 
+## 1.49.49-dev — 22-12-2026
+
+- **Guías simétricas** (`GUIA` → `Simétricas`), tras el vídeo 03 del plugin estudiado: dos guías por un punto a ± un ángulo (`30`) o una pendiente (`8%`) de una recta de referencia (guía, línea, tramo de polilínea o cara de muro); un solo Deshacer.
+- **Círculos de guía** (`GUIA` → `Círculo`): centro y radio, por un punto o escrito. Son CIRCLE de IngeCAD (`add_circle`) en la capa del grupo; `GUIAS` los cuenta, oculta y borra con las rectas.
+- **`ESQUINAMURO`**, tras el vídeo 02: cierra dos muros rectos en L de una vez, como un empalme de radio cero. Cada muro se designa por la parte que se conserva; los dos llegan al cruce de sus líneas de referencia (uno se alarga, el otro se recorta), conservan su identidad BIM y sus carpinterías, y el cambio es un solo Deshacer.
+
 ## 1.49.48-dev — 22-12-2026
 
 - **Ventanas en planta** (tras el vídeo 04 del plugin estudiado): el cerco se dibuja visto desde arriba, de jamba a jamba y con su fondo, en la misma banda que el marco 3D. El fondo automático del cerco de ventana pasa de 5 a 7 cm (`openings.VENTANA_FONDO`), limitado por el espesor del muro; los fondos dados no cambian.

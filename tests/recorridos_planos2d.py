@@ -26,7 +26,7 @@ ESPECIALES = {
     "UNIDADUSO", "VENTILACIONARQ", "ASCENSORARQ", "BAJANTEARQ", "FUEGOARQ", "CLASESSUA",
     "ILUMINACIONARQ",
     "COPIARPLANTA", "COTAEXTERIOR", "ETIQUETAARQ", "VENTANATEJADO", "BUHARDILLA", "COTASVISTA", "BALCON", "OBSTACULOARQ",
-    "COTAVECINO", "FICHAARQ", "PUNTOESCALERA", "GUIA", "GUIAS", "RAMPAARQ",
+    "COTAVECINO", "FICHAARQ", "PUNTOESCALERA", "GUIA", "GUIAS", "RAMPAARQ", "ESQUINAMURO",
 }
 RECORRIDOS = (set(RESPUESTAS) | ESPECIALES) - CONSULTAS
 
@@ -78,6 +78,9 @@ def preparar(spec, nombre):
         sesion.muro((26, 0), (30, 0))
     if base == "ARMARIOBIM":
         sesion.muro((20, 0), (24, 0))
+    if base == "ESQUINAMURO":
+        sesion.muro((20, 0), (24, 0))
+        sesion.muro((25, 1), (25, 5))
     if base == "VISTAFASESARQ":
         fase = sesion.herramienta("FASEARQ")
         fase.on_selection(sesion.entidades("wall")[:1])
@@ -434,6 +437,7 @@ def ejecutar(sesion, nombre, monkeypatch):
         return
     respuestas = {
         "UNIRMURO": ["22,0.15", "28,0.15", ""],
+        "ESQUINAMURO": ["22,0.15", "25.15,3", ""],
         "ESTIRAMURO": ["9.5,0.15", "12,0", ""],
         "PIVOTAMURO": ["9.5,0.15", "12,1", ""],
         "SUPERFICIES": ["20,20"],

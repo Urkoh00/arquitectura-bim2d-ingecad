@@ -59,7 +59,9 @@ def test_ordenes_ayuda_y_perfiles_conservan_el_inventario(plugin):
                              # v1.49.45: guías de construcción por grupos.
                              "GUIA", "GUIAS",
                              # v1.49.46: rampas BIM.
-                             "RAMPAARQ", "-RAMPAARQ"}
+                             "RAMPAARQ", "-RAMPAARQ",
+                             # v1.49.49: dos muros en esquina de una vez.
+                             "ESQUINAMURO"}
     # v1.49.07: se retiran ARQMIGRAR y las heredadas sin datos BIM PUERTA, VENTANA, ESCALERA y TRAMA;
     # v1.49.09: también CAMARA y SUPERFICIE (la superficie útil la da SUPERFICIES).
     retiradas = {"ARQMIGRAR", "PUERTA", "VENTANA", "ESCALERA", "TRAMA", "CAMARA", "SUPERFICIE",
