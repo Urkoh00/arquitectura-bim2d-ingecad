@@ -26,6 +26,7 @@ pre, code { font: 8pt "DejaVu Sans Mono", monospace; overflow-wrap: anywhere; }
 pre { white-space: pre-wrap; background: #f0f3f5; padding: 8pt; }
 a { color: #075783; overflow-wrap: anywhere; }
 #TOC { page-break-after: always; font-size: 9pt; }
+#title-block-header { page-break-after: always; padding-top: 40mm; }
 '''
 
 
@@ -51,12 +52,43 @@ def imprimir_pdf(html, salida, titulo):
             pagina.evaluate('(titulo) => document.title = titulo', titulo)
             pagina.pdf(path=str(salida), format='A4', prefer_css_page_size=True,
                        print_background=True, display_header_footer=True,
+                       outline=True, tagged=True,
                        header_template='<span></span>',
                        footer_template='<div style="font:8px sans-serif;width:100%;text-align:center">'
                                        '<span class="pageNumber"></span> / '
                                        '<span class="totalPages"></span></div>')
         finally:
             browser.close()
+
+
+def configurar_papel_word(ruta):
+    """Fija A4 y márgenes: sin ellos Word adopta los de cada instalación."""
+    with zipfile.ZipFile(ruta) as archivo:
+        entradas = [(info, archivo.read(info.filename)) for info in archivo.infolist()]
+    seccion = (
+        '<w:pgSz w:w="11906" w:h="16838"/>'
+        '<w:pgMar w:top="1020" w:right="907" w:bottom="1020" '
+        'w:left="907" w:header="567" w:footer="567" w:gutter="0"/>'
+    )
+    temporal = ruta.with_suffix('.a4.tmp')
+    try:
+        with zipfile.ZipFile(temporal, 'w', zipfile.ZIP_DEFLATED) as archivo:
+            for info, contenido in entradas:
+                if info.filename == 'word/document.xml':
+                    texto = contenido.decode('utf-8')
+                    texto = re.sub(r'<w:pgSz\b[^>]*/>', '', texto)
+                    texto = re.sub(r'<w:pgMar\b[^>]*/>', '', texto)
+                    if re.search(r'<w:sectPr\s*/>', texto):
+                        texto = re.sub(r'<w:sectPr\s*/>', '<w:sectPr>' + seccion + '</w:sectPr>', texto)
+                    elif '<w:sectPr' in texto:
+                        texto = re.sub(r'(<w:sectPr\b[^>]*>)', lambda m: m.group(1) + seccion, texto)
+                    else:
+                        texto = texto.replace('</w:body>', '<w:sectPr>' + seccion + '</w:sectPr></w:body>')
+                    contenido = texto.encode('utf-8')
+                archivo.writestr(info, contenido)
+        temporal.replace(ruta)
+    finally:
+        temporal.unlink(missing_ok=True)
 
 
 def construir(salida):
@@ -85,6 +117,7 @@ def construir(salida):
                   '--toc', '--metadata', 'title=ARQBIM-CTEX para IngeCAD e IngeTrazo ' + version,
                   '--metadata', 'author=Urkoh00', '--metadata', 'lang=es-ES']
     subprocess.run([*argumentos, '--output', str(docx)], check=True)
+    configurar_papel_word(docx)
     with tempfile.TemporaryDirectory(prefix='arq-manual-') as temporal:
         carpeta = Path(temporal)
         css = carpeta / 'manual.css'
