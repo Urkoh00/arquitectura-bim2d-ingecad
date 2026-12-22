@@ -3,6 +3,7 @@
 - **Esquema:** `arqbim-ctex.expediente/1`.
 - **Lo escribe:** ARQBIM-CTEX desde la v1.49.58-dev (orden `EXPEDIENTEARQ`).
 - **Lo lee:** MEMORIAS-CTEX.
+- **Revisión:** 1.49.63-dev, con las reservas A60-01 a A60-06 de la auditoría de Codex resueltas.
 - **Referencia de forma:** `arquitectura_ingecad/expediente.py` (`ESQUEMA`, `CLAVES`, `ESTADOS`, `validar`). Si este documento y el código discrepan, manda el código, y la discrepancia es un error que hay que corregir aquí.
 - **Ejemplo:** `docs/ejemplo_v1.arqexp`. Es un edificio de prueba de 10 × 8 m con un recinto, una ventana, zona C4 y Badajoz; tiene 51 comprobaciones. Incluye un tipo «Fachada de ejemplo» con masa calculada y RA declarado; sus densidades son de prueba, no de ningún material real.
 
@@ -18,10 +19,12 @@
    - Un dato que falta va como `null`, o el estado `PENDIENTE` con su motivo.
    - Un bloque que no se pudo leer vale `null` y aparece en `incompletos`.
 5. **Unidades.** Metros, m², W/m²K y grados; el sufijo del nombre lo indica cuando hace falta (`U_W_m2K`, `norte_grados`). Los números no finitos se escriben como `null`.
-6. **Huella.** `huella_modelo` es el SHA-256 (64 caracteres hexadecimales) de los metadatos BIM ordenados y de los parámetros del dibujo.
-   - Cambia en cuanto cambia un elemento o un parámetro.
-   - No depende de la fecha ni del orden de las entidades.
-   - La memoria guarda la huella con la que se redactó. Si no coincide con la del expediente nuevo, los apartados afectados pasan a «desactualizado».
+6. **Huellas** (SHA-256, 64 caracteres hexadecimales). Hay dos, y la memoria está al día solo si coinciden las dos:
+   - `huella_modelo` identifica la **revisión del dibujo**: metadatos BIM ordenados, parámetros y catálogo de niveles. Desde la 1.49.63-dev incluye los niveles: añadir, borrar o renombrar una planta la cambia. No depende de la fecha ni del orden de las entidades, y se conserva al guardar y abrir el dibujo.
+   - `huella_contenido` (desde la 1.49.63-dev) resume **todo lo exportado** salvo `fecha`, `generador` y ella misma. Cambia cuando cambia un resultado aunque no cambie el dibujo; por ejemplo, al cambiar la biblioteca térmica, la U y el estado de las comprobaciones cambian con la misma `huella_modelo`. Además, `validar` detecta un fichero editado a mano. Un fichero anterior a la 1.49.63 no la lleva y sigue siendo válido.
+   - La memoria guarda las dos huellas con las que se redactó. Si alguna no coincide con la del expediente nuevo, los apartados afectados pasan a «desactualizado».
+7. **Metros.** `EXPEDIENTEARQ` rechaza un dibujo que no esté en metros, con un mensaje que pide convertirlo. No escribe ningún fichero.
+8. **Datos ilegibles.** Una entidad con datos BIM dañados no se exporta ni se le inventa identidad. Queda declarada en `incompletos` (bloque `entidades`), con su tipo, su manejador y su capa, para localizarla en el dibujo.
 
 ## 2. Claves de primer nivel (todas obligatorias)
 
@@ -30,7 +33,8 @@
 | `esquema` | texto | `arqbim-ctex.expediente/1` |
 | `generador` | objeto | `programa` (`ARQBIM-CTEX`) y `version` (p. ej. `1.49.60-dev`) |
 | `fecha` | texto | ISO 8601 local, en segundos |
-| `huella_modelo` | texto | SHA-256 (§1.6) |
+| `huella_modelo` | texto | SHA-256 de la revisión del dibujo (§1.6) |
+| `huella_contenido` | texto | SHA-256 del contenido exportado (§1.6). Desde la 1.49.63-dev; opcional en ficheros anteriores |
 | `proyecto` | objeto o null | Datos de partida (§3) |
 | `niveles` | objeto o null | Catálogo de plantas (§4) |
 | `superficies` | objeto o null | Cuadro de superficies (§5) |
@@ -126,7 +130,14 @@ Una fila por exigencia, en el orden del panel CUMPLIMIENTOCTE. El v1 lleva 51 cl
 
 ## 9. Lo que hace el lector de MEMORIAS-CTEX con el contrato
 
-1. Comprueba `esquema` y la forma, con las mismas reglas que `validar` (claves, estados, campos de cada comprobación y una fila de `normativa` por documento citado), y rechaza el fichero si no cumple. El `.arqbim` de ArqLISP v5.9 es otro formato.
+1. Comprueba `esquema` y la forma con las mismas reglas que `validar`, y rechaza el fichero si no cumple. Esas reglas son:
+   - la presencia y el tipo de cada clave (objeto, lista, texto o null, según §2);
+   - `generador` con `programa` y `version` como texto;
+   - las dos huellas como SHA-256, y `huella_contenido` igual al contenido;
+   - cada comprobación como objeto, con sus campos de texto, su estado y un `detalle` de objetos cuyos `elementos` son textos;
+   - una fila de `normativa` por documento citado.
+
+   `validar` nunca lanza una excepción por un dato mal formado: lo devuelve como error. El `.arqbim` de ArqLISP v5.9 es otro formato.
 2. Muestra `incompletos`, `proyecto.pendientes` y `no_incluido` como tareas pendientes de la memoria.
 3. Guarda `huella_modelo` y `generador.version` con cada redacción.
 4. Nunca convierte `NO COMPROBADO` ni `PENDIENTE` en un texto de cumplimiento.

@@ -21,9 +21,15 @@ Nunca se presume un cumplimiento: una exigencia que el plugin no comprueba
 sale como «NO COMPROBADO», y un bloque que no se puede leer va a
 ``incompletos`` con su motivo, sin dejar sin expediente al resto.
 
-``huella_modelo`` es el SHA-256 de los datos BIM y de los parámetros del
-dibujo: si cambia, la memoria redactada con el expediente anterior está
-desactualizada. No depende de la fecha ni del orden de las entidades.
+``huella_modelo`` es el SHA-256 de los datos BIM, de los parámetros y del
+catálogo de niveles del dibujo: identifica la revisión del modelo. No depende
+de la fecha ni del orden de las entidades. ``huella_contenido`` es el SHA-256
+de todo lo exportado salvo la fecha y el generador: cambia también cuando el
+resultado cambia por una fuente externa al dibujo (la biblioteca térmica). La
+memoria está al día solo si coinciden las dos.
+
+Una entidad con datos BIM ilegibles no se exporta: se declara en
+``incompletos``. El expediente exige un dibujo en metros.
 
 Sin dependencias de Qt.
 """
@@ -89,14 +95,46 @@ def _ids(dibujo):
     return {r["id"] for _e, r in _registros(dibujo) if r.get("id")}
 
 
+def _niveles_canonicos(dibujo):
+    from .levels import load
+
+    try:
+        return json.dumps(_json(load(dibujo)), sort_keys=True, ensure_ascii=False)
+    except ERRORES_DATOS as error:              # un catálogo dañado también es un estado distinto
+        return "ilegible: " + str(error)
+
+
 def huella(dibujo):
-    """SHA-256 de los metadatos BIM (ordenados por identidad) y de los parámetros del dibujo."""
+    """SHA-256 de los metadatos BIM (ordenados), de los parámetros y del catálogo de niveles."""
     from .parameters_arq import _raw
 
     registros = sorted((json.dumps(_json(r), sort_keys=True, ensure_ascii=False)
                         for _e, r in _registros(dibujo)))
-    datos = {"elementos": registros, "parametros": _raw(dibujo) or ""}
+    datos = {"elementos": registros, "parametros": _raw(dibujo) or "",
+             "niveles": _niveles_canonicos(dibujo)}
     return hashlib.sha256(json.dumps(datos, sort_keys=True, ensure_ascii=False).encode("utf-8")).hexdigest()
+
+
+#: Campos que no forman parte del contenido: cambian en cada exportación sin que cambie nada.
+VOLATILES = ("fecha", "generador", "huella_contenido")
+
+
+def huella_contenido(expediente):
+    """SHA-256 de todo lo exportado salvo los campos volátiles.
+
+    Cambia si cambia cualquier resultado, también por una fuente externa al
+    dibujo (la biblioteca térmica, la edición normativa) que no altera la
+    huella del modelo."""
+    contenido = {k: v for k, v in expediente.items() if k not in VOLATILES}
+    texto = json.dumps(contenido, sort_keys=True, ensure_ascii=False, separators=(",", ":"))
+    return hashlib.sha256(texto.encode("utf-8")).hexdigest()
+
+
+def _ilegibles(dibujo):
+    """Entidades con datos BIM que no se pueden leer: se declaran, sin inventarles identidad."""
+    from .architectural import ilegible
+
+    return [f"{e.dxftype()} {e.dxf.handle} (capa {e.dxf.layer})" for e in dibujo.modelspace() if ilegible(e)]
 
 
 def _bloque(nombre, funcion, incompletos):
@@ -223,7 +261,9 @@ def _envolvente(dibujo):
 def _comprobaciones(documento, dibujo):
     from . import cumplimiento as C
 
-    por_handle = {h: i for i, h in C.manejadores_de(dibujo).items()}
+    # Todas las entidades con identidad BIM (no solo las de la envolvente): rampas, escaleras…
+    por_handle = {e.dxf.handle: r["id"] for e, r in _registros(dibujo) if r.get("id")}
+    por_handle.update({h: i for i, h in C.manejadores_de(dibujo).items()})
     filas = []
     for f in C.evaluar(documento):
         detalle = [{"texto": d["texto"], "estado": d["estado"],
@@ -263,9 +303,16 @@ def construir(documento, *, ahora=None):
     from . import _VERSION
     from .parameters_arq import load_defaults
 
+    from .unidades_exportacion import exigir_metros
+
     dibujo = documento.doc
+    exigir_metros(dibujo, "EXPEDIENTEARQ")      # todo el contrato está en metros
     valores = load_defaults(documento)
     incompletos = []
+    ilegibles = _ilegibles(dibujo)
+    if ilegibles:
+        incompletos.append({"bloque": "entidades", "motivo": f"{len(ilegibles)} con datos BIM ilegibles, "
+                            "no exportadas: " + "; ".join(ilegibles[:20]) + ("…" if len(ilegibles) > 20 else "")})
     comprobaciones = _bloque("comprobaciones", lambda: _comprobaciones(documento, dibujo), incompletos) or []
     expediente = {
         "esquema": ESQUEMA,
@@ -283,29 +330,99 @@ def construir(documento, *, ahora=None):
         "incompletos": incompletos,
         "no_incluido": list(NO_INCLUIDO),
     }
-    return _json(expediente)
+    expediente = _json(expediente)
+    expediente["huella_contenido"] = huella_contenido(expediente)
+    return expediente
+
+
+#: Tipo de cada clave de primer nivel: (tipos admitidos, admite null).
+TIPOS = {"esquema": (str, False), "generador": (dict, False), "fecha": (str, False),
+         "huella_modelo": (str, False), "proyecto": (dict, True), "niveles": (dict, True),
+         "superficies": (dict, True), "soluciones": (dict, True), "envolvente": (list, True),
+         "comprobaciones": (list, False), "resumen": (dict, False), "normativa": (list, False),
+         "incompletos": (list, False), "no_incluido": (list, False), "huella_contenido": (str, False)}
+CAMPOS_COMPROBACION = ("clave", "documento", "exigencia", "articulo", "estado", "origen", "detalle")
+
+
+def _es_huella(valor):
+    return isinstance(valor, str) and len(valor) == 64 and all(c in "0123456789abcdef" for c in valor)
+
+
+def _validar_comprobacion(i, c, errores):
+    if not isinstance(c, dict):
+        errores.append(f"comprobación {i}: no es un objeto")
+        return
+    for campo in CAMPOS_COMPROBACION:
+        if campo not in c:
+            errores.append(f"comprobación {i}: falta «{campo}»")
+    if "estado" in c and c["estado"] not in ESTADOS:
+        errores.append(f"comprobación {i} ({c.get('clave')}): estado «{c.get('estado')}» desconocido")
+    for campo in ("clave", "documento", "exigencia", "articulo", "origen"):
+        if campo in c and not isinstance(c[campo], str):
+            errores.append(f"comprobación {i}: «{campo}» debe ser texto")
+    detalle = c.get("detalle", [])
+    if not isinstance(detalle, list):
+        errores.append(f"comprobación {i}: «detalle» debe ser una lista")
+        return
+    for j, d in enumerate(detalle):
+        if not isinstance(d, dict) or not isinstance(d.get("elementos", []), list) \
+                or not all(isinstance(x, str) for x in d.get("elementos", [])):
+            errores.append(f"comprobación {i}, detalle {j}: debe ser un objeto con «elementos» como lista de textos")
+        elif d.get("estado") not in ESTADOS:
+            errores.append(f"comprobación {i}, detalle {j}: estado «{d.get('estado')}» desconocido")
 
 
 def validar(expediente):
-    """Lista de errores de forma del expediente (vacía si cumple el contrato v1)."""
-    errores = []
+    """Lista de errores de forma del expediente (vacía si cumple el contrato v1).
+
+    Comprueba el esquema, la presencia y el tipo de cada clave, la forma de cada
+    comprobación y de su detalle, los estados, una fila de normativa por
+    documento citado y las huellas. Nunca lanza una excepción por un dato mal
+    formado: lo devuelve como error. Admite claves que no conoce (contrato /1).
+    ``huella_contenido`` es opcional en ficheros anteriores a la 1.49.63."""
     if not isinstance(expediente, dict):
         return ["el expediente no es un objeto JSON"]
+    errores = []
     if expediente.get("esquema") != ESQUEMA:
         errores.append(f"esquema «{expediente.get('esquema')}»: se esperaba «{ESQUEMA}»")
-    for clave in CLAVES:
+    for clave, (tipo, nulo) in TIPOS.items():
         if clave not in expediente:
-            errores.append(f"falta la clave «{clave}»")
-    citados = {c.get("documento") for c in expediente.get("comprobaciones") or []}
-    listados = {n.get("documento") for n in expediente.get("normativa") or []}
-    for documento in sorted(d for d in citados - listados if d):
+            if clave != "huella_contenido":
+                errores.append(f"falta la clave «{clave}»")
+            continue
+        valor = expediente[clave]
+        if valor is None and nulo:
+            continue
+        if not isinstance(valor, tipo) or isinstance(valor, bool):
+            errores.append(f"«{clave}» debe ser {'un objeto' if tipo is dict else 'una lista' if tipo is list else 'texto'}"
+                           + (" o null" if nulo else ""))
+    generador = expediente.get("generador")
+    if isinstance(generador, dict) and not all(isinstance(generador.get(k), str) for k in ("programa", "version")):
+        errores.append("«generador» debe llevar «programa» y «version» como texto")
+    for clave in ("huella_modelo", "huella_contenido"):
+        if isinstance(expediente.get(clave), str) and not _es_huella(expediente[clave]):
+            errores.append(f"«{clave}» debe ser un SHA-256 en hexadecimal (64 caracteres)")
+    if isinstance(expediente.get("huella_contenido"), str) and _es_huella(expediente["huella_contenido"]) \
+            and expediente["huella_contenido"] != huella_contenido(expediente):
+        errores.append("«huella_contenido» no corresponde al contenido: el fichero se ha modificado")
+    niveles = expediente.get("niveles")
+    if isinstance(niveles, dict) and not isinstance(niveles.get("levels"), list):
+        errores.append("«niveles» debe llevar «levels» como lista")
+    comprobaciones = expediente.get("comprobaciones")
+    comprobaciones = comprobaciones if isinstance(comprobaciones, list) else []
+    for i, c in enumerate(comprobaciones):
+        _validar_comprobacion(i, c, errores)
+    for nombre in ("normativa", "incompletos"):
+        filas = expediente.get(nombre)
+        if isinstance(filas, list) and not all(isinstance(f, dict) for f in filas):
+            errores.append(f"cada fila de «{nombre}» debe ser un objeto")
+    if isinstance(expediente.get("no_incluido"), list) and not all(isinstance(t, str) for t in expediente["no_incluido"]):
+        errores.append("«no_incluido» debe ser una lista de textos")
+    citados = {c.get("documento") for c in comprobaciones if isinstance(c, dict)}
+    normativa = expediente.get("normativa") if isinstance(expediente.get("normativa"), list) else []
+    listados = {n.get("documento") for n in normativa if isinstance(n, dict)}
+    for documento in sorted(d for d in citados - listados if isinstance(d, str)):
         errores.append(f"la normativa no recoge «{documento}», citado en las comprobaciones")
-    for i, c in enumerate(expediente.get("comprobaciones") or []):
-        if c.get("estado") not in ESTADOS:
-            errores.append(f"comprobación {i} ({c.get('clave')}): estado «{c.get('estado')}» desconocido")
-        for campo in ("clave", "documento", "exigencia", "articulo", "origen", "detalle"):
-            if campo not in c:
-                errores.append(f"comprobación {i}: falta «{campo}»")
     return errores
 
 
