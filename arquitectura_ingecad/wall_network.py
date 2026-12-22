@@ -685,8 +685,9 @@ class RegenerateContoursCommand(Command):
             self.bajantes = [e for e in detalles if metadata(e)['kind'] == 'drain']
             self.removed_labels = [e for e in detalles if metadata(e)['kind'] != 'drain']
             from .architectural import OPENING_LAYER
-            self.old_opening_layer_off=(document.doc.layers.get(OPENING_LAYER).is_off()
-                                        if OPENING_LAYER in document.doc.layers else None)
+            from .capas_dxf import capa as _capa
+            _huecos = _capa(document.doc, OPENING_LAYER)
+            self.old_opening_layer_off = _huecos.is_off() if _huecos is not None else None
         completado = False
         try:
             self._write_meta(document,'new')
@@ -778,11 +779,12 @@ class RegenerateContoursCommand(Command):
             from .level_layers import RouteLevels
             if self.layer_routes is None:self.layer_routes=RouteLevels()
             self.layer_routes.do(document)
-            if self.has_walls and WALL_LAYER in document.doc.layers:
-                document.doc.layers.get(WALL_LAYER).off()
+            from .capas_dxf import capa as _capa
+            if self.has_walls and _capa(document.doc, WALL_LAYER) is not None:
+                _capa(document.doc, WALL_LAYER).off()
             from .architectural import OPENING_LAYER
-            if getattr(self,'opening_records',None) and OPENING_LAYER in document.doc.layers:
-                document.doc.layers.get(OPENING_LAYER).off()
+            if getattr(self,'opening_records',None) and _capa(document.doc, OPENING_LAYER) is not None:
+                _capa(document.doc, OPENING_LAYER).off()
             self.removed_handles=[e.dxf.handle for e in self.removed]
             self.new_count=len(self.added)
             document.dirty=True

@@ -18,7 +18,6 @@ from . import mediciones as M
 from .compat import document_of, require_document
 from .incidencias_ejecucion import ERRORES_ORDEN
 from .linea_campos import Campo, ErrorValidacionCampo, PreguntasTexto
-from .incidencias_ejecucion import primero
 
 
 def cifra(valor):
@@ -353,7 +352,15 @@ def formulario(ctx, valores):
 
     def traer(item, *_):
         """Lleva una partida ya asignada a los controles, para cambiar sus veces o sus huecos."""
-        p = primero((p for p in M.config(estado["valores"]["general"])["asignaciones"][senalados()[0].clave] if p["codigo"] == item.text(0)), "no se encuentra el dato buscado")
+        grupos = senalados()
+        if not grupos:
+            nota.setText("Señale primero un grupo de elementos.")
+            return
+        asignadas = M.config(estado["valores"]["general"])["asignaciones"].get(grupos[0].clave) or []
+        p = next((p for p in asignadas if p["codigo"] == item.text(0)), None)
+        if p is None:
+            nota.setText(f"La partida {item.text(0)} ya no está asignada a este grupo.")
+            return
         busqueda.setText(p["codigo"])
         hacer_busqueda()
         for i in range(resultados.topLevelItemCount()):

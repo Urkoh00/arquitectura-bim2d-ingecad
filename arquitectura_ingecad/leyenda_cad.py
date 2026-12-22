@@ -63,8 +63,10 @@ def _humanizar(capa):
 
 
 def _color(doc, capa):
+    from .capas_dxf import capa as capa_dxf
+    entrada = capa_dxf(doc, capa)
     try:
-        return int(doc.layers.get(capa).color)
+        return int(entrada.color) if entrada is not None else 7
     except ERRORES_DATOS:
         return 7
 

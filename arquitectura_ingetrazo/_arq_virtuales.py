@@ -98,7 +98,16 @@ def _registro(grupo, vigente, original, offset, tolerancia):
 
 
 def actualizar(app, api, reserva=None):
-    """Derivación de la edición nativa: no añade otro paso al historial."""
+    """Derivación de la edición nativa: no añade otro paso al historial.
+
+    IngeTrazo llama a esta función en cada cambio del documento
+    (``on_document_changed``: una edición, un Deshacer, un Rehacer). Los recintos
+    virtuales, su marca de pendiente y su error se recalculan siempre a partir
+    del estado nativo, que sí está en el historial. Por eso se escriben fuera de
+    ``History``: un comando aquí crearía un paso nuevo en cada Deshacer y
+    vaciaría el Rehacer. Deshacer la edición nativa deshace también esto, porque
+    el recálculo siguiente parte del estado anterior.
+    """
     escena = app.scene
     lectura = api.leer(app)
     datos = None                    # la copia solo se pide si hay algo que escribir

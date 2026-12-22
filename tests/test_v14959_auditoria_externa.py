@@ -116,7 +116,7 @@ def test_primero_da_un_error_que_las_ordenes_capturan():
 CON_GUARDA = {
     "capas_envolvente.py": 1, "conversion_curves.py": 1, "cubiertas_estructura_tools.py": 1,
     "cubiertas_tools.py": 2, "estructura_enlaces.py": 1, "geom/circulo.py": 2, "geom/polygon.py": 1,
-    "geom/spaces.py": 1, "grids.py": 1, "vistas_modelo.py": 1, "vistas_propiedades.py": 1,
+    "geom/spaces.py": 1, "vistas_modelo.py": 1, "vistas_propiedades.py": 1,
 }
 
 
@@ -144,3 +144,35 @@ def test_el_reactor_lleva_la_identidad_del_plugin():
 def test_el_dosier_de_fuentes_anexa_los_documentos_que_cita_el_codigo():
     texto = (RAIZ / "scripts" / "empaquetar.py").read_text(encoding="utf-8")
     assert "def documentos_citados" in texto and "Anejo — documentos citados por el código" in texto
+
+
+# Auditoría de la v1.49.60 (1.49.62)
+def test_solar_convierte_una_division_por_cero_en_aviso(monkeypatch):
+    pytest.importorskip("PySide6")
+    import core.calc
+    from arquitectura_ingecad.utilidades_tools import _numero_solar
+
+    with pytest.raises(ValueError):
+        _numero_solar("1/0")                      # CalcError de IngeCAD, que es un ValueError
+
+    def evaluador_que_divide(_texto):
+        raise ZeroDivisionError("division by zero")
+    monkeypatch.setattr(core.calc, "evaluate", evaluador_que_divide)
+    with pytest.raises(ValueError, match="División por cero"):
+        _numero_solar("1/0")
+
+
+def test_no_quedan_lecturas_directas_de_capas_sin_el_modulo_comun():
+    import re
+
+    # Una lectura directa vale si la misma línea comprueba antes que la capa está en la tabla.
+    patron = re.compile(r"\.layers\.get\([^)]*\)\.(is_|on\(|off\(|color|description|lock)")
+    directas = [f"{f.name}:{n}" for f in NUCLEO.rglob("*.py") if f.name != "capas_dxf.py"
+                for n, linea in enumerate(f.read_text(encoding="utf-8").splitlines(), 1)
+                if patron.search(linea) and " in " not in linea]
+    assert directas == []
+
+
+def test_mediciones_traer_comprueba_la_seleccion_antes_de_indexarla():
+    texto = (NUCLEO / "mediciones_tools.py").read_text(encoding="utf-8")
+    assert "senalados()[0]" not in texto and "if not grupos:" in texto

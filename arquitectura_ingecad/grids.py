@@ -8,7 +8,7 @@ are derived, while user-created annotations are never erased here.
 """
 from __future__ import annotations
 
-from .incidencias_ejecucion import ERRORES_DATOS, registrar
+from .incidencias_ejecucion import ERRORES_DATOS, primero, registrar
 import copy,math,re,uuid
 from core.commands import Command
 from core.actions import AddEntityCommand,AddDimensionCommand,EraseCommand
@@ -195,7 +195,7 @@ def create_grid(origin,values):
     geometry=iter(grid_geometry(origin,values))
     for family,positions in (('U',xs),('V',ys)):
         for i,position in enumerate(positions):
-            a,b=next(geometry)
+            a,b=primero(geometry,'faltan ejes en la geometría de la rejilla')
             rec={'kind':'grid_axis','id':uuid.uuid4().hex,'grid_id':grid_id,'family':family,'index':i,
                  'label':str(values.get('prefix',''))+(str(first+i) if family=='U' else letter(first_l+i))+str(values.get('suffix','')),
                  'prefix':str(values.get('prefix','')),'suffix':str(values.get('suffix','')),

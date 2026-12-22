@@ -133,12 +133,14 @@ class _Descripcion(Command):
         self.capa, self.texto = capa, texto
 
     def do(self, document):
-        if self.capa in document.doc.layers:
-            document.doc.layers.get(self.capa).description = self.texto
+        from .capas_dxf import capa
+        if capa(document.doc, self.capa) is not None:
+            capa(document.doc, self.capa).description = self.texto
 
     def undo(self, document):
-        if self.capa in document.doc.layers:
-            document.doc.layers.get(self.capa).description = ""
+        from .capas_dxf import capa
+        if capa(document.doc, self.capa) is not None:
+            capa(document.doc, self.capa).description = ""
 
 
 def asignar(ctx, entidades, fase):

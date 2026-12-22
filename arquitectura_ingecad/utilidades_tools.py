@@ -375,6 +375,9 @@ def _numero_solar(texto):
     expresion = str(texto).strip().replace(',', '.').replace('^', '**')
     try:
         return evaluate(expresion)
+    except ZeroDivisionError as error:
+        # core.calc lanza CalcError (un ValueError) para 1/0; esto cubre a otro evaluador.
+        raise ValueError('División por cero') from error
     except (OverflowError, RecursionError) as error:
         raise ValueError('La operación excede el rango de una medida') from error
     except (ValueError, TypeError) as error:

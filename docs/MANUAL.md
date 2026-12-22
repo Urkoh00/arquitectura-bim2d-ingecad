@@ -1,6 +1,6 @@
 # Manual de ARQBIM-CTEX para IngeCAD e IngeTrazo
 
-Manual de la versión **1.49.61-dev** · 22-12-2026
+Manual de la versión **1.49.62-dev** · 22-12-2026
 
 Este manual explica cómo funciona el plugin, por tareas y en el orden en que se dibuja un edificio. Está escrito para quien proyecta, no para quien programa. Los cambios de cada versión están en `CHANGELOG.md`.
 
@@ -2727,9 +2727,9 @@ Los tres modos se ofrecen en Opciones generales; IFC y comprobaciones normativas
 
 | Versión | Fecha | Alcance |
 | --- | --- | --- |
-| 1.49.59-dev | 22-12-2026 | Correcciones de la auditoría externa: vistas previas sin división por cero, capas ausentes del DXF y avisos legibles cuando falta un dato |
 | 1.49.60-dev | 22-12-2026 | La clave de datos en IngeTrazo y las carpetas del usuario pasan a `arquitectura_ingecad` |
 | 1.49.61-dev | 22-12-2026 | El expediente `.arqexp` recoge todas las normas citadas, también las que no tienen edición registrada |
+| 1.49.62-dev | 22-12-2026 | Correcciones de la auditoría de la 1.49.60: mediciones sin grupo señalado, SOLAR y lecturas de capas |
 
 **Lo que notará al trabajar**
 

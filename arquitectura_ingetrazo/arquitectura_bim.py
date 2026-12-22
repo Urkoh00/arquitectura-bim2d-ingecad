@@ -602,7 +602,10 @@ def _contorno_hueco_forjado(elemento, hueco):
     anterior = None
     actual = inicio
     while True:
-        siguiente = next(punto for punto in vecinos[actual] if punto != anterior)
+        # Con dos tramos entre los mismos dos puntos no hay «otro» vecino: no es un contorno.
+        siguiente = next((punto for punto in vecinos[actual] if punto != anterior), None)
+        if siguiente is None:
+            return []
         if siguiente == inicio:
             break
         if siguiente in recorrido:
@@ -933,7 +936,9 @@ def build_scene(data, offset=None):
         if el.get("level"):
             tag["storey"] = {"name": el["level"], "elevation": levels.get(el["level"], 0.0)}
             if data['version']==3 and el.get('level_id'):
-                row=next(v for v in data['levels']if v.get('id')==el['level_id']);tag['storey'].update(id=row['id'],guid=row['guid'])
+                row=next((v for v in data['levels']if v.get('id')==el['level_id']),None)
+                if row is None:raise ValueError('Nivel no encontrado en el contrato: '+str(el['level_id']))
+                tag['storey'].update(id=row['id'],guid=row['guid'])
         if el.get("material"):
             tag["material"] = el["material"]
         if el.get("type_name"):

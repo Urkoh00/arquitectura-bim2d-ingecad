@@ -21,6 +21,8 @@ from core.actions import EraseCommand, add_circle, add_xline
 from core.commands import CompositeCommand
 from core.layers import LayerPropertyCommand, NewLayerCommand
 
+from .capas_dxf import capa as capa_dxf
+
 #: Grupo → (capa, color ACI). El color distingue los grupos en pantalla.
 GRUPOS = {
     "General": ("ARQ-GUIA-GENERAL", 4),
@@ -278,6 +280,7 @@ def resumen(documento):
     """[(grupo, cuántas, visible)] de los grupos con capa en el dibujo."""
     salida = []
     for grupo, (nombre, _color) in GRUPOS.items():
-        if nombre in documento.doc.layers:
-            salida.append((grupo, len(del_grupo(documento, grupo)), documento.doc.layers.get(nombre).is_on()))
+        capa = capa_dxf(documento.doc, nombre)
+        if capa is not None:
+            salida.append((grupo, len(del_grupo(documento, grupo)), capa.is_on()))
     return salida

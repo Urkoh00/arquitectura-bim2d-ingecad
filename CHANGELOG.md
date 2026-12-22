@@ -1,6 +1,16 @@
 # Historial de ARQBIM-CTEX (antes «Arquitectura») para IngeCAD (EXPERIMENTAL)
 
 
+## 1.49.62-dev — 22-12-2026
+
+Auditoría externa de la v1.49.60 («Aprobado con observaciones, 0 bloqueantes»):
+
+- **011** — MEDICIONES: traer una partida sin grupo señalado, o una partida que ya no está asignada, da un aviso en el cuadro en lugar de un `IndexError`.
+- **011** — Las lecturas de capas de `guias`, `wall_network`, `fases_tools` y `leyenda_cad` pasan por `capas_dxf`. Una prueba exige que toda lectura directa compruebe antes, en la misma línea, que la capa está en la tabla.
+- **007** — SOLAR: un `ZeroDivisionError` de otro evaluador también se convierte en aviso. El de IngeCAD (`CalcError`) ya era un `ValueError`.
+- **005** — `grids` usa `primero()`. En la extensión de IngeTrazo, la búsqueda de nivel y el recorrido de contorno ya no pueden lanzar `StopIteration`.
+- **005** — `_arq_virtuales.actualizar` sigue fuera de `History`, a propósito. El motivo queda en su docstring y en la guía del código.
+
 ## 1.49.61-dev — 22-12-2026
 
 - **Expediente `.arqexp`** (observación del lector de MEMORIAS-CTEX): `normativa` tiene una fila por cada documento citado en `comprobaciones`. Sin edición registrada (CTE, DB-SE, Habitabilidad), `edicion` y `revisado` van a `null` y la fila lleva `motivo`. `validar` rechaza un documento citado sin fila. Se actualizan el contrato (`docs/CONTRATO_ARQEXP_v1.md`) y el ejemplo.
