@@ -6,6 +6,10 @@ Este manual explica cómo funciona el plugin, por tareas y en el orden en que se
 
 **Si es la primera vez que lo usa**, lea «Primer proyecto» y «Limitaciones conocidas». **Si busca una orden concreta**, vaya a la «Referencia rápida de órdenes», al final, o escriba `AYUDAARQ`.
 
+<!-- manual-ilustrado-auditoria14960 -->
+
+**Edición ilustrada de la auditoría.** Las fichas se han capturado en la v1.49.60-dev con dibujos sintéticos. Los colores y botones pueden variar con el sistema. Los valores de ejemplo explican el uso y no justifican un proyecto.
+
 ## Qué hace el plugin
 
 **ARQBIM-CTEX** significa **ARQ**uitectura, **BIM** (modelo de información de la edificación) y **CTEX**, que une **CTE** (Código Técnico de la Edificación) y **EX**tremadura compartiendo la E para no repetirla: se dibuja la arquitectura, cada elemento es un objeto BIM, sobre ese mismo modelo se comprueba el Código Técnico y el plugin nace en Extremadura y se adapta a ella (zonas climáticas por municipio y normativa autonómica). Hasta la 1.49.50 se llamó «ARQBIM»; sus dibujos y ajustes siguen valiendo.
@@ -38,7 +42,7 @@ El ZIP trae una carpeta para cada programa. No hace falta instalar Python.
 
 1. Descomprima el ZIP en una carpeta cualquiera, por ejemplo en el escritorio.
 2. Copie **solo la carpeta `arquitectura_ingecad`** en la carpeta de plugins de IngeCAD.
-3. Reinicie IngeCAD y active *Arquitectura* en el gestor de complementos. Active también su barra si la quiere a la vista.
+3. Reinicie IngeCAD y active *ARQBIM-CTEX* en el gestor de complementos. Active también su barra si la quiere a la vista.
 4. Escriba `ARQDIAG` y compruebe que la versión es la que acaba de copiar.
 
 **En IngeTrazo**, si va a trabajar el modelo en 3D:
@@ -149,6 +153,12 @@ Si necesita un IFC, use el del plugin. El de IngeTrazo todavía pierde datos por
 **La tabla BIM de IngeTrazo 0.6.6.** IngeTrazo 0.6.6 trae una tabla BIM para las hojas. Con los elementos del plugin, esa tabla deja vacía la columna de planta y no muestra el tipo del catálogo, aunque el IFC sí conserva las plantas. Además, sus cantidades tienen los mismos errores de la tabla anterior (longitud de los muros con inglete, área de puertas y ventanas). Para cuadros y mediciones, use los del plugin.
 
 ## Los tres modos de trabajo
+
+La elección está en la pestaña **General** de `PARAMETROSARQ`. Elija el modo, acepte y reinicie IngeCAD. El resto de pestañas define los valores iniciales de los elementos nuevos; para cambiar uno ya dibujado, abra su ficha.
+
+![PARAMETROSARQ: modo de funcionamiento y opciones generales.](figuras/auditoria14960/parametros_general.png)
+
+*PARAMETROSARQ: modo de funcionamiento y opciones generales.*
 
 El plugin se adapta a lo que se quiere obtener de él mediante tres perfiles, que se añaden uno sobre otro:
 
@@ -302,6 +312,12 @@ Lo que escriba en su PGP **manda** sobre las abreviaturas por defecto del plugin
 
 ## Parámetros, tipos de muro y usos
 
+**Lea el catálogo por capas.** `TIPOSMURO` guarda las soluciones del dibujo; la ficha del muro elige una de ellas. Un espesor introducido en Opciones generales no modifica automáticamente todos los muros existentes.
+
+![TIPOSMURO: tipo seleccionado, composición y espesor total.](figuras/auditoria14960/tipos_muro.png)
+
+*TIPOSMURO: tipo seleccionado, composición y espesor total.*
+
 Los valores por defecto, el catálogo de tipos de muro y los usos se guardan dentro del propio DXF; cambiarlos no modifica los elementos ya dibujados.
 
 **PARAMETROSARQ** abre la ficha de valores de partida de muros, pilares,
@@ -356,6 +372,12 @@ El catálogo inicial trae particiones de placa de yeso laminado y fábricas de t
 **CARAEXTERIOR** (Modelo Térmico) lista los muros cuya cara exterior no se puede deducir, con el motivo. Designe un muro y pulse en su lado exterior; `Auto` lo devuelve a automático y `Fijar` convierte en fijas todas las caras deducidas.
 
 ## Niveles y capas
+
+En la ficha, cada fila representa una planta y su cota nominal. La lista inferior elige la planta activa. Revise las cotas antes de aceptar: los elementos vinculados pueden desplazarse con su planta.
+
+![NIVELES: dos plantas del ejemplo y esquema vertical.](figuras/auditoria14960/niveles.png)
+
+*NIVELES: dos plantas del ejemplo y esquema vertical.*
 
 `NIVELES` abre el catálogo de plantas (nombre y elevación en metros) y permite elegir el **nivel activo**, que reciben los muros, pilares y forjados nuevos. La primera vez que se confirma, los elementos sin vínculo pasan al nivel más próximo a cota cero sin cambiar sus cotas ni sus identificadores (en empate, a la elevación inferior); abrir o leer un dibujo no lo cambia. `NIVELES MIGRAR` hace esa asignación sin diálogo. Renombrar un nivel conserva su identidad; cambiar su elevación desplaza los elementos asociados. No se puede eliminar una planta que tenga elementos. El nivel activo no oculta las demás plantas. `NIVELASIGNAR` pasa la selección a otro nivel, conservando su cota absoluta o alineándola con el nivel; las puertas siguen a su muro.
 
@@ -419,6 +441,12 @@ Cada guía, cada círculo, cada par simétrico o cada serie de paralelas o divis
 **Límite conocido.** IngeCAD sigue forzando sobre las guías de un grupo oculto (su forzado de objetos no mira si la capa está apagada). Mientras no lo cambie, para dibujar sin ellas, bórrelas con `GUIAS Borrar` (se recuperan con Deshacer) o desactive el forzado de intersección.
 
 ## Muros rectos
+
+**Ficha de un muro seleccionado.** A la izquierda se definen tipo, espesor, altura y cara de referencia; a la derecha aparece un esquema de esos parámetros. Desplace el panel izquierdo para ver todos los campos. La longitud se edita con la paleta o las cotas seleccionadas; el esquema de esta ficha no sustituye al plano.
+
+![MURO / FICHAARQ: geometría y referencia de un muro en el modo 2D.](figuras/auditoria14960/muro_2d.png)
+
+*MURO / FICHAARQ: geometría y referencia de un muro en el modo 2D.*
 
 `MURO` dibuja muros encadenados como una polilínea; cada tramo es un muro BIM (IfcWall) con sus encuentros ya resueltos.
 
@@ -537,6 +565,12 @@ Un muro curvo es el mismo muro BIM que uno recto: sus caras son arcos concéntri
 
 ## Pilares
 
+Revise sección, dimensiones, giro y cota. **El recubrimiento con partición se ofrece en 2D**; los datos de aislamiento se ofrecen en el modo con normativa. Cambiar de modo conserva los datos del pilar.
+
+![PILAR: ficha con vista previa en el modo 2D.](figuras/auditoria14960/pilar_2d.png)
+
+*PILAR: ficha con vista previa en el modo 2D.*
+
 `PILAR` coloca pilares BIM (IfcColumn) que cortan los muros que atraviesan; los recintos los rodean.
 
 **Secciones** (opción `S`):
@@ -576,6 +610,16 @@ Cada pilar es un solo paso de `Deshacer`, con los muros y recintos ya actualizad
 **Copiar.** Al copiar una rejilla entera, con o sin el edificio, la copia es otra rejilla con las mismas marcas y sus pilares se vinculan a ella. Al copiar solo ejes de una dirección, se añaden a la misma rejilla con la siguiente marca libre.
 
 ## Puertas, ventanas y huecos
+
+**Hoja y hueco no son la misma medida.** Elija la apertura y escriba las medidas de hoja; el cerco y los fijos determinan el hueco resultante. Compruebe juntos el alzado, la planta, la hoja principal y el lado de apertura. Para llegar al cerco, los tapajuntas y los herrajes, desplace la zona de campos hacia abajo.
+
+![PUERTAARQ: medidas de hoja, hueco resultante y vistas de la misma puerta.](figuras/auditoria14960/puerta.png)
+
+*PUERTAARQ: medidas de hoja, hueco resultante y vistas de la misma puerta.*
+
+![VENTANAARQ: apertura, dimensiones y antepecho de la ventana.](figuras/auditoria14960/ventana.png)
+
+*VENTANAARQ: apertura, dimensiones y antepecho de la ventana.*
 
 `CARPINTERIA` inserta puertas (IfcDoor), ventanas (IfcWindow) y huecos sin carpintería en un muro o partición. Cada una abre su hueco en el muro, en planta y en 3D, y lo acompaña si el muro se mueve. El tipo se elige en su ficha o con las opciones `P`, `V` y `H`; el tipo **Armario** (o la opción `AR`) pasa la orden a `ARMARIOBIM`, que tiene su propia ficha. `PUERTAARQ`, `VENTANAARQ` y `HUECOARQ` son la misma orden con ese tipo de partida: no están en el menú, pero se pueden escribir.
 
@@ -695,6 +739,12 @@ En el grupo **Lamas fijas, aletas y toldo** de la ficha de una puerta o ventana 
 
 ## Armarios: ARMARIOBIM
 
+La ficha distingue la colocación del frente, la división de hojas y el maletero. En el modo de tramo designado, el frente utiliza el espacio libre entre mochetas; la longitud máxima actúa como un tope. Los herrajes del armario son tiradores, no manillas de puerta.
+
+![ARMARIOBIM: frente en partición, hojas y maletero.](figuras/auditoria14960/armario.png)
+
+*ARMARIOBIM: frente en partición, hojas y maletero.*
+
 `ARMARIOBIM` tiene tres modos. El inicial es **Frente en partición**.
 
 **Frente en partición.** Designe la cara frontal para llenar el tramo libre entre mochetas con hojas iguales. El tamaño objetivo determina cuántas hojas caben; puede forzar número par. «Longitud máxima» limita el ancho desde el extremo más próximo al clic, sin mover las mochetas: el sobrante sigue siendo partición. El maletero añade una fila hasta la coronación del muro, con división inicial a 2,10 m, y conserva un único recinto con el dormitorio. Ficha y `-ARMARIOBIM` ofrecen las mismas opciones. Para cambiar apertura o maletero de varios objetos, use «Modificar selección»; `MEMORIACARP` → «Armarios» permite editarlos en tabla y después actualizar el plano. Los modos Adosado y Nicho se conservan. La ficha muestra la altura resuelta y rechaza las combinaciones sin cabida.
@@ -704,6 +754,12 @@ En el grupo **Lamas fijas, aletas y toldo** de la ficha de una puerta o ventana 
 **Empotrado o nicho.** Designe el muro o la partición anfitriona y rellene la ficha: ancho, fondo, altura, cota de base, número de hojas y apertura (corredera o abatible). El armario es un **nicho** que no atraviesa el muro: este conserva el espesor restante en planta, en 3D y en sus cantidades, y los frentes se exportan como puertas de armario. Si después reduce el espesor del muro, la orden avisa antes de que el nicho llegue a atravesarlo.
 
 ## Forjados
+
+La **cara superior** se mide respecto del nivel; el espesor se desarrolla hacia abajo. Por ejemplo, con cara superior 0,00 m y espesor 0,20 m, la cara inferior queda 0,20 m por debajo del nivel. Los contornos y huecos se designan después en planta.
+
+![FORJADO: clase, espesor y cara superior respecto del nivel.](figuras/auditoria14960/forjado.png)
+
+*FORJADO: clase, espesor y cara superior respecto del nivel.*
 
 `FORJADO` crea un forjado **horizontal**: indique nombre, material, espesor y desfase de la **cara superior** respecto al nivel activo (el espesor crece hacia abajo). Dibuje el contorno en planta y pulse Intro; con la opción `Hueco` dibuje cada hueco y ciérrelo con Intro; otro Intro confirma todo. Esc cancela; `Retroceder` o `U` quita el último punto. Se admiten contornos cóncavos con huecos interiores que no se corten. `HUECOFORJADO` añade un hueco a un forjado existente. `BORDEFORJADO` cambia el **borde de un lado**: designe el forjado cerca de ese lado. **Escalonado**: el canto se retranquea en cada escalón, de arriba abajo, como una cornisa (`eScalones` y `Retranqueo` por escalón). **Descolgado**: un descuelgue (zuncho o frente) bajo la cara inferior, de la altura de `Descuelgue` y el ancho de `Retranqueo`. **Recto** lo devuelve a canto recto. Cada lado es un Deshacer; el 3D, el volumen y el IFC salen de ese borde, y la ficha del forjado los resume en `ARQ_Forjado`. Cada forjado tiene clase: forjado entre plantas (se exporta como IfcSlab FLOOR), solera apoyada en el terreno (BASESLAB, exterior y en contacto con el terreno) o cubierta plana (ROOF, exterior); se elige en la ficha o, antes del primer punto, con las opciones Forjado, Solera o Cubierta.
 
@@ -739,6 +795,27 @@ El obstáculo cuenta en la sombra de los huecos y en el perfil de obstrucción; 
 El balcón sombrea las ventanas de la planta de debajo: véase «Sombra de los huecos» en el DB-HE 1.
 
 ## Cubiertas, estructura y pluviales
+
+**Lea primero la planta y la sección de la derecha.** La pestaña Cubierta contiene nivel, desfase, espesor y pendiente general. Active «Ajustar cada faldón por separado» para definir sus lados. Las coordenadas de paños manuales son locales al contorno.
+
+| Pestaña | Qué se decide |
+| --- | --- |
+| Cubierta | Modo, nivel, pendiente general, vuelo y espesor |
+| Lados | Papel, pendiente, arranque y vuelo de cada borde |
+| Contorno y paños | Fuente y definición manual cuando procede |
+| Representación | Apariencia de la planta, acabados y opciones de dibujo |
+
+![CUBIERTAARQ: cubierta a cuatro aguas del ejemplo, con pendiente del 50 %.](figuras/auditoria14960/cubierta.png)
+
+*CUBIERTAARQ: cubierta a cuatro aguas del ejemplo, con pendiente del 50 %.*
+
+![CUBIERTAARQ: edición por lados y su correspondencia con el esquema.](figuras/auditoria14960/cubierta_2.png)
+
+*CUBIERTAARQ: edición por lados y su correspondencia con el esquema.*
+
+![PLUVIALCUBIERTA: datos de dimensionado y distribución de la red.](figuras/auditoria14960/pluviales.png)
+
+*PLUVIALCUBIERTA: datos de dimensionado y distribución de la red.*
 
 `CUBIERTAARQ` toma un contorno cerrado y los patios que correspondan. También
 permite el tipo plano; no transforme un FORJADO horizontal para suponer un
@@ -843,6 +920,12 @@ Mientras el reparto está pendiente **no se dibuja ni se exporta ninguna pieza d
 **Estructura.** `ESTRUCTURACUBIERTA` genera pares, correas y vigas a partir de la cubierta. `ESTRUCTURAVERIFICAR` comprueba flexión y flecha, propone perfiles y exporta a CSV; dice «SIN DATOS» si faltan densidades, clase resistente o apoyos.
 
 ## Escaleras
+
+En la ficha, seleccione la forma, la anchura, el desnivel y el reparto de peldaños. La vista previa permite revisar el sentido de subida antes de colocar la escalera. Una advertencia de esta ficha es una comprobación parcial: no sustituye al estudio del itinerario y de la evacuación.
+
+![ESCALERAARQ: geometría, número de contrahuellas y vista previa.](figuras/auditoria14960/escalera.png)
+
+*ESCALERAARQ: geometría, número de contrahuellas y vista previa.*
 
 `ESCALERAARQ` coloca una escalera BIM (IfcStair) en la capa `ARQ-ESCALERAS`
 del nivel activo. Se pide el **arranque**, el centro del primer peldaño, y
@@ -985,6 +1068,12 @@ En la ficha, elija la forma **De caracol** e indique la **anchura** del peldaño
 
 ## Rampas
 
+La pendiente se expresa en **%**. Revise también las mesetas, las superficies horizontales inicial y final, los pasamanos y los lados libres; una rampa no queda definida solo por su pendiente.
+
+![RAMPAARQ: trazado, pendiente, mesetas y protecciones.](figuras/auditoria14960/rampa.png)
+
+*RAMPAARQ: trazado, pendiente, mesetas y protecciones.*
+
 `RAMPAARQ` coloca una rampa BIM (IfcRamp) en la capa `ARQ-RAMPAS`: **recta**, **en L**, **en U** o **curva**. Pide el **arranque del primer tramo**, en el eje de la rampa, y la **dirección de subida**. Con ficha, se abre antes un cuadro con todos los datos y la sección longitudinal dibujada; `-RAMPAARQ` pregunta cada dato en la línea de órdenes.
 
 **La pendiente manda.** Usted indica el desnivel y la pendiente, y la longitud en planta sale sola: 0,50 m al 6 % son 8,33 m. Si esa longitud pasa de la longitud máxima de tramo, la rampa se parte en **tramos iguales** con **mesetas** entre ellos. La longitud máxima es de 9 m en un itinerario accesible y de 15 m en los demás casos (DB-SUA 1, 4.3.2); en un aparcamiento con vehículos y personas, fuera de un itinerario accesible, no se limita. Puede fijar otra más corta con la opción `Tramo`.
@@ -1029,6 +1118,12 @@ En la ficha, elija la forma **De caracol** e indique la **anchura** del peldaño
 **IFC.** Se exporta como `IfcRamp`, con `STRAIGHT_RUN_RAMP` (un tramo), `TWO_STRAIGHT_RUN_RAMP` (dos), `QUARTER_TURN_RAMP` (en L), `HALF_TURN_RAMP` (en U), `SPIRAL_RAMP` (curva) o `USERDEFINED` con su descripción (con más tramos), `Pset_RampCommon` (pendiente y si es accesible) y el grupo `ARQ_Rampa`. En las mediciones se mide por la superficie de pisada.
 
 ## Ascensores
+
+Defina por separado el hueco, la cabina y el paso libre de las puertas. Revise el recorrido y las plantas a las que sirve antes de insertarlo.
+
+![ASCENSORARQ: dimensiones de hueco y cabina, puertas y recorrido.](figuras/auditoria14960/ascensor.png)
+
+*ASCENSORARQ: dimensiones de hueco y cabina, puertas y recorrido.*
 
 `ASCENSORARQ` coloca un ascensor BIM (IfcTransportElement) en la capa `ARQ-ASCENSORES`. Un solo elemento sirve a todas las plantas de su recorrido.
 
@@ -1078,6 +1173,12 @@ Qué se comprueba está en «Comprobaciones del CTE», apartado 18.
 
 ## Recintos y superficies útiles
 
+**El recinto se mide hasta las caras interiores de muros y particiones**, no hasta sus ejes. El nombre, el uso y la condición interior/exterior afectan al cuadro de superficies; el límite superior determina la altura libre. En un recinto por polilínea, el contorno debe representar ese mismo límite interior.
+
+![RECINTO: identificación, uso, condición del espacio y altura libre.](figuras/auditoria14960/recinto.png)
+
+*RECINTO: identificación, uso, condición del espacio y altura libre.*
+
 Un recinto (IfcSpace) se crea con un clic dentro de la estancia y sigue a los muros: si se mueve un muro, su contorno y su superficie se recalculan al regenerar.
 
 **Ficha de recinto.** Al empezar RECINTO se abre una ficha para los recintos que se van a crear: nombre, número, uso, tipo (interior o exterior cubierto), altura libre, falso techo y nivel. La opción `D` la vuelve a abrir. Para cambiar un recinto existente, use `PROPIEDADESARQ` sobre su contorno o su rótulo.
@@ -1123,6 +1224,12 @@ El cuadro da la superficie útil interior, la de espacios exteriores al 50 %, la
 **Normativa por defecto: Extremadura.** El cómputo de superficies aplica el Decreto 10/2019 de la Junta de Extremadura y, con él, que los armarios computan como superficie útil. La accesibilidad se comprueba con el DB-SUA 9 en el panel del CTE; el Decreto 135/2018 de Extremadura remite a él para el interior de las viviendas.
 
 ## Mobiliario: BLOQUE
+
+Busque una familia, elija la pieza y compruebe su tamaño en la vista previa. El **aspa roja** indica el punto de inserción; para arrimar un mueble a una pared, suele convenir una esquina posterior situada en el suelo. Planta y altura de montaje son datos distintos: revise ambos en muebles altos.
+
+![BLOQUE: biblioteca, medidas, planta y aspa roja del punto de inserción.](figuras/auditoria14960/biblioteca.png)
+
+*BLOQUE: biblioteca, medidas, planta y aspa roja del punto de inserción.*
 
 `BLOQUE` inserta camas, sofás, mesas, cocinas, sanitarios, electrodomésticos y otras piezas, en planta y en 3D. No cambia superficies ni recintos.
 
@@ -1338,6 +1445,12 @@ puntos. `-ALZADOARQ` ofrece las mismas opciones sin ventanas ni selectores.
 
 ## Guías, flechas y profundidad de vista
 
+Para editar una vista existente, abra la ficha de su guía. Revise **dirección de mirada y profundidad** antes de actualizar. La guía pertenece al modelo de la vista; no dibuje flechas independientes para intentar cambiarla.
+
+![Ficha de edición de una sección existente: guía, dirección y alcance.](figuras/auditoria14960/vista_derivada.png)
+
+*Ficha de edición de una sección existente: guía, dirección y alcance.*
+
 Al crear una vista por línea, se previsualizan su mirada y la profundidad
 finita antes de colocarla. Con «Todo» no se dibuja un límite trasero ficticio.
 La proyección previa se calcula al confirmar el lado, sin reconstruir el modelo
@@ -1378,6 +1491,12 @@ la escala de documentación. No confunda estas ayudas con un borde físico.
 ![Guía seleccionada, agarres y paleta en IngeCAD. Modelo sintético propio.](figuras/v14919/guia_y_paleta.png)
 
 ## Alzados interiores y gestor de vistas
+
+El gestor reúne los dibujos ya generados. Seleccione una fila para localizar su dibujo o su guía, editarla o actualizarla. Crear una vista y actualizar una existente son acciones distintas.
+
+![VISTASARQ: una perspectiva y una sección del edificio sintético.](figuras/auditoria14960/gestor_vistas.png)
+
+*VISTASARQ: una perspectiva y una sección del edificio sintético.*
 
 1. Ejecute `ALZADOSRECINTO` y designe el contorno o el rótulo de la estancia.
 2. En el croquis numerado, marque los lados que desea representar. La lista
@@ -1533,6 +1652,12 @@ El capítulo siguiente describe la edición y el recorrido de la cámara vigente
 
 ## Editar la cámara y recorrer el edificio
 
+La ficha se abre al editar una perspectiva existente. El observador es el punto desde el que mira; el objetivo, el punto hacia el que mira. El recorrido en la vista previa es provisional hasta pulsar **Aplicar**. **Cancelar** conserva la cámara guardada.
+
+![Edición de cámara: observador, objetivo, alturas y navegación provisional.](figuras/auditoria14960/camara.png)
+
+*Edición de cámara: observador, objetivo, alturas y navegación provisional.*
+
 Doble clic sobre una perspectiva o su guía abre «Editar cámara». Cambie nombre,
 planta, observador XY, objetivo XY, alturas sobre el suelo, campo visual,
 ancho/alto del dibujo, recorte cercano y alcance. Acepta medidas como «175 cm»;
@@ -1608,6 +1733,12 @@ reconstruye al actualizar; no se promete compatibilidad de dibujos antiguos.
   El contrato lleva las caras y parámetros físicos; el PDF es una salida gráfica.
 
 ## Plano de carpintería: MEMORIACARP
+
+Revise qué plantas y carpinterías entran, cómo se agrupan y si desea sección y rótulos. Después de cambiar una carpintería, use **Actualizar** para conservar la posición del plano ya colocado.
+
+![MEMORIACARP: selección, agrupación y opciones de representación.](figuras/auditoria14960/memoria_carpinteria.png)
+
+*MEMORIACARP: selección, agrupación y opciones de representación.*
 
 `MEMORIACARP` (menú Arquitectura > Documentación) dibuja el plano de carpintería a partir de las puertas, ventanas, huecos y frentes de armario BIM del dibujo. No hay que preparar nada: lee las mismas piezas con las que se construye el 3D, de modo que las medidas del plano y las del modelo son siempre las mismas.
 
@@ -1984,13 +2115,14 @@ Una fila por exigencia, con su valor, su límite, su apartado y un color:
 
 Doble clic en un elemento lo selecciona y lo encuadra. *Actualizar* repite el cálculo después de editar. *Exportar informe* guarda la justificación en HTML imprimible o en CSV.
 
-**Expediente para la memoria: EXPEDIENTEARQ.** Guarda junto al dibujo un fichero `.arqexp` (`casa.dxf` → `casa.arqexp`) con lo que el plugin sabe del proyecto: datos de partida, niveles, cuadro de superficies, tipos con sus capas y cuántos elementos los usan, la U de cada elemento de la envolvente y todas las filas de este panel, con su estado, su origen y la edición de la norma. Es lo que lee el módulo de memorias (MEMORIAS-CTEX). No cambia el dibujo.
+**Expediente para la memoria: EXPEDIENTEARQ.** Guarda junto al dibujo un fichero `.arqexp` (`casa.dxf` → `casa.arqexp`) con lo que el plugin sabe del proyecto: datos de partida, niveles, cuadro de superficies, tipos con sus capas y cuántos elementos los usan, la U de cada elemento de la envolvente y todas las filas de este panel, con su estado, su origen y la edición de la norma. Es el formato de intercambio destinado al módulo independiente MEMORIAS-CTEX. No cambia el dibujo.
 
 - Los elementos van por su identidad BIM, que no cambia al guardar y abrir el dibujo.
 - Cada tipo constructivo lleva su masa superficial y su aislamiento acústico (RA). La masa se calcula con las capas y la biblioteca térmica; si no se puede, se toma la que declara el catálogo. El RA solo figura si lo declara el catálogo: el plugin no lo calcula y no comprueba el DB-HR.
 - Cada norma citada en las comprobaciones lleva su edición. Si el plugin no la tiene registrada (CTE, DB-SE, habitabilidad), el expediente lo dice, para que se indique en la memoria.
-- La *huella del modelo* cambia en cuanto cambia un elemento o un parámetro: la memoria sabrá si la redactó con datos anteriores.
-- Lo que el plugin no comprueba va como «NO COMPROBADO», y lo que no se puede leer, como bloque incompleto con su motivo. El fichero no certifica el proyecto.
+- Lleva dos huellas. La *huella del modelo* resume los metadatos BIM, los parámetros y el catálogo de niveles del dibujo. La *huella del contenido* resume todo lo exportado, así que también cambia si cambia un resultado sin tocar el dibujo, por ejemplo al cambiar la biblioteca térmica. La memoria está al día solo si coinciden las dos.
+- Lo que el plugin no comprueba va como «NO COMPROBADO». Un bloque que no se puede leer va como incompleto, con su motivo. Una entidad con datos BIM ilegibles no se exporta, pero queda declarada con su manejador y su capa para que la encuentre (`ARQVALIDAR` la repara). El fichero no certifica el proyecto.
+- El dibujo tiene que estar en metros: si no, EXPEDIENTEARQ no escribe nada y le pide que convierta las unidades.
 - No lleva aún los agentes, la referencia catastral, el urbanismo, las instalaciones calculadas ni las mediciones: el fichero lo dice, para que la memoria los pida.
 - `-EXPEDIENTEARQ ruta.arqexp` lo guarda donde se indique.
 
@@ -2763,3 +2895,182 @@ Los tres modos se ofrecen en Opciones generales; IFC y comprobaciones normativas
 - **`OBSTACULOARQ`**: edificios vecinos que dan sombra.
 - **Doble carpintería** en la ficha de ventanas y puertas, con la U del conjunto.
 - **`BIBLIOTECAHE perfil`**: perfil de obstrucción de cada hueco.
+
+## Atlas de campos y pestañas
+
+Estas capturas completan las fichas de los capítulos anteriores. Las variantes con guion se manejan por la línea de órdenes; no abren estas ventanas. `EXPEDIENTEARQ` y `-EXPEDIENTEARQ` escriben el expediente sin una ficha gráfica.
+
+### PARAMETROSARQ — Muros
+
+![PARAMETROSARQ: Muros.](figuras/auditoria14960/parametros_2.png)
+
+*PARAMETROSARQ: Muros.*
+
+### PARAMETROSARQ — Pilares
+
+![PARAMETROSARQ: Pilares.](figuras/auditoria14960/parametros_3.png)
+
+*PARAMETROSARQ: Pilares.*
+
+### PARAMETROSARQ — Puertas
+
+![PARAMETROSARQ: Puertas.](figuras/auditoria14960/parametros_4.png)
+
+*PARAMETROSARQ: Puertas.*
+
+### PARAMETROSARQ — Ventanas
+
+![PARAMETROSARQ: Ventanas.](figuras/auditoria14960/parametros_5.png)
+
+*PARAMETROSARQ: Ventanas.*
+
+### PARAMETROSARQ — Forjados
+
+![PARAMETROSARQ: Forjados.](figuras/auditoria14960/parametros_6.png)
+
+*PARAMETROSARQ: Forjados.*
+
+### PARAMETROSARQ — Cubiertas
+
+![PARAMETROSARQ: Cubiertas.](figuras/auditoria14960/parametros_7.png)
+
+*PARAMETROSARQ: Cubiertas.*
+
+### PARAMETROSARQ — Materiales constructivos
+
+![PARAMETROSARQ: Materiales constructivos.](figuras/auditoria14960/parametros_8.png)
+
+*PARAMETROSARQ: Materiales constructivos.*
+
+### PROYECTOARQ — Emplazamiento, clima y usos
+
+![PROYECTOARQ: Emplazamiento, clima y usos.](figuras/auditoria14960/proyecto.png)
+
+*PROYECTOARQ: Emplazamiento, clima y usos.*
+
+### MURO / FICHAARQ — Tipo, referencia y vínculo entre niveles
+
+![MURO / FICHAARQ: Tipo, referencia y vínculo entre niveles.](figuras/auditoria14960/muro.png)
+
+*MURO / FICHAARQ: Tipo, referencia y vínculo entre niveles.*
+
+### PILAR — Sección y recubrimiento del pilar
+
+![PILAR: Sección y recubrimiento del pilar.](figuras/auditoria14960/pilar.png)
+
+*PILAR: Sección y recubrimiento del pilar.*
+
+### PUERTAARQ — Pestaña «DB-HE 1»
+
+![PUERTAARQ: Pestaña «DB-HE 1».](figuras/auditoria14960/puerta_2.png)
+
+*PUERTAARQ: Pestaña «DB-HE 1».*
+
+### VENTANAARQ — Pestaña «DB-HE 1»
+
+![VENTANAARQ: Pestaña «DB-HE 1».](figuras/auditoria14960/ventana_2.png)
+
+*VENTANAARQ: Pestaña «DB-HE 1».*
+
+### DATOSCTE — Declaraciones del proyectista; los datos vacíos quedan pendientes
+
+![DATOSCTE: Declaraciones del proyectista; los datos vacíos quedan pendientes.](figuras/auditoria14960/datos_cte.png)
+
+*DATOSCTE: Declaraciones del proyectista; los datos vacíos quedan pendientes.*
+
+### DATOSCTE — Pestaña «Fachadas»
+
+![DATOSCTE: Pestaña «Fachadas».](figuras/auditoria14960/datos_cte_2.png)
+
+*DATOSCTE: Pestaña «Fachadas».*
+
+### DATOSCTE — Pestaña «Instalaciones»
+
+![DATOSCTE: Pestaña «Instalaciones».](figuras/auditoria14960/datos_cte_3.png)
+
+*DATOSCTE: Pestaña «Instalaciones».*
+
+### DATOSCTE — Pestaña «Bomberos»
+
+![DATOSCTE: Pestaña «Bomberos».](figuras/auditoria14960/datos_cte_4.png)
+
+*DATOSCTE: Pestaña «Bomberos».*
+
+### DATOSCTE — Pestaña «Aparcamiento»
+
+![DATOSCTE: Pestaña «Aparcamiento».](figuras/auditoria14960/datos_cte_5.png)
+
+*DATOSCTE: Pestaña «Aparcamiento».*
+
+### DATOSCTE — Pestaña «Rayo»
+
+![DATOSCTE: Pestaña «Rayo».](figuras/auditoria14960/datos_cte_6.png)
+
+*DATOSCTE: Pestaña «Rayo».*
+
+### DATOSCTE — Pestaña «Saneamiento»
+
+![DATOSCTE: Pestaña «Saneamiento».](figuras/auditoria14960/datos_cte_7.png)
+
+*DATOSCTE: Pestaña «Saneamiento».*
+
+### DATOSCTE — Pestaña «Agua caliente»
+
+![DATOSCTE: Pestaña «Agua caliente».](figuras/auditoria14960/datos_cte_8.png)
+
+*DATOSCTE: Pestaña «Agua caliente».*
+
+### DATOSCTE — Pestaña «Fotovoltaica»
+
+![DATOSCTE: Pestaña «Fotovoltaica».](figuras/auditoria14960/datos_cte_9.png)
+
+*DATOSCTE: Pestaña «Fotovoltaica».*
+
+### HEGLOBAL — Datos declarados de K y control solar
+
+![HEGLOBAL: Datos declarados de K y control solar.](figuras/auditoria14960/he_global.png)
+
+*HEGLOBAL: Datos declarados de K y control solar.*
+
+### PUERTAARQ — Campos de cerco, tapajuntas y herrajes
+
+![PUERTAARQ: Campos de cerco, tapajuntas y herrajes.](figuras/auditoria14960/puerta_detalle_cerco.png)
+
+*PUERTAARQ: Campos de cerco, tapajuntas y herrajes.*
+
+### PUERTAARQ — Zona inferior de la ficha desplazada
+
+![PUERTAARQ: Zona inferior de la ficha desplazada.](figuras/auditoria14960/puerta_detalle_inferior.png)
+
+*PUERTAARQ: Zona inferior de la ficha desplazada.*
+
+### VENTANAARQ — Campos de cerco, tapajuntas y herrajes
+
+![VENTANAARQ: Campos de cerco, tapajuntas y herrajes.](figuras/auditoria14960/ventana_detalle_cerco.png)
+
+*VENTANAARQ: Campos de cerco, tapajuntas y herrajes.*
+
+### VENTANAARQ — Zona inferior de la ficha desplazada
+
+![VENTANAARQ: Zona inferior de la ficha desplazada.](figuras/auditoria14960/ventana_detalle_inferior.png)
+
+*VENTANAARQ: Zona inferior de la ficha desplazada.*
+
+### CUMPLIMIENTOCTE — Estados reales de un ejemplo con datos pendientes
+
+![CUMPLIMIENTOCTE: Estados reales de un ejemplo con datos pendientes.](figuras/auditoria14960/cumplimiento_cte.png)
+
+*CUMPLIMIENTOCTE: Estados reales de un ejemplo con datos pendientes.*
+
+### CUBIERTAARQ — Pestaña «Contorno y paños»
+
+![CUBIERTAARQ: Pestaña «Contorno y paños».](figuras/auditoria14960/cubierta_3.png)
+
+*CUBIERTAARQ: Pestaña «Contorno y paños».*
+
+### CUBIERTAARQ — Pestaña «Representación»
+
+![CUBIERTAARQ: Pestaña «Representación».](figuras/auditoria14960/cubierta_4.png)
+
+*CUBIERTAARQ: Pestaña «Representación».*
+

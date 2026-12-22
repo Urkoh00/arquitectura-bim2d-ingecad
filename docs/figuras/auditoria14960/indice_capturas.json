@@ -1,0 +1,512 @@
+[
+  {
+    "archivo": "parametros_general.png",
+    "orden": "PARAMETROSARQ",
+    "titulo": "ARQBIM-CTEX — Parámetros iniciales (PARAMETROSARQ)",
+    "ancho": 710,
+    "alto": 616,
+    "descripcion": "Opciones generales y modo de funcionamiento",
+    "plataforma": "offscreen",
+    "perfil": "termico"
+  },
+  {
+    "archivo": "parametros_1.png",
+    "orden": "PARAMETROSARQ",
+    "titulo": "ARQBIM-CTEX — Parámetros iniciales (PARAMETROSARQ)",
+    "ancho": 710,
+    "alto": 616,
+    "descripcion": "General",
+    "plataforma": "offscreen",
+    "perfil": "termico"
+  },
+  {
+    "archivo": "parametros_2.png",
+    "orden": "PARAMETROSARQ",
+    "titulo": "ARQBIM-CTEX — Parámetros iniciales (PARAMETROSARQ)",
+    "ancho": 710,
+    "alto": 616,
+    "descripcion": "Muros",
+    "plataforma": "offscreen",
+    "perfil": "termico"
+  },
+  {
+    "archivo": "parametros_3.png",
+    "orden": "PARAMETROSARQ",
+    "titulo": "ARQBIM-CTEX — Parámetros iniciales (PARAMETROSARQ)",
+    "ancho": 710,
+    "alto": 616,
+    "descripcion": "Pilares",
+    "plataforma": "offscreen",
+    "perfil": "termico"
+  },
+  {
+    "archivo": "parametros_4.png",
+    "orden": "PARAMETROSARQ",
+    "titulo": "ARQBIM-CTEX — Parámetros iniciales (PARAMETROSARQ)",
+    "ancho": 710,
+    "alto": 616,
+    "descripcion": "Puertas",
+    "plataforma": "offscreen",
+    "perfil": "termico"
+  },
+  {
+    "archivo": "parametros_5.png",
+    "orden": "PARAMETROSARQ",
+    "titulo": "ARQBIM-CTEX — Parámetros iniciales (PARAMETROSARQ)",
+    "ancho": 710,
+    "alto": 616,
+    "descripcion": "Ventanas",
+    "plataforma": "offscreen",
+    "perfil": "termico"
+  },
+  {
+    "archivo": "parametros_6.png",
+    "orden": "PARAMETROSARQ",
+    "titulo": "ARQBIM-CTEX — Parámetros iniciales (PARAMETROSARQ)",
+    "ancho": 710,
+    "alto": 616,
+    "descripcion": "Forjados",
+    "plataforma": "offscreen",
+    "perfil": "termico"
+  },
+  {
+    "archivo": "parametros_7.png",
+    "orden": "PARAMETROSARQ",
+    "titulo": "ARQBIM-CTEX — Parámetros iniciales (PARAMETROSARQ)",
+    "ancho": 710,
+    "alto": 616,
+    "descripcion": "Cubiertas",
+    "plataforma": "offscreen",
+    "perfil": "termico"
+  },
+  {
+    "archivo": "parametros_8.png",
+    "orden": "PARAMETROSARQ",
+    "titulo": "ARQBIM-CTEX — Parámetros iniciales (PARAMETROSARQ)",
+    "ancho": 710,
+    "alto": 616,
+    "descripcion": "Materiales constructivos",
+    "plataforma": "offscreen",
+    "perfil": "termico"
+  },
+  {
+    "archivo": "proyecto.png",
+    "orden": "PROYECTOARQ",
+    "titulo": "ARQBIM-CTEX — Datos de partida del proyecto (PROYECTOARQ)",
+    "ancho": 533,
+    "alto": 684,
+    "descripcion": "Emplazamiento, clima y usos",
+    "plataforma": "offscreen",
+    "perfil": "termico"
+  },
+  {
+    "archivo": "niveles.png",
+    "orden": "NIVELES",
+    "titulo": "ARQBIM-CTEX — Niveles",
+    "ancho": 1000,
+    "alto": 650,
+    "descripcion": "Dos plantas del ejemplo sintético",
+    "plataforma": "offscreen",
+    "perfil": "termico"
+  },
+  {
+    "archivo": "muro.png",
+    "orden": "MURO / FICHAARQ",
+    "titulo": "ARQBIM-CTEX — Muro",
+    "ancho": 1000,
+    "alto": 650,
+    "descripcion": "Tipo, referencia y vínculo entre niveles",
+    "plataforma": "offscreen",
+    "perfil": "termico"
+  },
+  {
+    "archivo": "tipos_muro.png",
+    "orden": "TIPOSMURO",
+    "titulo": "ARQBIM-CTEX — Tipos de muro (TIPOSMURO)",
+    "ancho": 720,
+    "alto": 460,
+    "descripcion": "Catálogo del dibujo y composición por capas",
+    "plataforma": "offscreen",
+    "perfil": "termico"
+  },
+  {
+    "archivo": "pilar.png",
+    "orden": "PILAR",
+    "titulo": "ARQBIM-CTEX — Pilar",
+    "ancho": 1000,
+    "alto": 650,
+    "descripcion": "Sección y recubrimiento del pilar",
+    "plataforma": "offscreen",
+    "perfil": "termico"
+  },
+  {
+    "archivo": "puerta.png",
+    "orden": "PUERTAARQ",
+    "titulo": "ARQBIM-CTEX — Carpintería",
+    "ancho": 1040,
+    "alto": 740,
+    "descripcion": "Hoja, cerco, tapajuntas y representación",
+    "plataforma": "offscreen",
+    "perfil": "termico"
+  },
+  {
+    "archivo": "puerta_2.png",
+    "orden": "PUERTAARQ",
+    "titulo": "ARQBIM-CTEX — Carpintería",
+    "ancho": 1040,
+    "alto": 740,
+    "descripcion": "Pestaña «DB-HE 1»",
+    "plataforma": "offscreen",
+    "perfil": "termico"
+  },
+  {
+    "archivo": "ventana.png",
+    "orden": "VENTANAARQ",
+    "titulo": "ARQBIM-CTEX — Carpintería",
+    "ancho": 1040,
+    "alto": 740,
+    "descripcion": "Hoja, cerco, tapajuntas y representación",
+    "plataforma": "offscreen",
+    "perfil": "termico"
+  },
+  {
+    "archivo": "ventana_2.png",
+    "orden": "VENTANAARQ",
+    "titulo": "ARQBIM-CTEX — Carpintería",
+    "ancho": 1040,
+    "alto": 740,
+    "descripcion": "Pestaña «DB-HE 1»",
+    "plataforma": "offscreen",
+    "perfil": "termico"
+  },
+  {
+    "archivo": "armario.png",
+    "orden": "ARMARIOBIM",
+    "titulo": "ARQBIM-CTEX — Armario",
+    "ancho": 820,
+    "alto": 900,
+    "descripcion": "Frente en partición, hojas y maletero",
+    "plataforma": "offscreen",
+    "perfil": "termico"
+  },
+  {
+    "archivo": "forjado.png",
+    "orden": "FORJADO",
+    "titulo": "ARQBIM-CTEX — Forjado horizontal",
+    "ancho": 405,
+    "alto": 254,
+    "descripcion": "Espesor y cara superior respecto del nivel",
+    "plataforma": "offscreen",
+    "perfil": "termico"
+  },
+  {
+    "archivo": "escalera.png",
+    "orden": "ESCALERAARQ",
+    "titulo": "Escalera — geometría y planta",
+    "ancho": 660,
+    "alto": 740,
+    "descripcion": "Forma, anchura, desnivel y vista previa",
+    "plataforma": "offscreen",
+    "perfil": "termico"
+  },
+  {
+    "archivo": "rampa.png",
+    "orden": "RAMPAARQ",
+    "titulo": "ARQBIM-CTEX — Rampa",
+    "ancho": 584,
+    "alto": 845,
+    "descripcion": "Pendiente, mesetas, pasamanos y planta",
+    "plataforma": "offscreen",
+    "perfil": "termico"
+  },
+  {
+    "archivo": "ascensor.png",
+    "orden": "ASCENSORARQ",
+    "titulo": "Ascensor — hueco, cabina y recorrido",
+    "ancho": 460,
+    "alto": 660,
+    "descripcion": "Hueco, cabina, puertas y recorrido",
+    "plataforma": "offscreen",
+    "perfil": "termico"
+  },
+  {
+    "archivo": "recinto.png",
+    "orden": "RECINTO",
+    "titulo": "ARQBIM-CTEX — Recinto",
+    "ancho": 533,
+    "alto": 361,
+    "descripcion": "Nombre, uso, límite superior y cómputo de superficie",
+    "plataforma": "offscreen",
+    "perfil": "termico"
+  },
+  {
+    "archivo": "biblioteca.png",
+    "orden": "BLOQUE",
+    "titulo": "ARQBIM-CTEX — Biblioteca de amueblado",
+    "ancho": 1080,
+    "alto": 794,
+    "descripcion": "Galería por familias y aspa roja del punto de inserción",
+    "plataforma": "offscreen",
+    "perfil": "termico"
+  },
+  {
+    "archivo": "muro_2d.png",
+    "orden": "MURO",
+    "titulo": "ARQBIM-CTEX — Muro",
+    "ancho": 1000,
+    "alto": 650,
+    "descripcion": "La misma ficha en el modo 2D",
+    "plataforma": "offscreen",
+    "perfil": "planos"
+  },
+  {
+    "archivo": "pilar_2d.png",
+    "orden": "PILAR",
+    "titulo": "ARQBIM-CTEX — Pilar",
+    "ancho": 1000,
+    "alto": 650,
+    "descripcion": "Partición de recubrimiento en el modo 2D",
+    "plataforma": "offscreen",
+    "perfil": "planos"
+  },
+  {
+    "archivo": "memoria_carpinteria.png",
+    "orden": "MEMORIACARP",
+    "titulo": "ARQBIM-CTEX — Memoria de carpintería",
+    "ancho": 405,
+    "alto": 295,
+    "descripcion": "Opciones del plano de carpintería",
+    "plataforma": "offscreen",
+    "perfil": "termico"
+  },
+  {
+    "archivo": "datos_cte.png",
+    "orden": "DATOSCTE",
+    "titulo": "ARQBIM-CTEX — Datos del CTE que no están en el dibujo",
+    "ancho": 863,
+    "alto": 533,
+    "descripcion": "Declaraciones del proyectista; los datos vacíos quedan pendientes",
+    "plataforma": "offscreen",
+    "perfil": "termico"
+  },
+  {
+    "archivo": "datos_cte_2.png",
+    "orden": "DATOSCTE",
+    "titulo": "ARQBIM-CTEX — Datos del CTE que no están en el dibujo",
+    "ancho": 863,
+    "alto": 533,
+    "descripcion": "Pestaña «Fachadas»",
+    "plataforma": "offscreen",
+    "perfil": "termico"
+  },
+  {
+    "archivo": "datos_cte_3.png",
+    "orden": "DATOSCTE",
+    "titulo": "ARQBIM-CTEX — Datos del CTE que no están en el dibujo",
+    "ancho": 863,
+    "alto": 533,
+    "descripcion": "Pestaña «Instalaciones»",
+    "plataforma": "offscreen",
+    "perfil": "termico"
+  },
+  {
+    "archivo": "datos_cte_4.png",
+    "orden": "DATOSCTE",
+    "titulo": "ARQBIM-CTEX — Datos del CTE que no están en el dibujo",
+    "ancho": 863,
+    "alto": 533,
+    "descripcion": "Pestaña «Bomberos»",
+    "plataforma": "offscreen",
+    "perfil": "termico"
+  },
+  {
+    "archivo": "datos_cte_5.png",
+    "orden": "DATOSCTE",
+    "titulo": "ARQBIM-CTEX — Datos del CTE que no están en el dibujo",
+    "ancho": 863,
+    "alto": 533,
+    "descripcion": "Pestaña «Aparcamiento»",
+    "plataforma": "offscreen",
+    "perfil": "termico"
+  },
+  {
+    "archivo": "datos_cte_6.png",
+    "orden": "DATOSCTE",
+    "titulo": "ARQBIM-CTEX — Datos del CTE que no están en el dibujo",
+    "ancho": 863,
+    "alto": 533,
+    "descripcion": "Pestaña «Rayo»",
+    "plataforma": "offscreen",
+    "perfil": "termico"
+  },
+  {
+    "archivo": "datos_cte_7.png",
+    "orden": "DATOSCTE",
+    "titulo": "ARQBIM-CTEX — Datos del CTE que no están en el dibujo",
+    "ancho": 863,
+    "alto": 533,
+    "descripcion": "Pestaña «Saneamiento»",
+    "plataforma": "offscreen",
+    "perfil": "termico"
+  },
+  {
+    "archivo": "datos_cte_8.png",
+    "orden": "DATOSCTE",
+    "titulo": "ARQBIM-CTEX — Datos del CTE que no están en el dibujo",
+    "ancho": 863,
+    "alto": 533,
+    "descripcion": "Pestaña «Agua caliente»",
+    "plataforma": "offscreen",
+    "perfil": "termico"
+  },
+  {
+    "archivo": "datos_cte_9.png",
+    "orden": "DATOSCTE",
+    "titulo": "ARQBIM-CTEX — Datos del CTE que no están en el dibujo",
+    "ancho": 863,
+    "alto": 533,
+    "descripcion": "Pestaña «Fotovoltaica»",
+    "plataforma": "offscreen",
+    "perfil": "termico"
+  },
+  {
+    "archivo": "he_global.png",
+    "orden": "HEGLOBAL",
+    "titulo": "ARQBIM-CTEX — Datos de K y qsol,jul",
+    "ancho": 533,
+    "alto": 484,
+    "descripcion": "Datos declarados de K y control solar",
+    "plataforma": "offscreen",
+    "perfil": "termico"
+  },
+  {
+    "archivo": "pluviales.png",
+    "orden": "PLUVIALCUBIERTA",
+    "titulo": "ARQBIM-CTEX — Pluviales de cubierta",
+    "ancho": 720,
+    "alto": 700,
+    "descripcion": "Canalones, bajantes, intensidad y pendiente",
+    "plataforma": "offscreen",
+    "perfil": "termico"
+  },
+  {
+    "archivo": "puerta_detalle_cerco.png",
+    "orden": "PUERTAARQ",
+    "titulo": "ARQBIM-CTEX — Carpintería",
+    "ancho": 1040,
+    "alto": 740,
+    "descripcion": "Campos de cerco, tapajuntas y herrajes",
+    "plataforma": "offscreen",
+    "perfil": "termico"
+  },
+  {
+    "archivo": "puerta_detalle_inferior.png",
+    "orden": "PUERTAARQ",
+    "titulo": "ARQBIM-CTEX — Carpintería",
+    "ancho": 1040,
+    "alto": 740,
+    "descripcion": "Zona inferior de la ficha desplazada",
+    "plataforma": "offscreen",
+    "perfil": "termico"
+  },
+  {
+    "archivo": "ventana_detalle_cerco.png",
+    "orden": "VENTANAARQ",
+    "titulo": "ARQBIM-CTEX — Carpintería",
+    "ancho": 1040,
+    "alto": 740,
+    "descripcion": "Campos de cerco, tapajuntas y herrajes",
+    "plataforma": "offscreen",
+    "perfil": "termico"
+  },
+  {
+    "archivo": "ventana_detalle_inferior.png",
+    "orden": "VENTANAARQ",
+    "titulo": "ARQBIM-CTEX — Carpintería",
+    "ancho": 1040,
+    "alto": 740,
+    "descripcion": "Zona inferior de la ficha desplazada",
+    "plataforma": "offscreen",
+    "perfil": "termico"
+  },
+  {
+    "archivo": "camara.png",
+    "orden": "PERSPECTIVAARQ / FICHAARQ",
+    "titulo": "ARQBIM-CTEX — Editar cámara",
+    "ancho": 1160,
+    "alto": 680,
+    "descripcion": "Cámara de la casa sintética: observador, objetivo, recorrido y vista previa",
+    "plataforma": "offscreen",
+    "perfil": "termico"
+  },
+  {
+    "archivo": "vista_derivada.png",
+    "orden": "SECCIONARQ / ALZADOARQ",
+    "titulo": "ARQBIM-CTEX — Vista derivada",
+    "ancho": 650,
+    "alto": 560,
+    "descripcion": "Edición de dirección, plano y profundidad de una vista existente",
+    "plataforma": "offscreen",
+    "perfil": "termico"
+  },
+  {
+    "archivo": "gestor_vistas.png",
+    "orden": "VISTASARQ",
+    "titulo": "ARQBIM-CTEX — Vistas del proyecto",
+    "ancho": 1000,
+    "alto": 480,
+    "descripcion": "Gestor con perspectiva y sección del ejemplo",
+    "plataforma": "offscreen",
+    "perfil": "termico"
+  },
+  {
+    "archivo": "cumplimiento_cte.png",
+    "orden": "CUMPLIMIENTOCTE",
+    "titulo": "ARQBIM-CTEX — Cumplimiento CTE",
+    "ancho": 1500,
+    "alto": 800,
+    "descripcion": "Estados reales de un ejemplo con datos pendientes",
+    "plataforma": "offscreen",
+    "perfil": "termico"
+  },
+  {
+    "archivo": "cubierta.png",
+    "orden": "CUBIERTAARQ",
+    "titulo": "ARQBIM-CTEX — Cubierta",
+    "ancho": 1140,
+    "alto": 800,
+    "descripcion": "Pendientes y vuelos por lado de una cubierta sintética",
+    "plataforma": "offscreen",
+    "perfil": "termico"
+  },
+  {
+    "archivo": "cubierta_2.png",
+    "orden": "CUBIERTAARQ",
+    "titulo": "ARQBIM-CTEX — Cubierta",
+    "ancho": 1140,
+    "alto": 800,
+    "descripcion": "Pestaña «Lados»",
+    "plataforma": "offscreen",
+    "perfil": "termico"
+  },
+  {
+    "archivo": "cubierta_3.png",
+    "orden": "CUBIERTAARQ",
+    "titulo": "ARQBIM-CTEX — Cubierta",
+    "ancho": 1140,
+    "alto": 800,
+    "descripcion": "Pestaña «Contorno y paños»",
+    "plataforma": "offscreen",
+    "perfil": "termico"
+  },
+  {
+    "archivo": "cubierta_4.png",
+    "orden": "CUBIERTAARQ",
+    "titulo": "ARQBIM-CTEX — Cubierta",
+    "ancho": 1140,
+    "alto": 800,
+    "descripcion": "Pestaña «Representación»",
+    "plataforma": "offscreen",
+    "perfil": "termico"
+  }
+]
