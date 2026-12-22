@@ -1,6 +1,22 @@
 # Historial de ARQBIM-CTEX (antes «Arquitectura») para IngeCAD (EXPERIMENTAL)
 
 
+## 1.49.52-dev — 22-12-2026
+
+- **Peto en cualquier cubierta.** Admite vuelo y cubiertas inclinadas (`cubiertas.celdas_peto`):
+  - va por el borde con su vuelo;
+  - cada trozo de la franja se apoya en la cara superior de su faldón, como celda afín de `solido_afin.frontera`;
+  - coronación horizontal a la altura indicada sobre lo más alto de la cubierta en su contorno;
+  - el interior se trocea por triángulos, porque puede ser cóncavo.
+- **Meseta partida en U** (`PARTIDAS_U`, `abanico_u`):
+  - semirrectas desde el centro del extremo del ojo; en diagonal, a las dos esquinas exteriores (3 peldaños); en abanico, cada 36° (5 peldaños);
+  - fondo igual a la anchura; HALF_WINDING_STAIR;
+  - las contrahuellas se cortan con los bordes y el eje del trazado, así que los pasamanos las siguen.
+- **Generar plantas** (botón en NIVELES, acción `generar` en -NIVELES), tras el vídeo 07:
+  - `levels.generar_plantas` da nombres y cotas por número de plantas sobre y bajo rasante, altura libre y canto, con el nivel de cubierta;
+  - `combinar_generadas` conserva la identidad y el código del nivel que ya está a cada cota.
+- Probado con IngeTrazo 0.6.6 (petos con vuelo y en una inclinada en L con piñón): 0 errores.
+
 ## 1.49.51-dev — 22-12-2026
 
 - **Nombre visible ARQBIM-CTEX**: ARQuitectura y BIM, unidos por el guion a CTEX, que junta CTE (Código Técnico de la Edificación) y EXtremadura con una sola E. «ARQBIM» solo es muy común. El identificador interno (`arquitectura_ingecad`), las capas y los datos guardados no cambian. El paquete pasa a llamarse `ARQBIM-CTEX_IngeCAD_v<versión>.zip`.

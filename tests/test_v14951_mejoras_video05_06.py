@@ -69,7 +69,7 @@ def test_meseta_partida_solido_cerrado_y_sin_huecos():
 
 def test_meseta_partida_solo_en_l_y_comprobaciones_de_tramo_curvo():
     with pytest.raises(ValueError):
-        E.normalizar({"stair_type": "u", "corner": "diagonal"})
+        E.normalizar({"stair_type": "recta", "corner": "diagonal"})
     criterios = {c for c, *_r in E.comprobaciones(_escalera("abanico"))}
     assert "Huella a 50 cm del borde interior" in criterios
     assert "Longitud de la meseta" not in criterios
@@ -195,14 +195,14 @@ def test_peto_de_cubierta_plana():
         assert len(interiores) == 4
 
 
-def test_peto_solo_en_plana_y_sin_vuelo():
+def test_peto_rechaza_espesores_imposibles():
+    # Desde la 1.49.52 el peto admite vuelo y cubiertas inclinadas (tests/test_v14952_…).
     with Sesion() as s:
-        m = _cubierta(s, [(0, 0), (10, 0), (10, 6), (0, 6)], pendiente=0.3)
-        m["parapet"] = {"height": 1.0, "thickness": 0.2}
+        m = _cubierta(s, [(0, 0), (10, 0), (10, 6), (0, 6)], modo="flat", pendiente=0)
+        m["parapet"] = {"height": 1.0, "thickness": 0.0}
         with pytest.raises(ValueError):
             C.validar_fuente(m)
-        m = _cubierta(s, [(0, 0), (10, 0), (10, 6), (0, 6)], modo="flat", pendiente=0, vuelo=0.4)
-        m["parapet"] = {"height": 1.0, "thickness": 0.2}
+        m["parapet"] = {"height": 1.0, "thickness": 4.0}
         with pytest.raises(ValueError):
             C.validar_fuente(m)
 

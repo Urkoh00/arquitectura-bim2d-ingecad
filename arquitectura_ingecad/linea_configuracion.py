@@ -398,17 +398,20 @@ class ConfiguracionTexto(PreguntasTexto, Tool):
             "activar": False,
             "estado": "on",
             "valor": True,
+            "sobre": 2, "bajo": 0, "altura_libre": 2.70, "altura_sotano": 2.50, "canto": 0.30,
+            "cubierta": True,
         }
-        elegir = lambda v: v["accion"] != "crear"
+        elegir = lambda v: v["accion"] not in ("crear", "generar")
         editar = lambda v: v["accion"] in ("crear", "editar")
         estado = lambda v: v["accion"] == "estado"
+        generar = lambda v: v["accion"] == "generar"
         campos = [
             opcion(
                 "accion",
                 "Niveles",
                 [
                     (t.capitalize(), t)
-                    for t in ("listar", "crear", "editar", "eliminar", "activo", "estado")
+                    for t in ("listar", "crear", "editar", "eliminar", "activo", "estado", "generar")
                 ],
             ),
             opcion("nivel", "Nivel existente", [(n["name"], n["id"]) for n in niveles], elegir),
@@ -424,6 +427,12 @@ class ConfiguracionTexto(PreguntasTexto, Tool):
                 estado,
             ),
             Campo("valor", "Activar ese estado", "logico", cuando=estado),
+            Campo("sobre", "Plantas sobre rasante, con la baja", "entero", minimo=1, maximo=60, cuando=generar),
+            Campo("bajo", "Sótanos", "entero", minimo=0, maximo=10, cuando=generar),
+            medida("altura_libre", "Altura libre (m)", 0.01, 100.0, cuando=generar),
+            medida("altura_sotano", "Altura libre de los sótanos (m)", 0.01, 100.0, cuando=generar),
+            medida("canto", "Canto del forjado (m)", 0.01, 10.0, cuando=generar),
+            Campo("cubierta", "Añadir el nivel de la cubierta", "logico", cuando=generar),
         ]
 
         def cambiar(clave, valor, valores):
@@ -449,6 +458,15 @@ class ConfiguracionTexto(PreguntasTexto, Tool):
                 self.ctx.echo(f"{nivel['name']}: {nivel['elevation']:g} m")
         elif accion == "estado":
             set_state(self.ctx, valores["nivel"], valores["estado"], valores["valor"])
+        elif accion == "generar":
+            from .levels import combinar_generadas, generar_plantas
+
+            nuevo = combinar_generadas(self._catalogo, generar_plantas(
+                valores["sobre"], valores["bajo"], valores["altura_libre"], valores["canto"],
+                cubierta=valores["cubierta"], altura_sotano=valores["altura_sotano"]))
+            apply(self.ctx, nuevo)
+            for nivel in nuevo["levels"]:
+                self.ctx.echo(f"{nivel['name']}: {nivel['elevation']:g} m".replace(".", ","))
         else:
             datos = deepcopy(self._catalogo)
             nivel = next((n for n in datos["levels"] if n["id"] == valores["nivel"]), None)

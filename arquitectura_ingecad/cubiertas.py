@@ -154,21 +154,54 @@ def lados_ordenados(modelo, anillo):
     return resultado
 
 
-#: Peto de la cubierta plana (v1.49.51): ``parapet`` = {"height": m, "thickness": m}.
+#: Peto perimetral (v1.49.51; con vuelo y en inclinadas desde la 1.49.52):
+#: ``parapet`` = {"height": m, "thickness": m}. Va por el borde de la cubierta, con su
+#: vuelo, apoyado en la cara superior de cada faldón; su coronación es horizontal, a
+#: ``height`` sobre el punto más alto de la cubierta en su contorno.
 PETO_ESPESOR = 0.15
 
 
 def validar_peto(modelo):
-    """Peto perimetral: solo en cubierta plana, sin vuelo, con altura y espesor positivos."""
+    """Peto perimetral: altura y espesor positivos y razonables."""
     peto = modelo["parapet"]
-    if modelo["mode"] != "flat":
-        raise ValueError("El peto perimetral es de la cubierta plana")
     for clave, nombre in (("height", "Altura del peto"), ("thickness", "Espesor del peto")):
         _numero(peto[clave], nombre, positivo=True)
     if peto["height"] > 3.0 or peto["thickness"] > 1.0:
         raise ValueError("Peto de más de 3 m de alto o 1 m de espesor; revise el dato")
-    if any(lado["overhang"] > TOLERANCIA for lado in modelo["edges"]):
-        raise ValueError("Una cubierta plana con peto no lleva vuelo")
+
+
+def celdas_peto(modelo, elevacion=0.0):
+    """(celdas afines, contorno exterior, contorno interior, cota de coronación) del peto.
+
+    Cada celda es la parte de la franja del peto sobre un trozo de faldón: su suelo es
+    la cara superior del faldón y su techo, horizontal. Así el peto se apoya en una
+    cubierta inclinada sin hueco ni solape."""
+    from .geom.solido_afin import altura, horizontal
+
+    validar_solucion(modelo)
+    origen = modelo["origin_xy"]
+    exterior = [(p[0] + origen[0], p[1] + origen[1]) for p in modelo["solution"]["outer"]]
+    if D.area(exterior) < 0:
+        exterior = exterior[::-1]
+    interior = anillo_interior(exterior, modelo["parapet"]["thickness"])
+    if D.area(interior) <= TOLERANCIA or any(D.se_cruzan(a, b, c, d)
+                                             for a, b in D.segmentos(interior)
+                                             for c, d in D.segmentos(exterior)):
+        raise ValueError("El peto es más grueso que lo que permite el contorno de la cubierta")
+    franja = D.celdas(exterior, [interior])          # el interior, por triángulos: puede ser cóncavo
+    cubierta = celdas_cubierta(modelo, elevacion)
+    cima = max(altura(superior, p) for poligono, _i, superior in cubierta for p in poligono
+               if any(D.en_tramo(p, a, b) for a, b in D.segmentos(exterior)))
+    techo = horizontal(cima + modelo["parapet"]["height"])
+    celdas = []
+    for poligono, _inferior, superior in cubierta:
+        for trozo in franja:
+            comun = D.interseccion(poligono, trozo)
+            if comun and D.area(comun) > TOLERANCIA ** 2:
+                celdas.append((comun, superior, techo))
+    if not celdas:
+        raise ValueError("El peto no encuentra la cubierta bajo él")
+    return celdas, exterior, interior, cima + modelo["parapet"]["height"]
 
 
 def anillo_interior(anillo, espesor):

@@ -44,6 +44,49 @@ def default_catalog(drawing):
     return {'schema':1,'active':ident,'levels':[{'id':ident,'name':'Planta baja','elevation':0.,'codigo':'P00'}]}
 
 
+ORDINALES=('primera','segunda','tercera','cuarta','quinta','sexta','séptima','octava','novena','décima')
+
+
+def nombre_planta(k):
+    """Nombre habitual de la planta k (0 baja, negativa bajo rasante)."""
+    if k==0:return 'Planta baja'
+    if k<0:return f'Sótano {-k}'if k<-1 else 'Sótano'
+    return f'Planta {ORDINALES[k-1]}'if k<=len(ORDINALES)else f'Planta {k}'
+
+
+def generar_plantas(sobre,bajo=0,altura_libre=2.70,canto=0.30,*,cubierta=True,altura_sotano=None):
+    """[(nombre, cota, canto)] de un edificio de ``sobre`` plantas sobre rasante (con la baja)
+    y ``bajo`` sótanos. La cota de cada planta es la cara superior de su forjado, así que la
+    altura de planta es la altura libre más el canto del forjado de encima. Con ``cubierta``
+    se añade el nivel de la cubierta sobre la última planta."""
+    if isinstance(sobre,bool)or isinstance(bajo,bool)or int(sobre)!=sobre or int(bajo)!=bajo:raise ValueError('Número de plantas entero')
+    sobre,bajo=int(sobre),int(bajo)
+    if not 1<=sobre<=60 or not 0<=bajo<=10:raise ValueError('Entre 1 y 60 plantas sobre rasante y hasta 10 sótanos')
+    altura_sotano=altura_libre if altura_sotano is None else altura_sotano
+    for valor in (altura_libre,canto,altura_sotano):
+        if not math.isfinite(float(valor))or float(valor)<=0:raise ValueError('Alturas libres y canto positivos')
+    salida=[(nombre_planta(-k),-k*(altura_sotano+canto),canto)for k in range(bajo,0,-1)]
+    salida+=[(nombre_planta(k),k*(altura_libre+canto),canto)for k in range(sobre)]
+    if cubierta:salida.append(('Cubierta',sobre*(altura_libre+canto),canto))
+    return salida
+
+
+def combinar_generadas(data,generadas):
+    """El catálogo con las plantas generadas: un nivel que ya está a esa cota conserva su
+    identidad y su código (sus capas y elementos) y toma el nombre y el canto; los demás se
+    añaden. Los niveles existentes que no se generan se conservan."""
+    nuevo=copy.deepcopy(data)
+    for nombre,cota,canto in generadas:
+        nivel=next((v for v in nuevo['levels']if abs(float(v['elevation'])-cota)<=1e-6),None)
+        if nivel is None:
+            nivel={'id':uuid.uuid4().hex,'elevation':cota};nuevo['levels'].append(nivel)
+        otro=next((v for v in nuevo['levels']if v is not nivel and v['name'].casefold()==nombre.casefold()),None)
+        if otro is not None:otro['name']=f"{otro['name']} ({otro['elevation']:g} m)"
+        nivel.update(name=nombre,slab_thickness=canto)
+    nuevo['levels'].sort(key=lambda v:float(v['elevation']))
+    return validate(nuevo)
+
+
 def validate(data):
     data=copy.deepcopy(data)
     if not isinstance(data,dict)or type(data.get('schema'))is not int or data['schema']!=1 or not isinstance(data.get('levels'),list)or not data['levels']:raise ValueError('Catálogo de niveles no válido')
@@ -254,7 +297,7 @@ def apply(ctx,data):
 
 def form(ctx,data):
     from PySide6.QtCore import Qt
-    from PySide6.QtWidgets import QTableWidget,QTableWidgetItem,QDoubleSpinBox,QComboBox,QPushButton,QHBoxLayout,QMessageBox
+    from PySide6.QtWidgets import QTableWidget,QTableWidgetItem,QDoubleSpinBox,QComboBox,QPushButton,QHBoxLayout,QMessageBox,QLabel
     from .bim_dialogs import _dialog
     dlg,layout,buttons=_dialog(ctx,'ARQBIM-CTEX — Niveles',
         'Al aceptar se vinculan los elementos sin nivel al nivel más próximo a cota cero sin moverlos. Cambiar una cota desplaza solo sus elementos asociados. El nivel activo configura los nuevos muros y pilares.')
@@ -277,6 +320,43 @@ def form(ctx,data):
     def remove():
         if table.currentRow()>=0:table.removeRow(table.currentRow());refresh()
     add.clicked.connect(add_row);delete.clicked.connect(remove)
+    generar=QPushButton('Generar plantas…');toolbar.addWidget(generar)
+
+    def generar_plantas_ficha():
+        """Plantas sobre y bajo rasante, altura libre y canto: rellena la tabla."""
+        from PySide6.QtWidgets import QDialog,QFormLayout,QSpinBox,QCheckBox,QDialogButtonBox
+        ficha=QDialog(dlg);ficha.setWindowTitle('Generar plantas');forma=QFormLayout(ficha)
+        sobre=QSpinBox();sobre.setRange(1,60);sobre.setValue(2)
+        bajo=QSpinBox();bajo.setRange(0,10)
+        def medida(valor):
+            control=QDoubleSpinBox();control.setRange(.01,100);control.setDecimals(3);control.setSuffix(' m');control.setValue(valor);return control
+        libre,libre_sotano,canto=medida(2.70),medida(2.50),medida(.30)
+        cubierta=QCheckBox('Añadir el nivel de la cubierta');cubierta.setChecked(True)
+        for titulo,control in (('Plantas sobre rasante, con la baja:',sobre),('Sótanos:',bajo),('Altura libre:',libre),
+                               ('Altura libre de los sótanos:',libre_sotano),('Canto del forjado:',canto),('',cubierta)):
+            forma.addRow(titulo,control)
+        forma.addRow(QLabel('La cota de cada planta es la cara superior de su forjado. Un nivel que ya está a esa\n'
+                            'cota conserva sus elementos y toma el nombre; los demás niveles no se tocan.'))
+        botones=QDialogButtonBox(QDialogButtonBox.Ok|QDialogButtonBox.Cancel);forma.addRow(botones)
+        botones.accepted.connect(ficha.accept);botones.rejected.connect(ficha.reject)
+        if ficha.exec()!=1:return
+        try:
+            actual={**copy.deepcopy(data),'active':active.currentData(),
+                    'levels':[{'id':table.item(i,0).data(Qt.UserRole),'name':table.item(i,0).text(),
+                               'elevation':table.cellWidget(i,1).value(),
+                               **({'codigo':codigos[table.item(i,0).data(Qt.UserRole)]}
+                                  if table.item(i,0).data(Qt.UserRole) in codigos else{})}
+                              for i in range(table.rowCount())]}
+            nuevo=combinar_generadas(actual,generar_plantas(sobre.value(),bajo.value(),libre.value(),canto.value(),
+                                                            cubierta=cubierta.isChecked(),altura_sotano=libre_sotano.value()))
+        except ValueError as exc:
+            QMessageBox.warning(dlg,'Niveles',str(exc));return
+        table.blockSignals(True);table.setRowCount(0)
+        for v in nuevo['levels']:
+            row(v)
+            if 'slab_thickness'in v:genericos[v['id']]=v['slab_thickness']
+        table.blockSignals(False);refresh();dibujar()
+    generar.clicked.connect(generar_plantas_ficha)
     espesores = {}
     # Espesor genérico de cada planta (sin forjado real); se guarda con el nivel.
     genericos = {v['id']: v['slab_thickness'] for v in data['levels'] if 'slab_thickness' in v}

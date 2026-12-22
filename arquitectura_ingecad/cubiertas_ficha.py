@@ -117,10 +117,10 @@ def campos(modelo, catalogo):
         ),
         Campo("base_offset", "Desfase vertical (m)", "numero"),
         Campo("thickness", "Espesor (m)", "numero", minimo=1e-7),
-        Campo("peto_altura", "Peto perimetral: altura (m; 0, sin peto)", "numero", minimo=0.0,
-              cuando=lambda v: v.get("mode") == "flat"),
+        Campo("peto_altura", "Peto perimetral: altura sobre la cubierta (m; 0, sin peto)", "numero",
+              minimo=0.0),
         Campo("peto_espesor", "Peto perimetral: espesor (m)", "numero", minimo=1e-3,
-              cuando=lambda v: v.get("mode") == "flat" and (v.get("peto_altura") or 0) > 0),
+              cuando=lambda v: (v.get("peto_altura") or 0) > 0),
         Campo(
             "direction",
             "Criterio del espesor",
@@ -255,7 +255,7 @@ def aplicar_campos(modelo, valores):
     for clave in ("mode", "level_id", "base_offset", "name", "material"):
         if valores[clave] != modelo[clave]:
             nuevo[clave] = valores[clave]
-    if nuevo["mode"] == "flat" and float(valores.get("peto_altura") or 0) > 0:
+    if float(valores.get("peto_altura") or 0) > 0:
         nuevo["parapet"] = {"height": float(valores["peto_altura"]),
                             "thickness": float(valores.get("peto_espesor") or C.PETO_ESPESOR)}
     else:

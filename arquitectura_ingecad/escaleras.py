@@ -35,10 +35,14 @@ MAX_CONTRAHUELLAS = 10000
 TIPOS = {"recta": "Recta", "l": "En L (meseta en esquina)", "u": "En U (meseta de media vuelta)",
          "trazado": "Por su recorrido", "caracol": "De caracol"}
 ESQUINAS = {"meseta": "Meseta", "compensada": "Peldaños compensados",
-            "diagonal": "Meseta partida en diagonal (2 peldaños)", "abanico": "Meseta en abanico (3 peldaños)"}
+            "diagonal": "Meseta partida en diagonal", "abanico": "Meseta en abanico"}
 #: Esquinas de una L cuya meseta cuadrada se parte en peldaños que convergen en la
 #: esquina interior: ángulos de sus contrahuellas, en fracciones del giro.
 PARTIDAS = {"diagonal": (0.5,), "abanico": (1 / 3, 2 / 3)}
+#: En U, la meseta de media vuelta se parte desde el centro del extremo del ojo: en
+#: diagonal, con contrahuellas a las dos esquinas exteriores (3 peldaños); en abanico,
+#: cada 36° (5 peldaños). Fracciones de la media vuelta; None = la esquina exterior.
+PARTIDAS_U = {"diagonal": (None, None), "abanico": (0.2, 0.4, 0.6, 0.8)}
 PASAMANOS = {"ninguno": "Ninguno", "pasamanos": "Pasamanos en la pared", "barandilla": "Barandilla"}
 HUECOS = {"no": "No abrirlo", "todo": "Todo lo que ocupa la escalera", "altura": "Solo donde faltan 2,20 m de altura libre"}
 USOS = {"general": "Uso general", "restringido": "Uso restringido"}
@@ -132,11 +136,11 @@ def normalizar(valores):
         raise ValueError("Escalera: entre 0 y 20 peldaños compensados a cada lado de la esquina")
     if not 0.5 <= datos["handrail_height"] <= 1.5 or not 0 <= datos["handrail_extend"] <= 1:
         raise ValueError("Escalera: pasamanos entre 0,50 y 1,50 m de alto, prolongado como mucho 1 m")
-    if datos["corner"] in PARTIDAS and datos["stair_type"] != "l":
-        raise ValueError("Escalera: la meseta partida en diagonal o en abanico es de las escaleras en L")
+    if datos["corner"] in PARTIDAS and datos["stair_type"] not in ("l", "u"):
+        raise ValueError("Escalera: la meseta partida en diagonal o en abanico es de las escaleras en L o en U")
     minimo = {"recta": 2, "trazado": 3, "caracol": 3}.get(datos["stair_type"], 4)
     if datos["corner"] in PARTIDAS:
-        minimo = 4 + len(PARTIDAS[datos["corner"]])
+        minimo = 4 + len((PARTIDAS_U if datos["stair_type"] == "u" else PARTIDAS)[datos["corner"]])
     if datos["risers"] < minimo:
         raise ValueError(f"Escalera: al menos {minimo} peldaños para este tipo")
     datos["name"] = str(datos["name"]).strip() or "Escalera"
@@ -229,7 +233,39 @@ def _disposicion_trazado(datos):
 
 def partida(datos):
     """Fracciones del giro de las contrahuellas de una meseta partida, o ()."""
+    if datos["stair_type"] == "u":
+        return PARTIDAS_U.get(datos.get("corner"), ())
     return PARTIDAS.get(datos.get("corner"), ()) if datos["stair_type"] == "l" else ()
+
+
+def abanico_u(datos):
+    """Meseta partida de una U, en el marco local: (centro, [(ángulo, punto del borde)],
+    rectángulo). El centro es el del extremo del ojo; los ángulos se miden desde -y,
+    pasando por +x, hasta +y (0 a π), y el primero y el último son los de los tramos.
+
+    La meseta partida tiene el fondo de la anchura: así sus contrahuellas llegan a
+    las esquinas exteriores."""
+    a, h, medio = datos["width"], datos["going"], datos["width"] / 2
+    largo = (tramos(datos)[0] - 1) * h
+    gap = datos["gap"]
+    centro = (largo, medio + gap / 2)
+    alto = a + gap / 2                         # del centro a los lados de arriba y de abajo
+    esquina = math.atan2(a, alto)              # ángulo de la esquina exterior inferior
+
+    def borde(t):
+        dx, dy = math.sin(t), -math.cos(t)
+        tramos_ = [alto / -dy if dy < -TOLERANCIA else math.inf, alto / dy if dy > TOLERANCIA else math.inf,
+                   a / dx if dx > TOLERANCIA else math.inf]
+        k = min(tramos_)
+        return (centro[0] + dx * k, centro[1] + dy * k)
+
+    angulos = [0.0]
+    for f in partida(datos):
+        angulos.append(math.pi * f if f is not None else (esquina if len(angulos) == 1 else math.pi - esquina))
+    angulos.append(math.pi)
+    rect = [(largo, -medio), (largo + a, -medio), (largo + a, medio + gap + a), (largo, medio + gap + a)]
+    return centro, [(t, (largo, -medio) if t == 0.0 else (largo, medio + gap + a) if t == math.pi else borde(t))
+                    for t in angulos], rect, esquina
 
 
 def eje_y_lineas(datos):
@@ -253,10 +289,25 @@ def eje_y_lineas(datos):
             return eje, lineas + T.rectas(eje, [(1, 0.0, cuentas[-1])], h)
         desfase = 0.0
     else:
-        fondo, ida = max(datos["landing"], a), a + datos["gap"]
+        fondo, ida = (a if partida(datos) else max(datos["landing"], a)), a + datos["gap"]
         x = uno + fondo - a / 2
         eje = T.Trazado([(0, 0), (x, 0), (x, ida), (min(uno - (cuentas[1] - 1) * h, uno - 0.01), ida)], a)
         desfase = fondo - a
+        if partida(datos):
+            # Contrahuellas de la meseta: semirrectas desde el centro del extremo del ojo.
+            centro, rayos, _rect, _e = abanico_u(datos)
+            muestras = eje.curva(a / 2).muestras()
+            camino = T.Polilinea([p for _s, p in muestras])
+            camino.s = [s for s, _p in muestras]
+            medias = []
+            for t, _p in rayos[1:-1]:
+                d = (math.sin(t), -math.cos(t))
+                ui, izquierda = eje.izquierda.cortar(centro, d)
+                ud, derecha = eje.derecha.cortar(centro, d)
+                s, punto = camino.cortar(centro, d)
+                medias.append(T.Linea(s, punto, izquierda, derecha, ui, ud))
+            return eje, (T.rectas(eje, [(0, 0.0, cuentas[0])], h) + medias
+                         + T.rectas(eje, [(len(eje.largos) - 1, 0.0, sum(cuentas[1:]))], h))
     return eje, T.rectas(eje, [(0, 0.0, cuentas[0]), (len(eje.largos) - 1, desfase, sum(cuentas[1:]))], h)
 
 
@@ -347,6 +398,17 @@ def disposicion(datos):
         meseta = _rect(largo, -medio, largo + a, medio)
         salida["mesetas"].append({"contorno": meseta, "cota": cota})
         segundo = tramo(cuentas[1], cuentas[0], (largo + medio, medio), (0.0, 1.0), (-1.0, 0.0))
+    elif partida(datos):
+        # Media vuelta partida: sectores desde el centro del extremo del ojo.
+        centro, rayos, rect, esquina = abanico_u(datos)
+        for j, ((ta, pa), (tb, pb)) in enumerate(zip(rayos, rayos[1:])):
+            esquinas = [p for t, p in ((esquina, rect[1]), (math.pi - esquina, rect[2]))
+                        if ta + TOLERANCIA < t < tb - TOLERANCIA]
+            salida["mesetas"].append({"contorno": [centro, pa, *esquinas, pb], "cota": cota + j * c,
+                                      "peldano": True})
+        separacion = a + datos["gap"]
+        segundo = tramo(cuentas[1], cuentas[0] + len(partida(datos)), (largo, separacion), (-1.0, 0.0),
+                        (0.0, -1.0))
     else:
         separacion = a + datos["gap"]
         fondo = max(datos["landing"], a)
@@ -596,7 +658,7 @@ def _pasamanos(datos, m):
 def tipo_ifc(datos):
     """IfcStairTypeEnum por el giro total y por cómo se resuelve."""
     if partida(datos):
-        return TIPO_IFC["l_partida"]
+        return "HALF_WINDING_STAIR" if datos["stair_type"] == "u" else TIPO_IFC["l_partida"]
     if not por_trazado(datos) or datos["stair_type"] == "caracol":
         return TIPO_IFC[datos["stair_type"]]
     eje = _resolver(datos)["trazado"]
@@ -614,10 +676,8 @@ def nombre_tipo(datos):
     if datos["stair_type"] in ("l", "u") and datos["corner"] == "compensada":
         return f"En {datos['stair_type'].upper()}, con peldaños compensados"
     if partida(datos):
-        return "En L, " + ESQUINAS[datos["corner"]].lower()
-    if datos["stair_type"] == "trazado" and datos["corner"] == "compensada" and len(datos["path"]) > 2:
-        return TIPOS["trazado"] + ", con peldaños compensados"
-    return TIPOS[datos["stair_type"]]
+        peldanos = len(partida(datos)) + 1
+        return f"En {datos['stair_type'].upper()}, {ESQUINAS[datos['corner']].lower()} ({peldanos} peldaños)"
 
 
 def estado(datos):

@@ -686,7 +686,7 @@ def elementos(dibujo, omitir=(), cuerpos=None):
         resultado.append(elemento)
         resultado.extend(piezas)
         if modelo.get("parapet"):
-            resultado.append(_peto(modelo, planta, max(cotas)))
+            resultado.append(_peto(modelo, planta))
         from .cubiertas_estructura_cad import elementos as elementos_estructura
         resultado.extend(elementos_estructura(modelo, planta))
         from .cubiertas_pluviales_cad import elementos as elementos_pluviales
@@ -695,20 +695,20 @@ def elementos(dibujo, omitir=(), cuerpos=None):
     return resultado
 
 
-def _peto(modelo, planta, cima):
-    """El peto perimetral de una cubierta plana: un IfcWall PARAPET propio, desde la
-    cara superior de la cubierta, entre su contorno y el contorno a su espesor."""
+def _peto(modelo, planta):
+    """El peto perimetral de la cubierta: un IfcWall PARAPET propio, entre el borde de la
+    cubierta (con su vuelo) y el contorno a su espesor, apoyado en la cara superior de
+    los faldones y con la coronación horizontal (``C.celdas_peto``)."""
     from .exchange import _element
-    from .geom import solids as S
     from .geom.regiones import region
+    from .geom.solido_afin import frontera
 
     peto = modelo["parapet"]
-    origen = modelo["origin_xy"]
-    exterior = [(p[0] + origen[0], p[1] + origen[1]) for p in modelo["solution"]["outer"]]
-    interior = C.anillo_interior(exterior, peto["thickness"])
+    celdas, exterior, interior, coronacion = C.celdas_peto(modelo, planta["elevation"])
+    caras, volumen = frontera(celdas)
     geo = region(exterior, [interior])
-    caras, volumen = S.wall_solid(geo["pieces"], (0, 0), (1, 0), cima, peto["height"])
-    datos = {"name": f"Peto de {modelo['name'].lower()}", "height": peto["height"], "base": cima,
+    base = min(v[2] for cara, _h in caras for v in cara)
+    datos = {"name": f"Peto de {modelo['name'].lower()}", "height": coronacion - base, "base": base,
              "thickness": peto["thickness"], "material": modelo.get("parapet_material") or "Fábrica de ladrillo"}
     elemento = _element(modelo["id"] + "-peto", "IfcWall", datos, caras, volumen, geo["area"], planta["name"])
     elemento["enums"] = {"PredefinedType": "PARAPET"}
@@ -716,9 +716,10 @@ def _peto(modelo, planta, cima):
     elemento["psets"].setdefault("Pset_WallCommon", {}).update(IsExternal=True)
     elemento["psets"]["ARQ_IngeCAD"].update(Cubierta=modelo["id"], Categoria="peto de cubierta")
     largo = math.fsum(math.dist(a, b) for a, b in zip(exterior, exterior[1:] + exterior[:1]))
-    elemento["quantities"] = {"Length": largo, "Height": peto["height"], "Width": peto["thickness"],
+    elemento["quantities"] = {"Length": largo, "Height": coronacion - base, "Width": peto["thickness"],
                               "GrossFootprintArea": geo["area"], "NetVolume": volumen,
-                              "GrossSideArea": largo * peto["height"], "NetSideArea": largo * peto["height"]}
+                              "GrossSideArea": volumen / peto["thickness"], "NetSideArea": volumen / peto["thickness"]}
+    elemento["psets"]["ARQ_IngeCAD"].update(AlturaSobreCubierta=peto["height"], Coronacion=coronacion)
     elemento["footprint"] = [[list(map(list, exterior)), [list(map(list, interior))]]]
     return elemento
 

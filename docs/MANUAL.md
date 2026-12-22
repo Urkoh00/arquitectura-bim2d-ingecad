@@ -1,6 +1,6 @@
 # Manual de ARQBIM-CTEX para IngeCAD e IngeTrazo
 
-Manual de la versión **1.49.51-dev** · 22-12-2026
+Manual de la versión **1.49.52-dev** · 22-12-2026
 
 Este manual explica cómo funciona el plugin, por tareas y en el orden en que se dibuja un edificio. Está escrito para quien proyecta, no para quien programa. Los cambios de cada versión están en `CHANGELOG.md`.
 
@@ -358,6 +358,8 @@ El catálogo inicial trae particiones de placa de yeso laminado y fábricas de t
 ## Niveles y capas
 
 `NIVELES` abre el catálogo de plantas (nombre y elevación en metros) y permite elegir el **nivel activo**, que reciben los muros, pilares y forjados nuevos. La primera vez que se confirma, los elementos sin vínculo pasan al nivel más próximo a cota cero sin cambiar sus cotas ni sus identificadores (en empate, a la elevación inferior); abrir o leer un dibujo no lo cambia. `NIVELES MIGRAR` hace esa asignación sin diálogo. Renombrar un nivel conserva su identidad; cambiar su elevación desplaza los elementos asociados. No se puede eliminar una planta que tenga elementos. El nivel activo no oculta las demás plantas. `NIVELASIGNAR` pasa la selección a otro nivel, conservando su cota absoluta o alineándola con el nivel; las puertas siguen a su muro.
+
+**Generar plantas.** El botón «Generar plantas…» de la ficha pide las plantas sobre rasante (con la baja), los sótanos, la altura libre (y la de los sótanos), el canto del forjado y si se añade el nivel de la cubierta. Calcula las cotas, de cara superior a cara superior de forjado: Planta baja 0,00; Planta primera, altura libre + canto; y así sucesivamente, con los sótanos hacia abajo. Un nivel que ya existe a una de esas cotas conserva su identidad, su código y sus elementos, y toma el nombre y el canto; los niveles que no se generan no se tocan. En `-NIVELES`, la acción es `generar`.
 
 **Cota de un nivel.** La elevación de cada nivel es la **cara superior de su forjado estructural**, con el criterio habitual de los programas de cálculo de estructuras y de energía: la altura de planta es la distancia entre las caras superiores de los forjados de dos plantas seguidas. El forjado o la solera de un nivel queda por debajo de su cota (por ejemplo, una solera de 0,40 m en «Planta baja» va de −0,40 a 0,00), y los muros, pilares y recintos arrancan en ella. Los solados no se modelan: la cota no es la del suelo terminado.
 
@@ -799,7 +801,12 @@ El antepecho de la buhardilla se mide desde el faldón, en la cara exterior del 
 
 **En el plano de carpintería y en la habitabilidad.** Las ventanas de tejado llevan la marca T; las de buhardilla, una V propia. Cuentan para la iluminación y la ventilación del recinto que tienen debajo, si no hay un forjado entre los dos; si una coge dos recintos, se reparte. Una ventana de tejado fija ilumina pero no ventila.
 
-**Cubierta plana con peto.** En la ficha, con el modo «Plana», indique la altura del **peto perimetral** (0 = sin peto) y su espesor (0,15 m). El peto sube desde la cara superior de la cubierta, por dentro de su contorno; en planta se dibuja su cara interior. Se exporta como un `IfcWall` PARAPET propio de la cubierta, con su medición. Una cubierta plana con peto no lleva vuelo.
+**Peto perimetral.** En la ficha de la cubierta indique la altura del **peto perimetral** sobre la cubierta (0 = sin peto) y su espesor (0,15 m). Vale para cubiertas planas e inclinadas, con vuelo o sin él:
+
+- Va por el borde de la cubierta, **con su vuelo**, hacia dentro de ese borde; en planta se dibuja su cara interior.
+- Se apoya en la **cara superior de cada faldón**: en una inclinada, su base sigue la pendiente.
+- La coronación es **horizontal**, a la altura indicada sobre el punto más alto de la cubierta en su contorno: en una cubierta a cuatro aguas, sobre el alero; con piñones, sobre lo más alto del piñón.
+- Se exporta como un `IfcWall` PARAPET propio de la cubierta, con su medición.
 
 **Tejas en planta.** En la pestaña «Representación», «Tejas en planta» dibuja en cada faldón un **rayado** en el sentido de la pendiente o la **trama de tejas**, con las filas paralelas al alero (capa `ARQ-CUB-TEJAS`). «Material delante de la pendiente» rotula las flechas como «TEJA CERÁMICA · 30 %», con el material de la cubierta. Se rehacen al editar la cubierta.
 
@@ -833,12 +840,18 @@ desde antes de la esquina hasta después. `Compensar` fija cuántos peldaños
 se reparten a cada lado: con más, el lado estrecho es más ancho. Si los
 peldaños se juntan demasiado, la orden lo dice y no la dibuja.
 
-**Meseta partida (solo en L).** La meseta cuadrada de la esquina puede
-partirse en peldaños que convergen en la esquina interior: **en diagonal**
-(dos peldaños) o **en abanico** (tres, a 30° y 60°). Esos peldaños suben
-contrahuellas, así que cada tramo tiene menos. Se exporta como
-QUARTER_WINDING_STAIR y se comprueba como un tramo compensado (huella a
-50 cm del borde interior, en el lado ancho y en el estrecho). Con 1 m de
+**Meseta partida (en L y en U).** La meseta puede partirse en peldaños que
+suben contrahuellas, así que cada tramo tiene menos.
+
+- **En L**, desde la esquina interior: **en diagonal** (dos peldaños) o
+  **en abanico** (tres, a 30° y 60°). Se exporta como QUARTER_WINDING_STAIR.
+- **En U**, desde el centro del extremo del ojo: **en diagonal** (tres
+  peldaños, con contrahuellas a las dos esquinas exteriores) o **en abanico**
+  (cinco, cada 36°). La meseta toma un fondo igual a la anchura. Se exporta
+  como HALF_WINDING_STAIR.
+
+Se comprueba como un tramo compensado (huella a 50 cm del borde interior,
+en el lado ancho y en el estrecho). Con 1 m de
 anchura no cumple el DB-SUA en uso general; es una solución habitual en
 vivienda, que la ficha deja elegir y la comprobación señala.
 
@@ -2649,12 +2662,13 @@ Los tres modos se ofrecen en Opciones generales; IFC y comprobaciones normativas
 
 | Versión | Fecha | Alcance |
 | --- | --- | --- |
-| 1.49.49-dev | 22-12-2026 | Guías simétricas y círculos de guía; `ESQUINAMURO`: dos muros en esquina de una vez |
 | 1.49.50-dev | 22-12-2026 | Isometrías del edificio (`ISOMETRIAARQ`); barandilla de vidrio, vallado de malla y albardilla del antepecho |
 | 1.49.51-dev | 22-12-2026 | Nombre ARQBIM-CTEX; meseta partida en diagonal o en abanico; bordes de forjado por lado; barandilla de listones; vuelo de la albardilla; peto de cubierta plana y tejas en planta |
+| 1.49.52-dev | 22-12-2026 | Peto con vuelo y en cubiertas inclinadas; meseta partida en U; generar las plantas por número, altura libre y canto |
 
 **Lo que notará al trabajar**
 
+- **Peto en cualquier cubierta, meseta partida en U y plantas generadas** (1.49.52): el peto sigue el vuelo y se apoya en los faldones de una cubierta inclinada; la escalera en U admite la meseta partida en diagonal o en abanico; NIVELES genera las plantas a partir de su número, la altura libre y el canto.
 - **ARQBIM-CTEX y mejoras de escaleras, forjados, defensas y cubiertas** (1.49.51): el plugin se llama ARQBIM-CTEX. La escalera en L admite la meseta partida en diagonal o en abanico; `BORDEFORJADO` da a cada lado del forjado un canto escalonado o un descuelgue; `DEFENSA` añade los listones y el vuelo de la albardilla; la cubierta plana puede llevar peto y los faldones, tejas dibujadas en planta.
 - **Isometrías, vallados y albardillas** (1.49.50): `ISOMETRIAARQ` dibuja las isometrías NE, NO, SE y SO del edificio. `DEFENSA` añade la barandilla de vidrio, el vallado de malla y la albardilla del antepecho.
 - **Guías simétricas y círculos de guía; esquina de dos muros** (1.49.49): `GUIA` ofrece `Simétricas` (dos guías a ± un ángulo o una pendiente de una recta) y `Círculo`. `ESQUINAMURO` cierra en L dos muros de una vez, alargando uno y recortando el otro.
