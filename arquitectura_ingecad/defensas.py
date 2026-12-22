@@ -25,10 +25,11 @@ CÓMO ESTÁ HECHA
 
 DATOS DEL REGISTRO (además de los de un muro)
     wall_category = 'defensa'
-    defense_type  = 'barandilla' | 'balaustrada' | 'vidrio' | 'antepecho' | 'malla'
+    defense_type  = 'barandilla' | 'balaustrada' | 'vidrio' | 'listones' | 'antepecho' | 'malla'
     void_ratio    = proporción de huecos del alzado, de 0 (macizo) a 0,95
     coping        = albardilla del antepecho: 'ninguna' | 'plana' | 'izquierda' | 'derecha'
                     (hacia dónde vierte, mirando en el sentido de dibujo)
+    coping_overhang = vuelo de la albardilla a cada lado del antepecho (m, COPING_OVERHANG)
 
     La barandilla de vidrio es un vidrio continuo bajo el pasamanos; el vallado
     de malla (simple torsión) son postes cada PASO_POSTES con la malla entre
@@ -49,6 +50,7 @@ TYPES = {
     "barandilla":  ("Barandilla",            "IfcRailing", "GUARDRAIL",  0.05, 0.85),
     "balaustrada": ("Balaustrada",           "IfcRailing", "BALUSTRADE", 0.15, 0.50),
     "vidrio":      ("Barandilla de vidrio",  "IfcRailing", "GUARDRAIL",  0.05, 0.00),
+    "listones":    ("Barandilla de listones", "IfcRailing", "BALUSTRADE", 0.04, 0.55),
     "antepecho":   ("Antepecho (peto macizo)", "IfcWall",  "PARAPET",    0.15, 0.00),
     "malla":       ("Vallado de malla",      "IfcRailing", "USERDEFINED", 0.05, 0.90),
 }
@@ -64,6 +66,9 @@ POST_SPACING = 2.50            # m: entre ejes de los postes del vallado
 COPINGS = {"ninguna": "Sin albardilla", "plana": "Albardilla plana",
            "izquierda": "Albardilla con caída a la izquierda", "derecha": "Albardilla con caída a la derecha"}
 COPING_THICKNESS = (0.03, 0.05)  # m: canto en el lado bajo y en el alto (plana: el alto)
+COPING_OVERHANG = 0.03         # m: vuelo de la albardilla a cada lado, por defecto
+MAX_OVERHANG = 0.20
+SLAT = 0.08                    # m: ancho de un listón (a lo largo de la barandilla)
 DEFAULT_TYPE = "barandilla"
 DEFAULT_HEIGHT = 1.10          # m: la altura que exige el DB-SUA 1 con desniveles > 6 m
 MAX_VOID = 0.95
@@ -119,6 +124,15 @@ def coping(record):
     return value
 
 
+def overhang(record):
+    """Vuelo de la albardilla a cada lado del antepecho (m)."""
+    value = record.get("coping_overhang")
+    value = COPING_OVERHANG if value is None else float(value)
+    if not (math.isfinite(value) and 0.0 <= value <= MAX_OVERHANG):
+        raise ValueError(f"Vuelo de la albardilla entre 0 y {MAX_OVERHANG:g} m".replace(".", ","))
+    return value
+
+
 def built(record):
     """La defensa se construye con piezas (no es un macizo de su huella)."""
     kind = defense_type(record)
@@ -137,6 +151,7 @@ def validate(record):
     defense_type(record)
     void_ratio(record)
     coping(record)
+    overhang(record)
     if record.get("openings"):
         raise ValueError("Una defensa no admite puertas, ventanas ni huecos")
 
@@ -168,11 +183,43 @@ def _franja(pc, spec, mid, ancho):
     return P.clip_halfplane(franja, arriba, (-spec.u[0], -spec.u[1])) if franja else []
 
 
-def coping_solid(loops, spec, top, kind):
+def _con_vuelo(anillo, spec, vuelo):
+    """El contorno de la huella con sus caras largas ``vuelo`` m hacia fuera.
+
+    Cada vértice de una cara se desliza por el otro lado que llega a él (el
+    extremo, el inglete o el encuentro) hasta la paralela a ``vuelo``: en una
+    esquina en inglete las dos albardillas se encuentran en el mismo punto."""
+    if vuelo <= 0 or spec.curved:
+        return anillo
+    tol = 1e-6
+    salida = []
+    for i, p in enumerate(anillo):
+        off = spec.local(p)[1]
+        lado = 1.0 if abs(off - spec.hi) <= tol else (-1.0 if abs(off - spec.lo) <= tol else 0.0)
+        if not lado:
+            salida.append(p)
+            continue
+        vecinos = [anillo[i - 1], anillo[(i + 1) % len(anillo)]]
+        otros = [q for q in vecinos if abs(spec.local(q)[1] - off) > tol]
+        if not otros:
+            salida.append(p)
+            continue
+        q = otros[0]
+        d = (p[0] - q[0], p[1] - q[1])
+        avance = d[0] * spec.n[0] + d[1] * spec.n[1]          # cuánto cambia el desfase por unidad
+        if abs(avance) <= tol:
+            salida.append(p)
+            continue
+        t = lado * vuelo / avance
+        salida.append((p[0] + d[0] * t, p[1] + d[1] * t))
+    return salida
+
+
+def coping_solid(loops, spec, top, kind, vuelo=0.0):
     """Caras y volumen de la albardilla: un prisma sobre la huella del antepecho
-    (``loops`` = [(contorno, huecos)]), desde ``top``; plana, de COPING_THICKNESS[1],
-    o con su cara superior inclinada a lo ancho, del canto alto al bajo hacia
-    el lado al que vierte."""
+    (``loops`` = [(contorno, huecos)]) con ``vuelo`` a cada lado, desde ``top``;
+    plana, de COPING_THICKNESS[1], o con su cara superior inclinada a lo ancho,
+    del canto alto al bajo hacia el lado al que vierte."""
     from .geom import polygon as P
     from .geom.solids import face_volume
 
@@ -183,7 +230,7 @@ def coping_solid(loops, spec, top, kind):
         if kind == "plana" or ancho <= 0:
             return top + alto
         _s, off = spec.local(p)
-        t = min(max((off - spec.lo) / ancho, 0.0), 1.0)     # 0 en la cara derecha, 1 en la izquierda
+        t = (off - spec.lo) / ancho          # 0 en la cara derecha, 1 en la izquierda; sigue en el vuelo
         # «izquierda»: vierte hacia la izquierda, que queda baja
         return top + (alto + (bajo - alto) * t if kind == "izquierda" else bajo + (alto - bajo) * t)
 
@@ -191,6 +238,8 @@ def coping_solid(loops, spec, top, kind):
     for contorno, huecos in loops:
         for anillo, es_hueco in [(contorno, False)] + [(h, True) for h in huecos]:
             anillo = [tuple(p[:2]) for p in anillo]
+            if not es_hueco:
+                anillo = _con_vuelo(anillo, spec, vuelo)
             if (P.area(anillo) > 0) == es_hueco:
                 anillo = anillo[::-1]                   # exterior antihorario, huecos horarios
             if not es_hueco:
@@ -293,10 +342,11 @@ def railing_solid(geometry, spec, base, height, voids, kind="barandilla"):
                 cells.append((franja, (base, base + post_h)))
         cells = S._snap(cells)
         return S.boundary(cells), math.fsum(P.area(poly) * (z1 - z0) for poly, (z0, z1) in cells)
-    # montantes: separación entre ejes s con  t / s = 1 - voids  (alzado);
-    # los postes del vallado, cada POST_SPACING
+    # montantes: separación entre ejes s con  ancho / s = 1 - voids  (alzado);
+    # los postes del vallado, cada POST_SPACING; los listones, de SLAT de ancho
     solid_share = max(1.0 - voids, 1e-6)
-    spacing = POST_SPACING if kind == "malla" else max(t / solid_share, t + POST_MIN_GAP)
+    w = SLAT if kind == "listones" else t
+    spacing = POST_SPACING if kind == "malla" else max(w / solid_share, w + POST_MIN_GAP)
     # 1 − 0,80 vale 0,19999… en coma flotante: sin la tolerancia relativa, 2 m
     # entre una separación de 0,25000…1 m daban 7,999… tramos y 8 montantes en
     # vez de 9. Una micra de tolerancia, no redondeo: en UTM la longitud varía 1e-9 m.
@@ -306,19 +356,19 @@ def railing_solid(geometry, spec, base, height, voids, kind="barandilla"):
     step = spec.length / (count - 1)
 
     def square(s):
-        return [spec.point(s - t / 2, mid - t / 2), spec.point(s + t / 2, mid - t / 2),
-                spec.point(s + t / 2, mid + t / 2), spec.point(s - t / 2, mid + t / 2)]
+        return [spec.point(s - w / 2, mid - t / 2), spec.point(s + w / 2, mid - t / 2),
+                spec.point(s + w / 2, mid + t / 2), spec.point(s - w / 2, mid + t / 2)]
 
     def fits(s):
         # la sección entera, no solo su centro: cada esquina (retranqueada
         # FIT_TOL, porque el montante ocupa todo el espesor y sus esquinas
         # caen sobre las caras) dentro de alguna pieza de la huella
-        e = t / 2 - FIT_TOL
-        corners = [spec.point(s + a * e, mid + b * e) for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+        e, f = w / 2 - FIT_TOL, t / 2 - FIT_TOL
+        corners = [spec.point(s + a * e, mid + b * f) for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
         return all(any(_inside_convex(c, pc) for pc in pieces) for c in corners)
 
     for k in range(count):
-        s = min(max(k * step, t / 2.0), spec.length - t / 2.0)
+        s = min(max(k * step, w / 2.0), spec.length - w / 2.0)
         if not fits(s):
             # un extremo recortado por un muro (recto o a inglete): el primer
             # y el último montante se deslizan hacia dentro hasta caber, sin
@@ -326,7 +376,7 @@ def railing_solid(geometry, spec, base, height, voids, kind="barandilla"):
             if k not in (0, count - 1):
                 continue
             hacia = 1.0 if k == 0 else -1.0
-            paso = t / 8.0
+            paso = w / 8.0
             s = next((s + hacia * paso * i for i in range(1, int(step / 2 / paso) + 1)
                       if fits(s + hacia * paso * i)), None)
             if s is None:

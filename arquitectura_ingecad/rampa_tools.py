@@ -253,7 +253,7 @@ def formulario(ctx, valores):
 
     inicial = {**RA.POR_DEFECTO, **deepcopy(valores)}
     ficha = QDialog(_parent(ctx))
-    ficha.setWindowTitle("ARQBIM — Rampa")
+    ficha.setWindowTitle("ARQBIM-CTEX — Rampa")
     principal = QVBoxLayout(ficha)
     principal.addWidget(QLabel(f"Arranque: {inicial.get('level', 'planta activa')} · {inicial['base']:.2f} m"
                                .replace(".", ",")))

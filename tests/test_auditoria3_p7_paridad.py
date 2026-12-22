@@ -63,7 +63,9 @@ def test_ordenes_ayuda_y_perfiles_conservan_el_inventario(plugin):
                              # v1.49.49: dos muros en esquina de una vez.
                              "ESQUINAMURO",
                              # v1.49.50: isometrías del edificio, sin cuadros.
-                             "ISOMETRIAARQ"}
+                             "ISOMETRIAARQ",
+                             # v1.49.51: borde de un lado del forjado, sin cuadros.
+                             "BORDEFORJADO"}
     # v1.49.07: se retiran ARQMIGRAR y las heredadas sin datos BIM PUERTA, VENTANA, ESCALERA y TRAMA;
     # v1.49.09: también CAMARA y SUPERFICIE (la superficie útil la da SUPERFICIES).
     retiradas = {"ARQMIGRAR", "PUERTA", "VENTANA", "ESCALERA", "TRAMA", "CAMARA", "SUPERFICIE",

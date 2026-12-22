@@ -180,7 +180,7 @@ def formulario(ctx, lista):
     from .bim_dialogs import _parent
 
     dialogo = QDialog(_parent(ctx))
-    dialogo.setWindowTitle("ARQBIM — Ficha de la selección (FICHAARQ)")
+    dialogo.setWindowTitle("ARQBIM-CTEX — Ficha de la selección (FICHAARQ)")
     capa = QVBoxLayout(dialogo)
     texto = QLabel("La selección mezcla varias clases de elementos. Elija un grupo: «Editar» abre su ficha, "
                    "y lo que cambie se aplica a todos los del grupo; «Solo este grupo» deja seleccionados "

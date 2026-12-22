@@ -1,4 +1,4 @@
-# ARQBIM — Arquitectura BIM-2D para IngeCAD
+# ARQBIM-CTEX — Arquitectura BIM-2D para IngeCAD
 
 Plugin de arquitectura para [IngeCAD](https://github.com/ingelibre/ingecad): dibujo de
 plantas en 2D, con la agilidad de un CAD de arquitectura, en el que cada muro, pilar, puerta o
@@ -7,17 +7,20 @@ propiedades y relaciones). El modelo se transfiere a
 [IngeTrazo](https://github.com/ingelibre/ingetrazo), que lo representa en 3D y lo exporta a IFC.
 
 ```
-IngeCAD + plugin ARQBIM        ──.arqbim──▶  IngeTrazo (extensión)  ──▶  IGZ  ──▶  IFC
+IngeCAD + plugin ARQBIM-CTEX        ──.arqbim──▶  IngeTrazo (extensión)  ──▶  IGZ  ──▶  IFC
        (planta 2D BIM)                          (modelo 3D)
 ```
 
-**ARQBIM** es el nombre visible del plugin desde la 1.49.45 (antes, «Arquitectura»). El
-identificador interno (`arquitectura_ingecad`) y las capas `ARQ-*` no cambian: los dibujos y
-ajustes anteriores siguen valiendo.
+**ARQBIM-CTEX** es el nombre visible del plugin: **ARQ**uitectura, **BIM** (modelo de información de la edificación) y **CTEX**, que une **CTE** (Código Técnico de la Edificación) y **EX**tremadura compartiendo la E para no repetirla. Se dibuja la
+arquitectura; cada elemento es un objeto BIM; sobre ese modelo se comprueba el CTE; y nace y se adapta a
+Extremadura (zonas climáticas por municipio, normativa autonómica). Se llamó «Arquitectura» hasta la
+1.49.44 y «ARQBIM» de la 1.49.45 a la 1.49.50; el sufijo distingue el proyecto de otras aplicaciones y
+empresas con ese nombre. El identificador interno (`arquitectura_ingecad`) y las capas `ARQ-*` no
+cambian: los dibujos y ajustes anteriores siguen valiendo.
 
-**Estado: experimental (v1.49.50-dev).** No usar todavía en proyectos reales.
+**Estado: experimental (v1.49.51-dev).** No usar todavía en proyectos reales.
 
-**Manual de uso:** [`docs/MANUAL.md`](docs/MANUAL.md) ([PDF](docs/MANUAL_v1.49.50-dev.pdf), [Word](docs/MANUAL_v1.49.50-dev.docx)) y [guía rápida](docs/GUIA_RAPIDA.md), también dentro del ZIP.
+**Manual de uso:** [`docs/MANUAL.md`](docs/MANUAL.md) ([PDF](docs/MANUAL_v1.49.51-dev.pdf), [Word](docs/MANUAL_v1.49.51-dev.docx)) y [guía rápida](docs/GUIA_RAPIDA.md), también dentro del ZIP.
 
 La v1.49.43 trae la cota de un muro a sus vecinos con candado, el menú del botón derecho con las órdenes del plugin, una ficha única para cualquier selección, la escalera de caracol y puntos nuevos en el recorrido de una escalera. En Extremadura, la zona climática sale del municipio (documento reconocido CTE-DR-052/16).
 [Alcance, pruebas y límites](docs/USABILIDAD_Y_CARACOL_v1.49.43.md). Los cambios

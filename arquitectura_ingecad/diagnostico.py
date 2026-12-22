@@ -222,7 +222,7 @@ def _numero(valor):
 
 
 def texto(informe):
-    lineas = ['ARQDIAG — Informe de ARQBIM', f"Perfil: {informe['perfil']}", '', 'Versiones']
+    lineas = ['ARQDIAG — Informe de ARQBIM-CTEX', f"Perfil: {informe['perfil']}", '', 'Versiones']
     lineas.extend(f'{nombre}: {version}' for nombre, version in informe['versiones'].items())
     extension = informe['extension']
     if extension is not None:
@@ -295,7 +295,7 @@ def dialogo(ctx, informe_texto):
     from PySide6.QtWidgets import QDialog, QDialogButtonBox, QPlainTextEdit, QPushButton, QVBoxLayout
 
     cuadro = QDialog(dialog_parent(ctx))
-    cuadro.setWindowTitle('ARQBIM — Diagnóstico')
+    cuadro.setWindowTitle('ARQBIM-CTEX — Diagnóstico')
     cuadro.resize(760, 620)
     distribucion = QVBoxLayout(cuadro)
     contenido = QPlainTextEdit(informe_texto, cuadro)

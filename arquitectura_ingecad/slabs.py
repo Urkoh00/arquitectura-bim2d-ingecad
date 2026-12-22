@@ -19,6 +19,13 @@ KINDS={'forjado':('Forjado entre plantas','FLOOR',False,False),
        'cubierta':('Cubierta plana','ROOF',True,False),
        'balcon':('Balcón o voladizo','FLOOR',True,False)}
 DEFAULT_KIND='forjado'
+# Borde de cada lado del contorno exterior (v1.49.51): ``edges`` = {"índice": datos}.
+#   recto       canto vertical (lo habitual; no se guarda)
+#   escalonado  el canto se retranquea ``retranqueo`` m en cada uno de sus ``escalones``,
+#               de arriba abajo, como una cornisa
+#   descolgado  un descuelgue (zuncho o frente) de ``descuelgue`` m bajo la cara inferior y
+#               ``retranqueo`` m de ancho hacia dentro
+BORDES={'recto':'Canto recto','escalonado':'Canto escalonado','descolgado':'Con descuelgue'}
 #: nombre corto de cada clase, para el tipo IFC por defecto
 SHORT={'forjado':'Forjado','solera':'Solera','cubierta':'Cubierta plana','balcon':'Balcón'}
 
@@ -42,7 +49,79 @@ def validate(record):
     if len(ids)!=len(record.get('holes',[])):
         record['hole_ids']=[uuid.uuid5(uuid.NAMESPACE_URL,record['id']+':hole:'+str(i)).hex for i in range(len(record.get('holes',[])))]
     elif len(set(ids))!=len(ids)or not all(isinstance(v,str)and v for v in ids):raise ValueError('Identidades de hueco no válidas')
+    bordes=bordes_validos(record.get('edges'),len(ring(record['outer'])))
+    if bordes:record['edges']=bordes
+    else:record.pop('edges',None)
     return record
+
+
+def borde(datos):
+    """Un borde completo y comprobado: tipo, escalones, retranqueo y descuelgue."""
+    datos={'tipo':'recto','escalones':1,'retranqueo':0.05,'descuelgue':0.0,**(datos or{})}
+    if datos['tipo']not in BORDES:raise ValueError('Tipo de borde de forjado no válido: '+str(datos['tipo']))
+    escalones=datos['escalones']
+    if isinstance(escalones,bool)or float(escalones)!=int(escalones)or not 1<=int(escalones)<=10:
+        raise ValueError('Borde de forjado: entre 1 y 10 escalones')
+    datos['escalones']=int(escalones)
+    for clave in ('retranqueo','descuelgue'):
+        datos[clave]=float(datos[clave])
+        if not math.isfinite(datos[clave])or datos[clave]<0:raise ValueError('Borde de forjado: medidas finitas y no negativas')
+    if datos['tipo']=='escalonado'and datos['retranqueo']<=0:raise ValueError('Borde escalonado: el retranqueo ha de ser positivo')
+    if datos['tipo']=='descolgado'and(datos['descuelgue']<=0 or datos['retranqueo']<=0):
+        raise ValueError('Borde con descuelgue: su altura y su ancho han de ser positivos')
+    return datos
+
+
+def bordes_validos(bordes,lados):
+    """{"i": borde} de los lados que existen y no son rectos."""
+    salida={}
+    for clave,datos in sorted((bordes or{}).items(),key=lambda kv:int(kv[0])):
+        i=int(clave)
+        if not 0<=i<lados:continue
+        datos=borde(datos)
+        if datos['tipo']!='recto':salida[str(i)]=datos
+    return salida
+
+
+def _franja_borde(outer,i,ancho):
+    """Rectángulo de ``ancho`` m hacia dentro desde el lado i del contorno (antihorario)."""
+    from .geom import polygon as P
+    a,b=outer[i],outer[(i+1)%len(outer)]
+    largo=math.dist(a,b);n=(-(b[1]-a[1])/largo,(b[0]-a[0])/largo)
+    pol=[a,b,(b[0]+n[0]*ancho,b[1]+n[1]*ancho),(a[0]+n[0]*ancho,a[1]+n[1]*ancho)]
+    return pol if P.area(pol)>0 else pol[::-1]
+
+
+def solido_con_bordes(geo,m):
+    """(caras, volumen) del forjado con sus bordes escalonados o descolgados.
+
+    El canto se parte en bandas por los escalones de todos sus lados; en cada banda
+    se quita a las piezas la franja retranqueada de cada lado escalonado. Los
+    descuelgues son prismas bajo la cara inferior. Todo es una sola unión de celdas."""
+    from .geom import polygon as P
+    base,canto=m['base'],m['thickness'];cima=base+canto
+    bordes={int(k):v for k,v in m.get('edges',{}).items()}
+    outer=geo['outer']
+    cortes={base,cima}
+    for v in bordes.values():
+        if v['tipo']=='escalonado':cortes|={cima-canto*j/v['escalones']for j in range(1,v['escalones'])}
+    cortes=sorted(cortes);celdas=[]
+    for z0,z1 in zip(cortes,cortes[1:]):
+        piezas=[list(p)for p in geo['pieces']]
+        for i,v in bordes.items():
+            if v['tipo']!='escalonado':continue
+            # escalón k (0 arriba): las bandas por debajo de k/n del canto se retranquean k veces
+            k=int(math.floor((cima-z1)/(canto/v['escalones'])+1e-9))
+            if k>0:piezas=P.subtract(piezas,_franja_borde(outer,i,v['retranqueo']*k))
+        celdas+=[(P.ccw(pz),(z0,z1))for pz in piezas if P.area(pz)>1e-12]
+    for i,v in bordes.items():
+        if v['tipo']=='descolgado':
+            franja=[_franja_borde(outer,i,v['retranqueo'])]
+            for h in geo['holes']:franja=P.subtract(franja,h)
+            celdas+=[(P.ccw(pz),(base-v['descuelgue'],base))for pz in franja if P.area(pz)>1e-12]
+    if not celdas:raise ValueError('Los retranqueos del borde se comen el forjado')
+    celdas=S._snap(celdas)
+    return S.boundary(celdas),math.fsum(P.area(pz)*(z1-z0)for pz,(z0,z1)in celdas)
 
 
 def read(entity, *, vincular=True):
@@ -145,7 +224,9 @@ def elements(drawing,skip=()):
     out=[]
     for e in drawing.modelspace():
         if e.dxf.handle in skip or(metadata(e)or{}).get('kind')!='slab':continue
-        m=read(e);geo=region(m['outer'],m['holes']);faces,volume=S.wall_solid(geo['pieces'],(0,0),(1,0),m['base'],m['thickness'])
+        m=read(e);geo=region(m['outer'],m['holes'])
+        if m.get('edges'):faces,volume=solido_con_bordes(geo,m)
+        else:faces,volume=S.wall_solid(geo['pieces'],(0,0),(1,0),m['base'],m['thickness'])
         openings=[]
         for h,ident in zip(geo['holes'],m['hole_ids']):
             faces_h,vol_h=S.prism_solid(h,m['base'],m['thickness'])
@@ -161,7 +242,10 @@ def elements(drawing,skip=()):
           'level':m.get('level','Planta baja'),'level_id':m.get('level_id'),'params':{'base':m['base'],'height':m['thickness'],'thickness':m['thickness']},
           'enums':{'PredefinedType':predefined},'faces':_faces_json(faces),'volume':volume,'plan_area':geo['area'],
           'psets':{'Pset_SlabCommon':{'Reference':m['name'],'IsExternal':external},
-                   'ARQ_Forjado':{'SourceId':m['id'],'HoleCount':len(geo['holes']),'Tipo':label,'ContactoTerreno':ground}},
+                   'ARQ_Forjado':{'SourceId':m['id'],'HoleCount':len(geo['holes']),'Tipo':label,'ContactoTerreno':ground,
+                                  **({'Bordes':'; '.join(f"lado {int(i)+1}: {BORDES[v['tipo']].lower()}"
+                                                         for i,v in sorted(m['edges'].items(),key=lambda kv:int(kv[0])))}
+                                     if m.get('edges')else{})}},
           'quantities':{'GrossArea':geo['gross_area'],'NetArea':geo['area'],'Width':m['thickness'],'NetVolume':volume},
           'footprint':[[geo['outer'],geo['holes']]],'openings':openings})
     return out

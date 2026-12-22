@@ -489,7 +489,7 @@ def exportar(documento, ruta, fecha=None):
             avisos.append(f"{error}: las partidas salen sin su texto largo")
     lista, otros = capitulos(grupos, datos, textos)
     nombre = Path(getattr(documento, "path", "") or getattr(documento, "filename", "") or "").stem
-    contenido = escribir(nombre or "Mediciones del modelo", lista, f"ARQBIM para IngeCAD {_VERSION}", fecha or date.today())
+    contenido = escribir(nombre or "Mediciones del modelo", lista, f"ARQBIM-CTEX para IngeCAD {_VERSION}", fecha or date.today())
     _guardar(ruta, contenido)
     return {"partidas": sum(len(c.partidas) for c in lista), "avisos": avisos + otros,
             "sin_base": [g.resumen for g in grupos if not datos["asignaciones"].get(g.clave)]}

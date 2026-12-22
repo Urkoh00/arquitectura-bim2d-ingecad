@@ -87,7 +87,7 @@ def formulario(ctx, cerradas):
     from .parcelario_tools import datos_de, enclaves_de
 
     dlg, layout, buttons = _dialog(
-        ctx, "ARQBIM — Parcela: vértices, coordenadas y validación gráfica",
+        ctx, "ARQBIM-CTEX — Parcela: vértices, coordenadas y validación gráfica",
         "Coordenadas en metros del dibujo (UTM del sistema elegido si la parcela procede de "
         "Catastro). Edite los vértices en la tabla; la figura y la validación se actualizan. "
         "Importe el GML de la parcela descargado de la Sede del Catastro para compararla; las "

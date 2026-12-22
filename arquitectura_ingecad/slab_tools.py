@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Resumen: FORJADO y HUECOFORJADO: dibujo de forjados y sus huecos.
+# Resumen: FORJADO, HUECOFORJADO y BORDEFORJADO: dibujo de forjados, sus huecos y el borde de cada lado.
 #   (Guía del código: docs/GUIA_DEL_CODIGO.md)
 """Slab drafting through native point input, picking and history."""
 from tools.base import Tool
@@ -22,7 +22,7 @@ def form(ctx,record=None,inicial=None):
     from .levels import load
     data=load(require_document(ctx));rec=record or inicial or{}
     lv=_nivel(data,rec)
-    dlg,layout,buttons=_dialog(ctx,'ARQBIM — Forjado horizontal',
+    dlg,layout,buttons=_dialog(ctx,'ARQBIM-CTEX — Forjado horizontal',
         'El contorno y los huecos se dibujan en planta. La cara superior se mide respecto del nivel; el espesor crece hacia abajo.')
     fields=QFormLayout();name=QLineEdit(rec.get('name','Forjado'));material=QLineEdit(rec.get('material','Sin definir'));fields.addRow('Nombre',name);fields.addRow('Material',material)
     # clase: forjado, solera o cubierta (tipo IFC y contacto con exterior o terreno)
@@ -128,3 +128,129 @@ class SlabHoleTool(Tool):
         if self.finished or not self.points:return []
         pts=self.points+([tuple(cursor[:2])]if cursor is not None else[]);return list(zip(pts,pts[1:]+pts[:1]))
     def on_cancel(self):self.finished=True;self.points=[];self.ctx.finish()
+
+
+def lado_mas_cercano(outer, p):
+    """(índice, distancia) del lado del contorno exterior más próximo a ``p``."""
+    import math
+    mejor = None
+    for i, a in enumerate(outer):
+        b = outer[(i + 1) % len(outer)]
+        dx, dy = b[0] - a[0], b[1] - a[1]
+        t = max(0.0, min(1.0, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / (dx * dx + dy * dy)))
+        d = math.dist(p, (a[0] + t * dx, a[1] + t * dy))
+        if mejor is None or d < mejor[1]:
+            mejor = (i, d)
+    return mejor
+
+
+class BordeForjadoTool(Tool):
+    """BORDEFORJADO: el borde de cada lado del forjado: recto, escalonado o con descuelgue.
+
+    Designe el forjado cerca del lado que cambia; cada lado es un Deshacer. Los valores
+    elegidos se recuerdan mientras el dibujo esté abierto."""
+    name = 'BORDEFORJADO'
+    entity_picker = True
+    _valores = {'tipo': 'escalonado', 'escalones': 2, 'retranqueo': 0.05, 'descuelgue': 0.30}
+    PREGUNTAS = {'escalones': 'número de escalones (1 a 10)', 'retranqueo': 'retranqueo por escalón o ancho del descuelgue (m)',
+                 'descuelgue': 'altura del descuelgue bajo la cara inferior (m)'}
+
+    def start(self):
+        self.name = type(self).name
+        self.esperando = None
+        self._pedir()
+
+    def _resumen(self):
+        v = type(self)._valores
+        if v['tipo'] == 'recto':
+            return 'canto recto'
+        if v['tipo'] == 'escalonado':
+            return f"{v['escalones']} escalones de {v['retranqueo']:g} m".replace('.', ',')
+        return f"descuelgue de {v['descuelgue']:g} × {v['retranqueo']:g} m".replace('.', ',')
+
+    def _pedir(self):
+        self.entity_picker = self.esperando is None
+        if self.esperando == 'tipo':
+            self.prompt('BORDEFORJADO: tipo [Recto/Escalonado/Descolgado]:')
+        elif self.esperando:
+            self.prompt(f'BORDEFORJADO: {self.PREGUNTAS[self.esperando]}:')
+        else:
+            self.prompt(f'BORDEFORJADO ({self._resumen()}): designe un lado del forjado o '
+                        '[Tipo/eScalones/Retranqueo/Descuelgue]:')
+
+    def wants_raw_text(self):
+        return self.esperando in self.PREGUNTAS
+
+    def on_option(self, texto):
+        clave = str(texto).strip().lower()
+        valores = type(self)._valores
+        if self.esperando == 'tipo':
+            tipo = {'r': 'recto', 'recto': 'recto', 'e': 'escalonado', 'escalonado': 'escalonado',
+                    'd': 'descolgado', 'descolgado': 'descolgado'}.get(clave)
+            if tipo is None:
+                self.ctx.echo('BORDEFORJADO: escriba Recto, Escalonado o Descolgado.')
+                return True
+            valores['tipo'], self.esperando = tipo, None
+        elif self.esperando:
+            try:
+                nuevo = {**valores, self.esperando: float(clave.replace(',', '.'))}
+                if self.esperando == 'escalones':
+                    nuevo['escalones'] = int(nuevo['escalones']) if nuevo['escalones'] == int(nuevo['escalones']) else 0
+                S.borde({**nuevo, 'tipo': 'escalonado' if nuevo['tipo'] == 'recto' else nuevo['tipo']})
+            except ValueError as error:
+                self.ctx.echo(f'BORDEFORJADO: {error}.')
+                return True
+            valores.update(nuevo)
+            self.esperando = None
+        elif clave in ('t', 'tipo'):
+            self.esperando = 'tipo'
+        elif clave in ('s', 'escalones'):
+            self.esperando = 'escalones'
+        elif clave in ('r', 'retranqueo', 'ancho'):
+            self.esperando = 'retranqueo'
+        elif clave in ('d', 'descuelgue'):
+            self.esperando = 'descuelgue'
+        else:
+            return False
+        self._pedir()
+        return True
+
+    def on_point(self, p):
+        if self.esperando:
+            self.ctx.echo('BORDEFORJADO: responda antes a la pregunta.')
+            return
+        from .transactions import apply_architectural_change
+        p = (float(p[0]), float(p[1]))
+        entidad = self.ctx.services.pick_entity(p)
+        if entidad is None or (metadata(entidad) or {}).get('kind') != 'slab':
+            self.ctx.echo('BORDEFORJADO: designe el forjado cerca del lado que cambia.')
+            return
+        try:
+            registro = S.read(entidad)
+            i, _d = lado_mas_cercano(registro['outer'], p)
+            bordes = dict(registro.get('edges', {}))
+            valores = dict(type(self)._valores)
+            if valores['tipo'] == 'recto':
+                bordes.pop(str(i), None)
+            else:
+                if valores['tipo'] == 'escalonado':
+                    valores['descuelgue'] = 0.0
+                else:
+                    valores['escalones'] = 1
+                bordes[str(i)] = S.borde(valores)
+            orden = S.EditSlab(entidad, {**registro, 'edges': bordes})
+            if orden.after.get('edges'):
+                from .geom.regiones import region
+                S.solido_con_bordes(region(orden.after['outer'], orden.after['holes']), orden.after)
+            apply_architectural_change(self.ctx, orden)
+            self.ctx.echo(f"BORDEFORJADO: lado {i + 1} de {registro['name']}: {self._resumen()}.")
+        except ValueError as error:
+            self.ctx.echo(f'BORDEFORJADO: {error}')
+        self._pedir()
+
+    def on_enter(self):
+        if self.esperando:
+            self.esperando = None
+            self._pedir()
+            return
+        self.ctx.finish()

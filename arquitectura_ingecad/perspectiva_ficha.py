@@ -92,7 +92,7 @@ def formulario(contexto, ancla):
     # Una sola lectura del modelo al abrir; el recorrido usa sus caras ya calculadas.
     escena = EscenaPrevia(leer_modelo(dibujo)['elementos'])
     cuadro, disposicion, botones = _dialog(
-        contexto, 'ARQBIM — Editar cámara',
+        contexto, 'ARQBIM-CTEX — Editar cámara',
         'Navegue en la vista previa y aplique para guardar. Cancelar conserva la cámara. '
         'El dibujo colocado mantiene su identidad e inserción; perspectiva sin escala.',
     )

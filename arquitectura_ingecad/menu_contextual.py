@@ -60,9 +60,9 @@ def de_la_seleccion(ctx, seleccion):
 
 
 def completar(menu, ctx, opciones):
-    """Añade la sección «ARQBIM» al principio de ``menu``."""
+    """Añade la sección «ARQBIM-CTEX» al principio de ``menu``."""
     primera = menu.actions()[0] if menu.actions() else None
-    seccion = menu.insertSection(primera, "ARQBIM") if primera is not None else menu.addSection("ARQBIM")
+    seccion = menu.insertSection(primera, "ARQBIM-CTEX") if primera is not None else menu.addSection("ARQBIM-CTEX")
     seccion.setObjectName(NOMBRE)
     for texto, orden in opciones:
         accion = menu.addAction(texto) if primera is None else None

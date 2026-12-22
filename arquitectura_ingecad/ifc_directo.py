@@ -382,9 +382,9 @@ class Escritor:
     def cabecera(self):
         f, c = self.f, self.c
         persona = f.crear("IfcPerson", "Proyectista", None, None, None, None, None, None, None)
-        casa = f.crear("IfcOrganization", None, "ARQBIM para IngeCAD", None, None, None)
+        casa = f.crear("IfcOrganization", None, "ARQBIM-CTEX para IngeCAD", None, None, None)
         autor = f.crear("IfcPersonAndOrganization", persona, casa, None)
-        programa = f.crear("IfcApplication", casa, self.version, "ARQBIM para IngeCAD", "ARQBIM")
+        programa = f.crear("IfcApplication", casa, self.version, "ARQBIM-CTEX para IngeCAD", "ARQBIM-CTEX")
         self.propietario = f.crear("IfcOwnerHistory", autor, programa, None, Enum("NOTDEFINED"), None, None, None,
                                    int(self.fecha.timestamp()))
         norte = math.radians(float(c["project"].get("north_deg") or 0.0))
@@ -718,7 +718,7 @@ def texto(contrato, cuerpos=None, *, version="", fecha=None, nombre="modelo.ifc"
     lineas = escritor.todo()
     cabecera = ["ISO-10303-21;", "HEADER;", "FILE_DESCRIPTION(('ViewDefinition [DesignTransferView_V1.0]'),'2;1');",
                 f"FILE_NAME({cadena(nombre)},{cadena(fecha.strftime('%Y-%m-%dT%H:%M:%S'))},(''),(''),"
-                f"{cadena('ARQBIM para IngeCAD ' + version)},{cadena('ARQBIM para IngeCAD ' + version)},'');",
+                f"{cadena('ARQBIM-CTEX para IngeCAD ' + version)},{cadena('ARQBIM-CTEX para IngeCAD ' + version)},'');",
                 "FILE_SCHEMA(('IFC4'));", "ENDSEC;", "DATA;"]
     return "\n".join([*cabecera, *lineas, "ENDSEC;", "END-ISO-10303-21;", ""]), escritor.avisos
 

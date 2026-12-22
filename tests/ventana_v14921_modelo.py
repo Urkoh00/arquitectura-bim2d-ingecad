@@ -154,7 +154,7 @@ panel = ventana._properties_panel
 control = None
 for i in range(panel.tree.topLevelItemCount()):
     cabecera = panel.tree.topLevelItem(i)
-    if not cabecera.text(0).startswith('ARQBIM'):
+    if not cabecera.text(0).startswith('ARQBIM-CTEX'):
         continue
     for j in range(cabecera.childCount()):
         item = cabecera.child(j)

@@ -22,6 +22,7 @@ from .muebles_tipos import ANCLAJES
 
 #: aviso general que encabeza la ayuda
 INTRODUCCION = (
+    "ARQBIM-CTEX: Arquitectura y BIM; CTEX une CTE (Código Técnico de la Edificación) y Extremadura. "
     "Las órdenes de IngeCAD mover, girar, escalar, simetría y copiar valen para los "
     "elementos BIM: sus datos se ajustan al regenerar (cualquier orden del plugin o "
     "UNIONESARQ). El manual completo va en el ZIP como MANUAL_v<versión>.md."
@@ -117,8 +118,8 @@ _SECCIONES_BASE = (
             "PARTEMURO funciona también en muros curvos")),
         (("DEFENSA",), "Barandilla, balaustrada, de vidrio, antepecho o vallado de malla", (
             "Primer punto y siguientes (o longitud)",
-            "Barandilla, baLaustrada, VIdrio, antePecho, MAlla (vallado de simple torsión)",
-            "ALbardilla del antepecho: Ninguna, Plana, Izquierda o Derecha (hacia dónde vierte)",
+            "Barandilla, baLaustrada, VIdrio, LIstones, antePecho, MAlla (vallado de simple torsión)",
+            "ALbardilla del antepecho: Ninguna, Plana, Izquierda o Derecha (hacia dónde vierte); VUelo a cada lado",
             "Altura, Espesor, Huecos (proporción de huecos del alzado), Invertir, Fin")),
         (("ESCALERAARQ", "-ESCALERAARQ"), "Escalera: ficha gráfica o entrada por texto", (
             "Arranque (centro del primer peldaño) y dirección de subida",
@@ -250,6 +251,9 @@ _SECCIONES_BASE = (
         (("FORJADO",), "Forjado horizontal con huecos", (
             "Puntos del contorno; Intro para cerrar",
             "Forjado / Solera / Cubierta; después, los huecos")),
+        (("BORDEFORJADO",), "Borde de un lado del forjado: recto, escalonado o con descuelgue", (
+            "Designe el forjado cerca del lado; cada lado, un Deshacer",
+            "Tipo, eScalones, Retranqueo (por escalón, o ancho del descuelgue), Descuelgue")),
         (("HUECOFORJADO",), "Añade un hueco a un forjado", (
             "Seleccione el forjado y dibuje el perímetro del hueco; Intro para confirmar",)),
         (("NIVELES",), "Niveles del edificio y planta activa", ()),
@@ -347,7 +351,7 @@ _SECCIONES_BASE = (
             "Varios iguales: la ficha del primero; lo que cambie se aplica a todos, lo demás se conserva",
             "Una mezcla: elija el grupo (Muros, Ventanas, Pilares…) para editarlo o quedarse solo con él",
             "Un solo Deshacer; también en el menú del botón derecho")),
-        (("PROPIEDADESARQ",), "Ficha del elemento de ARQBIM, incluido mobiliario", (
+        (("PROPIEDADESARQ",), "Ficha del elemento de ARQBIM-CTEX, incluido mobiliario", (
             "Designe su contorno, su símbolo o su rótulo; doble clic abre la misma ficha",)),
         (("CREARSIMILARARQ",), "Crea otro elemento desde la definición del seleccionado", (
             "Muro recto o curvo, defensa, pilar, puerta, ventana o mueble",
@@ -524,7 +528,7 @@ def _etiqueta(nombres):
 
 def texto(version: str) -> list[str]:
     """La ayuda en líneas de texto, ordenada por secciones y con columnas alineadas."""
-    lineas = [f"=== Plugin ARQBIM {version} — órdenes ===",
+    lineas = [f"=== Plugin ARQBIM-CTEX {version} — órdenes ===",
               *textwrap.wrap(INTRODUCCION, 100)]
     ancho = 22
     for titulo, entradas in secciones_visibles():
@@ -588,7 +592,7 @@ def dialogo(ctx, version: str):
     from .compat import dialog_parent
 
     dlg = QDialog(dialog_parent(ctx))
-    dlg.setWindowTitle(f"Ayuda de ARQBIM {version}")
+    dlg.setWindowTitle(f"Ayuda de ARQBIM-CTEX {version}")
     dlg.resize(1100, 760)
     principal = QVBoxLayout(dlg)
     intro = QLabel(INTRODUCCION)

@@ -197,6 +197,7 @@ CAMPOS_CLONADO_MURO = (
     "defense_type",
     "void_ratio",
     "coping",
+    "coping_overhang",
 )
 # ``tipologia``: id de la tipología del elemento (tipologias.py, v1.49.04).
 # ``fase``: fase de reforma (fases.py, v1.49.12).
@@ -237,7 +238,7 @@ ESQUEMAS = MappingProxyType(
                 Variante(
                     "wall_category",
                     ("defensa",),
-                    frozenset(("defense_type", "void_ratio", "coping")),
+                    frozenset(("defense_type", "void_ratio", "coping", "coping_overhang")),
                 ),
             ),
             clonables=CAMPOS_CLONADO_MURO,
@@ -287,7 +288,7 @@ ESQUEMAS = MappingProxyType(
             "boundary islands number use enclosure ceiling height_mode cte "
             "unidad_uso unidad_tipo unidad_accesible ventilacion",
         ),
-        "slab": _esquema("outer thickness base", "holes slab_kind openings stair_holes"),
+        "slab": _esquema("outer thickness base", "holes slab_kind openings stair_holes edges"),
         "roof": _esquema(
             "outer", "holes edges slope thickness origin_xy drainage structure openings openings_drawn"
         ),

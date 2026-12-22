@@ -34,12 +34,17 @@ KIND = "stair"
 MAX_CONTRAHUELLAS = 10000
 TIPOS = {"recta": "Recta", "l": "En L (meseta en esquina)", "u": "En U (meseta de media vuelta)",
          "trazado": "Por su recorrido", "caracol": "De caracol"}
-ESQUINAS = {"meseta": "Meseta", "compensada": "Peldaños compensados"}
+ESQUINAS = {"meseta": "Meseta", "compensada": "Peldaños compensados",
+            "diagonal": "Meseta partida en diagonal (2 peldaños)", "abanico": "Meseta en abanico (3 peldaños)"}
+#: Esquinas de una L cuya meseta cuadrada se parte en peldaños que convergen en la
+#: esquina interior: ángulos de sus contrahuellas, en fracciones del giro.
+PARTIDAS = {"diagonal": (0.5,), "abanico": (1 / 3, 2 / 3)}
 PASAMANOS = {"ninguno": "Ninguno", "pasamanos": "Pasamanos en la pared", "barandilla": "Barandilla"}
 HUECOS = {"no": "No abrirlo", "todo": "Todo lo que ocupa la escalera", "altura": "Solo donde faltan 2,20 m de altura libre"}
 USOS = {"general": "Uso general", "restringido": "Uso restringido"}
 #: Tipo IFC (IfcStairTypeEnum, común a IFC4 e IFC4X3) de cada forma.
 TIPO_IFC = {"recta": "STRAIGHT_RUN_STAIR", "l": "QUARTER_TURN_STAIR", "u": "HALF_TURN_STAIR",
+            "l_partida": "QUARTER_WINDING_STAIR",
             "caracol": "SPIRAL_STAIR"}
 
 #: Valores por defecto: vivienda de uso general con ascensor no obligatorio.
@@ -73,7 +78,7 @@ POR_DEFECTO = {
 NUMERICOS = ("width", "rise", "going", "waist", "gap", "landing", "rotation", "base", "winders",
              "handrail_height", "handrail_extend", "turn", "core")
 LISTAS = {"stair_type": (TIPOS, "tipo recta, l, u, trazado o caracol"), "use": (USOS, "uso general o restringido"),
-          "corner": (ESQUINAS, "esquinas con meseta o compensada"), "handrail_inner": (PASAMANOS, "pasamanos no válido"),
+          "corner": (ESQUINAS, "esquinas con meseta, compensada, diagonal o abanico"), "handrail_inner": (PASAMANOS, "pasamanos no válido"),
           "handrail_outer": (PASAMANOS, "pasamanos no válido"), "slab_hole": (HUECOS, "hueco del forjado: no, todo o altura")}
 
 
@@ -127,7 +132,11 @@ def normalizar(valores):
         raise ValueError("Escalera: entre 0 y 20 peldaños compensados a cada lado de la esquina")
     if not 0.5 <= datos["handrail_height"] <= 1.5 or not 0 <= datos["handrail_extend"] <= 1:
         raise ValueError("Escalera: pasamanos entre 0,50 y 1,50 m de alto, prolongado como mucho 1 m")
+    if datos["corner"] in PARTIDAS and datos["stair_type"] != "l":
+        raise ValueError("Escalera: la meseta partida en diagonal o en abanico es de las escaleras en L")
     minimo = {"recta": 2, "trazado": 3, "caracol": 3}.get(datos["stair_type"], 4)
+    if datos["corner"] in PARTIDAS:
+        minimo = 4 + len(PARTIDAS[datos["corner"]])
     if datos["risers"] < minimo:
         raise ValueError(f"Escalera: al menos {minimo} peldaños para este tipo")
     datos["name"] = str(datos["name"]).strip() or "Escalera"
@@ -218,6 +227,11 @@ def _disposicion_trazado(datos):
     return salida
 
 
+def partida(datos):
+    """Fracciones del giro de las contrahuellas de una meseta partida, o ()."""
+    return PARTIDAS.get(datos.get("corner"), ()) if datos["stair_type"] == "l" else ()
+
+
 def eje_y_lineas(datos):
     """(Trazado, contrahuellas) de cualquier escalera: de ahí salen los pasamanos y el ojo."""
     if por_trazado(datos):
@@ -229,6 +243,14 @@ def eje_y_lineas(datos):
         eje, desfase = T.Trazado([(0, 0), (uno, 0)], a), 0.0
     elif datos["stair_type"] == "l":
         eje = T.Trazado([(0, 0), (uno + a / 2, 0), (uno + a / 2, a / 2 + max((cuentas[1] - 1) * h, 0.01))], a)
+        if partida(datos):
+            # Las contrahuellas de la meseta pasan por la esquina interior: son radios del
+            # arco que describe el eje alrededor de ella, entre los dos tramos.
+            lineas = T.rectas(eje, [(0, 0.0, cuentas[0])], h)
+            curva = eje.curva(a / 2)
+            _tipo, s0, largo, (_c, _r, g0, g) = next(t for t in curva.trozos if t[0] == "arco")
+            lineas += [T._linea(eje, curva, s0 + largo * f, g0 + g * f) for f in partida(datos)]
+            return eje, lineas + T.rectas(eje, [(1, 0.0, cuentas[-1])], h)
         desfase = 0.0
     else:
         fondo, ida = max(datos["landing"], a), a + datos["gap"]
@@ -249,6 +271,8 @@ def tramos(datos):
         return [n]
     if por_trazado(datos):
         return _resolver(datos)["cuentas"]
+    # En una meseta partida, sus peldaños suben (len(partida)) de las contrahuellas.
+    n -= len(partida(datos))
     primero = (n + 1) // 2
     return [primero, n - primero]
 
@@ -299,7 +323,27 @@ def disposicion(datos):
         return salida
     largo = primero["largo"]
     cota = cuentas[0] * c
-    if datos["stair_type"] == "l":
+    if datos["stair_type"] == "l" and partida(datos):
+        # Peldaños de la meseta: sectores desde la esquina interior, que cortan el borde
+        # exterior a los ángulos de PARTIDAS (de la dirección del primer tramo a la del segundo).
+        interior = (largo, medio)
+
+        def borde(f):
+            angulo = math.pi / 2 * f                     # 0: hacia -y; π/2: hacia +x
+            dx, dy = math.sin(angulo), -math.cos(angulo)
+            if dy < 0 and abs(dx / dy) <= 1.0 + TOLERANCIA:
+                return (largo + a * dx / -dy, -medio)    # corta el lado inferior
+            return (largo + a, medio - a * -dy / dx)     # corta el lado derecho
+
+        cortes = [(largo, -medio), *(borde(f) for f in partida(datos)), (largo + a, medio)]
+        for j, (p, q) in enumerate(zip(cortes, cortes[1:])):
+            esquina = [(largo + a, -medio)] if p[1] == -medio and q[0] == largo + a and (
+                p[0] < largo + a - TOLERANCIA and q[1] > -medio + TOLERANCIA) else []
+            salida["mesetas"].append({"contorno": [interior, p, *esquina, q], "cota": cota + j * c,
+                                      "peldano": True})
+        previas = cuentas[0] + len(partida(datos))
+        segundo = tramo(cuentas[1], previas, (largo + medio, medio), (0.0, 1.0), (-1.0, 0.0))
+    elif datos["stair_type"] == "l":
         meseta = _rect(largo, -medio, largo + a, medio)
         salida["mesetas"].append({"contorno": meseta, "cota": cota})
         segundo = tramo(cuentas[1], cuentas[0], (largo + medio, medio), (0.0, 1.0), (-1.0, 0.0))
@@ -395,7 +439,9 @@ def celdas(datos):
     for meseta in forma["mesetas"]:
         perfil = [a_planta(datos, p) for p in meseta["contorno"]]
         superior = meseta["cota"]
-        salida.append((perfil, (base + max(0.0, superior - datos["waist"]), base + superior)))
+        # Un peldaño de meseta partida baja como una huella, para encadenar con el anterior.
+        bajo = superior - (c if meseta.get("peldano") else 0.0) - datos["waist"]
+        salida.append((perfil, (base + max(0.0, bajo), base + superior)))
     # Un perfil horario se invierte: el sólido espera contornos antihorarios y convexos.
     salida = [(perfil if _area(perfil) > 0 else perfil[::-1], cotas) for perfil, cotas in salida]
     if not por_trazado(datos):
@@ -435,7 +481,7 @@ def comprobaciones(datos):
     c = contrahuella(datos)
     h = huella(datos)
     a = datos["width"]
-    curva = datos["stair_type"] == "caracol" or (
+    curva = datos["stair_type"] == "caracol" or bool(partida(datos)) or (
         por_trazado(datos) and datos["corner"] == "compensada" and bool(_resolver(datos)["trazado"].giros))
     salida = []
 
@@ -494,8 +540,8 @@ def _fondos(datos):
 
 def _curvos(datos, restringido):
     """Lo que el DB-SUA 1 añade a los peldaños de los tramos curvos: 4.1 punto 2 o 4.2.1 punto 3."""
-    r, c, a = _resolver(datos), contrahuella(datos), datos["width"]
-    eje, lineas = r["trazado"], r["lineas"]
+    c, a = contrahuella(datos), datos["width"]
+    eje, lineas = eje_y_lineas(datos)
 
     def m(valor):
         return f"{valor:.3f}".replace(".", ",") + " m"
@@ -549,6 +595,8 @@ def _pasamanos(datos, m):
 
 def tipo_ifc(datos):
     """IfcStairTypeEnum por el giro total y por cómo se resuelve."""
+    if partida(datos):
+        return TIPO_IFC["l_partida"]
     if not por_trazado(datos) or datos["stair_type"] == "caracol":
         return TIPO_IFC[datos["stair_type"]]
     eje = _resolver(datos)["trazado"]
@@ -565,6 +613,8 @@ def tipo_ifc(datos):
 def nombre_tipo(datos):
     if datos["stair_type"] in ("l", "u") and datos["corner"] == "compensada":
         return f"En {datos['stair_type'].upper()}, con peldaños compensados"
+    if partida(datos):
+        return "En L, " + ESQUINAS[datos["corner"]].lower()
     if datos["stair_type"] == "trazado" and datos["corner"] == "compensada" and len(datos["path"]) > 2:
         return TIPOS["trazado"] + ", con peldaños compensados"
     return TIPOS[datos["stair_type"]]

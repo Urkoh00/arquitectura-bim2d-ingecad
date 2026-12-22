@@ -1,12 +1,14 @@
-# Manual de ARQBIM para IngeCAD e IngeTrazo
+# Manual de ARQBIM-CTEX para IngeCAD e IngeTrazo
 
-Manual de la versión **1.49.50-dev** · 22-12-2026
+Manual de la versión **1.49.51-dev** · 22-12-2026
 
 Este manual explica cómo funciona el plugin, por tareas y en el orden en que se dibuja un edificio. Está escrito para quien proyecta, no para quien programa. Los cambios de cada versión están en `CHANGELOG.md`.
 
 **Si es la primera vez que lo usa**, lea «Primer proyecto» y «Limitaciones conocidas». **Si busca una orden concreta**, vaya a la «Referencia rápida de órdenes», al final, o escriba `AYUDAARQ`.
 
 ## Qué hace el plugin
+
+**ARQBIM-CTEX** significa **ARQ**uitectura, **BIM** (modelo de información de la edificación) y **CTEX**, que une **CTE** (Código Técnico de la Edificación) y **EX**tremadura compartiendo la E para no repetirla: se dibuja la arquitectura, cada elemento es un objeto BIM, sobre ese mismo modelo se comprueba el Código Técnico y el plugin nace en Extremadura y se adapta a ella (zonas climáticas por municipio y normativa autonómica). Hasta la 1.49.50 se llamó «ARQBIM»; sus dibujos y ajustes siguen valiendo.
 
 Se dibuja la planta, como en cualquier CAD, pero cada muro, pilar, puerta o ventana es desde el principio un objeto del edificio: sabe qué es, cuánto mide, de qué está hecho, en qué planta está y con qué se relaciona. De esa única definición salen:
 
@@ -361,7 +363,7 @@ El catálogo inicial trae particiones de placa de yeso laminado y fábricas de t
 
 **Espesor genérico del forjado.** En la ficha de NIVELES, con una planta seleccionada y sin forjado real elegido, el campo «Espesor genérico del forjado» guarda el espesor del forjado de esa planta (su cara superior es la cota de la planta). La figura acota con él la cara inferior y la altura libre, indicando que es genérico, y FORJADO lo propone como espesor inicial cuando esa planta es la activa. Con un forjado real elegido, el mismo campo cambia el espesor de ese forjado. `-NIVELES` lo pide al crear o editar una planta (0 = sin definir).
 
-**Nivel activo.** Con IngeCAD 0.8.1 o posterior, el selector de nivel aparece en la barra de propiedades, **junto a la capa actual**, y se actualiza solo al abrir otro dibujo o cambiar capas. Con IngeCAD 0.8.0 está en la barra de herramientas ARQBIM (si está oculta, actívela en el gestor de plugins). Muestra la capa activa, la lista de **niveles** y tres botones para el nivel elegido: **Encendido/Apagado**, **Utilizable/Inutilizado** y **Bloqueado/Desbloqueado**. Los botones cambian las capas de ese nivel con las órdenes de capas de IngeCAD, y se deshacen con `Deshacer`. Si se cambia una de esas capas desde IngeCAD, el selector lo refleja; si las capas de un nivel no coinciden, indica «mixto» y no se pueden crear elementos en él hasta igualarlas. Con el nivel bloqueado, las órdenes del plugin no editan sus elementos, tampoco un muro que pase por él. Apagar o inutilizar solo afecta a la vista: la exportación conserva el modelo completo.
+**Nivel activo.** Con IngeCAD 0.8.1 o posterior, el selector de nivel aparece en la barra de propiedades, **junto a la capa actual**, y se actualiza solo al abrir otro dibujo o cambiar capas. Con IngeCAD 0.8.0 está en la barra de herramientas ARQBIM-CTEX (si está oculta, actívela en el gestor de plugins). Muestra la capa activa, la lista de **niveles** y tres botones para el nivel elegido: **Encendido/Apagado**, **Utilizable/Inutilizado** y **Bloqueado/Desbloqueado**. Los botones cambian las capas de ese nivel con las órdenes de capas de IngeCAD, y se deshacen con `Deshacer`. Si se cambia una de esas capas desde IngeCAD, el selector lo refleja; si las capas de un nivel no coinciden, indica «mixto» y no se pueden crear elementos en él hasta igualarlas. Con el nivel bloqueado, las órdenes del plugin no editan sus elementos, tampoco un muro que pase por él. Apagar o inutilizar solo afecta a la vista: la exportación conserva el modelo completo.
 
 Las capas de cada nivel llevan `@` y el código fijo del nivel (`ARQ-MUROS@P00`, `ARQ-MUROS@P01`, `ARQ-MUROS@S01`…; P00 es el nivel más próximo a la cota 0); su descripción tiene el nombre, que se puede cambiar sin afectarlas. Las capas de versiones anteriores, con clave hexadecimal, se renombran solas al primer cambio del modelo o al aceptar `NIVELES`. Esta organización se activa desde `NIVELES`; abrir un dibujo no cambia sus capas. Con la barra oculta se usa la orden `NIVELES ESTADO <id> on|frozen|locked 0|1`.
 
@@ -494,9 +496,10 @@ Si cambia la elevación de un nivel, se recalculan los muros, forjados y recinto
 `DEFENSA` dibuja barandillas, balaustradas, barandillas de vidrio, antepechos (petos) y vallados igual que un muro: por puntos, por una cara o por el eje. Forma encuentros con los muros y **cierra recintos**, por ejemplo una terraza limitada por su barandilla. Empieza como barandilla de 0,05 m de espesor y 1,10 m de altura. Opciones:
 
 - `Barandilla`, `baLaustrada`, `VIdrio`, `antePecho` y `MAlla` cambian el tipo y sus valores de partida. El antepecho es macizo, de 0,15 m.
+- **Barandilla de listones** (`LIstones`): listones verticales de 8 cm de ancho bajo el pasamanos, con el 55 % de huecos de partida (`Huecos` lo cambia).
 - **Barandilla de vidrio** (`VIdrio`): un vidrio continuo de 2 cm bajo el pasamanos, a lo largo de toda la defensa. No tiene huecos.
 - **Vallado de malla** (`MAlla`): el de simple torsión de una parcela. Empieza con 2,00 m de altura, postes de 5 × 5 cm cada 2,50 m como mucho y la malla entre ellos. Como no es una barrera de protección, no avisa del DB-SUA 1. En el IFC es un `IfcRailing` USERDEFINED «Vallado de malla de simple torsión».
-- **Albardilla** (`ALbardilla`, solo en un antepecho): `Ninguna`, `Plana` o con caída a la `Izquierda` o a la `Derecha`, mirando en el sentido en que se dibujó. Ocupa la huella del antepecho, sin vuelo: 5 cm de canto si es plana, y de 5 a 3 cm si tiene caída. En el IFC es un `IfcCovering` propio (USERDEFINED «Albardilla») sobre su antepecho, con su medición; la ficha del antepecho la indica.
+- **Albardilla** (`ALbardilla`, solo en un antepecho): `Ninguna`, `Plana` o con caída a la `Izquierda` o a la `Derecha`, mirando en el sentido en que se dibujó. Vuela 3 cm a cada lado (`VUelo` lo cambia, hasta 20 cm); en una esquina en inglete, las albardillas de los dos antepechos se encuentran sin solaparse. 5 cm de canto si es plana, y de 5 a 3 cm si tiene caída. En el IFC es un `IfcCovering` propio (USERDEFINED «Albardilla») sobre su antepecho, con su medición; la ficha del antepecho la indica.
 - `Huecos` fija la proporción de huecos del alzado, en %. En 3D, la barandilla se construye con pasamanos y montantes dentro de la misma huella que se ve en planta.
 - `Altura`, `Espesor`, `Cota` y `Referencia` funcionan como en MURO. Si la altura no llega a 1,10 m, avisa de lo que pide el DB-SUA 1: 0,90 m si el desnivel no supera 6 m, y 1,10 m en los demás casos.
 
@@ -700,7 +703,7 @@ En el grupo **Lamas fijas, aletas y toldo** de la ficha de una puerta o ventana 
 
 ## Forjados
 
-`FORJADO` crea un forjado **horizontal**: indique nombre, material, espesor y desfase de la **cara superior** respecto al nivel activo (el espesor crece hacia abajo). Dibuje el contorno en planta y pulse Intro; con la opción `Hueco` dibuje cada hueco y ciérrelo con Intro; otro Intro confirma todo. Esc cancela; `Retroceder` o `U` quita el último punto. Se admiten contornos cóncavos con huecos interiores que no se corten. `HUECOFORJADO` añade un hueco a un forjado existente. Cada forjado tiene clase: forjado entre plantas (se exporta como IfcSlab FLOOR), solera apoyada en el terreno (BASESLAB, exterior y en contacto con el terreno) o cubierta plana (ROOF, exterior); se elige en la ficha o, antes del primer punto, con las opciones Forjado, Solera o Cubierta.
+`FORJADO` crea un forjado **horizontal**: indique nombre, material, espesor y desfase de la **cara superior** respecto al nivel activo (el espesor crece hacia abajo). Dibuje el contorno en planta y pulse Intro; con la opción `Hueco` dibuje cada hueco y ciérrelo con Intro; otro Intro confirma todo. Esc cancela; `Retroceder` o `U` quita el último punto. Se admiten contornos cóncavos con huecos interiores que no se corten. `HUECOFORJADO` añade un hueco a un forjado existente. `BORDEFORJADO` cambia el **borde de un lado**: designe el forjado cerca de ese lado. **Escalonado**: el canto se retranquea en cada escalón, de arriba abajo, como una cornisa (`eScalones` y `Retranqueo` por escalón). **Descolgado**: un descuelgue (zuncho o frente) bajo la cara inferior, de la altura de `Descuelgue` y el ancho de `Retranqueo`. **Recto** lo devuelve a canto recto. Cada lado es un Deshacer; el 3D, el volumen y el IFC salen de ese borde, y la ficha del forjado los resume en `ARQ_Forjado`. Cada forjado tiene clase: forjado entre plantas (se exporta como IfcSlab FLOOR), solera apoyada en el terreno (BASESLAB, exterior y en contacto con el terreno) o cubierta plana (ROOF, exterior); se elige en la ficha o, antes del primer punto, con las opciones Forjado, Solera o Cubierta.
 
 Las propiedades (nombre, material, clase, espesor, desfase, quitar huecos) se cambian con `PROPIEDADESARQ`. El sombreado del forjado guarda su contorno real: no lo borre como si fuera auxiliar. FORJADO sigue siendo horizontal; la cubierta inclinada se crea con CUBIERTAARQ. El falso techo se define en el recinto y se representa y exporta desde ese límite superior. La ficha de `FORJADO` se abre con los valores de PARAMETROSARQ > Forjados, y CUBIERTAARQ crea la cubierta plana o inclinada según PARAMETROSARQ > Cubiertas.
 
@@ -796,6 +799,10 @@ El antepecho de la buhardilla se mide desde el faldón, en la cara exterior del 
 
 **En el plano de carpintería y en la habitabilidad.** Las ventanas de tejado llevan la marca T; las de buhardilla, una V propia. Cuentan para la iluminación y la ventilación del recinto que tienen debajo, si no hay un forjado entre los dos; si una coge dos recintos, se reparte. Una ventana de tejado fija ilumina pero no ventila.
 
+**Cubierta plana con peto.** En la ficha, con el modo «Plana», indique la altura del **peto perimetral** (0 = sin peto) y su espesor (0,15 m). El peto sube desde la cara superior de la cubierta, por dentro de su contorno; en planta se dibuja su cara interior. Se exporta como un `IfcWall` PARAPET propio de la cubierta, con su medición. Una cubierta plana con peto no lleva vuelo.
+
+**Tejas en planta.** En la pestaña «Representación», «Tejas en planta» dibuja en cada faldón un **rayado** en el sentido de la pendiente o la **trama de tejas**, con las filas paralelas al alero (capa `ARQ-CUB-TEJAS`). «Material delante de la pendiente» rotula las flechas como «TEJA CERÁMICA · 30 %», con el material de la cubierta. Se rehacen al editar la cubierta.
+
 **Formas que resuelve sola.** Rectangulares, en L, en U, en T (también con los dos hombros alineados) y en cruz, con aleros y piñones, giradas y en coordenadas UTM. Si una combinación no tiene solución, la orden dice por qué.
 
 **Reparto de bajantes.** Si el agua de un alero supera lo que admite un solo bajante, la orden propone repartirla entre varios y pide que lo acepte. Esa aceptación se conserva al mover, girar, reflejar o copiar la cubierta. Cambiar la superficie, la intensidad de lluvia, la pendiente, la sección del canalón o la distancia máxima obliga a aceptar otra vez.
@@ -825,6 +832,15 @@ la izquierda o a la derecha.
 desde antes de la esquina hasta después. `Compensar` fija cuántos peldaños
 se reparten a cada lado: con más, el lado estrecho es más ancho. Si los
 peldaños se juntan demasiado, la orden lo dice y no la dibuja.
+
+**Meseta partida (solo en L).** La meseta cuadrada de la esquina puede
+partirse en peldaños que convergen en la esquina interior: **en diagonal**
+(dos peldaños) o **en abanico** (tres, a 30° y 60°). Esos peldaños suben
+contrahuellas, así que cada tramo tiene menos. Se exporta como
+QUARTER_WINDING_STAIR y se comprueba como un tramo compensado (huella a
+50 cm del borde interior, en el lado ancho y en el estrecho). Con 1 m de
+anchura no cumple el DB-SUA en uso general; es una solución habitual en
+vivienda, que la ficha deja elegir y la comprobación señala.
 
 **Medidas.** `Anchura` del tramo (1,00 m por defecto), `Desnivel` total,
 `Peldaños` (contrahuellas) y `Huella` (0,28 m). El desnivel inicial es la
@@ -2528,6 +2544,7 @@ Los tres modos se ofrecen en Opciones generales; IFC y comprobaciones normativas
 | `BALCON` | BL | Menú | Menú | Menú |
 | `BIBLIOTECAHE` |  | — | — | Menú |
 | `BLOQUE` |  | Menú | Menú | Menú |
+| `BORDEFORJADO` |  | Menú | Menú | Menú |
 | `BORRARREJILLA` |  | Menú | Menú | Menú |
 | `BORRATRAMO` |  | Menú | Menú | Menú |
 | `BUHARDILLA` | BH | Menú | Menú | Menú |
@@ -2632,18 +2649,19 @@ Los tres modos se ofrecen en Opciones generales; IFC y comprobaciones normativas
 
 | Versión | Fecha | Alcance |
 | --- | --- | --- |
-| 1.49.48-dev | 22-12-2026 | Ventanas en planta con el cerco completo; rampas con zócalo, montantes, barrotes y pendiente transversal |
 | 1.49.49-dev | 22-12-2026 | Guías simétricas y círculos de guía; `ESQUINAMURO`: dos muros en esquina de una vez |
 | 1.49.50-dev | 22-12-2026 | Isometrías del edificio (`ISOMETRIAARQ`); barandilla de vidrio, vallado de malla y albardilla del antepecho |
+| 1.49.51-dev | 22-12-2026 | Nombre ARQBIM-CTEX; meseta partida en diagonal o en abanico; bordes de forjado por lado; barandilla de listones; vuelo de la albardilla; peto de cubierta plana y tejas en planta |
 
 **Lo que notará al trabajar**
 
+- **ARQBIM-CTEX y mejoras de escaleras, forjados, defensas y cubiertas** (1.49.51): el plugin se llama ARQBIM-CTEX. La escalera en L admite la meseta partida en diagonal o en abanico; `BORDEFORJADO` da a cada lado del forjado un canto escalonado o un descuelgue; `DEFENSA` añade los listones y el vuelo de la albardilla; la cubierta plana puede llevar peto y los faldones, tejas dibujadas en planta.
 - **Isometrías, vallados y albardillas** (1.49.50): `ISOMETRIAARQ` dibuja las isometrías NE, NO, SE y SO del edificio. `DEFENSA` añade la barandilla de vidrio, el vallado de malla y la albardilla del antepecho.
 - **Guías simétricas y círculos de guía; esquina de dos muros** (1.49.49): `GUIA` ofrece `Simétricas` (dos guías a ± un ángulo o una pendiente de una recta) y `Círculo`. `ESQUINAMURO` cierra en L dos muros de una vez, alargando uno y recortando el otro.
 - **Ventanas en planta con su cerco** (1.49.48): el cerco se ve de jamba a jamba con su fondo real, ahora de 7 cm por defecto, igual que en 3D. **Rampas** con zócalo de protección, pasamanos sobre montantes o barandilla de barrotes, y comprobación de la pendiente transversal y de la barrera de protección.
 - **Rampas con giro y pasamanos en 3D** (1.49.47): `RAMPAARQ` hace también rampas en L, en U y curvas, y modela sus pasamanos, con el segundo a 0,70 m en itinerario accesible.
 - **Rampas BIM** (1.49.46): `RAMPAARQ` dibuja rampas rectas con sus tramos y mesetas a partir del desnivel y la pendiente, comprueba el DB-SUA 1, 4.3 y las exporta como `IfcRamp`.
-- **El plugin se llama ARQBIM** en el gestor de plugins, los menús, las fichas y el IFC (1.49.45). Los dibujos, ajustes y capas `ARQ-*` de antes siguen valiendo: el identificador interno no cambia.
+- **El plugin se llama ARQBIM-CTEX** en el gestor de plugins, los menús, las fichas y el IFC (1.49.45). Los dibujos, ajustes y capas `ARQ-*` de antes siguen valiendo: el identificador interno no cambia.
 - **Guías de construcción** por grupos que no se imprimen: `GUIA` (dos puntos, horizontal, vertical, ángulo, pendiente en %, paralelas acumuladas, normal, dividir, sobre un muro) y `GUIAS` (mostrar, ocultar, borrar).
 - **Con IngeCAD 0.8.1, el selector de nivel está junto a la capa actual** y se actualiza sin temporizador; al desactivar el plugin no queda nada instalado en la ventana.
 - **Cotas a los muros vecinos** al seleccionar un muro, con **candado** para que siga a su vecino (1.49.43).

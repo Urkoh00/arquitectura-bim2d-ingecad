@@ -43,6 +43,16 @@ def campos_representacion(modelo):
             cuando=lambda v: activar(v) and v.get("rep_curvas"),
         ),
         Campo(
+            "rep_tejas",
+            "Tejas en planta",
+            "opcion",
+            (("Sin representación", "ninguna"), ("Rayado en el sentido de la pendiente", "rayado"),
+             ("Trama de tejas", "tejas")),
+            cuando=activar,
+        ),
+        Campo("rep_rotulo_material", "Material delante de la pendiente", "logico",
+              cuando=lambda v: activar(v) and v.get("rep_flechas")),
+        Campo(
             "rep_pendiente_unidad",
             "Unidad mostrada de pendiente",
             "opcion",
@@ -92,6 +102,8 @@ def campos(modelo, catalogo):
         "direction": modelo["thickness"]["direction"],
         "name": modelo["name"],
         "material": modelo["material"],
+        "peto_altura": (modelo.get("parapet") or {}).get("height", 0.0),
+        "peto_espesor": (modelo.get("parapet") or {}).get("thickness", C.PETO_ESPESOR),
     }
     lista = [
         Campo(
@@ -105,6 +117,10 @@ def campos(modelo, catalogo):
         ),
         Campo("base_offset", "Desfase vertical (m)", "numero"),
         Campo("thickness", "Espesor (m)", "numero", minimo=1e-7),
+        Campo("peto_altura", "Peto perimetral: altura (m; 0, sin peto)", "numero", minimo=0.0,
+              cuando=lambda v: v.get("mode") == "flat"),
+        Campo("peto_espesor", "Peto perimetral: espesor (m)", "numero", minimo=1e-3,
+              cuando=lambda v: v.get("mode") == "flat" and (v.get("peto_altura") or 0) > 0),
         Campo(
             "direction",
             "Criterio del espesor",
@@ -239,6 +255,11 @@ def aplicar_campos(modelo, valores):
     for clave in ("mode", "level_id", "base_offset", "name", "material"):
         if valores[clave] != modelo[clave]:
             nuevo[clave] = valores[clave]
+    if nuevo["mode"] == "flat" and float(valores.get("peto_altura") or 0) > 0:
+        nuevo["parapet"] = {"height": float(valores["peto_altura"]),
+                            "thickness": float(valores.get("peto_espesor") or C.PETO_ESPESOR)}
+    else:
+        nuevo.pop("parapet", None)
     nuevo["thickness"] = {
         "value": modelo["thickness"]["value"]
         if valores["thickness"] == modelo["thickness"]["value"]
@@ -383,7 +404,7 @@ def formulario(ctx, modelo):
 
     ficha, disposicion, botones = _dialog(
         ctx,
-        "ARQBIM — Cubierta",
+        "ARQBIM-CTEX — Cubierta",
         "Planta, sólido y mediciones proceden de la misma solución. "
         "Las coordenadas de paños son locales.",
     )

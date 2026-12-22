@@ -1,7 +1,7 @@
 # Revisión general independiente — Arquitectura para IngeCAD v1.28
 
 18-11-2026. Revisión solicitada por el propietario, además de R21. Se examina el
-plugin y su extensión; no ARQBIM DETECT ni el visor. No se modifica ningún motor
+plugin y su extensión; no ARQBIM-CTEX DETECT ni el visor. No se modifica ningún motor
 oficial. No se envían incidencias ni mensajes externos.
 
 ## Opinión técnica

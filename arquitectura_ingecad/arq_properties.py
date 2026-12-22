@@ -47,7 +47,7 @@ def resolve_arch_entity(doc, picked):
         entidad = registros.get(data.get('target_id'), (None, {}))[0]
         return (entidad, '') if entidad is not None else (None, 'No se encuentra el elemento de esta etiqueta.')
     if data.get('kind') != 'junction_edge':
-        return None, 'La entidad seleccionada no pertenece al plugin ARQBIM.'
+        return None, 'La entidad seleccionada no pertenece al plugin ARQBIM-CTEX.'
     identifiers=list(data.get('wall_ids') or [])
     if not identifiers:
         return None, 'Segmento sin origen BIM: ejecute UNIONESARQ para regenerarlo.'
@@ -125,7 +125,7 @@ def cambio_propiedades(ctx, entity, values):
         keys = ('thickness', 'height', 'base', 'reference', 'name', 'type_name',
                 'material', 'level', 'layers', 'wall_category', 'height_constraint',
                 'top_level_id', 'top_offset', 'base_offset', 'level_id',
-                'defense_type', 'void_ratio', 'coping', 'orden_capas', 'cara_exterior', 'roof_id', 'top_reference',
+                'defense_type', 'void_ratio', 'coping', 'coping_overhang', 'orden_capas', 'cara_exterior', 'roof_id', 'top_reference',
                 'top_slab_id')
         return edit_wall(entity, **{key: values[key] for key in keys if key in values})
     if kind == 'stair':
@@ -168,7 +168,7 @@ def cambio_propiedades_multiple(ctx, entidades, values):
     for entidad in entidades:
         registro = metadata(entidad) or {}
         if 'kind' not in registro:
-            incompatibles.append((registro.get('id'), 'No es un elemento del plugin ARQBIM'))
+            incompatibles.append((registro.get('id'), 'No es un elemento del plugin ARQBIM-CTEX'))
             continue
         try:
             comandos.append(cambio_propiedades(ctx, entidad, values))

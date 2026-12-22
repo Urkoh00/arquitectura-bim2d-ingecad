@@ -24,7 +24,7 @@ from .escritura import abrir_atomico
 FORMATOS = {".html": "html", ".htm": "html", ".csv": "csv"}
 #: Orden de los documentos del CTE en el informe.
 DOCUMENTOS = ("CTE", "DB-HE", "DB-HS", "DB-SUA", "DB-SI", "DB-HR", "DB-SE", "Habitabilidad")
-AVISO = ("Este informe transcribe las comprobaciones que hace el plugin ARQBIM para IngeCAD. "
+AVISO = ("Este informe transcribe las comprobaciones que hace el plugin ARQBIM-CTEX para IngeCAD. "
          "Las exigencias sin comprobar no se dan por cumplidas y el informe no certifica el proyecto: "
          "la justificación es responsabilidad del técnico redactor.")
 COLUMNAS_CSV = ("Documento", "Exigencia", "Apartado", "Estado", "Valor", "Límite", "Alcance",
@@ -59,7 +59,7 @@ def cabecera(valores, *, dibujo="", version="", fecha=None):
         filas.append(("Uso DB-SI", str(usos["uso_dbsi"])))
     filas.append(("Fecha del informe", (fecha or datetime.date.today()).strftime("%d-%m-%Y")))
     if version:
-        filas.append(("Plugin", f"ARQBIM para IngeCAD {version}"))
+        filas.append(("Plugin", f"ARQBIM-CTEX para IngeCAD {version}"))
     return filas
 
 

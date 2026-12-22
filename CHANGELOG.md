@@ -1,5 +1,17 @@
-# Historial de ARQBIM (antes «Arquitectura») para IngeCAD (EXPERIMENTAL)
+# Historial de ARQBIM-CTEX (antes «Arquitectura») para IngeCAD (EXPERIMENTAL)
 
+
+## 1.49.51-dev — 22-12-2026
+
+- **Nombre visible ARQBIM-CTEX**: ARQuitectura y BIM, unidos por el guion a CTEX, que junta CTE (Código Técnico de la Edificación) y EXtremadura con una sola E. «ARQBIM» solo es muy común. El identificador interno (`arquitectura_ingecad`), las capas y los datos guardados no cambian. El paquete pasa a llamarse `ARQBIM-CTEX_IngeCAD_v<versión>.zip`.
+- **Escalera en L con la meseta partida** (`corner` = `diagonal` o `abanico`), tras el vídeo 05: dos o tres peldaños que convergen en la esquina interior. Las contrahuellas son radios del arco del eje (`eje_y_lineas`), así que los pasamanos las siguen. Se exporta como QUARTER_WINDING_STAIR y se comprueba como tramo compensado.
+- **`BORDEFORJADO`**: borde de cada lado del forjado (`edges`), recto, escalonado (escalones y retranqueo) o descolgado (descuelgue y ancho). `slabs.solido_con_bordes` parte el canto en bandas y resta las franjas retranqueadas; los descuelgues son prismas bajo la cara inferior.
+- **`DEFENSA`**: barandilla de **listones** (8 cm, 55 % de huecos) y **vuelo de la albardilla** (`coping_overhang`, 3 cm de partida). Las caras largas se desplazan por el inglete, de modo que dos albardillas en esquina se encuentran sin solaparse.
+- **Cubiertas**, tras el vídeo 06:
+  - **peto perimetral** de la cubierta plana (`parapet`): IfcWall PARAPET propio, con su cara interior dibujada en planta;
+  - **tejas en planta**: rayado en el sentido de la pendiente o trama de tejas por faldón, en la capa `ARQ-CUB-TEJAS`;
+  - **material delante de la pendiente** en los rótulos de las flechas.
+- Probado con IngeTrazo 0.6.6 (forjado con bordes, listones, albardilla, peto y escalera en abanico): 0 errores.
 
 ## 1.49.50-dev — 22-12-2026
 
@@ -41,7 +53,7 @@ Tras los vídeos 05, 08 y 09 del plugin estudiado (solo comportamiento).
 
 ## 1.49.45-dev — 21-12-2026
 
-- **Nombre visible ARQBIM** en el gestor de plugins, los menús, el menú del botón derecho, los títulos de las fichas, la ayuda, el IFC directo (`IfcApplication`), los informes, el BC3, el manual y los paquetes (`ARQBIM_IngeCAD_v….zip`). El identificador `arquitectura_ingecad`, el paquete, el APPID de XDATA, las capas `ARQ-*` y los ajustes guardados no cambian: los dibujos anteriores siguen valiendo.
+- **Nombre visible ARQBIM-CTEX** en el gestor de plugins, los menús, el menú del botón derecho, los títulos de las fichas, la ayuda, el IFC directo (`IfcApplication`), los informes, el BC3, el manual y los paquetes (`ARQBIM-CTEX_IngeCAD_v….zip`). El identificador `arquitectura_ingecad`, el paquete, el APPID de XDATA, las capas `ARQ-*` y los ajustes guardados no cambian: los dibujos anteriores siguen valiendo.
 - **Guías de construcción** (`GUIA`, `GUIAS`): rectas XLINE de IngeCAD en capas `ARQ-GUIA-*` que no se imprimen, por grupos (General, Estructura, Distribución, Fachadas, Replanteo). Dos puntos, horizontal, vertical, ángulo, pendiente en %, paralelas con distancias acumuladas, normal, dividir en N partes y sobre la cara de un muro. Un Deshacer por guía o serie; mostrar, ocultar y borrar por grupos. No son elementos BIM.
 - **IngeCAD 0.8.1** (rama `release-0.8.1`): con el nivel 3 del contrato (`api_version=3`), el selector de nivel es un `BarControl` junto a la capa actual, sin temporizador, y `on_deactivate` retira los filtros del menú contextual, de Tab y de cotas. Tab lo da el propio IngeCAD (`Tool.on_tab`). Con IngeCAD 0.8.0 todo sigue como antes (se detectan los campos).
 - **Corregido con IngeCAD 0.8.1:** las opciones de varias palabras que empiezan como una orden del plugin («tipo de apertura», «punto de inserción») se cortaban en el primer espacio, porque el autocompletado de órdenes añade ahora su sugerencia («TIPOLOGIAS») y el plugin leía el texto con ella. Se lee solo lo tecleado.

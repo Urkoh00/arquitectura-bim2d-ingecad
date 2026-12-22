@@ -421,7 +421,7 @@ def ficha(ctx, valores, documento):
     from .bim_dialogs import _dialog
 
     cuadro, disposicion, botones = _dialog(
-        ctx, "ARQBIM — Tipologías",
+        ctx, "ARQBIM-CTEX — Tipologías",
         "Defina las tipologías antes de modelar y asígnelas a los elementos. "
         "«Exportar» las guarda en su biblioteca para el próximo proyecto.")
     familias = T.de_proyecto(valores)

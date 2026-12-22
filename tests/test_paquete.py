@@ -50,7 +50,7 @@ def test_empaquetar_emite_dosier_de_fuentes_del_nucleo():
 
 
 def test_empaquetar_emite_zip_de_fuentes():
-    """Cada empaquetado deja junto al dev un ARQBIM_IngeCAD_fuentes_v<ver>.zip
+    """Cada empaquetado deja junto al dev un ARQBIM-CTEX_IngeCAD_fuentes_v<ver>.zip
     con el árbol de fuentes del repositorio (código, pruebas, scripts, docs), sin
     la extensión duplicada del dev, sin dist/ ni cachés. Es lo que se entrega a
     Codex para trabajar (v1.48.66)."""
@@ -58,7 +58,7 @@ def test_empaquetar_emite_zip_de_fuentes():
                    capture_output=True, text=True, check=True)
     version = re.search(r'_VERSION\s*=\s*"([^"]+)"',
                         (ROOT / "arquitectura_ingecad" / "__init__.py").read_text(encoding="utf-8")).group(1)
-    fuentes = ROOT / "dist" / f"ARQBIM_IngeCAD_fuentes_v{version}.zip"
+    fuentes = ROOT / "dist" / f"ARQBIM-CTEX_IngeCAD_fuentes_v{version}.zip"
     assert fuentes.is_file(), "falta el zip de fuentes"
     with zipfile.ZipFile(fuentes) as z:
         names = set(z.namelist())
@@ -83,7 +83,7 @@ def test_fuentes_no_incluyen_cache_de_ruff(tmp_path):
     (cache / 'marcador').write_text('caché local, no es código', encoding='utf-8')
     subprocess.run([sys.executable, str(aislado / 'scripts' / 'empaquetar.py')],
                    capture_output=True, text=True, check=True)
-    archivo, = (aislado / 'dist').glob('ARQBIM_IngeCAD_fuentes_v*.zip')
+    archivo, = (aislado / 'dist').glob('ARQBIM-CTEX_IngeCAD_fuentes_v*.zip')
     with zipfile.ZipFile(archivo) as paquete:
         assert not any('.ruff_cache' in Path(nombre).parts for nombre in paquete.namelist())
         assert 'scripts/empaquetar.py' in paquete.namelist()

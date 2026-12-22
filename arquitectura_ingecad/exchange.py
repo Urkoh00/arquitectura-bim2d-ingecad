@@ -758,7 +758,7 @@ def _albardilla(ident, m, spec, geo, level):
 
     clase = DF.coping(m)
     cima = float(m.get("base", 0.0)) + float(m["height"])
-    caras, volumen = DF.coping_solid(geo["loops"], spec, cima, clase)
+    caras, volumen = DF.coping_solid(geo["loops"], spec, cima, clase, DF.overhang(m))
     canto = DF.COPING_THICKNESS[1]
     datos = {"name": f"Albardilla de {(m.get('name') or 'antepecho').lower()}", "height": canto, "base": cima,
              "type_name": DF.COPINGS[clase], "material": m.get("coping_material") or "Piedra artificial"}
@@ -766,13 +766,16 @@ def _albardilla(ident, m, spec, geo, level):
     el["enums"] = {"PredefinedType": "USERDEFINED"}
     el["attributes"] = {"ObjectType": "Albardilla"}
     el["host"] = ident
-    el["psets"]["ARQ_IngeCAD"].update({"Antepecho": ident, "Tipo": DF.COPINGS[clase],
+    el["psets"]["ARQ_IngeCAD"].update({"Antepecho": ident, "Tipo": DF.COPINGS[clase], "Vuelo": DF.overhang(m),
                                        "Vierte": {"plana": "", "izquierda": "izquierda",
                                                   "derecha": "derecha"}[clase]})
     for k in ("Thickness", "Reference"):
         el["psets"]["ARQ_IngeCAD"].pop(k, None)
-    el["quantities"] = {"Length": spec.length, "Width": spec.thickness, "GrossArea": geo["area"],
-                        "NetArea": geo["area"]}
+    ancho = spec.thickness + 2 * DF.overhang(m)
+    # superficie en planta: el volumen entre el canto (medio, si tiene caída)
+    medio = canto if clase == "plana" else sum(DF.COPING_THICKNESS) / 2
+    el["quantities"] = {"Length": spec.length, "Width": ancho, "GrossArea": volumen / medio,
+                        "NetArea": volumen / medio}
     el["footprint"] = []
     return el
 

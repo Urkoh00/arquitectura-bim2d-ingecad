@@ -75,7 +75,7 @@ def formulario_hoja(ctx, datos):
     from .bim_dialogs import _dialog
 
     dlg, layout, botones = _dialog(
-        ctx, "ARQBIM — Hoja a escala (formato DIN)",
+        ctx, "ARQBIM-CTEX — Hoja a escala (formato DIN)",
         "Dibuja en el plano el contorno de una hoja de papel a la escala de impresión, para "
         "encuadrar o recortar planos topográficos, catastrales o urbanísticos. Después se indica "
         "el punto de inserción y el giro con el ratón; Intro termina.")

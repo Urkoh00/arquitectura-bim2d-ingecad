@@ -153,7 +153,7 @@ def formulario(ctx, opciones):
     from .bim_dialogs import _dialog
 
     cuadro, disposicion, botones = _dialog(
-        ctx, "ARQBIM — Copiar a otras plantas",
+        ctx, "ARQBIM-CTEX — Copiar a otras plantas",
         "Cada copia es un elemento nuevo, en el mismo sitio de la planta de destino. "
         "Lo que ya esté allí no se repite.")
     origen = QComboBox()

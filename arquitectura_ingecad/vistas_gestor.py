@@ -101,7 +101,7 @@ def formulario(contexto):
     from .bim_dialogs import _dialog
 
     cuadro, disposicion, botones = _dialog(
-        contexto, 'ARQBIM — Vistas del proyecto',
+        contexto, 'ARQBIM-CTEX — Vistas del proyecto',
         'Seleccione una vista. La guía está en planta; el dibujo conserva su colocación y sus notas.')
     botones.setStandardButtons(QDialogButtonBox.Close)
     buscar = QLineEdit()

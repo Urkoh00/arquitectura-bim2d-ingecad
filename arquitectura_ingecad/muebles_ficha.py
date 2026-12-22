@@ -38,7 +38,7 @@ def formulario(ctx, valores, *, editar=False):
 
     dialogo, layout, botones = _dialog(
         ctx,
-        "ARQBIM — Biblioteca de amueblado",
+        "ARQBIM-CTEX — Biblioteca de amueblado",
         "Seleccione una pieza, revise sus medidas y el punto de inserción. "
         "Aspa roja: anclaje. Las ayudas gráficas no verifican normativa. "
         "Los armarios empotrados se dibujan con ARMARIOBIM.",
@@ -490,7 +490,7 @@ def formulario(ctx, valores, *, editar=False):
         favorito.hide()
         ficha.labelForField(favorito).hide()
         colocacion_continua.hide()
-        dialogo.setWindowTitle('ARQBIM — Editar mobiliario')
+        dialogo.setWindowTitle('ARQBIM-CTEX — Editar mobiliario')
         auto_recinto.setChecked(False)
         auto_recinto.hide()
         tipo.setEnabled(False)

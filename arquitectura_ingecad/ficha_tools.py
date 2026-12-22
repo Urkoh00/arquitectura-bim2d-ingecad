@@ -20,7 +20,7 @@ class FichaTool(Tool):
 
     def on_selection(self, entidades):
         if not FU.ficha(self.ctx, list(entidades)):
-            self.ctx.echo(f"{self.name}: la selección no tiene elementos del plugin ARQBIM")
+            self.ctx.echo(f"{self.name}: la selección no tiene elementos del plugin ARQBIM-CTEX")
         self.ctx.finish()
 
     def on_enter(self):
@@ -45,7 +45,7 @@ class FichaTexto(PropiedadesTexto):
 
         lista = FU.grupos(self.ctx, list(entidades))
         if not lista:
-            self.ctx.echo(self.name + ": la selección no tiene elementos del plugin ARQBIM")
+            self.ctx.echo(self.name + ": la selección no tiene elementos del plugin ARQBIM-CTEX")
             self.ctx.finish()
             return
         if len(lista) == 1:

@@ -736,9 +736,10 @@ class DefensaTool(MuroCarasTool):
     altura 1,10 m para una barandilla) y sus opciones:
 
         Barandilla / baLaustrada / VIdrio /
-        antePecho / MAlla                      cambia el tipo (MAlla: vallado)
+        LIstones / antePecho / MAlla           cambia el tipo (MAlla: vallado)
         Huecos                                 proporción de huecos, en %
         ALbardilla                             del antepecho: Ninguna/Plana/Izquierda/Derecha
+        VUelo                                  de la albardilla a cada lado (m)
         Altura, Espesor, Cota, Referencia      como en MURO
 
     No abre la ficha de muro: no tiene capas ni admite carpinterías. Al
@@ -795,6 +796,7 @@ class DefensaTool(MuroCarasTool):
             txt += f", {round(float(self.bim.get('void_ratio') or 0) * 100):g} % de huecos"
         if kind == "antepecho" and self.bim.get("coping", "ninguna") != "ninguna":
             txt += ", " + DF.COPINGS[self.bim["coping"]].lower()
+            txt += f" con {DF.overhang(self.bim):g} m de vuelo"
         return txt.replace(".", ",")
 
     def _reprompt(self):
@@ -803,11 +805,15 @@ class DefensaTool(MuroCarasTool):
             self.prompt(f"DEFENSA ({lab}): siguiente punto o longitud; [Altura/Espesor/Huecos/Invertir/Fin]:")
         else:
             self.prompt(f"DEFENSA ({lab}): primer punto o "
-                        "[Barandilla/baLaustrada/VIdrio/antePecho/MAlla/ALbardilla/Altura/Espesor/Huecos/"
-                        "Cota/Referencia/Fin]:")
+                        "[Barandilla/baLaustrada/VIdrio/LIstones/antePecho/MAlla/ALbardilla/VUelo/Altura/Espesor/"
+                        "Huecos/Cota/Referencia/Fin]:")
 
     def _status(self):
         self.ctx.echo(f"DEFENSA: {self._type_label()}")
+
+    def wants_raw_text(self):
+        # «0,05» es un número escrito, no las coordenadas (0, 5)
+        return getattr(self, "pending", None) in ("overhang", "coping", "voids") or super().wants_raw_text()
 
     # --- opciones ---------------------------------------------------------------------
     def on_option(self, text):
@@ -821,6 +827,18 @@ class DefensaTool(MuroCarasTool):
                 self.ctx.echo("DEFENSA: escriba Ninguna, Plana, Izquierda o Derecha.")
             else:
                 self.bim["coping"] = elegida
+                self._status()
+            self._reprompt()
+            return True
+        if getattr(self, "pending", None) == "overhang":
+            self.pending = None
+            try:
+                v = float(txt.replace(",", "."))
+                DF.overhang({"coping_overhang": v})
+            except ValueError as exc:
+                self.ctx.echo(f"DEFENSA: {exc}")
+            else:
+                self.bim["coping_overhang"] = v
                 self._status()
             self._reprompt()
             return True
@@ -840,11 +858,13 @@ class DefensaTool(MuroCarasTool):
                  "l": "balaustrada", "balaustrada": "balaustrada",
                  "p": "antepecho", "antepecho": "antepecho", "peto": "antepecho",
                  "vi": "vidrio", "vidrio": "vidrio", "cristal": "vidrio",
-                 "ma": "malla", "malla": "malla", "vallado": "malla"}
+                 "ma": "malla", "malla": "malla", "vallado": "malla",
+                 "li": "listones", "listones": "listones"}
         if not getattr(self, "pending", None) and txt in kinds:
             self._set_defense(kinds[txt])
             if kinds[txt] != "antepecho":
                 self.bim.pop("coping", None)
+                self.bim.pop("coping_overhang", None)
             return True
         if not getattr(self, "pending", None) and txt in ("al", "albardilla"):
             if self.bim.get("defense_type") != "antepecho":
@@ -853,6 +873,13 @@ class DefensaTool(MuroCarasTool):
             self.pending = "coping"
             self.prompt("DEFENSA: albardilla [Ninguna/Plana/Izquierda/Derecha] <Plana> "
                         "(hacia dónde vierte, en el sentido de dibujo):")
+            return True
+        if not getattr(self, "pending", None) and txt in ("vu", "vuelo"):
+            if self.bim.get("coping", "ninguna") == "ninguna":
+                self.ctx.echo("DEFENSA: el vuelo es de la albardilla; póngala antes con ALbardilla.")
+                return True
+            self.pending = "overhang"
+            self.prompt("DEFENSA: vuelo de la albardilla a cada lado (m):")
             return True
         if not getattr(self, "pending", None) and txt in ("h", "huecos"):
             if self.bim.get("defense_type") in DF.FIXED_VOIDS:

@@ -484,6 +484,19 @@ class ActualizarCubiertas(Command):
                             },
                         )
                         self.nuevas.append(dibujo)
+                    if modelo.get("parapet"):
+                        # cara interior del peto: el exterior ya es el contorno de la cubierta
+                        interior = C.anillo_interior(modelo["solution"]["outer"], modelo["parapet"]["thickness"])
+                        for indice, (a, b) in enumerate(zip(interior, interior[1:] + interior[:1])):
+                            dibujo = espacio.add_line(
+                                [a[0] + modelo["origin_xy"][0], a[1] + modelo["origin_xy"][1]],
+                                [b[0] + modelo["origin_xy"][0], b[1] + modelo["origin_xy"][1]],
+                                dxfattribs={"layer": entidad.dxf.layer})
+                            _xdata(espacio, dibujo, {
+                                "id": uuid.uuid5(uuid.NAMESPACE_URL, modelo["id"] + ":peto:" + str(indice)).hex,
+                                "kind": "roof_edge", "role": "peto", "a": list(a), "b": list(b), "facet_ids": [],
+                                "roof_id": modelo["id"], "level_id": modelo["level_id"]})
+                            self.nuevas.append(dibujo)
                     from .cubiertas_estructura_cad import dibujar as dibujar_estructura
                     self.nuevas.extend(dibujar_estructura(
                         espacio, entidad, modelo, nivel(modelo, catalogo)['elevation']))
@@ -672,6 +685,8 @@ def elementos(dibujo, omitir=(), cuerpos=None):
         }
         resultado.append(elemento)
         resultado.extend(piezas)
+        if modelo.get("parapet"):
+            resultado.append(_peto(modelo, planta, max(cotas)))
         from .cubiertas_estructura_cad import elementos as elementos_estructura
         resultado.extend(elementos_estructura(modelo, planta))
         from .cubiertas_pluviales_cad import elementos as elementos_pluviales
@@ -680,9 +695,37 @@ def elementos(dibujo, omitir=(), cuerpos=None):
     return resultado
 
 
+def _peto(modelo, planta, cima):
+    """El peto perimetral de una cubierta plana: un IfcWall PARAPET propio, desde la
+    cara superior de la cubierta, entre su contorno y el contorno a su espesor."""
+    from .exchange import _element
+    from .geom import solids as S
+    from .geom.regiones import region
+
+    peto = modelo["parapet"]
+    origen = modelo["origin_xy"]
+    exterior = [(p[0] + origen[0], p[1] + origen[1]) for p in modelo["solution"]["outer"]]
+    interior = C.anillo_interior(exterior, peto["thickness"])
+    geo = region(exterior, [interior])
+    caras, volumen = S.wall_solid(geo["pieces"], (0, 0), (1, 0), cima, peto["height"])
+    datos = {"name": f"Peto de {modelo['name'].lower()}", "height": peto["height"], "base": cima,
+             "thickness": peto["thickness"], "material": modelo.get("parapet_material") or "Fábrica de ladrillo"}
+    elemento = _element(modelo["id"] + "-peto", "IfcWall", datos, caras, volumen, geo["area"], planta["name"])
+    elemento["enums"] = {"PredefinedType": "PARAPET"}
+    elemento["host"] = modelo["id"]
+    elemento["psets"].setdefault("Pset_WallCommon", {}).update(IsExternal=True)
+    elemento["psets"]["ARQ_IngeCAD"].update(Cubierta=modelo["id"], Categoria="peto de cubierta")
+    largo = math.fsum(math.dist(a, b) for a, b in zip(exterior, exterior[1:] + exterior[:1]))
+    elemento["quantities"] = {"Length": largo, "Height": peto["height"], "Width": peto["thickness"],
+                              "GrossFootprintArea": geo["area"], "NetVolume": volumen,
+                              "GrossSideArea": largo * peto["height"], "NetSideArea": largo * peto["height"]}
+    elemento["footprint"] = [[list(map(list, exterior)), [list(map(list, interior))]]]
+    return elemento
+
+
 def notificar_pendientes(ctx):
     documento = getattr(ctx, "document", None)
     aviso = getattr(documento, "_arq_aviso_cubiertas", None)
     if aviso:
         documento._arq_aviso_cubiertas = None
-        ctx.echo("ARQBIM: " + aviso)
+        ctx.echo("ARQBIM-CTEX: " + aviso)

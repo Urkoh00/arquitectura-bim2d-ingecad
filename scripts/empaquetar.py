@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Crea dist/ARQBIM_IngeCAD_<version>.zip listo para instalar en IngeCAD.
+"""Crea dist/ARQBIM-CTEX_IngeCAD_<version>.zip listo para instalar en IngeCAD.
 
 Uso:  python scripts/empaquetar.py
 """
@@ -13,7 +13,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 version = re.search(r'_VERSION\s*=\s*"([^"]+)"', (ROOT / "arquitectura_ingecad" / "__init__.py").read_text(encoding="utf-8")).group(1)
-out = ROOT / "dist" / f"ARQBIM_IngeCAD_v{version}.zip"
+out = ROOT / "dist" / f"ARQBIM-CTEX_IngeCAD_v{version}.zip"
 out.parent.mkdir(exist_ok=True)
 sys.path.insert(0, str(ROOT / "scripts"))
 from bundle_roundtrip import bundle  # noqa: E402
@@ -92,7 +92,7 @@ def dosier_fuentes():
         ficheros += sorted((p for p in (ROOT / carpeta).rglob("*.py") if "arq_shared" not in p.parts),
                            key=lambda p: str(p))
     lineas = [
-        f"# ARQBIM_IngeCAD v{version} — Fuentes del núcleo para auditoría\n",
+        f"# ARQBIM-CTEX_IngeCAD v{version} — Fuentes del núcleo para auditoría\n",
         "Contiene **solo el código a auditar**: `arquitectura_ingecad/` (núcleo) e "
         "`arquitectura_ingetrazo/` (extensión de IngeTrazo). No es el ZIP instalable "
         "ni incluye las pruebas. "
@@ -119,7 +119,7 @@ def fuentes_zip():
     ZIP, sin la copia generada arq_shared/, sin dist/ ni cachés. Es lo que se
     entrega a Codex para trabajar: la misma disposición que el repositorio, con la
     extensión de IngeTrazo en su única copia (`arquitectura_ingetrazo/`)."""
-    destino = ROOT / "dist" / f"ARQBIM_IngeCAD_fuentes_v{version}.zip"
+    destino = ROOT / "dist" / f"ARQBIM-CTEX_IngeCAD_fuentes_v{version}.zip"
     excluir = {".git", "dist", "__pycache__", ".pytest_cache", ".mypy_cache", ".ruff_cache"}
     with publicar(destino) as temporal, zipfile.ZipFile(temporal, "w", zipfile.ZIP_DEFLATED) as z:
         for f in sorted(ROOT.rglob("*")):

@@ -27,7 +27,7 @@ ESPECIALES = {
     "ILUMINACIONARQ",
     "COPIARPLANTA", "COTAEXTERIOR", "ETIQUETAARQ", "VENTANATEJADO", "BUHARDILLA", "COTASVISTA", "BALCON", "OBSTACULOARQ",
     "COTAVECINO", "FICHAARQ", "PUNTOESCALERA", "GUIA", "GUIAS", "RAMPAARQ", "ESQUINAMURO",
-    "ISOMETRIAARQ",
+    "ISOMETRIAARQ", "BORDEFORJADO",
 }
 RECORRIDOS = (set(RESPUESTAS) | ESPECIALES) - CONSULTAS
 
@@ -57,7 +57,7 @@ def preparar(spec, nombre):
         catalogo = niveles.load(sesion.document)
         catalogo["levels"].append({"id": "n1", "name": "Planta primera", "elevation": 3.0})
         niveles.apply(sesion.ctx, catalogo)
-    if base == "HUECOFORJADO":
+    if base in ("HUECOFORJADO", "BORDEFORJADO"):
         forjado = sesion.herramienta("FORJADO")
         puntos(forjado, (30, 0), (36, 0), (36, 5), (30, 5))
         forjado.on_enter()
@@ -367,6 +367,14 @@ def ejecutar(sesion, nombre, monkeypatch):
         return
     if base in {"SECCIONARQ", "ALZADOARQ"}:
         puntos(herramienta, (-1, -2), (11, -2), (5, 4), (20, -10))
+        return
+    if base == "BORDEFORJADO":
+        sesion.servicios.designada = sesion.entidades("slab")[0]
+        herramienta.on_option("T")
+        herramienta.on_option("E")
+        herramienta.on_point((33, 0))
+        sesion.servicios.designada = None
+        herramienta.on_enter()
         return
     if base == "HUECOFORJADO":
         sesion.servicios.designada = sesion.entidades("slab")[0]

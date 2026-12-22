@@ -154,6 +154,47 @@ def lados_ordenados(modelo, anillo):
     return resultado
 
 
+#: Peto de la cubierta plana (v1.49.51): ``parapet`` = {"height": m, "thickness": m}.
+PETO_ESPESOR = 0.15
+
+
+def validar_peto(modelo):
+    """Peto perimetral: solo en cubierta plana, sin vuelo, con altura y espesor positivos."""
+    peto = modelo["parapet"]
+    if modelo["mode"] != "flat":
+        raise ValueError("El peto perimetral es de la cubierta plana")
+    for clave, nombre in (("height", "Altura del peto"), ("thickness", "Espesor del peto")):
+        _numero(peto[clave], nombre, positivo=True)
+    if peto["height"] > 3.0 or peto["thickness"] > 1.0:
+        raise ValueError("Peto de más de 3 m de alto o 1 m de espesor; revise el dato")
+    if any(lado["overhang"] > TOLERANCIA for lado in modelo["edges"]):
+        raise ValueError("Una cubierta plana con peto no lleva vuelo")
+
+
+def anillo_interior(anillo, espesor):
+    """El contorno a ``espesor`` hacia dentro, con las esquinas en inglete (antihorario)."""
+    anillo = [tuple(p[:2]) for p in anillo]
+    if D.area(anillo) < 0:
+        anillo = anillo[::-1]
+    n = len(anillo)
+    lineas = []
+    for i in range(n):
+        a, b = anillo[i], anillo[(i + 1) % n]
+        largo = math.dist(a, b)
+        nx, ny = -(b[1] - a[1]) / largo, (b[0] - a[0]) / largo          # izquierda: dentro
+        lineas.append(((a[0] + nx * espesor, a[1] + ny * espesor), (b[0] - a[0], b[1] - a[1])))
+    salida = []
+    for i in range(n):
+        (p, u), (q, v) = lineas[i - 1], lineas[i]
+        det = u[0] * v[1] - u[1] * v[0]
+        if abs(det) <= 1e-12:
+            salida.append(q)
+            continue
+        t = ((q[0] - p[0]) * v[1] - (q[1] - p[1]) * v[0]) / det
+        salida.append((p[0] + u[0] * t, p[1] + u[1] * t))
+    return salida
+
+
 def validar_fuente(modelo):
     try:
         huella_entrada(modelo)
@@ -181,6 +222,8 @@ def validar_fuente(modelo):
             from .cubiertas_pluviales import validar as validar_pluviales
 
             validar_pluviales(modelo["drainage"])
+        if "parapet" in modelo:
+            validar_peto(modelo)
         if "openings" in modelo:
             from .cubiertas_huecos import validar as validar_piezas
 

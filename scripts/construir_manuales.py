@@ -72,7 +72,7 @@ def construir(salida):
         raise RuntimeError('La construcción del manual requiere Pandoc; no es una dependencia del plugin')
     salida = Path(salida).resolve()
     salida.mkdir(parents=True, exist_ok=True)
-    nombre = 'Manual_ARQBIM_IngeCAD_v' + version
+    nombre = 'Manual_ARQBIM-CTEX_IngeCAD_v' + version
     recursos = re.findall(r'!\[[^\]]*\]\((figuras/[^)]+)\)', contenido)
     for recurso in recursos:
         if not (raiz / 'docs' / recurso).is_file():
@@ -82,7 +82,7 @@ def construir(salida):
     md = salida / (nombre + '.md')
     md.write_text(contenido)
     argumentos = [pandoc, str(manual), '--from', 'gfm', '--resource-path', str(raiz / 'docs'),
-                  '--toc', '--metadata', 'title=ARQBIM para IngeCAD e IngeTrazo ' + version,
+                  '--toc', '--metadata', 'title=ARQBIM-CTEX para IngeCAD e IngeTrazo ' + version,
                   '--metadata', 'author=Urkoh00', '--metadata', 'lang=es-ES']
     subprocess.run([*argumentos, '--output', str(docx)], check=True)
     with tempfile.TemporaryDirectory(prefix='arq-manual-') as temporal:

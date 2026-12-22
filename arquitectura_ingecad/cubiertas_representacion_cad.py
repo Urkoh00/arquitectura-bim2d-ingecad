@@ -5,6 +5,8 @@
 #   estilo del LISP. Solo actúa cuando el modelo las tiene activadas; así no
 #   cambia el dibujo de las cubiertas que no las piden.
 
+import math
+
 from . import cubiertas as C
 from . import cubiertas_representacion as R
 from .architectural import _xdata
@@ -14,7 +16,14 @@ FLECHA = "roof_slope_arrow"
 COTA = "roof_ridge_level"
 NOMBRE = "roof_facet_name"
 CUADRO = "roof_area_schedule"
-DERIVADOS = (CURVA, FLECHA, COTA, NOMBRE, CUADRO)
+TEJAS = "roof_tiles"
+DERIVADOS = (CURVA, FLECHA, COTA, NOMBRE, CUADRO, TEJAS)
+#: Cómo se ven las tejas en planta: nada, líneas en el sentido de la pendiente o la trama de tejas.
+ACABADOS = {"ninguna": "Sin representación de tejas", "rayado": "Rayado en el sentido de la pendiente",
+            "tejas": "Trama de tejas"}
+RAYADO = 0.20                  # m entre las líneas del rayado
+TRAMA = "AR-RSHKE"             # trama de tejas de ezdxf (en mm): filas de 0,30 m con ESCALA_TRAMA
+ESCALA_TRAMA = 0.001
 
 CAPAS = {
     CURVA: ("ARQ-CUB-NIVEL", 8),
@@ -22,6 +31,7 @@ CAPAS = {
     COTA: ("ARQ-CUB-COTA", 1),
     NOMBRE: ("ARQ-CUB-NOMBRE", 3),
     CUADRO: ("ARQ-CUB-CUADRO", 7),
+    TEJAS: ("ARQ-CUB-TEJAS", 8),
 }
 
 
@@ -39,6 +49,8 @@ def opciones_por_defecto():
         "pluviales": True,
         "cuadro_insert": None,      # punto local [x, y] donde situar el cuadro
         "pendiente_unidad": "%",
+        "tejas": "ninguna",
+        "rotulo_material": False,   # el material delante de la pendiente: «TEJA CERÁMICA · 30 %»
     }
 
 
@@ -49,9 +61,39 @@ def capas_activas(modelo):
         return []
     salidas = (("curvas", CURVA), ("flechas", FLECHA), ("cotas", COTA),
                ("nombres", NOMBRE), ("cuadro", CUADRO))
-    return [CAPAS[tipo] for clave, tipo in salidas
-            if opciones.get(clave, clave != "cuadro")
-            and (clave != "cuadro" or opciones.get("cuadro_insert") is not None)]
+    capas = [CAPAS[tipo] for clave, tipo in salidas
+             if opciones.get(clave, clave != "cuadro")
+             and (clave != "cuadro" or opciones.get("cuadro_insert") is not None)]
+    if opciones.get("tejas", "ninguna") != "ninguna":
+        capas.append(CAPAS[TEJAS])
+    return capas
+
+
+def rayado(anillo, direccion, paso=RAYADO):
+    """Segmentos paralelos a ``direccion`` cada ``paso`` m, recortados al polígono ``anillo``
+    (aunque no sea convexo): pares de cortes ordenados a lo largo de cada línea."""
+    largo = math.hypot(*direccion)
+    if largo <= 0:
+        return []
+    u = (direccion[0] / largo, direccion[1] / largo)
+    n = (-u[1], u[0])
+    offs = [p[0] * n[0] + p[1] * n[1] for p in anillo]
+    salida = []
+    k = math.floor(min(offs) / paso) + 1
+    while k * paso < max(offs):
+        c = k * paso
+        cortes = []
+        for a, b in zip(anillo, anillo[1:] + anillo[:1]):
+            oa, ob = a[0] * n[0] + a[1] * n[1], b[0] * n[0] + b[1] * n[1]
+            # semiabierto: un vértice justo en la línea cuenta una sola vez
+            if (oa <= c < ob) or (ob <= c < oa):
+                t = (c - oa) / (ob - oa)
+                p = (a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t)
+                cortes.append((p[0] * u[0] + p[1] * u[1], p))
+        cortes.sort()
+        salida += [(cortes[i][1], cortes[i + 1][1]) for i in range(0, len(cortes) - 1, 2)]
+        k += 1
+    return salida
 
 
 def _capa(documento, kind):
@@ -63,6 +105,13 @@ def _capa(documento, kind):
 
 def _mundo(modelo, punto):
     return [punto[0] + modelo["origin_xy"][0], punto[1] + modelo["origin_xy"][1]]
+
+
+def _rotulo(modelo, opciones, pct):
+    texto = _texto_pendiente(pct, opciones.get("pendiente_unidad", "%"))
+    if opciones.get("rotulo_material") and str(modelo.get("material", "")).strip():
+        return f"{modelo['material'].strip().upper()} · {texto}"
+    return texto
 
 
 def _texto_pendiente(pct, unidad):
@@ -120,7 +169,7 @@ def dibujar(espacio, fuente, modelo, elevacion):
                 ala_linea = espacio.add_line(punta, ala, dxfattribs={"layer": capa})
                 etiqueta(ala_linea, FLECHA, {"faldon_id": flecha["faldon_id"]})
             texto = espacio.add_text(
-                _texto_pendiente(flecha["pendiente_pct"], unidad),
+                _rotulo(modelo, opciones, flecha["pendiente_pct"]),
                 dxfattribs={"layer": capa, "height": 0.15,
                             # Nombre y pendiente ocupan bandas distintas: ambos nacían
                             # en el centroide y resultaban ilegibles en el plano.
@@ -158,6 +207,26 @@ def dibujar(espacio, fuente, modelo, elevacion):
             etiqueta(texto, NOMBRE, {
                 "role": "medianera", "source_edge_ids": arista["source_edge_ids"],
             })
+
+    acabado = opciones.get("tejas", "ninguna")
+    if acabado != "ninguna":
+        capa = _capa(documento, TEJAS)
+        for faceta in modelo["solution"]["facets"]:
+            subida = C.base_local(faceta)["eje_d"]
+            if math.hypot(subida[0], subida[1]) <= C.TOLERANCIA:
+                continue                               # paño horizontal: sin tejas
+            anillo = [tuple(p[:2]) for p in faceta["outer"]]
+            if acabado == "rayado":
+                for a, b in rayado(anillo, subida):
+                    linea = espacio.add_line(_mundo(modelo, a), _mundo(modelo, b), dxfattribs={"layer": capa})
+                    etiqueta(linea, TEJAS, {"faldon_id": faceta["id"]})
+            else:
+                trama = espacio.add_hatch(color=256, dxfattribs={"layer": capa})
+                # las filas de tejas, paralelas al alero: perpendiculares a la pendiente
+                angulo = math.degrees(math.atan2(subida[1], subida[0])) + 90.0
+                trama.set_pattern_fill(TRAMA, color=256, angle=angulo, scale=ESCALA_TRAMA)
+                trama.paths.add_polyline_path([_mundo(modelo, p) for p in anillo], is_closed=True)
+                etiqueta(trama, TEJAS, {"faldon_id": faceta["id"]})
 
     if opciones.get("cuadro") and opciones.get("cuadro_insert") is not None:
         capa = _capa(documento, CUADRO)

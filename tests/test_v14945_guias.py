@@ -198,7 +198,7 @@ def test_contrato_nivel_3_cuando_el_anfitrion_lo_ofrece():
 
     campos = {f.name for f in dataclasses.fields(PluginSpec)}
     spec = A.plugin_spec()
-    assert spec.name == "ARQBIM" and spec.id == "arquitectura_ingecad"     # el id no cambia: dibujos y ajustes siguen valiendo
+    assert spec.name == "ARQBIM-CTEX" and spec.id == "arquitectura_ingecad"     # el id no cambia: dibujos y ajustes siguen valiendo
     if "bar_controls" in campos:
         assert spec.api_version == 3 and [c.id for c in spec.bar_controls] == ["nivel"]
         assert spec.on_deactivate is A.al_desactivar

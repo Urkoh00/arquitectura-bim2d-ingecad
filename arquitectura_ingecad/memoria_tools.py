@@ -13,7 +13,7 @@ def formulario(ctx, datos):
 
     cuadro, disposicion, botones = _dialog(
         ctx,
-        "ARQBIM — Memoria de carpintería",
+        "ARQBIM-CTEX — Memoria de carpintería",
         "Fichas y tabla desde las carpinterías BIM. Actualizar conserva posición y opciones de cada plano.",
     )
     campos = campos_memoria(ctx, datos)

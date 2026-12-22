@@ -5,7 +5,7 @@
 #   (Guía del código: docs/GUIA_DEL_CODIGO.md)
 # -*- coding: utf-8 -*-
 """
-ARQBIM — plugin de dibujo arquitectónico para IngeCAD
+ARQBIM-CTEX — plugin de dibujo arquitectónico para IngeCAD
 Origen: versión 0.9 (ampliada desde la 1.0 con identidad BIM)
 
 Comandos:
@@ -31,7 +31,7 @@ import os
 from collections import defaultdict
 from pathlib import Path
 
-_VERSION = "1.49.50-dev"
+_VERSION = "1.49.51-dev"
 
 from core.plugins import SEPARATOR, MenuItem, PluginSpec, Submenu, ToolbarItem
 from tools.base import Tool
@@ -114,6 +114,8 @@ from .esquina_muros import EsquinaMuroTool
 TOOL_CLASSES += (EsquinaMuroTool,)
 from .isometrias import IsometriaTool
 TOOL_CLASSES += (IsometriaTool,)
+from .slab_tools import BordeForjadoTool
+TOOL_CLASSES += (BordeForjadoTool,)
 from .rampa_tools import RampaTexto, RampaTool
 TOOL_CLASSES += (RampaTool, RampaTexto)
 from .bajante_tools import BajanteTexto, BajanteTool
@@ -342,6 +344,7 @@ def _spec_kwargs() -> dict:
             Submenu("Forjados y cubiertas", (
                 MenuItem("Forjado horizontal con huecos...", "FORJADO", icon=glyph / "forjado.svg"),
                 MenuItem("Añadir hueco a forjado", "HUECOFORJADO", icon=glyph / "huecoforjado.svg"),
+                MenuItem("Borde de un lado del forjado", "BORDEFORJADO", icon=glyph / "bordeforjado.svg"),
                 MenuItem("Balcón o voladizo con su barandilla", "BALCON", icon=glyph / "balcon.svg"),
                 MenuItem("Obstáculo de sombra (edificio vecino, tapia)", "OBSTACULOARQ", icon=glyph / "obstaculo.svg"),
                 SEPARATOR,
@@ -453,7 +456,7 @@ def _spec_kwargs() -> dict:
             )),
             SEPARATOR,
             MenuItem("Diagnóstico del plugin", "ARQDIAG", icon=glyph / "arqdiag.svg"),
-            MenuItem("Ayuda de ARQBIM", "AYUDAARQ", icon=glyph / "ayudaarq.svg"),
+            MenuItem("Ayuda de ARQBIM-CTEX", "AYUDAARQ", icon=glyph / "ayudaarq.svg"),
         ), perfil),
         toolbar=perfiles.filtrar_barra((
             ToolbarItem("Muro", "MURO", icon=glyph / "muro.svg"),
@@ -483,7 +486,7 @@ def _spec_kwargs() -> dict:
 
 
 def plugin_spec() -> PluginSpec:
-    return PluginSpec(id="arquitectura_ingecad", name="ARQBIM", **_spec_kwargs())
+    return PluginSpec(id="arquitectura_ingecad", name="ARQBIM-CTEX", **_spec_kwargs())
 
 
 def al_desactivar(_ctx=None):
@@ -495,7 +498,7 @@ def al_desactivar(_ctx=None):
     tabulador.retirar()
 
 
-PLUGIN = PluginSpec(id="arquitectura_ingecad", name="ARQBIM", **_spec_kwargs())
+PLUGIN = PluginSpec(id="arquitectura_ingecad", name="ARQBIM-CTEX", **_spec_kwargs())
 
 # Reexportaciones deliberadas: conservan las referencias de las órdenes existentes.
 __all__ = [
@@ -557,6 +560,7 @@ __all__ = [
     'UnirMuroTool',
     'EsquinaMuroTool',
     'IsometriaTool',
+    'BordeForjadoTool',
     'VentanaArqTool',
     'VentanaArqTool2',
     'VertPolyTool',

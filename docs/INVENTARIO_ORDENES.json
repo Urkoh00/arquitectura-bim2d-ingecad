@@ -1861,7 +1861,7 @@
           "disponible": true,
           "menu": [
             [
-              "Ayuda de ARQBIM"
+              "Ayuda de ARQBIM-CTEX"
             ]
           ],
           "barra": [],
@@ -1871,7 +1871,7 @@
           "disponible": true,
           "menu": [
             [
-              "Ayuda de ARQBIM"
+              "Ayuda de ARQBIM-CTEX"
             ]
           ],
           "barra": [],
@@ -1881,7 +1881,7 @@
           "disponible": true,
           "menu": [
             [
-              "Ayuda de ARQBIM"
+              "Ayuda de ARQBIM-CTEX"
             ]
           ],
           "barra": [],
@@ -2034,6 +2034,46 @@
           "menu": [
             [
               "Biblioteca de amueblado 2D..."
+            ]
+          ],
+          "barra": [],
+          "alias": []
+        }
+      }
+    },
+    {
+      "orden": "BORDEFORJADO",
+      "variante_textual": false,
+      "perfil_minimo": "planos",
+      "perfiles": {
+        "planos": {
+          "disponible": true,
+          "menu": [
+            [
+              "Forjados y cubiertas",
+              "Borde de un lado del forjado"
+            ]
+          ],
+          "barra": [],
+          "alias": []
+        },
+        "bim": {
+          "disponible": true,
+          "menu": [
+            [
+              "Forjados y cubiertas",
+              "Borde de un lado del forjado"
+            ]
+          ],
+          "barra": [],
+          "alias": []
+        },
+        "termico": {
+          "disponible": true,
+          "menu": [
+            [
+              "Forjados y cubiertas",
+              "Borde de un lado del forjado"
             ]
           ],
           "barra": [],

@@ -85,7 +85,7 @@ def atender_cuadro():
         return
     cuadros.append(id(cuadro))
     assert not isinstance(cuadro, QFileDialog), 'El diagnóstico no necesita un selector de archivos'
-    assert cuadro.windowTitle() == 'ARQBIM — Diagnóstico'
+    assert cuadro.windowTitle() == 'ARQBIM-CTEX — Diagnóstico'
     editor = cuadro.findChild(QPlainTextEdit, 'informe_arq')
     assert editor.isReadOnly()
     contenido_gui.append(editor.toPlainText())
