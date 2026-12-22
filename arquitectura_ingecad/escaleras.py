@@ -678,7 +678,9 @@ def nombre_tipo(datos):
     if partida(datos):
         peldanos = len(partida(datos)) + 1
         return f"En {datos['stair_type'].upper()}, {ESQUINAS[datos['corner']].lower()} ({peldanos} peldaños)"
-
+    if datos["stair_type"] == "trazado" and datos["corner"] == "compensada" and len(datos["path"]) > 2:
+        return TIPOS["trazado"] + ", con peldaños compensados"
+    return TIPOS[datos["stair_type"]]
 
 def estado(datos):
     """Estado peor de las comprobaciones (INCUMPLE > REVISAR > CUMPLE)."""

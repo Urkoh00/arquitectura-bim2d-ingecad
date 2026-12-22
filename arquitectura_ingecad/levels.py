@@ -297,7 +297,7 @@ def apply(ctx,data):
 
 def form(ctx,data):
     from PySide6.QtCore import Qt
-    from PySide6.QtWidgets import QTableWidget,QTableWidgetItem,QDoubleSpinBox,QComboBox,QPushButton,QHBoxLayout,QMessageBox,QLabel
+    from PySide6.QtWidgets import QTableWidget,QTableWidgetItem,QDoubleSpinBox,QComboBox,QPushButton,QHBoxLayout,QMessageBox
     from .bim_dialogs import _dialog
     dlg,layout,buttons=_dialog(ctx,'ARQBIM-CTEX — Niveles',
         'Al aceptar se vinculan los elementos sin nivel al nivel más próximo a cota cero sin moverlos. Cambiar una cota desplaza solo sus elementos asociados. El nivel activo configura los nuevos muros y pilares.')
