@@ -394,7 +394,8 @@ def test_la_ficha_explica_lo_que_escribe_y_recuerda_la_eleccion(tmp_path, _prefe
         assert piezas["resumen"].text() == "Se escribirá obra.arqbim."
         piezas["opciones"]["ambos"].setChecked(True)
         assert piezas["resumen"].text() == "Se escribirá obra.arqbim y obra.ifc. Se reemplaza obra.ifc."
-        assert piezas["leer"]() == (str(tmp_path / "obra"), "ambos")
+        from arquitectura_ingecad.familias_exportacion import CLAVES
+        assert piezas["leer"]() == (str(tmp_path / "obra"), "ambos", list(CLAVES))   # todas, por omisión
     B.recordar_salida("ambos")
     assert B.salida_preferida() == "ambos"
 

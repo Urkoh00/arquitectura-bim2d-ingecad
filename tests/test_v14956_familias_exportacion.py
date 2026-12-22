@@ -69,3 +69,31 @@ def test_write_con_familias(tmp_path):
     assert leido["partial_export"] == ["estructura"]
     assert (tmp_path / "parcial.ifc").read_text().count("IFCCOLUMN(") == 1
     assert "IFCWALL" not in (tmp_path / "parcial.ifc").read_text()
+
+
+def test_la_ficha_elige_familias(tmp_path):
+    from PySide6.QtWidgets import QApplication
+
+    from arquitectura_ingecad import bim_export as B
+
+    _app = QApplication.instance() or QApplication([])
+    with Sesion() as s:
+        piezas = B.formulario(s.ctx, tmp_path / "revision", "arqbim")._arq
+        for clave, caja in piezas["familias"].items():
+            caja.setChecked(clave in ("muros", "carpinteria"))
+        assert "Exportación parcial" in piezas["resumen"].text()
+        assert piezas["leer"]()[2] == ["muros", "carpinteria"]
+
+
+def test_orden_tecleada_con_familias(tmp_path):
+    from arquitectura_ingecad import bim_export as B
+
+    with Sesion() as s:
+        _casa(s)
+        salida = []
+        s.ctx.echo = salida.append
+        datos = B.exportar_bim(s.ctx, "arqbim", "familias=muros,carpinteria", str(tmp_path / "revision.arqbim"))
+        assert {e["ifc_class"] for e in datos["elements"]} == {"IfcWall", "IfcWindow"}
+        assert any("Exportación parcial" in t for t in salida)
+        assert B.exportar_bim(s.ctx, "arqbim", "familias=tejados", str(tmp_path / "x.arqbim")) is None
+        assert "desconocidas" in salida[-1]

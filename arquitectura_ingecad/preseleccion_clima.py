@@ -65,7 +65,16 @@ def _fila(fuente, nombre, elemento, espesor, capas=None):
 def _juzgar(fila, termica, capas, elemento, zona, clima):
     try:
         res = H.comprobar(termica, capas, elemento=elemento, zona=zona, clima=clima)
-    except (KeyError, ValueError, ZeroDivisionError) as error:
+    except ZeroDivisionError:
+        # Una chapa o lámina con μ «infinito» (1e30) impide el cálculo de difusión de vapor:
+        # se juzgan la U y el fRsi, y las condensaciones quedan por revisar.
+        if clima is None:
+            fila["motivos"].append("capa con datos que impiden el cálculo")
+            return fila
+        _juzgar(fila, termica, capas, elemento, zona, None)
+        fila["revisar"] = "condensaciones no calculables: hay una capa estanca al vapor (μ infinito)"
+        return fila
+    except (KeyError, ValueError) as error:
         fila["motivos"].append(str(error).strip("'\""))
         return fila
     fila.update(U=res["U"], U_lim=res["U_lim"])

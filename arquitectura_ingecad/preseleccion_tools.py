@@ -160,8 +160,9 @@ def construir_ficha(ctx):
     resumen = QLabel()
     resumen.setWordWrap(True)
     disposicion.addWidget(resumen)
-    tabla = QTableWidget(0, 6)
-    tabla.setHorizontalHeaderLabels(["Estado", "Fuente", "Solución", "U (W/m²K)", "Espesor", "Notas"])
+    tabla = QTableWidget(0, 7)
+    tabla.setHorizontalHeaderLabels(["Estado", "Fuente", "Solución", "U (W/m²K)", "Espesor",
+                                     "Capas, de exterior a interior", "Notas"])
     tabla.setSelectionBehavior(QTableWidget.SelectRows)
     tabla.setEditTriggers(QTableWidget.NoEditTriggers)
     tabla.setMinimumHeight(320)
@@ -200,9 +201,12 @@ def construir_ficha(ctx):
                 notas = (f"{f['espesor_aislante'] * 100:.0f} cm de {f['aislante']}" + ("; " + notas if notas else ""))
             valores = (f["estado"], f["fuente"], f["nombre"] + (f" — {f['denominacion']}" if f.get("denominacion") else ""),
                        "" if f["U"] is None else f"{f['U']:.2f}".replace(".", ","),
-                       "" if not f["espesor"] else f"{f['espesor'] * 100:.1f} cm".replace(".", ","), notas)
+                       "" if not f["espesor"] else f"{f['espesor'] * 100:.1f} cm".replace(".", ","),
+                       capas_texto(f), notas)
             for j, valor in enumerate(valores):
-                tabla.setItem(i, j, QTableWidgetItem(valor))
+                celda = QTableWidgetItem(valor)
+                celda.setToolTip(valor)
+                tabla.setItem(i, j, celda)
         tabla.resizeColumnsToContents()
         crear.setEnabled(elemento.currentData() in ("fachada", "medianera", "terreno") and documento is not None)
 
@@ -224,6 +228,15 @@ def construir_ficha(ctx):
     dlg._arq = {"tabla": tabla, "elemento": elemento, "zona": zona, "todas": todas, "resumen": resumen,
                 "crear": crear, "filas": estado}
     return dlg
+
+
+def capas_texto(fila, ancho=26):
+    """Las capas en una línea: «Ladrillo perforado 11,5 + EPS… 8 + Enlucido 1,5» (cm)."""
+    partes = []
+    for material, espesor in fila["capas"]:
+        nombre = material if len(material) <= ancho else material[:ancho - 1] + "…"
+        partes.append(nombre + (f" {espesor * 100:g}".replace(".", ",") if espesor else ""))
+    return " + ".join(partes)
 
 
 def crear_tipo_de_muro(ctx, fila):

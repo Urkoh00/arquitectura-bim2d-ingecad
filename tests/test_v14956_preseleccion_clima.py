@@ -197,3 +197,13 @@ def test_la_ficha_lista_y_crea_el_tipo(termica, monkeypatch):
     assert not dlg.grab().isNull()
     dlg.close()
     app.processEvents()
+
+
+def test_capa_estanca_al_vapor_no_bloquea(termica):
+    termica["materiales"]["Acero"] = {"grupo": "Metales", "tipo": "PROPERTIES", "conductividad": 50.0,
+                                      "densidad": 7800.0, "calor_especifico": 450.0, "difusion_vapor": 1e30}
+    termica["composiciones"]["Chapa"] = {"grupo": "Cubiertas", "capas": [["Acero", 0.001], ["AT", 0.0],
+                                                                          ["Acero", 0.001]]}
+    clima = {"t": 0.0, "hr": 90.0, "texto": "prueba", "meses": None}
+    fila, = [f for f in P.preseleccionar("cubierta", "C", termica, clima=clima) if f["nombre"] == "Chapa"]
+    assert fila["estado"] in (P.APTA, P.DESCARTADA) and fila["U"] is not None
