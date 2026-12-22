@@ -5,7 +5,7 @@
   "version": "1.49.60-dev"
  },
  "fecha": "2026-12-22T22:00:00",
- "huella_modelo": "17007096fe7a23eeb2202ec9ff30cdc151d914ad11335317fbbf827e9a879460",
+ "huella_modelo": "8a8fa56b97ba06fe0af84af59b9a37282adba23568d810c531d0b6ba179cb831",
  "proyecto": {
   "emplazamiento": {
    "provincia": "Badajoz",
@@ -33,10 +33,10 @@
  },
  "niveles": {
   "schema": 1,
-  "active": "95b589302d5850d3bb679112ff19c173",
+  "active": "0580ba7814ae5a67b644dbd0901a6fa9",
   "levels": [
    {
-    "id": "95b589302d5850d3bb679112ff19c173",
+    "id": "0580ba7814ae5a67b644dbd0901a6fa9",
     "name": "Planta baja",
     "elevation": 0.0,
     "codigo": "P00"
@@ -371,7 +371,7 @@
  "envolvente": [
   {
    "tipo": "wall",
-   "id": "9d4a4532e5414406b19751fdbcb1bcd3",
+   "id": "0ccb85a881744178ba5882cabf6421e5",
    "nombre": "Muro",
    "zona_invierno": "C",
    "severidad_verano": 4,
@@ -408,7 +408,7 @@
   },
   {
    "tipo": "wall",
-   "id": "f6e32fb95bb8404cb46dce1fc58f651f",
+   "id": "d7ee7c8fc8c94a06bdf3c4bf934f0a2e",
    "nombre": "Muro",
    "zona_invierno": "C",
    "severidad_verano": 4,
@@ -445,7 +445,7 @@
   },
   {
    "tipo": "wall",
-   "id": "4c8433f51f1244bdba8bf79d1132c4c6",
+   "id": "e32ab75b825242efa28c48ff29cfa381",
    "nombre": "Muro",
    "zona_invierno": "C",
    "severidad_verano": 4,
@@ -482,7 +482,7 @@
   },
   {
    "tipo": "wall",
-   "id": "45c20dc1bb86466e910a3ae242b4c096",
+   "id": "74f54ea6f85c427798f3fd35f53a00f6",
    "nombre": "Muro",
    "zona_invierno": "C",
    "severidad_verano": 4,
@@ -519,7 +519,7 @@
   },
   {
    "tipo": "window",
-   "id": "59bb69691d8c4789a564c3f6a31e417a",
+   "id": "aeac1757c63744b9bc7afcef0e7a87ec",
    "nombre": "",
    "zona_invierno": "C",
    "severidad_verano": 4,
@@ -581,7 +581,7 @@
    "exigencia": "HE 1 · Transmitancia de muros y cubiertas",
    "articulo": "DB-HE 1, 3.1.1 y tabla 3.1.1.a",
    "estado": "CUMPLE",
-   "valor": "0,42 en Muro (9d4a45) · 4 elementos",
+   "valor": "0,42 en Muro (0ccb85) · 4 elementos",
    "limite": "0,49",
    "alcance": "U de cada elemento con capas, sin puentes térmicos (estos entran en K)",
    "ayuda": false,
@@ -594,16 +594,16 @@
    "exigencia": "HE 1 · Transmitancia de huecos",
    "articulo": "DB-HE 1, 3.1.1 y tabla 3.1.1.a",
    "estado": "INCUMPLE",
-   "valor": "2,20 en Ventana (59bb69) · 1 elemento",
+   "valor": "2,20 en Ventana (aeac17) · 1 elemento",
    "limite": "2,10",
    "alcance": "Uh declarada de cada hueco de la envolvente",
    "ayuda": false,
    "detalle": [
     {
-     "texto": "Ventana (59bb69): 2,20 frente a 2,10",
+     "texto": "Ventana (aeac17): 2,20 frente a 2,10",
      "estado": "INCUMPLE",
      "elementos": [
-      "59bb69691d8c4789a564c3f6a31e417a"
+      "aeac1757c63744b9bc7afcef0e7a87ec"
      ]
     }
    ],
@@ -615,7 +615,7 @@
    "exigencia": "HE 1 · Permeabilidad al aire de huecos",
    "articulo": "DB-HE 1, 3.1.3 y tabla 3.1.3.a",
    "estado": "CUMPLE",
-   "valor": "3 en Ventana (59bb69) · 1 elemento",
+   "valor": "3 en Ventana (aeac17) · 1 elemento",
    "limite": "3",
    "alcance": "Clase de permeabilidad declarada",
    "ayuda": false,
@@ -634,10 +634,10 @@
    "ayuda": true,
    "detalle": [
     {
-     "texto": "Ventana (59bb69) — Objetivo g del proyecto sin fijar; no existe g_lim universal por severidad",
+     "texto": "Ventana (aeac17) — Objetivo g del proyecto sin fijar; no existe g_lim universal por severidad",
      "estado": "PENDIENTE",
      "elementos": [
-      "59bb69691d8c4789a564c3f6a31e417a"
+      "aeac1757c63744b9bc7afcef0e7a87ec"
      ]
     }
    ],
@@ -655,31 +655,31 @@
    "ayuda": false,
    "detalle": [
     {
-     "texto": "Muro (9d4a45): capas no declaradas desde el exterior",
+     "texto": "Muro (0ccb85): capas no declaradas desde el exterior",
      "estado": "PENDIENTE",
      "elementos": [
-      "9d4a4532e5414406b19751fdbcb1bcd3"
+      "0ccb85a881744178ba5882cabf6421e5"
      ]
     },
     {
-     "texto": "Muro (f6e32f): capas no declaradas desde el exterior",
+     "texto": "Muro (d7ee7c): capas no declaradas desde el exterior",
      "estado": "PENDIENTE",
      "elementos": [
-      "f6e32fb95bb8404cb46dce1fc58f651f"
+      "d7ee7c8fc8c94a06bdf3c4bf934f0a2e"
      ]
     },
     {
-     "texto": "Muro (4c8433): capas no declaradas desde el exterior",
+     "texto": "Muro (e32ab7): capas no declaradas desde el exterior",
      "estado": "PENDIENTE",
      "elementos": [
-      "4c8433f51f1244bdba8bf79d1132c4c6"
+      "e32ab75b825242efa28c48ff29cfa381"
      ]
     },
     {
-     "texto": "Muro (45c20d): capas no declaradas desde el exterior",
+     "texto": "Muro (74f54e): capas no declaradas desde el exterior",
      "estado": "PENDIENTE",
      "elementos": [
-      "45c20dc1bb86466e910a3ae242b4c096"
+      "74f54ea6f85c427798f3fd35f53a00f6"
      ]
     }
    ],
@@ -1115,10 +1115,10 @@
      "texto": "Muro genérico: sin declarar; exige D-s3,d0, fachada de 3,00 m",
      "estado": "PENDIENTE",
      "elementos": [
-      "9d4a4532e5414406b19751fdbcb1bcd3",
-      "f6e32fb95bb8404cb46dce1fc58f651f",
-      "4c8433f51f1244bdba8bf79d1132c4c6",
-      "45c20dc1bb86466e910a3ae242b4c096"
+      "0ccb85a881744178ba5882cabf6421e5",
+      "d7ee7c8fc8c94a06bdf3c4bf934f0a2e",
+      "e32ab75b825242efa28c48ff29cfa381",
+      "74f54ea6f85c427798f3fd35f53a00f6"
      ]
     },
     {
@@ -1343,6 +1343,12 @@
  },
  "normativa": [
   {
+   "documento": "CTE",
+   "edicion": null,
+   "revisado": null,
+   "motivo": "edición no registrada en ARQBIM-CTEX: indíquela en la memoria"
+  },
+  {
    "documento": "DB-HE",
    "edicion": "DB-HE (Ahorro de energía): articulado de 14-06-2022, comentarios de 22-12-2023",
    "revisado": "16-12-2026"
@@ -1363,9 +1369,21 @@
    "revisado": "16-12-2026"
   },
   {
+   "documento": "Habitabilidad",
+   "edicion": null,
+   "revisado": null,
+   "motivo": "edición no registrada en ARQBIM-CTEX: indíquela en la memoria"
+  },
+  {
    "documento": "DB-HR",
    "edicion": "DB-HR (Protección frente al ruido): articulado de 20-12-2019, comentarios de 20-12-2019",
    "revisado": "16-12-2026"
+  },
+  {
+   "documento": "DB-SE",
+   "edicion": null,
+   "revisado": null,
+   "motivo": "edición no registrada en ARQBIM-CTEX: indíquela en la memoria"
   }
  ],
  "incompletos": [],

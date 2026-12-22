@@ -38,7 +38,7 @@
 | `envolvente` | lista o null | DB-HE 1 por elemento (§7) |
 | `comprobaciones` | lista | Filas de CUMPLIMIENTOCTE (§8) |
 | `resumen` | objeto | `estado` (el peor entre las exigencias que no son ayudas) y `por_estado` (recuento) |
-| `normativa` | lista | `{documento, edicion, revisado}` para cada documento básico citado |
+| `normativa` | lista | Una fila `{documento, edicion, revisado}` por cada `documento` citado en `comprobaciones`. Si ARQBIM-CTEX no tiene registrada la edición, `edicion` y `revisado` valen `null` y la fila añade `motivo` (desde la 1.49.61-dev). `validar` rechaza un documento citado que no tenga fila |
 | `incompletos` | lista | `{bloque, motivo}` de cada bloque que no se pudo leer |
 | `no_incluido` | lista de textos | Lo que el v1 aún no lleva: agentes; catastro y urbanismo; instalaciones calculadas; mediciones; documentos aportados |
 
@@ -117,7 +117,7 @@ Una fila por exigencia, en el orden del panel CUMPLIMIENTOCTE. El v1 lleva 51 cl
 
 ## 9. Lo que hace el lector de MEMORIAS-CTEX con el contrato
 
-1. Comprueba `esquema` y la forma, con las mismas reglas que `validar`, y rechaza el fichero si no cumple. El `.arqbim` de ArqLISP v5.9 es otro formato.
+1. Comprueba `esquema` y la forma, con las mismas reglas que `validar` (claves, estados, campos de cada comprobación y una fila de `normativa` por documento citado), y rechaza el fichero si no cumple. El `.arqbim` de ArqLISP v5.9 es otro formato.
 2. Muestra `incompletos`, `proyecto.pendientes` y `no_incluido` como tareas pendientes de la memoria.
 3. Guarda `huella_modelo` y `generador.version` con cada redacción.
 4. Nunca convierte `NO COMPROBADO` ni `PENDIENTE` en un texto de cumplimiento.

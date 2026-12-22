@@ -1,6 +1,6 @@
 # Manual de ARQBIM-CTEX para IngeCAD e IngeTrazo
 
-Manual de la versión **1.49.60-dev** · 22-12-2026
+Manual de la versión **1.49.61-dev** · 22-12-2026
 
 Este manual explica cómo funciona el plugin, por tareas y en el orden en que se dibuja un edificio. Está escrito para quien proyecta, no para quien programa. Los cambios de cada versión están en `CHANGELOG.md`.
 
@@ -1987,6 +1987,7 @@ Doble clic en un elemento lo selecciona y lo encuadra. *Actualizar* repite el c�
 **Expediente para la memoria: EXPEDIENTEARQ.** Guarda junto al dibujo un fichero `.arqexp` (`casa.dxf` → `casa.arqexp`) con lo que el plugin sabe del proyecto: datos de partida, niveles, cuadro de superficies, tipos con sus capas y cuántos elementos los usan, la U de cada elemento de la envolvente y todas las filas de este panel, con su estado, su origen y la edición de la norma. Es lo que lee el módulo de memorias (MEMORIAS-CTEX). No cambia el dibujo.
 
 - Los elementos van por su identidad BIM, que no cambia al guardar y abrir el dibujo.
+- Cada norma citada en las comprobaciones lleva su edición. Si el plugin no la tiene registrada (CTE, DB-SE, habitabilidad), el expediente lo dice, para que se indique en la memoria.
 - La *huella del modelo* cambia en cuanto cambia un elemento o un parámetro: la memoria sabrá si la redactó con datos anteriores.
 - Lo que el plugin no comprueba va como «NO COMPROBADO», y lo que no se puede leer, como bloque incompleto con su motivo. El fichero no certifica el proyecto.
 - No lleva aún los agentes, la referencia catastral, el urbanismo, las instalaciones calculadas ni las mediciones: el fichero lo dice, para que la memoria los pida.
@@ -2726,9 +2727,9 @@ Los tres modos se ofrecen en Opciones generales; IFC y comprobaciones normativas
 
 | Versión | Fecha | Alcance |
 | --- | --- | --- |
-| 1.49.58-dev | 22-12-2026 | `EXPEDIENTEARQ`: expediente del proyecto (`.arqexp`) para el módulo de memorias |
 | 1.49.59-dev | 22-12-2026 | Correcciones de la auditoría externa: vistas previas sin división por cero, capas ausentes del DXF y avisos legibles cuando falta un dato |
 | 1.49.60-dev | 22-12-2026 | La clave de datos en IngeTrazo y las carpetas del usuario pasan a `arquitectura_ingecad` |
+| 1.49.61-dev | 22-12-2026 | El expediente `.arqexp` recoge todas las normas citadas, también las que no tienen edición registrada |
 
 **Lo que notará al trabajar**
 

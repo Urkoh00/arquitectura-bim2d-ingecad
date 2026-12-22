@@ -41,6 +41,12 @@ def test_cada_comprobacion_declara_su_origen_y_la_edicion_de_su_norma():
     opacos = next(c for c in exp["comprobaciones"] if c["clave"] == "he1_u_opacos")
     assert opacos["estado"] == "CUMPLE" and opacos["origen"] == "calculo"
     assert any(n["documento"] == "DB-HE" and "articulado" in n["edicion"] for n in exp["normativa"])
+    # Cada documento citado tiene su fila; sin edición registrada, null con el motivo.
+    normativa = {n["documento"]: n for n in exp["normativa"]}
+    assert {c["documento"] for c in exp["comprobaciones"]} == set(normativa)
+    assert normativa["DB-SE"]["edicion"] is None and normativa["DB-SE"]["motivo"] == E.SIN_EDICION
+    roto = dict(exp, normativa=[n for n in exp["normativa"] if n["documento"] != "DB-SE"])
+    assert any("DB-SE" in e for e in E.validar(roto))
     assert exp["proyecto"]["zona"]["invierno"] == "C"
     # La envolvente lleva la U de cada elemento y su límite, con la identidad del elemento.
     assert exp["envolvente"] and all("id" in f and "U_W_m2K" in f for f in exp["envolvente"])

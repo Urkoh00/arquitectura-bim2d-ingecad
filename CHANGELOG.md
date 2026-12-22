@@ -1,6 +1,10 @@
 # Historial de ARQBIM-CTEX (antes «Arquitectura») para IngeCAD (EXPERIMENTAL)
 
 
+## 1.49.61-dev — 22-12-2026
+
+- **Expediente `.arqexp`** (observación del lector de MEMORIAS-CTEX): `normativa` tiene una fila por cada documento citado en `comprobaciones`. Sin edición registrada (CTE, DB-SE, Habitabilidad), `edicion` y `revisado` van a `null` y la fila lleva `motivo`. `validar` rechaza un documento citado sin fila. Se actualizan el contrato (`docs/CONTRATO_ARQEXP_v1.md`) y el ejemplo.
+
 ## 1.49.60-dev — 22-12-2026
 
 Identidad única `arquitectura_ingecad` (decisión del propietario: el programa aún no está en producción):

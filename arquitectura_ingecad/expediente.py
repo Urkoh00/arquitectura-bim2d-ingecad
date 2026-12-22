@@ -51,6 +51,7 @@ NO_INCLUIDO = (
     "mediciones (BC3)",
     "documentos aportados (certificado energético, estudio geotécnico, cálculos externos)",
 )
+SIN_EDICION = "edición no registrada en ARQBIM-CTEX: indíquela en la memoria"
 FAMILIAS = (("muros", "wall_types"), ("pilares", "column_types"), ("forjados", "slab_types"),
             ("cubiertas", "roof_types"), ("huecos", "opening_types"))
 KIND_DE_FAMILIA = {"muros": ("wall",), "pilares": ("column",), "forjados": ("slab",),
@@ -173,8 +174,15 @@ def _comprobaciones(documento, dibujo):
 def _normativa(comprobaciones):
     from .normativa_fuentes import REVISADO, edicion
 
-    documentos = dict.fromkeys(c["documento"] for c in comprobaciones)
-    return [{"documento": d, "edicion": edicion(d), "revisado": REVISADO} for d in documentos if edicion(d)]
+    # Una fila por documento citado. Sin edición registrada en el plugin, edición y revisión
+    # van a null con el motivo: la memoria la pide en lugar de suponerla.
+    filas = []
+    for documento in dict.fromkeys(c["documento"] for c in comprobaciones):
+        texto = edicion(documento)
+        filas.append({"documento": documento, "edicion": texto or None,
+                      "revisado": REVISADO if texto else None,
+                      **({} if texto else {"motivo": SIN_EDICION})})
+    return filas
 
 
 def _resumen(comprobaciones):
@@ -225,6 +233,10 @@ def validar(expediente):
     for clave in CLAVES:
         if clave not in expediente:
             errores.append(f"falta la clave «{clave}»")
+    citados = {c.get("documento") for c in expediente.get("comprobaciones") or []}
+    listados = {n.get("documento") for n in expediente.get("normativa") or []}
+    for documento in sorted(d for d in citados - listados if d):
+        errores.append(f"la normativa no recoge «{documento}», citado en las comprobaciones")
     for i, c in enumerate(expediente.get("comprobaciones") or []):
         if c.get("estado") not in ESTADOS:
             errores.append(f"comprobación {i} ({c.get('clave')}): estado «{c.get('estado')}» desconocido")
