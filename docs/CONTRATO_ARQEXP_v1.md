@@ -139,7 +139,7 @@ Una fila por exigencia, en el orden del panel CUMPLIMIENTOCTE. El v1 lleva 51 cl
 
    `validar` nunca lanza una excepción por un dato mal formado: lo devuelve como error. El `.arqbim` de ArqLISP v5.9 es otro formato.
 2. Muestra `incompletos`, `proyecto.pendientes` y `no_incluido` como tareas pendientes de la memoria.
-3. Guarda `huella_modelo` y `generador.version` con cada redacción.
+3. Guarda `huella_modelo`, `huella_contenido` y `generador.version` con cada redacción.
 4. Nunca convierte `NO COMPROBADO` ni `PENDIENTE` en un texto de cumplimiento.
 
 ## 10. Previsto para versiones siguientes (sin fecha)
