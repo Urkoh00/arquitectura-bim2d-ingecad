@@ -9,7 +9,9 @@ nuevo. Se reúne lo que el plugin ya sabe:
 * ``proyecto``: emplazamiento, zona climática, norte, usos y datos pendientes;
 * ``niveles`` y ``superficies`` (cuadro de SUPERFICIES con su criterio);
 * ``soluciones``: los tipos de muro, pilar, forjado, cubierta y hueco con sus
-  capas, y cuántos elementos del dibujo usan cada uno;
+  capas, cuántos elementos del dibujo usan cada uno y sus prestaciones: la masa
+  superficial (calculada con la biblioteca térmica o declarada por el catálogo)
+  y el aislamiento acústico RA (solo el declarado: el plugin no lo calcula);
 * ``envolvente``: la U de cada elemento con su límite (DB-HE 1);
 * ``comprobaciones``: las filas de CUMPLIMIENTOCTE, con los elementos por su
   identidad BIM (no por el manejador del DXF, que cambia al guardar);
@@ -133,6 +135,65 @@ def _superficies(dibujo):
     return {"criterio": superficies.DEFAULT, "recintos": filas, "totales": totales}
 
 
+SIN_RA = ("ARQBIM-CTEX no calcula el aislamiento acústico: tómelo del Catálogo de Elementos "
+          "Constructivos, de un ensayo o del cálculo del DB-HR")
+
+
+def _masa(tipo, termica):
+    """(kg/m², motivo) de las capas × densidad de la biblioteca térmica; (None, motivo) si falta algo.
+
+    Una capa de tipo resistencia (cámara de aire) no suma masa."""
+    capas = tipo.get("layers") or []
+    if not capas:
+        return None, "el tipo no tiene capas"
+    if termica is None:
+        return None, "no hay biblioteca térmica cargada"
+    from .biblioteca_termica import nombre_material
+
+    total, faltan = 0.0, []
+    for espesor, material in capas:
+        nombre, _motivo = nombre_material(termica, material)
+        datos = termica["materiales"].get(nombre) if nombre else None
+        if datos is not None and datos.get("tipo") == "RESISTANCE":
+            continue
+        densidad = (datos or {}).get("densidad")
+        if not isinstance(densidad, (int, float)) or densidad <= 0:
+            faltan.append(str(material))
+            continue
+        total += float(espesor) * float(densidad)
+    if faltan:
+        return None, "sin densidad en la biblioteca térmica: " + ", ".join(dict.fromkeys(faltan))
+    return total, ""
+
+
+def _prestaciones(tipo, termica, familia):
+    """Masa superficial y aislamiento acústico de un tipo, cada valor con su origen."""
+    catalogo = tipo.get("catalogo") or {}
+    masa, motivo = _masa(tipo, termica)
+    declarada = catalogo.get("masa_kg_m2")
+    salida = {"masa_kg_m2": masa, "masa_origen": "calculo" if masa is not None else None}
+    if masa is None and isinstance(declarada, (int, float)):
+        salida.update(masa_kg_m2=float(declarada), masa_origen="catalogo")
+    elif masa is None:
+        salida["masa_motivo"] = motivo
+    if masa is not None and isinstance(declarada, (int, float)):
+        salida["masa_catalogo_kg_m2"] = float(declarada)    # para contrastar con el cálculo
+    ra = catalogo.get("RA_dBA")
+    if isinstance(ra, (int, float)):
+        salida.update(RA_dBA=float(ra), RA_origen="catalogo")
+    else:
+        salida.update(RA_dBA=None, RA_origen=None, RA_motivo=SIN_RA)
+    if familia == "forjados" and isinstance(catalogo.get("Lnw_dB"), (int, float)):
+        salida.update(Lnw_dB=float(catalogo["Lnw_dB"]), Lnw_origen="catalogo")
+    return salida
+
+
+def _termica():
+    from . import biblioteca_termica
+
+    return biblioteca_termica.cargar()
+
+
 def _soluciones(dibujo, valores):
     usos = {}
     for _e, r in _registros(dibujo):
@@ -141,12 +202,14 @@ def _soluciones(dibujo, valores):
             clave = (r.get("kind"), str(nombre))
             usos[clave] = usos.get(clave, 0) + 1
     salida = {}
+    termica = _termica()
     for familia, campo in FAMILIAS:
         tipos = []
         for tipo in valores.get(campo) or []:
             nombre = str(tipo.get("name") or "")
             n = sum(usos.get((kind, nombre), 0) for kind in KIND_DE_FAMILIA[familia])
-            tipos.append({"nombre": nombre, "elementos": n, "definicion": tipo})
+            tipos.append({"nombre": nombre, "elementos": n, "definicion": tipo,
+                          "prestaciones": _prestaciones(tipo, termica, familia)})
         salida[familia] = tipos
     return salida
 

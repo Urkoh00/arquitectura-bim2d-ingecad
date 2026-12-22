@@ -4,7 +4,7 @@
 - **Lo escribe:** ARQBIM-CTEX desde la v1.49.58-dev (orden `EXPEDIENTEARQ`).
 - **Lo lee:** MEMORIAS-CTEX.
 - **Referencia de forma:** `arquitectura_ingecad/expediente.py` (`ESQUEMA`, `CLAVES`, `ESTADOS`, `validar`). Si este documento y el código discrepan, manda el código, y la discrepancia es un error que hay que corregir aquí.
-- **Ejemplo:** `docs/ejemplo_v1.arqexp`. Es un edificio de prueba de 10 × 8 m con un recinto, una ventana, zona C4 y Badajoz; tiene 51 comprobaciones.
+- **Ejemplo:** `docs/ejemplo_v1.arqexp`. Es un edificio de prueba de 10 × 8 m con un recinto, una ventana, zona C4 y Badajoz; tiene 51 comprobaciones. Incluye un tipo «Fachada de ejemplo» con masa calculada y RA declarado; sus densidades son de prueba, no de ningún material real.
 
 ## 1. Reglas generales
 
@@ -81,7 +81,16 @@ Hay cinco listas: `muros`, `pilares`, `forjados`, `cubiertas` y `huecos`. Cada e
 - `elementos`: cuántos elementos del dibujo usan el tipo. Un 0 significa que el tipo está en el catálogo pero no se usa;
 - `definicion`: el tipo tal como lo guarda el plugin. En los muros va `layers` como `[[espesor_m, material], …]`, de una cara a la otra según `orden_capas`, y además `thickness`, `wall_category` e `id`.
 
-**Lo que no lleva en el v1:** las propiedades térmicas de cada capa (las da la biblioteca térmica del usuario) ni la procedencia del tipo (Ministerio, catálogo autonómico o usuario).
+- `prestaciones` (desde la 1.49.63-dev): la masa y el aislamiento acústico de la solución. Cada valor lleva su origen; si falta, va `null` con su motivo.
+
+| Campo | Contenido |
+|---|---|
+| `masa_kg_m2`, `masa_origen`, `masa_motivo` | Masa superficial. `calculo`: suma de espesor × densidad de las capas, con la biblioteca térmica; las cámaras de aire no suman. `catalogo`: la declarada por el catálogo, si no se puede calcular. `null` y motivo: no hay capas, no hay biblioteca o faltan densidades |
+| `masa_catalogo_kg_m2` | La masa declarada por el catálogo cuando también se ha calculado, para contrastarlas |
+| `RA_dBA`, `RA_origen`, `RA_motivo` | Índice global de reducción acústica. **Solo el declarado** (`catalogo`). ARQBIM-CTEX no lo calcula: sin dato va `null` con el motivo |
+| `Lnw_dB`, `Lnw_origen` | Solo en forjados, si el catálogo lo declara: nivel global de presión de ruido de impactos normalizado |
+
+**Lo que no lleva en el v1:** las propiedades térmicas de cada capa (las da la biblioteca térmica del usuario) ni la procedencia del tipo, salvo el código y la fuente del catálogo en `definicion.catalogo`. Tampoco lleva la comprobación del DB-HR, que sigue como `NO COMPROBADO`.
 
 ## 7. `envolvente`
 
@@ -132,4 +141,5 @@ Se añadirán sin romper el `/1`:
 - `mediciones` (ruta y huella del BC3);
 - `documentos` aportados;
 - la procedencia de cada tipo constructivo;
-- las propiedades térmicas de sus capas.
+- las propiedades térmicas de sus capas;
+- el aislamiento acústico de huecos y de elementos sin catálogo.

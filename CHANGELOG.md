@@ -1,6 +1,17 @@
 # Historial de ARQBIM-CTEX (antes «Arquitectura») para IngeCAD (EXPERIMENTAL)
 
 
+## 1.49.63-dev — 23-12-2026
+
+- **Expediente `.arqexp`** (petición de MEMORIAS-CTEX): cada solución lleva `prestaciones`:
+  - masa superficial: calculada con capas × densidad de la biblioteca térmica, o la declarada por el catálogo;
+  - RA: solo el declarado; el plugin no lo calcula;
+  - Lnw en forjados;
+  - cada valor con su origen, o `null` con su motivo.
+
+  Se actualizan el contrato y el ejemplo.
+- **Tipos de muro del catálogo:** conservan la masa y el RA que declara el catálogo (`catalogo.masa_kg_m2`, `catalogo.RA_dBA`). Antes `normalise_type` los descartaba.
+
 ## 1.49.62-dev — 22-12-2026
 
 Auditoría externa de la v1.49.60 («Aprobado con observaciones, 0 bloqueantes»):

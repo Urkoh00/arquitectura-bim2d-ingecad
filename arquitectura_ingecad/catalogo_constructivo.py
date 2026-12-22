@@ -883,11 +883,13 @@ def tipo_de_muro(sol: dict, nombre: str | None = None) -> dict:
         raise ValueError(f"{sol['codigo']}: solo las fachadas (FC) y particiones (PT) son tipos "
                          "de muro")
     from .parameters_arq import normalise_type
+    p = sol.get("prestaciones", {})
     return normalise_type({
         "name": nombre or sol["codigo"],
         "layers": [[c["espesor"], c["material"]] for c in sol["capas"]],
         "wall_category": categoria,
-        "catalogo": {"codigo": sol["codigo"], "fuente": FUENTE},
+        "catalogo": {"codigo": sol["codigo"], "fuente": FUENTE,
+                     **{destino: p[origen] for origen, destino in _PRESTACIONES_MURO if origen in p}},
         "orden_capas": "cara-dibujada" if categoria == "particion" else "exterior-interior",
         **_clase_fuego(sol, "wall"),
     })
@@ -903,6 +905,8 @@ def _clase_fuego(sol, kind):
         return {}
 
 
+#: prestaciones del catálogo que acompañan al tipo de muro (informativas)
+_PRESTACIONES_MURO = (("MasaSuperficial", "masa_kg_m2"), ("IndiceGlobalReduccionAcustica", "RA_dBA"))
 #: prestaciones del catálogo que acompañan a la tipología (informativas)
 _PRESTACIONES_FORJADO = (
     ("MasaSuperficial", "masa_kg_m2"), ("IndiceGlobalReduccionAcusticaForjado", "RA_dBA"),

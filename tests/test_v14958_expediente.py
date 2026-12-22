@@ -3,6 +3,8 @@
 import json
 import types
 
+import pytest
+
 from arquitectura_ingecad import architectural as arq
 from arquitectura_ingecad import expediente as E
 from tests.test_v14903_he_global import _general, biblioteca  # noqa: F401
@@ -112,3 +114,44 @@ def test_el_documento_del_contrato_describe_lo_mismo_que_el_codigo():
     assert E.ESQUEMA in texto and E.EXTENSION in texto
     assert all(f"`{clave}`" in texto for clave in E.CLAVES)
     assert all(f"`{estado}`" in texto for estado in E.ESTADOS)
+
+
+def test_prestaciones_masa_calculada_o_declarada_y_ra_solo_declarado():
+    termica = {"materiales": {"Ladrillo": {"tipo": "PROPERTIES", "densidad": 1000},
+                              "Cámara": {"tipo": "RESISTANCE", "resistencia": 0.18},
+                              "Sin densidad": {"tipo": "PROPERTIES"}}}
+    muro = {"name": "M", "layers": [[0.115, "Ladrillo"], [0.05, "Cámara"], [0.07, "Ladrillo"]],
+            "catalogo": {"codigo": "FC01", "fuente": "IVE", "masa_kg_m2": 190.0, "RA_dBA": 48.0}}
+    p = E._prestaciones(muro, termica, "muros")
+    assert p["masa_kg_m2"] == pytest.approx(185.0) and p["masa_origen"] == "calculo"
+    assert p["masa_catalogo_kg_m2"] == 190.0
+    assert p["RA_dBA"] == 48.0 and p["RA_origen"] == "catalogo"
+    # Sin densidad: la del catálogo; sin catálogo: null con su motivo. El RA nunca se inventa.
+    raro = {"name": "R", "layers": [[0.1, "Sin densidad"]], "catalogo": {"codigo": "X", "masa_kg_m2": 120}}
+    assert E._prestaciones(raro, termica, "muros")["masa_origen"] == "catalogo"
+    nada = E._prestaciones({"name": "N", "layers": [[0.1, "Sin densidad"]]}, termica, "muros")
+    assert nada["masa_kg_m2"] is None and "Sin densidad" in nada["masa_motivo"]
+    assert nada["RA_dBA"] is None and nada["RA_motivo"] == E.SIN_RA
+    assert E._prestaciones({"name": "P"}, termica, "pilares")["masa_motivo"] == "el tipo no tiene capas"
+
+
+def test_el_tipo_de_muro_del_catalogo_conserva_masa_y_ra():
+    from arquitectura_ingecad.catalogo_constructivo import tipo_de_muro
+    from arquitectura_ingecad.parameters_arq import normalise_type
+
+    sol = {"codigo": "FC 1.1", "familia": "FC", "nombre": "Fachada",
+           "capas": [{"espesor": 0.115, "material": "Ladrillo"}],
+           "prestaciones": {"MasaSuperficial": 210.0, "IndiceGlobalReduccionAcustica": 51.0}, "comunes": {}}
+    tipo = tipo_de_muro(sol)
+    assert tipo["catalogo"]["masa_kg_m2"] == 210.0 and tipo["catalogo"]["RA_dBA"] == 51.0
+    assert normalise_type(tipo)["catalogo"]["RA_dBA"] == 51.0          # sobrevive a guardar y leer
+
+
+def test_cada_solucion_del_expediente_lleva_sus_prestaciones():
+    doc, _ids = caja()
+    exp = E.construir(_documento(doc))
+    for familia in exp["soluciones"].values():
+        for tipo in familia:
+            p = tipo["prestaciones"]
+            assert {"masa_kg_m2", "masa_origen", "RA_dBA", "RA_origen"} <= set(p)
+            assert (p["masa_kg_m2"] is None) == ("masa_motivo" in p)

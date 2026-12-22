@@ -387,6 +387,11 @@ def normalise_type(t, *, nuevo=False):
     if isinstance(ref, dict) and ref.get('codigo'):
         # solución del catálogo de elementos constructivos de la que procede (v1.48.1)
         out['catalogo'] = {'codigo': str(ref['codigo']), 'fuente': str(ref.get('fuente') or '')}
+        # Prestaciones declaradas por el catálogo (informativas; v1.49.63): masa y aislamiento.
+        for clave in ('masa_kg_m2', 'RA_dBA'):
+            valor = ref.get(clave)
+            if isinstance(valor, (int, float)) and not isinstance(valor, bool) and math.isfinite(valor) and valor > 0:
+                out['catalogo'][clave] = float(valor)
     return out
 
 
