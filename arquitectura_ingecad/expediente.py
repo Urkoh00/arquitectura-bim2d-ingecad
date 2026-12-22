@@ -1,0 +1,256 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Resumen: contrato .arqexp v1: datos del proyecto, superficies, soluciones y comprobaciones para la memoria.
+"""Expediente del proyecto (``.arqexp``), contrato ``arqbim-ctex.expediente/1``.
+
+Es lo que lee MEMORIAS-CTEX para redactar la memoria. Ese programa no importa
+código del plugin: solo lee este fichero. Por eso aquí no se calcula nada
+nuevo. Se reúne lo que el plugin ya sabe:
+
+* ``proyecto``: emplazamiento, zona climática, norte, usos y datos pendientes;
+* ``niveles`` y ``superficies`` (cuadro de SUPERFICIES con su criterio);
+* ``soluciones``: los tipos de muro, pilar, forjado, cubierta y hueco con sus
+  capas, y cuántos elementos del dibujo usan cada uno;
+* ``envolvente``: la U de cada elemento con su límite (DB-HE 1);
+* ``comprobaciones``: las filas de CUMPLIMIENTOCTE, con los elementos por su
+  identidad BIM (no por el manejador del DXF, que cambia al guardar);
+* ``normativa``: la edición de cada documento básico citado.
+
+Nunca se presume un cumplimiento: una exigencia que el plugin no comprueba
+sale como «NO COMPROBADO», y un bloque que no se puede leer va a
+``incompletos`` con su motivo, sin dejar sin expediente al resto.
+
+``huella_modelo`` es el SHA-256 de los datos BIM y de los parámetros del
+dibujo: si cambia, la memoria redactada con el expediente anterior está
+desactualizada. No depende de la fecha ni del orden de las entidades.
+
+Sin dependencias de Qt.
+"""
+from __future__ import annotations
+
+import datetime
+import hashlib
+import json
+import math
+from pathlib import Path
+
+from .incidencias_ejecucion import ERRORES_DATOS
+
+ESQUEMA = "arqbim-ctex.expediente/1"
+EXTENSION = ".arqexp"
+ESTADOS = ("INCUMPLE", "PENDIENTE", "REVISAR", "CUMPLE", "NO APLICA", "NO COMPROBADO")
+#: Origen de una comprobación: el cálculo del plugin. MEMORIAS-CTEX añade los suyos
+#: («calculo_externo», «usuario») al completar el expediente; el plugin no los escribe.
+ORIGEN = "calculo"
+CLAVES = ("esquema", "generador", "fecha", "huella_modelo", "proyecto", "niveles", "superficies",
+          "soluciones", "envolvente", "comprobaciones", "resumen", "normativa", "incompletos", "no_incluido")
+#: Lo que el contrato v1 aún no lleva, para que la memoria lo pida en lugar de suponerlo.
+NO_INCLUIDO = (
+    "agentes del proyecto (promotor, proyectista y otros técnicos)",
+    "referencia catastral y datos urbanísticos",
+    "instalaciones calculadas (pluviales, saneamiento, agua caliente, fotovoltaica e iluminación)",
+    "mediciones (BC3)",
+    "documentos aportados (certificado energético, estudio geotécnico, cálculos externos)",
+)
+FAMILIAS = (("muros", "wall_types"), ("pilares", "column_types"), ("forjados", "slab_types"),
+            ("cubiertas", "roof_types"), ("huecos", "opening_types"))
+KIND_DE_FAMILIA = {"muros": ("wall",), "pilares": ("column",), "forjados": ("slab",),
+                   "cubiertas": ("roof",), "huecos": ("opening",)}
+
+
+def _json(valor):
+    """Copia en tipos de JSON; un número no finito pasa a None (no hay dato)."""
+    if isinstance(valor, dict):
+        return {str(k): _json(v) for k, v in valor.items()}
+    if isinstance(valor, (list, tuple, set, frozenset)):
+        return [_json(v) for v in valor]
+    if isinstance(valor, bool) or valor is None or isinstance(valor, (int, str)):
+        return valor
+    if isinstance(valor, float):
+        return valor if math.isfinite(valor) else None
+    return str(valor)
+
+
+def _registros(dibujo):
+    """[(entidad, metadatos)] de las entidades del plugin en el espacio modelo."""
+    from .architectural import metadata
+
+    salida = []
+    for entidad in dibujo.modelspace():
+        registro = metadata(entidad)
+        if registro:
+            salida.append((entidad, registro))
+    return salida
+
+
+def _ids(dibujo):
+    return {r["id"] for _e, r in _registros(dibujo) if r.get("id")}
+
+
+def huella(dibujo):
+    """SHA-256 de los metadatos BIM (ordenados por identidad) y de los parámetros del dibujo."""
+    from .parameters_arq import _raw
+
+    registros = sorted((json.dumps(_json(r), sort_keys=True, ensure_ascii=False)
+                        for _e, r in _registros(dibujo)))
+    datos = {"elementos": registros, "parametros": _raw(dibujo) or ""}
+    return hashlib.sha256(json.dumps(datos, sort_keys=True, ensure_ascii=False).encode("utf-8")).hexdigest()
+
+
+def _bloque(nombre, funcion, incompletos):
+    try:
+        return funcion()
+    except ERRORES_DATOS as error:
+        incompletos.append({"bloque": nombre, "motivo": str(error)})
+        return None
+
+
+def _proyecto(valores):
+    from . import datos_partida as DP
+
+    general = valores["general"]
+    return {
+        "emplazamiento": DP.emplazamiento(general),
+        "zona": {"invierno": general.get("zona_cte") or None, "verano": general.get("severidad_verano"),
+                 "texto": DP.zona_texto(general)},
+        "norte_grados": general.get("norte", 0.0),
+        "datos_confirmados": bool(general.get("datos_partida_confirmados")),
+        "usos": valores["usos"],
+        "pendientes": DP.pendientes(valores),
+    }
+
+
+def _niveles(dibujo):
+    from .levels import load
+
+    return load(dibujo)
+
+
+def _superficies(dibujo):
+    from . import superficies
+
+    filas, totales = superficies.table(dibujo)
+    return {"criterio": superficies.DEFAULT, "recintos": filas, "totales": totales}
+
+
+def _soluciones(dibujo, valores):
+    usos = {}
+    for _e, r in _registros(dibujo):
+        nombre = r.get("type_name") or r.get("tipologia")
+        if nombre:
+            clave = (r.get("kind"), str(nombre))
+            usos[clave] = usos.get(clave, 0) + 1
+    salida = {}
+    for familia, campo in FAMILIAS:
+        tipos = []
+        for tipo in valores.get(campo) or []:
+            nombre = str(tipo.get("name") or "")
+            n = sum(usos.get((kind, nombre), 0) for kind in KIND_DE_FAMILIA[familia])
+            tipos.append({"nombre": nombre, "elementos": n, "definicion": tipo})
+        salida[familia] = tipos
+    return salida
+
+
+def _envolvente(dibujo):
+    from . import he_envolvente
+
+    return he_envolvente.filas(dibujo)
+
+
+def _comprobaciones(documento, dibujo):
+    from . import cumplimiento as C
+
+    por_handle = {h: i for i, h in C.manejadores_de(dibujo).items()}
+    filas = []
+    for f in C.evaluar(documento):
+        detalle = [{"texto": d["texto"], "estado": d["estado"],
+                    "elementos": [por_handle[h] for h in d["handles"] if h in por_handle]}
+                   for d in f["detalle"]]
+        filas.append({**{k: v for k, v in f.items() if k not in ("detalle", "semaforo")},
+                      "detalle": detalle, "origen": ORIGEN})
+    return filas
+
+
+def _normativa(comprobaciones):
+    from .normativa_fuentes import REVISADO, edicion
+
+    documentos = dict.fromkeys(c["documento"] for c in comprobaciones)
+    return [{"documento": d, "edicion": edicion(d), "revisado": REVISADO} for d in documentos if edicion(d)]
+
+
+def _resumen(comprobaciones):
+    from . import cumplimiento as C
+
+    exigencias = [c for c in comprobaciones if not c.get("ayuda")]
+    cuenta = {}
+    for c in exigencias:
+        cuenta[c["estado"]] = cuenta.get(c["estado"], 0) + 1
+    return {"estado": C.peor([c["estado"] for c in exigencias]), "por_estado": cuenta}
+
+
+def construir(documento, *, ahora=None):
+    """Diccionario del expediente para el documento de IngeCAD (``documento.doc`` es el DXF)."""
+    from . import _VERSION
+    from .parameters_arq import load_defaults
+
+    dibujo = documento.doc
+    valores = load_defaults(documento)
+    incompletos = []
+    comprobaciones = _bloque("comprobaciones", lambda: _comprobaciones(documento, dibujo), incompletos) or []
+    expediente = {
+        "esquema": ESQUEMA,
+        "generador": {"programa": "ARQBIM-CTEX", "version": _VERSION},
+        "fecha": (ahora or datetime.datetime.now()).isoformat(timespec="seconds"),
+        "huella_modelo": huella(dibujo),
+        "proyecto": _bloque("proyecto", lambda: _proyecto(valores), incompletos),
+        "niveles": _bloque("niveles", lambda: _niveles(dibujo), incompletos),
+        "superficies": _bloque("superficies", lambda: _superficies(dibujo), incompletos),
+        "soluciones": _bloque("soluciones", lambda: _soluciones(dibujo, valores), incompletos),
+        "envolvente": _bloque("envolvente", lambda: _envolvente(dibujo), incompletos),
+        "comprobaciones": comprobaciones,
+        "resumen": _resumen(comprobaciones),
+        "normativa": _normativa(comprobaciones),
+        "incompletos": incompletos,
+        "no_incluido": list(NO_INCLUIDO),
+    }
+    return _json(expediente)
+
+
+def validar(expediente):
+    """Lista de errores de forma del expediente (vacía si cumple el contrato v1)."""
+    errores = []
+    if not isinstance(expediente, dict):
+        return ["el expediente no es un objeto JSON"]
+    if expediente.get("esquema") != ESQUEMA:
+        errores.append(f"esquema «{expediente.get('esquema')}»: se esperaba «{ESQUEMA}»")
+    for clave in CLAVES:
+        if clave not in expediente:
+            errores.append(f"falta la clave «{clave}»")
+    for i, c in enumerate(expediente.get("comprobaciones") or []):
+        if c.get("estado") not in ESTADOS:
+            errores.append(f"comprobación {i} ({c.get('clave')}): estado «{c.get('estado')}» desconocido")
+        for campo in ("clave", "documento", "exigencia", "articulo", "origen", "detalle"):
+            if campo not in c:
+                errores.append(f"comprobación {i}: falta «{campo}»")
+    return errores
+
+
+def ruta_sugerida(documento):
+    ruta = getattr(documento, "path", None)
+    return Path(ruta).with_suffix(EXTENSION) if ruta else Path("expediente" + EXTENSION)
+
+
+def escribir(documento, ruta=None):
+    """Escribe el expediente de forma atómica. Devuelve {'ruta', 'expediente'}."""
+    from .escritura import abrir_atomico
+
+    ruta = Path(ruta) if ruta else ruta_sugerida(documento)
+    if ruta.suffix.lower() != EXTENSION:
+        ruta = ruta.with_name(ruta.name + EXTENSION)
+    expediente = construir(documento)
+    errores = validar(expediente)
+    if errores:
+        raise ValueError("el expediente no cumple su contrato: " + "; ".join(errores))
+    with abrir_atomico(ruta, modo_json=True) as fichero:
+        json.dump(expediente, fichero, ensure_ascii=False, indent=1, sort_keys=False)
+        fichero.write("\n")
+    return {"ruta": ruta, "expediente": expediente}

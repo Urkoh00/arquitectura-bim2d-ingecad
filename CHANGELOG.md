@@ -1,6 +1,15 @@
 # Historial de ARQBIM-CTEX (antes «Arquitectura») para IngeCAD (EXPERIMENTAL)
 
 
+## 1.49.58-dev — 22-12-2026
+
+- **Expediente del proyecto** (`expediente`, órdenes `EXPEDIENTEARQ` y `-EXPEDIENTEARQ`), fase 0 de MEMORIAS-CTEX:
+  - contrato `arqbim-ctex.expediente/1` en JSON (`.arqexp`): datos de partida, niveles, superficies, soluciones con sus capas y su uso, U por elemento de la envolvente, filas de CUMPLIMIENTOCTE, ediciones de la normativa;
+  - los elementos van por su identidad BIM, no por el manejador del DXF;
+  - `huella_modelo`: SHA-256 de los metadatos BIM y de los parámetros, independiente de la fecha y del orden de las entidades;
+  - un bloque ilegible va a `incompletos` con su motivo; `no_incluido` dice lo que el contrato v1 aún no lleva;
+  - `validar` comprueba la forma antes de escribir; la escritura es atómica y no deja nada que deshacer.
+
 ## 1.49.57-dev — 22-12-2026
 
 - **Preselección con el catálogo autonómico** (`preseleccion_clima._autonomico`, `_con_u_declarada`), tras importar las exportaciones del propietario (17 forjados y 11 particiones nuevos):

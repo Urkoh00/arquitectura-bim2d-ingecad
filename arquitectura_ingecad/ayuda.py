@@ -264,6 +264,11 @@ _SECCIONES_BASE = (
             "Calcula el aislante que necesitan las plantillas del Ministerio y descarta las demás",
             "U frente a U límite, riesgo de mohos y condensaciones con el clima de la provincia",
             "«Crear tipo de muro» convierte la elegida; -PRESELECCIONHE fachada zona D todas")),
+        (("EXPEDIENTEARQ", "-EXPEDIENTEARQ"), "Expediente del proyecto para redactar la memoria (.arqexp)", (
+            "Junto al dibujo (casa.dxf → casa.arqexp) o en la ruta que se escriba",
+            "Datos de partida, niveles, superficies, tipos con sus capas, U de la envolvente y comprobaciones",
+            "Lo que el plugin no comprueba va como NO COMPROBADO; no certifica el proyecto",
+            "Lo lee MEMORIAS-CTEX; -EXPEDIENTEARQ ruta.arqexp")),
         (("HUECOFORJADO",), "Añade un hueco a un forjado", (
             "Seleccione el forjado y dibuje el perímetro del hueco; Intro para confirmar",)),
         (("NIVELES",), "Niveles del edificio y planta activa", ()),

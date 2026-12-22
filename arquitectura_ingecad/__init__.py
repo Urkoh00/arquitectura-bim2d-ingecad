@@ -31,7 +31,7 @@ import os
 from collections import defaultdict
 from pathlib import Path
 
-_VERSION = "1.49.57-dev"
+_VERSION = "1.49.58-dev"
 
 from core.plugins import SEPARATOR, MenuItem, PluginSpec, Submenu, ToolbarItem
 from tools.base import Tool
@@ -286,6 +286,9 @@ def _spec_kwargs() -> dict:
     from .preseleccion_tools import preseleccion_he, texto as preseleccion_texto
     comandos['PRESELECCIONHE'] = preseleccion_he
     comandos['-PRESELECCIONHE'] = lambda ctx, *args: preseleccion_texto(ctx, " ".join(map(str, args)))
+    from .expediente_tools import orden as expediente_arq, orden_texto as expediente_texto
+    comandos['EXPEDIENTEARQ'] = expediente_arq
+    comandos['-EXPEDIENTEARQ'] = expediente_texto
     from .linea_ordenes import crear_variantes
     herramientas.update(crear_variantes(herramientas, comandos))
     from . import perfiles
@@ -341,6 +344,7 @@ def _spec_kwargs() -> dict:
             MenuItem("Caudales de ventilación de las viviendas (DB-HS 3)", "VENTILACIONARQ", icon=glyph / "recinto.svg"),
             MenuItem("Datos del CTE: radón, incendio, aparcamiento, rayo, saneamiento y renovables...", "DATOSCTE", icon=glyph / "fuego.svg"),
             MenuItem("Cumplimiento CTE (semáforo por exigencia)...", "CUMPLIMIENTOCTE", icon=glyph / "validar.svg"),
+            MenuItem("Exportar el expediente para la memoria (.arqexp)", "EXPEDIENTEARQ", icon=glyph / "validar.svg"),
             MenuItem("Catálogo de elementos constructivos (importar IFC, tipos de muro)...", "CATALOGOEC", icon=glyph / "catalogoec.svg"),
             MenuItem("Preselección de soluciones constructivas por clima (DB-HE)...", "PRESELECCIONHE",
                      icon=glyph / "catalogoec.svg"),

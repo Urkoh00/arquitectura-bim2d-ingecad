@@ -43,7 +43,7 @@ def junction_edges(spec_module, document):
             if (spec_module.metadata(e) or {}).get('kind') == 'junction_edge']
 
 def test_spec(plugin):
-    assert plugin.version == '1.49.57-dev'
+    assert plugin.version == '1.49.58-dev'
     assert 'EXPORTARBIM' in plugin.commands and 'UNIONESARQ' in plugin.commands
 
 @pytest.mark.parametrize('name,expected', [('36.dxf', 16), ('35.dxf', 16), ('34.dxf', 8)])
@@ -70,6 +70,18 @@ def test_exportarbim(plugin, tmp_path):
     assert sum(e['ifc_class'] == 'IfcColumn' for e in data['elements']) == 6
     again = json.loads(dest.read_text())
     assert [e['guid'] for e in again['elements']] == [e['guid'] for e in data['elements']]
+
+def test_expedientearq_junto_al_dibujo_sin_cambiarlo(plugin, tmp_path):
+    ctx, host, out = ctx_for('34.dxf', tmp_path)
+    antes = len(host.history._undo) if hasattr(host.history, '_undo') else None
+    ruta = plugin.commands['EXPEDIENTEARQ'](ctx)
+    assert ruta is not None and ruta.name == '34.arqexp' and ruta.is_file(), out
+    exp = json.loads(ruta.read_text(encoding='utf-8'))
+    assert exp['esquema'] == 'arqbim-ctex.expediente/1' and exp['comprobaciones']
+    assert sum(t['elementos'] for t in exp['soluciones']['muros']) >= 0
+    if antes is not None:
+        assert len(host.history._undo) == antes      # exportar no deja nada que deshacer
+
 
 def test_copy_blocks_export_until_unionesarq(plugin, tmp_path):
     """A generic COPY duplicates the XDATA id: the export does not stop (the

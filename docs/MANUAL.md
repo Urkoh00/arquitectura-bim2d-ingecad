@@ -1,6 +1,6 @@
 # Manual de ARQBIM-CTEX para IngeCAD e IngeTrazo
 
-Manual de la versión **1.49.57-dev** · 22-12-2026
+Manual de la versión **1.49.58-dev** · 22-12-2026
 
 Este manual explica cómo funciona el plugin, por tareas y en el orden en que se dibuja un edificio. Está escrito para quien proyecta, no para quien programa. Los cambios de cada versión están en `CHANGELOG.md`.
 
@@ -1984,6 +1984,14 @@ Una fila por exigencia, con su valor, su límite, su apartado y un color:
 
 Doble clic en un elemento lo selecciona y lo encuadra. *Actualizar* repite el cálculo después de editar. *Exportar informe* guarda la justificación en HTML imprimible o en CSV.
 
+**Expediente para la memoria: EXPEDIENTEARQ.** Guarda junto al dibujo un fichero `.arqexp` (`casa.dxf` → `casa.arqexp`) con lo que el plugin sabe del proyecto: datos de partida, niveles, cuadro de superficies, tipos con sus capas y cuántos elementos los usan, la U de cada elemento de la envolvente y todas las filas de este panel, con su estado, su origen y la edición de la norma. Es lo que lee el módulo de memorias (MEMORIAS-CTEX). No cambia el dibujo.
+
+- Los elementos van por su identidad BIM, que no cambia al guardar y abrir el dibujo.
+- La *huella del modelo* cambia en cuanto cambia un elemento o un parámetro: la memoria sabrá si la redactó con datos anteriores.
+- Lo que el plugin no comprueba va como «NO COMPROBADO», y lo que no se puede leer, como bloque incompleto con su motivo. El fichero no certifica el proyecto.
+- No lleva aún los agentes, la referencia catastral, el urbanismo, las instalaciones calculadas ni las mediciones: el fichero lo dice, para que la memoria los pida.
+- `-EXPEDIENTEARQ ruta.arqexp` lo guarda donde se indique.
+
 ### 3. Transmitancia de cada elemento
 
 La U sale de las capas del tipo de muro y de la biblioteca térmica. El nombre del material se reconoce aunque cambien las mayúsculas, las tildes o los espacios. Si coincide con dos materiales, no elige: avisa.
@@ -2561,6 +2569,7 @@ Los tres modos se ofrecen en Opciones generales; IFC y comprobaciones normativas
 | `-ESCALERAARQ` |  | Línea | Línea | Línea |
 | `-ESTRUCTURACUBIERTA` |  | — | Línea | Línea |
 | `-ESTRUCTURAVERIFICAR` |  | — | — | Línea |
+| `-EXPEDIENTEARQ` |  | — | — | Línea |
 | `-EXPORTARBIM` |  | — | Línea | Línea |
 | `-FICHAARQ` |  | Línea | Línea | Línea |
 | `-FORJADO` |  | Línea | Línea | Línea |
@@ -2646,6 +2655,7 @@ Los tres modos se ofrecen en Opciones generales; IFC y comprobaciones normativas
 | `ESTRUCTURACUBIERTA` |  | — | Menú | Menú |
 | `ESTRUCTURAVERIFICAR` |  | — | — | Menú |
 | `ETIQUETAARQ` | ET | Menú + barra | Menú + barra | Menú + barra |
+| `EXPEDIENTEARQ` |  | — | — | Menú |
 | `EXPORTARBIM` | EB | — | Menú + barra | Menú + barra |
 | `FASEARQ` |  | Menú | Menú | Menú |
 | `FICHAARQ` | FA | Menú | Menú | Menú |
@@ -2708,7 +2718,7 @@ Los tres modos se ofrecen en Opciones generales; IFC y comprobaciones normativas
 
 **Parámetros iniciales de dibujo (m):** puerta 0,90 × 2,10; ventana 1,20 × 1,20, antepecho 0,90. LINEASAMURO conserva sus valores iniciales propios de conversión.
 
-**Variantes textuales disponibles (perfil Térmico):** `-ALZADOARQ`, `-ALZADOSRECINTO`, `-ARMARIOBIM`, `-ARQDIAG`, `-ARQIMPORTAPLANTAGEN`, `-ASCENSORARQ`, `-AYUDAARQ`, `-BAJANTEARQ`, `-BALCON`, `-BIBLIOTECAHE`, `-BLOQUE`, `-BUHARDILLA`, `-CARPINTERIA`, `-COPIARPLANTA`, `-CUBCSV`, `-CUBEDIT`, `-CUBIERTAARQ`, `-CUMPLIMIENTOCTE`, `-CURVAS3D`, `-DATOSCTE`, `-EDITARARQ`, `-EDITAREJE`, `-EJES`, `-ESCALERAARQ`, `-ESTRUCTURACUBIERTA`, `-ESTRUCTURAVERIFICAR`, `-EXPORTARBIM`, `-FICHAARQ`, `-FORJADO`, `-HEGLOBAL`, `-HUECOARQ`, `-ILUMINACIONARQ`, `-LINEASAMURO`, `-MEDICIONESARQ`, `-MEMORIACARP`, `-MURO`, `-NIVELASIGNAR`, `-NIVELES`, `-OBSTACULOARQ`, `-PARAMETROSARQ`, `-PERSPECTIVAARQ`, `-PILAR`, `-PILARESENEJES`, `-PLUVIALCUBIERTA`, `-PRESELECCIONHE`, `-PROPIEDADESARQ`, `-PROYECTOARQ`, `-PUERTAARQ`, `-RAMPAARQ`, `-RECINTO`, `-REJILLA`, `-SECCIONARQ`, `-SINCRONIZARARQ`, `-TIPOLOGIAS`, `-TIPOSMURO`, `-USOSARQ`, `-VENTANAARQ`, `-VENTANATEJADO`, `-VERTICES`, `-VERTPOLY`, `-VISTASARQ`.
+**Variantes textuales disponibles (perfil Térmico):** `-ALZADOARQ`, `-ALZADOSRECINTO`, `-ARMARIOBIM`, `-ARQDIAG`, `-ARQIMPORTAPLANTAGEN`, `-ASCENSORARQ`, `-AYUDAARQ`, `-BAJANTEARQ`, `-BALCON`, `-BIBLIOTECAHE`, `-BLOQUE`, `-BUHARDILLA`, `-CARPINTERIA`, `-COPIARPLANTA`, `-CUBCSV`, `-CUBEDIT`, `-CUBIERTAARQ`, `-CUMPLIMIENTOCTE`, `-CURVAS3D`, `-DATOSCTE`, `-EDITARARQ`, `-EDITAREJE`, `-EJES`, `-ESCALERAARQ`, `-ESTRUCTURACUBIERTA`, `-ESTRUCTURAVERIFICAR`, `-EXPEDIENTEARQ`, `-EXPORTARBIM`, `-FICHAARQ`, `-FORJADO`, `-HEGLOBAL`, `-HUECOARQ`, `-ILUMINACIONARQ`, `-LINEASAMURO`, `-MEDICIONESARQ`, `-MEMORIACARP`, `-MURO`, `-NIVELASIGNAR`, `-NIVELES`, `-OBSTACULOARQ`, `-PARAMETROSARQ`, `-PERSPECTIVAARQ`, `-PILAR`, `-PILARESENEJES`, `-PLUVIALCUBIERTA`, `-PRESELECCIONHE`, `-PROPIEDADESARQ`, `-PROYECTOARQ`, `-PUERTAARQ`, `-RAMPAARQ`, `-RECINTO`, `-REJILLA`, `-SECCIONARQ`, `-SINCRONIZARARQ`, `-TIPOLOGIAS`, `-TIPOSMURO`, `-USOSARQ`, `-VENTANAARQ`, `-VENTANATEJADO`, `-VERTICES`, `-VERTPOLY`, `-VISTASARQ`.
 
 <!-- FIN_INVENTARIO_ORDENES -->
 
@@ -2716,12 +2726,13 @@ Los tres modos se ofrecen en Opciones generales; IFC y comprobaciones normativas
 
 | Versión | Fecha | Alcance |
 | --- | --- | --- |
-| 1.49.55-dev | 22-12-2026 | En IngeTrazo, capas por familia y planta en carpetas, y plantas 2D de referencia |
 | 1.49.56-dev | 22-12-2026 | Exportación por familias; `BIBLIOTECAHE descargar`; preselección de soluciones por clima (`PRESELECCIONHE`) |
 | 1.49.57-dev | 22-12-2026 | La preselección por clima evalúa las soluciones autonómicas con materiales sin equivalente en el Ministerio |
+| 1.49.58-dev | 22-12-2026 | `EXPEDIENTEARQ`: expediente del proyecto (`.arqexp`) para el módulo de memorias |
 
 **Lo que notará al trabajar**
 
+- **Expediente para la memoria** (1.49.58): `EXPEDIENTEARQ` guarda junto al dibujo un `.arqexp` con los datos de partida, las superficies, los tipos con sus capas, la U de la envolvente y las comprobaciones, para redactar la memoria sin copiar cifras a mano. Lo no comprobado va como tal.
 - **Más soluciones autonómicas en la preselección** (1.49.57): las que usan materiales sin equivalente en el Ministerio ya no quedan «sin datos»; se evalúan con los datos del catálogo o con la U que este declara, y se señala.
 - **Exportación por familias, catálogo del Ministerio en un paso y preselección por clima** (1.49.56): EXPORTARBIM deja elegir las familias, para revisiones parciales; `BIBLIOTECAHE descargar` trae el catálogo público de la Herramienta Unificada; `PRESELECCIONHE` muestra las soluciones que pueden cumplir en la zona, con el aislante que necesitan, y descarta las demás.
 - **Capas por planta y plantas de referencia en IngeTrazo** (1.49.55): cada familia tiene su carpeta con una capa por planta, para ver una sola planta del modelo, y la carpeta `ARQ-PLANTAS` trae la planta 2D de cada nivel a su cota.
