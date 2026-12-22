@@ -27,6 +27,7 @@ ESPECIALES = {
     "ILUMINACIONARQ",
     "COPIARPLANTA", "COTAEXTERIOR", "ETIQUETAARQ", "VENTANATEJADO", "BUHARDILLA", "COTASVISTA", "BALCON", "OBSTACULOARQ",
     "COTAVECINO", "FICHAARQ", "PUNTOESCALERA", "GUIA", "GUIAS", "RAMPAARQ", "ESQUINAMURO",
+    "ISOMETRIAARQ",
 }
 RECORRIDOS = (set(RESPUESTAS) | ESPECIALES) - CONSULTAS
 
@@ -438,6 +439,7 @@ def ejecutar(sesion, nombre, monkeypatch):
     respuestas = {
         "UNIRMURO": ["22,0.15", "28,0.15", ""],
         "ESQUINAMURO": ["22,0.15", "25.15,3", ""],
+        "ISOMETRIAARQ": ["E", "NE", "40,0"],
         "ESTIRAMURO": ["9.5,0.15", "12,0", ""],
         "PIVOTAMURO": ["9.5,0.15", "12,1", ""],
         "SUPERFICIES": ["20,20"],

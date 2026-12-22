@@ -196,6 +196,7 @@ CAMPOS_CLONADO_MURO = (
     "top_slab_id",
     "defense_type",
     "void_ratio",
+    "coping",
 )
 # ``tipologia``: id de la tipología del elemento (tipologias.py, v1.49.04).
 # ``fase``: fase de reforma (fases.py, v1.49.12).
@@ -236,7 +237,7 @@ ESQUEMAS = MappingProxyType(
                 Variante(
                     "wall_category",
                     ("defensa",),
-                    frozenset(("defense_type", "void_ratio")),
+                    frozenset(("defense_type", "void_ratio", "coping")),
                 ),
             ),
             clonables=CAMPOS_CLONADO_MURO,

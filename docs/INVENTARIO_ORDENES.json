@@ -3987,6 +3987,46 @@
       }
     },
     {
+      "orden": "ISOMETRIAARQ",
+      "variante_textual": false,
+      "perfil_minimo": "planos",
+      "perfiles": {
+        "planos": {
+          "disponible": true,
+          "menu": [
+            [
+              "Documentación",
+              "Isometrías del edificio (NE, NO, SE, SO)"
+            ]
+          ],
+          "barra": [],
+          "alias": []
+        },
+        "bim": {
+          "disponible": true,
+          "menu": [
+            [
+              "Documentación",
+              "Isometrías del edificio (NE, NO, SE, SO)"
+            ]
+          ],
+          "barra": [],
+          "alias": []
+        },
+        "termico": {
+          "disponible": true,
+          "menu": [
+            [
+              "Documentación",
+              "Isometrías del edificio (NE, NO, SE, SO)"
+            ]
+          ],
+          "barra": [],
+          "alias": []
+        }
+      }
+    },
+    {
       "orden": "LEYENDAARQ",
       "variante_textual": false,
       "perfil_minimo": "planos",

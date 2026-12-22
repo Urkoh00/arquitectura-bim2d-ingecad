@@ -303,6 +303,7 @@ def build(drawing, project="Proyecto", generator="Arquitectura IngeCAD", problem
         by_wall.setdefault(o.get("wall_id"), []).append(o)
     levels = {}
     elements = []
+    albardillas = []
     for spec, (ident, m) in zip(specs, walls):
         level = m.get("level") or "Planta baja"
         levels.setdefault(level, float(m.get("base", 0.0)))
@@ -316,12 +317,15 @@ def build(drawing, project="Proyecto", generator="Arquitectura IngeCAD", problem
             from . import defensas as DF
             cls,predefined=DF.ifc(m)
             voids=DF.void_ratio(m)
-            if voids>0 and not spec.curved:
-                faces, volume = DF.railing_solid(geo, spec, float(m.get("base", 0.0)), float(m["height"]), voids)
+            if DF.built(m) and not spec.curved:
+                faces, volume = DF.railing_solid(geo, spec, float(m.get("base", 0.0)), float(m["height"]), voids,
+                                                 DF.defense_type(m))
             else:
                 faces, volume = S.layered_wall_solid(geo["bands"], spec, float(m.get("base", 0.0)), ())
             el = _element(ident, cls, m, faces, volume, geo["area"], level)
             el['enums']={'PredefinedType':predefined}
+            if DF.object_type(m):
+                el.setdefault('attributes', {})['ObjectType'] = DF.object_type(m)
         else:
             volumen_bruto_cubierta = None
             if m.get('height_constraint') == 'roof':
@@ -359,6 +363,8 @@ def build(drawing, project="Proyecto", generator="Arquitectura IngeCAD", problem
             el["psets"].pop("Pset_WallCommon", None)
             el["psets"].update(DF.psets(m, el["is_external"]))
             el["params"].update(defense_type=DF.defense_type(m), void_ratio=voids)
+            if DF.coping(m) != "ninguna":
+                albardillas.append((ident, m, spec, geo, level))
         el["footprint"] = [[list(map(list, o)), [list(map(list, h)) for h in hs]]
                            for o, hs in geo["loops"]]
         el["params"].update({k: m[k] for k in (
@@ -449,6 +455,8 @@ def build(drawing, project="Proyecto", generator="Arquitectura IngeCAD", problem
                                                  opening_storey, ifc_guid(void_id), ident))
         elements.append(el)
         elements.extend(fillings)
+    for ident, m, spec, geo, level in albardillas:
+        elements.append(_albardilla(ident, m, spec, geo, level))
     for ident, m in columns:
         level = m.get("level") or "Planta baja"
         base, height = float(m.get("base", 0.0)), float(m["height"])
@@ -739,6 +747,32 @@ def _ceiling(space_id, m, room, z, level, cells=None):
     for k in ("Thickness", "Reference"):
         el["psets"]["ARQ_IngeCAD"].pop(k, None)
     el["quantities"] = {"Width": t, "GrossArea": room["area"], "NetArea": room["area"]}
+    el["footprint"] = []
+    return el
+
+
+def _albardilla(ident, m, spec, geo, level):
+    """La albardilla de un antepecho (defensas.coping): IfcCovering USERDEFINED
+    «Albardilla» con la huella del antepecho, sobre su coronación."""
+    from . import defensas as DF
+
+    clase = DF.coping(m)
+    cima = float(m.get("base", 0.0)) + float(m["height"])
+    caras, volumen = DF.coping_solid(geo["loops"], spec, cima, clase)
+    canto = DF.COPING_THICKNESS[1]
+    datos = {"name": f"Albardilla de {(m.get('name') or 'antepecho').lower()}", "height": canto, "base": cima,
+             "type_name": DF.COPINGS[clase], "material": m.get("coping_material") or "Piedra artificial"}
+    el = _element(ident + "-albardilla", "IfcCovering", datos, caras, volumen, geo["area"], level)
+    el["enums"] = {"PredefinedType": "USERDEFINED"}
+    el["attributes"] = {"ObjectType": "Albardilla"}
+    el["host"] = ident
+    el["psets"]["ARQ_IngeCAD"].update({"Antepecho": ident, "Tipo": DF.COPINGS[clase],
+                                       "Vierte": {"plana": "", "izquierda": "izquierda",
+                                                  "derecha": "derecha"}[clase]})
+    for k in ("Thickness", "Reference"):
+        el["psets"]["ARQ_IngeCAD"].pop(k, None)
+    el["quantities"] = {"Length": spec.length, "Width": spec.thickness, "GrossArea": geo["area"],
+                        "NetArea": geo["area"]}
     el["footprint"] = []
     return el
 

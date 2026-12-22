@@ -1,6 +1,6 @@
 # Manual de ARQBIM para IngeCAD e IngeTrazo
 
-Manual de la versión **1.49.49-dev** · 22-12-2026
+Manual de la versión **1.49.50-dev** · 22-12-2026
 
 Este manual explica cómo funciona el plugin, por tareas y en el orden en que se dibuja un edificio. Está escrito para quien proyecta, no para quien programa. Los cambios de cada versión están en `CHANGELOG.md`.
 
@@ -489,11 +489,14 @@ El botón del **candado**, junto a cada cota a vecino, la bloquea: desde entonce
 
 Si cambia la elevación de un nivel, se recalculan los muros, forjados y recintos afectados con un solo `Deshacer`. No se acepta una altura nula o negativa, un nivel eliminado ni un cambio que deje sin cabida a una carpintería. Un muro que atraviesa varias plantas se dibuja en cada una, con los huecos de esa planta, y cada recinto toma solo su tramo. Las carpinterías de ese muro se sitúan respecto a su arranque: en una planta alta, indique el antepecho medido desde la base del muro.
 
-## Barandillas y antepechos: DEFENSA
+## Barandillas, antepechos y vallados: DEFENSA
 
-`DEFENSA` dibuja barandillas, balaustradas y antepechos (petos) igual que un muro: por puntos, por una cara o por el eje. Forma encuentros con los muros y **cierra recintos**, por ejemplo una terraza limitada por su barandilla. Empieza como barandilla de 0,05 m de espesor y 1,10 m de altura. Opciones:
+`DEFENSA` dibuja barandillas, balaustradas, barandillas de vidrio, antepechos (petos) y vallados igual que un muro: por puntos, por una cara o por el eje. Forma encuentros con los muros y **cierra recintos**, por ejemplo una terraza limitada por su barandilla. Empieza como barandilla de 0,05 m de espesor y 1,10 m de altura. Opciones:
 
-- `Barandilla`, `baLaustrada` y `antePecho` cambian el tipo y sus valores de partida. El antepecho es macizo, de 0,15 m.
+- `Barandilla`, `baLaustrada`, `VIdrio`, `antePecho` y `MAlla` cambian el tipo y sus valores de partida. El antepecho es macizo, de 0,15 m.
+- **Barandilla de vidrio** (`VIdrio`): un vidrio continuo de 2 cm bajo el pasamanos, a lo largo de toda la defensa. No tiene huecos.
+- **Vallado de malla** (`MAlla`): el de simple torsión de una parcela. Empieza con 2,00 m de altura, postes de 5 × 5 cm cada 2,50 m como mucho y la malla entre ellos. Como no es una barrera de protección, no avisa del DB-SUA 1. En el IFC es un `IfcRailing` USERDEFINED «Vallado de malla de simple torsión».
+- **Albardilla** (`ALbardilla`, solo en un antepecho): `Ninguna`, `Plana` o con caída a la `Izquierda` o a la `Derecha`, mirando en el sentido en que se dibujó. Ocupa la huella del antepecho, sin vuelo: 5 cm de canto si es plana, y de 5 a 3 cm si tiene caída. En el IFC es un `IfcCovering` propio (USERDEFINED «Albardilla») sobre su antepecho, con su medición; la ficha del antepecho la indica.
 - `Huecos` fija la proporción de huecos del alzado, en %. En 3D, la barandilla se construye con pasamanos y montantes dentro de la misma huella que se ve en planta.
 - `Altura`, `Espesor`, `Cota` y `Referencia` funcionan como en MURO. Si la altura no llega a 1,10 m, avisa de lo que pide el DB-SUA 1: 0,90 m si el desnivel no supera 6 m, y 1,10 m en los demás casos.
 
@@ -1273,6 +1276,12 @@ puntos. `-ALZADOARQ` ofrece las mismas opciones sin ventanas ni selectores.
 **Aspecto.** En PARAMETROSARQ > General se elige cómo se rellena lo cortado: **color completo** en una gama de grises (muy claro, claro —por defecto—, medio, oscuro o casi negro) o **rayado** diagonal o cruzado, que se escala para quedar a 2 mm en el papel a la escala de documentación. También se eligen tres grosores: lo **cortado** (0,50 mm por defecto), la **línea de tierra** (0,70 mm), que es la cota ±0,00 y sobresale de la vista, y lo **visto** (0,18 mm). Las líneas de nivel van a 0,13 mm. Las opciones se aplican al generar o actualizar las vistas.
 
 **Capas.** `ARQ-VISTA-CORTE`, `ARQ-VISTA-RELLENO`, `ARQ-VISTA-VISTO`, `ARQ-VISTA-TIERRA`, `ARQ-VISTA-NIVELES`, `ARQ-VISTA-TEXTOS` y `ARQ-VISTA-MARCAS`. Los petos y barandillas de cubierta salen cortados y vistos como cualquier otro elemento del modelo.
+
+**Isometrías: ISOMETRIAARQ.** Marque dónde empieza la serie y se dibujan las isometrías **NE, NO, SE y SO** del edificio, una al lado de otra, con las líneas ocultas quitadas y en un solo `Deshacer`. `Esquinas` elige cuáles (`NE SO`, o `Todas`).
+
+- Las direcciones salen de las fachadas del edificio, como en los cuatro alzados: los tres ejes del edificio forman 120° en la imagen aunque esté girado. Cada esquina se nombra por el norte de `PROYECTOARQ` o `PARAMETROSARQ`.
+- Es un dibujo isométrico: las medidas **a lo largo de los ejes del edificio son las reales** a la escala del dibujo. Las diagonales no lo son.
+- Cada isometría es una vista más: `VISTASARQ` la lista y `Actualizar` la regenera desde el modelo, conservando las notas independientes.
 
 **Límites.** Los muros curvos se ven en proyección, no desarrollados. Entre dos muros o forjados que forman un mismo paramento no se dibuja la junta. Las cubiertas inclinadas existentes se proyectan desde sus piezas reales. ESCALERAARQ genera una escalera BIM recta, en L o en U con su ficha; la orden ESCALERA heredada está retirada.
 
@@ -2566,6 +2575,7 @@ Los tres modos se ofrecen en Opciones generales; IFC y comprobaciones normativas
 | `HUECOARQ` | HU | Línea | Línea | Línea |
 | `HUECOFORJADO` |  | Menú | Menú | Menú |
 | `ILUMINACIONARQ` |  | Menú | Menú | Menú |
+| `ISOMETRIAARQ` |  | Menú | Menú | Menú |
 | `LEYENDAARQ` | LY | Menú + barra | Menú + barra | Menú + barra |
 | `LINEASAMURO` | LM | Menú + barra | Menú + barra | Menú + barra |
 | `MEDICIONESARQ` |  | — | Menú | Menú |
@@ -2622,12 +2632,13 @@ Los tres modos se ofrecen en Opciones generales; IFC y comprobaciones normativas
 
 | Versión | Fecha | Alcance |
 | --- | --- | --- |
-| 1.49.47-dev | 21-12-2026 | Rampas en L, en U y curvas; pasamanos de las rampas en 3D (IfcRailing) |
 | 1.49.48-dev | 22-12-2026 | Ventanas en planta con el cerco completo; rampas con zócalo, montantes, barrotes y pendiente transversal |
 | 1.49.49-dev | 22-12-2026 | Guías simétricas y círculos de guía; `ESQUINAMURO`: dos muros en esquina de una vez |
+| 1.49.50-dev | 22-12-2026 | Isometrías del edificio (`ISOMETRIAARQ`); barandilla de vidrio, vallado de malla y albardilla del antepecho |
 
 **Lo que notará al trabajar**
 
+- **Isometrías, vallados y albardillas** (1.49.50): `ISOMETRIAARQ` dibuja las isometrías NE, NO, SE y SO del edificio. `DEFENSA` añade la barandilla de vidrio, el vallado de malla y la albardilla del antepecho.
 - **Guías simétricas y círculos de guía; esquina de dos muros** (1.49.49): `GUIA` ofrece `Simétricas` (dos guías a ± un ángulo o una pendiente de una recta) y `Círculo`. `ESQUINAMURO` cierra en L dos muros de una vez, alargando uno y recortando el otro.
 - **Ventanas en planta con su cerco** (1.49.48): el cerco se ve de jamba a jamba con su fondo real, ahora de 7 cm por defecto, igual que en 3D. **Rampas** con zócalo de protección, pasamanos sobre montantes o barandilla de barrotes, y comprobación de la pendiente transversal y de la barrera de protección.
 - **Rampas con giro y pasamanos en 3D** (1.49.47): `RAMPAARQ` hace también rampas en L, en U y curvas, y modela sus pasamanos, con el segundo a 0,70 m en itinerario accesible.

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Resumen: proyección central de caras físicas con recorte previo y ocultación geométrica exacta.
+# Resumen: proyección central o isométrica de caras físicas con ocultación geométrica exacta.
 """La profundidad proyectada -f/t conserva orden y planos.
 
 La transformación proyectiva mantiene rectas y caras planas. Así se reutiliza
@@ -133,3 +133,81 @@ class Camara:
                                cota_minima=0, cota_maxima=self.alto)
         proyectados = [self._elemento(e) for e in elementos if e.get('ifc_class') in vistas.CLASES]
         return vistas.vista(proyectados, camara)
+
+
+#: Elevación de la mirada de una isometría: las tres direcciones del edificio
+#: forman 120° en la imagen.
+ISOMETRICA = math.degrees(math.atan(1 / math.sqrt(2)))
+#: En la proyección isométrica las tres direcciones se reducen a sqrt(2/3); con
+#: este factor se dibujan a su medida real (dibujo isométrico).
+MEDIDA_REAL = math.sqrt(3 / 2)
+
+
+class CamaraParalela(Camara):
+    """Proyección paralela (isométrica por defecto) con el mismo eliminador de ocultas.
+
+    Mira hacia el centro desde ``direccion`` (vector XY hacia el observador),
+    elevada ``elevacion`` grados. La imagen se encaja sola alrededor de los
+    elementos con un ``margen``; sus medidas a lo largo de los tres ejes del
+    edificio son las reales (``escala``). Sigue el mismo camino que la cónica
+    en las vistas (``conica``): selección propia y proyección propia."""
+
+    conica = True
+    paralela = True
+
+    def __init__(self, centro, direccion, *, elevacion=ISOMETRICA, escala=MEDIDA_REAL, margen=1.0):
+        self.centro = _punto(centro)
+        dx, dy = (_numero(v, 'Dirección') for v in direccion)
+        largo = math.hypot(dx, dy)
+        if largo <= 1e-9:
+            raise ValueError('La isometría necesita una dirección de mirada')
+        dx, dy = dx / largo, dy / largo
+        b = math.radians(_numero(elevacion, 'Elevación'))
+        if not 0 < b < math.pi / 2:
+            raise ValueError('La elevación debe estar entre 0 y 90 grados')
+        self.escala = _numero(escala, 'Escala')
+        self.margen = _numero(margen, 'Margen')
+        self.frente = (-dx * math.cos(b), -dy * math.cos(b), -math.sin(b))
+        self.derecha = (-dy, dx, 0.0)
+        f, d = self.frente, self.derecha
+        self.arriba = (d[1] * f[2], -d[0] * f[2], d[0] * f[1] - d[1] * f[0])
+        self.objetivo = self.centro
+        self.ojo = tuple(c - 1000.0 * v for c, v in zip(self.centro, self.frente))
+        self.cercano, self.alcance = 0.0, math.inf
+        self.x0 = self.y0 = 0.0
+        self.ancho = self.alto = 1.0
+
+    def local(self, punto):
+        vector = tuple(float(punto[i]) - self.centro[i] for i in range(3))
+        return tuple(_producto(vector, eje) for eje in (self.derecha, self.arriba, self.frente))
+
+    def recortar(self, anillo):
+        return [self.local(punto) for punto in anillo] if len(anillo) >= 3 else []
+
+    def _imagen(self, local):
+        x, y, profundidad = local
+        return ((x - self.x0) * self.escala + self.margen,
+                (y - self.y0) * self.escala + self.margen, profundidad)
+
+    def proyectar(self, punto):
+        return self._imagen(self.local(punto))
+
+    def contiene(self, elemento):
+        return elemento.get('ifc_class') in vistas.CLASES and bool(elemento.get('faces'))
+
+    def encajar(self, elementos):
+        """Ajusta el marco a la imagen de los elementos; devuelve (ancho, alto)."""
+        puntos = [self.local(p) for e in elementos if e.get('ifc_class') in vistas.CLASES
+                  for cara in e.get('faces', [])
+                  for p in (cara['outer'] if isinstance(cara, dict) else cara[0])]
+        if not puntos:
+            raise ValueError('No hay elementos que dibujar en la isometría')
+        self.x0 = min(p[0] for p in puntos)
+        self.y0 = min(p[1] for p in puntos)
+        self.ancho = (max(p[0] for p in puntos) - self.x0) * self.escala + 2 * self.margen
+        self.alto = (max(p[1] for p in puntos) - self.y0) * self.escala + 2 * self.margen
+        return self.ancho, self.alto
+
+    def vista(self, elementos):
+        self.encajar(elementos)
+        return super().vista(elementos)

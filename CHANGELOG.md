@@ -1,6 +1,15 @@
 # Historial de ARQBIM (antes «Arquitectura») para IngeCAD (EXPERIMENTAL)
 
 
+## 1.49.50-dev — 22-12-2026
+
+Tras los vídeos 05, 08 y 09 del plugin estudiado (solo comportamiento).
+
+- **`ISOMETRIAARQ`**: isometrías NE, NO, SE y SO del edificio en fila, con líneas ocultas quitadas y un solo Deshacer. Son perspectivas con `proyeccion = isometrica`: mismo registro, gestor, `Actualizar` y eliminador de ocultas que la cónica. `geom/perspectiva.CamaraParalela`: mirada a 35,26°, medida real en los ejes del edificio, marco ajustado a la imagen. Las esquinas salen de las fachadas y se nombran por el norte del proyecto.
+- **`DEFENSA`**: barandilla de **vidrio** (vidrio continuo de 2 cm bajo el pasamanos) y **vallado de malla** de simple torsión (postes cada 2,50 m y malla entre ellos; IfcRailing USERDEFINED; sin aviso del DB-SUA 1).
+- **Albardilla del antepecho** (`coping`): plana o con caída a izquierda o derecha, sobre la huella del antepecho; `IfcCovering` USERDEFINED «Albardilla» propio, con `host` en el antepecho y su medición. Se quita si la defensa deja de ser un antepecho.
+- Probado con IngeTrazo 0.6.6: vidrio, vallado y albardilla sin errores.
+
 ## 1.49.49-dev — 22-12-2026
 
 - **Guías simétricas** (`GUIA` → `Simétricas`), tras el vídeo 03 del plugin estudiado: dos guías por un punto a ± un ángulo (`30`) o una pendiente (`8%`) de una recta de referencia (guía, línea, tramo de polilínea o cara de muro); un solo Deshacer.

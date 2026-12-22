@@ -8,7 +8,7 @@ impreso es otra medida: representa una imagen sin escala métrica del edificio.
 from copy import deepcopy
 import math
 
-from .geom.perspectiva import Camara, _numero
+from .geom.perspectiva import Camara, CamaraParalela, _numero
 from .levels import load
 
 PREDETERMINADOS = {'altura_ojo': 1.6, 'altura_objetivo': 1.6, 'angulo': 60.0,
@@ -19,6 +19,11 @@ def camara(datos):
     ajustes = datos.get('perspectiva')
     if not isinstance(ajustes, dict):
         raise ValueError('Faltan los ajustes de la perspectiva')
+    if es_isometrica(datos):
+        try:
+            return CamaraParalela((*ajustes['objetivo_xy'][:2], ajustes['base']), ajustes['direccion'])
+        except (KeyError, TypeError) as error:
+            raise ValueError('La isometría contiene datos incompletos o no válidos') from error
     try:
         ojo = [*datos['lado'][:2], ajustes['base'] + ajustes['altura_ojo']]
         objetivo = list(ajustes['objetivo_xy'])
@@ -28,6 +33,12 @@ def camara(datos):
                       alcance=ajustes['alcance'])
     except (KeyError, TypeError, IndexError) as error:
         raise ValueError('La cámara contiene datos incompletos o no válidos') from error
+
+
+def es_isometrica(datos):
+    """Una perspectiva en proyección isométrica (``ISOMETRIAARQ``), no cónica."""
+    ajustes = datos.get('perspectiva')
+    return isinstance(ajustes, dict) and ajustes.get('proyeccion') == 'isometrica'
 
 
 def resolver(dibujo, datos, lectura=None):
@@ -62,6 +73,11 @@ def resolver(dibujo, datos, lectura=None):
         raise ValueError('Faltan los puntos XY de la cámara') from error
     cam = camara(nuevos)
     centro = tuple(ajustes['objetivo_xy'])
+    if isinstance(cam, CamaraParalela):
+        # En planta, la guía va del lado del observador al centro; p y q marcan su anchura.
+        nuevos['p'] = [centro[i] - cam.derecha[i] * 2.0 for i in (0, 1)]
+        nuevos['q'] = [centro[i] + cam.derecha[i] * 2.0 for i in (0, 1)]
+        return nuevos
     semiancho = math.dist(cam.ojo, cam.objetivo) * cam.tangente
     _numero(semiancho, 'Plano de imagen')
     nuevos['p'] = [centro[i] - cam.derecha[i] * semiancho for i in (0, 1)]

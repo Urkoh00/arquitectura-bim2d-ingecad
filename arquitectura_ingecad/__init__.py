@@ -31,7 +31,7 @@ import os
 from collections import defaultdict
 from pathlib import Path
 
-_VERSION = "1.49.49-dev"
+_VERSION = "1.49.50-dev"
 
 from core.plugins import SEPARATOR, MenuItem, PluginSpec, Submenu, ToolbarItem
 from tools.base import Tool
@@ -112,6 +112,8 @@ from .guias_tools import GuiaTool, GuiasTool
 TOOL_CLASSES += (GuiaTool, GuiasTool)
 from .esquina_muros import EsquinaMuroTool
 TOOL_CLASSES += (EsquinaMuroTool,)
+from .isometrias import IsometriaTool
+TOOL_CLASSES += (IsometriaTool,)
 from .rampa_tools import RampaTexto, RampaTool
 TOOL_CLASSES += (RampaTool, RampaTexto)
 from .bajante_tools import BajanteTexto, BajanteTool
@@ -415,6 +417,8 @@ def _spec_kwargs() -> dict:
                 MenuItem("Gestionar vistas del proyecto", "VISTASARQ", icon=glyph / "propiedades.svg"),
                 MenuItem("Perspectiva geométrica", "PERSPECTIVAARQ",
                          icon=glyph / "perspectivaarq.svg"),
+                MenuItem("Isometrías del edificio (NE, NO, SE, SO)", "ISOMETRIAARQ",
+                         icon=glyph / "isometriaarq.svg"),
                 MenuItem("Rejilla estructural", "EJES", icon=glyph / "ejes.svg"),
                 MenuItem("Editar o renumerar eje", "EDITAREJE", icon=glyph / "editareje.svg"),
                 MenuItem("Editar una cota de la rejilla (elegir lado)", "EDITARCOTA", icon=glyph / "editareje.svg"),
@@ -552,6 +556,7 @@ __all__ = [
     'ToolbarItem',
     'UnirMuroTool',
     'EsquinaMuroTool',
+    'IsometriaTool',
     'VentanaArqTool',
     'VentanaArqTool2',
     'VertPolyTool',

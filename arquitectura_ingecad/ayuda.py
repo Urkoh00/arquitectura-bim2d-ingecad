@@ -115,8 +115,10 @@ _SECCIONES_BASE = (
         (("PARTEMURO", "UNIRMURO"), "Abre un vano en un muro / une dos muros alineados", (
             "UNIRMURO une también dos muros curvos de la misma circunferencia",
             "PARTEMURO funciona también en muros curvos")),
-        (("DEFENSA",), "Barandilla, balaustrada o antepecho", (
+        (("DEFENSA",), "Barandilla, balaustrada, de vidrio, antepecho o vallado de malla", (
             "Primer punto y siguientes (o longitud)",
+            "Barandilla, baLaustrada, VIdrio, antePecho, MAlla (vallado de simple torsión)",
+            "ALbardilla del antepecho: Ninguna, Plana, Izquierda o Derecha (hacia dónde vierte)",
             "Altura, Espesor, Huecos (proporción de huecos del alzado), Invertir, Fin")),
         (("ESCALERAARQ", "-ESCALERAARQ"), "Escalera: ficha gráfica o entrada por texto", (
             "Arranque (centro del primer peldaño) y dirección de subida",
@@ -414,6 +416,9 @@ _SECCIONES_BASE = (
             "Designe la vista, o toDas; Huecos, Niveles y Total encienden o apagan cada fila; Quitar las retira",
             "Huecos: antepechos y dinteles; Niveles: plantas en un alzado, caras de los forjados en una sección",
             "Se rehacen con Actualizar")),
+        (("ISOMETRIAARQ",), "Isometrías NE, NO, SE y SO del edificio, con líneas ocultas quitadas", (
+            "Marque dónde empieza la serie; Esquinas elige cuáles (NE NO SE SO o Todas)",
+            "Medidas reales en los ejes del edificio; Actualizar las regenera")),
         (("PERSPECTIVAARQ", "-PERSPECTIVAARQ"), "Perspectiva geométrica del modelo, sin escala", (
             "Observador en planta, objetivo e inserción; previsualización sin alterar el modelo",
             "Ojo y Objetivo: altura sobre Planta; Angulo, Alcance y Marco regulan el encuadre",

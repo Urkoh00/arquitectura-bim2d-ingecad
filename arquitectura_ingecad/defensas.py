@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Defensas: barandillas, balaustradas y antepechos (petos).
+# Resumen: defensas (barandilla, balaustrada, de vidrio, antepecho) y vallados de malla; albardilla del antepecho.
+"""Defensas: barandillas, balaustradas y antepechos (petos), y vallados.
 
 QUÉ ES
     Una defensa es un elemento vertical de protección colocado a lo largo de
@@ -24,8 +25,15 @@ CÓMO ESTÁ HECHA
 
 DATOS DEL REGISTRO (además de los de un muro)
     wall_category = 'defensa'
-    defense_type  = 'barandilla' | 'balaustrada' | 'antepecho'
+    defense_type  = 'barandilla' | 'balaustrada' | 'vidrio' | 'antepecho' | 'malla'
     void_ratio    = proporción de huecos del alzado, de 0 (macizo) a 0,95
+    coping        = albardilla del antepecho: 'ninguna' | 'plana' | 'izquierda' | 'derecha'
+                    (hacia dónde vierte, mirando en el sentido de dibujo)
+
+    La barandilla de vidrio es un vidrio continuo bajo el pasamanos; el vallado
+    de malla (simple torsión) son postes cada PASO_POSTES con la malla entre
+    ellos. La albardilla es un IfcCovering COPING propio sobre el antepecho, con
+    la huella del antepecho: plana o con caída hacia una de sus caras.
 
 QUIÉN LO USA
     wall_tools.DefensaTool (orden DEFENSA), architectural_v10 (crear y editar),
@@ -40,8 +48,22 @@ import math
 TYPES = {
     "barandilla":  ("Barandilla",            "IfcRailing", "GUARDRAIL",  0.05, 0.85),
     "balaustrada": ("Balaustrada",           "IfcRailing", "BALUSTRADE", 0.15, 0.50),
+    "vidrio":      ("Barandilla de vidrio",  "IfcRailing", "GUARDRAIL",  0.05, 0.00),
     "antepecho":   ("Antepecho (peto macizo)", "IfcWall",  "PARAPET",    0.15, 0.00),
+    "malla":       ("Vallado de malla",      "IfcRailing", "USERDEFINED", 0.05, 0.90),
 }
+#: ObjectType de los tipos USERDEFINED
+OBJECT_TYPES = {"malla": "Vallado de malla de simple torsión"}
+#: altura con que empieza cada tipo, si no es DEFAULT_HEIGHT
+HEIGHTS = {"malla": 2.00}
+#: tipos con la proporción de huecos fija (no se elige con la opción Huecos)
+FIXED_VOIDS = ("antepecho", "vidrio")
+GLASS = 0.02                   # m: espesor del vidrio de la barandilla de vidrio
+MESH = 0.004                   # m: espesor con que se representa la malla
+POST_SPACING = 2.50            # m: entre ejes de los postes del vallado
+COPINGS = {"ninguna": "Sin albardilla", "plana": "Albardilla plana",
+           "izquierda": "Albardilla con caída a la izquierda", "derecha": "Albardilla con caída a la derecha"}
+COPING_THICKNESS = (0.03, 0.05)  # m: canto en el lado bajo y en el alto (plana: el alto)
 DEFAULT_TYPE = "barandilla"
 DEFAULT_HEIGHT = 1.10          # m: la altura que exige el DB-SUA 1 con desniveles > 6 m
 MAX_VOID = 0.95
@@ -64,7 +86,7 @@ def defense_type(record):
 def void_ratio(record):
     """Proporción de huecos (0 = macizo). Un antepecho es siempre macizo."""
     kind = defense_type(record)
-    if kind == "antepecho":
+    if kind in FIXED_VOIDS:
         return 0.0
     value = record.get("void_ratio")
     if value is None:
@@ -84,7 +106,23 @@ def void_ratio(record):
 def defaults(kind=DEFAULT_TYPE):
     """Espesor, altura y proporción de huecos con que empieza la orden DEFENSA."""
     _name, _cls, _pre, thickness, voids = TYPES[kind]
-    return {"thickness": thickness, "height": DEFAULT_HEIGHT, "void_ratio": voids}
+    return {"thickness": thickness, "height": HEIGHTS.get(kind, DEFAULT_HEIGHT), "void_ratio": voids}
+
+
+def coping(record):
+    """Albardilla del antepecho ('ninguna' si no la tiene o no es un antepecho)."""
+    value = record.get("coping") or "ninguna"
+    if value not in COPINGS:
+        raise ValueError(f"Albardilla no válida: {value!r}")
+    if value != "ninguna" and defense_type(record) != "antepecho":
+        raise ValueError("Solo un antepecho lleva albardilla")
+    return value
+
+
+def built(record):
+    """La defensa se construye con piezas (no es un macizo de su huella)."""
+    kind = defense_type(record)
+    return kind in ("vidrio", "malla") or (kind != "antepecho" and void_ratio(record) > 0)
 
 
 def is_defense(record):
@@ -98,16 +136,19 @@ def validate(record):
         return
     defense_type(record)
     void_ratio(record)
+    coping(record)
     if record.get("openings"):
         raise ValueError("Una defensa no admite puertas, ventanas ni huecos")
 
 
-def sua_warning(height):
+def sua_warning(height, kind=DEFAULT_TYPE):
     """Aviso del DB-SUA 1, apartado 3.2.1, o '' si la altura lo cumple siempre.
 
     Las barreras de protección miden al menos 0,90 m si la diferencia de cota
     que protegen no supera 6 m, y 1,10 m en los demás casos. El plugin no
     conoce el desnivel que hay detrás de la defensa, así que solo avisa."""
+    if kind == "malla":
+        return ""                  # un vallado de parcela no es una barrera de protección
     h = float(height)
     if h < 0.90 - 1e-9:
         return (f"DB-SUA 1: una barrera de protección mide al menos 0,90 m "
@@ -115,6 +156,56 @@ def sua_warning(height):
     if h < 1.10 - 1e-9:
         return "DB-SUA 1: 0,90 m basta solo si el desnivel no supera 6 m; si lo supera, 1,10 m"
     return ""
+
+
+def _franja(pc, spec, mid, ancho):
+    """La parte de la pieza convexa ``pc`` a menos de ``ancho/2`` del centro del espesor."""
+    from .geom import polygon as P
+
+    abajo = spec.point(0.0, mid - ancho / 2)
+    arriba = spec.point(0.0, mid + ancho / 2)
+    franja = P.clip_halfplane(pc, abajo, spec.u)
+    return P.clip_halfplane(franja, arriba, (-spec.u[0], -spec.u[1])) if franja else []
+
+
+def coping_solid(loops, spec, top, kind):
+    """Caras y volumen de la albardilla: un prisma sobre la huella del antepecho
+    (``loops`` = [(contorno, huecos)]), desde ``top``; plana, de COPING_THICKNESS[1],
+    o con su cara superior inclinada a lo ancho, del canto alto al bajo hacia
+    el lado al que vierte."""
+    from .geom import polygon as P
+    from .geom.solids import face_volume
+
+    bajo, alto = COPING_THICKNESS
+    ancho = spec.hi - spec.lo
+
+    def z(p):
+        if kind == "plana" or ancho <= 0:
+            return top + alto
+        _s, off = spec.local(p)
+        t = min(max((off - spec.lo) / ancho, 0.0), 1.0)     # 0 en la cara derecha, 1 en la izquierda
+        # «izquierda»: vierte hacia la izquierda, que queda baja
+        return top + (alto + (bajo - alto) * t if kind == "izquierda" else bajo + (alto - bajo) * t)
+
+    caras = []
+    for contorno, huecos in loops:
+        for anillo, es_hueco in [(contorno, False)] + [(h, True) for h in huecos]:
+            anillo = [tuple(p[:2]) for p in anillo]
+            if (P.area(anillo) > 0) == es_hueco:
+                anillo = anillo[::-1]                   # exterior antihorario, huecos horarios
+            if not es_hueco:
+                caras.append(([(*p, top) for p in anillo[::-1]], []))
+                caras.append(([(*p, z(p)) for p in anillo], []))
+            else:
+                caras[-2][1].append([(*p, top) for p in anillo[::-1]])
+                caras[-1][1].append([(*p, z(p)) for p in anillo])
+            for a, b in zip(anillo, anillo[1:] + anillo[:1]):
+                caras.append(([(*a, top), (*b, top), (*b, z(b)), (*a, z(a))], []))
+    volumen = face_volume(caras)
+    if volumen < 0:
+        caras = [(c[::-1], [h[::-1] for h in hs]) for c, hs in caras]
+        volumen = -volumen
+    return caras, volumen
 
 
 # --- Exportación (IFC) ---------------------------------------------------------------
@@ -129,10 +220,18 @@ def psets(record, is_external):
     kind = defense_type(record)
     cls, _pre = ifc(record)
     common = "Pset_RailingCommon" if cls == "IfcRailing" else "Pset_WallCommon"
+    propias = {"Tipo": TYPES[kind][0], "PorcentajeHuecos": round(void_ratio(record) * 100, 1)}
+    if kind == "antepecho":
+        propias["Albardilla"] = COPINGS[coping(record)]
     return {
         common: {"Height": float(record["height"]), "IsExternal": bool(is_external)},
-        "ARQ_Defensa": {"Tipo": TYPES[kind][0], "PorcentajeHuecos": round(void_ratio(record) * 100, 1)},
+        "ARQ_Defensa": propias,
     }
+
+
+def object_type(record):
+    """ObjectType IFC de un tipo USERDEFINED, o None."""
+    return OBJECT_TYPES.get(defense_type(record))
 
 
 # --- Volumen en 3D -----------------------------------------------------------------
@@ -147,7 +246,7 @@ def _inside_convex(pt, poly, tol=1e-9):
     return True
 
 
-def railing_solid(geometry, spec, base, height, voids):
+def railing_solid(geometry, spec, base, height, voids, kind="barandilla"):
     """Caras y volumen de una barandilla o balaustrada recta.
 
     ``geometry`` es la huella del muro ya resuelta por el motor de encuentros
@@ -170,27 +269,41 @@ def railing_solid(geometry, spec, base, height, voids):
     if origen[0] or origen[1]:
         local = {**geometry, "pieces": [[S._desplazar(q, origen) for q in pc]
                                          for pc in geometry["pieces"]]}
-        faces, volume = railing_solid(local, S._spec_local(spec, origen), base, height, voids)
+        faces, volume = railing_solid(local, S._spec_local(spec, origen), base, height, voids, kind)
         return S._a_absolutas(faces, origen), volume
 
     t = spec.thickness
-    rail = min(RAIL_HEIGHT, height / 4.0)
-    post_h = height - rail
+    mid = (spec.lo + spec.hi) / 2.0
+    pieces = [P.ccw(list(pc)) for pc in geometry["pieces"]]
+    if kind == "malla":
+        rail, post_h = 0.0, height              # sin pasamanos: postes de toda la altura
+    else:
+        rail = min(RAIL_HEIGHT, height / 4.0)
+        post_h = height - rail
     # Todo se reúne en celdas (polígono convexo, (z0, z1)) y geom.solids
     # calcula el contorno cerrado de su unión: el pasamanos y un montante que
     # se tocan forman un único sólido, sin caras ni aristas repetidas.
     # El pasamanos sigue la huella exacta, con sus encuentros:
-    cells = [(P.ccw(list(pc)), (base + post_h, base + height)) for pc in geometry["pieces"]]
-    # montantes: separación entre ejes s con  t / s = 1 - voids  (alzado)
+    cells = [(pc, (base + post_h, base + height)) for pc in pieces] if rail > 0 else []
+    if kind == "vidrio":
+        # un vidrio continuo bajo el pasamanos, centrado en el espesor
+        for pc in pieces:
+            franja = _franja(pc, spec, mid, min(GLASS, t))
+            if franja:
+                cells.append((franja, (base, base + post_h)))
+        cells = S._snap(cells)
+        return S.boundary(cells), math.fsum(P.area(poly) * (z1 - z0) for poly, (z0, z1) in cells)
+    # montantes: separación entre ejes s con  t / s = 1 - voids  (alzado);
+    # los postes del vallado, cada POST_SPACING
     solid_share = max(1.0 - voids, 1e-6)
-    spacing = max(t / solid_share, t + POST_MIN_GAP)
-    mid = (spec.lo + spec.hi) / 2.0
+    spacing = POST_SPACING if kind == "malla" else max(t / solid_share, t + POST_MIN_GAP)
     # 1 − 0,80 vale 0,19999… en coma flotante: sin la tolerancia relativa, 2 m
     # entre una separación de 0,25000…1 m daban 7,999… tramos y 8 montantes en
     # vez de 9. Una micra de tolerancia, no redondeo: en UTM la longitud varía 1e-9 m.
     count = max(int(math.floor((spec.length + S.SNAP) / spacing)) + 1, 2)
+    if kind == "malla":
+        count = max(int(math.ceil(spec.length / spacing - 1e-9)) + 1, 2)
     step = spec.length / (count - 1)
-    pieces = [P.ccw(list(pc)) for pc in geometry["pieces"]]
 
     def square(s):
         return [spec.point(s - t / 2, mid - t / 2), spec.point(s + t / 2, mid - t / 2),
@@ -219,6 +332,15 @@ def railing_solid(geometry, spec, base, height, voids):
             if s is None:
                 continue
         cells.append((P.ccw(square(s)), (base, base + post_h)))
+    if kind == "malla":
+        # la malla, entre los postes: la franja central menos las secciones de los postes
+        postes = [poly for poly, (z0, _z1) in cells]
+        for pc in pieces:
+            franja = _franja(pc, spec, mid, min(MESH, t))
+            trozos = [franja] if franja else []
+            for poste in postes:
+                trozos = P.subtract(trozos, poste)
+            cells += [(P.ccw(tr), (base, base + height)) for tr in trozos if P.area(tr) > 1e-12]
     cells = S._snap(cells)
     faces = S.boundary(cells)
     volume = math.fsum(P.area(poly) * (z1 - z0) for poly, (z0, z1) in cells)

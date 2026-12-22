@@ -289,7 +289,10 @@ class VistaArq(Command):
         self._detalle(espacio, espacio.add_lwpolyline(
             [xy(0, 0), xy(cam.ancho, 0), xy(cam.ancho, cam.alto), xy(0, cam.alto)],
             close=True, dxfattribs={'layer': 'ARQ-VISTA-VISTO'}), 'marco')
-        titulo = f"PERSPECTIVA {self.datos['nombre']} · SIN ESCALA"
+        if getattr(cam, 'paralela', False):
+            titulo = f"ISOMETRÍA {self.datos['nombre']} · medidas reales en los ejes del edificio"
+        else:
+            titulo = f"PERSPECTIVA {self.datos['nombre']} · SIN ESCALA"
         self._detalle(espacio, espacio.add_text(
             titulo, dxfattribs={'layer': 'ARQ-VISTA-TEXTOS', 'height': 2 * TEXTO,
                                 'insert': xy(0, -6 * TEXTO)}), 'titulo')

@@ -60,7 +60,7 @@ def create_wall(a, b, thickness=0.15, height=3.0, base=0.0, reference='eje', bul
          'ifc_class':'IfcWall', **{k: v for k, v in bim.items() if k in (
              'name', 'type_name', 'material', 'level', 'layers', 'wall_role', 'wall_category',
              'height_constraint', 'top_level_id', 'top_offset', 'base_offset', 'level_id',
-             'defense_type', 'void_ratio', 'orden_capas', 'cara_exterior', 'roof_id',
+             'defense_type', 'void_ratio', 'coping', 'orden_capas', 'cara_exterior', 'roof_id',
              'top_reference', 'top_slab_id', 'tipologia', 'fase', 'resistencia_fuego')}}
     from .capas_envolvente import validar_orden_y_cara
     validar_orden_y_cara(rec)
@@ -71,9 +71,10 @@ def create_wall(a, b, thickness=0.15, height=3.0, base=0.0, reference='eje', bul
         # barandilla, balaustrada o antepecho: sus datos propios (defensas.py)
         from . import defensas
         rec['defense_type']=defensas.defense_type(rec);rec['void_ratio']=defensas.void_ratio(rec)
+        if defensas.coping(rec)=='ninguna':rec.pop('coping',None)
         defensas.validate(rec)
     else:
-        rec.pop('defense_type',None);rec.pop('void_ratio',None)
+        rec.pop('defense_type',None);rec.pop('void_ratio',None);rec.pop('coping',None)
     if abs(finite(bulge))>1e-9:
         rec['bulge']=float(bulge)
         check_curve(rec)
@@ -243,7 +244,7 @@ class EditArchitecturalCommand:
 def edit_wall(entity, *, thickness=None, height=None, base=None, reference=None,
               name=None, type_name=None, material=None, level=None, layers=None,
               wall_category=None, height_constraint=None, top_level_id=None, top_offset=None,
-              base_offset=None, level_id=None, defense_type=None, void_ratio=None,
+              base_offset=None, level_id=None, defense_type=None, void_ratio=None, coping=None,
               orden_capas=None, cara_exterior=None, roof_id=None,
               top_reference=None, top_slab_id=None, tipologia=None):
     d=metadata(entity)
@@ -269,9 +270,11 @@ def edit_wall(entity, *, thickness=None, height=None, base=None, reference=None,
     # datos de una defensa (defensas.py); se quitan si deja de serlo
     if defense_type is not None:d['defense_type']=defense_type
     if void_ratio is not None:d['void_ratio']=float(void_ratio)
+    if coping is not None:d['coping']=coping
     if d.get('wall_category')=='defensa':
         from . import defensas
         d['defense_type']=defensas.defense_type(d);d['void_ratio']=defensas.void_ratio(d)
+        if d.get('defense_type')!='antepecho' or defensas.coping(d)=='ninguna':d.pop('coping',None)
     from .esquemas_modelo import limpiar
     d = limpiar(d)
     if thickness is not None:d['thickness']=finite(thickness,True)

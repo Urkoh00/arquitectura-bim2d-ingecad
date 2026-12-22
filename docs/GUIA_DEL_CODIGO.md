@@ -671,7 +671,7 @@ si se cambia de geometría; la validación y el facetado siguen en
 
 Esta guía es para quien vaya a **leer, estudiar o mantener** el código. No sustituye al manual de uso (`docs/MANUAL.md`). Explica cómo está organizado el plugin, qué recorrido hace un elemento desde el clic hasta el IFC y dónde buscar cada cosa.
 
-Versión de referencia: **1.49.49-dev**. El nombre visible del plugin es **ARQBIM**; el identificador (`arquitectura_ingecad`), el paquete y el APPID de XDATA no cambian, para que los dibujos y ajustes anteriores sigan valiendo. Con IngeCAD 0.8.1 (`api_version=3`) el selector de nivel es un `BarControl` (`level_layers.selector_de_nivel`) y `on_deactivate` retira los filtros Qt (`al_desactivar`); con 0.8.0 se detecta la ausencia de esos campos y se sigue usando la barra propia con temporizador. El dosier `AUDITORIA_FUENTES` del paquete ofrece el inventario exacto de módulos del núcleo y de la extensión; el ZIP de fuentes conserva el árbol versionado completo.
+Versión de referencia: **1.49.50-dev**. El nombre visible del plugin es **ARQBIM**; el identificador (`arquitectura_ingecad`), el paquete y el APPID de XDATA no cambian, para que los dibujos y ajustes anteriores sigan valiendo. Con IngeCAD 0.8.1 (`api_version=3`) el selector de nivel es un `BarControl` (`level_layers.selector_de_nivel`) y `on_deactivate` retira los filtros Qt (`al_desactivar`); con 0.8.0 se detecta la ausencia de esos campos y se sigue usando la barra propia con temporizador. El dosier `AUDITORIA_FUENTES` del paquete ofrece el inventario exacto de módulos del núcleo y de la extensión; el ZIP de fuentes conserva el árbol versionado completo.
 
 ---
 
@@ -751,7 +751,8 @@ Se puede probar sin IngeCAD. Es la parte más delicada y la mejor probada.
 | `geom/vistas.py` | Corte y proyección de los sólidos del contrato con una cámara horizontal y eliminación exacta de líneas ocultas (Python puro). |
 | `catalogo_constructivo.py` | CATALOGOEC: catálogo de elementos constructivos del usuario (IFC importados), contraste con la biblioteca térmica del Ministerio y tipos de muro. |
 | `wall_constraints.py` | Altura del muro de nivel a nivel (restricción superior). |
-| `defensas.py` | Barandillas, balaustradas y antepechos: un muro con categoría «defensa». |
+| `defensas.py` | Barandillas, balaustradas, de vidrio, antepechos y vallados de malla: un muro con categoría «defensa». `railing_solid(…, kind)` levanta pasamanos y montantes, el vidrio continuo (`_franja`) o los postes con la malla entre ellos (`P.subtract`); `coping_solid` da la albardilla del antepecho sobre su huella (`exchange._albardilla`, IfcCovering USERDEFINED «Albardilla»). |
+| `isometrias.py` | `ISOMETRIAARQ`: perspectivas con `proyeccion = isometrica` (misma regeneración y gestor). `geom/perspectiva.CamaraParalela` proyecta en paralelo a 35,26° con medida real en los ejes, se encaja sola (`encajar`) y reutiliza el eliminador de ocultas de la cónica. Las esquinas salen de las fachadas (`alzados_edificio.direcciones`, o de la arista más larga de los muros). |
 | `particiones_virtuales.py` | Límites de recinto sin muro, y su orden. |
 | `perfiles.py` | Perfiles de trabajo (Planos 2D, Modelo BIM, Modelo Térmico): órdenes ofrecidas, campos térmicos de las fichas y avisos de ARQVALIDAR. No cambian el modelo. `ARQ_PERFIL` fuerza uno; las pruebas usan el térmico. |
 | `openings.py` | Carpinterías: hueco, piezas (marco, hojas, vidrio), símbolo en planta y medidas. |
