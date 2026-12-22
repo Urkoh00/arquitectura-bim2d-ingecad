@@ -856,7 +856,7 @@ class DefensaTool(MuroCarasTool):
             return True
         if not getattr(self, "pending", None) and txt in ("h", "huecos"):
             if self.bim.get("defense_type") in DF.FIXED_VOIDS:
-                self.ctx.echo("DEFENSA: un antepecho o una barandilla de vidrio no tienen huecos; "
+                self.ctx.echo("DEFENSA: un antepecho es macizo y una barandilla de vidrio no tiene huecos; "
                               "elija Barandilla, baLaustrada o MAlla.")
                 return True
             self.pending = "voids"

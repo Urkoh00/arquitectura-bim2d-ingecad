@@ -116,7 +116,7 @@ def test_orden_defensa_con_vidrio_malla_y_albardilla():
         t.on_option("VI")
         assert t.bim["defense_type"] == "vidrio"
         t.on_option("H")
-        assert any("no tienen huecos" in str(a) for a in avisos)
+        assert any("no tiene huecos" in str(a) for a in avisos)
         t.on_option("MA")
         assert (t.bim["defense_type"], t.height) == ("malla", 2.0)
         t.on_option("AL")
