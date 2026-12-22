@@ -485,9 +485,8 @@ class ActualizarCubiertas(Command):
                         )
                         self.nuevas.append(dibujo)
                     if modelo.get("parapet"):
-                        # cara interior del peto: el exterior ya es el contorno de la cubierta
-                        interior = C.anillo_interior(modelo["solution"]["outer"], modelo["parapet"]["thickness"])
-                        for indice, (a, b) in enumerate(zip(interior, interior[1:] + interior[:1])):
+                        # cara interior del peto y sus testeros: el borde ya es el contorno
+                        for indice, (a, b) in enumerate(C.franja_peto(modelo)[1]):
                             dibujo = espacio.add_line(
                                 [a[0] + modelo["origin_xy"][0], a[1] + modelo["origin_xy"][1]],
                                 [b[0] + modelo["origin_xy"][0], b[1] + modelo["origin_xy"][1]],
@@ -610,10 +609,14 @@ def red_pendiente(modelo):
 
 
 def avisos_pluviales(dibujo, omitir=()):
-    """[(entidad, texto)] de las cubiertas cuya red no se dibuja ni se exporta."""
+    """[(entidad, texto)] de las cubiertas cuya red no se dibuja ni se exporta, y de los
+    petos que conviene revisar (``C.avisos_peto``)."""
     salida = []
     for entidad in dibujo.modelspace():
         datos = metadata(entidad) or {}
+        if entidad.dxf.handle not in omitir and datos.get("kind") == "roof" and datos.get("parapet"):
+            salida += [(entidad, f"{datos.get('name') or 'Cubierta ' + datos['id'][:8]}: {aviso}")
+                       for aviso in C.avisos_peto(datos)]
         if entidad.dxf.handle not in omitir and datos.get("kind") == "roof" and red_pendiente(datos):
             salida.append((entidad, f"Cubierta {datos.get('name') or datos['id'][:8]}: red de pluviales "
                            "pendiente; no se exporta ninguna pieza. "
@@ -700,27 +703,31 @@ def _peto(modelo, planta):
     cubierta (con su vuelo) y el contorno a su espesor, apoyado en la cara superior de
     los faldones y con la coronación horizontal (``C.celdas_peto``)."""
     from .exchange import _element
-    from .geom.regiones import region
     from .geom.solido_afin import frontera
 
     peto = modelo["parapet"]
-    celdas, exterior, interior, coronacion = C.celdas_peto(modelo, planta["elevation"])
+    celdas, exterior, _interior, coronacion, franja = C.celdas_peto(modelo, planta["elevation"])
     caras, volumen = frontera(celdas)
-    geo = region(exterior, [interior])
+    huella = math.fsum(C.D.area(p) for p in franja)
     base = min(v[2] for cara, _h in caras for v in cara)
     datos = {"name": f"Peto de {modelo['name'].lower()}", "height": coronacion - base, "base": base,
              "thickness": peto["thickness"], "material": modelo.get("parapet_material") or "Fábrica de ladrillo"}
-    elemento = _element(modelo["id"] + "-peto", "IfcWall", datos, caras, volumen, geo["area"], planta["name"])
+    elemento = _element(modelo["id"] + "-peto", "IfcWall", datos, caras, volumen, huella, planta["name"])
     elemento["enums"] = {"PredefinedType": "PARAPET"}
     elemento["host"] = modelo["id"]
     elemento["psets"].setdefault("Pset_WallCommon", {}).update(IsExternal=True)
     elemento["psets"]["ARQ_IngeCAD"].update(Cubierta=modelo["id"], Categoria="peto de cubierta")
-    largo = math.fsum(math.dist(a, b) for a, b in zip(exterior, exterior[1:] + exterior[:1]))
+    con = C.lados_con_peto(modelo)
+    largo = math.fsum(math.dist(a, b) for k, (a, b) in enumerate(zip(exterior, exterior[1:] + exterior[:1]))
+                      if con[k % len(con)])
     elemento["quantities"] = {"Length": largo, "Height": coronacion - base, "Width": peto["thickness"],
-                              "GrossFootprintArea": geo["area"], "NetVolume": volumen,
+                              "GrossFootprintArea": huella, "NetVolume": volumen,
                               "GrossSideArea": volumen / peto["thickness"], "NetSideArea": volumen / peto["thickness"]}
-    elemento["psets"]["ARQ_IngeCAD"].update(AlturaSobreCubierta=peto["height"], Coronacion=coronacion)
-    elemento["footprint"] = [[list(map(list, exterior)), [list(map(list, interior))]]]
+    elemento["psets"]["ARQ_IngeCAD"].update(AlturaSobreCubierta=peto["height"], Coronacion=coronacion,
+                                            Lados=", ".join(str(k) for k, c in enumerate(con, 1) if c))
+    if C.avisos_peto(modelo):
+        elemento["psets"]["ARQ_IngeCAD"]["Aviso"] = "; ".join(C.avisos_peto(modelo))
+    elemento["footprint"] = [[list(map(list, p)), []] for p in franja]
     return elemento
 
 

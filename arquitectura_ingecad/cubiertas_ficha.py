@@ -184,10 +184,15 @@ def campos(modelo, catalogo):
     for indice, lado in enumerate(modelo["edges"], 1):
         prefijo = lado["id"] + "."
         datos.update({prefijo + k: lado[k] for k in ("role", "slope", "start_offset", "overhang")})
+        peto = modelo.get("parapet") or {}
+        datos[prefijo + "peto"] = ("edges" not in peto) or lado["id"] in peto["edges"]
         if lado["role"] == "gable" and lado.get("medianera"):
             datos[prefijo + "role"] = "medianera"
         if datos[prefijo + "slope"] is None:
             datos[prefijo + "slope"] = 0.5
+        if lado["ring_id"] == modelo["outer"]["id"]:
+            lista.append(Campo(prefijo + "peto", f"Lado {indice}: con peto", "logico",
+                               cuando=lambda v: (v.get("peto_altura") or 0) > 0))
         lista += [
             Campo(
                 prefijo + "role",
@@ -258,6 +263,10 @@ def aplicar_campos(modelo, valores):
     if float(valores.get("peto_altura") or 0) > 0:
         nuevo["parapet"] = {"height": float(valores["peto_altura"]),
                             "thickness": float(valores.get("peto_espesor") or C.PETO_ESPESOR)}
+        exteriores = [l["id"] for l in nuevo["edges"] if l["ring_id"] == nuevo["outer"]["id"]]
+        con = [i for i in exteriores if valores.get(i + ".peto", True)]
+        if len(con) != len(exteriores):
+            nuevo["parapet"]["edges"] = con
     else:
         nuevo.pop("parapet", None)
     nuevo["thickness"] = {
@@ -469,7 +478,7 @@ def formulario(ctx, modelo):
             grupo = "dibujo"
         elif campo.clave.endswith((".X", ".Y")):
             grupo = "contorno"
-        elif campo.clave.endswith((".role", ".slope", ".start_offset", ".overhang")):
+        elif campo.clave.endswith((".role", ".slope", ".start_offset", ".overhang", ".peto")):
             grupo = "lados"
         else:
             grupo = "general"

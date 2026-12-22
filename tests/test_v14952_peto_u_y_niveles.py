@@ -47,15 +47,16 @@ def test_peto_en_cubierta_inclinada_apoyado_en_los_faldones():
         _m, (cubierta, peto) = _con_peto(s, [(0, 0), (10, 0), (10, 6), (0, 6)], {"height": 0.6, "thickness": 0.15},
                                          pendiente=0.3, espesor=0.25, vuelo=0.3)
         assert face_volume(_caras(peto)) == pytest.approx(peto["volume"], rel=1e-9)
-        # Coronación horizontal, a 0,60 m sobre el alero (todo el contorno es alero).
+        # Coronación horizontal, a 0,60 m sobre el punto más alto de la cubierta bajo el peto:
+        # su cara interior, que está 0,15 × 0,30 por encima del alero.
         cima = max(_z(peto))
         alero = min(_z(cubierta)) + 0.25
-        assert cima == pytest.approx(alero + 0.6, abs=1e-9)
+        assert cima == pytest.approx(alero + 0.15 * 0.3 + 0.6, abs=1e-9)
         # El peto empieza en la cara superior del faldón: el volumen es la franja por la altura
-        # media sobre los faldones, menos que la franja entera por su altura máxima.
+        # media sobre los faldones, con la coronación a 0,60 m de su cara interior.
         franja = 10.6 * 6.6 - 10.3 * 6.3
-        # El faldón sube 0,15 × 0,30 a lo ancho del peto: la altura media pierde la mitad.
-        assert peto["volume"] == pytest.approx(franja * (0.6 - 0.15 * 0.3 / 2), rel=1e-3)
+        # El faldón sube 0,15 × 0,30 a lo ancho del peto: la altura media gana la mitad.
+        assert peto["volume"] == pytest.approx(franja * (0.6 + 0.15 * 0.3 / 2), rel=1e-3)
         assert peto["quantities"]["Height"] == pytest.approx(cima - min(_z(peto)))
 
 
@@ -131,3 +132,49 @@ def test_combinar_conserva_identidad_y_codigo_de_la_planta_a_esa_cota():
         assert len({v["codigo"] for v in nuevo["levels"]}) == 4
         # Volver a generar no duplica nada.
         assert L.combinar_generadas(nuevo, L.generar_plantas(2, 1, 2.70, 0.30))["levels"] == nuevo["levels"]
+
+
+# --- Peto por lados y avisos -----------------------------------------------------------------
+
+def test_peto_solo_en_la_fachada_principal_de_una_nave():
+    with Sesion() as s:
+        m = C.crear_fuente([(0, 0), (20, 0), (20, 12), (0, 12)], nivel_id=L.load(s.d.doc)["active"],
+                           pendiente=0.1, espesor=0.2)
+        principal = C.lados_ordenados(m, m["outer"])[0]["id"]
+        m["parapet"] = {"height": 1.2, "thickness": 0.2, "edges": [principal]}
+        s.h.execute(CAD.crear(C.resolver(m)))
+        peto, = [e for e in build(s.d.doc)["elements"] if e["id"].endswith("-peto")]
+        # Solo el lado de 20 m, con testeros rectos en los dos extremos.
+        assert peto["quantities"]["Length"] == pytest.approx(20.0)
+        assert peto["quantities"]["GrossFootprintArea"] == pytest.approx(20 * 0.2)
+        assert face_volume(_caras(peto)) == pytest.approx(peto["volume"], rel=1e-9)
+        assert peto["psets"]["ARQ_IngeCAD"]["Lados"] == "1"
+        # En inclinada: avisa de la altura y del canalón oculto tras el peto.
+        aviso = peto["psets"]["ARQ_IngeCAD"]["Aviso"]
+        assert "lo habitual es no ponerlo" in aviso and "canalón oculto" in aviso
+        textos = [t for _e, t in CAD.avisos_pluviales(s.d.doc)]
+        assert any("canalón oculto" in t for t in textos)
+        # La cara interior y los dos testeros se dibujan en planta.
+        from arquitectura_ingecad.architectural import metadata
+        lineas = [e for e in s.d.doc.modelspace() if (metadata(e) or {}).get("role") == "peto"]
+        assert len(lineas) == 3
+
+
+def test_peto_de_25_cm_en_un_piñon_no_avisa():
+    with Sesion() as s:
+        m = C.crear_fuente([(0, 0), (10, 0), (10, 6), (0, 6)], nivel_id=L.load(s.d.doc)["active"], pendiente=0.3)
+        lados = C.lados_ordenados(m, m["outer"])
+        lados[1].update(role="gable", slope=None)
+        m["parapet"] = {"height": 0.25, "thickness": 0.15, "edges": [lados[1]["id"]]}
+        assert C.avisos_peto(m) == []
+        m["parapet"]["edges"] = ["otro"]
+        with pytest.raises(ValueError):
+            C.validar_fuente(m)
+
+
+def test_cubierta_plana_con_peto_no_avisa():
+    with Sesion() as s:
+        m = C.crear_fuente([(0, 0), (10, 0), (10, 6), (0, 6)], nivel_id=L.load(s.d.doc)["active"],
+                           modo="flat", pendiente=0)
+        m["parapet"] = {"height": 1.1, "thickness": 0.2}
+        assert C.avisos_peto(m) == []

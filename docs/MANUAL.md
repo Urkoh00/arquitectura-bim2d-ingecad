@@ -801,12 +801,15 @@ El antepecho de la buhardilla se mide desde el faldón, en la cara exterior del 
 
 **En el plano de carpintería y en la habitabilidad.** Las ventanas de tejado llevan la marca T; las de buhardilla, una V propia. Cuentan para la iluminación y la ventilación del recinto que tienen debajo, si no hay un forjado entre los dos; si una coge dos recintos, se reparte. Una ventana de tejado fija ilumina pero no ventila.
 
-**Peto perimetral.** En la ficha de la cubierta indique la altura del **peto perimetral** sobre la cubierta (0 = sin peto) y su espesor (0,15 m). Vale para cubiertas planas e inclinadas, con vuelo o sin él:
+**Peto.** En la ficha de la cubierta indique la altura del **peto** sobre la cubierta (0 = sin peto) y su espesor (0,15 m). Vale para cubiertas planas e inclinadas, con vuelo o sin él:
 
-- Va por el borde de la cubierta, **con su vuelo**, hacia dentro de ese borde; en planta se dibuja su cara interior.
+- Va en **todo el contorno** o solo en los lados marcados con «Lado n: con peto» (active «Detallar por lado»), como el peto de la fachada principal de una nave. Donde dos lados con peto se encuentran, se unen en inglete; donde el peto acaba, termina en un testero recto.
+- Va por el borde de la cubierta, **con su vuelo**, hacia dentro de ese borde; en planta se dibujan su cara interior y sus testeros.
 - Se apoya en la **cara superior de cada faldón**: en una inclinada, su base sigue la pendiente.
-- La coronación es **horizontal**, a la altura indicada sobre el punto más alto de la cubierta en su contorno: en una cubierta a cuatro aguas, sobre el alero; con piñones, sobre lo más alto del piñón.
-- Se exporta como un `IfcWall` PARAPET propio de la cubierta, con su medición.
+- La coronación es **horizontal**, a la altura indicada sobre el punto más alto de la cubierta bajo el peto: delante de un alero, sobre su cara interior; en un piñón, sobre lo más alto del piñón.
+- Se exporta como un `IfcWall` PARAPET propio de la cubierta, con su medición y los lados que ocupa.
+
+En una cubierta inclinada el peto es poco habitual; en Portugal se usa en ciertos lados como límite, de 0,25 m como mucho. Por eso la comprobación y el IFC avisan («REVISAR») cuando en una inclinada el peto pasa de 0,25 m o está delante de un alero: el agua vierte contra él y necesita un **canalón oculto** tras el peto, punto conflictivo que conviene resolver y revisar con cuidado. En una cubierta plana no se avisa.
 
 **Tejas en planta.** En la pestaña «Representación», «Tejas en planta» dibuja en cada faldón un **rayado** en el sentido de la pendiente o la **trama de tejas**, con las filas paralelas al alero (capa `ARQ-CUB-TEJAS`). «Material delante de la pendiente» rotula las flechas como «TEJA CERÁMICA · 30 %», con el material de la cubierta. Se rehacen al editar la cubierta.
 
@@ -2664,11 +2667,11 @@ Los tres modos se ofrecen en Opciones generales; IFC y comprobaciones normativas
 | --- | --- | --- |
 | 1.49.50-dev | 22-12-2026 | Isometrías del edificio (`ISOMETRIAARQ`); barandilla de vidrio, vallado de malla y albardilla del antepecho |
 | 1.49.51-dev | 22-12-2026 | Nombre ARQBIM-CTEX; meseta partida en diagonal o en abanico; bordes de forjado por lado; barandilla de listones; vuelo de la albardilla; peto de cubierta plana y tejas en planta |
-| 1.49.52-dev | 22-12-2026 | Peto con vuelo y en cubiertas inclinadas; meseta partida en U; generar las plantas por número, altura libre y canto |
+| 1.49.52-dev | 22-12-2026 | Peto por lados, con vuelo y en inclinadas, con aviso del canalón oculto; meseta partida en U; generar las plantas por número, altura libre y canto |
 
 **Lo que notará al trabajar**
 
-- **Peto en cualquier cubierta, meseta partida en U y plantas generadas** (1.49.52): el peto sigue el vuelo y se apoya en los faldones de una cubierta inclinada; la escalera en U admite la meseta partida en diagonal o en abanico; NIVELES genera las plantas a partir de su número, la altura libre y el canto.
+- **Peto en cualquier cubierta, meseta partida en U y plantas generadas** (1.49.52): el peto puede ir solo en los lados elegidos, sigue el vuelo y se apoya en los faldones; en una inclinada avisa si pasa de 0,25 m o si tiene detrás un canalón oculto; la escalera en U admite la meseta partida en diagonal o en abanico; NIVELES genera las plantas a partir de su número, la altura libre y el canto.
 - **ARQBIM-CTEX y mejoras de escaleras, forjados, defensas y cubiertas** (1.49.51): el plugin se llama ARQBIM-CTEX. La escalera en L admite la meseta partida en diagonal o en abanico; `BORDEFORJADO` da a cada lado del forjado un canto escalonado o un descuelgue; `DEFENSA` añade los listones y el vuelo de la albardilla; la cubierta plana puede llevar peto y los faldones, tejas dibujadas en planta.
 - **Isometrías, vallados y albardillas** (1.49.50): `ISOMETRIAARQ` dibuja las isometrías NE, NO, SE y SO del edificio. `DEFENSA` añade la barandilla de vidrio, el vallado de malla y la albardilla del antepecho.
 - **Guías simétricas y círculos de guía; esquina de dos muros** (1.49.49): `GUIA` ofrece `Simétricas` (dos guías a ± un ángulo o una pendiente de una recta) y `Círculo`. `ESQUINAMURO` cierra en L dos muros de una vez, alargando uno y recortando el otro.

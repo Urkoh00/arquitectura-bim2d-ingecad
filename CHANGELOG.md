@@ -3,6 +3,8 @@
 
 ## 1.49.52-dev — 22-12-2026
 
+- **Peto por lados.** `parapet["edges"]` elige los lados del contorno exterior (sin él, todos); inglete entre lados con peto y testero recto en sus extremos (`cubiertas.franja_peto`). Casilla «Lado n: con peto» en la ficha. La coronación queda a la altura indicada sobre lo más alto de la cubierta bajo el peto.
+- **Avisos del peto en inclinada** (`cubiertas.avisos_peto`, en `avisos_pluviales`, la comprobación y el Pset `Aviso`): más de 0,25 m, o delante de un alero (canalón oculto).
 - **Peto en cualquier cubierta.** Admite vuelo y cubiertas inclinadas (`cubiertas.celdas_peto`):
   - va por el borde con su vuelo;
   - cada trozo de la franja se apoya en la cara superior de su faldón, como celda afín de `solido_afin.frontera`;

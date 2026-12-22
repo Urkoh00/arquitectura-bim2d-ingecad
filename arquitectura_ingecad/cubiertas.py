@@ -154,11 +154,15 @@ def lados_ordenados(modelo, anillo):
     return resultado
 
 
-#: Peto perimetral (v1.49.51; con vuelo y en inclinadas desde la 1.49.52):
-#: ``parapet`` = {"height": m, "thickness": m}. Va por el borde de la cubierta, con su
-#: vuelo, apoyado en la cara superior de cada faldón; su coronación es horizontal, a
-#: ``height`` sobre el punto más alto de la cubierta en su contorno.
+#: Peto (v1.49.51; con vuelo, en inclinadas y por lados desde la 1.49.52):
+#: ``parapet`` = {"height": m, "thickness": m, "edges": [id de lado]}; sin ``edges``, en
+#: todo el contorno. Va por el borde de la cubierta, con su vuelo, apoyado en la cara
+#: superior de cada faldón; su coronación es horizontal, a ``height`` sobre el punto más
+#: alto de la cubierta bajo él.
 PETO_ESPESOR = 0.15
+#: En una cubierta inclinada el peto es raro: en Portugal se usa en ciertos lados como
+#: límite, de 25 cm como mucho. Más alto, o delante de un alero, se avisa.
+PETO_INCLINADA = 0.25
 
 
 def validar_peto(modelo):
@@ -168,6 +172,86 @@ def validar_peto(modelo):
         _numero(peto[clave], nombre, positivo=True)
     if peto["height"] > 3.0 or peto["thickness"] > 1.0:
         raise ValueError("Peto de más de 3 m de alto o 1 m de espesor; revise el dato")
+    if "edges" in peto:
+        ids = {lado["id"] for lado in modelo["edges"] if lado["ring_id"] == modelo["outer"]["id"]}
+        if not peto["edges"] or not set(peto["edges"]) <= ids:
+            raise ValueError("El peto debe ir en algún lado del contorno exterior")
+
+
+def lados_con_peto(modelo):
+    """[bool] por lado del contorno exterior, en su orden."""
+    peto = modelo.get("parapet") or {}
+    lados = lados_ordenados(modelo, modelo["outer"])
+    return [("edges" not in peto) or lado["id"] in peto["edges"] for lado in lados]
+
+
+def avisos_peto(modelo):
+    """Lo que conviene revisar de un peto: en inclinada, la altura y los aleros que vierten
+    contra él (canalón oculto tras el peto)."""
+    peto = modelo.get("parapet")
+    if not peto or modelo["mode"] == "flat":
+        return []
+    avisos = []
+    if peto["height"] > PETO_INCLINADA + TOLERANCIA:
+        avisos.append(f"peto de {peto['height']:.2f} m en cubierta inclinada: lo habitual es no ponerlo, "
+                      f"o de {PETO_INCLINADA:.2f} m como mucho en ciertos lados".replace(".", ","))
+    contra = [i for i, (lado, con) in enumerate(zip(lados_ordenados(modelo, modelo["outer"]),
+                                                     lados_con_peto(modelo)), 1)
+              if con and lado["role"] == "eave"]
+    if contra:
+        lados = (f"del lado {contra[0]}" if len(contra) == 1
+                 else "de los lados " + ", ".join(map(str, contra[:-1])) + f" y {contra[-1]}")
+        avisos.append(f"el agua {lados} vierte contra el peto: "
+                      "necesita un canalón oculto tras él, punto conflictivo; revise su evacuación y su "
+                      "impermeabilización")
+    return avisos
+
+
+def franja_peto(modelo):
+    """(piezas de la franja del peto, líneas de su cara interior y de sus testeros), en local.
+
+    Cada lado con peto es un cuadrilátero entre el borde (con su vuelo) y su paralela a
+    ``thickness`` hacia dentro. Donde el lado vecino también lleva peto se encuentran en
+    inglete; donde no, el peto termina en un testero perpendicular."""
+    puntos = _desplazar([v["xy"] for v in modelo["outer"]["vertices"]], lados_ordenados(modelo, modelo["outer"]))
+    signo = 1.0 if D.area(puntos) > 0 else -1.0            # hacia dentro: la izquierda si es antihorario
+    con = lados_con_peto(modelo)
+    t = modelo["parapet"]["thickness"]
+    n = len(puntos)
+    rectas = []
+    for i in range(n):
+        a, b = puntos[i], puntos[(i + 1) % n]
+        nx, ny = _normal(a, b)
+        rectas.append(((a[0] + signo * nx * t, a[1] + signo * ny * t), (b[0] - a[0], b[1] - a[1]),
+                       (signo * nx, signo * ny)))
+
+    def inglete(i, j):
+        (p, u, _n), (q, v, _m) = rectas[i], rectas[j]
+        det = u[0] * v[1] - u[1] * v[0]
+        if abs(det) <= 1e-12:
+            return q
+        k = ((q[0] - p[0]) * v[1] - (q[1] - p[1]) * v[0]) / det
+        return (p[0] + u[0] * k, p[1] + u[1] * k)
+
+    piezas, lineas = [], []
+    for i in range(n):
+        if not con[i]:
+            continue
+        a, b = puntos[i], puntos[(i + 1) % n]
+        _p, _u, (nx, ny) = rectas[i]
+        anterior, siguiente = (i - 1) % n, (i + 1) % n
+        a_in = inglete(anterior, i) if con[anterior] else (a[0] + nx * t, a[1] + ny * t)
+        b_in = inglete(i, siguiente) if con[siguiente] else (b[0] + nx * t, b[1] + ny * t)
+        cuadro = [a, b, b_in, a_in]
+        if D.area(cuadro) < 0:
+            cuadro = cuadro[::-1]
+        piezas += D.celdas(cuadro)
+        lineas.append((a_in, b_in))
+        if not con[anterior]:
+            lineas.append((a, a_in))
+        if not con[siguiente]:
+            lineas.append((b, b_in))
+    return piezas, lineas
 
 
 def celdas_peto(modelo, elevacion=0.0):
@@ -180,28 +264,27 @@ def celdas_peto(modelo, elevacion=0.0):
 
     validar_solucion(modelo)
     origen = modelo["origin_xy"]
+    piezas, _lineas = franja_peto(modelo)
+    franja = [[(p[0] + origen[0], p[1] + origen[1]) for p in pieza] for pieza in piezas]
     exterior = [(p[0] + origen[0], p[1] + origen[1]) for p in modelo["solution"]["outer"]]
-    if D.area(exterior) < 0:
-        exterior = exterior[::-1]
     interior = anillo_interior(exterior, modelo["parapet"]["thickness"])
     if D.area(interior) <= TOLERANCIA or any(D.se_cruzan(a, b, c, d)
                                              for a, b in D.segmentos(interior)
                                              for c, d in D.segmentos(exterior)):
         raise ValueError("El peto es más grueso que lo que permite el contorno de la cubierta")
-    franja = D.celdas(exterior, [interior])          # el interior, por triángulos: puede ser cóncavo
     cubierta = celdas_cubierta(modelo, elevacion)
-    cima = max(altura(superior, p) for poligono, _i, superior in cubierta for p in poligono
-               if any(D.en_tramo(p, a, b) for a, b in D.segmentos(exterior)))
-    techo = horizontal(cima + modelo["parapet"]["height"])
-    celdas = []
+    comunes = []
     for poligono, _inferior, superior in cubierta:
         for trozo in franja:
             comun = D.interseccion(poligono, trozo)
             if comun and D.area(comun) > TOLERANCIA ** 2:
-                celdas.append((comun, superior, techo))
-    if not celdas:
+                comunes.append((comun, superior))
+    if not comunes:
         raise ValueError("El peto no encuentra la cubierta bajo él")
-    return celdas, exterior, interior, cima + modelo["parapet"]["height"]
+    cima = max(altura(superior, p) for comun, superior in comunes for p in comun)
+    techo = horizontal(cima + modelo["parapet"]["height"])
+    return ([(comun, superior, techo) for comun, superior in comunes], exterior, interior,
+            cima + modelo["parapet"]["height"], franja)
 
 
 def anillo_interior(anillo, espesor):
