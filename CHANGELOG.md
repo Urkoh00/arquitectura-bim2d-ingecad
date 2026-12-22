@@ -11,6 +11,16 @@
 
   Se actualizan el contrato y el ejemplo.
 - **Tipos de muro del catálogo:** conservan la masa y el RA que declara el catálogo (`catalogo.masa_kg_m2`, `catalogo.RA_dBA`). Antes `normalise_type` los descartaba.
+- **Auditoría independiente de Codex (v1.49.60): reservas A60-01 a A60-06, todas confirmadas y resueltas:**
+  - **A60-01:** `huella_modelo` incluye el catálogo de niveles.
+  - **A60-02:** nueva `huella_contenido` (SHA-256 de lo exportado sin `fecha` ni `generador`). Cambia cuando cambia un resultado por una fuente externa, como la biblioteca térmica. `validar` detecta un fichero editado a mano.
+  - **A60-03:** los detalles conservan la identidad de rampas, escaleras y cualquier entidad BIM, no solo la de los cinco tipos térmicos.
+  - **A60-04:** las entidades con datos BIM ilegibles se declaran en `incompletos` (bloque `entidades`) con su manejador y su capa.
+  - **A60-05:** `validar` comprueba los tipos de cada clave, `generador`, las huellas y cada comprobación y su detalle. Devuelve errores, nunca excepciones.
+  - **A60-06:** `EXPEDIENTEARQ` exige metros y no escribe nada si el dibujo está en otra unidad.
+
+  Sus pruebas están en `tests/test_v14963_auditoria_codex_expediente.py`.
+- **Manual (modelo nuevo, de Codex):** 50 capturas de fichas en 18 capítulos y un atlas. El PDF va en A4 con índice enlazado, marcadores y etiquetas, y el Word en A4 con márgenes fijos (`construir_manuales.configurar_papel_word`).
 
 ## 1.49.62-dev — 22-12-2026
 

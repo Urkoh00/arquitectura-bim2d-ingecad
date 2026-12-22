@@ -2862,7 +2862,7 @@ Los tres modos se ofrecen en Opciones generales; IFC y comprobaciones normativas
 | --- | --- | --- |
 | 1.49.61-dev | 22-12-2026 | El expediente `.arqexp` recoge todas las normas citadas, también las que no tienen edición registrada |
 | 1.49.62-dev | 22-12-2026 | Correcciones de la auditoría de la 1.49.60: mediciones sin grupo señalado, SOLAR y lecturas de capas |
-| 1.49.63-dev | 23-12-2026 | El expediente `.arqexp` lleva la masa y el aislamiento acústico de cada solución |
+| 1.49.63-dev | 23-12-2026 | Expediente `.arqexp`: masa y aislamiento acústico de cada solución, huella del contenido, niveles en la huella del modelo, datos ilegibles declarados y metros obligatorios; manual ilustrado en A4 |
 
 **Lo que notará al trabajar**
 
