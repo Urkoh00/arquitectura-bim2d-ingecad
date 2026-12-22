@@ -42,7 +42,10 @@ def formulario(contexto, entidad):
             puntos = [p for t in lista for p in (t['a'], t['b'])]
             xmin, xmax = min(p[0] for p in puntos), max(p[0] for p in puntos)
             ymin, ymax = min(p[1] for p in puntos), max(p[1] for p in puntos)
-            escala = min((self.width() - 70) / (xmax - xmin), (self.height() - 70) / (ymax - ymin))
+            from .escala_dibujo import escala as _escala
+            escala = _escala(self.width() - 70, self.height() - 70, xmax - xmin, ymax - ymin)
+            if escala is None:
+                return
 
             def xy(p):
                 return QPointF(35 + (p[0] - xmin) * escala, self.height() - 35 - (p[1] - ymin) * escala)

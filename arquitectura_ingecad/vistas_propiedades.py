@@ -5,6 +5,7 @@ from core.plugins import Row
 from .architectural import metadata
 from .compat import require_document
 from .vistas_edicion import aplicar, datos_actuales, fuente, mirada
+from .incidencias_ejecucion import primero
 
 
 def secciones(contexto, seleccion):
@@ -39,9 +40,9 @@ def secciones(contexto, seleccion):
         # nunca una entidad eliminada que deje la paleta sin propietario.
         from core.plugins import PluginContext
         if isinstance(contexto, PluginContext):
-            guia = next(e for e in dibujo.modelspace()
+            guia = primero((e for e in dibujo.modelspace()
                         if (m := metadata(e) or {}).get('view_id') == datos['id']
-                        and m.get('role') in ('guia', 'guia_camara'))
+                        and m.get('role') in ('guia', 'guia_camara')), "no se encuentra el dato buscado")
             contexto.select([guia])
         return True
 

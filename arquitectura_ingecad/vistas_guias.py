@@ -211,7 +211,7 @@ class AgarresVista:
             ancla = self._ancla(entidad)
         except ValueError as error:
             contexto.echo('Vista sin modificar: ' + str(error))
-            return CambioAgarreVista(contexto, entidad, papel, destino)
+            return None
         if ancla is None:
             return None
         return CambioAgarreVista(contexto, ancla, papel, destino)

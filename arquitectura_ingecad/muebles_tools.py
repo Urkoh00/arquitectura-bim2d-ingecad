@@ -5,6 +5,7 @@ from tools.base import Tool
 from . import muebles, muebles_catalogo
 from .compat import require_document
 from .linea_campos import numero
+from .incidencias_ejecucion import primero
 
 
 # Se conservan los seis primeros números para los recorridos de órdenes vigentes.
@@ -60,7 +61,7 @@ class BloqueTool(Tool):
         self.name = type(self).name
         self.valores = muebles_catalogo.definicion("sofa_2")
         catalogo = load(require_document(self.ctx))
-        nivel = next(n for n in catalogo["levels"] if n["id"] == catalogo["active"])
+        nivel = primero((n for n in catalogo["levels"] if n["id"] == catalogo["active"]), "el nivel no figura en el catálogo de niveles")
         self.valores.update(
             base=nivel["elevation"],
             level_id=nivel["id"],

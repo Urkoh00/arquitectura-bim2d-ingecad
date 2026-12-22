@@ -14,6 +14,7 @@ import math
 
 from . import planta_recintos as PR
 from .cumplimiento import _num, detalle, fila, peor
+from .incidencias_ejecucion import primero
 
 #: número de dormitorios → (principal, otros dormitorios, estar, total húmedos, por húmedo), l/s (tabla 2.1)
 TABLA = ((1, (8.0, 4.0, 6.0, 12.0, 6.0)), (2, (8.0, 4.0, 8.0, 24.0, 7.0)), (math.inf, (8.0, 4.0, 10.0, 33.0, 8.0)))
@@ -45,7 +46,7 @@ def caudales(recintos):
     secos = [r for r in recintos if r["interior"] and "admision" in papeles(r)]
     humedos = [r for r in recintos if r["interior"] and "extraccion" in papeles(r)]
     dormitorios = [r for r in secos if "dormitorio" in r["grupos"]]
-    principal, otros, estar, total, local = next(v for n, v in TABLA if max(1, len(dormitorios)) <= n)
+    principal, otros, estar, total, local = primero((v for n, v in TABLA if max(1, len(dormitorios)) <= n), "el valor queda fuera de la tabla")
     jefe = next((r for r in dormitorios if _clase(r) == "Dormitorio principal" or "principal" in
                  PR.llano(f"{r['registro'].get('use')} {r['nombre']}")), None)
     jefe = jefe or max(dormitorios, key=lambda r: r["util"]["area"], default=None)

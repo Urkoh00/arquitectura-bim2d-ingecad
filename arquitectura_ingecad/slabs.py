@@ -8,6 +8,7 @@ from core.commands import Command
 from core.actions import AddEntityCommand
 from .architectural import metadata,_xdata
 from .geom import solids as S
+from .incidencias_ejecucion import primero
 
 LAYER='ARQ-FORJADOS'
 
@@ -211,7 +212,7 @@ def apply_new(ctx,outer,holes=(),**values):
     from core.layers import NewLayerCommand
     doc=require_document(ctx)
     if int(doc.doc.header.get('$INSUNITS',0))not in (0,6):raise ValueError('FORJADO exige metros; convierta las unidades del dibujo explícitamente')
-    catalog=load(doc);lv=next(v for v in catalog['levels']if v['id']==catalog['active'])
+    catalog=load(doc);lv=primero((v for v in catalog['levels']if v['id']==catalog['active']), "el nivel no figura en el catálogo de niveles")
     offset=float(values.pop('top_offset',0));values.pop('level_id',None);values.pop('level',None)
     cmd=create(outer,holes,top=lv['elevation']+offset,level_id=lv['id'],level=lv['name'],**values)
     steps=[*catalog_steps(doc,catalog),NewLayerCommand(LAYER,color=8),cmd]

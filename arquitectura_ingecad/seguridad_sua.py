@@ -14,6 +14,7 @@ import re
 
 from . import planta_recintos as PR
 from .cumplimiento import _cuantos, _num, detalle, fila, peor
+from .incidencias_ejecucion import primero
 
 SUELO, VIDRIO = "clase_suelo", "clase_vidrio"
 #: tabla 1.1 de SUA 1: resistencia al deslizamiento Rd hasta la que llega cada clase
@@ -37,7 +38,7 @@ TOL = 1e-6
 
 def clase_de_rd(rd):
     """Clase del suelo con una resistencia al deslizamiento Rd (tabla 1.1)."""
-    return next(clase for hasta, clase in RD if rd <= hasta)
+    return primero((clase for hasta, clase in RD if rd <= hasta), "el valor queda fuera de la tabla")
 
 
 def leer_suelo(texto, _kind=None):

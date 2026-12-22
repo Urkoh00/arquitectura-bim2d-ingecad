@@ -5,6 +5,7 @@ import math
 
 from .architectural import metadata
 from .geom.soldadura import TOLERANCIA
+from .incidencias_ejecucion import primero
 
 
 def espacio(lectura, identidad):
@@ -164,7 +165,7 @@ def seleccionar(elementos, guia):
     from .geom import polygon as P
     from .geom.vistas_recintos import poligonos, contacto
 
-    recinto = next(e for e in elementos if e['id'] == guia['space_id'])
+    recinto = primero((e for e in elementos if e['id'] == guia['space_id']), "no se encuentra el dato buscado")
     planta = poligonos(recinto['footprint'], lambda anillo: [tuple(p[:2]) for p in anillo])
     resultado = [recinto]
     propietarios = set(guia.get('wall_ids', []))
@@ -192,7 +193,7 @@ def proyectar(elementos, camara):
     from .geom.vistas_recintos import poligonos, recortar_segmento
 
     guia = camara.recinto
-    recinto = next(e for e in elementos if e['id'] == guia['space_id'])
+    recinto = primero((e for e in elementos if e['id'] == guia['space_id']), "no se encuentra el dato buscado")
     distancia = guia['distancia']
 
     def pared(anillo):

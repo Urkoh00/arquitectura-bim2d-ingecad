@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Resumen: lee valores de los controles de configuración y valida una copia, sin importar Qt.
 from copy import deepcopy
+from .incidencias_ejecucion import primero
 
 NUMERICOS = (
     "thickness",
@@ -52,7 +53,7 @@ def leer(data, editores, numericos=NUMERICOS):
         elif clave == "g_objetivo":
             from .he_fichas import campos_proyecto
 
-            campo = next(campo for campo in campos_proyecto() if campo.clave == clave)
+            campo = primero((campo for campo in campos_proyecto() if campo.clave == clave), "no se encuentra el dato buscado")
             texto = editor.text()
             valores[tipo][clave] = campo.leer(texto) if texto.strip() else None
         elif tipo == "materiales":

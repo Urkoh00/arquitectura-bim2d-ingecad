@@ -21,6 +21,7 @@ from .escalera_tools import CrearEscalera
 from .escaleras_edicion import EditarEscalera
 from .incidencias_ejecucion import ERRORES_ORDEN
 from .linea_campos import Campo, ErrorValidacionCampo, PreguntasTexto
+from .incidencias_ejecucion import primero
 
 #: (palabras de la opción, [claves que pregunta])
 OPCIONES = (
@@ -81,7 +82,7 @@ def recorrido_por_defecto(dibujo):
     from .levels import load
 
     catalogo = load(dibujo)
-    activo = next(v for v in catalogo["levels"] if v["id"] == catalogo["active"])
+    activo = primero((v for v in catalogo["levels"] if v["id"] == catalogo["active"]), "el nivel no figura en el catálogo de niveles")
     alto = max(float(v["elevation"]) for v in catalogo["levels"]) - float(activo["elevation"])
     return (alto if alto > AS.TOL_PARADA else None), activo
 
@@ -277,7 +278,10 @@ def formulario(ctx, valores):
                 return
             trazos = [([AS.a_planta(datos, p) for p in t["points"]], t["closed"]) for t in AS.simbolo(datos)]
             xs, ys = zip(*(p for puntos, _c in trazos for p in puntos))
-            escala = min((self.width() - 30) / (max(xs) - min(xs)), (self.height() - 30) / (max(ys) - min(ys)))
+            from .escala_dibujo import escala as _escala
+            escala = _escala(self.width() - 30, self.height() - 30, max(xs) - min(xs), max(ys) - min(ys))
+            if escala is None:
+                return
             pintor.setPen(QPen(QColor("#34495e"), 1.2))
             for puntos, cerrado in trazos:
                 q = [QPointF(self.width() / 2 + (x - (max(xs) + min(xs)) / 2) * escala,

@@ -19,8 +19,8 @@ def designar(ctx, entidad):
     if (entidad is None or not entidad.is_alive or entidad.doc is not dibujo
             or entidad.dxf.owner != dibujo.modelspace().block_record_handle):
         raise ValueError('Designe una cara del dibujo activo')
-    capa = dibujo.layers.get(entidad.dxf.layer)
-    if entidad.dxf.get('invisible', 0) or capa.is_off() or capa.is_frozen():
+    from .capas_dxf import visible
+    if entidad.dxf.get('invisible', 0) or not visible(dibujo, entidad.dxf.layer):
         raise ValueError('Designe una cara visible de pared')
     registro, spec, lado, tramo = cara_recta(dibujo, entidad)
     from .exchange import read_model

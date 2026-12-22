@@ -24,6 +24,7 @@ from core.commands import Command
 from .architectural import _xdata, metadata, reenlazar
 from .geom.polygon import point_in_polygon
 from .levels import load
+from .incidencias_ejecucion import primero
 
 CLASES = {"wall": "Muros y barandillas", "opening": "Carpinterías y armarios", "column": "Pilares",
           "slab": "Forjados", "space": "Recintos", "virtual_partition": "Particiones virtuales",
@@ -84,7 +85,7 @@ def _propietarios(datos):
 
 def _altura(orden, ident):
     """Distancia del nivel al siguiente; None en el último."""
-    i = next(i for i, v in enumerate(orden) if v["id"] == ident)
+    i = primero((i for i, v in enumerate(orden) if v["id"] == ident), "no se encuentra el dato buscado")
     return orden[i + 1]["elevation"] - orden[i]["elevation"] if i + 1 < len(orden) else None
 
 
@@ -94,8 +95,8 @@ class _Plan:
     def __init__(self, dibujo, orden, origen, destino, ajustar, avisos):
         self.dibujo, self.orden, self.avisos = dibujo, orden, avisos
         self.catalogo = load(dibujo)
-        self.origen = next(v for v in orden if v["id"] == origen)
-        self.destino = next(v for v in orden if v["id"] == destino)
+        self.origen = primero((v for v in orden if v["id"] == origen), "no se encuentra el dato buscado")
+        self.destino = primero((v for v in orden if v["id"] == destino), "no se encuentra el dato buscado")
         self.h0, self.h1 = _altura(orden, origen), _altura(orden, destino)
         self.ajustar = ajustar
         self.muros = {}

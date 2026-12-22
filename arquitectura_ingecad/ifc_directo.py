@@ -22,6 +22,7 @@ from .exchange import ifc_guid
 from .geom import junctions as J
 from .geom import polygon as P
 from .ifc_esquema import CANTIDADES, CLASES, PROPIEDADES
+from .incidencias_ejecucion import primero
 
 ESTADOS = ("NEW", "EXISTING", "DEMOLISH", "TEMPORARY", "OTHER", "NOTKNOWN", "UNSET")
 LEJOS = 1000.0                    # m: a partir de aquí la parcela lleva el desplazamiento
@@ -434,7 +435,7 @@ class Escritor:
     def planta_de(self, elemento):
         if (elemento.get("params") or {}).get("shading_kind") == "obstaculo":
             return self.parcela                      # un edificio vecino no está en ninguna planta del nuestro
-        return self.plantas.get(elemento.get("level_id")) or self.plantas.get(elemento.get("level")) or next(iter(self.plantas.values()))
+        return self.plantas.get(elemento.get("level_id")) or self.plantas.get(elemento.get("level")) or primero((iter(self.plantas.values())), "el nivel no figura en el catálogo de niveles")
 
     # Elementos
     def producto(self, clase, elemento, enums, objeto, atributos, sitio, forma):
@@ -670,7 +671,7 @@ class Escritor:
                 familias[eje["family"]].append((curva, self.f.crear("IfcGridAxis", str(eje["label"]), curva, True)))
             if not (familias["U"] and familias["V"]):
                 continue
-            planta = next(iter(self.plantas.values()))
+            planta = primero((iter(self.plantas.values())), "el nivel no figura en el catálogo de niveles")
             lineas = self.f.crear("IfcGeometricCurveSet", [c for f in familias.values() for c, _e in f])
             forma = self.f.crear("IfcProductDefinitionShape", None, None, [
                 self.f.crear("IfcShapeRepresentation", self.ctx_planta, "FootPrint", "GeometricCurveSet", [lineas])])

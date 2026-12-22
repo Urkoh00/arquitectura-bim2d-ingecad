@@ -14,6 +14,7 @@ que quedan debajo (``sombras.voladizo``) y mide su vuelo y su separación.
 from __future__ import annotations
 
 import math
+from .incidencias_ejecucion import primero
 
 POR_DEFECTO = {"vuelo": 1.0, "canto": 0.15, "cota": 0.0, "barandilla": "barandilla", "altura_barandilla": 1.0,
                "name": "Balcón"}
@@ -80,7 +81,7 @@ def ordenes(documento, a, b, lado, valores):
 
     datos = normalizar(valores)
     catalogo = load(documento)
-    nivel = next(v for v in catalogo["levels"] if v["id"] == catalogo["active"])
+    nivel = primero((v for v in catalogo["levels"] if v["id"] == catalogo["active"]), "el nivel no figura en el catálogo de niveles")
     contorno, _n = trazado(a, b, lado, datos["vuelo"])
     cara = float(nivel["elevation"]) + datos["cota"]
     pasos = [*catalog_steps(documento, catalogo), NewLayerCommand(slabs.LAYER, color=8),

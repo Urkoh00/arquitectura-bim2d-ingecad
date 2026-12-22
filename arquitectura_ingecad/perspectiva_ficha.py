@@ -29,7 +29,10 @@ class PreviaCamara(QWidget):
             return
         ancho = self.datos['perspectiva']['ancho_marco']
         alto = self.datos['perspectiva']['alto_marco']
-        escala = min((self.width() - 20) / ancho, (self.height() - 20) / alto)
+        from .escala_dibujo import escala as _escala
+        escala = _escala(self.width() - 20, self.height() - 20, ancho, alto)
+        if escala is None:
+            return
         x0 = (self.width() - ancho * escala) / 2
         y0 = (self.height() - alto * escala) / 2
         pintor.setRenderHint(QPainter.Antialiasing)

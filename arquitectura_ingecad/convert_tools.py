@@ -994,10 +994,15 @@ class _LayerOff:
         self.layer, self.was = layer, None
 
     def do(self, document):
-        lay = document.doc.layers.get(self.layer)
-        self.was = lay.is_off()
-        lay.off()
+        # Una capa que no está en la tabla no se puede apagar: se deja como está.
+        from .capas_dxf import capa
+        lay = capa(document.doc, self.layer)
+        self.was = None if lay is None else lay.is_off()
+        if lay is not None:
+            lay.off()
 
     def undo(self, document):
-        if self.was is False:
-            document.doc.layers.get(self.layer).on()
+        from .capas_dxf import capa
+        lay = capa(document.doc, self.layer)
+        if self.was is False and lay is not None:
+            lay.on()

@@ -16,6 +16,7 @@ from core.actions import AddEntityCommand
 from . import muebles_catalogo
 from .architectural import _xdata, metadata
 from .geom.soldadura import TOLERANCIA
+from .incidencias_ejecucion import primero
 
 CAPA = "ARQ-MOBILIARIO"
 KIND = "furniture"
@@ -152,11 +153,11 @@ class CrearMueble(AddEntityCommand):
         from .levels import load
 
         catalogo = load(espacio.doc)
-        nivel = next(
+        nivel = primero((
             nivel
             for nivel in catalogo["levels"]
             if nivel["id"] == self.datos.get("level_id", catalogo["active"])
-        )
+        ), "el nivel no figura en el catálogo de niveles")
         self.datos.update(
             level=nivel["name"],
             level_id=nivel["id"],

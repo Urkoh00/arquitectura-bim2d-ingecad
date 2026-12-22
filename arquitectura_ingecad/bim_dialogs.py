@@ -9,6 +9,7 @@ Imports are intentionally delayed: CLI/headless tools keep working without Qt.
 from __future__ import annotations
 import math
 from .incidencias_ejecucion import ERRORES_ORDEN
+from .incidencias_ejecucion import primero
 
 
 #: Tipo de la ficha de carpintería que entrega la orden a ARMARIOBIM.
@@ -146,8 +147,8 @@ def _nivel_carpinteria(ctx, registro):
             return opening_level(documento.doc, registro, muros[0])['name']
         return 'Nivel pendiente: revise el muro asociado'
     catalogo = load(documento)
-    return next(nivel['name'] for nivel in catalogo['levels']
-                if nivel['id'] == catalogo['active'])
+    return primero((nivel['name'] for nivel in catalogo['levels']
+                if nivel['id'] == catalogo['active']), "el nivel no figura en el catálogo de niveles")
 
 
 def wall_form(ctx, record=None, types=None):
@@ -1103,7 +1104,10 @@ def carpentry_preview(get_record, wall_thickness=0.25):
                                    c[1]+radius*math.sin(math.radians(a0+sweep*i/72))) for i in range(73))
             xmin, xmax = min(p[0] for p in points), max(p[0] for p in points)
             ymin, ymax = min(p[1] for p in points), max(p[1] for p in points)
-            k = min((W-24)/max(span,xmax-xmin), (H-112)/max(.01,top+ymax-ymin))
+            from .escala_dibujo import escala as _escala
+            k = _escala(W-24, H-112, max(span, xmax-xmin), max(.01, top+ymax-ymin))
+            if k is None:
+                return
             ox = (W-(xmax-xmin)*k)/2-xmin*k
             elev_h = 42+top*k
             plan_top = elev_h+4

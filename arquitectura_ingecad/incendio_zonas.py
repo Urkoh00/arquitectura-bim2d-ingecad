@@ -17,6 +17,7 @@ from collections import namedtuple
 
 from . import planta_recintos as PR
 from .cumplimiento import _num, detalle, fila, peor
+from .incidencias_ejecucion import primero
 
 Zona = namedtuple("Zona", "clase nombre uso riesgo bajo")
 Exigencia = namedtuple("Exigencia", "minutos puerta motivo")
@@ -91,7 +92,7 @@ def zonas(modelo, unidades, altura, cota, con_escalera=()):
                 zona = Zona("riesgo", f"garaje de {nombre}", uso, "bajo", bajo) if local else Zona(
                     "aparcamiento", "", uso, "", bajo)
             elif "trastero" in r["grupos"]:
-                riesgo = next(nivel for limite, nivel in TRASTEROS if trasteros <= limite)
+                riesgo = primero((nivel for limite, nivel in TRASTEROS if trasteros <= limite), "el valor queda fuera de la tabla")
                 if riesgo:
                     zona = Zona("riesgo", f"trasteros de {nombre}", uso, riesgo, bajo)
             elif r["id"] in con_escalera and altura > PROTEGIDA:

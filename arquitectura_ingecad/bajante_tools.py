@@ -19,6 +19,7 @@ from .escaleras_edicion import EditarEscalera
 from .incidencias_ejecucion import ERRORES_ORDEN
 from .linea_campos import Campo, PreguntasTexto
 from .saneamiento_hs5 import DIAMETROS
+from .incidencias_ejecucion import primero
 
 #: (palabras de la opción, [claves que pregunta])
 OPCIONES = (
@@ -94,7 +95,7 @@ def altura_por_defecto(dibujo, cota):
 
 def siguiente_nombre(dibujo):
     usados = {d["name"] for d, _h in BA.del_dibujo(dibujo, [])}
-    return next(f"B{i}" for i in range(1, len(usados) + 2) if f"B{i}" not in usados)
+    return primero((f"B{i}" for i in range(1, len(usados) + 2) if f"B{i}" not in usados), "no se encuentra el dato buscado")
 
 
 class BajanteTool(Tool):
@@ -108,7 +109,7 @@ class BajanteTool(Tool):
         self.name = type(self).name
         self.documento = require_document(self.ctx)
         catalogo = load(self.documento.doc)
-        planta = next(v for v in catalogo["levels"] if v["id"] == catalogo["active"])
+        planta = primero((v for v in catalogo["levels"] if v["id"] == catalogo["active"]), "el nivel no figura en el catálogo de niveles")
         cota = float(planta["elevation"])
         self.values = {**BA.POR_DEFECTO, "base": cota, "level_id": planta["id"], "level": planta["name"],
                        **getattr(self.documento, "_arq_opciones_bajante", {}),

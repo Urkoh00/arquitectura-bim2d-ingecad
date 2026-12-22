@@ -8,6 +8,7 @@ from tools.base import Tool
 
 from . import cotas, cotas_exteriores as CE
 from .compat import require_document
+from .incidencias_ejecucion import primero
 
 
 class CotaExteriorTool(Tool):
@@ -29,7 +30,7 @@ class CotaExteriorTool(Tool):
     def _planta(self):
         from .levels import load
         catalogo = load(self.documento)
-        return next(v["name"] for v in catalogo["levels"] if v["id"] == catalogo["active"])
+        return primero((v["name"] for v in catalogo["levels"] if v["id"] == catalogo["active"]), "el nivel no figura en el catálogo de niveles")
 
     def _pedir(self):
         texto = (f"COTAEXTERIOR «{self._planta()}» (a {self.distancia:g} m, texto {self.altura:g} m, "

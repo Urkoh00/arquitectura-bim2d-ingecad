@@ -32,6 +32,7 @@ from __future__ import annotations
 import math
 
 from .soldadura import Soldador
+from ..incidencias_ejecucion import primero
 
 #: clases que se ven en las vistas (los recintos y los huecos no son materia)
 CLASES = frozenset({
@@ -586,7 +587,7 @@ def _abrir(anillo, junta, vecinos):
     if not any(en_junta) or not vecinos:
         return [(anillo, True)]
     salida, actual = [], []
-    inicio = next(i for i in range(n) if en_junta[i]) + 1
+    inicio = primero((i for i in range(n) if en_junta[i]), "no se encuentra el dato buscado") + 1
     for k in range(n):
         i = (inicio + k) % n
         a, b = anillo[i], anillo[(i + 1) % n]

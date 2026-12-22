@@ -24,6 +24,7 @@ from core.commands import Command
 from . import cotas
 from .cotas_asociadas import APPID_COTA, IGUAL, _CotaLigada
 from .incidencias_ejecucion import ERRORES_ORDEN
+from .incidencias_ejecucion import primero
 
 MODO = "exterior"
 FILAS = ("huecos", "quiebros", "total")
@@ -157,7 +158,7 @@ def planta(dibujo, nivel):
     registros, pilares, huecos, _incidencias = read_model(dibujo, strict=False)
     red = solve_records(registros, pilares)
     if nivel is not None:
-        cota = next(v["elevation"] for v in load(dibujo)["levels"] if v["id"] == nivel)
+        cota = primero((v["elevation"] for v in load(dibujo)["levels"] if v["id"] == nivel), "el nivel no figura en el catálogo de niveles")
         red = SP.network_at(red, cota + 1e-7)
     anillos = [exterior for exterior, _patios in SP.components(red)]
     anillos = [a for a in anillos if not any(a is not otro and SP._inside(a[0], otro) for otro in anillos)]

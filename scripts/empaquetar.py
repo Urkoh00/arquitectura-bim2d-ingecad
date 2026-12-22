@@ -83,6 +83,14 @@ with publicar(out) as temporal, zipfile.ZipFile(temporal, "w", zipfile.ZIP_DEFLA
     z.write(ROOT / "docs" / "GUIA_RAPIDA.md", "GUIA_RAPIDA.md")
 
 
+def documentos_citados(ficheros):
+    """Los docs/*.md que nombra el código y existen en el repositorio, sin repetir."""
+    nombres = set()
+    for p in ficheros:
+        nombres.update(re.findall(r"docs/([A-Za-z0-9_.-]+\.md)", p.read_text(encoding="utf-8")))
+    return sorted(ROOT / "docs" / n for n in nombres if (ROOT / "docs" / n).is_file())
+
+
 def dosier_fuentes():
     """Un solo .md con SOLO el código a auditar (arquitectura_ingecad/ e arquitectura_ingetrazo/),
     sin las pruebas y sin la extensión duplicada del ZIP, para entregarlo a las
@@ -91,6 +99,7 @@ def dosier_fuentes():
     for carpeta in ("arquitectura_ingecad", "arquitectura_ingetrazo"):
         ficheros += sorted((p for p in (ROOT / carpeta).rglob("*.py") if "arq_shared" not in p.parts),
                            key=lambda p: str(p))
+    documentos = documentos_citados(ficheros)
     lineas = [
         f"# ARQBIM-CTEX_IngeCAD v{version} — Fuentes del núcleo para auditoría\n",
         "Contiene **solo el código a auditar**: `arquitectura_ingecad/` (núcleo) e "
@@ -98,16 +107,28 @@ def dosier_fuentes():
         "ni incluye las pruebas. "
         "Cada fichero "
         "va con su ruta como cabecera y su contenido en un bloque de código.\n",
-        f"**{len(ficheros)} ficheros .py.** Índice:\n",
+        "`arquitectura_ingetrazo/arq_shared/` no se incluye: es una copia de módulos del "
+        "núcleo que escribe `scripts/bundle_roundtrip.py` al empaquetar, con su "
+        "`MANIFEST.json` de huellas.\n",
+        f"**{len(ficheros)} ficheros .py**, más un anejo con los **{len(documentos)} documentos "
+        "`docs/*.md` que cita el código**. Índice:\n",
     ]
     for p in ficheros:
         lineas.append(f"- `{p.relative_to(ROOT).as_posix()}`")
+    for p in documentos:
+        lineas.append(f"- `{p.relative_to(ROOT).as_posix()}` (anejo)")
     lineas.append("\n---\n")
     for p in ficheros:
         lineas.append(f"\n## `{p.relative_to(ROOT).as_posix()}`\n")
         lineas.append("```python")
         lineas.append(p.read_text(encoding="utf-8").rstrip("\n"))
         lineas.append("```")
+    lineas.append("\n---\n\n# Anejo — documentos citados por el código\n")
+    for p in documentos:
+        lineas.append(f"\n## `{p.relative_to(ROOT).as_posix()}`\n")
+        lineas.append("````markdown")
+        lineas.append(p.read_text(encoding="utf-8").rstrip("\n"))
+        lineas.append("````")
     destino = ROOT / "dist" / f"AUDITORIA_FUENTES_v{version}.md"
     with publicar(destino) as temporal:
         temporal.write_text("\n".join(lineas), encoding="utf-8")

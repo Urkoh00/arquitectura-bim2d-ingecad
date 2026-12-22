@@ -136,6 +136,8 @@ def preparar_cambio(entidad, clave, valor, contexto):
             anterior = math.dist(inicial, final)
             if datos.get('bulge') or numero <= 1e-8:
                 raise ValueError('La longitud debe ser positiva y el muro recto')
+            if anterior <= 1e-8:
+                raise ValueError('El muro no tiene longitud: no hay dirección en la que alargarlo')
             final = tuple(a + (b - a) * numero / anterior for a, b in zip(inicial, final))
         else:
             indice = 0 if clave == 'centro_x' else 1

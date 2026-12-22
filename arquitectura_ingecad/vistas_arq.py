@@ -38,6 +38,7 @@ from copy import deepcopy
 from core.commands import Command
 
 from .architectural import _xdata, metadata, reenlazar
+from .incidencias_ejecucion import primero
 
 KIND = "arq_view"
 DETALLE = "arq_view_detail"
@@ -70,7 +71,7 @@ TIPOS = {"seccion": "SECCIÓN", "alzado": "ALZADO", "perspectiva": "PERSPECTIVA"
 
 def centesimas(mm):
     """Grosor DXF (centésimas de mm) de un grosor en mm de la tabla."""
-    return int(next(x for x in GROSORES if abs(x - mm) < 1e-9) * 100 + 0.5)
+    return int(primero((x for x in GROSORES if abs(x - mm) < 1e-9), "el valor queda fuera de la tabla") * 100 + 0.5)
 
 
 def vistas(dibujo):

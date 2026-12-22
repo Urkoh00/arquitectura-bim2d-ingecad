@@ -15,6 +15,7 @@ from core.commands import Command
 from .geom.soldadura import TOLERANCIA
 from .architectural import marco_guardado, restaurar_marco
 from .incidencias_ejecucion import ERRORES_ORDEN
+from .incidencias_ejecucion import primero
 
 
 def _hueco_espejado(host, s, pts):
@@ -584,7 +585,7 @@ class RegenerateContoursCommand(Command):
             # Antes de repartir capas por planta todas se dibujan juntas: basta un rótulo.
             cotas = BA.plantas(datos, [float(n['elevation']) for n in catalogo['levels']]) \
                 if catalogo.get('layer_managed') else []
-            niveles = [next(n for n in catalogo['levels'] if float(n['elevation']) == c) for c in cotas] or [None]
+            niveles = [primero((n for n in catalogo['levels'] if float(n['elevation']) == c), "el nivel no figura en el catálogo de niveles") for c in cotas] or [None]
             for orden, nivel in enumerate(niveles):
                 comun = {'schema': 1, 'drain_id': datos['id'], **({'display_level_id': nivel['id']} if nivel else {})}
                 rotulo = msp.add_text(texto, height=BA.ROTULO, dxfattribs={'layer': capa, 'insert': punto})

@@ -10,6 +10,7 @@ from copy import deepcopy
 from .geom import dominio_cubierta as D
 from .geom.esqueleto_cubierta import ErrorEsqueleto, esqueleto, panos_de_segmentos
 from .geom.soldadura import TOLERANCIA
+from .incidencias_ejecucion import primero
 
 ESQUEMA = "arq.cubierta/v1"
 ALGORITMO = {"name": "Tejados y tejas / Pesi: frente ponderado adaptado", "version": "1.3+arq.3"}
@@ -518,7 +519,7 @@ def resolver(modelo, *, panos_manuales=None):
         if modelo.get("formation"):
             from .cubiertas_formacion import facetas as facetas_formacion
 
-            facetas = facetas_formacion(modelo, exterior, next(iter(niveles)))
+            facetas = facetas_formacion(modelo, exterior, primero((iter(niveles)), "el nivel no figura en el catálogo de niveles"))
             algoritmo = {"name": "Formación de pendientes hacia cazoletas", "version": "arq.1"}
         else:
             facetas = [
@@ -527,7 +528,7 @@ def resolver(modelo, *, panos_manuales=None):
                     "source_edge_ids": referencias,
                     "outer": exterior,
                     "holes": patios,
-                    "plane": {"point": [*exterior[0], next(iter(niveles))], "gradient": [0.0, 0.0]},
+                    "plane": {"point": [*exterior[0], primero((iter(niveles)), "el nivel no figura en el catálogo de niveles")], "gradient": [0.0, 0.0]},
                 }
             ]
             algoritmo = {"name": "Plano horizontal validado", "version": "arq.1"}
@@ -582,11 +583,11 @@ def resolver(modelo, *, panos_manuales=None):
                 contorno = D.interseccion(contorno, exterior)
                 if len(contorno) < 3:
                     raise ValueError('El arranque deja un alero sin superficie dentro del dominio')
-            indice = next(
+            indice = primero((
                 i
                 for i, l in enumerate(lados_ordenados(modelo, grupo["anillo"]))
                 if l["id"] == grupo["ids"][0]
-            )
+            ), "no se encuentra el dato buscado")
             facetas.append(
                 {
                     "id": _identidad_pano(grupo["ids"], anteriores, usados),
@@ -682,16 +683,16 @@ def validar_solucion(modelo):
                 raise ValueError("Paño asociado a un lado ausente o a un piñón")
             referencias.add(identificador)
             if lados[identificador]["role"] == "eave":
-                anillo = next(
+                anillo = primero((
                     a
                     for a in [modelo["outer"], *modelo["holes"]]
                     if a["id"] == lados[identificador]["ring_id"]
-                )
-                indice = next(
+                ), "no se encuentra el dato buscado")
+                indice = primero((
                     i
                     for i, l in enumerate(lados_ordenados(modelo, anillo))
                     if l["id"] == identificador
-                )
+                ), "no se encuentra el dato buscado")
                 previsto = plano_lado(modelo, anillo, indice)
                 if any(
                     abs(cota(plano, p) - cota(previsto, p)) > TOLERANCIA

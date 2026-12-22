@@ -20,6 +20,7 @@ from .escalera_tools import CrearEscalera
 from .escaleras_edicion import EditarEscalera
 from .incidencias_ejecucion import ERRORES_ORDEN
 from .linea_campos import Campo, PreguntasTexto
+from .incidencias_ejecucion import primero
 
 #: (palabras de la opción, [claves que pregunta])
 OPCIONES = (
@@ -120,7 +121,7 @@ class RampaTool(Tool):
         self.arranque = None
         self.documento = require_document(self.ctx)
         catalogo = load(self.documento.doc)
-        planta = next(v for v in catalogo["levels"] if v["id"] == catalogo["active"])
+        planta = primero((v for v in catalogo["levels"] if v["id"] == catalogo["active"]), "el nivel no figura en el catálogo de niveles")
         self.values = {**RA.POR_DEFECTO, **getattr(self.documento, "_arq_opciones_rampa", {}),
                        "base": float(planta["elevation"]), "level_id": planta["id"], "level": planta["name"]}
         if self.name == "RAMPAARQ" and available(self.ctx):
@@ -312,8 +313,12 @@ def formulario(ctx, valores):
             xs, zs = zip(*seccion)
             ancho, alto = max(xs) - min(xs), max(max(zs) - min(zs), 1e-6)
             # Escala vertical exagerada hasta ×5 para que una pendiente pequeña se vea.
-            ex = (self.width() - 20) / ancho
-            ez = min((self.height() - 20) / alto, ex * 5)
+            from .escala_dibujo import escala_libre
+            ex = escala_libre(self.width() - 20, ancho)
+            ez = escala_libre(self.height() - 20, alto)
+            if ex is None or ez is None:
+                return
+            ez = min(ez, ex * 5)
             pintor.setPen(QPen(QColor("#34495e"), 1.2))
             q = [QPointF(10 + (x - min(xs)) * ex, self.height() - 10 - (z - min(zs)) * ez) for x, z in seccion]
             for a, b in zip(q, q[1:] + q[:1]):
@@ -324,8 +329,10 @@ def formulario(ctx, valores):
             datos = {**datos, "position": [0.0, 0.0], "rotation": 0.0}
             trazos = [(t["points"], t["closed"]) for t in RA.simbolo(datos)]
             xs, ys = zip(*(p for puntos, _c in trazos for p in puntos))
-            escala = min((self.width() - 20) / max(max(xs) - min(xs), 1e-6),
-                         (self.height() - 20) / max(max(ys) - min(ys), 1e-6))
+            from .escala_dibujo import escala as _escala
+            escala = _escala(self.width() - 20, self.height() - 20, max(xs) - min(xs), max(ys) - min(ys))
+            if escala is None:
+                return
             pintor.setPen(QPen(QColor("#34495e"), 1.0))
             for puntos, cerrado in trazos:
                 q = [QPointF(10 + (x - min(xs)) * escala, self.height() - 10 - (y - min(ys)) * escala)

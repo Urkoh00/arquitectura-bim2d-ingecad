@@ -1,6 +1,18 @@
 # Historial de ARQBIM-CTEX (antes «Arquitectura») para IngeCAD (EXPERIMENTAL)
 
 
+## 1.49.59-dev — 22-12-2026
+
+Correcciones de la auditoría externa (informes de las v1.49.24 y v1.49.56):
+
+- **001** — `escala_dibujo.escala` en las doce vistas previas señaladas y en la planta del esquema de cubiertas: sin división por cero (dibujo sin extensión) ni escala negativa (cuadro menor que sus márgenes). En la paleta, alargar un muro sin longitud da un aviso.
+- **002** — `AgarresVista.drop` devuelve `None` cuando la vista ha perdido su ancla, en lugar de un paso de Deshacer sobre el detalle.
+- **003** — `capas_dxf`: una entidad en una capa que no figura en la tabla del DXF ya no lanza un error opaco en muebles en pared, edición de vistas, cotas editables, sincronización, conversión y fases. Las cotas editables toman el tamaño de píxel con respaldo.
+- **005** — 72 `next()` sin valor por defecto pasan a `incidencias_ejecucion.primero`, que da un `ValueError` con mensaje. Los 13 restantes tienen guarda y una prueba los fija.
+- **007** — El reactor se llama como el plugin (`IDENTIFICADOR`).
+- **008** — El dosier `AUDITORIA_FUENTES` anexa los `docs/*.md` que cita el código y explica que `arq_shared/` es una copia generada.
+- No se cambian, con su motivo en la nota de cierre: la clave de datos `"arquitectura"` de los ficheros (compatibilidad), la actualización de recintos virtuales de IngeTrazo tras Deshacer (estado derivado) y el SOLAR con `1/0` (ya se rechaza).
+
 ## 1.49.58-dev — 22-12-2026
 
 - **Expediente del proyecto** (`expediente`, órdenes `EXPEDIENTEARQ` y `-EXPEDIENTEARQ`), fase 0 de MEMORIAS-CTEX:

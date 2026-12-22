@@ -8,6 +8,7 @@ from .architectural import ilegible, metadata, nombre_ilegible
 from .geom import origen_local, polygon
 from .geom.soldadura import TOLERANCIA
 from .ventanas_recinto import franjas, tapa
+from .incidencias_ejecucion import primero
 
 
 def receta(uso):
@@ -214,7 +215,7 @@ def proponer(dibujo, entidad):
     planta = nivel_id(dibujo, registro, catalogo)
     if planta is None:
         raise ValueError("El recinto no tiene una planta identificable")
-    nivel = next(n for n in catalogo['levels'] if n['id'] == planta)
+    nivel = primero((n for n in catalogo['levels'] if n['id'] == planta), "el nivel no figura en el catálogo de niveles")
     # La instantánea pertenece a esta propuesta; otra orden vuelve a leer el dibujo actual.
     entidades = leer_entidades(dibujo)
     registros = [datos for _otra, datos in entidades if datos]
@@ -279,7 +280,7 @@ def amueblar(ctx, punto):
 
     documento = require_document(ctx)
     catalogo = load(documento)
-    nivel = next(n for n in catalogo["levels"] if n["id"] == catalogo["active"])
+    nivel = primero((n for n in catalogo["levels"] if n["id"] == catalogo["active"]), "el nivel no figura en el catálogo de niveles")
     candidatos = []
     for entidad in documento.doc.modelspace():
         datos = metadata(entidad) or {}

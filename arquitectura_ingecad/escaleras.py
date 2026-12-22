@@ -27,6 +27,7 @@ from . import escaleras_trazado as T
 from .geom.polygon import area, convex_parts, is_convex
 from .geom.regiones import ring
 from .geom.soldadura import TOLERANCIA
+from .incidencias_ejecucion import primero
 
 CAPA = "ARQ-ESCALERAS"
 KIND = "stair"
@@ -284,7 +285,7 @@ def eje_y_lineas(datos):
             # arco que describe el eje alrededor de ella, entre los dos tramos.
             lineas = T.rectas(eje, [(0, 0.0, cuentas[0])], h)
             curva = eje.curva(a / 2)
-            _tipo, s0, largo, (_c, _r, g0, g) = next(t for t in curva.trozos if t[0] == "arco")
+            _tipo, s0, largo, (_c, _r, g0, g) = primero((t for t in curva.trozos if t[0] == "arco"), "no se encuentra el dato buscado")
             lineas += [T._linea(eje, curva, s0 + largo * f, g0 + g * f) for f in partida(datos)]
             return eje, lineas + T.rectas(eje, [(1, 0.0, cuentas[-1])], h)
         desfase = 0.0

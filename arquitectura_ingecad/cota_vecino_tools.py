@@ -14,6 +14,7 @@ from tools.base import Tool
 
 from .architectural import metadata
 from .compat import require_document
+from .incidencias_ejecucion import primero
 
 LETRAS = {"vecino_a": "A", "vecino_b": "B"}
 
@@ -51,7 +52,7 @@ class CotaVecinoTool(Tool):
             self.ctx.finish()
             return
         try:
-            self.datos = medir(self.ctx, next(iter(muros.values())))
+            self.datos = medir(self.ctx, primero((iter(muros.values())), "no se encuentra el dato buscado"))
         except ValueError as error:
             self.ctx.echo(f"{self.name}: {error}")
             self.ctx.finish()

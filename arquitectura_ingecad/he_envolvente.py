@@ -3,6 +3,7 @@
 import csv
 import math
 from pathlib import Path
+from .incidencias_ejecucion import primero
 
 COLUMNAS = (
     "tipo",
@@ -57,7 +58,7 @@ def orientacion_fachada(vector, norte):
         (337.5, "NO"),
         (360, "N"),
     )
-    return next(nombre for limite, nombre in limites if azimut < limite)
+    return primero((nombre for limite, nombre in limites if azimut < limite), "el valor queda fuera de la tabla")
 
 
 def geometria_hueco(registro, muro, especificacion, lado, norte):

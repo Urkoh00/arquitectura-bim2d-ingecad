@@ -24,6 +24,7 @@ from core.commands import Command
 
 from .architectural import APPID, metadata
 from .frame import FRAME_APPID
+from .identidad_plugin import IDENTIFICADOR
 from .incidencias_ejecucion import ERRORES_DATOS
 
 KINDS = ("wall", "column", "space", "opening", "virtual_partition", "slab", "roof", "furniture", "stair", "ramp", "elevator", "drain",
@@ -94,7 +95,8 @@ def _snapshot(drawing):
 
 
 class ArquitecturaReactor:
-    name = "arquitectura"
+    # El nombre es informativo (IngeCAD registra el reactor por el id del plugin).
+    name = IDENTIFICADOR
 
     def before(self, document):
         if getattr(document, "_arq_reacting", False):

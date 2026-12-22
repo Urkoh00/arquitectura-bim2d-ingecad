@@ -12,6 +12,7 @@ from __future__ import annotations
 import math
 
 from .cumplimiento import _cuantos, _num, detalle, fila, peor
+from .incidencias_ejecucion import primero
 
 LITROS = 28                                          # l/día·persona a 60 °C
 #: tabla a-Anejo F: personas según los dormitorios; la columna «≥6» manda sobre la «6», que da una menos
@@ -99,7 +100,7 @@ def personas(dormitorios):
 
 
 def centralizacion(viviendas):
-    return next(f for hasta, f in CENTRALIZACION if viviendas <= hasta)
+    return primero((f for hasta, f in CENTRALIZACION if viviendas <= hasta), "el valor queda fuera de la tabla")
 
 
 def demanda_viviendas(dormitorios, centralizada):

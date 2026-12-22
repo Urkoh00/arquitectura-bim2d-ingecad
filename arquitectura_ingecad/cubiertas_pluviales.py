@@ -9,6 +9,7 @@ from .cubiertas_estructura import clave_referencia
 from .geom import dominio_cubierta as D
 from .geom import tributarias as TR
 from .geom.soldadura import TOLERANCIA, Soldador
+from .incidencias_ejecucion import primero
 
 ESQUEMA = "arq.pluviales-cubierta/v1"
 
@@ -206,11 +207,11 @@ def preparar_orientaciones(modelo):
 
 
 def orientar(fila, modelo, aristas):
-    inicio = next(
+    inicio = primero((
         r["start"]
         for r in modelo["drainage"]["directions"]
         if clave_referencia(r["reference"]) == clave_referencia(fila["reference"])
-    )
+    ), "no se encuentra el dato buscado")
     if clave_referencia(
         referencia_nudo(fila["a"], aristas, modelo)
     ) == clave_referencia(inicio):

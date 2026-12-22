@@ -52,7 +52,10 @@ def _preview(kind, read):
                     minx=min(q[0] for q in points);miny=min(q[1] for q in points)
                     width=max(q[0] for q in points)-minx; height=max(q[1] for q in points)-miny
                 if kind=='handrail':height=v['depth'];width=v['width']
-                scale=min((self.width()-50)/width,(self.height()-70)/height)
+                from .escala_dibujo import escala as _escala
+                scale=_escala(self.width()-50, self.height()-70, width, height)
+                if scale is None:
+                    return
                 w,h=width*scale,height*scale;x,y=(self.width()-w)/2,(self.height()-h)/2
                 p.setPen(QPen(QColor('#37506a'),2))
                 if points is not None:

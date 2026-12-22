@@ -13,6 +13,7 @@ import math
 
 from . import planta_recintos as PR
 from .cumplimiento import _cuantos, _num, detalle, fila, peor
+from .incidencias_ejecucion import primero
 
 ALTURA = 9.0                                        # 1.2.1: altura de evacuación descendente
 SEPARACION = ((15.0, 23.0), (20.0, 18.0), (math.inf, 10.0))          # 1.2.1.c
@@ -44,7 +45,7 @@ TOL = 1e-6
 
 
 def separacion(altura):
-    return next(valor for hasta, valor in SEPARACION if altura <= hasta + TOL)
+    return primero((valor for hasta, valor in SEPARACION if altura <= hasta + TOL), "el valor queda fuera de la tabla")
 
 
 def entorno(altura, datos, columna_seca):

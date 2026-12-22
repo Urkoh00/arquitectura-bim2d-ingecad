@@ -45,7 +45,11 @@ def _figura(parent=None):
             xs = [x for a in anillos for x, _y in a]
             ys = [y for a in anillos for _x, y in a]
             ancho = max(max(xs) - min(xs), max(ys) - min(ys)) or 1.0
-            escala = (min(self.width(), self.height()) - 50) / ancho
+            from .escala_dibujo import escala as _escala
+            util = min(self.width(), self.height()) - 50
+            escala = _escala(util, util, ancho, ancho)
+            if escala is None:
+                return
             x0, y0 = min(xs), max(ys)
 
             def punto(p):

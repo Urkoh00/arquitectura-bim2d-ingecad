@@ -25,6 +25,7 @@ What changed in v1.48
 """
 from __future__ import annotations
 import math
+from .incidencias_ejecucion import primero
 
 TAU = math.tau
 from .geom.curves import MAX_SWEEP
@@ -203,7 +204,7 @@ def recover(curved, leaves):
             chain_runs.append((tail[0]+TAU, tail[1]+TAU))
             segments_input = [(chain_runs, chain_junctions)]
         else:
-            first = next(i for i, j in enumerate(junctions) if j is None)
+            first = primero((i for i, j in enumerate(junctions) if j is None), "no se encuentra el dato buscado")
             order = [(first+1+k) % count for k in range(count)]
             segments_input, run_list, junction_list = [], [], []
             for k in order:

@@ -9,6 +9,7 @@ from . import estructura_secciones as secciones
 from .geom import barras
 from .geom import dominio_cubierta as D
 from .geom.soldadura import TOLERANCIA
+from .incidencias_ejecucion import primero
 
 ESQUEMA = "arq.estructura-cubierta/v1"
 PAPELES = ("cumbrera", "par", "correa", "lima", "brochal")
@@ -513,7 +514,7 @@ def _brochales_de_hueco(modelo, ident, faceta, base, caja, resultado, agregar):
     paso = modelo["structure"]["spacing_s"]
     if any(a is None or b is None or s0 - a[0] > paso + TOLERANCIA or b[0] - s1 > paso + TOLERANCIA for _d, a, b in lados):
         return
-    buhardilla = next(p for p in modelo["openings"] if p["id"] == ident)["tipo"] == "buhardilla"
+    buhardilla = primero((p for p in modelo["openings"] if p["id"] == ident), "no se encuentra el dato buscado")["tipo"] == "buhardilla"
     for nombre, (d, a, b) in zip(("bajo", "alto"), lados):
         agregar("brochal", _punto_base(base, a[0], d), _punto_base(base, b[0], d), [faceta["id"]], {
             "facet_ids": [faceta["id"]], "side": nombre,

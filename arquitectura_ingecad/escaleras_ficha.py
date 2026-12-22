@@ -145,7 +145,10 @@ def formulario(ctx, valores):
                 puntos = [p for trazo in trazos for p in trazo['points']]
                 xmin, xmax = min(p[0] for p in puntos), max(p[0] for p in puntos)
                 ymin, ymax = min(p[1] for p in puntos), max(p[1] for p in puntos)
-                escala = min((self.width() - 30) / (xmax - xmin), (self.height() - 30) / (ymax - ymin))
+                from .escala_dibujo import escala as _escala
+                escala = _escala(self.width() - 30, self.height() - 30, xmax - xmin, ymax - ymin)
+                if escala is None:
+                    return
                 pintor.translate(15 - xmin * escala, self.height() - 15 + ymin * escala)
                 pintor.scale(escala, -escala)
                 pintor.setPen(QPen(QColor('#34495e'), 1 / escala))

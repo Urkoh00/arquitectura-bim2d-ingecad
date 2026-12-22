@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import math
 from .incidencias_ejecucion import ERRORES_DATOS
+from .incidencias_ejecucion import primero
 
 DIM_LAYER = "ARQ-COTAS"
 DIM_STYLE = "ARQ"
@@ -118,7 +119,7 @@ def facade_points(edges, p, q, reach=3.0, tol_deg=1.0):
     if not cand:
         return [], 0.0
     near = min(c[0] for c in cand)
-    face = next(c[3] for c in cand if c[0] == near)
+    face = primero((c[3] for c in cand if c[0] == near), "no se encuentra el dato buscado")
     ts = sorted(min(max(t, 0.0), L) for c in cand if c[0] <= near + 0.01 for t in c[1:3])
     pts, last = [], None
     for t in ts:

@@ -22,6 +22,7 @@ from .architectural import metadata
 from .compat import require_document
 from .incidencias_ejecucion import ERRORES_ORDEN, registrar
 from .linea_campos import Campo, ErrorValidacionCampo, PreguntasTexto
+from .incidencias_ejecucion import primero
 
 
 def _opciones(tabla):
@@ -161,7 +162,10 @@ def formulario(ctx, valores):
             puntos = [p for trazo in trazos for p in trazo]
             x0, x1 = min(p[0] for p in puntos), max(p[0] for p in puntos)
             y0, y1 = min(p[1] for p in puntos), max(p[1] for p in puntos)
-            escala = min((self.width() - 24) / (x1 - x0), (self.height() - 24) / (y1 - y0))
+            from .escala_dibujo import escala as _escala
+            escala = _escala(self.width() - 24, self.height() - 24, x1 - x0, y1 - y0)
+            if escala is None:
+                return
             pintor.setRenderHint(QPainter.Antialiasing)
             pintor.translate(self.width() / 2 - (x0 + x1) / 2 * escala, self.height() / 2 + (y0 + y1) / 2 * escala)
             pintor.scale(escala, -escala)
@@ -193,7 +197,7 @@ def formulario(ctx, valores):
         vista.update()
 
     for control in controles.values():
-        senal = next(getattr(control, n) for n in ("valueChanged", "currentIndexChanged", "textChanged") if hasattr(control, n))
+        senal = primero((getattr(control, n) for n in ("valueChanged", "currentIndexChanged", "textChanged") if hasattr(control, n)), "no se encuentra el dato buscado")
         senal.connect(actualizar)
     botones = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
 
@@ -470,7 +474,7 @@ class MoverPieza(Command):
                 if entidad is None:
                     raise ValueError("no se encuentra su cubierta")
                 modelo = CAD.leer(entidad)
-                pieza = next(p for p in H.lista(modelo) if p["id"] == identificador)
+                pieza = primero((p for p in H.lista(modelo) if p["id"] == identificador), "no se encuentra el dato buscado")
                 nuevo = H.poner(modelo, {**pieza, "xy": _local(modelo, self.destino)})
                 motivo = H.comprobar(nuevo, identificador)
                 if motivo:

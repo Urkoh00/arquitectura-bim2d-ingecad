@@ -11,6 +11,7 @@ from .architectural import metadata
 from .levels import load
 from .identidad_plugin import IDENTIFICADOR
 from .incidencias_ejecucion import ERRORES_ORDEN
+from .incidencias_ejecucion import primero
 
 
 def suffix(datos, ident):
@@ -395,7 +396,7 @@ def target_available(drawing,record):
     """Geometric picking fallbacks must respect the native layer view too."""
     data=load(drawing)
     if not data.get('layer_managed'):return True
-    lv=next(v for v in data['levels']if v['id']==data['active'])
+    lv=primero((v for v in data['levels']if v['id']==data['active']), "el nivel no figura en el catálogo de niveles")
     base=float(record.get('base',0));height=float(record.get('height',0))
     if not base-1e-8<=lv['elevation']<base+height-1e-8:return False
     from .wall_categories import category,layer_name

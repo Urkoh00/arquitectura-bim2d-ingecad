@@ -19,12 +19,12 @@ from .validacion_fuentes import exigir
 
 def representantes(dibujo, identidad):
     """Solo contornos de propietario inequívoco, nunca el eje BIM oculto."""
+    from .capas_dxf import visible
     return [e for e in dibujo.modelspace()
             if (m := metadata(e) or {}).get('kind') == 'junction_edge'
             and m.get('wall_ids') == [identidad]
             and not e.dxf.get('invisible', 0)
-            and not dibujo.layers.get(e.dxf.layer).is_off()
-            and not dibujo.layers.get(e.dxf.layer).is_frozen()]
+            and visible(dibujo, e.dxf.layer)]
 
 
 def _seccion(spec, contornos):

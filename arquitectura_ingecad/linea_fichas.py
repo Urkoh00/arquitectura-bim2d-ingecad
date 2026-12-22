@@ -3,6 +3,7 @@
 from copy import deepcopy
 
 from .linea_campos import Campo
+from .incidencias_ejecucion import primero
 
 CREACION = {
     "MURO": "muro",
@@ -508,7 +509,7 @@ def campos_carpinteria(ctx, datos, editar=False):
 
     def cambiar(clave, valor, valores):
         if clave == "_tipo_catalogo" and valor:
-            elegido = next(t for t in catalogo if t["name"] == valor)
+            elegido = primero((t for t in catalogo if t["name"] == valor), "no se encuentra el dato buscado")
             copiables = (
                 "height",
                 "sill",

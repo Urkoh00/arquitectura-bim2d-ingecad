@@ -102,7 +102,10 @@ def crear_widget(parent=None):
             limites = self.datos["limites"]
             dx = limites[0][1] - limites[0][0]
             dy = limites[1][1] - limites[1][0]
-            escala = min((ancho - 100) / dx, (alto_planta - 85) / dy)
+            from .escala_dibujo import escala as _escala
+            escala = _escala(ancho - 100, alto_planta - 85, dx, dy)
+            if escala is None:
+                return
             cx = sum(limites[0]) / 2
             cy = sum(limites[1]) / 2
 
@@ -161,9 +164,10 @@ def crear_widget(parent=None):
             s0, s1 = min(p[0] for p in puntos), max(p[0] for p in puntos)
             z0, z1 = min(p[1] for p in puntos), max(p[1] for p in puntos)
             altura = self.height() - y_seccion - 110
-            escala_seccion = min(
-                (ancho - 100) / max(s1 - s0, TOLERANCIA), altura / max(z1 - z0, 0.5)
-            )
+            from .escala_dibujo import escala as _escala
+            escala_seccion = _escala(ancho - 100, altura, max(s1 - s0, TOLERANCIA), max(z1 - z0, 0.5))
+            if escala_seccion is None:
+                return
             y_base = self.height() - 65
 
             def seccion(punto):

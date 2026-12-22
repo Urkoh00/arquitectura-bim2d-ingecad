@@ -3,6 +3,7 @@
 from .architectural import metadata
 from .compat import require_document
 from .linea_campos import Campo
+from .incidencias_ejecucion import primero
 
 ACCIONES = (("Conservar", "conservar"), ("Actualizar vista", "actualizar"))
 ACCIONES_EDICION = ACCIONES + (("Editar vista", "editar"), ("Invertir mirada", "invertir"))
@@ -45,8 +46,8 @@ def campos(ctx, entidad):
     if datos['tipo'] == 'perspectiva' and not diagnostico['motivo']:
         from .levels import load
         opciones = datos['perspectiva']
-        planta = next(n['name'] for n in load(require_document(ctx).doc)['levels']
-                      if n['id'] == opciones['level_id'])
+        planta = primero((n['name'] for n in load(require_document(ctx).doc)['levels']
+                      if n['id'] == opciones['level_id']), "el nivel no figura en el catálogo de niveles")
         informacion.update(modo='Perspectiva central · sin escala', planta=planta,
                            alcance=f"{opciones['alcance']:g} m",
                            ojo=f"{opciones['altura_ojo']:g} m sobre el suelo",

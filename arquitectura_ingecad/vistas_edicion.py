@@ -31,7 +31,8 @@ def comprobar_edicion(dibujo, ancla):
     for entidad in dibujo.modelspace():
         if entidad is not ancla and (metadata(entidad) or {}).get('view_id') != identidad:
             continue
-        if dibujo.layers.get(entidad.dxf.layer).is_locked():
+        from .capas_dxf import bloqueada
+        if bloqueada(dibujo, entidad.dxf.layer):
             raise ValueError('La vista tiene una capa bloqueada: ' + entidad.dxf.layer)
 
 

@@ -39,6 +39,7 @@ from . import protecciones as PT
 from . import sombras_fijas as SF
 from . import doble as DB
 from .geom.soldadura import TOLERANCIA
+from .incidencias_ejecucion import primero
 
 TYPES = ("door", "window", "gap")
 NAMES = {"door": "Puerta", "window": "Ventana", "gap": "Hueco"}
@@ -1090,7 +1091,7 @@ def _piezas_con_fijos(spec, rec, base, f0, f1, hueco):
     s0, s1, z0, z1 = hueco
     modulo = FJ.modulo(rec)
     partes = carpentry_parts(spec, modulo, base)
-    cerco = next(p for p in partes if p["role"] == "frame")
+    cerco = primero((p for p in partes if p["role"] == "frame"), "no se encuentra el dato buscado")
     luces = FJ.luces(rec, z0)
     anillo = lambda a, b, c, d: [(a, c), (b, c), (b, d), (a, d)]
     contorno = anillo(s0, s1, z0, z1)

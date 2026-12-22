@@ -33,6 +33,7 @@ from . import openings as OP
 from . import temp_dims as TD
 from .architectural import metadata
 from .incidencias_ejecucion import ERRORES_ORDEN
+from .incidencias_ejecucion import primero
 
 
 def _document(ctx):
@@ -666,7 +667,7 @@ class CarpinteriaTool(Tool):
         if self.dim_axis and len(sides) == 2:          # to the centre, one side is enough
             locks.pop(sides[0]); order.remove(sides[0])
         elif len(sides) == 2 and "width" in locks:      # left and right give the width
-            older = next(k for k in order if k in locks)
+            older = primero((k for k in order if k in locks), "no se encuentra el dato buscado")
             locks.pop(older); order.remove(older)
         return True
 

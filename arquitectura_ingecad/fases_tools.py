@@ -133,7 +133,8 @@ class _Descripcion(Command):
         self.capa, self.texto = capa, texto
 
     def do(self, document):
-        document.doc.layers.get(self.capa).description = self.texto
+        if self.capa in document.doc.layers:
+            document.doc.layers.get(self.capa).description = self.texto
 
     def undo(self, document):
         if self.capa in document.doc.layers:

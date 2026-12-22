@@ -13,6 +13,7 @@ from __future__ import annotations
 import json
 import os
 from pathlib import Path
+from .incidencias_ejecucion import primero
 
 #: salida: (rótulo, extensiones que se escriben)
 SALIDAS = {
@@ -101,7 +102,7 @@ def formulario(ctx, destino, salida):
         return [clave for clave, caja_familia in familias.items() if caja_familia.isChecked()]
 
     def elegida():
-        return next(clave for clave, boton in opciones.items() if boton.isChecked())
+        return primero((clave for clave, boton in opciones.items() if boton.isChecked()), "no hay ninguna opción marcada")
 
     def mostrar(*_):
         texto = ruta.text().strip()

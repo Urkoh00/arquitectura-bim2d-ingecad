@@ -7,6 +7,7 @@ from .arq_properties import resolve_arch_entity
 from .architectural import metadata
 from .compat import require_document
 from .double_click import crear_similar
+from .incidencias_ejecucion import primero
 
 
 class CrearSimilarTool(Tool):
@@ -43,7 +44,7 @@ class CrearSimilarTool(Tool):
             return
         contexto = PluginContext(host=self.ctx.services.window, echo=self.ctx.echo)
         try:
-            crear_similar(contexto, next(iter(fuentes.values())))
+            crear_similar(contexto, primero((iter(fuentes.values())), "no se encuentra el dato buscado"))
         except ValueError as error:
             self.ctx.echo('Crear similar: ' + str(error))
 

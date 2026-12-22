@@ -8,6 +8,7 @@ from tools.base import Tool
 from .linea_campos import Campo, ContextoLinea, PreguntasTexto
 from .linea_fichas import _perfil_termico, medida, opcion, texto
 from .compat import require_document
+from .incidencias_ejecucion import primero
 
 NOMBRES_CONFIGURACION = ("PARAMETROSARQ", "PROYECTOARQ", "USOSARQ", "TIPOSMURO", "NIVELES", "NIVELASIGNAR")
 
@@ -388,7 +389,7 @@ class ConfiguracionTexto(PreguntasTexto, Tool):
 
         self._catalogo = load(require_document(self.ctx))
         niveles = self._catalogo["levels"]
-        activo = next(n for n in niveles if n["id"] == self._catalogo["active"])
+        activo = primero((n for n in niveles if n["id"] == self._catalogo["active"]), "el nivel no figura en el catálogo de niveles")
         datos = {
             "accion": "editar",
             "nivel": activo["id"],
@@ -442,7 +443,7 @@ class ConfiguracionTexto(PreguntasTexto, Tool):
                     forjado=0.0,
                 )
             if clave == "nivel":
-                nivel = next(n for n in niveles if n["id"] == valor)
+                nivel = primero((n for n in niveles if n["id"] == valor), "el nivel no figura en el catálogo de niveles")
                 valores.update(nombre=nivel["name"], cota=nivel["elevation"],
                                forjado=nivel.get("slab_thickness", 0.0))
 

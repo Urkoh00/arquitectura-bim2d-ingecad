@@ -49,6 +49,7 @@ from __future__ import annotations
 import math
 import uuid
 from .incidencias_ejecucion import ERRORES_ORDEN
+from .incidencias_ejecucion import primero
 
 
 KIND = "virtual_partition"
@@ -101,7 +102,7 @@ def _level_of(drawing):
     if KEY not in drawing.rootdict:
         return "Planta baja", 0.0, None, DEFAULT_HEIGHT
     data = load(drawing)
-    lv = next(v for v in data["levels"] if v["id"] == data["active"])
+    lv = primero((v for v in data["levels"] if v["id"] == data["active"]), "el nivel no figura en el catálogo de niveles")
     z = float(lv["elevation"])
     # los niveles guardan cotas, no alturas: la del nivel es la distancia al
     # siguiente; el último toma la altura por defecto (revisión del 24-11)

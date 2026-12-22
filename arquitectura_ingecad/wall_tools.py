@@ -32,6 +32,7 @@ from .architectural_v10 import EditArchitecturalCommand, conservar_declarados, c
 from .geom import curved_drafting as CD
 from .geom import drafting as D
 from .tools_v10 import MuroTool as _MuroV10
+from .incidencias_ejecucion import primero
 
 FACE_TOL = 1e-3          # m: a click snapped on a face line
 
@@ -2130,7 +2131,7 @@ class RecintoTool(Tool):
         from .geom.bands import solve_records
         from .levels import load
         catalog = load(doc)
-        lv = next(v for v in catalog['levels'] if v['id'] == catalog['active'])
+        lv = primero((v for v in catalog['levels'] if v['id'] == catalog['active']), "el nivel no figura en el catálogo de niveles")
         from . import particiones_virtuales as VP
         result = solve_records(records, columns, VP.read(doc))
         from .cabinets import red_recintos
@@ -2165,7 +2166,7 @@ class RecintoTool(Tool):
             self.ctx.echo('RECINTO exige metros; convierta las unidades explícitamente')
             return False
         catalog = load(doc)
-        lv = next(v for v in catalog['levels'] if v['id'] == catalog['active'])
+        lv = primero((v for v in catalog['levels'] if v['id'] == catalog['active']), "el nivel no figura en el catálogo de niveles")
         n = self._count() + 1
         name = self.next_name or f"Recinto {n}"
         number = self.number or n

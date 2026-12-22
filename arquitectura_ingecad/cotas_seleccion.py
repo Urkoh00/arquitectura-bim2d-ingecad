@@ -6,6 +6,7 @@ La selección y la ejecución usan PluginContext. La superposición es hija del
 viewport Qt de IngeCAD 0.8; el temporizador solo vuelve a medir si cambia el
 modelo, la selección o el estado de las capas. Zoom y encuadre solo reproyectan.
 """
+import math
 import weakref
 
 from PySide6.QtCore import QEvent, QObject, QPointF, QRect, Qt, QTimer
@@ -22,6 +23,16 @@ TITULOS = {'inicio': 'Libre inicio', 'fin': 'Libre fin',
            'longitud': 'Longitud de referencia', 'espesor': 'Espesor',
            'vecino_a': 'Vecino A', 'vecino_b': 'Vecino B'}
 VECINOS = ('vecino_a', 'vecino_b')
+
+
+def _pixel(ctx):
+    """Unidades de dibujo por píxel. Sin la función del anfitrión, la de las cotas temporales."""
+    funcion = getattr(getattr(getattr(ctx, "host", None), "tools", None), "px_to_space", None)
+    try:
+        valor = float(funcion(1)) if callable(funcion) else 0.0
+    except (TypeError, ValueError, ArithmeticError):
+        valor = 0.0
+    return valor if valor > 0 and math.isfinite(valor) else TD.world_per_px(ctx)
 
 
 class Lienzo(QWidget):
@@ -186,7 +197,7 @@ class CotasSeleccion(QObject):
             self.colocar(ctx)
 
     def colocar(self, ctx):
-        pixel = float(ctx.host.tools.px_to_space(1))
+        pixel = _pixel(ctx)
         cotas = modelo.dimensiones(self.datos, pixel, ctx.document)
         vista = self.viewport.view
         segmentos = []

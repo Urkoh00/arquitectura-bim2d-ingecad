@@ -17,6 +17,7 @@ import math
 
 from . import planta_recintos as PR
 from .cumplimiento import _cuantos, _num, detalle, fila, peor
+from .incidencias_ejecucion import primero
 
 #: 1.2: ángulo entre los planos exteriores (°) y separación (m); 0° son fachadas enfrentadas
 SEPARACION = ((0.0, 3.00), (45.0, 2.75), (60.0, 2.50), (90.0, 2.00), (135.0, 1.25), (180.0, 0.50))
@@ -41,7 +42,7 @@ def separacion(angulo):
 
 
 def clase_minima(tabla, altura):
-    return next(clase for hasta, clase in tabla if altura <= hasta + TOL)
+    return primero((clase for hasta, clase in tabla if altura <= hasta + TOL), "el valor queda fuera de la tabla")
 
 
 def _especial(zona):

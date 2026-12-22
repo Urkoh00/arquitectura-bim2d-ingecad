@@ -11,6 +11,7 @@ from __future__ import annotations
 import math
 
 from .pluviales_hs5 import CapacidadFueraDeTabla
+from .incidencias_ejecucion import primero
 
 LAVABO, BIDE, DUCHA, BANERA, INODORO, FREGADERO, LAVADERO, LAVAVAJILLAS, LAVADORA = (
     "lavabo", "bidé", "ducha", "bañera", "inodoro", "fregadero", "lavadero", "lavavajillas", "lavadora")
@@ -137,7 +138,7 @@ def _por_pendiente(tabla, valor, pendiente, que):
 def ramal(ud, pendiente, minimo=0):
     """Ramal colector (tabla 4.3), no menor que la mayor derivación que recibe."""
     return max(_por_pendiente(RAMALES, ud, pendiente, "Ramal (tabla 4.3)"),
-               next(d for _l, d in RAMALES if d >= minimo))
+               primero((d for _l, d in RAMALES if d >= minimo), "el valor queda fuera de la tabla"))
 
 
 def bajante(ud, ud_ramal, plantas, minimo=0):
@@ -152,7 +153,7 @@ def bajante(ud, ud_ramal, plantas, minimo=0):
 def colector(ud, pendiente, minimo=0):
     """Colector horizontal de residuales (tabla 4.5), no menor que las bajantes que recibe."""
     return max(_por_pendiente(COLECTORES, ud, pendiente, "Colector (tabla 4.5)"),
-               next(d for _l, d in COLECTORES if d >= minimo))
+               primero((d for _l, d in COLECTORES if d >= minimo), "el valor queda fuera de la tabla"))
 
 
 def superficie_equivalente(ud):

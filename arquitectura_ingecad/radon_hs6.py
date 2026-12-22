@@ -16,6 +16,7 @@ import re
 import unicodedata
 
 from .cumplimiento import _num, detalle, fila
+from .incidencias_ejecucion import primero
 
 ARTICULO = "DB-HS 6, 3.1 y apéndice B"
 NIVEL = 300.0                    # Bq/m³, promedio anual (2.1)
@@ -111,7 +112,7 @@ def _barrera(datos, altura):
 def _sistema(datos):
     """(estado, frase) del espacio de contención o la despresurización declarados."""
     tipo = datos["sistema"]
-    nombre = next(t for t, v in SISTEMAS if v == tipo)
+    nombre = primero((t for t, v in SISTEMAS if v == tipo), "el valor queda fuera de la tabla")
     if not tipo:
         return "PENDIENTE", "Cámara o despresurización sin declarar"
     if tipo == "no":
@@ -149,7 +150,7 @@ def evaluar(zona, datos, altura=None, existente=False):
             estado = "PENDIENTE" if any(o[0] == "PENDIENTE" for o in elegidas) else "INCUMPLE"
     else:
         elegidas = [barrera, sistema]
-        estado = next(e for e in ("INCUMPLE", "PENDIENTE", "CUMPLE") if e in (barrera[0], sistema[0]))
+        estado = primero((e for e in ("INCUMPLE", "PENDIENTE", "CUMPLE") if e in (barrera[0], sistema[0])), "no se encuentra el dato buscado")
     lineas = [detalle(texto, e) for e, texto in elegidas]
     if estado == "INCUMPLE" and existente:
         estado = "REVISAR"

@@ -1,6 +1,6 @@
 # Manual de ARQBIM-CTEX para IngeCAD e IngeTrazo
 
-Manual de la versión **1.49.58-dev** · 22-12-2026
+Manual de la versión **1.49.59-dev** · 22-12-2026
 
 Este manual explica cómo funciona el plugin, por tareas y en el orden en que se dibuja un edificio. Está escrito para quien proyecta, no para quien programa. Los cambios de cada versión están en `CHANGELOG.md`.
 
@@ -2726,12 +2726,13 @@ Los tres modos se ofrecen en Opciones generales; IFC y comprobaciones normativas
 
 | Versión | Fecha | Alcance |
 | --- | --- | --- |
-| 1.49.56-dev | 22-12-2026 | Exportación por familias; `BIBLIOTECAHE descargar`; preselección de soluciones por clima (`PRESELECCIONHE`) |
 | 1.49.57-dev | 22-12-2026 | La preselección por clima evalúa las soluciones autonómicas con materiales sin equivalente en el Ministerio |
 | 1.49.58-dev | 22-12-2026 | `EXPEDIENTEARQ`: expediente del proyecto (`.arqexp`) para el módulo de memorias |
+| 1.49.59-dev | 22-12-2026 | Correcciones de la auditoría externa: vistas previas sin división por cero, capas ausentes del DXF y avisos legibles cuando falta un dato |
 
 **Lo que notará al trabajar**
 
+- **Menos órdenes interrumpidas** (1.49.59): si falta un dato que la orden esperaba (un nivel borrado del catálogo, un valor fuera de una tabla), la línea de órdenes lo dice y la orden sigue; las vistas previas de los cuadros ya no fallan con un dibujo sin extensión ni con un cuadro muy pequeño, y un DXF con entidades en capas que no están en su tabla ya no bloquea las cotas, las vistas ni la sincronización.
 - **Expediente para la memoria** (1.49.58): `EXPEDIENTEARQ` guarda junto al dibujo un `.arqexp` con los datos de partida, las superficies, los tipos con sus capas, la U de la envolvente y las comprobaciones, para redactar la memoria sin copiar cifras a mano. Lo no comprobado va como tal.
 - **Más soluciones autonómicas en la preselección** (1.49.57): las que usan materiales sin equivalente en el Ministerio ya no quedan «sin datos»; se evalúan con los datos del catálogo o con la U que este declara, y se señala.
 - **Exportación por familias, catálogo del Ministerio en un paso y preselección por clima** (1.49.56): EXPORTARBIM deja elegir las familias, para revisiones parciales; `BIBLIOTECAHE descargar` trae el catálogo público de la Herramienta Unificada; `PRESELECCIONHE` muestra las soluciones que pueden cumplir en la zona, con el aislante que necesitan, y descarta las demás.

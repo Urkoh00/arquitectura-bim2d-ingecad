@@ -8,6 +8,7 @@ from . import cubiertas as C
 from . import cubiertas_acabado as A
 from .linea_campos import Campo
 from .pendientes import valor_modelo
+from .incidencias_ejecucion import primero
 
 
 def campos_representacion(modelo):
@@ -316,7 +317,7 @@ def aplicar_campos(modelo, valores):
             if lado["role"] == "medianera":
                 lado.update(role="gable", medianera=True)
             else:
-                anterior = next(l for l in modelo["edges"] if l["id"] == lado["id"])
+                anterior = primero((l for l in modelo["edges"] if l["id"] == lado["id"]), "no se encuentra el dato buscado")
                 if anterior["role"] == "gable" and anterior.get("medianera"):
                     lado.pop("medianera", None)
             if lado["role"] != "eave":
@@ -607,7 +608,7 @@ def formulario(ctx, modelo):
         try:
             resuelto = leer()
             medicion = C.medir(resuelto)
-            nivel = next(n for n in catalogo["levels"] if n["id"] == resuelto["level_id"])
+            nivel = primero((n for n in catalogo["levels"] if n["id"] == resuelto["level_id"]), "el nivel no figura en el catálogo de niveles")
             esquema.actualizar(resuelto, nivel["elevation"])
             longitudes = medicion.get("longitudes", {})
             orden = ("cumbrera", "limatesa", "limahoya", "alero", "piñon", "medianera", "quiebro")

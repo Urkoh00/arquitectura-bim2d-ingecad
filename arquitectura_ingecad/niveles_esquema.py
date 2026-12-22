@@ -114,6 +114,8 @@ def crear_widget(parent=None):
             cotas = [datos['cota_planta'], datos['cara_superior'], datos['cara_inferior']]
             if datos['suelo_inferior'] is not None:
                 cotas.extend([datos['suelo_inferior'], datos['suelo_superior']])
+            if self.height() - 230 <= 1 or self.width() - 230 <= 1:
+                return
             margen = max(.3, max(cotas) - min(cotas)) * .15
             minimo, maximo = min(cotas) - margen, max(cotas) + margen
             y = lambda cota: 200 + (maximo - cota) / (maximo - minimo) * (self.height() - 230)

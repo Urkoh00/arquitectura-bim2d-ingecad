@@ -6,6 +6,7 @@ import json
 
 from .architectural import metadata
 from . import memoria_carpinteria as memoria
+from .incidencias_ejecucion import primero
 
 CAPA_CATALOGO = "ARQ-CARPINTERIA-DATOS"
 TIPO_CATALOGO = "carpentry_catalog"
@@ -37,7 +38,7 @@ def leer(dibujo):
         muro = geometria[hueco["wall_id"]]
         anfitrion = registros[hueco["wall_id"]]
         for pieza in memoria.unidades(muro, hueco):
-            pieza["nivel_id"] = opening_level(dibujo, hueco, anfitrion)["id"] or next(iter(niveles))
+            pieza["nivel_id"] = opening_level(dibujo, hueco, anfitrion)["id"] or primero((iter(niveles)), "el nivel no figura en el catálogo de niveles")
             pieza["nivel"] = niveles.get(
                 pieza["nivel_id"], hueco.get("level") or anfitrion.get("level") or "Sin nivel"
             )

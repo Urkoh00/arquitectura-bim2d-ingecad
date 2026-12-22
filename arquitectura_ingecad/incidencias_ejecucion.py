@@ -29,6 +29,17 @@ ERRORES_DATOS = (
 #: (ImportError, p. ej. sin Qt). Un error de programación de otra clase
 #: (NameError, AssertionError…) no se oculta: llega al anfitrión con su traza.
 ERRORES_ORDEN = ERRORES_DATOS + (RuntimeError, OSError, ImportError)
+
+
+def primero(iterable, mensaje="no se encuentra el dato buscado"):
+    """El primer elemento, o ValueError con un mensaje legible.
+
+    Sustituye a ``next()`` sin valor por defecto: un StopIteration no dice nada
+    al usuario y no lo capturan las órdenes; un ValueError sí.
+    """
+    for elemento in iterable:
+        return elemento
+    raise ValueError(mensaje)
 _REGISTROS = deque(maxlen=MAX_INCIDENCIAS)
 
 

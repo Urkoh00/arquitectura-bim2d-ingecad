@@ -8,6 +8,7 @@ import copy, hashlib, json, math
 from . import openings as OP
 from .architectural import validate_wall
 from .geom import junctions as J
+from .incidencias_ejecucion import primero
 
 WALL_FIELDS = frozenset('type_name material thickness height layers wall_category orden_capas cara_exterior'.split())
 OPEN_FIELDS = frozenset(('type_name','material','width','height','sill','operation') + OP.V3_KEYS)
@@ -119,7 +120,7 @@ def preview_contract(contract,snapshot,ident):
     original=next((e for e in out['elements']if e['id']==ident),None)
     if r['type']=='gap':return out
     if original is None:raise ValueError('No se encuentra la geometría del elemento')
-    host=next(e for e in out['elements']if e['id']==wall['id'])
+    host=primero((e for e in out['elements']if e['id']==wall['id']), "no se encuentra el dato buscado")
     front=E._filling(r,spec,{**wall,'_external':host.get('is_external',False)},original['level'],original.get('fills'),wall['id'])
     if 'level_offset'in original.get('params',{}):front['params']['level_offset']=original['params']['level_offset']
     if original.get('level_id'):front['level_id']=original['level_id']

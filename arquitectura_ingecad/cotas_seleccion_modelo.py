@@ -65,8 +65,8 @@ def medir(ctx, entidad):
     representaciones = [e for e in dibujo.modelspace()
                         if (metadata(e) or {}).get('kind') == 'opening_symbol'
                         and (metadata(e) or {}).get('opening_id') == registro['id']]
-    if not any(not dibujo.layers.get(e.dxf.layer).is_off()
-               and not dibujo.layers.get(e.dxf.layer).is_frozen()
+    from .capas_dxf import visible
+    if not any(visible(dibujo, e.dxf.layer)
                and not e.dxf.get('invisible', 0) for e in representaciones):
         raise ValueError('La carpintería no tiene representación visible en planta')
     if datos_muro.get('bulge'):

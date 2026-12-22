@@ -138,7 +138,10 @@ def _figura(parent=None):
                                 self.error or "Sin curvas")
                 return
             ancho, alto = CN.medidas(self.lineas)
-            escala = min((self.width() - 30) / (ancho or 1), (self.height() - 30) / (alto or 1))
+            from .escala_dibujo import escala as _escala
+            escala = _escala(self.width() - 30, self.height() - 30, ancho, alto)
+            if escala is None:
+                return
             pintor.setPen(QPen(QColor("#5b4636"), 1))
             for linea in self.lineas:
                 puntos = [QPointF(15 + x * escala, self.height() - 15 - y * escala) for x, y in linea]

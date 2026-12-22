@@ -25,6 +25,7 @@ from . import triangulacion as TR
 from .incidencias_ejecucion import ERRORES_ORDEN
 from .parcelario_tools import AsegurarCapa, Entidades
 from .transactions import SafeArchitecturalCommand
+from .incidencias_ejecucion import primero
 
 CAPA_FORMATO = "ARQ-FORMATO"
 CAPA_SOLAR = "ARQ-SOLAR"
@@ -133,7 +134,7 @@ def formulario_hoja(ctx, datos):
         except ValueError:
             valor = escala.currentText()   # normalizar() pide un número
         return {"escala": valor, "formato": formato.currentData(),
-                "orientacion": next(n for n, r in radios.items() if r.isChecked()),
+                "orientacion": primero((n for n, r in radios.items() if r.isChecked()), "el valor queda fuera de la tabla"),
                 "ancho": medidas[0].value(), "alto": medidas[1].value(),
                 "referencia": H.REFERENCIAS[referencia.currentIndex()],
                 "recuadro": recuadro.isChecked(), "rotulo": rotulo.isChecked()}

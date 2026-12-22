@@ -21,6 +21,7 @@ from . import escaleras
 from . import escaleras_trazado as T
 from .architectural import _xdata
 from .incidencias_ejecucion import ERRORES_ORDEN
+from .incidencias_ejecucion import primero
 
 #: Opciones de la línea de órdenes: (palabras, campo, pregunta).
 OPCIONES = (
@@ -178,7 +179,7 @@ def desnivel_por_defecto(dibujo):
     from .levels import load
 
     catalogo = load(dibujo)
-    activo = next(v for v in catalogo["levels"] if v["id"] == catalogo["active"])
+    activo = primero((v for v in catalogo["levels"] if v["id"] == catalogo["active"]), "el nivel no figura en el catálogo de niveles")
     superiores = [v["elevation"] - activo["elevation"] for v in catalogo["levels"]
                   if v["elevation"] > activo["elevation"]]
     return (min(superiores) if superiores else None), activo["elevation"]
@@ -205,7 +206,7 @@ class EscaleraTool(Tool):
         self.values["base"] = cota
         from .levels import load
         catalogo = load(documento.doc)
-        planta = next(n for n in catalogo['levels'] if n['id'] == catalogo['active'])
+        planta = primero((n for n in catalogo['levels'] if n['id'] == catalogo['active']), "el nivel no figura en el catálogo de niveles")
         self.values.update(level_id=planta['id'], level=planta['name'])
         from .bim_dialogs import available
         if self.name == 'ESCALERAARQ' and available(self.ctx):
@@ -477,7 +478,7 @@ class EscaleraTexto(PreguntasTexto, EscaleraTool):
         for palabras, clave, titulo in OPCIONES:
             if str(text).strip().casefold() not in palabras:
                 continue
-            campo = next(campo for campo in campos_edicion() if campo.clave == clave)
+            campo = primero((campo for campo in campos_edicion() if campo.clave == clave), "no se encuentra el dato buscado")
 
             def aceptar(valores, clave=clave):
                 candidata = {**self.values, **valores}

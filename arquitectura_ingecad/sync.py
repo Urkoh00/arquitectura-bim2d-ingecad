@@ -28,6 +28,7 @@ import math
 import uuid
 
 from .architectural import metadata
+from .capas_dxf import visible as capa_visible
 from .incidencias_ejecucion import ERRORES_DATOS
 
 GROUP_PREFIX = "ARQ_"
@@ -301,8 +302,7 @@ def build_wall_groups(drawing, lines_by_wall, handles=None):
         if not m.get('bulge'):
             portador = next((e for e in lines_by_wall.get(ident, [])
                              if e.dxftype() == 'LINE'
-                             and drawing.layers.get(e.dxf.layer).is_on()
-                             and not drawing.layers.get(e.dxf.layer).is_frozen()), None)
+                             and capa_visible(drawing, e.dxf.layer)), None)
             if portador is not None:
                 from .architectural import _xdata
                 datos_portador = metadata(portador)

@@ -82,7 +82,10 @@ class _Lienzo(QWidget):
         maximo_y = max(p[1] for p in puntos)
         ancho = max(maximo_x - minimo_x, 0.5)
         alto = max(maximo_y - minimo_y, 0.5)
-        escala = min((self.width() - 60) / ancho, (self.height() - 60) / alto)
+        from .escala_dibujo import escala as _escala
+        escala = _escala(self.width() - 60, self.height() - 60, ancho, alto)
+        if escala is None:
+            return
         escala *= self.aumento
         centro_x = (minimo_x + maximo_x) / 2
         centro_y = (minimo_y + maximo_y) / 2
