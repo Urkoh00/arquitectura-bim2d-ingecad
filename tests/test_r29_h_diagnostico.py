@@ -95,7 +95,7 @@ def extension_de_ensayo(tmp_path, monkeypatch, contenido=None):
 def test_extension_se_lee_sin_ejecutarla_y_muestra_su_contrato(plugin, tmp_path, monkeypatch):
     carpeta = extension_de_ensayo(tmp_path, monkeypatch, '''
 SUFFIX = '.arqbim'
-DATA_KEY = 'arquitectura'
+DATA_KEY = 'arquitectura_ingecad'
 SUPPORTED = (3,)
 raise RuntimeError('Esta extensión no se debe activar desde el diagnóstico')
 ''')

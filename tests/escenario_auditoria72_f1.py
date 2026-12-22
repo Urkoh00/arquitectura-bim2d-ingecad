@@ -47,7 +47,7 @@ raiz_modelo = next(
 )
 ajeno = Group(name="Grupo propio")
 ajeno.ext = (
-    {"arquitectura": None, "tercero": {"dato": 7}}
+    {"arquitectura_ingecad": None, "tercero": {"dato": 7}}
     if modo == "namespace_vacio"
     else None
     if modo == "sin_ext"
@@ -63,26 +63,26 @@ def grupos():
 
 def por_id():
     return {
-        ((g.ext or {}).get("arquitectura") or {}).get("source_id"): g
+        ((g.ext or {}).get("arquitectura_ingecad") or {}).get("source_id"): g
         for g in grupos()
-        if ((g.ext or {}).get("arquitectura") or {}).get("source_id")
+        if ((g.ext or {}).get("arquitectura_ingecad") or {}).get("source_id")
     }
 
 
 def contrato():
-    return escena.plugin_data["arquitectura"]["models"]["modelo"]["editing"]["contract"]
+    return escena.plugin_data["arquitectura_ingecad"]["models"]["modelo"]["editing"]["contract"]
 
 
 ayuda = next(
     g
     for g in grupos()
-    if ((g.ext or {}).get("arquitectura") or {}).get("kind") == "virtual_partition"
+    if ((g.ext or {}).get("arquitectura_ingecad") or {}).get("kind") == "virtual_partition"
 )
 recinto = por_id()[entrada["espacio_id"]]
 altos = {
     i: g.mesh
     for i, g in por_id().items()
-    if (g.ext["arquitectura"].get("params") or {}).get("base", 0) >= 3
+    if (g.ext["arquitectura_ingecad"].get("params") or {}).get("base", 0) >= 3
 }
 estado_inicial = deepcopy(escena.plugin_data)
 capas_iniciales = [c.name for c in escena.layers]
@@ -113,7 +113,7 @@ Group.__setattr__ = original_setattr
 assert ajeno in raiz_modelo.children and ajeno.ext == ext_ajena
 assert len(historia.undo_stack) == profundidad + 1
 if modo == "fallo":
-    modelo = escena.plugin_data["arquitectura"]["models"]["modelo"]
+    modelo = escena.plugin_data["arquitectura_ingecad"]["models"]["modelo"]
     assert "Fallo inducido" in modelo["virtual_partitions_error"]
     assert contrato() == antes
     assert (techo_id in por_id()) == (existente is not None)

@@ -553,9 +553,8 @@ def ruta_usuario() -> Path:
 
 
 def _carpeta_config() -> Path:
-    base = os.environ.get("APPDATA") if os.name == "nt" else None
-    base = Path(base) if base else Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config")
-    return base / "IngeCAD" / "arquitectura"
+    from .carpetas_usuario import configuracion
+    return configuracion()
 
 
 def guardar(bib: dict, ruta=None) -> Path:

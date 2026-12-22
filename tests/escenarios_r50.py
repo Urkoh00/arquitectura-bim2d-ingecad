@@ -40,7 +40,7 @@ def ejecutar(ruta, modo):
     from arq_shared.version_ingetrazo import VERSION_ENSAYADA  # proceso aislado: copia de la extensión
     assert informe["version_ingetrazo"] == VERSION_ENSAYADA
     muro = next(g for g in escena.groups if g.ifc["class"] == "IfcWall")
-    identidad = muro.ext["arquitectura"]["source_id"]
+    identidad = muro.ext["arquitectura_ingecad"]["source_id"]
     if modo == "cantidades":
         import ifcopenshell
         import ifcopenshell.util.element

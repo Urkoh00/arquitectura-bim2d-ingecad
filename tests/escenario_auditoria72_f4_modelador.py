@@ -63,9 +63,9 @@ extension.viewport.notify_scene_changed()
 
 def elementos():
     return {
-        ((g.ext or {}).get("arquitectura") or {}).get("source_id"): g
+        ((g.ext or {}).get("arquitectura_ingecad") or {}).get("source_id"): g
         for g in api._grupos(escena.groups)
-        if ((g.ext or {}).get("arquitectura") or {}).get("source_id")
+        if ((g.ext or {}).get("arquitectura_ingecad") or {}).get("source_id")
     }
 
 
@@ -223,7 +223,7 @@ elif modo in ("pendiente", "pendiente_nicho"):
     pendientes = [
         g
         for g in api._grupos(releida.groups)
-        if ((g.ext or {}).get("arquitectura") or {}).get("source_id")
+        if ((g.ext or {}).get("arquitectura_ingecad") or {}).get("source_id")
         in {registro["id"], registro["id"] + "-cuerpo"}
     ]
     assert len(pendientes) == len(familia) and all(

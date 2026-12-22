@@ -89,7 +89,7 @@ def extension_instalada(carpeta=None):
                 if ruta.name == 'arquitectura_bim.py':
                     resultado['avisos'].append(f'{ruta}: {type(error).__name__}: {error}')
                 continue
-            if datos.get('SUFFIX') != '.arqbim' or datos.get('DATA_KEY') != 'arquitectura':
+            if datos.get('SUFFIX') != '.arqbim' or datos.get('DATA_KEY') != 'arquitectura_ingecad':
                 continue
             contratos = datos.get('SUPPORTED')
             if not isinstance(contratos, (tuple, list)) or not contratos or not all(

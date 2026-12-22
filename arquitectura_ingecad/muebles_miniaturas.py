@@ -20,7 +20,8 @@ def _directorio_cache():
     ruta = os.environ.get("ARQ_MINIATURAS_CACHE")
     if ruta:
         return Path(ruta)
-    return Path.home() / ".cache" / "arquitectura" / "miniaturas"
+    from .carpetas_usuario import cache
+    return cache() / "miniaturas"
 
 
 def _clave(identificador, datos, lado):

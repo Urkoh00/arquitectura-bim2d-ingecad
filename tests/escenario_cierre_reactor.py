@@ -75,10 +75,10 @@ def volumenes():
 ayuda = next(
     g
     for g in grupos()
-    if (g.ext or {}).get("arquitectura", {}).get("kind") == "virtual_partition"
+    if (g.ext or {}).get("arquitectura_ingecad", {}).get("kind") == "virtual_partition"
 )
 recintos = {
-    g.ext["arquitectura"]["source_id"]: g
+    g.ext["arquitectura_ingecad"]["source_id"]: g
     for g in grupos()
     if g.ifc and g.ifc.get("class") == "IfcSpace"
 }
@@ -88,17 +88,17 @@ assert len(recintos) == (3 if modo == "planta" else 2), [
 mallas_altas = {
     i: g.mesh
     for i, g in recintos.items()
-    if g.ext["arquitectura"]["params"]["base"] >= 3
+    if g.ext["arquitectura_ingecad"]["params"]["base"] >= 3
 }
 antes = estado()
 profundidad = len(historial.undo_stack)
 if modo == "invalida":
     mover(ayuda, (10, 0, 0))
-    modelo = escena.plugin_data["arquitectura"]["models"]["modelo"]
+    modelo = escena.plugin_data["arquitectura_ingecad"]["models"]["modelo"]
     assert "superpuestos" in modelo["virtual_partitions_error"]
     assert all(g.ext.get("arquitectura_virtual_pending") for g in [ayuda])
     assert all(
-        g.ext["arquitectura"]["source_id"] in recintos for g in recintos.values()
+        g.ext["arquitectura_ingecad"]["source_id"] in recintos for g in recintos.values()
     )
     historial.undo()
     extension.viewport.notify_scene_changed()
@@ -107,7 +107,7 @@ if modo == "invalida":
     historial.redo()
     extension.viewport.notify_scene_changed()
     app.processEvents()
-    modelo = escena.plugin_data["arquitectura"]["models"]["modelo"]
+    modelo = escena.plugin_data["arquitectura_ingecad"]["models"]["modelo"]
     assert "superpuestos" in modelo["virtual_partitions_error"]
     assert ayuda.ext.get("arquitectura_virtual_pending")
     assert len(historial.undo_stack) == profundidad + 1
@@ -118,7 +118,7 @@ if modo == "invalida":
 else:
     mover(ayuda, (1, 0, 0))
     assert len(historial.undo_stack) == profundidad + 1
-    modelo = escena.plugin_data["arquitectura"]["models"]["modelo"]
+    modelo = escena.plugin_data["arquitectura_ingecad"]["models"]["modelo"]
     assert not modelo.get("virtual_partitions_error"), modelo.get(
         "virtual_partitions_error"
     )
@@ -127,7 +127,7 @@ else:
         assert grupo is next(
             g
             for g in grupos()
-            if g.ext.get("arquitectura", {}).get("source_id") == identidad
+            if g.ext.get("arquitectura_ingecad", {}).get("source_id") == identidad
         )
         if identidad in mallas_altas:
             assert grupo.mesh is mallas_altas[identidad]

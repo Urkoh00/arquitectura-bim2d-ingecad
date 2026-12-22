@@ -78,7 +78,7 @@ assert "ARQ-MUROS" not in capas
 assert escena.layer_folders[0] == "ARQ-MUROS" and "ARQ-PLANTAS" in escena.layer_folders
 muros = [g for g in escena.groups if g.ifc]
 assert {g.layer for g in muros} == {"ARQ-MUROS · Planta baja", "ARQ-MUROS · Planta primera"}
-plantas = [g for g in escena.groups if g.ext["arquitectura"].get("kind") == "plan_reference"]
+plantas = [g for g in escena.groups if g.ext["arquitectura_ingecad"].get("kind") == "plan_reference"]
 assert sorted(g.layer for g in plantas) == ["ARQ-PLANTAS · Planta baja", "ARQ-PLANTAS · Planta primera"]
 assert all(g.ifc is None and not g.mesh.faces and g.mesh.edges for g in plantas)
 alta = next(g for g in plantas if g.layer.endswith("primera"))
@@ -88,7 +88,7 @@ assert len(X.check_scene(escena, datos)) == 3
 escena = Scene(); h = History(escena)
 assert h.execute(sync.prepare(escena, X.build_scene(datos), datos, "modelo", X.definition(datos)))
 raiz, = escena.groups
-assert sum(g.ext["arquitectura"].get("kind") == "plan_reference" for g in raiz.children) == 2
+assert sum(g.ext["arquitectura_ingecad"].get("kind") == "plan_reference" for g in raiz.children) == 2
 X.check_scene(escena, datos)
 assert sync.prepare(escena, X.build_scene(datos), datos, "modelo", X.definition(datos)) is None
 print("ok")

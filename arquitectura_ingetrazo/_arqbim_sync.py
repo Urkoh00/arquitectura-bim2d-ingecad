@@ -47,7 +47,7 @@ def movidos(root):
     salida = []
     def recorrer(padre, libre):
         for g in padre.children or []:
-            info = (g.ext or {}).get('arquitectura') or {}
+            info = (g.ext or {}).get('arquitectura_ingecad') or {}
             guardada = marker(g).get('geometry')
             if info.get('source_id') and info.get('kind') != 'virtual_partition' and guardada and (
                     not libre or huella(g) != guardada):
@@ -76,7 +76,7 @@ def prepare(scene, incoming, data, model_key, definition):
     if len(owners) > 1:
         raise ValueError('Varios contenedores con la misma clave')
     root = owners[0] if owners else None
-    previo = ((scene.plugin_data.get('arquitectura') or {}).get('models') or {}).get(model_key) or {}
+    previo = ((scene.plugin_data.get('arquitectura_ingecad') or {}).get('models') or {}).get(model_key) or {}
     edicion = previo.get('editing') or {}
     antes = (edicion.get('origin') or {}).get('source_id')
     ahora = (data.get('roundtrip') or {}).get('source_id')
@@ -91,7 +91,7 @@ def prepare(scene, incoming, data, model_key, definition):
     for g in walk(scene.groups):
         if g in own:
             continue
-        rec = (getattr(g, 'ext', None) or {}).get('arquitectura') or {}
+        rec = (getattr(g, 'ext', None) or {}).get('arquitectura_ingecad') or {}
         if rec.get('source_id') in ids or (getattr(g, 'ifc', None) or {}).get('guid') in guids:
             raise ValueError('Identidad ya presente fuera del modelo; migración explícita necesaria')
     signature = digest(data)
@@ -103,7 +103,7 @@ def prepare(scene, incoming, data, model_key, definition):
     vigentes = {e['id'] for e in fuentes}
     def censo(padre, libre):
         for g in (padre.children or []):
-            ident = ((g.ext or {}).get('arquitectura') or {}).get('source_id')
+            ident = ((g.ext or {}).get('arquitectura_ingecad') or {}).get('source_id')
             if ident:
                 if ident in old:
                     raise ValueError('«' + str(g.name) + '» está repetido dentro del modelo: es una copia con '
@@ -123,7 +123,7 @@ def prepare(scene, incoming, data, model_key, definition):
     children = []
     updates = []
     for g in incoming.groups:
-        rec = g.ext['arquitectura']; ident = rec['source_id']; sig = digest(items[ident])
+        rec = g.ext['arquitectura_ingecad']; ident = rec['source_id']; sig = digest(items[ident])
         previous = old.get(ident)
         firma = huella(g)
         if previous and marker(previous).get('signature') == sig and huella(previous) == firma:
@@ -142,7 +142,7 @@ def prepare(scene, incoming, data, model_key, definition):
             else:
                 children.append(g)
     # Non-source children remain user-owned.
-    children += [g for g in (root.children or []) if not (g.ext or {}).get('arquitectura')] if root else []
+    children += [g for g in (root.children or []) if not (g.ext or {}).get('arquitectura_ingecad')] if root else []
     # El aspecto lo decide el documento: un material retocado no bloquea la reimportación.
     for g in incoming.groups:
         for cara in g.mesh.faces:
@@ -150,16 +150,16 @@ def prepare(scene, incoming, data, model_key, definition):
             if propio is not None and propio != incoming.materials.get(propio.name):
                 detras = cara.attrs.get('back')
                 cara.attrs = {**propio.face_attrs(), **({'back': True} if detras or propio.opacity is not None else {})}
-    value = copy.deepcopy(scene.plugin_data.get('arquitectura') or {})
+    value = copy.deepcopy(scene.plugin_data.get('arquitectura_ingecad') or {})
     models = dict(value.get('models') or {})
     models[model_key] = definition
     value['models'] = models
-    offset = ((incoming.plugin_data or {}).get('arquitectura') or {}).get('survey_offset')
+    offset = ((incoming.plugin_data or {}).get('arquitectura_ingecad') or {}).get('survey_offset')
     if offset:
         value['survey_offset'] = offset
     orden = SyncCommand(root, children, incoming, model_key, signature, value, updates, retirados)
     orden.restaurados = [str(g.name) for g in desplazados
-                         if ((g.ext or {}).get('arquitectura') or {}).get('source_id') in vigentes]
+                         if ((g.ext or {}).get('arquitectura_ingecad') or {}).get('source_id') in vigentes]
     return orden
 
 
@@ -197,7 +197,7 @@ class SyncCommand(Command):
             scene.layers.extend(x for x in self.incoming.layers if x.name not in names)
             for name, mat in self.incoming.materials.items():
                 scene.materials.setdefault(name, mat)
-            scene.plugin_data['arquitectura'] = copy.deepcopy(self.value)
+            scene.plugin_data['arquitectura_ingecad'] = copy.deepcopy(self.value)
             scene.selection.clear()
             scene.version += 1
             completado = True

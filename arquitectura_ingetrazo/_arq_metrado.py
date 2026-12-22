@@ -160,7 +160,7 @@ def revisar(scene, documento=""):
     objetos = [o for o in collect_objects(scene) if object_faces(o)]
     nativo = takeoff(scene, documento, objects=objetos)
     por_guid = dict(zip(element_guids(scene, objetos), objetos))
-    modelos = ((scene.plugin_data or {}).get("arquitectura") or {}).get("models") or {}
+    modelos = ((scene.plugin_data or {}).get("arquitectura_ingecad") or {}).get("models") or {}
     propietarios = _propietarios(scene, modelos)
     filas = []
     incidencias = []
@@ -168,7 +168,7 @@ def revisar(scene, documento=""):
     for elemento in nativo["elements"]:
         objeto = por_guid[elemento["global_id"]]
         grupo = objeto.get("group")
-        datos = (getattr(grupo, "ext", None) or {}).get("arquitectura") or {}
+        datos = (getattr(grupo, "ext", None) or {}).get("arquitectura_ingecad") or {}
         if not datos.get("source_id"):
             continue
         clave = propietarios.get(id(grupo), "")
@@ -242,7 +242,7 @@ def revisar(scene, documento=""):
             incidencias.append(
                 {
                     "modelo": clave,
-                    "source_id": grupo.ext["arquitectura"]["source_id"],
+                    "source_id": grupo.ext["arquitectura_ingecad"]["source_id"],
                     "nombre": grupo.name,
                     "estado": "movido_o_editado",
                     "detalle": f"{grupo.name}: movido o editado en IngeTrazo; no coincide con IngeCAD. "

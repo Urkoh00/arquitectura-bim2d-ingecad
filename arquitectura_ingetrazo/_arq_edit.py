@@ -50,7 +50,7 @@ def leer(app):
     datos=getattr(getattr(app,'scene',None),'plugin_data',None)
     if datos is None:
         return app.document_data({})or{}
-    return datos.get(getattr(app,'key','arquitectura'))or{}
+    return datos.get(getattr(app,'key','arquitectura_ingecad'))or{}
 
 
 def walk(groups):
@@ -69,7 +69,7 @@ def selected(app):
             key=((root.ext or {}).get('arquitectura_import')or{}).get('model_key')
             if not key:continue
             for g in walk([root]):
-                rec=(g.ext or {}).get('arquitectura')or{}
+                rec=(g.ext or {}).get('arquitectura_ingecad')or{}
                 ident=(rec.get('params')or{}).get('cabinet_id')or rec.get('source_id')
                 if ident:index[g]=(key,ident)
         cached=(stamp,index);app._arq_selection_index=cached
@@ -89,7 +89,7 @@ def edit(app,key,ident,values,api,catalog=None):
     replacements={};materials={}
     if not pending:
         scene=api.build_scene(contract,offset=stored.get('survey_offset'))
-        replacements={g.ext['arquitectura']['source_id']:g for g in scene.groups if g.ext['arquitectura']['source_id']in(ident,ident+'-cuerpo',ident+'-proteccion')}
+        replacements={g.ext['arquitectura_ingecad']['source_id']:g for g in scene.groups if g.ext['arquitectura_ingecad']['source_id']in(ident,ident+'-cuerpo',ident+'-proteccion')}
         materials=scene.materials
     registro = current['records'][ident]
     familia = {ident, ident + '-proteccion'}
@@ -107,7 +107,7 @@ def edit(app,key,ident,values,api,catalog=None):
                 roots=[g for g in scene.groups if((g.ext or {}).get('arquitectura_import')or{}).get('model_key')==key]
                 if len(roots)!=1:raise ValueError('Contenedor de origen ausente o duplicado')
                 for g in walk(roots):
-                    source=((g.ext or {}).get('arquitectura')or{}).get('source_id')
+                    source=((g.ext or {}).get('arquitectura_ingecad')or{}).get('source_id')
                     if source in replacements or source in familia or (registro['kind']=='opening'and source==registro['wall_id']):
                         self.groups.append((g,g.mesh,copy.deepcopy(g.ext),g.ifc))
                         if source in replacements:
@@ -115,7 +115,7 @@ def edit(app,key,ident,values,api,catalog=None):
                             # La propuesta es la nueva referencia: no es una edición manual.
                             g.ext['arquitectura_import']={**(g.ext.get('arquitectura_import')or{}),'geometry':_sincronizador().huella(new)}
                         if pending:g.ext={**g.ext,'arquitectura_pending':True}
-                scene.materials.update(materials);scene.plugin_data['arquitectura']=copy.deepcopy(stored);scene.version+=1
+                scene.materials.update(materials);scene.plugin_data['arquitectura_ingecad']=copy.deepcopy(stored);scene.version+=1
                 completado=True
             finally:
                 if not completado:self.undo(scene)

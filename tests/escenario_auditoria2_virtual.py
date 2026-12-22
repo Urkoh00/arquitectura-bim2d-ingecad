@@ -27,9 +27,9 @@ assert len(ayudas) == len(virtuales)
 assert any(l.name == 'ARQ-PARTICIONES-VIRTUALES' for l in escena.layers) == bool(virtuales)
 for grupo, registro in zip(ayudas, virtuales):
     assert grupo.ifc is None
-    assert grupo.ext['arquitectura']['source_id'] == registro['id']
-    assert grupo.ext['arquitectura']['kind'] == 'virtual_partition'
-    assert grupo.ext['arquitectura']['record'] == registro
+    assert grupo.ext['arquitectura_ingecad']['source_id'] == registro['id']
+    assert grupo.ext['arquitectura_ingecad']['kind'] == 'virtual_partition'
+    assert grupo.ext['arquitectura_ingecad']['record'] == registro
     assert not grupo.locked and not grupo.mesh.faces
     assert len(grupo.mesh.edges) == len(registro['points']) - 1
     puntos = [(v.position.x(), v.position.y(), v.position.z()) for v in grupo.mesh.vertices]
@@ -45,7 +45,7 @@ for registro in contrato['elements']:
                      for cara in registro['faces'] for anillo in
                      [cara['outer'], *cara.get('holes', [])] for p in anillo}
         assert {v.position.toTuple() for v in grupo.mesh.vertices} == esperados
-        assert grupo.ext['arquitectura']['params'] == registro['params']
+        assert grupo.ext['arquitectura_ingecad']['params'] == registro['params']
 assert json.dumps(contrato, sort_keys=True) == original
 save_scene(escena, ruta.with_suffix('.igz'))
 reabierta = Scene()
@@ -65,13 +65,13 @@ if ayudas:
     historial.execute(MoveGroupCommand(grupo, QVector3D(1, 0, 0)))
     despues = [v.position.toTuple() for v in grupo.mesh.vertices]
     assert despues != antes
-    assert grupo.ext['arquitectura']['source_id'] == virtuales[0]['id']
+    assert grupo.ext['arquitectura_ingecad']['source_id'] == virtuales[0]['id']
     historial.undo()
     assert [v.position.toTuple() for v in grupo.mesh.vertices] == antes
     historial.redo()
     assert [v.position.toTuple() for v in grupo.mesh.vertices] == despues
     historial.undo()
-assert (reabierta.plugin_data['arquitectura']['models'][contrato['project']['name']]
+assert (reabierta.plugin_data['arquitectura_ingecad']['models'][contrato['project']['name']]
         ['virtual_partitions']) == virtuales
 save_ifc(reabierta, str(ruta.with_suffix('.ifc')))
 modelo = ifcopenshell.open(str(ruta.with_suffix('.ifc')))

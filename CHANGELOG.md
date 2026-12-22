@@ -1,6 +1,14 @@
 # Historial de ARQBIM-CTEX (antes «Arquitectura») para IngeCAD (EXPERIMENTAL)
 
 
+## 1.49.60-dev — 22-12-2026
+
+Identidad única `arquitectura_ingecad` (decisión del propietario: el programa aún no está en producción):
+
+- **IngeTrazo:** `DATA_KEY`, `scene.plugin_data` y `group.ext` pasan de `"arquitectura"` a `"arquitectura_ingecad"`. Un `.igz` guardado con versiones anteriores ya no se reconoce como modelo de Arquitectura: hay que volver a exportarlo. ARQDIAG comprueba la clave nueva.
+- **Carpetas del usuario** (`carpetas_usuario`): `IngeCAD/arquitectura_ingecad` y `.cache/arquitectura_ingecad`. La primera vez se traslada la carpeta antigua con su contenido; si no se puede, se sigue usando la antigua.
+- Siguen igual el `APPID` de los XDATA del DXF (`ARQINGECAD`) y el formato `.arqbim`.
+
 ## 1.49.59-dev — 22-12-2026
 
 Correcciones de la auditoría externa (informes de las v1.49.24 y v1.49.56):

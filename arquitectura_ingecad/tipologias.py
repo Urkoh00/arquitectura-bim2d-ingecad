@@ -439,9 +439,8 @@ def ruta_biblioteca():
     propia = os.environ.get("ARQ_BIBLIOTECA_TIPOLOGIAS")
     if propia:
         return Path(propia).expanduser()
-    base = os.environ.get("APPDATA") if os.name == "nt" else None
-    base = Path(base) if base else Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config")
-    return base / "IngeCAD" / "arquitectura" / "tipologias.json"
+    from .carpetas_usuario import configuracion
+    return configuracion() / "tipologias.json"
 
 
 def leer_biblioteca(ruta=None):

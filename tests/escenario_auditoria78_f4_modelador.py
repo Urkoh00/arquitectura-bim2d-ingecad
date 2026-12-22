@@ -99,9 +99,9 @@ with patch.object(importlib.machinery.SourceFileLoader, 'exec_module', contar):
         recuperada = Scene()
         load_into(recuperada, destino)
         assert recuperada.plugin_data == extension.scene.plugin_data
-        esperados = [g.ext.get('arquitectura', {}).get('source_id')
+        esperados = [g.ext.get('arquitectura_ingecad', {}).get('source_id')
                      for g in api._grupos(extension.scene.groups)]
-        assert [g.ext.get('arquitectura', {}).get('source_id')
+        assert [g.ext.get('arquitectura_ingecad', {}).get('source_id')
                 for g in api._grupos(recuperada.groups)] == esperados
         if visible:
             ventana = ventanas[indice]

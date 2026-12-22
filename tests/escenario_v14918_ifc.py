@@ -24,7 +24,7 @@ load_into(leida, ruta.with_suffix('.igz'))
 extension.check_scene(leida, contrato)
 objetos = collect_objects(leida)
 guids = element_guids(leida, objetos)
-por_fuente = {objeto['group'].ext['arquitectura']['source_id']: guid
+por_fuente = {objeto['group'].ext['arquitectura_ingecad']['source_id']: guid
               for objeto, guid in zip(objetos, guids)}
 for esquema in ['IFC4', 'IFC4X3_ADD2']:
     salida = ruta.with_name(esquema + '.ifc')

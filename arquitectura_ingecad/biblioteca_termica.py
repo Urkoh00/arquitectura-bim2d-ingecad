@@ -273,9 +273,8 @@ def ruta_usuario() -> Path:
     propia = os.environ.get("ARQ_BIBLIOTECA_TERMICA")
     if propia:
         return Path(propia).expanduser()
-    base = os.environ.get("APPDATA") if os.name == "nt" else None
-    base = Path(base) if base else Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config")
-    return base / "IngeCAD" / "arquitectura" / "biblioteca_termica.json"
+    from .carpetas_usuario import configuracion
+    return configuracion() / "biblioteca_termica.json"
 
 
 def guardar(bib: dict, ruta=None) -> Path:

@@ -55,7 +55,7 @@ def capturar(nombre, grupos, detalle=None):
     puntos = [
         p
         for grupo in grupos
-        for cara in elementos[grupo.ext["arquitectura"]["source_id"]]["faces"]
+        for cara in elementos[grupo.ext["arquitectura_ingecad"]["source_id"]]["faces"]
         for p in cara["outer"]
     ]
     if detalle:
@@ -67,7 +67,7 @@ def capturar(nombre, grupos, detalle=None):
     ventana.viewport.camera.set_view("iso")
     ventana.viewport.camera.fit_to(minimo, maximo, margin=1.2)
     if detalle:
-        registro = grupos[0].ext["arquitectura"]
+        registro = grupos[0].ext["arquitectura_ingecad"]
         eje = registro["params"]["axis"]
         direccion = QVector3D(*eje["end"]) - QVector3D(*eje["start"])
         direccion.normalize()
@@ -91,9 +91,9 @@ estructura = [
 capturar("02_brochales_y_reticula_3d.png", estructura)
 for papel, nombre in (("brochal", "03_RHS_hueco.png"), ("par", "04_SHS_hueco.png")):
     grupo = next(
-        g for g in estructura if g.ext["arquitectura"]["params"].get("role") == papel
+        g for g in estructura if g.ext["arquitectura_ingecad"]["params"].get("role") == papel
     )
-    elemento = elementos[grupo.ext["arquitectura"]["source_id"]]
+    elemento = elementos[grupo.ext["arquitectura_ingecad"]["source_id"]]
     assert elemento["faces"][0]["holes"] and elemento["faces"][1]["holes"]
     centro = elemento["params"]["axis"]["start"]
     capturar(nombre, [grupo], centro)

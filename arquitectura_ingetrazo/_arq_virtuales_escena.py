@@ -4,7 +4,7 @@ from copy import deepcopy
 
 
 def informacion(grupo):
-    return (grupo.ext or {}).get("arquitectura") or {}
+    return (grupo.ext or {}).get("arquitectura_ingecad") or {}
 
 
 def _techo(elemento):
@@ -98,7 +98,7 @@ def preparar(
         )
     for grupo, registro in zip(ayudas, registros):
         datos = deepcopy(grupo.ext)
-        datos["arquitectura"]["record"] = deepcopy(registro)
+        datos["arquitectura_ingecad"]["record"] = deepcopy(registro)
         datos.setdefault("arquitectura_import", {})["signature"] = digest(registro)
         datos.pop("arquitectura_virtual_pending", None)
         cambios.append((grupo, grupo.mesh, grupo.ifc, datos))

@@ -1,6 +1,6 @@
 # Manual de ARQBIM-CTEX para IngeCAD e IngeTrazo
 
-Manual de la versión **1.49.59-dev** · 22-12-2026
+Manual de la versión **1.49.60-dev** · 22-12-2026
 
 Este manual explica cómo funciona el plugin, por tareas y en el orden en que se dibuja un edificio. Está escrito para quien proyecta, no para quien programa. Los cambios de cada versión están en `CHANGELOG.md`.
 
@@ -2103,7 +2103,7 @@ Si el Ministerio no tiene el canto del forjado (por ejemplo, 270 mm), su resiste
 
 **Contraste con los forjados del IVE.** Con el BDCatalogo de la Herramienta Unificada y la librería de CALENER-GT, la U coincide con la declarada (±0,005 W/m²K) en los forjados unidireccionales, reticulares y de losa maciza. Difiere en las losas alveolares (el IVE usa su propia resistencia tabulada, entre un 0,2 % y un 3 %), en FJ0130CE (el IVE calcula el entrevigado cerámico con λ 0,95, la del «Forjado cerámico» genérico) y en FJ0235OE (el IVE calcula el EPS moldeado enrasado de 350 mm con la λ del entrevigado de hormigón de 300 mm). El reticular de picón y el recuperable de 400 mm no tienen datos térmicos en ninguna de las tres fuentes.
 
-La biblioteca se guarda en la carpeta de configuración del usuario (en Windows, `%APPDATA%\IngeCAD\arquitectura\biblioteca_termica.json`) y sirve para todos los proyectos; no se copia al dibujo. Las referencias rotas del propio catálogo se avisan al importar. La U que calcula sirve para tantear tipos de muro mientras se dibuja; no sustituye a los programas reconocidos.
+La biblioteca se guarda en la carpeta de configuración del usuario (en Windows, `%APPDATA%\IngeCAD\arquitectura_ingecad\biblioteca_termica.json`) y sirve para todos los proyectos; no se copia al dibujo. Las referencias rotas del propio catálogo se avisan al importar. La U que calcula sirve para tantear tipos de muro mientras se dibuja; no sustituye a los programas reconocidos.
 
 
 **Preselección por clima (PRESELECCIONHE).** Muestra las soluciones multicapa de sus bibliotecas que pueden cumplir el DB-HE en una zona climática y descarta las demás, con el motivo:
@@ -2726,12 +2726,13 @@ Los tres modos se ofrecen en Opciones generales; IFC y comprobaciones normativas
 
 | Versión | Fecha | Alcance |
 | --- | --- | --- |
-| 1.49.57-dev | 22-12-2026 | La preselección por clima evalúa las soluciones autonómicas con materiales sin equivalente en el Ministerio |
 | 1.49.58-dev | 22-12-2026 | `EXPEDIENTEARQ`: expediente del proyecto (`.arqexp`) para el módulo de memorias |
 | 1.49.59-dev | 22-12-2026 | Correcciones de la auditoría externa: vistas previas sin división por cero, capas ausentes del DXF y avisos legibles cuando falta un dato |
+| 1.49.60-dev | 22-12-2026 | La clave de datos en IngeTrazo y las carpetas del usuario pasan a `arquitectura_ingecad` |
 
 **Lo que notará al trabajar**
 
+- **Carpetas con el nombre del plugin** (1.49.60): la biblioteca térmica, el catálogo constructivo y las tipologías se guardan en `IngeCAD/arquitectura_ingecad`. La primera vez se traslada la carpeta antigua `IngeCAD/arquitectura` con su contenido. Los `.igz` guardados en IngeTrazo con versiones anteriores ya no se reconocen como modelos de Arquitectura: vuelva a exportar desde IngeCAD.
 - **Menos órdenes interrumpidas** (1.49.59): si falta un dato que la orden esperaba (un nivel borrado del catálogo, un valor fuera de una tabla), la línea de órdenes lo dice y la orden sigue; las vistas previas de los cuadros ya no fallan con un dibujo sin extensión ni con un cuadro muy pequeño, y un DXF con entidades en capas que no están en su tabla ya no bloquea las cotas, las vistas ni la sincronización.
 - **Expediente para la memoria** (1.49.58): `EXPEDIENTEARQ` guarda junto al dibujo un `.arqexp` con los datos de partida, las superficies, los tipos con sus capas, la U de la envolvente y las comprobaciones, para redactar la memoria sin copiar cifras a mano. Lo no comprobado va como tal.
 - **Más soluciones autonómicas en la preselección** (1.49.57): las que usan materiales sin equivalente en el Ministerio ya no quedan «sin datos»; se evalúan con los datos del catálogo o con la U que este declara, y se señala.

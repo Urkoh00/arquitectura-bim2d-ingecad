@@ -30,9 +30,9 @@ escena=Scene(); h=History(escena)
 cmd=sync.prepare(escena,api.build_scene(contrato),contrato,'modelo',api.definition(contrato))
 assert h.execute(cmd),h.last_error
 raiz,=escena.groups
-ayudas=[g for g in raiz.children if g.ext['arquitectura'].get('kind')=='virtual_partition']
+ayudas=[g for g in raiz.children if g.ext['arquitectura_ingecad'].get('kind')=='virtual_partition']
 assert len(ayudas)==1 and ayudas[0].ifc is None
-ids=[g.ext['arquitectura']['source_id'] for g in raiz.children]
+ids=[g.ext['arquitectura_ingecad']['source_id'] for g in raiz.children]
 assert len(ids)==len(set(ids))
 api.check_scene(escena,contrato)
 h.undo();assert not escena.groups

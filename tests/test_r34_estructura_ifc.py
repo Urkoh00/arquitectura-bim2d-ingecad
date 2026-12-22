@@ -46,7 +46,7 @@ esperadas = {}
 for grupo in leida.groups:
     if (grupo.ifc or {}).get('class') not in ('IfcBeam', 'IfcMember'):
         continue
-    fuente = fuentes[grupo.ext['arquitectura']['source_id']]
+    fuente = fuentes[grupo.ext['arquitectura_ingecad']['source_id']]
     assert grupo.ifc['storey']['name'] == fuente['level']
     esperadas[stable_guid(leida.ifc_namespace, 'element', 'group', grupo.uid)] = fuente
 assert set(esperadas) == {e.GlobalId for e in barras}

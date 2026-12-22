@@ -44,7 +44,7 @@ SUFFIX = ".arqbim"
 SUPPORTED = (1,2,3)
 #: key of this extension's data in the document (``scene.plugin_data``):
 #: never the loader's file name, which the host would use by default
-DATA_KEY = "arquitectura"
+DATA_KEY = "arquitectura_ingecad"   # la identidad del plugin (antes «arquitectura»)
 
 
 #: what each class may carry (possible finding 26 of the independent audit:
@@ -783,7 +783,7 @@ def _crear_plantas_referencia(escena, plantas, local):
         grupo = Group(malla, name="Planta " + planta["level"])
         grupo.layer = capa
         # Identidad propia por nivel: la reimportación la reconoce y no es un elemento BIM.
-        grupo.ext = {"arquitectura": {"schema": 3, "kind": "plan_reference", "level": planta["level"],
+        grupo.ext = {"arquitectura_ingecad": {"schema": 3, "kind": "plan_reference", "level": planta["level"],
                                      "source_id": planta["id"],
                                      "level_id": planta.get("level_id")}}
         escena.groups.append(grupo)
@@ -815,7 +815,7 @@ def _crear_ayudas_virtuales(escena, registros, local):
             malla.add_edge(inicio, final)
         grupo = Group(malla, name='Partición virtual')
         grupo.layer = capa
-        grupo.ext = {'arquitectura': {'schema': 3, 'kind': 'virtual_partition',
+        grupo.ext = {'arquitectura_ingecad': {'schema': 3, 'kind': 'virtual_partition',
                                      'source_id': registro['id'],
                                      'record': deepcopy(registro)}}
         escena.groups.append(grupo)
@@ -967,7 +967,7 @@ def build_scene(data, offset=None):
             # the Parts tray: the pieces and their sizes (a carpentry schedule)
             record["parts"] = [{k: p.get(k) for k in ("name", "role", "material", "volume")}
                                for p in parts]
-        g.ext = {"arquitectura": {"schema": 3, "source_id": el["id"], **record}}
+        g.ext = {"arquitectura_ingecad": {"schema": 3, "source_id": el["id"], **record}}
         scene.groups.append(g)
     _capas_por_planta(scene, levels)
     _crear_plantas_referencia(scene, data.get('plan_references', []), local)
@@ -975,7 +975,7 @@ def build_scene(data, offset=None):
     if data.get('virtual_partitions'):
         monitor = _auxiliar_revision('_arq_virtuales')
         for grupo in scene.groups:
-            info = grupo.ext.get('arquitectura', {})
+            info = grupo.ext.get('arquitectura_ingecad', {})
             if info.get('kind') != 'virtual_partition':
                 info['virtual_geometry'] = monitor.firma_geometria(grupo)
     stored = {"models": {data.get("project", {}).get("name") or "modelo": definition(data)}}
@@ -999,7 +999,7 @@ def check_scene(scene, data):
     got = {}
     grupos = list(_grupos(scene.groups))
     for g in grupos:
-        info = (getattr(g, "ext", None) or {}).get("arquitectura") or {}
+        info = (getattr(g, "ext", None) or {}).get("arquitectura_ingecad") or {}
         uid = info.get("source_id")
         if uid is None:
             continue
@@ -1012,21 +1012,21 @@ def check_scene(scene, data):
         raise RuntimeError("El IGZ no conserva los elementos: faltan %s" % sorted(set(want) - set(got)))
     esperadas = {p['id']: p for p in data.get('virtual_partitions', [])}
     ayudas = [g for g in grupos
-              if ((getattr(g, 'ext', None) or {}).get('arquitectura') or {}).get('kind')
+              if ((getattr(g, 'ext', None) or {}).get('arquitectura_ingecad') or {}).get('kind')
               == 'virtual_partition']
-    identificadores = [g.ext['arquitectura']['source_id'] for g in ayudas]
+    identificadores = [g.ext['arquitectura_ingecad']['source_id'] for g in ayudas]
     if len(identificadores) != len(set(identificadores)) or set(identificadores) != set(esperadas):
         raise RuntimeError('El IGZ no conserva las identidades de las particiones virtuales')
     for grupo in ayudas:
-        registro = esperadas[grupo.ext['arquitectura']['source_id']]
+        registro = esperadas[grupo.ext['arquitectura_ingecad']['source_id']]
         if (grupo.ifc or grupo.mesh.faces or grupo.layer != 'ARQ-PARTICIONES-VIRTUALES'
                 or len(grupo.mesh.edges) != len(registro['points']) - 1
-                or grupo.ext['arquitectura'].get('record') != registro):
+                or grupo.ext['arquitectura_ingecad'].get('record') != registro):
             raise RuntimeError('El IGZ no conserva la ayuda de partición virtual')
     report = []
     for obj in collect_objects(scene):
         g = obj["group"]
-        el = want[g.ext["arquitectura"]["source_id"]]
+        el = want[g.ext["arquitectura_ingecad"]["source_id"]]
         if obj["volume"] is None:
             raise RuntimeError("Sólido no estanco en IngeTrazo: %s" % el["id"])
         # IngeTrazo keeps positions in single precision (QVector3D): allow

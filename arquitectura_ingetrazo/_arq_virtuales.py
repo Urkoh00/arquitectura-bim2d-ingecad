@@ -131,14 +131,14 @@ def actualizar(app, api, reserva=None):
         ayudas = [
             g
             for g in grupos
-            if ((g.ext or {}).get("arquitectura") or {}).get("kind")
+            if ((g.ext or {}).get("arquitectura_ingecad") or {}).get("kind")
             == "virtual_partition"
         ]
         try:
             nuevos = []
             vistos = set()
             for grupo in ayudas:
-                identidad = grupo.ext["arquitectura"]["source_id"]
+                identidad = grupo.ext["arquitectura_ingecad"]["source_id"]
                 if identidad in vistos or identidad not in vigentes:
                     raise ValueError(
                         "Partición virtual duplicada o sin procedencia; revise la copia"
@@ -166,7 +166,7 @@ def actualizar(app, api, reserva=None):
                     "Hay cambios de Arquitectura pendientes; resuélvalos antes de mover el límite"
                 )
             for grupo in grupos:
-                info = (grupo.ext or {}).get("arquitectura") or {}
+                info = (grupo.ext or {}).get("arquitectura_ingecad") or {}
                 if (
                     info.get("kind") != "virtual_partition"
                     and info.get("virtual_geometry")
@@ -226,7 +226,7 @@ def actualizar(app, api, reserva=None):
             app.window.statusBar().showMessage("Recintos pendientes: " + mensaje, 15000)
             aplicados.append(clave)
     if aplicados:
-        escena.plugin_data["arquitectura"] = datos
+        escena.plugin_data["arquitectura_ingecad"] = datos
         escena.version += 1
     return aplicados
 

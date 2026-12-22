@@ -35,7 +35,7 @@ spec.loader.exec_module(extension)
 escena = extension.build_scene(contrato)
 extension.check_scene(escena, contrato)
 ayuda = next(g for g in escena.groups if g.layer == 'ARQ-PARTICIONES-VIRTUALES')
-identidad = ayuda.ext['arquitectura']['source_id']
+identidad = ayuda.ext['arquitectura_ingecad']['source_id']
 assert ayuda.ifc is None
 historial = History(escena)
 antes = [v.position.toTuple() for v in ayuda.mesh.vertices]

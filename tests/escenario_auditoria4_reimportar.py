@@ -64,7 +64,7 @@ class Ventana:
 
 
 class Anfitrion:
-    key = "arquitectura"
+    key = "arquitectura_ingecad"
 
     def __init__(self):
         self.window = Ventana()
@@ -114,10 +114,10 @@ class Anfitrion:
         self.viewport.notify_scene_changed()
 
     def elementos(self):
-        return {g.ext["arquitectura"]["source_id"]: g for g in self.lista()}
+        return {g.ext["arquitectura_ingecad"]["source_id"]: g for g in self.lista()}
 
     def lista(self):
-        return [g for g in extension._grupos(self.scene.groups) if (g.ext or {}).get("arquitectura")]
+        return [g for g in extension._grupos(self.scene.groups) if (g.ext or {}).get("arquitectura_ingecad")]
 
     def foto(self):
         return (json.dumps(self.scene.plugin_data, sort_keys=True), dict(self.scene.materials),
@@ -145,7 +145,7 @@ def nuevo():
 
 
 def sin_repetidos(app):
-    cuenta = Counter(g.ext["arquitectura"]["source_id"] for g in app.lista())
+    cuenta = Counter(g.ext["arquitectura_ingecad"]["source_id"] for g in app.lista())
     assert set(cuenta.values()) == {1}, cuenta
     return len(cuenta)
 
@@ -270,7 +270,7 @@ elif MODO == "propuesta":
     assert previsto["params"]["cara_exterior_resuelta"] == muro["params"]["cara_exterior_resuelta"]
 
 elif MODO == "virtual":
-    limite = next(g for g in app.lista() if g.ext["arquitectura"].get("kind") == "virtual_partition")
+    limite = next(g for g in app.lista() if g.ext["arquitectura_ingecad"].get("kind") == "virtual_partition")
     datos = lambda: app.document_data({})["models"]["modelo.arqbim"]
     (xa, ya), (xb, yb) = ORIGINAL["virtual_partitions"][0]["points"]   # medio metro a un lado
     largo = ((xb - xa) ** 2 + (yb - ya) ** 2) ** .5
