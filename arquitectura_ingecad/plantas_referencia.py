@@ -41,6 +41,17 @@ def _segmentos(entidad):
             yield (a.x, a.y, b.x, b.y)
 
 
+def _citados(datos):
+    """Identificadores de elementos que cita una entidad derivada (``wall_ids``, ``roof_id``,
+    ``host``…): su nivel es el del elemento."""
+    for clave, valor in datos.items():
+        if clave == "host" or clave.endswith("_id"):
+            if isinstance(valor, str):
+                yield valor
+        elif clave.endswith("_ids") and isinstance(valor, list):
+            yield from (v for v in valor if isinstance(v, str))
+
+
 def _visible(dibujo, nombre):
     capa = dibujo.layers.get(nombre) if nombre in dibujo.layers else None
     return capa is None or (capa.is_on() and not capa.is_frozen())
@@ -53,7 +64,6 @@ def por_nivel(dibujo, catalogo):
 
     sufijos = {nivel["id"]: suffix(catalogo, nivel["id"]) for nivel in catalogo["levels"]}
     segmentos = {nivel["id"]: [] for nivel in catalogo["levels"]}
-    unico = catalogo["levels"][0]["id"] if len(catalogo["levels"]) == 1 else None
     entidades = list(dibujo.modelspace())
     # Nivel de cada elemento BIM, para las líneas derivadas que lo citan (caras de muro…).
     de_elemento = {d["id"]: d["level_id"] for e in entidades
@@ -61,16 +71,14 @@ def por_nivel(dibujo, catalogo):
     avisos = []
     for entidad in entidades:
         capa = entidad.dxf.layer
-        if not _visible(dibujo, capa):
+        if not _visible(dibujo, capa) or entidad.dxf.get("invisible", 0):
             continue
         datos = metadata(entidad) or {}
         if datos.get("kind") in PORTADORES:
             continue
-        citados = [*(datos.get("wall_ids") or []), datos.get("roof_id"), datos.get("host")]
         nivel = (datos.get("level_id") if datos.get("level_id") in segmentos
-                 else next((de_elemento[c] for c in citados if c in de_elemento), None)
-                 or next((ident for ident, sufijo in sufijos.items() if capa.endswith(sufijo)), None)
-                 or unico)
+                 else next((de_elemento[c] for c in _citados(datos) if c in de_elemento), None)
+                 or next((ident for ident, sufijo in sufijos.items() if capa.endswith(sufijo)), None))
         if nivel is None:
             continue
         try:
@@ -79,7 +87,10 @@ def por_nivel(dibujo, catalogo):
             avisos.append(f"Planta de referencia: se omite una entidad {entidad.dxftype()} ({error})")
     registros = []
     for nivel in catalogo["levels"]:
-        lista = segmentos[nivel["id"]]
+        # Orden canónico: el contrato no depende del orden de las entidades en el dibujo
+        # (Deshacer y regenerar lo cambian) y un tramo repetido solo cuenta una vez.
+        lista = sorted({min((s[0], s[1], s[2], s[3]), (s[2], s[3], s[0], s[1]))
+                        for s in segmentos[nivel["id"]]})
         if not lista:
             continue
         if len(lista) > MAXIMO:

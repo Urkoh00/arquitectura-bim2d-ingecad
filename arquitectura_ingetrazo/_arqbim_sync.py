@@ -67,7 +67,7 @@ def prepare(scene, incoming, data, model_key, definition):
         raise ValueError('Clave de modelo vacía')
     if getattr(scene, 'edit_group', None):
         raise ValueError('Cierre el grupo en edición antes de reimportar')
-    fuentes = [*data['elements'], *data.get('virtual_partitions', [])]
+    fuentes = [*data['elements'], *data.get('virtual_partitions', []), *data.get('plan_references', [])]
     ids = [e['id'] for e in fuentes]
     guids = [e['guid'] for e in fuentes]
     if len(set(ids)) != len(ids) or len(set(guids)) != len(guids):

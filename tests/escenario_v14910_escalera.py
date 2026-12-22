@@ -11,8 +11,9 @@ from formats.ifc import save_ifc  # noqa: E402
 
 contrato = extension.read_contract(Path(sys.argv[1]))
 escena = extension.build_scene(contrato)
-assert any(capa.name == 'ARQ-ESCALERAS' for capa in escena.layers)
-escaleras = [g for g in escena.groups if g.layer == 'ARQ-ESCALERAS']
+# Desde la 1.49.55, una capa por familia y planta, en la carpeta de la familia.
+assert any(capa.folder == 'ARQ-ESCALERAS' for capa in escena.layers)
+escaleras = [g for g in escena.groups if g.layer.startswith('ARQ-ESCALERAS · ')]
 assert len(escaleras) == 1 and escaleras[0].mesh.faces, escaleras
 salida = Path(sys.argv[1]).with_suffix('.ifc')
 save_ifc(escena, str(salida))

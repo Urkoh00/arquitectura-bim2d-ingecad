@@ -257,6 +257,7 @@ def validate_contract(data):
     if not isinstance(plantas, list) or len(plantas) > 1000:
         raise ValueError('Plantas de referencia no válidas')
     for planta in plantas:
+        identity(planta)
         segmentos = planta.get('segments') if isinstance(planta, dict) else None
         if (not isinstance(planta, dict) or planta.get('level') not in levels
                 or type(planta.get('elevation')) not in (int, float)
@@ -781,7 +782,9 @@ def _crear_plantas_referencia(escena, plantas, local):
             malla.add_edge(QVector3D(*local((x1, y1, z))), QVector3D(*local((x2, y2, z))))
         grupo = Group(malla, name="Planta " + planta["level"])
         grupo.layer = capa
+        # Identidad propia por nivel: la reimportación la reconoce y no es un elemento BIM.
         grupo.ext = {"arquitectura": {"schema": 3, "kind": "plan_reference", "level": planta["level"],
+                                     "source_id": planta["id"],
                                      "level_id": planta.get("level_id")}}
         escena.groups.append(grupo)
 
@@ -1000,7 +1003,7 @@ def check_scene(scene, data):
         uid = info.get("source_id")
         if uid is None:
             continue
-        if info.get('kind') == 'virtual_partition':
+        if info.get('kind') in ('virtual_partition', 'plan_reference'):
             continue
         if uid in got:
             raise RuntimeError("Identificador BIM duplicado al releer: %s" % uid)

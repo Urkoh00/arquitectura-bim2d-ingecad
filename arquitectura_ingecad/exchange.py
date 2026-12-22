@@ -615,6 +615,8 @@ def build(drawing, project="Proyecto", generator="Arquitectura IngeCAD", problem
         level_rows=[{**v,'guid':ifc_guid(v['id'])}for v in catalog['levels']]
         from .plantas_referencia import por_nivel
         plantas, avisos_plantas = por_nivel(drawing, catalog)
+        for planta in plantas:      # identidad estable por nivel, para reimportar sin duplicar
+            planta.update(id="planta-" + planta["level_id"], guid=ifc_guid("planta-" + planta["level_id"]))
         issues += avisos_plantas
     else:
         level_rows=[{'name':n,'elevation':z}for n,z in sorted(levels.items(),key=lambda kv:kv[1])]
