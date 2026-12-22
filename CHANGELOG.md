@@ -1,6 +1,21 @@
 # Historial de ARQBIM-CTEX (antes «Arquitectura») para IngeCAD (EXPERIMENTAL)
 
 
+## 1.49.55-dev — 22-12-2026
+
+Tras el vídeo 11 del plugin estudiado (exportación por niveles).
+
+- **Capas por familia y planta en IngeTrazo** (`arquitectura_bim._capas_por_planta`):
+  - cada grupo pasa a «familia · planta», en la carpeta de la familia (`Layer.folder` y `layer_folders`);
+  - hereda color, visibilidad y opacidad; la capa de la familia se retira si nadie la usa.
+- **Plantas 2D de referencia** (`plantas_referencia.por_nivel`, `plan_references` en el contrato, `_crear_plantas_referencia`):
+  - segmentos por nivel, de las capas del nivel y de los elementos y líneas derivadas que lo citan; arcos y curvas aproximados a 1 cm;
+  - sin textos, cotas, sombreados, ejes de muro ni capas apagadas;
+  - orden canónico, para que el contrato no dependa del orden de las entidades;
+  - en IngeTrazo, un grupo de aristas sin etiqueta IFC por planta, 1 mm sobre su cota, en la carpeta `ARQ-PLANTAS`;
+  - identidad `planta-<nivel>` para la reimportación (`_arqbim_sync`), y `check_scene` las excluye.
+- La prueba de la escalera en IngeTrazo busca su capa por carpeta.
+
 ## 1.49.54-dev — 22-12-2026
 
 - **Pavimento horizontal sobre plots** (`cubiertas_acabado`): `modelo["raised_finish"] = {"thickness", "gap", "module", "material"}`, solo en cubierta plana.

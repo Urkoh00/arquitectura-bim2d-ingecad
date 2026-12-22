@@ -13,7 +13,7 @@ ruta = Path(sys.argv[1])
 datos, escena, informe = extension.to_igz(ruta, ruta.with_suffix('.igz'))
 esperadas = [e for e in datos['elements'] if e['ifc_class'] == 'IfcShadingDevice']
 assert len(esperadas) == 2 and len(informe) == len(datos['elements'])
-grupos = [g for g in escena.groups if g.layer == 'ARQ-PROTECCIONES']
+grupos = [g for g in escena.groups if g.layer.startswith('ARQ-PROTECCIONES · ')]
 assert len(grupos) == 2 and all(g.mesh.faces for g in grupos), [g.layer for g in escena.groups]
 salida = ruta.with_suffix('.ifc')
 save_ifc(escena, str(salida))

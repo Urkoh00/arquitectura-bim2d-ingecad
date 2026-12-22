@@ -1,6 +1,6 @@
 # Manual de ARQBIM-CTEX para IngeCAD e IngeTrazo
 
-Manual de la versión **1.49.54-dev** · 22-12-2026
+Manual de la versión **1.49.55-dev** · 22-12-2026
 
 Este manual explica cómo funciona el plugin, por tareas y en el orden en que se dibuja un edificio. Está escrito para quien proyecta, no para quien programa. Los cambios de cada versión están en `CHANGELOG.md`.
 
@@ -2462,6 +2462,14 @@ Si un muro tiene capas, pero no se sabe cuál es su cara exterior, la orden lo a
 2. En IngeTrazo, use *Importar arquitectura IngeCAD (.arqbim)…*.
 3. Revise plantas, geometría y materiales, y guarde el IGZ.
 
+**Capas por planta.** En IngeTrazo, cada familia tiene su carpeta en el panel de capas (`ARQ-MUROS`, `ARQ-PILARES`, `ARQ-CUBIERTAS`…) y, dentro, **una capa por planta**: «ARQ-MUROS · Planta baja», «ARQ-MUROS · Planta primera». Apague las capas de una planta para ver las demás, o deje encendida solo una. Cada capa conserva el color de su familia.
+
+**Plantas 2D de referencia.** La carpeta `ARQ-PLANTAS` trae la planta de cada nivel tal como está dibujada en IngeCAD, a su cota (1 mm por encima, para no confundirse con el suelo), en una capa por planta:
+
+- Lleva las líneas, polilíneas, arcos, círculos, elipses y curvas del nivel: las de sus capas (`@código`) y las de los elementos y sus líneas derivadas, como las caras de los muros. No lleva textos, cotas, sombreados, imágenes, ejes de muro ni capas apagadas o inutilizadas.
+- Es solo referencia: no se exporta al IFC ni cuenta en las mediciones.
+- Al reimportar se actualiza como el resto del modelo.
+
 Para entregar un IFC use el del plugin. El que exporta IngeTrazo recoge lo que haya añadido allí, pero pierde datos: lea «Limitaciones conocidas».
 
 ### Actualizar el modelo después de cambiar la planta
@@ -2685,12 +2693,13 @@ Los tres modos se ofrecen en Opciones generales; IFC y comprobaciones normativas
 
 | Versión | Fecha | Alcance |
 | --- | --- | --- |
-| 1.49.52-dev | 22-12-2026 | Peto por lados, con vuelo y en inclinadas, con aviso del canalón oculto; meseta partida en U; generar las plantas por número, altura libre y canto |
 | 1.49.53-dev | 22-12-2026 | Formación de pendientes de la cubierta plana hacia sus cazoletas (`CAZOLETA`); pluviales con su clase IFC |
 | 1.49.54-dev | 22-12-2026 | Pavimento horizontal sobre plots en la cubierta plana transitable |
+| 1.49.55-dev | 22-12-2026 | En IngeTrazo, capas por familia y planta en carpetas, y plantas 2D de referencia |
 
 **Lo que notará al trabajar**
 
+- **Capas por planta y plantas de referencia en IngeTrazo** (1.49.55): cada familia tiene su carpeta con una capa por planta, para ver una sola planta del modelo, y la carpeta `ARQ-PLANTAS` trae la planta 2D de cada nivel a su cota.
 - **Pavimento sobre plots** (1.49.54): la cubierta plana transitable puede llevar un pavimento horizontal sobre plots encima de su formación de pendientes, por dentro del peto, con su cota, la altura de los plots y el aviso de protección del DB SUA 1.
 - **Formación de pendientes** (1.49.53): `CAZOLETA` pone las cazoletas de una cubierta plana y esta se resuelve en paños de poca pendiente hacia ellas, con sus limahoyas y limatesas, su cuña de formación medida y una cazoleta y su bajante por punto de recogida en `PLUVIALCUBIERTA`.
 - **Peto en cualquier cubierta, meseta partida en U y plantas generadas** (1.49.52): el peto puede ir solo en los lados elegidos, sigue el vuelo y se apoya en los faldones; en una inclinada avisa si pasa de 0,25 m o si tiene detrás un canalón oculto; la escalera en U admite la meseta partida en diagonal o en abanico; NIVELES genera las plantas a partir de su número, la altura libre y el canto.

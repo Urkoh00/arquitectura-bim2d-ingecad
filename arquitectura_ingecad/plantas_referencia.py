@@ -5,8 +5,8 @@
 Cada nivel lleva su planta tal como está dibujada en IngeCAD: las líneas, polilíneas,
 arcos, círculos, elipses y curvas de las capas de ese nivel (sufijo ``@código``) y de los
 elementos que lo declaran. Los arcos y curvas se aproximan con una flecha de 1 cm. Los
-textos, cotas, sombreados e imágenes no se llevan. Las capas apagadas o inutilizadas
-tampoco. En IngeTrazo es solo referencia: no se exporta al IFC."""
+textos, cotas, sombreados e imágenes no se llevan; tampoco las capas apagadas o
+inutilizadas ni las vistas generadas (secciones, alzados, perspectivas). En IngeTrazo es solo referencia: no se exporta al IFC."""
 from ezdxf.lldxf.const import DXFError
 
 from .architectural import metadata
@@ -18,6 +18,8 @@ MAXIMO = 200000
 #: Portadores editables que no son lo que se ve en planta: el eje del muro (sus caras
 #: las dibujan las aristas de encuentro).
 PORTADORES = {"wall"}
+#: Claves que citan lo que una vista proyecta o de qué depende, no dónde está la entidad.
+NO_CITAS = {"source_ids", "projected_ids", "dependency_ids"}
 TIPOS = {"LINE", "LWPOLYLINE", "POLYLINE", "ARC", "CIRCLE", "ELLIPSE", "SPLINE"}
 
 
@@ -45,11 +47,19 @@ def _citados(datos):
     """Identificadores de elementos que cita una entidad derivada (``wall_ids``, ``roof_id``,
     ``host``…): su nivel es el del elemento."""
     for clave, valor in datos.items():
+        if clave in NO_CITAS:
+            continue
         if clave == "host" or clave.endswith("_id"):
             if isinstance(valor, str):
                 yield valor
         elif clave.endswith("_ids") and isinstance(valor, list):
             yield from (v for v in valor if isinstance(v, str))
+
+
+def _de_vista(capa, datos):
+    """Las secciones, alzados, perspectivas y vistas de recinto se dibujan en el modelo, pero
+    no son la planta: van en las capas ARQ-VISTA-… y citan su vista."""
+    return capa.upper().startswith("ARQ-VISTA") or "view_id" in datos or datos.get("kind") == "arq_view"
 
 
 def _visible(dibujo, nombre):
@@ -74,7 +84,7 @@ def por_nivel(dibujo, catalogo):
         if not _visible(dibujo, capa) or entidad.dxf.get("invisible", 0):
             continue
         datos = metadata(entidad) or {}
-        if datos.get("kind") in PORTADORES:
+        if datos.get("kind") in PORTADORES or _de_vista(capa, datos):
             continue
         nivel = (datos.get("level_id") if datos.get("level_id") in segmentos
                  else next((de_elemento[c] for c in _citados(datos) if c in de_elemento), None)
