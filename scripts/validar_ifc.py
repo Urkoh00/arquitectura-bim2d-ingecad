@@ -74,7 +74,7 @@ def generar_ifc(contrato_ruta, ifc_ruta):
 
     def recorrer(grupos):
         for grupo in grupos:
-            origen = ((grupo.ext or {}).get("arquitectura") or {}).get("source_id")
+            origen = ((grupo.ext or {}).get("arquitectura_ingecad") or {}).get("source_id")
             if origen in por_id:
                 correspondencia[por_id[origen]] = stable_guid(releida.ifc_namespace, "element", "group", grupo.uid)
             recorrer(getattr(grupo, "children", ()) or ())

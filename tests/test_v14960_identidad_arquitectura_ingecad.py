@@ -20,6 +20,7 @@ def test_la_extension_de_ingetrazo_guarda_sus_datos_con_la_identidad_del_plugin(
     texto = (RAIZ / "arquitectura_ingetrazo" / "arquitectura_bim.py").read_text(encoding="utf-8")
     assert f'DATA_KEY = "{IDENTIFICADOR}"' in texto
     assert list(_literales(RAIZ / "arquitectura_ingetrazo")) == []
+    assert list(_literales(RAIZ / "scripts")) == []          # los verificadores leen la misma clave
     # En el núcleo solo quedan el nombre propuesto del fichero exportado y el de la carpeta antigua.
     assert {s.split(":")[0] for s in _literales(RAIZ / "arquitectura_ingecad")} == {"bim_export.py", "carpetas_usuario.py"}
 

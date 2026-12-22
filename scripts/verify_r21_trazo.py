@@ -18,14 +18,14 @@ command=SY.prepare(scene,incoming,data,'synthetic.arqbim',X.definition(data));h=
 class App:
  def __init__(self):
   self.scene=scene;self.window=QMainWindow();self.viewport=SimpleNamespace(history=h,update=lambda:None,notify_scene_changed=lambda:None)
- def document_data(self,default=None):return copy.deepcopy(self.scene.plugin_data.get('arquitectura',default))
+ def document_data(self,default=None):return copy.deepcopy(self.scene.plugin_data.get('arquitectura_ingecad',default))
  def add_panel(self,title,widget):
   self.widget=widget;dock=QDockWidget(title,self.window);dock.setWidget(widget);self.window.addDockWidget(__import__('PySide6.QtCore',fromlist=['Qt']).Qt.RightDockWidgetArea,dock);return dock
  def add_menu_action(self,*args):pass
  def on_document_changed(self,fn):self.callback=fn
 app=App();state=app.document_data()['models']['synthetic.arqbim']['editing'];records=state['current']['records']
 window=next(i for i,r in records.items()if r.get('type')=='window');wall=records[window]['wall_id'];rootgroup=scene.groups[0]
-group=next(g for g in rootgroup.children if g.ext['arquitectura']['source_id']==window)
+group=next(g for g in rootgroup.children if g.ext['arquitectura_ingecad']['source_id']==window)
 scene.selection={group};widget=ED.setup(app,X);app.window.resize(700,900);app.window.show();appqt.processEvents();widget.grab().save(str(out/'panel_window.png'))
 from PySide6.QtWidgets import QPushButton,QLineEdit
 apply_button=next(b for b in widget.findChildren(QPushButton)if b.text()=='Aplicar propuesta')
@@ -35,18 +35,18 @@ form=next(f for f in widget.findChildren(QFormLayout)if any(f.itemAt(i,QFormLayo
 row=next(i for i in range(form.rowCount())if form.itemAt(i,QFormLayout.LabelRole)and form.itemAt(i,QFormLayout.LabelRole).widget().text()=='Material del marco')
 frame_entry=form.itemAt(row,QFormLayout.FieldRole).widget();assert frame_entry.isEnabled()
 frame_entry.setText('PVC');apply_button.click();assert len(h.undo_stack)==steps+1
-assert any(p['material']=='PVC'for p in group.ext['arquitectura']['parts'])
+assert any(p['material']=='PVC'for p in group.ext['arquitectura_ingecad']['parts'])
 h.undo();app.callback();assert len(h.undo_stack)==steps
 before=copy.deepcopy(scene.plugin_data);mesh=group.mesh;n=len(h.undo_stack)
 ED.edit(app,'synthetic.arqbim',window,{'operation':'SLIDING'},X)
 assert len(h.undo_stack)==n+1 and group.mesh is not mesh
-assert group.ext['arquitectura']['params']['operation']=='SLIDING'
+assert group.ext['arquitectura_ingecad']['params']['operation']=='SLIDING'
 h.undo();assert group.mesh is mesh and scene.plugin_data==before
 h.redo();assert group.mesh is not mesh
 changes=ED.export_changes(app,'synthetic.arqbim',out/'window.arqcambios');assert changes['changes'][0]['id']==window
 state=app.document_data()['models']['synthetic.arqbim']['editing'];X.check_scene(X.build_scene(state['contract']),state['contract'])
 # Thickness proposal changes no mesh until the source recomputes joins/rooms.
-wallgroup=next(g for g in rootgroup.children if g.ext['arquitectura']['source_id']==wall);oldmesh=wallgroup.mesh
+wallgroup=next(g for g in rootgroup.children if g.ext['arquitectura_ingecad']['source_id']==wall);oldmesh=wallgroup.mesh
 ED.edit(app,'synthetic.arqbim',wall,{'thickness':.4},X)
 assert wallgroup.mesh is oldmesh and wallgroup.ext['arquitectura_pending']
 state=app.document_data()['models']['synthetic.arqbim']['editing'];assert wall in state['pending']

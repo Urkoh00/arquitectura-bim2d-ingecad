@@ -60,7 +60,7 @@ for nivel in contrato["levels"]:
 objetos = collect_objects(leida)
 fuentes = {elemento["id"]: elemento for elemento in contrato["elements"]}
 por_guid = {
-    guid: fuentes[objeto["group"].ext["arquitectura"]["source_id"]]
+    guid: fuentes[objeto["group"].ext["arquitectura_ingecad"]["source_id"]]
     for objeto, guid in zip(objetos, element_guids(leida, objetos))
 }
 metrado = takeoff(leida, contrato.get("project", {}).get("name", "Ensayo R48"))

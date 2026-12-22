@@ -37,7 +37,7 @@ def verificar(ruta):
     nativas = {}
     perdidas = []
     for grupo in releida.groups:
-        ident = (grupo.ext or {}).get("arquitectura", {}).get("source_id")
+        ident = (grupo.ext or {}).get("arquitectura_ingecad", {}).get("source_id")
         if ident in fuentes:
             nativas[
                 stable_guid(releida.ifc_namespace, "element", "group", grupo.uid)

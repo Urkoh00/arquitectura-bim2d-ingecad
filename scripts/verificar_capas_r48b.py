@@ -48,7 +48,7 @@ for esquema in ('IFC4', 'IFC4X3_ADD2'):
     comparadas = 0
     for entidad in modelo.by_type('IfcWall'):
         grupo = origenes[entidad.GlobalId]
-        fuente = fuentes[grupo.ext['arquitectura']['source_id']]
+        fuente = fuentes[grupo.ext['arquitectura_ingecad']['source_id']]
         uso = ifcopenshell.util.element.get_material(entidad)
         assert uso.is_a('IfcMaterialLayerSetUsage')
         esperado = grupo.ifc['layer']

@@ -37,7 +37,7 @@ def anfitrion(ruta):
     fuentes = {e["id"]: e for e in contrato["elements"]}
     errores = []
     for grupo in releida.groups:
-        identidad = grupo.ext["arquitectura"]["source_id"]
+        identidad = grupo.ext["arquitectura_ingecad"]["source_id"]
         fuente = fuentes[identidad]
         guid = stable_guid(releida.ifc_namespace, "element", "group", grupo.uid)
         cuerpo = ifcopenshell.geom.create_shape(

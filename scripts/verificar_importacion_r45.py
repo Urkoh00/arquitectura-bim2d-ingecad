@@ -36,7 +36,7 @@ def verificar(ruta):
     fuentes = {e['id']: e for e in contrato['elements']}
     volumenes = []
     for grupo in releida.groups:
-        identificador = (grupo.ext or {}).get('arquitectura', {}).get('source_id')
+        identificador = (grupo.ext or {}).get('arquitectura_ingecad', {}).get('source_id')
         fuente = fuentes.get(identificador)
         if fuente is None or fuente['ifc_class'] != 'IfcWall':
             continue
