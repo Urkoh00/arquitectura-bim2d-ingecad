@@ -46,11 +46,12 @@ def verificar(ruta):
             assert grupo.ifc["psets"] == fuentes[ident]["psets"]
             assert grupo.ifc["material"] == fuentes[ident]["material"]
     volumenes = []
-    for elemento in fichero.by_type("IfcBuildingElementProxy"):
+    # Desde la 1.49.53, canalones y bajantes son IfcPipeSegment y cazoletas, IfcWasteTerminal.
+    for elemento in [*fichero.by_type("IfcPipeSegment"), *fichero.by_type("IfcWasteTerminal")]:
         fuente = nativas[elemento.GlobalId]
         campos_perdidos = []
-        if elemento.ObjectType != fuente["attributes"]["ObjectType"]:
-            campos_perdidos.append("ObjectType")
+        if elemento.Name != fuente["name"]:
+            campos_perdidos.append("Name")
         if ifcopenshell.util.element.get_material(elemento) is None:
             campos_perdidos.append("material")
         if "ARQ_Pluviales" not in ifcopenshell.util.element.get_psets(elemento):

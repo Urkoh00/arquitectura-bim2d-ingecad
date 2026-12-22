@@ -31,7 +31,8 @@ def test_red_real_en_contrato_y_dxf_sin_alterar_identidades_al_leer(plugin, tmp_
     bridge().validate_contract(contrato)
     piezas = [e for e in contrato["elements"] if e["params"].get("drainage")]
     assert sum(e["params"]["role"] == "bajante" for e in piezas) == 4
-    assert all(e["ifc_class"] == "IfcBuildingElementProxy" for e in piezas)
+    assert all(e["ifc_class"] == {"cazoleta": "IfcWasteTerminal"}.get(e["params"]["role"], "IfcPipeSegment")
+               for e in piezas)
     assert all(
         e["volume"] > 0 and e["level_id"] == sesion.meta(techo)["level_id"]
         for e in piezas
