@@ -369,11 +369,11 @@ NO_COMPROBADAS = (
      "El plugin no comprueba estas secciones"),
     ("sua_resto", "DB-SUA", "SUA 2 a 7 · Golpes, atrapamiento, encierro, iluminación, ahogamiento y vehículos", "DB-SUA 2 a 7",
      "Del DB-SUA 2 solo se comprueban los vidrios (1.3)"),
-    ("hr", "DB-HR", "HR · Separaciones horizontales, cubiertas, reverberación e instalaciones",
-     "DB-HR, tabla 3.3, 3.1.2.5, 3.2 y 3.3",
-     "El plugin comprueba la tabiquería, las separaciones verticales, las medianerías y las fachadas por la opción "
-     "simplificada; no los forjados entre unidades (tabla 3.3), las cubiertas ni los suelos en contacto con el aire "
-     "exterior, los recintos de instalaciones o de actividad, el tiempo de reverberación ni el ruido de instalaciones"),
+    ("hr", "DB-HR", "HR · Recintos de instalaciones o de actividad, reverberación e instalaciones",
+     "DB-HR, 3.1.2 (valores entre paréntesis), 3.2 y 3.3",
+     "El plugin comprueba el aislamiento por la opción simplificada (tabiquería, separaciones verticales y "
+     "horizontales, puertas, medianerías, fachadas, cubiertas y suelos al exterior); no los encuentros con recintos de "
+     "instalaciones, de actividad o garajes, el tiempo de reverberación ni el ruido y las vibraciones de instalaciones"),
     ("se", "DB-SE", "SE · Seguridad estructural", "DB-SE", "Solo la ayuda de flexión y flecha de ESTRUCTURAVERIFICAR"),
 )
 
@@ -414,7 +414,7 @@ def bloque_recintos(dibujo, valores, manejadores):
                   + seguridad_filas.filas(dibujo, modelo, valores, datos_cte.config(general), manejadores)
                   + incendio_si.filas(dibujo, modelo, tipo_edificio, manejadores)
                   + habitabilidad.filas(modelo, general, tipo_edificio)
-                  + ruido_hr.filas(modelo, valores, termica, manejadores))
+                  + ruido_hr.filas(modelo, valores, termica, manejadores, dibujo))
     except ValueError as error:
         return [fila("recintos", "CTE", "Recintos del modelo", "DB-HE 1, DB-HS 3, DB-SI, DB-SUA 9 y DB-HR", "PENDIENTE",
                      detalle=[detalle(str(error), "PENDIENTE")], alcance="No se pudieron leer los recintos")]

@@ -120,6 +120,9 @@ def campos_familia(familia):
     return lista
 
 
+AC_TEXTO = ("sistema", "referencia", "condicion_fachada", "trasdosado_una_cara", "entrevigado_eps")
+
+
 def campos_acusticos(familia):
     """Datos acústicos de la tipología (DB-HR), con la clave «ac_» en la ficha y en la línea de órdenes.
 
@@ -137,8 +140,8 @@ def campos_acusticos(familia):
             titulo = "RA de la puerta (dBA; Sin_fijar: sin declarar)"
         else:
             titulo = AC.TITULOS[clave]
-        if clave == "sistema":
-            lista.append(Campo("ac_" + clave, titulo, "opcion", AC.SISTEMAS, cuando=declarar))
+        if clave in AC.OPCIONES:
+            lista.append(Campo("ac_" + clave, titulo, "opcion", AC.OPCIONES[clave], cuando=declarar))
         elif clave == "referencia":
             lista.append(Campo("ac_" + clave, titulo, cuando=declarar))
         else:
@@ -156,7 +159,7 @@ def planos_de(familia, tipo):
     if CAMPOS.get(familia):
         planos["ac_declarar"] = bool(acustica)
     for clave in CAMPOS.get(familia, ()):
-        planos["ac_" + clave] = acustica.get(clave, "" if clave in ("sistema", "referencia") else None)
+        planos["ac_" + clave] = acustica.get(clave, "" if clave in AC_TEXTO else None)
     if familia != "cubierta":
         planos["resistencia_fuego"] = tipo.get("resistencia_fuego", "")
     if familia == "muro":

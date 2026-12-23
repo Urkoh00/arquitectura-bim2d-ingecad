@@ -19,14 +19,27 @@ import math
 SISTEMAS = (("Sin declarar", ""), ("Fábrica o paneles pesados con apoyo directo", "fabrica"),
             ("Fábrica o paneles pesados con bandas elásticas", "fabrica_bandas"),
             ("Entramado autoportante", "entramado"))
+#: tabla 3.3, nota (6): fachadas y medianerías de una hoja (1H) o de dos (2H)
+CONDICIONES_FACHADA = (("Sin declarar", ""), ("Una hoja, o ventilada de fábrica u hormigón (1H)", "1H"),
+                       ("Dos hojas (2H)", "2H"))
+#: 3.1.2.3.4: trasdosado por las dos caras o por una sola (que pide 4 dBA más)
+CARAS_TRASDOSADO = (("Por las dos caras", ""), ("Por una sola cara (+4 dBA)", "una"))
+#: tabla 3.3, nota (4): sin declarar se supone entrevigado de poliestireno expandido (+4 dB de ΔLw)
+ENTREVIGADO_EPS = (("Sin declarar (se supone que sí)", ""), ("Sí", "si"), ("No", "no"))
+#: campos de opción y sus valores
+OPCIONES = {"sistema": SISTEMAS, "condicion_fachada": CONDICIONES_FACHADA, "trasdosado_una_cara": CARAS_TRASDOSADO,
+            "entrevigado_eps": ENTREVIGADO_EPS}
 #: claves declarables por familia de tipologías y su rango admitido
 NUMERICAS = {"masa_kg_m2": (1.0, 5000.0), "RA_dBA": (0.0, 100.0), "RA_tr_dBA": (0.0, 100.0),
+             "RA_tr_huecos_dBA": (0.0, 100.0),
              "mejora_RA_dBA": (0.0, 40.0), "mejora_Lw_dB": (0.0, 60.0), "mejora_RA_suelo_dBA": (0.0, 40.0),
              "mejora_RA_techo_dBA": (0.0, 40.0)}
 CAMPOS = {
-    "muro": ("sistema", "masa_kg_m2", "RA_dBA", "mejora_RA_dBA", "RA_tr_dBA", "referencia"),
-    "forjado": ("masa_kg_m2", "RA_dBA", "mejora_Lw_dB", "mejora_RA_suelo_dBA", "mejora_RA_techo_dBA", "referencia"),
-    "cubierta": ("masa_kg_m2", "RA_dBA", "RA_tr_dBA", "referencia"),
+    "muro": ("sistema", "masa_kg_m2", "RA_dBA", "mejora_RA_dBA", "trasdosado_una_cara", "RA_tr_dBA",
+             "condicion_fachada", "referencia"),
+    "forjado": ("masa_kg_m2", "RA_dBA", "mejora_Lw_dB", "mejora_RA_suelo_dBA", "mejora_RA_techo_dBA", "entrevigado_eps",
+                "RA_tr_dBA", "referencia"),
+    "cubierta": ("masa_kg_m2", "RA_dBA", "RA_tr_dBA", "RA_tr_huecos_dBA", "referencia"),
     "hueco": ("RA_dBA", "RA_tr_dBA", "referencia"),
     "pilar": (),
 }
@@ -41,6 +54,10 @@ TITULOS = {
     "mejora_RA_suelo_dBA": "Mejora ΔRA del suelo flotante (dBA; Sin_fijar: sin suelo flotante)",
     "mejora_RA_techo_dBA": "Mejora ΔRA del techo suspendido (dBA; Sin_fijar: sin techo suspendido)",
     "referencia": "De dónde salen los datos acústicos (catálogo, ensayo, fabricante)",
+    "trasdosado_una_cara": "Trasdosado aplicado (DB-HR, 3.1.2.3.4)",
+    "RA_tr_huecos_dBA": "RA,tr de sus ventanas de cubierta (dBA; Sin_fijar: sin declarar)",
+    "condicion_fachada": "Fachada o medianería: una hoja (1H) o dos (2H) (tabla 3.3, nota 6)",
+    "entrevigado_eps": "Entrevigado de poliestireno expandido (tabla 3.3, nota 4)",
 }
 SIN_RA = ("ARQBIM-CTEX no calcula el aislamiento acústico: declárelo en TIPOLOGIAS desde el Catálogo de Elementos "
           "Constructivos, un ensayo o el cálculo del DB-HR")
@@ -70,9 +87,10 @@ def normalizar(familia, datos, nombre=""):
         if valor in (None, ""):
             continue
         ruta = f"Tipología «{nombre}»: {clave}"
-        if clave == "sistema":
-            if valor not in [v for _t, v in SISTEMAS]:
-                raise ValueError(f"{ruta}: fabrica, fabrica_bandas o entramado")
+        if clave in OPCIONES:
+            admitidos = [v for _t, v in OPCIONES[clave] if v]
+            if valor not in admitidos:
+                raise ValueError(f"{ruta}: {', '.join(admitidos)}")
             salida[clave] = valor
         elif clave == "referencia":
             if not isinstance(valor, str):
@@ -144,12 +162,21 @@ def prestaciones(tipo, termica, familia):
             salida.update(RA_tr_dBA=float(declarado["RA_tr_dBA"]), RA_tr_origen="declarado")
         else:
             salida.update(RA_tr_dBA=None, RA_tr_origen=None, RA_tr_motivo=SIN_RA_TR)
+    if familia == "cubiertas":
+        salida["RA_tr_huecos_dBA"] = declarado.get("RA_tr_huecos_dBA")
     if familia == "muros":
         salida["sistema_acustico"] = declarado.get("sistema") or None
         salida["mejora_RA_dBA"] = declarado.get("mejora_RA_dBA")
+        salida["trasdosado_una_cara"] = declarado.get("trasdosado_una_cara") == "una"
+        salida["condicion_fachada"] = declarado.get("condicion_fachada") or None
     if familia == "forjados":
         for clave in ("mejora_Lw_dB", "mejora_RA_suelo_dBA", "mejora_RA_techo_dBA"):
             salida[clave] = declarado.get(clave)
+        salida["entrevigado_eps"] = {"si": True, "no": False}.get(declarado.get("entrevigado_eps"))
+        if isinstance(declarado.get("RA_tr_dBA"), (int, float)):
+            salida.update(RA_tr_dBA=float(declarado["RA_tr_dBA"]), RA_tr_origen="declarado")
+        else:
+            salida.update(RA_tr_dBA=None, RA_tr_origen=None, RA_tr_motivo=SIN_RA_TR)
         if isinstance(catalogo.get("Lnw_dB"), (int, float)):
             salida.update(Lnw_dB=float(catalogo["Lnw_dB"]), Lnw_origen="catalogo")
     if declarado.get("referencia"):
