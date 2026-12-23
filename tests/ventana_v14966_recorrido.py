@@ -174,6 +174,15 @@ resultado = {'version': cargado.spec.version, 'ventana_expuesta': ventana.isVisi
              'ayuda_lanza_la_herramienta': True, 'cadena_un_deshacer': True,
              'aviso_en_cuadro_nativo': True, 'pdf_bytes': pdf.stat().st_size, 'mensajes': mensajes}
 (salida / 'RESULTADO.json').write_text(json.dumps(resultado, ensure_ascii=False, indent=2))
+ventana.plugins.deactivate(cargado.spec.id)
+assert all(spec.id != cargado.spec.id for spec in ventana.plugins.active_specs())
+desactivado = PrintDialog(ventana)
+desactivado.show()
+app.processEvents()
+assert desactivado.findChild(QLabel, 'arq_aviso_impresion') is None
+desactivado.close()
+resultado['sin_aviso_al_desactivar'] = True
+(salida / 'RESULTADO.json').write_text(json.dumps(resultado, ensure_ascii=False, indent=2))
 print(json.dumps(resultado, ensure_ascii=False))
 ventana.document.dirty = False
 ventana.close()

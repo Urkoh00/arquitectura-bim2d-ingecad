@@ -62,6 +62,11 @@ def instalar(ctx):
         return
     if anfitrion in _OBSERVADORES:
         return
+    anterior = anfitrion.findChild(QObject, 'arq_observador_impresion')
+    if anterior is not None:
+        # Una recarga sustituye su propio observador, también en el anfitrión sin on_deactivate.
+        app.removeEventFilter(anterior)
+        anterior.deleteLater()
     referencia_host = weakref.ref(anfitrion)
 
     class Observador(QObject):
@@ -69,6 +74,13 @@ def instalar(ctx):
             host = referencia_host()
             if (evento.type() == QEvent.Show and isinstance(observado, PrintDialog)
                     and host is not None and observado.parentWidget() is host):
+                if not any(spec.id == 'arquitectura_ingecad' for spec in host.plugins.active_specs()):
+                    # En 0.8.0 la desactivación no notifica al plugin: consultar el gestor público
+                    # evita seguir interviniendo en la impresión después de desactivarlo.
+                    app.removeEventFilter(self)
+                    _OBSERVADORES.pop(host, None)
+                    self.deleteLater()
+                    return False
                 from core.plugins import PluginContext
                 contexto = PluginContext(host, lambda _texto: None)
                 avisos = mensajes(contexto)
@@ -86,6 +98,7 @@ def instalar(ctx):
             return False
 
     observador = Observador(anfitrion)
+    observador.setObjectName('arq_observador_impresion')
     app.installEventFilter(observador)
     _OBSERVADORES[anfitrion] = observador
 

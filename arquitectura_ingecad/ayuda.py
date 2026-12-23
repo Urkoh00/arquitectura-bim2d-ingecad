@@ -338,7 +338,7 @@ _SECCIONES_BASE = (
         (("COTACADENA", "-COTACADENA"), "Continuar una cota lineal o alineada", (
             "Designe la cota, pulse los extremos siguientes e Intro para confirmar toda la cadena",
             "Deshacer retira el último punto pendiente; Esc cancela; un Deshacer revierte la cadena confirmada",
-            "Reutiliza AddDimensionCommand y el estilo ARQ; no admite cotas angulares")),
+            "Nuevas cotas editables con estilo ARQ; no admite cotas angulares")),
         (("COTAPENDIENTE", "-COTAPENDIENTE"), "Pendiente en % desde la superficie real de una cubierta o rampa", (
             "Designe la fuente, un punto interior de la superficie y la situación de la cota",
             "Estado comprueba su vigencia y Actualizar regenera las obsoletas en un Deshacer",
