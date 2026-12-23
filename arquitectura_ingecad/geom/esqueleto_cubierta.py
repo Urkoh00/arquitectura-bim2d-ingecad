@@ -96,34 +96,196 @@ def _velocidad(recta_izquierda, recta_derecha):
     )
 
 
-
 def _interseccion_inicial(izquierda, derecha, tiempo):
     """Nodo de dos rectas con su propia cota de arranque, calculado analíticamente."""
     a, b = izquierda.normal
     c, d = derecha.normal
     determinante = a * d - b * c
     if abs(determinante) < 1e-12:
-        raise ErrorEsqueleto('Arranques distintos con lados colineales incompatibles')
+        raise ErrorEsqueleto("Arranques distintos con lados colineales incompatibles")
     valor_izquierdo = izquierda.desfase(tiempo)
     valor_derecho = derecha.desfase(tiempo)
-    return ((valor_izquierdo * d - b * valor_derecho) / determinante,
-            (a * valor_derecho - valor_izquierdo * c) / determinante)
-
-def esqueleto(poligonos, velocidades, tiempo_inicial=0.0, tiempo_final=None,
-              margen_evento=1e-09, *, arranques=None):
-    """Contrae el frente ponderado; no modifica los puntos para separar empates."""
-    return _esqueleto(poligonos, velocidades, tiempo_inicial, tiempo_final, margen_evento,
-                      arranques=arranques)
+    return (
+        (valor_izquierdo * d - b * valor_derecho) / determinante,
+        (a * valor_derecho - valor_izquierdo * c) / determinante,
+    )
 
 
-def _esqueleto(
-    poligonos, velocidades, tiempo_inicial=0.0, tiempo_final=None, margen_evento=1e-09, intento=0,
-    arranques=None
+def esqueleto(
+    poligonos,
+    velocidades,
+    tiempo_inicial=0.0,
+    tiempo_final=None,
+    margen_evento=1e-09,
+    *,
+    arranques=None,
 ):
-    """Eventos de colapso, separación y fusión de anillos exteriores e interiores."""
-    rectas = {}
-    segmentos = []
-    frentes = []
+    """Contrae el frente ponderado; no modifica los puntos para separar empates."""
+    return _esqueleto(
+        poligonos, velocidades, tiempo_inicial, tiempo_final, margen_evento, arranques=arranques
+    )
+
+
+# Los colaboradores reciben las capturas al llamar: los cambios de widgets y frentes siguen siendo actuales.
+def _frente_etiqueta(e):
+    return e[0]
+
+
+def _frente_traza(v, p, t, *, segmentos, etiqueta):
+    a = (v.punto_inicial[0], v.punto_inicial[1], v.tiempo_inicial)
+    b = (p[0], p[1], t)
+    if math.dist(a, b) > 1e-09:
+        segmentos.append((a, b, {etiqueta(v.lado_izquierdo), etiqueta(v.lado_derecho)}))
+
+
+def _frente_miembros(frente):
+    resultado = []
+    inicio = frente["inicio"]
+    v = inicio
+    while True:
+        resultado.append(v)
+        v = v.siguiente
+        if v is inicio or len(resultado) > 100000:
+            break
+    return resultado
+
+
+def _frente_degenerado(frente, t, *, miembros):
+    cadena = miembros(frente)
+    puntos = [m.posicion(t) for m in cadena]
+    if len(cadena) < 3:
+        return True
+    return abs(_area(puntos)) < 1e-10 * max(1.0, _extension(puntos) ** 2)
+
+
+def _frente_finalizar(frente, t, *, miembros, traza, segmentos, etiqueta):
+    """Operación del frente ponderado adaptado."""
+    cadena = miembros(frente)
+    puntos = [m.posicion(t) for m in cadena]
+    for m, p in zip(cadena, puntos):
+        traza(m, p, t)
+    for i, m in enumerate(cadena):
+        a, b = (puntos[i], puntos[(i + 1) % len(cadena)])
+        if math.dist(a, b) > 1e-09:
+            segmentos.append(
+                (
+                    (a[0], a[1], t),
+                    (b[0], b[1], t),
+                    {
+                        etiqueta(m.lado_derecho),
+                        etiqueta(cadena[(i + 1) % len(cadena)].lado_izquierdo),
+                    },
+                )
+            )
+
+
+def _frente_entrante(v, *, rectas):
+    d1 = rectas[v.lado_izquierdo].direccion
+    d2 = rectas[v.lado_derecho].direccion
+    return d1[0] * d2[1] - d1[1] * d2[0] < -1e-12
+
+
+def _frente_encuentro_total(frente, otro, desde, *, miembros, margen_evento, rectas):
+    """Detecta anillos opuestos que se extinguen juntos, sin separar sus empates."""
+    cadena = miembros(frente)
+    contraria = miembros(otro)
+    if len(cadena) != len(contraria):
+        return None
+    primero = cadena[0]
+    for inicio, segundo in enumerate(contraria):
+        velocidades = [primero.velocidad[i] - segundo.velocidad[i] for i in range(2)]
+        eje = max(range(2), key=lambda i: abs(velocidades[i]))
+        if abs(velocidades[eje]) <= 1e-12:
+            continue
+        a = primero.punto_inicial[eje] - primero.velocidad[eje] * primero.tiempo_inicial
+        b = segundo.punto_inicial[eje] - segundo.velocidad[eje] * segundo.tiempo_inicial
+        tiempo = (b - a) / velocidades[eje]
+        if tiempo < desde - margen_evento:
+            continue
+        tiempo = max(tiempo, desde)
+        iguales = all(
+            math.dist(v.posicion(tiempo), contraria[(inicio - i) % len(cadena)].posicion(tiempo))
+            <= 1e-7
+            for i, v in enumerate(cadena)
+        )
+        opuestos = all(
+            sum(
+                rectas[v.lado_derecho].normal[j]
+                * rectas[contraria[(inicio - i - 1) % len(cadena)].lado_derecho].normal[j]
+                for j in range(2)
+            )
+            < -1 + 1e-10
+            for i, v in enumerate(cadena)
+        )
+        if iguales and opuestos:
+            return tiempo
+    return None
+
+
+def _frente_vertices_simultaneos(activos, desde, *, miembros, entrante):
+    """Dos vértices entrantes que llegan a la vez al mismo punto.
+
+    Es la cubierta en T con los hombros alineados: ningún lado desaparece y
+    ningún vértice cae en el interior de un lado, así que los otros eventos
+    no lo ven."""
+    entrantes = [v for frente in activos for v in miembros(frente) if entrante(v)]
+    mejor = None
+    for i, p in enumerate(entrantes):
+        for q in entrantes[i + 1 :]:
+            if p.siguiente is q or q.siguiente is p:
+                continue
+            relativa = [p.velocidad[k] - q.velocidad[k] for k in range(2)]
+            eje = max(range(2), key=lambda k: abs(relativa[k]))
+            if abs(relativa[eje]) <= 1e-12:
+                continue
+            a = p.punto_inicial[eje] - p.velocidad[eje] * p.tiempo_inicial
+            b = q.punto_inicial[eje] - q.velocidad[eje] * q.tiempo_inicial
+            tiempo = (b - a) / relativa[eje]
+            if tiempo < desde - 1e-7:
+                continue
+            tiempo = max(tiempo, desde)
+            if math.dist(p.posicion(tiempo), q.posicion(tiempo)) > 1e-7:
+                continue
+            if mejor is None or tiempo < mejor[0]:
+                mejor = (tiempo, 3, (p, q))
+    return mejor
+
+
+def _frente_cruzar(p, q, t, *, traza, rectas, activos, miembros, degenerado, finalizar):
+    """Cada lado de ``p`` pasa a encontrarse con el opuesto de ``q``: el frente
+    se parte en dos, o se funden dos anillos distintos."""
+    punto = p.posicion(t)
+    traza(p, punto, t)
+    traza(q, punto, t)
+    p.activo = q.activo = False
+    uno = _Vertice(punto, t, p.lado_izquierdo, q.lado_derecho)
+    dos = _Vertice(punto, t, q.lado_izquierdo, p.lado_derecho)
+    for nuevo, previo, siguiente in (
+        (uno, p.anterior, q.siguiente),
+        (dos, q.anterior, p.siguiente),
+    ):
+        nuevo.anterior, nuevo.siguiente = previo, siguiente
+        previo.siguiente = nuevo
+        siguiente.anterior = nuevo
+        nuevo.velocidad = _velocidad(rectas[nuevo.lado_izquierdo], rectas[nuevo.lado_derecho])
+    fusion = p.frente is not q.frente
+    activos.remove(p.frente)
+    if fusion:
+        activos.remove(q.frente)
+    for nuevo in (uno,) if fusion else (uno, dos):
+        frente = {"inicio": nuevo}
+        cadena = miembros(frente)
+        for m in cadena:
+            m.frente = frente
+        if len(cadena) >= 3 and not degenerado(frente, t):
+            activos.append(frente)
+        else:
+            finalizar(frente, t)
+
+
+def _iniciar_frentes(
+    *, arranques, frentes, poligonos, rectas, segmentos, tiempo_inicial, velocidades
+):
     for puntos, etiquetas in poligonos:
         puntos = [tuple(map(float, p)) for p in puntos]
         n = len(puntos)
@@ -132,8 +294,10 @@ def _esqueleto(
         for i in range(n):
             etiqueta = etiquetas[i]
             recta = _Recta(
-                puntos[i], puntos[(i + 1) % n], float(velocidades[etiqueta]),
-                tiempo_inicial if arranques is None else arranques[etiqueta]
+                puntos[i],
+                puntos[(i + 1) % n],
+                float(velocidades[etiqueta]),
+                tiempo_inicial if arranques is None else arranques[etiqueta],
             )
             clave = (etiqueta, i, id(puntos))
             rectas[clave] = recta
@@ -148,8 +312,9 @@ def _esqueleto(
         for i, vertice in enumerate(vertices):
             a = vertice.punto_inicial
             b = vertices[(i + 1) % n].punto_inicial
-            segmentos.append(((a[0], a[1], tiempo_inicial),
-                              (b[0], b[1], tiempo_inicial), {etiquetas[i]}))
+            segmentos.append(
+                ((a[0], a[1], tiempo_inicial), (b[0], b[1], tiempo_inicial), {etiquetas[i]})
+            )
         frente = {"vertices": vertices}
         for i, v in enumerate(vertices):
             v.anterior = vertices[i - 1]
@@ -158,232 +323,133 @@ def _esqueleto(
             v.velocidad = _velocidad(rectas[v.lado_izquierdo], rectas[v.lado_derecho])
         frentes.append(frente)
 
-    def etiqueta(e):
-        return e[0]
 
-    def traza(v, p, t):
-        a = (v.punto_inicial[0], v.punto_inicial[1], v.tiempo_inicial)
-        b = (p[0], p[1], t)
-        if math.dist(a, b) > 1e-09:
-            segmentos.append((a, b, {etiqueta(v.lado_izquierdo), etiqueta(v.lado_derecho)}))
-
-    def miembros(frente):
-        resultado = []
-        inicio = frente["inicio"]
-        v = inicio
-        while True:
-            resultado.append(v)
-            v = v.siguiente
-            if v is inicio or len(resultado) > 100000:
-                break
-        return resultado
-
-    for frente in frentes:
-        frente["inicio"] = frente["vertices"][0]
-
-    def degenerado(frente, t):
+def _buscar_evento(
+    *,
+    activos,
+    ahora,
+    encuentro_total,
+    entrante,
+    margen_evento,
+    miembros,
+    rectas,
+    vertices_simultaneos,
+):
+    evento = None
+    candidatos = [m for f in activos for m in miembros(f)]
+    for indice, frente in enumerate(activos):
+        for otro in activos[indice + 1 :]:
+            instante = encuentro_total(frente, otro, ahora)
+            if instante is not None and (evento is None or instante < evento[0]):
+                evento = (instante, 2, (frente, otro))
+    for frente in activos:
         cadena = miembros(frente)
-        puntos = [m.posicion(t) for m in cadena]
-        if len(cadena) < 3:
-            return True
-        return abs(_area(puntos)) < 1e-10 * max(1.0, _extension(puntos) ** 2)
-
-    def finalizar(frente, t):
-        """Operación del frente ponderado adaptado."""
-        cadena = miembros(frente)
-        puntos = [m.posicion(t) for m in cadena]
-        for m, p in zip(cadena, puntos):
-            traza(m, p, t)
-        for i, m in enumerate(cadena):
-            a, b = (puntos[i], puntos[(i + 1) % len(cadena)])
-            if math.dist(a, b) > 1e-09:
-                segmentos.append(
-                    (
-                        (a[0], a[1], t),
-                        (b[0], b[1], t),
-                        {
-                            etiqueta(m.lado_derecho),
-                            etiqueta(cadena[(i + 1) % len(cadena)].lado_izquierdo),
-                        },
-                    )
+        for primero in cadena:
+            segundo = primero.siguiente
+            recta = rectas[primero.lado_derecho]
+            pa = (
+                primero.punto_inicial[0] - primero.velocidad[0] * primero.tiempo_inicial,
+                primero.punto_inicial[1] - primero.velocidad[1] * primero.tiempo_inicial,
+            )
+            pb = (
+                segundo.punto_inicial[0] - segundo.velocidad[0] * segundo.tiempo_inicial,
+                segundo.punto_inicial[1] - segundo.velocidad[1] * segundo.tiempo_inicial,
+            )
+            c = (pb[0] - pa[0]) * recta.direccion[0] + (pb[1] - pa[1]) * recta.direccion[1]
+            k = (segundo.velocidad[0] - primero.velocidad[0]) * recta.direccion[0] + (
+                segundo.velocidad[1] - primero.velocidad[1]
+            ) * recta.direccion[1]
+            if k < -1e-12:
+                t = -c / k
+                if t >= ahora - 1e-07:
+                    t = max(t, ahora)
+                    if (
+                        evento is None
+                        or t < evento[0] - margen_evento
+                        or (abs(t - evento[0]) <= margen_evento and evento[1] == 1)
+                    ):
+                        evento = (t, 0, (primero, segundo))
+        for vertice in cadena:
+            if not entrante(vertice):
+                continue
+            for extremo_inicial in candidatos:
+                extremo_final = extremo_inicial.siguiente
+                if extremo_inicial is vertice or extremo_final is vertice:
+                    continue
+                recta = rectas[extremo_inicial.lado_derecho]
+                q = (
+                    vertice.punto_inicial[0] - vertice.velocidad[0] * vertice.tiempo_inicial,
+                    vertice.punto_inicial[1] - vertice.velocidad[1] * vertice.tiempo_inicial,
                 )
-
-    def entrante(v):
-        d1 = rectas[v.lado_izquierdo].direccion
-        d2 = rectas[v.lado_derecho].direccion
-        return d1[0] * d2[1] - d1[1] * d2[0] < -1e-12
-
-    def encuentro_total(frente, otro, desde):
-        """Detecta anillos opuestos que se extinguen juntos, sin separar sus empates."""
-        cadena = miembros(frente)
-        contraria = miembros(otro)
-        if len(cadena) != len(contraria):
-            return None
-        primero = cadena[0]
-        for inicio, segundo in enumerate(contraria):
-            velocidades = [primero.velocidad[i] - segundo.velocidad[i] for i in range(2)]
-            eje = max(range(2), key=lambda i: abs(velocidades[i]))
-            if abs(velocidades[eje]) <= 1e-12:
-                continue
-            a = primero.punto_inicial[eje] - primero.velocidad[eje] * primero.tiempo_inicial
-            b = segundo.punto_inicial[eje] - segundo.velocidad[eje] * segundo.tiempo_inicial
-            tiempo = (b - a) / velocidades[eje]
-            if tiempo < desde - margen_evento:
-                continue
-            tiempo = max(tiempo, desde)
-            iguales = all(math.dist(v.posicion(tiempo),
-                                    contraria[(inicio - i) % len(cadena)].posicion(tiempo)) <= 1e-7
-                          for i, v in enumerate(cadena))
-            opuestos = all(sum(rectas[v.lado_derecho].normal[j] *
-                               rectas[contraria[(inicio - i - 1) % len(cadena)].lado_derecho]
-                               .normal[j] for j in range(2)) < -1 + 1e-10
-                           for i, v in enumerate(cadena))
-            if iguales and opuestos:
-                return tiempo
-        return None
-
-    def vertices_simultaneos(activos, desde):
-        """Dos vértices entrantes que llegan a la vez al mismo punto.
-
-        Es la cubierta en T con los hombros alineados: ningún lado desaparece y
-        ningún vértice cae en el interior de un lado, así que los otros eventos
-        no lo ven."""
-        entrantes = [v for frente in activos for v in miembros(frente) if entrante(v)]
-        mejor = None
-        for i, p in enumerate(entrantes):
-            for q in entrantes[i + 1:]:
-                if p.siguiente is q or q.siguiente is p:
+                den = (
+                    recta.normal[0] * vertice.velocidad[0]
+                    + recta.normal[1] * vertice.velocidad[1]
+                    - recta.rapidez
+                )
+                if den > -1e-12:
                     continue
-                relativa = [p.velocidad[k] - q.velocidad[k] for k in range(2)]
-                eje = max(range(2), key=lambda k: abs(relativa[k]))
-                if abs(relativa[eje]) <= 1e-12:
+                num = (
+                    recta.constante
+                    - recta.rapidez * recta.tiempo_inicial
+                    - (recta.normal[0] * q[0] + recta.normal[1] * q[1])
+                )
+                t = num / den
+                if t < ahora - 1e-07:
                     continue
-                a = p.punto_inicial[eje] - p.velocidad[eje] * p.tiempo_inicial
-                b = q.punto_inicial[eje] - q.velocidad[eje] * q.tiempo_inicial
-                tiempo = (b - a) / relativa[eje]
-                if tiempo < desde - 1e-7:
+                t = max(t, ahora)
+                if evento is not None and t > evento[0] + margen_evento:
                     continue
-                tiempo = max(tiempo, desde)
-                if math.dist(p.posicion(tiempo), q.posicion(tiempo)) > 1e-7:
+                punto_evento = vertice.posicion(t)
+                xa, ya = extremo_inicial.posicion(t)
+                xb, yb = extremo_final.posicion(t)
+                u = (punto_evento[0] - xa) * recta.direccion[0] + (
+                    punto_evento[1] - ya
+                ) * recta.direccion[1]
+                ub = (xb - xa) * recta.direccion[0] + (yb - ya) * recta.direccion[1]
+                tol = 1e-07
+                if ub < tol or u < tol or u > ub - tol:
                     continue
-                if mejor is None or tiempo < mejor[0]:
-                    mejor = (tiempo, 3, (p, q))
-        return mejor
+                if evento is None or t < evento[0] - margen_evento:
+                    evento = (t, 1, (vertice, extremo_inicial, extremo_final))
+    encuentro = vertices_simultaneos(activos, ahora)
+    if encuentro is not None and (evento is None or encuentro[0] <= evento[0] + margen_evento):
+        evento = encuentro
+    return evento
 
-    def cruzar(p, q, t):
-        """Cada lado de ``p`` pasa a encontrarse con el opuesto de ``q``: el frente
-        se parte en dos, o se funden dos anillos distintos."""
-        punto = p.posicion(t)
-        traza(p, punto, t)
-        traza(q, punto, t)
-        p.activo = q.activo = False
-        uno = _Vertice(punto, t, p.lado_izquierdo, q.lado_derecho)
-        dos = _Vertice(punto, t, q.lado_izquierdo, p.lado_derecho)
-        for nuevo, previo, siguiente in ((uno, p.anterior, q.siguiente), (dos, q.anterior, p.siguiente)):
-            nuevo.anterior, nuevo.siguiente = previo, siguiente
-            previo.siguiente = nuevo
-            siguiente.anterior = nuevo
-            nuevo.velocidad = _velocidad(rectas[nuevo.lado_izquierdo], rectas[nuevo.lado_derecho])
-        fusion = p.frente is not q.frente
-        activos.remove(p.frente)
-        if fusion:
-            activos.remove(q.frente)
-        for nuevo in (uno,) if fusion else (uno, dos):
-            frente = {"inicio": nuevo}
-            cadena = miembros(frente)
-            for m in cadena:
-                m.frente = frente
-            if len(cadena) >= 3 and not degenerado(frente, t):
-                activos.append(frente)
-            else:
-                finalizar(frente, t)
 
-    ahora = tiempo_inicial
-    activos = [l for l in frentes]
-    iteraciones = 0
+def _iterar_frentes(
+    *,
+    activos,
+    ahora,
+    cruzar,
+    degenerado,
+    encuentro_total,
+    entrante,
+    etiqueta,
+    finalizar,
+    iteraciones,
+    margen_evento,
+    miembros,
+    rectas,
+    segmentos,
+    tiempo_final,
+    traza,
+    vertices_simultaneos,
+):
     while activos:
         iteraciones += 1
         if iteraciones > 20000:
             raise ErrorEsqueleto("El esqueleto no converge para este contorno")
-        evento = None
-        candidatos = [m for f in activos for m in miembros(f)]
-        for indice, frente in enumerate(activos):
-            for otro in activos[indice + 1:]:
-                instante = encuentro_total(frente, otro, ahora)
-                if instante is not None and (evento is None or instante < evento[0]):
-                    evento = (instante, 2, (frente, otro))
-        for frente in activos:
-            cadena = miembros(frente)
-            for primero in cadena:
-                segundo = primero.siguiente
-                recta = rectas[primero.lado_derecho]
-                pa = (
-                    primero.punto_inicial[0] - primero.velocidad[0] * primero.tiempo_inicial,
-                    primero.punto_inicial[1] - primero.velocidad[1] * primero.tiempo_inicial,
-                )
-                pb = (
-                    segundo.punto_inicial[0] - segundo.velocidad[0] * segundo.tiempo_inicial,
-                    segundo.punto_inicial[1] - segundo.velocidad[1] * segundo.tiempo_inicial,
-                )
-                c = (pb[0] - pa[0]) * recta.direccion[0] + (pb[1] - pa[1]) * recta.direccion[1]
-                k = (segundo.velocidad[0] - primero.velocidad[0]) * recta.direccion[0] + (
-                    segundo.velocidad[1] - primero.velocidad[1]
-                ) * recta.direccion[1]
-                if k < -1e-12:
-                    t = -c / k
-                    if t >= ahora - 1e-07:
-                        t = max(t, ahora)
-                        if (
-                            evento is None
-                            or t < evento[0] - margen_evento
-                            or (abs(t - evento[0]) <= margen_evento and evento[1] == 1)
-                        ):
-                            evento = (t, 0, (primero, segundo))
-            for vertice in cadena:
-                if not entrante(vertice):
-                    continue
-                for extremo_inicial in candidatos:
-                    extremo_final = extremo_inicial.siguiente
-                    if extremo_inicial is vertice or extremo_final is vertice:
-                        continue
-                    recta = rectas[extremo_inicial.lado_derecho]
-                    q = (
-                        vertice.punto_inicial[0] - vertice.velocidad[0] * vertice.tiempo_inicial,
-                        vertice.punto_inicial[1] - vertice.velocidad[1] * vertice.tiempo_inicial,
-                    )
-                    den = (
-                        recta.normal[0] * vertice.velocidad[0]
-                        + recta.normal[1] * vertice.velocidad[1]
-                        - recta.rapidez
-                    )
-                    if den > -1e-12:
-                        continue
-                    num = (
-                        recta.constante
-                        - recta.rapidez * recta.tiempo_inicial
-                        - (recta.normal[0] * q[0] + recta.normal[1] * q[1])
-                    )
-                    t = num / den
-                    if t < ahora - 1e-07:
-                        continue
-                    t = max(t, ahora)
-                    if evento is not None and t > evento[0] + margen_evento:
-                        continue
-                    punto_evento = vertice.posicion(t)
-                    xa, ya = extremo_inicial.posicion(t)
-                    xb, yb = extremo_final.posicion(t)
-                    u = (punto_evento[0] - xa) * recta.direccion[0] + (
-                        punto_evento[1] - ya
-                    ) * recta.direccion[1]
-                    ub = (xb - xa) * recta.direccion[0] + (yb - ya) * recta.direccion[1]
-                    tol = 1e-07
-                    if ub < tol or u < tol or u > ub - tol:
-                        continue
-                    if evento is None or t < evento[0] - margen_evento:
-                        evento = (t, 1, (vertice, extremo_inicial, extremo_final))
-        encuentro = vertices_simultaneos(activos, ahora)
-        if encuentro is not None and (evento is None or encuentro[0] <= evento[0] + margen_evento):
-            evento = encuentro
+        evento = _buscar_evento(
+            activos=activos,
+            ahora=ahora,
+            encuentro_total=encuentro_total,
+            entrante=entrante,
+            margen_evento=margen_evento,
+            miembros=miembros,
+            rectas=rectas,
+            vertices_simultaneos=vertices_simultaneos,
+        )
         if evento is None:
             break
         t, tipo, datos = evento
@@ -492,6 +558,129 @@ def _esqueleto(
                             )
                         )
     frentes_finales = []
+    return ahora, frentes_finales
+
+
+def _esqueleto(
+    poligonos,
+    velocidades,
+    tiempo_inicial=0.0,
+    tiempo_final=None,
+    margen_evento=1e-09,
+    intento=0,
+    arranques=None,
+):
+    """Eventos de colapso, separación y fusión de anillos exteriores e interiores."""
+    rectas = {}
+    segmentos = []
+    frentes = []
+    _iniciar_frentes(
+        arranques=arranques,
+        frentes=frentes,
+        poligonos=poligonos,
+        rectas=rectas,
+        segmentos=segmentos,
+        tiempo_inicial=tiempo_inicial,
+        velocidades=velocidades,
+    )
+
+    def etiqueta(e):
+        return _frente_etiqueta(
+            e,
+        )
+
+    def traza(v, p, t):
+        return _frente_traza(
+            v,
+            p,
+            t,
+            segmentos=segmentos,
+            etiqueta=etiqueta,
+        )
+
+    def miembros(frente):
+        return _frente_miembros(
+            frente,
+        )
+
+    for frente in frentes:
+        frente["inicio"] = frente["vertices"][0]
+
+    def degenerado(frente, t):
+        return _frente_degenerado(
+            frente,
+            t,
+            miembros=miembros,
+        )
+
+    def finalizar(frente, t):
+        return _frente_finalizar(
+            frente,
+            t,
+            miembros=miembros,
+            traza=traza,
+            segmentos=segmentos,
+            etiqueta=etiqueta,
+        )
+
+    def entrante(v):
+        return _frente_entrante(
+            v,
+            rectas=rectas,
+        )
+
+    def encuentro_total(frente, otro, desde):
+        return _frente_encuentro_total(
+            frente,
+            otro,
+            desde,
+            miembros=miembros,
+            margen_evento=margen_evento,
+            rectas=rectas,
+        )
+
+    def vertices_simultaneos(activos, desde):
+        return _frente_vertices_simultaneos(
+            activos,
+            desde,
+            miembros=miembros,
+            entrante=entrante,
+        )
+
+    def cruzar(p, q, t):
+        return _frente_cruzar(
+            p,
+            q,
+            t,
+            traza=traza,
+            rectas=rectas,
+            activos=activos,
+            miembros=miembros,
+            degenerado=degenerado,
+            finalizar=finalizar,
+        )
+
+    ahora = tiempo_inicial
+    activos = [l for l in frentes]
+    iteraciones = 0
+    ahora, frentes_finales = _iterar_frentes(
+        activos=activos,
+        ahora=ahora,
+        cruzar=cruzar,
+        degenerado=degenerado,
+        encuentro_total=encuentro_total,
+        entrante=entrante,
+        etiqueta=etiqueta,
+        finalizar=finalizar,
+        iteraciones=iteraciones,
+        margen_evento=margen_evento,
+        miembros=miembros,
+        rectas=rectas,
+        segmentos=segmentos,
+        tiempo_final=tiempo_final,
+        traza=traza,
+        vertices_simultaneos=vertices_simultaneos,
+    )
     if activos and tiempo_final is not None:
         for frente in activos:
             cadena = miembros(frente)
