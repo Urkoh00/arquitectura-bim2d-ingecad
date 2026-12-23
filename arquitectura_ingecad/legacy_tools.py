@@ -711,8 +711,13 @@ class AyudaArqTool(ArchitectureTool):
         from . import _VERSION
         from .ayuda import mostrar_ayuda
 
-        mostrar_ayuda(self.ctx, _VERSION)
+        elegida = mostrar_ayuda(self.ctx, _VERSION)
+        # Terminar primero impide que finish desactive la herramienta recién elegida.
         self.ctx.finish()
+        if elegida:
+            from core.plugins import PluginContext
+            from .ayuda import ejecutar
+            ejecutar(PluginContext(self.ctx.services.window, self.ctx.echo), elegida)
 
 # Reexportaciones deliberadas: conservan las referencias de las órdenes existentes.
 __all__ = [

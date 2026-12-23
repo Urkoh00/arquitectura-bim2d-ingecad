@@ -431,6 +431,14 @@ _SECCIONES_BASE = (
             "Seleccione la guía: extremos, centro, mirada y profundidad; la paleta ofrece cambios frecuentes",
             "Doble clic o PROPIEDADESARQ: editar nombre, línea, mirada y profundidad en un Deshacer",
             "Las variantes con guion usan las mismas preguntas, sin ventanas")),
+        (("SELECCIONARQ", "-SELECCIONARQ"), "Seleccionar fuentes BIM por atributos", (
+            "Combina clase=, tipo=, categoria=, nivel=, espesor= (del muro, en m) y fase=",
+            "Coincidencia de espesores con tolerancia; fase heredada del muro en sus carpinterías",
+            "Selección nativa sin cambios en el dibujo ni pasos de Deshacer")),
+        (("PROYECCIONESARQ", "-PROYECCIONESARQ"), "Trazos auxiliares de las plantas vecinas", (
+            "Forjado superior y sus huecos, aleros y llegada de escalera desde abajo",
+            "Actualizar, Eliminar o Estado; nivel=nombre, encima=Sí/No, debajo=Sí/No, imprimible=Sí/No",
+            "No imprimibles por defecto; no viajan a IngeTrazo ni al IFC; conservan las notas independientes")),
         (("COTASVISTA",), "Cotas de alturas de alzados y secciones (CV)", (
             "Designe la vista, o toDas; Huecos, Niveles y Total encienden o apagan cada fila; Quitar las retira",
             "Huecos: antepechos y dinteles; Niveles: plantas en un alzado, caras de los forjados en una sección",
@@ -466,7 +474,9 @@ _SECCIONES_BASE = (
             "General: usos de recinto, cota mínima de COTAMUROS, norte del proyecto, "
             "armarios en la superficie útil",
             "Valores de partida de muros, pilares, puertas y ventanas")),
-        (("AYUDAARQ",), "Esta ayuda", ()),
+        (("AYUDAARQ", "-AYUDAARQ"), "Consultar y ejecutar órdenes desde la ayuda", (
+            "Doble clic o Ejecutar abre la orden elegida después de cerrar la ayuda",
+            "-AYUDAARQ ejecutar ORDEN usa el despachador público y respeta el perfil activo")),
     )),
     ("Amueblado 2D", (
         (("BLOQUE", "-BLOQUE"), "Biblioteca paramétrica de mobiliario", (
@@ -596,6 +606,7 @@ def dialogo(ctx, version: str):
         QDialogButtonBox,
         QLabel,
         QLineEdit,
+        QPushButton,
         QSplitter,
         QTextBrowser,
         QTreeWidget,
@@ -634,6 +645,9 @@ def dialogo(ctx, version: str):
     division.setStretchFactor(1, 3)
     principal.addWidget(division, 1)
     botones = QDialogButtonBox(QDialogButtonBox.Close)
+    boton_ejecutar = QPushButton('Ejecutar la orden elegida')
+    boton_ejecutar.setEnabled(False)
+    botones.addButton(boton_ejecutar, QDialogButtonBox.ActionRole)
     botones.rejected.connect(dlg.reject)
     principal.addWidget(botones)
 
@@ -661,7 +675,15 @@ def dialogo(ctx, version: str):
         contenido = actual.data(0, Qt.UserRole) if actual is not None else None
         detalle.setHtml(contenido or "<p>Elija una orden para ver sus opciones.</p>")
         orden = actual.data(0, Qt.UserRole + 1) if actual is not None else None
+        boton_ejecutar.setEnabled(bool(orden))
         panel.mostrar(orden or '')
+
+    def elegir(*_argumentos):
+        actual = arbol.currentItem()
+        nombre = actual.data(0, Qt.UserRole + 1) if actual is not None else None
+        if nombre:
+            dlg.orden_a_ejecutar = nombre
+            dlg.accept()
 
     def filtrar(texto_buscado):
         palabras = texto_buscado.casefold().split()
@@ -676,10 +698,14 @@ def dialogo(ctx, version: str):
             seccion.setExpanded(True)
 
     arbol.currentItemChanged.connect(mostrar)
+    arbol.itemDoubleClicked.connect(elegir)
+    boton_ejecutar.clicked.connect(elegir)
     buscador.textChanged.connect(filtrar)
     mostrar(None)
     dlg.buscador, dlg.arbol, dlg.detalle = buscador, arbol, detalle   # para las pruebas
     dlg.esquema = panel
+    dlg.boton_ejecutar = boton_ejecutar
+    dlg.orden_a_ejecutar = None
     return dlg
 
 
@@ -688,10 +714,39 @@ def mostrar_ayuda(ctx, version: str) -> None:
     from .bim_dialogs import available
     if available(ctx):
         try:
-            dialogo(ctx, version).exec()
-            return
+            cuadro = dialogo(ctx, version)
+            if cuadro.exec() == 1:
+                return cuadro.orden_a_ejecutar
+            return None
         except ERRORES_ORDEN as exc:  # la ayuda nunca debe dejar sin texto
             ctx.echo(f"AYUDAARQ: no se pudo abrir el cuadro ({type(exc).__name__}); "
                      "se muestra en la línea de órdenes.")
     for linea in texto(version):
         ctx.echo(linea)
+    return None
+
+
+def ejecutar(ctx, nombre):
+    """Solo una orden registrada y permitida; se despacha después de cerrar la ayuda."""
+    from .perfiles import disponible, mensaje_no_disponible
+    orden = str(nombre).strip().upper()
+    if orden not in ordenes():
+        ctx.echo('AYUDAARQ: orden desconocida: ' + orden)
+        return False
+    if not disponible(orden):
+        ctx.echo(mensaje_no_disponible(orden))
+        return False
+    ctx.run_command(orden)
+    return True
+
+
+def textual(ctx, *argumentos):
+    from . import _VERSION
+    if len(argumentos) == 2 and str(argumentos[0]).casefold() == 'ejecutar':
+        return ejecutar(ctx, argumentos[1])
+    if argumentos:
+        ctx.echo('-AYUDAARQ: use ejecutar ORDEN, o consulte la lista sin argumentos')
+        return False
+    for linea in texto(_VERSION):
+        ctx.echo(linea)
+    return True
