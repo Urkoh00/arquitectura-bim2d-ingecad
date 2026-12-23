@@ -267,14 +267,16 @@ def test_arqparcela_se_trocea_y_se_lee_igual():
     assert PT.datos_de(entidad) == datos
 
 
-def test_arqparcela_antigua_de_un_solo_grupo_se_sigue_leyendo():
+def test_arqparcela_del_formato_anterior_no_se_lee():
     from arquitectura_ingecad import parcelario_tools as PT
 
     dibujo = ezdxf.new()
     dibujo.appids.new(PT.APPID)
     entidad = dibujo.modelspace().add_lwpolyline([(0, 0), (1, 0), (1, 1)], close=True)
     entidad.set_xdata(PT.APPID, [(1000, json.dumps({"referencia": "ÁB"}, ensure_ascii=False))])
-    assert PT.datos_de(entidad) == {"referencia": "ÁB"}
+    assert PT.datos_de(entidad) == {}
+    entidad.set_xdata(PT.APPID, [(1000, json.dumps({"notas": "x" * 300}))])
+    assert PT.datos_de(entidad) == {}
 
 
 # --- escrituras atómicas -------------------------------------------------------------

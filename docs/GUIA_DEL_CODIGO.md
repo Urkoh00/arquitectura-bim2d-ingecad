@@ -3103,7 +3103,7 @@ Pruebas: `test_v14966_*.py`, `ventana_v14966_recorrido.py`; evaluación separada
 
 - `lectura_acotada.py` (viaja también a `arq_shared`): `leer_fichero` comprueba el tamaño antes de leer; `descomprimir_gzip` y `leer_miembro` (ZIP) leen por bloques con tope de salida, y `leer_miembro` rechaza una razón de compresión mayor que `RAZON_MAXIMA` (100); `leer_respuesta` acota una descarga; `json_acotado` y `leer_json` rechazan NaN, infinitos, claves duplicadas y el anidamiento que agota la pila. La usan `biblioteca_termica.leer_bytes`, `catalogo_constructivo._ficheros` (además, recorre carpetas sin seguir enlaces simbólicos y limita la suma leída), `bc3.leer`, `tipologias.leer_biblioteca`, `plantagen_lectura.leer` y `roundtrip.leer_cambios`.
 - `biblioteca_termica.descargar` va al commit `COMMIT_DESCARGA` (no a `master`), comprueba `SHA256_DESCARGA` antes de escribir nada y guarda la copia con `escritura.abrir_atomico(..., binario=True)`.
-- `parcelario_tools.etiquetas_xdata`: ARQPARCELA en grupos 1000 de 200 caracteres ASCII; los dibujos con un solo grupo se siguen leyendo.
+- `parcelario_tools.etiquetas_xdata`: ARQPARCELA en grupos 1000 de 200 caracteres ASCII. `datos_de` no lee el formato anterior (un solo grupo, UTF-8): la parcela aparece sin datos.
 - Escrituras atómicas: el GML de la parcela (`parcelario_ficha.escribir_gml`), el `.arqcambios` de IngeTrazo (`_arq_edit.export_changes`, antes con un `.tmp` de nombre fijo) y el BC3 (`mediciones._guardar`, ahora con la misma ayuda).
 
 ### v1.49.70-dev: lecturas por orden y deuda técnica

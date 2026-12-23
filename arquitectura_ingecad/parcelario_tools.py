@@ -83,7 +83,7 @@ MAXIMO_XDATA = 15000
 
 
 def etiquetas_xdata(datos):
-    """Grupos 1000 de la parcela. Se leen concatenados, como los de un solo grupo antiguos."""
+    """Grupos 1000 de la parcela, en ASCII y de ``TROZO_XDATA`` caracteres como máximo."""
     texto = json.dumps(datos, ensure_ascii=True, separators=(",", ":"))
     if len(texto) > MAXIMO_XDATA:
         raise ValueError(f"Los datos de la parcela ocupan {len(texto)} caracteres; "
@@ -95,7 +95,10 @@ def datos_de(entidad):
     """Referencia catastral, sistema y superficie catastral guardados en la parcela."""
     if entidad is None or not entidad.has_xdata(APPID):
         return {}
-    texto = "".join(t.value for t in entidad.get_xdata(APPID) if t.code == 1000)
+    trozos = [t.value for t in entidad.get_xdata(APPID) if t.code == 1000]
+    if any(len(trozo) > TROZO_XDATA or not trozo.isascii() for trozo in trozos):
+        return {}  # formato anterior a la 1.49.71 (un solo grupo): no se lee
+    texto = "".join(trozos)
     try:
         datos = json.loads(texto)
     except ValueError:
