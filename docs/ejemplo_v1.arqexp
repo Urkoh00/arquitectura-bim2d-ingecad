@@ -2,10 +2,10 @@
  "esquema": "arqbim-ctex.expediente/1",
  "generador": {
   "programa": "ARQBIM-CTEX",
-  "version": "1.49.63-dev"
+  "version": "1.49.67-dev"
  },
  "fecha": "2026-12-23T12:00:00",
- "huella_modelo": "452d03ebcba512c14ab0a795b6c66c4edf21b33de862e20c872c297e4df968fd",
+ "huella_modelo": "84370354d4b285380cca30e2adc6af4dd1b2bdba3ccfcbd85c6c1dbd8e47bc92",
  "proyecto": {
   "emplazamiento": {
    "provincia": "Badajoz",
@@ -33,10 +33,10 @@
  },
  "niveles": {
   "schema": 1,
-  "active": "2cb39e08ed935cce99e2ecc301584723",
+  "active": "b8a1a0f1c368583594a0c27cafa1b263",
   "levels": [
    {
-    "id": "2cb39e08ed935cce99e2ecc301584723",
+    "id": "b8a1a0f1c368583594a0c27cafa1b263",
     "name": "Planta baja",
     "elevation": 0.0,
     "codigo": "P00"
@@ -110,7 +110,9 @@
      "RA_tr_origen": null,
      "RA_tr_motivo": "sin RA,tr declarado en TIPOLOGIAS",
      "sistema_acustico": null,
-     "mejora_RA_dBA": null
+     "mejora_RA_dBA": null,
+     "trasdosado_una_cara": false,
+     "condicion_fachada": null
     }
    },
    {
@@ -149,7 +151,9 @@
      "RA_tr_origen": null,
      "RA_tr_motivo": "sin RA,tr declarado en TIPOLOGIAS",
      "sistema_acustico": null,
-     "mejora_RA_dBA": null
+     "mejora_RA_dBA": null,
+     "trasdosado_una_cara": false,
+     "condicion_fachada": null
     }
    },
    {
@@ -188,7 +192,9 @@
      "RA_tr_origen": null,
      "RA_tr_motivo": "sin RA,tr declarado en TIPOLOGIAS",
      "sistema_acustico": null,
-     "mejora_RA_dBA": null
+     "mejora_RA_dBA": null,
+     "trasdosado_una_cara": false,
+     "condicion_fachada": null
     }
    },
    {
@@ -227,7 +233,9 @@
      "RA_tr_origen": null,
      "RA_tr_motivo": "sin RA,tr declarado en TIPOLOGIAS",
      "sistema_acustico": null,
-     "mejora_RA_dBA": null
+     "mejora_RA_dBA": null,
+     "trasdosado_una_cara": false,
+     "condicion_fachada": null
     }
    },
    {
@@ -266,7 +274,9 @@
      "RA_tr_origen": null,
      "RA_tr_motivo": "sin RA,tr declarado en TIPOLOGIAS",
      "sistema_acustico": null,
-     "mejora_RA_dBA": null
+     "mejora_RA_dBA": null,
+     "trasdosado_una_cara": false,
+     "condicion_fachada": null
     }
    },
    {
@@ -305,7 +315,9 @@
      "RA_tr_origen": null,
      "RA_tr_motivo": "sin RA,tr declarado en TIPOLOGIAS",
      "sistema_acustico": null,
-     "mejora_RA_dBA": null
+     "mejora_RA_dBA": null,
+     "trasdosado_una_cara": false,
+     "condicion_fachada": null
     }
    },
    {
@@ -344,7 +356,9 @@
      "RA_tr_origen": null,
      "RA_tr_motivo": "sin RA,tr declarado en TIPOLOGIAS",
      "sistema_acustico": null,
-     "mejora_RA_dBA": null
+     "mejora_RA_dBA": null,
+     "trasdosado_una_cara": false,
+     "condicion_fachada": null
     }
    },
    {
@@ -375,7 +389,9 @@
      "RA_tr_origen": null,
      "RA_tr_motivo": "sin RA,tr declarado en TIPOLOGIAS",
      "sistema_acustico": null,
-     "mejora_RA_dBA": null
+     "mejora_RA_dBA": null,
+     "trasdosado_una_cara": false,
+     "condicion_fachada": null
     }
    },
    {
@@ -406,7 +422,9 @@
      "RA_tr_origen": null,
      "RA_tr_motivo": "sin RA,tr declarado en TIPOLOGIAS",
      "sistema_acustico": null,
-     "mejora_RA_dBA": null
+     "mejora_RA_dBA": null,
+     "trasdosado_una_cara": false,
+     "condicion_fachada": null
     }
    },
    {
@@ -437,7 +455,9 @@
      "RA_tr_origen": null,
      "RA_tr_motivo": "sin RA,tr declarado en TIPOLOGIAS",
      "sistema_acustico": null,
-     "mejora_RA_dBA": null
+     "mejora_RA_dBA": null,
+     "trasdosado_una_cara": false,
+     "condicion_fachada": null
     }
    },
    {
@@ -468,7 +488,9 @@
      "RA_tr_origen": null,
      "RA_tr_motivo": "sin RA,tr declarado en TIPOLOGIAS",
      "sistema_acustico": null,
-     "mejora_RA_dBA": null
+     "mejora_RA_dBA": null,
+     "trasdosado_una_cara": false,
+     "condicion_fachada": null
     }
    },
    {
@@ -515,7 +537,9 @@
      "RA_tr_origen": null,
      "RA_tr_motivo": "sin RA,tr declarado en TIPOLOGIAS",
      "sistema_acustico": null,
-     "mejora_RA_dBA": null
+     "mejora_RA_dBA": null,
+     "trasdosado_una_cara": false,
+     "condicion_fachada": null
     }
    },
    {
@@ -558,6 +582,8 @@
      "RA_tr_origen": "declarado",
      "sistema_acustico": null,
      "mejora_RA_dBA": null,
+     "trasdosado_una_cara": false,
+     "condicion_fachada": null,
      "referencia_acustica": "dato de ejemplo, no de un material real"
     }
    }
@@ -570,7 +596,7 @@
  "envolvente": [
   {
    "tipo": "wall",
-   "id": "6d87167a65764f69bc18c9d990d9cdea",
+   "id": "63c70595511740248e7dbfc04d7d11bb",
    "nombre": "Muro",
    "zona_invierno": "C",
    "severidad_verano": 4,
@@ -607,7 +633,7 @@
   },
   {
    "tipo": "wall",
-   "id": "19ac12578a8e4353be0d0774c3a47dbb",
+   "id": "ce5e44a329b7453c83bfa7bdf98302b1",
    "nombre": "Muro",
    "zona_invierno": "C",
    "severidad_verano": 4,
@@ -644,7 +670,7 @@
   },
   {
    "tipo": "wall",
-   "id": "33ad40698c644a0aa8fac1fdccd39db5",
+   "id": "27d330e5117e4a1885e3dcfe49d25c29",
    "nombre": "Muro",
    "zona_invierno": "C",
    "severidad_verano": 4,
@@ -681,7 +707,7 @@
   },
   {
    "tipo": "wall",
-   "id": "e0c3947c1b414a2493e535b8b9a19b62",
+   "id": "6db865fde5df4889bdbe9e93153227fd",
    "nombre": "Muro",
    "zona_invierno": "C",
    "severidad_verano": 4,
@@ -718,7 +744,7 @@
   },
   {
    "tipo": "window",
-   "id": "acb3d2f20b21453e84ea8c87f86c4e0f",
+   "id": "9bf958fb9a0f47a68c766222bcbdcd41",
    "nombre": "",
    "zona_invierno": "C",
    "severidad_verano": 4,
@@ -780,7 +806,7 @@
    "exigencia": "HE 1 · Transmitancia de muros y cubiertas",
    "articulo": "DB-HE 1, 3.1.1 y tabla 3.1.1.a",
    "estado": "CUMPLE",
-   "valor": "0,42 en Muro (6d8716) · 4 elementos",
+   "valor": "0,42 en Muro (63c705) · 4 elementos",
    "limite": "0,49",
    "alcance": "U de cada elemento con capas, sin puentes térmicos (estos entran en K)",
    "ayuda": false,
@@ -793,16 +819,16 @@
    "exigencia": "HE 1 · Transmitancia de huecos",
    "articulo": "DB-HE 1, 3.1.1 y tabla 3.1.1.a",
    "estado": "INCUMPLE",
-   "valor": "2,20 en Ventana (acb3d2) · 1 elemento",
+   "valor": "2,20 en Ventana (9bf958) · 1 elemento",
    "limite": "2,10",
    "alcance": "Uh declarada de cada hueco de la envolvente",
    "ayuda": false,
    "detalle": [
     {
-     "texto": "Ventana (acb3d2): 2,20 frente a 2,10",
+     "texto": "Ventana (9bf958): 2,20 frente a 2,10",
      "estado": "INCUMPLE",
      "elementos": [
-      "acb3d2f20b21453e84ea8c87f86c4e0f"
+      "9bf958fb9a0f47a68c766222bcbdcd41"
      ]
     }
    ],
@@ -814,7 +840,7 @@
    "exigencia": "HE 1 · Permeabilidad al aire de huecos",
    "articulo": "DB-HE 1, 3.1.3 y tabla 3.1.3.a",
    "estado": "CUMPLE",
-   "valor": "3 en Ventana (acb3d2) · 1 elemento",
+   "valor": "3 en Ventana (9bf958) · 1 elemento",
    "limite": "3",
    "alcance": "Clase de permeabilidad declarada",
    "ayuda": false,
@@ -833,10 +859,10 @@
    "ayuda": true,
    "detalle": [
     {
-     "texto": "Ventana (acb3d2) — Objetivo g del proyecto sin fijar; no existe g_lim universal por severidad",
+     "texto": "Ventana (9bf958) — Objetivo g del proyecto sin fijar; no existe g_lim universal por severidad",
      "estado": "PENDIENTE",
      "elementos": [
-      "acb3d2f20b21453e84ea8c87f86c4e0f"
+      "9bf958fb9a0f47a68c766222bcbdcd41"
      ]
     }
    ],
@@ -854,31 +880,31 @@
    "ayuda": false,
    "detalle": [
     {
-     "texto": "Muro (6d8716): capas no declaradas desde el exterior",
+     "texto": "Muro (63c705): capas no declaradas desde el exterior",
      "estado": "PENDIENTE",
      "elementos": [
-      "6d87167a65764f69bc18c9d990d9cdea"
+      "63c70595511740248e7dbfc04d7d11bb"
      ]
     },
     {
-     "texto": "Muro (19ac12): capas no declaradas desde el exterior",
+     "texto": "Muro (ce5e44): capas no declaradas desde el exterior",
      "estado": "PENDIENTE",
      "elementos": [
-      "19ac12578a8e4353be0d0774c3a47dbb"
+      "ce5e44a329b7453c83bfa7bdf98302b1"
      ]
     },
     {
-     "texto": "Muro (33ad40): capas no declaradas desde el exterior",
+     "texto": "Muro (27d330): capas no declaradas desde el exterior",
      "estado": "PENDIENTE",
      "elementos": [
-      "33ad40698c644a0aa8fac1fdccd39db5"
+      "27d330e5117e4a1885e3dcfe49d25c29"
      ]
     },
     {
-     "texto": "Muro (e0c394): capas no declaradas desde el exterior",
+     "texto": "Muro (6db865): capas no declaradas desde el exterior",
      "estado": "PENDIENTE",
      "elementos": [
-      "e0c3947c1b414a2493e535b8b9a19b62"
+      "6db865fde5df4889bdbe9e93153227fd"
      ]
     }
    ],
@@ -1314,10 +1340,10 @@
      "texto": "Muro genérico: sin declarar; exige D-s3,d0, fachada de 3,00 m",
      "estado": "PENDIENTE",
      "elementos": [
-      "6d87167a65764f69bc18c9d990d9cdea",
-      "19ac12578a8e4353be0d0774c3a47dbb",
-      "33ad40698c644a0aa8fac1fdccd39db5",
-      "e0c3947c1b414a2493e535b8b9a19b62"
+      "63c70595511740248e7dbfc04d7d11bb",
+      "ce5e44a329b7453c83bfa7bdf98302b1",
+      "27d330e5117e4a1885e3dcfe49d25c29",
+      "6db865fde5df4889bdbe9e93153227fd"
      ]
     },
     {
@@ -1491,6 +1517,19 @@
    "origen": "calculo"
   },
   {
+   "clave": "hr_separacion_horizontal",
+   "documento": "DB-HR",
+   "exigencia": "HR · Separaciones horizontales",
+   "articulo": "DB-HR, 3.1.2.3.5 y tabla 3.3",
+   "estado": "NO APLICA",
+   "valor": "",
+   "limite": "",
+   "alcance": "No hay unidades de uso distintas una encima de otra",
+   "ayuda": false,
+   "detalle": [],
+   "origen": "calculo"
+  },
+  {
    "clave": "hr_puertas",
    "documento": "DB-HR",
    "exigencia": "HR · Puertas entre unidades de uso",
@@ -1524,7 +1563,7 @@
    "estado": "PENDIENTE",
    "valor": "",
    "limite": "",
-   "alcance": "Por recinto protegido, con el porcentaje de huecos de su fachada vista desde dentro y el Ld del proyecto (DATOSCTE, Ruido). No se aplica la reducción de 10 dBA de las fachadas a patios o zonas tranquilas",
+   "alcance": "Por recinto protegido, con el porcentaje de huecos de su fachada vista desde dentro y el Ld del proyecto (DATOSCTE, Ruido). Si toda la fachada del recinto da a recintos exteriores llamados «patio», Ld 10 dBA menor (2.1.1); las zonas tranquilas no se distinguen",
    "ayuda": false,
    "detalle": [
     {
@@ -1533,6 +1572,38 @@
      "elementos": []
     }
    ],
+   "origen": "calculo"
+  },
+  {
+   "clave": "hr_cubiertas_suelos",
+   "documento": "DB-HR",
+   "exigencia": "HR · Cubiertas y suelos al aire exterior de recintos protegidos",
+   "articulo": "DB-HR, tabla 2.1, 3.1.2.5 y tabla 3.4",
+   "estado": "PENDIENTE",
+   "valor": "",
+   "limite": "",
+   "alcance": "Cubiertas planas e inclinadas sobre recintos protegidos, con el porcentaje de ventanas de cubierta en planta, y forjados sin recinto dibujado debajo (suelos en contacto con el aire exterior)",
+   "ayuda": false,
+   "detalle": [
+    {
+     "texto": "Declare el Ld y si domina el ruido de aeronaves en DATOSCTE (Ruido)",
+     "estado": "PENDIENTE",
+     "elementos": []
+    }
+   ],
+   "origen": "calculo"
+  },
+  {
+   "clave": "hr_reverberacion",
+   "documento": "DB-HR",
+   "exigencia": "HR · Tiempo de reverberación y absorción",
+   "articulo": "DB-HR, 2.2 y 3.2",
+   "estado": "NO APLICA",
+   "valor": "",
+   "limite": "",
+   "alcance": "No hay aulas, salas de conferencias, restaurantes ni zonas comunes reguladas",
+   "ayuda": false,
+   "detalle": [],
    "origen": "calculo"
   },
   {
@@ -1577,12 +1648,12 @@
   {
    "clave": "hr",
    "documento": "DB-HR",
-   "exigencia": "HR · Separaciones horizontales, cubiertas, reverberación e instalaciones",
-   "articulo": "DB-HR, tabla 3.3, 3.1.2.5, 3.2 y 3.3",
+   "exigencia": "HR · Ruido y vibraciones de las instalaciones",
+   "articulo": "DB-HR, 2.3 y 3.3",
    "estado": "NO COMPROBADO",
    "valor": "",
    "limite": "",
-   "alcance": "El plugin comprueba la tabiquería, las separaciones verticales, las medianerías y las fachadas por la opción simplificada; no los forjados entre unidades (tabla 3.3), las cubiertas ni los suelos en contacto con el aire exterior, los recintos de instalaciones o de actividad, el tiempo de reverberación ni el ruido de instalaciones",
+   "alcance": "El plugin comprueba el aislamiento por la opción simplificada y calcula lo que pide el tiempo de reverberación; no comprueba el ruido ni las vibraciones de las instalaciones (equipos, conductos, sujeciones y bancadas), que dependen de los datos de los suministradores",
    "ayuda": false,
    "detalle": [],
    "origen": "calculo"
@@ -1604,10 +1675,10 @@
  "resumen": {
   "estado": "INCUMPLE",
   "por_estado": {
-   "PENDIENTE": 7,
+   "PENDIENTE": 8,
    "CUMPLE": 8,
    "INCUMPLE": 1,
-   "NO APLICA": 34,
+   "NO APLICA": 36,
    "NO COMPROBADO": 5
   }
  },
@@ -1664,5 +1735,5 @@
   "mediciones (BC3)",
   "documentos aportados (certificado energético, estudio geotécnico, cálculos externos)"
  ],
- "huella_contenido": "b15f1cf2149bf991f47d728a0aba0ad4cd1bfcbeb91ed3511afcf2bb62b4e26c"
+ "huella_contenido": "6551c32d3cce72b011c4c6705a2f9da91e37861e830d3c06ebc6c8f8199be65c"
 }

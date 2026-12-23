@@ -671,7 +671,7 @@ si se cambia de geometría; la validación y el facetado siguen en
 
 Esta guía es para quien vaya a **leer, estudiar o mantener** el código. No sustituye al manual de uso (`docs/MANUAL.md`). Explica cómo está organizado el plugin, qué recorrido hace un elemento desde el clic hasta el IFC y dónde buscar cada cosa.
 
-Versión de referencia: **1.49.66-dev**. El nombre visible del plugin es **ARQBIM-CTEX**; el identificador (`arquitectura_ingecad`), el paquete y el APPID de XDATA no cambian, para que los dibujos y ajustes anteriores sigan valiendo. Con IngeCAD 0.8.1 (`api_version=3`) el selector de nivel es un `BarControl` (`level_layers.selector_de_nivel`) y `on_deactivate` retira los filtros Qt (`al_desactivar`); con 0.8.0 se detecta la ausencia de esos campos y se sigue usando la barra propia con temporizador. El dosier `AUDITORIA_FUENTES` del paquete ofrece el inventario exacto de módulos del núcleo y de la extensión; el ZIP de fuentes conserva el árbol versionado completo.
+Versión de referencia: **1.49.67-dev**. El nombre visible del plugin es **ARQBIM-CTEX**; el identificador (`arquitectura_ingecad`), el paquete y el APPID de XDATA no cambian, para que los dibujos y ajustes anteriores sigan valiendo. Con IngeCAD 0.8.1 (`api_version=3`) el selector de nivel es un `BarControl` (`level_layers.selector_de_nivel`) y `on_deactivate` retira los filtros Qt (`al_desactivar`); con 0.8.0 se detecta la ausencia de esos campos y se sigue usando la barra propia con temporizador. El dosier `AUDITORIA_FUENTES` del paquete ofrece el inventario exacto de módulos del núcleo y de la extensión; el ZIP de fuentes conserva el árbol versionado completo.
 
 ---
 
@@ -2735,7 +2735,7 @@ Módulos nuevos:
 | `geom/circulo.py`, `geom/pasos.py` | Mayor círculo libre; anchuras de paso y recorrido más corto. Python puro, en origen local. |
 | `unidades_tools.py` | UNIDADUSO y VENTILACIONARQ. |
 | `particiones_he.py`, `ventilacion_hs3.py`, `incendio_si.py`, `accesibilidad_sua9.py`, `habitabilidad.py` | Filas del panel. Cada módulo lleva sus tablas como datos y su función `filas`. |
-| `ruido_hr.py` | DB-HR por la opción simplificada (1.49.65): tablas 2.1, 3.1, 3.2 y 3.4 como datos, consultas puras (`exigencia_fachada`, `tabiqueria`, `separacion_vertical`, `fachada`, `puerta_exigida`) y `filas` con tabiquería, separaciones verticales, puertas, medianerías y fachadas por recinto protegido. |
+| `ruido_hr.py` | DB-HR por la opción simplificada (1.49.65; completo en la 1.49.67): tablas 2.1, 3.1, 3.2, 3.3 y 3.4 como datos, con sus valores entre paréntesis, consultas puras (`exigencia_fachada`, `tabiqueria`, `separacion_vertical`, `separacion_horizontal`, `fachada`, `puerta_exigida`, `techo_absorbente`) y `filas` con tabiquería, separaciones verticales y horizontales, puertas, medianerías, fachadas, cubiertas y suelos al exterior y reverberación. |
 | `acustica.py` | Datos acústicos de una tipología (`tipo["acustica"]`): campos por familia, `normalizar` y `prestaciones` (masa, RA, RA,tr y mejoras con su origen), que usan `ruido_hr` y el expediente. |
 | `ventanas_recinto.py` | Franja delante de cada ventana, para el amueblado. |
 | `cotas_asociadas.py` | Datos de cada cota de COTAMUROS y reactor que rehace las cadenas. |
@@ -3095,4 +3095,4 @@ Base 4cae613 (v1.49.65): se conserva el DB-HR. El encargo originalmente numerado
 - `cota_cadena_tools` conserva los puntos pendientes en la herramienta hasta Intro. Usa el constructor existente `dimension_commands`, estilo ARQ y capa de la cota de partida; Esc no escribe nada y la confirmación tiene un solo Deshacer.
 - La actualización de vistas ya conservaba notas independientes: se añade la prueba de línea, texto, bloque y dimensión, con Deshacer/Rehacer; no se cambia `VistaArq`.
 
-Pruebas: `test_v14966_*.py`, `ventana_v14966_recorrido.py`; evaluación separada en `EVALUACION_ESQUELETO_v1.49.66-dev.md`. No se añade el motor externo al núcleo ni al paquete compartido.
+Pruebas: `test_v14966_*.py`, `ventana_v14966_recorrido.py`; evaluación separada en `EVALUACION_ESQUELETO_v1.49.67-dev.md`. No se añade el motor externo al núcleo ni al paquete compartido.

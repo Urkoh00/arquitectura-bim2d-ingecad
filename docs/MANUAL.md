@@ -1,6 +1,6 @@
 # Manual de ARQBIM-CTEX para IngeCAD e IngeTrazo
 
-Manual de la versión **1.49.66-dev** · 23-12-2026
+Manual de la versión **1.49.67-dev** · 23-12-2026
 
 Este manual explica cómo funciona el plugin, por tareas y en el orden en que se dibuja un edificio. Está escrito para quien proyecta, no para quien programa. Los cambios de cada versión están en `CHANGELOG.md`.
 
@@ -2633,33 +2633,41 @@ Con viviendas y otros usos en el mismo edificio, el panel calcula los dos extrem
 
 ### 22. Protección frente al ruido (DB-HR, opción simplificada)
 
-El panel comprueba el aislamiento acústico por la opción simplificada del DB-HR (apartado 3.1.2). Usa las tablas del documento y los datos acústicos que usted declara en cada tipología. El plugin no calcula ningún aislamiento: lo toma de lo declarado, normalmente del Catálogo de Elementos Constructivos, de un ensayo o del fabricante.
+El panel comprueba la protección frente al ruido por la opción simplificada del DB-HR (apartado 3.1.2) y calcula lo que pide el tiempo de reverberación (apartado 3.2). Usa las tablas del documento y los datos acústicos que usted declara en cada tipología. El plugin no calcula ningún aislamiento: lo toma de lo declarado, normalmente del Catálogo de Elementos Constructivos, de un ensayo o del fabricante.
 
 **Qué hay que declarar.**
 
 - **En `DATOSCTE`, pestaña Ruido:** el índice de ruido día, Ld, del mapa de ruido o de la administración (en una esquina, el mayor) y si el ruido dominante es de aeronaves. Si no hay datos oficiales en un área residencial, elija «Sin datos oficiales»: se aplican 60 dBA.
-- **En `TIPOLOGIAS`, en cada tipología:**
-  - en muros, el sistema acústico (fábrica con apoyo directo, fábrica con bandas elásticas o entramado autoportante), la masa y el RA del elemento base, la mejora ΔRA del trasdosado (por las dos caras) y el RA,tr de la parte ciega de fachada;
+- **En `TIPOLOGIAS`**, marque «Declarar datos acústicos (DB-HR)» en cada tipología:
+  - en muros: el sistema acústico (fábrica con apoyo directo, fábrica con bandas elásticas o entramado autoportante), la masa y el RA del elemento base, la mejora ΔRA del trasdosado y si se aplica por una sola cara, el RA,tr de la parte ciega de fachada y, en fachadas y medianerías, si son de una hoja (1H) o de dos (2H);
   - en puertas, el RA; en ventanas, el RA,tr del conjunto de ventana, caja de persiana y aireador;
-  - en forjados, la masa, el RA y las mejoras del suelo flotante y del techo suspendido.
+  - en forjados: la masa y el RA sin suelo flotante ni techo, las mejoras ΔLw y ΔRA del suelo flotante y ΔRA del techo suspendido, si el entrevigado es de poliestireno expandido y, en cubiertas planas y suelos sobre el exterior, el RA,tr;
+  - en cubiertas inclinadas, el RA,tr de la cubierta y el de sus ventanas de tejado.
 
-  Anote de dónde salen en «De dónde salen los datos acústicos». Lo declarado prevalece sobre el catálogo. Si no declara la masa, se calcula con las capas; con trasdosado hay que declararla, porque la del elemento base no incluye el trasdosado.
-- **En `UNIDADUSO`:** a qué vivienda o zona común pertenece cada recinto.
-- **En la ficha del recinto:** la clase del DB-HR (protegido, habitable…), si no es una vivienda. En una vivienda se deduce del uso (dormitorio, salón, cocina…) y el panel lo dice.
+  Anote de dónde salen en «De dónde salen los datos acústicos». Lo declarado prevalece sobre el catálogo. Si no declara la masa de un muro, se calcula con las capas; con trasdosado hay que declararla, porque la del elemento base no incluye el trasdosado. La de un forjado siempre se declara.
+- **En `UNIDADUSO`:** a qué vivienda, zona común u otro uso pertenece cada recinto.
+- **En la ficha del recinto:** la clase del DB-HR (protegido, habitable, de actividad, de instalaciones, garaje…), si no es una vivienda. En una vivienda se deduce del uso (dormitorio, salón, cocina, garaje…) y el panel lo dice. Un recinto exterior llamado «Patio» rebaja 10 dBA el Ld de las fachadas que dan a él.
 
 **Qué comprueba.**
 
 | Fila | Qué mira | Tabla |
 | --- | --- | --- |
 | Tabiquería | Particiones dentro de una misma unidad de uso: masa y RA según su sistema | 3.1 |
-| Separaciones verticales | Muros entre unidades de uso distintas: elemento base y trasdosado según la tabiquería del edificio | 3.2 |
+| Separaciones verticales | Muros entre unidades de uso distintas: elemento base y trasdosado según la tabiquería del edificio (4 dBA más si el trasdosado va por una cara) | 3.2 |
+| Separaciones horizontales | Forjados entre unidades de uso distintas: masa y RA, suelo flotante y techo según la tabiquería; ruido de impactos si debajo hay un recinto protegido | 3.3 |
 | Puertas entre unidades de uso | RA ≥ 30 dBA desde un recinto protegido; ≥ 20 dBA desde uno habitable en vivienda u hospital | 3.1.2.3.4, 4 |
 | Medianerías | RA ≥ 45 dBA de toda la medianera | 3.1.2.4 |
 | Fachadas | Por cada recinto protegido con fachada: exigencia según el Ld y el uso, porcentaje de huecos de su fachada vista desde dentro (con las esquinas) y RA,tr de la parte ciega y de los huecos | 2.1 y 3.4 |
+| Cubiertas y suelos al exterior | Cubiertas planas e inclinadas sobre recintos protegidos, con sus ventanas de tejado, y forjados sin recinto dibujado debajo | 2.1 y 3.4 |
+| Tiempo de reverberación | Aulas, salas de conferencias, restaurantes y comedores; zonas comunes de residencial público, docente y hospitalario junto a recintos protegidos | 2.2 y 3.2 |
 
-Si una solución vale solo con una condición de las notas de la tabla 3.2 que el modelo no permite verificar, como unas bandas elásticas o el tipo de fachada a la que acomete, sale «REVISAR» con el texto de la nota. Las notas sobre los forjados (masa, suelo flotante, techo suspendido) se verifican con los datos de sus tipologías, si los declaró.
+Los encuentros con recintos de instalaciones, de actividad o garajes se comprueban con los valores entre paréntesis de las tablas 3.2 y 3.3; los marcados con la nota (7) solo valen para garajes. El ruido de impactos de un recinto de actividad o instalaciones se exige si está encima de un recinto protegido o habitable.
 
-**Qué no comprueba todavía.** Los forjados entre unidades de uso (tabla 3.3), las cubiertas y los suelos en contacto con el aire exterior, los encuentros con recintos de instalaciones, de actividad o garajes (piden la opción general), la reducción de 10 dBA de las fachadas a patios o zonas tranquilas, el trasdosado por una sola cara, el tiempo de reverberación y el ruido de instalaciones. Para esos casos use la Herramienta oficial de cálculo del DB-HR del Ministerio. Los usos que el DB-HR no regula, como el comercial, salen «NO APLICA».
+Si una solución vale solo con una condición de las notas de la tabla 3.2 que el modelo no permite verificar, como unas bandas elásticas o el tipo de fachada a la que acomete, sale «REVISAR» con el texto de la nota. Las notas sobre los forjados (masa, suelo flotante, techo suspendido) se verifican con los datos de sus tipologías, si los declaró. Si no declara el entrevigado, se supone de poliestireno, que pide 4 dB más de ΔLw.
+
+El tiempo de reverberación sale «REVISAR» con lo que hay que poner: el coeficiente de absorción del techo de cada aula, restaurante o comedor (expresiones 3.27 a 3.29) y la absorción de cada zona común (0,2 m² por m³). El plugin no conoce los acabados; el técnico confirma el material.
+
+**Qué no comprueba.** Las zonas tranquilas que no son patios, las salas de conferencias (piden el método general), el ruido y las vibraciones de las instalaciones y los casos fuera de la opción simplificada. Para ellos use la Herramienta oficial de cálculo del DB-HR del Ministerio. Los usos que el DB-HR no regula, como el comercial, salen «NO APLICA».
 
 ### 23. Otras comprobaciones del panel
 
@@ -2991,13 +2999,14 @@ Los tres modos se ofrecen en Opciones generales; IFC y comprobaciones normativas
 
 | Versión | Fecha | Alcance |
 | --- | --- | --- |
-| 1.49.62-dev | 22-12-2026 | Correcciones de la auditoría de la 1.49.60: mediciones sin grupo señalado, SOLAR y lecturas de capas |
 | 1.49.63-dev | 23-12-2026 | Expediente `.arqexp`: masa y aislamiento acústico de cada solución, huella del contenido, niveles en la huella del modelo, datos ilegibles declarados y metros obligatorios; manual ilustrado en A4 |
-| 1.49.66-dev | 23-12-2026 | Proyecciones de plantas vecinas, ayuda ejecutable, selección por atributos, revisión antes de imprimir y cotas de pendiente y cadenas |
 | 1.49.65-dev | 23-12-2026 | Protección frente al ruido (DB-HR) por la opción simplificada: tabiquería, separaciones verticales, puertas, medianerías y fachadas; datos acústicos en las tipologías y Ld en DATOSCTE |
+| 1.49.66-dev | 23-12-2026 | Proyecciones de plantas vecinas, ayuda ejecutable, selección por atributos, revisión antes de imprimir y cotas de pendiente y cadenas |
+| 1.49.67-dev | 23-12-2026 | DB-HR completo por la opción simplificada: forjados entre unidades (tabla 3.3), recintos de instalaciones, de actividad y garajes, cubiertas y suelos al exterior, patios y tiempo de reverberación |
 
 **Lo que notará al trabajar**
 
+- **El DB-HR completo** (1.49.67): el panel comprueba también los forjados entre viviendas (aéreo e impactos), los encuentros con garajes y locales, las cubiertas y los suelos sobre el exterior, y calcula la absorción que piden aulas, comedores y zonas comunes. Los datos nuevos se declaran en `TIPOLOGIAS`.
 - **El DB-HR en el panel** (1.49.65): declare en `TIPOLOGIAS` los datos acústicos de cada tipología y en `DATOSCTE` (pestaña Ruido) el Ld del solar. El panel comprueba la tabiquería, los muros y puertas entre viviendas, las medianerías y la fachada de cada dormitorio y estancia con su porcentaje de huecos. Lo que falta para comprobarlo sale «PENDIENTE» con su motivo.
 - **Carpetas con el nombre del plugin** (1.49.60): la biblioteca térmica, el catálogo constructivo y las tipologías se guardan en `IngeCAD/arquitectura_ingecad`. La primera vez se traslada la carpeta antigua `IngeCAD/arquitectura` con su contenido. Los `.igz` guardados en IngeTrazo con versiones anteriores ya no se reconocen como modelos de Arquitectura: vuelva a exportar desde IngeCAD.
 - **Menos órdenes interrumpidas** (1.49.59): si falta un dato que la orden esperaba (un nivel borrado del catálogo, un valor fuera de una tabla), la línea de órdenes lo dice y la orden sigue; las vistas previas de los cuadros ya no fallan con un dibujo sin extensión ni con un cuadro muy pequeño, y un DXF con entidades en capas que no están en su tabla ya no bloquea las cotas, las vistas ni la sincronización.
