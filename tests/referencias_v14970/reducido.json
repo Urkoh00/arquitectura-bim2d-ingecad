@@ -1,0 +1,39 @@
+{
+  "base": "8f251167b221705d33b51930aedf822ca155aea1",
+  "huella_modelo": "2dea8183744fefd3cd661ba0af7f63e8e7851ecc2695e500eb1fc5251ee5dbd6",
+  "plantas": 1,
+  "ordenes": {
+    "regenerar": {
+      "resultado": "540117a6a3cbf6c0303e1713cb25c4bbddce3fb21be25d256a356c40fecc905e",
+      "entidades_despues": "9719c3cf5e9fb68a5e68a4246a20db0049805b8a96dac38d8b4daf0d6488b11b"
+    },
+    "cumplimiento": {
+      "resultado": "036709bf6c8cd1e2450ffb60ed16fe5183e4eff1960bc7476f19499f926eda20",
+      "entidades_despues": "8e93138a043c18d43ca9023a6b68a35c91b07e8fef8d187081a74223d559f7c8"
+    },
+    "expediente": {
+      "resultado": "f3d8c5382aad98eb287e8b480fe5fefc9568836a09c487046d806a579c30a9b9",
+      "entidades_despues": "8e93138a043c18d43ca9023a6b68a35c91b07e8fef8d187081a74223d559f7c8"
+    },
+    "mediciones": {
+      "resultado": "823a4627da6167477ae9e71c27f5c2ed52ef22f9527de0a60fea388eac9b71f8",
+      "entidades_despues": "8e93138a043c18d43ca9023a6b68a35c91b07e8fef8d187081a74223d559f7c8"
+    },
+    "ifc": {
+      "resultado": "b08904e873f46fc270f7f2845658c7759ae7d9721308b5c948345d3b0c195bdc",
+      "entidades_despues": "8e93138a043c18d43ca9023a6b68a35c91b07e8fef8d187081a74223d559f7c8"
+    },
+    "igz": {
+      "resultado": "ee10db375983198d1da2a68068a551b8d4c88000f336dd01cd0f27aa5a1f10c9",
+      "entidades_despues": "8e93138a043c18d43ca9023a6b68a35c91b07e8fef8d187081a74223d559f7c8"
+    },
+    "vistas": {
+      "resultado": "2e5624c09443a1e4ae9d44134e3ead3db79890f32b4620103d70333e23b41ba3",
+      "entidades_despues": "ce7c7aa335e0081675bc1397e0fc0c2bc1c911b5db5e87b68d7ba032977e5a99"
+    },
+    "validar": {
+      "resultado": "5653bc4d5c1e6a4256d95816d41933344d52428f32398faf4b3bd9007c6666c9",
+      "entidades_despues": "8e93138a043c18d43ca9023a6b68a35c91b07e8fef8d187081a74223d559f7c8"
+    }
+  }
+}

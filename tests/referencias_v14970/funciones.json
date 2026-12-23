@@ -1,0 +1,10 @@
+{
+  "base": "8f251167b221705d33b51930aedf822ca155aea1",
+  "huellas": {
+    "fichas": "ed14728efb1bd9450e8cc74a6d3c1e7a4266cc50af12864da6dc971c34b245fd",
+    "esqueletos": "eebbcb437ca2d9a8466ad9aa1957157a984caf33bfc7e17723cb21450f0cbcff",
+    "conversiones": "4f4f0382910b3adce399eeef54777e62496352f8d79032cfb8078d41f07a3fd9",
+    "contratos": "4d54d90576fbdb417782ea9d3b8657b5a477379c470420c0e7351975b468083f",
+    "herramientas": "2757ba5ca4663445ca047f9e9d90847c8ccc085460162fe5754b99f7568e8736"
+  }
+}
