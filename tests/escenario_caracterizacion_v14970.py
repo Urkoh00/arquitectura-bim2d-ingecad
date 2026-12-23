@@ -197,9 +197,12 @@ def herramientas():
     from tools.base import Tool
     from arquitectura_ingecad.vistas_arq import crear_herramientas
     resultado = crear_herramientas(Tool)
+    # Solo los métodos que define o sustituye el plugin: los heredados sin cambios
+    # dependen de la versión de IngeCAD (la 0.8.1 añade ``on_tab`` a ``Tool``).
     return {clase.name: {'clase': clase.__name__, 'nombre': clase.name,
                          'metodos': sorted(k for k in dir(clase)
-                                           if not k.startswith('_') and callable(getattr(clase, k))),
+                                           if not k.startswith('_') and callable(getattr(clase, k))
+                                           and getattr(clase, k) is not getattr(Tool, k, None)),
                          'tipo': getattr(clase, 'tipo', None)} for clase in resultado}
 
 

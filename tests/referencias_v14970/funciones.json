@@ -5,6 +5,7 @@
     "esqueletos": "eebbcb437ca2d9a8466ad9aa1957157a984caf33bfc7e17723cb21450f0cbcff",
     "conversiones": "4f4f0382910b3adce399eeef54777e62496352f8d79032cfb8078d41f07a3fd9",
     "contratos": "4d54d90576fbdb417782ea9d3b8657b5a477379c470420c0e7351975b468083f",
-    "herramientas": "2757ba5ca4663445ca047f9e9d90847c8ccc085460162fe5754b99f7568e8736"
-  }
+    "herramientas": "747b50b20adff89408c1c16180f8f60205f862faa64532bc88c96dbab4fff4ca"
+  },
+  "nota_herramientas": "Recalculada con el código base 8f25116 y solo los métodos propios del plugin (1.49.70, integración): los heredados de Tool dependen de la versión de IngeCAD."
 }
