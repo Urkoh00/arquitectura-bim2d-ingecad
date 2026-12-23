@@ -27,7 +27,7 @@ ESPECIALES = {
     "ILUMINACIONARQ",
     "COPIARPLANTA", "COTAEXTERIOR", "ETIQUETAARQ", "VENTANATEJADO", "BUHARDILLA", "COTASVISTA", "BALCON", "OBSTACULOARQ",
     "COTAVECINO", "FICHAARQ", "PUNTOESCALERA", "GUIA", "GUIAS", "RAMPAARQ", "ESQUINAMURO",
-    "ISOMETRIAARQ", "BORDEFORJADO", "CAZOLETA",
+    "ISOMETRIAARQ", "BORDEFORJADO", "CAZOLETA", "COTACADENA", "COTAPENDIENTE",
 }
 RECORRIDOS = (set(RESPUESTAS) | ESPECIALES) - CONSULTAS
 
@@ -47,6 +47,12 @@ def entregar(herramienta, respuestas):
 def preparar(spec, nombre):
     sesion = preparar_casa(spec)
     base = nombre.lstrip("-")
+    if base == "COTACADENA":
+        cotas = modulo("cotas")
+        sesion.ctx.execute(cotas._StyleCommand(0.2))
+        tramo = [((30, 0), (32, 0), (30, 1))]
+        sesion.ctx.execute(cotas.dimension_commands(tramo, sesion.document)[0])
+        sesion.cota = list(sesion.document.doc.modelspace().query("DIMENSION"))[-1]
     if base in {"EJES", "REJILLA", "PILARESENEJES", "EDITAREJE", "EDITARCOTA", "BORRARREJILLA"}:
         rejilla = sesion.herramienta("EJES")
         rejilla.on_option("x 1x3")
@@ -116,7 +122,7 @@ def preparar(spec, nombre):
         modulo('vistas_arq').generar(sesion.ctx, {
             'tipo': 'alzado', 'nombre': 'Cotas', 'p': [-1, -2], 'q': [11, -2],
             'lado': [5, 4], 'profundidad': None, 'insert': [20, 0]})
-    if base in {"CUBEDIT", "PLUVIALCUBIERTA", "VENTANATEJADO", "BUHARDILLA"}:
+    if base in {"CUBEDIT", "PLUVIALCUBIERTA", "VENTANATEJADO", "BUHARDILLA", "COTAPENDIENTE"}:
         niveles = modulo("levels").load(sesion.document)
         modelo = modulo("cubiertas").crear_fuente(
             [(20, 20), (26, 20), (26, 26), (20, 26)],
@@ -130,6 +136,26 @@ def preparar(spec, nombre):
 
 def ejecutar(sesion, nombre, monkeypatch):
     base = nombre.lstrip("-")
+    if base == "COTACADENA":
+        herramienta = sesion.herramienta(nombre)
+        sesion.servicios.designada = sesion.cota
+        herramienta.on_point((31, 1))
+        sesion.servicios.designada = None
+        puntos(herramienta, (35, 0), (38, 0))
+        cotas = list(sesion.document.doc.modelspace().query("DIMENSION"))
+        assert len(cotas) == 3
+        assert sesion.cota in cotas
+        return
+    if base == "COTAPENDIENTE":
+        herramienta = sesion.herramienta(nombre)
+        sesion.servicios.designada = sesion.cubierta
+        herramienta.on_point((23, 20))
+        sesion.servicios.designada = None
+        puntos(herramienta, (23, 20.5), (30, 20))
+        cotas = sesion.entidades("arq_slope_dimension")
+        assert len(cotas) == 1
+        assert "%" in cotas[0].dxf.text
+        return
     if base == 'VISTASARQ':
         herramienta = sesion.herramienta(nombre)
         herramienta.on_option('1')
