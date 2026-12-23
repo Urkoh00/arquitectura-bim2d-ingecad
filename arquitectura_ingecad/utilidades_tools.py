@@ -191,6 +191,8 @@ class FormatoTool(Tool):
 
         self.name = type(self).name
         self.documento = require_document(self.ctx)
+        from .impresion_arq import avisar
+        avisar(self.ctx)
         self.datos = H.normalizar(getattr(self.documento, "_arq_opciones_hoja", {}))
         self.punto = None
         self.hojas = 0
