@@ -400,7 +400,7 @@ class CotaMurosTool(_tool_base()):
             self.pending = "h"
             self.prompt("Altura del texto de las cotas (m; 0,20 a escala 1:100):")
             return True
-        if t in ("o", "total", "total"):
+        if t in ("o", "total"):
             self.total = not self.total
             self._prompt()
             return True

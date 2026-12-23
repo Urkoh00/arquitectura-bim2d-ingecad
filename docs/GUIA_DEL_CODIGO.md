@@ -480,7 +480,7 @@ sus dos lados e identificadores, que el paño referencia juntos.
 
 `cubiertas.py` conserva la fuente `arq.cubierta/v1`, calcula su huella canónica
 SHA-256 y valida cobertura, solapes, incidencias y planos antes de aceptar una
-solución. Los paños conservan UUID por referencias de lado que sobreviven,+nunca por posición o coordenadas. La identidad de una arista de trabajo no se
+solución. Los paños conservan UUID por referencias de lado que sobreviven, nunca por posición o coordenadas. La identidad de una arista de trabajo no se
 guarda como identidad BIM. La solución alimenta planta, sólidos y mediciones.
 
 Se añaden al esquema dos propiedades opcionales: `ifc_class=IfcRoof` y
@@ -671,7 +671,7 @@ si se cambia de geometría; la validación y el facetado siguen en
 
 Esta guía es para quien vaya a **leer, estudiar o mantener** el código. No sustituye al manual de uso (`docs/MANUAL.md`). Explica cómo está organizado el plugin, qué recorrido hace un elemento desde el clic hasta el IFC y dónde buscar cada cosa.
 
-Versión de referencia: **1.49.70-dev**. El nombre visible del plugin es **ARQBIM-CTEX**; el identificador (`arquitectura_ingecad`), el paquete y el APPID de XDATA no cambian, para que los dibujos y ajustes anteriores sigan valiendo. Con IngeCAD 0.8.1 (`api_version=3`) el selector de nivel es un `BarControl` (`level_layers.selector_de_nivel`) y `on_deactivate` retira los filtros Qt (`al_desactivar`); con 0.8.0 se detecta la ausencia de esos campos y se sigue usando la barra propia con temporizador. El dosier `AUDITORIA_FUENTES` del paquete ofrece el inventario exacto de módulos del núcleo y de la extensión; el ZIP de fuentes conserva el árbol versionado completo.
+Versión de referencia: **1.49.71-dev**. El nombre visible del plugin es **ARQBIM-CTEX**; el identificador (`arquitectura_ingecad`), el paquete y el APPID de XDATA no cambian, para que los dibujos y ajustes anteriores sigan valiendo. Con IngeCAD 0.8.1 (`api_version=3`) el selector de nivel es un `BarControl` (`level_layers.selector_de_nivel`) y `on_deactivate` retira los filtros Qt (`al_desactivar`); con 0.8.0 se detecta la ausencia de esos campos y se sigue usando la barra propia con temporizador. El dosier `AUDITORIA_FUENTES` del paquete ofrece el inventario exacto de módulos del núcleo y de la extensión; el ZIP de fuentes conserva el árbol versionado completo.
 
 ---
 
@@ -2433,8 +2433,9 @@ la caja, en lugar de tomar el centro de la envolvente de la L vertical.
   `ingecad_plugin_arquitectura_ingecad`) e `ingetrazo_ext/` →
   `arquitectura_ingetrazo/`. `scripts/empaquetar.py` copia ambas carpetas
   tal cual; `arquitectura_ingetrazo/arq_shared` se genera y no se versiona.
-  No cambian `DATA_KEY = "arquitectura"`, la APPID, las rutas de datos de
-  usuario ni el nombre del reactor.
+  En esa versión no cambiaban la APPID, las rutas de datos de usuario ni el
+  nombre del reactor. `DATA_KEY` pasó después a `"arquitectura_ingecad"`
+  (1.49.60).
 
 ### Continuación del dato BIM y órdenes retiradas (v1.49.07)
 
@@ -3097,6 +3098,13 @@ Base 4cae613 (v1.49.65): se conserva el DB-HR. El encargo originalmente numerado
 
 Pruebas: `test_v14966_*.py`, `ventana_v14966_recorrido.py`; evaluación separada en `EVALUACION_ESQUELETO_v1.49.69-dev.md`. No se añade el motor externo al núcleo ni al paquete compartido.
 
+
+### v1.49.71-dev: lecturas acotadas y escrituras atómicas (auditoría de la 1.49.70)
+
+- `lectura_acotada.py` (viaja también a `arq_shared`): `leer_fichero` comprueba el tamaño antes de leer; `descomprimir_gzip` y `leer_miembro` (ZIP) leen por bloques con tope de salida, y `leer_miembro` rechaza una razón de compresión mayor que `RAZON_MAXIMA` (100); `leer_respuesta` acota una descarga; `json_acotado` y `leer_json` rechazan NaN, infinitos, claves duplicadas y el anidamiento que agota la pila. La usan `biblioteca_termica.leer_bytes`, `catalogo_constructivo._ficheros` (además, recorre carpetas sin seguir enlaces simbólicos y limita la suma leída), `bc3.leer`, `tipologias.leer_biblioteca`, `plantagen_lectura.leer` y `roundtrip.leer_cambios`.
+- `biblioteca_termica.descargar` va al commit `COMMIT_DESCARGA` (no a `master`), comprueba `SHA256_DESCARGA` antes de escribir nada y guarda la copia con `escritura.abrir_atomico(..., binario=True)`.
+- `parcelario_tools.etiquetas_xdata`: ARQPARCELA en grupos 1000 de 200 caracteres ASCII; los dibujos con un solo grupo se siguen leyendo.
+- Escrituras atómicas: el GML de la parcela (`parcelario_ficha.escribir_gml`), el `.arqcambios` de IngeTrazo (`_arq_edit.export_changes`, antes con un `.tmp` de nombre fijo) y el BC3 (`mediciones._guardar`, ahora con la misma ayuda).
 
 ### v1.49.70-dev: lecturas por orden y deuda técnica
 

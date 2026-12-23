@@ -156,7 +156,9 @@ def leer(ruta):
                 raise ValueError(f"El ZIP debe tener un solo fichero .bc3 y tiene {len(dentro)}")
             if dentro[0].file_size > MAXIMO:
                 raise ValueError("La base BC3 es demasiado grande")
-            datos = paquete.read(dentro[0])
+            from .lectura_acotada import leer_miembro
+
+            datos = leer_miembro(paquete, dentro[0], MAXIMO)
     else:
         datos = ruta.read_bytes()
     if b"~C|" not in datos:

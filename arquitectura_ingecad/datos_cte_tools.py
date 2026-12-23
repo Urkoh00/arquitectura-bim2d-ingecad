@@ -3,7 +3,7 @@
 #   (Guía del código: docs/GUIA_DEL_CODIGO.md)
 """Orden DATOSCTE.
 
-La ficha reúne los nueve apartados de ``datos_cte`` en pestañas y los guarda
+La ficha reúne los diez apartados de ``datos_cte`` en pestañas y los guarda
 juntos, con un solo Deshacer. La línea de órdenes pregunta los de un apartado.
 Las dos usan los mismos campos. Al terminar se escribe el estado de las
 exigencias que dependen de ellos.

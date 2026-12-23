@@ -54,8 +54,17 @@ RESISTENCIAS_SUPERFICIALES = {
 #: repositorio de su conversor a EnvolventeCTE (licencia MIT del programa; el catálogo es
 #: del Ministerio). ``BIBLIOTECAHE descargar`` la trae al ordenador del usuario; el plugin
 #: no la distribuye.
-DESCARGA = ("https://raw.githubusercontent.com/pachi/hulc2envolventecte/master/"
-            "src/parsers/BDCatalogo.bdc.utf8.gz")
+#: La descarga va a un commit fijo, no a la rama ``master``: quien cambiase la rama no
+#: alteraría en silencio el catálogo con el que se calculan U, condensaciones y DB-HE.
+#: Es el último commit que modificó el fichero (17-09-2020), comprobado el 23-12-2026
+#: en el que entonces era el último de la rama (73c9cb3).
+COMMIT_DESCARGA = "b836b1e1fe33834562115569bb9ad997d03f817e"
+SHA256_DESCARGA = "d69a0616f8e441e0192f80e745feff2bbe0dd2150a553ea1a495b2dfe5e4d539"
+DESCARGA = ("https://raw.githubusercontent.com/pachi/hulc2envolventecte/"
+            f"{COMMIT_DESCARGA}/src/parsers/BDCatalogo.bdc.utf8.gz")
+#: Topes de lectura: el catálogo ocupa 30 KiB comprimido y 0,6 MiB descomprimido.
+MAXIMO_DESCARGA = 8 * 1024 * 1024
+MAXIMO_CATALOGO = 64 * 1024 * 1024
 #: carpetas donde suele instalarse la Herramienta Unificada en Windows
 CARPETAS_INSTALACION = (
     r"C:\ProgramasCTEyCEE\CTEHE2019",
@@ -80,19 +89,25 @@ def _texto(datos: bytes) -> str:
 
 def leer_bytes(ruta) -> tuple[bytes, str]:
     """Contenido del catálogo y nombre del fichero que lo contenía."""
+    from .lectura_acotada import descomprimir_gzip, leer_fichero, leer_miembro
+
     ruta = Path(ruta)
-    datos = ruta.read_bytes()
+    datos = leer_fichero(ruta, MAXIMO_CATALOGO)
     if datos[:2] == b"\x1f\x8b":
-        return gzip.decompress(datos), ruta.name
+        return descomprimir_gzip(datos, MAXIMO_CATALOGO, f"«{ruta.name}»"), ruta.name
     if datos[:4] == b"PK\x03\x04":
-        with zipfile.ZipFile(io.BytesIO(datos)) as z:
+        try:
+            z = zipfile.ZipFile(io.BytesIO(datos))
+        except zipfile.BadZipFile as error:
+            raise ValueError(f"{ruta.name}: ZIP dañado ({error})") from error
+        with z:
             nombres = [n for n in z.namelist()
                        if n.lower().endswith((".bdc", ".bdc.utf8", ".bdc.utf8.gz"))]
             if not nombres:
                 raise ValueError(f"{ruta.name}: el ZIP no contiene ningún catálogo .bdc")
-            interior = z.read(nombres[0])
+            interior = leer_miembro(z, nombres[0], MAXIMO_CATALOGO)
             if interior[:2] == b"\x1f\x8b":
-                interior = gzip.decompress(interior)
+                interior = descomprimir_gzip(interior, MAXIMO_CATALOGO, f"«{nombres[0]}»")
             return interior, f"{ruta.name}/{nombres[0]}"
     return datos, ruta.name
 
@@ -218,19 +233,30 @@ def descargar(url=DESCARGA, abrir=None) -> tuple[dict, Path]:
     import urllib.error
     import urllib.request
 
+    from .escritura import abrir_atomico
+    from .lectura_acotada import leer_respuesta
+
     abrir = abrir or (lambda u: urllib.request.urlopen(u, timeout=60))
     try:
         with abrir(url) as respuesta:
-            datos = respuesta.read()
+            datos = leer_respuesta(respuesta, MAXIMO_DESCARGA, "la descarga del catálogo")
     except (urllib.error.URLError, OSError) as error:
         raise OSError(f"no se pudo descargar el catálogo ({error}); impórtelo desde la instalación "
                       "de la Herramienta Unificada con «BIBLIOTECAHE importar»") from error
+    huella = hashlib.sha256(datos).hexdigest()
+    if huella != SHA256_DESCARGA:
+        # No se escribe nada: la copia anterior, si la hay, queda como estaba.
+        raise ValueError(f"el catálogo descargado no es el esperado (SHA-256 {huella[:12]}…, "
+                         f"se esperaba {SHA256_DESCARGA[:12]}…); impórtelo desde la instalación "
+                         "de la Herramienta Unificada con «BIBLIOTECAHE importar»")
     carpeta = ruta_usuario().parent
     carpeta.mkdir(parents=True, exist_ok=True)
     copia = carpeta / "BDCatalogo.bdc.utf8.gz"
-    copia.write_bytes(datos)
+    with abrir_atomico(copia, binario=True) as fichero:
+        fichero.write(datos)
     bib = importar(copia)
     bib["origen"]["url"] = url
+    bib["origen"]["sha256"] = huella
     anterior = cargar()
     if anterior:
         for nombre, material in anterior.get("materiales", {}).items():

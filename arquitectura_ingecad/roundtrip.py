@@ -118,10 +118,8 @@ def accept(ctx,data,decisions=None):
 
 def leer_cambios(path,drawing):
     """La ficha y la orden textual leen y comprueban exactamente el mismo archivo."""
-    from pathlib import Path
-    if Path(path).stat().st_size>32*1024*1024:
-        raise ValueError('Archivo de cambios demasiado grande')
-    data=json.loads(Path(path).read_text(encoding='utf-8'))
+    from .lectura_acotada import leer_json
+    data=leer_json(path,32*1024*1024,'El archivo de cambios')
     return data,conflicts(drawing,data)
 
 

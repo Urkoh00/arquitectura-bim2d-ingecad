@@ -192,8 +192,10 @@ def comprobar_movidos(app,key):
 def export_changes(app,key,path):
     state=estado_editable(app,key);comprobar_movidos(app,key)
     payload=shared().changes(state['origin'],state['current']);shared().validate_changes(payload)
-    path=Path(path);tmp=path.with_suffix(path.suffix+'.tmp')
-    tmp.write_text(json.dumps(payload,ensure_ascii=False,allow_nan=False,indent=2),encoding='utf-8');tmp.replace(path)
+    shared()  # carga el paquete compartido: su escritura usa un temporal único, nunca «.tmp» fijo
+    abrir_atomico=__import__('_arquitectura_shared.escritura',fromlist=['abrir_atomico']).abrir_atomico
+    with abrir_atomico(Path(path),modo_json=True) as fichero:
+        fichero.write(json.dumps(payload,ensure_ascii=False,allow_nan=False,indent=2))
     return payload
 
 

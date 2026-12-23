@@ -316,8 +316,7 @@ def formulario(ctx, cerradas):
             if not nombre:
                 return
         try:
-            with open(nombre, "w", encoding="utf-8") as archivo:
-                archivo.write(texto)
+            escribir_gml(nombre, texto)
         except OSError as error:
             mensaje.setText(f"No se pudo escribir el GML: {error}")
             return
@@ -359,3 +358,11 @@ def ficha(ctx, cerradas):
 
     dlg, leer = formulario(ctx, cerradas)
     return leer() if dlg.exec() == QDialog.Accepted else None
+
+
+def escribir_gml(ruta, texto):
+    """El GML sustituye al anterior solo cuando está escrito entero."""
+    from .escritura import abrir_atomico
+
+    with abrir_atomico(ruta, encoding="utf-8", newline="\n") as archivo:
+        archivo.write(texto)

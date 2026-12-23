@@ -76,6 +76,21 @@ def _mismo_anillo(a, b):
     return len(a) == len(b) and all(any(P.mismo_punto(p, q) for q in b) for p in a)
 
 
+#: Caracteres por grupo 1000 (el DXF admite 255 bytes): el JSON va en ASCII, troceado.
+TROZO_XDATA = 200
+#: Tope del JSON de la parcela en su XDATA (el límite DXF por entidad es de ~16 KiB).
+MAXIMO_XDATA = 15000
+
+
+def etiquetas_xdata(datos):
+    """Grupos 1000 de la parcela. Se leen concatenados, como los de un solo grupo antiguos."""
+    texto = json.dumps(datos, ensure_ascii=True, separators=(",", ":"))
+    if len(texto) > MAXIMO_XDATA:
+        raise ValueError(f"Los datos de la parcela ocupan {len(texto)} caracteres; "
+                         f"caben {MAXIMO_XDATA}")
+    return [(1000, texto[i:i + TROZO_XDATA]) for i in range(0, len(texto), TROZO_XDATA)] or [(1000, "{}")]
+
+
 def datos_de(entidad):
     """Referencia catastral, sistema y superficie catastral guardados en la parcela."""
     if entidad is None or not entidad.has_xdata(APPID):
@@ -125,11 +140,12 @@ class GuardarParcela(Command):
         self.antes = None
 
     def _escribir(self, document, anillo, datos):
+        etiquetas = etiquetas_xdata(datos)  # antes de tocar nada: si no caben, no cambia la parcela
         if APPID not in document.doc.appids:
             document.doc.appids.new(APPID)
         self.entidad.set_points([(x, y) for x, y in anillo], format="xy")
         self.entidad.closed = True
-        self.entidad.set_xdata(APPID, [(1000, json.dumps(datos, ensure_ascii=False))])
+        self.entidad.set_xdata(APPID, etiquetas)
 
     def do(self, document):
         espacio = document.doc.modelspace()
@@ -155,7 +171,7 @@ class GuardarParcela(Command):
             if datos is None:
                 self.entidad.discard_xdata(APPID)
             else:
-                self.entidad.set_xdata(APPID, [(1000, json.dumps(datos, ensure_ascii=False))])
+                self.entidad.set_xdata(APPID, etiquetas_xdata(datos))
         document.dirty = True
 
 

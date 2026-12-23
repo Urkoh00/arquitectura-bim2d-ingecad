@@ -530,14 +530,7 @@ def exportar(documento, ruta, fecha=None):
 
 
 def _guardar(ruta, contenido):
-    import tempfile
+    from .escritura import abrir_atomico
 
-    ruta, temporal = Path(ruta), None
-    try:
-        with tempfile.NamedTemporaryFile(dir=ruta.parent, prefix=f".{ruta.name}.", suffix=".tmp", delete=False) as fichero:
-            temporal = Path(fichero.name)
-            fichero.write(contenido)
-        os.replace(temporal, ruta)
-    finally:
-        if temporal is not None:
-            temporal.unlink(missing_ok=True)
+    with abrir_atomico(ruta, binario=True) as fichero:
+        fichero.write(contenido)

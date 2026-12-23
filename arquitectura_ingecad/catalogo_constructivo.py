@@ -467,20 +467,51 @@ def soluciones_de(entidades, origen, avisos):
 
 # ---------------------------------------------------------------- importación
 
-def _ficheros(ruta: Path):
-    """(nombre, bytes) de cada IFC de un fichero, ZIP o carpeta."""
+#: Topes de lectura del catálogo: cada fichero o miembro y la suma de lo leído.
+MAXIMO_FICHERO = 256 * 1024 * 1024
+MAXIMO_MIEMBRO = 64 * 1024 * 1024
+MAXIMO_TOTAL = 512 * 1024 * 1024
+
+
+def _rutas_de_carpeta(carpeta: Path):
+    """Ficheros .ifc y .zip de la carpeta y sus subcarpetas, sin seguir enlaces simbólicos."""
+    for raiz, carpetas, nombres in os.walk(carpeta, followlinks=False):
+        carpetas.sort()
+        for nombre in sorted(nombres):
+            p = Path(raiz) / nombre
+            if not p.is_symlink() and p.suffix.lower() in (".ifc", ".zip"):
+                yield p
+
+
+def _ficheros(ruta: Path, _leido=None):
+    """(nombre, bytes) de cada IFC de un fichero, ZIP o carpeta, con topes de tamaño."""
+    from .lectura_acotada import leer_fichero, leer_miembro
+
+    leido = [0] if _leido is None else _leido
+
+    def contar(n):
+        leido[0] += n
+        if leido[0] > MAXIMO_TOTAL:
+            raise ValueError(f"el catálogo supera en total el tope de {MAXIMO_TOTAL // (1024 * 1024)} MiB")
+
     if ruta.is_dir():
-        for p in sorted(ruta.rglob("*")):
-            if p.is_file() and p.suffix.lower() in (".ifc", ".zip"):
-                yield from _ficheros(p)
+        for p in _rutas_de_carpeta(ruta):
+            yield from _ficheros(p, leido)
         return
-    datos = ruta.read_bytes()
+    datos = leer_fichero(ruta, MAXIMO_FICHERO)
     if datos[:4] == b"PK\x03\x04":
-        with zipfile.ZipFile(io.BytesIO(datos)) as z:
+        try:
+            z = zipfile.ZipFile(io.BytesIO(datos))
+        except zipfile.BadZipFile as error:
+            raise ValueError(f"{ruta.name}: ZIP dañado ({error})") from error
+        with z:
             for n in sorted(z.namelist()):
                 if n.lower().endswith(".ifc"):
-                    yield f"{ruta.name}/{n}", z.read(n)
+                    interior = leer_miembro(z, n, MAXIMO_MIEMBRO)
+                    contar(len(interior))
+                    yield f"{ruta.name}/{n}", interior
         return
+    contar(len(datos))
     yield ruta.name, datos
 
 

@@ -250,11 +250,19 @@ def _constante_no_valida(_valor):
     raise ValueError('El JSON contiene un número no finito')
 
 
+#: Tope del JSON de una planta generada.
+MAXIMO_JSON = 32 * 1024 * 1024
+
+
 def leer(ruta):
+    from .lectura_acotada import leer_fichero
+
     try:
-        datos = json.loads(Path(ruta).read_text(encoding='utf-8-sig'),
-                           object_pairs_hook=_objeto_sin_duplicados,
+        texto = leer_fichero(ruta, MAXIMO_JSON, 'El JSON').decode('utf-8-sig')
+        datos = json.loads(texto, object_pairs_hook=_objeto_sin_duplicados,
                            parse_constant=_constante_no_valida)
+    except RecursionError:
+        return Lectura(avisos=['No se pudo leer el JSON: está anidado en exceso'])
     except (OSError, UnicodeError, ValueError) as error:
         return Lectura(avisos=['No se pudo leer el JSON: ' + str(error)])
     return validar(datos)

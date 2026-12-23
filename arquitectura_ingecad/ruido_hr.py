@@ -1,20 +1,18 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Resumen: DB-HR, opción simplificada: tabiquería, separaciones verticales, medianerías y fachadas por recinto protegido.
+# Resumen: DB-HR, opción simplificada: tabiquería, separaciones verticales y horizontales, puertas, medianerías, fachadas, cubiertas y reverberación.
 #   (Guía del código: docs/GUIA_DEL_CODIGO.md)
 """Aislamiento acústico por la opción simplificada del DB-HR (3.1.2), sin interfaz.
 
-Tablas 2.1, 3.1, 3.2 y 3.4 y apartado 3.1.2.4, transcritas del DB-HR con
-comentarios de 20-12-2019 y cotejadas con ``scripts/comprobar_fuentes.py``.
-Los valores entre paréntesis de la tabla 3.2, que son para recintos de
-instalaciones o de actividad, no se usan: esos encuentros quedan sin comprobar.
+Tablas 2.1, 3.1, 3.2, 3.3 y 3.4, apartado 3.1.2.4 y tiempo de reverberación
+(2.2), transcritos del DB-HR con comentarios de 20-12-2019 y cotejados con
+``scripts/comprobar_fuentes.py``. Los valores entre paréntesis de las tablas
+3.2 y 3.3 se aplican a los recintos de instalaciones o de actividad.
 
 Los datos de cada elemento salen de su tipología (``acustica.prestaciones``).
 Una condición de una nota que el modelo no permite verificar deja el elemento
 en REVISAR con el texto de la nota; un dato que falta, en PENDIENTE.
 
-Fuera de alcance (fila «hr»): separaciones horizontales (tabla 3.3), cubiertas
-y suelos en contacto con el aire exterior, recintos de instalaciones o de
-actividad, tiempo de reverberación y ruido de instalaciones.
+Fuera de alcance (fila «hr»): ruido y vibraciones de las instalaciones (apartado 3.3).
 """
 from __future__ import annotations
 

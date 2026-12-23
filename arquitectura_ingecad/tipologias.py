@@ -450,13 +450,19 @@ def ruta_biblioteca():
     return configuracion() / "tipologias.json"
 
 
+#: Tope del fichero de la biblioteca de tipologías (las del usuario ocupan KiB).
+MAXIMO_BIBLIOTECA = 16 * 1024 * 1024
+
+
 def leer_biblioteca(ruta=None):
     """{familia: [tipologías]} del fichero; {} si no existe."""
     ruta = Path(ruta) if ruta else ruta_biblioteca()
     if not ruta.is_file():
         return {}
+    from .lectura_acotada import leer_json
+
     try:
-        datos = json.loads(ruta.read_text(encoding="utf-8"))
+        datos = leer_json(ruta, MAXIMO_BIBLIOTECA, f"«{ruta.name}»")
     except json.JSONDecodeError as error:
         raise ValueError(f"{ruta}: JSON no válido ({error})") from error
     if not isinstance(datos, dict) or datos.get("formato") != FORMATO:

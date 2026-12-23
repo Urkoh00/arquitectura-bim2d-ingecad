@@ -1,5 +1,7 @@
 # R47 — Huecos de la envolvente térmica
 
+> **Anexo histórico** (nota de la v1.49.71-dev). Las huellas de PDF y el estado del código que cita son los de su fecha; desde entonces se publicaron otras copias de los documentos y `perfiles.PUBLICADOS` publica todos los perfiles. Las huellas vigentes, cotejadas con `scripts/comprobar_fuentes.py`, están en `arquitectura_ingecad/normativa_fuentes.py`.
+
 Propuesta para revisión de Claude, 29-11-2026. Base aportada: **v1.48.45-dev**.
 Solo se ofrece en **Modelo Térmico**; `perfiles.PUBLICADOS` sigue siendo
 `("planos",)`. No modifica los anfitriones ni incorpora código del LISP.

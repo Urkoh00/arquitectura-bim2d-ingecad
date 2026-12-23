@@ -1,5 +1,7 @@
 # R35 — pluviales derivadas de la cubierta
 
+> **Anexo histórico** (nota de la v1.49.71-dev). Las huellas de PDF y el estado del código que cita son los de su fecha; desde entonces se publicaron otras copias de los documentos y `perfiles.PUBLICADOS` publica todos los perfiles. Las huellas vigentes, cotejadas con `scripts/comprobar_fuentes.py`, están en `arquitectura_ingecad/normativa_fuentes.py`.
+
 Propuesta para revisión de Claude sobre v1.48.30-dev. R32/R33/R34 ya están
 integrados y no se reaplican. La red procede de la solución única de cubierta;
 no hay una segunda red editable. La receta `drainage` se guarda con su fuente,

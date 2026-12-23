@@ -1,6 +1,20 @@
 # Historial de ARQBIM-CTEX (antes «Arquitectura») para IngeCAD (EXPERIMENTAL)
 
 
+## 1.49.71-dev — 23-12-2026
+
+Auditoría externa de la 1.49.70 (dictamen único, con contraste del informe de Grok). Claude comprobó cada hallazgo contra el código; se corrigen los confirmados de prioridad P0, la deriva documental y las erratas.
+
+- **Lecturas con tope** (`lectura_acotada.py`): ningún fichero de terceros se lee sin conocer antes su tamaño, ni se descomprime sin tope de salida. Un gzip o un ZIP pequeño y malicioso (una «bomba») ya no puede llenar la memoria al importar el catálogo térmico (`BIBLIOTECAHE importar`), el catálogo constructivo o una base BC3 en ZIP. El catálogo constructivo limita además cada miembro y la suma leída, y no sigue enlaces simbólicos al recorrer una carpeta.
+- **Descarga del catálogo térmico** (`BIBLIOTECAHE descargar`): ya no apunta a la rama `master` del repositorio de origen, sino al commit `b836b1e` (el último que cambió el fichero, de 17-09-2020). Comprueba su SHA-256 antes de escribir nada, limita los bytes descargados y guarda la copia de forma atómica. Si el fichero no coincide, se conserva la copia anterior y se indica importar desde la Herramienta Unificada.
+- **JSON estricto** en la biblioteca de tipologías, el JSON de plantas generadas y el `.arqcambios`: tope de tamaño, sin NaN ni infinitos, sin claves duplicadas y sin anidamiento que agote la pila.
+- **ARQPARCELA** se guarda troceado en grupos de 200 caracteres ASCII, como el dato BIM principal; antes iba en un solo grupo, que el DXF limita a 255 bytes. Los dibujos anteriores se siguen leyendo.
+- **Escrituras atómicas:** GML de la parcela, `.arqcambios` de IngeTrazo (antes con un temporal de nombre fijo) y BC3 de mediciones (que ya lo era, ahora con la ayuda común `escritura.abrir_atomico`, que admite bytes).
+- **Erratas:** `setEnabled` sobrescrito en el diálogo de exportación BIM, «total» repetido en las opciones de cotas, «nueve apartados» en DATOSCTE (son diez), cabecera de `ruido_hr.py` desfasada, `DATA_KEY` y una errata en la guía del código. Los anexos R47 y R35 quedan marcados como históricos: sus huellas de PDF son las de su fecha y las vigentes están en `normativa_fuentes.py`.
+- **No se cambia, por ser intencionado o ya documentado:** las modificaciones de escena de IngeTrazo fuera del historial (`_arq_virtuales.py`), el `round()` de `vendor/walldetect.py` (código de terceros que solo normaliza la entrada) y la caché de miniaturas (acotada por el catálogo).
+- **Pendiente** (prioridades P1 a P3 del dictamen): reunir en un adaptador los cinco usos de internos de IngeCAD y Qt y proponer al anfitrión puntos de extensión oficiales; extender la lectura compartida a más recorridos; respaldo incremental; tabla única de tolerancias; y dividir los ficheros más grandes.
+- Pruebas: `tests/test_v14971_auditoria.py`.
+
 ## 1.49.70-dev — 23-12-2026
 
 Entrega de Codex (PR #2, rama `codex/v1.49.70-dev`), revisada e integrada por Claude. No cambia ninguna orden, opción, texto de ficha ni dato geométrico: las huellas de contenido de las ocho operaciones medidas coinciden antes y después, en una planta y en seis.

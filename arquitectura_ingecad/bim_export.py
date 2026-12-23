@@ -106,7 +106,6 @@ def formulario(ctx, destino, salida):
 
     def mostrar(*_):
         texto = ruta.text().strip()
-        botones.button(QDialogButtonBox.Ok).setEnabled(bool(texto))
         botones.button(QDialogButtonBox.Ok).setEnabled(bool(texto) and bool(marcadas()))
         if texto:
             rutas = rutas_de(texto, elegida()).values()
