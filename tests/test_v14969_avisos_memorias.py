@@ -78,3 +78,21 @@ def test_los_ejemplos_del_repositorio_estan_al_dia():
         assert f"{len(ejemplo['comprobaciones'])} comprobaciones" in contrato, nombre
         version = ejemplo["generador"]["version"]
         assert f"generado con la {version}" in contrato, nombre
+
+
+def test_normativa_registra_parte_i_y_la_familia_del_db_se():
+    """Aviso de MEMORIAS-CTEX (23-12, 12:49): faltaban las ediciones de la Parte I y del DB-SE."""
+    from arquitectura_ingecad import normativa_fuentes as NF
+
+    parte_i = NF.edicion("CTE")
+    assert "Parte I" in parte_i and "14-06-2022" in parte_i
+    se = NF.edicion("DB-SE")
+    for texto in ("DB-SE 20-12-2019", "SE-AE abril de 2009", "SE-C 20-12-2019", "SE-A enero de 2008",
+                  "SE-F 20-12-2019", "SE-M 20-12-2019"):
+        assert texto in se, texto
+    # sin cotejo de su PDF: lo dice, y el cotejo de tablas no las pide
+    assert "sin cotejar" in se and "sin cotejar" in parte_i
+    assert "CTE" not in NF.DOCUMENTOS and "DB-SE" not in NF.DOCUMENTOS
+    ejemplo = json.loads((DOCS / "ejemplo_v1.arqexp").read_text(encoding="utf-8"))
+    sin = {n["documento"] for n in ejemplo["normativa"] if n["edicion"] is None}
+    assert sin == {"Habitabilidad"}

@@ -255,7 +255,7 @@ def _comprobaciones(documento, dibujo):
 
 
 def _normativa(comprobaciones):
-    from .normativa_fuentes import REVISADO, edicion
+    from .normativa_fuentes import CITADAS_REVISADO, EDICIONES_CITADAS, REVISADO, edicion
 
     # Una fila por documento citado. Sin edición registrada en el plugin, edición y revisión
     # van a null con el motivo: la memoria la pide en lugar de suponerla.
@@ -263,7 +263,7 @@ def _normativa(comprobaciones):
     for documento in dict.fromkeys(c["documento"] for c in comprobaciones):
         texto = edicion(documento)
         filas.append({"documento": documento, "edicion": texto or None,
-                      "revisado": REVISADO if texto else None,
+                      "revisado": (CITADAS_REVISADO if documento in EDICIONES_CITADAS else REVISADO) if texto else None,
                       **({} if texto else {"motivo": SIN_EDICION})})
     return filas
 

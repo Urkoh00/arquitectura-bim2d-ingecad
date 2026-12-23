@@ -44,7 +44,7 @@
 | `envolvente` | lista o null | DB-HE 1 por elemento (§7) |
 | `comprobaciones` | lista | Filas de CUMPLIMIENTOCTE (§8) |
 | `resumen` | objeto | `estado` (el peor entre las exigencias que no son ayudas) y `por_estado` (recuento) |
-| `normativa` | lista | Una fila `{documento, edicion, revisado}` por cada `documento` citado en `comprobaciones`. Si ARQBIM-CTEX no tiene registrada la edición, `edicion` y `revisado` valen `null` y la fila añade `motivo` (desde la 1.49.61-dev). `validar` rechaza un documento citado que no tenga fila |
+| `normativa` | lista | Una fila `{documento, edicion, revisado}` por cada `documento` citado en `comprobaciones`. Si ARQBIM-CTEX no tiene registrada la edición, `edicion` y `revisado` valen `null` y la fila añade `motivo` (desde la 1.49.61-dev). Desde la 1.49.69-dev, la Parte I del CTE (`CTE`) y la familia del DB-SE llevan su edición según codigotecnico.org, sin cotejar con su PDF (el texto lo dice); solo `Habitabilidad` queda sin edición `validar` rechaza un documento citado que no tenga fila |
 | `incompletos` | lista | `{bloque, motivo}` de cada bloque que no se pudo leer |
 | `no_incluido` | lista de textos | Lo que el v1 aún no lleva: agentes; catastro y urbanismo; instalaciones calculadas; mediciones; documentos aportados |
 

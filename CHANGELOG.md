@@ -8,7 +8,8 @@ Avisos de MEMORIAS-CTEX (23-12, 12:07). El encargo de Codex (deuda técnica) pas
 - **Planta en el BC3.** El aviso decía que todos los muros y recintos de los pisos salían en «Planta baja». La causa estaba en el generador de pruebas con el que se hizo el BC3 de ejemplo: creaba los elementos de los pisos con su cota, pero asignados a la planta baja con desfase. Un dibujo hecho con la planta activa no lo sufre. Ahora el generador asigna cada elemento a su planta (`escenario_v14928.nombre_de_planta`), y el ejemplo del DB-HR tiene dos plantas en el catálogo.
 - **Aviso en MEDICIONESARQ** si la cota de un muro, pilar, forjado (su cara superior) o recinto cae en otra planta que la asignada, con la orden NIVELASIGNAR para corregirlo. Los huecos ya tomaban la planta de su cota.
 - Comentario de `expediente._soluciones`: el recuento por tipología es de la 1.49.68, no de la 1.49.69.
-- Ejemplos regenerados. Pruebas: `tests/test_v14969_plantas_en_mediciones.py`.
+- **Normativa** (aviso de MEMORIAS-CTEX, 12:49): la Parte I del CTE (14-06-2022) y la familia del DB-SE (DB-SE, SE-C, SE-F y SE-M de 20-12-2019; SE-AE de abril de 2009; SE-A de enero de 2008) tienen su edición registrada, según codigotecnico.org (`normativa_fuentes.EDICIONES_CITADAS`). No se cotejan con la huella de su PDF porque el plugin no usa sus tablas, y el texto lo dice. Solo la norma autonómica de habitabilidad queda sin edición.
+- Ejemplos regenerados. Pruebas: `tests/test_v14969_plantas_en_mediciones.py` y `tests/test_v14969_avisos_memorias.py`.
 
 ## 1.49.68-dev — 23-12-2026
 

@@ -155,10 +155,24 @@ TABLAS = (
 )
 
 
+#: documentos citados de los que el plugin no toma tablas: su edición vigente según codigotecnico.org, sin
+#: cotejar con la huella de su PDF (no hay tablas que comprobar). Al cambiar la norma se actualizan aquí.
+EDICIONES_CITADAS = {
+    "CTE": "CTE, Parte I: versión de 14-06-2022 (Real Decreto 450/2022)",
+    "DB-SE": ("DB-SE (Seguridad estructural): DB-SE 20-12-2019, SE-AE abril de 2009, SE-C 20-12-2019, "
+              "SE-A enero de 2008, SE-F 20-12-2019 y SE-M 20-12-2019"),
+}
+CITADAS_REVISADO = "23-12-2026"
+
+
 def edicion(documento):
     """«DB-SI, articulado de 04-03-2025 y comentarios de 04-03-2025», o '' si no está registrado."""
     d = DOCUMENTOS.get(documento)
-    return f"{documento} ({d.titulo}): articulado de {d.articulado}, comentarios de {d.comentarios}" if d else ""
+    if d:
+        return f"{documento} ({d.titulo}): articulado de {d.articulado}, comentarios de {d.comentarios}"
+    citada = EDICIONES_CITADAS.get(documento)
+    return (f"{citada}, según {WEB} el {CITADAS_REVISADO}; sin cotejar con su PDF, porque el plugin no usa sus tablas"
+            if citada else "")
 
 
 def valor(tabla):
