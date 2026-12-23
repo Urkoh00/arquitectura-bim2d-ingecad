@@ -53,7 +53,7 @@ def mensajes(ctx):
 def instalar(ctx):
     """El anfitrión 0.8.0 no tiene un evento antes de imprimir: se observa su QDialog público."""
     from PySide6.QtCore import QEvent, QObject
-    from PySide6.QtWidgets import QApplication, QLabel
+    from PySide6.QtWidgets import QApplication
     from views.print_dialog import PrintDialog
 
     anfitrion = getattr(ctx, 'host', None)
@@ -74,7 +74,9 @@ def instalar(ctx):
             host = referencia_host()
             if (evento.type() == QEvent.Show and isinstance(observado, PrintDialog)
                     and host is not None and observado.parentWidget() is host):
-                if not any(spec.id == 'arquitectura_ingecad' for spec in host.plugins.active_specs()):
+                gestor = getattr(host, 'plugins', None)
+                activos = gestor.active_specs() if hasattr(gestor, 'active_specs') else ()
+                if not any(spec.id == 'arquitectura_ingecad' for spec in activos):
                     # En 0.8.0 la desactivación no notifica al plugin: consultar el gestor público
                     # evita seguir interviniendo en la impresión después de desactivarlo.
                     app.removeEventFilter(self)
@@ -84,23 +86,40 @@ def instalar(ctx):
                 from core.plugins import PluginContext
                 contexto = PluginContext(host, lambda _texto: None)
                 avisos = mensajes(contexto)
-                etiqueta = observado.findChild(QLabel, 'arq_aviso_impresion')
-                if etiqueta is None:
-                    etiqueta = QLabel(observado)
-                    etiqueta.setObjectName('arq_aviso_impresion')
-                    etiqueta.setWordWrap(True)
-                    observado.layout().insertRow(0, etiqueta)
-                etiqueta.setText('Revisión de Arquitectura (informativa):\n' + '\n'.join(avisos))
-                etiqueta.setVisible(bool(avisos))
-                # El cuadro ya calculó su tamaño antes de Show: el aviso necesita su propio espacio.
-                observado.layout().activate()
-                observado.adjustSize()
+                poner_aviso(observado, avisos)
             return False
 
     observador = Observador(anfitrion)
     observador.setObjectName('arq_observador_impresion')
     app.installEventFilter(observador)
     _OBSERVADORES[anfitrion] = observador
+
+
+def poner_aviso(dialogo, avisos):
+    """Pone los avisos en el cuadro de impresión; False si su disposición no lo admite.
+
+    El cuadro es del anfitrión: si cambia su disposición, el aviso no se pone y la
+    impresión sigue igual (nunca se lanza una excepción dentro del filtro de Qt)."""
+    from PySide6.QtWidgets import QLabel
+
+    disposicion = dialogo.layout()
+    if disposicion is None or not hasattr(disposicion, 'insertRow'):
+        return False
+    try:
+        etiqueta = dialogo.findChild(QLabel, 'arq_aviso_impresion')
+        if etiqueta is None:
+            etiqueta = QLabel(dialogo)
+            etiqueta.setObjectName('arq_aviso_impresion')
+            etiqueta.setWordWrap(True)
+            disposicion.insertRow(0, etiqueta)
+        etiqueta.setText('Revisión de Arquitectura (informativa):\n' + '\n'.join(avisos))
+        etiqueta.setVisible(bool(avisos))
+        # El cuadro ya calculó su tamaño antes de Show: el aviso necesita su propio espacio.
+        disposicion.activate()
+        dialogo.adjustSize()
+    except (RuntimeError, TypeError):
+        return False                    # el anfitrión destruyó o cambió el cuadro mientras se mostraba
+    return True
 
 
 def retirar():

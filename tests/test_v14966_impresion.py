@@ -56,3 +56,26 @@ def test_fallo_de_diagnostico_no_veta_la_impresion(monkeypatch):
         monkeypatch.setattr(revisar, 'recoger', fallar)
         assert revisar.avisar(s.ctx) is None
         assert any('No se pudo completar' in a for a in s.avisos)
+
+
+def test_el_aviso_no_rompe_un_cuadro_con_otra_disposicion():
+    """Revisión de Claude: si el anfitrión cambia la disposición de su cuadro, el aviso se omite sin excepción."""
+    import os
+
+    os.environ.setdefault('QT_QPA_PLATFORM', 'offscreen')
+    from PySide6.QtWidgets import QApplication, QDialog, QFormLayout, QLabel, QVBoxLayout
+
+    from arquitectura_ingecad.impresion_arq import poner_aviso
+
+    QApplication.instance() or QApplication([])
+    vertical = QDialog()
+    QVBoxLayout(vertical)
+    assert poner_aviso(vertical, ['Vista X: obsoleta']) is False
+    sin = QDialog()
+    assert poner_aviso(sin, ['Vista X: obsoleta']) is False
+    formulario = QDialog()
+    QFormLayout(formulario)
+    assert poner_aviso(formulario, ['Vista X: obsoleta']) is True
+    assert 'Vista X' in formulario.findChild(QLabel, 'arq_aviso_impresion').text()
+    assert poner_aviso(formulario, []) is True
+    assert not formulario.findChild(QLabel, 'arq_aviso_impresion').isVisibleTo(formulario)
