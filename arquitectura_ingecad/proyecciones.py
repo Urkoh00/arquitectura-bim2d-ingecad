@@ -58,8 +58,10 @@ def calcular(dibujo, nivel_id, *, encima=True, debajo=True):
         if encima and clase == 'slab' and superior is not None:
             forjado = slabs.read(entidad)
             cima = forjado['base'] + forjado['thickness']
-            # La cota real manda: un forjado vinculado con un gran desfase no es el techo de esta planta.
-            if abs(cima - superior['elevation']) <= TOLERANCIA:
+            # El vínculo conserva los desfases del forjado; la cota evita proyectar algo situado debajo.
+            vinculado = forjado.get('level_id') == superior['id']
+            coincide_cota = abs(cima - superior['elevation']) <= TOLERANCIA
+            if (vinculado or coincide_cota) and cima > nivel['elevation'] + TOLERANCIA:
                 anadir(forjado['outer'], 'forjado', registro['id'], 'arriba')
                 for hueco in forjado['holes']:
                     anadir(hueco, 'hueco', registro['id'], 'arriba')

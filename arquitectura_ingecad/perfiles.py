@@ -38,6 +38,10 @@ _PERFIL_SESION = None
 #: Perfil mínimo de cada orden que no es de Planos 2D. Sus variantes con guion
 #: («-EXPORTARBIM») siguen a la orden.
 MINIMO = {
+    "PROYECCIONESARQ": PLANOS,
+    "SELECCIONARQ": PLANOS,
+    "COTACADENA": PLANOS,
+    "COTAPENDIENTE": PLANOS,
     "EXPORTARBIM": BIM,
     "ESTRUCTURAVERIFICAR": TERMICO,
     "ESTRUCTURACUBIERTA": BIM,

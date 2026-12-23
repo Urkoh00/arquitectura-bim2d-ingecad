@@ -80,6 +80,9 @@ def instalar(ctx):
                     observado.layout().insertRow(0, etiqueta)
                 etiqueta.setText('Revisión de Arquitectura (informativa):\n' + '\n'.join(avisos))
                 etiqueta.setVisible(bool(avisos))
+                # El cuadro ya calculó su tamaño antes de Show: el aviso necesita su propio espacio.
+                observado.layout().activate()
+                observado.adjustSize()
             return False
 
     observador = Observador(anfitrion)

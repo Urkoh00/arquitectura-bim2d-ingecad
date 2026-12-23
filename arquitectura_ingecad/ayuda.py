@@ -335,6 +335,14 @@ _SECCIONES_BASE = (
             "Exportar informe (en texto, opción Informe): justificación en HTML imprimible o en CSV",)),
     )),
     ("Cotas y capas", (
+        (("COTACADENA", "-COTACADENA"), "Continuar una cota lineal o alineada", (
+            "Designe la cota, pulse los extremos siguientes e Intro para confirmar toda la cadena",
+            "Deshacer retira el último punto pendiente; Esc cancela; un Deshacer revierte la cadena confirmada",
+            "Reutiliza AddDimensionCommand y el estilo ARQ; no admite cotas angulares")),
+        (("COTAPENDIENTE", "-COTAPENDIENTE"), "Pendiente en % desde la superficie real de una cubierta o rampa", (
+            "Designe la fuente, un punto interior de la superficie y la situación de la cota",
+            "Estado comprueba su vigencia y Actualizar regenera las obsoletas en un Deshacer",
+            "Símbolo DIMENSION nativo con texto porcentual; la longitud gráfica no es una longitud del edificio")),
         (("COTAMUROS",), "Cotas automáticas a través de los muros", (
             "Dos clics a través de los muros acotan todas sus caras, pilares y jambas en cadena",
             "Con la cota total (O la quita); T altura del texto",

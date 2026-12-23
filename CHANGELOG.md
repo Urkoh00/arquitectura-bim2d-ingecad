@@ -1,6 +1,18 @@
 # Historial de ARQBIM-CTEX (antes «Arquitectura») para IngeCAD (EXPERIMENTAL)
 
 
+## 1.49.66-dev — 23-12-2026
+
+Encargo de ideas pendientes, inicialmente numerado 1.49.64; se adapta a la base acústica v1.49.65 (4cae613) por indicación del propietario. Claude revisa e integra.
+
+- Proyecciones opcionales de otras plantas, con huella, capas propias y actualización deshacible; fuera del contrato y de las referencias de IngeTrazo.
+- Prueba de conservación de notas manuales al actualizar vistas: el comportamiento existente ya las conserva.
+- Ayuda con Ejecutar, doble clic y `-AYUDAARQ ejecutar ORDEN`, respetando los perfiles.
+- `SELECCIONARQ` y variante textual: filtros de atributos y selección nativa, sin historial.
+- Revisión informativa al preparar una hoja y en la impresión nativa, sin veto.
+- Cotas de pendiente desde superficies reales y continuación de cadenas en una transacción. El barrido reutiliza COTAMUROS.
+- Evaluación externa de esqueleto recto, sin integración ni dependencias nuevas en el núcleo. Manual ampliado con capturas propias.
+
 ## 1.49.65-dev — 23-12-2026
 
 Protección frente al ruido (DB-HR), etapas 1 y 2 del estudio del 23-12-2026. La 1.49.64-dev está encargada a Codex y se integrará encima.

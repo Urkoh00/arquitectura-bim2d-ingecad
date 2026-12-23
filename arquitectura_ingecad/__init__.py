@@ -31,7 +31,7 @@ import os
 from collections import defaultdict
 from pathlib import Path
 
-_VERSION = "1.49.65-dev"
+_VERSION = "1.49.66-dev"
 
 from core.plugins import SEPARATOR, MenuItem, PluginSpec, Submenu, ToolbarItem
 from tools.base import Tool
@@ -105,6 +105,9 @@ TOOL_CLASSES += (FaseTool, VistaFasesTool)
 from .ascensor_tools import AscensorTexto, AscensorTool
 from .fuego_tools import FuegoTool
 from .cota_vecino_tools import CotaVecinoTool
+from .cota_cadena_tools import CotaCadenaTexto, CotaCadenaTool
+from .cota_pendiente_tools import CotaPendienteTexto, CotaPendienteTool
+TOOL_CLASSES += (CotaCadenaTool, CotaCadenaTexto, CotaPendienteTool, CotaPendienteTexto)
 from .ficha_tools import FichaTexto, FichaTool
 from .escalera_puntos_tools import PuntoEscaleraTool
 TOOL_CLASSES += (AscensorTool, AscensorTexto, FuegoTool, CotaVecinoTool, FichaTool, FichaTexto, PuntoEscaleraTool)
@@ -239,6 +242,8 @@ def _spec_kwargs() -> dict:
         install_level_toolbar(ctx, *args)
         instalar_cotas(ctx)
         instalar_menu(ctx)
+        from .impresion_arq import instalar as instalar_revision_impresion
+        instalar_revision_impresion(ctx)
     if "on_regen_done" in fields:
         def al_regenerar(ctx, *args):
             install_level_toolbar(ctx, *args)
@@ -289,6 +294,14 @@ def _spec_kwargs() -> dict:
     from .expediente_tools import orden as expediente_arq, orden_texto as expediente_texto
     comandos['EXPEDIENTEARQ'] = expediente_arq
     comandos['-EXPEDIENTEARQ'] = expediente_texto
+    from .proyecciones_tools import orden as proyecciones_arq, texto as proyecciones_texto
+    comandos['PROYECCIONESARQ'] = proyecciones_arq
+    comandos['-PROYECCIONESARQ'] = proyecciones_texto
+    from .ayuda import textual as ayuda_texto
+    comandos['-AYUDAARQ'] = ayuda_texto
+    from .seleccionar_arq import orden as seleccionar_arq, texto as seleccionar_texto
+    comandos['SELECCIONARQ'] = seleccionar_arq
+    comandos['-SELECCIONARQ'] = seleccionar_texto
     from .linea_ordenes import crear_variantes
     herramientas.update(crear_variantes(herramientas, comandos))
     from . import perfiles
@@ -431,6 +444,8 @@ def _spec_kwargs() -> dict:
                 MenuItem("Cotas de alturas de un alzado o una sección", "COTASVISTA", icon=glyph / "cotasvista.svg"),
                 MenuItem("Alzados interiores de un recinto", "ALZADOSRECINTO", icon=glyph / "alzadoarq.svg"),
                 MenuItem("Gestionar vistas del proyecto", "VISTASARQ", icon=glyph / "propiedades.svg"),
+                MenuItem("Proyecciones de plantas vecinas", "PROYECCIONESARQ", icon=glyph / "alzadoarq.svg"),
+                MenuItem("Seleccionar elementos por atributos", "SELECCIONARQ", icon=glyph / "propiedades.svg"),
                 MenuItem("Perspectiva geométrica", "PERSPECTIVAARQ",
                          icon=glyph / "perspectivaarq.svg"),
                 MenuItem("Isometrías del edificio (NE, NO, SE, SO)", "ISOMETRIAARQ",
@@ -442,6 +457,8 @@ def _spec_kwargs() -> dict:
                 MenuItem("Pilares en intersecciones", "PILARESENEJES", icon=glyph / "pilaresenejes.svg"),
                 MenuItem("Actualizar rejillas", "ACTUALIZAEJES", icon=glyph / "actualizaejes.svg"),
                 MenuItem("Cotas automáticas a través de los muros", "COTAMUROS", icon=glyph / "cotamuros.svg"),
+                MenuItem("Continuar una cadena de cotas", "COTACADENA", icon=glyph / "cotamuros.svg"),
+                MenuItem("Cota de pendiente de cubierta o rampa", "COTAPENDIENTE", icon=glyph / "cotamuros.svg"),
                 MenuItem("Cota de un muro a su vecino, con candado", "COTAVECINO", icon=glyph / "cotamuros.svg"),
                 MenuItem("Acotar todo el exterior de la planta", "COTAEXTERIOR", icon=glyph / "cotaexterior.svg"),
                 MenuItem("Etiquetas de carpinterías, muros y pilares", "ETIQUETAARQ", icon=glyph / "etiqueta.svg"),
@@ -509,6 +526,8 @@ def al_desactivar(_ctx=None):
     menu_contextual.retirar()
     cotas_seleccion.retirar()
     tabulador.retirar()
+    from .impresion_arq import retirar as retirar_revision_impresion
+    retirar_revision_impresion()
 
 
 PLUGIN = PluginSpec(id="arquitectura_ingecad", name="ARQBIM-CTEX", **_spec_kwargs())

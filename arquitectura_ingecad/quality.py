@@ -45,6 +45,23 @@ def audit_architecture(document):
     if obsoletas:
         issues.append(f'{len(obsoletas)} vistas obsoletas (Actualizar)')
         issues.extend(sorted({estado['motivo'] for estado in obsoletas if estado['motivo']}))
+    if catalogo_valido:
+        from . import proyecciones as PR
+        for ancla, datos in PR.conjuntos(drawing):
+            if PR.estado(drawing, datos) == 'obsoleta':
+                localizar('Proyecciones de plantas obsoletas: use PROYECCIONESARQ Actualizar',
+                          [ancla], [datos['id']])
+        from . import cotas_pendiente as CP
+        pendientes = [e for e, m in records if m and m.get('kind') == CP.KIND]
+        if pendientes:
+            from .exchange import build
+            try:
+                modelo_pendientes = build(drawing)
+                for entidad in pendientes:
+                    if CP.estado(drawing, entidad, modelo_pendientes) == 'obsoleta':
+                        localizar('Cota de pendiente obsoleta: use COTAPENDIENTE Actualizar', [entidad])
+            except ERRORES_ORDEN as error:
+                localizar('No se pudieron comprobar las cotas de pendiente: ' + str(error), pendientes)
     from .cubiertas_cad import leer as leer_cubierta
     for entidad, datos in records:
         if catalogo_valido and datos and datos.get('kind') == 'roof':

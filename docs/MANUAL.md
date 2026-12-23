@@ -1,6 +1,6 @@
 # Manual de ARQBIM-CTEX para IngeCAD e IngeTrazo
 
-Manual de la versión **1.49.65-dev** · 23-12-2026
+Manual de la versión **1.49.66-dev** · 23-12-2026
 
 Este manual explica cómo funciona el plugin, por tareas y en el orden en que se dibuja un edificio. Está escrito para quien proyecta, no para quien programa. Los cambios de cada versión están en `CHANGELOG.md`.
 
@@ -8,7 +8,7 @@ Este manual explica cómo funciona el plugin, por tareas y en el orden en que se
 
 <!-- manual-ilustrado-auditoria14960 -->
 
-**Edición ilustrada de la auditoría.** Las fichas se han capturado en la v1.49.60-dev con dibujos sintéticos. Los colores y botones pueden variar con el sistema. Los valores de ejemplo explican el uso y no justifican un proyecto.
+**Edición ilustrada de la auditoría.** Las fichas nuevas de proyecciones, selección, ayuda e impresión se han capturado en la v1.49.66-dev.  Las fichas se han capturado en la v1.49.60-dev con dibujos sintéticos. Los colores y botones pueden variar con el sistema. Los valores de ejemplo explican el uso y no justifican un proyecto.
 
 ## Qué hace el plugin
 
@@ -1733,6 +1733,33 @@ reconstruye al actualizar; no se promete compatibilidad de dibujos antiguos.
 - Las vistas derivadas y sus anotaciones no son el modelo transferido a IngeTrazo.
   El contrato lleva las caras y parámetros físicos; el PDF es una salida gráfica.
 
+## Proyecciones de plantas vecinas: PROYECCIONESARQ
+
+En la planta que está dibujando puede mostrar en trazos el forjado vinculado a la planta inmediatamente superior, con su desfase si queda por encima, sus huecos y los aleros que quedan por encima, hasta esa planta superior. También puede mostrar la escalera que llega desde abajo: su cota de llegada debe coincidir con la planta que recibe la proyección. Los tramos y contornos proceden del mismo modelo del edificio.
+
+1. Abra *Documentación > Proyecciones de plantas vecinas* o escriba `PROYECCIONESARQ`.
+2. Elija la planta que recibe el dibujo auxiliar.
+3. Active lo que está encima, la llegada desde abajo, o ambas cosas.
+4. Confirme *Generar o actualizar*. Puede volver a abrir la ficha para consultar su estado o eliminar el conjunto.
+
+![Ficha de proyecciones de plantas vecinas](figuras/v14966/proyecciones.png)
+
+*La ficha elige la planta receptora y separa las proyecciones superiores de la llegada inferior.*
+
+Las capas `ARQ-PROYECCION-SUPERIOR@…` y `ARQ-PROYECCION-INFERIOR@…` son propias de cada planta. **No se imprimen por defecto**. Puede activar *Imprimir las proyecciones* en la ficha o configurar sus capas. Tampoco viajan en la planta de referencia de IngeTrazo ni al IFC.
+
+El dibujo auxiliar se regenera al pedirlo; no cambia el modelo al mover el ratón. Después de cambiar un vuelo, un hueco o la escalera, consulte *Estado* o `ARQVALIDAR` y ejecute *Actualizar*. La actualización conserva la identidad del conjunto y las notas independientes y deja un solo paso de Deshacer. Deshacer y Rehacer restauran el trazado correspondiente.
+
+La variante textual no abre fichas ni selectores:
+
+```text
+-PROYECCIONESARQ actualizar nivel="Planta baja" encima=Sí debajo=Sí imprimible=No
+-PROYECCIONESARQ estado
+-PROYECCIONESARQ eliminar nivel="Planta baja"
+```
+
+La escalera se muestra por su huella de tramos y mesetas; esta herramienta no representa una segunda escalera ni decide cómo debe construirse. Si no hay planta superior, puede mostrar el alero de cubierta que quede por encima. No se hace una proyección general de todos los elementos de otras plantas.
+
 ## Plano de carpintería: MEMORIACARP
 
 Revise qué plantas y carpinterías entran, cómo se agrupan y si desea sección y rótulos. Después de cambiar una carpintería, use **Actualizar** para conservar la posición del plano ya colocado.
@@ -1799,6 +1826,26 @@ Los puntos salen del mismo contorno que el modelo 3D, así que las cotas miden l
 Si un muro sale de la línea que trazó, la línea se prolonga hasta 8 m para alcanzarlo.
 
 **Varias plantas.** Las plantas están una encima de otra en el dibujo. `COTAMUROS` acota solo la planta activa y deja las cotas en la capa de esa planta (`ARQ-COTAS@P00`), que se apaga con ella. Las cadenas hechas antes de la 1.49.35 siguen midiendo todas las plantas: en un edificio de varias, bórrelas y vuelva a acotar.
+
+### Cota de pendiente: COTAPENDIENTE
+
+1. Designe una cubierta o una rampa por su dibujo.
+2. Pulse un punto interior del faldón o del tramo cuya pendiente quiere expresar. Evite las limas, las cumbreras y los huecos; si el punto pertenece a dos pendientes distintas se solicita otro.
+3. Pulse dónde colocar la cota.
+
+El porcentaje sale de la superficie superior real del modelo. En una rampa curva puede variar a lo ancho; al pulsar una meseta horizontal, el resultado es 0 %. La cota es una `DIMENSION` de IngeCAD con el estilo `ARQ` y texto en porcentaje. Su longitud gráfica sirve para colocar el símbolo: no mide una longitud del edificio.
+
+`COTAPENDIENTE Estado` consulta su vigencia. Si cambia la fuente, `ARQVALIDAR` y la revisión de impresión la señalan como obsoleta; `COTAPENDIENTE Actualizar` regenera las cotas obsoletas en un Deshacer. Si el punto original ha quedado fuera de la fuente, se informa y se debe designar de nuevo: no se inventa una pendiente. La variante `-COTAPENDIENTE` usa el mismo recorrido sin cuadros.
+
+### Continuar una cadena: COTACADENA
+
+Designe una cota lineal o alineada y pulse los extremos siguientes. Los puntos se proyectan sobre su dirección. **Intro confirma toda la cadena en un solo Deshacer**; Esc cancela los puntos pendientes y *Deshacer* retira el último punto aún sin dibujar. La cota de partida permanece y las nuevas son dimensiones nativas con el estilo del plugin. La variante `-COTACADENA` comparte el mismo comportamiento. No se continúa una cota angular.
+
+Para acotar por barrido siga usando `COTAMUROS`: el segmento de dos puntos corta las caras reales de los muros, las mochetas y los pilares de la planta; de ahí sale la cadena. No se vuelven a medir los ejes como si fueran caras interiores.
+
+![Recorrido en ventana de las nuevas herramientas](figuras/v14966/ventana.png)
+
+*Modelo sintético, cotas nativas y auxiliares de proyección en la ventana de IngeCAD.*
 
 ## Cotas de todo el exterior: COTAEXTERIOR
 
@@ -1938,6 +1985,16 @@ exportador paralelo que dibuje otra geometría.
 
 ![Hoja de alzados interiores obtenida del PDF nativo de IngeCAD.](figuras/v14923/pdf_interiores.png)
 
+### Revisión informativa antes de imprimir
+
+Al empezar `FORMATO` se muestran avisos en la línea de órdenes. En el cuadro nativo de impresión se muestra también una revisión informativa: vistas y proyecciones obsoletas, pendientes sin actualizar, capas visibles que no se imprimirán, datos de nivel incoherentes y carpinterías sin muro anfitrión. Los criterios de integridad son los mismos que usa `ARQVALIDAR`.
+
+![Avisos en el cuadro nativo de impresión](figuras/v14966/revision_impresion.png)
+
+*Los avisos no bloquean la salida a PDF ni a la impresora. Puede volver al dibujo, corregirlo y abrir de nuevo el cuadro.*
+
+Revise sobre todo las ayudas y proyecciones: que se vean en pantalla no significa que se impriman. La revisión de capas se refiere a su visibilidad en el modelo; no sustituye la comprobación de cada ventana gráfica o presentación. Si el diagnóstico no se puede completar, lo dice y mantiene disponible la impresión. Los datos no se reparan automáticamente al sacar un plano.
+
 ## Mediciones en BC3: MEDICIONESARQ
 
 `MEDICIONESARQ` mide el modelo y escribe un fichero BC3 (FIEBDC-3) que abren los programas de presupuestos. Puede asignar a cada elemento las partidas de su base de precios. El fichero lleva las mediciones, sin precios: los pone su programa al cargar la misma base.
@@ -1994,6 +2051,24 @@ Solo se asignan partidas cuya unidad tenga el elemento. Si no casa, la ficha lo 
 Las asignaciones son por tipo. Si cambia el espesor o el tipo de un muro, pasa a ser otro elemento y hay que asignarle partida. Vuelva a exportar cuando cambie la planta.
 
 `-MEDICIONESARQ` hace lo mismo por línea, con las opciones `Lista`, `Base`, `Partida`, `Quitar`, `Descuento` y `Exportar`.
+
+## Seleccionar por atributos: SELECCIONARQ
+
+Esta orden sirve, por ejemplo, para seleccionar todos los muros de fachada de 30 cm o las ventanas de un tipo concreto. Combina los filtros que rellene: clase, tipo, categoría del muro, nivel, espesor del muro y fase. Un campo vacío no limita la búsqueda.
+
+![Selección de muros por atributos](figuras/v14966/seleccionar.png)
+
+*Ejemplo sintético: clase Muro y espesor de 0,30 m. Las coincidencias se entregan a la selección nativa de IngeCAD.*
+
+El espesor se compara con tolerancia. La fase de una carpintería sin fase propia se toma de su muro. Seleccionar no cambia el dibujo ni deja un paso de Deshacer; las operaciones posteriores sobre la selección siguen siendo las de IngeCAD. Las capas bloqueadas y los filtros nativos de selección conservan su efecto.
+
+```text
+-SELECCIONARQ clase=muro categoria=fachada espesor=0,30
+-SELECCIONARQ clase=ventana tipo="Ventana del proyecto"
+-SELECCIONARQ nivel="Planta primera" fase=demoler
+```
+
+Los nombres de tipos y niveles con espacios se escriben entre comillas. La búsqueda compara el nombre completo del tipo. `FICHAARQ` sigue editando la selección con sus validadores habituales.
 
 ## Comprobaciones y reparación
 
@@ -2695,6 +2770,20 @@ En el panel *Propiedades de Arquitectura* puede cambiar tipos, medidas y materia
 
 **Límites virtuales.** Puede mover en IngeTrazo la línea que separa dos recintos: sus superficies y volúmenes se recalculan. Ese cambio tampoco vuelve a IngeCAD.
 
+### Ejecutar una orden desde la ayuda
+
+Busque la orden en `AYUDAARQ`, selecciónela y pulse **Ejecutar la orden elegida**, o haga doble clic sobre ella. La ayuda se cierra antes de arrancar la herramienta. Solo permite ejecutar órdenes del perfil activo; una orden BIM o normativa no se ofrece en 2D y, si se solicita por texto, se explica el perfil que necesita.
+
+![Botón Ejecutar en la ayuda](figuras/v14966/ayuda_ejecutar.png)
+
+*La búsqueda y los esquemas se conservan; el botón lanza la orden elegida una vez cerrada la ayuda.*
+
+Por texto, sin abrir la ventana de ayuda:
+
+```text
+-AYUDAARQ ejecutar COTACADENA
+```
+
 ## Referencia rápida de órdenes
 
 `AYUDAARQ` abre un cuadro con todas las órdenes agrupadas por tema, un buscador y, al elegir una orden, sus opciones. Si no hay ventana, escribe la misma lista, ordenada, en la línea de órdenes.
@@ -2723,6 +2812,8 @@ Los tres modos se ofrecen en Opciones generales; IFC y comprobaciones normativas
 | `-BUHARDILLA` |  | Línea | Línea | Línea |
 | `-CARPINTERIA` |  | Línea | Línea | Línea |
 | `-COPIARPLANTA` |  | Línea | Línea | Línea |
+| `-COTACADENA` |  | Línea | Línea | Línea |
+| `-COTAPENDIENTE` |  | Línea | Línea | Línea |
 | `-CUBCSV` |  | Línea | Línea | Línea |
 | `-CUBEDIT` |  | Línea | Línea | Línea |
 | `-CUBIERTAARQ` |  | Línea | Línea | Línea |
@@ -2756,12 +2847,14 @@ Los tres modos se ofrecen en Opciones generales; IFC y comprobaciones normativas
 | `-PLUVIALCUBIERTA` |  | Línea | Línea | Línea |
 | `-PRESELECCIONHE` |  | — | — | Línea |
 | `-PROPIEDADESARQ` |  | Línea | Línea | Línea |
+| `-PROYECCIONESARQ` |  | Línea | Línea | Línea |
 | `-PROYECTOARQ` |  | — | — | Línea |
 | `-PUERTAARQ` |  | Línea | Línea | Línea |
 | `-RAMPAARQ` |  | Línea | Línea | Línea |
 | `-RECINTO` |  | Línea | Línea | Línea |
 | `-REJILLA` |  | Línea | Línea | Línea |
 | `-SECCIONARQ` |  | Línea | Línea | Línea |
+| `-SELECCIONARQ` |  | Línea | Línea | Línea |
 | `-SINCRONIZARARQ` |  | — | Línea | Línea |
 | `-TIPOLOGIAS` |  | Línea | Línea | Línea |
 | `-TIPOSMURO` |  | Línea | Línea | Línea |
@@ -2796,8 +2889,10 @@ Los tres modos se ofrecen en Opciones generales; IFC y comprobaciones normativas
 | `CAZOLETA` |  | Menú | Menú | Menú |
 | `CLASESSUA` |  | Menú | Menú | Menú |
 | `COPIARPLANTA` | CN | Menú + barra | Menú + barra | Menú + barra |
+| `COTACADENA` |  | Menú | Menú | Menú |
 | `COTAEXTERIOR` | CX | Menú + barra | Menú + barra | Menú + barra |
 | `COTAMUROS` | CT | Menú + barra | Menú + barra | Menú + barra |
+| `COTAPENDIENTE` |  | Menú | Menú | Menú |
 | `COTASVISTA` | CV | Menú | Menú | Menú |
 | `COTAVECINO` | VC | Menú | Menú | Menú |
 | `CREARSIMILARARQ` |  | Menú + barra | Menú + barra | Menú + barra |
@@ -2856,6 +2951,7 @@ Los tres modos se ofrecen en Opciones generales; IFC y comprobaciones normativas
 | `PLUVIALCUBIERTA` |  | Menú | Menú | Menú |
 | `PRESELECCIONHE` |  | — | — | Menú |
 | `PROPIEDADESARQ` |  | Menú + barra | Menú + barra | Menú + barra |
+| `PROYECCIONESARQ` |  | Menú | Menú | Menú |
 | `PROYECTOARQ` |  | — | — | Menú |
 | `PUERTAARQ` | PT | Línea | Línea | Línea |
 | `PUNTOESCALERA` |  | Menú | Menú | Menú |
@@ -2863,6 +2959,7 @@ Los tres modos se ofrecen en Opciones generales; IFC y comprobaciones normativas
 | `RECINTO` | RC | Menú + barra | Menú + barra | Menú + barra |
 | `REJILLA` |  | Línea | Línea | Línea |
 | `SECCIONARQ` | SX | Menú | Menú | Menú |
+| `SELECCIONARQ` |  | Menú | Menú | Menú |
 | `SINCRONIZARARQ` |  | — | Menú | Menú |
 | `SOLAR` | SL | Menú | Menú | Menú |
 | `SUPERFICIES` | SU | Menú + barra | Menú + barra | Menú + barra |
@@ -2884,16 +2981,19 @@ Los tres modos se ofrecen en Opciones generales; IFC y comprobaciones normativas
 
 **Parámetros iniciales de dibujo (m):** puerta 0,90 × 2,10; ventana 1,20 × 1,20, antepecho 0,90. LINEASAMURO conserva sus valores iniciales propios de conversión.
 
-**Variantes textuales disponibles (perfil Térmico):** `-ALZADOARQ`, `-ALZADOSRECINTO`, `-ARMARIOBIM`, `-ARQDIAG`, `-ARQIMPORTAPLANTAGEN`, `-ASCENSORARQ`, `-AYUDAARQ`, `-BAJANTEARQ`, `-BALCON`, `-BIBLIOTECAHE`, `-BLOQUE`, `-BUHARDILLA`, `-CARPINTERIA`, `-COPIARPLANTA`, `-CUBCSV`, `-CUBEDIT`, `-CUBIERTAARQ`, `-CUMPLIMIENTOCTE`, `-CURVAS3D`, `-DATOSCTE`, `-EDITARARQ`, `-EDITAREJE`, `-EJES`, `-ESCALERAARQ`, `-ESTRUCTURACUBIERTA`, `-ESTRUCTURAVERIFICAR`, `-EXPEDIENTEARQ`, `-EXPORTARBIM`, `-FICHAARQ`, `-FORJADO`, `-HEGLOBAL`, `-HUECOARQ`, `-ILUMINACIONARQ`, `-LINEASAMURO`, `-MEDICIONESARQ`, `-MEMORIACARP`, `-MURO`, `-NIVELASIGNAR`, `-NIVELES`, `-OBSTACULOARQ`, `-PARAMETROSARQ`, `-PERSPECTIVAARQ`, `-PILAR`, `-PILARESENEJES`, `-PLUVIALCUBIERTA`, `-PRESELECCIONHE`, `-PROPIEDADESARQ`, `-PROYECTOARQ`, `-PUERTAARQ`, `-RAMPAARQ`, `-RECINTO`, `-REJILLA`, `-SECCIONARQ`, `-SINCRONIZARARQ`, `-TIPOLOGIAS`, `-TIPOSMURO`, `-USOSARQ`, `-VENTANAARQ`, `-VENTANATEJADO`, `-VERTICES`, `-VERTPOLY`, `-VISTASARQ`.
+**Variantes textuales disponibles (perfil Térmico):** `-ALZADOARQ`, `-ALZADOSRECINTO`, `-ARMARIOBIM`, `-ARQDIAG`, `-ARQIMPORTAPLANTAGEN`, `-ASCENSORARQ`, `-AYUDAARQ`, `-BAJANTEARQ`, `-BALCON`, `-BIBLIOTECAHE`, `-BLOQUE`, `-BUHARDILLA`, `-CARPINTERIA`, `-COPIARPLANTA`, `-COTACADENA`, `-COTAPENDIENTE`, `-CUBCSV`, `-CUBEDIT`, `-CUBIERTAARQ`, `-CUMPLIMIENTOCTE`, `-CURVAS3D`, `-DATOSCTE`, `-EDITARARQ`, `-EDITAREJE`, `-EJES`, `-ESCALERAARQ`, `-ESTRUCTURACUBIERTA`, `-ESTRUCTURAVERIFICAR`, `-EXPEDIENTEARQ`, `-EXPORTARBIM`, `-FICHAARQ`, `-FORJADO`, `-HEGLOBAL`, `-HUECOARQ`, `-ILUMINACIONARQ`, `-LINEASAMURO`, `-MEDICIONESARQ`, `-MEMORIACARP`, `-MURO`, `-NIVELASIGNAR`, `-NIVELES`, `-OBSTACULOARQ`, `-PARAMETROSARQ`, `-PERSPECTIVAARQ`, `-PILAR`, `-PILARESENEJES`, `-PLUVIALCUBIERTA`, `-PRESELECCIONHE`, `-PROPIEDADESARQ`, `-PROYECCIONESARQ`, `-PROYECTOARQ`, `-PUERTAARQ`, `-RAMPAARQ`, `-RECINTO`, `-REJILLA`, `-SECCIONARQ`, `-SELECCIONARQ`, `-SINCRONIZARARQ`, `-TIPOLOGIAS`, `-TIPOSMURO`, `-USOSARQ`, `-VENTANAARQ`, `-VENTANATEJADO`, `-VERTICES`, `-VERTPOLY`, `-VISTASARQ`.
 
 <!-- FIN_INVENTARIO_ORDENES -->
 
 ## Novedades de esta versión
 
+- **v1.49.66-dev:** proyecciones auxiliares entre plantas, ejecución desde la ayuda, selección por atributos, revisión antes de imprimir, cotas de pendiente y continuación de cadenas. Conserva los datos y las comprobaciones DB-HR incorporadas en la v1.49.65-dev.
+
 | Versión | Fecha | Alcance |
 | --- | --- | --- |
 | 1.49.62-dev | 22-12-2026 | Correcciones de la auditoría de la 1.49.60: mediciones sin grupo señalado, SOLAR y lecturas de capas |
 | 1.49.63-dev | 23-12-2026 | Expediente `.arqexp`: masa y aislamiento acústico de cada solución, huella del contenido, niveles en la huella del modelo, datos ilegibles declarados y metros obligatorios; manual ilustrado en A4 |
+| 1.49.66-dev | 23-12-2026 | Proyecciones de plantas vecinas, ayuda ejecutable, selección por atributos, revisión antes de imprimir y cotas de pendiente y cadenas |
 | 1.49.65-dev | 23-12-2026 | Protección frente al ruido (DB-HR) por la opción simplificada: tabiquería, separaciones verticales, puertas, medianerías y fachadas; datos acústicos en las tipologías y Ld en DATOSCTE |
 
 **Lo que notará al trabajar**

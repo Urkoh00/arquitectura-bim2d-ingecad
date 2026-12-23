@@ -671,7 +671,7 @@ si se cambia de geometría; la validación y el facetado siguen en
 
 Esta guía es para quien vaya a **leer, estudiar o mantener** el código. No sustituye al manual de uso (`docs/MANUAL.md`). Explica cómo está organizado el plugin, qué recorrido hace un elemento desde el clic hasta el IFC y dónde buscar cada cosa.
 
-Versión de referencia: **1.49.65-dev**. El nombre visible del plugin es **ARQBIM-CTEX**; el identificador (`arquitectura_ingecad`), el paquete y el APPID de XDATA no cambian, para que los dibujos y ajustes anteriores sigan valiendo. Con IngeCAD 0.8.1 (`api_version=3`) el selector de nivel es un `BarControl` (`level_layers.selector_de_nivel`) y `on_deactivate` retira los filtros Qt (`al_desactivar`); con 0.8.0 se detecta la ausencia de esos campos y se sigue usando la barra propia con temporizador. El dosier `AUDITORIA_FUENTES` del paquete ofrece el inventario exacto de módulos del núcleo y de la extensión; el ZIP de fuentes conserva el árbol versionado completo.
+Versión de referencia: **1.49.66-dev**. El nombre visible del plugin es **ARQBIM-CTEX**; el identificador (`arquitectura_ingecad`), el paquete y el APPID de XDATA no cambian, para que los dibujos y ajustes anteriores sigan valiendo. Con IngeCAD 0.8.1 (`api_version=3`) el selector de nivel es un `BarControl` (`level_layers.selector_de_nivel`) y `on_deactivate` retira los filtros Qt (`al_desactivar`); con 0.8.0 se detecta la ausencia de esos campos y se sigue usando la barra propia con temporizador. El dosier `AUDITORIA_FUENTES` del paquete ofrece el inventario exacto de módulos del núcleo y de la extensión; el ZIP de fuentes conserva el árbol versionado completo.
 
 ---
 
@@ -3080,3 +3080,19 @@ Reglas que conviene no romper:
 - **Zona por municipio.** `origen_zona = "documento"`: prevalece sobre la tabla del Anejo B y se valida contra el documento, como la de la tabla.
 
 Pruebas: `tests/test_v14943_*.py` y `tests/ventana_v14943_recorrido.py`.
+
+
+### Proyecciones y documentación, v1.49.66
+
+Base 4cae613 (v1.49.65): se conserva el DB-HR. El encargo originalmente numerado 1.49.64 se entrega como 1.49.66 por indicación posterior del propietario de trabajar sobre el main acústico.
+
+- `proyecciones` lee forjados, cubiertas resueltas y escaleras. Persiste una definición de conjunto y la procedencia de los trazos, no otro edificio. La entrada canónica no depende de la fecha. Actualizar sustituye solo lo propio mediante órdenes nativas en `SafeArchitecturalCommand`. `plantas_referencia` excluye expresamente sus capas y marcas: ni siquiera viajan como referencia 2D.
+- `proyecciones_tools` comparte `ejecutar` entre ficha y texto. El usuario decide el nivel receptor, encima/debajo e impresión. Capas por nivel, trazos y no imprimibles por defecto.
+- `ayuda.dialogo` devuelve el nombre elegido; nunca despacha otra herramienta dentro de la ayuda. `AyudaArqTool` termina primero y usa después `PluginContext.run_command`. `ayuda.ejecutar` vuelve a comprobar registro y perfil.
+- `seleccionar_arq` reutiliza `ficha_unica.clave`, la categoría de muro y `fase_efectiva`. Compara espesor con TOLERANCIA, sin cuantizarlo. La única salida con efecto es `ctx.select`; no hay orden de edición ni historial.
+- `impresion_arq` reutiliza integridad, estados de vistas, proyecciones y cotas. En 0.8.0, sin gancho de impresión, un filtro de eventos Qt añade una etiqueta al `PrintDialog` público al mostrarse, sin sustituir métodos del anfitrión. `retirar` limpia el filtro. Se propone un evento público antes de imprimir en el informe.
+- `cotas_pendiente` lee las caras del contrato, calcula el gradiente de la cara superior escogida y dibuja con `AddDimensionCommand`. Comparte una lectura durante la actualización, conserva la identidad y no altera fuente ni contrato. La cota porcentual es un símbolo nativo con texto derivado; su longitud gráfica no es una cantidad del edificio.
+- `cota_cadena_tools` conserva los puntos pendientes en la herramienta hasta Intro. Usa el constructor existente `dimension_commands`, estilo ARQ y capa de la cota de partida; Esc no escribe nada y la confirmación tiene un solo Deshacer.
+- La actualización de vistas ya conservaba notas independientes: se añade la prueba de línea, texto, bloque y dimensión, con Deshacer/Rehacer; no se cambia `VistaArq`.
+
+Pruebas: `test_v14966_*.py`, `ventana_v14966_recorrido.py`; evaluación separada en `EVALUACION_ESQUELETO_v1.49.66-dev.md`. No se añade el motor externo al núcleo ni al paquete compartido.

@@ -5,7 +5,6 @@ from copy import deepcopy
 import pytest
 
 from arquitectura_ingecad import escalera_tools, escaleras, levels, slabs
-from arquitectura_ingecad import architectural as datos
 from tests.escenario_auditoria4 import Sesion
 
 
@@ -43,15 +42,20 @@ def test_vuelo_y_hueco_encima_y_llegada_de_escalera_debajo():
 
 
 def test_actualizar_es_obsoleto_deshacible_y_no_cambia_el_contrato():
+    from datetime import datetime
+    from arquitectura_ingecad import ifc_directo
     p = proyecciones()
     with Sesion() as s:
         baja, forjado = edificio(s)
         contrato = deepcopy(s.contrato())
+        fecha = datetime(2026, 12, 23, 12, 0)
+        ifc_antes = ifc_directo.texto(contrato, fecha=fecha)
         p.aplicar(s.ctx, baja)
         ancla, registro = p.conjuntos(s.d.doc)[0]
         identidad = registro['id']
         assert p.estado(s.d.doc, registro) == 'al día'
         assert s.contrato() == contrato
+        assert ifc_directo.texto(s.contrato(), fecha=fecha) == ifc_antes
         originales = {e.dxf.handle for e in p.entidades(s.d.doc, identidad)}
         nuevos = slabs.read(forjado)
         nuevos['outer'] = [[x + (1 if x > 0 else 0), y] for x, y in nuevos['outer']]
@@ -103,3 +107,13 @@ def test_un_alero_con_vuelo_procede_de_la_cubierta_resuelta():
         aleros = [t for t in p.calcular(s.d.doc, baja)['trazos'] if t['papel'] == 'alero']
         assert aleros
         assert min(pt[0] for t in aleros for pt in t['puntos']) == pytest.approx(-0.5)
+
+
+def test_forjado_de_la_planta_superior_con_desfase_real():
+    p = proyecciones()
+    with Sesion() as s:
+        baja, forjado = edificio(s)
+        registro = slabs.read(forjado)
+        registro['base'] -= 0.10
+        s.h.execute(slabs.EditSlab(forjado, registro))
+        assert any(t['papel'] == 'forjado' for t in p.calcular(s.d.doc, baja)['trazos'])

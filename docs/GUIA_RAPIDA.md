@@ -21,7 +21,7 @@ primer trazo.
 **Instalación.** Descomprime el ZIP en una carpeta cualquiera y copia **solo**
 `arquitectura_ingecad` en la carpeta de plugins de IngeCAD 0.8.0; reinícialo y
 activa *Arquitectura*. El perfil por defecto es **Planos 2D**. Guía de la
-versión **1.49.65-dev**.
+versión **1.49.66-dev**.
 
 > Unidades en **metros**; las medidas admiten coma o punto (`0,25`). Donde se pide
 > un **punto**, la coma separa X de Y: `3,4` es el punto (3, 4).
@@ -227,3 +227,15 @@ precios y exporte el BC3 para su programa de presupuestos.
 > opciones y sus límites. Esta versión es **experimental**: no la uses todavía en
 > proyectos reales. El plano de esta guía es un **esquema de referencia**, no un
 > proyecto de ejecución.
+
+
+# Herramientas de documentación de la v1.49.66
+
+- `PROYECCIONESARQ`: seleccione la planta y genere los trazos de forjado/alero por encima y escalera que llega desde abajo. No se imprimen por defecto; Actualizar los regenera cuando la fuente cambie.
+- `SELECCIONARQ`: combine clase, tipo, categoría de muro, planta, espesor y fase para obtener una selección nativa.
+- `AYUDAARQ`: busque una orden y pulse Ejecutar o haga doble clic. `-AYUDAARQ ejecutar ORDEN` lo hace por texto.
+- `COTAPENDIENTE`: fuente, punto de superficie e inserción; Estado y Actualizar mantienen el porcentaje derivado.
+- `COTACADENA`: cota de partida, extremos siguientes e Intro; la cadena se confirma en un Deshacer. El barrido sigue siendo `COTAMUROS`.
+- Antes de FORMATO y en el cuadro de impresión aparecen avisos informativos. Revise las capas auxiliares y las vistas pendientes antes de entregar un PDF.
+
+Se conservan los datos acústicos y la opción simplificada del DB-HR de la v1.49.65. Un informe sin avisos no justifica por sí solo el cumplimiento normativo.
