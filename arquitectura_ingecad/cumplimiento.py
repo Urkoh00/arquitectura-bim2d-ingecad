@@ -369,11 +369,10 @@ NO_COMPROBADAS = (
      "El plugin no comprueba estas secciones"),
     ("sua_resto", "DB-SUA", "SUA 2 a 7 · Golpes, atrapamiento, encierro, iluminación, ahogamiento y vehículos", "DB-SUA 2 a 7",
      "Del DB-SUA 2 solo se comprueban los vidrios (1.3)"),
-    ("hr", "DB-HR", "HR · Recintos de instalaciones o de actividad, reverberación e instalaciones",
-     "DB-HR, 3.1.2 (valores entre paréntesis), 3.2 y 3.3",
-     "El plugin comprueba el aislamiento por la opción simplificada (tabiquería, separaciones verticales y "
-     "horizontales, puertas, medianerías, fachadas, cubiertas y suelos al exterior); no los encuentros con recintos de "
-     "instalaciones, de actividad o garajes, el tiempo de reverberación ni el ruido y las vibraciones de instalaciones"),
+    ("hr", "DB-HR", "HR · Ruido y vibraciones de las instalaciones", "DB-HR, 2.3 y 3.3",
+     "El plugin comprueba el aislamiento por la opción simplificada y calcula lo que pide el tiempo de reverberación; "
+     "no comprueba el ruido ni las vibraciones de las instalaciones (equipos, conductos, sujeciones y bancadas), que "
+     "dependen de los datos de los suministradores"),
     ("se", "DB-SE", "SE · Seguridad estructural", "DB-SE", "Solo la ayuda de flexión y flecha de ESTRUCTURAVERIFICAR"),
 )
 

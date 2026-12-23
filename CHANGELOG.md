@@ -1,6 +1,20 @@
 # Historial de ARQBIM-CTEX (antes «Arquitectura») para IngeCAD (EXPERIMENTAL)
 
 
+## 1.49.67-dev — 23-12-2026
+
+DB-HR completo por la opción simplificada. La 1.49.66-dev es la entrega de Codex (ideas del plugin de maxQtu), integrada antes.
+
+- **`hr_separacion_horizontal`** (tabla 3.3): forjados entre unidades de uso distintas, por la tabiquería del edificio (fábrica con apoyo directo, con bandas elásticas o entramado, con las condiciones de fachada 1H y 2H). Ruido de impactos (ΔLw) si debajo hay un recinto protegido. Entrevigado de poliestireno sin declarar: se supone, +4 dB de ΔLw (nota 4).
+- **Valores entre paréntesis** de las tablas 3.2 y 3.3: los encuentros con recintos de instalaciones, de actividad y garajes ya no quedan sin comprobar. Las parejas de la nota (7) solo valen para garajes. Impactos de un recinto de actividad o instalaciones solo si está encima de uno protegido o habitable.
+- **`hr_cubiertas_suelos`** (tablas 2.1 y 3.4): cubiertas planas (forjados de clase cubierta) e inclinadas sobre recintos protegidos, con el porcentaje en planta de sus ventanas de tejado, y forjados sin recinto dibujado debajo como suelos al aire exterior.
+- **Fachadas a patio:** si toda la fachada de un recinto da a recintos exteriores llamados «patio», Ld 10 dBA menor (2.1.1).
+- **Trasdosado por una cara:** 4 dBA más de mejora (3.1.2.3.4, 2).
+- **`hr_reverberacion`** (2.2 y 3.2): αm mínimo del techo de aulas (sin y con butacas), restaurantes y comedores (expresiones 3.27 a 3.29), aulas y salas de más de 350 m³ NO APLICA, salas de conferencias al método general, y absorción ≥ 0,2 m²/m³ de las zonas comunes de residencial público, docente y hospitalario con puertas a recintos protegidos. Sale REVISAR: el plugin calcula lo que se pide y el técnico confirma el material.
+- **Datos acústicos nuevos** en TIPOLOGIAS: trasdosado por una cara y condición 1H/2H en muros; entrevigado de poliestireno y RA,tr en forjados; RA,tr de las ventanas de tejado en cubiertas. Van en `prestaciones` del `.arqexp`.
+- La fila `hr` queda solo para el ruido y las vibraciones de las instalaciones.
+- Todas las tablas nuevas cotejadas con `comprobar_fuentes` (todas «bien»). Pruebas: `tests/test_v14967_ruido_hr_completo.py`.
+
 ## 1.49.65-dev — 23-12-2026
 
 Protección frente al ruido (DB-HR), etapas 1 y 2 del estudio del 23-12-2026. La 1.49.64-dev está encargada a Codex y se integrará encima.

@@ -2735,7 +2735,7 @@ Módulos nuevos:
 | `geom/circulo.py`, `geom/pasos.py` | Mayor círculo libre; anchuras de paso y recorrido más corto. Python puro, en origen local. |
 | `unidades_tools.py` | UNIDADUSO y VENTILACIONARQ. |
 | `particiones_he.py`, `ventilacion_hs3.py`, `incendio_si.py`, `accesibilidad_sua9.py`, `habitabilidad.py` | Filas del panel. Cada módulo lleva sus tablas como datos y su función `filas`. |
-| `ruido_hr.py` | DB-HR por la opción simplificada (1.49.65): tablas 2.1, 3.1, 3.2 y 3.4 como datos, consultas puras (`exigencia_fachada`, `tabiqueria`, `separacion_vertical`, `fachada`, `puerta_exigida`) y `filas` con tabiquería, separaciones verticales, puertas, medianerías y fachadas por recinto protegido. |
+| `ruido_hr.py` | DB-HR por la opción simplificada (1.49.65; completo en la 1.49.67): tablas 2.1, 3.1, 3.2, 3.3 y 3.4 como datos, con sus valores entre paréntesis, consultas puras (`exigencia_fachada`, `tabiqueria`, `separacion_vertical`, `separacion_horizontal`, `fachada`, `puerta_exigida`, `techo_absorbente`) y `filas` con tabiquería, separaciones verticales y horizontales, puertas, medianerías, fachadas, cubiertas y suelos al exterior y reverberación. |
 | `acustica.py` | Datos acústicos de una tipología (`tipo["acustica"]`): campos por familia, `normalizar` y `prestaciones` (masa, RA, RA,tr y mejoras con su origen), que usan `ruido_hr` y el expediente. |
 | `ventanas_recinto.py` | Franja delante de cada ventana, para el amueblado. |
 | `cotas_asociadas.py` | Datos de cada cota de COTAMUROS y reactor que rehace las cadenas. |

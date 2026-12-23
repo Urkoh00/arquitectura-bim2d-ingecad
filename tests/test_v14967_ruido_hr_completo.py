@@ -75,7 +75,7 @@ TIPO_FORJADO = {"name": "Forjado HR", "slab_kind": "forjado", "thickness": 0.3,
 TIPO_CUBIERTA = {"name": "Cubierta HR", "slab_kind": "cubierta", "thickness": 0.3, "acustica": {"RA_tr_dBA": 50.0}}
 
 
-def _planta(s, z, letras, ventanas=True):
+def _planta(s, z, letras, ventanas=True, garaje=False):
     def muro(a, b, tipo, categoria, espesor=0.25):
         return s.muro(a, b, espesor, base=z, reference="eje", wall_category=categoria, type_name=tipo)
 
@@ -95,13 +95,16 @@ def _planta(s, z, letras, ventanas=True):
     red = bands.solve_records(muros, pilares)
     recintos = {}
     for letra, x in zip(letras, (2, 9)):
-        for nombre, y in (("Salón", 1.5), ("Dormitorio", 4.5)):
+        for nombre, y in ((("Garaje", 1.5), ("Garaje", 4.5)) if garaje else (("Salón", 1.5), ("Dormitorio", 4.5))):
             sala, motivo = spaces.space_at(spaces.network_at(red, z), (x, y))
             assert sala, motivo
             orden, _ = wall_tools.create_space((x, y), sala, name=nombre, number=1, height=2.5, base=z)
-            recintos[letra, nombre] = s.aplicar(orden, kind="space")
+            recintos[letra, y] = s.aplicar(orden, kind="space")
+    if garaje:
+        U.asignar(s.ctx, list(recintos.values()), "comun", "Garaje")
+        return recintos
     for letra in letras:
-        U.asignar(s.ctx, [recintos[letra, "Salón"], recintos[letra, "Dormitorio"]], "vivienda", letra)
+        U.asignar(s.ctx, [recintos[letra, 1.5], recintos[letra, 4.5]], "vivienda", letra)
     return recintos
 
 
@@ -114,7 +117,7 @@ def _losa(s, top, tipo_id, clase="forjado"):
     return entidad
 
 
-def _edificio(s, forjado=TIPO_FORJADO, cubierta=TIPO_CUBIERTA, ruido=None):
+def _edificio(s, forjado=TIPO_FORJADO, cubierta=TIPO_CUBIERTA, ruido=None, garaje=False):
     valores = deepcopy(PA.load_defaults(s.d))
     valores["wall_types"] = deepcopy(TIPOS_MURO)
     valores["opening_types"] = deepcopy(TIPOS_HUECO)
@@ -124,7 +127,7 @@ def _edificio(s, forjado=TIPO_FORJADO, cubierta=TIPO_CUBIERTA, ruido=None):
     datos["ruido"].update(ruido or {"origen_ld": "mapa", "ld": 62.0, "aeronaves": "no"})
     valores["general"]["datos_cte"] = D.validar(datos)
     PA.guardar_parametros(s.ctx, valores)
-    _planta(s, 0.0, "AB")
+    _planta(s, 0.0, "AB", garaje=garaje)
     _losa(s, 3.0, "f1")
     _planta(s, 3.0, "CD")
     _losa(s, 6.0, "c1", "cubierta")
@@ -244,3 +247,72 @@ def test_fachada_a_patio_resta_10_dba_al_ld():
     dormitorio_b = next(t for t in textos.values() if t.startswith("Dormitorio (B"))
     assert "a patio: Ld 52 dBA" in dormitorio_a and "≥ 30 dBA" in dormitorio_a
     assert "a patio" not in dormitorio_b and "≥ 32 dBA" in dormitorio_b     # también da a la calle por el este
+
+
+# --- Recintos de instalaciones, de actividad y garajes (valores entre paréntesis) ----------------
+
+def test_tabla_3_2_entre_parentesis():
+    # 180/45 con tabiquería de fábrica no vale junto a un recinto de actividad; con entramado, 12 dBA (nota 11)
+    assert R.separacion_vertical("fabrica", 180, 45, 20, {"fabrica"}, actividad=True)[0] == "INCUMPLE"
+    estado, texto = R.separacion_vertical("fabrica", 180, 45, 12, {"entramado"}, {"11": True}, actividad=True)
+    assert estado == "CUMPLE" and texto.startswith("con recinto de instalaciones")
+    assert R.separacion_vertical("fabrica", 300, 52, 9, {"fabrica"}, actividad=True)[0] == "CUMPLE"
+    assert R.separacion_vertical("fabrica", 300, 52, 8, {"fabrica"}, actividad=True)[0] == "INCUMPLE"
+    assert R.separacion_vertical("entramado", 60, 68, None, {"entramado"}, {"10": True}, actividad=True)[0] == "CUMPLE"
+    assert R.separacion_vertical("fabrica_bandas", 200, 61, None, {"fabrica"}, actividad=True)[0] == "REVISAR"
+
+
+def test_tabla_3_3_entre_parentesis_y_garajes():
+    # 500/60 con fábrica: solo entre paréntesis, ΔLw 17 y ΔRA 4/7 o 5/5
+    assert R.separacion_horizontal(520, 61, 5, 5, 17, {"fabrica"}, TODAS, True, actividad="actividad")[0] == "CUMPLE"
+    assert R.separacion_horizontal(450, 58, 20, 20, 30, {"fabrica"}, TODAS, True, actividad="actividad")[0] == "INCUMPLE"
+    # 300/52 con entramado y fachada 2H: la pareja 10/0 solo vale para garajes (nota 7)
+    assert R.separacion_horizontal(310, 53, 10, 0, 0, {"entramado"}, {"2H"}, False, actividad="garaje")[0] == "CUMPLE"
+    assert R.separacion_horizontal(310, 53, 4, 0, 0, {"entramado"}, {"2H"}, False, actividad="garaje")[0] == "INCUMPLE"
+    assert R.separacion_horizontal(310, 53, 5, 0, 0, {"entramado"}, {"2H"}, False, actividad="actividad")[0] == "CUMPLE"
+    texto = R.separacion_horizontal(310, 53, 10, 0, 0, {"entramado"}, {"2H"}, False, actividad="garaje")[1]
+    assert texto.startswith("con garaje")
+
+
+def test_garaje_bajo_viviendas_usa_los_valores_entre_parentesis():
+    with Sesion() as s:
+        _edificio(s, garaje=True)
+        filas = _filas(s)
+    horizontal = filas["hr_separacion_horizontal"]
+    textos = [d["texto"] for d in horizontal["detalle"]]
+    assert len(textos) == 1 and "con garaje (valores entre paréntesis)" in textos[0], textos
+    # con tabiquería de fábrica con apoyo directo, solo un forjado de 500 kg/m² vale junto a un garaje
+    assert horizontal["estado"] == "INCUMPLE" and "no vale" in textos[0]
+    assert "sin ΔLw" not in textos[0] and "ΔLw" in textos[0]
+
+
+# --- Tiempo de reverberación ---------------------------------------------------------------
+
+def test_techo_absorbente_por_el_metodo_simplificado():
+    assert abs(R.techo_absorbente("aula", 3.0, 50.0) - 3.0 * (0.23 - 0.12 / 50 ** 0.5)) < 1e-12
+    assert abs(R.techo_absorbente("aula_butacas", 3.0, 50.0) - (3.0 * (0.32 - 0.12 / 50 ** 0.5) - 0.26)) < 1e-12
+    assert abs(R.techo_absorbente("restaurante", 3.0, 100.0) - 3.0 * (0.18 - 0.012)) < 1e-12
+
+
+def test_aula_y_pasillo_de_un_colegio():
+    with Sesion() as s:
+        valores = deepcopy(PA.load_defaults(s.d))
+        valores["usos"].update(tipo_edificio_cee="EdificioUsoTerciario", uso_dbsi="Docente", uso_dbhe="otros usos",
+                               carga_dbhe="media", horario_dbhe="12")
+        PA.guardar_parametros(s.ctx, valores)
+        for a, b in (((0, 0), (10, 0)), ((10, 0), (10, 9)), ((10, 9), (0, 9)), ((0, 9), (0, 0))):
+            s.muro(a, b, 0.25, base=0.0, reference="eje", wall_category="fachada")
+        tabique = s.muro((0, 7), (10, 7), 0.1, base=0.0, reference="eje", wall_category="particion")
+        s.aplicar(A.create_opening(tabique, 4, 0.9, 0, 2.1, kind="door"), kind="opening")
+        muros, pilares, _h, _a = read_model(s.d.doc)
+        red = spaces.network_at(bands.solve_records(muros, pilares), 0.0)
+        for punto, nombre, clase in (((5, 3), "Aula 1", "Protegido (Aula)"), ((5, 8), "Pasillo", "Habitable (Zona común)")):
+            sala, motivo = spaces.space_at(red, punto)
+            assert sala, motivo
+            orden, _ = wall_tools.create_space(punto, sala, name=nombre, number=1, height=3.0, cte={"HR": clase})
+            s.aplicar(orden, kind="space")
+        fila = _filas(s)["hr_reverberacion"]
+    assert fila["estado"] == "REVISAR"
+    textos = {d["texto"].split(" (")[0]: d["texto"] for d in fila["detalle"]}
+    assert "sin butacas: techo con αm ≥" in textos["Aula 1"] and "con butacas tapizadas" in textos["Aula 1"]
+    assert "absorción A ≥" in textos["Pasillo"]

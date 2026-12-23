@@ -80,6 +80,49 @@ TIPO_HORIZONTAL = (
     (450, 58, False, (12, ((0, 0), (0, 4), (5, 0))), (10, ((0, 0),)), (10, {"2H": ((0, 0),), "1H": ((0, 0),)})),
     (500, 60, False, (12, ((0, 0),)), (10, ((0, 0),)), (9, {"2H": ((0, 0),), "1H": ((0, 0),)})),
 )
+#: tabla 3.2, valores entre paréntesis: elementos que delimitan un recinto de instalaciones o de actividad
+#: (garajes incluidos). Mismo formato que TIPO1, TIPO2 y TIPO3; sin valor entre paréntesis, la fila no vale.
+TIPO1_ACTIVIDAD = (
+    (180, 45, (), None, ((12, ("11",)),)),
+    (200, 46, (), None, ((10, ("11",)),)),
+    (250, 51, (), None, ((8, ("13",)),)),
+    (300, 52, (), ((9, ()),), ((8, ("13",)),)),
+    (350, 55, (), ((8, ("11",)),), ((6, ("13",)),)),
+    (400, 57, (), ((6, ("13",)),), ((6, ("13",)),)),
+)
+TIPO2_ACTIVIDAD = ((200, 61, ("6",)),)
+TIPO3_ACTIVIDAD = ((52, 64, ("9",)), (60, 68, ("10",)))
+#: tabla 3.3, valores entre paréntesis, con el mismo formato que TIPO_HORIZONTAL; cada pareja lleva además
+#: si es solo para garajes (nota 7)
+TIPO_HORIZONTAL_ACTIVIDAD = (
+    (175, 44, False, None, None,
+     (31, {"2H": ((4, 15, 0), (9, 10, 0), (14, 5, 0), (15, 4, 0), (17, 1, 0), (18, 0, 0)), "1H": ()})),
+    (200, 45, False, None, (30, ((14, 15, 0), (15, 14, 0), (19, 11, 0))),
+     (29, {"2H": ((1, 15, 0), (2, 14, 0), (9, 7, 0), (11, 5, 0), (16, 0, 0)), "1H": ()})),
+    (225, 47, False, None, (29, ((9, 15, 0), (15, 9, 0), (19, 7, 0))),
+     (28, {"2H": ((0, 13, 0), (2, 11, 0), (8, 5, 0), (9, 4, 0), (12, 1, 0), (13, 0, 0)), "1H": ()})),
+    (250, 49, False, None, (27, ((6, 15, 0), (9, 10, 0))),
+     (26, {"2H": ((0, 11, 0), (2, 9, 0), (6, 5, 0), (9, 2, 0), (11, 0, 0)), "1H": ()})),
+    (300, 52, True, None, (21, ((3, 15, 0), (7, 6, 0), (8, 5, 0), (9, 4, 0))),
+     (21, {"2H": ((0, 5, 0), (2, 4, 0), (5, 0, 0), (10, 0, 1)), "1H": ((7, 15, 0), (9, 11, 0))})),
+    (350, 54, True, None, (19, ((1, 11, 0), (4, 5, 0), (5, 4, 0), (8, 2, 0))),
+     (19, {"2H": ((0, 3, 0), (2, 2, 0), (3, 0, 0), (8, 0, 1)), "1H": ((5, 7, 0), (7, 5, 0), (8, 4, 0))})),
+    (400, 57, True, None, (17, ((0, 6, 0), (4, 1, 0), (6, 0, 0), (10, 0, 1))),
+     (16, {"2H": ((0, 0, 0), (5, 0, 1)), "1H": ((0, 9, 0), (1, 7, 0), (4, 3, 0), (6, 1, 0), (8, 0, 0), (9, 0, 1))})),
+    (450, 58, False, None, (15, ((0, 3, 0), (3, 0, 0), (6, 0, 1))),
+     (15, {"2H": ((0, 0, 0), (4, 0, 1)), "1H": ((0, 4, 0), (3, 2, 0), (4, 0, 0), (7, 0, 1))})),
+    (500, 60, False, (17, ((4, 7, 0), (5, 5, 0))), (15, ((0, 0, 0), (3, 0, 1))),
+     (14, {"2H": ((0, 0, 0), (1, 0, 1)), "1H": ((0, 1, 0), (1, 0, 0), (3, 0, 1))})),
+)
+#: 2.2: tiempo de reverberación máximo (s) de aulas y salas de conferencias vacías, con butacas, y de
+#: restaurantes y comedores; volumen máximo (m³) de las aulas y salas reguladas; absorción mínima de las
+#: zonas comunes (m² por m³)
+REVERBERACION = {"aula": 0.7, "aula_butacas": 0.5, "restaurante": 0.9}
+VOLUMEN_AULA = 350
+ABSORCION_COMUNES = 0.2
+#: 3.2.3.1: αm,t = h · (a − b / √St) − c, por tipo de recinto (expresiones 3.27, 3.28 y 3.29)
+TECHO_ABSORBENTE = {"aula": (0.23, 0.12), "aula_butacas": (0.32, 0.12, 0.26), "restaurante": (0.18, 0.12)}
+USOS_ZONAS_COMUNES = ("Residencial Público", "Docente", "Hospitalario")
 #: tabla 3.3, nota (4): dB más de ΔLw con entrevigado de poliestireno expandido
 EPS = 4
 #: 2.1.1: dBA menos de Ld en fachadas a patios o zonas tranquilas
@@ -95,6 +138,13 @@ NOTAS = {
     "12": "forjado de al menos 200 kg/m², suelo flotante con ΔRA de al menos 10 dBA y techo suspendido con ΔRA de "
           "al menos 6 dBA a los dos lados",
     "13": "forjado de al menos 175 kg/m²",
+    "6": "tabiquería de entramado o de fábrica con bandas elásticas en la base, en el recinto de instalaciones y en el "
+         "protegido colindante; no vale si acomete a medianerías o fachadas de una hoja ventiladas o con aislamiento por "
+         "el exterior",
+    "9": "suelo flotante con ΔRA de al menos 6 dBA en los dos recintos y techo suspendido en el de instalaciones o "
+         "actividad con ΔRA de al menos 6 dBA (12 dBA si acomete a una medianería o fachada pesada con hoja interior de "
+         "entramado)",
+    "10": "forjado entre el recinto de instalaciones o de actividad y el protegido o habitable de más de 400 kg/m²",
 }
 #: tabla 3.4: por D2m,nT,Atr: (RA,tr de la parte ciega sin huecos, ((RA,tr de la parte ciega, RA,tr del hueco
 #: hasta 15 %, de 16 a 30 %, de 31 a 60 % y de 61 a 80 %), ...), RA,tr del hueco de 81 a 100 %)
@@ -159,8 +209,11 @@ def _texto_notas(notas):
     return "; ".join(f"nota ({n}): {NOTAS[n]}" for n in notas)
 
 
-def separacion_vertical(sistema, masa, ra, mejora, columnas, condiciones=None, una_cara=False):
+def separacion_vertical(sistema, masa, ra, mejora, columnas, condiciones=None, una_cara=False, actividad=False):
     """(estado, texto) de un elemento de separación vertical frente a la tabla 3.2.
+
+    Con ``actividad``, el elemento delimita un recinto de instalaciones o de actividad (o un
+    garaje) y se usan los valores entre paréntesis.
 
     ``mejora`` es el ΔRA del trasdosado de cada lado (0 sin trasdosado); ``columnas``, las de
     la tabiquería del edificio («fabrica», «entramado»); ``condiciones`` dice, por nota, si se
@@ -171,7 +224,10 @@ def separacion_vertical(sistema, masa, ra, mejora, columnas, condiciones=None, u
     if una_cara and mejora > 0:
         mejora -= UNA_CARA                      # la tabla pide 4 dBA más al trasdosado por una cara
     if sistema in ("fabrica_bandas", "entramado"):
-        filas = TIPO2 if sistema == "fabrica_bandas" else TIPO3
+        if actividad:
+            filas = TIPO2_ACTIVIDAD if sistema == "fabrica_bandas" else TIPO3_ACTIVIDAD
+        else:
+            filas = TIPO2 if sistema == "fabrica_bandas" else TIPO3
         mejor = None
         for m, r, notas in filas:
             if masa >= m and ra >= r:
@@ -190,7 +246,7 @@ def separacion_vertical(sistema, masa, ra, mejora, columnas, condiciones=None, u
     for columna in sorted(set(columnas)):
         indice = 3 if columna == "fabrica" else 4
         mejor, exigido = None, None
-        for m, r, notas_fila, *casillas in TIPO1:
+        for m, r, notas_fila, *casillas in (TIPO1_ACTIVIDAD if actividad else TIPO1):
             if masa < m or ra < r:
                 continue
             casilla = casillas[indice - 3]
@@ -219,17 +275,21 @@ def separacion_vertical(sistema, masa, ra, mejora, columnas, condiciones=None, u
             continue
         estados.append(mejor[0])
         textos.append(f"{base} ≥ {mejor[2]} dBA" + (f"; compruebe la {_texto_notas(mejor[1])}" if mejor[1] else ""))
-    return (max(estados, key=ORDEN.index) if estados else "PENDIENTE"), " · ".join(textos)
+    texto = " · ".join(textos)
+    return (max(estados, key=ORDEN.index) if estados else "PENDIENTE"), (
+        f"con recinto de instalaciones o de actividad (valores entre paréntesis): {texto}" if actividad else texto)
 
 
-def separacion_horizontal(masa, ra, suelo, techo, lw, columnas, fachadas, impactos, eps=None):
+def separacion_horizontal(masa, ra, suelo, techo, lw, columnas, fachadas, impactos, eps=None, actividad=None):
     """(estado, texto) de un forjado entre unidades de uso frente a la tabla 3.3.
 
     ``suelo`` y ``techo`` son los ΔRA del suelo flotante y del techo suspendido y ``lw`` el ΔLw del
     suelo flotante (0 si no los hay); ``columnas``, las tabiquerías del edificio («fabrica»,
     «fabrica_bandas», «entramado»); ``fachadas``, las condiciones 1H/2H posibles (con la tabiquería
     de entramado); ``impactos``, si hay un recinto protegido debajo; ``eps``, si el entrevigado es de
-    poliestireno (None: se supone que sí)."""
+    poliestireno (None: se supone que sí); ``actividad``, None, «actividad» o «garaje»: con un recinto de
+    instalaciones, de actividad o un garaje se usan los valores entre paréntesis, y los marcados con la
+    nota (7) solo para garajes."""
     suelo, techo, lw = suelo or 0.0, techo or 0.0, lw or 0.0
     estados, textos = [], []
     indices = {"fabrica": 3, "fabrica_bandas": 4, "entramado": 5}
@@ -239,12 +299,14 @@ def separacion_horizontal(masa, ra, suelo, techo, lw, columnas, fachadas, impact
         casos = sorted(fachadas) if columna == "entramado" else [None]
         for fachada_ in casos:
             mejor, pedido = None, None
-            for m, r, nota4, *casillas in TIPO_HORIZONTAL:
+            for m, r, nota4, *casillas in (TIPO_HORIZONTAL_ACTIVIDAD if actividad else TIPO_HORIZONTAL):
                 casilla = casillas[indices[columna] - 3]
                 if masa < m or ra < r or casilla is None:
                     continue
                 exigido_lw = casilla[0] + (EPS if nota4 and eps is not False else 0)
                 parejas = casilla[1][fachada_] if columna == "entramado" else casilla[1]
+                if actividad:
+                    parejas = [(s, t) for s, t, garaje in parejas if not garaje or actividad == "garaje"]
                 for s, t in parejas:
                     if pedido is None:
                         pedido = (exigido_lw, s, t)
@@ -268,7 +330,10 @@ def separacion_horizontal(masa, ra, suelo, techo, lw, columnas, fachadas, impact
             estados.append("CUMPLE")
             textos.append(base + f" (fila {mejor[0]}/{mejor[1]}: ΔRA ≥ {mejor[3]} y {mejor[4]} dBA"
                           + (f", ΔLw ≥ {mejor[2]} dB" if impactos else ", sin recinto protegido debajo: sin ΔLw") + ")")
-    return (max(estados, key=ORDEN.index) if estados else "PENDIENTE"), " · ".join(textos)
+    texto = " · ".join(textos)
+    if actividad:
+        texto = f"con {'garaje' if actividad == 'garaje' else 'recinto de instalaciones o de actividad'} (valores entre paréntesis): {texto}"
+    return (max(estados, key=ORDEN.index) if estados else "PENDIENTE"), texto
 
 
 def medianeria(ra):
@@ -393,7 +458,7 @@ def _condiciones_forjados(modelo, tipos):
     masa = min(masas)
     suelo = None if None in suelos else min(suelos)
     techo = None if None in techos else min(techos)
-    salida = {"13": masa >= 175}
+    salida = {"13": masa >= 175, "10": masa > 400}
     salida["11"] = False if masa < 250 else (None if suelo is None else suelo >= 4)
     salida["12"] = False if masa < 200 else (None if suelo is None or techo is None else suelo >= 10 and techo >= 6)
     return salida
@@ -425,6 +490,7 @@ def filas(modelo, valores, termica, manejadores, dibujo=None):
     ruido = config(valores["general"])["ruido"]
     salida.append(_fachadas(modelo, tipos, manejadores, clases, grupo, ruido, unidad_de))
     salida.append(_techos_y_suelos(modelo, tipos, manejadores, clases, grupo, ruido, unidad_de, dibujo))
+    salida.append(_reverberacion(modelo, clases, unidades, usos.get("uso_dbsi")))
     return salida
 
 
@@ -456,7 +522,8 @@ def _horizontales(modelo, unidades, tipos, manejadores, sin_unidad, clases, sist
     comun = dict(clave="hr_separacion_horizontal", documento="DB-HR", exigencia="HR · Separaciones horizontales",
                  articulo="DB-HR, 3.1.2.3.5 y tabla 3.3")
     alcance = ("Forjados entre unidades de uso distintas, salvo entre zonas comunes; ruido de impactos si debajo hay un "
-               "recinto protegido. Los que lindan con recintos de instalaciones, de actividad o garajes: opción general")
+               "recinto protegido. Con recintos de instalaciones, de actividad o garajes, los valores entre paréntesis, y "
+               "el ruido de impactos solo si están encima de un recinto protegido o habitable")
     if sin_unidad:
         return fila(estado="PENDIENTE", alcance=alcance, **comun,
                     detalle=[detalle("Asigne las unidades de uso (UNIDADUSO)", "PENDIENTE")])
@@ -467,13 +534,21 @@ def _horizontales(modelo, unidades, tipos, manejadores, sin_unidad, clases, sist
         if forjado is None or ua == ub or ta == tb == "comun":
             continue
         tipo, _datos = tipos.de("forjado", forjado["registro"])
-        grupo_ = por_tipo.setdefault(tipo["id"] if tipo else ("", forjado["handle"]),
-                                     {"forjado": forjado, "parejas": set(), "impactos": False, "especial": False,
+        inferior, superior = clases[abajo["id"]][0], clases[encima["id"]][0]
+        actividad = None
+        if inferior in NO_SIMPLIFICADA or superior in NO_SIMPLIFICADA:
+            actividad = "garaje" if "Garaje" in (inferior, superior) else "actividad"
+        if actividad:
+            # impactos desde el recinto de instalaciones o actividad de encima (2.1.2); uno de debajo no los transmite
+            impactos = superior in NO_SIMPLIFICADA and inferior.startswith(("Protegido", "Habitable"))
+        else:
+            impactos = inferior.startswith("Protegido")
+        grupo_ = por_tipo.setdefault((tipo["id"] if tipo else ("", forjado["handle"]), actividad or ""),
+                                     {"forjado": forjado, "parejas": set(), "impactos": False, "actividad": actividad,
                                       "handles": set()})
         grupo_["parejas"].add(f"{ub} sobre {ua}")
         grupo_["handles"].add(forjado["handle"])
-        grupo_["impactos"] |= clases[abajo["id"]][0].startswith("Protegido")
-        grupo_["especial"] |= clases[abajo["id"]][0] in NO_SIMPLIFICADA or clases[encima["id"]][0] in NO_SIMPLIFICADA
+        grupo_["impactos"] |= impactos
     columnas = set(sistemas)
     fachadas, declaradas = _condiciones_fachada(modelo, tipos)
     lineas, estados = [], []
@@ -483,11 +558,6 @@ def _horizontales(modelo, unidades, tipos, manejadores, sin_unidad, clases, sist
         nombre = f"{(tipo or {}).get('name') or registro.get('name') or 'Forjado'} ({', '.join(sorted(grupo_['parejas']))})"
         handles = sorted(grupo_["handles"])
         motivo = ""
-        if grupo_["especial"]:
-            estados.append("NO COMPROBADO")
-            lineas.append(detalle(f"{nombre}: linda con un recinto de instalaciones, de actividad o un garaje",
-                                  "NO COMPROBADO", handles))
-            continue
         if tipo is None:
             motivo = "sin tipología: asígnele una con TIPOLOGIAS"
         elif datos.get("masa_origen") != "declarado" or datos.get("RA_dBA") is None:
@@ -500,7 +570,7 @@ def _horizontales(modelo, unidades, tipos, manejadores, sin_unidad, clases, sist
             continue
         estado, texto = separacion_horizontal(datos["masa_kg_m2"], datos["RA_dBA"], datos.get("mejora_RA_suelo_dBA"),
                                               datos.get("mejora_RA_techo_dBA"), datos.get("mejora_Lw_dB"), columnas,
-                                              fachadas, grupo_["impactos"], datos.get("entrevigado_eps"))
+                                              fachadas, grupo_["impactos"], datos.get("entrevigado_eps"), grupo_["actividad"])
         if estado == "INCUMPLE" and "entramado" in columnas and not declaradas:
             estado, texto = "PENDIENTE", texto + "; declare si las fachadas son de una hoja (1H) o de dos (2H)"
         if datos.get("entrevigado_eps") is None:
@@ -558,7 +628,7 @@ def _separaciones(modelo, unidades, tipos, manejadores, sin_unidad, clases, sist
     comun = dict(clave="hr_separacion_vertical", documento="DB-HR", exigencia="HR · Separaciones verticales",
                  articulo="DB-HR, 3.1.2.3.4 y tabla 3.2")
     alcance = ("Muros entre unidades de uso distintas (UNIDADUSO), salvo entre zonas comunes. Los que lindan con recintos "
-               "de instalaciones, de actividad o garajes piden los valores entre paréntesis: opción general")
+               "de instalaciones, de actividad o garajes se comprueban con los valores entre paréntesis")
     if sin_unidad:
         return fila(estado="PENDIENTE", alcance=alcance, **comun,
                     detalle=[detalle("Asigne las unidades de uso (UNIDADUSO)", "PENDIENTE")])
@@ -584,11 +654,7 @@ def _separaciones(modelo, unidades, tipos, manejadores, sin_unidad, clases, sist
         handles = [manejadores.get(i) for i in idents]
         entre = ", ".join(sorted(set().union(*(vistos[i] for i in idents))))
         nombre = f"{_nombre(registro, tipo)} (entre {entre})"
-        if any(i in especiales for i in idents):
-            estados.append("NO COMPROBADO")
-            lineas.append(detalle(f"{nombre}: linda con un recinto de instalaciones, de actividad o un garaje", "NO COMPROBADO",
-                                  handles))
-            continue
+        actividad = any(i in especiales for i in idents)
         acustica = (tipo or {}).get("acustica", {})
         sistema = acustica.get("sistema", "")
         if not motivo and not sistema:
@@ -602,7 +668,7 @@ def _separaciones(modelo, unidades, tipos, manejadores, sin_unidad, clases, sist
             lineas.append(detalle(f"{nombre}: {motivo}", "PENDIENTE", handles))
             continue
         estado, texto = separacion_vertical(sistema, datos["masa_kg_m2"], datos["RA_dBA"], acustica.get("mejora_RA_dBA"),
-                                            columnas, condiciones, acustica.get("trasdosado_una_cara") == "una")
+                                            columnas, condiciones, acustica.get("trasdosado_una_cara") == "una", actividad)
         estados.append(estado)
         lineas.append(detalle(f"{nombre}: {texto}", estado, handles))
     return fila(estado=peor(estados), detalle=lineas,
@@ -884,3 +950,71 @@ def _techos_y_suelos(modelo, tipos, manejadores, clases, grupo, ruido, unidad_de
     alcance = f"Ld {origen}" + (", ruido dominante de aeronaves (+4 dBA)" if aeronaves else "") + ". " + alcance
     return fila(estado=peor(estados), detalle=lineas,
                 alcance=alcance if estados else "No hay recintos protegidos bajo cubierta ni sobre el exterior", **comun)
+
+
+def techo_absorbente(caso, altura, techo):
+    """αm,t mínimo del techo por el método simplificado (3.2.3.1) para un recinto de altura libre y techo dados."""
+    a, b, *resto = TECHO_ABSORBENTE[caso]
+    return altura * (a - b / techo ** 0.5) - (resto[0] if resto else 0.0)
+
+
+def _area(recinto):
+    from .geom import polygon as P
+
+    return sum(abs(P.area(pieza)) for pieza in recinto["sala"]["pieces"])
+
+
+def _reverberacion(modelo, clases, unidades, uso_dbsi):
+    comun = dict(clave="hr_reverberacion", documento="DB-HR", exigencia="HR · Tiempo de reverberación y absorción",
+                 articulo="DB-HR, 2.2 y 3.2")
+    alcance = ("Aulas y salas de conferencias de hasta 350 m³, restaurantes y comedores (método simplificado: techo "
+               "absorbente) y zonas comunes de edificios de uso residencial público, docente u hospitalario que comparten "
+               "puertas con recintos protegidos. El plugin calcula lo que se pide; el material lo confirma el técnico")
+    lineas, estados = [], []
+    tipo_de = {r["id"]: u["tipo"] for u in unidades.values() for r in u["recintos"]}
+    for recinto in sorted((r for r in modelo["recintos"] if r["interior"]), key=lambda r: (r["base"], r["nombre"])):
+        etiqueta = clases[recinto["id"]][0]
+        altura = float(recinto["registro"].get("height") or 0.0)
+        techo = _area(recinto)
+        volumen = techo * altura
+        if techo <= 0 or altura <= 0:
+            continue
+        caso = {"Protegido (Aula)": "aula", "Protegido (Sala de conferencias)": "sala",
+                "Protegido (Restaurante)": "restaurante"}.get(etiqueta)
+        if caso in ("aula", "sala") and volumen > VOLUMEN_AULA:
+            estados.append("NO APLICA")
+            lineas.append(detalle(f"{recinto['nombre']}: {_num(volumen, 0)} m³, más de {VOLUMEN_AULA} m³: el DB-HR no lo "
+                                  "regula", "NO APLICA", [recinto["handle"]]))
+            continue
+        if caso == "sala":
+            estados.append("REVISAR")
+            lineas.append(detalle(f"{recinto['nombre']} ({_num(volumen, 0)} m³): método general (3.2.2), T ≤ "
+                                  f"{_num(REVERBERACION['aula'], 1)} s vacía y ≤ {_num(REVERBERACION['aula_butacas'], 1)} s "
+                                  "con butacas", "REVISAR", [recinto["handle"]]))
+            continue
+        if caso:
+            casos = ("aula", "aula_butacas") if caso == "aula" else ("restaurante",)
+            partes = []
+            for c in casos:
+                alfa = techo_absorbente(c, altura, techo)
+                rotulo = {"aula": "sin butacas", "aula_butacas": "con butacas tapizadas",
+                          "restaurante": "restaurante o comedor"}[c]
+                partes.append(f"{rotulo}: techo con αm ≥ {_num(max(alfa, 0.0), 2)}"
+                              + (" (más de 1: añada tratamientos en las paredes, 3.2.3.2: Σ αm,i·Si = "
+                                 f"{_num(alfa * techo, 1)} m²)" if alfa > 1 else ""))
+            estados.append("REVISAR")
+            lineas.append(detalle(f"{recinto['nombre']} ({_num(volumen, 0)} m³, h {_num(altura, 2)} m, techo "
+                                  f"{_num(techo, 1)} m²): " + "; ".join(partes), "REVISAR", [recinto["handle"]]))
+            continue
+        zona_comun = etiqueta == "Habitable (Zona común)" or tipo_de.get(recinto["id"]) == "comun"
+        if zona_comun and uso_dbsi in USOS_ZONAS_COMUNES and etiqueta not in NO_SIMPLIFICADA:
+            vecinos = {(r or {}).get("id") for h in modelo["huecos"] if h["tipo"] == "door"
+                       for r in h["recintos"].values() if recinto in h["recintos"].values()}
+            if any(i and clases.get(i, ("",))[0].startswith("Protegido") for i in vecinos):
+                pedido = ABSORCION_COMUNES * volumen
+                estados.append("REVISAR")
+                lineas.append(detalle(f"{recinto['nombre']} ({_num(volumen, 0)} m³): absorción A ≥ {_num(pedido, 1)} m² "
+                                      f"(con solo el techo, αm ≥ {_num(pedido / techo, 2)})", "REVISAR",
+                                      [recinto["handle"]]))
+    return fila(estado=peor(estados), detalle=lineas, **comun,
+                alcance=alcance if estados else "No hay aulas, salas de conferencias, restaurantes ni zonas comunes reguladas")
