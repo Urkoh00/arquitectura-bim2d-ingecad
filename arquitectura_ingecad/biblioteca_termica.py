@@ -593,8 +593,8 @@ def biblioteca_he(ctx, *args):
                 from .compat import require_document
                 from .parameters_arq import general_options
                 clima = del_proyecto(general_options(require_document(ctx).doc))
-            except (RuntimeError, ValueError, AttributeError):
-                pass                          # sin dibujo: solo la U
+            except (RuntimeError, ValueError, AttributeError):  # sin dibujo o clima válido la consulta sigue disponible para la U
+                pass
             res = _hg.comprobar(bib, comp["capas"], elemento=elemento, zona=zona, clima=clima)
             ctx.echo(f"BIBLIOTECAHE: {nombre} ({elemento}) — " + _hg.resumen(res))
             for n, t, ps, p, c in res["intercaras"]:

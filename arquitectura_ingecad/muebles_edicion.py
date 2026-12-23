@@ -91,7 +91,7 @@ class EditarMueble(Command):
 
             try:
                 documento.doc.blocks.delete_block(self.nombre, safe=True)
-            except DXFBlockInUseError:
+            except DXFBlockInUseError:  # el bloque compartido sigue en uso y no debe purgarse
                 pass
         documento.dirty = True
 

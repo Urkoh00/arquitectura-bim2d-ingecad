@@ -51,14 +51,14 @@ def icono_cacheado(datos, identificador, lado=112):
                 icono_memoria = QIcon(mapa)
                 _memoria[clave] = icono_memoria
                 return icono_memoria
-    except OSError:
+    except OSError:  # caché opcional ilegible: se renderiza en memoria
         pass
 
     mapa = _pixmap(datos, lado)
     try:
         fichero.parent.mkdir(parents=True, exist_ok=True)
         mapa.save(str(fichero), "PNG")
-    except OSError:
+    except OSError:  # caché opcional no escribible: se conserva la miniatura en memoria
         pass
     icono_memoria = QIcon(mapa)
     _memoria[clave] = icono_memoria

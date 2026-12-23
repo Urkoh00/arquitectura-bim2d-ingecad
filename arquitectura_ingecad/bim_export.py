@@ -51,7 +51,7 @@ def recordar_salida(salida):
         ruta.parent.mkdir(parents=True, exist_ok=True)
         with abrir_atomico(ruta, modo_json=True) as fichero:
             json.dump({"salida": salida}, fichero)
-    except OSError:
+    except OSError:  # no guardar la preferencia no impide exportar
         pass
 
 

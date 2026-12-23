@@ -259,7 +259,7 @@ def leer_step(texto: str):
         try:
             datos = _Lector("(" + m.group(1) + ")", avisos).lista()[0]
             cabecera["fichero"] = datos
-        except (ValueError, IndexError):
+        except (ValueError, IndexError):  # FILE_NAME es informativo; se sigue leyendo DATA
             pass
     m = re.search(r"FILE_SCHEMA\s*\(\s*\(\s*'([^']*)'", texto)
     cabecera["esquema"] = m.group(1) if m else ""

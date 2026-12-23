@@ -255,8 +255,10 @@ class MuroCarasTool(WallTypeChoice, _MuroV10):
             sc.setContext(Qt.WindowShortcut)
             sc.activated.connect(self._on_f5)
             MuroCarasTool._shortcut = sc
-        except ERRORES_ORDEN:
-            pass
+        except ERRORES_ORDEN as error:
+            from .incidencias_ejecucion import registrar
+
+            registrar('muro.instalar_f5', error)
 
     @classmethod
     def _drop_f5(cls):
@@ -265,8 +267,10 @@ class MuroCarasTool(WallTypeChoice, _MuroV10):
             try:
                 sc.setEnabled(False)
                 sc.deleteLater()
-            except ERRORES_ORDEN:
-                pass
+            except ERRORES_ORDEN as error:
+                from .incidencias_ejecucion import registrar
+
+                registrar('muro.retirar_f5', error)
 
     def on_key(self, key):
         """IngeCAD 0.8+: F5 pressed while MURO runs swaps the face."""
@@ -597,8 +601,10 @@ class MuroCarasTool(WallTypeChoice, _MuroV10):
             wpp = TD.world_per_px(self.ctx)
             if wpp and math.isfinite(wpp) and wpp > 0:
                 return max(0.02, 10.0 * wpp)
-        except ERRORES_ORDEN:
-            pass
+        except ERRORES_ORDEN as error:
+            from .incidencias_ejecucion import registrar
+
+            registrar('muro.tolerancia_enganche', error)
         return 0.05
 
     def _snap_axis_endpoint(self, p):

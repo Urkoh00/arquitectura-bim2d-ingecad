@@ -48,8 +48,10 @@ def _vertices(entity):
             ]
         if entity.dxftype() == "LWPOLYLINE":
             return [tuple(map(float, p)) for p in entity.get_points("xy")][:MAX_WITNESS]
-    except ERRORES_DATOS:
-        pass
+    except ERRORES_DATOS as error:
+        from .incidencias_ejecucion import registrar
+
+        registrar('frame.vertices', error, entidad=entity)
     return None
 
 

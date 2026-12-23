@@ -203,7 +203,7 @@ class CrearMueble(AddEntityCommand):
 
             try:
                 document.doc.blocks.delete_block(self.nombre_bloque, safe=True)
-            except DXFBlockInUseError:
+            except DXFBlockInUseError:  # el bloque compartido sigue en uso y no debe purgarse
                 pass
 
 

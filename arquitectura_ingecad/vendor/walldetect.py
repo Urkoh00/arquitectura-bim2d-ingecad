@@ -85,7 +85,7 @@ def _unit(doc) -> float:
         scale, _code = suggest_unit_scale(doc)
         if scale:
             return float(scale)
-    except ImportError:
+    except ImportError:  # el lector autónomo sin anfitrión usa INSUNITS y tamaños
         pass
     code = int(doc.header.get("$INSUNITS", 0) or 0)
     if code:

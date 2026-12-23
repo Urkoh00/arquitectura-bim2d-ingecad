@@ -31,7 +31,7 @@ def _normales(dibujo, elementos):
     larga de los muros del modelo."""
     try:
         return AE.direcciones(dibujo)
-    except ValueError:
+    except ValueError:  # sin fachadas reconocidas se usa la arista horizontal más larga
         pass
     mejor, n = 0.0, None
     for e in elementos:

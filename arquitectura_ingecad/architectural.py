@@ -153,7 +153,7 @@ def metadata(entity):
             # y JSON fragmentado en varios registros consecutivos.
             value = _json_finito(''.join(parts))
             return value if isinstance(value, dict) else None
-    except (ValueError, TypeError, KeyError):
+    except (ValueError, TypeError, KeyError):  # sin XDATA o con JSON ilegible se devuelve None; ilegible distingue ambos casos
         pass
     return None
 
@@ -177,8 +177,8 @@ def nombre_ilegible(entity):
                 'slab': 'forjado', 'roof': 'cubierta', 'furniture': 'mueble',
                 'stair': 'escalera', 'ramp': 'rampa', 'elevator': 'ascensor', 'drain': 'bajante'}.get(datos.get('kind'), tipo)
         identidad = str(datos.get('id') or '')
-    except (ValueError, TypeError, AttributeError):
-        pass                              # JSON cortado: solo queda la entidad CAD
+    except (ValueError, TypeError, AttributeError):  # JSON cortado: se identifica la entidad por su handle y capa
+        pass
     return ' '.join(p for p in (tipo, identidad, f'(entidad {entity.dxf.handle}, '
                                 f'capa {entity.dxf.layer})') if p)
 

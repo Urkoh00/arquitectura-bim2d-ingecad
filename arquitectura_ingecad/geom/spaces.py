@@ -53,7 +53,7 @@ def components(result):
              else OL.componentes_dibujo(components(local), result.origen))
     try:
         result._components = comps
-    except AttributeError:
+    except AttributeError:  # un resultado inmutable admite lectura pero no la aceleración local
         pass
     return comps
 

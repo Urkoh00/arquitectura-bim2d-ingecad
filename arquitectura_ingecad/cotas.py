@@ -212,8 +212,10 @@ def ensure_style(drawing, text_height=0.20, capa=DIM_LAYER):
                        ("dimscale", 1.0), ("dimtofl", 1)):
         try:
             st.dxf.set(key, value)
-        except ERRORES_DATOS:  # an older ezdxf without that variable
-            pass
+        except ERRORES_DATOS as error:
+            from .incidencias_ejecucion import registrar
+
+            registrar('cotas.estilo', error)
     return True
 
 

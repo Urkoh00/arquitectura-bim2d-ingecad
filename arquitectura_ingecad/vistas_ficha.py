@@ -111,7 +111,7 @@ def formulario(ctx, entidad):
         from .vistas_edicion import datos_actuales
         try:
             datos_actuales(entidad)
-        except ValueError:
+        except ValueError:  # cámara inválida: la ficha general permite revisar sus datos
             pass
         else:
             from .perspectiva_ficha import formulario as formulario_camara

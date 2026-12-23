@@ -603,8 +603,8 @@ class CarpinteriaTool(Tool):
         if self.tab_locks:
             try:
                 _w, spec, side, s0, _h, width = self._locked(hit)
-            except ValueError:
-                pass                       # shown where the cursor is; Enter reports why
+            except ValueError:  # la posición bloqueada no cabe; Intro explica el motivo
+                pass
         return TD.carpentry_dims(spec, side, s0, width, left, right, TD.world_per_px(self.ctx),
                                  self.dim_active, self.dim_axis, tuple(self.tab_locks), documento=_document(self.ctx))
 

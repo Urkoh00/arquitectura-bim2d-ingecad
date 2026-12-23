@@ -245,8 +245,10 @@ def delete_groups(drawing):
         try:
             _g.clear()  # detach persistent reactors before discarding the group
             drawing.groups.delete(name)
-        except ERRORES_DATOS:
-            pass
+        except ERRORES_DATOS as error:
+            from .incidencias_ejecucion import registrar
+
+            registrar('sync.delete_groups', error)
 
 
 def vaciar_grupos(drawing):
