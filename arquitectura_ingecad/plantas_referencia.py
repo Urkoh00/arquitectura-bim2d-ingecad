@@ -59,7 +59,9 @@ def _citados(datos):
 def _de_vista(capa, datos):
     """Las secciones, alzados, perspectivas y vistas de recinto se dibujan en el modelo, pero
     no son la planta: van en las capas ARQ-VISTA-… y citan su vista."""
-    return capa.upper().startswith("ARQ-VISTA") or "view_id" in datos or datos.get("kind") == "arq_view"
+    return (capa.upper().startswith(("ARQ-VISTA", "ARQ-PROYECCION-"))
+            or "view_id" in datos or "projection_id" in datos
+            or datos.get("kind") in ("arq_view", "arq_projection_set", "arq_projection_detail"))
 
 
 def _visible(dibujo, nombre):
