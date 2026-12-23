@@ -9,6 +9,7 @@ se lee en el mapa de la figura 1.1 y la declara el técnico: no hay una lista po
 municipios ni se deduce de la zona climática.
 """
 from __future__ import annotations
+from .indice_orden import entidades as entidades_de_orden
 
 import math
 
@@ -120,7 +121,7 @@ def volumenes(dibujo, modelo, cota):
     for forjado in modelo["forjados"]:
         salida += [(list(pieza), forjado["arriba"] - cota) for pieza in forjado["piezas"]]
     catalogo = load(dibujo)
-    for entidad in dibujo.modelspace():
+    for entidad in entidades_de_orden(dibujo):
         if (metadata(entidad) or {}).get("kind") != "roof":
             continue
         try:

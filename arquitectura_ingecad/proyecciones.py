@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Resumen: proyecciones auxiliares de plantas vecinas, derivadas del modelo y reversibles.
+from .indice_orden import entidades as entidades_de_orden
 import hashlib
 import json
 import uuid
@@ -26,7 +27,7 @@ def huella(datos):
 
 
 def conjuntos(dibujo):
-    return [(e, r) for e in dibujo.modelspace()
+    return [(e, r) for e in entidades_de_orden(dibujo)
             if (r := metadata(e) or {}).get('kind') == CONJUNTO]
 
 

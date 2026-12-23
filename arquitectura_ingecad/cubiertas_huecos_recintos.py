@@ -8,6 +8,7 @@ Si entre los dos hay un forjado, lo que ilumina es el espacio de encima, no el
 recinto. Si coge parte de dos recintos, se reparte según la planta de cada uno.
 """
 from __future__ import annotations
+from .indice_orden import entidades as entidades_de_orden
 
 import math
 
@@ -25,7 +26,7 @@ def leer(dibujo, avisos=None):
     from .levels import load
 
     salida, niveles = [], None
-    for entidad in dibujo.modelspace():
+    for entidad in entidades_de_orden(dibujo):
         datos = metadata(entidad) or {}
         if datos.get("kind") != "roof" or not datos.get(H.CLAVE):
             continue

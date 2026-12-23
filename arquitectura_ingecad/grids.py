@@ -7,6 +7,7 @@ Grid axes are references, never solid IFC proxies. Dimensions and symbols
 are derived, while user-created annotations are never erased here.
 """
 from __future__ import annotations
+from .indice_orden import entidades as entidades_de_orden
 
 from .incidencias_ejecucion import ERRORES_DATOS, primero, registrar
 import copy,math,re,uuid
@@ -56,7 +57,7 @@ def distances(text):
     return values
 
 def axes(drawing):
-    return [(e,metadata(e)) for e in drawing.modelspace() if (metadata(e)or{}).get('kind')=='grid_axis']
+    return [(e,metadata(e)) for e in entidades_de_orden(drawing) if (metadata(e)or{}).get('kind')=='grid_axis']
 
 def endpoints(entity):
     from .rejilla_trazo import extremos
@@ -512,7 +513,7 @@ def contract(drawing):
     for e,m in axes(drawing):
         groups.setdefault(m['grid_id'],{'id':m['grid_id'],'axes':[]})['axes'].append({**m,'points':[list(p) for p in endpoints(e)]})
     from .frame import reconcile
-    links=[{'column_id':m['id'],**current_link(drawing,reconcile(e,m,[]))} for e in drawing.modelspace()
+    links=[{'column_id':m['id'],**current_link(drawing,reconcile(e,m,[]))} for e in entidades_de_orden(drawing)
            if (m:=metadata(e)or{}).get('kind')=='column' and m.get('grid_link')]
     lookup={m['id']:e for e,m in axes(drawing)}
     for link in links:

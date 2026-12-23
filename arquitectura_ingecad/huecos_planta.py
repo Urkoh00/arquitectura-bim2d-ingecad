@@ -15,6 +15,7 @@ Los huecos dibujados en el forjado que pisa el recinto se descuentan también:
 no hay suelo. Escalera y hueco se restan juntos, sin contar dos veces.
 """
 from __future__ import annotations
+from .indice_orden import entidades as entidades_de_orden
 
 from .incidencias_ejecucion import registrar
 
@@ -29,7 +30,7 @@ def leer(dibujo):
     from .slabs import read
 
     salida = []
-    for entidad in dibujo.modelspace():
+    for entidad in entidades_de_orden(dibujo):
         datos = metadata(entidad) or {}
         try:
             if datos.get("kind") == escaleras.KIND:

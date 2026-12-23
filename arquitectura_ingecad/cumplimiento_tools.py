@@ -141,7 +141,7 @@ def panel(ctx):
     def recalcular():
         try:
             documento = require_document(estado["contexto"])
-            rellenar(arbol, etiqueta, C.evaluar(documento))
+            rellenar(arbol, etiqueta, calculos_orden.evaluar_cumplimiento(documento))
         except (ValueError, RuntimeError) as error:
             estado["documento"] = None
             arbol.clear()
@@ -224,7 +224,7 @@ class CumplimientoTool(Tool):
     def _informe(self):
         self._pide_ruta = False
         try:
-            self.filas = C.evaluar(require_document(self.ctx))
+            self.filas = calculos_orden.evaluar_cumplimiento(require_document(self.ctx))
         except ValueError as error:
             self.ctx.echo(f"{self.name}: {error}")
             self.ctx.finish()

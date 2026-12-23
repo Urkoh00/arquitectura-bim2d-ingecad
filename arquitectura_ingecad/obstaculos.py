@@ -14,6 +14,7 @@ remoto», que es como lo leen los programas de cálculo energético. El cálculo
 sombras (``sombras_geom``) lo proyecta sobre los huecos como cualquier otra cara.
 """
 from __future__ import annotations
+from .indice_orden import entidades as entidades_de_orden
 
 import math
 import uuid
@@ -87,7 +88,7 @@ def elements(dibujo, skip=()):
 
     salida = []
     planta = min(load(dibujo)["levels"], key=lambda n: float(n["elevation"]))
-    for e in dibujo.modelspace():
+    for e in entidades_de_orden(dibujo):
         if e.dxf.handle in skip or (metadata(e) or {}).get("kind") != KIND:
             continue
         try:

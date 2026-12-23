@@ -22,6 +22,7 @@ recta), de ``rampas_pasamanos``. En L y en U la rampa tiene dos brazos con los
 mismos tramos; la meseta de giro va entre ellos.
 """
 from __future__ import annotations
+from .indice_orden import entidades as entidades_de_orden
 
 import hashlib
 import json
@@ -608,7 +609,7 @@ def elementos(dibujo, omitir=()):
     from .exchange import _faces_json, ifc_guid
 
     salida = []
-    for entidad in dibujo.modelspace():
+    for entidad in entidades_de_orden(dibujo):
         if (metadata(entidad) or {}).get("kind") != KIND or entidad.dxf.handle in omitir:
             continue
         datos = leer(entidad)

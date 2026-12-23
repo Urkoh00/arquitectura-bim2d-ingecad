@@ -18,6 +18,7 @@ Criterio (se escribe en el informe):
   forjado; encuentro con cubierta; suelo con terreno o aire.
 - No se miden: umbrales de puertas, encuentros de medianera, puntuales (χ).
 """
+from .indice_orden import entidades as entidades_de_orden
 import math
 
 from .geom import polygon as P
@@ -130,7 +131,7 @@ def _cubiertas(dibujo, zona, biblioteca):
     from .cubiertas_cad import leer
 
     salida = []
-    for entidad in dibujo.modelspace():
+    for entidad in entidades_de_orden(dibujo):
         if (metadata(entidad) or {}).get("kind") != "roof":
             continue
         registro = leer(entidad)

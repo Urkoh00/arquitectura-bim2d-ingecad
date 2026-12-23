@@ -8,6 +8,7 @@ dibuja los ramales: las distancias se miden en línea recta y solo se dan por
 buenas si también lo sería un trazado en escuadra.
 """
 from __future__ import annotations
+from .indice_orden import entidades as entidades_de_orden
 
 import math
 
@@ -50,7 +51,7 @@ def _sanitarios(dibujo, modelo):
     from .geom import polygon as P
 
     salida, avisos = [], []
-    for entidad in dibujo.modelspace():
+    for entidad in entidades_de_orden(dibujo):
         datos = metadata(entidad) or {}
         if datos.get("kind") != "furniture" or datos.get("furniture_type") not in MUEBLES:
             continue

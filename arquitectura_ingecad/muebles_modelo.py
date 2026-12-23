@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Resumen: sólidos del mobiliario para el contrato, alzados y secciones desde una sola definición.
+from .indice_orden import entidades as entidades_de_orden
 import math
 
 from . import muebles, muebles_catalogo
@@ -96,7 +97,7 @@ def elementos(dibujo, omitir=()):
     from .frame import reconcile
 
     salida = []
-    for entidad in dibujo.modelspace():
+    for entidad in entidades_de_orden(dibujo):
         registro = metadata(entidad) or {}
         if registro.get("kind") != "furniture" or entidad.dxf.handle in omitir:
             continue

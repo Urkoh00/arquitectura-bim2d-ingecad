@@ -22,6 +22,7 @@ Problems found (the IDs are those of the independent audit of v1.15):
 * ``datos``     - a wall, column or space with missing or impossible measures.
 """
 from __future__ import annotations
+from .indice_orden import entidades
 
 import math
 
@@ -76,7 +77,7 @@ def audit(drawing):
     ``code``, ``text``, ``handles`` (entities to highlight / omit) and ``ids``."""
     problems = []
     tagged = []
-    for e in drawing.modelspace():
+    for e in entidades(drawing):
         try:
             has = e.has_xdata(APPID)
         except ERRORES_DATOS:

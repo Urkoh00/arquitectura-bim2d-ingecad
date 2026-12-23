@@ -9,6 +9,7 @@ invented here: inclined slabs, roofs and independent ceilings belong to R16-4.
 Legacy rooms keep their manual height until explicitly switched to automatic.
 """
 from __future__ import annotations
+from .indice_orden import entidades
 
 import math
 
@@ -48,7 +49,7 @@ def boundaries(drawing, skip=()):
     from .architectural import metadata
     from .slabs import read, region
     out = []
-    for entity in drawing.modelspace():
+    for entity in entidades(drawing):
         if entity.dxf.handle in skip or (metadata(entity) or {}).get('kind') != 'slab':
             continue
         slab = read(entity)

@@ -17,6 +17,7 @@ a MOVE/ROTATE/MIRROR done with generic CAD commands is never exported
 silently with stale data.
 """
 from __future__ import annotations
+from .indice_orden import entidades, con_indice
 
 import json
 import math
@@ -67,7 +68,7 @@ def read_model(drawing, tol=1e-5, strict=True, skip=(), *, avisos_recubrimiento=
     avisos_recubrimiento recoge opcionalmente solo esos avisos para filtrarlos
     al mostrarlos; issues y los resultados geométricos se conservan completos.
     """
-    msp = drawing.modelspace()
+    msp = entidades(drawing)
     from . import frame as FR
     walls, columns, openings, issues, seen = [], [], [], [], {}
     from . import levels as LV
@@ -150,7 +151,7 @@ def read_model(drawing, tol=1e-5, strict=True, skip=(), *, avisos_recubrimiento=
 def read_spaces(drawing, skip=()):
     """[(id, metadata, entity)] of the drawing's spaces (rooms)."""
     out = []
-    for e in drawing.modelspace():
+    for e in entidades(drawing):
         if skip and e.dxf.handle in skip:
             continue
         from .frame import reconcile
@@ -268,6 +269,7 @@ def _exposed_length(outline, result, *, propias=None):
     return total
 
 
+@con_indice
 def build(drawing, project="Proyecto", generator="Arquitectura IngeCAD", problems=None,
           source_insunits=None, cuerpos=None):
     """The contract of the drawing.  ``problems`` (from ``integrity.audit``,
@@ -576,7 +578,7 @@ def build(drawing, project="Proyecto", generator="Arquitectura IngeCAD", problem
             issues.append('Catálogo de niveles inválido: consulte el diagnóstico')
     # fases de reforma (fases.py): ``status`` en lo que tiene fase
     from .fases import aplicar_al_contrato
-    aplicar_al_contrato({m["id"]: m for e in drawing.modelspace()
+    aplicar_al_contrato({m["id"]: m for e in entidades(drawing)
                          if isinstance((m := metadata(e)), dict) and m.get("id")}, elements)
     # resistencia al fuego (fuego.py): ``FireRating`` del Pset común
     from .fuego import aplicar_al_contrato as aplicar_fuego
@@ -586,11 +588,11 @@ def build(drawing, project="Proyecto", generator="Arquitectura IngeCAD", problem
     except ValueError as exc:
         tipologias = {}
         issues.append(f"Parámetros del dibujo no válidos ({exc}): resistencia al fuego solo de los elementos")
-    aplicar_fuego({m["id"]: m for e in drawing.modelspace()
+    aplicar_fuego({m["id"]: m for e in entidades(drawing)
                    if isinstance((m := metadata(e)), dict) and m.get("id")}, elements, tipologias)
     # clase del vidrio y del suelo (seguridad_sua.py), en los grupos propios del plugin
     from .seguridad_sua import aplicar_al_contrato as aplicar_sua
-    aplicar_sua({m["id"]: m for e in drawing.modelspace()
+    aplicar_sua({m["id"]: m for e in entidades(drawing)
                  if isinstance((m := metadata(e)), dict) and m.get("id")}, elements, tipologias)
     # last guard: one identity, one GlobalId, also for the derived objects
     # (holes, false ceilings); a repeat is never written to the contract

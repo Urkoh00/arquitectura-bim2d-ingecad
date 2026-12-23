@@ -174,18 +174,18 @@ def _exportar_igz(entrada, salida):
 
 
 def ejecutar_orden(nombre, documento, contexto, destino):
-    from arquitectura_ingecad import cumplimiento, expediente, mediciones, exchange
+    from arquitectura_ingecad import calculos_orden, exchange
     if nombre == 'regenerar':
         from arquitectura_ingecad.wall_network import RegenerateContoursCommand
         orden = RegenerateContoursCommand()
         contexto.execute(orden)
         return {'avisos': orden.issues, 'trazos': orden.new_count}
     if nombre == 'cumplimiento':
-        return cumplimiento.evaluar(documento)
+        return calculos_orden.evaluar_cumplimiento(documento)
     if nombre == 'expediente':
-        return expediente.construir(documento, ahora=FECHA)
+        return calculos_orden.construir_expediente(documento, ahora=FECHA)
     if nombre == 'mediciones':
-        grupos, avisos = mediciones.medir(documento.doc)
+        grupos, avisos = calculos_orden.medir(documento.doc)
         return {'grupos': [{'datos': vars(g), 'codigo': g.codigo, 'unidades': g.unidades,
                             'cantidades': {u: g.cantidad(u) for u in g.unidades},
                             'lineas': {u: g.lineas(u) for u in g.unidades}}

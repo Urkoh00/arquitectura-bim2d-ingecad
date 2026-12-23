@@ -6,6 +6,7 @@ Escriben el expediente junto al dibujo (``casa.dxf`` → ``casa.arqexp``) o en
 la ruta indicada. No cambian el dibujo: no hay nada que deshacer.
 """
 from __future__ import annotations
+from . import calculos_orden
 
 from . import expediente as E
 from .compat import require_document
@@ -14,7 +15,7 @@ from .incidencias_ejecucion import ERRORES_ORDEN
 
 def _exportar(ctx, ruta, nombre):
     try:
-        hecho = E.escribir(require_document(ctx), ruta)
+        hecho = calculos_orden.escribir_expediente(require_document(ctx), ruta)
     except ERRORES_ORDEN as error:
         ctx.echo(f"{nombre}: no se exporta ({error})")
         return None

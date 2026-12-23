@@ -76,7 +76,9 @@ def por_nivel(dibujo, catalogo):
 
     sufijos = {nivel["id"]: suffix(catalogo, nivel["id"]) for nivel in catalogo["levels"]}
     segmentos = {nivel["id"]: [] for nivel in catalogo["levels"]}
-    entidades = list(dibujo.modelspace())
+    from .indice_orden import entidades as entidades_de_orden
+
+    entidades = list(entidades_de_orden(dibujo))
     # Nivel de cada elemento BIM, para las líneas derivadas que lo citan (caras de muro…).
     de_elemento = {d["id"]: d["level_id"] for e in entidades
                    if (d := metadata(e) or {}).get("id") and d.get("level_id") in segmentos}

@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Resumen: adapta el modelo geométrico a la comprobación térmica sin modificarlo.
+from .indice_orden import entidades as entidades_de_orden
 import csv
 import math
 from pathlib import Path
@@ -121,7 +122,7 @@ def superficies_voladizo(dibujo):
 
     salida = []
     niveles = None
-    for entidad in dibujo.modelspace():
+    for entidad in entidades_de_orden(dibujo):
         datos = metadata(entidad) or {}
         try:
             if datos.get("kind") == "slab" and entidad.dxftype() == "HATCH":
@@ -365,7 +366,7 @@ def filas(dibujo):
         geometria = contexto(registro, modelo, general)
         comprobacion = he_huecos.comprobar(registro, general, geometria=geometria)
         resultado.append(_fila(registro, general, comprobacion, geometria))
-    for entidad in dibujo.modelspace():
+    for entidad in entidades_de_orden(dibujo):
         if (metadata(entidad) or {}).get("kind") == "roof":
             registro = leer(entidad)
             resultado.append(_fila(registro, general, _opaco(registro, general, biblioteca)))

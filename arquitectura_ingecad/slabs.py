@@ -3,6 +3,7 @@
 #   (Guía del código: docs/GUIA_DEL_CODIGO.md)
 """Horizontal slabs: native HATCH boundaries are the authoritative geometry."""
 from __future__ import annotations
+from .indice_orden import entidades as entidades_de_orden
 import copy,math,uuid
 from core.commands import Command
 from core.actions import AddEntityCommand
@@ -223,7 +224,7 @@ def apply_new(ctx,outer,holes=(),**values):
 def elements(drawing,skip=()):
     from .exchange import ifc_guid,_faces_json
     out=[]
-    for e in drawing.modelspace():
+    for e in entidades_de_orden(drawing):
         if e.dxf.handle in skip or(metadata(e)or{}).get('kind')!='slab':continue
         m=read(e);geo=region(m['outer'],m['holes'])
         if m.get('edges'):faces,volume=solido_con_bordes(geo,m)

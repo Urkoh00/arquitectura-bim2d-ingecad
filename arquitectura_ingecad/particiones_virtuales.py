@@ -45,6 +45,7 @@ QUIÉN LO USA
     (reparto del recinto), exchange (contrato) y reactor (edición nativa).
 """
 from __future__ import annotations
+from .indice_orden import entidades as entidades_de_orden
 
 import math
 import uuid
@@ -68,7 +69,7 @@ def read(drawing):
     una copia en XDATA: así una edición nativa de IngeCAD ya cuenta."""
     from .architectural import metadata
     out, seen = [], set()
-    for e in drawing.modelspace():
+    for e in entidades_de_orden(drawing):
         m = metadata(e) or {}
         if m.get("kind") != KIND or e.dxftype() != "LWPOLYLINE":
             continue

@@ -16,6 +16,7 @@ hecho con el portador pasa a los datos:
 una copia de la cubierta, que aún no tiene los suyos, no falta ninguno.
 """
 from __future__ import annotations
+from .indice_orden import entidades as entidades_de_orden
 
 import math
 import uuid
@@ -106,7 +107,7 @@ def avisos(modelo):
 def avisos_dibujo(dibujo, omitir=()):
     """[(entidad, texto)]: piezas que no caben y barras que quedan sin apoyo en sus huecos."""
     salida = []
-    for entidad in dibujo.modelspace():
+    for entidad in entidades_de_orden(dibujo):
         datos = metadata(entidad) or {}
         if entidad.dxf.handle in omitir or datos.get("kind") != "roof" or not datos.get(H.CLAVE):
             continue

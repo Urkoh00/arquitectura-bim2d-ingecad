@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Resumen: guarda cubiertas en XDATA y regenera planta y muros dependientes en una transacción.
+from .indice_orden import entidades as entidades_de_orden
 import math
 import uuid
 from copy import deepcopy
@@ -649,7 +650,7 @@ def avisos_pluviales(dibujo, omitir=()):
     """[(entidad, texto)] de las cubiertas cuya red no se dibuja ni se exporta, y de los
     petos que conviene revisar (``C.avisos_peto``)."""
     salida = []
-    for entidad in dibujo.modelspace():
+    for entidad in entidades_de_orden(dibujo):
         datos = metadata(entidad) or {}
         if entidad.dxf.handle not in omitir and datos.get("kind") == "roof":
             from .cubiertas_acabado import avisos as avisos_acabado
@@ -674,7 +675,7 @@ def elementos(dibujo, omitir=(), cuerpos=None):
 
     fuentes = [
         e
-        for e in dibujo.modelspace()
+        for e in entidades_de_orden(dibujo)
         if e.dxf.handle not in omitir and (metadata(e) or {}).get("kind") == "roof"
     ]
     if not fuentes:

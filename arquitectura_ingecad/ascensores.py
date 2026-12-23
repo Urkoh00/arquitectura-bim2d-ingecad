@@ -11,6 +11,7 @@ del muro delantero del hueco; +x entra en el hueco. Con dos puertas en ángulo,
 la segunda está a la izquierda (+y) y, con simetría, a la derecha. Sin Qt.
 """
 from __future__ import annotations
+from .indice_orden import entidades as entidades_de_orden
 
 import hashlib
 import json
@@ -212,7 +213,7 @@ def elementos(dibujo, omitir=()):
     from .geom import solids
 
     salida = []
-    for entidad in dibujo.modelspace():
+    for entidad in entidades_de_orden(dibujo):
         if (metadata(entidad) or {}).get("kind") != KIND or entidad.dxf.handle in omitir:
             continue
         datos = leer(entidad)

@@ -8,6 +8,7 @@ que les corresponden. Los cambios se guardan en el dibujo con un solo Deshacer,
 al pulsar Guardar o Exportar. La línea de órdenes hace lo mismo por pasos.
 """
 from __future__ import annotations
+from . import calculos_orden
 
 from pathlib import Path
 
@@ -45,7 +46,7 @@ def exportar(ctx, ruta):
     if ruta.suffix.lower() != ".bc3":
         ruta = ruta.with_name(ruta.name + ".bc3")
     try:
-        hecho = M.exportar(require_document(ctx), ruta)
+        hecho = calculos_orden.exportar_mediciones(require_document(ctx), ruta)
     except ERRORES_ORDEN as error:
         ctx.echo(f"MEDICIONESARQ: no se exporta ({error})")
         return f"No se exporta: {error}"
@@ -88,7 +89,7 @@ class MedicionesTool(PreguntasTexto, Tool):
         self._opciones()
 
     def _medir(self):
-        self.grupos, avisos = M.medir(self.documento.doc)
+        self.grupos, avisos = calculos_orden.medir(self.documento.doc)
         for aviso in avisos:
             self.ctx.echo(f"{self.name}: {aviso}")
 
@@ -277,7 +278,7 @@ def formulario(ctx, valores):
     def pintar(medir=False):
         datos, antes = M.config(estado["valores"]["general"]), [g.clave for g in senalados()]
         if medir:
-            estado["grupos"], avisos = M.medir(documento.doc)
+            estado["grupos"], avisos = calculos_orden.medir(documento.doc)
             if avisos:
                 nota.setText(" · ".join(avisos))
         elementos.blockSignals(True)

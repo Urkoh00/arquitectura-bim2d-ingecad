@@ -13,6 +13,7 @@ evacuación, por dentro de las zonas comunes. Es el camino más corto: el
 Anejo A lo mide sobre el eje de los pasillos, algo más largo.
 """
 from __future__ import annotations
+from .indice_orden import entidades as entidades_de_orden
 
 import math
 
@@ -99,7 +100,7 @@ def _escaleras(dibujo):
     from .architectural import metadata
 
     salida = []
-    for entidad in dibujo.modelspace():
+    for entidad in entidades_de_orden(dibujo):
         if (metadata(entidad) or {}).get("kind") == E.KIND:
             try:
                 datos = E.leer(entidad)

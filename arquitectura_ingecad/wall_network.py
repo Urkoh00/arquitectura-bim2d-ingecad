@@ -155,7 +155,14 @@ class RegenerateContoursCommand(Command):
                 grupos[tipo].append(entidad)
         return [entidad for tipo in tipos for entidad in grupos[tipo]]
 
-    def _plan_spaces(self,document,result):
+    def _plan_spaces(self, document, result):
+        from .indice_orden import lectura
+
+        # La sincronización del modelo ya terminó; el índice se descarta antes de escribir.
+        with lectura(document.doc):
+            self._plan_spaces_desde_lectura(document, result)
+
+    def _plan_spaces_desde_lectura(self,document,result):
         """Space outlines/areas from their seeds (first do only)."""
         import copy
         from .architectural import metadata

@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Resumen: conserva y actualiza el plano derivado de carpintería como una transacción deshacible.
+from .indice_orden import entidades as entidades_de_orden
 from copy import deepcopy
 import hashlib
 import json
@@ -17,7 +18,7 @@ VERSION = 6
 def planos(dibujo):
     return [
         (entidad, datos)
-        for entidad in dibujo.modelspace()
+        for entidad in entidades_de_orden(dibujo)
         if (datos := metadata(entidad) or {}).get("kind") == "carpentry_schedule"
     ]
 

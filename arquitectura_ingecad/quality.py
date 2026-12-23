@@ -3,16 +3,18 @@
 #   (Guía del código: docs/GUIA_DEL_CODIGO.md)
 """Read-only CAD/BIM integrity audit; no geometric edits, no new dependencies."""
 from __future__ import annotations
+from .indice_orden import entidades, con_indice
 import math
 from collections import Counter
 from .architectural import metadata, WALL_LAYER, APPID
 from .incidencias_ejecucion import ERRORES_ORDEN
 
 
+@con_indice
 def audit_architecture(document):
     """Return a structured report of the actual drawing without altering it."""
     drawing = getattr(document, 'doc', document)
-    msp = drawing.modelspace()
+    msp = entidades(drawing)
     records = [(e, metadata(e)) for e in msp]
     sources = [(e, d) for e, d in records if d and d.get('kind') == 'wall']
     columns = [(e, d) for e, d in records if d and d.get('kind') == 'column']
@@ -390,7 +392,7 @@ def _outline_issues(drawing, sources, outlines):
 def _space_issues(drawing):
     """Spaces whose seed no longer lies in a closed room, or whose outline is
     out of date with the walls (UNIONESARQ recomputes them)."""
-    spaces = [(e, d) for e in drawing.modelspace()
+    spaces = [(e, d) for e in entidades(drawing)
               if (d := metadata(e)) and d.get('kind') == 'space']
     if not spaces:
         return []

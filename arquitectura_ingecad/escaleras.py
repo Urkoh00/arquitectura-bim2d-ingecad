@@ -18,6 +18,7 @@ y las de L y U con peldaños compensados (``corner``) se calculan en
 ``escaleras_trazado``; la de caracol (giro ``turn`` alrededor de un núcleo de radio
 ``core``), en ``escaleras_caracol``; los pasamanos, en ``escaleras_pasamanos``.
 """
+from .indice_orden import entidades as entidades_de_orden
 import hashlib
 import json
 import math
@@ -712,7 +713,7 @@ def elementos(dibujo, omitir=()):
     from .geom import solids
 
     salida = []
-    for entidad in dibujo.modelspace():
+    for entidad in entidades_de_orden(dibujo):
         if (metadata(entidad) or {}).get("kind") != KIND or entidad.dxf.handle in omitir:
             continue
         datos = leer(entidad)

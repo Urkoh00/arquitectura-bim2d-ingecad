@@ -8,6 +8,7 @@ planta más baja, y la regeneración repite el símbolo y el rótulo en las dem�
 plantas que atraviesa. Sin Qt.
 """
 from __future__ import annotations
+from .indice_orden import entidades as entidades_de_orden
 
 import hashlib
 import json
@@ -114,7 +115,7 @@ def del_dibujo(dibujo, avisos):
     from .architectural import metadata
 
     salida = []
-    for entidad in dibujo.modelspace():
+    for entidad in entidades_de_orden(dibujo):
         if (metadata(entidad) or {}).get("kind") != KIND:
             continue
         try:
@@ -131,7 +132,7 @@ def elementos(dibujo, omitir=()):
     from .geom.pluviales import tubo
 
     salida = []
-    for entidad in dibujo.modelspace():
+    for entidad in entidades_de_orden(dibujo):
         if (metadata(entidad) or {}).get("kind") != KIND or entidad.dxf.handle in omitir:
             continue
         datos = leer(entidad)

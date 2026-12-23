@@ -5,6 +5,7 @@
 #   (Guía del código: docs/GUIA_DEL_CODIGO.md)
 """IngeCAD source snapshots and atomic acceptance of extension proposals."""
 from __future__ import annotations
+from .indice_orden import entidades as entidades_de_orden
 import copy,json,io
 from . import roundtrip_model as M
 
@@ -15,7 +16,7 @@ def snapshot(drawing):
     from .parameters_arq import load_defaults
     from .levels import load
     records={}
-    for e in drawing.modelspace():
+    for e in entidades_de_orden(drawing):
         r=metadata(e)or{}
         if r.get('kind')in ('wall','opening','column','space','slab'):
             r=reconcile(e,r)

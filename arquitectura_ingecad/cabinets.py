@@ -3,6 +3,7 @@
 #   frentes como puertas.
 #   (Guía del código: docs/GUIA_DEL_CODIGO.md)
 """Partial wall niches using the existing opening and door pipeline."""
+from .indice_orden import entidades as entidades_de_orden
 from . import openings as OP
 
 
@@ -467,7 +468,7 @@ def body_element(spec, rec, wall, level):
 
 def placed(drawing,skip=()):
     from .architectural import metadata
-    if not any((metadata(e)or{}).get('cabinet_mode')in('adosado','tabique') for e in drawing.modelspace()):return []
+    if not any((metadata(e)or{}).get('cabinet_mode')in('adosado','tabique') for e in entidades_de_orden(drawing)):return []
     from .exchange import read_model
     from .geom.junctions import walls_from_records
     walls,_,openings,_=read_model(drawing,skip=skip,strict=False)
@@ -494,8 +495,12 @@ def red_recintos(resultado, dibujo):
     """Solo la detección de recintos ve el paso del frente; los sólidos no cambian."""
     from .architectural import metadata
 
-    frentes = [metadata(e) for e in dibujo.modelspace()
-               if (metadata(e) or {}).get('cabinet_mode') == 'tabique']
+    from .indice_orden import actual
+
+    indice = actual(dibujo)
+    frentes = (indice.frentes if indice is not None else
+               [metadata(e) for e in dibujo.modelspace()
+                if (metadata(e) or {}).get('cabinet_mode') == 'tabique'])
     return red_recintos_desde_registros(resultado, frentes)
 
 
