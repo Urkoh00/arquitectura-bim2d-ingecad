@@ -170,14 +170,14 @@ def test_forjado_insuficiente_y_datos_que_faltan():
     assert filas["hr_cubiertas_suelos"]["estado"] == "PENDIENTE"
 
 
-def test_la_fila_hr_ya_no_cita_la_tabla_3_3_ni_las_cubiertas():
+def test_la_fila_hr_solo_queda_para_las_instalaciones():
     with Sesion() as s:
         _edificio(s)
         resto = _filas(s)["hr"]
     assert resto["estado"] == "NO COMPROBADO"
     falta = resto["alcance"].split("; no ")[1]
     assert "cubiertas" not in falta and "horizontales" not in falta
-    assert "instalaciones" in falta and "reverberación" in falta
+    assert "vibraciones de las instalaciones" in falta and "reverberación" not in falta
 
 
 def _base(s, tipos_cubierta=()):
