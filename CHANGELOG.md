@@ -1,14 +1,14 @@
 # Historial de ARQBIM-CTEX (antes «Arquitectura») para IngeCAD (EXPERIMENTAL)
 
 
-## 1.49.70-dev — 23-12-2026
+## 1.49.69-dev — 23-12-2026
 
-Avisos de MEMORIAS-CTEX (23-12, 12:07). La 1.49.69-dev es la de Codex (deuda técnica), que se integra antes.
+Avisos de MEMORIAS-CTEX (23-12, 12:07). El encargo de Codex (deuda técnica) pasa a ser la 1.49.70-dev, sobre esta.
 
 - **Planta en el BC3.** El aviso decía que todos los muros y recintos de los pisos salían en «Planta baja». La causa estaba en el generador de pruebas con el que se hizo el BC3 de ejemplo: creaba los elementos de los pisos con su cota, pero asignados a la planta baja con desfase. Un dibujo hecho con la planta activa no lo sufre. Ahora el generador asigna cada elemento a su planta (`escenario_v14928.nombre_de_planta`), y el ejemplo del DB-HR tiene dos plantas en el catálogo.
 - **Aviso en MEDICIONESARQ** si la cota de un muro, pilar, forjado (su cara superior) o recinto cae en otra planta que la asignada, con la orden NIVELASIGNAR para corregirlo. Los huecos ya tomaban la planta de su cota.
 - Comentario de `expediente._soluciones`: el recuento por tipología es de la 1.49.68, no de la 1.49.69.
-- Ejemplos regenerados. Pruebas: `tests/test_v14970_plantas_en_mediciones.py`.
+- Ejemplos regenerados. Pruebas: `tests/test_v14969_plantas_en_mediciones.py`.
 
 ## 1.49.68-dev — 23-12-2026
 
