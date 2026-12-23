@@ -1,6 +1,17 @@
 # Historial de ARQBIM-CTEX (antes «Arquitectura») para IngeCAD (EXPERIMENTAL)
 
 
+## 1.49.70-dev — 23-12-2026
+
+Entrega de Codex (PR #2, rama `codex/v1.49.70-dev`), revisada e integrada por Claude. No cambia ninguna orden, opción, texto de ficha ni dato geométrico: las huellas de contenido de las ocho operaciones medidas coinciden antes y después, en una planta y en seis.
+
+- **Lectura compartida por cálculo** (`indice_orden.py`, `calculos_orden.py`): cada cálculo de lectura recorre el dibujo una vez y comparte esa lectura con sus módulos. El índice vive solo mientras dura el cálculo, se libera al terminar (también si hay un error) y no se usa durante las escrituras. CUMPLIMIENTOCTE, EXPEDIENTEARQ y MEDICIONESARQ pasan por él sin cambiar sus motores.
+- **Armarios:** el análisis de cada recinto ya no vuelve a recorrer el dibujo buscando frentes de armario; era el mayor coste.
+- **Recorridos del dibujo en el edificio de seis plantas** (antes → después): CUMPLIMIENTOCTE 1297 → 11, EXPEDIENTEARQ 1816 → 16, MEDICIONESARQ 795 → 4, IFC e IGZ 532 → 1, ARQVALIDAR 1050 → 1, VISTASARQ 538 → 7 y regenerar muros 275 → 21. Los que quedan están en los motores reservados (`cumplimiento.py`, `expediente.py`, `planta_recintos.py`) o en las escrituras.
+- **Excepciones silenciadas:** de las 25, siete registran ahora una incidencia de sesión (`incidencias_ejecucion.registrar`) y 18 explican en su línea por qué son esperadas.
+- **Funciones complejas:** se dividen las cinco mayores (`carpentry_form`, `conversion_plan.analyse`, `_esqueleto` de cubiertas, `crear_herramientas` de vistas y `validate_contract` de IngeTrazo), con sus salidas de referencia guardadas antes. Quedan 44 por encima de 25, listadas en `INFORME_v1.49.70-dev.md`.
+- **Pruebas:** edificio sintético de seis plantas (`tests/escenario_grande.py`) con cada elemento en su planta, marcado como `lenta` y fuera de la batería habitual (`python -m pytest -m lenta tests/test_v14970_escenario.py`); referencias de caracterización en `tests/referencias_v14970/`; banco de medida `scripts/medir_rendimiento.py`.
+
 ## 1.49.69-dev — 23-12-2026
 
 Avisos de MEMORIAS-CTEX (23-12, 12:07). El encargo de Codex (deuda técnica) pasa a ser la 1.49.70-dev, sobre esta.
