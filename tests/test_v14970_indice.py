@@ -75,3 +75,26 @@ def test_decorador_conserva_el_primer_argumento_por_nombre():
         return dato
 
     assert calcular(drawing=dibujo, dato='sin sustituir el documento') == 'sin sustituir el documento'
+
+
+def test_frente_real_conserva_el_recorte_geometrico_con_indice():
+    from arquitectura_ingecad.cabinets import red_recintos
+    from arquitectura_ingecad.geom.bands import solve_records
+    from scripts.medir_rendimiento import huella
+
+    dibujo = ezdxf.new()
+    muro = {'a': [0, 0], 'b': [8, 0], 'thickness': 0.3,
+            'reference': 'eje', 'height': 3.0, 'base': 0.0}
+    red = solve_records([('muro', muro)], [])
+    frente = {'kind': 'opening', 'wall_id': 'muro', 'offset': 1.0, 'width': 1.0,
+              'cabinet_mode': 'tabique', 'niche_depth': 0.3, 'side': 1,
+              'height': 2.4, 'sill': 0.0, 'type': 'armario'}
+    portador = dibujo.modelspace().add_line((1, 0), (2, 0))
+    _xdata(dibujo.modelspace(), portador, frente)
+    anterior = red_recintos(red, dibujo)
+    assert anterior.walls['muro']['area'] < red.walls['muro']['area']
+    with ContarBarridos(dibujo) as cuenta:
+        with I.lectura(dibujo):
+            for _ in range(3):
+                assert huella(red_recintos(red, dibujo).walls) == huella(anterior.walls)
+    assert cuenta.barridos == 1

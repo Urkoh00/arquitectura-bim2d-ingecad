@@ -8,7 +8,6 @@ la ruta indicada. No cambian el dibujo: no hay nada que deshacer.
 from __future__ import annotations
 from . import calculos_orden
 
-from . import expediente as E
 from .compat import require_document
 from .incidencias_ejecucion import ERRORES_ORDEN
 

@@ -79,7 +79,9 @@ def lectura(dibujo):
 
 def con_indice(funcion):
     """Para funciones de solo lectura cuyo primer argumento es dibujo o documento."""
-    parametro = next(iter(signature(funcion).parameters))
+    parametro = next(iter(signature(funcion).parameters), None)
+    if parametro is None:
+        raise TypeError('El cálculo indexado necesita un argumento de dibujo')
 
     @wraps(funcion)
     def calcular(*argumentos, **opciones):

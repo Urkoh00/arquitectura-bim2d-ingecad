@@ -1103,9 +1103,7 @@ class _ComportamientoVista:
         if not self.por_lado:
             try:
                 puntos.append(self.trazo.xy(self.trazo.siguiente(cursor)))
-            except (
-                ValueError
-            ):  # el siguiente tramo provisional no es válido; se conserva el trazo confirmado
+            except ValueError:  # tramo provisional inválido: se conserva el confirmado
                 pass
         return list(zip(puntos, puntos[1:]))
 
