@@ -31,7 +31,9 @@ if not (INGECAD / "core").is_dir():
 # El código compartido con la extensión de IngeTrazo (arquitectura_ingetrazo/arq_shared)
 # no se guarda en el repositorio: se copia de su fuente antes de las pruebas,
 # como al construir el ZIP (scripts/bundle_roundtrip.py).
-if (ROOT / "scripts" / "bundle_roundtrip.py").is_file():
+# Con pytest-xdist lo prepara solo el proceso principal, antes de lanzar los trabajadores:
+# si cada trabajador lo rehiciera a la vez, uno borraría la carpeta mientras otro la copia.
+if (ROOT / "scripts" / "bundle_roundtrip.py").is_file() and not os.environ.get("PYTEST_XDIST_WORKER"):
     sys.path.insert(0, str(ROOT / "scripts"))
     from bundle_roundtrip import bundle  # noqa: E402
     bundle()
