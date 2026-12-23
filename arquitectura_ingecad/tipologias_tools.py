@@ -116,12 +116,47 @@ def campos_familia(familia):
                         cuando=fachada),
                   Campo("reaccion_camara", "Reacción al fuego del aislamiento de la cámara ventilada (vacío: sin cámara)",
                         cuando=fachada)]
+    lista += campos_acusticos(familia)
+    return lista
+
+
+def campos_acusticos(familia):
+    """Datos acústicos de la tipología (DB-HR), con la clave «ac_» en la ficha y en la línea de órdenes.
+
+    Solo se preguntan si se marca «ac_declarar»; desmarcarlo los oculta, pero no los borra."""
+    from . import acustica as AC
+
+    if not AC.CAMPOS.get(familia):
+        return []
+    lista = [Campo("ac_declarar", "Declarar datos acústicos (DB-HR)", "logico")]
+    declarar = lambda v: bool(v.get("ac_declarar"))   # noqa: E731
+    for clave in AC.CAMPOS.get(familia, ()):
+        if familia == "hueco" and clave == "RA_tr_dBA":
+            titulo = "RA,tr de la ventana con su caja de persiana y aireador (dBA; Sin_fijar: sin declarar)"
+        elif familia == "hueco" and clave == "RA_dBA":
+            titulo = "RA de la puerta (dBA; Sin_fijar: sin declarar)"
+        else:
+            titulo = AC.TITULOS[clave]
+        if clave == "sistema":
+            lista.append(Campo("ac_" + clave, titulo, "opcion", AC.SISTEMAS, cuando=declarar))
+        elif clave == "referencia":
+            lista.append(Campo("ac_" + clave, titulo, cuando=declarar))
+        else:
+            minimo, maximo = AC.NUMERICAS[clave]
+            lista.append(Campo("ac_" + clave, titulo, "opcional", minimo=minimo, maximo=maximo, cuando=declarar))
     return lista
 
 
 def planos_de(familia, tipo):
     """Valores planos de la ficha para una tipología (o los de una nueva)."""
     planos = {"name": tipo.get("name", ""), "descripcion": tipo.get("descripcion", "")}
+    from .acustica import CAMPOS
+
+    acustica = tipo.get("acustica") or {}
+    if CAMPOS.get(familia):
+        planos["ac_declarar"] = bool(acustica)
+    for clave in CAMPOS.get(familia, ()):
+        planos["ac_" + clave] = acustica.get(clave, "" if clave in ("sistema", "referencia") else None)
     if familia != "cubierta":
         planos["resistencia_fuego"] = tipo.get("resistencia_fuego", "")
     if familia == "muro":
@@ -182,6 +217,14 @@ def tipo_de(familia, planos, base=None):
             tipo["slab_kind"] = planos["slab_kind"]
     if not tipo.get("descripcion"):
         tipo.pop("descripcion", None)
+    from .acustica import CAMPOS
+
+    if planos.get("ac_declarar") and any("ac_" + c in planos for c in CAMPOS.get(familia, ())):
+        acustica = dict(tipo.get("acustica") or {})
+        for clave in CAMPOS.get(familia, ()):
+            if "ac_" + clave in planos:
+                acustica[clave] = planos["ac_" + clave]
+        tipo["acustica"] = {k: v for k, v in acustica.items() if v not in (None, "")}
     for clave in ("resistencia_fuego", "reaccion_fuego", "reaccion_camara", "clase_vidrio"):
         if clave in planos:
             tipo[clave] = str(planos[clave] or "").strip()
@@ -350,6 +393,7 @@ def _texto_informe(informe_):
 def _formulario_tipo(padre, familia, planos):
     """Subficha de una tipología: devuelve el dict normalizado o None si se cancela."""
     from PySide6.QtWidgets import (
+        QCheckBox,
         QComboBox,
         QDialog,
         QDialogButtonBox,
@@ -372,12 +416,26 @@ def _formulario_tipo(padre, familia, planos):
             for etiqueta, valor in campo.opciones_de(planos):
                 control.addItem(etiqueta, valor)
             control.setCurrentIndex(max(0, control.findData(planos.get(campo.clave))))
+        elif campo.tipo == "logico":
+            control = QCheckBox()
+            control.setChecked(bool(planos.get(campo.clave)))
         else:
             control = QLineEdit(campo.mostrar(planos.get(campo.clave), planos))
             if campo.tipo == "opcional":
                 control.setPlaceholderText("Sin fijar")
         controles[campo.clave] = control
         forma.addRow(campo.titulo, control)
+
+    def visibles(*_):
+        """Muestra los datos acústicos solo con la casilla marcada; los demás campos, siempre."""
+        marcada = "ac_declarar" in controles and controles["ac_declarar"].isChecked()
+        for campo in lista:
+            if campo.clave.startswith("ac_") and campo.clave != "ac_declarar":
+                forma.setRowVisible(controles[campo.clave], marcada)
+    for campo in lista:
+        if campo.tipo == "logico":
+            controles[campo.clave].toggled.connect(visibles)
+    visibles()
     botones = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
     botones.accepted.connect(cuadro.accept)
     botones.rejected.connect(cuadro.reject)
@@ -389,6 +447,9 @@ def _formulario_tipo(padre, familia, planos):
                 control = controles[campo.clave]
                 if campo.tipo == "opcion":
                     salida[campo.clave] = control.currentData()
+                    continue
+                if campo.tipo == "logico":
+                    salida[campo.clave] = control.isChecked()
                     continue
                 texto = control.text().strip()
                 if campo.tipo == "texto":

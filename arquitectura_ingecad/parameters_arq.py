@@ -383,6 +383,11 @@ def normalise_type(t, *, nuevo=False):
         if t.get(clave):
             from .fuego import normalizar_reaccion
             out[clave] = normalizar_reaccion(t[clave])
+    from .acustica import normalizar as acustica
+
+    datos_acusticos = acustica('muro', t.get('acustica'), name)   # DB-HR (v1.49.65)
+    if datos_acusticos:
+        out['acustica'] = datos_acusticos
     ref = t.get('catalogo')
     if isinstance(ref, dict) and ref.get('codigo'):
         # solución del catálogo de elementos constructivos de la que procede (v1.48.1)

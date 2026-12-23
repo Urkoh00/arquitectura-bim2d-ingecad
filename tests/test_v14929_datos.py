@@ -113,7 +113,7 @@ def test_panel_e_informe():
         assert "radón" not in filas["hs_resto"]["exigencia"]
         html = informe_cte.texto_html(list(filas.values()), [])
         assert "articulado de 04-03-2025" in html and "Ediciones del CTE utilizadas" in html
-        assert "articulado de 20-12-2019" not in html                    # el DB-HR no se comprueba
+        assert "articulado de 20-12-2019" in html                        # el DB-HR se comprueba desde la 1.49.65
         assert any("DB-SI (Seguridad en caso de incendio)" in linea for linea in C.lineas_texto(list(filas.values())))
 
 

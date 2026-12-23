@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Resumen: datos del CTE que el dibujo no contiene (radón, incendio, aparcamiento, rayo, saneamiento, agua caliente y fotovoltaica): campos y validación.
+# Resumen: datos del CTE que el dibujo no contiene (radón, incendio, aparcamiento, rayo, saneamiento, agua caliente, fotovoltaica y ruido): campos y validación.
 #   (Guía del código: docs/GUIA_DEL_CODIGO.md)
 """Datos declarados de DATOSCTE, guardados en ``general.datos_cte``.
 
@@ -17,7 +17,12 @@ from .linea_campos import Campo
 SI_NO = (("Sin declarar", ""), ("Sí", "si"), ("No", "no"))
 APARTADOS = (("radon", "Radón"), ("fachadas", "Fachadas"), ("instalaciones", "Instalaciones"), ("bomberos", "Bomberos"),
              ("aparcamiento", "Aparcamiento"), ("rayo", "Rayo"), ("saneamiento", "Saneamiento"),
-             ("acs", "Agua caliente"), ("fotovoltaica", "Fotovoltaica"))
+             ("acs", "Agua caliente"), ("fotovoltaica", "Fotovoltaica"), ("ruido", "Ruido"))
+#: origen del índice de ruido día, Ld (DB-HR, 2.1.1)
+ORIGENES_LD = (("Sin declarar", ""), ("Mapa de ruido o dato de la administración", "mapa"),
+               ("Sin datos oficiales, área de uso residencial: 60 dBA", "residencial"))
+#: datos del DB-HR que el dibujo no contiene
+RUIDO = {"origen_ld": "", "ld": None, "aeronaves": ""}
 
 
 def defectos():
@@ -28,7 +33,7 @@ def defectos():
             "instalaciones": dict(incendio_instalaciones.DEFECTOS), "bomberos": dict(incendio_bomberos.DEFECTOS),
               "aparcamiento": dict(aparcamiento_cte.DEFECTOS), "rayo": dict(rayo_sua8.DEFECTOS),
               "saneamiento": dict(saneamiento_cte.DEFECTOS),
-              "acs": dict(acs_he4.DEFECTOS), "fotovoltaica": dict(fotovoltaica_he5.DEFECTOS)}
+              "acs": dict(acs_he4.DEFECTOS), "fotovoltaica": dict(fotovoltaica_he5.DEFECTOS), "ruido": dict(RUIDO)}
     for datos in salida.values():
         datos["referencia"] = ""
     return salida
@@ -39,7 +44,8 @@ def apartado_de(clave):
     return next((a for inicio, a in (("hs6", "radon"), ("si2_reaccion", "fachadas"), ("si4", "instalaciones"),
                                      ("si5", "bomberos"), ("sua9_plazas", "aparcamiento"), ("he6", "aparcamiento"),
                                      ("sua8", "rayo"),
-                                     ("hs5_residuales", "saneamiento"), ("he4", "acs"), ("he5", "fotovoltaica")) if clave.startswith(inicio)), None)
+                                     ("hs5_residuales", "saneamiento"), ("he4", "acs"), ("he5", "fotovoltaica"),
+                                     ("hr_fachadas", "ruido")) if clave.startswith(inicio)), None)
 
 
 def con_referencia(filas, general):
@@ -166,6 +172,13 @@ def _campos(apartado, general):
             opcional("cubre_biomasa", "Parte que cubre la biomasa sólida o la red de distrito, en %", 0.0, 100.0),
             opcional("renovable_biomasa", "Energía primaria renovable de esa biomasa o red, en % de la total", 0.0, 100.0),
         ]
+    if apartado == "ruido":
+        return [
+            Campo("origen_ld", "Índice de ruido día, Ld (DB-HR, 2.1.1)", "opcion", ORIGENES_LD),
+            opcional("ld", "Ld de la zona, en dBA; en esquina, el mayor", 0.0, 120.0, lambda v: v["origen_ld"] == "mapa"),
+            Campo("aeronaves", "El ruido exterior dominante es de aeronaves (huella acústica de un aeropuerto)", "opcion",
+                  SI_NO),
+        ]
     if apartado == "fotovoltaica":
         return [
             opcional("potencia", "Potencia de generación eléctrica renovable prevista, en kW", 0.0, 100000.0),
@@ -234,7 +247,7 @@ def validar(datos):
               "instalacion": rayo_sua8.INSTALACION, "sifones": saneamiento_cte.SIFONES,
               "descarga": saneamiento_cte.DESCARGA, "evacuacion": saneamiento_cte.EVACUACION,
               "colocacion": saneamiento_cte.COLOCACION, "colector": saneamiento_cte.ADOPTADO,
-              "consumo": acs_he4.CONSUMO, "bomba": acs_he4.BOMBA}
+              "consumo": acs_he4.CONSUMO, "bomba": acs_he4.BOMBA, "origen_ld": ORIGENES_LD}
     textos = ("no_figura", "reaccion", "reaccion_camara", "referencia")
     for apartado, _titulo in APARTADOS:
         grupo = datos.get(apartado, {})

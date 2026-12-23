@@ -4,8 +4,8 @@
   "programa": "ARQBIM-CTEX",
   "version": "1.49.63-dev"
  },
- "fecha": "2026-12-22T22:00:00",
- "huella_modelo": "8d9b7da47170c6adfda5b605e1e1cd46ed20beeae747e771a17489584d0108bf",
+ "fecha": "2026-12-23T12:00:00",
+ "huella_modelo": "452d03ebcba512c14ab0a795b6c66c4edf21b33de862e20c872c297e4df968fd",
  "proyecto": {
   "emplazamiento": {
    "provincia": "Badajoz",
@@ -33,10 +33,10 @@
  },
  "niveles": {
   "schema": 1,
-  "active": "d6b1839ab17f5beeb291e68b976c769f",
+  "active": "2cb39e08ed935cce99e2ecc301584723",
   "levels": [
    {
-    "id": "d6b1839ab17f5beeb291e68b976c769f",
+    "id": "2cb39e08ed935cce99e2ecc301584723",
     "name": "Planta baja",
     "elevation": 0.0,
     "codigo": "P00"
@@ -105,7 +105,12 @@
      "masa_motivo": "sin densidad en la biblioteca térmica: Placa de yeso laminado, Montante 48 + lana mineral",
      "RA_dBA": null,
      "RA_origen": null,
-     "RA_motivo": "ARQBIM-CTEX no calcula el aislamiento acústico: tómelo del Catálogo de Elementos Constructivos, de un ensayo o del cálculo del DB-HR"
+     "RA_motivo": "ARQBIM-CTEX no calcula el aislamiento acústico: declárelo en TIPOLOGIAS desde el Catálogo de Elementos Constructivos, un ensayo o el cálculo del DB-HR",
+     "RA_tr_dBA": null,
+     "RA_tr_origen": null,
+     "RA_tr_motivo": "sin RA,tr declarado en TIPOLOGIAS",
+     "sistema_acustico": null,
+     "mejora_RA_dBA": null
     }
    },
    {
@@ -139,7 +144,12 @@
      "masa_motivo": "sin densidad en la biblioteca térmica: Placa de yeso laminado 2x12,5, Montante 48 + lana mineral",
      "RA_dBA": null,
      "RA_origen": null,
-     "RA_motivo": "ARQBIM-CTEX no calcula el aislamiento acústico: tómelo del Catálogo de Elementos Constructivos, de un ensayo o del cálculo del DB-HR"
+     "RA_motivo": "ARQBIM-CTEX no calcula el aislamiento acústico: declárelo en TIPOLOGIAS desde el Catálogo de Elementos Constructivos, un ensayo o el cálculo del DB-HR",
+     "RA_tr_dBA": null,
+     "RA_tr_origen": null,
+     "RA_tr_motivo": "sin RA,tr declarado en TIPOLOGIAS",
+     "sistema_acustico": null,
+     "mejora_RA_dBA": null
     }
    },
    {
@@ -173,7 +183,12 @@
      "masa_motivo": "sin densidad en la biblioteca térmica: Placa de yeso laminado, Montante 70 + lana mineral",
      "RA_dBA": null,
      "RA_origen": null,
-     "RA_motivo": "ARQBIM-CTEX no calcula el aislamiento acústico: tómelo del Catálogo de Elementos Constructivos, de un ensayo o del cálculo del DB-HR"
+     "RA_motivo": "ARQBIM-CTEX no calcula el aislamiento acústico: declárelo en TIPOLOGIAS desde el Catálogo de Elementos Constructivos, un ensayo o el cálculo del DB-HR",
+     "RA_tr_dBA": null,
+     "RA_tr_origen": null,
+     "RA_tr_motivo": "sin RA,tr declarado en TIPOLOGIAS",
+     "sistema_acustico": null,
+     "mejora_RA_dBA": null
     }
    },
    {
@@ -207,7 +222,12 @@
      "masa_motivo": "sin densidad en la biblioteca térmica: Placa de yeso laminado 2x12,5, Montante 70 + lana mineral",
      "RA_dBA": null,
      "RA_origen": null,
-     "RA_motivo": "ARQBIM-CTEX no calcula el aislamiento acústico: tómelo del Catálogo de Elementos Constructivos, de un ensayo o del cálculo del DB-HR"
+     "RA_motivo": "ARQBIM-CTEX no calcula el aislamiento acústico: declárelo en TIPOLOGIAS desde el Catálogo de Elementos Constructivos, un ensayo o el cálculo del DB-HR",
+     "RA_tr_dBA": null,
+     "RA_tr_origen": null,
+     "RA_tr_motivo": "sin RA,tr declarado en TIPOLOGIAS",
+     "sistema_acustico": null,
+     "mejora_RA_dBA": null
     }
    },
    {
@@ -241,7 +261,12 @@
      "masa_motivo": "sin densidad en la biblioteca térmica: Placa de yeso laminado, Montante 90 + lana mineral",
      "RA_dBA": null,
      "RA_origen": null,
-     "RA_motivo": "ARQBIM-CTEX no calcula el aislamiento acústico: tómelo del Catálogo de Elementos Constructivos, de un ensayo o del cálculo del DB-HR"
+     "RA_motivo": "ARQBIM-CTEX no calcula el aislamiento acústico: declárelo en TIPOLOGIAS desde el Catálogo de Elementos Constructivos, un ensayo o el cálculo del DB-HR",
+     "RA_tr_dBA": null,
+     "RA_tr_origen": null,
+     "RA_tr_motivo": "sin RA,tr declarado en TIPOLOGIAS",
+     "sistema_acustico": null,
+     "mejora_RA_dBA": null
     }
    },
    {
@@ -275,7 +300,12 @@
      "masa_motivo": "sin densidad en la biblioteca térmica: Placa de yeso laminado 2x12,5, Montante 90 + lana mineral",
      "RA_dBA": null,
      "RA_origen": null,
-     "RA_motivo": "ARQBIM-CTEX no calcula el aislamiento acústico: tómelo del Catálogo de Elementos Constructivos, de un ensayo o del cálculo del DB-HR"
+     "RA_motivo": "ARQBIM-CTEX no calcula el aislamiento acústico: declárelo en TIPOLOGIAS desde el Catálogo de Elementos Constructivos, un ensayo o el cálculo del DB-HR",
+     "RA_tr_dBA": null,
+     "RA_tr_origen": null,
+     "RA_tr_motivo": "sin RA,tr declarado en TIPOLOGIAS",
+     "sistema_acustico": null,
+     "mejora_RA_dBA": null
     }
    },
    {
@@ -309,7 +339,12 @@
      "masa_motivo": "sin densidad en la biblioteca térmica: Guarnecido de yeso, Ladrillo hueco doble",
      "RA_dBA": null,
      "RA_origen": null,
-     "RA_motivo": "ARQBIM-CTEX no calcula el aislamiento acústico: tómelo del Catálogo de Elementos Constructivos, de un ensayo o del cálculo del DB-HR"
+     "RA_motivo": "ARQBIM-CTEX no calcula el aislamiento acústico: declárelo en TIPOLOGIAS desde el Catálogo de Elementos Constructivos, un ensayo o el cálculo del DB-HR",
+     "RA_tr_dBA": null,
+     "RA_tr_origen": null,
+     "RA_tr_motivo": "sin RA,tr declarado en TIPOLOGIAS",
+     "sistema_acustico": null,
+     "mejora_RA_dBA": null
     }
    },
    {
@@ -335,7 +370,12 @@
      "masa_motivo": "sin densidad en la biblioteca térmica: Bloque Termoarcilla",
      "RA_dBA": null,
      "RA_origen": null,
-     "RA_motivo": "ARQBIM-CTEX no calcula el aislamiento acústico: tómelo del Catálogo de Elementos Constructivos, de un ensayo o del cálculo del DB-HR"
+     "RA_motivo": "ARQBIM-CTEX no calcula el aislamiento acústico: declárelo en TIPOLOGIAS desde el Catálogo de Elementos Constructivos, un ensayo o el cálculo del DB-HR",
+     "RA_tr_dBA": null,
+     "RA_tr_origen": null,
+     "RA_tr_motivo": "sin RA,tr declarado en TIPOLOGIAS",
+     "sistema_acustico": null,
+     "mejora_RA_dBA": null
     }
    },
    {
@@ -361,7 +401,12 @@
      "masa_motivo": "sin densidad en la biblioteca térmica: Bloque Termoarcilla",
      "RA_dBA": null,
      "RA_origen": null,
-     "RA_motivo": "ARQBIM-CTEX no calcula el aislamiento acústico: tómelo del Catálogo de Elementos Constructivos, de un ensayo o del cálculo del DB-HR"
+     "RA_motivo": "ARQBIM-CTEX no calcula el aislamiento acústico: declárelo en TIPOLOGIAS desde el Catálogo de Elementos Constructivos, un ensayo o el cálculo del DB-HR",
+     "RA_tr_dBA": null,
+     "RA_tr_origen": null,
+     "RA_tr_motivo": "sin RA,tr declarado en TIPOLOGIAS",
+     "sistema_acustico": null,
+     "mejora_RA_dBA": null
     }
    },
    {
@@ -387,7 +432,12 @@
      "masa_motivo": "sin densidad en la biblioteca térmica: Bloque Termoarcilla",
      "RA_dBA": null,
      "RA_origen": null,
-     "RA_motivo": "ARQBIM-CTEX no calcula el aislamiento acústico: tómelo del Catálogo de Elementos Constructivos, de un ensayo o del cálculo del DB-HR"
+     "RA_motivo": "ARQBIM-CTEX no calcula el aislamiento acústico: declárelo en TIPOLOGIAS desde el Catálogo de Elementos Constructivos, un ensayo o el cálculo del DB-HR",
+     "RA_tr_dBA": null,
+     "RA_tr_origen": null,
+     "RA_tr_motivo": "sin RA,tr declarado en TIPOLOGIAS",
+     "sistema_acustico": null,
+     "mejora_RA_dBA": null
     }
    },
    {
@@ -413,7 +463,12 @@
      "masa_motivo": "sin densidad en la biblioteca térmica: Bloque Termoarcilla",
      "RA_dBA": null,
      "RA_origen": null,
-     "RA_motivo": "ARQBIM-CTEX no calcula el aislamiento acústico: tómelo del Catálogo de Elementos Constructivos, de un ensayo o del cálculo del DB-HR"
+     "RA_motivo": "ARQBIM-CTEX no calcula el aislamiento acústico: declárelo en TIPOLOGIAS desde el Catálogo de Elementos Constructivos, un ensayo o el cálculo del DB-HR",
+     "RA_tr_dBA": null,
+     "RA_tr_origen": null,
+     "RA_tr_motivo": "sin RA,tr declarado en TIPOLOGIAS",
+     "sistema_acustico": null,
+     "mejora_RA_dBA": null
     }
    },
    {
@@ -455,7 +510,12 @@
      "masa_motivo": "sin densidad en la biblioteca térmica: Ladrillo cara vista, Enfoscado de mortero, Lana mineral, Ladrillo hueco doble, Guarnecido de yeso",
      "RA_dBA": null,
      "RA_origen": null,
-     "RA_motivo": "ARQBIM-CTEX no calcula el aislamiento acústico: tómelo del Catálogo de Elementos Constructivos, de un ensayo o del cálculo del DB-HR"
+     "RA_motivo": "ARQBIM-CTEX no calcula el aislamiento acústico: declárelo en TIPOLOGIAS desde el Catálogo de Elementos Constructivos, un ensayo o el cálculo del DB-HR",
+     "RA_tr_dBA": null,
+     "RA_tr_origen": null,
+     "RA_tr_motivo": "sin RA,tr declarado en TIPOLOGIAS",
+     "sistema_acustico": null,
+     "mejora_RA_dBA": null
     }
    },
    {
@@ -477,6 +537,10 @@
      "material": "Ladrillo",
      "wall_category": "fachada",
      "id": "21e7ffbbe3045bc387d99cc53ec0ffce",
+     "acustica": {
+      "RA_tr_dBA": 48.0,
+      "referencia": "dato de ejemplo, no de un material real"
+     },
      "catalogo": {
       "codigo": "FC ejemplo",
       "fuente": "Catálogo de ejemplo",
@@ -489,7 +553,12 @@
      "masa_origen": "calculo",
      "masa_catalogo_kg_m2": 250.0,
      "RA_dBA": 52.0,
-     "RA_origen": "catalogo"
+     "RA_origen": "catalogo",
+     "RA_tr_dBA": 48.0,
+     "RA_tr_origen": "declarado",
+     "sistema_acustico": null,
+     "mejora_RA_dBA": null,
+     "referencia_acustica": "dato de ejemplo, no de un material real"
     }
    }
   ],
@@ -501,7 +570,7 @@
  "envolvente": [
   {
    "tipo": "wall",
-   "id": "51695cf949e548d38e7476c48a192916",
+   "id": "6d87167a65764f69bc18c9d990d9cdea",
    "nombre": "Muro",
    "zona_invierno": "C",
    "severidad_verano": 4,
@@ -538,7 +607,7 @@
   },
   {
    "tipo": "wall",
-   "id": "305bfa061c9b40bbbe6dd7f2dca00b04",
+   "id": "19ac12578a8e4353be0d0774c3a47dbb",
    "nombre": "Muro",
    "zona_invierno": "C",
    "severidad_verano": 4,
@@ -575,7 +644,7 @@
   },
   {
    "tipo": "wall",
-   "id": "158f6fa7073940cebfe6d14eafc799a2",
+   "id": "33ad40698c644a0aa8fac1fdccd39db5",
    "nombre": "Muro",
    "zona_invierno": "C",
    "severidad_verano": 4,
@@ -612,7 +681,7 @@
   },
   {
    "tipo": "wall",
-   "id": "9bbf3022d4b442928e8681fff448e3bb",
+   "id": "e0c3947c1b414a2493e535b8b9a19b62",
    "nombre": "Muro",
    "zona_invierno": "C",
    "severidad_verano": 4,
@@ -649,7 +718,7 @@
   },
   {
    "tipo": "window",
-   "id": "703c7556ca4343708357be59c6437534",
+   "id": "acb3d2f20b21453e84ea8c87f86c4e0f",
    "nombre": "",
    "zona_invierno": "C",
    "severidad_verano": 4,
@@ -711,7 +780,7 @@
    "exigencia": "HE 1 · Transmitancia de muros y cubiertas",
    "articulo": "DB-HE 1, 3.1.1 y tabla 3.1.1.a",
    "estado": "CUMPLE",
-   "valor": "0,42 en Muro (51695c) · 4 elementos",
+   "valor": "0,42 en Muro (6d8716) · 4 elementos",
    "limite": "0,49",
    "alcance": "U de cada elemento con capas, sin puentes térmicos (estos entran en K)",
    "ayuda": false,
@@ -724,16 +793,16 @@
    "exigencia": "HE 1 · Transmitancia de huecos",
    "articulo": "DB-HE 1, 3.1.1 y tabla 3.1.1.a",
    "estado": "INCUMPLE",
-   "valor": "2,20 en Ventana (703c75) · 1 elemento",
+   "valor": "2,20 en Ventana (acb3d2) · 1 elemento",
    "limite": "2,10",
    "alcance": "Uh declarada de cada hueco de la envolvente",
    "ayuda": false,
    "detalle": [
     {
-     "texto": "Ventana (703c75): 2,20 frente a 2,10",
+     "texto": "Ventana (acb3d2): 2,20 frente a 2,10",
      "estado": "INCUMPLE",
      "elementos": [
-      "703c7556ca4343708357be59c6437534"
+      "acb3d2f20b21453e84ea8c87f86c4e0f"
      ]
     }
    ],
@@ -745,7 +814,7 @@
    "exigencia": "HE 1 · Permeabilidad al aire de huecos",
    "articulo": "DB-HE 1, 3.1.3 y tabla 3.1.3.a",
    "estado": "CUMPLE",
-   "valor": "3 en Ventana (703c75) · 1 elemento",
+   "valor": "3 en Ventana (acb3d2) · 1 elemento",
    "limite": "3",
    "alcance": "Clase de permeabilidad declarada",
    "ayuda": false,
@@ -764,10 +833,10 @@
    "ayuda": true,
    "detalle": [
     {
-     "texto": "Ventana (703c75) — Objetivo g del proyecto sin fijar; no existe g_lim universal por severidad",
+     "texto": "Ventana (acb3d2) — Objetivo g del proyecto sin fijar; no existe g_lim universal por severidad",
      "estado": "PENDIENTE",
      "elementos": [
-      "703c7556ca4343708357be59c6437534"
+      "acb3d2f20b21453e84ea8c87f86c4e0f"
      ]
     }
    ],
@@ -785,31 +854,31 @@
    "ayuda": false,
    "detalle": [
     {
-     "texto": "Muro (51695c): capas no declaradas desde el exterior",
+     "texto": "Muro (6d8716): capas no declaradas desde el exterior",
      "estado": "PENDIENTE",
      "elementos": [
-      "51695cf949e548d38e7476c48a192916"
+      "6d87167a65764f69bc18c9d990d9cdea"
      ]
     },
     {
-     "texto": "Muro (305bfa): capas no declaradas desde el exterior",
+     "texto": "Muro (19ac12): capas no declaradas desde el exterior",
      "estado": "PENDIENTE",
      "elementos": [
-      "305bfa061c9b40bbbe6dd7f2dca00b04"
+      "19ac12578a8e4353be0d0774c3a47dbb"
      ]
     },
     {
-     "texto": "Muro (158f6f): capas no declaradas desde el exterior",
+     "texto": "Muro (33ad40): capas no declaradas desde el exterior",
      "estado": "PENDIENTE",
      "elementos": [
-      "158f6fa7073940cebfe6d14eafc799a2"
+      "33ad40698c644a0aa8fac1fdccd39db5"
      ]
     },
     {
-     "texto": "Muro (9bbf30): capas no declaradas desde el exterior",
+     "texto": "Muro (e0c394): capas no declaradas desde el exterior",
      "estado": "PENDIENTE",
      "elementos": [
-      "9bbf3022d4b442928e8681fff448e3bb"
+      "e0c3947c1b414a2493e535b8b9a19b62"
      ]
     }
    ],
@@ -1245,10 +1314,10 @@
      "texto": "Muro genérico: sin declarar; exige D-s3,d0, fachada de 3,00 m",
      "estado": "PENDIENTE",
      "elementos": [
-      "51695cf949e548d38e7476c48a192916",
-      "305bfa061c9b40bbbe6dd7f2dca00b04",
-      "158f6fa7073940cebfe6d14eafc799a2",
-      "9bbf3022d4b442928e8681fff448e3bb"
+      "6d87167a65764f69bc18c9d990d9cdea",
+      "19ac12578a8e4353be0d0774c3a47dbb",
+      "33ad40698c644a0aa8fac1fdccd39db5",
+      "e0c3947c1b414a2493e535b8b9a19b62"
      ]
     },
     {
@@ -1396,6 +1465,77 @@
    "origen": "calculo"
   },
   {
+   "clave": "hr_tabiqueria",
+   "documento": "DB-HR",
+   "exigencia": "HR · Tabiquería",
+   "articulo": "DB-HR, 3.1.2.3.3 y tabla 3.1",
+   "estado": "NO APLICA",
+   "valor": "",
+   "limite": "",
+   "alcance": "No hay tabiquería entre recintos",
+   "ayuda": false,
+   "detalle": [],
+   "origen": "calculo"
+  },
+  {
+   "clave": "hr_separacion_vertical",
+   "documento": "DB-HR",
+   "exigencia": "HR · Separaciones verticales",
+   "articulo": "DB-HR, 3.1.2.3.4 y tabla 3.2",
+   "estado": "NO APLICA",
+   "valor": "",
+   "limite": "",
+   "alcance": "No hay unidades de uso distintas en contacto",
+   "ayuda": false,
+   "detalle": [],
+   "origen": "calculo"
+  },
+  {
+   "clave": "hr_puertas",
+   "documento": "DB-HR",
+   "exigencia": "HR · Puertas entre unidades de uso",
+   "articulo": "DB-HR, 2.1.1 y 3.1.2.3.4, 4",
+   "estado": "NO APLICA",
+   "valor": "",
+   "limite": "",
+   "alcance": "No hay puertas entre unidades de uso",
+   "ayuda": false,
+   "detalle": [],
+   "origen": "calculo"
+  },
+  {
+   "clave": "hr_medianerias",
+   "documento": "DB-HR",
+   "exigencia": "HR · Medianerías",
+   "articulo": "DB-HR, 3.1.2.4",
+   "estado": "NO APLICA",
+   "valor": "",
+   "limite": "",
+   "alcance": "No hay medianeras",
+   "ayuda": false,
+   "detalle": [],
+   "origen": "calculo"
+  },
+  {
+   "clave": "hr_fachadas",
+   "documento": "DB-HR",
+   "exigencia": "HR · Fachadas de recintos protegidos",
+   "articulo": "DB-HR, tabla 2.1, 3.1.2.5 y tabla 3.4",
+   "estado": "PENDIENTE",
+   "valor": "",
+   "limite": "",
+   "alcance": "Por recinto protegido, con el porcentaje de huecos de su fachada vista desde dentro y el Ld del proyecto (DATOSCTE, Ruido). No se aplica la reducción de 10 dBA de las fachadas a patios o zonas tranquilas",
+   "ayuda": false,
+   "detalle": [
+    {
+     "texto": "Declare el Ld y si domina el ruido de aeronaves en DATOSCTE (Ruido)",
+     "estado": "PENDIENTE",
+     "elementos": []
+    }
+   ],
+   "origen": "calculo"
+  },
+  {
    "clave": "si_resto",
    "documento": "DB-SI",
    "exigencia": "SI 2 · Propagación por las cubiertas",
@@ -1437,12 +1577,12 @@
   {
    "clave": "hr",
    "documento": "DB-HR",
-   "exigencia": "HR · Protección frente al ruido",
-   "articulo": "DB-HR",
+   "exigencia": "HR · Separaciones horizontales, cubiertas, reverberación e instalaciones",
+   "articulo": "DB-HR, tabla 3.3, 3.1.2.5, 3.2 y 3.3",
    "estado": "NO COMPROBADO",
    "valor": "",
    "limite": "",
-   "alcance": "El plugin no comprueba el aislamiento acústico",
+   "alcance": "El plugin comprueba la tabiquería, las separaciones verticales, las medianerías y las fachadas por la opción simplificada; no los forjados entre unidades (tabla 3.3), las cubiertas ni los suelos en contacto con el aire exterior, los recintos de instalaciones o de actividad, el tiempo de reverberación ni el ruido de instalaciones",
    "ayuda": false,
    "detalle": [],
    "origen": "calculo"
@@ -1464,10 +1604,10 @@
  "resumen": {
   "estado": "INCUMPLE",
   "por_estado": {
-   "PENDIENTE": 6,
+   "PENDIENTE": 7,
    "CUMPLE": 8,
    "INCUMPLE": 1,
-   "NO APLICA": 30,
+   "NO APLICA": 34,
    "NO COMPROBADO": 5
   }
  },
@@ -1524,5 +1664,5 @@
   "mediciones (BC3)",
   "documentos aportados (certificado energético, estudio geotécnico, cálculos externos)"
  ],
- "huella_contenido": "4385b29d359fdb8b6c1b2879721fd58d63047d43bef9991464dc68fcd467233c"
+ "huella_contenido": "b15f1cf2149bf991f47d728a0aba0ad4cd1bfcbeb91ed3511afcf2bb62b4e26c"
 }

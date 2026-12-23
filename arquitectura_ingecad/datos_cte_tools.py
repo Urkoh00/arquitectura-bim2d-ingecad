@@ -41,7 +41,7 @@ def formulario(ctx, valores):
     cuadro, disposicion, botones = _dialog(
         ctx, "ARQBIM-CTEX — Datos del CTE que no están en el dibujo",
         "Radón, fachadas, instalaciones contra incendios, bomberos, aparcamiento, protección contra el rayo, saneamiento, "
-        "agua caliente y fotovoltaica. "
+        "agua caliente, fotovoltaica y ruido. "
         "Lo que deje sin declarar queda PENDIENTE en CUMPLIMIENTOCTE.")
     general, pestanas, apartados = valores["general"], QTabWidget(), {}
     ancho = 0

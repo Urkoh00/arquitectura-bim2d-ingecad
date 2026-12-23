@@ -1,6 +1,6 @@
 # Manual de ARQBIM-CTEX para IngeCAD e IngeTrazo
 
-Manual de la versión **1.49.63-dev** · 23-12-2026
+Manual de la versión **1.49.65-dev** · 23-12-2026
 
 Este manual explica cómo funciona el plugin, por tareas y en el orden en que se dibuja un edificio. Está escrito para quien proyecta, no para quien programa. Los cambios de cada versión están en `CHANGELOG.md`.
 
@@ -368,6 +368,7 @@ El catálogo inicial trae particiones de placa de yeso laminado y fábricas de t
 - *Desde* copia un elemento seleccionado y *Asignar* vincula la selección a una tipología.
 - Al cambiar una tipología se actualizan todos sus elementos con un solo `Deshacer`. Los retocados a mano se respetan, salvo que pida lo contrario.
 - *Exportar* e *Importar* las llevan a su biblioteca de usuario, para el proyecto siguiente.
+- Los campos acústicos (sistema, masa, RA, RA,tr y mejoras) alimentan las comprobaciones del DB-HR del panel; véase «Protección frente al ruido».
 
 **CARAEXTERIOR** (Modelo Térmico) lista los muros cuya cara exterior no se puede deducir, con el motivo. Designe un muro y pulse en su lado exterior; `Auto` lo devuelve a automático y `Fijar` convierte en fijas todas las caras deducidas.
 
@@ -2118,7 +2119,7 @@ Doble clic en un elemento lo selecciona y lo encuadra. *Actualizar* repite el c�
 **Expediente para la memoria: EXPEDIENTEARQ.** Guarda junto al dibujo un fichero `.arqexp` (`casa.dxf` → `casa.arqexp`) con lo que el plugin sabe del proyecto: datos de partida, niveles, cuadro de superficies, tipos con sus capas y cuántos elementos los usan, la U de cada elemento de la envolvente y todas las filas de este panel, con su estado, su origen y la edición de la norma. Es el formato de intercambio destinado al módulo independiente MEMORIAS-CTEX. No cambia el dibujo.
 
 - Los elementos van por su identidad BIM, que no cambia al guardar y abrir el dibujo.
-- Cada tipo constructivo lleva su masa superficial y su aislamiento acústico (RA). La masa se calcula con las capas y la biblioteca térmica; si no se puede, se toma la que declara el catálogo. El RA solo figura si lo declara el catálogo: el plugin no lo calcula y no comprueba el DB-HR.
+- Cada tipo constructivo lleva su masa superficial y su aislamiento acústico (RA, RA,tr y las mejoras de trasdosados, suelos flotantes y techos). Lo declarado en `TIPOLOGIAS` prevalece; si no, la masa se calcula con las capas y la biblioteca térmica, o se toma la que declara el catálogo. El aislamiento solo figura si está declarado: el plugin no lo calcula. Las filas del DB-HR del panel van con las demás comprobaciones.
 - Cada norma citada en las comprobaciones lleva su edición. Si el plugin no la tiene registrada (CTE, DB-SE, habitabilidad), el expediente lo dice, para que se indique en la memoria.
 - Lleva dos huellas. La *huella del modelo* resume los metadatos BIM, los parámetros y el catálogo de niveles del dibujo. La *huella del contenido* resume todo lo exportado, así que también cambia si cambia un resultado sin tocar el dibujo, por ejemplo al cambiar la biblioteca térmica. La memoria está al día solo si coinciden las dos.
 - Lo que el plugin no comprueba va como «NO COMPROBADO». Un bloque que no se puede leer va como incompleto, con su motivo. Una entidad con datos BIM ilegibles no se exporta, pero queda declarada con su manejador y su capa para que la encuentre (`ARQVALIDAR` la repara). El fichero no certifica el proyecto.
@@ -2320,7 +2321,7 @@ En los forjados se pide además la R (`REI`). Un muro que separa varias zonas re
 
 ### 11. Fachadas, instalaciones y bomberos (DB-SI 2, 4 y 5): DATOSCTE
 
-Parte de estas exigencias se lee del modelo. El resto no está en un plano de planta: se declara en `DATOSCTE`, una ficha con nueve pestañas que se guarda con un solo Deshacer. Lo que deje sin declarar sale «PENDIENTE». En «De dónde salen estos datos» anote el certificado, la medición o el plano: aparece en el informe.
+Parte de estas exigencias se lee del modelo. El resto no está en un plano de planta: se declara en `DATOSCTE`, una ficha con diez pestañas que se guarda con un solo Deshacer. Lo que deje sin declarar sale «PENDIENTE». En «De dónde salen estos datos» anote el certificado, la medición o el plano: aparece en el informe.
 
 | Fila del panel | Se lee del modelo | Se declara |
 | --- | --- | --- |
@@ -2555,7 +2556,37 @@ La potencia mínima es la menor de estas dos:
 
 Con viviendas y otros usos en el mismo edificio, el panel calcula los dos extremos. Si el resultado depende del reparto, sale «REVISAR».
 
-### 22. Otras comprobaciones del panel
+### 22. Protección frente al ruido (DB-HR, opción simplificada)
+
+El panel comprueba el aislamiento acústico por la opción simplificada del DB-HR (apartado 3.1.2). Usa las tablas del documento y los datos acústicos que usted declara en cada tipología. El plugin no calcula ningún aislamiento: lo toma de lo declarado, normalmente del Catálogo de Elementos Constructivos, de un ensayo o del fabricante.
+
+**Qué hay que declarar.**
+
+- **En `DATOSCTE`, pestaña Ruido:** el índice de ruido día, Ld, del mapa de ruido o de la administración (en una esquina, el mayor) y si el ruido dominante es de aeronaves. Si no hay datos oficiales en un área residencial, elija «Sin datos oficiales»: se aplican 60 dBA.
+- **En `TIPOLOGIAS`, en cada tipología:**
+  - en muros, el sistema acústico (fábrica con apoyo directo, fábrica con bandas elásticas o entramado autoportante), la masa y el RA del elemento base, la mejora ΔRA del trasdosado (por las dos caras) y el RA,tr de la parte ciega de fachada;
+  - en puertas, el RA; en ventanas, el RA,tr del conjunto de ventana, caja de persiana y aireador;
+  - en forjados, la masa, el RA y las mejoras del suelo flotante y del techo suspendido.
+
+  Anote de dónde salen en «De dónde salen los datos acústicos». Lo declarado prevalece sobre el catálogo. Si no declara la masa, se calcula con las capas; con trasdosado hay que declararla, porque la del elemento base no incluye el trasdosado.
+- **En `UNIDADUSO`:** a qué vivienda o zona común pertenece cada recinto.
+- **En la ficha del recinto:** la clase del DB-HR (protegido, habitable…), si no es una vivienda. En una vivienda se deduce del uso (dormitorio, salón, cocina…) y el panel lo dice.
+
+**Qué comprueba.**
+
+| Fila | Qué mira | Tabla |
+| --- | --- | --- |
+| Tabiquería | Particiones dentro de una misma unidad de uso: masa y RA según su sistema | 3.1 |
+| Separaciones verticales | Muros entre unidades de uso distintas: elemento base y trasdosado según la tabiquería del edificio | 3.2 |
+| Puertas entre unidades de uso | RA ≥ 30 dBA desde un recinto protegido; ≥ 20 dBA desde uno habitable en vivienda u hospital | 3.1.2.3.4, 4 |
+| Medianerías | RA ≥ 45 dBA de toda la medianera | 3.1.2.4 |
+| Fachadas | Por cada recinto protegido con fachada: exigencia según el Ld y el uso, porcentaje de huecos de su fachada vista desde dentro (con las esquinas) y RA,tr de la parte ciega y de los huecos | 2.1 y 3.4 |
+
+Si una solución vale solo con una condición de las notas de la tabla 3.2 que el modelo no permite verificar, como unas bandas elásticas o el tipo de fachada a la que acomete, sale «REVISAR» con el texto de la nota. Las notas sobre los forjados (masa, suelo flotante, techo suspendido) se verifican con los datos de sus tipologías, si los declaró.
+
+**Qué no comprueba todavía.** Los forjados entre unidades de uso (tabla 3.3), las cubiertas y los suelos en contacto con el aire exterior, los encuentros con recintos de instalaciones, de actividad o garajes (piden la opción general), la reducción de 10 dBA de las fachadas a patios o zonas tranquilas, el trasdosado por una sola cara, el tiempo de reverberación y el ruido de instalaciones. Para esos casos use la Herramienta oficial de cálculo del DB-HR del Ministerio. Los usos que el DB-HR no regula, como el comercial, salen «NO APLICA».
+
+### 23. Otras comprobaciones del panel
 
 - **Escaleras** (DB-SUA 1, 4): véase el capítulo «Escaleras».
 - **Barandillas** (DB-SUA 1, 3.2.1): solo la altura.
@@ -2569,6 +2600,7 @@ Con viviendas y otros usos en el mismo edificio, el panel calcula los dos extrem
 | DB-HS | 14-06-2022 | 12-02-2025 |
 | DB-SUA | 14-06-2022 | 15-07-2024 |
 | DB-SI | 04-03-2025 | 04-03-2025 |
+| DB-HR | 20-12-2019 | 20-12-2019 |
 
 Hay una modificación del CTE en tramitación que aún no se ha aprobado. Compruebe cuál rige su proyecto en la fecha de la licencia.
 
@@ -2860,12 +2892,13 @@ Los tres modos se ofrecen en Opciones generales; IFC y comprobaciones normativas
 
 | Versión | Fecha | Alcance |
 | --- | --- | --- |
-| 1.49.61-dev | 22-12-2026 | El expediente `.arqexp` recoge todas las normas citadas, también las que no tienen edición registrada |
 | 1.49.62-dev | 22-12-2026 | Correcciones de la auditoría de la 1.49.60: mediciones sin grupo señalado, SOLAR y lecturas de capas |
 | 1.49.63-dev | 23-12-2026 | Expediente `.arqexp`: masa y aislamiento acústico de cada solución, huella del contenido, niveles en la huella del modelo, datos ilegibles declarados y metros obligatorios; manual ilustrado en A4 |
+| 1.49.65-dev | 23-12-2026 | Protección frente al ruido (DB-HR) por la opción simplificada: tabiquería, separaciones verticales, puertas, medianerías y fachadas; datos acústicos en las tipologías y Ld en DATOSCTE |
 
 **Lo que notará al trabajar**
 
+- **El DB-HR en el panel** (1.49.65): declare en `TIPOLOGIAS` los datos acústicos de cada tipología y en `DATOSCTE` (pestaña Ruido) el Ld del solar. El panel comprueba la tabiquería, los muros y puertas entre viviendas, las medianerías y la fachada de cada dormitorio y estancia con su porcentaje de huecos. Lo que falta para comprobarlo sale «PENDIENTE» con su motivo.
 - **Carpetas con el nombre del plugin** (1.49.60): la biblioteca térmica, el catálogo constructivo y las tipologías se guardan en `IngeCAD/arquitectura_ingecad`. La primera vez se traslada la carpeta antigua `IngeCAD/arquitectura` con su contenido. Los `.igz` guardados en IngeTrazo con versiones anteriores ya no se reconocen como modelos de Arquitectura: vuelva a exportar desde IngeCAD.
 - **Menos órdenes interrumpidas** (1.49.59): si falta un dato que la orden esperaba (un nivel borrado del catálogo, un valor fuera de una tabla), la línea de órdenes lo dice y la orden sigue; las vistas previas de los cuadros ya no fallan con un dibujo sin extensión ni con un cuadro muy pequeño, y un DXF con entidades en capas que no están en su tabla ya no bloquea las cotas, las vistas ni la sincronización.
 - **Expediente para la memoria** (1.49.58): `EXPEDIENTEARQ` guarda junto al dibujo un `.arqexp` con los datos de partida, las superficies, los tipos con sus capas, la U de la envolvente y las comprobaciones, para redactar la memoria sin copiar cifras a mano. Lo no comprobado va como tal.
@@ -3025,6 +3058,12 @@ Estas capturas completan las fichas de los capítulos anteriores. Las variantes 
 ![DATOSCTE: Pestaña «Fotovoltaica».](figuras/auditoria14960/datos_cte_9.png)
 
 *DATOSCTE: Pestaña «Fotovoltaica».*
+
+### DATOSCTE — Pestaña «Ruido»
+
+![DATOSCTE: Pestaña «Ruido», con el Ld del mapa de ruido.](figuras/auditoria14960/datos_cte_10.png)
+
+*DATOSCTE: Pestaña «Ruido», con el Ld del mapa de ruido.*
 
 ### HEGLOBAL — Datos declarados de K y control solar
 

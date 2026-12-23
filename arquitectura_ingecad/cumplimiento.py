@@ -369,7 +369,11 @@ NO_COMPROBADAS = (
      "El plugin no comprueba estas secciones"),
     ("sua_resto", "DB-SUA", "SUA 2 a 7 · Golpes, atrapamiento, encierro, iluminación, ahogamiento y vehículos", "DB-SUA 2 a 7",
      "Del DB-SUA 2 solo se comprueban los vidrios (1.3)"),
-    ("hr", "DB-HR", "HR · Protección frente al ruido", "DB-HR", "El plugin no comprueba el aislamiento acústico"),
+    ("hr", "DB-HR", "HR · Separaciones horizontales, cubiertas, reverberación e instalaciones",
+     "DB-HR, tabla 3.3, 3.1.2.5, 3.2 y 3.3",
+     "El plugin comprueba la tabiquería, las separaciones verticales, las medianerías y las fachadas por la opción "
+     "simplificada; no los forjados entre unidades (tabla 3.3), las cubiertas ni los suelos en contacto con el aire "
+     "exterior, los recintos de instalaciones o de actividad, el tiempo de reverberación ni el ruido de instalaciones"),
     ("se", "DB-SE", "SE · Seguridad estructural", "DB-SE", "Solo la ayuda de flexión y flecha de ESTRUCTURAVERIFICAR"),
 )
 
@@ -395,22 +399,24 @@ def evaluar(documento):
 def bloque_recintos(dibujo, valores, manejadores):
     """Filas que dependen de los recintos y de su unidad de uso, con una sola lectura del modelo."""
     from . import (accesibilidad_sua9, datos_cte, habitabilidad, incendio_si, particiones_he, planta_recintos, radon_hs6,
-                   seguridad_filas, ventilacion_hs3)
+                   ruido_hr, seguridad_filas, ventilacion_hs3)
     from .biblioteca_termica import cargar
 
     general, tipo_edificio = valores["general"], valores["usos"]["tipo_edificio_cee"]
 
     try:
         modelo = planta_recintos.leer(dibujo)
-        salida = (particiones_he.filas(modelo, general, cargar(), tipo_edificio, manejadores)
+        termica = cargar()
+        salida = (particiones_he.filas(modelo, general, termica, tipo_edificio, manejadores)
                   + ventilacion_hs3.filas(modelo, tipo_edificio)
                   + radon_hs6.filas(modelo, general, datos_cte.config(general)["radon"])
                   + accesibilidad_sua9.filas(modelo, tipo_edificio, manejadores)
                   + seguridad_filas.filas(dibujo, modelo, valores, datos_cte.config(general), manejadores)
                   + incendio_si.filas(dibujo, modelo, tipo_edificio, manejadores)
-                  + habitabilidad.filas(modelo, general, tipo_edificio))
+                  + habitabilidad.filas(modelo, general, tipo_edificio)
+                  + ruido_hr.filas(modelo, valores, termica, manejadores))
     except ValueError as error:
-        return [fila("recintos", "CTE", "Recintos del modelo", "DB-HE 1, DB-HS 3, DB-SI y DB-SUA 9", "PENDIENTE",
+        return [fila("recintos", "CTE", "Recintos del modelo", "DB-HE 1, DB-HS 3, DB-SI, DB-SUA 9 y DB-HR", "PENDIENTE",
                      detalle=[detalle(str(error), "PENDIENTE")], alcance="No se pudieron leer los recintos")]
     datos_cte.con_referencia(salida, general)
     if modelo["avisos"]:

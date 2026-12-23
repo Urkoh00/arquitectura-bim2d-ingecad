@@ -183,6 +183,13 @@ def normalizar(familia, tipo):
     for clave in ("catalogo", "orden_capas"):
         if clave in tipo and clave not in salida:
             salida[clave] = deepcopy(tipo[clave])
+    from .acustica import normalizar as acustica
+
+    datos = acustica(familia, tipo.get("acustica"), nombre)   # DB-HR (v1.49.65): se lee de la tipología
+    if datos:
+        salida["acustica"] = datos
+    else:
+        salida.pop("acustica", None)
     if tipo.get("resistencia_fuego") and familia != "cubierta":
         from .fuego import normalizar as clase_fuego
 

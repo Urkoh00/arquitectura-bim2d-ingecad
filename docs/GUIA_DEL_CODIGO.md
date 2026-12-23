@@ -671,7 +671,7 @@ si se cambia de geometría; la validación y el facetado siguen en
 
 Esta guía es para quien vaya a **leer, estudiar o mantener** el código. No sustituye al manual de uso (`docs/MANUAL.md`). Explica cómo está organizado el plugin, qué recorrido hace un elemento desde el clic hasta el IFC y dónde buscar cada cosa.
 
-Versión de referencia: **1.49.63-dev**. El nombre visible del plugin es **ARQBIM-CTEX**; el identificador (`arquitectura_ingecad`), el paquete y el APPID de XDATA no cambian, para que los dibujos y ajustes anteriores sigan valiendo. Con IngeCAD 0.8.1 (`api_version=3`) el selector de nivel es un `BarControl` (`level_layers.selector_de_nivel`) y `on_deactivate` retira los filtros Qt (`al_desactivar`); con 0.8.0 se detecta la ausencia de esos campos y se sigue usando la barra propia con temporizador. El dosier `AUDITORIA_FUENTES` del paquete ofrece el inventario exacto de módulos del núcleo y de la extensión; el ZIP de fuentes conserva el árbol versionado completo.
+Versión de referencia: **1.49.65-dev**. El nombre visible del plugin es **ARQBIM-CTEX**; el identificador (`arquitectura_ingecad`), el paquete y el APPID de XDATA no cambian, para que los dibujos y ajustes anteriores sigan valiendo. Con IngeCAD 0.8.1 (`api_version=3`) el selector de nivel es un `BarControl` (`level_layers.selector_de_nivel`) y `on_deactivate` retira los filtros Qt (`al_desactivar`); con 0.8.0 se detecta la ausencia de esos campos y se sigue usando la barra propia con temporizador. El dosier `AUDITORIA_FUENTES` del paquete ofrece el inventario exacto de módulos del núcleo y de la extensión; el ZIP de fuentes conserva el árbol versionado completo.
 
 ---
 
@@ -2735,6 +2735,8 @@ Módulos nuevos:
 | `geom/circulo.py`, `geom/pasos.py` | Mayor círculo libre; anchuras de paso y recorrido más corto. Python puro, en origen local. |
 | `unidades_tools.py` | UNIDADUSO y VENTILACIONARQ. |
 | `particiones_he.py`, `ventilacion_hs3.py`, `incendio_si.py`, `accesibilidad_sua9.py`, `habitabilidad.py` | Filas del panel. Cada módulo lleva sus tablas como datos y su función `filas`. |
+| `ruido_hr.py` | DB-HR por la opción simplificada (1.49.65): tablas 2.1, 3.1, 3.2 y 3.4 como datos, consultas puras (`exigencia_fachada`, `tabiqueria`, `separacion_vertical`, `fachada`, `puerta_exigida`) y `filas` con tabiquería, separaciones verticales, puertas, medianerías y fachadas por recinto protegido. |
+| `acustica.py` | Datos acústicos de una tipología (`tipo["acustica"]`): campos por familia, `normalizar` y `prestaciones` (masa, RA, RA,tr y mejoras con su origen), que usan `ruido_hr` y el expediente. |
 | `ventanas_recinto.py` | Franja delante de cada ventana, para el amueblado. |
 | `cotas_asociadas.py` | Datos de cada cota de COTAMUROS y reactor que rehace las cadenas. |
 

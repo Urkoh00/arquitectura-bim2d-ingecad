@@ -1,6 +1,23 @@
 # Historial de ARQBIM-CTEX (antes «Arquitectura») para IngeCAD (EXPERIMENTAL)
 
 
+## 1.49.65-dev — 23-12-2026
+
+Protección frente al ruido (DB-HR), etapas 1 y 2 del estudio del 23-12-2026. La 1.49.64-dev está encargada a Codex y se integrará encima.
+
+- **Datos acústicos en las tipologías** (`acustica.py`, `tipo["acustica"]`): sistema (fábrica con apoyo directo, con bandas elásticas o entramado), masa y RA del elemento base, mejora ΔRA del trasdosado, RA,tr de fachadas, cubiertas y ventanas, RA de puertas y mejoras ΔLw y ΔRA de suelos flotantes y techos suspendidos, con su referencia. Se editan en `TIPOLOGIAS` y `-TIPOLOGIAS` (campos `ac_*`). Lo declarado prevalece sobre el catálogo; nunca se supone un dato.
+- **DATOSCTE, pestaña Ruido:** Ld del mapa de ruido, o 60 dBA sin datos oficiales en área residencial (DB-HR, 2.1.1), y si domina el ruido de aeronaves (+4 dBA).
+- **CUMPLIMIENTOCTE, opción simplificada** (`ruido_hr.py`), con las tablas 2.1, 3.1, 3.2 y 3.4 y los apartados 3.1.2.3.4.4 y 3.1.2.4 transcritos del DB-HR comentado de 20-12-2019 y cotejados con `comprobar_fuentes` (todas «bien»):
+  - `hr_tabiqueria` (tabla 3.1);
+  - `hr_separacion_vertical` (tabla 3.2, tipos 1, 2 y 3, según la tabiquería del edificio; las notas de los forjados se verifican con sus tipologías y las demás dejan REVISAR con su texto);
+  - `hr_puertas` (30 dBA desde un recinto protegido, 20 dBA desde uno habitable en vivienda u hospital);
+  - `hr_medianerias` (45 dBA);
+  - `hr_fachadas` (por recinto protegido, con el porcentaje de huecos de su fachada vista desde dentro, esquinas incluidas, y la tabla 3.4).
+
+  La clase del DB-HR de un recinto de vivienda se deduce de su uso si no está declarada, y se dice. Un uso que el DB-HR no regula da `hr_simplificada` NO APLICA. La fila `hr` sigue como NO COMPROBADO para la tabla 3.3, las cubiertas, los recintos de instalaciones o de actividad, la reverberación y el ruido de instalaciones.
+- **Expediente `.arqexp`:** `prestaciones` añade `RA_tr_dBA`, `sistema_acustico`, `mejora_RA_dBA`, las mejoras de forjados, `masa_calculo_kg_m2` y `referencia_acustica`; `RA_origen` y `masa_origen` admiten `declarado`. Las filas `hr_*` van en `comprobaciones`. Se actualizan el contrato y el ejemplo (56 comprobaciones).
+- Pruebas: `tests/test_v14965_ruido_hr.py`.
+
 ## 1.49.63-dev — 23-12-2026
 
 - **Expediente `.arqexp`** (petición de MEMORIAS-CTEX): cada solución lleva `prestaciones`:

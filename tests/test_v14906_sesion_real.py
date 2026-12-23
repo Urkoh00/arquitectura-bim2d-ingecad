@@ -64,7 +64,7 @@ def test_tipologias_por_texto_con_seleccion_de_ingecad_y_deshacer(plugin):
     s = sesion(plugin)
     T = modulo(plugin, "tipologias")
     herramienta = s.tool("-TIPOLOGIAS")
-    responder(herramienta, ["Nueva", "Muros", "Ladrillo 24", "", "Fachada (exterior)", "0,24 Ladrillo", "", "", ""])
+    responder(herramienta, ["Nueva", "Muros", "Ladrillo 24", "", "Fachada (exterior)", "0,24 Ladrillo", "", "", "", ""])
     profundidad = s.history.depth
     # Asignar sin selección previa: la orden pide «designe» a IngeCAD y sigue en on_selection.
     responder(herramienta, ["Asignar"])
