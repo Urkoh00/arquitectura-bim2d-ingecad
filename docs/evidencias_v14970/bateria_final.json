@@ -1,0 +1,23 @@
+{
+  "resumen_pytest": "6843 passed, 6 skipped, 4 warnings in 1058.83s (0:17:38)",
+  "correctas": 6843,
+  "omitidas": 6,
+  "fallos": 0,
+  "avisos": 4,
+  "codigo_salida": 0,
+  "revision_codigo_ensayada": "a6c13e7813f5719a74bfd4fa17f42b14c112e3e8",
+  "marca_grande_fuera_de_la_bateria": "lenta",
+  "prueba_grande_separada": {
+    "correctas": 1,
+    "deseleccionadas": 3,
+    "fallos": 0
+  },
+  "razones_omitidas": [
+    "SKIPPED [1] tests/test_catalogo_constructivo.py:267: sin IFC reales del catálogo (ARQ_CEC_PRUEBA)",
+    "SKIPPED [1] tests/test_biblioteca_termica.py:195: sin catálogo instalado (ARQ_BDC_PRUEBA)",
+    "SKIPPED [1] tests/test_r45_cadena.py:67: Pendiente JSON limpio del productor: ARQ_PLANTAGEN_V18",
+    "SKIPPED [1] tests/test_r48b_cadena_con_propuesta.py:23: Requiere copia aislada de IngeTrazo con la propuesta R48B aplicada",
+    "SKIPPED [1] tests/test_v14915_forjados_ive.py:234: sin IFC del IVE ni BDCatalogo reales",
+    "SKIPPED [1] tests/test_vistas_arq.py:156: sin ARQ_VISTAS_DXF"
+  ]
+}

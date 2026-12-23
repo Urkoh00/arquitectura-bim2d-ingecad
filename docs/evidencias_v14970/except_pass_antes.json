@@ -1,0 +1,152 @@
+[
+  {
+    "fichero": "arquitectura_ingecad/muebles_miniaturas.py",
+    "linea": 54,
+    "tipo": "OSError",
+    "fragmento": "except OSError:\n        pass"
+  },
+  {
+    "fichero": "arquitectura_ingecad/muebles_miniaturas.py",
+    "linea": 61,
+    "tipo": "OSError",
+    "fragmento": "except OSError:\n        pass"
+  },
+  {
+    "fichero": "arquitectura_ingecad/muebles.py",
+    "linea": 206,
+    "tipo": "DXFBlockInUseError",
+    "fragmento": "except DXFBlockInUseError:\n                pass"
+  },
+  {
+    "fichero": "arquitectura_ingecad/sync.py",
+    "linea": 248,
+    "tipo": "ERRORES_DATOS",
+    "fragmento": "except ERRORES_DATOS:\n            pass"
+  },
+  {
+    "fichero": "arquitectura_ingecad/bim_export.py",
+    "linea": 54,
+    "tipo": "OSError",
+    "fragmento": "except OSError:\n        pass"
+  },
+  {
+    "fichero": "arquitectura_ingecad/catalogo_constructivo.py",
+    "linea": 262,
+    "tipo": "(ValueError, IndexError)",
+    "fragmento": "except (ValueError, IndexError):\n            pass"
+  },
+  {
+    "fichero": "arquitectura_ingecad/opening_tools.py",
+    "linea": 606,
+    "tipo": "ValueError",
+    "fragmento": "except ValueError:\n                pass"
+  },
+  {
+    "fichero": "arquitectura_ingecad/isometrias.py",
+    "linea": 34,
+    "tipo": "ValueError",
+    "fragmento": "except ValueError:\n        pass"
+  },
+  {
+    "fichero": "arquitectura_ingecad/escalera_tools.py",
+    "linea": 93,
+    "tipo": "DXFBlockInUseError",
+    "fragmento": "except DXFBlockInUseError:\n                pass"
+  },
+  {
+    "fichero": "arquitectura_ingecad/escaleras_edicion.py",
+    "linea": 73,
+    "tipo": "DXFBlockInUseError",
+    "fragmento": "except DXFBlockInUseError:\n                pass"
+  },
+  {
+    "fichero": "arquitectura_ingecad/wall_tools.py",
+    "linea": 258,
+    "tipo": "ERRORES_ORDEN",
+    "fragmento": "except ERRORES_ORDEN:\n            pass"
+  },
+  {
+    "fichero": "arquitectura_ingecad/wall_tools.py",
+    "linea": 600,
+    "tipo": "ERRORES_ORDEN",
+    "fragmento": "except ERRORES_ORDEN:\n            pass"
+  },
+  {
+    "fichero": "arquitectura_ingecad/wall_tools.py",
+    "linea": 268,
+    "tipo": "ERRORES_ORDEN",
+    "fragmento": "except ERRORES_ORDEN:\n                pass"
+  },
+  {
+    "fichero": "arquitectura_ingecad/vistas_arq.py",
+    "linea": 879,
+    "tipo": "ValueError",
+    "fragmento": "except ValueError:\n                    pass"
+  },
+  {
+    "fichero": "arquitectura_ingecad/muebles_edicion.py",
+    "linea": 94,
+    "tipo": "DXFBlockInUseError",
+    "fragmento": "except DXFBlockInUseError:\n                pass"
+  },
+  {
+    "fichero": "arquitectura_ingecad/vistas_ficha.py",
+    "linea": 114,
+    "tipo": "ValueError",
+    "fragmento": "except ValueError:\n            pass"
+  },
+  {
+    "fichero": "arquitectura_ingecad/frame.py",
+    "linea": 51,
+    "tipo": "ERRORES_DATOS",
+    "fragmento": "except ERRORES_DATOS:\n        pass"
+  },
+  {
+    "fichero": "arquitectura_ingecad/bim_dialogs.py",
+    "linea": 1849,
+    "tipo": "(RuntimeError, ValueError, AttributeError)",
+    "fragmento": "except (RuntimeError,ValueError,AttributeError):pass"
+  },
+  {
+    "fichero": "arquitectura_ingecad/architectural.py",
+    "linea": 156,
+    "tipo": "(ValueError, TypeError, KeyError)",
+    "fragmento": "except (ValueError, TypeError, KeyError):\n        pass"
+  },
+  {
+    "fichero": "arquitectura_ingecad/architectural.py",
+    "linea": 180,
+    "tipo": "(ValueError, TypeError, AttributeError)",
+    "fragmento": "except (ValueError, TypeError, AttributeError):\n        pass"
+  },
+  {
+    "fichero": "arquitectura_ingecad/biblioteca_termica.py",
+    "linea": 596,
+    "tipo": "(RuntimeError, ValueError, AttributeError)",
+    "fragmento": "except (RuntimeError, ValueError, AttributeError):\n                pass"
+  },
+  {
+    "fichero": "arquitectura_ingecad/cotas.py",
+    "linea": 215,
+    "tipo": "ERRORES_DATOS",
+    "fragmento": "except ERRORES_DATOS:  # an older ezdxf without that variable\n            pass"
+  },
+  {
+    "fichero": "arquitectura_ingecad/geom/spaces.py",
+    "linea": 56,
+    "tipo": "AttributeError",
+    "fragmento": "except AttributeError:\n        pass"
+  },
+  {
+    "fichero": "arquitectura_ingecad/vendor/walldetect.py",
+    "linea": 88,
+    "tipo": "ImportError",
+    "fragmento": "except ImportError:\n        pass"
+  },
+  {
+    "fichero": "arquitectura_ingetrazo/arquitectura_bim.py",
+    "linea": 1203,
+    "tipo": "ERRORES_ACCION",
+    "fragmento": "except ERRORES_ACCION:      # sin barra de estado: el aviso sale por consola\n                pass"
+  }
+]

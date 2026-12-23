@@ -1,0 +1,8 @@
+{
+  "version": "1.49.70-dev",
+  "pdf_paginas": 155,
+  "imagenes_incrustadas_word": 99,
+  "figuras_referidas_md": 99,
+  "manual_header_y_historial_70": true,
+  "word_pdf_fuera_del_pr": true
+}

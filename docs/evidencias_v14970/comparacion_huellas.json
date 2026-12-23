@@ -1,0 +1,98 @@
+[
+  {
+    "escenario": "grande",
+    "orden": "regenerar",
+    "resultado_igual": true,
+    "entidades_iguales": true
+  },
+  {
+    "escenario": "grande",
+    "orden": "cumplimiento",
+    "resultado_igual": true,
+    "entidades_iguales": true
+  },
+  {
+    "escenario": "grande",
+    "orden": "expediente",
+    "resultado_igual": true,
+    "entidades_iguales": true
+  },
+  {
+    "escenario": "grande",
+    "orden": "mediciones",
+    "resultado_igual": true,
+    "entidades_iguales": true
+  },
+  {
+    "escenario": "grande",
+    "orden": "ifc",
+    "resultado_igual": true,
+    "entidades_iguales": true
+  },
+  {
+    "escenario": "grande",
+    "orden": "igz",
+    "resultado_igual": true,
+    "entidades_iguales": true
+  },
+  {
+    "escenario": "grande",
+    "orden": "vistas",
+    "resultado_igual": true,
+    "entidades_iguales": true
+  },
+  {
+    "escenario": "grande",
+    "orden": "validar",
+    "resultado_igual": true,
+    "entidades_iguales": true
+  },
+  {
+    "escenario": "reducido",
+    "orden": "regenerar",
+    "resultado_igual": true,
+    "entidades_iguales": true
+  },
+  {
+    "escenario": "reducido",
+    "orden": "cumplimiento",
+    "resultado_igual": true,
+    "entidades_iguales": true
+  },
+  {
+    "escenario": "reducido",
+    "orden": "expediente",
+    "resultado_igual": true,
+    "entidades_iguales": true
+  },
+  {
+    "escenario": "reducido",
+    "orden": "mediciones",
+    "resultado_igual": true,
+    "entidades_iguales": true
+  },
+  {
+    "escenario": "reducido",
+    "orden": "ifc",
+    "resultado_igual": true,
+    "entidades_iguales": true
+  },
+  {
+    "escenario": "reducido",
+    "orden": "igz",
+    "resultado_igual": true,
+    "entidades_iguales": true
+  },
+  {
+    "escenario": "reducido",
+    "orden": "vistas",
+    "resultado_igual": true,
+    "entidades_iguales": true
+  },
+  {
+    "escenario": "reducido",
+    "orden": "validar",
+    "resultado_igual": true,
+    "entidades_iguales": true
+  }
+]

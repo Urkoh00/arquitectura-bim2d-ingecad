@@ -1,0 +1,838 @@
+[
+  {
+    "cell": null,
+    "code": "C901",
+    "end_location": {
+      "column": 14,
+      "row": 245
+    },
+    "filename": "/workspace/encargo_v14970/repo/arquitectura_ingecad/architectural_v10.py",
+    "fix": null,
+    "location": {
+      "column": 5,
+      "row": 245
+    },
+    "message": "`edit_wall` is too complex (26 > 25)",
+    "name": "complex-structure",
+    "noqa_row": 245,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/complex-structure"
+  },
+  {
+    "cell": null,
+    "code": "C901",
+    "end_location": {
+      "column": 13,
+      "row": 117
+    },
+    "filename": "/workspace/encargo_v14970/repo/arquitectura_ingecad/bano_distribucion.py",
+    "fix": null,
+    "location": {
+      "column": 5,
+      "row": 117
+    },
+    "message": "`proponer` is too complex (36 > 25)",
+    "name": "complex-structure",
+    "noqa_row": 117,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/complex-structure"
+  },
+  {
+    "cell": null,
+    "code": "C901",
+    "end_location": {
+      "column": 18,
+      "row": 397
+    },
+    "filename": "/workspace/encargo_v14970/repo/arquitectura_ingecad/biblioteca_termica.py",
+    "fix": null,
+    "location": {
+      "column": 5,
+      "row": 397
+    },
+    "message": "`biblioteca_he` is too complex (38 > 25)",
+    "name": "complex-structure",
+    "noqa_row": 397,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/complex-structure"
+  },
+  {
+    "cell": null,
+    "code": "C901",
+    "end_location": {
+      "column": 20,
+      "row": 427
+    },
+    "filename": "/workspace/encargo_v14970/repo/arquitectura_ingecad/bim_dialogs.py",
+    "fix": null,
+    "location": {
+      "column": 5,
+      "row": 427
+    },
+    "message": "`wall_types_form` is too complex (44 > 25)",
+    "name": "complex-structure",
+    "noqa_row": 427,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/complex-structure"
+  },
+  {
+    "cell": null,
+    "code": "C901",
+    "end_location": {
+      "column": 22,
+      "row": 1615
+    },
+    "filename": "/workspace/encargo_v14970/repo/arquitectura_ingecad/bim_dialogs.py",
+    "fix": null,
+    "location": {
+      "column": 5,
+      "row": 1615
+    },
+    "message": "`carpentry_preview` is too complex (27 > 25)",
+    "name": "complex-structure",
+    "noqa_row": 1615,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/complex-structure"
+  },
+  {
+    "cell": null,
+    "code": "C901",
+    "end_location": {
+      "column": 17,
+      "row": 221
+    },
+    "filename": "/workspace/encargo_v14970/repo/arquitectura_ingecad/bim_export.py",
+    "fix": null,
+    "location": {
+      "column": 5,
+      "row": 221
+    },
+    "message": "`exportar_bim` is too complex (26 > 25)",
+    "name": "complex-structure",
+    "noqa_row": 221,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/complex-structure"
+  },
+  {
+    "cell": null,
+    "code": "C901",
+    "end_location": {
+      "column": 9,
+      "row": 230
+    },
+    "filename": "/workspace/encargo_v14970/repo/arquitectura_ingecad/cabinets.py",
+    "fix": null,
+    "location": {
+      "column": 5,
+      "row": 230
+    },
+    "message": "`form` is too complex (31 > 25)",
+    "name": "complex-structure",
+    "noqa_row": 230,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/complex-structure"
+  },
+  {
+    "cell": null,
+    "code": "C901",
+    "end_location": {
+      "column": 12,
+      "row": 70
+    },
+    "filename": "/workspace/encargo_v14970/repo/arquitectura_ingecad/conversion_curves.py",
+    "fix": null,
+    "location": {
+      "column": 5,
+      "row": 70
+    },
+    "message": "`recover` is too complex (39 > 25)",
+    "name": "complex-structure",
+    "noqa_row": 70,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/complex-structure"
+  },
+  {
+    "cell": null,
+    "code": "C901",
+    "end_location": {
+      "column": 16,
+      "row": 153
+    },
+    "filename": "/workspace/encargo_v14970/repo/arquitectura_ingecad/conversion_openings.py",
+    "fix": null,
+    "location": {
+      "column": 9,
+      "row": 153
+    },
+    "message": "`sliding` is too complex (26 > 25)",
+    "name": "complex-structure",
+    "noqa_row": 153,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/complex-structure"
+  },
+  {
+    "cell": null,
+    "code": "C901",
+    "end_location": {
+      "column": 23,
+      "row": 587
+    },
+    "filename": "/workspace/encargo_v14970/repo/arquitectura_ingecad/conversion_plan.py",
+    "fix": null,
+    "location": {
+      "column": 5,
+      "row": 587
+    },
+    "message": "`_conversion_emitir` is too complex (26 > 25)",
+    "name": "complex-structure",
+    "noqa_row": 587,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/complex-structure"
+  },
+  {
+    "cell": null,
+    "code": "C901",
+    "end_location": {
+      "column": 19,
+      "row": 315
+    },
+    "filename": "/workspace/encargo_v14970/repo/arquitectura_ingecad/cubiertas.py",
+    "fix": null,
+    "location": {
+      "column": 5,
+      "row": 315
+    },
+    "message": "`validar_fuente` is too complex (30 > 25)",
+    "name": "complex-structure",
+    "noqa_row": 315,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/complex-structure"
+  },
+  {
+    "cell": null,
+    "code": "C901",
+    "end_location": {
+      "column": 13,
+      "row": 502
+    },
+    "filename": "/workspace/encargo_v14970/repo/arquitectura_ingecad/cubiertas.py",
+    "fix": null,
+    "location": {
+      "column": 5,
+      "row": 502
+    },
+    "message": "`resolver` is too complex (29 > 25)",
+    "name": "complex-structure",
+    "noqa_row": 502,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/complex-structure"
+  },
+  {
+    "cell": null,
+    "code": "C901",
+    "end_location": {
+      "column": 11,
+      "row": 389
+    },
+    "filename": "/workspace/encargo_v14970/repo/arquitectura_ingecad/cubiertas_cad.py",
+    "fix": null,
+    "location": {
+      "column": 9,
+      "row": 389
+    },
+    "message": "`do` is too complex (38 > 25)",
+    "name": "complex-structure",
+    "noqa_row": 389,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/complex-structure"
+  },
+  {
+    "cell": null,
+    "code": "C901",
+    "end_location": {
+      "column": 17,
+      "row": 288
+    },
+    "filename": "/workspace/encargo_v14970/repo/arquitectura_ingecad/cubiertas_estructura.py",
+    "fix": null,
+    "location": {
+      "column": 5,
+      "row": 288
+    },
+    "message": "`descriptores` is too complex (29 > 25)",
+    "name": "complex-structure",
+    "noqa_row": 288,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/complex-structure"
+  },
+  {
+    "cell": null,
+    "code": "C901",
+    "end_location": {
+      "column": 15,
+      "row": 425
+    },
+    "filename": "/workspace/encargo_v14970/repo/arquitectura_ingecad/cubiertas_ficha.py",
+    "fix": null,
+    "location": {
+      "column": 5,
+      "row": 425
+    },
+    "message": "`formulario` is too complex (40 > 25)",
+    "name": "complex-structure",
+    "noqa_row": 425,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/complex-structure"
+  },
+  {
+    "cell": null,
+    "code": "C901",
+    "end_location": {
+      "column": 23,
+      "row": 108
+    },
+    "filename": "/workspace/encargo_v14970/repo/arquitectura_ingecad/entrada_revisada.py",
+    "fix": null,
+    "location": {
+      "column": 5,
+      "row": 108
+    },
+    "message": "`cargar_procedencia` is too complex (30 > 25)",
+    "name": "complex-structure",
+    "noqa_row": 108,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/complex-structure"
+  },
+  {
+    "cell": null,
+    "code": "C901",
+    "end_location": {
+      "column": 15,
+      "row": 9
+    },
+    "filename": "/workspace/encargo_v14970/repo/arquitectura_ingecad/escaleras_ficha.py",
+    "fix": null,
+    "location": {
+      "column": 5,
+      "row": 9
+    },
+    "message": "`formulario` is too complex (34 > 25)",
+    "name": "complex-structure",
+    "noqa_row": 9,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/complex-structure"
+  },
+  {
+    "cell": null,
+    "code": "C901",
+    "end_location": {
+      "column": 15,
+      "row": 27
+    },
+    "filename": "/workspace/encargo_v14970/repo/arquitectura_ingecad/estructura_enlaces.py",
+    "fix": null,
+    "location": {
+      "column": 5,
+      "row": 27
+    },
+    "message": "`transferir` is too complex (32 > 25)",
+    "name": "complex-structure",
+    "noqa_row": 27,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/complex-structure"
+  },
+  {
+    "cell": null,
+    "code": "C901",
+    "end_location": {
+      "column": 10,
+      "row": 273
+    },
+    "filename": "/workspace/encargo_v14970/repo/arquitectura_ingecad/exchange.py",
+    "fix": null,
+    "location": {
+      "column": 5,
+      "row": 273
+    },
+    "message": "`build` is too complex (51 > 25)",
+    "name": "complex-structure",
+    "noqa_row": 273,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/complex-structure"
+  },
+  {
+    "cell": null,
+    "code": "C901",
+    "end_location": {
+      "column": 21,
+      "row": 193
+    },
+    "filename": "/workspace/encargo_v14970/repo/arquitectura_ingecad/frame.py",
+    "fix": null,
+    "location": {
+      "column": 5,
+      "row": 193
+    },
+    "message": "`transform_record` is too complex (57 > 25)",
+    "name": "complex-structure",
+    "noqa_row": 193,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/complex-structure"
+  },
+  {
+    "cell": null,
+    "code": "C901",
+    "end_location": {
+      "column": 11,
+      "row": 277
+    },
+    "filename": "/workspace/encargo_v14970/repo/arquitectura_ingecad/geom/junctions.py",
+    "fix": null,
+    "location": {
+      "column": 5,
+      "row": 277
+    },
+    "message": "`_solve` is too complex (48 > 25)",
+    "name": "complex-structure",
+    "noqa_row": 277,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/complex-structure"
+  },
+  {
+    "cell": null,
+    "code": "C901",
+    "end_location": {
+      "column": 13,
+      "row": 75
+    },
+    "filename": "/workspace/encargo_v14970/repo/arquitectura_ingecad/geom/solido_afin.py",
+    "fix": null,
+    "location": {
+      "column": 5,
+      "row": 75
+    },
+    "message": "`frontera` is too complex (28 > 25)",
+    "name": "complex-structure",
+    "noqa_row": 75,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/complex-structure"
+  },
+  {
+    "cell": null,
+    "code": "C901",
+    "end_location": {
+      "column": 14,
+      "row": 225
+    },
+    "filename": "/workspace/encargo_v14970/repo/arquitectura_ingecad/grids.py",
+    "fix": null,
+    "location": {
+      "column": 9,
+      "row": 225
+    },
+    "message": "`build` is too complex (27 > 25)",
+    "name": "complex-structure",
+    "noqa_row": 225,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/complex-structure"
+  },
+  {
+    "cell": null,
+    "code": "C901",
+    "end_location": {
+      "column": 10,
+      "row": 316
+    },
+    "filename": "/workspace/encargo_v14970/repo/arquitectura_ingecad/he_global_modelo.py",
+    "fix": null,
+    "location": {
+      "column": 5,
+      "row": 316
+    },
+    "message": "`medir` is too complex (32 > 25)",
+    "name": "complex-structure",
+    "noqa_row": 316,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/complex-structure"
+  },
+  {
+    "cell": null,
+    "code": "C901",
+    "end_location": {
+      "column": 13,
+      "row": 53
+    },
+    "filename": "/workspace/encargo_v14970/repo/arquitectura_ingecad/incendio_instalaciones.py",
+    "fix": null,
+    "location": {
+      "column": 5,
+      "row": 53
+    },
+    "message": "`dotacion` is too complex (28 > 25)",
+    "name": "complex-structure",
+    "noqa_row": 53,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/complex-structure"
+  },
+  {
+    "cell": null,
+    "code": "C901",
+    "end_location": {
+      "column": 10,
+      "row": 75
+    },
+    "filename": "/workspace/encargo_v14970/repo/arquitectura_ingecad/integrity.py",
+    "fix": null,
+    "location": {
+      "column": 5,
+      "row": 75
+    },
+    "message": "`audit` is too complex (71 > 25)",
+    "name": "complex-structure",
+    "noqa_row": 75,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/complex-structure"
+  },
+  {
+    "cell": null,
+    "code": "C901",
+    "end_location": {
+      "column": 9,
+      "row": 298
+    },
+    "filename": "/workspace/encargo_v14970/repo/arquitectura_ingecad/levels.py",
+    "fix": null,
+    "location": {
+      "column": 5,
+      "row": 298
+    },
+    "message": "`form` is too complex (31 > 25)",
+    "name": "complex-structure",
+    "noqa_row": 298,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/complex-structure"
+  },
+  {
+    "cell": null,
+    "code": "C901",
+    "end_location": {
+      "column": 15,
+      "row": 192
+    },
+    "filename": "/workspace/encargo_v14970/repo/arquitectura_ingecad/mediciones_tools.py",
+    "fix": null,
+    "location": {
+      "column": 5,
+      "row": 192
+    },
+    "message": "`formulario` is too complex (47 > 25)",
+    "name": "complex-structure",
+    "noqa_row": 192,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/complex-structure"
+  },
+  {
+    "cell": null,
+    "code": "C901",
+    "end_location": {
+      "column": 14,
+      "row": 134
+    },
+    "filename": "/workspace/encargo_v14970/repo/arquitectura_ingecad/memoria_dibujo.py",
+    "fix": null,
+    "location": {
+      "column": 9,
+      "row": 134
+    },
+    "message": "`ficha` is too complex (26 > 25)",
+    "name": "complex-structure",
+    "noqa_row": 134,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/complex-structure"
+  },
+  {
+    "cell": null,
+    "code": "C901",
+    "end_location": {
+      "column": 15,
+      "row": 6
+    },
+    "filename": "/workspace/encargo_v14970/repo/arquitectura_ingecad/muebles_ficha.py",
+    "fix": null,
+    "location": {
+      "column": 5,
+      "row": 6
+    },
+    "message": "`formulario` is too complex (63 > 25)",
+    "name": "complex-structure",
+    "noqa_row": 6,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/complex-structure"
+  },
+  {
+    "cell": null,
+    "code": "C901",
+    "end_location": {
+      "column": 14,
+      "row": 17
+    },
+    "filename": "/workspace/encargo_v14970/repo/arquitectura_ingecad/muebles_piezas.py",
+    "fix": null,
+    "location": {
+      "column": 5,
+      "row": 17
+    },
+    "message": "`construir` is too complex (54 > 25)",
+    "name": "complex-structure",
+    "noqa_row": 17,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/complex-structure"
+  },
+  {
+    "cell": null,
+    "code": "C901",
+    "end_location": {
+      "column": 13,
+      "row": 314
+    },
+    "filename": "/workspace/encargo_v14970/repo/arquitectura_ingecad/opening_tools.py",
+    "fix": null,
+    "location": {
+      "column": 9,
+      "row": 314
+    },
+    "message": "`_set` is too complex (38 > 25)",
+    "name": "complex-structure",
+    "noqa_row": 314,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/complex-structure"
+  },
+  {
+    "cell": null,
+    "code": "C901",
+    "end_location": {
+      "column": 14,
+      "row": 165
+    },
+    "filename": "/workspace/encargo_v14970/repo/arquitectura_ingecad/openings.py",
+    "fix": null,
+    "location": {
+      "column": 5,
+      "row": 165
+    },
+    "message": "`normalise` is too complex (28 > 25)",
+    "name": "complex-structure",
+    "noqa_row": 165,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/complex-structure"
+  },
+  {
+    "cell": null,
+    "code": "C901",
+    "end_location": {
+      "column": 16,
+      "row": 482
+    },
+    "filename": "/workspace/encargo_v14970/repo/arquitectura_ingecad/openings.py",
+    "fix": null,
+    "location": {
+      "column": 5,
+      "row": 482
+    },
+    "message": "`plan_symbol` is too complex (40 > 25)",
+    "name": "complex-structure",
+    "noqa_row": 482,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/complex-structure"
+  },
+  {
+    "cell": null,
+    "code": "C901",
+    "end_location": {
+      "column": 22,
+      "row": 244
+    },
+    "filename": "/workspace/encargo_v14970/repo/arquitectura_ingecad/parameters_arq.py",
+    "fix": null,
+    "location": {
+      "column": 5,
+      "row": 244
+    },
+    "message": "`validate_defaults` is too complex (37 > 25)",
+    "name": "complex-structure",
+    "noqa_row": 244,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/complex-structure"
+  },
+  {
+    "cell": null,
+    "code": "C901",
+    "end_location": {
+      "column": 15,
+      "row": 82
+    },
+    "filename": "/workspace/encargo_v14970/repo/arquitectura_ingecad/parcelario_ficha.py",
+    "fix": null,
+    "location": {
+      "column": 5,
+      "row": 82
+    },
+    "message": "`formulario` is too complex (43 > 25)",
+    "name": "complex-structure",
+    "noqa_row": 82,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/complex-structure"
+  },
+  {
+    "cell": null,
+    "code": "C901",
+    "end_location": {
+      "column": 23,
+      "row": 14
+    },
+    "filename": "/workspace/encargo_v14970/repo/arquitectura_ingecad/quality.py",
+    "fix": null,
+    "location": {
+      "column": 5,
+      "row": 14
+    },
+    "message": "`audit_architecture` is too complex (60 > 25)",
+    "name": "complex-structure",
+    "noqa_row": 14,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/complex-structure"
+  },
+  {
+    "cell": null,
+    "code": "C901",
+    "end_location": {
+      "column": 17,
+      "row": 66
+    },
+    "filename": "/workspace/encargo_v14970/repo/arquitectura_ingecad/sync.py",
+    "fix": null,
+    "location": {
+      "column": 5,
+      "row": 66
+    },
+    "message": "`sync_changes` is too complex (35 > 25)",
+    "name": "complex-structure",
+    "noqa_row": 66,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/complex-structure"
+  },
+  {
+    "cell": null,
+    "code": "C901",
+    "end_location": {
+      "column": 10,
+      "row": 470
+    },
+    "filename": "/workspace/encargo_v14970/repo/arquitectura_ingecad/tipologias_tools.py",
+    "fix": null,
+    "location": {
+      "column": 5,
+      "row": 470
+    },
+    "message": "`ficha` is too complex (40 > 25)",
+    "name": "complex-structure",
+    "noqa_row": 470,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/complex-structure"
+  },
+  {
+    "cell": null,
+    "code": "C901",
+    "end_location": {
+      "column": 18,
+      "row": 531
+    },
+    "filename": "/workspace/encargo_v14970/repo/arquitectura_ingecad/utilidades_tools.py",
+    "fix": null,
+    "location": {
+      "column": 9,
+      "row": 531
+    },
+    "message": "`on_option` is too complex (27 > 25)",
+    "name": "complex-structure",
+    "noqa_row": 531,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/complex-structure"
+  },
+  {
+    "cell": null,
+    "code": "C901",
+    "end_location": {
+      "column": 15,
+      "row": 82
+    },
+    "filename": "/workspace/encargo_v14970/repo/arquitectura_ingecad/vistas_edicion.py",
+    "fix": null,
+    "location": {
+      "column": 5,
+      "row": 82
+    },
+    "message": "`normalizar` is too complex (36 > 25)",
+    "name": "complex-structure",
+    "noqa_row": 82,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/complex-structure"
+  },
+  {
+    "cell": null,
+    "code": "C901",
+    "end_location": {
+      "column": 23,
+      "row": 224
+    },
+    "filename": "/workspace/encargo_v14970/repo/arquitectura_ingecad/wall_network.py",
+    "fix": null,
+    "location": {
+      "column": 9,
+      "row": 224
+    },
+    "message": "`_plan_openings` is too complex (26 > 25)",
+    "name": "complex-structure",
+    "noqa_row": 224,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/complex-structure"
+  },
+  {
+    "cell": null,
+    "code": "C901",
+    "end_location": {
+      "column": 12,
+      "row": 649
+    },
+    "filename": "/workspace/encargo_v14970/repo/arquitectura_ingecad/wall_network.py",
+    "fix": null,
+    "location": {
+      "column": 9,
+      "row": 649
+    },
+    "message": "`_do` is too complex (39 > 25)",
+    "name": "complex-structure",
+    "noqa_row": 649,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/complex-structure"
+  },
+  {
+    "cell": null,
+    "code": "C901",
+    "end_location": {
+      "column": 16,
+      "row": 1148
+    },
+    "filename": "/workspace/encargo_v14970/repo/arquitectura_ingetrazo/arquitectura_bim.py",
+    "fix": null,
+    "location": {
+      "column": 5,
+      "row": 1148
+    },
+    "message": "`build_scene` is too complex (48 > 25)",
+    "name": "complex-structure",
+    "noqa_row": 1148,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/complex-structure"
+  }
+]

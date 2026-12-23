@@ -1,0 +1,59 @@
+{
+  "versiones": {
+    "arquitectura_ingecad/__init__.py": "1.49.70-dev",
+    "tests/test_ingecad_integration.py": "1.49.70-dev",
+    "README.md": "1.49.70-dev",
+    "docs/GUIA_RAPIDA.md": "1.49.70-dev",
+    "docs/GUIA_DEL_CODIGO.md": "1.49.70-dev",
+    "docs/MANUAL.md": "1.49.70-dev"
+  },
+  "reservados_sin_cambios": [
+    "arquitectura_ingecad/ruido_hr.py",
+    "arquitectura_ingecad/acustica.py",
+    "arquitectura_ingecad/cumplimiento.py",
+    "arquitectura_ingecad/datos_cte.py",
+    "arquitectura_ingecad/datos_cte_tools.py",
+    "arquitectura_ingecad/tipologias.py",
+    "arquitectura_ingecad/tipologias_tools.py",
+    "arquitectura_ingecad/expediente.py",
+    "arquitectura_ingecad/planta_recintos.py",
+    "arquitectura_ingecad/mediciones.py",
+    "docs/CONTRATO_ARQEXP_v1.md",
+    "docs/ejemplo_v1.arqexp",
+    "docs/ejemplo_v1_DBHR.arqexp"
+  ],
+  "autoria_privada_comprobada": true,
+  "sha256_reservados_antes_y_despues": {
+    "arquitectura_ingecad/ruido_hr.py": "833d5f8699a4764970961400ddc9288456dfbe222921bfbf47f96fbeb8fdf6b4",
+    "arquitectura_ingecad/acustica.py": "11cd9b49f8eedaed4e83878290f773c6595ae3ec3a46f9db22507d55f1cacbce",
+    "arquitectura_ingecad/cumplimiento.py": "accfcc08e08e721179d0112dcb162e32380ccf545ccfdfc1b3f4d6e2660498db",
+    "arquitectura_ingecad/datos_cte.py": "8f3ca793ddf36fda39bbc4486140516cf66e91efac10f8bfe774c68017c83614",
+    "arquitectura_ingecad/datos_cte_tools.py": "1c0ca88161bef810e5fc53c289f7dd02928c96a206ef205491b68d11d6e73892",
+    "arquitectura_ingecad/tipologias.py": "8d10fe9374aa4fd65069f1bbb4a1520fd99b9162ef7ae9646007a717ae8518c4",
+    "arquitectura_ingecad/tipologias_tools.py": "80a1e04ea8bcdff3743f9f942961dda3b8b73f56408ae4f99a5c819aafb2cd97",
+    "arquitectura_ingecad/expediente.py": "f2450aacd0302a2b32b4ef295ea3383354da42f95b764f991952e631502de808",
+    "arquitectura_ingecad/planta_recintos.py": "62b48e092d448822e66a29d00474b343846ba8c1838b4996c1566dcc8f1b7a76",
+    "arquitectura_ingecad/mediciones.py": "64a43ae4b4c40a5793f6102b1cc4bde49d981d16a92d74f23d4fb9558bf383b5",
+    "docs/CONTRATO_ARQEXP_v1.md": "40a7e20d58f99b2974e2521618fc3bb844af41769ecef9b4767d373bdc88d379",
+    "docs/ejemplo_v1.arqexp": "1d8e29f803edcf81c198881d17bb930d2c813ec0b88a4131b02e5ef18aaed8c1",
+    "docs/ejemplo_v1_DBHR.arqexp": "e3b6a9536c2e57e930a646aba6874ae38f8e98700088fcf7c97777323e3e13ca"
+  },
+  "anfitriones": {
+    "IngeCAD": {
+      "version": "0.8.0",
+      "commit": "32a15cbd573b62f7c0d31aa6329d82fad55fb950"
+    },
+    "IngeTrazo": {
+      "version": "0.6.6",
+      "commit": "48dfcb4e2a23c1e5fac441e902f7f764244e328d"
+    }
+  },
+  "python": "3.12.14",
+  "herramientas_ensayo": {
+    "ezdxf": "1.4.5",
+    "PySide6": "6.11.3",
+    "pytest": "9.2.0",
+    "pytest-xdist": "3.8.0",
+    "ruff": "0.17.6"
+  }
+}

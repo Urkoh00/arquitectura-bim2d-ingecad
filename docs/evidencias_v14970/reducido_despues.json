@@ -1,0 +1,428 @@
+{
+  "esquema": "arq.rendimiento/v1",
+  "plantas": 1,
+  "huella_modelo": "2dea8183744fefd3cd661ba0af7f63e8e7851ecc2695e500eb1fc5251ee5dbd6",
+  "preparacion_segundos": 0.0,
+  "python": "3.12.14",
+  "plataforma": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "instrumentacion": "tiempo con contador; iteraciones cortas y completas por separado",
+  "entrada": "/workspace/encargo_v14970/resultados/caso_1_plantas/edificio.dxf",
+  "ordenes": [
+    {
+      "orden": "regenerar",
+      "muestras": [
+        {
+          "orden": "regenerar",
+          "estado": "correcto",
+          "segundos": 0.5985931110044476,
+          "llamadas_modelspace": 124,
+          "barridos": 21,
+          "barridos_completos": 21,
+          "entidades_visitadas": 17044,
+          "origenes": {
+            "arquitectura_ingecad/wall_network.py:145:_current": 8,
+            "arquitectura_ingecad/cubiertas_cad.py:260:_preparar": 1,
+            "arquitectura_ingecad/wall_network.py:655:_do": 1,
+            "arquitectura_ingecad/sync.py:74:sync_changes": 1,
+            "arquitectura_ingecad/wall_network.py:151:_por_tipos": 1,
+            "arquitectura_ingecad/exchange.py:86:read_model": 1,
+            "arquitectura_ingecad/particiones_virtuales.py:72:read": 1,
+            "arquitectura_ingecad/wall_network.py:254:<genexpr>": 1,
+            "arquitectura_ingecad/indice_orden.py:22:__init__": 1,
+            "arquitectura_ingecad/memoria_modelo.py:16:catalogo": 1,
+            "arquitectura_ingecad/wall_network.py:469:_new_lines": 1,
+            "arquitectura_ingecad/wall_network.py:376:_new_symbols": 1,
+            "arquitectura_ingecad/memoria_plano.py:21:planos": 1,
+            "arquitectura_ingecad/sync.py:287:wall_axes": 1
+          },
+          "entidades_antes": "8e93138a043c18d43ca9023a6b68a35c91b07e8fef8d187081a74223d559f7c8",
+          "entidades_despues": "9719c3cf5e9fb68a5e68a4246a20db0049805b8a96dac38d8b4daf0d6488b11b",
+          "resultado": "540117a6a3cbf6c0303e1713cb25c4bbddce3fb21be25d256a356c40fecc905e",
+          "mensajes": []
+        },
+        {
+          "orden": "regenerar",
+          "estado": "correcto",
+          "segundos": 0.578515145010897,
+          "llamadas_modelspace": 124,
+          "barridos": 21,
+          "barridos_completos": 21,
+          "entidades_visitadas": 17044,
+          "origenes": {
+            "arquitectura_ingecad/wall_network.py:145:_current": 8,
+            "arquitectura_ingecad/cubiertas_cad.py:260:_preparar": 1,
+            "arquitectura_ingecad/wall_network.py:655:_do": 1,
+            "arquitectura_ingecad/sync.py:74:sync_changes": 1,
+            "arquitectura_ingecad/wall_network.py:151:_por_tipos": 1,
+            "arquitectura_ingecad/exchange.py:86:read_model": 1,
+            "arquitectura_ingecad/particiones_virtuales.py:72:read": 1,
+            "arquitectura_ingecad/wall_network.py:254:<genexpr>": 1,
+            "arquitectura_ingecad/indice_orden.py:22:__init__": 1,
+            "arquitectura_ingecad/memoria_modelo.py:16:catalogo": 1,
+            "arquitectura_ingecad/wall_network.py:469:_new_lines": 1,
+            "arquitectura_ingecad/wall_network.py:376:_new_symbols": 1,
+            "arquitectura_ingecad/memoria_plano.py:21:planos": 1,
+            "arquitectura_ingecad/sync.py:287:wall_axes": 1
+          },
+          "entidades_antes": "8e93138a043c18d43ca9023a6b68a35c91b07e8fef8d187081a74223d559f7c8",
+          "entidades_despues": "9719c3cf5e9fb68a5e68a4246a20db0049805b8a96dac38d8b4daf0d6488b11b",
+          "resultado": "540117a6a3cbf6c0303e1713cb25c4bbddce3fb21be25d256a356c40fecc905e",
+          "mensajes": []
+        }
+      ],
+      "segundos_mediana": 0.5885541280076723,
+      "barridos": 21,
+      "resultado": "540117a6a3cbf6c0303e1713cb25c4bbddce3fb21be25d256a356c40fecc905e",
+      "entidades_despues": "9719c3cf5e9fb68a5e68a4246a20db0049805b8a96dac38d8b4daf0d6488b11b",
+      "determinista": true
+    },
+    {
+      "orden": "cumplimiento",
+      "muestras": [
+        {
+          "orden": "cumplimiento",
+          "estado": "correcto",
+          "segundos": 4.445450697996421,
+          "llamadas_modelspace": 10,
+          "barridos": 10,
+          "barridos_completos": 10,
+          "entidades_visitadas": 10220,
+          "origenes": {
+            "arquitectura_ingecad/planta_recintos.py:211:_ascensores": 2,
+            "arquitectura_ingecad/indice_orden.py:22:__init__": 1,
+            "arquitectura_ingecad/cumplimiento.py:57:manejadores_de": 1,
+            "arquitectura_ingecad/cumplimiento.py:244:barreras": 1,
+            "arquitectura_ingecad/cumplimiento.py:278:escaleras": 1,
+            "arquitectura_ingecad/cumplimiento.py:311:rampas": 1,
+            "arquitectura_ingecad/cumplimiento.py:342:pluviales": 1,
+            "arquitectura_ingecad/planta_recintos.py:159:leer": 1,
+            "arquitectura_ingecad/planta_recintos.py:192:forjados": 1
+          },
+          "entidades_antes": "8e93138a043c18d43ca9023a6b68a35c91b07e8fef8d187081a74223d559f7c8",
+          "entidades_despues": "8e93138a043c18d43ca9023a6b68a35c91b07e8fef8d187081a74223d559f7c8",
+          "resultado": "036709bf6c8cd1e2450ffb60ed16fe5183e4eff1960bc7476f19499f926eda20",
+          "mensajes": []
+        },
+        {
+          "orden": "cumplimiento",
+          "estado": "correcto",
+          "segundos": 3.0004973519971827,
+          "llamadas_modelspace": 10,
+          "barridos": 10,
+          "barridos_completos": 10,
+          "entidades_visitadas": 10220,
+          "origenes": {
+            "arquitectura_ingecad/planta_recintos.py:211:_ascensores": 2,
+            "arquitectura_ingecad/indice_orden.py:22:__init__": 1,
+            "arquitectura_ingecad/cumplimiento.py:57:manejadores_de": 1,
+            "arquitectura_ingecad/cumplimiento.py:244:barreras": 1,
+            "arquitectura_ingecad/cumplimiento.py:278:escaleras": 1,
+            "arquitectura_ingecad/cumplimiento.py:311:rampas": 1,
+            "arquitectura_ingecad/cumplimiento.py:342:pluviales": 1,
+            "arquitectura_ingecad/planta_recintos.py:159:leer": 1,
+            "arquitectura_ingecad/planta_recintos.py:192:forjados": 1
+          },
+          "entidades_antes": "8e93138a043c18d43ca9023a6b68a35c91b07e8fef8d187081a74223d559f7c8",
+          "entidades_despues": "8e93138a043c18d43ca9023a6b68a35c91b07e8fef8d187081a74223d559f7c8",
+          "resultado": "036709bf6c8cd1e2450ffb60ed16fe5183e4eff1960bc7476f19499f926eda20",
+          "mensajes": []
+        }
+      ],
+      "segundos_mediana": 3.7229740249968017,
+      "barridos": 10,
+      "resultado": "036709bf6c8cd1e2450ffb60ed16fe5183e4eff1960bc7476f19499f926eda20",
+      "entidades_despues": "8e93138a043c18d43ca9023a6b68a35c91b07e8fef8d187081a74223d559f7c8",
+      "determinista": true
+    },
+    {
+      "orden": "expediente",
+      "muestras": [
+        {
+          "orden": "expediente",
+          "estado": "correcto",
+          "segundos": 3.9067596229870105,
+          "llamadas_modelspace": 15,
+          "barridos": 15,
+          "barridos_completos": 15,
+          "entidades_visitadas": 15330,
+          "origenes": {
+            "arquitectura_ingecad/expediente.py:87:_registros": 3,
+            "arquitectura_ingecad/cumplimiento.py:57:manejadores_de": 2,
+            "arquitectura_ingecad/planta_recintos.py:211:_ascensores": 2,
+            "arquitectura_ingecad/indice_orden.py:22:__init__": 1,
+            "arquitectura_ingecad/expediente.py:137:_ilegibles": 1,
+            "arquitectura_ingecad/cumplimiento.py:244:barreras": 1,
+            "arquitectura_ingecad/cumplimiento.py:278:escaleras": 1,
+            "arquitectura_ingecad/cumplimiento.py:311:rampas": 1,
+            "arquitectura_ingecad/cumplimiento.py:342:pluviales": 1,
+            "arquitectura_ingecad/planta_recintos.py:159:leer": 1,
+            "arquitectura_ingecad/planta_recintos.py:192:forjados": 1
+          },
+          "entidades_antes": "8e93138a043c18d43ca9023a6b68a35c91b07e8fef8d187081a74223d559f7c8",
+          "entidades_despues": "8e93138a043c18d43ca9023a6b68a35c91b07e8fef8d187081a74223d559f7c8",
+          "resultado": "f3d8c5382aad98eb287e8b480fe5fefc9568836a09c487046d806a579c30a9b9",
+          "mensajes": []
+        },
+        {
+          "orden": "expediente",
+          "estado": "correcto",
+          "segundos": 4.003532250004355,
+          "llamadas_modelspace": 15,
+          "barridos": 15,
+          "barridos_completos": 15,
+          "entidades_visitadas": 15330,
+          "origenes": {
+            "arquitectura_ingecad/expediente.py:87:_registros": 3,
+            "arquitectura_ingecad/cumplimiento.py:57:manejadores_de": 2,
+            "arquitectura_ingecad/planta_recintos.py:211:_ascensores": 2,
+            "arquitectura_ingecad/indice_orden.py:22:__init__": 1,
+            "arquitectura_ingecad/expediente.py:137:_ilegibles": 1,
+            "arquitectura_ingecad/cumplimiento.py:244:barreras": 1,
+            "arquitectura_ingecad/cumplimiento.py:278:escaleras": 1,
+            "arquitectura_ingecad/cumplimiento.py:311:rampas": 1,
+            "arquitectura_ingecad/cumplimiento.py:342:pluviales": 1,
+            "arquitectura_ingecad/planta_recintos.py:159:leer": 1,
+            "arquitectura_ingecad/planta_recintos.py:192:forjados": 1
+          },
+          "entidades_antes": "8e93138a043c18d43ca9023a6b68a35c91b07e8fef8d187081a74223d559f7c8",
+          "entidades_despues": "8e93138a043c18d43ca9023a6b68a35c91b07e8fef8d187081a74223d559f7c8",
+          "resultado": "f3d8c5382aad98eb287e8b480fe5fefc9568836a09c487046d806a579c30a9b9",
+          "mensajes": []
+        }
+      ],
+      "segundos_mediana": 3.9551459364956827,
+      "barridos": 15,
+      "resultado": "f3d8c5382aad98eb287e8b480fe5fefc9568836a09c487046d806a579c30a9b9",
+      "entidades_despues": "8e93138a043c18d43ca9023a6b68a35c91b07e8fef8d187081a74223d559f7c8",
+      "determinista": true
+    },
+    {
+      "orden": "mediciones",
+      "muestras": [
+        {
+          "orden": "mediciones",
+          "estado": "correcto",
+          "segundos": 2.3300904420029838,
+          "llamadas_modelspace": 4,
+          "barridos": 4,
+          "barridos_completos": 4,
+          "entidades_visitadas": 4088,
+          "origenes": {
+            "arquitectura_ingecad/indice_orden.py:22:__init__": 1,
+            "arquitectura_ingecad/planta_recintos.py:211:_ascensores": 1,
+            "arquitectura_ingecad/planta_recintos.py:159:leer": 1,
+            "arquitectura_ingecad/planta_recintos.py:192:forjados": 1
+          },
+          "entidades_antes": "8e93138a043c18d43ca9023a6b68a35c91b07e8fef8d187081a74223d559f7c8",
+          "entidades_despues": "8e93138a043c18d43ca9023a6b68a35c91b07e8fef8d187081a74223d559f7c8",
+          "resultado": "823a4627da6167477ae9e71c27f5c2ed52ef22f9527de0a60fea388eac9b71f8",
+          "mensajes": []
+        },
+        {
+          "orden": "mediciones",
+          "estado": "correcto",
+          "segundos": 2.271208360994933,
+          "llamadas_modelspace": 4,
+          "barridos": 4,
+          "barridos_completos": 4,
+          "entidades_visitadas": 4088,
+          "origenes": {
+            "arquitectura_ingecad/indice_orden.py:22:__init__": 1,
+            "arquitectura_ingecad/planta_recintos.py:211:_ascensores": 1,
+            "arquitectura_ingecad/planta_recintos.py:159:leer": 1,
+            "arquitectura_ingecad/planta_recintos.py:192:forjados": 1
+          },
+          "entidades_antes": "8e93138a043c18d43ca9023a6b68a35c91b07e8fef8d187081a74223d559f7c8",
+          "entidades_despues": "8e93138a043c18d43ca9023a6b68a35c91b07e8fef8d187081a74223d559f7c8",
+          "resultado": "823a4627da6167477ae9e71c27f5c2ed52ef22f9527de0a60fea388eac9b71f8",
+          "mensajes": []
+        }
+      ],
+      "segundos_mediana": 2.3006494014989585,
+      "barridos": 4,
+      "resultado": "823a4627da6167477ae9e71c27f5c2ed52ef22f9527de0a60fea388eac9b71f8",
+      "entidades_despues": "8e93138a043c18d43ca9023a6b68a35c91b07e8fef8d187081a74223d559f7c8",
+      "determinista": true
+    },
+    {
+      "orden": "ifc",
+      "muestras": [
+        {
+          "orden": "ifc",
+          "estado": "correcto",
+          "segundos": 2.153145966003649,
+          "llamadas_modelspace": 1,
+          "barridos": 1,
+          "barridos_completos": 1,
+          "entidades_visitadas": 1022,
+          "origenes": {
+            "arquitectura_ingecad/indice_orden.py:22:__init__": 1
+          },
+          "entidades_antes": "8e93138a043c18d43ca9023a6b68a35c91b07e8fef8d187081a74223d559f7c8",
+          "entidades_despues": "8e93138a043c18d43ca9023a6b68a35c91b07e8fef8d187081a74223d559f7c8",
+          "resultado": "b08904e873f46fc270f7f2845658c7759ae7d9721308b5c948345d3b0c195bdc",
+          "mensajes": []
+        },
+        {
+          "orden": "ifc",
+          "estado": "correcto",
+          "segundos": 2.000034658005461,
+          "llamadas_modelspace": 1,
+          "barridos": 1,
+          "barridos_completos": 1,
+          "entidades_visitadas": 1022,
+          "origenes": {
+            "arquitectura_ingecad/indice_orden.py:22:__init__": 1
+          },
+          "entidades_antes": "8e93138a043c18d43ca9023a6b68a35c91b07e8fef8d187081a74223d559f7c8",
+          "entidades_despues": "8e93138a043c18d43ca9023a6b68a35c91b07e8fef8d187081a74223d559f7c8",
+          "resultado": "b08904e873f46fc270f7f2845658c7759ae7d9721308b5c948345d3b0c195bdc",
+          "mensajes": []
+        }
+      ],
+      "segundos_mediana": 2.076590312004555,
+      "barridos": 1,
+      "resultado": "b08904e873f46fc270f7f2845658c7759ae7d9721308b5c948345d3b0c195bdc",
+      "entidades_despues": "8e93138a043c18d43ca9023a6b68a35c91b07e8fef8d187081a74223d559f7c8",
+      "determinista": true
+    },
+    {
+      "orden": "igz",
+      "muestras": [
+        {
+          "orden": "igz",
+          "estado": "correcto",
+          "segundos": 6.373708982006065,
+          "llamadas_modelspace": 1,
+          "barridos": 1,
+          "barridos_completos": 1,
+          "entidades_visitadas": 1022,
+          "origenes": {
+            "arquitectura_ingecad/indice_orden.py:22:__init__": 1
+          },
+          "entidades_antes": "8e93138a043c18d43ca9023a6b68a35c91b07e8fef8d187081a74223d559f7c8",
+          "entidades_despues": "8e93138a043c18d43ca9023a6b68a35c91b07e8fef8d187081a74223d559f7c8",
+          "resultado": "ee10db375983198d1da2a68068a551b8d4c88000f336dd01cd0f27aa5a1f10c9",
+          "mensajes": []
+        },
+        {
+          "orden": "igz",
+          "estado": "correcto",
+          "segundos": 6.311156159004895,
+          "llamadas_modelspace": 1,
+          "barridos": 1,
+          "barridos_completos": 1,
+          "entidades_visitadas": 1022,
+          "origenes": {
+            "arquitectura_ingecad/indice_orden.py:22:__init__": 1
+          },
+          "entidades_antes": "8e93138a043c18d43ca9023a6b68a35c91b07e8fef8d187081a74223d559f7c8",
+          "entidades_despues": "8e93138a043c18d43ca9023a6b68a35c91b07e8fef8d187081a74223d559f7c8",
+          "resultado": "ee10db375983198d1da2a68068a551b8d4c88000f336dd01cd0f27aa5a1f10c9",
+          "mensajes": []
+        }
+      ],
+      "segundos_mediana": 6.34243257050548,
+      "barridos": 1,
+      "resultado": "ee10db375983198d1da2a68068a551b8d4c88000f336dd01cd0f27aa5a1f10c9",
+      "entidades_despues": "8e93138a043c18d43ca9023a6b68a35c91b07e8fef8d187081a74223d559f7c8",
+      "determinista": true
+    },
+    {
+      "orden": "vistas",
+      "muestras": [
+        {
+          "orden": "vistas",
+          "estado": "correcto",
+          "segundos": 2.16390303899243,
+          "llamadas_modelspace": 6,
+          "barridos": 7,
+          "barridos_completos": 7,
+          "entidades_visitadas": 7876,
+          "origenes": {
+            "arquitectura_ingecad/vistas_arq.py:91:vistas": 1,
+            "arquitectura_ingecad/respaldo_creacion.py:12:__init__": 1,
+            "arquitectura_ingecad/vistas_arq.py:515:do": 1,
+            "arquitectura_ingecad/vistas_arq.py:527:do": 1,
+            "arquitectura_ingecad/indice_orden.py:22:__init__": 1,
+            "arquitectura_ingecad/vistas_estado.py:22:contexto": 1,
+            "arquitectura_ingecad/vistas_arq.py:540:do": 1
+          },
+          "entidades_antes": "53f1ea9f7b4fbe850a561ff199000001ac6a93ff6b28ce68ee46da4df2207851",
+          "entidades_despues": "ce7c7aa335e0081675bc1397e0fc0c2bc1c911b5db5e87b68d7ba032977e5a99",
+          "resultado": "2e5624c09443a1e4ae9d44134e3ead3db79890f32b4620103d70333e23b41ba3",
+          "mensajes": []
+        },
+        {
+          "orden": "vistas",
+          "estado": "correcto",
+          "segundos": 2.055675101990346,
+          "llamadas_modelspace": 6,
+          "barridos": 7,
+          "barridos_completos": 7,
+          "entidades_visitadas": 7876,
+          "origenes": {
+            "arquitectura_ingecad/vistas_arq.py:91:vistas": 1,
+            "arquitectura_ingecad/respaldo_creacion.py:12:__init__": 1,
+            "arquitectura_ingecad/vistas_arq.py:515:do": 1,
+            "arquitectura_ingecad/vistas_arq.py:527:do": 1,
+            "arquitectura_ingecad/indice_orden.py:22:__init__": 1,
+            "arquitectura_ingecad/vistas_estado.py:22:contexto": 1,
+            "arquitectura_ingecad/vistas_arq.py:540:do": 1
+          },
+          "entidades_antes": "53f1ea9f7b4fbe850a561ff199000001ac6a93ff6b28ce68ee46da4df2207851",
+          "entidades_despues": "ce7c7aa335e0081675bc1397e0fc0c2bc1c911b5db5e87b68d7ba032977e5a99",
+          "resultado": "2e5624c09443a1e4ae9d44134e3ead3db79890f32b4620103d70333e23b41ba3",
+          "mensajes": []
+        }
+      ],
+      "segundos_mediana": 2.109789070491388,
+      "barridos": 7,
+      "resultado": "2e5624c09443a1e4ae9d44134e3ead3db79890f32b4620103d70333e23b41ba3",
+      "entidades_despues": "ce7c7aa335e0081675bc1397e0fc0c2bc1c911b5db5e87b68d7ba032977e5a99",
+      "determinista": true
+    },
+    {
+      "orden": "validar",
+      "muestras": [
+        {
+          "orden": "validar",
+          "estado": "correcto",
+          "segundos": 2.6777018849970773,
+          "llamadas_modelspace": 1,
+          "barridos": 1,
+          "barridos_completos": 1,
+          "entidades_visitadas": 1022,
+          "origenes": {
+            "arquitectura_ingecad/indice_orden.py:22:__init__": 1
+          },
+          "entidades_antes": "8e93138a043c18d43ca9023a6b68a35c91b07e8fef8d187081a74223d559f7c8",
+          "entidades_despues": "8e93138a043c18d43ca9023a6b68a35c91b07e8fef8d187081a74223d559f7c8",
+          "resultado": "5653bc4d5c1e6a4256d95816d41933344d52428f32398faf4b3bd9007c6666c9",
+          "mensajes": []
+        },
+        {
+          "orden": "validar",
+          "estado": "correcto",
+          "segundos": 2.323629851001897,
+          "llamadas_modelspace": 1,
+          "barridos": 1,
+          "barridos_completos": 1,
+          "entidades_visitadas": 1022,
+          "origenes": {
+            "arquitectura_ingecad/indice_orden.py:22:__init__": 1
+          },
+          "entidades_antes": "8e93138a043c18d43ca9023a6b68a35c91b07e8fef8d187081a74223d559f7c8",
+          "entidades_despues": "8e93138a043c18d43ca9023a6b68a35c91b07e8fef8d187081a74223d559f7c8",
+          "resultado": "5653bc4d5c1e6a4256d95816d41933344d52428f32398faf4b3bd9007c6666c9",
+          "mensajes": []
+        }
+      ],
+      "segundos_mediana": 2.500665867999487,
+      "barridos": 1,
+      "resultado": "5653bc4d5c1e6a4256d95816d41933344d52428f32398faf4b3bd9007c6666c9",
+      "entidades_despues": "8e93138a043c18d43ca9023a6b68a35c91b07e8fef8d187081a74223d559f7c8",
+      "determinista": true
+    }
+  ]
+}

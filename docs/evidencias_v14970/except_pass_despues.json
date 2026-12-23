@@ -1,0 +1,110 @@
+[
+  {
+    "fichero": "arquitectura_ingecad/muebles_miniaturas.py",
+    "linea": 54,
+    "tipo": "OSError",
+    "motivo": "caché opcional ilegible: se renderiza en memoria"
+  },
+  {
+    "fichero": "arquitectura_ingecad/muebles_miniaturas.py",
+    "linea": 61,
+    "tipo": "OSError",
+    "motivo": "caché opcional no escribible: se conserva la miniatura en memoria"
+  },
+  {
+    "fichero": "arquitectura_ingecad/muebles.py",
+    "linea": 206,
+    "tipo": "DXFBlockInUseError",
+    "motivo": "el bloque compartido sigue en uso y no debe purgarse"
+  },
+  {
+    "fichero": "arquitectura_ingecad/bim_export.py",
+    "linea": 54,
+    "tipo": "OSError",
+    "motivo": "no guardar la preferencia no impide exportar"
+  },
+  {
+    "fichero": "arquitectura_ingecad/catalogo_constructivo.py",
+    "linea": 262,
+    "tipo": "(ValueError, IndexError)",
+    "motivo": "FILE_NAME es informativo; se sigue leyendo DATA"
+  },
+  {
+    "fichero": "arquitectura_ingecad/opening_tools.py",
+    "linea": 606,
+    "tipo": "ValueError",
+    "motivo": "la posición bloqueada no cabe; Intro explica el motivo"
+  },
+  {
+    "fichero": "arquitectura_ingecad/isometrias.py",
+    "linea": 34,
+    "tipo": "ValueError",
+    "motivo": "sin fachadas reconocidas se usa la arista horizontal más larga"
+  },
+  {
+    "fichero": "arquitectura_ingecad/escalera_tools.py",
+    "linea": 93,
+    "tipo": "DXFBlockInUseError",
+    "motivo": "el bloque compartido sigue en uso y no debe purgarse"
+  },
+  {
+    "fichero": "arquitectura_ingecad/escaleras_edicion.py",
+    "linea": 73,
+    "tipo": "DXFBlockInUseError",
+    "motivo": "el bloque compartido sigue en uso y no debe purgarse"
+  },
+  {
+    "fichero": "arquitectura_ingecad/vistas_arq.py",
+    "linea": 1106,
+    "tipo": "ValueError",
+    "motivo": "tramo provisional inválido: se conserva el confirmado"
+  },
+  {
+    "fichero": "arquitectura_ingecad/muebles_edicion.py",
+    "linea": 94,
+    "tipo": "DXFBlockInUseError",
+    "motivo": "el bloque compartido sigue en uso y no debe purgarse"
+  },
+  {
+    "fichero": "arquitectura_ingecad/vistas_ficha.py",
+    "linea": 114,
+    "tipo": "ValueError",
+    "motivo": "cámara inválida: la ficha general permite revisar sus datos"
+  },
+  {
+    "fichero": "arquitectura_ingecad/architectural.py",
+    "linea": 156,
+    "tipo": "(ValueError, TypeError, KeyError)",
+    "motivo": "sin XDATA o con JSON ilegible se devuelve None; ilegible distingue ambos casos"
+  },
+  {
+    "fichero": "arquitectura_ingecad/architectural.py",
+    "linea": 180,
+    "tipo": "(ValueError, TypeError, AttributeError)",
+    "motivo": "JSON cortado: se identifica la entidad por su handle y capa"
+  },
+  {
+    "fichero": "arquitectura_ingecad/biblioteca_termica.py",
+    "linea": 596,
+    "tipo": "(RuntimeError, ValueError, AttributeError)",
+    "motivo": "sin dibujo o clima válido la consulta sigue disponible para la U"
+  },
+  {
+    "fichero": "arquitectura_ingecad/geom/spaces.py",
+    "linea": 56,
+    "tipo": "AttributeError",
+    "motivo": "un resultado inmutable admite lectura pero no la aceleración local"
+  },
+  {
+    "fichero": "arquitectura_ingecad/vendor/walldetect.py",
+    "linea": 88,
+    "tipo": "ImportError",
+    "motivo": "el lector autónomo sin anfitrión usa INSUNITS y tamaños"
+  },
+  {
+    "fichero": "arquitectura_ingetrazo/arquitectura_bim.py",
+    "linea": 1607,
+    "tipo": "ERRORES_ACCION",
+    "motivo": "sin barra de estado el mismo aviso se imprime en consola"
+  }
+]

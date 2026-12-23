@@ -1,0 +1,127 @@
+[
+  {
+    "fichero": "arquitectura_ingecad/architectural.py",
+    "linea_antes": 156,
+    "decision": "Esperado: sin XDATA o con JSON ilegible se devuelve None; ilegible distingue ambos casos"
+  },
+  {
+    "fichero": "arquitectura_ingecad/architectural.py",
+    "linea_antes": 180,
+    "decision": "Esperado: JSON cortado: se identifica la entidad por su handle y capa"
+  },
+  {
+    "fichero": "arquitectura_ingecad/biblioteca_termica.py",
+    "linea_antes": 596,
+    "decision": "Esperado: sin dibujo o clima válido la consulta sigue disponible para la U"
+  },
+  {
+    "fichero": "arquitectura_ingecad/bim_dialogs.py",
+    "linea_antes": 1849,
+    "decision": "Registrar: carpinteria.catalogo_disponible"
+  },
+  {
+    "fichero": "arquitectura_ingecad/bim_export.py",
+    "linea_antes": 54,
+    "decision": "Esperado: no guardar la preferencia no impide exportar"
+  },
+  {
+    "fichero": "arquitectura_ingecad/catalogo_constructivo.py",
+    "linea_antes": 262,
+    "decision": "Esperado: FILE_NAME es informativo; se sigue leyendo DATA"
+  },
+  {
+    "fichero": "arquitectura_ingecad/cotas.py",
+    "linea_antes": 215,
+    "decision": "Registrar: cotas.estilo"
+  },
+  {
+    "fichero": "arquitectura_ingecad/escalera_tools.py",
+    "linea_antes": 93,
+    "decision": "Esperado: el bloque compartido sigue en uso y no debe purgarse"
+  },
+  {
+    "fichero": "arquitectura_ingecad/escaleras_edicion.py",
+    "linea_antes": 73,
+    "decision": "Esperado: el bloque compartido sigue en uso y no debe purgarse"
+  },
+  {
+    "fichero": "arquitectura_ingecad/frame.py",
+    "linea_antes": 51,
+    "decision": "Registrar: frame.vertices"
+  },
+  {
+    "fichero": "arquitectura_ingecad/geom/spaces.py",
+    "linea_antes": 56,
+    "decision": "Esperado: un resultado inmutable admite lectura pero no la aceleración local"
+  },
+  {
+    "fichero": "arquitectura_ingecad/isometrias.py",
+    "linea_antes": 34,
+    "decision": "Esperado: sin fachadas reconocidas se usa la arista horizontal más larga"
+  },
+  {
+    "fichero": "arquitectura_ingecad/muebles.py",
+    "linea_antes": 206,
+    "decision": "Esperado: el bloque compartido sigue en uso y no debe purgarse"
+  },
+  {
+    "fichero": "arquitectura_ingecad/muebles_edicion.py",
+    "linea_antes": 94,
+    "decision": "Esperado: el bloque compartido sigue en uso y no debe purgarse"
+  },
+  {
+    "fichero": "arquitectura_ingecad/muebles_miniaturas.py",
+    "linea_antes": 54,
+    "decision": "Esperado: caché opcional ilegible: se renderiza en memoria"
+  },
+  {
+    "fichero": "arquitectura_ingecad/muebles_miniaturas.py",
+    "linea_antes": 61,
+    "decision": "Esperado: caché opcional no escribible: se conserva la miniatura en memoria"
+  },
+  {
+    "fichero": "arquitectura_ingecad/opening_tools.py",
+    "linea_antes": 606,
+    "decision": "Esperado: la posición bloqueada no cabe; Intro explica el motivo"
+  },
+  {
+    "fichero": "arquitectura_ingecad/sync.py",
+    "linea_antes": 248,
+    "decision": "Registrar: sync.delete_groups"
+  },
+  {
+    "fichero": "arquitectura_ingecad/vendor/walldetect.py",
+    "linea_antes": 88,
+    "decision": "Esperado: el lector autónomo sin anfitrión usa INSUNITS y tamaños"
+  },
+  {
+    "fichero": "arquitectura_ingecad/vistas_arq.py",
+    "linea_antes": 882,
+    "decision": "Esperado: el siguiente tramo provisional no es válido; se conserva el trazo confirmado"
+  },
+  {
+    "fichero": "arquitectura_ingecad/vistas_ficha.py",
+    "linea_antes": 114,
+    "decision": "Esperado: cámara inválida: la ficha general permite revisar sus datos"
+  },
+  {
+    "fichero": "arquitectura_ingecad/wall_tools.py",
+    "linea_antes": 258,
+    "decision": "Registrar: muro.instalar_f5"
+  },
+  {
+    "fichero": "arquitectura_ingecad/wall_tools.py",
+    "linea_antes": 268,
+    "decision": "Registrar: muro.retirar_f5"
+  },
+  {
+    "fichero": "arquitectura_ingecad/wall_tools.py",
+    "linea_antes": 600,
+    "decision": "Registrar: muro.tolerancia_enganche"
+  },
+  {
+    "fichero": "arquitectura_ingetrazo/arquitectura_bim.py",
+    "linea_antes": 1203,
+    "decision": "Esperado: sin barra de estado el mismo aviso se imprime en consola"
+  }
+]
