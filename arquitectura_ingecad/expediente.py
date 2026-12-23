@@ -189,20 +189,43 @@ def _termica():
     return biblioteca_termica.cargar()
 
 
+#: familia del contrato → familia de TIPOLOGIAS
+FAMILIA_TIPOLOGIA = {"muros": "muro", "pilares": "pilar", "forjados": "forjado", "cubiertas": "cubierta",
+                     "huecos": "hueco"}
+
+
+def _clave_tipo(tipo):
+    """El nombre identifica el tipo dentro de su familia: TIPOLOGIAS no admite dos con el mismo."""
+    return str(tipo.get("name") or "")
+
+
 def _soluciones(dibujo, valores):
+    """Tipos de cada familia con cuántos elementos los usan.
+
+    El tipo de un elemento se resuelve como en las comprobaciones (``tipologias.tipologia_de``):
+    por su identidad («tipologia») y, si no la tiene, por su nombre (1.49.69)."""
+    from . import tipologias as T
+
     usos = {}
-    for _e, r in _registros(dibujo):
-        nombre = r.get("type_name") or r.get("tipologia")
-        if nombre:
-            clave = (r.get("kind"), str(nombre))
-            usos[clave] = usos.get(clave, 0) + 1
+    registros = list(_registros(dibujo))
+    for familia, _campo in FAMILIAS:
+        for _e, r in registros:
+            if r.get("kind") not in KIND_DE_FAMILIA[familia]:
+                continue
+            try:
+                tipo, _estado = T.tipologia_de(valores, FAMILIA_TIPOLOGIA[familia], r)
+            except ERRORES_DATOS:
+                tipo = None             # una tipología ilegible la declara ARQVALIDAR; aquí no se cuenta
+            if tipo:
+                clave = (familia, _clave_tipo(tipo))
+                usos[clave] = usos.get(clave, 0) + 1
     salida = {}
     termica = _termica()
     for familia, campo in FAMILIAS:
         tipos = []
         for tipo in valores.get(campo) or []:
             nombre = str(tipo.get("name") or "")
-            n = sum(usos.get((kind, nombre), 0) for kind in KIND_DE_FAMILIA[familia])
+            n = usos.get((familia, _clave_tipo(tipo)), 0)
             tipos.append({"nombre": nombre, "elementos": n, "definicion": tipo,
                           "prestaciones": _prestaciones(tipo, termica, familia)})
         salida[familia] = tipos
@@ -375,9 +398,13 @@ def validar(expediente):
             errores.append(f"cada fila de «{nombre}» debe ser un objeto")
     if isinstance(expediente.get("no_incluido"), list) and not all(isinstance(t, str) for t in expediente["no_incluido"]):
         errores.append("«no_incluido» debe ser una lista de textos")
-    citados = {c.get("documento") for c in comprobaciones if isinstance(c, dict)}
+    # Solo textos: una lista o un objeto en «documento» no se puede comparar (ni meter en un conjunto)
+    citados = {c["documento"] for c in comprobaciones if isinstance(c, dict) and isinstance(c.get("documento"), str)}
     normativa = expediente.get("normativa") if isinstance(expediente.get("normativa"), list) else []
-    listados = {n.get("documento") for n in normativa if isinstance(n, dict)}
+    for i, n in enumerate(normativa):
+        if isinstance(n, dict) and not isinstance(n.get("documento"), str):
+            errores.append(f"normativa {i}: «documento» debe ser texto")
+    listados = {n["documento"] for n in normativa if isinstance(n, dict) and isinstance(n.get("documento"), str)}
     for documento in sorted(d for d in citados - listados if isinstance(d, str)):
         errores.append(f"la normativa no recoge «{documento}», citado en las comprobaciones")
     return errores

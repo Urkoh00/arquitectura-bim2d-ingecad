@@ -1,6 +1,15 @@
 # Historial de ARQBIM-CTEX (antes «Arquitectura») para IngeCAD (EXPERIMENTAL)
 
 
+## 1.49.68-dev — 23-12-2026
+
+Avisos de MEMORIAS-CTEX (23-12, 11:25). El encargo de Codex pasa a ser la 1.49.69-dev.
+
+- **Elementos por tipo:** el expediente contaba los elementos por el nombre guardado en el elemento, y los forjados y cubiertas con tipología asignada por identidad salían con 0 elementos. Ahora el tipo se resuelve igual que en las comprobaciones (`tipologias.tipologia_de`).
+- **`validar` no se interrumpe** si `documento` es una lista o un objeto: lo devuelve como error. La normativa con `documento` que no es texto también es un error. Prueba de que no lanza con valores raros en cada ruta.
+- **Ejemplos regenerados** (`ejemplo_v1.arqexp`, `ejemplo_v1_DBHR.arqexp`). El contrato dice con qué versión se generó cada uno y cuántas comprobaciones trae, y una prueba lo vigila.
+- Pruebas: `tests/test_v14969_avisos_memorias.py`.
+
 ## 1.49.67-dev — 23-12-2026
 
 DB-HR completo por la opción simplificada. La 1.49.66-dev es la entrega de Codex (ideas del plugin de maxQtu), integrada antes.

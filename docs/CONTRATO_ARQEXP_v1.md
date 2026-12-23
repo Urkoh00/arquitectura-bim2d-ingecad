@@ -3,10 +3,11 @@
 - **Esquema:** `arqbim-ctex.expediente/1`.
 - **Lo escribe:** ARQBIM-CTEX desde la v1.49.58-dev (orden `EXPEDIENTEARQ`).
 - **Lo lee:** MEMORIAS-CTEX.
-- **Revisión:** 1.49.67-dev: DB-HR completo por la opción simplificada (tabla 3.3, cubiertas, suelos al exterior, valores entre paréntesis y reverberación). Desde la 1.49.65-dev, datos acústicos declarados en las tipologías (RA, RA,tr, mejoras). Desde la 1.49.63-dev, con las reservas A60-01 a A60-06 de la auditoría de Codex resueltas.
+- **Revisión:** 1.49.68-dev: `soluciones.*.elementos` cuenta los elementos por la tipología resuelta (identidad o nombre) y `validar` no se interrumpe con datos mal formados. 1.49.67-dev: DB-HR completo por la opción simplificada (tabla 3.3, cubiertas, suelos al exterior, valores entre paréntesis y reverberación). Desde la 1.49.65-dev, datos acústicos declarados en las tipologías (RA, RA,tr, mejoras). Desde la 1.49.63-dev, con las reservas A60-01 a A60-06 de la auditoría de Codex resueltas.
 - **Referencia de forma:** `arquitectura_ingecad/expediente.py` (`ESQUEMA`, `CLAVES`, `ESTADOS`, `validar`). Si este documento y el código discrepan, manda el código, y la discrepancia es un error que hay que corregir aquí.
-- **Ejemplo:** `docs/ejemplo_v1.arqexp`. Es un edificio de prueba de 10 × 8 m con un recinto, una ventana, zona C4 y Badajoz; tiene 59 comprobaciones. Incluye un tipo «Fachada de ejemplo» con masa calculada, RA del catálogo y RA,tr declarado; sus densidades son de prueba, no de ningún material real.
-- **Ejemplo del DB-HR** (1.49.67-dev): `docs/ejemplo_v1_DBHR.arqexp`. Bloque de dos plantas con dos viviendas por planta, forjado entre plantas y cubierta plana, Ld 62 dBA, tipologías con datos acústicos declarados (de prueba, no de productos reales) y las filas `hr_*` con su `detalle` por elemento y por recinto: sirve para la ficha del Anejo K.
+- **Ejemplo:** `docs/ejemplo_v1.arqexp`, generado con la 1.49.68-dev. Es un edificio de prueba de 10 × 8 m con un recinto, una ventana, zona C4 y Badajoz; tiene 59 comprobaciones. Incluye un tipo «Fachada de ejemplo» con masa calculada, RA del catálogo y RA,tr declarado; sus densidades son de prueba, no de ningún material real.
+- **Ejemplo del DB-HR:** `docs/ejemplo_v1_DBHR.arqexp`, generado con la 1.49.68-dev; tiene 56 comprobaciones. Bloque de dos plantas con dos viviendas por planta, forjado entre plantas y cubierta plana, Ld 62 dBA, tipologías con datos acústicos declarados (de prueba, no de productos reales) y las filas `hr_*` con su `detalle` por elemento y por recinto: sirve para la ficha del Anejo K. No tiene puertas entre viviendas, así que `hr_puertas` sale `NO APLICA`.
+- **Los ejemplos se regeneran con cada cambio del contrato.** Un ejemplo de una versión anterior puede traer menos comprobaciones o campos: el lector debe aceptarlo si `validar` no da errores.
 
 ## 1. Reglas generales
 
@@ -83,7 +84,7 @@ Es el catálogo de plantas tal como lo guarda el plugin:
 
 Hay cinco listas: `muros`, `pilares`, `forjados`, `cubiertas` y `huecos`. Cada entrada lleva:
 - `nombre`;
-- `elementos`: cuántos elementos del dibujo usan el tipo. Un 0 significa que el tipo está en el catálogo pero no se usa;
+- `elementos`: cuántos elementos del dibujo usan el tipo, resuelto igual que en las comprobaciones: por la identidad asignada o, si no la hay, por el nombre (corregido en la 1.49.68-dev; antes los forjados y cubiertas asignados por identidad contaban 0). Un 0 significa que el tipo está en el catálogo pero no se usa;
 - `definicion`: el tipo tal como lo guarda el plugin. En los muros va `layers` como `[[espesor_m, material], …]`, de una cara a la otra según `orden_capas`, y además `thickness`, `wall_category` e `id`.
 
 - `prestaciones` (desde la 1.49.63-dev; ampliadas en la 1.49.65-dev): la masa y el aislamiento acústico de la solución. Cada valor lleva su origen; si falta, va `null` con su motivo. Los datos acústicos los declara el técnico en TIPOLOGIAS (`definicion.acustica`), normalmente desde el Catálogo de Elementos Constructivos o un ensayo, con su referencia.
