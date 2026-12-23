@@ -27,6 +27,14 @@ def niveles(s, plantas, sotano=False):
     s.h.execute(L.StoreCatalog({**base, "levels": filas}))
 
 
+def nombre_de_planta(z):
+    """La planta del catálogo de ``niveles`` a la que pertenece la cota z: cada elemento, en la suya."""
+    if z < 0:
+        return "Sótano"
+    n = next(k for k in range(100) if abs(z - ALTO * k) < 1e-6)
+    return "Planta baja" if n == 0 else f"Planta {n}"
+
+
 def _capas(s):
     """Las que crea cada orden, para dibujar el edificio sin regenerar la planta en cada elemento."""
     from arquitectura_ingecad.openings import SYMBOL_LAYER
@@ -51,7 +59,8 @@ def edificio(s, plantas=2, grados=0.0, origen=(0.0, 0.0), *, forjados=True, sota
     cotas = ([-ALTO] if sotano else []) + [ALTO * n for n in range(plantas)]
     for z in cotas:
         def muro(clave, a, b, espesor, categoria="particion", z=z):
-            muros[clave, z] = poner(A.create_wall(q(a), q(b), espesor, 2.7, base=z, reference="eje", wall_category=categoria))
+            muros[clave, z] = poner(A.create_wall(q(a), q(b), espesor, 2.7, base=z, reference="eje", wall_category=categoria,
+                                                  level=nombre_de_planta(z)))
             return muros[clave, z]
 
         def hueco(m, x, ancho, antepecho, alto, tipo):
@@ -80,13 +89,15 @@ def edificio(s, plantas=2, grados=0.0, origen=(0.0, 0.0), *, forjados=True, sota
                 pendientes.append((clave, nombre, punto, z))
         if forjados and z > cotas[0]:
             hueco_asc = [q(p) for p in ((10.2, frente + 0.05), (11.8, frente + 0.05), (11.8, 7.85), (10.2, 7.85))]
-            losas[z] = poner(slabs.create([q(p) for p in CONTORNO], [hueco_asc], thickness=0.3, top=z))
+            losas[z] = poner(slabs.create([q(p) for p in CONTORNO], [hueco_asc], thickness=0.3, top=z,
+                                          level=nombre_de_planta(z)))
     registros, pilares, _h, _a = read_model(s.d.doc)
     red = bands.solve_records(registros, pilares)
     for clave, nombre, punto, z in pendientes:
         sala, motivo = spaces.space_at(spaces.network_at(red, z), q(punto))
         assert sala, (nombre, motivo)
-        recintos[clave, z] = poner(wall_tools.create_space(q(punto), sala, name=nombre, number=1, height=2.7, base=z)[0])
+        recintos[clave, z] = poner(wall_tools.create_space(q(punto), sala, name=nombre, number=1, height=2.7, base=z,
+                                                           level=nombre_de_planta(z))[0])
     s.h.execute(SafeArchitecturalCommand("ARQ edificio", [ArchitecturalRegeneration()]))
     if asignar:
         for z in cotas:

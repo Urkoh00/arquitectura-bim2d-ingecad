@@ -203,7 +203,7 @@ def _soluciones(dibujo, valores):
     """Tipos de cada familia con cuántos elementos los usan.
 
     El tipo de un elemento se resuelve como en las comprobaciones (``tipologias.tipologia_de``):
-    por su identidad («tipologia») y, si no la tiene, por su nombre (1.49.69)."""
+    por su identidad («tipologia») y, si no la tiene, por su nombre (1.49.68)."""
     from . import tipologias as T
 
     usos = {}

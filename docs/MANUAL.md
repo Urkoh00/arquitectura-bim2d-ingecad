@@ -1,6 +1,6 @@
 # Manual de ARQBIM-CTEX para IngeCAD e IngeTrazo
 
-Manual de la versión **1.49.68-dev** · 23-12-2026
+Manual de la versión **1.49.70-dev** · 23-12-2026
 
 Este manual explica cómo funciona el plugin, por tareas y en el orden en que se dibuja un edificio. Está escrito para quien proyecta, no para quien programa. Los cambios de cada versión están en `CHANGELOG.md`.
 
@@ -2999,10 +2999,10 @@ Los tres modos se ofrecen en Opciones generales; IFC y comprobaciones normativas
 
 | Versión | Fecha | Alcance |
 | --- | --- | --- |
-| 1.49.65-dev | 23-12-2026 | Protección frente al ruido (DB-HR) por la opción simplificada: tabiquería, separaciones verticales, puertas, medianerías y fachadas; datos acústicos en las tipologías y Ld en DATOSCTE |
 | 1.49.66-dev | 23-12-2026 | Proyecciones de plantas vecinas, ayuda ejecutable, selección por atributos, revisión antes de imprimir y cotas de pendiente y cadenas |
 | 1.49.67-dev | 23-12-2026 | DB-HR completo por la opción simplificada: forjados entre unidades (tabla 3.3), recintos de instalaciones, de actividad y garajes, cubiertas y suelos al exterior, patios y tiempo de reverberación |
 | 1.49.68-dev | 23-12-2026 | Avisos de MEMORIAS-CTEX: los tipos asignados por identidad cuentan sus elementos en el expediente y la validación no se interrumpe con datos mal formados |
+| 1.49.70-dev | 23-12-2026 | Mediciones: aviso si la cota de un muro, pilar, forjado o recinto cae en otra planta que la asignada |
 
 **Lo que notará al trabajar**
 

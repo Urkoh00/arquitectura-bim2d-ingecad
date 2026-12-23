@@ -2,10 +2,10 @@
  "esquema": "arqbim-ctex.expediente/1",
  "generador": {
   "programa": "ARQBIM-CTEX",
-  "version": "1.49.68-dev"
+  "version": "1.49.70-dev"
  },
  "fecha": "2026-12-23T12:00:00",
- "huella_modelo": "38018fa8fe67b2af865d37b4fb7342d1b77cfafe12c92579d2e307a873bdcd33",
+ "huella_modelo": "2ed34aaba112fe689b456f99e485b8c86b595080c328446a92f1f05125c68977",
  "proyecto": {
   "emplazamiento": {
    "provincia": "Badajoz",
@@ -33,10 +33,10 @@
  },
  "niveles": {
   "schema": 1,
-  "active": "d1900a51548358279abc0a7ef5120eea",
+  "active": "34cb6d3fd6495d61a1b5a066794efaee",
   "levels": [
    {
-    "id": "d1900a51548358279abc0a7ef5120eea",
+    "id": "34cb6d3fd6495d61a1b5a066794efaee",
     "name": "Planta baja",
     "elevation": 0.0,
     "codigo": "P00"
@@ -596,7 +596,7 @@
  "envolvente": [
   {
    "tipo": "wall",
-   "id": "20b9f824d60e4556813683e213db6681",
+   "id": "ceee1aa83e174580bbdd7d392860dd0a",
    "nombre": "Muro",
    "zona_invierno": "C",
    "severidad_verano": 4,
@@ -633,7 +633,7 @@
   },
   {
    "tipo": "wall",
-   "id": "1f4a688a73be472da55068ed8ff7bb45",
+   "id": "3455f8afb2574b3aa7252bcd9e588018",
    "nombre": "Muro",
    "zona_invierno": "C",
    "severidad_verano": 4,
@@ -670,7 +670,7 @@
   },
   {
    "tipo": "wall",
-   "id": "bc57f9d6c3ba4dc2aa3c7678526ed459",
+   "id": "0ad1a679b94b46419e3b4c220f1cb089",
    "nombre": "Muro",
    "zona_invierno": "C",
    "severidad_verano": 4,
@@ -707,7 +707,7 @@
   },
   {
    "tipo": "wall",
-   "id": "f8cf891bb1be4e1a9826ab88a973b822",
+   "id": "53a785f6c6c4491e8aa49ed936f659c2",
    "nombre": "Muro",
    "zona_invierno": "C",
    "severidad_verano": 4,
@@ -744,7 +744,7 @@
   },
   {
    "tipo": "window",
-   "id": "dc2d0cc2d251484e972b82b7b35ee317",
+   "id": "e924f243ab4e42d48be68c5f9b3022ec",
    "nombre": "",
    "zona_invierno": "C",
    "severidad_verano": 4,
@@ -806,7 +806,7 @@
    "exigencia": "HE 1 · Transmitancia de muros y cubiertas",
    "articulo": "DB-HE 1, 3.1.1 y tabla 3.1.1.a",
    "estado": "CUMPLE",
-   "valor": "0,42 en Muro (20b9f8) · 4 elementos",
+   "valor": "0,42 en Muro (ceee1a) · 4 elementos",
    "limite": "0,49",
    "alcance": "U de cada elemento con capas, sin puentes térmicos (estos entran en K)",
    "ayuda": false,
@@ -819,16 +819,16 @@
    "exigencia": "HE 1 · Transmitancia de huecos",
    "articulo": "DB-HE 1, 3.1.1 y tabla 3.1.1.a",
    "estado": "INCUMPLE",
-   "valor": "2,20 en Ventana (dc2d0c) · 1 elemento",
+   "valor": "2,20 en Ventana (e924f2) · 1 elemento",
    "limite": "2,10",
    "alcance": "Uh declarada de cada hueco de la envolvente",
    "ayuda": false,
    "detalle": [
     {
-     "texto": "Ventana (dc2d0c): 2,20 frente a 2,10",
+     "texto": "Ventana (e924f2): 2,20 frente a 2,10",
      "estado": "INCUMPLE",
      "elementos": [
-      "dc2d0cc2d251484e972b82b7b35ee317"
+      "e924f243ab4e42d48be68c5f9b3022ec"
      ]
     }
    ],
@@ -840,7 +840,7 @@
    "exigencia": "HE 1 · Permeabilidad al aire de huecos",
    "articulo": "DB-HE 1, 3.1.3 y tabla 3.1.3.a",
    "estado": "CUMPLE",
-   "valor": "3 en Ventana (dc2d0c) · 1 elemento",
+   "valor": "3 en Ventana (e924f2) · 1 elemento",
    "limite": "3",
    "alcance": "Clase de permeabilidad declarada",
    "ayuda": false,
@@ -859,10 +859,10 @@
    "ayuda": true,
    "detalle": [
     {
-     "texto": "Ventana (dc2d0c) — Objetivo g del proyecto sin fijar; no existe g_lim universal por severidad",
+     "texto": "Ventana (e924f2) — Objetivo g del proyecto sin fijar; no existe g_lim universal por severidad",
      "estado": "PENDIENTE",
      "elementos": [
-      "dc2d0cc2d251484e972b82b7b35ee317"
+      "e924f243ab4e42d48be68c5f9b3022ec"
      ]
     }
    ],
@@ -880,31 +880,31 @@
    "ayuda": false,
    "detalle": [
     {
-     "texto": "Muro (20b9f8): capas no declaradas desde el exterior",
+     "texto": "Muro (ceee1a): capas no declaradas desde el exterior",
      "estado": "PENDIENTE",
      "elementos": [
-      "20b9f824d60e4556813683e213db6681"
+      "ceee1aa83e174580bbdd7d392860dd0a"
      ]
     },
     {
-     "texto": "Muro (1f4a68): capas no declaradas desde el exterior",
+     "texto": "Muro (3455f8): capas no declaradas desde el exterior",
      "estado": "PENDIENTE",
      "elementos": [
-      "1f4a688a73be472da55068ed8ff7bb45"
+      "3455f8afb2574b3aa7252bcd9e588018"
      ]
     },
     {
-     "texto": "Muro (bc57f9): capas no declaradas desde el exterior",
+     "texto": "Muro (0ad1a6): capas no declaradas desde el exterior",
      "estado": "PENDIENTE",
      "elementos": [
-      "bc57f9d6c3ba4dc2aa3c7678526ed459"
+      "0ad1a679b94b46419e3b4c220f1cb089"
      ]
     },
     {
-     "texto": "Muro (f8cf89): capas no declaradas desde el exterior",
+     "texto": "Muro (53a785): capas no declaradas desde el exterior",
      "estado": "PENDIENTE",
      "elementos": [
-      "f8cf891bb1be4e1a9826ab88a973b822"
+      "53a785f6c6c4491e8aa49ed936f659c2"
      ]
     }
    ],
@@ -1340,10 +1340,10 @@
      "texto": "Muro genérico: sin declarar; exige D-s3,d0, fachada de 3,00 m",
      "estado": "PENDIENTE",
      "elementos": [
-      "20b9f824d60e4556813683e213db6681",
-      "1f4a688a73be472da55068ed8ff7bb45",
-      "bc57f9d6c3ba4dc2aa3c7678526ed459",
-      "f8cf891bb1be4e1a9826ab88a973b822"
+      "ceee1aa83e174580bbdd7d392860dd0a",
+      "3455f8afb2574b3aa7252bcd9e588018",
+      "0ad1a679b94b46419e3b4c220f1cb089",
+      "53a785f6c6c4491e8aa49ed936f659c2"
      ]
     },
     {
@@ -1735,5 +1735,5 @@
   "mediciones (BC3)",
   "documentos aportados (certificado energético, estudio geotécnico, cálculos externos)"
  ],
- "huella_contenido": "057f33a77f4223835307e4957bb6f843777f88718ffcdc3178cb78b7f461249e"
+ "huella_contenido": "9d235300a61977a78b204b872c3997bd36bc5fc7f61fdb87718ddb925a291015"
 }

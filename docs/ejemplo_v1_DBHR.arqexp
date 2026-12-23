@@ -2,10 +2,10 @@
  "esquema": "arqbim-ctex.expediente/1",
  "generador": {
   "programa": "ARQBIM-CTEX",
-  "version": "1.49.68-dev"
+  "version": "1.49.70-dev"
  },
  "fecha": "2026-12-23T12:30:00",
- "huella_modelo": "2795f8c7dfde70d3fffa7257e7ccbc15c3cec49084adc401069308f30039dd54",
+ "huella_modelo": "83860fc0c1e5ae9fdc350b7fe6f9153646d9f842c1cd6c08d1f22b1b49edc27c",
  "proyecto": {
   "emplazamiento": {
    "provincia": "",
@@ -36,13 +36,19 @@
  },
  "niveles": {
   "schema": 1,
-  "active": "c8bc647719d553f9b7d080e7ccc81bbd",
+  "active": "23c470745d6654f48c2a54fd7f4497bc",
   "levels": [
    {
-    "id": "c8bc647719d553f9b7d080e7ccc81bbd",
+    "id": "23c470745d6654f48c2a54fd7f4497bc",
     "name": "Planta baja",
     "elevation": 0.0,
     "codigo": "P00"
+   },
+   {
+    "id": "e1f0e0270f4b4427b7c78c9e4d6159cf",
+    "name": "Planta 1",
+    "elevation": 3.0,
+    "codigo": "P01"
    }
   ]
  },
@@ -107,7 +113,7 @@
    },
    {
     "name": "Salón",
-    "level": "Planta baja",
+    "level": "Planta 1",
     "use": "",
     "enclosure": "interior",
     "height": 2.5,
@@ -121,7 +127,7 @@
    },
    {
     "name": "Dormitorio",
-    "level": "Planta baja",
+    "level": "Planta 1",
     "use": "",
     "enclosure": "interior",
     "height": 2.5,
@@ -135,7 +141,7 @@
    },
    {
     "name": "Salón",
-    "level": "Planta baja",
+    "level": "Planta 1",
     "use": "",
     "enclosure": "interior",
     "height": 2.5,
@@ -149,7 +155,7 @@
    },
    {
     "name": "Dormitorio",
-    "level": "Planta baja",
+    "level": "Planta 1",
     "use": "",
     "enclosure": "interior",
     "height": 2.5,
@@ -169,7 +175,8 @@
    "habitable": 129.95000000000002,
    "construida": 151.5625,
    "construida_por_planta": {
-    "Planta baja": 151.5625
+    "Planta baja": 75.78125,
+    "Planta 1": 75.78125
    }
   }
  },
@@ -430,7 +437,7 @@
  "envolvente": [
   {
    "tipo": "wall",
-   "id": "c8cac796196245428e6f89d49d2b786d",
+   "id": "e5804e1491264a2193a8dd5cf0001a0d",
    "nombre": "",
    "zona_invierno": "",
    "severidad_verano": null,
@@ -467,7 +474,7 @@
   },
   {
    "tipo": "wall",
-   "id": "ab293edacc0d46a4ac74308976d9bdd5",
+   "id": "4c2dc9f811bc4dec9ad4e2a4dae808f6",
    "nombre": "",
    "zona_invierno": "",
    "severidad_verano": null,
@@ -504,7 +511,7 @@
   },
   {
    "tipo": "wall",
-   "id": "21b387ffefbe41208f9223dea74c9be1",
+   "id": "9b0069cd2c86484bad0fcd2bef370be5",
    "nombre": "",
    "zona_invierno": "",
    "severidad_verano": null,
@@ -541,7 +548,7 @@
   },
   {
    "tipo": "wall",
-   "id": "2f01588d12be4b73aa3bd9853d85243b",
+   "id": "df9114e93c594fa9a3b84523ab3d129a",
    "nombre": "",
    "zona_invierno": "",
    "severidad_verano": null,
@@ -578,7 +585,7 @@
   },
   {
    "tipo": "wall",
-   "id": "2d8fce27901641cf84a72cb2c9572b4e",
+   "id": "4105b1fa803b45248dd8981f4c1622f3",
    "nombre": "",
    "zona_invierno": "",
    "severidad_verano": null,
@@ -615,7 +622,7 @@
   },
   {
    "tipo": "wall",
-   "id": "4c5e1fd7d1a4480ca04a4d40e52cfa42",
+   "id": "34e9e421efc14e21bb21ad89cd9c23e8",
    "nombre": "",
    "zona_invierno": "",
    "severidad_verano": null,
@@ -652,7 +659,7 @@
   },
   {
    "tipo": "wall",
-   "id": "223c40b51dfe4db58cb5ab14a750358b",
+   "id": "b45b38a8cb924cd29562efe99190993f",
    "nombre": "",
    "zona_invierno": "",
    "severidad_verano": null,
@@ -689,7 +696,7 @@
   },
   {
    "tipo": "wall",
-   "id": "ca14aaf8a5d14e0a845a6345ed017611",
+   "id": "ed8771ed515b4937b3d127ae62aee3ed",
    "nombre": "",
    "zona_invierno": "",
    "severidad_verano": null,
@@ -726,7 +733,7 @@
   },
   {
    "tipo": "wall",
-   "id": "42dce4ebc2a649a6bac579253aab25c6",
+   "id": "53b2a799bdde462080b5ced75c46a303",
    "nombre": "",
    "zona_invierno": "",
    "severidad_verano": null,
@@ -763,7 +770,7 @@
   },
   {
    "tipo": "wall",
-   "id": "3ec14626a9ec463c84d18a0fd357ec50",
+   "id": "617c246fcbc0407892f0f17dfe761439",
    "nombre": "",
    "zona_invierno": "",
    "severidad_verano": null,
@@ -800,7 +807,7 @@
   },
   {
    "tipo": "wall",
-   "id": "64383e9d147a4347a844fd78f74853cb",
+   "id": "57ddf439142945389d6779e2da84cc95",
    "nombre": "",
    "zona_invierno": "",
    "severidad_verano": null,
@@ -837,7 +844,7 @@
   },
   {
    "tipo": "wall",
-   "id": "36ab4ebd8ff547a58a48ab9790d52bdf",
+   "id": "c6700951b72a4a66bdfa61f1e683623c",
    "nombre": "",
    "zona_invierno": "",
    "severidad_verano": null,
@@ -874,7 +881,7 @@
   },
   {
    "tipo": "wall",
-   "id": "bea84028fab749308101f34a2c7b5e29",
+   "id": "c42e696668674afdafd00146e1680453",
    "nombre": "",
    "zona_invierno": "",
    "severidad_verano": null,
@@ -911,7 +918,7 @@
   },
   {
    "tipo": "wall",
-   "id": "ab93cdf2c3374efa8424d6855b80e2b4",
+   "id": "e812e674b1a54c19885557b62ec686b0",
    "nombre": "",
    "zona_invierno": "",
    "severidad_verano": null,
@@ -948,7 +955,7 @@
   },
   {
    "tipo": "door",
-   "id": "55d64c96f42a4633877aa1d7aeef1a34",
+   "id": "7aede5f621624c5482a91bdabcf12cd2",
    "nombre": "",
    "zona_invierno": "",
    "severidad_verano": null,
@@ -985,7 +992,7 @@
   },
   {
    "tipo": "door",
-   "id": "171ac6e6b8d24820b6fad85ac1dd1771",
+   "id": "b77861efe5564689a5a3f5c3d2f31064",
    "nombre": "",
    "zona_invierno": "",
    "severidad_verano": null,
@@ -1022,7 +1029,7 @@
   },
   {
    "tipo": "window",
-   "id": "0617ad724677492ea2522517c4648fd2",
+   "id": "f677b21daca649bbb2eb993743e39310",
    "nombre": "",
    "zona_invierno": "",
    "severidad_verano": null,
@@ -1059,7 +1066,7 @@
   },
   {
    "tipo": "window",
-   "id": "ca2b22f3744d4803844ca2c9b7155644",
+   "id": "7e9d8983251a4aef9a54c5a8d9cea343",
    "nombre": "",
    "zona_invierno": "",
    "severidad_verano": null,
@@ -1096,7 +1103,7 @@
   },
   {
    "tipo": "window",
-   "id": "40cc217e35c94792bf0ee0985706ba9c",
+   "id": "dc93871d12514ca588462335ef5df2e2",
    "nombre": "",
    "zona_invierno": "",
    "severidad_verano": null,
@@ -1133,7 +1140,7 @@
   },
   {
    "tipo": "window",
-   "id": "b6f59d624c364871960d1d2c9a40ebf0",
+   "id": "87fea75d7d2440e390c27568abd58ec0",
    "nombre": "",
    "zona_invierno": "",
    "severidad_verano": null,
@@ -1170,7 +1177,7 @@
   },
   {
    "tipo": "door",
-   "id": "4b2fda3821954731a522cc04c01e98c5",
+   "id": "e2c3b86c870649fdbbeb1960cd290709",
    "nombre": "",
    "zona_invierno": "",
    "severidad_verano": null,
@@ -1207,7 +1214,7 @@
   },
   {
    "tipo": "door",
-   "id": "d30c5fc20a8a4a12be4b6e0509e24031",
+   "id": "ffd50e57d8804b41b6c392e5e7318ae0",
    "nombre": "",
    "zona_invierno": "",
    "severidad_verano": null,
@@ -1244,7 +1251,7 @@
   },
   {
    "tipo": "window",
-   "id": "0224f84291574c6fa46f99d8f41ead63",
+   "id": "63c3b8e49f2b4a8494af3dd93e4c3ca8",
    "nombre": "",
    "zona_invierno": "",
    "severidad_verano": null,
@@ -1281,7 +1288,7 @@
   },
   {
    "tipo": "window",
-   "id": "a35ac4b31d0f480c88d1082f502323d1",
+   "id": "164c0eccfba74bfa8e220f89b5d4736f",
    "nombre": "",
    "zona_invierno": "",
    "severidad_verano": null,
@@ -1318,7 +1325,7 @@
   },
   {
    "tipo": "window",
-   "id": "137021fb2039477fbce11e8807a435b2",
+   "id": "a17e2b4f8eb145a895db4af929ac2dc6",
    "nombre": "",
    "zona_invierno": "",
    "severidad_verano": null,
@@ -1355,7 +1362,7 @@
   },
   {
    "tipo": "window",
-   "id": "73c90df8ad264dc8a94a067219278eef",
+   "id": "5d79c305d3f94e879d3f8c34a572a394",
    "nombre": "",
    "zona_invierno": "",
    "severidad_verano": null,
@@ -1438,59 +1445,59 @@
    "ayuda": false,
    "detalle": [
     {
-     "texto": "Muro (c8cac7) — Zona de invierno no fijada o no válida",
+     "texto": "Muro (e5804e) — Zona de invierno no fijada o no válida",
      "estado": "PENDIENTE",
      "elementos": [
-      "c8cac796196245428e6f89d49d2b786d"
+      "e5804e1491264a2193a8dd5cf0001a0d"
      ]
     },
     {
-     "texto": "Muro (ab293e) — Zona de invierno no fijada o no válida",
+     "texto": "Muro (4c2dc9) — Zona de invierno no fijada o no válida",
      "estado": "PENDIENTE",
      "elementos": [
-      "ab293edacc0d46a4ac74308976d9bdd5"
+      "4c2dc9f811bc4dec9ad4e2a4dae808f6"
      ]
     },
     {
-     "texto": "Muro (21b387) — Zona de invierno no fijada o no válida",
+     "texto": "Muro (9b0069) — Zona de invierno no fijada o no válida",
      "estado": "PENDIENTE",
      "elementos": [
-      "21b387ffefbe41208f9223dea74c9be1"
+      "9b0069cd2c86484bad0fcd2bef370be5"
      ]
     },
     {
-     "texto": "Muro (2f0158) — Zona de invierno no fijada o no válida",
+     "texto": "Muro (df9114) — Zona de invierno no fijada o no válida",
      "estado": "PENDIENTE",
      "elementos": [
-      "2f01588d12be4b73aa3bd9853d85243b"
+      "df9114e93c594fa9a3b84523ab3d129a"
      ]
     },
     {
-     "texto": "Muro (ca14aa) — Zona de invierno no fijada o no válida",
+     "texto": "Muro (ed8771) — Zona de invierno no fijada o no válida",
      "estado": "PENDIENTE",
      "elementos": [
-      "ca14aaf8a5d14e0a845a6345ed017611"
+      "ed8771ed515b4937b3d127ae62aee3ed"
      ]
     },
     {
-     "texto": "Muro (42dce4) — Zona de invierno no fijada o no válida",
+     "texto": "Muro (53b2a7) — Zona de invierno no fijada o no válida",
      "estado": "PENDIENTE",
      "elementos": [
-      "42dce4ebc2a649a6bac579253aab25c6"
+      "53b2a799bdde462080b5ced75c46a303"
      ]
     },
     {
-     "texto": "Muro (3ec146) — Zona de invierno no fijada o no válida",
+     "texto": "Muro (617c24) — Zona de invierno no fijada o no válida",
      "estado": "PENDIENTE",
      "elementos": [
-      "3ec14626a9ec463c84d18a0fd357ec50"
+      "617c246fcbc0407892f0f17dfe761439"
      ]
     },
     {
-     "texto": "Muro (64383e) — Zona de invierno no fijada o no válida",
+     "texto": "Muro (57ddf4) — Zona de invierno no fijada o no válida",
      "estado": "PENDIENTE",
      "elementos": [
-      "64383e9d147a4347a844fd78f74853cb"
+      "57ddf439142945389d6779e2da84cc95"
      ]
     }
    ],
@@ -1508,87 +1515,87 @@
    "ayuda": false,
    "detalle": [
     {
-     "texto": "Puerta (55d64c) — Confirme si el hueco pertenece a la envolvente térmica",
+     "texto": "Puerta (7aede5) — Confirme si el hueco pertenece a la envolvente térmica",
      "estado": "PENDIENTE",
      "elementos": [
-      "55d64c96f42a4633877aa1d7aeef1a34"
+      "7aede5f621624c5482a91bdabcf12cd2"
      ]
     },
     {
-     "texto": "Puerta (171ac6) — Confirme si el hueco pertenece a la envolvente térmica",
+     "texto": "Puerta (b77861) — Confirme si el hueco pertenece a la envolvente térmica",
      "estado": "PENDIENTE",
      "elementos": [
-      "171ac6e6b8d24820b6fad85ac1dd1771"
+      "b77861efe5564689a5a3f5c3d2f31064"
      ]
     },
     {
-     "texto": "Ventana (0617ad) — Confirme si el hueco pertenece a la envolvente térmica",
+     "texto": "Ventana (f677b2) — Confirme si el hueco pertenece a la envolvente térmica",
      "estado": "PENDIENTE",
      "elementos": [
-      "0617ad724677492ea2522517c4648fd2"
+      "f677b21daca649bbb2eb993743e39310"
      ]
     },
     {
-     "texto": "Ventana (ca2b22) — Confirme si el hueco pertenece a la envolvente térmica",
+     "texto": "Ventana (7e9d89) — Confirme si el hueco pertenece a la envolvente térmica",
      "estado": "PENDIENTE",
      "elementos": [
-      "ca2b22f3744d4803844ca2c9b7155644"
+      "7e9d8983251a4aef9a54c5a8d9cea343"
      ]
     },
     {
-     "texto": "Ventana (40cc21) — Confirme si el hueco pertenece a la envolvente térmica",
+     "texto": "Ventana (dc9387) — Confirme si el hueco pertenece a la envolvente térmica",
      "estado": "PENDIENTE",
      "elementos": [
-      "40cc217e35c94792bf0ee0985706ba9c"
+      "dc93871d12514ca588462335ef5df2e2"
      ]
     },
     {
-     "texto": "Ventana (b6f59d) — Confirme si el hueco pertenece a la envolvente térmica",
+     "texto": "Ventana (87fea7) — Confirme si el hueco pertenece a la envolvente térmica",
      "estado": "PENDIENTE",
      "elementos": [
-      "b6f59d624c364871960d1d2c9a40ebf0"
+      "87fea75d7d2440e390c27568abd58ec0"
      ]
     },
     {
-     "texto": "Puerta (4b2fda) — Confirme si el hueco pertenece a la envolvente térmica",
+     "texto": "Puerta (e2c3b8) — Confirme si el hueco pertenece a la envolvente térmica",
      "estado": "PENDIENTE",
      "elementos": [
-      "4b2fda3821954731a522cc04c01e98c5"
+      "e2c3b86c870649fdbbeb1960cd290709"
      ]
     },
     {
-     "texto": "Puerta (d30c5f) — Confirme si el hueco pertenece a la envolvente térmica",
+     "texto": "Puerta (ffd50e) — Confirme si el hueco pertenece a la envolvente térmica",
      "estado": "PENDIENTE",
      "elementos": [
-      "d30c5fc20a8a4a12be4b6e0509e24031"
+      "ffd50e57d8804b41b6c392e5e7318ae0"
      ]
     },
     {
-     "texto": "Ventana (0224f8) — Confirme si el hueco pertenece a la envolvente térmica",
+     "texto": "Ventana (63c3b8) — Confirme si el hueco pertenece a la envolvente térmica",
      "estado": "PENDIENTE",
      "elementos": [
-      "0224f84291574c6fa46f99d8f41ead63"
+      "63c3b8e49f2b4a8494af3dd93e4c3ca8"
      ]
     },
     {
-     "texto": "Ventana (a35ac4) — Confirme si el hueco pertenece a la envolvente térmica",
+     "texto": "Ventana (164c0e) — Confirme si el hueco pertenece a la envolvente térmica",
      "estado": "PENDIENTE",
      "elementos": [
-      "a35ac4b31d0f480c88d1082f502323d1"
+      "164c0eccfba74bfa8e220f89b5d4736f"
      ]
     },
     {
-     "texto": "Ventana (137021) — Confirme si el hueco pertenece a la envolvente térmica",
+     "texto": "Ventana (a17e2b) — Confirme si el hueco pertenece a la envolvente térmica",
      "estado": "PENDIENTE",
      "elementos": [
-      "137021fb2039477fbce11e8807a435b2"
+      "a17e2b4f8eb145a895db4af929ac2dc6"
      ]
     },
     {
-     "texto": "Ventana (73c90d) — Confirme si el hueco pertenece a la envolvente térmica",
+     "texto": "Ventana (5d79c3) — Confirme si el hueco pertenece a la envolvente térmica",
      "estado": "PENDIENTE",
      "elementos": [
-      "73c90df8ad264dc8a94a067219278eef"
+      "5d79c305d3f94e879d3f8c34a572a394"
      ]
     }
    ],
@@ -1606,87 +1613,87 @@
    "ayuda": false,
    "detalle": [
     {
-     "texto": "Puerta (55d64c) — Confirme si el hueco pertenece a la envolvente térmica",
+     "texto": "Puerta (7aede5) — Confirme si el hueco pertenece a la envolvente térmica",
      "estado": "PENDIENTE",
      "elementos": [
-      "55d64c96f42a4633877aa1d7aeef1a34"
+      "7aede5f621624c5482a91bdabcf12cd2"
      ]
     },
     {
-     "texto": "Puerta (171ac6) — Confirme si el hueco pertenece a la envolvente térmica",
+     "texto": "Puerta (b77861) — Confirme si el hueco pertenece a la envolvente térmica",
      "estado": "PENDIENTE",
      "elementos": [
-      "171ac6e6b8d24820b6fad85ac1dd1771"
+      "b77861efe5564689a5a3f5c3d2f31064"
      ]
     },
     {
-     "texto": "Ventana (0617ad) — Confirme si el hueco pertenece a la envolvente térmica",
+     "texto": "Ventana (f677b2) — Confirme si el hueco pertenece a la envolvente térmica",
      "estado": "PENDIENTE",
      "elementos": [
-      "0617ad724677492ea2522517c4648fd2"
+      "f677b21daca649bbb2eb993743e39310"
      ]
     },
     {
-     "texto": "Ventana (ca2b22) — Confirme si el hueco pertenece a la envolvente térmica",
+     "texto": "Ventana (7e9d89) — Confirme si el hueco pertenece a la envolvente térmica",
      "estado": "PENDIENTE",
      "elementos": [
-      "ca2b22f3744d4803844ca2c9b7155644"
+      "7e9d8983251a4aef9a54c5a8d9cea343"
      ]
     },
     {
-     "texto": "Ventana (40cc21) — Confirme si el hueco pertenece a la envolvente térmica",
+     "texto": "Ventana (dc9387) — Confirme si el hueco pertenece a la envolvente térmica",
      "estado": "PENDIENTE",
      "elementos": [
-      "40cc217e35c94792bf0ee0985706ba9c"
+      "dc93871d12514ca588462335ef5df2e2"
      ]
     },
     {
-     "texto": "Ventana (b6f59d) — Confirme si el hueco pertenece a la envolvente térmica",
+     "texto": "Ventana (87fea7) — Confirme si el hueco pertenece a la envolvente térmica",
      "estado": "PENDIENTE",
      "elementos": [
-      "b6f59d624c364871960d1d2c9a40ebf0"
+      "87fea75d7d2440e390c27568abd58ec0"
      ]
     },
     {
-     "texto": "Puerta (4b2fda) — Confirme si el hueco pertenece a la envolvente térmica",
+     "texto": "Puerta (e2c3b8) — Confirme si el hueco pertenece a la envolvente térmica",
      "estado": "PENDIENTE",
      "elementos": [
-      "4b2fda3821954731a522cc04c01e98c5"
+      "e2c3b86c870649fdbbeb1960cd290709"
      ]
     },
     {
-     "texto": "Puerta (d30c5f) — Confirme si el hueco pertenece a la envolvente térmica",
+     "texto": "Puerta (ffd50e) — Confirme si el hueco pertenece a la envolvente térmica",
      "estado": "PENDIENTE",
      "elementos": [
-      "d30c5fc20a8a4a12be4b6e0509e24031"
+      "ffd50e57d8804b41b6c392e5e7318ae0"
      ]
     },
     {
-     "texto": "Ventana (0224f8) — Confirme si el hueco pertenece a la envolvente térmica",
+     "texto": "Ventana (63c3b8) — Confirme si el hueco pertenece a la envolvente térmica",
      "estado": "PENDIENTE",
      "elementos": [
-      "0224f84291574c6fa46f99d8f41ead63"
+      "63c3b8e49f2b4a8494af3dd93e4c3ca8"
      ]
     },
     {
-     "texto": "Ventana (a35ac4) — Confirme si el hueco pertenece a la envolvente térmica",
+     "texto": "Ventana (164c0e) — Confirme si el hueco pertenece a la envolvente térmica",
      "estado": "PENDIENTE",
      "elementos": [
-      "a35ac4b31d0f480c88d1082f502323d1"
+      "164c0eccfba74bfa8e220f89b5d4736f"
      ]
     },
     {
-     "texto": "Ventana (137021) — Confirme si el hueco pertenece a la envolvente térmica",
+     "texto": "Ventana (a17e2b) — Confirme si el hueco pertenece a la envolvente térmica",
      "estado": "PENDIENTE",
      "elementos": [
-      "137021fb2039477fbce11e8807a435b2"
+      "a17e2b4f8eb145a895db4af929ac2dc6"
      ]
     },
     {
-     "texto": "Ventana (73c90d) — Confirme si el hueco pertenece a la envolvente térmica",
+     "texto": "Ventana (5d79c3) — Confirme si el hueco pertenece a la envolvente térmica",
      "estado": "PENDIENTE",
      "elementos": [
-      "73c90df8ad264dc8a94a067219278eef"
+      "5d79c305d3f94e879d3f8c34a572a394"
      ]
     }
    ],
@@ -1704,87 +1711,87 @@
    "ayuda": true,
    "detalle": [
     {
-     "texto": "Puerta (55d64c) — Confirme si el hueco pertenece a la envolvente térmica",
+     "texto": "Puerta (7aede5) — Confirme si el hueco pertenece a la envolvente térmica",
      "estado": "PENDIENTE",
      "elementos": [
-      "55d64c96f42a4633877aa1d7aeef1a34"
+      "7aede5f621624c5482a91bdabcf12cd2"
      ]
     },
     {
-     "texto": "Puerta (171ac6) — Confirme si el hueco pertenece a la envolvente térmica",
+     "texto": "Puerta (b77861) — Confirme si el hueco pertenece a la envolvente térmica",
      "estado": "PENDIENTE",
      "elementos": [
-      "171ac6e6b8d24820b6fad85ac1dd1771"
+      "b77861efe5564689a5a3f5c3d2f31064"
      ]
     },
     {
-     "texto": "Ventana (0617ad) — Confirme si el hueco pertenece a la envolvente térmica",
+     "texto": "Ventana (f677b2) — Confirme si el hueco pertenece a la envolvente térmica",
      "estado": "PENDIENTE",
      "elementos": [
-      "0617ad724677492ea2522517c4648fd2"
+      "f677b21daca649bbb2eb993743e39310"
      ]
     },
     {
-     "texto": "Ventana (ca2b22) — Confirme si el hueco pertenece a la envolvente térmica",
+     "texto": "Ventana (7e9d89) — Confirme si el hueco pertenece a la envolvente térmica",
      "estado": "PENDIENTE",
      "elementos": [
-      "ca2b22f3744d4803844ca2c9b7155644"
+      "7e9d8983251a4aef9a54c5a8d9cea343"
      ]
     },
     {
-     "texto": "Ventana (40cc21) — Confirme si el hueco pertenece a la envolvente térmica",
+     "texto": "Ventana (dc9387) — Confirme si el hueco pertenece a la envolvente térmica",
      "estado": "PENDIENTE",
      "elementos": [
-      "40cc217e35c94792bf0ee0985706ba9c"
+      "dc93871d12514ca588462335ef5df2e2"
      ]
     },
     {
-     "texto": "Ventana (b6f59d) — Confirme si el hueco pertenece a la envolvente térmica",
+     "texto": "Ventana (87fea7) — Confirme si el hueco pertenece a la envolvente térmica",
      "estado": "PENDIENTE",
      "elementos": [
-      "b6f59d624c364871960d1d2c9a40ebf0"
+      "87fea75d7d2440e390c27568abd58ec0"
      ]
     },
     {
-     "texto": "Puerta (4b2fda) — Confirme si el hueco pertenece a la envolvente térmica",
+     "texto": "Puerta (e2c3b8) — Confirme si el hueco pertenece a la envolvente térmica",
      "estado": "PENDIENTE",
      "elementos": [
-      "4b2fda3821954731a522cc04c01e98c5"
+      "e2c3b86c870649fdbbeb1960cd290709"
      ]
     },
     {
-     "texto": "Puerta (d30c5f) — Confirme si el hueco pertenece a la envolvente térmica",
+     "texto": "Puerta (ffd50e) — Confirme si el hueco pertenece a la envolvente térmica",
      "estado": "PENDIENTE",
      "elementos": [
-      "d30c5fc20a8a4a12be4b6e0509e24031"
+      "ffd50e57d8804b41b6c392e5e7318ae0"
      ]
     },
     {
-     "texto": "Ventana (0224f8) — Confirme si el hueco pertenece a la envolvente térmica",
+     "texto": "Ventana (63c3b8) — Confirme si el hueco pertenece a la envolvente térmica",
      "estado": "PENDIENTE",
      "elementos": [
-      "0224f84291574c6fa46f99d8f41ead63"
+      "63c3b8e49f2b4a8494af3dd93e4c3ca8"
      ]
     },
     {
-     "texto": "Ventana (a35ac4) — Confirme si el hueco pertenece a la envolvente térmica",
+     "texto": "Ventana (164c0e) — Confirme si el hueco pertenece a la envolvente térmica",
      "estado": "PENDIENTE",
      "elementos": [
-      "a35ac4b31d0f480c88d1082f502323d1"
+      "164c0eccfba74bfa8e220f89b5d4736f"
      ]
     },
     {
-     "texto": "Ventana (137021) — Confirme si el hueco pertenece a la envolvente térmica",
+     "texto": "Ventana (a17e2b) — Confirme si el hueco pertenece a la envolvente térmica",
      "estado": "PENDIENTE",
      "elementos": [
-      "137021fb2039477fbce11e8807a435b2"
+      "a17e2b4f8eb145a895db4af929ac2dc6"
      ]
     },
     {
-     "texto": "Ventana (73c90d) — Confirme si el hueco pertenece a la envolvente térmica",
+     "texto": "Ventana (5d79c3) — Confirme si el hueco pertenece a la envolvente térmica",
      "estado": "PENDIENTE",
      "elementos": [
-      "73c90df8ad264dc8a94a067219278eef"
+      "5d79c305d3f94e879d3f8c34a572a394"
      ]
     }
    ],
@@ -1802,45 +1809,45 @@
    "ayuda": false,
    "detalle": [
     {
-     "texto": "Muro (c8cac7): zona de invierno sin fijar",
+     "texto": "Muro (e5804e): zona de invierno sin fijar",
      "estado": "PENDIENTE",
      "elementos": [
-      "c8cac796196245428e6f89d49d2b786d"
+      "e5804e1491264a2193a8dd5cf0001a0d"
      ]
     },
     {
-     "texto": "Muro (ab293e): zona de invierno sin fijar",
+     "texto": "Muro (4c2dc9): zona de invierno sin fijar",
      "estado": "PENDIENTE",
      "elementos": [
-      "ab293edacc0d46a4ac74308976d9bdd5"
+      "4c2dc9f811bc4dec9ad4e2a4dae808f6"
      ]
     },
     {
-     "texto": "Muro (21b387): zona de invierno sin fijar",
+     "texto": "Muro (9b0069): zona de invierno sin fijar",
      "estado": "PENDIENTE",
      "elementos": [
-      "21b387ffefbe41208f9223dea74c9be1"
+      "9b0069cd2c86484bad0fcd2bef370be5"
      ]
     },
     {
-     "texto": "Muro (ca14aa): zona de invierno sin fijar",
+     "texto": "Muro (ed8771): zona de invierno sin fijar",
      "estado": "PENDIENTE",
      "elementos": [
-      "ca14aaf8a5d14e0a845a6345ed017611"
+      "ed8771ed515b4937b3d127ae62aee3ed"
      ]
     },
     {
-     "texto": "Muro (42dce4): zona de invierno sin fijar",
+     "texto": "Muro (53b2a7): zona de invierno sin fijar",
      "estado": "PENDIENTE",
      "elementos": [
-      "42dce4ebc2a649a6bac579253aab25c6"
+      "53b2a799bdde462080b5ced75c46a303"
      ]
     },
     {
-     "texto": "Muro (3ec146): zona de invierno sin fijar",
+     "texto": "Muro (617c24): zona de invierno sin fijar",
      "estado": "PENDIENTE",
      "elementos": [
-      "3ec14626a9ec463c84d18a0fd357ec50"
+      "617c246fcbc0407892f0f17dfe761439"
      ]
     }
    ],
@@ -1858,32 +1865,32 @@
    "ayuda": false,
    "detalle": [
     {
-     "texto": "Muro (c8cac7): biblioteca térmica no instalada",
+     "texto": "Muro (e5804e): biblioteca térmica no instalada",
      "estado": "PENDIENTE",
      "elementos": []
     },
     {
-     "texto": "Muro (21b387): biblioteca térmica no instalada",
+     "texto": "Muro (9b0069): biblioteca térmica no instalada",
      "estado": "PENDIENTE",
      "elementos": []
     },
     {
-     "texto": "Muro (ab293e): biblioteca térmica no instalada",
+     "texto": "Muro (4c2dc9): biblioteca térmica no instalada",
      "estado": "PENDIENTE",
      "elementos": []
     },
     {
-     "texto": "Muro (ca14aa): biblioteca térmica no instalada",
+     "texto": "Muro (ed8771): biblioteca térmica no instalada",
      "estado": "PENDIENTE",
      "elementos": []
     },
     {
-     "texto": "Muro (3ec146): biblioteca térmica no instalada",
+     "texto": "Muro (617c24): biblioteca térmica no instalada",
      "estado": "PENDIENTE",
      "elementos": []
     },
     {
-     "texto": "Muro (42dce4): biblioteca térmica no instalada",
+     "texto": "Muro (53b2a7): biblioteca térmica no instalada",
      "estado": "PENDIENTE",
      "elementos": []
     },
@@ -1928,122 +1935,62 @@
      "elementos": []
     },
     {
-     "texto": "Ventana 0617ad: Uh del conjunto sin declarar (marco, vidrio y cajón si existe)",
+     "texto": "Ventana f677b2: Uh del conjunto sin declarar (marco, vidrio y cajón si existe)",
      "estado": "PENDIENTE",
      "elementos": []
     },
     {
-     "texto": "Ventana ca2b22: Uh del conjunto sin declarar (marco, vidrio y cajón si existe)",
+     "texto": "Ventana 7e9d89: Uh del conjunto sin declarar (marco, vidrio y cajón si existe)",
      "estado": "PENDIENTE",
      "elementos": []
     },
     {
-     "texto": "Ventana 40cc21: Uh del conjunto sin declarar (marco, vidrio y cajón si existe)",
+     "texto": "Ventana dc9387: Uh del conjunto sin declarar (marco, vidrio y cajón si existe)",
      "estado": "PENDIENTE",
      "elementos": []
     },
     {
-     "texto": "Ventana b6f59d: Uh del conjunto sin declarar (marco, vidrio y cajón si existe)",
+     "texto": "Ventana 87fea7: Uh del conjunto sin declarar (marco, vidrio y cajón si existe)",
      "estado": "PENDIENTE",
      "elementos": []
     },
     {
-     "texto": "Ventana 0224f8: Uh del conjunto sin declarar (marco, vidrio y cajón si existe)",
+     "texto": "Ventana 63c3b8: Uh del conjunto sin declarar (marco, vidrio y cajón si existe)",
      "estado": "PENDIENTE",
      "elementos": []
     },
     {
-     "texto": "Ventana a35ac4: Uh del conjunto sin declarar (marco, vidrio y cajón si existe)",
+     "texto": "Ventana 164c0e: Uh del conjunto sin declarar (marco, vidrio y cajón si existe)",
      "estado": "PENDIENTE",
      "elementos": []
     },
     {
-     "texto": "Ventana 137021: Uh del conjunto sin declarar (marco, vidrio y cajón si existe)",
+     "texto": "Ventana a17e2b: Uh del conjunto sin declarar (marco, vidrio y cajón si existe)",
      "estado": "PENDIENTE",
      "elementos": []
     },
     {
-     "texto": "Ventana 73c90d: Uh del conjunto sin declarar (marco, vidrio y cajón si existe)",
+     "texto": "Ventana 5d79c3: Uh del conjunto sin declarar (marco, vidrio y cajón si existe)",
      "estado": "PENDIENTE",
      "elementos": []
     },
     {
-     "texto": "Suelos en contacto con el terreno · Salón, Muro (c8cac7): biblioteca térmica no instalada",
+     "texto": "Suelos en contacto con el terreno · Salón, Muro (e5804e): biblioteca térmica no instalada",
      "estado": "PENDIENTE",
      "elementos": []
     },
     {
-     "texto": "Suelos en contacto con el terreno · Dormitorio, Muro (21b387): biblioteca térmica no instalada",
+     "texto": "Suelos en contacto con el terreno · Dormitorio, Muro (9b0069): biblioteca térmica no instalada",
      "estado": "PENDIENTE",
      "elementos": []
     },
     {
-     "texto": "Suelos en contacto con el terreno · Salón, Muro (c8cac7): biblioteca térmica no instalada",
+     "texto": "Suelos en contacto con el terreno · Salón, Muro (e5804e): biblioteca térmica no instalada",
      "estado": "PENDIENTE",
      "elementos": []
     },
     {
-     "texto": "Suelos en contacto con el terreno · Salón, Muro (ab293e): biblioteca térmica no instalada",
-     "estado": "PENDIENTE",
-     "elementos": []
-    },
-    {
-     "texto": "Esquinas salientes (al exterior) · Salón: biblioteca térmica no instalada",
-     "estado": "PENDIENTE",
-     "elementos": []
-    },
-    {
-     "texto": "Suelos en contacto con el terreno · Dormitorio, Muro (ab293e): biblioteca térmica no instalada",
-     "estado": "PENDIENTE",
-     "elementos": []
-    },
-    {
-     "texto": "Suelos en contacto con el terreno · Dormitorio, Muro (21b387): biblioteca térmica no instalada",
-     "estado": "PENDIENTE",
-     "elementos": []
-    },
-    {
-     "texto": "Esquinas salientes (al exterior) · Dormitorio: biblioteca térmica no instalada",
-     "estado": "PENDIENTE",
-     "elementos": []
-    },
-    {
-     "texto": "Frentes de forjado · Salón, Muro (ca14aa): biblioteca térmica no instalada",
-     "estado": "PENDIENTE",
-     "elementos": []
-    },
-    {
-     "texto": "Encuentro de fachada con cubierta plana · Salón, Muro (ca14aa): biblioteca térmica no instalada",
-     "estado": "PENDIENTE",
-     "elementos": []
-    },
-    {
-     "texto": "Frentes de forjado · Dormitorio, Muro (3ec146): biblioteca térmica no instalada",
-     "estado": "PENDIENTE",
-     "elementos": []
-    },
-    {
-     "texto": "Encuentro de fachada con cubierta plana · Dormitorio, Muro (3ec146): biblioteca térmica no instalada",
-     "estado": "PENDIENTE",
-     "elementos": []
-    },
-    {
-     "texto": "Frentes de forjado · Salón, Muro (ca14aa): biblioteca térmica no instalada",
-     "estado": "PENDIENTE",
-     "elementos": []
-    },
-    {
-     "texto": "Encuentro de fachada con cubierta plana · Salón, Muro (ca14aa): biblioteca térmica no instalada",
-     "estado": "PENDIENTE",
-     "elementos": []
-    },
-    {
-     "texto": "Frentes de forjado · Salón, Muro (42dce4): biblioteca térmica no instalada",
-     "estado": "PENDIENTE",
-     "elementos": []
-    },
-    {
-     "texto": "Encuentro de fachada con cubierta plana · Salón, Muro (42dce4): biblioteca térmica no instalada",
+     "texto": "Suelos en contacto con el terreno · Salón, Muro (4c2dc9): biblioteca térmica no instalada",
      "estado": "PENDIENTE",
      "elementos": []
     },
@@ -2053,22 +2000,12 @@
      "elementos": []
     },
     {
-     "texto": "Frentes de forjado · Dormitorio, Muro (42dce4): biblioteca térmica no instalada",
+     "texto": "Suelos en contacto con el terreno · Dormitorio, Muro (4c2dc9): biblioteca térmica no instalada",
      "estado": "PENDIENTE",
      "elementos": []
     },
     {
-     "texto": "Encuentro de fachada con cubierta plana · Dormitorio, Muro (42dce4): biblioteca térmica no instalada",
-     "estado": "PENDIENTE",
-     "elementos": []
-    },
-    {
-     "texto": "Frentes de forjado · Dormitorio, Muro (3ec146): biblioteca térmica no instalada",
-     "estado": "PENDIENTE",
-     "elementos": []
-    },
-    {
-     "texto": "Encuentro de fachada con cubierta plana · Dormitorio, Muro (3ec146): biblioteca térmica no instalada",
+     "texto": "Suelos en contacto con el terreno · Dormitorio, Muro (9b0069): biblioteca térmica no instalada",
      "estado": "PENDIENTE",
      "elementos": []
     },
@@ -2078,122 +2015,192 @@
      "elementos": []
     },
     {
-     "texto": "Jambas · Ventana 0617ad, Muro (c8cac7): biblioteca térmica no instalada",
+     "texto": "Frentes de forjado · Salón, Muro (ed8771): biblioteca térmica no instalada",
      "estado": "PENDIENTE",
      "elementos": []
     },
     {
-     "texto": "Dinteles · Ventana 0617ad, Muro (c8cac7): biblioteca térmica no instalada",
+     "texto": "Encuentro de fachada con cubierta plana · Salón, Muro (ed8771): biblioteca térmica no instalada",
      "estado": "PENDIENTE",
      "elementos": []
     },
     {
-     "texto": "Alféizares · Ventana 0617ad, Muro (c8cac7): biblioteca térmica no instalada",
+     "texto": "Frentes de forjado · Dormitorio, Muro (617c24): biblioteca térmica no instalada",
      "estado": "PENDIENTE",
      "elementos": []
     },
     {
-     "texto": "Jambas · Ventana ca2b22, Muro (c8cac7): biblioteca térmica no instalada",
+     "texto": "Encuentro de fachada con cubierta plana · Dormitorio, Muro (617c24): biblioteca térmica no instalada",
      "estado": "PENDIENTE",
      "elementos": []
     },
     {
-     "texto": "Dinteles · Ventana ca2b22, Muro (c8cac7): biblioteca térmica no instalada",
+     "texto": "Frentes de forjado · Salón, Muro (ed8771): biblioteca térmica no instalada",
      "estado": "PENDIENTE",
      "elementos": []
     },
     {
-     "texto": "Alféizares · Ventana ca2b22, Muro (c8cac7): biblioteca térmica no instalada",
+     "texto": "Encuentro de fachada con cubierta plana · Salón, Muro (ed8771): biblioteca térmica no instalada",
      "estado": "PENDIENTE",
      "elementos": []
     },
     {
-     "texto": "Jambas · Ventana 40cc21, Muro (21b387): biblioteca térmica no instalada",
+     "texto": "Frentes de forjado · Salón, Muro (53b2a7): biblioteca térmica no instalada",
      "estado": "PENDIENTE",
      "elementos": []
     },
     {
-     "texto": "Dinteles · Ventana 40cc21, Muro (21b387): biblioteca térmica no instalada",
+     "texto": "Encuentro de fachada con cubierta plana · Salón, Muro (53b2a7): biblioteca térmica no instalada",
      "estado": "PENDIENTE",
      "elementos": []
     },
     {
-     "texto": "Alféizares · Ventana 40cc21, Muro (21b387): biblioteca térmica no instalada",
+     "texto": "Esquinas salientes (al exterior) · Salón: biblioteca térmica no instalada",
      "estado": "PENDIENTE",
      "elementos": []
     },
     {
-     "texto": "Jambas · Ventana b6f59d, Muro (21b387): biblioteca térmica no instalada",
+     "texto": "Frentes de forjado · Dormitorio, Muro (53b2a7): biblioteca térmica no instalada",
      "estado": "PENDIENTE",
      "elementos": []
     },
     {
-     "texto": "Dinteles · Ventana b6f59d, Muro (21b387): biblioteca térmica no instalada",
+     "texto": "Encuentro de fachada con cubierta plana · Dormitorio, Muro (53b2a7): biblioteca térmica no instalada",
      "estado": "PENDIENTE",
      "elementos": []
     },
     {
-     "texto": "Alféizares · Ventana b6f59d, Muro (21b387): biblioteca térmica no instalada",
+     "texto": "Frentes de forjado · Dormitorio, Muro (617c24): biblioteca térmica no instalada",
      "estado": "PENDIENTE",
      "elementos": []
     },
     {
-     "texto": "Jambas · Ventana 0224f8, Muro (ca14aa): biblioteca térmica no instalada",
+     "texto": "Encuentro de fachada con cubierta plana · Dormitorio, Muro (617c24): biblioteca térmica no instalada",
      "estado": "PENDIENTE",
      "elementos": []
     },
     {
-     "texto": "Dinteles · Ventana 0224f8, Muro (ca14aa): biblioteca térmica no instalada",
+     "texto": "Esquinas salientes (al exterior) · Dormitorio: biblioteca térmica no instalada",
      "estado": "PENDIENTE",
      "elementos": []
     },
     {
-     "texto": "Alféizares · Ventana 0224f8, Muro (ca14aa): biblioteca térmica no instalada",
+     "texto": "Jambas · Ventana f677b2, Muro (e5804e): biblioteca térmica no instalada",
      "estado": "PENDIENTE",
      "elementos": []
     },
     {
-     "texto": "Jambas · Ventana a35ac4, Muro (ca14aa): biblioteca térmica no instalada",
+     "texto": "Dinteles · Ventana f677b2, Muro (e5804e): biblioteca térmica no instalada",
      "estado": "PENDIENTE",
      "elementos": []
     },
     {
-     "texto": "Dinteles · Ventana a35ac4, Muro (ca14aa): biblioteca térmica no instalada",
+     "texto": "Alféizares · Ventana f677b2, Muro (e5804e): biblioteca térmica no instalada",
      "estado": "PENDIENTE",
      "elementos": []
     },
     {
-     "texto": "Alféizares · Ventana a35ac4, Muro (ca14aa): biblioteca térmica no instalada",
+     "texto": "Jambas · Ventana 7e9d89, Muro (e5804e): biblioteca térmica no instalada",
      "estado": "PENDIENTE",
      "elementos": []
     },
     {
-     "texto": "Jambas · Ventana 137021, Muro (3ec146): biblioteca térmica no instalada",
+     "texto": "Dinteles · Ventana 7e9d89, Muro (e5804e): biblioteca térmica no instalada",
      "estado": "PENDIENTE",
      "elementos": []
     },
     {
-     "texto": "Dinteles · Ventana 137021, Muro (3ec146): biblioteca térmica no instalada",
+     "texto": "Alféizares · Ventana 7e9d89, Muro (e5804e): biblioteca térmica no instalada",
      "estado": "PENDIENTE",
      "elementos": []
     },
     {
-     "texto": "Alféizares · Ventana 137021, Muro (3ec146): biblioteca térmica no instalada",
+     "texto": "Jambas · Ventana dc9387, Muro (9b0069): biblioteca térmica no instalada",
      "estado": "PENDIENTE",
      "elementos": []
     },
     {
-     "texto": "Jambas · Ventana 73c90d, Muro (3ec146): biblioteca térmica no instalada",
+     "texto": "Dinteles · Ventana dc9387, Muro (9b0069): biblioteca térmica no instalada",
      "estado": "PENDIENTE",
      "elementos": []
     },
     {
-     "texto": "Dinteles · Ventana 73c90d, Muro (3ec146): biblioteca térmica no instalada",
+     "texto": "Alféizares · Ventana dc9387, Muro (9b0069): biblioteca térmica no instalada",
      "estado": "PENDIENTE",
      "elementos": []
     },
     {
-     "texto": "Alféizares · Ventana 73c90d, Muro (3ec146): biblioteca térmica no instalada",
+     "texto": "Jambas · Ventana 87fea7, Muro (9b0069): biblioteca térmica no instalada",
+     "estado": "PENDIENTE",
+     "elementos": []
+    },
+    {
+     "texto": "Dinteles · Ventana 87fea7, Muro (9b0069): biblioteca térmica no instalada",
+     "estado": "PENDIENTE",
+     "elementos": []
+    },
+    {
+     "texto": "Alféizares · Ventana 87fea7, Muro (9b0069): biblioteca térmica no instalada",
+     "estado": "PENDIENTE",
+     "elementos": []
+    },
+    {
+     "texto": "Jambas · Ventana 63c3b8, Muro (ed8771): biblioteca térmica no instalada",
+     "estado": "PENDIENTE",
+     "elementos": []
+    },
+    {
+     "texto": "Dinteles · Ventana 63c3b8, Muro (ed8771): biblioteca térmica no instalada",
+     "estado": "PENDIENTE",
+     "elementos": []
+    },
+    {
+     "texto": "Alféizares · Ventana 63c3b8, Muro (ed8771): biblioteca térmica no instalada",
+     "estado": "PENDIENTE",
+     "elementos": []
+    },
+    {
+     "texto": "Jambas · Ventana 164c0e, Muro (ed8771): biblioteca térmica no instalada",
+     "estado": "PENDIENTE",
+     "elementos": []
+    },
+    {
+     "texto": "Dinteles · Ventana 164c0e, Muro (ed8771): biblioteca térmica no instalada",
+     "estado": "PENDIENTE",
+     "elementos": []
+    },
+    {
+     "texto": "Alféizares · Ventana 164c0e, Muro (ed8771): biblioteca térmica no instalada",
+     "estado": "PENDIENTE",
+     "elementos": []
+    },
+    {
+     "texto": "Jambas · Ventana a17e2b, Muro (617c24): biblioteca térmica no instalada",
+     "estado": "PENDIENTE",
+     "elementos": []
+    },
+    {
+     "texto": "Dinteles · Ventana a17e2b, Muro (617c24): biblioteca térmica no instalada",
+     "estado": "PENDIENTE",
+     "elementos": []
+    },
+    {
+     "texto": "Alféizares · Ventana a17e2b, Muro (617c24): biblioteca térmica no instalada",
+     "estado": "PENDIENTE",
+     "elementos": []
+    },
+    {
+     "texto": "Jambas · Ventana 5d79c3, Muro (617c24): biblioteca térmica no instalada",
+     "estado": "PENDIENTE",
+     "elementos": []
+    },
+    {
+     "texto": "Dinteles · Ventana 5d79c3, Muro (617c24): biblioteca térmica no instalada",
+     "estado": "PENDIENTE",
+     "elementos": []
+    },
+    {
+     "texto": "Alféizares · Ventana 5d79c3, Muro (617c24): biblioteca térmica no instalada",
      "estado": "PENDIENTE",
      "elementos": []
     },
@@ -2217,42 +2224,42 @@
    "ayuda": false,
    "detalle": [
     {
-     "texto": "Ventana 0617ad: Zona climática (invierno y verano) sin fijar",
+     "texto": "Ventana f677b2: Zona climática (invierno y verano) sin fijar",
      "estado": "PENDIENTE",
      "elementos": []
     },
     {
-     "texto": "Ventana ca2b22: Zona climática (invierno y verano) sin fijar",
+     "texto": "Ventana 7e9d89: Zona climática (invierno y verano) sin fijar",
      "estado": "PENDIENTE",
      "elementos": []
     },
     {
-     "texto": "Ventana 40cc21: Zona climática (invierno y verano) sin fijar",
+     "texto": "Ventana dc9387: Zona climática (invierno y verano) sin fijar",
      "estado": "PENDIENTE",
      "elementos": []
     },
     {
-     "texto": "Ventana b6f59d: Zona climática (invierno y verano) sin fijar",
+     "texto": "Ventana 87fea7: Zona climática (invierno y verano) sin fijar",
      "estado": "PENDIENTE",
      "elementos": []
     },
     {
-     "texto": "Ventana 0224f8: Zona climática (invierno y verano) sin fijar",
+     "texto": "Ventana 63c3b8: Zona climática (invierno y verano) sin fijar",
      "estado": "PENDIENTE",
      "elementos": []
     },
     {
-     "texto": "Ventana a35ac4: Zona climática (invierno y verano) sin fijar",
+     "texto": "Ventana 164c0e: Zona climática (invierno y verano) sin fijar",
      "estado": "PENDIENTE",
      "elementos": []
     },
     {
-     "texto": "Ventana 137021: Zona climática (invierno y verano) sin fijar",
+     "texto": "Ventana a17e2b: Zona climática (invierno y verano) sin fijar",
      "estado": "PENDIENTE",
      "elementos": []
     },
     {
-     "texto": "Ventana 73c90d: Zona climática (invierno y verano) sin fijar",
+     "texto": "Ventana 5d79c3: Zona climática (invierno y verano) sin fijar",
      "estado": "PENDIENTE",
      "elementos": []
     }
@@ -2271,42 +2278,42 @@
    "ayuda": false,
    "detalle": [
     {
-     "texto": "Ventana 0617ad: clase de permeabilidad sin declarar (ficha del hueco, datos HE)",
+     "texto": "Ventana f677b2: clase de permeabilidad sin declarar (ficha del hueco, datos HE)",
      "estado": "PENDIENTE",
      "elementos": []
     },
     {
-     "texto": "Ventana ca2b22: clase de permeabilidad sin declarar (ficha del hueco, datos HE)",
+     "texto": "Ventana 7e9d89: clase de permeabilidad sin declarar (ficha del hueco, datos HE)",
      "estado": "PENDIENTE",
      "elementos": []
     },
     {
-     "texto": "Ventana 40cc21: clase de permeabilidad sin declarar (ficha del hueco, datos HE)",
+     "texto": "Ventana dc9387: clase de permeabilidad sin declarar (ficha del hueco, datos HE)",
      "estado": "PENDIENTE",
      "elementos": []
     },
     {
-     "texto": "Ventana b6f59d: clase de permeabilidad sin declarar (ficha del hueco, datos HE)",
+     "texto": "Ventana 87fea7: clase de permeabilidad sin declarar (ficha del hueco, datos HE)",
      "estado": "PENDIENTE",
      "elementos": []
     },
     {
-     "texto": "Ventana 0224f8: clase de permeabilidad sin declarar (ficha del hueco, datos HE)",
+     "texto": "Ventana 63c3b8: clase de permeabilidad sin declarar (ficha del hueco, datos HE)",
      "estado": "PENDIENTE",
      "elementos": []
     },
     {
-     "texto": "Ventana a35ac4: clase de permeabilidad sin declarar (ficha del hueco, datos HE)",
+     "texto": "Ventana 164c0e: clase de permeabilidad sin declarar (ficha del hueco, datos HE)",
      "estado": "PENDIENTE",
      "elementos": []
     },
     {
-     "texto": "Ventana 137021: clase de permeabilidad sin declarar (ficha del hueco, datos HE)",
+     "texto": "Ventana a17e2b: clase de permeabilidad sin declarar (ficha del hueco, datos HE)",
      "estado": "PENDIENTE",
      "elementos": []
     },
     {
-     "texto": "Ventana 73c90d: clase de permeabilidad sin declarar (ficha del hueco, datos HE)",
+     "texto": "Ventana 5d79c3: clase de permeabilidad sin declarar (ficha del hueco, datos HE)",
      "estado": "PENDIENTE",
      "elementos": []
     }
@@ -2377,31 +2384,31 @@
    "ayuda": false,
    "detalle": [
     {
-     "texto": "Entre A y B, Separación (2d8fce): biblioteca térmica no instalada",
+     "texto": "Entre A y B, Separación (4105b1): biblioteca térmica no instalada",
      "estado": "PENDIENTE",
      "elementos": [
-      "2d8fce27901641cf84a72cb2c9572b4e"
+      "4105b1fa803b45248dd8981f4c1622f3"
      ]
     },
     {
-     "texto": "Entre C y D, Separación (36ab4e): biblioteca térmica no instalada",
+     "texto": "Entre C y D, Separación (c67009): biblioteca térmica no instalada",
      "estado": "PENDIENTE",
      "elementos": [
-      "36ab4ebd8ff547a58a48ab9790d52bdf"
+      "c6700951b72a4a66bdfa61f1e683623c"
      ]
     },
     {
      "texto": "Forjado entre A y C (Forjado, 32,5 m²): sin composición por capas: elija su tipología (TIPOLOGIAS) o declare la U en HEGLOBAL",
      "estado": "PENDIENTE",
      "elementos": [
-      "65ec811f3be54b86bdacc39052f227e6"
+      "1626f3abb05c4aa69f70718d409434ea"
      ]
     },
     {
      "texto": "Forjado entre B y D (Forjado, 32,5 m²): sin composición por capas: elija su tipología (TIPOLOGIAS) o declare la U en HEGLOBAL",
      "estado": "PENDIENTE",
      "elementos": [
-      "65ec811f3be54b86bdacc39052f227e6"
+      "1626f3abb05c4aa69f70718d409434ea"
      ]
     }
    ],
@@ -2689,15 +2696,15 @@
      "texto": "Forjado: sin declarar; exige REI 60, separación entre viviendas",
      "estado": "PENDIENTE",
      "elementos": [
-      "65ec811f3be54b86bdacc39052f227e6"
+      "1626f3abb05c4aa69f70718d409434ea"
      ]
     },
     {
      "texto": "Separación (2): sin declarar; exige EI 60, separación entre viviendas",
      "estado": "PENDIENTE",
      "elementos": [
-      "2d8fce27901641cf84a72cb2c9572b4e",
-      "36ab4ebd8ff547a58a48ab9790d52bdf"
+      "4105b1fa803b45248dd8981f4c1622f3",
+      "c6700951b72a4a66bdfa61f1e683623c"
      ]
     }
    ],
@@ -2731,8 +2738,8 @@
      "texto": "Medianera (2): sin declarar; exige EI 120, separa de otro edificio",
      "estado": "PENDIENTE",
      "elementos": [
-      "2f01588d12be4b73aa3bd9853d85243b",
-      "64383e9d147a4347a844fd78f74853cb"
+      "df9114e93c594fa9a3b84523ab3d129a",
+      "57ddf439142945389d6779e2da84cc95"
      ]
     }
    ],
@@ -2753,8 +2760,8 @@
      "texto": "Forjado (2): sin declarar; exige R 60, altura de evacuación 3,00 m",
      "estado": "PENDIENTE",
      "elementos": [
-      "65ec811f3be54b86bdacc39052f227e6",
-      "ed380029b90d41688813b9620714bee2"
+      "1626f3abb05c4aa69f70718d409434ea",
+      "5aecb2a7944c4931ba528cd785cde763"
      ]
     }
    ],
@@ -2788,12 +2795,12 @@
      "texto": "Fachada: sin declarar; exige D-s3,d0, fachada de 5,70 m",
      "estado": "PENDIENTE",
      "elementos": [
-      "c8cac796196245428e6f89d49d2b786d",
-      "ab293edacc0d46a4ac74308976d9bdd5",
-      "21b387ffefbe41208f9223dea74c9be1",
-      "ca14aaf8a5d14e0a845a6345ed017611",
-      "42dce4ebc2a649a6bac579253aab25c6",
-      "3ec14626a9ec463c84d18a0fd357ec50"
+      "e5804e1491264a2193a8dd5cf0001a0d",
+      "4c2dc9f811bc4dec9ad4e2a4dae808f6",
+      "9b0069cd2c86484bad0fcd2bef370be5",
+      "ed8771ed515b4937b3d127ae62aee3ed",
+      "53b2a799bdde462080b5ced75c46a303",
+      "617c246fcbc0407892f0f17dfe761439"
      ]
     },
     {
@@ -2922,10 +2929,10 @@
      "texto": "Tabique (4): m 75 ≥ 70 kg/m² y RA 36 ≥ 35 dBA",
      "estado": "CUMPLE",
      "elementos": [
-      "4c5e1fd7d1a4480ca04a4d40e52cfa42",
-      "223c40b51dfe4db58cb5ab14a750358b",
-      "bea84028fab749308101f34a2c7b5e29",
-      "ab93cdf2c3374efa8424d6855b80e2b4"
+      "34e9e421efc14e21bb21ad89cd9c23e8",
+      "b45b38a8cb924cd29562efe99190993f",
+      "c42e696668674afdafd00146e1680453",
+      "e812e674b1a54c19885557b62ec686b0"
      ]
     }
    ],
@@ -2946,8 +2953,8 @@
      "texto": "Separación (entre A / B, C / D): tipo 1 con tabiquería de fábrica: m 180 kg/m², RA 45 dBA, ΔRA 13 dBA ≥ 13 dBA",
      "estado": "CUMPLE",
      "elementos": [
-      "2d8fce27901641cf84a72cb2c9572b4e",
-      "36ab4ebd8ff547a58a48ab9790d52bdf"
+      "4105b1fa803b45248dd8981f4c1622f3",
+      "c6700951b72a4a66bdfa61f1e683623c"
      ]
     }
    ],
@@ -2968,7 +2975,7 @@
      "texto": "Forjado HR (C sobre A, D sobre B): tabiquería de fábrica con apoyo directo: forjado m 320 kg/m² y RA 54 dBA, suelo flotante ΔRA 8 y ΔLw 22, techo ΔRA 5 (fila 300/52: ΔRA ≥ 8 y 5 dBA, ΔLw ≥ 22 dB); entrevigado sin declarar: se supone de poliestireno (nota 4)",
      "estado": "CUMPLE",
      "elementos": [
-      "65ec811f3be54b86bdacc39052f227e6"
+      "1626f3abb05c4aa69f70718d409434ea"
      ]
     }
    ],
@@ -3002,8 +3009,8 @@
      "texto": "Medianera (2): RA 50 ≥ 45 dBA",
      "estado": "CUMPLE",
      "elementos": [
-      "2f01588d12be4b73aa3bd9853d85243b",
-      "64383e9d147a4347a844fd78f74853cb"
+      "df9114e93c594fa9a3b84523ab3d129a",
+      "57ddf439142945389d6779e2da84cc95"
      ]
     }
    ],
@@ -3024,68 +3031,68 @@
      "texto": "Dormitorio (A; Protegido (Dormitorio), deducida del uso): D2m,nT,Atr ≥ 32 dBA; huecos 10 %: parte ciega RA,tr 45 ≥ 45 dBA y huecos RA,tr 32 ≥ 26 dBA",
      "estado": "CUMPLE",
      "elementos": [
-      "e1c8a42dd2bc42229204e0521b6e953f",
-      "21b387ffefbe41208f9223dea74c9be1"
+      "618711ef4b894b899d324e892c44acd8",
+      "9b0069cd2c86484bad0fcd2bef370be5"
      ]
     },
     {
      "texto": "Dormitorio (B; Protegido (Dormitorio), deducida del uso): D2m,nT,Atr ≥ 32 dBA; huecos 7 %: parte ciega RA,tr 45 ≥ 45 dBA y huecos RA,tr 32 ≥ 26 dBA",
      "estado": "CUMPLE",
      "elementos": [
-      "49093e00124141f9a8b50b76d2800c94",
-      "ab293edacc0d46a4ac74308976d9bdd5",
-      "21b387ffefbe41208f9223dea74c9be1"
+      "e13cfc1511134d7b9b71fa46a38a7eab",
+      "4c2dc9f811bc4dec9ad4e2a4dae808f6",
+      "9b0069cd2c86484bad0fcd2bef370be5"
      ]
     },
     {
      "texto": "Salón (A; Protegido (Estancia), deducida del uso): D2m,nT,Atr ≥ 30 dBA; huecos 10 %: parte ciega RA,tr 45 ≥ 45 dBA y huecos RA,tr 32 ≥ 25 dBA",
      "estado": "CUMPLE",
      "elementos": [
-      "03a10b0c21a444e9a2675193873d0ee0",
-      "c8cac796196245428e6f89d49d2b786d"
+      "168ad25e2b0649d68d80664327fa2576",
+      "e5804e1491264a2193a8dd5cf0001a0d"
      ]
     },
     {
      "texto": "Salón (B; Protegido (Estancia), deducida del uso): D2m,nT,Atr ≥ 30 dBA; huecos 7 %: parte ciega RA,tr 45 ≥ 45 dBA y huecos RA,tr 32 ≥ 25 dBA",
      "estado": "CUMPLE",
      "elementos": [
-      "8e478959ad364ad5b0f8e1225006edef",
-      "c8cac796196245428e6f89d49d2b786d",
-      "ab293edacc0d46a4ac74308976d9bdd5"
+      "17bb7b3719f14ce6a0a62968743f8859",
+      "e5804e1491264a2193a8dd5cf0001a0d",
+      "4c2dc9f811bc4dec9ad4e2a4dae808f6"
      ]
     },
     {
      "texto": "Dormitorio (C; Protegido (Dormitorio), deducida del uso): D2m,nT,Atr ≥ 32 dBA; huecos 10 %: parte ciega RA,tr 45 ≥ 45 dBA y huecos RA,tr 32 ≥ 26 dBA",
      "estado": "CUMPLE",
      "elementos": [
-      "17f0cbafc8964ae1a19ed93281f17511",
-      "3ec14626a9ec463c84d18a0fd357ec50"
+      "1da9f0fbc32a455d8370938acf76a00d",
+      "617c246fcbc0407892f0f17dfe761439"
      ]
     },
     {
      "texto": "Dormitorio (D; Protegido (Dormitorio), deducida del uso): D2m,nT,Atr ≥ 32 dBA; huecos 7 %: parte ciega RA,tr 45 ≥ 45 dBA y huecos RA,tr 32 ≥ 26 dBA",
      "estado": "CUMPLE",
      "elementos": [
-      "bc8ff18bdfb0483f9406f1f2d0143f15",
-      "42dce4ebc2a649a6bac579253aab25c6",
-      "3ec14626a9ec463c84d18a0fd357ec50"
+      "77560ddb9c18471b9ce4714d56baa0cc",
+      "53b2a799bdde462080b5ced75c46a303",
+      "617c246fcbc0407892f0f17dfe761439"
      ]
     },
     {
      "texto": "Salón (C; Protegido (Estancia), deducida del uso): D2m,nT,Atr ≥ 30 dBA; huecos 10 %: parte ciega RA,tr 45 ≥ 45 dBA y huecos RA,tr 32 ≥ 25 dBA",
      "estado": "CUMPLE",
      "elementos": [
-      "3e16e0f832d5475a9fb2b56fbf5d976a",
-      "ca14aaf8a5d14e0a845a6345ed017611"
+      "64830a9662a94dd08c036e6e8a399d0c",
+      "ed8771ed515b4937b3d127ae62aee3ed"
      ]
     },
     {
      "texto": "Salón (D; Protegido (Estancia), deducida del uso): D2m,nT,Atr ≥ 30 dBA; huecos 7 %: parte ciega RA,tr 45 ≥ 45 dBA y huecos RA,tr 32 ≥ 25 dBA",
      "estado": "CUMPLE",
      "elementos": [
-      "2c530aee06ac4d7d9cd6d0c3a8d1f80c",
-      "ca14aaf8a5d14e0a845a6345ed017611",
-      "42dce4ebc2a649a6bac579253aab25c6"
+      "5cf7bd54ae5c43e18f338fcd559eaacb",
+      "ed8771ed515b4937b3d127ae62aee3ed",
+      "53b2a799bdde462080b5ced75c46a303"
      ]
     }
    ],
@@ -3106,32 +3113,32 @@
      "texto": "Dormitorio (C; Protegido (Dormitorio)), cubierta plana Cubierta HR: D2m,nT,Atr ≥ 32 dBA; sin huecos: parte ciega RA,tr 50 ≥ 35 dBA",
      "estado": "CUMPLE",
      "elementos": [
-      "17f0cbafc8964ae1a19ed93281f17511",
-      "ed380029b90d41688813b9620714bee2"
+      "1da9f0fbc32a455d8370938acf76a00d",
+      "5aecb2a7944c4931ba528cd785cde763"
      ]
     },
     {
      "texto": "Dormitorio (D; Protegido (Dormitorio)), cubierta plana Cubierta HR: D2m,nT,Atr ≥ 32 dBA; sin huecos: parte ciega RA,tr 50 ≥ 35 dBA",
      "estado": "CUMPLE",
      "elementos": [
-      "bc8ff18bdfb0483f9406f1f2d0143f15",
-      "ed380029b90d41688813b9620714bee2"
+      "77560ddb9c18471b9ce4714d56baa0cc",
+      "5aecb2a7944c4931ba528cd785cde763"
      ]
     },
     {
      "texto": "Salón (C; Protegido (Estancia)), cubierta plana Cubierta HR: D2m,nT,Atr ≥ 30 dBA; sin huecos: parte ciega RA,tr 50 ≥ 33 dBA",
      "estado": "CUMPLE",
      "elementos": [
-      "3e16e0f832d5475a9fb2b56fbf5d976a",
-      "ed380029b90d41688813b9620714bee2"
+      "64830a9662a94dd08c036e6e8a399d0c",
+      "5aecb2a7944c4931ba528cd785cde763"
      ]
     },
     {
      "texto": "Salón (D; Protegido (Estancia)), cubierta plana Cubierta HR: D2m,nT,Atr ≥ 30 dBA; sin huecos: parte ciega RA,tr 50 ≥ 33 dBA",
      "estado": "CUMPLE",
      "elementos": [
-      "2c530aee06ac4d7d9cd6d0c3a8d1f80c",
-      "ed380029b90d41688813b9620714bee2"
+      "5cf7bd54ae5c43e18f338fcd559eaacb",
+      "5aecb2a7944c4931ba528cd785cde763"
      ]
     }
    ],
@@ -3278,5 +3285,5 @@
   "mediciones (BC3)",
   "documentos aportados (certificado energético, estudio geotécnico, cálculos externos)"
  ],
- "huella_contenido": "6a988d2e4e257f09a77224ba1cd626d1037302baf243b6550406138d2f6a2beb"
+ "huella_contenido": "7664336cbf0d71f50201d7771d98d8c399dff6f4c512a1e5adf4b54904238ae1"
 }

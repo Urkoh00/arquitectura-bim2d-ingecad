@@ -76,8 +76,12 @@ TIPO_CUBIERTA = {"name": "Cubierta HR", "slab_kind": "cubierta", "thickness": 0.
 
 
 def _planta(s, z, letras, ventanas=True, garaje=False):
+    from tests.escenario_v14928 import nombre_de_planta
+
+    planta = nombre_de_planta(z)
+
     def muro(a, b, tipo, categoria, espesor=0.25):
-        return s.muro(a, b, espesor, base=z, reference="eje", wall_category=categoria, type_name=tipo)
+        return s.muro(a, b, espesor, base=z, reference="eje", wall_category=categoria, type_name=tipo, level=planta)
 
     def hueco(m, x, ancho, antepecho, alto, clase, nombre):
         s.aplicar(A.create_opening(m, x, ancho, antepecho, alto, kind=clase, type_name=nombre), kind="opening")
@@ -98,7 +102,7 @@ def _planta(s, z, letras, ventanas=True, garaje=False):
         for nombre, y in ((("Garaje", 1.5), ("Garaje", 4.5)) if garaje else (("Salón", 1.5), ("Dormitorio", 4.5))):
             sala, motivo = spaces.space_at(spaces.network_at(red, z), (x, y))
             assert sala, motivo
-            orden, _ = wall_tools.create_space((x, y), sala, name=nombre, number=1, height=2.5, base=z)
+            orden, _ = wall_tools.create_space((x, y), sala, name=nombre, number=1, height=2.5, base=z, level=planta)
             recintos[letra, y] = s.aplicar(orden, kind="space")
     if garaje:
         U.asignar(s.ctx, list(recintos.values()), "comun", "Garaje")
@@ -108,9 +112,9 @@ def _planta(s, z, letras, ventanas=True, garaje=False):
     return recintos
 
 
-def _losa(s, top, tipo_id, clase="forjado"):
+def _losa(s, top, tipo_id, clase="forjado", planta="Planta 1"):
     contorno = [(-0.125, -0.125), (12.125, -0.125), (12.125, 6.125), (-0.125, 6.125)]
-    entidad = s.aplicar(slabs.create(contorno, thickness=0.3, top=top, slab_kind=clase), kind="slab")
+    entidad = s.aplicar(slabs.create(contorno, thickness=0.3, top=top, slab_kind=clase, level=planta), kind="slab")
     registro = slabs.read(entidad)
     registro["tipologia"] = tipo_id
     slabs.EditSlab(entidad, registro).do(s.d)
@@ -127,6 +131,9 @@ def _edificio(s, forjado=TIPO_FORJADO, cubierta=TIPO_CUBIERTA, ruido=None, garaj
     datos["ruido"].update(ruido or {"origen_ld": "mapa", "ld": 62.0, "aeronaves": "no"})
     valores["general"]["datos_cte"] = D.validar(datos)
     PA.guardar_parametros(s.ctx, valores)
+    from tests.escenario_v14928 import niveles
+
+    niveles(s, 2)                                   # planta baja y planta 1: cada elemento, en la suya
     _planta(s, 0.0, "AB", garaje=garaje)
     _losa(s, 3.0, "f1")
     _planta(s, 3.0, "CD")

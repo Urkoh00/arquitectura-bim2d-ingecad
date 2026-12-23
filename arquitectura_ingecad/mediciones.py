@@ -238,6 +238,8 @@ def medir(dibujo):
         return grupos.setdefault(clave, Grupo(clave, capitulo, resumen, unidad_))
 
     nichos = {el.get("fills") for el in contrato["elements"] if el["params"].get("cabinet_mode") == "nicho"}
+    avisos = []
+    plantas = sorted(((float(n["elevation"]), n["name"]) for n in contrato.get("levels") or ()), key=lambda n: n[0])
     for el in contrato["elements"]:
         estado = el.get("status")
         if estado == "EXISTING" or el["ifc_class"] == "IfcSpace" or "cabinet_id" in el["params"]:
@@ -246,11 +248,41 @@ def medir(dibujo):
             continue                                  # un edificio vecino no se construye
         clave, capitulo, resumen, unidad_, medidas, huecos, uds = _elemento(el, nichos)
         nombre = el["name"] if el["name"].endswith(el.get("level") or "") else f"{el['name']}, {el.get('level') or 'sin planta'}"
+        if el["ifc_class"] in COMPROBAR_PLANTA:
+            cota = el["params"].get("base")
+            if el["ifc_class"] == "IfcSlab" and isinstance(cota, (int, float)):
+                cota += float(el["params"].get("thickness") or 0.0)     # un forjado pertenece a la planta que sustenta
+            _comprobar_planta(plantas, el["name"], el.get("level"), cota, avisos)
         grupo(clave, capitulo, resumen, unidad_, estado == "DEMOLISH").medidas.append(
             Medida(nombre, el["guid"], uds, medidas, huecos))
-    _acabados(dibujo, grupo)
+    _acabados(dibujo, grupo, plantas, avisos)
     orden = list(CAPITULOS)
-    return (sorted(grupos.values(), key=lambda g: (orden.index(g.capitulo), g.resumen, g.clave)), list(contrato["issues"]))
+    return (sorted(grupos.values(), key=lambda g: (orden.index(g.capitulo), g.resumen, g.clave)),
+            list(contrato["issues"]) + avisos)
+
+
+#: clases cuya planta va en el comentario del BC3 y se contrasta con su cota (los huecos ya la toman de su cota)
+COMPROBAR_PLANTA = ("IfcWall", "IfcColumn", "IfcSlab")
+#: margen de cota para decidir la planta (m)
+TOLERANCIA_PLANTA = 0.05
+
+
+def planta_por_cota(plantas, cota):
+    """Nombre de la planta del catálogo [(elevación, nombre)] en la que cae una cota, o None."""
+    debajo = [nombre for elevacion, nombre in plantas if elevacion <= cota + TOLERANCIA_PLANTA]
+    return debajo[-1] if debajo else None
+
+
+def _comprobar_planta(plantas, nombre, planta, cota, avisos):
+    """Aviso si el elemento está asignado a una planta y su cota cae en otra: el BC3 lo mediría en la suya."""
+    if not plantas or not isinstance(cota, (int, float)) or not planta:
+        return
+    real = planta_por_cota(plantas, float(cota))
+    if real is not None and real != planta:
+        aviso = (f"{nombre}: está asignado a «{planta}», pero su cota ({cota:.2f} m) cae en «{real}». "
+                 "Las mediciones por plantas lo cuentan en la suya; corríjalo con NIVELASIGNAR si no es lo que quiere.")
+        if aviso not in avisos:
+            avisos.append(aviso)
 
 
 def _superficie(area, espesor=None):
@@ -381,7 +413,7 @@ def _muro(el, q, p, tipo, material, nichos):
             medidas, tuple(huecos), 1)
 
 
-def _acabados(dibujo, grupo):
+def _acabados(dibujo, grupo, plantas=(), avisos=None):
     """Suelos, paredes, techos y rodapiés de los recintos, por zonas."""
     from . import particiones_virtuales as VP
     from . import planta_recintos as PR
@@ -395,6 +427,8 @@ def _acabados(dibujo, grupo):
         if not r["interior"]:
             zona = ("exterior", "terrazas y zonas exteriores")
         nombre, guid = f"{r['nombre']}{f' ({r_})' if (r_ := r['unidad']) else ''}, {registro.get('level') or 'Planta baja'}", ifc_guid(r["id"])
+        if avisos is not None:
+            _comprobar_planta(plantas, f"Recinto {r['nombre']}", registro.get("level") or "Planta baja", r["base"], avisos)
         grupo(f"suelo|{zona[0]}", "REV", f"Solado en {zona[1]}", "m2").medidas.append(
             Medida(nombre, guid, 1, {"m2": (r["util"]["area"], None, None)}))
         if not r["interior"]:
