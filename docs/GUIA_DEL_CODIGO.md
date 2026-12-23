@@ -671,7 +671,7 @@ si se cambia de geometría; la validación y el facetado siguen en
 
 Esta guía es para quien vaya a **leer, estudiar o mantener** el código. No sustituye al manual de uso (`docs/MANUAL.md`). Explica cómo está organizado el plugin, qué recorrido hace un elemento desde el clic hasta el IFC y dónde buscar cada cosa.
 
-Versión de referencia: **1.49.69-dev**. El nombre visible del plugin es **ARQBIM-CTEX**; el identificador (`arquitectura_ingecad`), el paquete y el APPID de XDATA no cambian, para que los dibujos y ajustes anteriores sigan valiendo. Con IngeCAD 0.8.1 (`api_version=3`) el selector de nivel es un `BarControl` (`level_layers.selector_de_nivel`) y `on_deactivate` retira los filtros Qt (`al_desactivar`); con 0.8.0 se detecta la ausencia de esos campos y se sigue usando la barra propia con temporizador. El dosier `AUDITORIA_FUENTES` del paquete ofrece el inventario exacto de módulos del núcleo y de la extensión; el ZIP de fuentes conserva el árbol versionado completo.
+Versión de referencia: **1.49.70-dev**. El nombre visible del plugin es **ARQBIM-CTEX**; el identificador (`arquitectura_ingecad`), el paquete y el APPID de XDATA no cambian, para que los dibujos y ajustes anteriores sigan valiendo. Con IngeCAD 0.8.1 (`api_version=3`) el selector de nivel es un `BarControl` (`level_layers.selector_de_nivel`) y `on_deactivate` retira los filtros Qt (`al_desactivar`); con 0.8.0 se detecta la ausencia de esos campos y se sigue usando la barra propia con temporizador. El dosier `AUDITORIA_FUENTES` del paquete ofrece el inventario exacto de módulos del núcleo y de la extensión; el ZIP de fuentes conserva el árbol versionado completo.
 
 ---
 
@@ -3096,3 +3096,35 @@ Base 4cae613 (v1.49.65): se conserva el DB-HR. El encargo originalmente numerado
 - La actualización de vistas ya conservaba notas independientes: se añade la prueba de línea, texto, bloque y dimensión, con Deshacer/Rehacer; no se cambia `VistaArq`.
 
 Pruebas: `test_v14966_*.py`, `ventana_v14966_recorrido.py`; evaluación separada en `EVALUACION_ESQUELETO_v1.49.69-dev.md`. No se añade el motor externo al núcleo ni al paquete compartido.
+
+
+### v1.49.70-dev: lecturas por orden y deuda técnica
+
+`indice_orden.lectura` conserva una tupla de entidades únicamente durante un
+cálculo. Sus mapas por clase BIM y por nivel declarado y sus frentes de armario
+se preparan al pedirlos. El contexto se restaura con `finally`, también entre
+dibujos anidados; fuera de la orden no se retiene el índice ni el documento.
+No se indexan fases de escritura y no se sustituye ningún objeto del anfitrión.
+
+`calculos_orden` abre ese ámbito para los paneles y variantes textuales de
+cumplimiento, expediente y mediciones. Llama a sus motores existentes, cuyos
+ficheros permanecen intactos. `exchange.build`, ARQVALIDAR y el cálculo de las
+vistas comparten la misma lectura. Regenerar abre un ámbito solo para planificar
+los recintos, después de sincronizar las fuentes y antes de escribir resultados.
+
+Los colaboradores de carpintería reciben los controles existentes y reutilizan
+los mismos validadores. Los callbacks que leen variables todavía no construidas
+se resuelven al llamar; los que solo necesitan controles ya creados se enlazan
+con `functools.partial`. La conversión separa lectura, detección y reconocimiento;
+el esqueleto separa iniciación, búsqueda de eventos e iteración. El validador del
+contrato mantiene el orden de comprobación y el primer mensaje de error. Las
+herramientas de vista conservan la clase Tool inyectada y sus métodos públicos.
+
+`tests/escenario_grande.py` genera el edificio sintético;
+`scripts/medir_rendimiento.py --plantas 6 --salida medida.json` mide las ocho
+operaciones. Sin esas opciones conserva el banco de amueblado anterior, que
+ahora reside en `scripts/medir_amueblado.py`. Las pruebas grandes llevan `lenta`
+y se ejecutan expresamente con `pytest -m lenta`; la batería habitual las excluye.
+La caracterización previa está en `tests/referencias_v14970/`: las huellas no
+cuantizan geometría. El informe de entrega recoge los barridos que permanecen
+en los motores reservados y en las transacciones de regeneración y vistas.
