@@ -5,7 +5,6 @@ import json
 import math
 from collections import Counter
 from dataclasses import dataclass, field
-from pathlib import Path
 
 from .geom.soldadura import TOLERANCIA
 

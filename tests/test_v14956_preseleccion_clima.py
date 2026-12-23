@@ -161,6 +161,9 @@ def test_descargar_conserva_los_materiales_anadidos(tmp_path, monkeypatch):
                                                                   "tipo": "PROPERTIES", "conductividad": 1.0}
     B.guardar(anterior)
     comprimido = gzip.compress(BDC.encode("utf-8"))
+    # Catálogo de ensayo: se declara su huella (la descarga real exige la del commit anclado, 1.49.71).
+    import hashlib
+    monkeypatch.setattr(B, "SHA256_DESCARGA", hashlib.sha256(comprimido).hexdigest())
     bib, copia = B.descargar(abrir=lambda _u: io.BytesIO(comprimido))
     assert copia.is_file() and bib["origen"]["url"] == B.DESCARGA
     assert "Mortero del catálogo autonómico" in bib["materiales"]

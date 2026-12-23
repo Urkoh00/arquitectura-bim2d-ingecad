@@ -30,7 +30,6 @@ programas reconocidos: sirve para tantear tipos de muro durante el dibujo.
 """
 from __future__ import annotations
 
-import gzip
 import hashlib
 import io
 import json
