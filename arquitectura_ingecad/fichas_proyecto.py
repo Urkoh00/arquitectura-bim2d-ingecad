@@ -2,8 +2,6 @@
 # Resumen: fichas proyecto; reutiliza los mismos valores y validaciones de las órdenes.
 from __future__ import annotations
 
-import math
-from .incidencias_ejecucion import ERRORES_ORDEN, primero
 from .fichas_controles import (_choice, _dialog, _parent, _spin, _widgets)
 
 

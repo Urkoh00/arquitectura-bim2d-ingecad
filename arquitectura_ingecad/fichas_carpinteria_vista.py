@@ -2,8 +2,7 @@
 # Resumen: fichas carpinteria vista; reutiliza los mismos valores y validaciones de las órdenes.
 from __future__ import annotations
 
-import math
-from .incidencias_ejecucion import ERRORES_ORDEN, primero
+from .incidencias_ejecucion import ERRORES_ORDEN
 
 
 CARPENTRY_MATERIALS = (

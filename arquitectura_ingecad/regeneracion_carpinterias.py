@@ -3,7 +3,6 @@
 from __future__ import annotations
 from .geom.soldadura import TOLERANCIA
 from .architectural import marco_guardado, restaurar_marco
-from .incidencias_ejecucion import ERRORES_ORDEN, primero
 
 
 def _hueco_espejado(host, s, pts):

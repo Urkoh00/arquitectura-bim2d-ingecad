@@ -2,8 +2,6 @@
 # Resumen: fichas carpinteria campos; reutiliza los mismos valores y validaciones de las órdenes.
 from __future__ import annotations
 
-import math
-from .incidencias_ejecucion import ERRORES_ORDEN, primero
 from .fichas_controles import (ARMARIO, _choice, _int_spin, _spin)
 
 

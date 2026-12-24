@@ -1,9 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Resumen: regeneracion detalles; participa en el mismo diario de regeneración atómica.
 from __future__ import annotations
-from .geom.soldadura import TOLERANCIA
-from .architectural import marco_guardado, restaurar_marco
-from .incidencias_ejecucion import ERRORES_ORDEN, primero
+from .incidencias_ejecucion import primero
 
 
 class RegeneracionDetalles:

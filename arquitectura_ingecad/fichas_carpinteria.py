@@ -2,8 +2,6 @@
 # Resumen: fichas carpinteria; reutiliza los mismos valores y validaciones de las órdenes.
 from __future__ import annotations
 
-import math
-from .incidencias_ejecucion import ERRORES_ORDEN, primero
 from .fichas_carpinteria_campos import (_carpinteria_campos_medidas, _carpinteria_campos_sombras)
 from .fichas_carpinteria_lectura import (_carpinteria_aceptar, _carpinteria_actualizar, _carpinteria_aplicar_medida, _carpinteria_cambiar_clase, _carpinteria_cambiar_referencia, _carpinteria_elegir, _carpinteria_elegir_tipo, _carpinteria_especificacion_muestra, _carpinteria_evaluar, _carpinteria_invalidar, _carpinteria_leer, _carpinteria_leer_doble, _carpinteria_leer_sombras, _carpinteria_llenar_aperturas, _carpinteria_material, _carpinteria_mostrar, _carpinteria_poner_doble, _carpinteria_poner_sombras, _carpinteria_problemas, _carpinteria_proteccion_cambia, _carpinteria_resultado)
 from .fichas_carpinteria_vista import (CARPENTRY_MATERIALS, carpentry_preview)

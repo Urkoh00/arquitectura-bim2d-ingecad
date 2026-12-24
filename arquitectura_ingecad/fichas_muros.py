@@ -2,8 +2,6 @@
 # Resumen: fichas muros; reutiliza los mismos valores y validaciones de las órdenes.
 from __future__ import annotations
 
-import math
-from .incidencias_ejecucion import ERRORES_ORDEN, primero
 from .fichas_controles import (_choice, _dialog, _layers_table, _ocultar_identificacion_bim, _parent, _read_layers, _spin, _types_of, _widgets)
 from .validacion_muros import (MAX_PARALELOS, validar_muros_paralelos)
 

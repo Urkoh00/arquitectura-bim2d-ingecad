@@ -4,16 +4,13 @@ from __future__ import annotations
 import copy
 import math
 from core.commands import DeferredCommand
-from .transactions import SafeArchitecturalCommand as CompositeCommand
 from tools.base import Tool
 from .architectural import metadata
-from .architectural_v10 import EditArchitecturalCommand, conservar_declarados, create_wall, edit_opening, _find_openings
+from .architectural_v10 import EditArchitecturalCommand, conservar_declarados, create_wall, edit_opening
 from .geom import curved_drafting as CD
 from .geom import drafting as D
-from .tools_v10 import MuroTool as _MuroV10
-from .incidencias_ejecucion import primero
 from .wall_operaciones import (
-    walls_in, wall_from_pick, refuse_curved, line_of, _dist_seg, spec_of, sub_wall, specs_in, reshape_wall, apply, _document,
+    wall_from_pick, spec_of, sub_wall, reshape_wall, apply, _document,
 )
 from .esquemas_modelo import propiedades_clonado_muro as _props
 from .incidencias_ejecucion import ERRORES_ORDEN
