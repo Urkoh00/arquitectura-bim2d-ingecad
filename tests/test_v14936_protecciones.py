@@ -57,7 +57,7 @@ def _cajas(pieza):
 # --- Geometría ---------------------------------------------------------------------
 
 @pytest.mark.parametrize("medidas", (VENTANA, PUERTA), ids=("ventana", "puerta"))
-@pytest.mark.parametrize("lado,bisagra", itertools.product((1, -1), (0, 1)))
+@pytest.mark.parametrize("lado,bisagra", list(itertools.product((1, -1), (0, 1))))
 def test_solidos_cerrados_y_sin_solapes(medidas, lado, bisagra):
     muro, hechos = _muro(), 0
     for ajuste, tapajuntas, eleccion in itertools.product(("interior", "centrada", "exterior"), (0.0, 0.07), ELECCIONES):
