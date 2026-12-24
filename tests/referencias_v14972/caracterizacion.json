@@ -1,0 +1,2040 @@
+{
+  "base": "c6ce77b999c8cd37c74a452d7c15eac6d57a13bb",
+  "ingecad": "42a39660198e48f44cd427f967174fe8cc7f7da6",
+  "huellas": {
+    "auditorias": "2059e1cef1d62c382a01fca63a998baa893369738040b58f9da30b7192f98024",
+    "transformaciones": "3d0b9636f7ce9dc59eebcd6f985933175e6acf71ea1bbd1cb52a8e896741f42a"
+  },
+  "salidas": {
+    "auditorias": [
+      {
+        "caso": 0,
+        "integridad": [],
+        "calidad": {
+          "muros": 0,
+          "pilares": 0,
+          "huecos": 0,
+          "interferencias": 0,
+          "segmentos": 0,
+          "incidencias": [],
+          "localizables": []
+        }
+      },
+      {
+        "caso": 1,
+        "integridad": [],
+        "calidad": {
+          "muros": 1,
+          "pilares": 0,
+          "huecos": 0,
+          "interferencias": 0,
+          "segmentos": 0,
+          "incidencias": [
+            "Hay muros BIM, pero no existe contorno regenerado visible"
+          ],
+          "localizables": []
+        }
+      },
+      {
+        "caso": 2,
+        "integridad": [
+          {
+            "code": "duplicado",
+            "text": "Muro f50c7108: identificador BIM duplicado con la entidad 4F; suele ser una COPIA. Se omite la copia; UNIONESARQ le da identidad propia.",
+            "handles": [
+              "52"
+            ],
+            "ids": [
+              "f50c7108fd675ed8b876fe6aa7b0c568"
+            ]
+          }
+        ],
+        "calidad": {
+          "muros": 2,
+          "pilares": 0,
+          "huecos": 0,
+          "interferencias": 0,
+          "segmentos": 0,
+          "incidencias": [
+            "Hay muros BIM, pero no existe contorno regenerado visible",
+            "Muro f50c7108: identificador BIM duplicado con la entidad 4F; suele ser una COPIA. Se omite la copia; UNIONESARQ le da identidad propia."
+          ],
+          "localizables": [
+            {
+              "text": "Muro f50c7108: identificador BIM duplicado con la entidad 4F; suele ser una COPIA. Se omite la copia; UNIONESARQ le da identidad propia.",
+              "handles": [
+                "52"
+              ],
+              "ids": [
+                "f50c7108fd675ed8b876fe6aa7b0c568"
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "caso": 3,
+        "integridad": [
+          {
+            "code": "huerfano",
+            "text": "Puerta huerfano sin muro anfitrión (el muro ausente no existe): no se puede exportar; bórrela o vuelva a colocarla en un muro.",
+            "handles": [
+              "52"
+            ],
+            "ids": [
+              "huerfano"
+            ]
+          }
+        ],
+        "calidad": {
+          "muros": 1,
+          "pilares": 0,
+          "huecos": 1,
+          "interferencias": 0,
+          "segmentos": 0,
+          "incidencias": [
+            "Hay muros BIM, pero no existe contorno regenerado visible",
+            "Puerta huerfano sin muro anfitrión (el muro ausente no existe): no se puede exportar; bórrela o vuelva a colocarla en un muro."
+          ],
+          "localizables": [
+            {
+              "text": "Puerta huerfano sin muro anfitrión (el muro ausente no existe): no se puede exportar; bórrela o vuelva a colocarla en un muro.",
+              "handles": [
+                "52"
+              ],
+              "ids": [
+                "huerfano"
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "caso": 4,
+        "integridad": [
+          {
+            "code": "ilegible",
+            "text": "Datos BIM ilegibles en la entidad 4F (LWPOLYLINE, capa 0): no se puede exportar; restáurelos o vuelva a crear el elemento.",
+            "handles": [
+              "4F"
+            ],
+            "ids": []
+          }
+        ],
+        "calidad": {
+          "muros": 0,
+          "pilares": 0,
+          "huecos": 0,
+          "interferencias": 0,
+          "segmentos": 0,
+          "incidencias": [
+            "Datos BIM ilegibles en la entidad 4F (LWPOLYLINE, capa 0): no se puede exportar; restáurelos o vuelva a crear el elemento."
+          ],
+          "localizables": [
+            {
+              "text": "Datos BIM ilegibles en la entidad 4F (LWPOLYLINE, capa 0): no se puede exportar; restáurelos o vuelva a crear el elemento.",
+              "handles": [
+                "4F"
+              ],
+              "ids": []
+            }
+          ]
+        }
+      }
+    ],
+    "transformaciones": [
+      {
+        "registro": 0,
+        "marco": 0,
+        "resultado": [
+          {
+            "kind": "wall",
+            "id": "m",
+            "a": [
+              0.0,
+              0.0
+            ],
+            "b": [
+              5.0,
+              0.0
+            ],
+            "thickness": 0.3,
+            "height": 3.0,
+            "base": 0.0,
+            "bulge": 0.25,
+            "reference": "izquierda",
+            "cara_exterior": "derecha",
+            "layers": [
+              [
+                0.1,
+                "A"
+              ],
+              [
+                0.2,
+                "B"
+              ]
+            ]
+          },
+          []
+        ]
+      },
+      {
+        "registro": 0,
+        "marco": 1,
+        "resultado": [
+          {
+            "kind": "wall",
+            "id": "m",
+            "a": [
+              2.0,
+              3.0
+            ],
+            "b": [
+              2.0,
+              8.0
+            ],
+            "thickness": 0.3,
+            "height": 3.0,
+            "base": 4.0,
+            "bulge": 0.25,
+            "reference": "izquierda",
+            "cara_exterior": "derecha",
+            "layers": [
+              [
+                0.1,
+                "A"
+              ],
+              [
+                0.2,
+                "B"
+              ]
+            ]
+          },
+          []
+        ]
+      },
+      {
+        "registro": 0,
+        "marco": 2,
+        "resultado": [
+          {
+            "kind": "wall",
+            "id": "m",
+            "a": [
+              2.0,
+              3.0
+            ],
+            "b": [
+              12.0,
+              3.0
+            ],
+            "thickness": 0.6,
+            "height": 6.0,
+            "base": 4.0,
+            "bulge": 0.25,
+            "reference": "izquierda",
+            "cara_exterior": "derecha",
+            "layers": [
+              [
+                0.2,
+                "A"
+              ],
+              [
+                0.4,
+                "B"
+              ]
+            ]
+          },
+          []
+        ]
+      },
+      {
+        "registro": 0,
+        "marco": 3,
+        "resultado": [
+          {
+            "kind": "wall",
+            "id": "m",
+            "a": [
+              0.0,
+              0.0
+            ],
+            "b": [
+              10.0,
+              0.0
+            ],
+            "thickness": 0.8999999999999999,
+            "height": 3.0,
+            "base": 0.0,
+            "bulge": 0.25,
+            "reference": "izquierda",
+            "cara_exterior": "derecha",
+            "layers": [
+              [
+                0.30000000000000004,
+                "A"
+              ],
+              [
+                0.6000000000000001,
+                "B"
+              ]
+            ]
+          },
+          [
+            "Muro: escalado desigual; el espesor se toma en la dirección perpendicular al eje"
+          ]
+        ]
+      },
+      {
+        "registro": 0,
+        "marco": 4,
+        "resultado": [
+          {
+            "kind": "wall",
+            "id": "m",
+            "a": [
+              0.0,
+              0.0
+            ],
+            "b": [
+              -5.0,
+              0.0
+            ],
+            "thickness": 0.3,
+            "height": 3.0,
+            "base": 0.0,
+            "bulge": -0.25,
+            "reference": "derecha",
+            "cara_exterior": "izquierda",
+            "layers": [
+              [
+                0.1,
+                "A"
+              ],
+              [
+                0.2,
+                "B"
+              ]
+            ]
+          },
+          []
+        ]
+      },
+      {
+        "registro": 0,
+        "marco": 5,
+        "resultado": [
+          {
+            "kind": "wall",
+            "id": "m",
+            "a": [
+              0.0,
+              0.0
+            ],
+            "b": [
+              5.0,
+              0.0
+            ],
+            "thickness": 0.3,
+            "height": 3.0,
+            "base": 0.0,
+            "bulge": 0.25,
+            "reference": "izquierda",
+            "cara_exterior": "derecha",
+            "layers": [
+              [
+                0.1,
+                "A"
+              ],
+              [
+                0.2,
+                "B"
+              ]
+            ]
+          },
+          []
+        ]
+      },
+      {
+        "registro": 1,
+        "marco": 0,
+        "resultado": [
+          {
+            "kind": "column",
+            "id": "c",
+            "center": [
+              2.0,
+              3.0
+            ],
+            "rotation": 29.999999999999996,
+            "shape": "rect",
+            "width": 0.3,
+            "depth": 0.4,
+            "height": 3.0,
+            "base": 0.0,
+            "cover": 0.02,
+            "insulation_thickness": 0.04
+          },
+          []
+        ]
+      },
+      {
+        "registro": 1,
+        "marco": 1,
+        "resultado": [
+          {
+            "kind": "column",
+            "id": "c",
+            "center": [
+              -1.0,
+              5.0
+            ],
+            "rotation": 119.99999999999999,
+            "shape": "rect",
+            "width": 0.3,
+            "depth": 0.4,
+            "height": 3.0,
+            "base": 4.0,
+            "cover": 0.02,
+            "insulation_thickness": 0.04
+          },
+          []
+        ]
+      },
+      {
+        "registro": 1,
+        "marco": 2,
+        "resultado": [
+          {
+            "kind": "column",
+            "id": "c",
+            "center": [
+              6.0,
+              9.0
+            ],
+            "rotation": 29.999999999999996,
+            "shape": "rect",
+            "width": 0.6,
+            "depth": 0.8,
+            "height": 6.0,
+            "base": 4.0,
+            "cover": 0.04,
+            "insulation_thickness": 0.08
+          },
+          []
+        ]
+      },
+      {
+        "registro": 1,
+        "marco": 3,
+        "resultado": [
+          {
+            "kind": "column",
+            "id": "c",
+            "center": [
+              4.0,
+              9.0
+            ],
+            "rotation": 40.8933946491309,
+            "shape": "rect",
+            "width": 0.6873863542433759,
+            "depth": 1.1135528725660044,
+            "height": 3.0,
+            "base": 0.0,
+            "cover": 0.05051207939131604,
+            "insulation_thickness": 0.10102415878263209
+          },
+          [
+            "Pilar: la deformación no conserva los ángulos rectos; se toma la sección rectangular equivalente"
+          ]
+        ]
+      },
+      {
+        "registro": 1,
+        "marco": 4,
+        "resultado": [
+          {
+            "kind": "column",
+            "id": "c",
+            "center": [
+              -2.0,
+              3.0
+            ],
+            "rotation": 150.0,
+            "shape": "rect",
+            "width": 0.3,
+            "depth": 0.4,
+            "height": 3.0,
+            "base": 0.0,
+            "cover": 0.02,
+            "insulation_thickness": 0.04
+          },
+          []
+        ]
+      },
+      {
+        "registro": 1,
+        "marco": 5,
+        "resultado": [
+          {
+            "kind": "column",
+            "id": "c",
+            "center": [
+              2.0,
+              3.0
+            ],
+            "rotation": 29.999999999999996,
+            "shape": "rect",
+            "width": 0.3,
+            "depth": 0.4,
+            "height": 3.0,
+            "base": 0.0,
+            "cover": 0.02,
+            "insulation_thickness": 0.04
+          },
+          []
+        ]
+      },
+      {
+        "registro": 2,
+        "marco": 0,
+        "resultado": [
+          {
+            "kind": "column",
+            "id": "c",
+            "center": [
+              2.0,
+              3.0
+            ],
+            "shape": "circle",
+            "radius": 0.2,
+            "height": 3.0,
+            "base": 0.0,
+            "rotation": 0.0
+          },
+          []
+        ]
+      },
+      {
+        "registro": 2,
+        "marco": 1,
+        "resultado": [
+          {
+            "kind": "column",
+            "id": "c",
+            "center": [
+              -1.0,
+              5.0
+            ],
+            "shape": "circle",
+            "radius": 0.2,
+            "height": 3.0,
+            "base": 4.0,
+            "rotation": 90.0
+          },
+          []
+        ]
+      },
+      {
+        "registro": 2,
+        "marco": 2,
+        "resultado": [
+          {
+            "kind": "column",
+            "id": "c",
+            "center": [
+              6.0,
+              9.0
+            ],
+            "shape": "circle",
+            "radius": 0.4,
+            "height": 6.0,
+            "base": 4.0,
+            "rotation": 0.0
+          },
+          []
+        ]
+      },
+      {
+        "registro": 2,
+        "marco": 3,
+        "resultado": [
+          {
+            "kind": "column",
+            "id": "c",
+            "center": [
+              4.0,
+              9.0
+            ],
+            "shape": "circle",
+            "radius": 0.4898979485566356,
+            "height": 3.0,
+            "base": 0.0,
+            "rotation": 0.0
+          },
+          [
+            "Pilar: sección circular o regular escalada de forma desigual; se toma la de igual área"
+          ]
+        ]
+      },
+      {
+        "registro": 2,
+        "marco": 4,
+        "resultado": [
+          {
+            "kind": "column",
+            "id": "c",
+            "center": [
+              -2.0,
+              3.0
+            ],
+            "shape": "circle",
+            "radius": 0.2,
+            "height": 3.0,
+            "base": 0.0,
+            "rotation": 180.0
+          },
+          []
+        ]
+      },
+      {
+        "registro": 2,
+        "marco": 5,
+        "resultado": [
+          {
+            "kind": "column",
+            "id": "c",
+            "center": [
+              2.0,
+              3.0
+            ],
+            "shape": "circle",
+            "radius": 0.2,
+            "height": 3.0,
+            "base": 0.0,
+            "rotation": 0.0
+          },
+          []
+        ]
+      },
+      {
+        "registro": 3,
+        "marco": 0,
+        "resultado": [
+          {
+            "kind": "column",
+            "id": "c",
+            "center": [
+              2.0,
+              3.0
+            ],
+            "shape": "steel",
+            "profile": "IPE100",
+            "height": 3.0,
+            "base": 0.0,
+            "rotation": 0.0
+          },
+          []
+        ]
+      },
+      {
+        "registro": 3,
+        "marco": 1,
+        "resultado": [
+          {
+            "kind": "column",
+            "id": "c",
+            "center": [
+              -1.0,
+              5.0
+            ],
+            "shape": "steel",
+            "profile": "IPE100",
+            "height": 3.0,
+            "base": 4.0,
+            "rotation": 90.0
+          },
+          []
+        ]
+      },
+      {
+        "registro": 3,
+        "marco": 2,
+        "resultado": [
+          {
+            "kind": "column",
+            "id": "c",
+            "center": [
+              6.0,
+              9.0
+            ],
+            "shape": "steel",
+            "profile": "IPE100",
+            "height": 6.0,
+            "base": 4.0,
+            "rotation": 0.0
+          },
+          [
+            "Pilar: el perfil IPE100 conserva su sección de catálogo; ESCALA solo cambia su posición y su altura"
+          ]
+        ]
+      },
+      {
+        "registro": 3,
+        "marco": 3,
+        "resultado": [
+          {
+            "kind": "column",
+            "id": "c",
+            "center": [
+              4.0,
+              9.0
+            ],
+            "shape": "steel",
+            "profile": "IPE100",
+            "height": 3.0,
+            "base": 0.0,
+            "rotation": 0.0
+          },
+          [
+            "Pilar: el perfil IPE100 conserva su sección de catálogo; ESCALA solo cambia su posición y su altura"
+          ]
+        ]
+      },
+      {
+        "registro": 3,
+        "marco": 4,
+        "resultado": [
+          {
+            "kind": "column",
+            "id": "c",
+            "center": [
+              -2.0,
+              3.0
+            ],
+            "shape": "steel",
+            "profile": "IPE100",
+            "height": 3.0,
+            "base": 0.0,
+            "rotation": 180.0,
+            "mirrored": true
+          },
+          []
+        ]
+      },
+      {
+        "registro": 3,
+        "marco": 5,
+        "resultado": [
+          {
+            "kind": "column",
+            "id": "c",
+            "center": [
+              2.0,
+              3.0
+            ],
+            "shape": "steel",
+            "profile": "IPE100",
+            "height": 3.0,
+            "base": 0.0,
+            "rotation": 0.0
+          },
+          []
+        ]
+      },
+      {
+        "registro": 4,
+        "marco": 0,
+        "resultado": [
+          {
+            "kind": "opening",
+            "id": "o",
+            "offset": 1.0,
+            "width": 1.7,
+            "height": 2.1,
+            "sill": 0.1,
+            "leaf": 0.8,
+            "leaf2": 0.8,
+            "frame_width": 0.05,
+            "frame_depth": 0.1,
+            "leaf_thickness": 0.04,
+            "chord": 1.7,
+            "main_leaf": "right",
+            "side": 1
+          },
+          []
+        ]
+      },
+      {
+        "registro": 4,
+        "marco": 1,
+        "resultado": [
+          {
+            "kind": "opening",
+            "id": "o",
+            "offset": 1.0,
+            "width": 1.7,
+            "height": 2.1,
+            "sill": 0.1,
+            "leaf": 0.8,
+            "leaf2": 0.8,
+            "frame_width": 0.05,
+            "frame_depth": 0.1,
+            "leaf_thickness": 0.04,
+            "chord": 1.7,
+            "main_leaf": "right",
+            "side": 1
+          },
+          []
+        ]
+      },
+      {
+        "registro": 4,
+        "marco": 2,
+        "resultado": [
+          {
+            "kind": "opening",
+            "id": "o",
+            "offset": 2.0,
+            "width": 3.4,
+            "height": 4.2,
+            "sill": 0.2,
+            "leaf": 1.6,
+            "leaf2": 1.6,
+            "frame_width": 0.1,
+            "frame_depth": 0.2,
+            "leaf_thickness": 0.08,
+            "chord": 3.4,
+            "main_leaf": "right",
+            "side": 1
+          },
+          []
+        ]
+      },
+      {
+        "registro": 4,
+        "marco": 3,
+        "resultado": [
+          {
+            "kind": "opening",
+            "id": "o",
+            "offset": 2.449489742783178,
+            "width": 4.164132562731402,
+            "height": 2.1,
+            "sill": 0.1,
+            "leaf": 1.9595917942265424,
+            "leaf2": 1.9595917942265424,
+            "frame_width": 0.1224744871391589,
+            "frame_depth": 0.2449489742783178,
+            "leaf_thickness": 0.09797958971132711,
+            "chord": 4.164132562731402,
+            "main_leaf": "right",
+            "side": 1
+          },
+          []
+        ]
+      },
+      {
+        "registro": 4,
+        "marco": 4,
+        "resultado": [
+          {
+            "kind": "opening",
+            "id": "o",
+            "offset": 1.0,
+            "width": 1.7,
+            "height": 2.1,
+            "sill": 0.1,
+            "leaf": 0.8,
+            "leaf2": 0.8,
+            "frame_width": 0.05,
+            "frame_depth": 0.1,
+            "leaf_thickness": 0.04,
+            "chord": 1.7,
+            "main_leaf": "left",
+            "side": -1
+          },
+          []
+        ]
+      },
+      {
+        "registro": 4,
+        "marco": 5,
+        "resultado": [
+          {
+            "kind": "opening",
+            "id": "o",
+            "offset": 1.0,
+            "width": 1.7,
+            "height": 2.1,
+            "sill": -0.1,
+            "leaf": 0.8,
+            "leaf2": 0.8,
+            "frame_width": 0.05,
+            "frame_depth": 0.1,
+            "leaf_thickness": 0.04,
+            "chord": 1.7,
+            "main_leaf": "right",
+            "side": 1
+          },
+          []
+        ]
+      },
+      {
+        "registro": 5,
+        "marco": 0,
+        "resultado": [
+          {
+            "kind": "furniture",
+            "id": "f",
+            "position": [
+              2.0,
+              3.0
+            ],
+            "rotation": 25.0,
+            "base": 3.2,
+            "height": 0.8,
+            "level_offset": 0.2,
+            "width": 1.0,
+            "depth": 0.6,
+            "detalle_escala": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "mirrored": false
+          },
+          []
+        ]
+      },
+      {
+        "registro": 5,
+        "marco": 1,
+        "resultado": [
+          {
+            "kind": "furniture",
+            "id": "f",
+            "position": [
+              -1.0,
+              5.0
+            ],
+            "rotation": 115.0,
+            "base": 7.2,
+            "height": 0.8,
+            "level_offset": 4.2,
+            "width": 1.0,
+            "depth": 0.6,
+            "detalle_escala": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "mirrored": false
+          },
+          []
+        ]
+      },
+      {
+        "registro": 5,
+        "marco": 2,
+        "resultado": [
+          {
+            "kind": "furniture",
+            "id": "f",
+            "position": [
+              6.0,
+              9.0
+            ],
+            "rotation": 25.0,
+            "base": 7.4,
+            "height": 1.6,
+            "level_offset": 4.4,
+            "width": 2.0,
+            "depth": 1.2,
+            "detalle_escala": [
+              2.0,
+              2.0,
+              2.0
+            ],
+            "mirrored": false
+          },
+          []
+        ]
+      },
+      {
+        "registro": 5,
+        "marco": 3,
+        "resultado": [
+          {
+            "kind": "furniture",
+            "id": "f",
+            "position": [
+              4.0,
+              9.0
+            ],
+            "rotation": 34.97130723521349,
+            "base": 3.2,
+            "height": 0.8,
+            "level_offset": 0.2,
+            "width": 2.212019659899896,
+            "depth": 1.7083643782044522,
+            "detalle_escala": [
+              2.212019659899896,
+              2.847273963674087,
+              1.0
+            ],
+            "mirrored": false
+          },
+          []
+        ]
+      },
+      {
+        "registro": 5,
+        "marco": 4,
+        "resultado": [
+          {
+            "kind": "furniture",
+            "id": "f",
+            "position": [
+              -2.0,
+              3.0
+            ],
+            "rotation": 155.0,
+            "base": 3.2,
+            "height": 0.8,
+            "level_offset": 0.2,
+            "width": 1.0,
+            "depth": 0.6,
+            "detalle_escala": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "mirrored": true
+          },
+          []
+        ]
+      },
+      {
+        "registro": 5,
+        "marco": 5,
+        "resultado": [
+          {
+            "kind": "furniture",
+            "id": "f",
+            "position": [
+              2.0,
+              3.0
+            ],
+            "rotation": 25.0,
+            "base": 3.2,
+            "height": 0.8,
+            "level_offset": 0.2,
+            "width": 1.0,
+            "depth": 0.6,
+            "detalle_escala": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "mirrored": false
+          },
+          []
+        ]
+      },
+      {
+        "registro": 6,
+        "marco": 0,
+        "resultado": [
+          {
+            "kind": "stair",
+            "id": "s",
+            "position": [
+              2.0,
+              3.0
+            ],
+            "base": 0.2,
+            "level_offset": 0.2,
+            "width": 1.0,
+            "going": 0.28,
+            "landing": 1.0,
+            "gap": 0.1,
+            "rise": 3.0,
+            "waist": 0.15,
+            "path": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                3.0,
+                0.0
+              ]
+            ],
+            "rotation": 0.0,
+            "mirrored": false
+          },
+          []
+        ]
+      },
+      {
+        "registro": 6,
+        "marco": 1,
+        "resultado": [
+          {
+            "kind": "stair",
+            "id": "s",
+            "position": [
+              -1.0,
+              5.0
+            ],
+            "base": 4.2,
+            "level_offset": 4.2,
+            "width": 1.0,
+            "going": 0.28,
+            "landing": 1.0,
+            "gap": 0.1,
+            "rise": 3.0,
+            "waist": 0.15,
+            "path": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                3.0,
+                0.0
+              ]
+            ],
+            "rotation": 90.0,
+            "mirrored": false
+          },
+          []
+        ]
+      },
+      {
+        "registro": 6,
+        "marco": 2,
+        "resultado": [
+          {
+            "kind": "stair",
+            "id": "s",
+            "position": [
+              6.0,
+              9.0
+            ],
+            "base": 4.4,
+            "level_offset": 4.4,
+            "width": 2.0,
+            "going": 0.56,
+            "landing": 2.0,
+            "gap": 0.2,
+            "rise": 6.0,
+            "waist": 0.3,
+            "path": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                6.0,
+                0.0
+              ]
+            ],
+            "rotation": 0.0,
+            "mirrored": false
+          },
+          []
+        ]
+      },
+      {
+        "registro": 6,
+        "marco": 3,
+        "resultado": {
+          "error": "Escalera: escala en planta no uniforme o inversión vertical; revise sus medidas antes de exportar"
+        }
+      },
+      {
+        "registro": 6,
+        "marco": 4,
+        "resultado": [
+          {
+            "kind": "stair",
+            "id": "s",
+            "position": [
+              -2.0,
+              3.0
+            ],
+            "base": 0.2,
+            "level_offset": 0.2,
+            "width": 1.0,
+            "going": 0.28,
+            "landing": 1.0,
+            "gap": 0.1,
+            "rise": 3.0,
+            "waist": 0.15,
+            "path": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                3.0,
+                0.0
+              ]
+            ],
+            "rotation": 180.0,
+            "mirrored": true
+          },
+          []
+        ]
+      },
+      {
+        "registro": 6,
+        "marco": 5,
+        "resultado": {
+          "error": "Escalera: escala en planta no uniforme o inversión vertical; revise sus medidas antes de exportar"
+        }
+      },
+      {
+        "registro": 7,
+        "marco": 0,
+        "resultado": [
+          {
+            "kind": "ramp",
+            "id": "r",
+            "position": [
+              2.0,
+              3.0
+            ],
+            "base": 0.2,
+            "level_offset": 0.2,
+            "width": 1.2,
+            "rise": 0.5,
+            "waist": 0.15,
+            "slope": 0.08,
+            "max_run": 9.0,
+            "landing": 1.5,
+            "radius": 3.0,
+            "rotation": 0.0,
+            "mirrored": false
+          },
+          []
+        ]
+      },
+      {
+        "registro": 7,
+        "marco": 1,
+        "resultado": [
+          {
+            "kind": "ramp",
+            "id": "r",
+            "position": [
+              -1.0,
+              5.0
+            ],
+            "base": 4.2,
+            "level_offset": 4.2,
+            "width": 1.2,
+            "rise": 0.5,
+            "waist": 0.15,
+            "slope": 0.08,
+            "max_run": 9.0,
+            "landing": 1.5,
+            "radius": 3.0,
+            "rotation": 90.0,
+            "mirrored": false
+          },
+          []
+        ]
+      },
+      {
+        "registro": 7,
+        "marco": 2,
+        "resultado": [
+          {
+            "kind": "ramp",
+            "id": "r",
+            "position": [
+              6.0,
+              9.0
+            ],
+            "base": 4.4,
+            "level_offset": 4.4,
+            "width": 2.4,
+            "rise": 1.0,
+            "waist": 0.3,
+            "slope": 0.08,
+            "max_run": 18.0,
+            "landing": 3.0,
+            "radius": 6.0,
+            "rotation": 0.0,
+            "mirrored": false
+          },
+          []
+        ]
+      },
+      {
+        "registro": 7,
+        "marco": 3,
+        "resultado": {
+          "error": "Rampa: escala en planta no uniforme o inversión vertical; revise sus medidas antes de exportar"
+        }
+      },
+      {
+        "registro": 7,
+        "marco": 4,
+        "resultado": [
+          {
+            "kind": "ramp",
+            "id": "r",
+            "position": [
+              -2.0,
+              3.0
+            ],
+            "base": 0.2,
+            "level_offset": 0.2,
+            "width": 1.2,
+            "rise": 0.5,
+            "waist": 0.15,
+            "slope": 0.08,
+            "max_run": 9.0,
+            "landing": 1.5,
+            "radius": 3.0,
+            "rotation": 180.0,
+            "mirrored": true
+          },
+          []
+        ]
+      },
+      {
+        "registro": 7,
+        "marco": 5,
+        "resultado": {
+          "error": "Rampa: escala en planta no uniforme o inversión vertical; revise sus medidas antes de exportar"
+        }
+      },
+      {
+        "registro": 8,
+        "marco": 0,
+        "resultado": [
+          {
+            "kind": "drain",
+            "id": "d",
+            "position": [
+              2.0,
+              3.0
+            ],
+            "base": 0.0,
+            "level_offset": 0.0,
+            "rotation": 0.0,
+            "mirrored": false
+          },
+          []
+        ]
+      },
+      {
+        "registro": 8,
+        "marco": 1,
+        "resultado": [
+          {
+            "kind": "drain",
+            "id": "d",
+            "position": [
+              -1.0,
+              5.0
+            ],
+            "base": 4.0,
+            "level_offset": 4.0,
+            "rotation": 90.0,
+            "mirrored": false
+          },
+          []
+        ]
+      },
+      {
+        "registro": 8,
+        "marco": 2,
+        "resultado": {
+          "error": "Bajante: su diámetro es nominal y no admite cambios de escala; insértela de nuevo"
+        }
+      },
+      {
+        "registro": 8,
+        "marco": 3,
+        "resultado": {
+          "error": "Bajante: su diámetro es nominal y no admite cambios de escala; insértela de nuevo"
+        }
+      },
+      {
+        "registro": 8,
+        "marco": 4,
+        "resultado": [
+          {
+            "kind": "drain",
+            "id": "d",
+            "position": [
+              -2.0,
+              3.0
+            ],
+            "base": 0.0,
+            "level_offset": 0.0,
+            "rotation": 180.0,
+            "mirrored": true
+          },
+          []
+        ]
+      },
+      {
+        "registro": 8,
+        "marco": 5,
+        "resultado": {
+          "error": "Bajante: su diámetro es nominal y no admite cambios de escala; insértela de nuevo"
+        }
+      },
+      {
+        "registro": 9,
+        "marco": 0,
+        "resultado": [
+          {
+            "kind": "elevator",
+            "id": "e",
+            "position": [
+              2.0,
+              3.0
+            ],
+            "base": 0.0,
+            "level_offset": 0.0,
+            "shaft_width": 1.8,
+            "shaft_depth": 1.7,
+            "cabin_width": 1.1,
+            "cabin_depth": 1.4,
+            "door_width": 0.8,
+            "rise": 3.0,
+            "cabin_height": 2.2,
+            "rotation": 0.0,
+            "mirrored": false
+          },
+          []
+        ]
+      },
+      {
+        "registro": 9,
+        "marco": 1,
+        "resultado": [
+          {
+            "kind": "elevator",
+            "id": "e",
+            "position": [
+              -1.0,
+              5.0
+            ],
+            "base": 4.0,
+            "level_offset": 4.0,
+            "shaft_width": 1.8,
+            "shaft_depth": 1.7,
+            "cabin_width": 1.1,
+            "cabin_depth": 1.4,
+            "door_width": 0.8,
+            "rise": 3.0,
+            "cabin_height": 2.2,
+            "rotation": 90.0,
+            "mirrored": false
+          },
+          []
+        ]
+      },
+      {
+        "registro": 9,
+        "marco": 2,
+        "resultado": [
+          {
+            "kind": "elevator",
+            "id": "e",
+            "position": [
+              6.0,
+              9.0
+            ],
+            "base": 4.0,
+            "level_offset": 4.0,
+            "shaft_width": 3.6,
+            "shaft_depth": 3.4,
+            "cabin_width": 2.2,
+            "cabin_depth": 2.8,
+            "door_width": 1.6,
+            "rise": 6.0,
+            "cabin_height": 4.4,
+            "rotation": 0.0,
+            "mirrored": false
+          },
+          []
+        ]
+      },
+      {
+        "registro": 9,
+        "marco": 3,
+        "resultado": {
+          "error": "Ascensor: escala en planta no uniforme o inversión vertical; revise sus medidas antes de exportar"
+        }
+      },
+      {
+        "registro": 9,
+        "marco": 4,
+        "resultado": [
+          {
+            "kind": "elevator",
+            "id": "e",
+            "position": [
+              -2.0,
+              3.0
+            ],
+            "base": 0.0,
+            "level_offset": 0.0,
+            "shaft_width": 1.8,
+            "shaft_depth": 1.7,
+            "cabin_width": 1.1,
+            "cabin_depth": 1.4,
+            "door_width": 0.8,
+            "rise": 3.0,
+            "cabin_height": 2.2,
+            "rotation": 180.0,
+            "mirrored": true
+          },
+          []
+        ]
+      },
+      {
+        "registro": 9,
+        "marco": 5,
+        "resultado": {
+          "error": "Ascensor: escala en planta no uniforme o inversión vertical; revise sus medidas antes de exportar"
+        }
+      },
+      {
+        "registro": 10,
+        "marco": 0,
+        "resultado": [
+          {
+            "kind": "slab",
+            "id": "l",
+            "thickness": 0.3,
+            "base": 3.0,
+            "height": 0.3
+          },
+          []
+        ]
+      },
+      {
+        "registro": 10,
+        "marco": 1,
+        "resultado": [
+          {
+            "kind": "slab",
+            "id": "l",
+            "thickness": 0.3,
+            "base": 7.0,
+            "height": 0.3
+          },
+          []
+        ]
+      },
+      {
+        "registro": 10,
+        "marco": 2,
+        "resultado": [
+          {
+            "kind": "slab",
+            "id": "l",
+            "thickness": 0.6,
+            "base": 10.0,
+            "height": 0.6
+          },
+          []
+        ]
+      },
+      {
+        "registro": 10,
+        "marco": 3,
+        "resultado": [
+          {
+            "kind": "slab",
+            "id": "l",
+            "thickness": 0.3,
+            "base": 3.0,
+            "height": 0.3
+          },
+          []
+        ]
+      },
+      {
+        "registro": 10,
+        "marco": 4,
+        "resultado": [
+          {
+            "kind": "slab",
+            "id": "l",
+            "thickness": 0.3,
+            "base": 3.0,
+            "height": 0.3
+          },
+          []
+        ]
+      },
+      {
+        "registro": 10,
+        "marco": 5,
+        "resultado": [
+          {
+            "kind": "slab",
+            "id": "l",
+            "thickness": 0.3,
+            "base": -3.0,
+            "height": 0.3
+          },
+          []
+        ]
+      },
+      {
+        "registro": 11,
+        "marco": 0,
+        "resultado": [
+          {
+            "kind": "space",
+            "id": "p",
+            "base": 0.0,
+            "height": 3.0,
+            "boundary": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                4.0,
+                0.0
+              ],
+              [
+                4.0,
+                3.0
+              ],
+              [
+                0.0,
+                3.0
+              ]
+            ],
+            "seed": [
+              2.0,
+              1.0
+            ],
+            "ref_vertex": [
+              0.0,
+              0.0
+            ],
+            "islands": [
+              [
+                [
+                  1.0,
+                  1.0
+                ],
+                [
+                  1.2,
+                  1.0
+                ],
+                [
+                  1.2,
+                  1.2
+                ]
+              ]
+            ]
+          },
+          []
+        ]
+      },
+      {
+        "registro": 11,
+        "marco": 1,
+        "resultado": [
+          {
+            "kind": "space",
+            "id": "p",
+            "base": 4.0,
+            "height": 3.0,
+            "boundary": [
+              [
+                2.0,
+                3.0
+              ],
+              [
+                2.0,
+                7.0
+              ],
+              [
+                -1.0,
+                7.0
+              ],
+              [
+                -1.0,
+                3.0
+              ]
+            ],
+            "seed": [
+              1.0,
+              5.0
+            ],
+            "ref_vertex": [
+              2.0,
+              3.0
+            ],
+            "islands": [
+              [
+                [
+                  1.0,
+                  4.0
+                ],
+                [
+                  1.0,
+                  4.2
+                ],
+                [
+                  0.8,
+                  4.2
+                ]
+              ]
+            ]
+          },
+          []
+        ]
+      },
+      {
+        "registro": 11,
+        "marco": 2,
+        "resultado": [
+          {
+            "kind": "space",
+            "id": "p",
+            "base": 4.0,
+            "height": 6.0,
+            "boundary": [
+              [
+                2.0,
+                3.0
+              ],
+              [
+                10.0,
+                3.0
+              ],
+              [
+                10.0,
+                9.0
+              ],
+              [
+                2.0,
+                9.0
+              ]
+            ],
+            "seed": [
+              6.0,
+              5.0
+            ],
+            "ref_vertex": [
+              2.0,
+              3.0
+            ],
+            "islands": [
+              [
+                [
+                  4.0,
+                  5.0
+                ],
+                [
+                  4.4,
+                  5.0
+                ],
+                [
+                  4.4,
+                  5.4
+                ]
+              ]
+            ]
+          },
+          []
+        ]
+      },
+      {
+        "registro": 11,
+        "marco": 3,
+        "resultado": [
+          {
+            "kind": "space",
+            "id": "p",
+            "base": 0.0,
+            "height": 3.0,
+            "boundary": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                8.0,
+                0.0
+              ],
+              [
+                8.0,
+                9.0
+              ],
+              [
+                0.0,
+                9.0
+              ]
+            ],
+            "seed": [
+              4.0,
+              3.0
+            ],
+            "ref_vertex": [
+              0.0,
+              0.0
+            ],
+            "islands": [
+              [
+                [
+                  2.0,
+                  3.0
+                ],
+                [
+                  2.4,
+                  3.0
+                ],
+                [
+                  2.4,
+                  3.5999999999999996
+                ]
+              ]
+            ]
+          },
+          []
+        ]
+      },
+      {
+        "registro": 11,
+        "marco": 4,
+        "resultado": [
+          {
+            "kind": "space",
+            "id": "p",
+            "base": 0.0,
+            "height": 3.0,
+            "boundary": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                -4.0,
+                0.0
+              ],
+              [
+                -4.0,
+                3.0
+              ],
+              [
+                0.0,
+                3.0
+              ]
+            ],
+            "seed": [
+              -2.0,
+              1.0
+            ],
+            "ref_vertex": [
+              0.0,
+              0.0
+            ],
+            "islands": [
+              [
+                [
+                  -1.0,
+                  1.0
+                ],
+                [
+                  -1.2,
+                  1.0
+                ],
+                [
+                  -1.2,
+                  1.2
+                ]
+              ]
+            ]
+          },
+          []
+        ]
+      },
+      {
+        "registro": 11,
+        "marco": 5,
+        "resultado": [
+          {
+            "kind": "space",
+            "id": "p",
+            "base": 0.0,
+            "height": 3.0,
+            "boundary": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                4.0,
+                0.0
+              ],
+              [
+                4.0,
+                3.0
+              ],
+              [
+                0.0,
+                3.0
+              ]
+            ],
+            "seed": [
+              2.0,
+              1.0
+            ],
+            "ref_vertex": [
+              0.0,
+              0.0
+            ],
+            "islands": [
+              [
+                [
+                  1.0,
+                  1.0
+                ],
+                [
+                  1.2,
+                  1.0
+                ],
+                [
+                  1.2,
+                  1.2
+                ]
+              ]
+            ]
+          },
+          []
+        ]
+      },
+      {
+        "registro": 12,
+        "marco": 0,
+        "resultado": [
+          {
+            "kind": "auxiliar",
+            "id": "a",
+            "base": 0.0,
+            "height": 1.0
+          },
+          []
+        ]
+      },
+      {
+        "registro": 12,
+        "marco": 1,
+        "resultado": [
+          {
+            "kind": "auxiliar",
+            "id": "a",
+            "base": 4.0,
+            "height": 1.0
+          },
+          []
+        ]
+      },
+      {
+        "registro": 12,
+        "marco": 2,
+        "resultado": [
+          {
+            "kind": "auxiliar",
+            "id": "a",
+            "base": 4.0,
+            "height": 2.0
+          },
+          []
+        ]
+      },
+      {
+        "registro": 12,
+        "marco": 3,
+        "resultado": [
+          {
+            "kind": "auxiliar",
+            "id": "a",
+            "base": 0.0,
+            "height": 1.0
+          },
+          []
+        ]
+      },
+      {
+        "registro": 12,
+        "marco": 4,
+        "resultado": [
+          {
+            "kind": "auxiliar",
+            "id": "a",
+            "base": 0.0,
+            "height": 1.0
+          },
+          []
+        ]
+      },
+      {
+        "registro": 12,
+        "marco": 5,
+        "resultado": [
+          {
+            "kind": "auxiliar",
+            "id": "a",
+            "base": 0.0,
+            "height": 1.0
+          },
+          []
+        ]
+      },
+      {
+        "eje_cad_autoritativo": [
+          {
+            "kind": "wall",
+            "id": "m",
+            "a": [
+              2.0,
+              1.0
+            ],
+            "b": [
+              6.0,
+              1.0
+            ],
+            "thickness": 0.3,
+            "height": 3.0,
+            "base": 0.0,
+            "bulge": -0.5,
+            "reference": "izquierda",
+            "cara_exterior": "derecha",
+            "layers": [
+              [
+                0.1,
+                "A"
+              ],
+              [
+                0.2,
+                "B"
+              ]
+            ]
+          },
+          []
+        ]
+      }
+    ]
+  }
+}

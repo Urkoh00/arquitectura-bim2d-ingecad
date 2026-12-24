@@ -1,0 +1,10 @@
+{
+  "docs/evidencias_v14972/base/base_1.json": "e14ca552b81d59b181231c729b66a17fd3568c7babedfa61576d4234f9954909",
+  "docs/evidencias_v14972/base/base_6.json": "de94a137ddb171d36726bb8d5122671258d7b686c3736640e84924117efea600",
+  "docs/evidencias_v14972/base/caracterizacion_base.log": "b75c11af2aee84072822ad9de13c64ec0febe9524a72dcdfb291e322837c2e45",
+  "docs/evidencias_v14972/base/caracterizacion_v14972.log": "da50af131c21308f8d4d4bff4c55e59a02ca996417a04dc20e59bf90da037674",
+  "docs/evidencias_v14972/base/complejidad.json": "c25dedd1c0576f117c1c11475f253023021aeba26dbe8c1754348ba973db3b45",
+  "docs/evidencias_v14972/base/inventario.json": "b366ae77266d6309b32262a188034de532f93187c7e02314c8f0822ad991d270",
+  "docs/evidencias_v14972/base/metricas_fuentes.json": "ec3d6678343ad95a0dae1ce2578779de1d88782ff9d6ccb1a4a65a9f97e9f5d8",
+  "tests/referencias_v14972/caracterizacion.json": "4a61c54d67fea440b8cfcea8ae2e0b6a5f0824af406a9ecdeb9b6180bcb8577f"
+}
