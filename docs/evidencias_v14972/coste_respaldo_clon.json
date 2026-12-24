@@ -1,0 +1,32 @@
+{
+  "entidades": 6117,
+  "respaldo": {
+    "segundos": [
+      0.3331949919999033,
+      0.325094713999988,
+      0.33047006699996473
+    ],
+    "mediana_s": 0.33047006699996473,
+    "pico_bytes": [
+      1318745,
+      1248872,
+      1248864
+    ],
+    "mediana_pico_bytes": 1248872
+  },
+  "clon": {
+    "segundos": [
+      4.000178638999955,
+      3.9302016359999925,
+      4.2220441140000275
+    ],
+    "mediana_s": 4.000178638999955,
+    "pico_bytes": [
+      27827581,
+      27824737,
+      27822823
+    ],
+    "mediana_pico_bytes": 27824737
+  },
+  "metodo": "Tiempo con tracemalloc activo; pico de asignaciones Python adicionales"
+}
