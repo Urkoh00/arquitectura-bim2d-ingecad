@@ -16,6 +16,8 @@ from __future__ import annotations
 
 import math
 
+from .indice_orden import entidades as entidades_de_orden
+
 #: usos de recinto agrupados (sin tildes ni mayúsculas) por lo que son
 GRUPOS = (
     ("baño", ("bano", "aseo", "ducha")),
@@ -156,7 +158,7 @@ def leer(dibujo):
             if r is not None:
                 r["huecos"].append((hueco, signo))
         huecos.append(hueco)
-    for entidad in dibujo.modelspace():
+    for entidad in entidades_de_orden(dibujo):
         datos = metadata(entidad) or {}
         if datos.get("kind") != "furniture":
             continue
@@ -189,7 +191,7 @@ def forjados(dibujo, avisos):
     from .slabs import read, region
 
     salida = []
-    for entidad in dibujo.modelspace():
+    for entidad in entidades_de_orden(dibujo):
         datos = metadata(entidad) or {}
         if datos.get("kind") != "slab":
             continue
@@ -208,7 +210,7 @@ def _ascensores(dibujo, avisos):
     from .architectural import metadata
 
     salida = []
-    for entidad in dibujo.modelspace():
+    for entidad in entidades_de_orden(dibujo):
         if (metadata(entidad) or {}).get("kind") != AS.KIND:
             continue
         try:

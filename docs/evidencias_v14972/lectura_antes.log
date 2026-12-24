@@ -1,0 +1,76 @@
+FFF.                                                                     [100%]
+=================================== FAILURES ===================================
+____ test_un_barrido_por_calculo_real_sin_modificar_el_dibujo[cumplimiento] ____
+
+nombre = 'cumplimiento'
+
+    @pytest.mark.parametrize('nombre', ('cumplimiento', 'expediente', 'mediciones'))
+    def test_un_barrido_por_calculo_real_sin_modificar_el_dibujo(nombre):
+        edificio = crear_edificio(plantas=1, regenerar=True)
+        documento = edificio.documento
+        dibujo = documento.doc
+        antes = foto_entidades(dibujo)
+        with ContarBarridos(dibujo) as contador:
+            if nombre == 'cumplimiento':
+                calculos_orden.evaluar_cumplimiento(documento)
+            elif nombre == 'expediente':
+                calculos_orden.construir_expediente(documento, ahora=FECHA)
+            else:
+                calculos_orden.medir(dibujo)
+>       assert contador.barridos == 1, contador.resumen()
+E       AssertionError: {'llamadas_modelspace': 10, 'barridos': 10, 'barridos_completos': 10, 'entidades_visitadas': 10220, ...}
+E       assert 10 == 1
+E        +  where 10 = <scripts.medir_rendimiento.ContarBarridos object at 0x7f448fd8bf80>.barridos
+
+tests/test_v14972_lectura_compartida.py:23: AssertionError
+_____ test_un_barrido_por_calculo_real_sin_modificar_el_dibujo[expediente] _____
+
+nombre = 'expediente'
+
+    @pytest.mark.parametrize('nombre', ('cumplimiento', 'expediente', 'mediciones'))
+    def test_un_barrido_por_calculo_real_sin_modificar_el_dibujo(nombre):
+        edificio = crear_edificio(plantas=1, regenerar=True)
+        documento = edificio.documento
+        dibujo = documento.doc
+        antes = foto_entidades(dibujo)
+        with ContarBarridos(dibujo) as contador:
+            if nombre == 'cumplimiento':
+                calculos_orden.evaluar_cumplimiento(documento)
+            elif nombre == 'expediente':
+                calculos_orden.construir_expediente(documento, ahora=FECHA)
+            else:
+                calculos_orden.medir(dibujo)
+>       assert contador.barridos == 1, contador.resumen()
+E       AssertionError: {'llamadas_modelspace': 15, 'barridos': 15, 'barridos_completos': 15, 'entidades_visitadas': 15330, ...}
+E       assert 15 == 1
+E        +  where 15 = <scripts.medir_rendimiento.ContarBarridos object at 0x7f448f804830>.barridos
+
+tests/test_v14972_lectura_compartida.py:23: AssertionError
+_____ test_un_barrido_por_calculo_real_sin_modificar_el_dibujo[mediciones] _____
+
+nombre = 'mediciones'
+
+    @pytest.mark.parametrize('nombre', ('cumplimiento', 'expediente', 'mediciones'))
+    def test_un_barrido_por_calculo_real_sin_modificar_el_dibujo(nombre):
+        edificio = crear_edificio(plantas=1, regenerar=True)
+        documento = edificio.documento
+        dibujo = documento.doc
+        antes = foto_entidades(dibujo)
+        with ContarBarridos(dibujo) as contador:
+            if nombre == 'cumplimiento':
+                calculos_orden.evaluar_cumplimiento(documento)
+            elif nombre == 'expediente':
+                calculos_orden.construir_expediente(documento, ahora=FECHA)
+            else:
+                calculos_orden.medir(dibujo)
+>       assert contador.barridos == 1, contador.resumen()
+E       AssertionError: {'llamadas_modelspace': 4, 'barridos': 4, 'barridos_completos': 4, 'entidades_visitadas': 4088, ...}
+E       assert 4 == 1
+E        +  where 4 = <scripts.medir_rendimiento.ContarBarridos object at 0x7f448fa68200>.barridos
+
+tests/test_v14972_lectura_compartida.py:23: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_v14972_lectura_compartida.py::test_un_barrido_por_calculo_real_sin_modificar_el_dibujo[cumplimiento]
+FAILED tests/test_v14972_lectura_compartida.py::test_un_barrido_por_calculo_real_sin_modificar_el_dibujo[expediente]
+FAILED tests/test_v14972_lectura_compartida.py::test_un_barrido_por_calculo_real_sin_modificar_el_dibujo[mediciones]
+3 failed, 1 passed in 11.75s
