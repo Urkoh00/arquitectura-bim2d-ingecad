@@ -19,7 +19,7 @@ from tools.base import Tool
 
 from . import escaleras
 from . import escaleras_trazado as T
-from .architectural import _xdata
+from .architectural import guardar_datos_bim as _xdata
 from .incidencias_ejecucion import ERRORES_ORDEN
 from .incidencias_ejecucion import primero
 
@@ -495,3 +495,5 @@ class EscaleraTexto(PreguntasTexto, EscaleraTool):
             self.preguntar([campo], {clave: self.values[clave]}, aceptar)
             return True
         return EscaleraTool.on_option(self, text)
+
+guardar_datos_bim = _xdata

@@ -52,12 +52,16 @@ PREVIEW_PARTS = (
 )
 
 
-def _papeles_carpinteria(piezas):
+def papeles_carpinteria(piezas):
+    """Papeles carpinteria; comparte la implementación usada por las órdenes."""
     papeles = {pieza["role"] for pieza in piezas}
     desconocidos = papeles - {papel for papel, _nombre in PREVIEW_PARTS}
     if desconocidos:
         raise ValueError("Papel de pieza no reconocido: " + ", ".join(sorted(desconocidos)))
     return papeles
+
+# Alias interno conservado para los módulos que aún usan este nombre.
+_papeles_carpinteria = papeles_carpinteria
 
 
 MATERIAL_COLORS = (
@@ -73,7 +77,7 @@ MATERIAL_COLORS = (
 )
 
 
-def _material_color(material, role):
+def material_color(material, role):
     """The colour a piece is drawn with: by its material's name (as in
     IngeTrazo), or by its role when the material says nothing."""
     low = str(material or "").lower()
@@ -81,6 +85,9 @@ def _material_color(material, role):
         if key in low:
             return rgb
     return PREVIEW_COLORS[role]
+
+# Alias interno conservado para los módulos que aún usan este nombre.
+_material_color = material_color
 
 
 def carpentry_preview(get_record, wall_thickness=0.25):

@@ -59,7 +59,7 @@ def _validated(dlg,buttons,read):
 
 def grid_form(ctx,values):
     from PySide6.QtWidgets import QLineEdit,QFormLayout,QDoubleSpinBox,QCheckBox,QComboBox,QHBoxLayout,QTabWidget,QWidget
-    from .bim_dialogs import _dialog
+    from .bim_dialogs import crear_dialogo as _dialog
     dlg,layout,buttons=_dialog(ctx,'ARQBIM-CTEX — Rejilla estructural',
         'Fije el número de ejes y las separaciones. Al aceptar se pide el punto de inserción en el dibujo.')
     tabs=QTabWidget();layout.addWidget(tabs);spacing=QWidget();tables=QHBoxLayout(spacing);tabs.addTab(spacing,'Número de ejes y separaciones');edit={};readers={}
@@ -91,7 +91,7 @@ def grid_form(ctx,values):
 
 def spacing_form(ctx,values):
     from PySide6.QtWidgets import QHBoxLayout
-    from .bim_dialogs import _dialog
+    from .bim_dialogs import crear_dialogo as _dialog
     dlg,layout,buttons=_dialog(ctx,'ARQBIM-CTEX — Separaciones de rejilla',
         'Cambiar un vano desplaza los ejes siguientes y sus pilares. Se conservan identificadores y marcas; un Deshacer restaura todo.')
     row=QHBoxLayout();layout.addLayout(row);parts={};readers={}
@@ -355,7 +355,7 @@ class GridColumnsTool(Tool):
 
 def axis_form(ctx,entity):
     from PySide6.QtWidgets import QLineEdit,QFormLayout,QDoubleSpinBox,QCheckBox,QComboBox
-    from .bim_dialogs import _dialog
+    from .bim_dialogs import crear_dialogo as _dialog
     m=G.metadata(entity);points=G.endpoints(entity);scale=float(m.get('scale',100.))
     dlg,layout,buttons=_dialog(ctx,'ARQBIM-CTEX — Eje estructural',
         'Editar extremos, marca y representación. Los pilares vinculados y las cotas se actualizan en un Deshacer.')

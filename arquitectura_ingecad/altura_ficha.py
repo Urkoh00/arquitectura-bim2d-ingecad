@@ -74,7 +74,7 @@ def instalar(ctx, registro, formulario, altura, base, botones, *, cubierta=False
     from PySide6.QtWidgets import QDialogButtonBox, QLabel
 
     from .architectural import metadata
-    from .bim_dialogs import _choice, _spin
+    from .bim_dialogs import selector as _choice, campo_longitud as _spin
 
     documento = document_of(ctx)
     dibujo = documento.doc if documento is not None else None

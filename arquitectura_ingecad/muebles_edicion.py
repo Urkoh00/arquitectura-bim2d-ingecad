@@ -5,7 +5,7 @@ from copy import deepcopy
 from core.commands import Command
 
 from . import muebles, muebles_catalogo
-from .architectural import _xdata, metadata
+from .architectural import guardar_datos_bim as _xdata, metadata
 from .frame import FRAME_APPID, reconcile
 from .levels import load
 
@@ -98,3 +98,5 @@ class EditarMueble(Command):
 
 def cambio(entidad, valores):
     return EditarMueble(entidad, valores)
+
+guardar_datos_bim = _xdata

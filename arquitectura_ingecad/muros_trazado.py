@@ -8,11 +8,11 @@ from .geom import curved_drafting as CD
 from .geom import drafting as D
 from .tools_v10 import MuroTool as _MuroV10
 from .wall_operaciones import (
-    walls_in, wall_from_pick, specs_in, reshape_wall, apply, _document,
+    walls_in, wall_from_pick, specs_in, reshape_wall, apply, documento_de_contexto as _document,
 )
 from .incidencias_ejecucion import ERRORES_ORDEN
-from .muros_interaccion import (FACE_TOL, WallTypeChoice, _typed_thickness)
-from .validacion_muros import (_is_number_text, _is_tab_value)
+from .muros_interaccion import (FACE_TOL, WallTypeChoice, leer_espesor_con_aviso as _typed_thickness)
+from .validacion_muros import (es_numero_positivo as _is_number_text, es_valor_de_cota as _is_tab_value)
 
 
 class MuroCarasTool(WallTypeChoice, _MuroV10):
@@ -522,3 +522,13 @@ class MuroCarasTool(WallTypeChoice, _MuroV10):
             g["host_entity"] = cents[wid]
             return g
         return None
+
+MuroTool = _MuroV10
+
+documento_de_contexto = _document
+
+leer_espesor_con_aviso = _typed_thickness
+
+es_numero_positivo = _is_number_text
+
+es_valor_de_cota = _is_tab_value

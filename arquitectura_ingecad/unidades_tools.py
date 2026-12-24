@@ -182,7 +182,7 @@ class UnidadUsoTool(Tool):
         self.ctx.finish()
 
 
-def _en_punto(documento, punto):
+def recinto_en_punto(documento, punto):
     """Recinto de la planta activa que contiene el punto, o None."""
     from . import planta_recintos as PR
     from .geom import polygon as P
@@ -198,6 +198,9 @@ def _en_punto(documento, punto):
     if propio is None and len(dentro) > 1:
         return None
     return documento.doc.entitydb.get((propio or dentro[0])["handle"])
+
+# Alias interno conservado para los módulos que aún usan este nombre.
+_en_punto = recinto_en_punto
 
 
 # --- VENTILACIONARQ ----------------------------------------------------------

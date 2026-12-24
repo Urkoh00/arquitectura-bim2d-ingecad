@@ -9,15 +9,19 @@ from .incidencias_ejecucion import ERRORES_ORDEN, primero
 ARMARIO = "cabinet"
 
 
-def _parent(ctx):
+def padre_dialogo(ctx):
     """The window a sheet hangs from: a tool's context reaches it through
     its services, a command's (PluginContext) is the host itself."""
     from .compat import dialog_parent
 
     return dialog_parent(ctx)
 
+# Alias interno conservado para los módulos que aún usan este nombre.
+_parent = padre_dialogo
 
-def _widgets():
+
+def controles_qt():
+    """Controles qt; comparte la implementación usada por las órdenes."""
     from PySide6.QtWidgets import (
         QDialog,
         QDialogButtonBox,
@@ -42,8 +46,12 @@ def _widgets():
         QLabel,
     )
 
+# Alias interno conservado para los módulos que aún usan este nombre.
+_widgets = controles_qt
 
-def _spin(value, *, positive=False):
+
+def campo_longitud(value, *, positive=False):
+    """Campo longitud; comparte la implementación usada por las órdenes."""
     _, _, QDoubleSpinBox, *_ = _widgets()
     w = QDoubleSpinBox()
     w.setRange(0.001 if positive else -100000.0, 100000.0)
@@ -53,8 +61,12 @@ def _spin(value, *, positive=False):
     w.setValue(float(value))
     return w
 
+# Alias interno conservado para los módulos que aún usan este nombre.
+_spin = campo_longitud
 
-def _choice(items, current):
+
+def selector(items, current):
+    """Selector; comparte la implementación usada por las órdenes."""
     QComboBox = _widgets()[6]
     widget = QComboBox()
     for label, data in items:
@@ -64,8 +76,12 @@ def _choice(items, current):
         widget.setCurrentIndex(pos)
     return widget
 
+# Alias interno conservado para los módulos que aún usan este nombre.
+_choice = selector
 
-def _dialog(ctx, title, help_text):
+
+def crear_dialogo(ctx, title, help_text):
+    """Crear dialogo; comparte la implementación usada por las órdenes."""
     QDialog, QDialogButtonBox, _, _, _, QVBoxLayout, _, _, QLabel = _widgets()
     dlg = QDialog(_parent(ctx))
     dlg.setWindowTitle(title)
@@ -79,8 +95,12 @@ def _dialog(ctx, title, help_text):
     buttons.rejected.connect(dlg.reject)
     return dlg, layout, buttons
 
+# Alias interno conservado para los módulos que aún usan este nombre.
+_dialog = crear_dialogo
 
-def _types_of(ctx, types):
+
+def tipos_de_contexto(ctx, types):
+    """Tipos de contexto; comparte la implementación usada por las órdenes."""
     if types is not None:
         return types
     try:
@@ -91,8 +111,11 @@ def _types_of(ctx, types):
     except ERRORES_ORDEN:
         return []
 
+# Alias interno conservado para los módulos que aún usan este nombre.
+_types_of = tipos_de_contexto
 
-def _layers_table(layers, editable=False):
+
+def tabla_capas(layers, editable=False):
     """A table of the layers of a wall type, from the drawn face inward."""
     from PySide6.QtWidgets import QTableWidget, QTableWidgetItem, QAbstractItemView, QHeaderView
 
@@ -116,8 +139,12 @@ def _layers_table(layers, editable=False):
     fill(layers)
     return table
 
+# Alias interno conservado para los módulos que aún usan este nombre.
+_layers_table = tabla_capas
 
-def _read_layers(table):
+
+def leer_capas(table):
+    """Leer capas; comparte la implementación usada por las órdenes."""
     rows = []
     for r in range(table.rowCount()):
         th = table.item(r, 0)
@@ -134,8 +161,12 @@ def _read_layers(table):
         rows.append([v, (mat.text() if mat else "").strip()])
     return rows
 
+# Alias interno conservado para los módulos que aún usan este nombre.
+_read_layers = leer_capas
 
-def _ocultar_identificacion_bim(formulario, controles):
+
+def ocultar_identificacion_bim(formulario, controles):
+    """Ocultar identificacion bim; comparte la implementación usada por las órdenes."""
     from .perfiles import BIM, incluye, perfil_activo
 
     if not incluye(perfil_activo(), BIM):
@@ -146,8 +177,12 @@ def _ocultar_identificacion_bim(formulario, controles):
             if etiqueta is not None:
                 etiqueta.hide()
 
+# Alias interno conservado para los módulos que aún usan este nombre.
+_ocultar_identificacion_bim = ocultar_identificacion_bim
 
-def _nivel_carpinteria(ctx, registro):
+
+def nivel_carpinteria(ctx, registro):
+    """Nivel carpinteria; comparte la implementación usada por las órdenes."""
     from .architectural import metadata
     from .compat import document_of
     from .level_layers import opening_level
@@ -173,11 +208,18 @@ def _nivel_carpinteria(ctx, registro):
         "el nivel no figura en el catálogo de niveles",
     )
 
+# Alias interno conservado para los módulos que aún usan este nombre.
+_nivel_carpinteria = nivel_carpinteria
 
-def _int_spin(value, lo, hi):
+
+def campo_entero(value, lo, hi):
+    """Campo entero; comparte la implementación usada por las órdenes."""
     from PySide6.QtWidgets import QSpinBox
 
     w = QSpinBox()
     w.setRange(lo, hi)
     w.setValue(int(value))
     return w
+
+# Alias interno conservado para los módulos que aún usan este nombre.
+_int_spin = campo_entero

@@ -9,7 +9,7 @@ from . import memoria_plano
 
 def formulario(ctx, datos):
     from PySide6.QtWidgets import QComboBox, QCheckBox, QFormLayout
-    from .bim_dialogs import _dialog
+    from .bim_dialogs import crear_dialogo as _dialog
 
     cuadro, disposicion, botones = _dialog(
         ctx,

@@ -13,7 +13,7 @@ from __future__ import annotations
 import copy
 import math
 from .architectural import (APPID, WALL_LAYER, OPENING_LAYER, finite,
-                             metadata, _xdata, validate_wall)
+                             metadata, guardar_datos_bim as _xdata, validate_wall)
 
 REFERENCE = ('eje', 'izquierda', 'derecha')
 
@@ -94,9 +94,13 @@ def create_wall(a, b, thickness=0.15, height=3.0, base=0.0, reference='eje', bul
     return tagged(AddEntityCommand('ARQ MURO',factory,layer=layer_name(rec['wall_category'])),rec)
 
 
-def _find_openings(drawing, wall_id):
+def huecos_del_muro(drawing, wall_id):
+    """Huecos del muro; comparte la implementación usada por las órdenes."""
     return [metadata(e) for e in drawing.modelspace()
             if e.dxftype() in ('POINT','LWPOLYLINE') and (metadata(e) or {}).get('wall_id')==wall_id]
+
+# Alias interno conservado para los módulos que aún usan este nombre.
+_find_openings = huecos_del_muro
 
 
 def opening_record(wall, offset, width, sill, height, kind, existing=None, **bim):
@@ -203,7 +207,7 @@ class EditArchitecturalCommand:
         self.old_position=tuple(entity.dxf.location) if entity.dxftype()=='POINT' else None
         self.old_insert_z = entity.dxf.insert.z if entity.dxftype() == 'INSERT' else None
     def _apply(self,document,record,points,position):
-        from .architectural import _xdata
+        from .architectural import guardar_datos_bim as _xdata
         if record.get('kind') in ('furniture', 'stair', 'ramp', 'elevator', 'drain') and self.entity.dxftype() == 'INSERT':
             # El nivel mueve la referencia nativa; XY, escala y giro no se tocan. Solo sube el
             # suelo del nivel: el desfase ya está en el marco de la entidad.
@@ -377,3 +381,5 @@ def junction_report(walls,tol=1e-7):
             result.append({'a':a['id'],'b':b['id'],'type':typ,
                            'point':[p[0]+t*r[0],p[1]+t*r[1]]})
     return result
+
+guardar_datos_bim = _xdata

@@ -8,15 +8,19 @@ from .architectural_v10 import create_wall
 from .geom import curved_drafting as CD
 from .geom import drafting as D
 from .wall_operaciones import (
-    line_of, spec_of, specs_in, apply, _document,
+    line_of, spec_of, specs_in, apply, documento_de_contexto as _document,
 )
 from .incidencias_ejecucion import ERRORES_ORDEN
-from .muros_interaccion import (WallTypeChoice, _typed_thickness)
+from .muros_interaccion import (WallTypeChoice, leer_espesor_con_aviso as _typed_thickness)
 
 
-def _max_paralelos():
+def maximo_paralelos():
+    """Maximo paralelos; comparte la implementación usada por las órdenes."""
     from .bim_dialogs import MAX_PARALELOS
     return MAX_PARALELOS
+
+# Alias interno conservado para los módulos que aún usan este nombre.
+_max_paralelos = maximo_paralelos
 
 
 def parallel_wall_lines(p, q, distance, side_point, thickness, body_point, count=1):
@@ -320,3 +324,7 @@ class MuroParaleloTool(WallTypeChoice, Tool):
         except ValueError:
             return []
         return []
+
+documento_de_contexto = _document
+
+leer_espesor_con_aviso = _typed_thickness

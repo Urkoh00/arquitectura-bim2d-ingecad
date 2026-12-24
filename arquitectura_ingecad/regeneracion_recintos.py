@@ -5,9 +5,13 @@ from .geom.soldadura import TOLERANCIA
 from .architectural import marco_guardado, restaurar_marco
 
 
-def _MIDDLE_CENTER():
+def alineacion_centro():
+    """Alineacion centro; comparte la implementación usada por las órdenes."""
     from ezdxf.enums import TextEntityAlignment
     return TextEntityAlignment.MIDDLE_CENTER
+
+# Alias interno conservado para los módulos que aún usan este nombre.
+_MIDDLE_CENTER = alineacion_centro
 
 
 class RegeneracionRecintos:
@@ -81,7 +85,7 @@ class RegeneracionRecintos:
         self.space_count = len(espacios)
 
     def _apply_spaces(self,document,which):
-        from .architectural import _xdata
+        from .architectural import guardar_datos_bim as _xdata
         msp=document.doc.modelspace()
         items=self.space_edits if which=='new' else list(reversed(self.space_edits))
         for e,old,new,old_pts,new_pts,marco in items:
@@ -94,7 +98,7 @@ class RegeneracionRecintos:
                 restaurar_marco(e,marco)
 
     def _new_labels(self,document):
-        from .architectural import metadata,_xdata
+        from .architectural import metadata,guardar_datos_bim as _xdata
         msp=document.doc.modelspace()
         made=[]
         for e in self._current(msp,'space'):

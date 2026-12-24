@@ -114,7 +114,7 @@ def construir_ficha(ctx):
     from PySide6.QtWidgets import (QCheckBox, QComboBox, QDoubleSpinBox, QFormLayout, QHBoxLayout, QLabel,
                                    QPushButton, QTableWidget, QTableWidgetItem)
 
-    from .bim_dialogs import _dialog
+    from .bim_dialogs import crear_dialogo as _dialog
     zona0, _clima, documento = _contexto(ctx)
     try:
         termica, _catalogo = _bibliotecas()

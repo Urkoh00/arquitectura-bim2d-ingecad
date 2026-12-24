@@ -2,12 +2,13 @@
 # Resumen: fichas carpinteria campos; reutiliza los mismos valores y validaciones de las órdenes.
 from __future__ import annotations
 
-from .fichas_controles import (ARMARIO, _choice, _int_spin, _spin)
+from .fichas_controles import (ARMARIO, selector as _choice, campo_entero as _int_spin, campo_longitud as _spin)
 
 
-def _carpinteria_campos_sombras(
+def campos_sombras_carpinteria(
     *, OP, QCheckBox, QFormLayout, QGroupBox, QLineEdit, QSpinBox, d, dlg, left
 ):
+    """Campos sombras carpinteria; comparte la implementación usada por las órdenes."""
     valores_sf = {**OP.SF.DEFECTOS, **{k: d[k] for k in OP.SF.CLAVES if k in d}}
     grupo_sf = QGroupBox("Lamas fijas, aletas y toldo", dlg)
     fs = QFormLayout(grupo_sf)
@@ -102,8 +103,12 @@ def _carpinteria_campos_sombras(
     left.addWidget(grupo_db)
     return grupo_sf, sf, grupo_db, db
 
+# Alias interno conservado para los módulos que aún usan este nombre.
+_carpinteria_campos_sombras = campos_sombras_carpinteria
 
-def _carpinteria_campos_medidas(*, QFormLayout, QGroupBox, QLabel, d, dlg, editing, left, record):
+
+def campos_medidas_carpinteria(*, QFormLayout, QGroupBox, QLabel, d, dlg, editing, left, record):
+    """Campos medidas carpinteria; comparte la implementación usada por las órdenes."""
     model = QGroupBox("Modelo y medidas", dlg)
     f = QFormLayout(model)
     tipos = [("Puerta", "door"), ("Ventana", "window"), ("Hueco (sin carpintería)", "gap")]
@@ -262,3 +267,12 @@ def _carpinteria_campos_medidas(*, QFormLayout, QGroupBox, QLabel, d, dlg, editi
         sill_kind,
         hole,
     )
+
+# Alias interno conservado para los módulos que aún usan este nombre.
+_carpinteria_campos_medidas = campos_medidas_carpinteria
+
+selector = _choice
+
+campo_entero = _int_spin
+
+campo_longitud = _spin

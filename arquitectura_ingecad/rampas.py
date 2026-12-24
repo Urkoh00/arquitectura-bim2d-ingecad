@@ -434,7 +434,7 @@ def superficie_pisada(datos):
     """Superficie de la cara de pisada (en verdadera magnitud), m²."""
     if con_giro(datos):
         from . import rampas_trazado as T
-        from .geom.solids import _newell
+        from .geom.solids import normal_newell as _newell
 
         total = []
         for cara in T.caras_locales(datos):
@@ -606,7 +606,7 @@ def leer(entidad):
 def elementos(dibujo, omitir=()):
     """Elementos IfcRamp del contrato: sólido, huella y cantidades."""
     from .architectural import metadata
-    from .exchange import _faces_json, ifc_guid
+    from .exchange import caras_a_json as _faces_json, ifc_guid
 
     salida = []
     for entidad in entidades_de_orden(dibujo):

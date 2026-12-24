@@ -65,7 +65,7 @@ def polyline_vertices(entity):
     return None
 
 
-def _pieces(entity):
+def piezas_de_entidad(entity):
     """([(x0, y0, x1, y1)] straight pieces, [(centre, r, a0, a1)] arcs, the
     angles in radians counter-clockwise, a0 < a1) of a LINE, ARC, LWPOLYLINE
     or 2D POLYLINE (whose bulged segments are arcs)."""
@@ -96,13 +96,19 @@ def _pieces(entity):
         return segs, arcs
     return [], []
 
+# Alias interno conservado para los módulos que aún usan este nombre.
+_pieces = piezas_de_entidad
 
-def _segments(entity):
+
+def segmentos_de_entidad(entity):
     """[(x0, y0, x1, y1)] of a LINE, ARC or polyline (arcs flattened)."""
     segs, arcs = _pieces(entity)
     for c, r, a0, a1 in arcs:
         segs = segs + _flatten(c, r, a0, a1)
     return segs
+
+# Alias interno conservado para los módulos que aún usan este nombre.
+_segments = segmentos_de_entidad
 
 
 #: layer names that say what a plan's lines are (any language the plans
@@ -743,7 +749,7 @@ class LineasAMuroTool(Tool):
     def _classification_available(self):
         try:
             from PySide6.QtWidgets import QApplication, QWidget
-            from .bim_dialogs import _parent
+            from .bim_dialogs import padre_dialogo as _parent
             return QApplication.instance() is not None and isinstance(_parent(self.ctx), QWidget)
         except ImportError:
             return False
@@ -833,7 +839,7 @@ class LineasAMuroTool(Tool):
                 c=e.dxf.center;r=float(e.dxf.radius)
                 out.extend(((s[0],s[1]),(s[2],s[3])) for s in _flatten((c.x,c.y),r,0.,math.tau))
             else:
-                from .conversion_plan import _outlines
+                from .conversion_plan import contornos_de_entidades as _outlines
                 try:outlines=_outlines(e)
                 except ValueError:outlines=None
                 if outlines:
@@ -987,7 +993,8 @@ class LineasAMuroTool(Tool):
                           "paralelas (opción P). Revíselas o dibuje esos muros con MURO.")
 
 
-class _LayerOff:
+class ApagarCapa:
+    """ApagarCapa; comparte la implementación usada por las órdenes."""
     name = "ARQ capa apagada"
 
     def __init__(self, layer):
@@ -1006,3 +1013,6 @@ class _LayerOff:
         lay = capa(document.doc, self.layer)
         if self.was is False and lay is not None:
             lay.on()
+
+# Alias interno conservado para los módulos que aún usan este nombre.
+_LayerOff = ApagarCapa

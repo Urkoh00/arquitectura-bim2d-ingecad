@@ -8,17 +8,20 @@ from .architectural import metadata
 from .incidencias_ejecucion import primero
 
 
-def _nivel(data,rec):
+def nivel_de_elemento(data,rec):
     """Nivel de un forjado; si el suyo no existe (pegado de otro dibujo) o
     no lo tiene, el activo, en vez de StopIteration (revisión del 24-11)."""
     ident=rec.get('level_id') or data['active']
     return next((v for v in data['levels']if v['id']==ident),
                 primero((v for v in data['levels']if v['id']==data['active']), "el nivel no figura en el catálogo de niveles"))
 
+# Alias interno conservado para los módulos que aún usan este nombre.
+_nivel = nivel_de_elemento
+
 
 def form(ctx,record=None,inicial=None):
     from PySide6.QtWidgets import QFormLayout,QLineEdit,QDoubleSpinBox,QCheckBox,QLabel
-    from .bim_dialogs import _dialog
+    from .bim_dialogs import crear_dialogo as _dialog
     from .compat import require_document
     from .levels import load
     data=load(require_document(ctx));rec=record or inicial or{}

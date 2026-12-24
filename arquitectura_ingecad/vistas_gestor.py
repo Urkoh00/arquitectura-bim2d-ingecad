@@ -98,7 +98,7 @@ def formulario(contexto):
     from PySide6.QtCore import Qt
     from PySide6.QtWidgets import (QAbstractItemView, QDialogButtonBox, QHBoxLayout,
                                    QLineEdit, QPushButton, QTableWidget, QTableWidgetItem, QLabel)
-    from .bim_dialogs import _dialog
+    from .bim_dialogs import crear_dialogo as _dialog
 
     cuadro, disposicion, botones = _dialog(
         contexto, 'ARQBIM-CTEX — Vistas del proyecto',

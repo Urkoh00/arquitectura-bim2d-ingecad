@@ -6,11 +6,11 @@ from tools.base import Tool
 from .architectural_v10 import create_wall
 from .geom import curved_drafting as CD
 from .wall_operaciones import (
-    specs_in, apply, _document,
+    specs_in, apply, documento_de_contexto as _document,
 )
 from .esquemas_modelo import propiedades_clonado_muro as _props
 from .incidencias_ejecucion import ERRORES_ORDEN
-from .muros_interaccion import (FACE_TOL, WallTypeChoice, _typed_thickness)
+from .muros_interaccion import (FACE_TOL, WallTypeChoice, leer_espesor_con_aviso as _typed_thickness)
 
 
 class DivideMuroTool(WallTypeChoice, Tool):
@@ -149,3 +149,9 @@ class DivideMuroTool(WallTypeChoice, Tool):
             c = wall_corners(a, b, self.thickness, ref)
             segs += list(zip(c, c[1:] + c[:1]))
         return segs
+
+documento_de_contexto = _document
+
+propiedades_clonado_muro = _props
+
+leer_espesor_con_aviso = _typed_thickness

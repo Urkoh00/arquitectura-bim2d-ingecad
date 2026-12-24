@@ -38,11 +38,15 @@ LAYER_ALIASES = {
 }
 
 
-def _layer_name(name: str) -> str:
+def nombre_capa(name: str) -> str:
+    """Nombre capa; comparte la implementación usada por las órdenes."""
     return LAYER_ALIASES.get(name.upper(), name)
 
+# Alias interno conservado para los módulos que aún usan este nombre.
+_layer_name = nombre_capa
 
-def _ensure_layers(ctx):
+
+def asegurar_capas(ctx):
     """Crear capas mediante comandos deshacibles del núcleo vigente."""
     from core.layers import NewLayerCommand
 
@@ -64,19 +68,29 @@ def _ensure_layers(ctx):
         from .transactions import SafeArchitecturalCommand
         ctx.execute(SafeArchitecturalCommand("ARQ capas", pendientes))
 
+# Alias interno conservado para los módulos que aún usan este nombre.
+_ensure_layers = asegurar_capas
 
-def _set_layer(ctx, name: str):
+
+def establecer_capa(ctx, name: str):
     """Asegurar la capa sin modificar la capa de trabajo del usuario."""
     name = _layer_name(name)
     _ensure_layers(ctx)
     return name
 
+# Alias interno conservado para los módulos que aún usan este nombre.
+_set_layer = establecer_capa
 
-def _execute_entity(ctx, command, layer):
+
+def ejecutar_entidad(ctx, command, layer):
     # AddEntityCommand del núcleo permite una capa de destino explícita.
+    """Ejecutar entidad; comparte la implementación usada por las órdenes."""
     if layer:
         command.layer = _set_layer(ctx, layer)
     ctx.execute(command)
+
+# Alias interno conservado para los módulos que aún usan este nombre.
+_execute_entity = ejecutar_entidad
 
 
 # ---------------------------------------------------------------------------
@@ -84,40 +98,69 @@ def _execute_entity(ctx, command, layer):
 # ---------------------------------------------------------------------------
 
 
-def _dist(a, b):
+def distancia(a, b):
+    """Distancia; comparte la implementación usada por las órdenes."""
     return math.hypot(b[0] - a[0], b[1] - a[1])
 
+# Alias interno conservado para los módulos que aún usan este nombre.
+_dist = distancia
 
-def _mid(a, b):
+
+def punto_medio(a, b):
+    """Punto medio; comparte la implementación usada por las órdenes."""
     return ((a[0] + b[0]) / 2.0, (a[1] + b[1]) / 2.0)
 
+# Alias interno conservado para los módulos que aún usan este nombre.
+_mid = punto_medio
 
-def _unit(a, b):
+
+def vector_unitario(a, b):
+    """Vector unitario; comparte la implementación usada por las órdenes."""
     d = _dist(a, b)
     if d < 1e-12:
         return (1.0, 0.0)
     return ((b[0] - a[0]) / d, (b[1] - a[1]) / d)
 
+# Alias interno conservado para los módulos que aún usan este nombre.
+_unit = vector_unitario
 
-def _perp(u):
+
+def vector_perpendicular(u):
+    """Vector perpendicular; comparte la implementación usada por las órdenes."""
     return (-u[1], u[0])
 
+# Alias interno conservado para los módulos que aún usan este nombre.
+_perp = vector_perpendicular
 
-def _offset_point(p, u, dist):
+
+def punto_desplazado(p, u, dist):
+    """Punto desplazado; comparte la implementación usada por las órdenes."""
     return (p[0] + u[0] * dist, p[1] + u[1] * dist)
 
+# Alias interno conservado para los módulos que aún usan este nombre.
+_offset_point = punto_desplazado
 
-def _angle(a, b):
+
+def angulo(a, b):
+    """Angulo; comparte la implementación usada por las órdenes."""
     return math.atan2(b[1] - a[1], b[0] - a[0])
 
+# Alias interno conservado para los módulos que aún usan este nombre.
+_angle = angulo
 
-def _rotate(p, origin, ang):
+
+def girar_punto(p, origin, ang):
+    """Girar punto; comparte la implementación usada por las órdenes."""
     cos_a, sin_a = math.cos(ang), math.sin(ang)
     dx, dy = p[0] - origin[0], p[1] - origin[1]
     return (origin[0] + dx * cos_a - dy * sin_a, origin[1] + dx * sin_a + dy * cos_a)
 
+# Alias interno conservado para los módulos que aún usan este nombre.
+_rotate = girar_punto
 
-def _centroid(pts):
+
+def centroide(pts):
+    """Centroide; comparte la implementación usada por las órdenes."""
     if not pts:
         return (0.0, 0.0)
     sx = sum(p[0] for p in pts)
@@ -125,26 +168,42 @@ def _centroid(pts):
     n = len(pts)
     return (sx / n, sy / n)
 
+# Alias interno conservado para los módulos que aún usan este nombre.
+_centroid = centroide
 
-def _add_line(ctx, p1, p2, layer=None):
+
+def anadir_linea(ctx, p1, p2, layer=None):
+    """Anadir linea; comparte la implementación usada por las órdenes."""
     from core import actions
 
     _execute_entity(ctx, actions.add_line(p1, p2), layer)
 
+# Alias interno conservado para los módulos que aún usan este nombre.
+_add_line = anadir_linea
 
-def _add_circle(ctx, center, radius, layer=None):
+
+def anadir_circulo(ctx, center, radius, layer=None):
+    """Anadir circulo; comparte la implementación usada por las órdenes."""
     from core import actions
 
     _execute_entity(ctx, actions.add_circle(center, radius), layer)
 
+# Alias interno conservado para los módulos que aún usan este nombre.
+_add_circle = anadir_circulo
 
-def _add_text(ctx, pos, text, height=0.25, layer=None):
+
+def anadir_texto(ctx, pos, text, height=0.25, layer=None):
+    """Anadir texto; comparte la implementación usada por las órdenes."""
     from core import actions
 
     _execute_entity(ctx, actions.add_text(pos, str(text), height), layer)
 
+# Alias interno conservado para los módulos que aún usan este nombre.
+_add_text = anadir_texto
 
-def _add_rect(ctx, p1, p2, layer=None):
+
+def anadir_rectangulo(ctx, p1, p2, layer=None):
+    """Anadir rectangulo; comparte la implementación usada por las órdenes."""
     x1, y1 = p1
     x2, y2 = p2
     _add_line(ctx, (x1, y1), (x2, y1), layer)
@@ -152,8 +211,12 @@ def _add_rect(ctx, p1, p2, layer=None):
     _add_line(ctx, (x2, y2), (x1, y2), layer)
     _add_line(ctx, (x1, y2), (x1, y1), layer)
 
+# Alias interno conservado para los módulos que aún usan este nombre.
+_add_rect = anadir_rectangulo
 
-def _add_arc_approx(ctx, center, radius, start_ang, end_ang, layer=None, segments=12):
+
+def anadir_arco_aproximado(ctx, center, radius, start_ang, end_ang, layer=None, segments=12):
+    """Anadir arco aproximado; comparte la implementación usada por las órdenes."""
     da = (end_ang - start_ang) / segments
     pts = []
     for i in range(segments + 1):
@@ -161,6 +224,9 @@ def _add_arc_approx(ctx, center, radius, start_ang, end_ang, layer=None, segment
         pts.append((center[0] + radius * math.cos(a), center[1] + radius * math.sin(a)))
     for a, b in zip(pts[:-1], pts[1:]):
         _add_line(ctx, a, b, layer)
+
+# Alias interno conservado para los módulos que aún usan este nombre.
+_add_arc_approx = anadir_arco_aproximado
 
 
 # ---------------------------------------------------------------------------

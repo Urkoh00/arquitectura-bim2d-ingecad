@@ -8,7 +8,7 @@ from tools.base import Tool
 from .compat import require_document
 from .levels import load
 from .perspectiva_modelo import PREDETERMINADOS, definir
-from .vistas_arq import actualizar, calcular, generar, nombre_libre, _texto_numero
+from .vistas_arq import actualizar, calcular, generar, nombre_libre, texto_numero as _texto_numero
 
 CAMPOS = {'Ojo': 'altura_ojo', 'Objetivo': 'altura_objetivo', 'Angulo': 'angulo',
           'Alcance': 'alcance', 'Marco': 'ancho_marco'}
@@ -143,3 +143,5 @@ class PerspectivaTool(Tool):
 
     def on_enter(self):
         self.ctx.finish()
+
+texto_numero = _texto_numero

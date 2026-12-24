@@ -6,7 +6,7 @@ from tools.base import Tool
 from .architectural import metadata
 from .incidencias_ejecucion import primero
 from .wall_operaciones import (
-    apply, _document,
+    apply, documento_de_contexto as _document,
 )
 from .incidencias_ejecucion import ERRORES_ORDEN
 
@@ -20,7 +20,7 @@ def create_space(seed, room, *, name, number, height, base=0.0, level="Planta ba
     """AddEntityCommand of a space: closed outline + its BIM record (seed)."""
     import uuid
     from core.actions import AddEntityCommand
-    from .architectural import _xdata
+    from .architectural import guardar_datos_bim as _xdata
     rec = {"kind": "space", "schema": 1, "id": uuid.uuid4().hex, "ifc_class": "IfcSpace",
            "seed": [float(seed[0]), float(seed[1])], "ref_vertex": list(room["outer"][0]),
            "name": name, "number": str(number), "use": use, "level": level,
@@ -299,3 +299,5 @@ class RecintoTool(Tool):
                       f"{' hasta el falso techo' if self.ceiling else ''}.")
         self._prompt()
         return True
+
+documento_de_contexto = _document

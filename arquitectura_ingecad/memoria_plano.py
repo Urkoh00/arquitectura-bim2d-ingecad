@@ -7,7 +7,7 @@ import json
 import uuid
 
 from core.commands import Command
-from .architectural import metadata, _xdata, reenlazar
+from .architectural import metadata, guardar_datos_bim as _xdata, reenlazar
 from . import memoria_modelo
 from .memoria_dibujo import CAPA_PLANO, CAPA_COTAS, DISCONTINUA
 
@@ -351,3 +351,5 @@ def crear_rotulos(documento):
         )
         hechos.append(entidad)
     return hechos
+
+guardar_datos_bim = _xdata

@@ -2,7 +2,7 @@
 # Resumen: fichas hueco simple; reutiliza los mismos valores y validaciones de las órdenes.
 from __future__ import annotations
 
-from .fichas_controles import (_choice, _dialog, _spin, _widgets)
+from .fichas_controles import (selector as _choice, crear_dialogo as _dialog, campo_longitud as _spin, controles_qt as _widgets)
 
 
 def opening_properties(ctx, kind, record=None, wall_length=None, wall_height=None):
@@ -85,3 +85,11 @@ def opening_properties(ctx, kind, record=None, wall_length=None, wall_height=Non
             continue
         return vals
     return None
+
+selector = _choice
+
+crear_dialogo = _dialog
+
+campo_longitud = _spin
+
+controles_qt = _widgets

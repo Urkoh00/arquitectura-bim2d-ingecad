@@ -195,7 +195,7 @@ def formulario(ctx, valores):
     from PySide6.QtWidgets import (QAbstractItemView, QComboBox, QDialog, QDoubleSpinBox, QFileDialog, QHBoxLayout, QHeaderView,
                                    QLabel, QLineEdit, QPushButton, QTreeWidget, QTreeWidgetItem, QVBoxLayout)
 
-    from .bim_dialogs import _parent
+    from .bim_dialogs import padre_dialogo as _parent
     from .parameters_arq import guardar_parametros
 
     documento = document_of(ctx)

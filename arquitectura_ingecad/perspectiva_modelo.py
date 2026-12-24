@@ -8,7 +8,7 @@ impreso es otra medida: representa una imagen sin escala métrica del edificio.
 from copy import deepcopy
 import math
 
-from .geom.perspectiva import Camara, CamaraParalela, _numero
+from .geom.perspectiva import Camara, CamaraParalela, numero_finito as _numero
 from .levels import load
 
 PREDETERMINADOS = {'altura_ojo': 1.6, 'altura_objetivo': 1.6, 'angulo': 60.0,
@@ -93,3 +93,5 @@ def definir(dibujo, ojo, objetivo, **opciones):
     datos = {'tipo': 'perspectiva', 'p': list(objetivo[:2]), 'q': list(objetivo[:2]),
              'lado': list(ojo[:2]), 'profundidad': None, 'perspectiva': ajustes}
     return resolver(dibujo, datos)
+
+numero_finito = _numero

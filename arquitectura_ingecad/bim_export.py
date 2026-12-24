@@ -69,7 +69,7 @@ def formulario(ctx, destino, salida):
 
     from .familias_exportacion import FAMILIAS
 
-    from .bim_dialogs import _dialog
+    from .bim_dialogs import crear_dialogo as _dialog
     ficha, disposicion, botones = _dialog(
         ctx, "Exportar modelo BIM", "El .arqbim se abre en IngeTrazo con la extensión de ARQBIM-CTEX. "
         "El IFC se abre directamente en otros programas BIM. Los dos llevan los mismos elementos.")
@@ -204,7 +204,7 @@ def avisos_limitaciones(datos):
 
 
 def _confirmar_milimetros(ctx, ayuda):
-    from .bim_dialogs import _dialog, available
+    from .bim_dialogs import crear_dialogo as _dialog, available
     if not available(ctx):
         return False
     from PySide6.QtWidgets import QCheckBox, QDialog, QDialogButtonBox

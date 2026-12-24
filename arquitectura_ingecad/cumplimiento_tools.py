@@ -101,7 +101,7 @@ def panel(ctx):
     from PySide6.QtCore import Qt
     from PySide6.QtWidgets import QDialogButtonBox, QFileDialog, QLabel, QPushButton, QTreeWidget
 
-    from .bim_dialogs import _dialog
+    from .bim_dialogs import crear_dialogo as _dialog
     from .compat import dialog_parent, document_of
     from .integrity import highlight
 

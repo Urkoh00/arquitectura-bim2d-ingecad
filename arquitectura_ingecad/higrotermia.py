@@ -366,3 +366,5 @@ def resumen_tipo(res: dict) -> str:
     else:
         txt += "; condensaciones no evaluadas (orden de capas sin confirmar)"
     return txt
+
+biblioteca_termica = _bt

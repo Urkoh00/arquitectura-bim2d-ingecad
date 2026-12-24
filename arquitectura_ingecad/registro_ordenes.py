@@ -16,10 +16,10 @@ from .compat import require_document
 
 
 from .legacy_support import (
-    _layer_name, _ensure_layers, _set_layer, _execute_entity, _dist, _mid, _unit, _perp, _offset_point, _angle, _rotate, _centroid, _add_line, _add_circle, _add_text, _add_rect, _add_arc_approx, LAYERS, LAYER_ALIASES,
+    nombre_capa as _layer_name, asegurar_capas as _ensure_layers, establecer_capa as _set_layer, ejecutar_entidad as _execute_entity, distancia as _dist, punto_medio as _mid, vector_unitario as _unit, vector_perpendicular as _perp, punto_desplazado as _offset_point, angulo as _angle, girar_punto as _rotate, centroide as _centroid, anadir_linea as _add_line, anadir_circulo as _add_circle, anadir_texto as _add_text, anadir_rectangulo as _add_rect, anadir_arco_aproximado as _add_arc_approx, LAYERS, LAYER_ALIASES,
 )
 from .legacy_tools import (
-    _ContextoPregunta, ArchitectureTool, CapasArqTool, CapasAutoTool, MuroTool, PilarTool, Curvas3DTool, VertPolyTool, VerticesTool, AyudaArqTool, BloqueTool, BloqueTextoTool, MemoriaCarpTool, MemoriaCarpTexto, SeccionArqTool, AlzadoArqTool,
+    ContextoPregunta as _ContextoPregunta, ArchitectureTool, CapasArqTool, CapasAutoTool, MuroTool, PilarTool, Curvas3DTool, VertPolyTool, VerticesTool, AyudaArqTool, BloqueTool, BloqueTextoTool, MemoriaCarpTool, MemoriaCarpTexto, SeccionArqTool, AlzadoArqTool,
 )
 
 
@@ -160,7 +160,7 @@ def unionesarq(ctx,*args):
         logging.getLogger(__name__).exception('UNIONESARQ')
         ctx.echo(f'UNIONESARQ: {type(exc).__name__}: {exc}')
 
-def _spec_kwargs() -> dict:
+def configuracion_plugin() -> dict:
     """Datos del PluginSpec salvo ``id`` y ``name``, que van literales en
     ``PLUGIN = PluginSpec(...)``: el catálogo de complementos de IngeCAD los
     lee del código sin ejecutarlo."""
@@ -491,6 +491,9 @@ def _spec_kwargs() -> dict:
         ), perfil),
     )
 
+# Alias interno conservado para los módulos que aún usan este nombre.
+_spec_kwargs = configuracion_plugin
+
 
 
 
@@ -509,3 +512,39 @@ def al_desactivar(_ctx=None):
 # Reexportaciones deliberadas: conservan las referencias de las órdenes existentes.
 
 __all__ = ['LAYERS', 'LAYER_ALIASES', 'SEPARATOR', 'TOOL_CLASSES', 'AlzadoArqTool', 'PerspectivaTool', 'ArchitectureTool', 'ArqPropiedadesTool', 'AyudaArqTool', 'BloqueTextoTool', 'BloqueTool', 'BorraTramoTool', 'CabinetTool', 'CapasArqTool', 'CapasAutoTool', 'CarpinteriaArqTool', 'CarpinteriaTool', 'CotaMurosTool', 'CurvaMuroTool', 'Curvas3DTool', 'DefensaTool', 'DivideMuroTool', 'EditarArqTool', 'EstiraMuroTool', 'HuecoArqTool', 'LeyendaTool', 'LineasAMuroTool', 'MemoriaCarpTexto', 'MemoriaCarpTool', 'MenuItem', 'MoverCarpinteriaTool', 'MuroCarasTool', 'MuroCurvoTool', 'MuroParaleloTool', 'MuroTool', 'MuroV10Tool', 'ParteMuroTool', 'ParticionVirtualTool', 'Path', 'PilarBimTool', 'PilarPerfilesTool', 'PilarTool', 'PivotaMuroTool', 'PluginSpec', 'PuertaArqTool', 'RecintoTool', 'SeccionArqTool', 'SlabHoleTool', 'SlabTool', 'Submenu', 'SuperficiesTool', 'Tool', 'ToolbarItem', 'UnirMuroTool', 'EsquinaMuroTool', 'IsometriaTool', 'BordeForjadoTool', 'CazoletaTool', 'VentanaArqTool', 'VentanaArqTool2', 'VertPolyTool', 'VerticesTool', '_ContextoPregunta', '_add_arc_approx', '_add_circle', '_add_line', '_add_rect', '_add_text', '_angle', '_centroid', '_dist', '_ensure_layers', '_execute_entity', '_layer_name', '_mid', '_offset_point', '_perp', '_rotate', '_set_layer', '_spec_kwargs', '_unit', 'arqdiag', 'arqdiag_texto', 'asignar_nivel', 'biblioteca_he', 'catalogo_ec', 'defaultdict', 'diagnostico_arq', 'install_level_toolbar', 'level_before_command', 'math', 'niveles', 'os', 'require_document', 'sincronizar_arq', 'unionesarq']
+
+nombre_capa = _layer_name
+
+asegurar_capas = _ensure_layers
+
+establecer_capa = _set_layer
+
+ejecutar_entidad = _execute_entity
+
+distancia = _dist
+
+punto_medio = _mid
+
+vector_unitario = _unit
+
+vector_perpendicular = _perp
+
+punto_desplazado = _offset_point
+
+angulo = _angle
+
+girar_punto = _rotate
+
+centroide = _centroid
+
+anadir_linea = _add_line
+
+anadir_circulo = _add_circle
+
+anadir_texto = _add_text
+
+anadir_rectangulo = _add_rect
+
+anadir_arco_aproximado = _add_arc_approx
+
+ContextoPregunta = _ContextoPregunta

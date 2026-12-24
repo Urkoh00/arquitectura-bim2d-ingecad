@@ -128,7 +128,7 @@ def del_dibujo(dibujo, avisos):
 def elementos(dibujo, omitir=()):
     """Elementos IfcPipeSegment del contrato: el tubo, desde su base hasta la salida."""
     from .architectural import metadata
-    from .exchange import _faces_json, ifc_guid
+    from .exchange import caras_a_json as _faces_json, ifc_guid
     from .geom.pluviales import tubo
 
     salida = []

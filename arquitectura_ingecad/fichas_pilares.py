@@ -2,7 +2,7 @@
 # Resumen: fichas pilares; reutiliza los mismos valores y validaciones de las órdenes.
 from __future__ import annotations
 
-from .fichas_controles import (_choice, _dialog, _ocultar_identificacion_bim, _spin, _widgets)
+from .fichas_controles import (selector as _choice, crear_dialogo as _dialog, ocultar_identificacion_bim as _ocultar_identificacion_bim, campo_longitud as _spin, controles_qt as _widgets)
 
 
 ANCHORS = (
@@ -267,3 +267,13 @@ def column_properties(ctx, record=None, anchor=None):
             from PySide6.QtWidgets import QMessageBox
 
             QMessageBox.warning(dlg, "Pilar", str(exc))
+
+selector = _choice
+
+crear_dialogo = _dialog
+
+ocultar_identificacion_bim = _ocultar_identificacion_bim
+
+campo_longitud = _spin
+
+controles_qt = _widgets

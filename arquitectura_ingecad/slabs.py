@@ -7,7 +7,7 @@ from .indice_orden import entidades as entidades_de_orden
 import copy,math,uuid
 from core.commands import Command
 from core.actions import AddEntityCommand
-from .architectural import metadata,_xdata
+from .architectural import metadata,guardar_datos_bim as _xdata
 from .geom import solids as S
 from .incidencias_ejecucion import primero
 
@@ -167,11 +167,15 @@ def _heredar_huecos(anteriores, ids, nuevos, base=None):
     return [previos.pop(clave(h), None) or nuevo(i) for i, h in enumerate(nuevos)]
 
 
-def _geometry(entity,record):
+def geometria_forjado(entity,record):
+    """Geometria forjado; comparte la implementación usada por las órdenes."""
     entity.paths.clear()
     entity.dxf.extrusion=(0,0,1);entity.dxf.elevation=(0,0,record['base']+record['thickness'])
     entity.paths.add_polyline_path(record['outer'],is_closed=True,flags=1)
     for h in record.get('holes',[]):entity.paths.add_polyline_path(h,is_closed=True,flags=0)
+
+# Alias interno conservado para los módulos que aún usan este nombre.
+_geometry = geometria_forjado
 
 
 def create(outer,holes=(),*,thickness=.2,top=0.,level_id=None,level=None,name='Forjado',material='Sin definir',slab_kind=DEFAULT_KIND):
@@ -222,7 +226,7 @@ def apply_new(ctx,outer,holes=(),**values):
 
 
 def elements(drawing,skip=()):
-    from .exchange import ifc_guid,_faces_json
+    from .exchange import ifc_guid,caras_a_json as _faces_json
     out=[]
     for e in entidades_de_orden(drawing):
         if e.dxf.handle in skip or(metadata(e)or{}).get('kind')!='slab':continue
@@ -251,3 +255,5 @@ def elements(drawing,skip=()):
           'quantities':{'GrossArea':geo['gross_area'],'NetArea':geo['area'],'Width':m['thickness'],'NetVolume':volume},
           'footprint':[[geo['outer'],geo['holes']]],'openings':openings})
     return out
+
+guardar_datos_bim = _xdata

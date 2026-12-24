@@ -5,7 +5,7 @@ import math
 from copy import deepcopy
 
 from . import cubiertas_pluviales as P
-from .architectural import _xdata
+from .architectural import guardar_datos_bim as _xdata
 from .geom import pluviales as G
 
 RED = "roof_drainage"
@@ -134,7 +134,7 @@ def dibujar(espacio, fuente, modelo, elevacion):
 
 
 def elementos(modelo, nivel):
-    from .exchange import _element
+    from .exchange import crear_elemento as _element
 
     resultado = []
     config = modelo.get("drainage")
@@ -281,3 +281,5 @@ def escribir_csv(modelo, ruta):
                     }
                 )
     return medicion
+
+guardar_datos_bim = _xdata

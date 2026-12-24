@@ -10,7 +10,7 @@ from .architectural_v10 import EditArchitecturalCommand, conservar_declarados, c
 from .geom import curved_drafting as CD
 from .geom import drafting as D
 from .wall_operaciones import (
-    wall_from_pick, spec_of, sub_wall, reshape_wall, apply, _document,
+    wall_from_pick, spec_of, sub_wall, reshape_wall, apply, documento_de_contexto as _document,
 )
 from .esquemas_modelo import propiedades_clonado_muro as _props
 from .incidencias_ejecucion import ERRORES_ORDEN
@@ -19,11 +19,15 @@ from .incidencias_ejecucion import ERRORES_ORDEN
 _EPS = 1e-6
 
 
-def _wall_frame(m):
+def marco_muro(m):
+    """Marco muro; comparte la implementación usada por las órdenes."""
     return D.Frame(m["a"], m["b"], float(m["thickness"]), m.get("reference", "eje"))
 
+# Alias interno conservado para los módulos que aún usan este nombre.
+_wall_frame = marco_muro
 
-def _rehost(opening, new_wall_cmd, offset, reversed_=False):
+
+def cambiar_anfitrion(opening, new_wall_cmd, offset, reversed_=False):
     """Deferred: the opening now belongs to the wall created by
     ``new_wall_cmd`` (known only after it runs), at ``offset`` from its start.
     ``reversed_``: the new wall runs against the old one (UNIRMURO of two
@@ -49,10 +53,17 @@ def _rehost(opening, new_wall_cmd, offset, reversed_=False):
         return EditArchitecturalCommand(opening, rec, position=(pt[0], pt[1], 0.0))
     return DeferredCommand("ARQ hueco", factory)
 
+# Alias interno conservado para los módulos que aún usan este nombre.
+_rehost = cambiar_anfitrion
 
-def _openings_of(entity, wall_id):
+
+def huecos_del_muro(entity, wall_id):
+    """Huecos del muro; comparte la implementación usada por las órdenes."""
     return [e for e in entity.doc.modelspace()
             if (metadata(e) or {}).get("kind") == "opening" and metadata(e).get("wall_id") == wall_id]
+
+# Alias interno conservado para los módulos que aún usan este nombre.
+_openings_of = huecos_del_muro
 
 
 def split_wall(entity, s1, s2):
@@ -192,7 +203,7 @@ class ParteMuroTool(Tool):
         self.prompt("PARTEMURO: designe otro muro o Intro para terminar:")
 
 
-def _exigir_mismas_propiedades(m1, m2):
+def exigir_mismas_propiedades(m1, m2):
     """UNIRMURO deja un solo muro con los datos del primero: si el segundo tiene
     otra altura, base, nivel, restricción, tipo o capas, se perderían sin avisar
     (TAREA 4, M4). Se pide igualarlos antes."""
@@ -202,6 +213,9 @@ def _exigir_mismas_propiedades(m1, m2):
     if distintas:
         raise ValueError("Los muros difieren en " + ", ".join(distintas)
                          + "; iguale sus propiedades antes de unirlos")
+
+# Alias interno conservado para los módulos que aún usan este nombre.
+_exigir_mismas_propiedades = exigir_mismas_propiedades
 
 
 class UnirMuroTool(Tool):
@@ -307,3 +321,7 @@ class UnirMuroTool(Tool):
             self.ctx.echo(f"UNIRMURO: un solo muro curvo de {smax - smin:.3f} m de desarrollo.")
         except ERRORES_ORDEN as exc:
             self.ctx.echo(f"UNIRMURO: {exc}")
+
+documento_de_contexto = _document
+
+propiedades_clonado_muro = _props

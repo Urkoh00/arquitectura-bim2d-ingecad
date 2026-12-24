@@ -2,7 +2,7 @@
 # Resumen: fichas muros; reutiliza los mismos valores y validaciones de las órdenes.
 from __future__ import annotations
 
-from .fichas_controles import (_choice, _dialog, _layers_table, _ocultar_identificacion_bim, _parent, _read_layers, _spin, _types_of, _widgets)
+from .fichas_controles import (selector as _choice, crear_dialogo as _dialog, tabla_capas as _layers_table, ocultar_identificacion_bim as _ocultar_identificacion_bim, padre_dialogo as _parent, leer_capas as _read_layers, campo_longitud as _spin, tipos_de_contexto as _types_of, controles_qt as _widgets)
 from .validacion_muros import (MAX_PARALELOS, validar_muros_paralelos)
 
 
@@ -11,7 +11,7 @@ def wall_form(ctx, record=None, types=None):
     drawing's catalogue: a type sets the thickness, the material and the
     layers (shown below); «Genérico» leaves them free."""
     QDialog, _, _, QFormLayout, QGroupBox, _, QComboBox, QLineEdit, QLabel = _widgets()
-    from .parameters_arq import sort_types, normalise_type, _num
+    from .parameters_arq import sort_types, normalise_type, texto_numero as _num
 
     d = record or {}
     types = [normalise_type(t) for t in _types_of(ctx, types)]
@@ -267,7 +267,7 @@ def wall_types_form(ctx, types):
         QMessageBox,
     )
     from PySide6.QtCore import Qt
-    from .parameters_arq import normalise_type, sort_types, _num
+    from .parameters_arq import normalise_type, sort_types, texto_numero as _num
 
     data = [normalise_type(t) for t in types]
     dlg = QDialog(_parent(ctx))
@@ -609,7 +609,7 @@ def parallel_walls_form(ctx, valores, types=None):
     y cota base. ``leer()`` devuelve los valores validados."""
     QDialog, _, _, QFormLayout, QGroupBox, _, QComboBox, _, QLabel = _widgets()
     from PySide6.QtWidgets import QSpinBox
-    from .parameters_arq import normalise_type, sort_types, _num
+    from .parameters_arq import normalise_type, sort_types, texto_numero as _num
 
     tipos = [normalise_type(t) for t in _types_of(ctx, types)]
     dlg, layout, buttons = _dialog(
@@ -705,3 +705,21 @@ def parallel_walls_dialog(ctx, valores, types=None):
     if dlg.exec() != QDialog.Accepted:
         return None
     return leer()
+
+selector = _choice
+
+crear_dialogo = _dialog
+
+tabla_capas = _layers_table
+
+ocultar_identificacion_bim = _ocultar_identificacion_bim
+
+padre_dialogo = _parent
+
+leer_capas = _read_layers
+
+campo_longitud = _spin
+
+tipos_de_contexto = _types_of
+
+controles_qt = _widgets

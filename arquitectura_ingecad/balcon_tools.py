@@ -162,7 +162,7 @@ def ficha_campos(ctx, titulo, lista, inicial, normalizar, nota="", resumen_=None
     from PySide6.QtWidgets import (QComboBox, QDialog, QDialogButtonBox, QDoubleSpinBox, QFormLayout, QLabel,
                                    QLineEdit, QVBoxLayout)
 
-    from .bim_dialogs import _parent
+    from .bim_dialogs import padre_dialogo as _parent
 
     ficha = QDialog(_parent(ctx))
     ficha.setWindowTitle(titulo)

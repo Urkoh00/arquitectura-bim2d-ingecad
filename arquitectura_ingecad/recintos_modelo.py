@@ -18,7 +18,7 @@ def vincular_nivel(elemento, niveles_por_nombre):
 def crear_elemento(
     ident, m, room, envelope, room_u, obstacles, criterio_armarios, usos, by_use, issues, huecos=()
 ):
-    from .exchange import _element
+    from .exchange import crear_elemento as _element
     from .iluminacion_datos import datos_de
 
     iluminacion = datos_de(m)

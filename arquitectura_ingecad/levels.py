@@ -298,7 +298,7 @@ def apply(ctx,data):
 def form(ctx,data):
     from PySide6.QtCore import Qt
     from PySide6.QtWidgets import QTableWidget,QTableWidgetItem,QDoubleSpinBox,QComboBox,QPushButton,QHBoxLayout,QMessageBox
-    from .bim_dialogs import _dialog
+    from .bim_dialogs import crear_dialogo as _dialog
     dlg,layout,buttons=_dialog(ctx,'ARQBIM-CTEX — Niveles',
         'Al aceptar se vinculan los elementos sin nivel al nivel más próximo a cota cero sin moverlos. Cambiar una cota desplaza solo sus elementos asociados. El nivel activo configura los nuevos muros y pilares.')
     table=QTableWidget(0,2);table.setHorizontalHeaderLabels(['Nombre','Cota nominal (m)']);layout.addWidget(table)
@@ -543,7 +543,7 @@ def assign(ctx,entities,level_id,keep_absolute=True):
 
 def asignar(ctx,*args):
     from .compat import require_document
-    from .bim_dialogs import _dialog
+    from .bim_dialogs import crear_dialogo as _dialog
     from .bim_dialogs import available
     if not available(ctx):
         ctx.echo('NIVELASIGNAR: la ficha requiere una ventana; use -NIVELASIGNAR para responder por texto.')

@@ -92,7 +92,7 @@ def elegir(contexto, fuentes):
         return metadata(fuentes[0])['id']
     from PySide6.QtCore import Qt
     from PySide6.QtWidgets import QDialogButtonBox, QListWidget, QListWidgetItem
-    from .bim_dialogs import _dialog
+    from .bim_dialogs import crear_dialogo as _dialog
 
     cuadro, disposicion, botones = _dialog(
         contexto, 'ARQBIM-CTEX — Elegir elemento original',

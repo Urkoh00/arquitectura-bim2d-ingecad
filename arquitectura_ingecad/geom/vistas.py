@@ -188,7 +188,8 @@ def _recortar(loop, eje, valor, signo):
     return out
 
 
-def _normal(loop):
+def normal_vista(loop):
+    """Normal vista; comparte la implementación usada por las órdenes."""
     nx = ny = nz = 0.0
     for i in range(len(loop)):
         x0, y0, z0 = loop[i]
@@ -198,6 +199,9 @@ def _normal(loop):
         nz += (x0 - x1) * (y0 + y1)
     ln = math.sqrt(nx * nx + ny * ny + nz * nz)
     return None if ln < 1e-14 else (nx / ln, ny / ln, nz / ln)
+
+# Alias interno conservado para los módulos que aún usan este nombre.
+_normal = normal_vista
 
 
 def _area2(loop):
@@ -429,7 +433,8 @@ def _tramos_ocultos(a, b, tapa):
     return ocultos
 
 
-def _union(intervalos):
+def unir_tramos(intervalos):
+    """Unir tramos; comparte la implementación usada por las órdenes."""
     out = []
     for i0, i1 in sorted(intervalos):
         if out and i0 <= out[-1][1] + 1e-12:
@@ -437,6 +442,9 @@ def _union(intervalos):
         else:
             out.append((i0, i1))
     return out
+
+# Alias interno conservado para los módulos que aún usan este nombre.
+_union = unir_tramos
 
 
 def _mismo_plano(p, q):

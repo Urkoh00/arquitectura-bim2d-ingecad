@@ -344,7 +344,7 @@ class CurvaMuroTool(Tool):
 
     def _apply(self, bulge):
         from core.commands import DeferredCommand
-        from .architectural_v10 import (EditArchitecturalCommand, _find_openings, axis_points,
+        from .architectural_v10 import (EditArchitecturalCommand, huecos_del_muro as _find_openings, axis_points,
                                         check_curve, edit_opening)
         from .transactions import apply_architectural_change
         old = metadata(self.wall)

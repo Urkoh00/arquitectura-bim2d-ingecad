@@ -31,7 +31,7 @@ class RegeneracionDetalles:
                                       puntos_anteriores, puntos_nuevos, marco, invisible))
 
     def _apply_columns(self, document, which):
-        from .architectural import _xdata
+        from .architectural import guardar_datos_bim as _xdata
         from .frame import FRAME_APPID
 
         for entidad, anterior, nuevo, puntos_anteriores, puntos_nuevos, marco, invisible in self.column_edits:
@@ -54,7 +54,7 @@ class RegeneracionDetalles:
     def _new_elevators(self, document):
         """Símbolo de cada ascensor en las paradas por encima de la de su INSERT."""
         from . import ascensores as AS
-        from .architectural import _xdata
+        from .architectural import guardar_datos_bim as _xdata
         from .levels import load
 
         msp = document.doc.modelspace()
@@ -84,7 +84,7 @@ class RegeneracionDetalles:
     def _new_drains(self, document):
         """Rótulo de cada bajante en todas sus plantas, y su símbolo por encima de la de su INSERT."""
         from . import bajantes as BA
-        from .architectural import _xdata
+        from .architectural import guardar_datos_bim as _xdata
         from .levels import load
 
         if not self.bajantes:
@@ -121,7 +121,7 @@ class RegeneracionDetalles:
     def _new_details(self,document):
         """Plan drawing of what is inside a column's outline: the steel
         profile(s), or the concrete section inside its covering."""
-        from .architectural import metadata,_xdata
+        from .architectural import metadata,guardar_datos_bim as _xdata
         from .sections import column_geometry
         msp=document.doc.modelspace()
         made=[]

@@ -2,10 +2,10 @@
 # Resumen: fichas carpinteria; reutiliza los mismos valores y validaciones de las órdenes.
 from __future__ import annotations
 
-from .fichas_carpinteria_campos import (_carpinteria_campos_medidas, _carpinteria_campos_sombras)
-from .fichas_carpinteria_lectura import (_carpinteria_aceptar, _carpinteria_actualizar, _carpinteria_aplicar_medida, _carpinteria_cambiar_clase, _carpinteria_cambiar_referencia, _carpinteria_elegir, _carpinteria_elegir_tipo, _carpinteria_especificacion_muestra, _carpinteria_evaluar, _carpinteria_invalidar, _carpinteria_leer, _carpinteria_leer_doble, _carpinteria_leer_sombras, _carpinteria_llenar_aperturas, _carpinteria_material, _carpinteria_mostrar, _carpinteria_poner_doble, _carpinteria_poner_sombras, _carpinteria_problemas, _carpinteria_proteccion_cambia, _carpinteria_resultado)
+from .fichas_carpinteria_campos import (campos_medidas_carpinteria as _carpinteria_campos_medidas, campos_sombras_carpinteria as _carpinteria_campos_sombras)
+from .fichas_carpinteria_lectura import (aceptar_carpinteria as _carpinteria_aceptar, actualizar_carpinteria as _carpinteria_actualizar, aplicar_medida_carpinteria as _carpinteria_aplicar_medida, cambiar_clase_carpinteria as _carpinteria_cambiar_clase, cambiar_referencia_carpinteria as _carpinteria_cambiar_referencia, elegir_carpinteria as _carpinteria_elegir, elegir_tipo_carpinteria as _carpinteria_elegir_tipo, especificacion_muestra_carpinteria as _carpinteria_especificacion_muestra, evaluar_carpinteria as _carpinteria_evaluar, invalidar_carpinteria as _carpinteria_invalidar, leer_carpinteria as _carpinteria_leer, leer_doble_carpinteria as _carpinteria_leer_doble, leer_sombras_carpinteria as _carpinteria_leer_sombras, llenar_aperturas_carpinteria as _carpinteria_llenar_aperturas, material_carpinteria as _carpinteria_material, mostrar_carpinteria as _carpinteria_mostrar, poner_doble_carpinteria as _carpinteria_poner_doble, poner_sombras_carpinteria as _carpinteria_poner_sombras, problemas_carpinteria as _carpinteria_problemas, proteccion_cambia_carpinteria as _carpinteria_proteccion_cambia, resultado_carpinteria as _carpinteria_resultado)
 from .fichas_carpinteria_vista import (CARPENTRY_MATERIALS, carpentry_preview)
-from .fichas_controles import (_choice, _dialog, _int_spin, _nivel_carpinteria, _ocultar_identificacion_bim, _spin, _widgets)
+from .fichas_controles import (selector as _choice, crear_dialogo as _dialog, campo_entero as _int_spin, nivel_carpinteria as _nivel_carpinteria, ocultar_identificacion_bim as _ocultar_identificacion_bim, campo_longitud as _spin, controles_qt as _widgets)
 
 
 def carpentry_form(ctx, record, *, editing=False):
@@ -772,3 +772,63 @@ def carpentry_properties(ctx, record, *, editing=False):
     QDialog = _widgets()[0]
     dlg, read = carpentry_form(ctx, record, editing=editing)
     return read() if dlg.exec() == QDialog.Accepted else None
+
+campos_medidas_carpinteria = _carpinteria_campos_medidas
+
+campos_sombras_carpinteria = _carpinteria_campos_sombras
+
+aceptar_carpinteria = _carpinteria_aceptar
+
+actualizar_carpinteria = _carpinteria_actualizar
+
+aplicar_medida_carpinteria = _carpinteria_aplicar_medida
+
+cambiar_clase_carpinteria = _carpinteria_cambiar_clase
+
+cambiar_referencia_carpinteria = _carpinteria_cambiar_referencia
+
+elegir_carpinteria = _carpinteria_elegir
+
+elegir_tipo_carpinteria = _carpinteria_elegir_tipo
+
+especificacion_muestra_carpinteria = _carpinteria_especificacion_muestra
+
+evaluar_carpinteria = _carpinteria_evaluar
+
+invalidar_carpinteria = _carpinteria_invalidar
+
+leer_carpinteria = _carpinteria_leer
+
+leer_doble_carpinteria = _carpinteria_leer_doble
+
+leer_sombras_carpinteria = _carpinteria_leer_sombras
+
+llenar_aperturas_carpinteria = _carpinteria_llenar_aperturas
+
+material_carpinteria = _carpinteria_material
+
+mostrar_carpinteria = _carpinteria_mostrar
+
+poner_doble_carpinteria = _carpinteria_poner_doble
+
+poner_sombras_carpinteria = _carpinteria_poner_sombras
+
+problemas_carpinteria = _carpinteria_problemas
+
+proteccion_cambia_carpinteria = _carpinteria_proteccion_cambia
+
+resultado_carpinteria = _carpinteria_resultado
+
+selector = _choice
+
+crear_dialogo = _dialog
+
+campo_entero = _int_spin
+
+nivel_carpinteria = _nivel_carpinteria
+
+ocultar_identificacion_bim = _ocultar_identificacion_bim
+
+campo_longitud = _spin
+
+controles_qt = _widgets

@@ -14,7 +14,7 @@ import copy,math,re,uuid
 from core.commands import Command
 from core.actions import AddEntityCommand,AddDimensionCommand,EraseCommand
 from core.layers import NewLayerCommand
-from .architectural import metadata,_xdata
+from .architectural import metadata,guardar_datos_bim as _xdata
 from .transactions import SafeArchitecturalCommand
 from .sections import column_points
 
@@ -642,3 +642,5 @@ def resize_gap(drawing,grid_id,family,gap,new_sep,mode='siguiente'):
             movido[j]=(pts[j][0]+direccion[0]*desplaza,pts[j][1]+direccion[1]*desplaza)
             if movido!=pts:commands.append(SetAxis(entity,movido))
     return SafeArchitecturalCommand('ARQ COTA REJILLA',[*commands,RegenerateGrid(before)])
+
+guardar_datos_bim = _xdata

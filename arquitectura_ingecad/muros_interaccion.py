@@ -2,9 +2,9 @@
 # Resumen: muros interaccion; conserva las operaciones y el único paso de Deshacer.
 from __future__ import annotations
 from .wall_operaciones import (
-    _document,
+    documento_de_contexto as _document,
 )
-from .validacion_muros import (_is_thickness, read_thickness)
+from .validacion_muros import (es_texto_espesor as _is_thickness, read_thickness)
 
 
 FACE_TOL = 1e-3          # m: a click snapped on a face line
@@ -42,7 +42,7 @@ class WallTypeChoice:
             self.bim.pop("orden_capas", None)
 
     def _generic(self, thickness):
-        from .parameters_arq import _num
+        from .parameters_arq import texto_numero as _num
         self.thickness = float(thickness)
         self.bim["type_name"] = f"Muro {_num(self.thickness)}"
         self.bim["name"] = "Muro"
@@ -51,7 +51,7 @@ class WallTypeChoice:
 
     def _set_thickness(self, value):
         """True when a choice among several types is pending."""
-        from .parameters_arq import _num, types_with_thickness
+        from .parameters_arq import texto_numero as _num, types_with_thickness
         hits = types_with_thickness(self._types(), value)
         if len(hits) == 1:
             self._apply_type(hits[0])
@@ -99,11 +99,11 @@ class WallTypeChoice:
         return False
 
     def _type_label(self):
-        from .parameters_arq import _num
+        from .parameters_arq import texto_numero as _num
         return f"{self.bim.get('type_name') or 'Muro'} — {_num(self.thickness)} m"
 
 
-def _typed_thickness(tool, text):
+def leer_espesor_con_aviso(tool, text):
     """read_thickness with the message shown: the value, or None (not a
     thickness), or False (refused, already reported)."""
     try:
@@ -117,3 +117,10 @@ def _typed_thickness(tool, text):
     if note:
         tool.ctx.echo(f"{tool.name}: {note}.")
     return value
+
+# Alias interno conservado para los módulos que aún usan este nombre.
+_typed_thickness = leer_espesor_con_aviso
+
+documento_de_contexto = _document
+
+es_texto_espesor = _is_thickness

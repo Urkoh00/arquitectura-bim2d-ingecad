@@ -2,7 +2,7 @@
 # Resumen: fichas recintos; reutiliza los mismos valores y validaciones de las órdenes.
 from __future__ import annotations
 
-from .fichas_controles import (_choice, _dialog, _parent, _spin, _widgets)
+from .fichas_controles import (selector as _choice, crear_dialogo as _dialog, padre_dialogo as _parent, campo_longitud as _spin, controles_qt as _widgets)
 
 
 ROOM_USES = (
@@ -231,3 +231,13 @@ def problems_dialog(ctx, problems):
     QDialog = _widgets()[0]
     dlg, _lst = problems_form(ctx, problems)
     return dlg.exec() == QDialog.Accepted
+
+selector = _choice
+
+crear_dialogo = _dialog
+
+padre_dialogo = _parent
+
+campo_longitud = _spin
+
+controles_qt = _widgets

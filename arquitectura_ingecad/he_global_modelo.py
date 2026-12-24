@@ -100,7 +100,7 @@ def _huella_solidos(result, cota):
     return piezas
 
 
-def _u_capas(capas, elemento, zona, biblioteca):
+def transmitancia_capas(capas, elemento, zona, biblioteca):
     """(U, motivo) de una composición [(espesor, material)] con la biblioteca térmica."""
     from . import higrotermia
 
@@ -116,6 +116,9 @@ def _u_capas(capas, elemento, zona, biblioteca):
     calculo = higrotermia.comprobar(biblioteca, [(m, e) for e, m in capas], elemento=elemento,
                                     zona=zona if zona in higrotermia.ZONAS else "C")
     return calculo["U"], ""
+
+# Alias interno conservado para los módulos que aún usan este nombre.
+_u_capas = transmitancia_capas
 
 
 #: en el lugar de la U: ahí la cubierta está abierta por una ventana de tejado o una buhardilla

@@ -5,7 +5,7 @@ from .geom.soldadura import TOLERANCIA
 from .architectural import marco_guardado, restaurar_marco
 
 
-def _hueco_espejado(host, s, pts):
+def hueco_espejado(host, s, pts):
     """¿La polilínea portadora del hueco va en sentido contrario al muro? Se
     compara con la TANGENTE LOCAL en la estación ``s`` (``host.tangent(s)``), no
     con la cuerda ``host.u``: en un muro curvo de barrido amplio la cuerda puede
@@ -14,6 +14,9 @@ def _hueco_espejado(host, s, pts):
     dx, dy = pts[1][0] - pts[0][0], pts[1][1] - pts[0][1]
     tx, ty = host.tangent(s)
     return dx * tx + dy * ty < 0
+
+# Alias interno conservado para los módulos que aún usan este nombre.
+_hueco_espejado = hueco_espejado
 
 
 class RegeneracionCarpinterias:
@@ -127,7 +130,7 @@ class RegeneracionCarpinterias:
             self.issues.append(f'{len(self.orphans)} carpintería(s) eliminada(s) con su muro')
 
     def _apply_openings(self,document,which):
-        from .architectural import _xdata
+        from .architectural import guardar_datos_bim as _xdata
         msp=document.doc.modelspace()
         items=self.opening_edits if which=='new' else list(reversed(self.opening_edits))
         for e,old,new,old_pts,new_pts,marco in items:
@@ -170,7 +173,7 @@ class RegeneracionCarpinterias:
     def _new_symbols(self,document):
         """Plan drawing of every door/window (frame, leaves and swing,
         glazing, sill), derived from its record."""
-        from .architectural import _xdata, metadata
+        from .architectural import guardar_datos_bim as _xdata, metadata
         from . import openings as OP
         from .fases import fase_efectiva
         msp=document.doc.modelspace()

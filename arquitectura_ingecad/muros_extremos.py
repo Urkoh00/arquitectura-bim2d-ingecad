@@ -6,13 +6,14 @@ from tools.base import Tool
 from .architectural import metadata
 from .geom import drafting as D
 from .wall_operaciones import (
-    walls_in, wall_from_pick, line_of, spec_of, sub_wall, reshape_wall, apply, _document,
+    walls_in, wall_from_pick, line_of, spec_of, sub_wall, reshape_wall, apply, documento_de_contexto as _document,
 )
 from .incidencias_ejecucion import ERRORES_ORDEN
 from .muros_interaccion import (FACE_TOL)
 
 
-class _EndTool(Tool):
+class HerramientaExtremo(Tool):
+    """HerramientaExtremo; comparte la implementación usada por las órdenes."""
     verb = ""
 
     @property
@@ -43,6 +44,9 @@ class _EndTool(Tool):
             self.ctx.echo(f"{self.name}: muro modificado; conserva su identidad BIM.")
         except ERRORES_ORDEN as exc:
             self.ctx.echo(f"{self.name}: {type(exc).__name__}: {exc}")
+
+# Alias interno conservado para los módulos que aún usan este nombre.
+_EndTool = HerramientaExtremo
 
 
 class EstiraMuroTool(_EndTool):
@@ -197,3 +201,5 @@ class PivotaMuroTool(_EndTool):
             return list(zip(c, c[1:] + c[:1]))
         except ValueError:
             return []
+
+documento_de_contexto = _document

@@ -858,7 +858,8 @@ def _umbral_tapajuntas(registro):
     return valor
 
 
-def _carpinteria_con_tapajuntas(registro):
+def con_tapajuntas_carpinteria(registro):
+    """Con tapajuntas carpinteria; comparte la implementación usada por las órdenes."""
     return (
         registro.get("type") in ("door", "window")
         and not registro.get("cabinet")
@@ -867,6 +868,9 @@ def _carpinteria_con_tapajuntas(registro):
         and float(registro.get("tapajuntas_espesor", 0.018)) > 0
         and registro.get("tapajuntas_caras", "ambas") != "ninguna"
     )
+
+# Alias interno conservado para los módulos que aún usan este nombre.
+_carpinteria_con_tapajuntas = con_tapajuntas_carpinteria
 
 
 def caras_tapajuntas(spec, registro):

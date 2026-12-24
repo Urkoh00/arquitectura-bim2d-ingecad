@@ -177,7 +177,7 @@ def formulario(ctx, lista):
     """(diálogo, elegir) del cuadro de grupos; ``elegir()`` → ('editar'|'seleccionar', índice)."""
     from PySide6.QtWidgets import QDialog, QHBoxLayout, QLabel, QListWidget, QPushButton, QVBoxLayout
 
-    from .bim_dialogs import _parent
+    from .bim_dialogs import padre_dialogo as _parent
 
     dialogo = QDialog(_parent(ctx))
     dialogo.setWindowTitle("ARQBIM-CTEX — Ficha de la selección (FICHAARQ)")

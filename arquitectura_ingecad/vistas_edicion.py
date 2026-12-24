@@ -39,7 +39,7 @@ def comprobar_edicion(dibujo, ancla):
 def datos_actuales(ancla):
     """La colocación del dibujo sigue su ancla, independientemente de la guía en planta."""
     from .validacion_fuentes import exigir
-    from .vistas_arq import _insercion
+    from .vistas_arq import punto_insercion as _insercion
     from .vistas_cara import resolver
 
     datos = deepcopy(metadata(ancla))

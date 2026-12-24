@@ -100,7 +100,7 @@ def estado_fuentes(dibujo):
 def preparar(dibujo):
     from core.actions import AddEntityCommand
     from core.layers import NewLayerCommand
-    from .architectural import _xdata
+    from .architectural import guardar_datos_bim as _xdata
     from .architectural_v10 import EditArchitecturalCommand
     from .transactions import SafeArchitecturalCommand
 
@@ -181,7 +181,7 @@ def _indice_recintos(dibujo):
 
 def recintos_vecinos(dibujo, muro, registro, nivel_id, *, indice=None, solo_cara=False):
     """Interseca todo el vano con las caras libres, sin perder estancias en sus extremos."""
-    from .geom.spaces import _clip_segment
+    from .geom.spaces import recortar_segmento as _clip_segment
     from .geom.soldadura import TOLERANCIA
     from .levels import load
 

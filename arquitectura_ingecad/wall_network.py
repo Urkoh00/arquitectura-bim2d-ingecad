@@ -23,8 +23,8 @@ from .incidencias_ejecucion import primero
 from .regeneracion_recintos import RegeneracionRecintos
 from .regeneracion_carpinterias import RegeneracionCarpinterias
 from .regeneracion_detalles import RegeneracionDetalles
-from .regeneracion_carpinterias import _hueco_espejado
-from .regeneracion_recintos import _MIDDLE_CENTER
+from .regeneracion_carpinterias import hueco_espejado as _hueco_espejado
+from .regeneracion_recintos import alineacion_centro as _MIDDLE_CENTER
 
 class RegenerateContoursCommand(RegeneracionRecintos, RegeneracionCarpinterias, RegeneracionDetalles, Command):
     """UNIONESARQ: one undoable step that
@@ -142,7 +142,7 @@ class RegenerateContoursCommand(RegeneracionRecintos, RegeneracionCarpinterias, 
 
     def _new_lines(self,document,segments,display_level_id=None):
         msp = self.space(document)
-        from .architectural import _xdata
+        from .architectural import guardar_datos_bim as _xdata
         made=[]
         from .architectural import metadata
         from .wall_categories import category,layer_name
@@ -166,7 +166,7 @@ class RegenerateContoursCommand(RegeneracionRecintos, RegeneracionCarpinterias, 
             made.append(e)
         return made
     def _write_meta(self,document,which):
-        from .architectural import _xdata
+        from .architectural import guardar_datos_bim as _xdata
         msp=document.doc.modelspace()
         from .frame import FRAME_APPID
         items=self.sync if which=='new' else list(reversed(self.sync))
@@ -480,3 +480,7 @@ def sync_report(cmd):
     copies=sum(1 for _e,o,n,_f in (cmd.sync or []) if (o or {}).get('id')!=n.get('id'))
     moved=len(cmd.sync or [])-copies
     return copies, moved, len(getattr(cmd,'groups',[]) or [])
+
+hueco_espejado = _hueco_espejado
+
+alineacion_centro = _MIDDLE_CENTER

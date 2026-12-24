@@ -239,7 +239,7 @@ def form(ctx,record=None):
     )
 
     from .architectural import metadata
-    from .bim_dialogs import _dialog, carpentry_preview
+    from .bim_dialogs import crear_dialogo as _dialog, carpentry_preview
     from .compat import document_of
     from .linea_campos import numero
     from .linea_fichas import campos_armario
@@ -446,7 +446,7 @@ def body_parts(spec,rec,base):
 
 
 def body_element(spec, rec, wall, level):
-    from .exchange import _element
+    from .exchange import crear_elemento as _element
     from .geom import polygon as P
     from .geom import solids as S
     cells=[];volume=0.;base=float(wall.get('base',0))
@@ -592,7 +592,7 @@ def tabla_armarios(contexto, entidades):
     )
 
     from .architectural import metadata
-    from .bim_dialogs import _dialog
+    from .bim_dialogs import crear_dialogo as _dialog
 
     ficha, disposicion, botones = _dialog(
         contexto, 'ARQBIM-CTEX — Tabla de armarios',
@@ -649,7 +649,7 @@ def useful_room(room, obstacles):
     if not obstacles:return room
     pieces=room['pieces']
     for poly,*_ in obstacles:pieces=P.subtract(pieces,poly)
-    from .geom.spaces import _perimeter
+    from .geom.spaces import perimetro as _perimeter
     perimeter=sum(_perimeter(loop)for outer,holes in P.merge(pieces)for loop in [outer,*holes])
     return {**room,'pieces':pieces,'area':sum(P.area(p)for p in pieces),'perimeter':perimeter}
 

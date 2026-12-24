@@ -177,7 +177,7 @@ class Plan:
 
     def fuentes_finales(self):
         """Lo dibujado que se sustituye: las líneas de un muro o un hueco quitados siguen a la vista."""
-        from .convert_tools import _segments
+        from .convert_tools import segmentos_de_entidad as _segments
         from .geom.junctions import Wall
 
         quitados = [
@@ -402,7 +402,8 @@ def _borde_de_rayado(path):
     return [tuple(p[:2]) for p in path.vertices]
 
 
-def _outlines(entity, con_huecos=False):
+def contornos_de_entidades(entity, con_huecos=False):
+    """Contornos de entidades; comparte la implementación usada por las órdenes."""
     typ = entity.dxftype()
     if typ in ("SOLID", "TRACE"):
         if any(abs(p.z) > 1e-8 for p in entity.wcs_vertices()):
@@ -424,6 +425,9 @@ def _outlines(entity, con_huecos=False):
             raise ValueError("Rayado con agujeros: revisión manual")
         return bordes
     return None
+
+# Alias interno conservado para los módulos que aún usan este nombre.
+_outlines = contornos_de_entidades
 
 
 def hidden_layers(drawing):
@@ -1247,7 +1251,7 @@ def commit(ctx, plan):
     from .compat import require_document
     from .architectural_v10 import create_wall, create_opening
     from .columns import column_command
-    from .convert_tools import column_values, MoveToLayerCommand, _LayerOff, ORIGIN_LAYER
+    from .convert_tools import column_values, MoveToLayerCommand, ApagarCapa as _LayerOff, ORIGIN_LAYER
     from .transactions import SafeArchitecturalCommand, apply_architectural_change
     from core.commands import DeferredCommand
     from core.actions import EraseCommand

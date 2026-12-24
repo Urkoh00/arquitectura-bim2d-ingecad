@@ -31,7 +31,7 @@ from tools.base import Tool
 
 from . import sections as SEC
 from .geom import drafting as D
-from .wall_tools import _document, line_of
+from .wall_tools import documento_de_contexto as _document, line_of
 from .incidencias_ejecucion import ERRORES_ORDEN
 
 
@@ -411,3 +411,5 @@ class PilarTool(Tool):
         for poly in [geo["footprint"], *geo["sections"]]:
             segs += list(zip(poly, poly[1:] + poly[:1]))
         return segs
+
+documento_de_contexto = _document

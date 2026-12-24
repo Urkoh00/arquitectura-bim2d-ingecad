@@ -219,7 +219,7 @@ def ensure_style(drawing, text_height=0.20, capa=DIM_LAYER):
     return True
 
 
-class _StyleCommand:
+class EstablecerEstiloCotas:
     """Create layer + dimension style once; undo removes what it created."""
     name = "ARQ ESTILO DE COTAS"
 
@@ -250,6 +250,9 @@ class _StyleCommand:
             except (ValueError, KeyError) as exc:
                 import logging
                 logging.getLogger(__name__).warning('Capa de cota %s no retirada: %s', self.capa, exc)
+
+# Alias interno conservado para los módulos que aún usan este nombre.
+_StyleCommand = EstablecerEstiloCotas
 
 
 def _en_uso(dibujo, atributo, nombre):

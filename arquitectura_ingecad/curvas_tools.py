@@ -157,7 +157,7 @@ def formulario(ctx, pares):
     from PySide6.QtWidgets import (QCheckBox, QComboBox, QDoubleSpinBox, QFormLayout, QGroupBox,
                                    QHBoxLayout, QLabel, QPushButton, QTableWidget, QTableWidgetItem,
                                    QVBoxLayout)
-    from .bim_dialogs import _dialog
+    from .bim_dialogs import crear_dialogo as _dialog
 
     dlg, layout, buttons = _dialog(
         ctx, "ARQBIM-CTEX — Curvas de nivel y perspectiva del terreno",

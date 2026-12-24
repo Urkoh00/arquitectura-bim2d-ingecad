@@ -25,9 +25,13 @@ def medida(clave, titulo, minimo=0.001, maximo=100000.0, cuando=None):
     return Campo(clave, titulo, "numero", minimo=minimo, maximo=maximo, cuando=cuando)
 
 
-def _perfil_termico():
+def perfil_termico():
+    """Perfil termico; comparte la implementación usada por las órdenes."""
     from .perfiles import TERMICO, incluye, perfil_activo
     return incluye(perfil_activo(), TERMICO)
+
+# Alias interno conservado para los módulos que aún usan este nombre.
+_perfil_termico = perfil_termico
 
 
 def opcion(clave, titulo, valores, cuando=None):
@@ -136,7 +140,7 @@ def campos_muro(ctx, datos):
 
 
 def normalizar_muro(ctx, datos, tipos=None, catalogo=None):
-    from .parameters_arq import load_defaults, normalise_type, _num
+    from .parameters_arq import load_defaults, normalise_type, texto_numero as _num
     from .compat import require_document
     from .wall_constraints import resolve
     from .levels import load

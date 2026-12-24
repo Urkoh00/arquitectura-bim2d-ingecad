@@ -11,7 +11,7 @@ def filas(dibujo, modelo, valores, datos, manejadores):
     from . import planta_recintos as PR
     from .incendio_instalaciones import uso_por_unidad
     from .habitabilidad import RESIDENCIAL
-    from .incendio_si import _escaleras
+    from .incendio_si import escaleras_del_modelo as _escaleras
     from .levels import load, nivel_de_referencia
 
     unidades = PR.unidades(modelo, valores["usos"]["tipo_edificio_cee"])

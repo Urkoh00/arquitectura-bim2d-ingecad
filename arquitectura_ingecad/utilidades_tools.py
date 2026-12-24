@@ -73,7 +73,7 @@ def formulario_hoja(ctx, datos):
     from PySide6.QtWidgets import (QCheckBox, QComboBox, QDoubleSpinBox, QFormLayout, QLabel,
                                    QRadioButton, QHBoxLayout, QButtonGroup)
 
-    from .bim_dialogs import _dialog
+    from .bim_dialogs import crear_dialogo as _dialog
 
     dlg, layout, botones = _dialog(
         ctx, "ARQBIM-CTEX — Hoja a escala (formato DIN)",

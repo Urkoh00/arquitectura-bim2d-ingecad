@@ -8,7 +8,7 @@ def formulario(contexto, entidad):
     from PySide6.QtGui import QPainter, QPen, QColor
     from PySide6.QtCore import QPointF
     from PySide6.QtWidgets import QWidget, QListWidget, QListWidgetItem, QLineEdit, QFormLayout, QHBoxLayout, QLabel
-    from .bim_dialogs import _dialog
+    from .bim_dialogs import crear_dialogo as _dialog
     from .architectural import metadata
     from .vistas_estado import contexto as leer
     from .vistas_recinto import tramos

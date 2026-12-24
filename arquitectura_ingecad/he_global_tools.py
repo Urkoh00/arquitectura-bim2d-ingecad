@@ -107,7 +107,7 @@ def informe(documento):
 def formulario(ctx, planos):
     from PySide6.QtWidgets import QComboBox, QFormLayout, QLineEdit
 
-    from .bim_dialogs import _dialog
+    from .bim_dialogs import crear_dialogo as _dialog
 
     cuadro, disposicion, botones = _dialog(
         ctx, "ARQBIM-CTEX — Datos de K y qsol,jul",

@@ -23,7 +23,7 @@ def formulario(ctx, valores):
         QWidget,
     )
 
-    from .bim_dialogs import _choice, _parent, _spin
+    from .bim_dialogs import selector as _choice, padre_dialogo as _parent, campo_longitud as _spin
 
     from .escalera_tools import comprobar
 

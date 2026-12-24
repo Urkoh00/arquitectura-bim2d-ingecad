@@ -2,7 +2,7 @@
 # Resumen: fichas proyecto; reutiliza los mismos valores y validaciones de las órdenes.
 from __future__ import annotations
 
-from .fichas_controles import (_choice, _dialog, _parent, _spin, _widgets)
+from .fichas_controles import (selector as _choice, crear_dialogo as _dialog, padre_dialogo as _parent, campo_longitud as _spin, controles_qt as _widgets)
 
 
 USOS_DBSI = (
@@ -26,7 +26,7 @@ CEE_NAMES = {
 }
 
 
-def _grupos_usos(dlg, layout, usos):
+def grupos_usos(dlg, layout, usos):
     """Los tres grupos de usos (certificado, DB-HE, DB-SI) en ``layout``; devuelve (leer, controles)."""
     _QDialog, _, _, QFormLayout, QGroupBox, _, QComboBox, _, QLabel = _widgets()
     from .parameters_arq import TIPOS_EDIFICIO_CEE
@@ -89,6 +89,9 @@ def _grupos_usos(dlg, layout, usos):
         }
 
     return read, {"cee": cee, "dbhe": dbhe, "carga": carga, "horario": horario, "dbsi": dbsi}
+
+# Alias interno conservado para los módulos que aún usan este nombre.
+_grupos_usos = grupos_usos
 
 
 def usos_form(ctx, usos):
@@ -577,3 +580,13 @@ def proyecto_dialog(ctx, valores):
 
             QMessageBox.warning(dlg, "PROYECTOARQ", str(error))
     return None
+
+selector = _choice
+
+crear_dialogo = _dialog
+
+padre_dialogo = _parent
+
+campo_longitud = _spin
+
+controles_qt = _widgets

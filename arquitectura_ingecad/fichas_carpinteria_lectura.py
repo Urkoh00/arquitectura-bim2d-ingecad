@@ -2,11 +2,12 @@
 # Resumen: fichas carpinteria lectura; reutiliza los mismos valores y validaciones de las órdenes.
 from __future__ import annotations
 
-from .fichas_carpinteria_vista import (CARPENTRY_MATERIALS, PREVIEW_PARTS, _papeles_carpinteria)
+from .fichas_carpinteria_vista import (CARPENTRY_MATERIALS, PREVIEW_PARTS, papeles_carpinteria as _papeles_carpinteria)
 from .fichas_controles import (ARMARIO)
 
 
-def _carpinteria_elegir(valores, *, laminas, leaves):
+def elegir_carpinteria(valores, *, laminas, leaves):
+    """Elegir carpinteria; comparte la implementación usada por las órdenes."""
     for clave, valor in valores.items():
         control = laminas[clave]
         if control is leaves:
@@ -14,8 +15,12 @@ def _carpinteria_elegir(valores, *, laminas, leaves):
         else:
             control.setCurrentIndex(control.findData(valor))
 
+# Alias interno conservado para los módulos que aún usan este nombre.
+_carpinteria_elegir = elegir_carpinteria
 
-def _carpinteria_leer_doble(activa, *, db):
+
+def leer_doble_carpinteria(activa, *, db):
+    """Leer doble carpinteria; comparte la implementación usada por las órdenes."""
     if not activa or not db["doble"].isChecked():
         return {"doble": False}
     return {
@@ -30,8 +35,12 @@ def _carpinteria_leer_doble(activa, *, db):
         "doble_rs": db["doble_rs"].value() or None,
     }
 
+# Alias interno conservado para los módulos que aún usan este nombre.
+_carpinteria_leer_doble = leer_doble_carpinteria
 
-def _carpinteria_poner_doble(valores, *, db, OP):
+
+def poner_doble_carpinteria(valores, *, db, OP):
+    """Poner doble carpinteria; comparte la implementación usada por las órdenes."""
     db["doble"].setChecked(bool(valores.get("doble")))
     db["doble_operation"].setCurrentIndex(
         db["doble_operation"].findData(valores.get("doble_operation", "SLIDING"))
@@ -42,8 +51,12 @@ def _carpinteria_poner_doble(valores, *, db, OP):
     for clave in ("doble_material", "doble_glass_material"):
         db[clave].setText(str(valores.get(clave) or OP.DB.DEFECTOS[clave]))
 
+# Alias interno conservado para los módulos que aún usan este nombre.
+_carpinteria_poner_doble = poner_doble_carpinteria
 
-def _carpinteria_leer_sombras(activas, *, sf, QLineEdit):
+
+def leer_sombras_carpinteria(activas, *, sf, QLineEdit):
+    """Leer sombras carpinteria; comparte la implementación usada por las órdenes."""
     if not activas:
         return {"lamas": "ninguna", "aleta_inicio": 0.0, "aleta_final": 0.0, "toldo": False}
     salida = {"lamas": sf["lamas"].currentData(), "toldo": sf["toldo"].isChecked()}
@@ -55,8 +68,12 @@ def _carpinteria_leer_sombras(activas, *, sf, QLineEdit):
         )
     return salida
 
+# Alias interno conservado para los módulos que aún usan este nombre.
+_carpinteria_leer_sombras = leer_sombras_carpinteria
 
-def _carpinteria_poner_sombras(valores, *, sf, QLineEdit):
+
+def poner_sombras_carpinteria(valores, *, sf, QLineEdit):
+    """Poner sombras carpinteria; comparte la implementación usada por las órdenes."""
     for clave, control in sf.items():
         if clave not in valores:
             continue
@@ -69,23 +86,35 @@ def _carpinteria_poner_sombras(valores, *, sf, QLineEdit):
         else:
             control.setValue(float(valores[clave]))
 
+# Alias interno conservado para los módulos que aún usan este nombre.
+_carpinteria_poner_sombras = poner_sombras_carpinteria
 
-def _carpinteria_material(key, role, *, QComboBox, record, OP, d):
+
+def material_carpinteria(key, role, *, QComboBox, record, OP, d):
+    """Material carpinteria; comparte la implementación usada por las órdenes."""
     box = QComboBox()
     box.setEditable(True)
     box.addItems(CARPENTRY_MATERIALS)
     box.setCurrentText(str(record.get(key) or OP.part_material(d, role)))
     return box
 
+# Alias interno conservado para los módulos que aún usan este nombre.
+_carpinteria_material = material_carpinteria
 
-def _carpinteria_mostrar(widget, on, form):
+
+def mostrar_carpinteria(widget, on, form):
+    """Mostrar carpinteria; comparte la implementación usada por las órdenes."""
     widget.setVisible(on)
     lab = form.labelForField(widget)
     if lab is not None:
         lab.setVisible(on)
 
+# Alias interno conservado para los módulos que aún usan este nombre.
+_carpinteria_mostrar = mostrar_carpinteria
 
-def _carpinteria_llenar_aperturas(*, typ, operation, d, OP):
+
+def llenar_aperturas_carpinteria(*, typ, operation, d, OP):
+    """Llenar aperturas carpinteria; comparte la implementación usada por las órdenes."""
     kind = typ.currentData()
     current = operation.currentData() or d.get("operation")
     operation.blockSignals(True)
@@ -97,8 +126,11 @@ def _carpinteria_llenar_aperturas(*, typ, operation, d, OP):
     operation.setCurrentIndex(pos if pos >= 0 else 0)
     operation.blockSignals(False)
 
+# Alias interno conservado para los módulos que aún usan este nombre.
+_carpinteria_llenar_aperturas = llenar_aperturas_carpinteria
 
-def _carpinteria_evaluar(v, *, OP, _sample_spec, PT):
+
+def evaluar_carpinteria(v, *, OP, _sample_spec, PT):
     """Blocking problems of the values (a message each)."""
     out = [p[0].upper() + p[1:] + "." for p in OP.dimension_problems(v)]
     if v["type"] != "gap":
@@ -127,20 +159,31 @@ def _carpinteria_evaluar(v, *, OP, _sample_spec, PT):
         piezas = []
     return out, piezas
 
+# Alias interno conservado para los módulos que aún usan este nombre.
+_carpinteria_evaluar = evaluar_carpinteria
 
-def _carpinteria_problemas(v, *, evaluar):
+
+def problemas_carpinteria(v, *, evaluar):
+    """Problemas carpinteria; comparte la implementación usada por las órdenes."""
     return evaluar(v)[0]
 
+# Alias interno conservado para los módulos que aún usan este nombre.
+_carpinteria_problemas = problemas_carpinteria
 
-def _carpinteria_invalidar(mensaje, *, status, panel_he, buttons, preview):
+
+def invalidar_carpinteria(mensaje, *, status, panel_he, buttons, preview):
+    """Invalidar carpinteria; comparte la implementación usada por las órdenes."""
     status.setText(mensaje)
     if panel_he is not None:
         panel_he[4]["resultado"].setText("PENDIENTE · " + mensaje)
     buttons.button(buttons.StandardButton.Ok).setEnabled(False)
     preview.update()
 
+# Alias interno conservado para los módulos que aún usan este nombre.
+_carpinteria_invalidar = invalidar_carpinteria
 
-def _carpinteria_actualizar(
+
+def actualizar_carpinteria(
     *_,
     typ,
     regla_tapajuntas,
@@ -211,6 +254,7 @@ def _carpinteria_actualizar(
     buttons,
     preview,
 ):
+    """Actualizar carpinteria; comparte la implementación usada por las órdenes."""
     kind = typ.currentData()
     door, window = kind == "door", kind == "window"
     regla_tapajuntas.setVisible(kind != "gap" and tapajuntas_ancho.value() > 0)
@@ -332,8 +376,12 @@ def _carpinteria_actualizar(
         ok.setEnabled(not errores)
     preview.update()
 
+# Alias interno conservado para los módulos que aún usan este nombre.
+_carpinteria_actualizar = actualizar_carpinteria
 
-def _carpinteria_especificacion_muestra(v, *, record):
+
+def especificacion_muestra_carpinteria(v, *, record):
+    """Especificacion muestra carpinteria; comparte la implementación usada por las órdenes."""
     from .geom import junctions as J
 
     w = float(v.get("width") or 0.9)
@@ -355,14 +403,21 @@ def _carpinteria_especificacion_muestra(v, *, record):
         ]
     )[0]
 
+# Alias interno conservado para los módulos que aún usan este nombre.
+_carpinteria_especificacion_muestra = especificacion_muestra_carpinteria
 
-def _carpinteria_aplicar_medida(*_, preset, leaf):
+
+def aplicar_medida_carpinteria(*_, preset, leaf):
+    """Aplicar medida carpinteria; comparte la implementación usada por las órdenes."""
     val = preset.currentData()
     if val is not None:
         leaf.setValue(val)
 
+# Alias interno conservado para los módulos que aún usan este nombre.
+_carpinteria_aplicar_medida = aplicar_medida_carpinteria
 
-def _carpinteria_leer(
+
+def leer_carpinteria(
     *,
     typ,
     operation,
@@ -420,6 +475,7 @@ def _carpinteria_leer(
     PT,
     valores_pt,
 ):
+    """Leer carpinteria; comparte la implementación usada por las órdenes."""
     from .linea_fichas import normalizar_carpinteria
 
     values = dict(
@@ -491,16 +547,23 @@ def _carpinteria_leer(
         values["he_proteccion"] = "ninguna"
     return normalizar_carpinteria(values, validar=False)
 
+# Alias interno conservado para los módulos que aún usan este nombre.
+_carpinteria_leer = leer_carpinteria
 
-def _carpinteria_proteccion_cambia(*_, material_pt, pt_tipo, pt_material, PT, refresh):
+
+def proteccion_cambia_carpinteria(*_, material_pt, pt_tipo, pt_material, PT, refresh):
+    """Proteccion cambia carpinteria; comparte la implementación usada por las órdenes."""
     antes, ahora = material_pt["clase"], pt_tipo.currentData()
     if pt_material.currentText().strip() in ("", PT.MATERIALES.get(antes, "")):
         pt_material.setCurrentText(PT.MATERIALES.get(ahora, ""))
     material_pt["clase"] = ahora
     refresh()
 
+# Alias interno conservado para los módulos que aún usan este nombre.
+_carpinteria_proteccion_cambia = proteccion_cambia_carpinteria
 
-def _carpinteria_cambiar_clase(
+
+def cambiar_clase_carpinteria(
     *_,
     last,
     typ,
@@ -520,6 +583,7 @@ def _carpinteria_cambiar_clase(
     refresh,
 ):
     # a material still at the old kind's usual value takes the new one's
+    """Cambiar clase carpinteria; comparte la implementación usada por las órdenes."""
     old, new = last["kind"], typ.currentData()
     if new == ARMARIO:
         # Se cierra la ficha y la orden pasa a ARMARIOBIM, que tiene la suya.
@@ -543,8 +607,11 @@ def _carpinteria_cambiar_clase(
     fill_operations()
     refresh()
 
+# Alias interno conservado para los módulos que aún usan este nombre.
+_carpinteria_cambiar_clase = cambiar_clase_carpinteria
 
-def _carpinteria_cambiar_referencia(
+
+def cambiar_referencia_carpinteria(
     *_,
     record,
     curve_mode,
@@ -562,6 +629,7 @@ def _carpinteria_cambiar_referencia(
     side,
     d,
 ):
+    """Cambiar referencia carpinteria; comparte la implementación usada por las órdenes."""
     spec = record.get("_wall_spec")
     now = {"curve_mode": curve_mode.currentData(), "width_reference": width_reference.currentData()}
     if spec is not None:
@@ -583,8 +651,11 @@ def _carpinteria_cambiar_referencia(
         width.blockSignals(bloqueado)
     ref_state.update(now)
 
+# Alias interno conservado para los módulos que aún usan este nombre.
+_carpinteria_cambiar_referencia = cambiar_referencia_carpinteria
 
-def _carpinteria_elegir_tipo(
+
+def elegir_tipo_carpinteria(
     *_,
     catalog_choice,
     OP,
@@ -634,6 +705,7 @@ def _carpinteria_elegir_tipo(
     material,
     refresh,
 ):
+    """Elegir tipo carpinteria; comparte la implementación usada por las órdenes."""
     item = catalog_choice.currentData()
     if not item:
         return
@@ -708,8 +780,12 @@ def _carpinteria_elegir_tipo(
     material.setText(valores.get("material", ""))
     refresh()
 
+# Alias interno conservado para los módulos que aún usan este nombre.
+_carpinteria_elegir_tipo = elegir_tipo_carpinteria
 
-def _carpinteria_aceptar(*, problems, read, invalidar, dlg):
+
+def aceptar_carpinteria(*, problems, read, invalidar, dlg):
+    """Aceptar carpinteria; comparte la implementación usada por las órdenes."""
     try:
         errores = problems(read())
     except (ValueError, KeyError, TypeError) as error:
@@ -719,6 +795,15 @@ def _carpinteria_aceptar(*, problems, read, invalidar, dlg):
         return
     dlg.accept()
 
+# Alias interno conservado para los módulos que aún usan este nombre.
+_carpinteria_aceptar = aceptar_carpinteria
 
-def _carpinteria_resultado(*, armario, read):
+
+def resultado_carpinteria(*, armario, read):
+    """Resultado carpinteria; comparte la implementación usada por las órdenes."""
     return {"type": ARMARIO} if armario["elegido"] else read()
+
+# Alias interno conservado para los módulos que aún usan este nombre.
+_carpinteria_resultado = resultado_carpinteria
+
+papeles_carpinteria = _papeles_carpinteria

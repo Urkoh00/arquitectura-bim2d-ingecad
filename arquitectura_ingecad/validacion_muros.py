@@ -69,11 +69,16 @@ def read_thickness(text):
                      f"centímetros (25) o milímetros (250); máximo {_fmt_num(MAX_THICKNESS)} m")
 
 
-def _fmt_num(v):
+def texto_numero(v):
+    """Texto numero; comparte la implementación usada por las órdenes."""
     return f"{float(v):g}".replace(".", ",")
 
+# Alias interno conservado para los módulos que aún usan este nombre.
+_fmt_num = texto_numero
 
-def _is_tab_value(txt):
+
+def es_valor_de_cota(txt):
+    """Es valor de cota; comparte la implementación usada por las órdenes."""
     t = str(txt).strip().lower().lstrip("<").rstrip("°º").replace(" ", "")
     for unit in ("cm", "m"):
         if t.endswith(unit):
@@ -84,8 +89,12 @@ def _is_tab_value(txt):
     except ValueError:
         return False
 
+# Alias interno conservado para los módulos que aún usan este nombre.
+_is_tab_value = es_valor_de_cota
 
-def _is_thickness(txt):
+
+def es_texto_espesor(txt):
+    """Es texto espesor; comparte la implementación usada por las órdenes."""
     t = str(txt).strip().replace(",", ".")
     if not t or ("." not in t and not t.startswith("0")):
         return False          # «2» is a list number, «0,24» / «0.24» a thickness
@@ -95,10 +104,17 @@ def _is_thickness(txt):
     except ValueError:
         return False
 
+# Alias interno conservado para los módulos que aún usan este nombre.
+_is_thickness = es_texto_espesor
 
-def _is_number_text(txt):
+
+def es_numero_positivo(txt):
+    """Es numero positivo; comparte la implementación usada por las órdenes."""
     try:
         v = float(str(txt).replace(",", "."))
         return math.isfinite(v) and v > 0
     except ValueError:
         return False
+
+# Alias interno conservado para los módulos que aún usan este nombre.
+_is_number_text = es_numero_positivo

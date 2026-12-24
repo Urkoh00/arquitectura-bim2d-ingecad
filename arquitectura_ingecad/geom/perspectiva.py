@@ -11,11 +11,15 @@ import math
 from . import vistas
 
 
-def _numero(valor, nombre):
+def numero_finito(valor, nombre):
+    """Numero finito; comparte la implementación usada por las órdenes."""
     if (isinstance(valor, bool) or not isinstance(valor, (int, float))
             or not math.isfinite(valor)):
         raise ValueError(f'{nombre}: se requiere un número finito')
     return float(valor)
+
+# Alias interno conservado para los módulos que aún usan este nombre.
+_numero = numero_finito
 
 
 def _punto(valor):

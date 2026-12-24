@@ -40,7 +40,7 @@ from copy import deepcopy
 
 from core.commands import Command
 
-from .architectural import _xdata, metadata, reenlazar
+from .architectural import guardar_datos_bim as _xdata, metadata, reenlazar
 from .incidencias_ejecucion import primero
 
 KIND = "arq_view"
@@ -109,12 +109,16 @@ def _num(v):
     return texto if v else "±0,00"
 
 
-def _insercion(ancla, datos):
+def punto_insercion(ancla, datos):
+    """Punto insercion; comparte la implementación usada por las órdenes."""
     try:
         punto = ancla.dxf.location
         return (float(punto.x), float(punto.y))
     except AttributeError:
         return tuple(map(float, datos["insert"][:2]))
+
+# Alias interno conservado para los módulos que aún usan este nombre.
+_insercion = punto_insercion
 
 
 @con_indice
@@ -683,12 +687,16 @@ def actualizar(ctx, solo_obsoletas=False, identificadores=None):
 # ------------------------------------------------------------------- órdenes
 
 
-def _texto_numero(texto):
+def texto_numero(texto):
+    """Texto numero; comparte la implementación usada por las órdenes."""
     try:
         v = float(str(texto).strip().replace(",", "."))
     except ValueError:
         return None
     return v if math.isfinite(v) else None
+
+# Alias interno conservado para los módulos que aún usan este nombre.
+_texto_numero = texto_numero
 
 
 class _ComportamientoVista:
@@ -1152,3 +1160,5 @@ def crear_herramientas(Tool):
         tipo = "alzado"
 
     return VistaTool, AlzadoTool
+
+guardar_datos_bim = _xdata
