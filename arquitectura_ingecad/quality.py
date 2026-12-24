@@ -34,6 +34,50 @@ def audit_architecture(document):
         locs.append({'text': texto,
                      'handles': [e.dxf.handle for e in entidades if e is not None],
                      'ids': [i for i in ids if i]})
+    _revisar_vistas(drawing, records, catalogo_valido, issues, localizar)
+    _revisar_cubiertas(drawing, records, sources, catalogo_valido, localizar)
+    _revisar_xdata(records, localizar)
+    # Auditoría informativa: no cambiar ids ni reconstruir geometría por sorpresa.
+    # identities, unreadable data, orphan and misfit openings: the same
+    # check EXPORTARBIM runs before exporting (integrity.audit)
+    for p in problemas_integridad:
+        issues.append(p['text'])
+        locs.append({'text': p['text'], 'handles': list(p['handles']), 'ids': list(p['ids'])})
+    _revisar_geometria(sources, columns, outlines, localizar, issues)
+    if catalogo_valido:
+        issues += _outline_issues(drawing, sources, outlines)
+    from .perfiles import TERMICO, incluye, perfil_activo
+    if catalogo_valido and incluye(perfil_activo(), TERMICO):
+        # cara exterior y orden de capas solo importan al modelo térmico
+        issues += _avisos_capas(drawing, sources)
+    if catalogo_valido:
+        issues += _space_issues(drawing)
+    from .memoria_plano import avisos
+    issues += avisos(drawing)
+    from .protecciones import choques as choques_proteccion
+    for texto, ident in choques_proteccion([d for _e, d in sources], [d for _e, d in openings]):
+        localizar(texto, [e for e, d in openings if d.get('id') == ident], [ident])
+    if any(e.dxftype()=='LWPOLYLINE' and e.closed for e,_ in sources):
+        issues.append('Hay muros de versiones antiguas (contorno cerrado): se leen, pero conviene redibujarlos con MURO')
+    if sources and not outlines:
+        issues.append('Hay muros BIM, pero no existe contorno regenerado visible')
+    if sources and WALL_LAYER in drawing.layers and drawing.layers.get(WALL_LAYER).is_off() and not outlines:
+        issues.append('ALERTA: capa de muros fuente apagada sin contorno regenerado')
+    if drawing.header.get('$INSUNITS', 0) not in (0, 6):
+        issues.append('Unidades DXF distintas de metros: el plugin trabaja en metros; normalice el dibujo')
+    if drawing.header.get('$INSUNITS', 0) == 0:
+        issues.append('Unidades DXF sin declarar: el modelo arquitectónico presupone metros')
+    _revisar_recubrimientos(drawing, catalogo_valido, columns, issues)
+    interferencias = _revisar_interferencias(
+        drawing, catalogo_valido, problemas_integridad, records, issues, localizar)
+    return {'muros': len(sources), 'pilares': len(columns), 'huecos': len(openings),
+            'interferencias': interferencias,
+            'segmentos': len(outlines), 'incidencias': sorted(set(issues)),
+            'localizables': _dedup_localizables(locs)}
+
+
+def _revisar_vistas(drawing, records, catalogo_valido, issues, localizar):
+    """Revisa vistas y cotas derivadas conservando el orden de sus avisos."""
     from .validacion_fuentes import problemas as problemas_fuente
     for entidad, datos in records:
         if datos and datos.get('kind') == 'arq_view':
@@ -64,6 +108,10 @@ def audit_architecture(document):
                         localizar('Cota de pendiente obsoleta: use COTAPENDIENTE Actualizar', [entidad])
             except ERRORES_ORDEN as error:
                 localizar('No se pudieron comprobar las cotas de pendiente: ' + str(error), pendientes)
+
+
+def _revisar_cubiertas(drawing, records, sources, catalogo_valido, localizar):
+    """Comprueba cubiertas y muros vinculados sin actualizar sus datos."""
     from .cubiertas_cad import leer as leer_cubierta
     for entidad, datos in records:
         if catalogo_valido and datos and datos.get('kind') == 'roof':
@@ -91,6 +139,10 @@ def audit_architecture(document):
             except (ValueError, KeyError, TypeError) as error:
                 localizar(f'Muro {datos.get("id", "sin ID")}: {error}',
                           [_entidad], [datos.get("id")])
+
+
+def _revisar_xdata(records, localizar):
+    """Informa del límite de bytes de XDATA sin regrabar atributos."""
     # Los grupos 1000 tienen un límite de 255 bytes; informar también cuando
     # el JSON legado está truncado y ya no se reconoce como dato arquitectónico.
     for entity, _ in records:
@@ -102,16 +154,14 @@ def audit_architecture(document):
         if any(len(str(v).encode('utf-8')) > 255 for v in chunks):
             localizar(f'XDATA >255 bytes en entidad {entity.dxf.handle}: es necesario regrabar los atributos',
                       [entity])
-    # Auditoría informativa: no cambiar ids ni reconstruir geometría por sorpresa.
+
+
+def _revisar_geometria(sources, columns, outlines, localizar, issues):
+    """Contrasta ejes, centros y propietarios con los datos CAD de autoridad."""
     geometry_tolerance = 1e-5
     def distant(a, b):
         return math.dist(tuple(map(float,a[:2])), tuple(map(float,b[:2]))) > geometry_tolerance
-    # identities, unreadable data, orphan and misfit openings: the same
-    # check EXPORTARBIM runs before exporting (integrity.audit)
     wall_ids = {d.get('id') for _, d in sources}
-    for p in problemas_integridad:
-        issues.append(p['text'])
-        locs.append({'text': p['text'], 'handles': list(p['handles']), 'ids': list(p['ids'])})
     for ent, d in sources:
         try:
             a, b = d['a'], d['b']
@@ -152,29 +202,11 @@ def audit_architecture(document):
         for ident in owners:
             if ident not in wall_ids:
                 issues.append(f'Contorno referido a muro inexistente: {ident}')
-    if catalogo_valido:
-        issues += _outline_issues(drawing, sources, outlines)
+
+
+def _revisar_recubrimientos(drawing, catalogo_valido, columns, issues):
+    """Reúne los avisos del recubrimiento según el perfil, sin modificarlo."""
     from .perfiles import TERMICO, incluye, perfil_activo
-    if catalogo_valido and incluye(perfil_activo(), TERMICO):
-        # cara exterior y orden de capas solo importan al modelo térmico
-        issues += _avisos_capas(drawing, sources)
-    if catalogo_valido:
-        issues += _space_issues(drawing)
-    from .memoria_plano import avisos
-    issues += avisos(drawing)
-    from .protecciones import choques as choques_proteccion
-    for texto, ident in choques_proteccion([d for _e, d in sources], [d for _e, d in openings]):
-        localizar(texto, [e for e, d in openings if d.get('id') == ident], [ident])
-    if any(e.dxftype()=='LWPOLYLINE' and e.closed for e,_ in sources):
-        issues.append('Hay muros de versiones antiguas (contorno cerrado): se leen, pero conviene redibujarlos con MURO')
-    if sources and not outlines:
-        issues.append('Hay muros BIM, pero no existe contorno regenerado visible')
-    if sources and WALL_LAYER in drawing.layers and drawing.layers.get(WALL_LAYER).is_off() and not outlines:
-        issues.append('ALERTA: capa de muros fuente apagada sin contorno regenerado')
-    if drawing.header.get('$INSUNITS', 0) not in (0, 6):
-        issues.append('Unidades DXF distintas de metros: el plugin trabaja en metros; normalice el dibujo')
-    if drawing.header.get('$INSUNITS', 0) == 0:
-        issues.append('Unidades DXF sin declarar: el modelo arquitectónico presupone metros')
     if catalogo_valido and columns:
         from .exchange import read_model
         from .recubrimientos_pilar import avisos_ocultos_por_perfil
@@ -193,6 +225,10 @@ def audit_architecture(document):
                     issues.append(f'Pilar {identificador}: recubrimiento desactualizado; ejecute UNIONESARQ')
         except (ValueError, TypeError, KeyError) as error:
             issues.append(f'No se pudieron revisar los recubrimientos: {error}')
+
+
+def _revisar_interferencias(drawing, catalogo_valido, problemas_integridad, records, issues, localizar):
+    """Devuelve el número de interferencias y localiza sus elementos."""
     interferencias = 0
     if catalogo_valido:
         from .exchange import build
@@ -207,10 +243,7 @@ def audit_architecture(document):
         for choque in choques:
             localizar(choque['texto'], [por_id.get(i) for i in choque['ids']], choque['ids'])
         interferencias = len(choques)
-    return {'muros': len(sources), 'pilares': len(columns), 'huecos': len(openings),
-            'interferencias': interferencias,
-            'segmentos': len(outlines), 'incidencias': sorted(set(issues)),
-            'localizables': _dedup_localizables(locs)}
+    return interferencias
 
 
 def _dedup_localizables(locs):

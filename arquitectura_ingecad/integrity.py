@@ -76,6 +76,16 @@ def audit(drawing):
     """[problem] of the drawing's BIM data; each problem is a dict with
     ``code``, ``text``, ``handles`` (entities to highlight / omit) and ``ids``."""
     problems = []
+    tagged = _leer_etiquetadas(drawing, problems)
+    valid = _validar_identidades(tagged, problems)
+    data, catalogo_valido = _revisar_catalogo(drawing, valid, problems)
+    walls = _revisar_medidas(valid, data, catalogo_valido, drawing, problems)
+    _revisar_huecos(walls, valid, tagged, problems)
+    return problems
+
+
+def _leer_etiquetadas(drawing, problems):
+    """Lee datos BIM sin omitir silenciosamente las entidades ilegibles."""
     tagged = []
     for e in entidades(drawing):
         try:
@@ -93,6 +103,11 @@ def audit(drawing):
         if m.get("kind") in KINDS:
             tagged.append((e, m))
 
+    return tagged
+
+
+def _validar_identidades(tagged, problems):
+    """La entidad más antigua conserva la identidad; las copias se señalan."""
     # identities: the oldest entity keeps it, newer ones are copies
     def handle_key(em):
         try:
@@ -121,6 +136,11 @@ def audit(drawing):
             continue
         valid.append((e, m))
 
+    return valid
+
+
+def _revisar_catalogo(drawing, valid, problems):
+    """Informa del catálogo y los vínculos a niveles sin inventar datos del modelo."""
     from . import levels as LV
     catalogo_valido = True
     try:
@@ -143,97 +163,157 @@ def audit(drawing):
                     'nivel', 'Nivel no registrado o incoherente; use NIVELES/NIVELASIGNAR',
                     [e], [m['id']],
                 ))
-    # measures of every element
+    return data, catalogo_valido
+
+
+def _medidas_muro(m, data, catalogo_valido, drawing, bad):
+    """Comprueba el muro y resuelve sus restricciones conservando el registro resultante."""
+    from .wall_constraints import resolve
+    if catalogo_valido:
+        try:
+            m = resolve(m, data, drawing)
+        except (ValueError, KeyError, TypeError) as error:
+            bad.append(str(error))
+    t = _num(m.get("thickness"))
+    if t is None or t <= 0:
+        bad.append("espesor")
+    try:
+        a, b = (tuple(map(float, m[k][:2])) for k in ("a", "b"))
+        if not all(map(math.isfinite, a + b)) or math.dist(a, b) < 1e-5:
+            bad.append("eje")
+    except (KeyError, TypeError, ValueError, IndexError):
+        bad.append("eje")
+    return m
+
+
+def _medidas_recinto(e, m, bad):
+    """Comprueba modo, contorno y punto interior del recinto."""
+    if m.get('height_mode', 'manual') not in ('auto', 'manual'):
+        bad.append('modo de altura')
+    if m.get('boundary_mode', 'walls') not in ('walls', 'polyline'):
+        bad.append('modo de contorno')
+    if m.get('boundary_mode') == 'polyline':
+        from .space_envelope import outline
+        try:
+            outline(m, None, e)
+        except (ValueError, TypeError, KeyError) as exc:
+            bad.append(str(exc))
+    seed = m.get("seed")
+    if not (isinstance(seed, (list, tuple)) and len(seed) >= 2 and all(_num(v) is not None for v in seed[:2])):
+        bad.append("punto interior")
+
+
+def _errores_elemento(e, m, data, catalogo_valido, drawing):
+    """Devuelve medidas inválidas y el registro resuelto, sin mutar el original."""
+    kind = m["kind"]
+    bad = []
+    if kind == 'roof':
+        from .cubiertas_cad import leer
+        try:
+            if catalogo_valido:
+                leer(e, data)
+            else:
+                from .cubiertas import validar_solucion
+
+                # La solución se comprueba sin inventar una elevación para su nivel.
+                validar_solucion(m)
+        except (ValueError, TypeError, KeyError) as error:
+            bad.append(str(error))
+    if kind == 'stair':
+        from .escaleras import leer as leer_escalera
+        try:
+            leer_escalera(e)
+        except (ValueError, TypeError, KeyError) as error:
+            bad.append(str(error))
+    if kind == 'ramp':
+        from .rampas import leer as leer_rampa
+        try:
+            leer_rampa(e)
+        except (ValueError, TypeError, KeyError) as error:
+            bad.append(str(error))
+    if kind == 'elevator':
+        from .ascensores import leer as leer_ascensor
+        try:
+            leer_ascensor(e)
+        except (ValueError, TypeError, KeyError) as error:
+            bad.append(str(error))
+    if kind == 'drain':
+        from .bajantes import leer as leer_bajante
+        try:
+            leer_bajante(e)
+        except (ValueError, TypeError, KeyError) as error:
+            bad.append(str(error))
+    if kind=='slab':
+        from .slabs import read
+        try:read(e, vincular=False)
+        except (ValueError,TypeError,KeyError)as exc:bad.append(str(exc))
+    if kind in ("wall", "column", "space"):
+        h = _num(m.get("height"))
+        if h is None or h <= 0:
+            bad.append("altura")
+        if _num(m.get("base", 0)) is None:
+            bad.append("cota")
+    if kind == "wall":
+        m = _medidas_muro(m, data, catalogo_valido, drawing, bad)
+    if kind == "opening":
+        from .openings import dimension_problems
+        bad += dimension_problems(m)
+    if kind == "space":
+        _medidas_recinto(e, m, bad)
+    return m, bad
+
+
+def _revisar_medidas(valid, data, catalogo_valido, drawing, problems):
+    """Recoge solo los muros válidos para comprobar sus huecos después."""
     walls = {}
     for e, m in valid:
         kind = m["kind"]
-        bad = []
-        if kind == 'roof':
-            from .cubiertas_cad import leer
-            try:
-                if catalogo_valido:
-                    leer(e, data)
-                else:
-                    from .cubiertas import validar_solucion
-
-                    # La solución se comprueba sin inventar una elevación para su nivel.
-                    validar_solucion(m)
-            except (ValueError, TypeError, KeyError) as error:
-                bad.append(str(error))
-        if kind == 'stair':
-            from .escaleras import leer as leer_escalera
-            try:
-                leer_escalera(e)
-            except (ValueError, TypeError, KeyError) as error:
-                bad.append(str(error))
-        if kind == 'ramp':
-            from .rampas import leer as leer_rampa
-            try:
-                leer_rampa(e)
-            except (ValueError, TypeError, KeyError) as error:
-                bad.append(str(error))
-        if kind == 'elevator':
-            from .ascensores import leer as leer_ascensor
-            try:
-                leer_ascensor(e)
-            except (ValueError, TypeError, KeyError) as error:
-                bad.append(str(error))
-        if kind == 'drain':
-            from .bajantes import leer as leer_bajante
-            try:
-                leer_bajante(e)
-            except (ValueError, TypeError, KeyError) as error:
-                bad.append(str(error))
-        if kind=='slab':
-            from .slabs import read
-            try:read(e, vincular=False)
-            except (ValueError,TypeError,KeyError)as exc:bad.append(str(exc))
-        if kind in ("wall", "column", "space"):
-            h = _num(m.get("height"))
-            if h is None or h <= 0:
-                bad.append("altura")
-            if _num(m.get("base", 0)) is None:
-                bad.append("cota")
-        if kind == "wall":
-            from .wall_constraints import resolve
-            if catalogo_valido:
-                try:
-                    m = resolve(m, data, drawing)
-                except (ValueError, KeyError, TypeError) as error:
-                    bad.append(str(error))
-            t = _num(m.get("thickness"))
-            if t is None or t <= 0:
-                bad.append("espesor")
-            try:
-                a, b = (tuple(map(float, m[k][:2])) for k in ("a", "b"))
-                if not all(map(math.isfinite, a + b)) or math.dist(a, b) < 1e-5:
-                    bad.append("eje")
-            except (KeyError, TypeError, ValueError, IndexError):
-                bad.append("eje")
-        if kind == "opening":
-            from .openings import dimension_problems
-            bad += dimension_problems(m)
-        if kind == "space":
-            if m.get('height_mode', 'manual') not in ('auto', 'manual'):
-                bad.append('modo de altura')
-            if m.get('boundary_mode', 'walls') not in ('walls', 'polyline'):
-                bad.append('modo de contorno')
-            if m.get('boundary_mode') == 'polyline':
-                from .space_envelope import outline
-                try:
-                    outline(m, None, e)
-                except (ValueError, TypeError, KeyError) as exc:
-                    bad.append(str(exc))
-            seed = m.get("seed")
-            if not (isinstance(seed, (list, tuple)) and len(seed) >= 2 and all(_num(v) is not None for v in seed[:2])):
-                bad.append("punto interior")
+        m, bad = _errores_elemento(e, m, data, catalogo_valido, drawing)
         if bad:
             problems.append(_problem("datos", f"{_label(m)}: datos no válidos ({', '.join(bad)}).", [e], [m["id"]]))
             continue
         if kind == "wall":
             walls[m["id"]] = (e, m)
 
-    # openings against their host
+    return walls
+
+
+def _encaje_hueco(m, wall_m, spec):
+    """Comprueba dimensiones, protecciones y piezas del hueco en su anfitrión."""
+    s, w, z, h = (_num(m.get(k)) for k in ("offset", "width", "sill", "height"))
+    why = None
+    if spec is None:
+        why = "la geometría del muro anfitrión no es válida"
+    elif None in (s, w, z, h) or w <= 0 or h <= 0:
+        why = "medidas no válidas"
+    elif s < -TOL or (spec is not None and s + w > spec.length + 1e-6):
+        why = "no cabe en la longitud del muro"
+    elif z < -TOL or z + h > float(wall_m["height"]) + 1e-6:
+        why = "no cabe en la altura del muro"
+    if why is None and m.get('cabinet')and spec is not None:
+        from . import openings as OP
+        from . import cabinets as CB
+        try:OP.cut_band(spec,m);list(CB.fronts(spec,OP.normalise(m)))
+        except ValueError as exc:why=str(exc)
+    if why is None and m.get("proteccion", "ninguna") != "ninguna":
+        from . import protecciones as PT
+        try:
+            PT.piezas(spec, m, 0.0)
+        except ValueError as error:
+            why = str(error)
+    if why is None and spec is not None:
+        from . import openings as OP
+        from . import sombras_fijas as SF
+        try:
+            for elemento in SF.presentes(m):
+                SF.piezas(spec, m, 0.0, elemento)
+        except ValueError as error:
+            why = str(error)
+    return why, (s, w, z, h)
+
+
+def _revisar_huecos(walls, valid, tagged, problems):
+    """Distingue anfitriones inválidos, huérfanos y huecos solapados."""
     from .geom.junctions import walls_from_records
     specs = {}
     for identificador, (entidad, datos) in walls.items():
@@ -263,36 +343,8 @@ def audit(drawing):
                 "huerfano", f"{_label(m)} sin muro anfitrión (el muro {str(host)[:8]} no existe): "
                 "no se puede exportar; bórrela o vuelva a colocarla en un muro.", [e], [m["id"]]))
             continue
-        s, w, z, h = (_num(m.get(k)) for k in ("offset", "width", "sill", "height"))
         wall_e, wall_m = walls[host]
-        why = None
-        if host not in specs:
-            why = "la geometría del muro anfitrión no es válida"
-        elif None in (s, w, z, h) or w <= 0 or h <= 0:
-            why = "medidas no válidas"
-        elif s < -TOL or (host in specs and s + w > specs[host].length + 1e-6):
-            why = "no cabe en la longitud del muro"
-        elif z < -TOL or z + h > float(wall_m["height"]) + 1e-6:
-            why = "no cabe en la altura del muro"
-        if why is None and m.get('cabinet')and host in specs:
-            from . import openings as OP
-            from . import cabinets as CB
-            try:OP.cut_band(specs[host],m);list(CB.fronts(specs[host],OP.normalise(m)))
-            except ValueError as exc:why=str(exc)
-        if why is None and m.get("proteccion", "ninguna") != "ninguna":
-            from . import protecciones as PT
-            try:
-                PT.piezas(specs[host], m, 0.0)
-            except ValueError as error:
-                why = str(error)
-        if why is None and host in specs:
-            from . import openings as OP
-            from . import sombras_fijas as SF
-            try:
-                for elemento in SF.presentes(m):
-                    SF.piezas(specs[host], m, 0.0, elemento)
-            except ValueError as error:
-                why = str(error)
+        why, (s, w, z, h) = _encaje_hueco(m, wall_m, specs.get(host))
         if why:
             problems.append(_problem("hueco", f"{_label(m)}: {why}.", [e, wall_e], [m["id"], host]))
             continue
@@ -306,7 +358,6 @@ def audit(drawing):
                 break
         else:
             by_host.setdefault(host, []).append((e, m))
-    return problems
 
 
 def omitted_handles(problems):
