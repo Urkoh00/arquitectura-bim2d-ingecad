@@ -378,6 +378,7 @@ def entrada_con_prefijo(contexto, prefijos):
         return False
     # Lo tecleado, sin la sugerencia que el autocompletado de órdenes añade detrás
     # (desde IngeCAD 0.8.1 completa también las del plugin: «tipo» → «TIPOLOGIAS»).
-    tecleado = getattr(control, "_typed_text", None)
-    entrada = (tecleado() if callable(tecleado) else control.text()).strip().casefold()
+    from .anfitrion import texto_tecleado
+
+    entrada = texto_tecleado(control).strip().casefold()
     return any(entrada == prefijo or entrada.startswith(prefijo + " ") for prefijo in prefijos)

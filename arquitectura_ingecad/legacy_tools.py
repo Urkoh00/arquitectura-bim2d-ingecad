@@ -38,15 +38,9 @@ class _ContextoPregunta:
         self._ctx = ctx
         self._orden = orden
         self._agrupado = False
-        self._historial = getattr(getattr(ctx, "services", None), "window", None)
-        self._historial = getattr(self._historial, "history", None)
-        if self._historial is None:
-            # Session entrega History.execute directamente; la ventana usa su controlador.
-            from core.commands import History
+        from .anfitrion import historial_del_contexto
 
-            propietario = getattr(ctx.execute, "__self__", None)
-            if isinstance(propietario, History):
-                self._historial = propietario
+        self._historial = historial_del_contexto(ctx)
         self._marca = self._historial.depth if self._historial is not None else None
 
     def __getattr__(self, nombre):

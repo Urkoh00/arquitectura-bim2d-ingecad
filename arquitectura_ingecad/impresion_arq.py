@@ -2,6 +2,7 @@
 # Resumen: avisos informativos antes de FORMATO y en el cuadro nativo de impresión, sin veto.
 import weakref
 
+from . import anfitrion as A
 from .capas_dxf import capa, visible
 from .compat import require_document
 from .incidencias_ejecucion import ERRORES_ORDEN
@@ -53,11 +54,9 @@ def mensajes(ctx):
 def instalar(ctx):
     """El anfitrión 0.8.0 no tiene un evento antes de imprimir: se observa su QDialog público."""
     from PySide6.QtCore import QEvent, QObject
-    from PySide6.QtWidgets import QApplication
-    from views.print_dialog import PrintDialog
 
     anfitrion = getattr(ctx, 'host', None)
-    app = QApplication.instance()
+    app = A.aplicacion_qt()
     if not isinstance(anfitrion, QObject) or app is None:
         return
     if anfitrion in _OBSERVADORES:
@@ -65,21 +64,20 @@ def instalar(ctx):
     anterior = anfitrion.findChild(QObject, 'arq_observador_impresion')
     if anterior is not None:
         # Una recarga sustituye su propio observador, también en el anfitrión sin on_deactivate.
-        app.removeEventFilter(anterior)
+        A.retirar_filtro_global(anterior)
         anterior.deleteLater()
     referencia_host = weakref.ref(anfitrion)
 
     class Observador(QObject):
         def eventFilter(self, observado, evento):
             host = referencia_host()
-            if (evento.type() == QEvent.Show and isinstance(observado, PrintDialog)
-                    and host is not None and observado.parentWidget() is host):
+            if (evento.type() == QEvent.Show and A.es_dialogo_impresion(observado, host)):
                 gestor = getattr(host, 'plugins', None)
                 activos = gestor.active_specs() if hasattr(gestor, 'active_specs') else ()
                 if not any(spec.id == 'arquitectura_ingecad' for spec in activos):
                     # En 0.8.0 la desactivación no notifica al plugin: consultar el gestor público
                     # evita seguir interviniendo en la impresión después de desactivarlo.
-                    app.removeEventFilter(self)
+                    A.retirar_filtro_global(self)
                     _OBSERVADORES.pop(host, None)
                     self.deleteLater()
                     return False
@@ -91,7 +89,7 @@ def instalar(ctx):
 
     observador = Observador(anfitrion)
     observador.setObjectName('arq_observador_impresion')
-    app.installEventFilter(observador)
+    A.instalar_filtro_global(observador)
     _OBSERVADORES[anfitrion] = observador
 
 
@@ -123,12 +121,11 @@ def poner_aviso(dialogo, avisos):
 
 
 def retirar():
-    from PySide6.QtWidgets import QApplication
-    app = QApplication.instance()
+    app = A.aplicacion_qt()
     for observador in list(_OBSERVADORES.values()):
         try:
             if app is not None:
-                app.removeEventFilter(observador)
+                A.retirar_filtro_global(observador)
             observador.deleteLater()
         except RuntimeError:
             # Qt puede haber destruido ya la ventana que era dueña del filtro.
