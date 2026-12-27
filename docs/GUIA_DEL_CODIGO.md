@@ -671,7 +671,7 @@ si se cambia de geometría; la validación y el facetado siguen en
 
 Esta guía es para quien vaya a **leer, estudiar o mantener** el código. No sustituye al manual de uso (`docs/MANUAL.md`). Explica cómo está organizado el plugin, qué recorrido hace un elemento desde el clic hasta el IFC y dónde buscar cada cosa.
 
-Versión de referencia: **1.49.71-dev**. El nombre visible del plugin es **ARQBIM-CTEX**; el identificador (`arquitectura_ingecad`), el paquete y el APPID de XDATA no cambian, para que los dibujos y ajustes anteriores sigan valiendo. Con IngeCAD 0.8.1 (`api_version=3`) el selector de nivel es un `BarControl` (`level_layers.selector_de_nivel`) y `on_deactivate` retira los filtros Qt (`al_desactivar`); con 0.8.0 se detecta la ausencia de esos campos y se sigue usando la barra propia con temporizador. El dosier `AUDITORIA_FUENTES` del paquete ofrece el inventario exacto de módulos del núcleo y de la extensión; el ZIP de fuentes conserva el árbol versionado completo.
+Versión de referencia: **1.49.72-dev**. El nombre visible del plugin es **ARQBIM-CTEX**; el identificador (`arquitectura_ingecad`), el paquete y el APPID de XDATA no cambian, para que los dibujos y ajustes anteriores sigan valiendo. Con IngeCAD 0.8.1 (`api_version=3`) el selector de nivel es un `BarControl` (`level_layers.selector_de_nivel`) y `on_deactivate` retira los filtros Qt (`al_desactivar`); con 0.8.0 se detecta la ausencia de esos campos y se sigue usando la barra propia con temporizador. El dosier `AUDITORIA_FUENTES` del paquete ofrece el inventario exacto de módulos del núcleo y de la extensión; el ZIP de fuentes conserva el árbol versionado completo.
 
 ---
 
@@ -3136,3 +3136,32 @@ y se ejecutan expresamente con `pytest -m lenta`; la batería habitual las exclu
 La caracterización previa está en `tests/referencias_v14970/`: las huellas no
 cuantizan geometría. El informe de entrega recoge los barridos que permanecen
 en los motores reservados y en las transacciones de regeneración y vistas.
+
+
+### v1.49.72-dev: lectura compartida y separación de responsabilidades
+
+`cumplimiento`, `expediente` y `planta_recintos` reutilizan `indice_orden.entidades`
+solo durante los cálculos envueltos por `calculos_orden`. La zona reservada no se
+modifica fuera de esas sustituciones. El índice no interviene en las escrituras.
+
+`registro_ordenes` conserva el inventario exacto, y `__init__` ensambla el
+PluginSpec manteniendo las reexportaciones. Las fichas viven en `fichas_*`; los
+auxiliares de entrada de muros que no necesitan interfaz están en
+`validacion_muros`. `muros_*` agrupa cada familia de interacción y
+`regeneracion_*` comparte el diario del comando central sin crear otro Deshacer.
+
+`anfitrion` concentra los internos comprobados y sus degradaciones. Se ensaya
+IngeCAD 0.8.1; no se vuelve a probar 0.8.0. La guardia AST impide dispersar estos
+accesos. La propuesta de puntos públicos, incluido before_print, es documental.
+
+`geom.tolerancias.DOMINIOS` declara valor, dominio, procedencia y motivo de los
+criterios centralizados. No se igualan la soldadura, los encuentros, las vistas
+ni la banda térmica por compartir unidades. Las funciones compartidas ofrecen
+nombres públicos en español; los alias anteriores conservan los consumidores
+internos de los módulos reservados.
+
+La prueba de pureza analiza el bundle sin importarlo y vigila los imports de
+editor durante propuestas y geometría de puerta, ventana y armario en IngeTrazo.
+El respaldo y el clon conservan su método: reducirlos sin declarar el ámbito de
+las fábricas pondría en riesgo la recuperación. Los estudios numéricos no
+cambian resultados normativos. Véase `../INFORME_v1.49.72-dev.md`.

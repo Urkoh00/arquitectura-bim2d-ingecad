@@ -26,7 +26,7 @@ Licencia: GPL-3.0-or-later
 
 from __future__ import annotations
 
-_VERSION = "1.49.71-dev"
+_VERSION = "1.49.72-dev"
 
 # Las reexportaciones conservan la API del paquete; las tablas viven en el registro.
 from .registro_ordenes import (
