@@ -63,6 +63,9 @@ def test_las_ediciones_y_el_historial_no_retienen_el_clon(plugin, monkeypatch):
     origen = motor.snapshot(sesion.document.doc)
     propuesta, _pendientes = modelo.propose(origen, sesion.meta(hueco)['id'], {'operation': 'SLIDING'})
     propuesta, _pendientes = modelo.propose(propuesta, sesion.meta(muro)['id'], {'thickness': 0.4})
+    propuesta['catalog']['wall'].append({
+        **propuesta['catalog']['wall'][0], 'name': 'Tipo adicional de ensayo',
+    })
     pasos = motor._steps
     referencias = []
 
@@ -73,6 +76,7 @@ def test_las_ediciones_y_el_historial_no_retienen_el_clon(plugin, monkeypatch):
 
     monkeypatch.setattr(motor, '_steps', observar_clon)
     orden = motor.accept(contexto, modelo.changes(origen, propuesta))
+    assert any(type(cambio).__name__ == 'SetArchitecturalDefaults' for cambio in orden.commands)
     for cambio in orden.commands:
         entidad = getattr(cambio, 'entity', None)
         if entidad is not None:

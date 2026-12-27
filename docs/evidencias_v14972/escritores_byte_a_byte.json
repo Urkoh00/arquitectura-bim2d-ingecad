@@ -1,0 +1,38 @@
+{
+  "base": "c6ce77b999c8cd37c74a452d7c15eac6d57a13bb",
+  "metodo": "Escritores reales en procesos aislados; fecha 2026-12-23 y generador caracterizacion_v14970 fijos, como en el banco; ensayo complementario sin alterar las referencias previas.",
+  "comparaciones": [
+    {
+      "plantas": 1,
+      "archivo": "edificio.arqexp",
+      "bytes_identicos": true,
+      "bytes": 311554,
+      "sha256": "f09a4e01c93ca3dc3c6443b97c5745e48b73d42aab91cc2973228ee56b556dc9",
+      "entrada_sha256": "26f49877595970047e6163983651243fcd5c3b02a7e9ecf5f62fa9006020a02e"
+    },
+    {
+      "plantas": 1,
+      "archivo": "edificio.bc3",
+      "bytes_identicos": true,
+      "bytes": 37670,
+      "sha256": "0b7f61d48de99f7813477b776eff1c6f827a9644ebe8f8f774bc5ede95bd6989",
+      "entrada_sha256": "26f49877595970047e6163983651243fcd5c3b02a7e9ecf5f62fa9006020a02e"
+    },
+    {
+      "plantas": 6,
+      "archivo": "edificio.arqexp",
+      "bytes_identicos": true,
+      "bytes": 1572645,
+      "sha256": "26b63e7cf1538ab074cc200cb83a7aa9a821168b87e155cb980ba1229e756bf0",
+      "entrada_sha256": "71906b4b801831dd7a627b0fd212d870ea39680d18100ffa9ba4ae9b18ad82cc"
+    },
+    {
+      "plantas": 6,
+      "archivo": "edificio.bc3",
+      "bytes_identicos": true,
+      "bytes": 207633,
+      "sha256": "bc990548c383c22b1a60e2ec3c8df6e5692cc1fafae4344ce6be2156bb037e46",
+      "entrada_sha256": "71906b4b801831dd7a627b0fd212d870ea39680d18100ffa9ba4ae9b18ad82cc"
+    }
+  ]
+}
