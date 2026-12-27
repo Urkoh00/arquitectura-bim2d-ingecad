@@ -68,7 +68,8 @@ def test_respuesta_de_red_se_lee_con_tope():
     assert LA.leer_respuesta(io.BytesIO(b"abc"), 1024) == b"abc"
 
 
-@pytest.mark.parametrize("texto", ["NaN", '{"a": Infinity}', '[-Infinity]', "[" * 100000 + "]" * 100000])
+@pytest.mark.parametrize("texto", ["NaN", '{"a": Infinity}', '[-Infinity]', "[" * 100000 + "]" * 100000],
+                         ids=["nan", "infinito", "menos-infinito", "anidamiento"])  # Windows limita el nombre a 32767
 def test_json_acotado_rechaza_no_finitos_y_anidamiento(texto):
     with pytest.raises(ValueError):
         LA.json_acotado(texto)
