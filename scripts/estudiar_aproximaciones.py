@@ -15,7 +15,7 @@ def casos_rayo():
         ('capas solapadas', [(0.0, 0.305), (0.2, 0.413)], 0.413, 0.0),
         ('cara girada 30 grados', [(0.0, 0.305)], 0.305, math.pi / 6),
         ('hueco menor que el paso', [(0.0, 0.205), (0.207, 0.8)], 0.205, 0.0),
-        ('lámina menor que la sonda inicial', [(0.0, 0.000003)], 0.000003, 0.0),
+        ('lámina mucho menor que el paso', [(0.0, 0.000003)], 0.000003, 0.0),
         ('salida antes del alcance', [(0.0, 2.999)], 2.999, 0.0),
         ('salida fuera del alcance', [(0.0, 3.2)], None, 0.0),
     )

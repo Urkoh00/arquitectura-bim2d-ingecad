@@ -57,7 +57,7 @@
       ]
     },
     {
-      "caso": "lámina menor que la sonda inicial",
+      "caso": "lámina mucho menor que el paso",
       "exacto_m": 3e-06,
       "calculado_m": 0.0100004,
       "error_m": 0.0099974,
