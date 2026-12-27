@@ -34,5 +34,7 @@
       "sha256": "bc990548c383c22b1a60e2ec3c8df6e5692cc1fafae4344ce6be2156bb037e46",
       "entrada_sha256": "71906b4b801831dd7a627b0fd212d870ea39680d18100ffa9ba4ae9b18ad82cc"
     }
-  ]
+  ],
+  "verificacion_final_commit": "a7fa8770afbe7e4ef4ac8594bb1cded8106b6fd5",
+  "verificacion_final": "Repetidos los escritores de la entrega tras el último cambio de lectura; se conservan los cuatro archivos de la base aislada."
 }
