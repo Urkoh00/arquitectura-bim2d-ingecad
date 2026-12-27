@@ -12,10 +12,7 @@ geom.junctions were removed; nothing used them.)
 """
 from __future__ import annotations
 from core.commands import Command
-from .geom.soldadura import TOLERANCIA
-from .architectural import marco_guardado, restaurar_marco
 from .incidencias_ejecucion import ERRORES_ORDEN
-from .incidencias_ejecucion import primero
 
 
 
@@ -452,25 +449,7 @@ class RegenerateContoursCommand(RegeneracionRecintos, RegeneracionCarpinterias, 
         if self.cubiertas is not None:
             self.cubiertas.undo(document)
 
-def contornos_coinciden(primero, segundo, tolerancia=TOLERANCIA):
-    """Compara representantes directamente para no encadenar cercanías.
-
-    La tolerancia por coordenada es la de Soldador. El origen del recorrido
-    y su sentido no cambian la identidad de un contorno cerrado.
-    """
-    if len(primero) != len(segundo) or not primero:
-        return False
-    cantidad = len(primero)
-    for inicio in range(cantidad):
-        for sentido in (1, -1):
-            if all(
-                all(abs(float(punto[eje]) - float(
-                    segundo[(inicio + sentido * indice) % cantidad][eje]
-                )) <= tolerancia for eje in (0, 1))
-                for indice, punto in enumerate(primero)
-            ):
-                return True
-    return False
+from .regeneracion_recintos import contornos_coinciden as contornos_coinciden
 
 
 

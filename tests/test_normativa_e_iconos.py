@@ -63,7 +63,7 @@ def test_paso_libre_db_sua(plugin):
 
 
 def test_todos_los_iconos_existen():
-    src = (ROOT / 'arquitectura_ingecad' / '__init__.py').read_text(encoding='utf-8')
+    src = (ROOT / 'arquitectura_ingecad' / 'registro_ordenes.py').read_text(encoding='utf-8')
     names = set(re.findall(r'glyph / "([a-z]+\.svg)"', src))
     assert len(names) >= 25
     for n in names:

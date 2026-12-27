@@ -14,7 +14,7 @@ def test_manual_de_la_version_actual():
 
 
 def test_manual_cubre_las_ordenes_bim():
-    src = (ROOT / "arquitectura_ingecad" / "__init__.py").read_text("utf-8")
+    src = (ROOT / "arquitectura_ingecad" / "registro_ordenes.py").read_text("utf-8")
     manual = (ROOT / "docs" / "MANUAL.md").read_text("utf-8")
     toolbar = set(re.findall(r'ToolbarItem\("[^"]+", "([A-Z]+)"', src))
     missing = sorted(c for c in toolbar if f"`{c}`" not in manual)

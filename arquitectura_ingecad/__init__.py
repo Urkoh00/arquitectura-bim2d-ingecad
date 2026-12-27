@@ -30,6 +30,7 @@ _VERSION = "1.49.71-dev"
 
 # Las reexportaciones conservan la API del paquete; las tablas viven en el registro.
 from .registro_ordenes import (
+    al_desactivar as al_desactivar,
     LAYERS,
     LAYER_ALIASES,
     SEPARATOR,

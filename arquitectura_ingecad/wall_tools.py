@@ -7,22 +7,14 @@ from core.commands import DeferredCommand
 from .transactions import SafeArchitecturalCommand as CompositeCommand
 from tools.base import Tool
 from .architectural import metadata
-from .architectural_v10 import EditArchitecturalCommand, conservar_declarados, create_wall, edit_opening, huecos_del_muro as _find_openings
+from .architectural_v10 import EditArchitecturalCommand, create_wall, edit_opening, huecos_del_muro as _find_openings
 from .geom import curved_drafting as CD
 from .geom import drafting as D
 from .tools_v10 import MuroTool as _MuroV10
-from .incidencias_ejecucion import primero
 from .wall_operaciones import (
     walls_in, wall_from_pick, refuse_curved, line_of, distancia_a_segmento as _dist_seg, spec_of, sub_wall, specs_in, reshape_wall, apply, documento_de_contexto as _document,
 )
 from .esquemas_modelo import propiedades_clonado_muro as _props
-from .incidencias_ejecucion import ERRORES_ORDEN
-from .muros_division import (DivideMuroTool)
-from .muros_edicion import (BorraTramoTool, ParteMuroTool, UnirMuroTool)
-from .muros_extremos import (EstiraMuroTool, PivotaMuroTool)
-from .muros_paralelos import (MuroParaleloTool)
-from .muros_recintos import (RecintoTool)
-from .muros_trazado import (MuroCarasTool)
 
 from .muros_interaccion import (
     FACE_TOL,
@@ -51,7 +43,7 @@ from .muros_defensas import (
 
 from .muros_paralelos import (
     maximo_paralelos as _max_paralelos,
-    parallel_wall_lines,
+    parallel_wall_lines as parallel_wall_lines,
     MuroParaleloTool,
 )
 

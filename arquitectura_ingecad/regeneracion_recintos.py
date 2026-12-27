@@ -14,6 +14,27 @@ def alineacion_centro():
 _MIDDLE_CENTER = alineacion_centro
 
 
+def contornos_coinciden(primero, segundo, tolerancia=TOLERANCIA):
+    """Compara representantes directamente para no encadenar cercanías.
+
+    La tolerancia por coordenada es la de Soldador. El origen del recorrido
+    y su sentido no cambian la identidad de un contorno cerrado.
+    """
+    if len(primero) != len(segundo) or not primero:
+        return False
+    cantidad = len(primero)
+    for inicio in range(cantidad):
+        for sentido in (1, -1):
+            if all(
+                all(abs(float(punto[eje]) - float(
+                    segundo[(inicio + sentido * indice) % cantidad][eje]
+                )) <= tolerancia for eje in (0, 1))
+                for indice, punto in enumerate(primero)
+            ):
+                return True
+    return False
+
+
 class RegeneracionRecintos:
     """Métodos especializados; el comando dueño inicializa y revierte su diario."""
 
