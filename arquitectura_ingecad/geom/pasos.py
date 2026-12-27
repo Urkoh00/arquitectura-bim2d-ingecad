@@ -9,6 +9,10 @@ entrantes (los únicos en los que dobla un camino más corto).
 """
 from __future__ import annotations
 
+from .tolerancias import (
+    PRECISION_PASOS,
+)
+
 import heapq
 import math
 
@@ -65,7 +69,7 @@ def _fondo(a, b, c, d, lados, desde, hasta, u):
     def extremo(p, q, s):
         largo = math.dist(a, b)
         origen = (a[0] + u[0] * s, a[1] + u[1] * s)
-        return any(math.dist(x, origen) < 1e-6 for x in (p, q)) and 0 <= s <= largo + 1e-9
+        return any(math.dist(x, origen) < 1e-6 for x in (p, q)) and 0 <= s <= largo + PRECISION_PASOS
 
     for p, q in lados:
         if {p, q} in ({b, c}, {d, a}) and (extremo(p, q, desde) or extremo(p, q, hasta)):
@@ -98,13 +102,13 @@ class Plano:
             lazos += [P.ccw(OL.lazo_local(i, self.origen))[::-1] for i in islas]
             entrantes = [lazo[k] for lazo in lazos for k in range(len(lazo))
                          if P.cross(P.sub(lazo[k], lazo[k - 1]),
-                                    P.sub(lazo[(k + 1) % len(lazo)], lazo[k])) < -1e-9]
+                                    P.sub(lazo[(k + 1) % len(lazo)], lazo[k])) < -PRECISION_PASOS]
             self.estancias.append({"lados": [x for lazo in lazos for x in _lados(lazo)],
                                    "lazos": lazos, "nodos": entrantes})
         self.pasos = [(i, OL.a_local(p, self.origen), j, OL.a_local(q, self.origen)) for i, p, j, q in pasos]
 
     def _visible(self, estancia, p, q):
-        if math.dist(p, q) < 1e-9:
+        if math.dist(p, q) < PRECISION_PASOS:
             return True
         if any(_corta(p, q, lado) for lado in estancia["lados"]):
             return False

@@ -16,6 +16,10 @@ Pure Python, no dependencies; the same polygons feed the plan and the IFC.
 """
 from __future__ import annotations
 
+from .tolerancias import (
+    PUNTO_EN_CONTORNO_RECINTO,
+)
+
 import math
 
 from . import origen_local as OL
@@ -216,7 +220,7 @@ def _on_segment(m, p, q, tol):
 # de área. Una partición que no cruza la estancia de lado a lado deja todas
 # las celdas unidas, y el recinto sale igual que sin ella.
 
-_ON_LINE = 1e-7          # m: un punto a esta distancia está sobre la línea
+_ON_LINE = PUNTO_EN_CONTORNO_RECINTO          # m: un punto a esta distancia está sobre la línea
 
 
 def recortar_segmento(a, b, poly):

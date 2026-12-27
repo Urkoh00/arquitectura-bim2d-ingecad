@@ -1,3 +1,7 @@
+
+from .tolerancias import (
+    PRECISION_ESQUELETO,
+)
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 Pesi (pesi3d.de)
 # Adaptación (C) 2026 colaboradores de Arquitectura para IngeCAD.
@@ -84,7 +88,7 @@ def _velocidad(recta_izquierda, recta_derecha):
     a, b = recta_izquierda.normal
     c, d = recta_derecha.normal
     determinante = a * d - b * c
-    if abs(determinante) < 1e-09:
+    if abs(determinante) < PRECISION_ESQUELETO:
         if a * c + b * d > 0:
             s = 0.5 * (recta_izquierda.rapidez + recta_derecha.rapidez)
             return (recta_izquierda.normal[0] * s, recta_izquierda.normal[1] * s)
@@ -134,7 +138,7 @@ def _frente_etiqueta(e):
 def _frente_traza(v, p, t, *, segmentos, etiqueta):
     a = (v.punto_inicial[0], v.punto_inicial[1], v.tiempo_inicial)
     b = (p[0], p[1], t)
-    if math.dist(a, b) > 1e-09:
+    if math.dist(a, b) > PRECISION_ESQUELETO:
         segmentos.append((a, b, {etiqueta(v.lado_izquierdo), etiqueta(v.lado_derecho)}))
 
 
@@ -166,7 +170,7 @@ def _frente_finalizar(frente, t, *, miembros, traza, segmentos, etiqueta):
         traza(m, p, t)
     for i, m in enumerate(cadena):
         a, b = (puntos[i], puntos[(i + 1) % len(cadena)])
-        if math.dist(a, b) > 1e-09:
+        if math.dist(a, b) > PRECISION_ESQUELETO:
             segmentos.append(
                 (
                     (a[0], a[1], t),
@@ -499,7 +503,7 @@ def _iterar_frentes(
                 o = nuevo.siguiente
                 po = o.posicion(t)
                 traza(o, po, t)
-                if math.dist(punto_evento, po) > 1e-09:
+                if math.dist(punto_evento, po) > PRECISION_ESQUELETO:
                     segmentos.append(
                         (
                             (punto_evento[0], punto_evento[1], t),
@@ -549,7 +553,7 @@ def _iterar_frentes(
                     o = nuevo.siguiente
                     po = o.posicion(t)
                     traza(o, po, t)
-                    if math.dist(punto_evento, po) > 1e-09:
+                    if math.dist(punto_evento, po) > PRECISION_ESQUELETO:
                         segmentos.append(
                             (
                                 (punto_evento[0], punto_evento[1], t),
@@ -694,7 +698,7 @@ def _esqueleto(
             for i, m in enumerate(cadena):
                 a = puntos[i]
                 b = puntos[(i + 1) % len(cadena)]
-                if math.dist(a, b) > 1e-09:
+                if math.dist(a, b) > PRECISION_ESQUELETO:
                     segmentos.append(
                         (
                             (a[0], a[1], tiempo_final),
@@ -707,7 +711,7 @@ def _esqueleto(
                 if math.dist(puntos[i], puntos[(i + 1) % len(puntos)]) > 1e-07:
                     cp.append(puntos[i])
                     cl.append(etiquetas[i])
-            if len(cp) >= 3 and _area(cp) > 1e-09:
+            if len(cp) >= 3 and _area(cp) > PRECISION_ESQUELETO:
                 frentes_finales.append((cp, cl))
     elif activos:
         for frente in activos:

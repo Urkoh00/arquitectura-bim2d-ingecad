@@ -17,11 +17,15 @@ GPL-3.0), written anew for this engine: no code is copied.
 """
 from __future__ import annotations
 
+from .tolerancias import (
+    FLECHA_DISCRETIZACION_CURVA,
+)
+
 import math
 
 from .soldadura import TOLERANCIA
 
-CHORD = 0.001            # m: greatest distance from a chord to its arc
+CHORD = FLECHA_DISCRETIZACION_CURVA            # m: greatest distance from a chord to its arc
 MAX_SWEEP = math.radians(350.0)   # a wall may sweep up to 350° (a full circle is two or three walls)
 MAX_BULGE = math.tan(MAX_SWEEP / 4.0)   # 22.9; one half circle is 1.0
 

@@ -23,11 +23,15 @@ Gestures
 """
 from __future__ import annotations
 
+from .tolerancias import (
+    TRAZADO_RECTO,
+)
+
 import math
 
 from .junctions import offsets
 
-EPS = 1e-9
+EPS = TRAZADO_RECTO
 
 
 def _sub(a, b):

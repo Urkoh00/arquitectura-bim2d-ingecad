@@ -29,6 +29,11 @@ nunca redondeando coordenadas.
 """
 from __future__ import annotations
 
+from .tolerancias import (
+    GEOMETRIA_VISTAS,
+    PROFUNDIDAD_VISTAS,
+)
+
 import math
 
 from .soldadura import Soldador
@@ -46,8 +51,8 @@ CLASES = CLASES | CLASES_MOBILIARIO
 #: masas de construcción: entre dos de ellas, una junta coplanaria no se dibuja
 #: (dos muros que forman un mismo paramento); entre piezas de una carpintería, sí
 MASIVOS = frozenset({"IfcWall", "IfcColumn", "IfcSlab", "IfcCovering", "IfcRoof"})
-EPS = 1e-7          # m: tolerancia geométrica
-EPS_PROF = 1e-6     # m: una cara tapa a una arista si está más cerca que esto
+EPS = GEOMETRIA_VISTAS          # m: tolerancia geométrica
+EPS_PROF = PROFUNDIDAD_VISTAS     # m: una cara tapa a una arista si está más cerca que esto
 CELDA = 1.0         # m: rejilla para buscar las caras que pueden tapar una arista
 
 

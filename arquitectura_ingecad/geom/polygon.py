@@ -16,13 +16,18 @@ holes clockwise.
 """
 from __future__ import annotations
 
+from .tolerancias import (
+    ALINEACION_VERTICES,
+    AREA_RESIDUAL_POLIGONO,
+)
+
 import logging
 import math
 
 from .soldadura import TOLERANCIA, Soldador
 
-EPS_AREA = 1e-12   # m2: pieces smaller than this are numerical dust
-ALINEADO = 1e-8    # m: un vértice a esta distancia de la cuerda de sus vecinos no es un quiebro
+EPS_AREA = AREA_RESIDUAL_POLIGONO   # m2: pieces smaller than this are numerical dust
+ALINEADO = ALINEACION_VERTICES    # m: un vértice a esta distancia de la cuerda de sus vecinos no es un quiebro
 
 
 def mismo_punto(p, q):

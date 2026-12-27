@@ -40,6 +40,10 @@ Units are metres; the wall axis stored in BIM is never modified.
 """
 from __future__ import annotations
 
+from .tolerancias import (
+    ENCUENTRO_MUROS,
+)
+
 import math
 from dataclasses import dataclass, field
 
@@ -48,7 +52,7 @@ from . import origen_local as OL
 from . import polygon as P
 from .soldadura import TOLERANCIA
 
-DEFAULT_TOL = 1e-3          # m: same-point tolerance (1 mm)
+DEFAULT_TOL = ENCUENTRO_MUROS          # m: same-point tolerance (1 mm)
 DEFAULT_MIN_ANGLE = 5.0     # degrees: below this two walls are treated as parallel
 DEFAULT_MITER_LIMIT = 6.0   # corner distance / thickness before a square cut
 

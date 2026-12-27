@@ -25,11 +25,15 @@ RAIZ = Path(__file__).parents[1]
 
 
 def _soldadura():
-    spec = importlib.util.spec_from_file_location(
-        "soldadura_prueba", RAIZ / "arquitectura_ingecad" / "geom" / "soldadura.py")
-    modulo = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(modulo)
-    return modulo
+    import importlib
+    import sys
+    import types
+
+    nombre = 'geometria_soldadura_prueba'
+    paquete = types.ModuleType(nombre)
+    paquete.__path__ = [str(RAIZ / 'arquitectura_ingecad/geom')]
+    sys.modules.setdefault(nombre, paquete)
+    return importlib.import_module(nombre + '.soldadura')
 
 
 def test_dos_copias_a_ambos_lados_de_una_frontera_de_redondeo_son_un_vertice():

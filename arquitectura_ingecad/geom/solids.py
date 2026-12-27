@@ -18,6 +18,10 @@ inside that depth lose material. This keeps the wall's residual thickness.
 """
 from __future__ import annotations
 
+from .tolerancias import (
+    SOLDADURA_SOLIDOS,
+)
+
 import math
 
 from . import polygon as P
@@ -331,7 +335,7 @@ def normal_newell(loop):
 _newell = normal_newell
 
 
-SNAP = 1e-6     # m: vertices closer than this are one (IngeTrazo keeps float32 positions)
+SNAP = SOLDADURA_SOLIDOS     # m: vertices closer than this are one (IngeTrazo keeps float32 positions)
 
 
 def _snap(cells, tol=SNAP):

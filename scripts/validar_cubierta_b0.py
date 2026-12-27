@@ -17,11 +17,11 @@ from shapely.ops import unary_union
 RAIZ = Path(__file__).resolve().parents[1]
 # Leer esta fuente pura conserva la tolerancia del plugin sin cargar su registro.
 especificacion = importlib.util.spec_from_file_location(
-    "soldadura_cubiertas_b0", RAIZ / "arquitectura_ingecad/geom/soldadura.py"
+    "tolerancias_cubiertas_b0", RAIZ / "arquitectura_ingecad/geom/tolerancias.py"
 )
 soldadura = importlib.util.module_from_spec(especificacion)
 especificacion.loader.exec_module(soldadura)
-TOLERANCIA = soldadura.TOLERANCIA
+TOLERANCIA = soldadura.COINCIDENCIA_VERTICES
 ESQUEMA = json.loads((RAIZ / "docs/esquemas/cubierta-v1.schema.json").read_text())
 Draft202012Validator.check_schema(ESQUEMA)
 VALIDADOR = Draft202012Validator(ESQUEMA)

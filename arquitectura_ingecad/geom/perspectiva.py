@@ -6,6 +6,10 @@ La transformación proyectiva mantiene rectas y caras planas. Así se reutiliza
 el eliminador de líneas ocultas ortográfico, sin muestrear aristas ni crear
 otra malla del edificio. Se recorta antes de dividir para evitar el polo t=0.
 """
+
+from .tolerancias import (
+    PRECISION_PROYECCION_PERSPECTIVA,
+)
 import math
 
 from . import vistas
@@ -163,7 +167,7 @@ class CamaraParalela(Camara):
         self.centro = _punto(centro)
         dx, dy = (_numero(v, 'Dirección') for v in direccion)
         largo = math.hypot(dx, dy)
-        if largo <= 1e-9:
+        if largo <= PRECISION_PROYECCION_PERSPECTIVA:
             raise ValueError('La isometría necesita una dirección de mirada')
         dx, dy = dx / largo, dy / largo
         b = math.radians(_numero(elevacion, 'Elevación'))
