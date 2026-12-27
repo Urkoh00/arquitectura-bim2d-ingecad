@@ -31,7 +31,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: ingelibre/ingecad
-          ref: 6be5400778c7fa46e97a695021554ab7af22d87f
+          ref: 42a39660198e48f44cd427f967174fe8cc7f7da6
           path: ingecad-src
       - name: Fuentes del modelador 3D objetivo
         uses: actions/checkout@v4
