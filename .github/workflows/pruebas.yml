@@ -25,6 +25,8 @@ jobs:
       INGETRAZO_SRC: ${{ github.workspace }}/ingetrazo-src
       QT_QPA_PLATFORM: offscreen
       ARQ_PERFIL: termico
+      # Las referencias y fuentes usan UTF-8 también con la configuración regional de Windows.
+      PYTHONUTF8: '1'
     steps:
       - uses: actions/checkout@v4
       - name: Fuentes del editor 2D objetivo

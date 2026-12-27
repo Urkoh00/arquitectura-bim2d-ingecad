@@ -42,6 +42,7 @@ def test_ci_fija_objetivos_y_exige_cadena_y_paquete():
     from arquitectura_ingecad.version_ingetrazo import VERSION_ENSAYADA
 
     assert "ref: 42a39660198e48f44cd427f967174fe8cc7f7da6" in texto and f"ref: v{VERSION_ENSAYADA}" in texto
+    assert "PYTHONUTF8: '1'" in texto
     assert "v0.7" not in texto and "matrix.ingecad" not in texto
     for literal in ("INGECAD_SRC:", "INGETRAZO_SRC:", "import ifcopenshell",
                     "test_r34_estructura_ifc.py", "test_r35_cadena_ifc.py", "test_v14911_validar_ifc.py",
