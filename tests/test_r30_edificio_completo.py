@@ -30,7 +30,7 @@ def test_edificio_completo_con_esquinas_importable_en_ingetrazo(plugin, monkeypa
     anterior = os.environ.get("ARQ_R30_NODIFICADOR_PREVIO")
     if anterior:
         afin = modulo(plugin, "geom.solido_afin")
-        arbol = ast.parse(Path(anterior).read_text())
+        arbol = ast.parse(Path(anterior).read_text(encoding="utf-8"))
         funcion = next(
             n for n in arbol.body if isinstance(n, ast.FunctionDef) and n.name == "_nodificar"
         )

@@ -41,11 +41,12 @@ union.save()
 union.json_report(outfile=str(carpeta / 'resultado.json'))
 """
     proceso = subprocess.run(
-        [sys.executable, "-c", programa, str(tmp_path), str(copia), str(raiz / ".coveragerc")],
-        cwd=raiz, capture_output=True, text=True,
+        [sys.executable, "-X", "utf8", "-c", programa, str(tmp_path), str(copia), str(raiz / ".coveragerc")],
+        cwd=raiz, capture_output=True, text=True, encoding="utf-8",
     )
     assert proceso.returncode == 0, proceso.stdout + proceso.stderr
     datos = json.loads((tmp_path / "resultado.json").read_text())
-    assert set(datos["files"]) == {"arquitectura_ingecad/geom/soldadura.py",
-                                   "arquitectura_ingecad/geom/tolerancias.py"}
+    # coverage informa con el separador del sistema; se compara el fichero, no la barra
+    assert {Path(f).as_posix() for f in datos["files"]} == {"arquitectura_ingecad/geom/soldadura.py",
+                                                              "arquitectura_ingecad/geom/tolerancias.py"}
     assert datos["totals"]["covered_lines"] > 0

@@ -16,8 +16,8 @@ def test_detector_con_los_casos_autonomos_del_autor(tmp_path):
     for variable in ('INGECAD_SRC', 'INGETRAZO_SRC', 'PYTHONPATH', 'ARQ_PERFIL'):
         entorno.pop(variable, None)
     entorno.update(WALLDETECT_SOURCE=str(fuente), PYTEST_DISABLE_PLUGIN_AUTOLOAD='1')
-    proceso = subprocess.run([sys.executable, '-I', '-m', 'pytest', '-q', str(guion),
+    proceso = subprocess.run([sys.executable, "-X", "utf8", '-I', '-m', 'pytest', '-q', str(guion),
                               '--confcutdir=' + str(tmp_path)],
-                             cwd=tmp_path, env=entorno, capture_output=True, text=True, timeout=30)
+                             cwd=tmp_path, env=entorno, capture_output=True, text=True, encoding="utf-8", timeout=30)
     assert proceso.returncode == 0, proceso.stdout + proceso.stderr
     assert '12 passed' in proceso.stdout

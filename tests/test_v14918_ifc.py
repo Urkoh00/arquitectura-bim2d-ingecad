@@ -17,7 +17,7 @@ def test_catalogo_fisico_por_cadena_oficial_y_dos_esquemas(tmp_path):
     modelo = modulo('exchange').write(sesion.document.doc, ruta)
     assert {e['ifc_class'] for e in modelo['elements']} == {
         'IfcFurniture', 'IfcSanitaryTerminal', 'IfcElectricAppliance', 'IfcBuildingElementProxy'}
-    proceso = subprocess.run([sys.executable, '-I', str(Path(__file__).with_name('escenario_v14918_ifc.py')),
-                              str(ruta)], capture_output=True, text=True, timeout=180, check=False, env=os.environ.copy())
+    proceso = subprocess.run([sys.executable, "-X", "utf8", '-I', str(Path(__file__).with_name('escenario_v14918_ifc.py')),
+                              str(ruta)], capture_output=True, text=True, encoding="utf-8", timeout=180, check=False, env=os.environ.copy())
     assert proceso.returncode == 0, proceso.stdout + proceso.stderr
     assert 'IGZ correctos' in proceso.stdout

@@ -10,8 +10,8 @@ RAIZ = Path(__file__).resolve().parents[1]
 
 
 def test_instalable_tiene_solo_las_dos_carpetas_con_sus_nombres():
-    salida = subprocess.check_output([sys.executable, 'scripts/empaquetar.py'],
-                                     cwd=RAIZ, text=True).strip().splitlines()[-1]
+    salida = subprocess.check_output([sys.executable, "-X", "utf8", 'scripts/empaquetar.py'],
+                                     cwd=RAIZ, text=True, encoding="utf-8").strip().splitlines()[-1]
     with zipfile.ZipFile(salida) as archivo:
         nombres = archivo.namelist()
         assert len(nombres) == len(set(nombres))

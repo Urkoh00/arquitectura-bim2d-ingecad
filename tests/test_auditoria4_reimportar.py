@@ -49,7 +49,7 @@ def test_entre_dos_importaciones(tmp_path, modo, utm):
                    XDG_DATA_HOME=str(tmp_path / "datos"), INGETRAZO_AI_REGISTRY=str(tmp_path / "registro.json"),
                    QT_QPA_PLATFORM="offscreen")
     guion = Path(__file__).with_name("escenario_auditoria4_reimportar.py")
-    proceso = subprocess.run([sys.executable, "-I", str(guion), str(ruta), modo, str(tmp_path)], env=entorno,
-                             check=False, capture_output=True, text=True, timeout=180)
+    proceso = subprocess.run([sys.executable, "-X", "utf8", "-I", str(guion), str(ruta), modo, str(tmp_path)], env=entorno,
+                             check=False, capture_output=True, text=True, encoding="utf-8", timeout=180)
     assert proceso.returncode == 0, proceso.stdout + proceso.stderr
     assert "correcto " + modo in proceso.stdout

@@ -172,8 +172,8 @@ def test_exportacion_ifcstair_valida_en_ingetrazo(plugin, tmp_path):
     ruta = tmp_path / "escalera.arqbim"
     ruta.write_text(json.dumps(data), encoding="utf-8")
     proceso = subprocess.run(
-        [sys.executable, "-I", str(Path(__file__).with_name("escenario_v14910_escalera.py")), str(ruta)],
-        env=os.environ.copy(), text=True, capture_output=True, timeout=90, check=False)
+        [sys.executable, "-X", "utf8", "-I", str(Path(__file__).with_name("escenario_v14910_escalera.py")), str(ruta)],
+        env=os.environ.copy(), text=True, encoding="utf-8", capture_output=True, timeout=90, check=False)
     assert proceso.returncode == 0, proceso.stdout + proceso.stderr
 
 

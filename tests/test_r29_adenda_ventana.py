@@ -38,8 +38,8 @@ def test_manillas_por_ficha_y_por_texto_en_mainwindow(plugin, tmp_path, orden):
         "R27_VERIFICAR": os.environ.get("R28_COMPROBAR_DWG", "0"),
     }
     proceso = subprocess.run(
-        [sys.executable, "-I", str(Path(__file__).with_name("ventana_r27.py")), orden, str(destino)],
-        env=entorno, capture_output=True, text=True, timeout=90,
+        [sys.executable, "-X", "utf8", "-I", str(Path(__file__).with_name("ventana_r27.py")), orden, str(destino)],
+        env=entorno, capture_output=True, text=True, encoding="utf-8", timeout=90,
     )
     (tmp_path / "proceso.log").write_text(proceso.stdout + proceso.stderr)
     assert proceso.returncode == 0, proceso.stdout + proceso.stderr

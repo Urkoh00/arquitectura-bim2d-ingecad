@@ -26,7 +26,7 @@ QSurfaceFormat.setDefaultFormat(formato)
 app = QApplication([])
 salida = Path(sys.argv[1])
 salida.mkdir(parents=True, exist_ok=True)
-contrato = json.loads(Path(sys.argv[2]).read_text())
+contrato = json.loads(Path(sys.argv[2]).read_text(encoding="utf-8"))
 original = json.dumps(contrato, sort_keys=True)
 spec = importlib.util.spec_from_file_location(
     "extension_r52", RAIZ / "arquitectura_ingetrazo/arquitectura_bim.py"

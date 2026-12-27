@@ -19,6 +19,8 @@ def test_recorrido_completo_hasta_pdf(tmp_path):
     proceso = subprocess.run(
         [
             sys.executable,
+            "-X",
+            "utf8",
             "-I",
             str(Path(__file__).with_name("ventana_cierre_pdf.py")),
             str(tmp_path),
@@ -26,6 +28,7 @@ def test_recorrido_completo_hasta_pdf(tmp_path):
         ],
         env=entorno,
         text=True,
+        encoding="utf-8",
         capture_output=True,
         timeout=240,
         check=False,

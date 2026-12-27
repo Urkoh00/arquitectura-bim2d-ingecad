@@ -235,7 +235,7 @@ def test_herramienta_de_diseno_no_importa_los_anfitriones(tmp_path):
         ]
     )
     proceso = subprocess.run(
-        [sys.executable, "-c", codigo], capture_output=True, text=True, timeout=20
+        [sys.executable, "-X", "utf8", "-c", codigo], capture_output=True, text=True, encoding="utf-8", timeout=20
     )
     assert proceso.returncode == 0, proceso.stderr
     modulos = json.loads(destino.read_text())

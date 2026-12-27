@@ -58,9 +58,9 @@ def _en_ingetrazo(tmp_path, contrato, programa):
         "import arquitectura_bim as X\nimport _arqbim_sync as sync\n"
         "from core.scene import Scene\nfrom core.history import History\n"
         "datos = json.loads(Path(sys.argv[3]).read_text())\n")
-    proceso = subprocess.run([sys.executable, "-I", "-c", cabecera + programa, os.environ["INGETRAZO_SRC"],
+    proceso = subprocess.run([sys.executable, "-X", "utf8", "-I", "-c", cabecera + programa, os.environ["INGETRAZO_SRC"],
                               str(Path(__file__).parents[1]), str(ruta)],
-                             check=False, capture_output=True, text=True, timeout=120)
+                             check=False, capture_output=True, text=True, encoding="utf-8", timeout=120)
     assert proceso.returncode == 0, proceso.stdout + proceso.stderr
     return proceso.stdout
 

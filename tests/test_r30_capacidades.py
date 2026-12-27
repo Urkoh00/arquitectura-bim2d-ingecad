@@ -59,6 +59,6 @@ assert abs(cubiertas.medir(m)['volumen_bajo_cota_cero_local'] - 27) < 1e-7
 assert 'core' not in sys.modules and 'tools' not in sys.modules
 """
     resultado = subprocess.run(
-        [sys.executable, "-I", "-c", codigo], capture_output=True, text=True, check=False
+        [sys.executable, "-X", "utf8", "-I", "-c", codigo], capture_output=True, text=True, encoding="utf-8", check=False
     )
     assert resultado.returncode == 0, resultado.stdout + resultado.stderr

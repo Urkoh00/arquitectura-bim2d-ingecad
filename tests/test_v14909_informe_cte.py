@@ -3,6 +3,7 @@
 import csv
 import datetime
 import types
+from pathlib import Path
 
 import pytest
 
@@ -94,9 +95,10 @@ def test_ruta_sugerida_junto_al_dibujo(plugin):
     s = sesion(plugin)
     T = __import__(s.tool("-CUMPLIMIENTOCTE").__module__, fromlist=["x"])
     documento = types.SimpleNamespace(path="/obras/casa.dxf")
-    assert str(T.ruta_sugerida(documento)) == "/obras/casa_justificacion_CTE.html"
-    assert str(T.ruta_escrita(documento, "memoria.csv")) == "/obras/memoria.csv"
-    assert str(T.ruta_escrita(documento, '"/tmp/x y.html"')) == "/tmp/x y.html"
+    # rutas del equipo: se comparan como rutas, con el separador de cada sistema
+    assert T.ruta_sugerida(documento) == Path("/obras/casa_justificacion_CTE.html")
+    assert T.ruta_escrita(documento, "memoria.csv") == Path("/obras/memoria.csv")
+    assert T.ruta_escrita(documento, '"/tmp/x y.html"') == Path("/tmp/x y.html")
 
 
 def test_linea_de_ordenes_guarda_el_informe(plugin, tmp_path):

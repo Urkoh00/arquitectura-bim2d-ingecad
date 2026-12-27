@@ -52,6 +52,8 @@ def test_teclas_y_tab_se_entregan_a_la_orden_activa(plugin, tmp_path, orden):
     proceso = subprocess.run(
         [
             sys.executable,
+            "-X",
+            "utf8",
             "-I",
             str(Path(__file__).with_name("ventana_r27.py")),
             orden,
@@ -60,6 +62,7 @@ def test_teclas_y_tab_se_entregan_a_la_orden_activa(plugin, tmp_path, orden):
         env=entorno,
         capture_output=True,
         text=True,
+        encoding="utf-8",
         timeout=40,
     )
     assert proceso.returncode == 0, proceso.stdout + proceso.stderr

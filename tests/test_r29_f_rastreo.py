@@ -23,8 +23,8 @@ def test_otrack_entrega_el_punto_alineado(orden, referencia, tmp_path):
                     'XDG_CONFIG_HOME': str(tmp_path / 'config'),
                     'QT_QPA_PLATFORM': os.environ.get('QT_QPA_PLATFORM', 'offscreen')})
     guion = Path(__file__).with_name('ventana_otrack_r29.py')
-    proceso = subprocess.run([sys.executable, '-I', str(guion), orden, str(tmp_path), referencia],
-                             env=entorno, capture_output=True, text=True, timeout=120)
+    proceso = subprocess.run([sys.executable, "-X", "utf8", '-I', str(guion), orden, str(tmp_path), referencia],
+                             env=entorno, capture_output=True, text=True, encoding="utf-8", timeout=120)
     linea = next((linea for linea in proceso.stdout.splitlines() if linea.startswith('RESULTADO ')), None)
     assert proceso.returncode == 0 and linea, proceso.stdout[-2000:] + proceso.stderr[-3000:]
     datos = json.loads(linea.removeprefix('RESULTADO '))

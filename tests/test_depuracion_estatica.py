@@ -16,7 +16,7 @@ REGLAS = "F,B023,B006,B008,E722"
 
 def avisos(carpeta, raiz):
     proceso = subprocess.run(
-        [sys.executable, "-m", "ruff", "check", "--isolated", "--select", REGLAS,
+        [sys.executable, "-X", "utf8", "-m", "ruff", "check", "--isolated", "--select", REGLAS,
          "--output-format", "json", str(carpeta)],
         capture_output=True, text=True, encoding="utf-8",
     )

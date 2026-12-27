@@ -105,9 +105,10 @@ assert 'tools.base' not in sys.modules
 assert 'core.plugins' not in sys.modules
 """
     proceso = subprocess.run(
-        [sys.executable, "-I", "-c", programa, str(raiz / "arquitectura_ingetrazo")],
+        [sys.executable, "-X", "utf8", "-I", "-c", programa, str(raiz / "arquitectura_ingetrazo")],
         capture_output=True,
         text=True,
+        encoding="utf-8",
         check=False,
         timeout=30,
     )

@@ -274,8 +274,8 @@ def test_llega_a_ingetrazo_con_sus_huecos(tmp_path):
         contrato = X.build(s.d.doc)
     ruta = tmp_path / "e.arqbim"
     ruta.write_text(json.dumps(contrato), encoding="utf-8")
-    hecho = subprocess.run([sys.executable, "-I", str(Path(__file__).with_name("escenario_v14938_tejado.py")), str(ruta)],
-                           capture_output=True, text=True, timeout=180, check=False)
+    hecho = subprocess.run([sys.executable, "-X", "utf8", "-I", str(Path(__file__).with_name("escenario_v14938_tejado.py")), str(ruta)],
+                           capture_output=True, text=True, encoding="utf-8", timeout=180, check=False)
     assert hecho.returncode == 0, hecho.stderr[-1500:]
 
 

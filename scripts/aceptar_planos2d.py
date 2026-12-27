@@ -57,7 +57,7 @@ def ejecutar(argumentos=None):
                            ("bateria", ["tests"])):
         entorno = dict(os.environ, ARQ_PERFIL="termico")
         ruta_xml = salida / (nombre + ".xml")
-        orden = [sys.executable, "-m", "pytest", *pruebas, "-q", "--tb=short",
+        orden = [sys.executable, "-X", "utf8", "-m", "pytest", *pruebas, "-q", "--tb=short",
                  "--junitxml=" + str(ruta_xml)]
         with (salida / (nombre + ".log")).open("w", encoding="utf-8") as registro:
             proceso = subprocess.run(orden, cwd=raiz, env=entorno, stdout=registro,

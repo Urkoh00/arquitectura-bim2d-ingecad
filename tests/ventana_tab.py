@@ -23,7 +23,7 @@ app = QApplication.instance() or QApplication([])
 from core.plugins import load_plugin             # noqa: E402
 
 d = Path(tempfile.mkdtemp()) / "arquitectura_ingecad"
-shutil.copytree(ROOT / "arquitectura_ingecad", d)
+shutil.copytree(ROOT / "arquitectura_ingecad", d, ignore=shutil.ignore_patterns('__pycache__', '*.pyc'))
 spec = load_plugin(d, bundled=False).spec
 pkg = spec.tools["MURO"].__module__.rsplit(".", 1)[0]
 importlib.import_module(pkg + ".bim_dialogs").available = lambda ctx: False   # sin diálogo modal

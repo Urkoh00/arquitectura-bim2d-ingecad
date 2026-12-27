@@ -113,7 +113,7 @@ resultado = {'ventana_nativa': True, 'OpenGL_valido': ventana.viewport.isValid()
              'sin_aceptar_pendiente': True, 'aceptacion_explicita': True,
              'un_deshacer_rehacer': True, 'resumen': P.medir(CAD.leer(techo)),
              'fuentes_commit': subprocess.check_output(
-                 ['git', '-C', str(raiz), 'rev-parse', 'HEAD'], text=True).strip(),
+                 ['git', '-C', str(raiz), 'rev-parse', 'HEAD'], text=True, encoding="utf-8").strip(),
              'errores_qt': fallos}
 (salida / 'RESULTADO_INGECAD.json').write_text(
     json.dumps(resultado, indent=2, ensure_ascii=False) + '\n')

@@ -127,7 +127,7 @@ resultado = {
     "ventana_nativa": True, "OpenGL_valido": ventana.viewport.isValid(),
     "copia_metros_origen_intacto": True, "vista_regenerada_tras_conversion": True,
     "camara": {k: datos[k] for k in ("p", "q", "lado", "profundidad", "insert")},
-    "fuentes_commit": subprocess.check_output(["git", "-C", str(raiz), "rev-parse", "HEAD"], text=True).strip(),
+    "fuentes_commit": subprocess.check_output(["git", "-C", str(raiz), "rev-parse", "HEAD"], text=True, encoding="utf-8").strip(),
     "errores_qt": fallos,
 }
 (salida / "RESULTADO.json").write_text(json.dumps(resultado, indent=2, ensure_ascii=False) + "\n")

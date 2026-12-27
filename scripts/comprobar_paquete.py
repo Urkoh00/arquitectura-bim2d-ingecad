@@ -30,6 +30,8 @@ def comprobar_contenido(archivo):
     if not manifiesto:
         raise ValueError("El manifiesto compartido está vacío")
     for nombre, esperado in manifiesto.items():
+        if "\\" in nombre:
+            raise ValueError("El manifiesto usa separadores de Windows: " + nombre)
         fuente = archivo.read("arquitectura_ingecad/" + nombre)
         copia = archivo.read("arquitectura_ingetrazo/arq_shared/" + nombre)
         if fuente != copia or hashlib.sha256(copia).hexdigest() != esperado:
@@ -99,8 +101,8 @@ def comprobar(ruta, ingecad, ingetrazo):
                                     (CARGAR_EXTENSION, ingetrazo),
                                     (CARGAR_PAQUETE_UNICO, ingetrazo)):
             proceso = subprocess.run(
-                [sys.executable, "-I", "-c", programa, str(raiz), str(anfitrion)],
-                cwd=raiz, capture_output=True, text=True, timeout=90, check=False,
+                [sys.executable, "-X", "utf8", "-I", "-c", programa, str(raiz), str(anfitrion)],
+                cwd=raiz, capture_output=True, text=True, encoding="utf-8", timeout=90, check=False,
             )
             if proceso.returncode:
                 raise ValueError("No carga el paquete aislado: " + proceso.stderr)

@@ -30,6 +30,8 @@ print('SIN_ABORTAR', sesion.out)
     resultado = subprocess.run(
         [
             sys.executable,
+            "-X",
+            "utf8",
             "-c",
             programa,
             os.environ["INGECAD_SRC"],
@@ -38,6 +40,7 @@ print('SIN_ABORTAR', sesion.out)
         ],
         capture_output=True,
         text=True,
+        encoding="utf-8",
         timeout=20,
     )
     assert resultado.returncode == 0, resultado.stdout + resultado.stderr
