@@ -25,7 +25,7 @@ from .legacy_tools import (
 
 TOOL_CLASSES = (
     CapasArqTool, CapasAutoTool, MuroTool, PilarTool,
-    BloqueTool, BloqueTextoTool, MemoriaCarpTool, MemoriaCarpTexto, SeccionArqTool, AlzadoArqTool, 
+    BloqueTool, BloqueTextoTool, MemoriaCarpTool, MemoriaCarpTexto, SeccionArqTool, AlzadoArqTool,
     Curvas3DTool, VertPolyTool, VerticesTool,
     AyudaArqTool,
 )
