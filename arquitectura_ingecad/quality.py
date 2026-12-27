@@ -3,6 +3,10 @@
 #   (Guía del código: docs/GUIA_DEL_CODIGO.md)
 """Read-only CAD/BIM integrity audit; no geometric edits, no new dependencies."""
 from __future__ import annotations
+
+from .geom.tolerancias import (
+    AJUSTE_CAD_AUDITORIA,
+)
 from .indice_orden import entidades, con_indice
 import math
 from collections import Counter
@@ -158,7 +162,7 @@ def _revisar_xdata(records, localizar):
 
 def _revisar_geometria(sources, columns, outlines, localizar, issues):
     """Contrasta ejes, centros y propietarios con los datos CAD de autoridad."""
-    geometry_tolerance = 1e-5
+    geometry_tolerance = AJUSTE_CAD_AUDITORIA
     def distant(a, b):
         return math.dist(tuple(map(float,a[:2])), tuple(map(float,b[:2]))) > geometry_tolerance
     wall_ids = {d.get('id') for _, d in sources}
@@ -167,7 +171,7 @@ def _revisar_geometria(sources, columns, outlines, localizar, issues):
             a, b = d['a'], d['b']
             if not all(math.isfinite(float(n)) for n in (*a, *b)):
                 raise ValueError('coordenada no finita')
-            if math.dist(a,b) <= 1e-5 or float(d['thickness']) <= 0 or float(d['height']) <= 0:
+            if math.dist(a,b) <= AJUSTE_CAD_AUDITORIA or float(d['thickness']) <= 0 or float(d['height']) <= 0:
                 raise ValueError('dimensión no positiva')
             if ent.dxftype() not in ('LWPOLYLINE', 'POINT'):
                 raise ValueError('registro BIM de muro inesperado')

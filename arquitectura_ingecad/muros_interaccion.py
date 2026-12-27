@@ -1,13 +1,17 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Resumen: muros interaccion; conserva las operaciones y el único paso de Deshacer.
 from __future__ import annotations
+
+from .geom.tolerancias import (
+    DESIGNACION_CARA_MURO,
+)
 from .wall_operaciones import (
     documento_de_contexto as _document,
 )
 from .validacion_muros import (es_texto_espesor as _is_thickness, read_thickness)
 
 
-FACE_TOL = 1e-3          # m: a click snapped on a face line
+FACE_TOL = DESIGNACION_CARA_MURO          # m: a click snapped on a face line
 
 
 class WallTypeChoice:

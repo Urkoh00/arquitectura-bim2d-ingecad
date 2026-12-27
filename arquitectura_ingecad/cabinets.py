@@ -3,6 +3,10 @@
 #   frentes como puertas.
 #   (Guía del código: docs/GUIA_DEL_CODIGO.md)
 """Partial wall niches using the existing opening and door pipeline."""
+
+from .geom.tolerancias import (
+    PRECISION_ARMARIOS,
+)
 from .indice_orden import entidades as entidades_de_orden
 from . import openings as OP
 
@@ -639,7 +643,7 @@ def obstacles(drawing,record,room,items=None):
     out=[]
     for poly,z0,z1,ident in items:
         if z1<=float(record.get('base',0))+1e-8 or z0>=float(record.get('base',0))+float(record['height'])-1e-8:continue
-        if P.overlap_area(room['pieces'],[poly])>1e-9:out.append((poly,z0,z1,ident))
+        if P.overlap_area(room['pieces'],[poly])>PRECISION_ARMARIOS:out.append((poly,z0,z1,ident))
     return out
 
 

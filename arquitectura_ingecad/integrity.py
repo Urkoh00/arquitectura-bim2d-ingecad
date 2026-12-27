@@ -22,6 +22,10 @@ Problems found (the IDs are those of the independent audit of v1.15):
 * ``datos``     - a wall, column or space with missing or impossible measures.
 """
 from __future__ import annotations
+
+from .geom.tolerancias import (
+    EJE_AUDITORIA_MURO,
+)
 from .indice_orden import entidades
 
 import math
@@ -179,7 +183,7 @@ def _medidas_muro(m, data, catalogo_valido, drawing, bad):
         bad.append("espesor")
     try:
         a, b = (tuple(map(float, m[k][:2])) for k in ("a", "b"))
-        if not all(map(math.isfinite, a + b)) or math.dist(a, b) < 1e-5:
+        if not all(map(math.isfinite, a + b)) or math.dist(a, b) < EJE_AUDITORIA_MURO:
             bad.append("eje")
     except (KeyError, TypeError, ValueError, IndexError):
         bad.append("eje")

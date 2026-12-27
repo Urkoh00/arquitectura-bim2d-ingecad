@@ -9,6 +9,10 @@ hidden; ambiguous/unsupported categories remain visible for manual processing.
 """
 
 from __future__ import annotations
+
+from .geom.tolerancias import (
+    PRECISION_CONVERSION_PLANO,
+)
 from functools import partial
 
 from .incidencias_ejecucion import ERRORES_DATOS, registrar
@@ -393,7 +397,7 @@ def _borde_de_rayado(path):
         if not edges or any(type(e).__name__ != "LineEdge" for e in edges):
             raise ValueError("Rayado con aristas curvas: revisión manual")
         if any(
-            math.dist(e.end, edges[(i + 1) % len(edges)].start) > 1e-8 for i, e in enumerate(edges)
+            math.dist(e.end, edges[(i + 1) % len(edges)].start) > PRECISION_CONVERSION_PLANO for i, e in enumerate(edges)
         ):
             raise ValueError("Contorno de rayado abierto: revisión manual")
         return [tuple(e.start) for e in edges]
@@ -406,7 +410,7 @@ def contornos_de_entidades(entity, con_huecos=False):
     """Contornos de entidades; comparte la implementación usada por las órdenes."""
     typ = entity.dxftype()
     if typ in ("SOLID", "TRACE"):
-        if any(abs(p.z) > 1e-8 for p in entity.wcs_vertices()):
+        if any(abs(p.z) > PRECISION_CONVERSION_PLANO for p in entity.wcs_vertices()):
             raise ValueError("Relleno fuera del plano XY: revisión manual")
         return [[(float(p.x), float(p.y)) for p in entity.wcs_vertices()]]
     if typ == "HATCH":
@@ -651,7 +655,7 @@ def _conversion_emitir(
     try:
         typ = part.dxftype()
         normal = part.dxf.get("extrusion", (0.0, 0.0, 1.0))
-        if any(abs(float(a) - b) > 1e-8 for a, b in zip(normal, (0.0, 0.0, 1.0))):
+        if any(abs(float(a) - b) > PRECISION_CONVERSION_PLANO for a, b in zip(normal, (0.0, 0.0, 1.0))):
             raise ValueError("Entidad fuera del plano XY: revisión manual")
         z = []
         if typ == "LINE":
@@ -666,7 +670,7 @@ def _conversion_emitir(
             z = [part.dxf.elevation.z]
         elif typ == "HATCH":
             z = [part.dxf.elevation.z]
-        if any(abs(float(v)) > 1e-8 for v in z):
+        if any(abs(float(v)) > PRECISION_CONVERSION_PLANO for v in z):
             raise ValueError("Entidad con elevación: revisión manual")
         outlines = _outlines(part, con_huecos=leaf in WALLS)
     except ValueError as exc:

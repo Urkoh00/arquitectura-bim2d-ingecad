@@ -1,6 +1,10 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Resumen: muros edicion; conserva las operaciones y el único paso de Deshacer.
 from __future__ import annotations
+
+from .geom.tolerancias import (
+    EDICION_TRAMOS_MURO,
+)
 import copy
 import math
 from core.commands import DeferredCommand
@@ -16,7 +20,7 @@ from .esquemas_modelo import propiedades_clonado_muro as _props
 from .incidencias_ejecucion import ERRORES_ORDEN
 
 
-_EPS = 1e-6
+_EPS = EDICION_TRAMOS_MURO
 
 
 def marco_muro(m):

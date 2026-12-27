@@ -18,6 +18,10 @@ Criterio (se escribe en el informe):
   forjado; encuentro con cubierta; suelo con terreno o aire.
 - No se miden: umbrales de puertas, encuentros de medianera, puntuales (χ).
 """
+
+from .geom.tolerancias import (
+    COINCIDENCIA_NIVEL_TERMICO,
+)
 from .indice_orden import entidades as entidades_de_orden
 import math
 
@@ -27,7 +31,7 @@ from .geom.soldadura import TOLERANCIA
 PASO = 0.01
 ALCANCE_MAXIMO = 3.0
 MARGEN = 0.05
-TOL_NIVEL = 0.3
+TOL_NIVEL = COINCIDENCIA_NIVEL_TERMICO
 #: Un cambio de menos de un milímetro en lo que hay tras un lado no se separa.
 TROZO_MINIMO = 1e-3
 #: Distancia por fuera de un lado a la que un recinto o un muro puede cambiarlo.

@@ -24,13 +24,17 @@ without the frame (made before v1.17) keep the previous reading.
 """
 from __future__ import annotations
 
+from .geom.tolerancias import (
+    CONCILIACION_MARCO,
+)
+
 import copy
 import math
 from .incidencias_ejecucion import ERRORES_DATOS
 
 FRAME_APPID = "ARQMARCO"
 KINDS = ("wall", "column", "opening", "space", "slab", "furniture", "stair", "ramp", "elevator", "drain")
-TOL = 1e-9
+TOL = CONCILIACION_MARCO
 
 
 MAX_WITNESS = 16

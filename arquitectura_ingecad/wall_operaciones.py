@@ -2,6 +2,10 @@
 # Resumen: consulta y transformación de muros para compartir geometría y transacciones.
 from __future__ import annotations
 
+from .geom.tolerancias import (
+    PRECISION_OPERACIONES_MURO,
+)
+
 import copy
 import math
 
@@ -149,7 +153,7 @@ def reshape_wall(entity, a, b, end_moved, bulge=None):
     old_len = spec_of(m).length
     m["a"], m["b"] = list(a), list(b)
     if bulge is not None:
-        if abs(bulge) > 1e-9:
+        if abs(bulge) > PRECISION_OPERACIONES_MURO:
             m["bulge"] = float(bulge)
         else:
             m.pop("bulge", None)

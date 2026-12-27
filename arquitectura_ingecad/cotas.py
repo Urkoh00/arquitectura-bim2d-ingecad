@@ -17,6 +17,10 @@ user edits them with IngeCAD's own tools.  They follow the walls: see
 """
 from __future__ import annotations
 
+from .geom.tolerancias import (
+    PRECISION_ACOTACION,
+)
+
 import math
 from .incidencias_ejecucion import ERRORES_DATOS
 from .incidencias_ejecucion import primero
@@ -36,7 +40,7 @@ def _seg_seg(p, q, a, b):
     qpx, qpy = a[0] - p[0], a[1] - p[1]
     t = (qpx * sy - qpy * sx) / den
     u = (qpx * ry - qpy * rx) / den
-    if -1e-9 <= t <= 1 + 1e-9 and -1e-9 <= u <= 1 + 1e-9:
+    if -PRECISION_ACOTACION <= t <= 1 + PRECISION_ACOTACION and -PRECISION_ACOTACION <= u <= 1 + PRECISION_ACOTACION:
         return t
     return None
 
@@ -55,7 +59,7 @@ def _seg_arc(p, q, c, r, a0, a1):
     span = (a1 - a0) % 360.0 or 360.0
     for s in (-1, 1):
         t = (-B + s * math.sqrt(disc)) / (2 * A)
-        if -1e-9 <= t <= 1 + 1e-9:
+        if -PRECISION_ACOTACION <= t <= 1 + PRECISION_ACOTACION:
             x, y = p[0] + t * dx, p[1] + t * dy
             ang = math.degrees(math.atan2(y - c[1], x - c[0]))
             if (ang - a0) % 360.0 <= span + 1e-7:
@@ -76,7 +80,7 @@ def crossings(edges, p, q):
         else:
             ts.extend(_seg_arc(p, q, e[1], e[2], e[3], e[4]))
     length = math.hypot(q[0] - p[0], q[1] - p[1])
-    if length < 1e-9:
+    if length < PRECISION_ACOTACION:
         return []
     ts.sort()
     pts, last = [], None
@@ -96,7 +100,7 @@ def facade_points(edges, p, q, reach=3.0, tol_deg=1.0):
     face parallel to p->q lies within ``reach`` of it."""
     dx, dy = q[0] - p[0], q[1] - p[1]
     L = math.hypot(dx, dy)
-    if L < 1e-9:
+    if L < PRECISION_ACOTACION:
         return [], 0.0
     ux, uy = dx / L, dy / L
     cand = []
@@ -180,10 +184,10 @@ def thin_out(points, minimum):
         return list(points)
     out = [points[0]]
     for q in points[1:-1]:
-        if math.dist(out[-1], q) >= minimum - 1e-9:
+        if math.dist(out[-1], q) >= minimum - PRECISION_ACOTACION:
             out.append(q)
     last = points[-1]
-    if len(out) > 1 and math.dist(out[-1], last) < minimum - 1e-9:
+    if len(out) > 1 and math.dist(out[-1], last) < minimum - PRECISION_ACOTACION:
         out[-1] = last
     else:
         out.append(last)

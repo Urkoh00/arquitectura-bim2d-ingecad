@@ -1,0 +1,114 @@
+[
+  {
+    "modulo": "architectural_v10",
+    "ast_identico_al_expandir_constantes": true
+  },
+  {
+    "modulo": "cabinets",
+    "ast_identico_al_expandir_constantes": true
+  },
+  {
+    "modulo": "column_tools",
+    "ast_identico_al_expandir_constantes": true
+  },
+  {
+    "modulo": "conversion_plan",
+    "ast_identico_al_expandir_constantes": true
+  },
+  {
+    "modulo": "cotas",
+    "ast_identico_al_expandir_constantes": true
+  },
+  {
+    "modulo": "curve_tools",
+    "ast_identico_al_expandir_constantes": true
+  },
+  {
+    "modulo": "curved_carpentry",
+    "ast_identico_al_expandir_constantes": true
+  },
+  {
+    "modulo": "frame",
+    "ast_identico_al_expandir_constantes": true
+  },
+  {
+    "modulo": "geom/curved_drafting",
+    "ast_identico_al_expandir_constantes": true
+  },
+  {
+    "modulo": "geom/curves",
+    "ast_identico_al_expandir_constantes": true
+  },
+  {
+    "modulo": "geom/drafting",
+    "ast_identico_al_expandir_constantes": true
+  },
+  {
+    "modulo": "geom/esqueleto_cubierta",
+    "ast_identico_al_expandir_constantes": true
+  },
+  {
+    "modulo": "geom/junctions",
+    "ast_identico_al_expandir_constantes": true
+  },
+  {
+    "modulo": "geom/pasos",
+    "ast_identico_al_expandir_constantes": true
+  },
+  {
+    "modulo": "geom/perspectiva",
+    "ast_identico_al_expandir_constantes": true
+  },
+  {
+    "modulo": "geom/polygon",
+    "ast_identico_al_expandir_constantes": true
+  },
+  {
+    "modulo": "geom/soldadura",
+    "ast_identico_al_expandir_constantes": true
+  },
+  {
+    "modulo": "geom/solids",
+    "ast_identico_al_expandir_constantes": true
+  },
+  {
+    "modulo": "geom/spaces",
+    "ast_identico_al_expandir_constantes": true
+  },
+  {
+    "modulo": "geom/vistas",
+    "ast_identico_al_expandir_constantes": true
+  },
+  {
+    "modulo": "grids",
+    "ast_identico_al_expandir_constantes": true
+  },
+  {
+    "modulo": "he_global_modelo",
+    "ast_identico_al_expandir_constantes": true
+  },
+  {
+    "modulo": "integrity",
+    "ast_identico_al_expandir_constantes": true
+  },
+  {
+    "modulo": "muros_edicion",
+    "ast_identico_al_expandir_constantes": true
+  },
+  {
+    "modulo": "muros_interaccion",
+    "ast_identico_al_expandir_constantes": true
+  },
+  {
+    "modulo": "quality",
+    "ast_identico_al_expandir_constantes": true
+  },
+  {
+    "modulo": "temp_dims",
+    "ast_identico_al_expandir_constantes": true
+  },
+  {
+    "modulo": "wall_operaciones",
+    "ast_identico_al_expandir_constantes": true
+  }
+]

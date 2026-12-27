@@ -7,6 +7,10 @@ Grid axes are references, never solid IFC proxies. Dimensions and symbols
 are derived, while user-created annotations are never erased here.
 """
 from __future__ import annotations
+
+from .geom.tolerancias import (
+    PRECISION_REJILLA,
+)
 from .indice_orden import entidades as entidades_de_orden
 
 from .incidencias_ejecucion import ERRORES_DATOS, primero, registrar
@@ -76,7 +80,7 @@ def intersect(e,f):
 def basis(u_points,v_points):
     def unit(points):
         a,b=points;length=math.dist(a,b)
-        if length<1e-9:raise ValueError('Eje de longitud nula')
+        if length<PRECISION_REJILLA:raise ValueError('Eje de longitud nula')
         return ((b[0]-a[0])/length,(b[1]-a[1])/length)
     x,y=unit(v_points),unit(u_points)
     det=x[0]*y[1]-x[1]*y[0]
@@ -614,7 +618,7 @@ def resize_gap(drawing,grid_id,family,gap,new_sep,mode='siguiente'):
     elif mode=='repartir':
         vanos=[b-a for a,b in zip(pos,pos[1:])]
         otros=sum(v for k,v in enumerate(vanos) if k!=gap)
-        if otros<=0 or otros-delta<=1e-9:
+        if otros<=0 or otros-delta<=PRECISION_REJILLA:
             raise ValueError('El cambio no cabe sin anular otros vanos; use otro lado')
         factor=(otros-delta)/otros
         nuevos=[new_sep if k==gap else v*factor for k,v in enumerate(vanos)]

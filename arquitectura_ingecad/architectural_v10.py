@@ -10,6 +10,10 @@ No third-party proprietary code is used.
 """
 from __future__ import annotations
 
+from .geom.tolerancias import (
+    EJE_CREACION_MURO,
+)
+
 import copy
 import math
 from .architectural import (APPID, WALL_LAYER, OPENING_LAYER, finite,
@@ -24,7 +28,7 @@ def wall_corners(a, b, thickness, reference='eje'):
         raise ValueError('Referencia desconocida: eje/izquierda/derecha')
     ax, ay = float(a[0]), float(a[1]); bx, by = float(b[0]), float(b[1])
     length=math.hypot(bx-ax, by-ay)
-    if length < 1e-5:
+    if length < EJE_CREACION_MURO:
         raise ValueError('Los extremos del muro deben ser diferentes')
     nx, ny = -(by-ay)/length, (bx-ax)/length
     if reference == 'eje': lo, hi = -thickness/2, thickness/2
