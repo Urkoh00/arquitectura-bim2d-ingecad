@@ -710,9 +710,13 @@ def wall_type_data(el, record, thickness, issues=None, *, lados=None):
         arq['TypeThickness']=width
 
 
-def _faces_json(faces):
+def caras_a_json(faces):
+    """Caras a json; comparte la implementación usada por las órdenes."""
     return [{"outer": [list(v) for v in o], "holes": [[list(v) for v in h] for h in hs]}
             for o, hs in faces]
+
+# Alias interno conservado para los módulos que aún usan este nombre.
+_faces_json = caras_a_json
 
 
 CEILING_THICKNESS = 0.015     # one plasterboard sheet
@@ -740,7 +744,7 @@ def _usos(drawing):
     return out
 
 
-def _ceiling(space_id, m, room, z, level, cells=None):
+def crear_techo(space_id, m, room, z, level, cells=None):
     """The false ceiling of a room as an IfcCovering .CEILING.: its outline,
     from the top of the room upwards, so the room's top face is coplanar
     with the ceiling's underside (what thermal analysis tools require)."""
@@ -762,6 +766,9 @@ def _ceiling(space_id, m, room, z, level, cells=None):
     el["quantities"] = {"Width": t, "GrossArea": room["area"], "NetArea": room["area"]}
     el["footprint"] = []
     return el
+
+# Alias interno conservado para los módulos que aún usan este nombre.
+_ceiling = crear_techo
 
 
 def _albardilla(ident, m, spec, geo, level):
@@ -841,7 +848,7 @@ def _solidos(pieces, spec, base):
     return faces, parts, volume
 
 
-def _repartir_piezas(el, parts):
+def repartir_piezas(el, parts):
     """Cada cara recuerda a qué pieza pertenece (``part``)."""
     start = 0
     for k, part in enumerate(parts):
@@ -849,6 +856,9 @@ def _repartir_piezas(el, parts):
             face["part"] = k
         start += part.pop("faces")
     el["parts"] = parts
+
+# Alias interno conservado para los módulos que aún usan este nombre.
+_repartir_piezas = repartir_piezas
 
 
 def _proteccion(o, spec, wall_meta, level, exterior):
@@ -941,7 +951,7 @@ def nombre_muro(registro, categoria):
     return registro.get("type_name") or f"{titulo} de {espesor} m"
 
 
-def _filling(o, spec, wall_meta, level, void_guid, wall_id):
+def crear_relleno(o, spec, wall_meta, level, void_guid, wall_id):
     """IfcDoor/IfcWindow filling a wall's hole (IfcRelFillsElement in the
     IFC), built of its real pieces: frame, leaves, glass and sill
     (``openings.carpentry_parts``, the same record and rules as its plan
@@ -1030,6 +1040,9 @@ def _filling(o, spec, wall_meta, level, void_guid, wall_id):
     el["footprint"] = []
     return el
 
+# Alias interno conservado para los módulos que aún usan este nombre.
+_filling = crear_relleno
+
 
 def _wall_prism(spec, outline, holes, p, q):
     """Closed solid of a figure drawn in the wall's own vertical plane
@@ -1084,7 +1097,8 @@ def _wall_prism(spec, outline, holes, p, q):
     return faces
 
 
-def _element(ident, cls, m, faces, volume, plan_area, level):
+def crear_elemento(ident, cls, m, faces, volume, plan_area, level):
+    """Crear elemento; comparte la implementación usada por las órdenes."""
     name = m.get("name") or {"IfcWall": "Muro", "IfcColumn": "Pilar", "IfcSpace": "Recinto",
                              "IfcRailing": "Barandilla",
                              "IfcCovering": "Revestimiento", "IfcDoor": "Puerta",
@@ -1104,6 +1118,9 @@ def _element(ident, cls, m, faces, volume, plan_area, level):
         "volume": volume, "plan_area": plan_area,
         "faces": _faces_json(faces),
     }
+
+# Alias interno conservado para los módulos que aún usan este nombre.
+_element = crear_elemento
 
 
 def comprobar_estanqueidad(data):

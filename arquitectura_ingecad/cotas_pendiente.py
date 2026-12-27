@@ -5,11 +5,11 @@ import uuid
 
 from core.actions import AddDimensionCommand, EraseCommand
 
-from .architectural import _xdata, metadata
+from .architectural import guardar_datos_bim as _xdata, metadata
 from .compat import require_document
 from .geom.dominio_cubierta import contiene
 from .geom.soldadura import TOLERANCIA
-from .geom.vistas import _normal
+from .geom.vistas import normal_vista as _normal
 from .incidencias_ejecucion import ERRORES_DATOS, primero
 from .proyecciones import huella
 
@@ -86,7 +86,7 @@ def _comando(dibujo, fuente, punto, ubicacion, *, identidad=None, modelo=None):
 
 
 def crear(ctx, fuente_id, punto, ubicacion):
-    from .cotas import _StyleCommand
+    from .cotas import EstablecerEstiloCotas as _StyleCommand
     from .transactions import SafeArchitecturalCommand
     comando = _comando(require_document(ctx).doc, fuente_id, punto, ubicacion)
     ctx.execute(SafeArchitecturalCommand('ARQ cota de pendiente', [_StyleCommand(0.20, comando.layer), comando]))
@@ -94,7 +94,7 @@ def crear(ctx, fuente_id, punto, ubicacion):
 
 
 def actualizar(ctx):
-    from .cotas import _StyleCommand
+    from .cotas import EstablecerEstiloCotas as _StyleCommand
     from .transactions import SafeArchitecturalCommand
     dibujo = require_document(ctx).doc
     pendientes = [e for e in dibujo.modelspace().query('DIMENSION')
@@ -116,3 +116,7 @@ def actualizar(ctx):
     if pasos:
         ctx.execute(SafeArchitecturalCommand('ARQ actualizar pendientes', pasos))
     return len(pasos) // 3
+
+guardar_datos_bim = _xdata
+
+normal_vista = _normal

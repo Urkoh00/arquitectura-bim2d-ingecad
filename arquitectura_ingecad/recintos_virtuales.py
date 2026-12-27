@@ -7,7 +7,7 @@ from itertools import pairwise
 from . import cabinets as C
 from . import space_envelope as SE
 from . import superficies_calculo as SU
-from .exchange import _ceiling
+from .exchange import crear_techo as _ceiling
 from .geom import junctions as J
 from .geom import polygon as P
 from .geom.bands import solve_records
@@ -197,3 +197,5 @@ def recalcular(contrato, snapshot, particiones):
     salida["elements"] = elementos
     salida["virtual_partitions"] = deepcopy(particiones)
     return salida
+
+crear_techo = _ceiling

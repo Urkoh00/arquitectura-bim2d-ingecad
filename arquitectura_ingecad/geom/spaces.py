@@ -16,6 +16,10 @@ Pure Python, no dependencies; the same polygons feed the plan and the IFC.
 """
 from __future__ import annotations
 
+from .tolerancias import (
+    PUNTO_EN_CONTORNO_RECINTO,
+)
+
 import math
 
 from . import origen_local as OL
@@ -58,12 +62,20 @@ def components(result):
     return comps
 
 
-def _inside(pt, poly):
+def punto_interior(pt, poly):
+    """Punto interior; comparte la implementación usada por las órdenes."""
     return P.point_in_polygon(pt, poly)
 
+# Alias interno conservado para los módulos que aún usan este nombre.
+_inside = punto_interior
 
-def _perimeter(loop):
+
+def perimetro(loop):
+    """Perimetro; comparte la implementación usada por las órdenes."""
     return sum(math.dist(a, b) for a, b in zip(loop, loop[1:] + loop[:1]))
+
+# Alias interno conservado para los módulos que aún usan este nombre.
+_perimeter = perimetro
 
 
 def space_at(result, seed, comps=None, partitions=()):
@@ -208,10 +220,10 @@ def _on_segment(m, p, q, tol):
 # de área. Una partición que no cruza la estancia de lado a lado deja todas
 # las celdas unidas, y el recinto sale igual que sin ella.
 
-_ON_LINE = 1e-7          # m: un punto a esta distancia está sobre la línea
+_ON_LINE = PUNTO_EN_CONTORNO_RECINTO          # m: un punto a esta distancia está sobre la línea
 
 
-def _clip_segment(a, b, poly):
+def recortar_segmento(a, b, poly):
     """Parte del segmento a–b dentro del polígono convexo ``poly`` (ccw), o None."""
     t0, t1 = 0.0, 1.0
     d = P.sub(b, a)
@@ -235,6 +247,9 @@ def _clip_segment(a, b, poly):
     if (t1 - t0) * math.hypot(*d) <= _ON_LINE:
         return None
     return t0, t1
+
+# Alias interno conservado para los módulos que aún usan este nombre.
+_clip_segment = recortar_segmento
 
 
 def _cut_cells(cells, segments):

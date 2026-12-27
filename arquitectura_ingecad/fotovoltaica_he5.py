@@ -7,6 +7,7 @@ from __future__ import annotations
 import math
 
 from .cumplimiento import _num, detalle, fila, peor
+from .indice_orden import entidades as entidades_de_orden
 
 UMBRAL = 1000.0                                      # m² construidos
 F_VIVIENDA, F_OTROS = 0.005, 0.010                   # kW/m²
@@ -26,7 +27,7 @@ def _cubiertas(dibujo):
     from .geom import polygon as P
 
     total = 0.0
-    for entidad in dibujo.modelspace():
+    for entidad in entidades_de_orden(dibujo):
         if (metadata(entidad) or {}).get("kind") != "roof":
             continue
         try:

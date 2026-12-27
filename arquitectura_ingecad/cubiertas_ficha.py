@@ -438,7 +438,7 @@ def formulario(ctx, modelo):
         QWidget,
     )
 
-    from .bim_dialogs import _dialog, _spin
+    from .bim_dialogs import crear_dialogo as _dialog, campo_longitud as _spin
     from .compat import require_document
     from .levels import load
     from .perfiles import BIM, incluye, perfil_activo

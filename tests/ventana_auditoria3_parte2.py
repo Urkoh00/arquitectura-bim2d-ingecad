@@ -207,7 +207,7 @@ resultado = {
     "propiedades_texto_remite_cubedit": True,
     "selector_texto_controlado": True,
     "fuentes_commit": subprocess.check_output(
-        ["git", "-C", str(raiz), "rev-parse", "HEAD"], text=True
+        ["git", "-C", str(raiz), "rev-parse", "HEAD"], text=True, encoding="utf-8"
     ).strip(),
     "errores_qt": fallos,
 }

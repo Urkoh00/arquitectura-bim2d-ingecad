@@ -16,4 +16,4 @@ o=A.create_opening(w.entity,1,1.2,.9,1.1,kind='window',frame_width=-.05);h.execu
 r=AR.metadata(o.entity);dlg,read=BD.carpentry_form(SimpleNamespace(),r);values=read();problems=dlg._arq['problems'](values)
 contract=E.build(d.doc);X.validate_contract(contract)
 result={'negative_frame_width':{'stored':r['frame_width'],'dialog':values['frame_width'],'dialog_problems':problems,'audit':IG.audit(d.doc),'contract_accepts':True},'version':'1.28.0-dev'}
-Path(sys.argv[1]).write_text(json.dumps(result,ensure_ascii=False,indent=2));print(json.dumps(result,ensure_ascii=False,indent=2))
+Path(sys.argv[1]).write_text(json.dumps(result,ensure_ascii=False,indent=2), encoding='utf-8');print(json.dumps(result,ensure_ascii=False,indent=2))

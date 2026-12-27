@@ -21,7 +21,7 @@ from copy import deepcopy
 
 from core.commands import Command
 
-from .architectural import _xdata, metadata, reenlazar
+from .architectural import guardar_datos_bim as _xdata, metadata, reenlazar
 from .geom.polygon import point_in_polygon
 from .levels import load
 from .incidencias_ejecucion import primero
@@ -319,7 +319,7 @@ class CopiarPlantas(Command):
                 espacio.add_entity(copia)
                 self.entidades.append(copia)
                 if datos["kind"] == "slab":
-                    from .slabs import _geometry
+                    from .slabs import geometria_forjado as _geometry
                     _geometry(copia, datos)
                 elif copia.dxftype() == "INSERT":
                     from ezdxf.math import Vec3
@@ -362,3 +362,5 @@ def filtrar(grupos, origen=None, clases=None):
     return {nivel: elegidas for nivel, contenido in grupos.items() if origen in (None, nivel)
             if (elegidas := {c: lista for c, lista in contenido.items()
                              if clases is None or c in clases or c in DEL_EDIFICIO})}
+
+guardar_datos_bim = _xdata

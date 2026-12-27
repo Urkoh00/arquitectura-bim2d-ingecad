@@ -27,6 +27,11 @@ FILES = ["indice_orden.py", "clases_mobiliario.py", "huecos_planta.py", "recinto
          "recubrimientos_pilar.py", "sections.py", "profiles.py", "materiales_constructivos.py"]
 
 
+def nombre_en_paquete(ruta, base=SOURCE):
+    """Nombre de ``ruta`` dentro del ZIP y del manifiesto: siempre con «/», también en Windows."""
+    return ruta.relative_to(base).as_posix()
+
+
 def bundle(target=ROOT / "arquitectura_ingetrazo" / "arq_shared"):
     """Escribe la copia en ``target`` y devuelve su manifiesto {fichero: sha256}."""
     target = Path(target)
@@ -34,7 +39,7 @@ def bundle(target=ROOT / "arquitectura_ingetrazo" / "arq_shared"):
         shutil.rmtree(target)
     target.mkdir(parents=True)
     (target / "__init__.py").write_text("# SPDX-License-Identifier: GPL-3.0-or-later\n")
-    files = FILES + [str(p.relative_to(SOURCE)) for p in sorted((SOURCE / "geom").glob("*.py"))]
+    files = FILES + [nombre_en_paquete(p) for p in sorted((SOURCE / "geom").glob("*.py"))]
     manifest = {}
     for name in files:
         p = target / name

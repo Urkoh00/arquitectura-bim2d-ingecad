@@ -16,8 +16,8 @@ def test_tab_en_ventana_real():
     env = {**os.environ, "INGECAD_SRC": str(INGECAD),
            "QT_QPA_PLATFORM": os.environ.get("QT_QPA_PLATFORM", "offscreen")}
     script = Path(__file__).with_name("ventana_tab.py")
-    proc = subprocess.run([sys.executable, "-I", str(script)], env=env, capture_output=True,
-                          text=True, timeout=120)
+    proc = subprocess.run([sys.executable, "-X", "utf8", "-I", str(script)], env=env, capture_output=True,
+                          text=True, encoding="utf-8", timeout=120)
     line = next((l for l in proc.stdout.splitlines() if l.startswith("RESULTADO ")), None)
     assert line, proc.stdout[-2000:] + proc.stderr[-3000:]
     r = json.loads(line[len("RESULTADO "):])

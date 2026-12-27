@@ -90,7 +90,7 @@ def test_ordenes_ayuda_y_perfiles_conservan_el_inventario(plugin):
         assert set(herramientas) | set(comandos) == esperadas
     edicion = modulo(plugin, "linea_edicion")
     assert set(edicion.TIPOS_EDITABLES) == set(BASE["tipos_edicion"])
-    arbol = ast.parse(Path(edicion.__file__).read_text())
+    arbol = ast.parse(Path(edicion.__file__).read_text(encoding="utf-8"))
     comparados = {
         n.value
         for n in ast.walk(arbol)

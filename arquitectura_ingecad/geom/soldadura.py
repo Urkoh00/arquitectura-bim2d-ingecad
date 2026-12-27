@@ -20,10 +20,14 @@ modo que el resultado es determinista para un mismo orden de entrada.
 """
 from __future__ import annotations
 
+from .tolerancias import (
+    COINCIDENCIA_VERTICES,
+)
+
 import math
 
 #: tolerancia por defecto, en metros (una décima de micra)
-TOLERANCIA = 1e-7
+TOLERANCIA = COINCIDENCIA_VERTICES
 
 
 class Soldador:

@@ -80,7 +80,10 @@ def test_aliases_de_la_extension_comparten_codigo_sin_depender_de_la_instalacion
 
 def test_carpetas_distintas_no_mezclan_sus_auxiliares(extension, tmp_path):
     carpeta = tmp_path / 'otra_extension'
-    shutil.copytree(Path(extension.__file__).parent, carpeta)
+    shutil.copytree(
+        Path(extension.__file__).parent, carpeta,
+        ignore=shutil.ignore_patterns('__pycache__', '*.pyc'),
+    )
     otro = cargar(carpeta / 'arquitectura_bim.py', 'otra_instalacion')
     primero = extension._auxiliar_revision('_arq_virtuales')
     segundo = otro._auxiliar_revision('_arq_virtuales')

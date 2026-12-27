@@ -21,7 +21,7 @@ from copy import deepcopy
 
 from core.commands import Command
 
-from .architectural import _xdata, metadata, reenlazar
+from .architectural import guardar_datos_bim as _xdata, metadata, reenlazar
 from .incidencias_ejecucion import ERRORES_DATOS
 
 KIND = "arq_label"
@@ -494,3 +494,5 @@ def pendientes(documento, nivel=None, altura=None, detalle=True):
             continue
         salida.append((ident, *posicion_libre(entidad, datos, todos, altura, detalle), 0.5))
     return salida
+
+guardar_datos_bim = _xdata

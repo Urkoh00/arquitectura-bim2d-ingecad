@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import weakref
 
+from . import anfitrion as A
 from .architectural import metadata
 
 NOMBRE = "arq_menu_contextual"
@@ -103,7 +104,7 @@ class MenuContextual:
         self.pendiente = None
         self.filtro = _clase_filtro()(viewport, self)
         self.filtro.setObjectName(NOMBRE)
-        viewport.installEventFilter(self.filtro)
+        A.instalar_filtro(viewport, self.filtro)
 
     def contexto(self):
         host = self.host()
@@ -111,18 +112,17 @@ class MenuContextual:
 
     def filtrar(self, observado, evento):
         from PySide6.QtCore import QEvent, Qt, QTimer
-        from PySide6.QtWidgets import QApplication, QMenu
 
         tipo = evento.type()
         if observado is self.viewport and tipo == QEvent.MouseButtonPress and evento.button() == Qt.RightButton:
             self.preparar()
             if self.pendiente is not None:
-                QApplication.instance().installEventFilter(self.filtro)
+                A.instalar_filtro_global(self.filtro)
                 QTimer.singleShot(0, self.olvidar)
-        elif tipo == QEvent.Show and isinstance(observado, QMenu) and self.pendiente is not None:
+        elif tipo == QEvent.Show and A.es_menu(observado) and self.pendiente is not None:
             ctx, opciones = self.pendiente
             self.olvidar()
-            if observado.parent() is self.host() and observado.findChild(QMenu) is not None:
+            if A.es_menu_contextual(observado, self.host()):
                 completar(observado, ctx, opciones)
         return False
 
@@ -141,10 +141,8 @@ class MenuContextual:
             self.pendiente = (ctx, opciones)
 
     def olvidar(self):
-        from PySide6.QtWidgets import QApplication
-
         self.pendiente = None
-        QApplication.instance().removeEventFilter(self.filtro)
+        A.retirar_filtro_global(self.filtro)
 
 
 def instalar(ctx, *args):
@@ -163,9 +161,7 @@ def instalar(ctx, *args):
 def retirar():
     """Quita los filtros del menú contextual de todas las ventanas (desactivar el plugin)."""
     from PySide6.QtCore import QObject
-    from PySide6.QtWidgets import QApplication
-
-    app = QApplication.instance()
+    app = A.aplicacion_qt()
     if app is None:
         return 0
     quitados = 0
@@ -175,7 +171,7 @@ def retirar():
             if dueno is None:
                 continue
             dueno.olvidar()
-            ventana.removeEventFilter(filtro)
+            A.retirar_filtro(ventana, filtro)
             filtro._arq = None
             filtro.setObjectName("")
             filtro.deleteLater()

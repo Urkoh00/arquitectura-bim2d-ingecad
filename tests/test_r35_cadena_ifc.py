@@ -18,10 +18,11 @@ def test_cadena_oficial_de_red_con_sólidos_y_materiales(plugin, tmp_path):
     modulo(plugin, "exchange").write(sesion.document.doc, str(ruta))
     script = Path(__file__).parents[1] / "scripts/verificar_pluviales_r35.py"
     resultado = subprocess.run(
-        [sys.executable, str(script), str(ruta)],
+        [sys.executable, "-X", "utf8", str(script), str(ruta)],
         check=False,
         capture_output=True,
         text=True,
+        encoding="utf-8",
         timeout=180,
         env={**os.environ, "QT_QPA_PLATFORM": "offscreen"},
     )

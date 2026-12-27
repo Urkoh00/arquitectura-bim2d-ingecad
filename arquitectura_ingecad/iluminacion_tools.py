@@ -106,7 +106,7 @@ def formulario(ctx, valores, cuantos):
     """(diálogo, leer) con los datos de los recintos designados."""
     from PySide6.QtWidgets import QComboBox, QFormLayout, QLabel, QLineEdit
 
-    from .bim_dialogs import _dialog
+    from .bim_dialogs import crear_dialogo as _dialog
 
     cuadro, disposicion, botones = _dialog(
         ctx, "ARQBIM-CTEX — Iluminación de los recintos",
@@ -171,7 +171,7 @@ class _Iluminacion(Tool):
             self.ctx.prompt(f"{self.name}: haga clic dentro de cada recinto; Intro para seguir [Todos]:")
 
     def on_point(self, punto):
-        from .unidades_tools import _en_punto
+        from .unidades_tools import recinto_en_punto as _en_punto
 
         if self.paso != "clic":
             return

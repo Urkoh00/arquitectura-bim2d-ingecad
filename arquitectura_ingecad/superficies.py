@@ -330,7 +330,7 @@ class AreaTableCommand:
     def do(self, document):
         import uuid
 
-        from .architectural import _xdata
+        from .architectural import guardar_datos_bim as _xdata
         msp = document.doc.modelspace()
         if self.orden_capa is None and TABLE_LAYER not in document.doc.layers:
             from core.layers import NewLayerCommand

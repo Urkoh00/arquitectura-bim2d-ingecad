@@ -19,13 +19,17 @@ and the other way round.
 """
 from __future__ import annotations
 
+from .tolerancias import (
+    TRAZADO_CURVO,
+)
+
 import math
 
 from . import curves as CV
 from . import drafting as D
 from . import junctions as J
 
-EPS = 1e-9
+EPS = TRAZADO_CURVO
 MIN_SIN = math.sin(math.radians(5.0))      # same minimum angle as the junction engine
 
 

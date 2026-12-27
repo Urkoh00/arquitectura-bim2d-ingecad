@@ -227,7 +227,7 @@ def formulario(ctx, valores):
     from PySide6.QtWidgets import (QComboBox, QDialog, QDialogButtonBox, QDoubleSpinBox, QFormLayout, QLabel,
                                    QLineEdit, QVBoxLayout, QWidget)
 
-    from .bim_dialogs import _parent
+    from .bim_dialogs import padre_dialogo as _parent
 
     inicial = {**AS.POR_DEFECTO, **deepcopy(valores)}
     ficha = QDialog(_parent(ctx))

@@ -1,0 +1,13 @@
+{
+  "commit": "1480e9eb44de7bfdcc7e5e99220924e088a8c2f9",
+  "run_id": 52137399006,
+  "job_id": 161218220050,
+  "url": "https://github.com/Urkoh00/arquitectura-bim2d-ingecad/actions/runs/52137399006/job/161218220050",
+  "conclusion": "success",
+  "salida": [
+    "2026-12-27T16:47:16.4281007Z 6898 passed, 6 skipped, 4 deselected in 1219.39s (0:20:19)",
+    "2026-12-27T16:47:44.2078259Z 7 passed in 25.89s",
+    "2026-12-27T16:47:44.3327345Z ##[group]Run python scripts/empaquetar.py",
+    "2026-12-27T16:47:44.3328182Z \u001b[36;1mpython scripts/comprobar_paquete.py dist/ARQBIM-CTEX_IngeCAD_v*.zip --ingecad \"$INGECAD_SRC\" --ingetrazo \"$INGETRAZO_SRC\"\u001b[0m"
+  ]
+}

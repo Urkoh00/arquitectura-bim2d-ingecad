@@ -22,7 +22,7 @@ import uuid
 from core.commands import Command
 
 from . import cotas
-from .cotas_asociadas import APPID_COTA, IGUAL, _CotaLigada
+from .cotas_asociadas import APPID_COTA, IGUAL, CotaLigada as _CotaLigada
 from .incidencias_ejecucion import ERRORES_ORDEN
 from .incidencias_ejecucion import primero
 
@@ -369,3 +369,5 @@ class SeguirContorno(Command):
     def undo(self, document):
         for paso in reversed(self.pasos):
             paso.undo(document)
+
+CotaLigada = _CotaLigada

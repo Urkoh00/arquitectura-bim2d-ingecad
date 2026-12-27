@@ -400,8 +400,12 @@ def normalise_type(t, *, nuevo=False):
     return out
 
 
-def _num(v):
+def texto_numero(v):
+    """Texto numero; comparte la implementación usada por las órdenes."""
     return f"{v:.3f}".rstrip('0').rstrip('.').replace('.', ',')
+
+# Alias interno conservado para los módulos que aún usan este nombre.
+_num = texto_numero
 
 
 def types_with_thickness(types, thickness, tol=5e-4):
@@ -556,7 +560,8 @@ def guardar_verano(ctx, severidad, objetivo):
     return valores['general']
 
 
-def _normaliza_zona(zona):
+def normalizar_zona(zona):
+    """Normalizar zona; comparte la implementación usada por las órdenes."""
     z = str(zona).strip()
     if z.lower() == 'alfa':
         return 'alfa'
@@ -565,6 +570,9 @@ def _normaliza_zona(zona):
     if z in ZONAS:
         return z
     raise ValueError('zona no válida: use alfa, A, B, C, D o E')
+
+# Alias interno conservado para los módulos que aún usan este nombre.
+_normaliza_zona = normalizar_zona
 
 
 def guardar_zona(ctx, zona):

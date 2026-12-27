@@ -93,7 +93,7 @@ def desde_piezas(datos, piezas):
 
 
 def elementos(dibujo, omitir=()):
-    from .exchange import ifc_guid, _faces_json
+    from .exchange import ifc_guid, caras_a_json as _faces_json
     from .frame import reconcile
 
     salida = []

@@ -175,7 +175,7 @@ def _regiones(recintos, resultado, exteriores):
 
 
 def _en_region(punto, region):
-    from .geom.spaces import _inside
+    from .geom.spaces import punto_interior as _inside
 
     return _inside(punto, region['outer']) and not any(
         _inside(punto, isla) for isla in region.get('holes', ()))

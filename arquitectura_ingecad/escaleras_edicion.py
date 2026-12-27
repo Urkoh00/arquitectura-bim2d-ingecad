@@ -5,7 +5,7 @@ from copy import deepcopy
 from core.commands import Command
 
 from . import escaleras
-from .architectural import _xdata, metadata
+from .architectural import guardar_datos_bim as _xdata, metadata
 from .frame import FRAME_APPID
 
 
@@ -73,3 +73,5 @@ class EditarEscalera(Command):
             except DXFBlockInUseError:  # el bloque compartido sigue en uso y no debe purgarse
                 pass
         documento.dirty = True
+
+guardar_datos_bim = _xdata

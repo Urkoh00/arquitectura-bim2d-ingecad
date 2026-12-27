@@ -190,7 +190,7 @@ def planta(datos):
 
 def elementos(datos):
     """``IfcRailing`` de cada lado, derivados de la escalera."""
-    from .exchange import _faces_json, ifc_guid
+    from .exchange import caras_a_json as _faces_json, ifc_guid
     from .geom.solids import face_volume
 
     salida = []

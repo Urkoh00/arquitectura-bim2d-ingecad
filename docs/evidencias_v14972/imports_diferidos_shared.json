@@ -1,0 +1,62 @@
+[
+  {
+    "fichero": "architectural.py",
+    "linea": 268,
+    "funcion": "ensure_arch_layers",
+    "import": "core.layers"
+  },
+  {
+    "fichero": "biblioteca_termica.py",
+    "linea": 405,
+    "funcion": "_elegir_fichero",
+    "import": "PySide6.QtWidgets"
+  },
+  {
+    "fichero": "cabinets.py",
+    "linea": 235,
+    "funcion": "form",
+    "import": "PySide6.QtWidgets"
+  },
+  {
+    "fichero": "cabinets.py",
+    "linea": 357,
+    "funcion": "form",
+    "import": "PySide6.QtWidgets"
+  },
+  {
+    "fichero": "cabinets.py",
+    "linea": 589,
+    "funcion": "tabla_armarios",
+    "import": "PySide6.QtCore"
+  },
+  {
+    "fichero": "cabinets.py",
+    "linea": 590,
+    "funcion": "tabla_armarios",
+    "import": "PySide6.QtWidgets"
+  },
+  {
+    "fichero": "particiones_virtuales.py",
+    "linea": 119,
+    "funcion": "_ensure_linetype",
+    "import": "core.linetypes"
+  },
+  {
+    "fichero": "particiones_virtuales.py",
+    "linea": 129,
+    "funcion": "create",
+    "import": "core.actions"
+  },
+  {
+    "fichero": "perfiles.py",
+    "linea": 66,
+    "funcion": "_ajustes",
+    "import": "PySide6.QtCore"
+  },
+  {
+    "fichero": "perfiles.py",
+    "linea": 136,
+    "funcion": "filtrar_menu",
+    "import": "core.plugins"
+  }
+]

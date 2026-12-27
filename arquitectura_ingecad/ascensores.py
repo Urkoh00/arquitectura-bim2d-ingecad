@@ -209,7 +209,7 @@ def leer(entidad):
 def elementos(dibujo, omitir=()):
     """Elementos IfcTransportElement del contrato: la cabina en la parada más baja."""
     from .architectural import metadata
-    from .exchange import _faces_json, ifc_guid
+    from .exchange import caras_a_json as _faces_json, ifc_guid
     from .geom import solids
 
     salida = []

@@ -1,6 +1,17 @@
 # Historial de ARQBIM-CTEX (antes «Arquitectura») para IngeCAD (EXPERIMENTAL)
 
 
+## 1.49.72-dev — 23-12-2026
+
+- CUMPLIMIENTOCTE, EXPEDIENTEARQ y MEDICIONESARQ comparten un barrido de lectura por cálculo; el índice termina con la orden, también ante un error.
+- `anfitrion.py` reúne los accesos opcionales a internos y filtros del anfitrión. La propuesta de API pública queda documentada para revisión, sin enviarla.
+- Registro, fichas, interacción con muros y regeneración separados por responsabilidad. La validación de espesores y muros paralelos funciona sin Qt. Se conservan las órdenes y los textos.
+- Auditorías y transformación de registros descompuestas en funciones por responsabilidad, contrastadas con referencias anteriores al cambio.
+- Treinta criterios numéricos de 28 módulos reunidos en `geom/tolerancias.py` sin cambiar valores ni fusionar dominios; funciones compartidas con nombres públicos en español y alias internos.
+- Guardia AST de los imports del código compartido y prueba de las propuestas de IngeTrazo sin ejecutar los imports del editor. Parametrizaciones preparadas para Pytest 10.
+- Respaldo completo y clon de validación conservados, tras caracterizar su atomicidad y medir su coste. Estudio de errores de las aproximaciones térmicas y de captura, sin modificar esos motores.
+- Medidas, huellas, pruebas y límites: `INFORME_v1.49.72-dev.md`.
+
 ## 1.49.71-dev — 23-12-2026
 
 Auditoría externa de la 1.49.70 (dictamen único, con contraste del informe de Grok). Claude comprobó cada hallazgo contra el código; se corrigen los confirmados de prioridad P0, la deriva documental y las erratas.

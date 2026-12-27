@@ -6,7 +6,7 @@ from hashlib import sha256
 
 from core.commands import Command
 
-from .architectural import _xdata, metadata, validate_wall
+from .architectural import guardar_datos_bim as _xdata, metadata, validate_wall
 from .architectural_v10 import create_wall
 from .geom.soldadura import TOLERANCIA
 from .levels import load
@@ -205,3 +205,5 @@ def preparar_muros(contexto):
         propiedades['exterior_origen'] = datos['cara_exterior']
         ordenes.append(ElementoConOrigen(orden, propiedades))
     return ordenes
+
+guardar_datos_bim = _xdata

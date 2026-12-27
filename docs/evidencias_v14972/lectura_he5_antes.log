@@ -1,0 +1,54 @@
+FF.                                                                      [100%]
+=================================== FAILURES ===================================
+___ test_un_barrido_por_calculo_real_sin_modificar_el_dibujo[6-cumplimiento] ___
+
+nombre = 'cumplimiento', plantas = 6
+
+    @pytest.mark.parametrize('nombre', ('cumplimiento', 'expediente', 'mediciones'))
+    @pytest.mark.parametrize('plantas', (1, pytest.param(6, marks=pytest.mark.lenta)))
+    def test_un_barrido_por_calculo_real_sin_modificar_el_dibujo(nombre, plantas):
+        edificio = crear_edificio(plantas=plantas, regenerar=True)
+        documento = edificio.documento
+        dibujo = documento.doc
+        antes = foto_entidades(dibujo)
+        with ContarBarridos(dibujo) as contador:
+            if nombre == 'cumplimiento':
+                calculos_orden.evaluar_cumplimiento(documento)
+            elif nombre == 'expediente':
+                calculos_orden.construir_expediente(documento, ahora=FECHA)
+            else:
+                calculos_orden.medir(dibujo)
+>       assert contador.barridos == 1, contador.resumen()
+E       AssertionError: {'llamadas_modelspace': 2, 'barridos': 2, 'barridos_completos': 2, 'entidades_visitadas': 12234, ...}
+E       assert 2 == 1
+E        +  where 2 = <scripts.medir_rendimiento.ContarBarridos object at 0x7fe60ccca540>.barridos
+
+tests/test_v14972_lectura_compartida.py:24: AssertionError
+____ test_un_barrido_por_calculo_real_sin_modificar_el_dibujo[6-expediente] ____
+
+nombre = 'expediente', plantas = 6
+
+    @pytest.mark.parametrize('nombre', ('cumplimiento', 'expediente', 'mediciones'))
+    @pytest.mark.parametrize('plantas', (1, pytest.param(6, marks=pytest.mark.lenta)))
+    def test_un_barrido_por_calculo_real_sin_modificar_el_dibujo(nombre, plantas):
+        edificio = crear_edificio(plantas=plantas, regenerar=True)
+        documento = edificio.documento
+        dibujo = documento.doc
+        antes = foto_entidades(dibujo)
+        with ContarBarridos(dibujo) as contador:
+            if nombre == 'cumplimiento':
+                calculos_orden.evaluar_cumplimiento(documento)
+            elif nombre == 'expediente':
+                calculos_orden.construir_expediente(documento, ahora=FECHA)
+            else:
+                calculos_orden.medir(dibujo)
+>       assert contador.barridos == 1, contador.resumen()
+E       AssertionError: {'llamadas_modelspace': 2, 'barridos': 2, 'barridos_completos': 2, 'entidades_visitadas': 12234, ...}
+E       assert 2 == 1
+E        +  where 2 = <scripts.medir_rendimiento.ContarBarridos object at 0x7fe60c685190>.barridos
+
+tests/test_v14972_lectura_compartida.py:24: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_v14972_lectura_compartida.py::test_un_barrido_por_calculo_real_sin_modificar_el_dibujo[6-cumplimiento]
+FAILED tests/test_v14972_lectura_compartida.py::test_un_barrido_por_calculo_real_sin_modificar_el_dibujo[6-expediente]
+2 failed, 1 passed, 4 deselected in 78.44s (0:01:18)

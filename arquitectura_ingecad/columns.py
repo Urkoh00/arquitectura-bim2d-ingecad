@@ -5,7 +5,7 @@
 from __future__ import annotations
 import math,uuid
 from tools.base import Tool
-from .architectural import _xdata
+from .architectural import guardar_datos_bim as _xdata
 from .architectural import ensure_arch_layers
 
 PILLAR_LAYER='ARQ-PILARES'
@@ -119,3 +119,5 @@ class EditColumnCommand:
 
     def undo(self, document):
         self._apply(document, self.before, self.before_points)
+
+guardar_datos_bim = _xdata

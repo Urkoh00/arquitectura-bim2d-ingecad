@@ -1,0 +1,144 @@
+{
+  "paso_m": 0.01,
+  "alcance_m": 3.0,
+  "franjas": 1500,
+  "rayo": [
+    {
+      "caso": "espesor no múltiplo del paso",
+      "exacto_m": 0.305,
+      "calculado_m": 0.3100004000000001,
+      "error_m": 0.005000400000000127,
+      "coincide_alcance": true,
+      "solidos_detectados": [
+        "0"
+      ]
+    },
+    {
+      "caso": "dos capas contiguas",
+      "exacto_m": 0.413,
+      "calculado_m": 0.4200004000000002,
+      "error_m": 0.00700040000000024,
+      "coincide_alcance": true,
+      "solidos_detectados": [
+        "0",
+        "1"
+      ]
+    },
+    {
+      "caso": "capas solapadas",
+      "exacto_m": 0.413,
+      "calculado_m": 0.4200004000000002,
+      "error_m": 0.00700040000000024,
+      "coincide_alcance": true,
+      "solidos_detectados": [
+        "0",
+        "1"
+      ]
+    },
+    {
+      "caso": "cara girada 30 grados",
+      "exacto_m": 0.305,
+      "calculado_m": 0.3100004000000001,
+      "error_m": 0.005000400000000127,
+      "coincide_alcance": true,
+      "solidos_detectados": [
+        "0"
+      ]
+    },
+    {
+      "caso": "hueco menor que el paso",
+      "exacto_m": 0.205,
+      "calculado_m": 0.8000004000000005,
+      "error_m": 0.5950004000000005,
+      "coincide_alcance": true,
+      "solidos_detectados": [
+        "0",
+        "1"
+      ]
+    },
+    {
+      "caso": "lámina mucho menor que el paso",
+      "exacto_m": 3e-06,
+      "calculado_m": 0.0100004,
+      "error_m": 0.0099974,
+      "coincide_alcance": true,
+      "solidos_detectados": [
+        "0"
+      ]
+    },
+    {
+      "caso": "salida antes del alcance",
+      "exacto_m": 2.999,
+      "calculado_m": null,
+      "error_m": null,
+      "coincide_alcance": false,
+      "solidos_detectados": [
+        "0"
+      ]
+    },
+    {
+      "caso": "salida fuera del alcance",
+      "exacto_m": null,
+      "calculado_m": null,
+      "error_m": null,
+      "coincide_alcance": true,
+      "solidos_detectados": [
+        "0"
+      ]
+    }
+  ],
+  "captura": [
+    {
+      "caso": "cuadrado",
+      "exacto_m2": 714.4690049407732,
+      "calculado_m2": 714.4716398635786,
+      "error_m2": 0.0026349228054414198,
+      "error_relativo": 3.687945575273549e-06
+    },
+    {
+      "caso": "triángulo",
+      "exacto_m2": 1934.4690049407732,
+      "calculado_m2": 1934.4768592688054,
+      "error_m2": 0.007854328032181002,
+      "error_relativo": 4.06019843797987e-06
+    },
+    {
+      "caso": "triángulo girado",
+      "exacto_m2": 1934.4690049407732,
+      "calculado_m2": 1934.4750258886083,
+      "error_m2": 0.0060209478351680445,
+      "error_relativo": 3.112455056033521e-06
+    },
+    {
+      "caso": "copias de distinta altura",
+      "exacto_m2": 714.4690049407732,
+      "calculado_m2": 714.4716398635786,
+      "error_m2": 0.0026349228054414198,
+      "error_relativo": 3.687945575273549e-06
+    },
+    {
+      "caso": "dos polígonos disjuntos",
+      "exacto_m2": 1428.9380098815463,
+      "calculado_m2": 1428.9432797272564,
+      "error_m2": 0.005269845710017762,
+      "error_relativo": 3.687945644650192e-06
+    },
+    {
+      "caso": "coordenadas UTM",
+      "exacto_m2": 714.4690049407732,
+      "calculado_m2": 714.4716398635786,
+      "error_m2": 0.0026349228054414198,
+      "error_relativo": 3.687945575273549e-06
+    },
+    {
+      "caso": "relación de aspecto extrema",
+      "exacto_m2": 12000.231415926537,
+      "calculado_m2": 12000.240000000489,
+      "error_m2": 0.008584073952079052,
+      "error_relativo": 7.153257011932613e-07
+    }
+  ],
+  "maximo_error_m": 0.5950004000000005,
+  "maximo_error_m2": 0.008584073952079052,
+  "maximo_error_relativo_captura": 4.06019843797987e-06
+}

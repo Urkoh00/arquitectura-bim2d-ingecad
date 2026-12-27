@@ -54,9 +54,12 @@ def municipios(provincia):
                   key=lambda par: clave(par[0]))
 
 
-def _formas(nombre):
+def formas_recintos(nombre):
     """Claves con las que se reconoce: el nombre entero y cada una de sus formas oficiales («Sagunto/Sagunt»)."""
     return {clave(nombre), *(clave(p) for p in nombre.split("/"))}
+
+# Alias interno conservado para los módulos que aún usan este nombre.
+_formas = formas_recintos
 
 
 def buscar(provincia, municipio):

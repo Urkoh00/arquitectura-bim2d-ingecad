@@ -96,7 +96,8 @@ def separaciones(modelo, unidades):
     return salida
 
 
-def _escaleras(dibujo):
+def escaleras_del_modelo(dibujo):
+    """Escaleras del modelo; comparte la implementación usada por las órdenes."""
     from .architectural import metadata
 
     salida = []
@@ -111,6 +112,9 @@ def _escaleras(dibujo):
                            "abajo": E.a_planta(datos, E.disposicion(datos)["tramos"][0]["eje"][0]),
                            "arriba": E.a_planta(datos, tramo["eje"][-1])})
     return salida
+
+# Alias interno conservado para los módulos que aún usan este nombre.
+_escaleras = escaleras_del_modelo
 
 
 def recorridos(modelo, unidades, escaleras, cota_salida):

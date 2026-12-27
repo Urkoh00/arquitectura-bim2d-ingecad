@@ -25,7 +25,8 @@ class Host:
 @pytest.fixture(scope='module')
 def plugin(tmp_path_factory):
     d = tmp_path_factory.mktemp('plugins') / 'arquitectura_ingecad'
-    shutil.copytree(PLUG, d)
+    # Otro proceso puede reemplazar el bytecode mientras se copian las fuentes.
+    shutil.copytree(PLUG, d, ignore=shutil.ignore_patterns('__pycache__', '*.pyc'))
     lp = load_plugin(d, bundled=False)
     assert lp.available, lp.reason
     return lp.spec
@@ -43,7 +44,7 @@ def junction_edges(spec_module, document):
             if (spec_module.metadata(e) or {}).get('kind') == 'junction_edge']
 
 def test_spec(plugin):
-    assert plugin.version == '1.49.71-dev'
+    assert plugin.version == '1.49.72-dev'
     assert 'EXPORTARBIM' in plugin.commands and 'UNIONESARQ' in plugin.commands
 
 @pytest.mark.parametrize('name,expected', [('36.dxf', 16), ('35.dxf', 16), ('34.dxf', 8)])

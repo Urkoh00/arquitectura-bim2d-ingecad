@@ -14,7 +14,7 @@ import uuid
 from core.actions import AddEntityCommand
 
 from . import muebles_catalogo
-from .architectural import _xdata, metadata
+from .architectural import guardar_datos_bim as _xdata, metadata
 from .geom.soldadura import TOLERANCIA
 from .incidencias_ejecucion import primero
 
@@ -222,3 +222,5 @@ def insertar(ctx, punto, datos):
     pasos.extend((orden, RouteLevels()))
     ctx.execute(SafeArchitecturalCommand("ARQ mobiliario 2D", pasos))
     return orden
+
+guardar_datos_bim = _xdata

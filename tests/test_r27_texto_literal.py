@@ -32,10 +32,11 @@ def test_texto_con_espacios_por_teclado_en_mainwindow(
     }
     script = Path(__file__).with_name("ventana_r27.py")
     proceso = subprocess.run(
-        [sys.executable, "-I", str(script), orden, str(destino)],
+        [sys.executable, "-X", "utf8", "-I", str(script), orden, str(destino)],
         env=entorno,
         capture_output=True,
         text=True,
+        encoding="utf-8",
         timeout=40,
     )
     assert proceso.returncode == 0, proceso.stdout + proceso.stderr
@@ -67,6 +68,8 @@ def test_opciones_con_argumento_en_la_misma_respuesta(plugin, tmp_path, orden, r
     proceso = subprocess.run(
         [
             sys.executable,
+            "-X",
+            "utf8",
             "-I",
             str(Path(__file__).with_name("ventana_r27.py")),
             orden,
@@ -75,6 +78,7 @@ def test_opciones_con_argumento_en_la_misma_respuesta(plugin, tmp_path, orden, r
         env=entorno,
         capture_output=True,
         text=True,
+        encoding="utf-8",
         timeout=40,
     )
     assert proceso.returncode == 0, proceso.stdout + proceso.stderr

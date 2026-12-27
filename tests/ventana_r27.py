@@ -48,7 +48,10 @@ app = QApplication([])
 ventana = MainWindow()
 carpeta_temporal = Path(tempfile.mkdtemp(prefix="r27_"))
 carpeta_plugin = carpeta_temporal / "arquitectura_ingecad"
-shutil.copytree(RAIZ / "arquitectura_ingecad", carpeta_plugin)
+shutil.copytree(
+    RAIZ / "arquitectura_ingecad", carpeta_plugin,
+    ignore=shutil.ignore_patterns('__pycache__', '*.pyc'),
+)
 cargado = load_plugin(carpeta_plugin, bundled=False)
 assert cargado.available, cargado.reason
 ventana.plugins.loaded[cargado.spec.id] = cargado

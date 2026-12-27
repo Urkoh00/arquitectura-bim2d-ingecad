@@ -43,6 +43,8 @@ def ejecutar(tmp_path, modo, modelos):
     resultado = subprocess.run(
         [
             sys.executable,
+            "-X",
+            "utf8",
             "-I",
             str(RAIZ / "tests/escenario_auditoria72_f4_modelador.py"),
             str(ruta),
@@ -61,6 +63,7 @@ def ejecutar(tmp_path, modo, modelos):
         check=False,
         capture_output=True,
         text=True,
+        encoding="utf-8",
         timeout=120,
     )
     for directorio in ("datos", "config", "cache"):

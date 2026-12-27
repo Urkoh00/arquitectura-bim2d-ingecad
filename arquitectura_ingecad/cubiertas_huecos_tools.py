@@ -110,7 +110,7 @@ def formulario(ctx, valores):
     from PySide6.QtWidgets import (QDialog, QDialogButtonBox, QFormLayout, QLabel, QLineEdit, QMessageBox,
                                    QVBoxLayout, QWidget)
 
-    from .bim_dialogs import _choice, _parent, _spin
+    from .bim_dialogs import selector as _choice, padre_dialogo as _parent, campo_longitud as _spin
 
     inicial = H.normalizar(valores)
     tipo = inicial["tipo"]

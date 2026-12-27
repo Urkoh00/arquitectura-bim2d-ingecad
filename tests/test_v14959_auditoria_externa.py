@@ -30,7 +30,7 @@ def test_escala_no_divide_por_cero_ni_sale_negativa():
 
 
 VISTAS_PREVIAS = ("ascensor_tools.py", "rampa_tools.py", "cubiertas_huecos_tools.py", "curvas_tools.py",
-                  "escaleras_ficha.py", "bim_dialogs.py", "vistas_recinto_ficha.py", "perspectiva_ficha.py",
+                  "escaleras_ficha.py", "fichas_carpinteria_vista.py", "vistas_recinto_ficha.py", "perspectiva_ficha.py",
                   "parcelario_ficha.py", "element_sheets.py", "ayuda_panel.py", "cubiertas_esquema.py")
 
 

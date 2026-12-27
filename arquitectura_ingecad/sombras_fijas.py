@@ -155,7 +155,7 @@ def _girado(centro, largo, grueso, angulo):
 def piezas(muro, registro, base, elemento):
     """Piezas de un elemento ('lamas', 'aletas' o 'toldo'), con el formato de ``openings.carpentry_parts``."""
     from .openings import normalise
-    from .protecciones import _Fachada
+    from .protecciones import Fachada as _Fachada
 
     registro = normalise(registro)
     if elemento not in presentes(registro):

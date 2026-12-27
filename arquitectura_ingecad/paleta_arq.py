@@ -35,7 +35,8 @@ def fuentes(contexto, seleccion):
     return list(resultado.values())
 
 
-def _medida_hueco(entidad, datos):
+def medida_hueco(entidad, datos):
+    """Medida hueco; comparte la implementación usada por las órdenes."""
     from .geom.junctions import walls_from_records
     from .openings import measure_of
 
@@ -50,6 +51,9 @@ def _medida_hueco(entidad, datos):
     exigir(muro)
     especificacion = walls_from_records([(muro['id'], muro)])[0]
     return measure_of(especificacion, datos['width'], datos, int(datos.get('side', 1)))
+
+# Alias interno conservado para los módulos que aún usan este nombre.
+_medida_hueco = medida_hueco
 
 
 def _valor(entidad, clave):

@@ -161,7 +161,10 @@ def test_subtramo_recto_no_retiene_curvatura_del_original(
         inicio, final, bulge = subtramo(datos, desde, hasta)
         return inicio, final, curvatura if desde == 0 else bulge
 
-    monkeypatch.setattr(herramientas, "sub_wall", clasificar_tramo)
+    from importlib import import_module
+
+    implementacion = import_module(herramientas.split_wall.__module__)
+    monkeypatch.setattr(implementacion, "sub_wall", clasificar_tramo)
     ordenes, _mensaje = herramientas.split_wall(orden.entity, 3, 5)
     assert "bulge" not in ordenes[0].new_record
     assert all(punto[2] == 0 for punto in ordenes[0].new_points)

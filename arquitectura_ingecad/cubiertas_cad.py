@@ -8,7 +8,7 @@ from copy import deepcopy
 from core.commands import Command
 
 from . import cubiertas as C
-from .architectural import _xdata, metadata, reenlazar
+from .architectural import guardar_datos_bim as _xdata, metadata, reenlazar
 from .geom.soldadura import TOLERANCIA
 from . import cubiertas_huecos_cad as HC
 from .cubiertas_estructura_cad import DERIVADOS as DERIVADOS_ESTRUCTURA
@@ -670,7 +670,7 @@ def avisos_pluviales(dibujo, omitir=()):
 
 
 def elementos(dibujo, omitir=(), cuerpos=None):
-    from .exchange import _element
+    from .exchange import crear_elemento as _element
     from .levels import load
 
     fuentes = [
@@ -759,7 +759,7 @@ def _peto(modelo, planta):
     """El peto perimetral de la cubierta: un IfcWall PARAPET propio, entre el borde de la
     cubierta (con su vuelo) y el contorno a su espesor, apoyado en la cara superior de
     los faldones y con la coronación horizontal (``C.celdas_peto``)."""
-    from .exchange import _element
+    from .exchange import crear_elemento as _element
     from .geom.solido_afin import frontera
 
     peto = modelo["parapet"]
@@ -792,7 +792,7 @@ def _acabado(modelo, planta):
     """El pavimento elevado sobre plots: un IfcCovering FLOORING horizontal, por dentro del
     peto, sobre la formación de pendientes (``cubiertas_acabado``)."""
     from . import cubiertas_acabado as A
-    from .exchange import _element
+    from .exchange import crear_elemento as _element
     from .geom.solido_afin import frontera, horizontal
 
     acabado = modelo["raised_finish"]
@@ -829,3 +829,5 @@ def notificar_pendientes(ctx):
     if aviso:
         documento._arq_aviso_cubiertas = None
         ctx.echo("ARQBIM-CTEX: " + aviso)
+
+guardar_datos_bim = _xdata

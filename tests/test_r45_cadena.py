@@ -44,9 +44,9 @@ def exportar(plugin, datos, ruta):
 
 def humo_oficial(ruta):
     script = Path(__file__).parents[1] / 'scripts' / 'verificar_importacion_r45.py'
-    proceso = subprocess.run([sys.executable, '-I', str(script), str(ruta)],
+    proceso = subprocess.run([sys.executable, "-X", "utf8", '-I', str(script), str(ruta)],
                              env={**os.environ, 'QT_QPA_PLATFORM': 'offscreen'},
-                             capture_output=True, text=True, timeout=180, check=False)
+                             capture_output=True, text=True, encoding="utf-8", timeout=180, check=False)
     assert proceso.returncode == 0, proceso.stdout[-2000:] + proceso.stderr[-4000:]
     return json.loads(proceso.stdout.strip().splitlines()[-1])
 

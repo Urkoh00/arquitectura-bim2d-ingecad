@@ -6,6 +6,10 @@
 The common station list is used by both plan sections and closed 3D cells.
 No generator is invoked in the receiving application.
 """
+
+from .geom.tolerancias import (
+    PRECISION_CARPINTERIA_CURVA,
+)
 import math
 from .geom import polygon as P,solids as S
 from .geom.junctions import Wall
@@ -97,7 +101,7 @@ def pieces(spec,rec,base):
             secciones = [{'polygon': [(p[0], p[1]) for p in exterior],
                           'base': z0, 'height': z1 - z0}
                          for exterior, _patios in caras
-                         if all(abs(p[2] - z0) < 1e-9 for p in exterior)]
+                         if all(abs(p[2] - z0) < PRECISION_CARPINTERIA_CURVA for p in exterior)]
         return {'name': fuente['name'], 'role': fuente['role'], 'material': fuente['material'],
                 'faces': caras, 'volume': volumen, 'sections': secciones,
                 'axis': tuple(punto(*p) for p in fuente['axis']),
@@ -112,7 +116,7 @@ def pieces(spec,rec,base):
         cells=[];sections=[]
         for a,b,p,q,z0,z1 in group:
             if min(b-a,q-p,z1-z0)<=1e-8:continue
-            ss=[s for s in stations if a-1e-9<=s<=b+1e-9]
+            ss=[s for s in stations if a-PRECISION_CARPINTERIA_CURVA<=s<=b+PRECISION_CARPINTERIA_CURVA]
             polygon=P.ccw([spec.point(s,p) for s in ss]+[spec.point(s,q) for s in reversed(ss)])
             sections.append({'polygon':polygon,'base':z0,'height':z1-z0})
             for x,y in zip(ss,ss[1:]):
@@ -130,6 +134,6 @@ def symbol(spec,rec):
     out=[]
     for part in pieces(spec,rec,base):
         for section in part['sections']:
-            if section['base']-1e-9<=z<=section['base']+section['height']+1e-9:
+            if section['base']-PRECISION_CARPINTERIA_CURVA<=z<=section['base']+section['height']+PRECISION_CARPINTERIA_CURVA:
                 out.append(('poly',section['polygon'],True))
     return out

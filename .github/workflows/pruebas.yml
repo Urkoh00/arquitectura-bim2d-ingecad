@@ -19,19 +19,21 @@ jobs:
       matrix:
         os: [ubuntu-latest, windows-latest]
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 30
+    timeout-minutes: 45
     env:
       INGECAD_SRC: ${{ github.workspace }}/ingecad-src
       INGETRAZO_SRC: ${{ github.workspace }}/ingetrazo-src
       QT_QPA_PLATFORM: offscreen
       ARQ_PERFIL: termico
+      # Las referencias y fuentes usan UTF-8 también con la configuración regional de Windows.
+      PYTHONUTF8: '1'
     steps:
       - uses: actions/checkout@v4
       - name: Fuentes del editor 2D objetivo
         uses: actions/checkout@v4
         with:
           repository: ingelibre/ingecad
-          ref: 6be5400778c7fa46e97a695021554ab7af22d87f
+          ref: 42a39660198e48f44cd427f967174fe8cc7f7da6
           path: ingecad-src
       - name: Fuentes del modelador 3D objetivo
         uses: actions/checkout@v4
@@ -51,7 +53,8 @@ jobs:
         # No se instala el importador de formatos ajeno a esta cadena.
         run: python -m pip install -r ingecad-src/requirements.txt -r requirements-dev.txt ifcopenshell
       - name: Batería completa
-        run: python -m pytest -q --junitxml=bateria.xml
+        # Cuatro procesos; cada fichero de pruebas va entero a uno (tests/conftest.py).
+        run: python -m pytest -q -n 4 --dist loadgroup --durations=25 --junitxml=bateria.xml
       - name: Cadena IFC obligatoria
         run: |
           python -c "import ifcopenshell; import ifcopenshell.geom"

@@ -124,7 +124,7 @@ def municipal(nombre_provincia, municipio):
     provincia; (None, [parecidos]) si no está; (None, None) si la provincia no tiene."""
     import difflib
 
-    from .radon_hs6 import _formas, clave
+    from .radon_hs6 import formas_recintos as _formas, clave
     from .zonas_municipios import MUNICIPIOS
 
     lista = MUNICIPIOS.get(nombre_provincia)

@@ -73,7 +73,7 @@ def contacto(piezas_a, piezas_b):
 
 
 def recortar_segmento(a, b, piezas):
-    from .vistas import _union
+    from .vistas import unir_tramos as _union
 
     intervalos = [valor for pieza in piezas if (valor := intervalo(a, b, pieza)) is not None]
     for inferior, superior in _union(intervalos):

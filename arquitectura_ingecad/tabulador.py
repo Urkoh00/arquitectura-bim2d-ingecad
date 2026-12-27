@@ -17,6 +17,7 @@ does it: it acts only when the running tool has ``on_tab`` and says it is
 ready (``tab_ready``); otherwise Tab does what it always did.
 """
 from __future__ import annotations
+from . import anfitrion as A
 from .incidencias_ejecucion import ERRORES_ORDEN
 
 _FILTER = None
@@ -24,11 +25,7 @@ _FILTER = None
 
 def host_offers_tab():
     """True if IngeCAD itself gives Tab to the running tool (Tool.on_tab)."""
-    try:
-        from tools.base import Tool
-    except ERRORES_ORDEN:
-        return False
-    return callable(getattr(Tool, "on_tab", None))
+    return A.ofrece_tabulador()
 
 
 def press(tool, text="", backwards=False):
@@ -44,11 +41,7 @@ def press(tool, text="", backwards=False):
 def _typed(edit):
     """What the user typed in the command line, without the inline
     suggestion the completer adds after it."""
-    fn = getattr(edit, "_typed_text", None)
-    try:
-        return fn() if callable(fn) else edit.text()
-    except ERRORES_ORDEN:
-        return ""
+    return A.texto_tecleado(edit)
 
 
 def install(ctx):
@@ -62,21 +55,19 @@ def install(ctx):
         return False
     try:
         from PySide6.QtCore import QEvent, QObject, Qt
-        from PySide6.QtWidgets import QApplication
     except ERRORES_ORDEN:
         return False
-    app = QApplication.instance()
+    app = A.aplicacion_qt()
     if app is None:
         return False
-    previo = getattr(app, "_arq_tab_filter", None)
+    previo = A.filtro_global("_arq_tab_filter")
     if previo is not None and previo is not _FILTER:
-        app.removeEventFilter(previo)          # recarga del plugin: un solo filtro vivo
+        A.retirar_filtro_global(previo)          # recarga del plugin: un solo filtro vivo
     if _FILTER is not None:
         _FILTER.services = services
         # Instalarlo otra vez no lo duplica: Qt lo pone el primero. Así recibe Tab aunque
         # otra ventana haya añadido después su filtro o se haya creado otra aplicación.
-        app.installEventFilter(_FILTER)
-        app._arq_tab_filter = _FILTER
+        A.instalar_filtro_global(_FILTER, "_arq_tab_filter")
         return True
 
     class _TabFilter(QObject):
@@ -111,10 +102,7 @@ def install(ctx):
                     return True
                 if edit is not None:
                     edit.clear()
-                for name in ("_preview_now",):
-                    fn = getattr(services, name, None)
-                    if callable(fn):
-                        fn()
+                A.refrescar_previsualizacion(services)
                 changed = getattr(services, "changed", None)
                 if changed is not None:
                     changed.emit()
@@ -124,23 +112,17 @@ def install(ctx):
 
     _FILTER = _TabFilter()
     _FILTER.services = services
-    app.installEventFilter(_FILTER)
-    app._arq_tab_filter = _FILTER
+    A.instalar_filtro_global(_FILTER, "_arq_tab_filter")
     return True
 
 
 def retirar():
     """Quita el filtro de Tab, si se instaló (desactivar el plugin)."""
     global _FILTER
-    try:
-        from PySide6.QtWidgets import QApplication
-    except ERRORES_ORDEN:
-        return False
-    app = QApplication.instance()
-    filtro = _FILTER if _FILTER is not None else getattr(app, "_arq_tab_filter", None)
+    app = A.aplicacion_qt()
+    filtro = _FILTER if _FILTER is not None else A.filtro_global("_arq_tab_filter")
     _FILTER = None
     if app is None or filtro is None:
         return False
-    app.removeEventFilter(filtro)
-    app._arq_tab_filter = None
+    A.retirar_filtro_global(filtro, "_arq_tab_filter")
     return True

@@ -55,8 +55,8 @@ def test_los_peldanos_llenan_la_escalera_sin_solaparse(nombre, ancho):
         assert v[0] * u[0] + v[1] * u[1] == pytest.approx(0.0, abs=1e-9)
 
 
-@pytest.mark.parametrize("ancho,esquina,pasamanos,reflejada", itertools.product(
-    (0.8, 1.0, 1.2), ("meseta", "compensada"), ("pasamanos", "barandilla"), (False, True)))
+@pytest.mark.parametrize("ancho,esquina,pasamanos,reflejada", list(itertools.product(
+    (0.8, 1.0, 1.2), ("meseta", "compensada"), ("pasamanos", "barandilla"), (False, True))))
 def test_solidos_cerrados_y_volumen_exacto_lejos_del_origen(ancho, esquina, pasamanos, reflejada):
     casos = [("recta", []), ("l", []), ("u", []), *(("trazado", v) for v in RECORRIDOS.values())]
     for (tipo, recorrido), prolongar in itertools.product(casos, (0.0, 0.3)):
@@ -368,6 +368,6 @@ def test_ingetrazo_la_recibe_y_la_exporta(tmp_path):
         contrato = X.build(s.d.doc)
     ruta = tmp_path / "e.arqbim"
     ruta.write_text(json.dumps(contrato), encoding="utf-8")
-    hecho = subprocess.run([sys.executable, "-I", str(Path(__file__).with_name("escenario_v14937_escaleras.py")), str(ruta)],
-                           capture_output=True, text=True, timeout=180, check=False)
+    hecho = subprocess.run([sys.executable, "-X", "utf8", "-I", str(Path(__file__).with_name("escenario_v14937_escaleras.py")), str(ruta)],
+                           capture_output=True, text=True, encoding="utf-8", timeout=180, check=False)
     assert hecho.returncode == 0, hecho.stderr[-1500:]

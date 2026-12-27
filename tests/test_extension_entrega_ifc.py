@@ -143,8 +143,8 @@ def test_cadena_completa_con_ingetrazo(tmp_path):
     contrato = tmp_path / "m.arqbim"
     E.write(d.doc, str(contrato))
     ext = os.path.join(os.path.dirname(X.__file__))
-    r = subprocess.run([sys.executable, "-I", "-c", CADENA, os.environ["INGETRAZO_SRC"], ext,
-                        str(contrato)], capture_output=True, text=True, timeout=240,
+    r = subprocess.run([sys.executable, "-X", "utf8", "-I", "-c", CADENA, os.environ["INGETRAZO_SRC"], ext,
+                        str(contrato)], capture_output=True, text=True, encoding="utf-8", timeout=240,
                        env={**os.environ, "QT_QPA_PLATFORM": "offscreen"})
     assert r.returncode == 0, r.stderr[-2000:]
     medida = json.loads(r.stdout.strip().splitlines()[-1])

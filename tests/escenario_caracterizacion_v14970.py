@@ -12,7 +12,7 @@ from tests.escenario_grande import _Identidades, NAMESPACE
 
 def fichas():
     from PySide6.QtWidgets import QApplication, QAbstractButton, QComboBox, QDoubleSpinBox
-    from PySide6.QtWidgets import QLabel, QLineEdit, QSpinBox, QWidget, QGroupBox
+    from PySide6.QtWidgets import QLabel, QLineEdit, QSpinBox, QWidget, QGroupBox, QTabBar
     from core.document import Document
     from arquitectura_ingecad import bim_dialogs
     from arquitectura_ingecad.geom.junctions import Wall
@@ -58,6 +58,11 @@ def fichas():
                             fila['marcado'] = widget.isChecked()
                         if isinstance(widget, QGroupBox):
                             fila['titulo'] = widget.title()
+                        if (isinstance(widget.parent(), QTabBar)
+                                and widget.objectName() in ('ScrollLeftButton', 'ScrollRightButton')):
+                            # Flechas propias de Qt: aparecen si las pestañas no caben con la letra
+                            # del sistema (en Windows, sí). Se anotan como en la referencia.
+                            fila.update(oculto=True, habilitado=True)
                         controles.append(fila)
                     return {'titulo': dialogo.windowTitle(), 'valores': leer(), 'controles': controles}
 

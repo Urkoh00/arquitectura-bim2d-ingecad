@@ -70,7 +70,8 @@ def _partes_continuacion(entity):
     return [] if registro is None else [t.value for t in registro.tags if t.code == 1]
 
 
-def _xdata(msp, entity, obj):
+def guardar_datos_bim(msp, entity, obj):
+    """Guardar datos bim; comparte la implementación usada por las órdenes."""
     doc = msp.doc
     if not entity.has_xdata(APPID):
         from .levels import bind
@@ -112,6 +113,9 @@ def _xdata(msp, entity, obj):
         from .frame import set_frame
         set_frame(entity)
     return entity
+
+# Alias interno conservado para los módulos que aún usan este nombre.
+_xdata = guardar_datos_bim
 
 
 # NaN, Infinity o un exponente de tres cifras: lo único que puede dar un número no finito.

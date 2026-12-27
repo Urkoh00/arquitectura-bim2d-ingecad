@@ -18,6 +18,10 @@ Criterio (se escribe en el informe):
   forjado; encuentro con cubierta; suelo con terreno o aire.
 - No se miden: umbrales de puertas, encuentros de medianera, puntuales (χ).
 """
+
+from .geom.tolerancias import (
+    COINCIDENCIA_NIVEL_TERMICO,
+)
 from .indice_orden import entidades as entidades_de_orden
 import math
 
@@ -27,7 +31,7 @@ from .geom.soldadura import TOLERANCIA
 PASO = 0.01
 ALCANCE_MAXIMO = 3.0
 MARGEN = 0.05
-TOL_NIVEL = 0.3
+TOL_NIVEL = COINCIDENCIA_NIVEL_TERMICO
 #: Un cambio de menos de un milímetro en lo que hay tras un lado no se separa.
 TROZO_MINIMO = 1e-3
 #: Distancia por fuera de un lado a la que un recinto o un muro puede cambiarlo.
@@ -100,7 +104,7 @@ def _huella_solidos(result, cota):
     return piezas
 
 
-def _u_capas(capas, elemento, zona, biblioteca):
+def transmitancia_capas(capas, elemento, zona, biblioteca):
     """(U, motivo) de una composición [(espesor, material)] con la biblioteca térmica."""
     from . import higrotermia
 
@@ -116,6 +120,9 @@ def _u_capas(capas, elemento, zona, biblioteca):
     calculo = higrotermia.comprobar(biblioteca, [(m, e) for e, m in capas], elemento=elemento,
                                     zona=zona if zona in higrotermia.ZONAS else "C")
     return calculo["U"], ""
+
+# Alias interno conservado para los módulos que aún usan este nombre.
+_u_capas = transmitancia_capas
 
 
 #: en el lugar de la U: ahí la cubierta está abierta por una ventana de tejado o una buhardilla

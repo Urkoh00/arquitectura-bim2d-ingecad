@@ -9,7 +9,7 @@ from core.actions import AddEntityCommand, EraseCommand
 from core.commands import Command
 from core.layers import LayerPropertyCommand, NewLayerCommand
 
-from .architectural import _xdata, metadata
+from .architectural import guardar_datos_bim as _xdata, metadata
 from .capas_dxf import bloqueada
 from .geom.soldadura import TOLERANCIA
 from .incidencias_ejecucion import ERRORES_DATOS, primero
@@ -178,3 +178,5 @@ def aplicar(ctx, nivel_id=None, *, encima=None, debajo=None, imprimible=None, el
     if pasos:
         ctx.execute(SafeArchitecturalCommand('ARQ proyecciones de plantas', pasos))
     return identidad
+
+guardar_datos_bim = _xdata

@@ -9,7 +9,7 @@ def classification_form(ctx, drawing, current):
         QHBoxLayout, QHeaderView, QLabel, QMessageBox, QPushButton,
         QTableWidget, QTableWidgetItem,
     )
-    from .bim_dialogs import _dialog
+    from .bim_dialogs import crear_dialogo as _dialog
     from .conversion_plan import Classification, ROLES, guess_roles, layers_present
     from .entrada_revisada import cargar_procedencia, es_capa_revisada
 

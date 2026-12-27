@@ -279,12 +279,15 @@ def _fila(registro, general, resultado, geometria=None):
     }
 
 
-def _desglose(sombra):
+def desglose_capas(sombra):
     """«Balcón 0,46; Aleta 0,87»: el Fsh que daría cada elemento solo."""
     if not sombra:
         return ""
     partes = sorted(sombra["por_elemento"].items(), key=lambda par: par[1])
     return "; ".join(f"{sombra['nombres'][g]} {v:.2f}".replace(".", ",") for g, v in partes)
+
+# Alias interno conservado para los módulos que aún usan este nombre.
+_desglose = desglose_capas
 
 
 def _opaco(registro, general, biblioteca):

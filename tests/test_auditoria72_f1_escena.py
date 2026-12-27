@@ -46,6 +46,8 @@ def test_escena_completa_y_reversible(plugin, tmp_path, modo):
     proceso = subprocess.run(
         [
             sys.executable,
+            "-X",
+            "utf8",
             "-I",
             str(Path(__file__).with_name("escenario_auditoria72_f1.py")),
             str(fuente),
@@ -56,6 +58,7 @@ def test_escena_completa_y_reversible(plugin, tmp_path, modo):
         check=False,
         capture_output=True,
         text=True,
+        encoding="utf-8",
         timeout=180,
     )
     assert proceso.returncode == 0, proceso.stdout + proceso.stderr

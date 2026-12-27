@@ -33,7 +33,7 @@ class Reader:
         self._centros = Soldador(MISMO)
         self._angulos = Soldador(MISMO)
         self._puntos = Soldador(MISMO)
-        from .convert_tools import _pieces
+        from .convert_tools import piezas_de_entidad as _pieces
         for entity, role in entities:
             if role not in ('carpinteria','puertas','ventanas','vanos'):continue
             segs, arcs = _pieces(entity)
@@ -131,7 +131,7 @@ class Reader:
         """Hide only complete glyphs actually represented by this opening.
         Unknown furniture/curves must survive a conversion elsewhere.
         """
-        from .convert_tools import _pieces
+        from .convert_tools import piezas_de_entidad as _pieces
         lines,arcs=_pieces(entity)
         if not lines and not arcs:return False
         if kind=='void':return False

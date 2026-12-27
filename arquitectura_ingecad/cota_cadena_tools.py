@@ -71,7 +71,7 @@ class CotaCadenaTool(Tool):
         return list(zip(self.puntos, self.puntos[1:] + [tuple(cursor[:2])]))
 
     def on_enter(self):
-        from .cotas import _StyleCommand, dimension_commands
+        from .cotas import EstablecerEstiloCotas as _StyleCommand, dimension_commands
         from .transactions import SafeArchitecturalCommand
         if self.base is not None and len(self.puntos) > 1:
             tramos = [(a, b, (a[0] - self.eje[1] * self.separacion,

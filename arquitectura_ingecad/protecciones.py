@@ -137,11 +137,11 @@ def alcance(registro):
 
 # --- posiciones a través del muro ------------------------------------------------
 
-class _Fachada:
+class Fachada:
     """Pasa de distancias a la cara exterior a coordenadas del muro."""
 
     def __init__(self, muro, registro):
-        from .openings import caras_tapajuntas, frame_band, _carpinteria_con_tapajuntas
+        from .openings import caras_tapajuntas, frame_band, con_tapajuntas_carpinteria as _carpinteria_con_tapajuntas
 
         f0, f1 = frame_band(muro, registro)
         interior_arriba = registro["side"] > 0
@@ -154,6 +154,9 @@ class _Fachada:
 
     def banda(self, d0, d1):
         return tuple(sorted((self.cara + self.signo * d0, self.cara + self.signo * d1)))
+
+# Alias interno conservado para los módulos que aún usan este nombre.
+_Fachada = Fachada
 
 
 def _caja(nombre, papel, material, s0, s1, banda, z0, z1):

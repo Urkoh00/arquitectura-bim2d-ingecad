@@ -71,7 +71,7 @@ def copia_en_metros(dibujo):
     from ezdxf.math import Matrix44
 
     from . import cubiertas, cubiertas_cad, levels, parameters_arq, slabs
-    from .architectural import _xdata, metadata
+    from .architectural import guardar_datos_bim as _xdata, metadata
     from .frame import reconcile
 
     if int(dibujo.header.get("$INSUNITS", 0)) != 4:

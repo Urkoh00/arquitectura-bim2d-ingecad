@@ -224,7 +224,7 @@ def datos_comunes(modo, altura, total, minimo, nivel=None):
             **({"nivel": nivel} if nivel is not None else {})}
 
 
-class _CotaLigada(Command):
+class CotaLigada(Command):
     """Cota nativa más sus datos. Deshacer la aparta y Rehacer repone la misma entidad."""
 
     name = "ARQ COTA LIGADA"
@@ -251,6 +251,9 @@ class _CotaLigada(Command):
         elif self.cota.is_alive:
             document.doc.modelspace().unlink_entity(self.cota)
         document.dirty = True
+
+# Alias interno conservado para los módulos que aún usan este nombre.
+_CotaLigada = CotaLigada
 
 
 class SeguirMuros(Command):

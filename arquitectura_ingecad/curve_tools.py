@@ -10,6 +10,10 @@ junction engine (``geom.junctions``) makes its faces true concentric arcs.
 """
 from __future__ import annotations
 
+from .geom.tolerancias import (
+    PRECISION_DESIGNACION_CURVA,
+)
+
 import copy
 import math
 
@@ -40,7 +44,7 @@ def outline(a, b, bulge, thickness, reference):
 
 def _bulge_for(a, b, p):
     bulge = CV.bulge_through(a, b, p)
-    if abs(bulge) > CV.MAX_BULGE + 1e-9:
+    if abs(bulge) > CV.MAX_BULGE + PRECISION_DESIGNACION_CURVA:
         raise ValueError(f"más de {math.degrees(CV.MAX_SWEEP):g}°: un muro no puede cerrar el círculo, "
                          "elija un punto de paso más cercano a la cuerda (o dibuje dos muros)")
     return bulge
@@ -191,7 +195,7 @@ class MuroCurvoTool(Tool):
         cmd = create_wall(self.a, self.b, self.thickness, self.height, self.base, self.reference,
                           bulge=bulge, **self.bim)
         apply_architectural_change(self.ctx, cmd, kind="wall")
-        if abs(bulge) > 1e-9:
+        if abs(bulge) > PRECISION_DESIGNACION_CURVA:
             from .geom import junctions as J
             w = J.Wall("x", self.a, self.b, self.thickness, self.reference, bulge=bulge)
             self.ctx.echo(f"MUROCURVO: radio {_fmt(round(w.r, 3))} m, desarrollo {_fmt(round(w.length, 3))} m.")
@@ -277,7 +281,7 @@ def carried_openings(entity, old, new):
         else:width = OP.span_of(w1, chord)
         off = centre - width / 2
         label = d.get("name") or OP.NAMES.get(d.get("type"), "Carpintería")
-        if off < -1e-9 or off + width > w1.length + 1e-9:
+        if off < -PRECISION_DESIGNACION_CURVA or off + width > w1.length + PRECISION_DESIGNACION_CURVA:
             raise ValueError(f"{label} no cabe en el muro con esa curvatura")
         OP.proxy(w1, {**OP.normalise(d), "offset": off, "width": width, "chord": chord})  # planar fit
         if d.get('curve_mode')=='curva':
@@ -286,7 +290,7 @@ def carried_openings(entity, old, new):
         out.append((e, max(0.0, off), width))
     spans.sort()
     for (a0, a1, la), (b0, _b1, lb) in zip(spans, spans[1:]):
-        if a1 > b0 + 1e-9:
+        if a1 > b0 + PRECISION_DESIGNACION_CURVA:
             raise ValueError(f"{la} y {lb} se solaparían con esa curvatura")
     return out
 
@@ -344,12 +348,12 @@ class CurvaMuroTool(Tool):
 
     def _apply(self, bulge):
         from core.commands import DeferredCommand
-        from .architectural_v10 import (EditArchitecturalCommand, _find_openings, axis_points,
+        from .architectural_v10 import (EditArchitecturalCommand, axis_points,
                                         check_curve, edit_opening)
         from .transactions import apply_architectural_change
         old = metadata(self.wall)
         m = copy.deepcopy(old)
-        if abs(bulge) > 1e-9:
+        if abs(bulge) > PRECISION_DESIGNACION_CURVA:
             m["bulge"] = float(bulge)
         else:
             m.pop("bulge", None)

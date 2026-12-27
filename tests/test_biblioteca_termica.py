@@ -187,7 +187,7 @@ def test_la_orden_importa_guarda_fuera_del_dibujo_y_consulta(B, tmp_path):
 
 
 def test_la_orden_esta_registrada_con_su_icono():
-    fuente = (RAIZ / "arquitectura_ingecad" / "__init__.py").read_text(encoding="utf-8")
+    fuente = (RAIZ / "arquitectura_ingecad" / "registro_ordenes.py").read_text(encoding="utf-8")
     assert '"BIBLIOTECAHE": biblioteca_he' in fuente
     assert (RAIZ / "arquitectura_ingecad" / "icons" / "bibliotecahe.svg").is_file()
 

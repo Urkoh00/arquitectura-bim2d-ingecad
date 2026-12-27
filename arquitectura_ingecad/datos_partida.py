@@ -89,7 +89,7 @@ def aplicar(valores, *, provincia, municipio="", altitud=None, zona_manual=None,
     sitio = {"provincia": canonica, "municipio": str(municipio or "").strip(),
              "altitud": altitud, "origen_zona": "manual" if zona_manual else "tabla"}
     if zona_manual:
-        from .parameters_arq import _normaliza_zona
+        from .parameters_arq import normalizar_zona as _normaliza_zona
         general["zona_cte"] = _normaliza_zona(zona_manual)
         if severidad_manual is not None and (type(severidad_manual) is not int
                                              or severidad_manual not in range(1, 5)):

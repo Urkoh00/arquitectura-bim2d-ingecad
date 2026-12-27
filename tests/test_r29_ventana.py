@@ -51,6 +51,8 @@ def test_la_principal_y_manilla_por_ficha_y_texto_en_ventana(plugin, tmp_path, o
     proceso = subprocess.run(
         [
             sys.executable,
+            "-X",
+            "utf8",
             "-I",
             str(Path(__file__).with_name("ventana_r27.py")),
             orden,
@@ -59,6 +61,7 @@ def test_la_principal_y_manilla_por_ficha_y_texto_en_ventana(plugin, tmp_path, o
         env=entorno,
         capture_output=True,
         text=True,
+        encoding="utf-8",
         timeout=70,
     )
     (tmp_path / "proceso.log").write_text(proceso.stdout + proceso.stderr)

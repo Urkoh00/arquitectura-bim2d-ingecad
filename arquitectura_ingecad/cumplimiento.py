@@ -13,6 +13,8 @@ es un proyecto que cumple.
 Sin dependencias de Qt.
 """
 
+from .indice_orden import entidades as entidades_de_orden
+
 #: Estados, del más al menos grave; el semáforo de una fila es el de su peor detalle.
 ESTADOS = ("INCUMPLE", "PENDIENTE", "REVISAR", "CUMPLE", "NO APLICA", "NO COMPROBADO")
 SEMAFORO = {"INCUMPLE": "rojo", "PENDIENTE": "ambar", "REVISAR": "ambar", "CUMPLE": "verde",
@@ -54,7 +56,7 @@ def manejadores_de(dibujo):
     from .architectural import metadata
 
     salida = {}
-    for entidad in dibujo.modelspace():
+    for entidad in entidades_de_orden(dibujo):
         registro = metadata(entidad) or {}
         if registro.get("id") and registro.get("kind") in ("wall", "opening", "roof", "slab", "column"):
             salida.setdefault(registro["id"], entidad.dxf.handle)
@@ -241,7 +243,7 @@ def barreras(dibujo):
     from .wall_categories import category
 
     lineas, estados = [], []
-    for entidad in dibujo.modelspace():
+    for entidad in entidades_de_orden(dibujo):
         registro = metadata(entidad) or {}
         if registro.get("kind") != "wall" or category(registro) != "defensa":
             continue
@@ -275,7 +277,7 @@ def escaleras(dibujo):
     # Un ascensor del modelo que salva el mismo desnivel es la alternativa que admite la norma.
     from .planta_recintos import _ascensores
     con_ascensor = [a["paradas"] for a in _ascensores(dibujo, [])]
-    for entidad in dibujo.modelspace():
+    for entidad in entidades_de_orden(dibujo):
         if (metadata(entidad) or {}).get("kind") != E.KIND:
             continue
         cuantas += 1
@@ -308,7 +310,7 @@ def rampas(dibujo):
     from .architectural import metadata
 
     lineas, estados, cuantas = [], [], 0
-    for entidad in dibujo.modelspace():
+    for entidad in entidades_de_orden(dibujo):
         if (metadata(entidad) or {}).get("kind") != R.KIND:
             continue
         cuantas += 1
@@ -339,7 +341,7 @@ def pluviales(dibujo):
     from .cubiertas_pluviales import medir
 
     lineas, estados = [], []
-    for entidad in dibujo.modelspace():
+    for entidad in entidades_de_orden(dibujo):
         registro = metadata(entidad) or {}
         if registro.get("kind") != "roof":
             continue

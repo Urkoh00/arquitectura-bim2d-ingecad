@@ -1,0 +1,18 @@
+Trabajo GitHub Actions 161214217642, ejecución 52136153577, commit d80640e.
+Extracto del error de lectura de la referencia UTF-8 con la codificación local de Windows.
+ERROR collecting tests/test_r51_invariantes.py ________________
+2026-12-27T16:17:37.3266283Z tests\test_r51_invariantes.py:35: in <module>
+2026-12-27T16:17:37.3267223Z     BASE = json.loads((Path(__file__).parent / "fixtures/r51_base_14851.json").read_text())
+2026-12-27T16:17:37.3268052Z                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-27T16:17:37.3268901Z C:\hostedtoolcache\windows\Python\3.12.10\x64\Lib\pathlib.py:1028: in read_text
+2026-12-27T16:17:37.3269583Z     return f.read()
+2026-12-27T16:17:37.3269855Z            ^^^^^^^^
+2026-12-27T16:17:37.3270454Z C:\hostedtoolcache\windows\Python\3.12.10\x64\Lib\encodings\cp1252.py:23: in decode
+2026-12-27T16:17:37.3271793Z     return codecs.charmap_decode(input,self.errors,decoding_table)[0]
+2026-12-27T16:17:37.3272375Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-27T16:17:37.3273188Z E   UnicodeDecodeError: 'charmap' codec can't decode byte 0x81 in position 60433: character maps to <undefined>
+2026-12-27T16:17:37.3274078Z =========================== short test summary info ===========================
+2026-12-27T16:17:37.3275185Z ERROR tests/test_r51_invariantes.py - UnicodeDecodeError: 'charmap' codec can't decode byte 0x81 in position 60433: character maps to <undefined>
+2026-12-27T16:17:37.3276334Z !!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!
+2026-12-27T16:17:37.3276873Z 4 deselected, 1 error in 20.81s
+2026-12-27T16:17:37.8663498

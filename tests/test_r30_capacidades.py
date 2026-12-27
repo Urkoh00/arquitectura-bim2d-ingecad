@@ -18,15 +18,19 @@ def test_el_plugin_registra_la_orden_de_cubierta_y_su_variante(plugin, orden):
     assert orden in plugin.tools
 
 
-def test_esqueleto_conserva_copyright_licencia_y_solo_importa_math():
+def test_esqueleto_conserva_creditos_y_no_anade_dependencias_externas():
     fuente = (RAIZ / "arquitectura_ingecad/geom/esqueleto_cubierta.py").read_text()
     assert "# Copyright (C) 2026 Pesi (pesi3d.de)" in fuente
     assert "# SPDX-License-Identifier: GPL-3.0-or-later" in fuente
     arbol = ast.parse(fuente)
     importaciones = [n for n in ast.walk(arbol) if isinstance(n, (ast.Import, ast.ImportFrom))]
-    assert len(importaciones) == 1
-    assert isinstance(importaciones[0], ast.Import)
-    assert [a.name for a in importaciones[0].names] == ["math"]
+    externas = [n for n in importaciones if isinstance(n, ast.Import)]
+    locales = [n for n in importaciones if isinstance(n, ast.ImportFrom)]
+    assert len(externas) == 1
+    assert [a.name for a in externas[0].names] == ["math"]
+    assert len(locales) == 1
+    assert locales[0].level == 1 and locales[0].module == "tolerancias"
+    assert [a.name for a in locales[0].names] == ["PRECISION_ESQUELETO"]
 
 
 def test_los_modulos_nuevos_no_redondean_identidades_ni_reparan_con_buffer():
@@ -55,6 +59,6 @@ assert abs(cubiertas.medir(m)['volumen_bajo_cota_cero_local'] - 27) < 1e-7
 assert 'core' not in sys.modules and 'tools' not in sys.modules
 """
     resultado = subprocess.run(
-        [sys.executable, "-I", "-c", codigo], capture_output=True, text=True, check=False
+        [sys.executable, "-X", "utf8", "-I", "-c", codigo], capture_output=True, text=True, encoding="utf-8", check=False
     )
     assert resultado.returncode == 0, resultado.stdout + resultado.stderr

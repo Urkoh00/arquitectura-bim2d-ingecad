@@ -93,7 +93,8 @@ def medir(muro, registro):
     }
 
 
-def _altura_manillas(medidas):
+def altura_manillas(medidas):
+    """Altura manillas; comparte la implementación usada por las órdenes."""
     registro = medidas["registro"]
     try:
         piezas = [pieza for pieza in medidas["plantillas"] if pieza["role"] == "handle"]
@@ -128,6 +129,9 @@ def _altura_manillas(medidas):
             f"Carpintería {identificador}: no se puede formar su memoria; {error}"
         ) from error
     return altura
+
+# Alias interno conservado para los módulos que aún usan este nombre.
+_altura_manillas = altura_manillas
 
 
 def definir(muro, registro):

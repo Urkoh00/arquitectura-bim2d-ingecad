@@ -42,10 +42,10 @@ def test_contrato_actual_hasta_ifc_multicapa_con_propuesta_aislada(plugin, tmp_p
     ruta = tmp_path / 'capas_r48b.arqbim'
     modulo(plugin, 'exchange').write(sesion.document.doc, ruta)
     script = Path(__file__).parents[1] / 'scripts' / 'verificar_capas_r48b.py'
-    proceso = subprocess.run([sys.executable, '-I', str(script), str(ruta)],
+    proceso = subprocess.run([sys.executable, "-X", "utf8", '-I', str(script), str(ruta)],
                               env={**os.environ, 'INGETRAZO_SRC': propuesta,
                                    'QT_QPA_PLATFORM': 'offscreen'},
-                              capture_output=True, text=True, check=False, timeout=180)
+                              capture_output=True, text=True, encoding="utf-8", check=False, timeout=180)
     assert proceso.returncode == 0, proceso.stdout[-3000:] + proceso.stderr[-5000:]
     resultado = json.loads(proceso.stdout.strip().splitlines()[-1])
     assert resultado['muros'] == 9

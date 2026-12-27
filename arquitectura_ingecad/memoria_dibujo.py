@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Resumen: dibuja fichas, cotas y tabla desde las medidas y piezas comunes de openings.
-from .architectural import _xdata
+from .architectural import guardar_datos_bim as _xdata
 from . import openings
 
 CAPA_PLANO = "ARQ-CARPINTERIA-MEMORIA"
@@ -304,7 +304,7 @@ class Dibujante:
             # centro de su caja: una manilla vertical se prolonga 12 cm hacia abajo).
             altura_manilla = fila["definicion"].get("handle_height")
             if altura_manilla is None:
-                from .memoria_carpinteria import _altura_manillas
+                from .memoria_carpinteria import altura_manillas as _altura_manillas
                 altura_manilla = _altura_manillas(medidas)
             textos.append("Manilla: " + materiales["handle"] + " · altura " + self.longitud(altura_manilla) + " m")
         cuerpo = self.texto(
@@ -561,3 +561,5 @@ def dibujar(documento, filas, insercion, configuracion, identificador):
     if configuracion["modo"] in ("todo", "tabla"):
         dibujante.marca = ""
         dibujante.tabla(filas, (x, y))
+
+guardar_datos_bim = _xdata

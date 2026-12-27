@@ -306,7 +306,7 @@ def build_wall_groups(drawing, lines_by_wall, handles=None):
                              if e.dxftype() == 'LINE'
                              and capa_visible(drawing, e.dxf.layer)), None)
             if portador is not None:
-                from .architectural import _xdata
+                from .architectural import guardar_datos_bim as _xdata
                 datos_portador = metadata(portador)
                 propietarios = set(datos_portador.get('grip_sources', []))
                 propietarios.add(axis.dxf.handle)

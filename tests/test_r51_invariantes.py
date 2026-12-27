@@ -32,16 +32,36 @@ RETIRADOS_R53 = {"coche", "coche_compacto", "moto", "bicicleta"}
 CORREGIDOS_V14913 = {"cama_individual", "cama_doble", "cama_juvenil", "canape", "litera", "cuna",
                      "sillon", "sofa_2", "sofa_3", "silla", "asiento_ducha", "puf", "mesa_centro",
                      "mesa_jardin", "banco_jardin", "consola", "escritorio", "tocador"}
-BASE = json.loads((Path(__file__).parent / "fixtures/r51_base_14851.json").read_text())
+BASE = json.loads((Path(__file__).parent / "fixtures/r51_base_14851.json").read_text(encoding="utf-8"))
 
-SOLIDOS = json.loads((Path(__file__).parent / "fixtures/solidos_mobiliario_14925.json").read_text())
+SOLIDOS = json.loads((Path(__file__).parent / "fixtures/solidos_mobiliario_14925.json").read_text(encoding="utf-8"))
 VACIO = firma_solido(([], 0.0, []))
+# Piezas con círculos: math.cos y math.sin difieren en el último bit entre la biblioteca
+# matemática de Windows y la de Linux, y la huella de la planta incluye todos los decimales.
+# Aquí está la planta completa que da cada huella sellada, para comparar cota a cota.
+CIRCULARES = json.loads(
+    (Path(__file__).parent / "fixtures/r51_geometrias_circulares.json").read_text(encoding="utf-8")
+)
+TOLERANCIA_CIRCULOS = 1e-12  # metros: muy por debajo de cualquier cambio de diseño
 
 
 def firma(valor):
     return hashlib.sha256(
         json.dumps(valor, sort_keys=True, ensure_ascii=False).encode()
     ).hexdigest()
+
+
+def misma_planta(geometria, referencia):
+    """Mismas claves, textos y número de puntos; las cotas, con TOLERANCIA_CIRCULOS."""
+    if isinstance(referencia, dict):
+        return isinstance(geometria, dict) and geometria.keys() == referencia.keys() and all(
+            misma_planta(geometria[c], referencia[c]) for c in referencia)
+    if isinstance(referencia, list):
+        return isinstance(geometria, (list, tuple)) and len(geometria) == len(referencia) and all(
+            map(misma_planta, geometria, referencia))
+    if isinstance(referencia, float):
+        return isinstance(geometria, float) and abs(geometria - referencia) <= TOLERANCIA_CIRCULOS
+    return geometria == referencia
 
 
 # R52 convierte intencionadamente la ayuda de inodoro en aparato físico.
@@ -67,10 +87,28 @@ def test_catalogo_identico_y_solo_cambian_las_siete_geometrias(tipo):
         assert firma(geometria) != BASE[tipo]["geometria_sha256"]
         assert firma(solido) != BASE[tipo]["solido_sha256"]
     else:
-        assert firma(geometria) == BASE[tipo]["geometria_sha256"]
+        if tipo in CIRCULARES:
+            # la referencia vale porque da la huella sellada, que no se ha tocado
+            assert firma(CIRCULARES[tipo]) == BASE[tipo]["geometria_sha256"]
+            assert misma_planta(geometria, CIRCULARES[tipo])
+        else:
+            assert firma(geometria) == BASE[tipo]["geometria_sha256"]
         # Mismas caras, vértices, volumen y partes que en la v1.49.25, cuyo sólido
         # coincidía con la base sellada; el orden de las caras no forma parte de él.
         assert firma_solido(solido) == SOLIDOS.get(tipo, VACIO)
+
+
+def test_la_comparacion_de_circulos_solo_admite_el_ultimo_decimal():
+    def desplazada(cuanto):
+        copia = deepcopy(CIRCULARES["placa"])
+        copia["piezas"][0]["perfil"][0][0] += cuanto
+        return copia
+
+    assert misma_planta(desplazada(1e-15), CIRCULARES["placa"])
+    assert not misma_planta(desplazada(1e-9), CIRCULARES["placa"])
+    sin_pieza = deepcopy(CIRCULARES["placa"])
+    sin_pieza["piezas"].pop()
+    assert not misma_planta(sin_pieza, CIRCULARES["placa"])
 
 
 @pytest.mark.parametrize("tipo", OBJETIVOS)

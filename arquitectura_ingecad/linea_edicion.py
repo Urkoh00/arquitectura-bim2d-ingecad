@@ -159,7 +159,7 @@ class PropiedadesTexto(PreguntasTexto, Tool):
 
             datos = deepcopy(slabs.read(entidad))
             catalogo = load(require_document(self.ctx))
-            from .slab_tools import _nivel
+            from .slab_tools import nivel_de_elemento as _nivel
             nivel = _nivel(catalogo, datos)
             datos["top_offset"] = datos["base"] + datos["thickness"] - nivel["elevation"]
             campos = F.campos_forjado(datos)

@@ -21,6 +21,10 @@ preview every IngeCAD has.
 """
 from __future__ import annotations
 
+from .geom.tolerancias import (
+    COTA_TEMPORAL_MINIMA,
+)
+
 import math
 from .incidencias_ejecucion import ERRORES_ORDEN
 
@@ -36,7 +40,7 @@ ACTIVE_COLOR = 30     # orange: the dimension a typed number goes to
 OTHER_COLOR = 140     # blue: informative
 LOCKED_COLOR = 3      # green: a value fixed with Tab
 ARC_PX = 40           # radius of the angle's arc
-MIN_SHOWN = 1e-4
+MIN_SHOWN = COTA_TEMPORAL_MINIMA
 
 
 def world_per_px(ctx, fallback=0.01):

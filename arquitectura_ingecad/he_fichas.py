@@ -192,7 +192,7 @@ def construir(ctx, registro):
                 detalle += (f"\nCálculo geométrico con el clima {sombra['clima']}: directa {sombra['directa']:.2f}, "
                             f"difusa {sombra['difusa']:.2f}")
                 if sombra["por_elemento"]:
-                    from .he_envolvente import _desglose
+                    from .he_envolvente import desglose_capas as _desglose
                     detalle += "\nCada elemento solo: " + _desglose(sombra)
             elif geometria.get("motivo_clima"):
                 detalle += f"\nTablas del DA DB-HE/1 ({geometria['motivo_clima']})"

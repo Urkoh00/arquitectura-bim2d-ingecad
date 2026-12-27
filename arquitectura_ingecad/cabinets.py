@@ -3,6 +3,10 @@
 #   frentes como puertas.
 #   (Guía del código: docs/GUIA_DEL_CODIGO.md)
 """Partial wall niches using the existing opening and door pipeline."""
+
+from .geom.tolerancias import (
+    PRECISION_ARMARIOS,
+)
 from .indice_orden import entidades as entidades_de_orden
 from . import openings as OP
 
@@ -239,7 +243,7 @@ def form(ctx,record=None):
     )
 
     from .architectural import metadata
-    from .bim_dialogs import _dialog, carpentry_preview
+    from .bim_dialogs import crear_dialogo as _dialog, carpentry_preview
     from .compat import document_of
     from .linea_campos import numero
     from .linea_fichas import campos_armario
@@ -446,7 +450,7 @@ def body_parts(spec,rec,base):
 
 
 def body_element(spec, rec, wall, level):
-    from .exchange import _element
+    from .exchange import crear_elemento as _element
     from .geom import polygon as P
     from .geom import solids as S
     cells=[];volume=0.;base=float(wall.get('base',0))
@@ -592,7 +596,7 @@ def tabla_armarios(contexto, entidades):
     )
 
     from .architectural import metadata
-    from .bim_dialogs import _dialog
+    from .bim_dialogs import crear_dialogo as _dialog
 
     ficha, disposicion, botones = _dialog(
         contexto, 'ARQBIM-CTEX — Tabla de armarios',
@@ -639,7 +643,7 @@ def obstacles(drawing,record,room,items=None):
     out=[]
     for poly,z0,z1,ident in items:
         if z1<=float(record.get('base',0))+1e-8 or z0>=float(record.get('base',0))+float(record['height'])-1e-8:continue
-        if P.overlap_area(room['pieces'],[poly])>1e-9:out.append((poly,z0,z1,ident))
+        if P.overlap_area(room['pieces'],[poly])>PRECISION_ARMARIOS:out.append((poly,z0,z1,ident))
     return out
 
 
@@ -649,7 +653,7 @@ def useful_room(room, obstacles):
     if not obstacles:return room
     pieces=room['pieces']
     for poly,*_ in obstacles:pieces=P.subtract(pieces,poly)
-    from .geom.spaces import _perimeter
+    from .geom.spaces import perimetro as _perimeter
     perimeter=sum(_perimeter(loop)for outer,holes in P.merge(pieces)for loop in [outer,*holes])
     return {**room,'pieces':pieces,'area':sum(P.area(p)for p in pieces),'perimeter':perimeter}
 

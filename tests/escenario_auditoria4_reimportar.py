@@ -30,7 +30,7 @@ from core.scene import Scene
 from formats.igz import load_into, save_scene
 
 RUTA, MODO, CARPETA = Path(sys.argv[1]), sys.argv[2], Path(sys.argv[3])
-ORIGINAL = json.loads(RUTA.read_text())
+ORIGINAL = json.loads(RUTA.read_text(encoding="utf-8"))
 EDITAR = extension._auxiliar_revision("_arq_edit")
 SYNC = extension._auxiliar_revision("_arqbim_sync")
 METRADO = extension._auxiliar_revision("_arq_metrado")

@@ -30,7 +30,7 @@ def _inclinada(celdas):
 
 def huecos_de(modelo, elevacion):
     """Huecos (``IfcOpeningElement``) que las piezas abren en su cubierta."""
-    from .exchange import _faces_json, ifc_guid
+    from .exchange import caras_a_json as _faces_json, ifc_guid
 
     base, grueso = elevacion + modelo["base_offset"], modelo["thickness"]["value"]
     salida = []
@@ -49,7 +49,7 @@ def huecos_de(modelo, elevacion):
 
 
 def _simple(identidad, clase, datos, celdas, planta):
-    from .exchange import _element
+    from .exchange import crear_elemento as _element
 
     caras, volumen = A.frontera(celdas)
     cotas = [p[2] for cara, _h in caras for p in cara]
@@ -71,7 +71,7 @@ def elementos(modelo, planta, cuerpos=None):
 
 
 def _ventana(modelo, pieza, sitio, trazado, base, planta, _cuerpos):
-    from .exchange import _element, _repartir_piezas, ifc_guid
+    from .exchange import crear_elemento as _element, repartir_piezas as _repartir_piezas, ifc_guid
 
     caras, partes, volumen = [], [], 0.0
     for nombre, papel, material, celdas in trazado["piezas"]:
@@ -122,7 +122,7 @@ def ventana_de_buhardilla(modelo, pieza, sitio, base):
 
 
 def _buhardilla(modelo, pieza, sitio, trazado, base, planta, cuerpos):
-    from .exchange import _faces_json, _filling, ifc_guid
+    from .exchange import caras_a_json as _faces_json, crear_relleno as _filling, ifc_guid
 
     nombre, ident, e = H.nombre(pieza), pieza["id"], pieza["wall_thickness"]
     material = pieza["material"]

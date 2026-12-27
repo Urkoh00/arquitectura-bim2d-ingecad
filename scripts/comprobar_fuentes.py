@@ -47,7 +47,7 @@ def main(carpeta):
         if ruta is None:
             fallos.append(sigla)
             continue
-        textos[sigla] = subprocess.run(["pdftotext", "-layout", str(ruta), "-"], capture_output=True, text=True,
+        textos[sigla] = subprocess.run(["pdftotext", "-layout", str(ruta), "-"], capture_output=True, text=True, encoding="utf-8",
                                        check=True).stdout.split("\f")
     for tabla in F.TABLAS:
         if tabla.documento not in textos:

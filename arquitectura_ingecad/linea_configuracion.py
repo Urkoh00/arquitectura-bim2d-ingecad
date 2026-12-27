@@ -6,7 +6,7 @@ import uuid
 
 from tools.base import Tool
 from .linea_campos import Campo, ContextoLinea, PreguntasTexto
-from .linea_fichas import _perfil_termico, medida, opcion, texto
+from .linea_fichas import perfil_termico as _perfil_termico, medida, opcion, texto
 from .compat import require_document
 from .incidencias_ejecucion import primero
 
@@ -529,3 +529,5 @@ def crear_variantes_configuracion():
         )
         for nombre in NOMBRES_CONFIGURACION
     }
+
+perfil_termico = _perfil_termico

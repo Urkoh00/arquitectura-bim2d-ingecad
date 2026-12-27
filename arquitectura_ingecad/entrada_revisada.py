@@ -232,7 +232,7 @@ def filtrar_huecos(muros, huecos, curvas, huecos_curvos, detalles, entidades):
     vanos no está respaldado por una puerta o ventana confirmada. No se inventa
     otra geometría para rellenar la interrupción.
     """
-    from .convert_tools import _segments
+    from .convert_tools import segmentos_de_entidad as _segments
     from .geom.junctions import Wall
 
     categorias = {"door": "puertas", "window": "ventanas"}

@@ -26,8 +26,8 @@ def test_ayuda_virtual_y_recinto_conservado_en_ingetrazo(plugin, tmp_path, con_p
     ruta = tmp_path / 'virtual.arqbim'
     ruta.write_text(json.dumps(contrato), encoding='utf-8')
     proceso = subprocess.run(
-        [sys.executable, '-I', str(Path(__file__).with_name('escenario_auditoria2_virtual.py')),
-         str(ruta)], env=os.environ.copy(), text=True, capture_output=True, timeout=90, check=False)
+        [sys.executable, "-X", "utf8", '-I', str(Path(__file__).with_name('escenario_auditoria2_virtual.py')),
+         str(ruta)], env=os.environ.copy(), text=True, encoding="utf-8", capture_output=True, timeout=90, check=False)
     assert proceso.returncode == 0, proceso.stdout + proceso.stderr
 
 

@@ -15,8 +15,8 @@ RAIZ = Path(__file__).resolve().parents[1]
 @pytest.fixture(scope="module")
 def paquete():
     proceso = subprocess.run(
-        [sys.executable, str(RAIZ / "scripts/empaquetar.py")], cwd=RAIZ,
-        capture_output=True, text=True, check=True,
+        [sys.executable, "-X", "utf8", str(RAIZ / "scripts/empaquetar.py")], cwd=RAIZ,
+        capture_output=True, text=True, encoding="utf-8", check=True,
     )
     return Path(proceso.stdout.strip().splitlines()[-1])
 
@@ -28,10 +28,10 @@ def test_paquete_incluye_configuracion_de_cobertura(paquete):
 
 def test_paquete_carga_aislado_con_ambos_anfitriones(paquete):
     proceso = subprocess.run(
-        [sys.executable, str(RAIZ / "scripts/comprobar_paquete.py"), str(paquete),
+        [sys.executable, "-X", "utf8", str(RAIZ / "scripts/comprobar_paquete.py"), str(paquete),
          "--ingecad", os.environ["INGECAD_SRC"],
          "--ingetrazo", os.environ["INGETRAZO_SRC"]],
-        cwd=RAIZ, capture_output=True, text=True, timeout=120, check=False,
+        cwd=RAIZ, capture_output=True, text=True, encoding="utf-8", timeout=120, check=False,
     )
     assert proceso.returncode == 0, proceso.stdout + proceso.stderr
 
@@ -41,7 +41,8 @@ def test_ci_fija_objetivos_y_exige_cadena_y_paquete():
     texto = ruta.read_text(encoding="utf-8")
     from arquitectura_ingecad.version_ingetrazo import VERSION_ENSAYADA
 
-    assert "ref: 6be5400778c7fa46e97a695021554ab7af22d87f" in texto and f"ref: v{VERSION_ENSAYADA}" in texto
+    assert "ref: 42a39660198e48f44cd427f967174fe8cc7f7da6" in texto and f"ref: v{VERSION_ENSAYADA}" in texto
+    assert "PYTHONUTF8: '1'" in texto
     assert "v0.7" not in texto and "matrix.ingecad" not in texto
     for literal in ("INGECAD_SRC:", "INGETRAZO_SRC:", "import ifcopenshell",
                     "test_r34_estructura_ifc.py", "test_r35_cadena_ifc.py", "test_v14911_validar_ifc.py",

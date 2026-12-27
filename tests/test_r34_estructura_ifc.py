@@ -95,6 +95,8 @@ def test_barras_por_cadena_oficial_con_igz_y_lectura_ifc(plugin, tmp_path):
     resultado = subprocess.run(
         [
             sys.executable,
+            "-X",
+            "utf8",
             "-I",
             "-c",
             CADENA,
@@ -105,6 +107,7 @@ def test_barras_por_cadena_oficial_con_igz_y_lectura_ifc(plugin, tmp_path):
         capture_output=True,
         check=False,
         text=True,
+        encoding="utf-8",
         timeout=180,
         env={**os.environ, "QT_QPA_PLATFORM": "offscreen"},
     )

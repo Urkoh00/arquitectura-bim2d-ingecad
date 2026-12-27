@@ -40,8 +40,8 @@ def modelo(plugin):
 
 
 def _validar(ruta, *extra):
-    return subprocess.run([sys.executable, str(RAIZ / "scripts/validar_ifc.py"), str(ruta), *extra],
-                          env=os.environ.copy(), text=True, capture_output=True, timeout=240, check=False)
+    return subprocess.run([sys.executable, "-X", "utf8", str(RAIZ / "scripts/validar_ifc.py"), str(ruta), *extra],
+                          env=os.environ.copy(), text=True, encoding="utf-8", capture_output=True, timeout=240, check=False)
 
 
 def test_modelo_completo_pasa_la_validacion_independiente(plugin, tmp_path):

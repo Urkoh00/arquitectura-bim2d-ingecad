@@ -118,7 +118,7 @@ def formulario(ctx, entidad):
             return formulario_camara(ctx, entidad)
     from PySide6.QtWidgets import QComboBox, QFormLayout, QLineEdit, QLabel
 
-    from .bim_dialogs import _dialog
+    from .bim_dialogs import crear_dialogo as _dialog
 
     lista, valores, informacion = campos(ctx, entidad)
     cuadro, disposicion, botones = _dialog(

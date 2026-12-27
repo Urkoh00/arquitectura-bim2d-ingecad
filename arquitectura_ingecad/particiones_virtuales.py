@@ -127,7 +127,7 @@ def _ensure_linetype(drawing):
 def create(points, name=""):
     """Orden deshacible que añade una partición virtual por ``points``."""
     from core.actions import AddEntityCommand
-    from .architectural import _xdata
+    from .architectural import guardar_datos_bim as _xdata
     from .level_layers import tagged
     pts = [(float(p[0]), float(p[1])) for p in points]
     if len(pts) < 2:

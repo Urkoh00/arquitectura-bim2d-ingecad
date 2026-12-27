@@ -42,6 +42,7 @@ import math
 from pathlib import Path
 
 from .incidencias_ejecucion import ERRORES_DATOS
+from .indice_orden import entidades as entidades_de_orden
 
 ESQUEMA = "arqbim-ctex.expediente/1"
 EXTENSION = ".arqexp"
@@ -84,7 +85,7 @@ def _registros(dibujo):
     from .architectural import metadata
 
     salida = []
-    for entidad in dibujo.modelspace():
+    for entidad in entidades_de_orden(dibujo):
         registro = metadata(entidad)
         if registro:
             salida.append((entidad, registro))
@@ -134,7 +135,7 @@ def _ilegibles(dibujo):
     """Entidades con datos BIM que no se pueden leer: se declaran, sin inventarles identidad."""
     from .architectural import ilegible
 
-    return [f"{e.dxftype()} {e.dxf.handle} (capa {e.dxf.layer})" for e in dibujo.modelspace() if ilegible(e)]
+    return [f"{e.dxftype()} {e.dxf.handle} (capa {e.dxf.layer})" for e in entidades_de_orden(dibujo) if ilegible(e)]
 
 
 def _bloque(nombre, funcion, incompletos):

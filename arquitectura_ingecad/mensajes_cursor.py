@@ -49,22 +49,13 @@ def corto(texto, largo=LARGO):
 
 def acortar(herramienta):
     """Deja en el rótulo del cursor la versión corta del mensaje vigente."""
-    mostrar = getattr(getattr(herramienta, "ctx", None), "prompt", None)
-    controlador = getattr(mostrar, "__self__", None)
-    actual = getattr(controlador, "current_prompt", None)
-    if isinstance(actual, str) and actual:
-        controlador.current_prompt = corto(actual)
+    from .anfitrion import acortar_cursor
+
+    acortar_cursor(getattr(herramienta, "ctx", None), corto)
 
 
 def con_mensaje_corto(clase):
     """La misma clase de herramienta, con el rótulo del cursor breve."""
-    if getattr(clase.prompt, "_arq_corto", False):
-        return clase
-    original = clase.prompt
+    from .anfitrion import adaptar_prompt
 
-    def prompt(self, *args, **opciones):
-        original(self, *args, **opciones)
-        acortar(self)
-    prompt._arq_corto = True
-    clase.prompt = prompt
-    return clase
+    return adaptar_prompt(clase, corto)

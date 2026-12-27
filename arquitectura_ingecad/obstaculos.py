@@ -56,7 +56,7 @@ def crear(puntos, valores):
     """Orden que crea el obstáculo sobre una copia del contorno."""
     from core.actions import AddEntityCommand
 
-    from .architectural import _xdata
+    from .architectural import guardar_datos_bim as _xdata
     from .level_layers import tagged
 
     datos = normalizar(valores)
@@ -84,7 +84,7 @@ def elements(dibujo, skip=()):
     from .geom import solids as S
     from .levels import load
     from .architectural import metadata
-    from .exchange import _faces_json, ifc_guid
+    from .exchange import caras_a_json as _faces_json, ifc_guid
 
     salida = []
     planta = min(load(dibujo)["levels"], key=lambda n: float(n["elevation"]))

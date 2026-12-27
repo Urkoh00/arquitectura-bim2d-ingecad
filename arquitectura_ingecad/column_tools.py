@@ -24,6 +24,10 @@ plan regenerated (walls cut by the column, rooms go round it).
 """
 from __future__ import annotations
 
+from .geom.tolerancias import (
+    PRECISION_DESIGNACION_PILAR,
+)
+
 import math
 from copy import deepcopy
 
@@ -31,7 +35,7 @@ from tools.base import Tool
 
 from . import sections as SEC
 from .geom import drafting as D
-from .wall_tools import _document, line_of
+from .wall_tools import documento_de_contexto as _document, line_of
 from .incidencias_ejecucion import ERRORES_ORDEN
 
 
@@ -217,7 +221,7 @@ class PilarTool(Tool):
 
     def _auto_rotation(self, p):
         line = self._picked_line(p)
-        if line is None or math.dist(*line) < 1e-9:
+        if line is None or math.dist(*line) < PRECISION_DESIGNACION_PILAR:
             return None
         ux, uy = _line_dir(line)
         return math.degrees(math.atan2(uy, ux))
@@ -295,7 +299,7 @@ class PilarTool(Tool):
         if len(faces) != 2:
             return None
         u1, u2 = _line_dir(faces[0]), _line_dir(faces[1])
-        if abs(u1[0] * u2[1] - u1[1] * u2[0]) < 1e-9:
+        if abs(u1[0] * u2[1] - u1[1] * u2[0]) < PRECISION_DESIGNACION_PILAR:
             return None                          # collinear: not a corner
         records = [(m["id"], m) for e in doc.modelspace()
                    if (m := metadata(e) or {}).get("kind") == "wall" and m.get("id") in ids]
@@ -312,8 +316,8 @@ class PilarTool(Tool):
         def inside(q):
             for w in walls:
                 s, o = w.local(q)
-                if (-reach - 1e-9 <= s <= w.length + reach + 1e-9
-                        and w.lo - 1e-9 <= o <= w.hi + 1e-9):
+                if (-reach - PRECISION_DESIGNACION_PILAR <= s <= w.length + reach + PRECISION_DESIGNACION_PILAR
+                        and w.lo - PRECISION_DESIGNACION_PILAR <= o <= w.hi + PRECISION_DESIGNACION_PILAR):
                     return True
             return False
 
@@ -411,3 +415,5 @@ class PilarTool(Tool):
         for poly in [geo["footprint"], *geo["sections"]]:
             segs += list(zip(poly, poly[1:] + poly[:1]))
         return segs
+
+documento_de_contexto = _document

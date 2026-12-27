@@ -2,13 +2,17 @@
 # Resumen: consulta y transformación de muros para compartir geometría y transacciones.
 from __future__ import annotations
 
+from .geom.tolerancias import (
+    PRECISION_OPERACIONES_MURO,
+)
+
 import copy
 import math
 
 from core.commands import DeferredCommand
 
 from .architectural import metadata
-from .architectural_v10 import EditArchitecturalCommand, _find_openings, edit_opening
+from .architectural_v10 import EditArchitecturalCommand, huecos_del_muro as _find_openings, edit_opening
 from .geom import curved_drafting as CD
 from .geom import drafting as D
 from .transactions import SafeArchitecturalCommand as CompositeCommand
@@ -86,13 +90,17 @@ def line_of(entity, point=None):
     return None
 
 
-def _dist_seg(p, a, b):
+def distancia_a_segmento(p, a, b):
+    """Distancia a segmento; comparte la implementación usada por las órdenes."""
     ab = (b[0] - a[0], b[1] - a[1])
     L2 = ab[0] ** 2 + ab[1] ** 2
     if L2 == 0:
         return math.dist(p, a)
     t = max(0.0, min(1.0, ((p[0] - a[0]) * ab[0] + (p[1] - a[1]) * ab[1]) / L2))
     return math.dist(p, (a[0] + ab[0] * t, a[1] + ab[1] * t))
+
+# Alias interno conservado para los módulos que aún usan este nombre.
+_dist_seg = distancia_a_segmento
 
 
 def spec_of(m):
@@ -145,7 +153,7 @@ def reshape_wall(entity, a, b, end_moved, bulge=None):
     old_len = spec_of(m).length
     m["a"], m["b"] = list(a), list(b)
     if bulge is not None:
-        if abs(bulge) > 1e-9:
+        if abs(bulge) > PRECISION_OPERACIONES_MURO:
             m["bulge"] = float(bulge)
         else:
             m.pop("bulge", None)
@@ -183,7 +191,13 @@ def apply(ctx, name, commands, kind="wall"):
     return apply_architectural_change(ctx, CompositeCommand(name, commands), kind=kind)
 
 
-def _document(ctx):
+def documento_de_contexto(ctx):
+    """Documento de contexto; comparte la implementación usada por las órdenes."""
     from .compat import require_document
 
     return require_document(ctx)
+
+# Alias interno conservado para los módulos que aún usan este nombre.
+_document = documento_de_contexto
+
+huecos_del_muro = _find_openings

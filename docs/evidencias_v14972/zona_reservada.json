@@ -1,0 +1,11 @@
+{
+  "base": "c6ce77b999c8cd37c74a452d7c15eac6d57a13bb",
+  "cambios_prohibidos": [],
+  "solo_recorridos_en_excepcion": {
+    "cumplimiento": true,
+    "planta_recintos": true,
+    "expediente": true,
+    "mediciones": true
+  },
+  "referencias_inmutables_verificadas": 8
+}

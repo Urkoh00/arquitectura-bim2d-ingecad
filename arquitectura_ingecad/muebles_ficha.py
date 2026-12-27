@@ -24,7 +24,7 @@ def formulario(ctx, valores, *, editar=False):
         QCheckBox,
         QToolButton,
     )
-    from .bim_dialogs import _dialog
+    from .bim_dialogs import crear_dialogo as _dialog
     from .muebles_miniaturas import icono_cacheado
     from .muebles_tipos import ANCLAJES, ANCLAJE_PREDETERMINADO
     from .levels import load

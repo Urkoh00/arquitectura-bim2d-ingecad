@@ -6,7 +6,7 @@ from copy import deepcopy
 
 from . import cubiertas_estructura as E
 from . import estructura_secciones as secciones
-from .architectural import _xdata
+from .architectural import guardar_datos_bim as _xdata
 
 MIEMBRO = "roof_member"
 CUADRO = "roof_schedule"
@@ -122,7 +122,7 @@ def dibujar(espacio, fuente, modelo, elevacion):
 
 
 def elementos(modelo, nivel):
-    from .exchange import _element
+    from .exchange import crear_elemento as _element
 
     resultado = []
     for pieza in E.generar(modelo):
@@ -272,3 +272,5 @@ def escribir_csv(modelo, ruta, apoyos=None):
                 }
             )
     return medicion
+
+guardar_datos_bim = _xdata

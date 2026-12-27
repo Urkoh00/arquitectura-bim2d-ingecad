@@ -85,7 +85,7 @@ class PreviaCamara(QWidget):
 
 
 def formulario(contexto, ancla):
-    from .bim_dialogs import _dialog
+    from .bim_dialogs import crear_dialogo as _dialog
     from .architectural import metadata
     from .vistas_estado import contexto as leer_modelo
 

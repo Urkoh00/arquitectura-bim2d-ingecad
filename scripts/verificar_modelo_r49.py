@@ -76,9 +76,10 @@ def preparar(salida):
     modulo("exchange").write(sesion.document.doc, ruta)
     sesion.document.doc.saveas(salida / "biblioteca_r49.dxf")
     proceso = subprocess.run(
-        [sys.executable, "-I", str(Path(__file__).resolve()), "--ingetrazo", str(ruta)],
+        [sys.executable, "-X", "utf8", "-I", str(Path(__file__).resolve()), "--ingetrazo", str(ruta)],
         capture_output=True,
         text=True,
+        encoding="utf-8",
         timeout=240,
         check=False,
     )

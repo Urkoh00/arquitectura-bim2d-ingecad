@@ -185,7 +185,7 @@ def formulario(ctx, modelo):
         QWidget,
     )
 
-    from .bim_dialogs import _dialog
+    from .bim_dialogs import crear_dialogo as _dialog
 
     lista, iniciales = campos(modelo)
     cuadro, disposicion, botones = _dialog(

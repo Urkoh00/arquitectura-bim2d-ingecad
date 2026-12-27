@@ -30,7 +30,7 @@ def _solapan(tramo, otros, margen=0.05):
 
 def _giros(muros, hojas):
     """{muro: [(inicio, fin, bisagra, lado)]}; cada giro va al muro cuyo eje tiene más cerca."""
-    from .convert_tools import _pieces
+    from .convert_tools import piezas_de_entidad as _pieces
 
     por_muro = {}
     for entidad, papel in hojas:
@@ -81,7 +81,7 @@ def _puertas(giros):
 
 def huecos_sobre_muro(muros, huecos, hojas):
     """Huecos que faltan en muros dibujados sin interrumpir: [(muro, posición, ancho, tipo, bisagra, lado)]."""
-    from .convert_tools import _pieces
+    from .convert_tools import piezas_de_entidad as _pieces
 
     nuevos = []
     giros = _giros(muros, hojas)

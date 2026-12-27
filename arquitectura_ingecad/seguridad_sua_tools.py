@@ -116,7 +116,7 @@ class ClasesSuaTool(Tool):
             self.ctx.prompt("Haga clic dentro de cada recinto; Intro para seguir [Todos]:")
 
     def on_point(self, punto):
-        from .unidades_tools import _en_punto
+        from .unidades_tools import recinto_en_punto as _en_punto
 
         if self.paso != "clic":
             return

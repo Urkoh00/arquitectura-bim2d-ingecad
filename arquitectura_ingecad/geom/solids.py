@@ -18,6 +18,10 @@ inside that depth lose material. This keeps the wall's residual thickness.
 """
 from __future__ import annotations
 
+from .tolerancias import (
+    SOLDADURA_SOLIDOS,
+)
+
 import math
 
 from . import polygon as P
@@ -312,7 +316,8 @@ def face_volume(faces):
     return math.fsum(terms)
 
 
-def _newell(loop):
+def normal_newell(loop):
+    """Normal newell; comparte la implementación usada por las órdenes."""
     nx = ny = nz = 0.0
     m = len(loop)
     for i in range(m):
@@ -326,8 +331,11 @@ def _newell(loop):
         return (0.0, 0.0, 0.0), 0.0
     return (nx / ln, ny / ln, nz / ln), ln / 2.0
 
+# Alias interno conservado para los módulos que aún usan este nombre.
+_newell = normal_newell
 
-SNAP = 1e-6     # m: vertices closer than this are one (IngeTrazo keeps float32 positions)
+
+SNAP = SOLDADURA_SOLIDOS     # m: vertices closer than this are one (IngeTrazo keeps float32 positions)
 
 
 def _snap(cells, tol=SNAP):

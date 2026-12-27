@@ -1,0 +1,2607 @@
+{
+  "base": "c6ce77b999c8cd37c74a452d7c15eac6d57a13bb",
+  "llamadas_modelspace": 248,
+  "detalle_modelspace": [
+    {
+      "fichero": "arquitectura_ingecad/proyecciones.py",
+      "linea": 56
+    },
+    {
+      "fichero": "arquitectura_ingecad/proyecciones.py",
+      "linea": 35
+    },
+    {
+      "fichero": "arquitectura_ingecad/cumplimiento.py",
+      "linea": 57
+    },
+    {
+      "fichero": "arquitectura_ingecad/cumplimiento.py",
+      "linea": 244
+    },
+    {
+      "fichero": "arquitectura_ingecad/cumplimiento.py",
+      "linea": 278
+    },
+    {
+      "fichero": "arquitectura_ingecad/cumplimiento.py",
+      "linea": 311
+    },
+    {
+      "fichero": "arquitectura_ingecad/cumplimiento.py",
+      "linea": 342
+    },
+    {
+      "fichero": "arquitectura_ingecad/muebles_pared.py",
+      "linea": 20
+    },
+    {
+      "fichero": "arquitectura_ingecad/parcelario_tools.py",
+      "linea": 154
+    },
+    {
+      "fichero": "arquitectura_ingecad/parcelario_tools.py",
+      "linea": 191
+    },
+    {
+      "fichero": "arquitectura_ingecad/parcelario_tools.py",
+      "linea": 200
+    },
+    {
+      "fichero": "arquitectura_ingecad/parcelario_tools.py",
+      "linea": 57
+    },
+    {
+      "fichero": "arquitectura_ingecad/parcelario_tools.py",
+      "linea": 169
+    },
+    {
+      "fichero": "arquitectura_ingecad/parcelario_tools.py",
+      "linea": 127
+    },
+    {
+      "fichero": "arquitectura_ingecad/plantagen_modelo.py",
+      "linea": 158
+    },
+    {
+      "fichero": "arquitectura_ingecad/plantagen_modelo.py",
+      "linea": 49
+    },
+    {
+      "fichero": "arquitectura_ingecad/plantagen_modelo.py",
+      "linea": 98
+    },
+    {
+      "fichero": "arquitectura_ingecad/plantagen_modelo.py",
+      "linea": 106
+    },
+    {
+      "fichero": "arquitectura_ingecad/unidades_tools.py",
+      "linea": 30
+    },
+    {
+      "fichero": "arquitectura_ingecad/indice_orden.py",
+      "linea": 63
+    },
+    {
+      "fichero": "arquitectura_ingecad/indice_orden.py",
+      "linea": 22
+    },
+    {
+      "fichero": "arquitectura_ingecad/cubiertas_estructura_tools.py",
+      "linea": 293
+    },
+    {
+      "fichero": "arquitectura_ingecad/ventanas_recinto.py",
+      "linea": 24
+    },
+    {
+      "fichero": "arquitectura_ingecad/bajante_tools.py",
+      "linea": 86
+    },
+    {
+      "fichero": "arquitectura_ingecad/bano_distribucion.py",
+      "linea": 83
+    },
+    {
+      "fichero": "arquitectura_ingecad/copia_plantas.py",
+      "linea": 307
+    },
+    {
+      "fichero": "arquitectura_ingecad/copia_plantas.py",
+      "linea": 338
+    },
+    {
+      "fichero": "arquitectura_ingecad/copia_plantas.py",
+      "linea": 53
+    },
+    {
+      "fichero": "arquitectura_ingecad/copia_plantas.py",
+      "linea": 346
+    },
+    {
+      "fichero": "arquitectura_ingecad/muebles.py",
+      "linea": 64
+    },
+    {
+      "fichero": "arquitectura_ingecad/muebles_auto.py",
+      "linea": 45
+    },
+    {
+      "fichero": "arquitectura_ingecad/muebles_auto.py",
+      "linea": 285
+    },
+    {
+      "fichero": "arquitectura_ingecad/muebles_auto.py",
+      "linea": 59
+    },
+    {
+      "fichero": "arquitectura_ingecad/sync.py",
+      "linea": 74
+    },
+    {
+      "fichero": "arquitectura_ingecad/sync.py",
+      "linea": 287
+    },
+    {
+      "fichero": "arquitectura_ingecad/sync.py",
+      "linea": 314
+    },
+    {
+      "fichero": "arquitectura_ingecad/grids.py",
+      "linea": 333
+    },
+    {
+      "fichero": "arquitectura_ingecad/grids.py",
+      "linea": 228
+    },
+    {
+      "fichero": "arquitectura_ingecad/grids.py",
+      "linea": 431
+    },
+    {
+      "fichero": "arquitectura_ingecad/grids.py",
+      "linea": 148
+    },
+    {
+      "fichero": "arquitectura_ingecad/grids.py",
+      "linea": 158
+    },
+    {
+      "fichero": "arquitectura_ingecad/grids.py",
+      "linea": 408
+    },
+    {
+      "fichero": "arquitectura_ingecad/grids.py",
+      "linea": 501
+    },
+    {
+      "fichero": "arquitectura_ingecad/grids.py",
+      "linea": 478
+    },
+    {
+      "fichero": "arquitectura_ingecad/grids.py",
+      "linea": 486
+    },
+    {
+      "fichero": "arquitectura_ingecad/guias.py",
+      "linea": 260
+    },
+    {
+      "fichero": "arquitectura_ingecad/vistas_estado.py",
+      "linea": 22
+    },
+    {
+      "fichero": "arquitectura_ingecad/cubiertas_cad.py",
+      "linea": 259
+    },
+    {
+      "fichero": "arquitectura_ingecad/cubiertas_cad.py",
+      "linea": 393
+    },
+    {
+      "fichero": "arquitectura_ingecad/cubiertas_cad.py",
+      "linea": 600
+    },
+    {
+      "fichero": "arquitectura_ingecad/cubiertas_cad.py",
+      "linea": 160
+    },
+    {
+      "fichero": "arquitectura_ingecad/cubiertas_formacion_tools.py",
+      "linea": 23
+    },
+    {
+      "fichero": "arquitectura_ingecad/respaldo_creacion.py",
+      "linea": 32
+    },
+    {
+      "fichero": "arquitectura_ingecad/respaldo_creacion.py",
+      "linea": 12
+    },
+    {
+      "fichero": "arquitectura_ingecad/slabs.py",
+      "linea": 202
+    },
+    {
+      "fichero": "arquitectura_ingecad/slabs.py",
+      "linea": 205
+    },
+    {
+      "fichero": "arquitectura_ingecad/superficies.py",
+      "linea": 334
+    },
+    {
+      "fichero": "arquitectura_ingecad/superficies.py",
+      "linea": 381
+    },
+    {
+      "fichero": "arquitectura_ingecad/superficies.py",
+      "linea": 395
+    },
+    {
+      "fichero": "arquitectura_ingecad/memoria_modelo.py",
+      "linea": 16
+    },
+    {
+      "fichero": "arquitectura_ingecad/memoria_modelo.py",
+      "linea": 79
+    },
+    {
+      "fichero": "arquitectura_ingecad/memoria_modelo.py",
+      "linea": 119
+    },
+    {
+      "fichero": "arquitectura_ingecad/memoria_modelo.py",
+      "linea": 148
+    },
+    {
+      "fichero": "arquitectura_ingecad/memoria_modelo.py",
+      "linea": 163
+    },
+    {
+      "fichero": "arquitectura_ingecad/memoria_modelo.py",
+      "linea": 65
+    },
+    {
+      "fichero": "arquitectura_ingecad/vistas_origen.py",
+      "linea": 95
+    },
+    {
+      "fichero": "arquitectura_ingecad/vistas_origen.py",
+      "linea": 84
+    },
+    {
+      "fichero": "arquitectura_ingecad/columns.py",
+      "linea": 114
+    },
+    {
+      "fichero": "arquitectura_ingecad/vistas_recinto.py",
+      "linea": 239
+    },
+    {
+      "fichero": "arquitectura_ingecad/architectural_v10.py",
+      "linea": 98
+    },
+    {
+      "fichero": "arquitectura_ingecad/architectural_v10.py",
+      "linea": 219
+    },
+    {
+      "fichero": "arquitectura_ingecad/architectural_v10.py",
+      "linea": 344
+    },
+    {
+      "fichero": "arquitectura_ingecad/cabinets.py",
+      "linea": 92
+    },
+    {
+      "fichero": "arquitectura_ingecad/cabinets.py",
+      "linea": 251
+    },
+    {
+      "fichero": "arquitectura_ingecad/cabinets.py",
+      "linea": 502
+    },
+    {
+      "fichero": "arquitectura_ingecad/vistas_reactor.py",
+      "linea": 121
+    },
+    {
+      "fichero": "arquitectura_ingecad/vistas_reactor.py",
+      "linea": 46
+    },
+    {
+      "fichero": "arquitectura_ingecad/vistas_reactor.py",
+      "linea": 63
+    },
+    {
+      "fichero": "arquitectura_ingecad/vistas_reactor.py",
+      "linea": 83
+    },
+    {
+      "fichero": "arquitectura_ingecad/vistas_reactor.py",
+      "linea": 155
+    },
+    {
+      "fichero": "arquitectura_ingecad/vistas_reactor.py",
+      "linea": 98
+    },
+    {
+      "fichero": "arquitectura_ingecad/vistas_reactor.py",
+      "linea": 58
+    },
+    {
+      "fichero": "arquitectura_ingecad/ayuda_esquemas.py",
+      "linea": 377
+    },
+    {
+      "fichero": "arquitectura_ingecad/ayuda_esquemas.py",
+      "linea": 135
+    },
+    {
+      "fichero": "arquitectura_ingecad/ayuda_esquemas.py",
+      "linea": 158
+    },
+    {
+      "fichero": "arquitectura_ingecad/ayuda_esquemas.py",
+      "linea": 378
+    },
+    {
+      "fichero": "arquitectura_ingecad/ayuda_esquemas.py",
+      "linea": 291
+    },
+    {
+      "fichero": "arquitectura_ingecad/opening_tools.py",
+      "linea": 447
+    },
+    {
+      "fichero": "arquitectura_ingecad/leyenda_cad.py",
+      "linea": 79
+    },
+    {
+      "fichero": "arquitectura_ingecad/leyenda_cad.py",
+      "linea": 197
+    },
+    {
+      "fichero": "arquitectura_ingecad/leyenda_cad.py",
+      "linea": 232
+    },
+    {
+      "fichero": "arquitectura_ingecad/leyenda_cad.py",
+      "linea": 246
+    },
+    {
+      "fichero": "arquitectura_ingecad/roundtrip.py",
+      "linea": 58
+    },
+    {
+      "fichero": "arquitectura_ingecad/roundtrip.py",
+      "linea": 99
+    },
+    {
+      "fichero": "arquitectura_ingecad/entrada_revisada.py",
+      "linea": 94
+    },
+    {
+      "fichero": "arquitectura_ingecad/entrada_revisada.py",
+      "linea": 186
+    },
+    {
+      "fichero": "arquitectura_ingecad/curve_tools.py",
+      "linea": 265
+    },
+    {
+      "fichero": "arquitectura_ingecad/tipologias.py",
+      "linea": 299
+    },
+    {
+      "fichero": "arquitectura_ingecad/escaleras_agarres.py",
+      "linea": 96
+    },
+    {
+      "fichero": "arquitectura_ingecad/transactions.py",
+      "linea": 70
+    },
+    {
+      "fichero": "arquitectura_ingecad/transactions.py",
+      "linea": 55
+    },
+    {
+      "fichero": "arquitectura_ingecad/cubiertas_pluviales_tools.py",
+      "linea": 277
+    },
+    {
+      "fichero": "arquitectura_ingecad/memoria_dibujo.py",
+      "linea": 38
+    },
+    {
+      "fichero": "arquitectura_ingecad/diagnostico.py",
+      "linea": 129
+    },
+    {
+      "fichero": "arquitectura_ingecad/escaleras_edicion.py",
+      "linea": 55
+    },
+    {
+      "fichero": "arquitectura_ingecad/escaleras_edicion.py",
+      "linea": 64
+    },
+    {
+      "fichero": "arquitectura_ingecad/column_tools.py",
+      "linea": 280
+    },
+    {
+      "fichero": "arquitectura_ingecad/column_tools.py",
+      "linea": 300
+    },
+    {
+      "fichero": "arquitectura_ingecad/wall_tools.py",
+      "linea": 1569
+    },
+    {
+      "fichero": "arquitectura_ingecad/wall_tools.py",
+      "linea": 2152
+    },
+    {
+      "fichero": "arquitectura_ingecad/wall_tools.py",
+      "linea": 1512
+    },
+    {
+      "fichero": "arquitectura_ingecad/wall_tools.py",
+      "linea": 2017
+    },
+    {
+      "fichero": "arquitectura_ingecad/vistas_arq.py",
+      "linea": 231
+    },
+    {
+      "fichero": "arquitectura_ingecad/vistas_arq.py",
+      "linea": 504
+    },
+    {
+      "fichero": "arquitectura_ingecad/vistas_arq.py",
+      "linea": 590
+    },
+    {
+      "fichero": "arquitectura_ingecad/etiquetas.py",
+      "linea": 105
+    },
+    {
+      "fichero": "arquitectura_ingecad/etiquetas.py",
+      "linea": 235
+    },
+    {
+      "fichero": "arquitectura_ingecad/etiquetas.py",
+      "linea": 268
+    },
+    {
+      "fichero": "arquitectura_ingecad/etiquetas.py",
+      "linea": 368
+    },
+    {
+      "fichero": "arquitectura_ingecad/etiquetas.py",
+      "linea": 411
+    },
+    {
+      "fichero": "arquitectura_ingecad/etiquetas.py",
+      "linea": 376
+    },
+    {
+      "fichero": "arquitectura_ingecad/etiquetas.py",
+      "linea": 111
+    },
+    {
+      "fichero": "arquitectura_ingecad/etiquetas.py",
+      "linea": 280
+    },
+    {
+      "fichero": "arquitectura_ingecad/conversion_plan.py",
+      "linea": 331
+    },
+    {
+      "fichero": "arquitectura_ingecad/conversion_plan.py",
+      "linea": 370
+    },
+    {
+      "fichero": "arquitectura_ingecad/conversion_plan.py",
+      "linea": 717
+    },
+    {
+      "fichero": "arquitectura_ingecad/conversion_plan.py",
+      "linea": 1000
+    },
+    {
+      "fichero": "arquitectura_ingecad/conversion_plan.py",
+      "linea": 950
+    },
+    {
+      "fichero": "arquitectura_ingecad/conversion_ranges.py",
+      "linea": 61
+    },
+    {
+      "fichero": "arquitectura_ingecad/arq_properties.py",
+      "linea": 56
+    },
+    {
+      "fichero": "arquitectura_ingecad/arq_properties.py",
+      "linea": 27
+    },
+    {
+      "fichero": "arquitectura_ingecad/arq_properties.py",
+      "linea": 38
+    },
+    {
+      "fichero": "arquitectura_ingecad/arq_properties.py",
+      "linea": 44
+    },
+    {
+      "fichero": "arquitectura_ingecad/arq_properties.py",
+      "linea": 71
+    },
+    {
+      "fichero": "arquitectura_ingecad/arq_properties.py",
+      "linea": 190
+    },
+    {
+      "fichero": "arquitectura_ingecad/vistas_gestor.py",
+      "linea": 65
+    },
+    {
+      "fichero": "arquitectura_ingecad/vistas_gestor.py",
+      "linea": 47
+    },
+    {
+      "fichero": "arquitectura_ingecad/vistas_gestor.py",
+      "linea": 60
+    },
+    {
+      "fichero": "arquitectura_ingecad/paleta_arq.py",
+      "linea": 43
+    },
+    {
+      "fichero": "arquitectura_ingecad/paleta_arq.py",
+      "linea": 172
+    },
+    {
+      "fichero": "arquitectura_ingecad/paleta_arq.py",
+      "linea": 66
+    },
+    {
+      "fichero": "arquitectura_ingecad/paleta_arq.py",
+      "linea": 183
+    },
+    {
+      "fichero": "arquitectura_ingecad/paleta_arq.py",
+      "linea": 199
+    },
+    {
+      "fichero": "arquitectura_ingecad/impresion_arq.py",
+      "linea": 26
+    },
+    {
+      "fichero": "arquitectura_ingecad/impresion_arq.py",
+      "linea": 30
+    },
+    {
+      "fichero": "arquitectura_ingecad/wall_constraints.py",
+      "linea": 58
+    },
+    {
+      "fichero": "arquitectura_ingecad/wall_constraints.py",
+      "linea": 80
+    },
+    {
+      "fichero": "arquitectura_ingecad/vistas_modelo.py",
+      "linea": 65
+    },
+    {
+      "fichero": "arquitectura_ingecad/vistas_modelo.py",
+      "linea": 55
+    },
+    {
+      "fichero": "arquitectura_ingecad/vistas_modelo.py",
+      "linea": 74
+    },
+    {
+      "fichero": "arquitectura_ingecad/plantagen_elementos.py",
+      "linea": 105
+    },
+    {
+      "fichero": "arquitectura_ingecad/plantagen_elementos.py",
+      "linea": 51
+    },
+    {
+      "fichero": "arquitectura_ingecad/muebles_edicion.py",
+      "linea": 75
+    },
+    {
+      "fichero": "arquitectura_ingecad/muebles_edicion.py",
+      "linea": 84
+    },
+    {
+      "fichero": "arquitectura_ingecad/cotas_pendiente.py",
+      "linea": 79
+    },
+    {
+      "fichero": "arquitectura_ingecad/cotas_pendiente.py",
+      "linea": 100
+    },
+    {
+      "fichero": "arquitectura_ingecad/vistas_cara.py",
+      "linea": 28
+    },
+    {
+      "fichero": "arquitectura_ingecad/cota_pendiente_tools.py",
+      "linea": 53
+    },
+    {
+      "fichero": "arquitectura_ingecad/linea_edicion.py",
+      "linea": 174
+    },
+    {
+      "fichero": "arquitectura_ingecad/escaleras_hueco.py",
+      "linea": 78
+    },
+    {
+      "fichero": "arquitectura_ingecad/escaleras_hueco.py",
+      "linea": 187
+    },
+    {
+      "fichero": "arquitectura_ingecad/fotovoltaica_he5.py",
+      "linea": 29
+    },
+    {
+      "fichero": "arquitectura_ingecad/cara_exterior.py",
+      "linea": 59
+    },
+    {
+      "fichero": "arquitectura_ingecad/linea_fichas.py",
+      "linea": 95
+    },
+    {
+      "fichero": "arquitectura_ingecad/vistas_edicion.py",
+      "linea": 31
+    },
+    {
+      "fichero": "arquitectura_ingecad/vistas_edicion.py",
+      "linea": 16
+    },
+    {
+      "fichero": "arquitectura_ingecad/vistas_edicion.py",
+      "linea": 27
+    },
+    {
+      "fichero": "arquitectura_ingecad/muros_agarres.py",
+      "linea": 69
+    },
+    {
+      "fichero": "arquitectura_ingecad/cotas_muro_modelo.py",
+      "linea": 67
+    },
+    {
+      "fichero": "arquitectura_ingecad/cotas_muro_modelo.py",
+      "linea": 23
+    },
+    {
+      "fichero": "arquitectura_ingecad/cotas_muro_modelo.py",
+      "linea": 54
+    },
+    {
+      "fichero": "arquitectura_ingecad/bim_dialogs.py",
+      "linea": 171
+    },
+    {
+      "fichero": "arquitectura_ingecad/vistas_trazado.py",
+      "linea": 72
+    },
+    {
+      "fichero": "arquitectura_ingecad/altura_ficha.py",
+      "linea": 16
+    },
+    {
+      "fichero": "arquitectura_ingecad/altura_ficha.py",
+      "linea": 97
+    },
+    {
+      "fichero": "arquitectura_ingecad/ruido_hr.py",
+      "linea": 854
+    },
+    {
+      "fichero": "arquitectura_ingecad/planta_recintos.py",
+      "linea": 159
+    },
+    {
+      "fichero": "arquitectura_ingecad/planta_recintos.py",
+      "linea": 192
+    },
+    {
+      "fichero": "arquitectura_ingecad/planta_recintos.py",
+      "linea": 211
+    },
+    {
+      "fichero": "arquitectura_ingecad/expediente.py",
+      "linea": 87
+    },
+    {
+      "fichero": "arquitectura_ingecad/expediente.py",
+      "linea": 137
+    },
+    {
+      "fichero": "arquitectura_ingecad/architectural.py",
+      "linea": 210
+    },
+    {
+      "fichero": "arquitectura_ingecad/saneamiento_cte.py",
+      "linea": 300
+    },
+    {
+      "fichero": "arquitectura_ingecad/cotas_exteriores.py",
+      "linea": 202
+    },
+    {
+      "fichero": "arquitectura_ingecad/muros_vecinos.py",
+      "linea": 125
+    },
+    {
+      "fichero": "arquitectura_ingecad/muros_vecinos.py",
+      "linea": 181
+    },
+    {
+      "fichero": "arquitectura_ingecad/level_layers.py",
+      "linea": 84
+    },
+    {
+      "fichero": "arquitectura_ingecad/level_layers.py",
+      "linea": 179
+    },
+    {
+      "fichero": "arquitectura_ingecad/level_layers.py",
+      "linea": 217
+    },
+    {
+      "fichero": "arquitectura_ingecad/level_layers.py",
+      "linea": 138
+    },
+    {
+      "fichero": "arquitectura_ingecad/level_layers.py",
+      "linea": 59
+    },
+    {
+      "fichero": "arquitectura_ingecad/level_layers.py",
+      "linea": 240
+    },
+    {
+      "fichero": "arquitectura_ingecad/cotas_asociadas.py",
+      "linea": 124
+    },
+    {
+      "fichero": "arquitectura_ingecad/cotas_asociadas.py",
+      "linea": 157
+    },
+    {
+      "fichero": "arquitectura_ingecad/cotas_asociadas.py",
+      "linea": 237
+    },
+    {
+      "fichero": "arquitectura_ingecad/cotas_asociadas.py",
+      "linea": 252
+    },
+    {
+      "fichero": "arquitectura_ingecad/cotas_seleccion_modelo.py",
+      "linea": 56
+    },
+    {
+      "fichero": "arquitectura_ingecad/cotas_seleccion_modelo.py",
+      "linea": 65
+    },
+    {
+      "fichero": "arquitectura_ingecad/cotas_seleccion_modelo.py",
+      "linea": 87
+    },
+    {
+      "fichero": "arquitectura_ingecad/cotas_seleccion_modelo.py",
+      "linea": 162
+    },
+    {
+      "fichero": "arquitectura_ingecad/cotas_seleccion_modelo.py",
+      "linea": 51
+    },
+    {
+      "fichero": "arquitectura_ingecad/wall_operaciones.py",
+      "linea": 20
+    },
+    {
+      "fichero": "arquitectura_ingecad/wall_operaciones.py",
+      "linea": 117
+    },
+    {
+      "fichero": "arquitectura_ingecad/wall_operaciones.py",
+      "linea": 159
+    },
+    {
+      "fichero": "arquitectura_ingecad/wall_network.py",
+      "linea": 332
+    },
+    {
+      "fichero": "arquitectura_ingecad/wall_network.py",
+      "linea": 374
+    },
+    {
+      "fichero": "arquitectura_ingecad/wall_network.py",
+      "linea": 406
+    },
+    {
+      "fichero": "arquitectura_ingecad/wall_network.py",
+      "linea": 418
+    },
+    {
+      "fichero": "arquitectura_ingecad/wall_network.py",
+      "linea": 489
+    },
+    {
+      "fichero": "arquitectura_ingecad/wall_network.py",
+      "linea": 550
+    },
+    {
+      "fichero": "arquitectura_ingecad/wall_network.py",
+      "linea": 581
+    },
+    {
+      "fichero": "arquitectura_ingecad/wall_network.py",
+      "linea": 614
+    },
+    {
+      "fichero": "arquitectura_ingecad/wall_network.py",
+      "linea": 107
+    },
+    {
+      "fichero": "arquitectura_ingecad/wall_network.py",
+      "linea": 176
+    },
+    {
+      "fichero": "arquitectura_ingecad/wall_network.py",
+      "linea": 262
+    },
+    {
+      "fichero": "arquitectura_ingecad/wall_network.py",
+      "linea": 522
+    },
+    {
+      "fichero": "arquitectura_ingecad/wall_network.py",
+      "linea": 529
+    },
+    {
+      "fichero": "arquitectura_ingecad/wall_network.py",
+      "linea": 129
+    },
+    {
+      "fichero": "arquitectura_ingecad/wall_network.py",
+      "linea": 254
+    },
+    {
+      "fichero": "arquitectura_ingecad/cotas.py",
+      "linea": 159
+    },
+    {
+      "fichero": "arquitectura_ingecad/memoria_tools.py",
+      "linea": 132
+    },
+    {
+      "fichero": "arquitectura_ingecad/unidades_exportacion.py",
+      "linea": 86
+    },
+    {
+      "fichero": "arquitectura_ingecad/unidades_exportacion.py",
+      "linea": 100
+    },
+    {
+      "fichero": "arquitectura_ingecad/unidades_exportacion.py",
+      "linea": 135
+    },
+    {
+      "fichero": "arquitectura_ingecad/unidades_exportacion.py",
+      "linea": 131
+    },
+    {
+      "fichero": "arquitectura_ingecad/unidades_exportacion.py",
+      "linea": 138
+    },
+    {
+      "fichero": "arquitectura_ingecad/vistas_propiedades.py",
+      "linea": 43
+    },
+    {
+      "fichero": "arquitectura_ingecad/cubiertas_huecos_tools.py",
+      "linea": 65
+    },
+    {
+      "fichero": "arquitectura_ingecad/memoria_plano.py",
+      "linea": 74
+    },
+    {
+      "fichero": "arquitectura_ingecad/memoria_plano.py",
+      "linea": 159
+    },
+    {
+      "fichero": "arquitectura_ingecad/memoria_plano.py",
+      "linea": 249
+    },
+    {
+      "fichero": "arquitectura_ingecad/memoria_plano.py",
+      "linea": 348
+    },
+    {
+      "fichero": "arquitectura_ingecad/memoria_plano.py",
+      "linea": 343
+    },
+    {
+      "fichero": "arquitectura_ingecad/reactor.py",
+      "linea": 83
+    },
+    {
+      "fichero": "arquitectura_ingecad/reactor.py",
+      "linea": 133
+    },
+    {
+      "fichero": "arquitectura_ingecad/reactor.py",
+      "linea": 148
+    },
+    {
+      "fichero": "arquitectura_ingecad/reactor.py",
+      "linea": 227
+    },
+    {
+      "fichero": "arquitectura_ingecad/convert_tools.py",
+      "linea": 150
+    },
+    {
+      "fichero": "arquitectura_ingecad/seleccionar_arq.py",
+      "linea": 54
+    },
+    {
+      "fichero": "arquitectura_ingecad/fases_tools.py",
+      "linea": 179
+    },
+    {
+      "fichero": "arquitectura_ingecad/fases_tools.py",
+      "linea": 57
+    },
+    {
+      "fichero": "arquitectura_ingecad/cubiertas_huecos_cad.py",
+      "linea": 174
+    },
+    {
+      "fichero": "arquitectura_ingecad/levels.py",
+      "linea": 178
+    },
+    {
+      "fichero": "arquitectura_ingecad/levels.py",
+      "linea": 249
+    },
+    {
+      "fichero": "arquitectura_ingecad/levels.py",
+      "linea": 289
+    },
+    {
+      "fichero": "arquitectura_ingecad/levels.py",
+      "linea": 381
+    },
+    {
+      "fichero": "arquitectura_ingecad/vendor/walldetect.py",
+      "linea": 106
+    },
+    {
+      "fichero": "arquitectura_ingecad/vendor/walldetect.py",
+      "linea": 156
+    }
+  ],
+  "imports_privados_cruzados": 219,
+  "detalle_imports_privados": [
+    {
+      "fichero": "arquitectura_ingecad/proyecciones.py",
+      "linea": 12,
+      "modulo": "architectural",
+      "nombre": "_xdata",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/particiones_he.py",
+      "linea": 14,
+      "modulo": "cumplimiento",
+      "nombre": "_num",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/particiones_he.py",
+      "linea": 65,
+      "modulo": "he_global_modelo",
+      "nombre": "_u_capas",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/cumplimiento.py",
+      "linea": 276,
+      "modulo": "planta_recintos",
+      "nombre": "_ascensores",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/conversion_dialog.py",
+      "linea": 12,
+      "modulo": "bim_dialogs",
+      "nombre": "_dialog",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/grid_tools.py",
+      "linea": 62,
+      "modulo": "bim_dialogs",
+      "nombre": "_dialog",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/grid_tools.py",
+      "linea": 94,
+      "modulo": "bim_dialogs",
+      "nombre": "_dialog",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/grid_tools.py",
+      "linea": 358,
+      "modulo": "bim_dialogs",
+      "nombre": "_dialog",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/plantagen_modelo.py",
+      "linea": 9,
+      "modulo": "architectural",
+      "nombre": "_xdata",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/rampas_pasamanos.py",
+      "linea": 219,
+      "modulo": "exchange",
+      "nombre": "_faces_json",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/unidades_tools.py",
+      "linea": 252,
+      "modulo": "cumplimiento",
+      "nombre": "_num",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/acs_he4.py",
+      "linea": 14,
+      "modulo": "cumplimiento",
+      "nombre": "_cuantos",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/acs_he4.py",
+      "linea": 14,
+      "modulo": "cumplimiento",
+      "nombre": "_num",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/cubiertas_estructura_tools.py",
+      "linea": 188,
+      "modulo": "bim_dialogs",
+      "nombre": "_dialog",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/bajante_tools.py",
+      "linea": 218,
+      "modulo": "bim_dialogs",
+      "nombre": "_parent",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/escaleras.py",
+      "linea": 712,
+      "modulo": "exchange",
+      "nombre": "_faces_json",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/preseleccion_tools.py",
+      "linea": 117,
+      "modulo": "bim_dialogs",
+      "nombre": "_dialog",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/preseleccion_tools.py",
+      "linea": 248,
+      "modulo": "catalogo_constructivo",
+      "nombre": "_crear_tipo",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/cubiertas_representacion_cad.py",
+      "linea": 12,
+      "modulo": "architectural",
+      "nombre": "_xdata",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/copia_plantas.py",
+      "linea": 24,
+      "modulo": "architectural",
+      "nombre": "_xdata",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/copia_plantas.py",
+      "linea": 322,
+      "modulo": "slabs",
+      "nombre": "_geometry",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/muebles.py",
+      "linea": 17,
+      "modulo": "architectural",
+      "nombre": "_xdata",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/obstaculos.py",
+      "linea": 59,
+      "modulo": "architectural",
+      "nombre": "_xdata",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/obstaculos.py",
+      "linea": 87,
+      "modulo": "exchange",
+      "nombre": "_faces_json",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/zonas_climaticas.py",
+      "linea": 127,
+      "modulo": "radon_hs6",
+      "nombre": "_formas",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/sync.py",
+      "linea": 309,
+      "modulo": "architectural",
+      "nombre": "_xdata",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/perspectiva_modelo.py",
+      "linea": 11,
+      "modulo": "geom.perspectiva",
+      "nombre": "_numero",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/grids.py",
+      "linea": 17,
+      "modulo": "architectural",
+      "nombre": "_xdata",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/cota_cadena_tools.py",
+      "linea": 74,
+      "modulo": "cotas",
+      "nombre": "_StyleCommand",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/__init__.py",
+      "linea": 41,
+      "modulo": "legacy_support",
+      "nombre": "_layer_name",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/__init__.py",
+      "linea": 41,
+      "modulo": "legacy_support",
+      "nombre": "_ensure_layers",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/__init__.py",
+      "linea": 41,
+      "modulo": "legacy_support",
+      "nombre": "_set_layer",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/__init__.py",
+      "linea": 41,
+      "modulo": "legacy_support",
+      "nombre": "_execute_entity",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/__init__.py",
+      "linea": 41,
+      "modulo": "legacy_support",
+      "nombre": "_dist",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/__init__.py",
+      "linea": 41,
+      "modulo": "legacy_support",
+      "nombre": "_mid",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/__init__.py",
+      "linea": 41,
+      "modulo": "legacy_support",
+      "nombre": "_unit",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/__init__.py",
+      "linea": 41,
+      "modulo": "legacy_support",
+      "nombre": "_perp",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/__init__.py",
+      "linea": 41,
+      "modulo": "legacy_support",
+      "nombre": "_offset_point",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/__init__.py",
+      "linea": 41,
+      "modulo": "legacy_support",
+      "nombre": "_angle",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/__init__.py",
+      "linea": 41,
+      "modulo": "legacy_support",
+      "nombre": "_rotate",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/__init__.py",
+      "linea": 41,
+      "modulo": "legacy_support",
+      "nombre": "_centroid",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/__init__.py",
+      "linea": 41,
+      "modulo": "legacy_support",
+      "nombre": "_add_line",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/__init__.py",
+      "linea": 41,
+      "modulo": "legacy_support",
+      "nombre": "_add_circle",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/__init__.py",
+      "linea": 41,
+      "modulo": "legacy_support",
+      "nombre": "_add_text",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/__init__.py",
+      "linea": 41,
+      "modulo": "legacy_support",
+      "nombre": "_add_rect",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/__init__.py",
+      "linea": 41,
+      "modulo": "legacy_support",
+      "nombre": "_add_arc_approx",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/__init__.py",
+      "linea": 44,
+      "modulo": "legacy_tools",
+      "nombre": "_ContextoPregunta",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/seguridad_filas.py",
+      "linea": 14,
+      "modulo": "incendio_si",
+      "nombre": "_escaleras",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/muebles_modelo.py",
+      "linea": 96,
+      "modulo": "exchange",
+      "nombre": "_faces_json",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/he_fichas.py",
+      "linea": 195,
+      "modulo": "he_envolvente",
+      "nombre": "_desglose",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/cubiertas_cad.py",
+      "linea": 11,
+      "modulo": "architectural",
+      "nombre": "_xdata",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/cubiertas_cad.py",
+      "linea": 673,
+      "modulo": "exchange",
+      "nombre": "_element",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/cubiertas_cad.py",
+      "linea": 762,
+      "modulo": "exchange",
+      "nombre": "_element",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/cubiertas_cad.py",
+      "linea": 795,
+      "modulo": "exchange",
+      "nombre": "_element",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/iluminacion_he3.py",
+      "linea": 15,
+      "modulo": "cumplimiento",
+      "nombre": "_cuantos",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/iluminacion_he3.py",
+      "linea": 15,
+      "modulo": "cumplimiento",
+      "nombre": "_num",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/bim_export.py",
+      "linea": 72,
+      "modulo": "bim_dialogs",
+      "nombre": "_dialog",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/bim_export.py",
+      "linea": 207,
+      "modulo": "bim_dialogs",
+      "nombre": "_dialog",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/slabs.py",
+      "linea": 10,
+      "modulo": "architectural",
+      "nombre": "_xdata",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/slabs.py",
+      "linea": 225,
+      "modulo": "exchange",
+      "nombre": "_faces_json",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/incendio_zonas.py",
+      "linea": 19,
+      "modulo": "cumplimiento",
+      "nombre": "_num",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/superficies.py",
+      "linea": 333,
+      "modulo": "architectural",
+      "nombre": "_xdata",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/seguridad_sua.py",
+      "linea": 16,
+      "modulo": "cumplimiento",
+      "nombre": "_cuantos",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/seguridad_sua.py",
+      "linea": 16,
+      "modulo": "cumplimiento",
+      "nombre": "_num",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/ventilacion_hs3.py",
+      "linea": 16,
+      "modulo": "cumplimiento",
+      "nombre": "_num",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/memoria_modelo.py",
+      "linea": 103,
+      "modulo": "architectural",
+      "nombre": "_xdata",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/memoria_modelo.py",
+      "linea": 184,
+      "modulo": "geom.spaces",
+      "nombre": "_clip_segment",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/columns.py",
+      "linea": 8,
+      "modulo": "architectural",
+      "nombre": "_xdata",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/sombras_fijas.py",
+      "linea": 158,
+      "modulo": "protecciones",
+      "nombre": "_Fachada",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/architectural_v10.py",
+      "linea": 15,
+      "modulo": "architectural",
+      "nombre": "_xdata",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/architectural_v10.py",
+      "linea": 206,
+      "modulo": "architectural",
+      "nombre": "_xdata",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/ascensores.py",
+      "linea": 212,
+      "modulo": "exchange",
+      "nombre": "_faces_json",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/cabinets.py",
+      "linea": 242,
+      "modulo": "bim_dialogs",
+      "nombre": "_dialog",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/cabinets.py",
+      "linea": 449,
+      "modulo": "exchange",
+      "nombre": "_element",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/cabinets.py",
+      "linea": 595,
+      "modulo": "bim_dialogs",
+      "nombre": "_dialog",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/cabinets.py",
+      "linea": 652,
+      "modulo": "geom.spaces",
+      "nombre": "_perimeter",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/mediciones_tools.py",
+      "linea": 198,
+      "modulo": "bim_dialogs",
+      "nombre": "_parent",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/leyenda_cad.py",
+      "linea": 196,
+      "modulo": "architectural",
+      "nombre": "_xdata",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/entrada_revisada.py",
+      "linea": 235,
+      "modulo": "convert_tools",
+      "nombre": "_segments",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/accesibilidad_sua9.py",
+      "linea": 15,
+      "modulo": "cumplimiento",
+      "nombre": "_num",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/balcon_tools.py",
+      "linea": 165,
+      "modulo": "bim_dialogs",
+      "nombre": "_parent",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/escalera_tools.py",
+      "linea": 22,
+      "modulo": "architectural",
+      "nombre": "_xdata",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/rampas.py",
+      "linea": 609,
+      "modulo": "exchange",
+      "nombre": "_faces_json",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/rampas.py",
+      "linea": 437,
+      "modulo": "geom.solids",
+      "nombre": "_newell",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/iluminacion_tools.py",
+      "linea": 109,
+      "modulo": "bim_dialogs",
+      "nombre": "_dialog",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/iluminacion_tools.py",
+      "linea": 174,
+      "modulo": "unidades_tools",
+      "nombre": "_en_punto",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/vistas_recinto_ficha.py",
+      "linea": 11,
+      "modulo": "bim_dialogs",
+      "nombre": "_dialog",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/he_global_tools.py",
+      "linea": 110,
+      "modulo": "bim_dialogs",
+      "nombre": "_dialog",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/curve_tools.py",
+      "linea": 347,
+      "modulo": "architectural_v10",
+      "nombre": "_find_openings",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/conversion_trazos.py",
+      "linea": 33,
+      "modulo": "convert_tools",
+      "nombre": "_pieces",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/conversion_trazos.py",
+      "linea": 84,
+      "modulo": "convert_tools",
+      "nombre": "_pieces",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/habitabilidad.py",
+      "linea": 14,
+      "modulo": "cumplimiento",
+      "nombre": "_num",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/cubiertas_pluviales_tools.py",
+      "linea": 157,
+      "modulo": "bim_dialogs",
+      "nombre": "_dialog",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/memoria_dibujo.py",
+      "linea": 3,
+      "modulo": "architectural",
+      "nombre": "_xdata",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/memoria_dibujo.py",
+      "linea": 307,
+      "modulo": "memoria_carpinteria",
+      "nombre": "_altura_manillas",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/escaleras_edicion.py",
+      "linea": 8,
+      "modulo": "architectural",
+      "nombre": "_xdata",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/column_tools.py",
+      "linea": 34,
+      "modulo": "wall_tools",
+      "nombre": "_document",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/cubiertas_ficha.py",
+      "linea": 441,
+      "modulo": "bim_dialogs",
+      "nombre": "_dialog",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/cubiertas_ficha.py",
+      "linea": 441,
+      "modulo": "bim_dialogs",
+      "nombre": "_spin",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/bajantes.py",
+      "linea": 131,
+      "modulo": "exchange",
+      "nombre": "_faces_json",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/legacy_tools.py",
+      "linea": 10,
+      "modulo": "legacy_support",
+      "nombre": "_add_arc_approx",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/legacy_tools.py",
+      "linea": 10,
+      "modulo": "legacy_support",
+      "nombre": "_add_circle",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/legacy_tools.py",
+      "linea": 10,
+      "modulo": "legacy_support",
+      "nombre": "_add_line",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/legacy_tools.py",
+      "linea": 10,
+      "modulo": "legacy_support",
+      "nombre": "_add_rect",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/legacy_tools.py",
+      "linea": 10,
+      "modulo": "legacy_support",
+      "nombre": "_add_text",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/legacy_tools.py",
+      "linea": 10,
+      "modulo": "legacy_support",
+      "nombre": "_centroid",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/legacy_tools.py",
+      "linea": 10,
+      "modulo": "legacy_support",
+      "nombre": "_dist",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/legacy_tools.py",
+      "linea": 10,
+      "modulo": "legacy_support",
+      "nombre": "_ensure_layers",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/legacy_tools.py",
+      "linea": 10,
+      "modulo": "legacy_support",
+      "nombre": "_mid",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/legacy_tools.py",
+      "linea": 10,
+      "modulo": "legacy_support",
+      "nombre": "_offset_point",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/legacy_tools.py",
+      "linea": 10,
+      "modulo": "legacy_support",
+      "nombre": "_perp",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/legacy_tools.py",
+      "linea": 10,
+      "modulo": "legacy_support",
+      "nombre": "_unit",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/cumplimiento_tools.py",
+      "linea": 104,
+      "modulo": "bim_dialogs",
+      "nombre": "_dialog",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/escaleras_ficha.py",
+      "linea": 26,
+      "modulo": "bim_dialogs",
+      "nombre": "_choice",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/escaleras_ficha.py",
+      "linea": 26,
+      "modulo": "bim_dialogs",
+      "nombre": "_parent",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/escaleras_ficha.py",
+      "linea": 26,
+      "modulo": "bim_dialogs",
+      "nombre": "_spin",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/protecciones.py",
+      "linea": 144,
+      "modulo": "openings",
+      "nombre": "_carpinteria_con_tapajuntas",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/radon_hs6.py",
+      "linea": 18,
+      "modulo": "cumplimiento",
+      "nombre": "_num",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/wall_tools.py",
+      "linea": 31,
+      "modulo": "architectural_v10",
+      "nombre": "_find_openings",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/wall_tools.py",
+      "linea": 42,
+      "modulo": "wall_operaciones",
+      "nombre": "_dist_seg",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/wall_tools.py",
+      "linea": 42,
+      "modulo": "wall_operaciones",
+      "nombre": "_document",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/wall_tools.py",
+      "linea": 1921,
+      "modulo": "architectural",
+      "nombre": "_xdata",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/wall_tools.py",
+      "linea": 80,
+      "modulo": "parameters_arq",
+      "nombre": "_num",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/wall_tools.py",
+      "linea": 89,
+      "modulo": "parameters_arq",
+      "nombre": "_num",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/wall_tools.py",
+      "linea": 137,
+      "modulo": "parameters_arq",
+      "nombre": "_num",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/vistas_arq.py",
+      "linea": 43,
+      "modulo": "architectural",
+      "nombre": "_xdata",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/recintos_virtuales.py",
+      "linea": 10,
+      "modulo": "exchange",
+      "nombre": "_ceiling",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/rayo_sua8.py",
+      "linea": 16,
+      "modulo": "cumplimiento",
+      "nombre": "_num",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/particiones_virtuales.py",
+      "linea": 130,
+      "modulo": "architectural",
+      "nombre": "_xdata",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/tipologias_tools.py",
+      "linea": 485,
+      "modulo": "bim_dialogs",
+      "nombre": "_dialog",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/etiquetas.py",
+      "linea": 24,
+      "modulo": "architectural",
+      "nombre": "_xdata",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/conversion_plan.py",
+      "linea": 1250,
+      "modulo": "convert_tools",
+      "nombre": "_LayerOff",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/conversion_plan.py",
+      "linea": 180,
+      "modulo": "convert_tools",
+      "nombre": "_segments",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/vistas_gestor.py",
+      "linea": 101,
+      "modulo": "bim_dialogs",
+      "nombre": "_dialog",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/datos_cte_tools.py",
+      "linea": 39,
+      "modulo": "bim_dialogs",
+      "nombre": "_dialog",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/perspectiva_tools.py",
+      "linea": 11,
+      "modulo": "vistas_arq",
+      "nombre": "_texto_numero",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/ficha_unica.py",
+      "linea": 180,
+      "modulo": "bim_dialogs",
+      "nombre": "_parent",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/rampa_tools.py",
+      "linea": 253,
+      "modulo": "bim_dialogs",
+      "nombre": "_parent",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/seguridad_sua_tools.py",
+      "linea": 119,
+      "modulo": "unidades_tools",
+      "nombre": "_en_punto",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/vistas_modelo.py",
+      "linea": 95,
+      "modulo": "bim_dialogs",
+      "nombre": "_dialog",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/muebles_edicion.py",
+      "linea": 8,
+      "modulo": "architectural",
+      "nombre": "_xdata",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/vistas_ficha.py",
+      "linea": 121,
+      "modulo": "bim_dialogs",
+      "nombre": "_dialog",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/linea_configuracion.py",
+      "linea": 9,
+      "modulo": "linea_fichas",
+      "nombre": "_perfil_termico",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/cotas_pendiente.py",
+      "linea": 8,
+      "modulo": "architectural",
+      "nombre": "_xdata",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/cotas_pendiente.py",
+      "linea": 12,
+      "modulo": "geom.vistas",
+      "nombre": "_normal",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/cotas_pendiente.py",
+      "linea": 89,
+      "modulo": "cotas",
+      "nombre": "_StyleCommand",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/cotas_pendiente.py",
+      "linea": 97,
+      "modulo": "cotas",
+      "nombre": "_StyleCommand",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/cubiertas_estructura_cad.py",
+      "linea": 9,
+      "modulo": "architectural",
+      "nombre": "_xdata",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/cubiertas_estructura_cad.py",
+      "linea": 125,
+      "modulo": "exchange",
+      "nombre": "_element",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/incendio_si.py",
+      "linea": 22,
+      "modulo": "cumplimiento",
+      "nombre": "_num",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/ifc_directo.py",
+      "linea": 574,
+      "modulo": "mediciones",
+      "nombre": "_elemento",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/curvas_tools.py",
+      "linea": 160,
+      "modulo": "bim_dialogs",
+      "nombre": "_dialog",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/linea_edicion.py",
+      "linea": 162,
+      "modulo": "slab_tools",
+      "nombre": "_nivel",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/double_click.py",
+      "linea": 55,
+      "modulo": "paleta_arq",
+      "nombre": "_medida_hueco",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/muebles_ficha.py",
+      "linea": 27,
+      "modulo": "bim_dialogs",
+      "nombre": "_dialog",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/fotovoltaica_he5.py",
+      "linea": 9,
+      "modulo": "cumplimiento",
+      "nombre": "_num",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/escaleras_pasamanos.py",
+      "linea": 193,
+      "modulo": "exchange",
+      "nombre": "_faces_json",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/perspectiva_ficha.py",
+      "linea": 88,
+      "modulo": "bim_dialogs",
+      "nombre": "_dialog",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/estructura_tools.py",
+      "linea": 203,
+      "modulo": "bim_dialogs",
+      "nombre": "_dialog",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/conversion_openings.py",
+      "linea": 36,
+      "modulo": "convert_tools",
+      "nombre": "_pieces",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/conversion_openings.py",
+      "linea": 134,
+      "modulo": "convert_tools",
+      "nombre": "_pieces",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/incendio_bomberos.py",
+      "linea": 15,
+      "modulo": "cumplimiento",
+      "nombre": "_cuantos",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/incendio_bomberos.py",
+      "linea": 15,
+      "modulo": "cumplimiento",
+      "nombre": "_num",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/linea_fichas.py",
+      "linea": 139,
+      "modulo": "parameters_arq",
+      "nombre": "_num",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/vistas_edicion.py",
+      "linea": 42,
+      "modulo": "vistas_arq",
+      "nombre": "_insercion",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/recintos_modelo.py",
+      "linea": 21,
+      "modulo": "exchange",
+      "nombre": "_element",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/cubiertas_huecos_modelo.py",
+      "linea": 33,
+      "modulo": "exchange",
+      "nombre": "_faces_json",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/cubiertas_huecos_modelo.py",
+      "linea": 52,
+      "modulo": "exchange",
+      "nombre": "_element",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/cubiertas_huecos_modelo.py",
+      "linea": 74,
+      "modulo": "exchange",
+      "nombre": "_element",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/cubiertas_huecos_modelo.py",
+      "linea": 74,
+      "modulo": "exchange",
+      "nombre": "_repartir_piezas",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/cubiertas_huecos_modelo.py",
+      "linea": 125,
+      "modulo": "exchange",
+      "nombre": "_faces_json",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/cubiertas_huecos_modelo.py",
+      "linea": 125,
+      "modulo": "exchange",
+      "nombre": "_filling",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/capas_envolvente.py",
+      "linea": 178,
+      "modulo": "geom.spaces",
+      "nombre": "_inside",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/cubiertas_pluviales_cad.py",
+      "linea": 8,
+      "modulo": "architectural",
+      "nombre": "_xdata",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/cubiertas_pluviales_cad.py",
+      "linea": 137,
+      "modulo": "exchange",
+      "nombre": "_element",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/bim_dialogs.py",
+      "linea": 190,
+      "modulo": "parameters_arq",
+      "nombre": "_num",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/bim_dialogs.py",
+      "linea": 446,
+      "modulo": "parameters_arq",
+      "nombre": "_num",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/bim_dialogs.py",
+      "linea": 3841,
+      "modulo": "parameters_arq",
+      "nombre": "_num",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/aparcamiento_cte.py",
+      "linea": 13,
+      "modulo": "cumplimiento",
+      "nombre": "_cuantos",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/aparcamiento_cte.py",
+      "linea": 13,
+      "modulo": "cumplimiento",
+      "nombre": "_num",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/copia_plantas_tools.py",
+      "linea": 153,
+      "modulo": "bim_dialogs",
+      "nombre": "_dialog",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/altura_ficha.py",
+      "linea": 77,
+      "modulo": "bim_dialogs",
+      "nombre": "_choice",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/altura_ficha.py",
+      "linea": 77,
+      "modulo": "bim_dialogs",
+      "nombre": "_spin",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/ascensor_tools.py",
+      "linea": 230,
+      "modulo": "bim_dialogs",
+      "nombre": "_parent",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/ruido_hr.py",
+      "linea": 20,
+      "modulo": "cumplimiento",
+      "nombre": "_num",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/expediente.py",
+      "linea": 109,
+      "modulo": "parameters_arq",
+      "nombre": "_raw",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/saneamiento_cte.py",
+      "linea": 17,
+      "modulo": "cumplimiento",
+      "nombre": "_cuantos",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/saneamiento_cte.py",
+      "linea": 17,
+      "modulo": "cumplimiento",
+      "nombre": "_num",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/cotas_exteriores.py",
+      "linea": 25,
+      "modulo": "cotas_asociadas",
+      "nombre": "_CotaLigada",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/wall_operaciones.py",
+      "linea": 11,
+      "modulo": "architectural_v10",
+      "nombre": "_find_openings",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/wall_network.py",
+      "linea": 124,
+      "modulo": "architectural",
+      "nombre": "_xdata",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/wall_network.py",
+      "linea": 331,
+      "modulo": "architectural",
+      "nombre": "_xdata",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/wall_network.py",
+      "linea": 371,
+      "modulo": "architectural",
+      "nombre": "_xdata",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/wall_network.py",
+      "linea": 405,
+      "modulo": "architectural",
+      "nombre": "_xdata",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/wall_network.py",
+      "linea": 417,
+      "modulo": "architectural",
+      "nombre": "_xdata",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/wall_network.py",
+      "linea": 464,
+      "modulo": "architectural",
+      "nombre": "_xdata",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/wall_network.py",
+      "linea": 488,
+      "modulo": "architectural",
+      "nombre": "_xdata",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/wall_network.py",
+      "linea": 547,
+      "modulo": "architectural",
+      "nombre": "_xdata",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/wall_network.py",
+      "linea": 576,
+      "modulo": "architectural",
+      "nombre": "_xdata",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/wall_network.py",
+      "linea": 612,
+      "modulo": "architectural",
+      "nombre": "_xdata",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/utilidades_tools.py",
+      "linea": 76,
+      "modulo": "bim_dialogs",
+      "nombre": "_dialog",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/slab_tools.py",
+      "linea": 21,
+      "modulo": "bim_dialogs",
+      "nombre": "_dialog",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/memoria_tools.py",
+      "linea": 12,
+      "modulo": "bim_dialogs",
+      "nombre": "_dialog",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/unidades_exportacion.py",
+      "linea": 74,
+      "modulo": "architectural",
+      "nombre": "_xdata",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/cubiertas_huecos_tools.py",
+      "linea": 113,
+      "modulo": "bim_dialogs",
+      "nombre": "_choice",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/cubiertas_huecos_tools.py",
+      "linea": 113,
+      "modulo": "bim_dialogs",
+      "nombre": "_parent",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/cubiertas_huecos_tools.py",
+      "linea": 113,
+      "modulo": "bim_dialogs",
+      "nombre": "_spin",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/memoria_plano.py",
+      "linea": 10,
+      "modulo": "architectural",
+      "nombre": "_xdata",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/incendio_fachadas.py",
+      "linea": 19,
+      "modulo": "cumplimiento",
+      "nombre": "_cuantos",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/incendio_fachadas.py",
+      "linea": 19,
+      "modulo": "cumplimiento",
+      "nombre": "_num",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/parcelario_ficha.py",
+      "linea": 89,
+      "modulo": "bim_dialogs",
+      "nombre": "_dialog",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/convert_tools.py",
+      "linea": 746,
+      "modulo": "bim_dialogs",
+      "nombre": "_parent",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/convert_tools.py",
+      "linea": 836,
+      "modulo": "conversion_plan",
+      "nombre": "_outlines",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/datos_partida.py",
+      "linea": 92,
+      "modulo": "parameters_arq",
+      "nombre": "_normaliza_zona",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/cubiertas_huecos_cad.py",
+      "linea": 25,
+      "modulo": "architectural",
+      "nombre": "_xdata",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/levels.py",
+      "linea": 301,
+      "modulo": "bim_dialogs",
+      "nombre": "_dialog",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/levels.py",
+      "linea": 546,
+      "modulo": "bim_dialogs",
+      "nombre": "_dialog",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/incendio_instalaciones.py",
+      "linea": 15,
+      "modulo": "cumplimiento",
+      "nombre": "_num",
+      "alias": null
+    },
+    {
+      "fichero": "arquitectura_ingecad/geom/vistas_recintos.py",
+      "linea": 76,
+      "modulo": "vistas",
+      "nombre": "_union",
+      "alias": null
+    }
+  ],
+  "ficheros_mas_1000_lineas": [
+    {
+      "fichero": "arquitectura_ingecad/bim_dialogs.py",
+      "lineas": 4123
+    },
+    {
+      "fichero": "arquitectura_ingecad/wall_tools.py",
+      "lineas": 2270
+    },
+    {
+      "fichero": "arquitectura_ingetrazo/arquitectura_bim.py",
+      "lineas": 1686
+    },
+    {
+      "fichero": "arquitectura_ingecad/conversion_plan.py",
+      "lineas": 1366
+    },
+    {
+      "fichero": "arquitectura_ingecad/catalogo_constructivo.py",
+      "lineas": 1231
+    },
+    {
+      "fichero": "arquitectura_ingecad/openings.py",
+      "lineas": 1198
+    },
+    {
+      "fichero": "arquitectura_ingecad/exchange.py",
+      "lineas": 1163
+    },
+    {
+      "fichero": "arquitectura_ingecad/vistas_arq.py",
+      "lineas": 1154
+    },
+    {
+      "fichero": "arquitectura_ingecad/opening_tools.py",
+      "lineas": 1085
+    },
+    {
+      "fichero": "arquitectura_ingecad/ruido_hr.py",
+      "lineas": 1018
+    },
+    {
+      "fichero": "arquitectura_ingecad/convert_tools.py",
+      "lineas": 1008
+    }
+  ],
+  "tools": 51,
+  "tools_importan_qt": [
+    "arquitectura_ingecad/grid_tools.py",
+    "arquitectura_ingecad/cubiertas_estructura_tools.py",
+    "arquitectura_ingecad/bajante_tools.py",
+    "arquitectura_ingecad/preseleccion_tools.py",
+    "arquitectura_ingecad/mediciones_tools.py",
+    "arquitectura_ingecad/balcon_tools.py",
+    "arquitectura_ingecad/iluminacion_tools.py",
+    "arquitectura_ingecad/he_global_tools.py",
+    "arquitectura_ingecad/cubiertas_pluviales_tools.py",
+    "arquitectura_ingecad/cumplimiento_tools.py",
+    "arquitectura_ingecad/wall_tools.py",
+    "arquitectura_ingecad/tipologias_tools.py",
+    "arquitectura_ingecad/datos_cte_tools.py",
+    "arquitectura_ingecad/rampa_tools.py",
+    "arquitectura_ingecad/curvas_tools.py",
+    "arquitectura_ingecad/estructura_tools.py",
+    "arquitectura_ingecad/proyecciones_tools.py",
+    "arquitectura_ingecad/copia_plantas_tools.py",
+    "arquitectura_ingecad/ascensor_tools.py",
+    "arquitectura_ingecad/utilidades_tools.py",
+    "arquitectura_ingecad/slab_tools.py",
+    "arquitectura_ingecad/memoria_tools.py",
+    "arquitectura_ingecad/cubiertas_huecos_tools.py",
+    "arquitectura_ingecad/convert_tools.py"
+  ]
+}

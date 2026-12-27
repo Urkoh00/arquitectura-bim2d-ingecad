@@ -62,7 +62,7 @@ def u_forjado(registro, biblioteca):
 
 def filas(modelo, general, biblioteca, tipo_edificio, manejadores):
     from .he_global import config
-    from .he_global_modelo import _u_capas
+    from .he_global_modelo import transmitancia_capas as _u_capas
     from .incendio_si import separaciones
 
     unidades = PR.unidades(modelo, tipo_edificio)

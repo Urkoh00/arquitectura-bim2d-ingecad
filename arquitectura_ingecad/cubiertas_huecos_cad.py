@@ -22,7 +22,7 @@ import math
 import uuid
 
 from . import cubiertas_huecos as H
-from .architectural import _xdata, metadata
+from .architectural import guardar_datos_bim as _xdata, metadata
 from .geom.soldadura import TOLERANCIA
 
 PIEZA = "roof_opening"
@@ -176,3 +176,5 @@ def pieza_de(documento, entidad):
         if registro.get("kind") == "roof" and registro.get("id") == datos["roof_id"]:
             return otra, datos["opening_id"]
     return None, None
+
+guardar_datos_bim = _xdata

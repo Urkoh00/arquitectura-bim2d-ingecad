@@ -142,14 +142,14 @@ def test_una_edicion_que_falla_a_medias_no_deja_rastro(monkeypatch):
     with Sesion() as s:
         eje = s.muro((0, 0), (5, 0))
         antes, puntos = MD.metadata(eje), list(eje.get_points("xyb"))
-        original, llamadas = architectural._xdata, []
+        original, llamadas = architectural.guardar_datos_bim, []
         def falla(espacio, entidad, registro):
             llamadas.append(registro)
             original(espacio, entidad, registro)
             if len(llamadas) == 1:
                 raise RuntimeError("fallo inyectado")
             return entidad
-        monkeypatch.setattr(architectural, "_xdata", falla)
+        monkeypatch.setattr(architectural, "guardar_datos_bim", falla)
         orden = A.EditArchitecturalCommand(eje, {**antes, "height": 9.0}, points=[(1, 1), (6, 1)])
         with pytest.raises(RuntimeError):
             orden.do(s.d)

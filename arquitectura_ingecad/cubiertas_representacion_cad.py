@@ -9,7 +9,7 @@ import math
 
 from . import cubiertas as C
 from . import cubiertas_representacion as R
-from .architectural import _xdata
+from .architectural import guardar_datos_bim as _xdata
 
 CURVA = "roof_level_curve"
 FLECHA = "roof_slope_arrow"
@@ -247,3 +247,5 @@ def dibujar(espacio, fuente, modelo, elevacion):
             etiqueta(texto, CUADRO, {"role": "fila"})
 
     return creadas
+
+guardar_datos_bim = _xdata

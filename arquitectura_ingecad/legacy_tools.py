@@ -9,22 +9,22 @@ from tools.base import Tool
 
 from .legacy_support import (
     LAYERS,
-    _add_arc_approx,
-    _add_circle,
-    _add_line,
-    _add_rect,
-    _add_text,
-    _centroid,
-    _dist,
-    _ensure_layers,
-    _mid,
-    _offset_point,
-    _perp,
-    _unit,
+    anadir_arco_aproximado as _add_arc_approx,
+    anadir_circulo as _add_circle,
+    anadir_linea as _add_line,
+    anadir_rectangulo as _add_rect,
+    anadir_texto as _add_text,
+    centroide as _centroid,
+    distancia as _dist,
+    asegurar_capas as _ensure_layers,
+    punto_medio as _mid,
+    punto_desplazado as _offset_point,
+    vector_perpendicular as _perp,
+    vector_unitario as _unit,
 )
 
 
-class _ContextoPregunta:
+class ContextoPregunta:
     """Contexto de las herramientas antiguas: sus preguntas son avisos.
 
     Las herramientas v0.7 escriben la pregunta con ``echo`` («Indicar altura
@@ -38,15 +38,9 @@ class _ContextoPregunta:
         self._ctx = ctx
         self._orden = orden
         self._agrupado = False
-        self._historial = getattr(getattr(ctx, "services", None), "window", None)
-        self._historial = getattr(self._historial, "history", None)
-        if self._historial is None:
-            # Session entrega History.execute directamente; la ventana usa su controlador.
-            from core.commands import History
+        from .anfitrion import historial_del_contexto
 
-            propietario = getattr(ctx.execute, "__self__", None)
-            if isinstance(propietario, History):
-                self._historial = propietario
+        self._historial = historial_del_contexto(ctx)
         self._marca = self._historial.depth if self._historial is not None else None
 
     def __getattr__(self, nombre):
@@ -82,6 +76,9 @@ class _ContextoPregunta:
             self._historial.fold(self._marca, "ARQ " + self._orden)
             self._agrupado = True
         self._ctx.finish()
+
+# Alias interno conservado para los módulos que aún usan este nombre.
+_ContextoPregunta = ContextoPregunta
 
 
 class ArchitectureTool(Tool):
@@ -755,3 +752,29 @@ __all__ = [
     'math',
     'os',
 ]
+
+anadir_arco_aproximado = _add_arc_approx
+
+anadir_circulo = _add_circle
+
+anadir_linea = _add_line
+
+anadir_rectangulo = _add_rect
+
+anadir_texto = _add_text
+
+centroide = _centroid
+
+distancia = _dist
+
+asegurar_capas = _ensure_layers
+
+punto_medio = _mid
+
+punto_desplazado = _offset_point
+
+vector_perpendicular = _perp
+
+vector_unitario = _unit
+
+crear_herramientas = _vistas

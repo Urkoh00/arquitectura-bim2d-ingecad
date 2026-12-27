@@ -26,7 +26,7 @@ formato.setVersion(3, 3)
 formato.setProfile(QSurfaceFormat.CoreProfile)
 QSurfaceFormat.setDefaultFormat(formato)
 app = QApplication([])
-contrato = json.loads(Path(sys.argv[1]).read_text())
+contrato = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
 modo = sys.argv[2]
 carpeta = Path(sys.argv[3])
 carpeta.mkdir(exist_ok=True, parents=True)
