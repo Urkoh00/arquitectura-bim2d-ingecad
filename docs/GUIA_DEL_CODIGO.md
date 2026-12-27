@@ -3143,6 +3143,8 @@ en los motores reservados y en las transacciones de regeneración y vistas.
 `cumplimiento`, `expediente` y `planta_recintos` reutilizan `indice_orden.entidades`
 solo durante los cálculos envueltos por `calculos_orden`. La zona reservada no se
 modifica fuera de esas sustituciones. El índice no interviene en las escrituras.
+La lectura de cubiertas de `fotovoltaica_he5` usa el mismo índice: solo se alcanza
+al superar 1000 m² construidos, por lo que también se prueba con seis plantas.
 
 `registro_ordenes` conserva el inventario exacto, y `__init__` ensambla el
 PluginSpec manteniendo las reexportaciones. Las fichas viven en `fichas_*`; los

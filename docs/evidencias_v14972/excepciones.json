@@ -1,0 +1,10 @@
+{
+  "base": {
+    "except_genericos": 0,
+    "except_solo_pass": 17
+  },
+  "entrega": {
+    "except_genericos": 0,
+    "except_solo_pass": 17
+  }
+}
