@@ -8,8 +8,9 @@ from tests.escenario_grande import crear_edificio
 
 
 @pytest.mark.parametrize('nombre', ('cumplimiento', 'expediente', 'mediciones'))
-def test_un_barrido_por_calculo_real_sin_modificar_el_dibujo(nombre):
-    edificio = crear_edificio(plantas=1, regenerar=True)
+@pytest.mark.parametrize('plantas', (1, pytest.param(6, marks=pytest.mark.lenta)))
+def test_un_barrido_por_calculo_real_sin_modificar_el_dibujo(nombre, plantas):
+    edificio = crear_edificio(plantas=plantas, regenerar=True)
     documento = edificio.documento
     dibujo = documento.doc
     antes = foto_entidades(dibujo)
