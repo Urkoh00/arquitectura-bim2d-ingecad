@@ -86,7 +86,9 @@ def test_arqdiag_con_guion_emite_el_mismo_informe_sin_cuadros(plugin):
 def extension_de_ensayo(tmp_path, monkeypatch, contenido=None):
     carpeta = tmp_path / 'datos' / 'ingetrazo' / 'plugins'
     carpeta.mkdir(parents=True)
-    monkeypatch.setenv('XDG_DATA_HOME', str(tmp_path / 'datos'))
+    # carpeta_extension() mira APPDATA en Windows y XDG_DATA_HOME en los demás sistemas
+    for variable in ('XDG_DATA_HOME', 'APPDATA'):
+        monkeypatch.setenv(variable, str(tmp_path / 'datos'))
     if contenido is not None:
         (carpeta / 'arquitectura_bim.py').write_text(contenido, encoding='utf-8')
     return carpeta

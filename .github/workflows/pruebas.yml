@@ -53,7 +53,8 @@ jobs:
         # No se instala el importador de formatos ajeno a esta cadena.
         run: python -m pip install -r ingecad-src/requirements.txt -r requirements-dev.txt ifcopenshell
       - name: Batería completa
-        run: python -m pytest -q --junitxml=bateria.xml
+        # Cuatro procesos; cada fichero de pruebas va entero a uno (tests/conftest.py).
+        run: python -m pytest -q -n 4 --dist loadgroup --durations=25 --junitxml=bateria.xml
       - name: Cadena IFC obligatoria
         run: |
           python -c "import ifcopenshell; import ifcopenshell.geom"

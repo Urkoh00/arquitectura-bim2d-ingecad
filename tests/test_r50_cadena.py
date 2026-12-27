@@ -43,9 +43,10 @@ def test_comparacion_con_ingetrazo_publicado(plugin, tmp_path, modo):  # noqa: F
     modulo(plugin, "exchange").write(sesion.document.doc, ruta)
     script = Path(__file__).with_name("escenarios_r50.py")
     proceso = subprocess.run(
-        [sys.executable, "-I", str(script), str(ruta), modo],
+        [sys.executable, "-X", "utf8", "-I", str(script), str(ruta), modo],
         capture_output=True,
         text=True,
+        encoding="utf-8",
         timeout=120,
         env={**os.environ, "QT_QPA_PLATFORM": "offscreen"},
     )

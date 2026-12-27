@@ -20,8 +20,8 @@ def test_ayuda_con_esquemas_en_la_interfaz_real(perfil, tmp_path):
                     'XDG_DATA_HOME': str(tmp_path / 'datos'),
                     'QT_QPA_PLATFORM': os.environ.get('QT_QPA_PLATFORM', 'offscreen')})
     guion = Path(__file__).with_name('ventana_ayuda_r29.py')
-    proceso = subprocess.run([sys.executable, '-I', str(guion), str(tmp_path)],
-                             env=entorno, capture_output=True, text=True, timeout=120)
+    proceso = subprocess.run([sys.executable, "-X", "utf8", '-I', str(guion), str(tmp_path)],
+                             env=entorno, capture_output=True, text=True, encoding="utf-8", timeout=120)
     linea = next((l for l in proceso.stdout.splitlines() if l.startswith('RESULTADO ')), None)
     assert proceso.returncode == 0 and linea, proceso.stdout[-2500:] + proceso.stderr[-3500:]
     datos = json.loads(linea.removeprefix('RESULTADO '))

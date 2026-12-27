@@ -236,7 +236,7 @@ resultado = {
     "muro_fijo_sin_referencias_obsoletas": True,
     "categorias_curvas": [r["wall_category"] for r in curvos],
     "fuentes_commit": subprocess.check_output(
-        ["git", "-C", str(raiz), "rev-parse", "HEAD"], text=True
+        ["git", "-C", str(raiz), "rev-parse", "HEAD"], text=True, encoding="utf-8"
     ).strip(),
     "errores_qt": fallos,
 }

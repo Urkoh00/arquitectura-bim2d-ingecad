@@ -72,9 +72,9 @@ def test_cadena_oficial_recubrimientos_igz_ifc(plugin, tmp_path):
     ruta = tmp_path / 'recubrimientos.arqbim'
     modulo(plugin, 'exchange').write(sesion.document.doc, str(ruta))
     extension = str(Path(__file__).resolve().parents[1] / 'arquitectura_ingetrazo')
-    resultado = subprocess.run([sys.executable, '-I', '-c', CADENA,
+    resultado = subprocess.run([sys.executable, "-X", "utf8", '-I', '-c', CADENA,
                                os.environ['INGETRAZO_SRC'], extension, str(ruta)],
-                              capture_output=True, text=True, timeout=240,
+                              capture_output=True, text=True, encoding="utf-8", timeout=240,
                               env={**os.environ, 'QT_QPA_PLATFORM': 'offscreen'})
     assert resultado.returncode == 0, resultado.stdout + resultado.stderr
     informe = json.loads(resultado.stdout.strip().splitlines()[-1])

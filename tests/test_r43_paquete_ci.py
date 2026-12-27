@@ -15,8 +15,8 @@ RAIZ = Path(__file__).resolve().parents[1]
 @pytest.fixture(scope="module")
 def paquete():
     proceso = subprocess.run(
-        [sys.executable, str(RAIZ / "scripts/empaquetar.py")], cwd=RAIZ,
-        capture_output=True, text=True, check=True,
+        [sys.executable, "-X", "utf8", str(RAIZ / "scripts/empaquetar.py")], cwd=RAIZ,
+        capture_output=True, text=True, encoding="utf-8", check=True,
     )
     return Path(proceso.stdout.strip().splitlines()[-1])
 
@@ -28,10 +28,10 @@ def test_paquete_incluye_configuracion_de_cobertura(paquete):
 
 def test_paquete_carga_aislado_con_ambos_anfitriones(paquete):
     proceso = subprocess.run(
-        [sys.executable, str(RAIZ / "scripts/comprobar_paquete.py"), str(paquete),
+        [sys.executable, "-X", "utf8", str(RAIZ / "scripts/comprobar_paquete.py"), str(paquete),
          "--ingecad", os.environ["INGECAD_SRC"],
          "--ingetrazo", os.environ["INGETRAZO_SRC"]],
-        cwd=RAIZ, capture_output=True, text=True, timeout=120, check=False,
+        cwd=RAIZ, capture_output=True, text=True, encoding="utf-8", timeout=120, check=False,
     )
     assert proceso.returncode == 0, proceso.stdout + proceso.stderr
 

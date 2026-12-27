@@ -38,6 +38,8 @@ def test_opcion_compuesta_por_teclado(plugin, tmp_path, orden, respuestas, compr
     proceso = subprocess.run(
         [
             sys.executable,
+            "-X",
+            "utf8",
             "-I",
             str(Path(__file__).with_name("ventana_r27.py")),
             orden,
@@ -46,6 +48,7 @@ def test_opcion_compuesta_por_teclado(plugin, tmp_path, orden, respuestas, compr
         env=entorno,
         capture_output=True,
         text=True,
+        encoding="utf-8",
         timeout=40,
     )
     assert proceso.returncode == 0, proceso.stdout + proceso.stderr

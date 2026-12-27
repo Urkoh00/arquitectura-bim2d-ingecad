@@ -31,6 +31,8 @@ def test_edicion_nativa_y_estado_coherente(plugin, tmp_path, modo):
     proceso = subprocess.run(
         [
             sys.executable,
+            "-X",
+            "utf8",
             "-I",
             str(Path(__file__).with_name("escenario_cierre_reactor.py")),
             str(ruta),
@@ -41,6 +43,7 @@ def test_edicion_nativa_y_estado_coherente(plugin, tmp_path, modo):
         check=False,
         capture_output=True,
         text=True,
+        encoding="utf-8",
         timeout=180,
     )
     assert proceso.returncode == 0, proceso.stdout + proceso.stderr

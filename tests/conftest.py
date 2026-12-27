@@ -10,6 +10,8 @@ import sys
 import tempfile
 from pathlib import Path
 
+import pytest
+
 ROOT = Path(__file__).resolve().parents[1]
 
 # La batería prueba todas las funciones: perfil Modelo Térmico, que lo incluye
@@ -17,6 +19,11 @@ ROOT = Path(__file__).resolve().parents[1]
 os.environ.setdefault("ARQ_PERFIL", "termico")
 # La elección de .arqbim o IFC se recuerda en la carpeta del usuario: aquí, en una que no existe.
 os.environ.setdefault("ARQ_CONFIG_EXPORTACION", str(Path(tempfile.mkdtemp(prefix="arq_exportacion_")) / "exportacion.json"))
+# En Windows, IngeCAD, el plugin e IngeTrazo guardan sus preferencias en APPDATA (en Linux las
+# pruebas las apartan con XDG_*). Una carpeta por proceso: ni se tocan las preferencias de quien
+# prueba ni se las pisan los trabajadores que corren a la vez. Los procesos hijos la heredan.
+if sys.platform == "win32":
+    os.environ["APPDATA"] = tempfile.mkdtemp(prefix="arq_appdata_")
 INGECAD = Path(os.environ.get("INGECAD_SRC", ROOT.parent / "ingecad")).resolve()
 
 for p in (str(ROOT), str(INGECAD)):
@@ -37,3 +44,15 @@ if (ROOT / "scripts" / "bundle_roundtrip.py").is_file() and not os.environ.get("
     sys.path.insert(0, str(ROOT / "scripts"))
     from bundle_roundtrip import bundle  # noqa: E402
     bundle()
+
+# Estos ficheros construyen el ZIP en la misma carpeta dist/: con varios procesos van en el mismo.
+CONSTRUYEN_PAQUETE = {"test_paquete.py", "test_r43_paquete_ci.py", "test_usabilidad6_paquete.py"}
+
+
+def pytest_collection_modifyitems(config, items):
+    """Con ``-n 4 --dist loadgroup``, cada fichero de pruebas va entero a un solo proceso."""
+    if config.getoption("dist", "no") != "loadgroup":
+        return
+    for prueba in items:
+        fichero = prueba.path.name
+        prueba.add_marker(pytest.mark.xdist_group("paquete" if fichero in CONSTRUYEN_PAQUETE else fichero))

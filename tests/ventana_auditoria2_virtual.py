@@ -27,7 +27,7 @@ QSurfaceFormat.setDefaultFormat(formato)
 app = QApplication([])
 salida = Path(sys.argv[1])
 salida.mkdir(parents=True, exist_ok=True)
-contrato = json.loads(Path(sys.argv[2]).read_text())
+contrato = json.loads(Path(sys.argv[2]).read_text(encoding='utf-8'))
 spec = importlib.util.spec_from_file_location('extension_auditoria2',
                                               raiz / 'arquitectura_ingetrazo/arquitectura_bim.py')
 extension = importlib.util.module_from_spec(spec)
@@ -69,7 +69,7 @@ resultado = {'ventana_nativa': True, 'OpenGL': info, 'id': identidad,
              'recintos': [e['volume'] for e in contrato['elements']
                           if e['ifc_class'] == 'IfcSpace'],
              'fuentes_commit': subprocess.check_output(
-                 ['git', '-C', str(raiz), 'rev-parse', 'HEAD'], text=True).strip()}
+                 ['git', '-C', str(raiz), 'rev-parse', 'HEAD'], text=True, encoding="utf-8").strip()}
 (salida / 'RESULTADO_INGETRAZO.json').write_text(
     json.dumps(resultado, indent=2, ensure_ascii=False) + '\n')
 ventana.hide()

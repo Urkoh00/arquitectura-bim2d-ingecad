@@ -53,13 +53,14 @@ def test_cadena_real_modelador_objetivo_y_rechazo_de_capas(plugin, tmp_path):
     modulo(plugin, "exchange").write(sesion.document.doc, ruta)
     script = Path(__file__).parents[1] / "scripts" / "verificar_cadena_r48.py"
     comando = [
-        sys.executable, "-I", str(script), str(ruta),
+        sys.executable, "-X", "utf8", "-I", str(script), str(ruta),
         "--version-ingetrazo", VERSION_ENSAYADA,
     ]
     proceso = subprocess.run(
         comando,
         capture_output=True,
         text=True,
+        encoding="utf-8",
         timeout=180,
         check=False,
         env={**os.environ, "QT_QPA_PLATFORM": "offscreen"},
@@ -72,7 +73,7 @@ def test_cadena_real_modelador_objetivo_y_rechazo_de_capas(plugin, tmp_path):
     assert resumen["errores_express"] == 0 and resumen["capas_forma_valida"]
     # Una versión objetivo distinta sigue rechazándose antes de procesar el modelo.
     incompatible = subprocess.run(
-        [*comando[:-1], "0.0.0"], capture_output=True, text=True, timeout=30,
+        [*comando[:-1], "0.0.0"], capture_output=True, text=True, encoding="utf-8", timeout=30,
         check=False, env={**os.environ, "QT_QPA_PLATFORM": "offscreen"},
     )
     assert incompatible.returncode != 0

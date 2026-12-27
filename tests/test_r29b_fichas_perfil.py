@@ -210,9 +210,9 @@ def test_recorrido_de_fichas_y_transicion_en_ventana(plugin, tmp_path):
         entorno.update(INGECAD_SRC=str(INGECAD), ARQ_PERFIL=perfil,
                         XDG_CONFIG_HOME=str(destino / 'config'), XDG_DATA_HOME=str(destino / 'datos'),
                         QT_QPA_PLATFORM=os.environ.get('QT_QPA_PLATFORM', 'offscreen'))
-        proceso = subprocess.run([sys.executable, '-I', str(Path(__file__).with_name('ventana_r29b.py')),
+        proceso = subprocess.run([sys.executable, "-X", "utf8", '-I', str(Path(__file__).with_name('ventana_r29b.py')),
                                   str(destino), str(modelo)], env=entorno,
-                                 capture_output=True, text=True, timeout=90)
+                                 capture_output=True, text=True, encoding="utf-8", timeout=90)
         assert proceso.returncode == 0, proceso.stdout[-1500:] + proceso.stderr[-3500:]
         datos = json.loads((destino / 'RESULTADO.json').read_text())
         assert len(datos['recorrido']) == 4 and not datos['excepciones']

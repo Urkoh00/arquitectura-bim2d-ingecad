@@ -43,6 +43,8 @@ print('Importación y Deshacer/Rehacer correctos')
     proceso = subprocess.run(
         [
             sys.executable,
+            "-X",
+            "utf8",
             "-I",
             "-c",
             programa,
@@ -53,6 +55,7 @@ print('Importación y Deshacer/Rehacer correctos')
         check=False,
         capture_output=True,
         text=True,
+        encoding="utf-8",
         timeout=90,
     )
     assert proceso.returncode == 0, proceso.stdout + proceso.stderr

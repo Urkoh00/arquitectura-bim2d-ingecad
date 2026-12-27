@@ -21,7 +21,7 @@ PROVINCIAS = ("Badajoz", "Cáceres")
 def municipios(pdf):
     """{provincia: [(municipio, zona)]} en el orden del documento."""
     texto = subprocess.run(["pdftotext", "-layout", "-f", str(PAGINAS[0]), "-l", str(PAGINAS[1]), str(pdf), "-"],
-                           capture_output=True, text=True, check=True).stdout
+                           capture_output=True, text=True, encoding="utf-8", check=True).stdout
     texto = unicodedata.normalize("NFC", texto)
     salida, actual = {p: [] for p in PROVINCIAS}, None
     for linea in texto.splitlines():

@@ -246,7 +246,7 @@ def validar(modelo):
 def main(rutas):
     resultados = []
     for ruta in rutas:
-        caso = json.loads(Path(ruta).read_text())
+        caso = json.loads(Path(ruta).read_text(encoding="utf-8"))
         modelo = deepcopy(caso["model"])
         try:
             medidas = validar(modelo)

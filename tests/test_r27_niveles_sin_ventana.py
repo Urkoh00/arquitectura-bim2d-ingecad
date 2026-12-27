@@ -25,9 +25,10 @@ assert any('ventana' in str(texto).lower() for texto in sesion.out), sesion.out
 print('SIN_ABORTAR', sesion.out)
 """
     resultado = subprocess.run(
-        [sys.executable, "-c", programa, os.environ["INGECAD_SRC"], str(raiz), orden],
+        [sys.executable, "-X", "utf8", "-c", programa, os.environ["INGECAD_SRC"], str(raiz), orden],
         capture_output=True,
         text=True,
+        encoding="utf-8",
         timeout=20,
     )
     assert resultado.returncode == 0, resultado.stdout + resultado.stderr

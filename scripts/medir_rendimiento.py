@@ -147,7 +147,7 @@ def _igz(contrato, destino):
     ruta = destino / 'edificio.arqbim'
     ruta.write_bytes(contenido(contrato))
     salida = destino / 'igz_resultado.json'
-    subprocess.run([sys.executable, str(Path(__file__)), '--igz', str(ruta),
+    subprocess.run([sys.executable, "-X", "utf8", str(Path(__file__)), '--igz', str(ruta),
                     '--salida', str(salida)], check=True, timeout=600,
                    stdout=subprocess.DEVNULL)
     return json.loads(salida.read_text())
@@ -288,11 +288,11 @@ def principal():
         muestras = []
         for repeticion in range(opciones.repeticiones):
             salida = entorno / f'{nombre}_{repeticion}.json'
-            comando = [sys.executable, str(Path(__file__)), '--trabajador', nombre,
+            comando = [sys.executable, "-X", "utf8", str(Path(__file__)), '--trabajador', nombre,
                        '--entrada', str(entrada.resolve()), '--salida', str(salida)]
             reloj = time.perf_counter()
             try:
-                proceso = subprocess.run(comando, text=True, capture_output=True,
+                proceso = subprocess.run(comando, text=True, encoding="utf-8", capture_output=True,
                                          timeout=opciones.tiempo_maximo, check=False)
             except subprocess.TimeoutExpired:
                 muestras.append({'estado': 'tiempo_agotado', 'segundos': time.perf_counter() - reloj})

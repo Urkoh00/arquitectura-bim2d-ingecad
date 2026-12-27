@@ -60,6 +60,8 @@ def test_generacion_y_actualizacion_en_ventana_real(plugin, tmp_path, orden, act
     proceso = subprocess.run(
         [
             sys.executable,
+            "-X",
+            "utf8",
             "-I",
             str(Path(__file__).with_name("ventana_r27.py")),
             orden,
@@ -68,6 +70,7 @@ def test_generacion_y_actualizacion_en_ventana_real(plugin, tmp_path, orden, act
         env=entorno,
         capture_output=True,
         text=True,
+        encoding="utf-8",
         timeout=100,
     )
     (tmp_path / "proceso.log").write_text(proceso.stdout + proceso.stderr)

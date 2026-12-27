@@ -31,7 +31,7 @@ PROVINCIAS = {"Las Palmas": "Palmas, Las", "Gerona / Girona": "Girona", "Lérida
 def celdas(pdf):
     """[[comunidad, provincia, zona I, zona II]] de cada línea de la tabla."""
     texto = subprocess.run(["pdftotext", "-bbox-layout", "-f", str(PAGINAS[0]), "-l", str(PAGINAS[1]), str(pdf), "-"],
-                           capture_output=True, text=True, check=True).stdout
+                           capture_output=True, text=True, encoding="utf-8", check=True).stdout
     salida = []
     patron = r'<word xMin="([\d.]+)" yMin="([\d.]+)" xMax="[\d.]+" yMax="([\d.]+)">(.*?)</word>'
     for pagina in re.findall(r"<page .*?</page>", texto, re.S):

@@ -123,11 +123,12 @@ def test_instalacion_solo_paquete_publicado(tmp_path, modulo_ausente):
     anfitrion = Path(sys.modules["core.document"].__file__).resolve().parents[1]
     entorno = dict(os.environ, ARQ_PERFIL="planos", PYTHONDONTWRITEBYTECODE="1")
     resultado = subprocess.run(
-        [sys.executable, "-I", "-c", CODIGO_LIMPIO, str(anfitrion), str(paquete)],
+        [sys.executable, "-X", "utf8", "-I", "-c", CODIGO_LIMPIO, str(anfitrion), str(paquete)],
         cwd=tmp_path,
         env=entorno,
         capture_output=True,
         text=True,
+        encoding="utf-8",
         timeout=90,
         check=False,
     )
