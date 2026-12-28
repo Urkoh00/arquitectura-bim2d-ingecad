@@ -89,6 +89,9 @@ def _clase_filtro():
             self._arq = dueno
 
         def eventFilter(self, observado, evento):
+            # Qt puede entregar un evento pendiente antes de procesar deleteLater.
+            if self._arq is None:
+                return False
             return self._arq.filtrar(observado, evento)
 
     return Filtro
@@ -171,7 +174,8 @@ def retirar():
             if dueno is None:
                 continue
             dueno.olvidar()
-            A.retirar_filtro(ventana, filtro)
+            # findChildren también lo encuentra desde los antecesores del viewport.
+            A.retirar_filtro(dueno.viewport, filtro)
             filtro._arq = None
             filtro.setObjectName("")
             filtro.deleteLater()
