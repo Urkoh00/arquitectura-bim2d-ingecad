@@ -1,12 +1,14 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Resumen: regenera los ejemplos y contrasta C con las salidas reproducibles de la base integrada.
 import copy
+import datetime
 import json
 import os
 import subprocess
 import sys
 from collections import Counter
 from pathlib import Path
+from unittest.mock import patch
 
 import pytest
 
@@ -62,7 +64,8 @@ def test_al_retirar_solo_las_claves_nuevas_se_recupera_la_base(ejemplos, nombre)
     for indice, fila in enumerate(actual['normativa']):
         if fila['documento'] == 'Habitabilidad':
             actual['normativa'][indice] = base['normativa'][indice]
-    for clave in ('generador', 'fecha', 'huella_contenido'):
+    actual['generador']['version'] = base['generador']['version']
+    for clave in ('fecha', 'huella_contenido'):
         actual[clave] = base[clave]
     assert actual == base
     assert expediente.validar(base) == []
@@ -123,3 +126,18 @@ def test_datos_del_calculo_viajan_como_numeros_y_con_su_origen(
     assert acs['origen'] == 'calculo'
     if nombre == NOMBRES[0]:
         assert acs['unidades'][0]['dormitorios_supuestos'] is True
+
+
+@pytest.mark.parametrize('nombre', ['vivienda_sencilla', 'edificio_dbhr'])
+def test_bc3_conserva_los_bytes_de_la_base(ejemplos, tmp_path, nombre):
+    import arquitectura_ingecad
+    from arquitectura_ingecad import indice_orden, mediciones
+    from core.document import Document
+
+    documento = Document.load(ejemplos[0] / (nombre + '.dxf'))
+    documento.path = None
+    salida = tmp_path / 'mediciones.bc3'
+    with patch.object(arquitectura_ingecad, '_VERSION', '1.49.72-dev'):
+        with indice_orden.lectura(documento.doc):
+            mediciones.exportar(documento, salida, fecha=datetime.date(2026, 12, 23))
+    assert salida.read_bytes() == (RAIZ / 'tests/referencias_v14973_C' / (nombre + '.bc3')).read_bytes()

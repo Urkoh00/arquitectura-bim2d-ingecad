@@ -2,10 +2,10 @@
  "esquema": "arqbim-ctex.expediente/1",
  "generador": {
   "programa": "ARQBIM-CTEX",
-  "version": "1.49.69-dev"
+  "version": "1.49.73-dev"
  },
  "fecha": "2026-12-23T12:00:00",
- "huella_modelo": "df9986ed1e9e73da761fe352b0fe3ddcedae3aee9e1b2f37822767e8577926d1",
+ "huella_modelo": "9ea1cfef0585542e5150592f2d59baf1351e990034b96fba4c649fe822bd1555",
  "proyecto": {
   "emplazamiento": {
    "provincia": "Badajoz",
@@ -33,10 +33,10 @@
  },
  "niveles": {
   "schema": 1,
-  "active": "b6a834a2810752c9a1d63b68ffe0a50c",
+  "active": "7964fd7021f556c68841c144f592c4d2",
   "levels": [
    {
-    "id": "b6a834a2810752c9a1d63b68ffe0a50c",
+    "id": "7964fd7021f556c68841c144f592c4d2",
     "name": "Planta baja",
     "elevation": 0.0,
     "codigo": "P00"
@@ -58,7 +58,11 @@
     "computable": 74.86410000000002,
     "habitable": true,
     "notes": [],
-    "criterion": "Decreto 10/2019 de Extremadura, art. 2.3"
+    "criterion": "Decreto 10/2019 de Extremadura, art. 2.3",
+    "id": "59df5cd6707b4502859c906dfb1dfe37",
+    "unidad_uso": null,
+    "use_deducido": null,
+    "motivo_use_deducido": "El nombre no permite deducir un grupo de uso."
    }
   ],
   "totales": {
@@ -69,6 +73,15 @@
    "construida": 85.30409999999999,
    "construida_por_planta": {
     "Planta baja": 85.30409999999999
+   },
+   "por_unidad_uso": {
+    "": {
+     "unidad_uso": null,
+     "useful_interior": 74.86410000000002,
+     "exterior_computable": 0.0,
+     "computable": 74.86410000000002,
+     "habitable": 74.86410000000002
+    }
    }
   }
  },
@@ -596,7 +609,7 @@
  "envolvente": [
   {
    "tipo": "wall",
-   "id": "12962700298e4cd7987f2f0706c11e12",
+   "id": "e8a4694375084e38b3e858c6823f7daa",
    "nombre": "Muro",
    "zona_invierno": "C",
    "severidad_verano": 4,
@@ -629,11 +642,26 @@
    "Fsh_difusa": null,
    "sombra_de": "",
    "clima": "",
-   "doble_ventana": ""
+   "doble_ventana": "",
+   "solucion": null,
+   "capas": [
+    [
+     0.115,
+     "Ladrillo"
+    ],
+    [
+     0.06,
+     "XPS"
+    ],
+    [
+     0.115,
+     "Ladrillo"
+    ]
+   ]
   },
   {
    "tipo": "wall",
-   "id": "0db7b5eb7ee04cf49c7043b19c188582",
+   "id": "5e110b1f969f49c28aa93ed9533487c3",
    "nombre": "Muro",
    "zona_invierno": "C",
    "severidad_verano": 4,
@@ -666,11 +694,26 @@
    "Fsh_difusa": null,
    "sombra_de": "",
    "clima": "",
-   "doble_ventana": ""
+   "doble_ventana": "",
+   "solucion": null,
+   "capas": [
+    [
+     0.115,
+     "Ladrillo"
+    ],
+    [
+     0.06,
+     "XPS"
+    ],
+    [
+     0.115,
+     "Ladrillo"
+    ]
+   ]
   },
   {
    "tipo": "wall",
-   "id": "e2402fa36d9d43acb3a35e6a0b23ebc8",
+   "id": "a3cff65cac424063947f60ca5f0d65a1",
    "nombre": "Muro",
    "zona_invierno": "C",
    "severidad_verano": 4,
@@ -703,11 +746,26 @@
    "Fsh_difusa": null,
    "sombra_de": "",
    "clima": "",
-   "doble_ventana": ""
+   "doble_ventana": "",
+   "solucion": null,
+   "capas": [
+    [
+     0.115,
+     "Ladrillo"
+    ],
+    [
+     0.06,
+     "XPS"
+    ],
+    [
+     0.115,
+     "Ladrillo"
+    ]
+   ]
   },
   {
    "tipo": "wall",
-   "id": "9e918b6d8d6142419d44dea5a15922ad",
+   "id": "6b3a0d3ba22b4f1b82b460d5a6cf8fdb",
    "nombre": "Muro",
    "zona_invierno": "C",
    "severidad_verano": 4,
@@ -740,11 +798,26 @@
    "Fsh_difusa": null,
    "sombra_de": "",
    "clima": "",
-   "doble_ventana": ""
+   "doble_ventana": "",
+   "solucion": null,
+   "capas": [
+    [
+     0.115,
+     "Ladrillo"
+    ],
+    [
+     0.06,
+     "XPS"
+    ],
+    [
+     0.115,
+     "Ladrillo"
+    ]
+   ]
   },
   {
    "tipo": "window",
-   "id": "fafcec960fcf4abe99e2762e4aabcf1c",
+   "id": "38e2146d5b8149e4bbfa958d866153d2",
    "nombre": "",
    "zona_invierno": "C",
    "severidad_verano": 4,
@@ -777,7 +850,10 @@
    "Fsh_difusa": null,
    "sombra_de": "",
    "clima": "Sin climas de referencia: elija su carpeta con «BIBLIOTECAHE climas <carpeta>»",
-   "doble_ventana": ""
+   "doble_ventana": "",
+   "solucion": null,
+   "capas": [],
+   "motivo_solucion": "El elemento no tiene una tipología resoluble ni composición por capas."
   }
  ],
  "comprobaciones": [
@@ -806,7 +882,7 @@
    "exigencia": "HE 1 · Transmitancia de muros y cubiertas",
    "articulo": "DB-HE 1, 3.1.1 y tabla 3.1.1.a",
    "estado": "CUMPLE",
-   "valor": "0,42 en Muro (129627) · 4 elementos",
+   "valor": "0,42 en Muro (e8a469) · 4 elementos",
    "limite": "0,49",
    "alcance": "U de cada elemento con capas, sin puentes térmicos (estos entran en K)",
    "ayuda": false,
@@ -819,16 +895,16 @@
    "exigencia": "HE 1 · Transmitancia de huecos",
    "articulo": "DB-HE 1, 3.1.1 y tabla 3.1.1.a",
    "estado": "INCUMPLE",
-   "valor": "2,20 en Ventana (fafcec) · 1 elemento",
+   "valor": "2,20 en Ventana (38e214) · 1 elemento",
    "limite": "2,10",
    "alcance": "Uh declarada de cada hueco de la envolvente",
    "ayuda": false,
    "detalle": [
     {
-     "texto": "Ventana (fafcec): 2,20 frente a 2,10",
+     "texto": "Ventana (38e214): 2,20 frente a 2,10",
      "estado": "INCUMPLE",
      "elementos": [
-      "fafcec960fcf4abe99e2762e4aabcf1c"
+      "38e2146d5b8149e4bbfa958d866153d2"
      ]
     }
    ],
@@ -840,7 +916,7 @@
    "exigencia": "HE 1 · Permeabilidad al aire de huecos",
    "articulo": "DB-HE 1, 3.1.3 y tabla 3.1.3.a",
    "estado": "CUMPLE",
-   "valor": "3 en Ventana (fafcec) · 1 elemento",
+   "valor": "3 en Ventana (38e214) · 1 elemento",
    "limite": "3",
    "alcance": "Clase de permeabilidad declarada",
    "ayuda": false,
@@ -859,10 +935,10 @@
    "ayuda": true,
    "detalle": [
     {
-     "texto": "Ventana (fafcec) — Objetivo g del proyecto sin fijar; no existe g_lim universal por severidad",
+     "texto": "Ventana (38e214) — Objetivo g del proyecto sin fijar; no existe g_lim universal por severidad",
      "estado": "PENDIENTE",
      "elementos": [
-      "fafcec960fcf4abe99e2762e4aabcf1c"
+      "38e2146d5b8149e4bbfa958d866153d2"
      ]
     }
    ],
@@ -880,31 +956,31 @@
    "ayuda": false,
    "detalle": [
     {
-     "texto": "Muro (129627): capas no declaradas desde el exterior",
+     "texto": "Muro (e8a469): capas no declaradas desde el exterior",
      "estado": "PENDIENTE",
      "elementos": [
-      "12962700298e4cd7987f2f0706c11e12"
+      "e8a4694375084e38b3e858c6823f7daa"
      ]
     },
     {
-     "texto": "Muro (0db7b5): capas no declaradas desde el exterior",
+     "texto": "Muro (5e110b): capas no declaradas desde el exterior",
      "estado": "PENDIENTE",
      "elementos": [
-      "0db7b5eb7ee04cf49c7043b19c188582"
+      "5e110b1f969f49c28aa93ed9533487c3"
      ]
     },
     {
-     "texto": "Muro (e2402f): capas no declaradas desde el exterior",
+     "texto": "Muro (a3cff6): capas no declaradas desde el exterior",
      "estado": "PENDIENTE",
      "elementos": [
-      "e2402fa36d9d43acb3a35e6a0b23ebc8"
+      "a3cff65cac424063947f60ca5f0d65a1"
      ]
     },
     {
-     "texto": "Muro (9e918b): capas no declaradas desde el exterior",
+     "texto": "Muro (6b3a0d): capas no declaradas desde el exterior",
      "estado": "PENDIENTE",
      "elementos": [
-      "9e918b6d8d6142419d44dea5a15922ad"
+      "6b3a0d3ba22b4f1b82b460d5a6cf8fdb"
      ]
     }
    ],
@@ -1340,10 +1416,10 @@
      "texto": "Muro genérico: sin declarar; exige D-s3,d0, fachada de 3,00 m",
      "estado": "PENDIENTE",
      "elementos": [
-      "12962700298e4cd7987f2f0706c11e12",
-      "0db7b5eb7ee04cf49c7043b19c188582",
-      "e2402fa36d9d43acb3a35e6a0b23ebc8",
-      "9e918b6d8d6142419d44dea5a15922ad"
+      "e8a4694375084e38b3e858c6823f7daa",
+      "5e110b1f969f49c28aa93ed9533487c3",
+      "a3cff65cac424063947f60ca5f0d65a1",
+      "6b3a0d3ba22b4f1b82b460d5a6cf8fdb"
      ]
     },
     {
@@ -1710,9 +1786,9 @@
   },
   {
    "documento": "Habitabilidad",
-   "edicion": null,
+   "edicion": "Decreto 10/2019, de 12 de febrero (DOE n.º 33, de 18-02-2019)",
    "revisado": null,
-   "motivo": "edición no registrada en ARQBIM-CTEX: indíquela en la memoria"
+   "motivo": "Cotejo completo pendiente; el propietario solo confirmó las alturas el 07-11-2026."
   },
   {
    "documento": "DB-HR",
@@ -1725,6 +1801,52 @@
    "revisado": "23-12-2026"
   }
  ],
+ "datos_calculo": {
+  "altura_evacuacion": {
+   "descendente_m": 0.0,
+   "ascendente_m": 0.0,
+   "por_planta": null,
+   "motivo_por_planta": "Las comprobaciones no generan una tabla de alturas por planta.",
+   "cota_salida_m": 0.0,
+   "origen": "calculo",
+   "motivo": null
+  },
+  "demanda_acs": {
+   "litros_dia_60C": 42.0,
+   "ocupacion_personas": 1.5,
+   "energia_mensual_kWh": [
+    77.3654404824,
+    68.51077437120001,
+    74.3369884824,
+    68.940560556,
+    68.2101272412,
+    61.613660556,
+    60.63899724120001,
+    60.63899724120001,
+    61.613660556,
+    68.28008448240001,
+    70.473641112,
+    77.3654404824
+   ],
+   "perdidas_mensual_kWh": null,
+   "motivo_perdidas": "Pérdidas sin declarar en DATOSCTE.",
+   "perdidas_porcentaje": null,
+   "unidades": [
+    {
+     "nombre": "Vivienda",
+     "dormitorios": 1,
+     "dormitorios_supuestos": true,
+     "ocupacion_personas": 1.5,
+     "litros_dia": 42.0
+    }
+   ],
+   "origen": "calculo",
+   "centralizada_declarada": null,
+   "factor_centralizacion": 1.0,
+   "motivo": "El cálculo cuenta un dormitorio supuesto en: Vivienda.",
+   "motivo_energia": null
+  }
+ },
  "incompletos": [],
  "no_incluido": [
   "agentes del proyecto (promotor, proyectista y otros técnicos)",
@@ -1733,5 +1855,5 @@
   "mediciones (BC3)",
   "documentos aportados (certificado energético, estudio geotécnico, cálculos externos)"
  ],
- "huella_contenido": "69b63db655f41bd4ff8ce1de537166b84b398cc9071a8ab4b0bbed9b79afa144"
+ "huella_contenido": "78e5ef131e513a97067da46e163a9395b35cf9dd52f9ac76884e68538cab5bd4"
 }

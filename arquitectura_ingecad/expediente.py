@@ -182,6 +182,8 @@ def _superficies(dibujo):
         unidad = ({"id": None, "nombre": nombre_unidad, "tipo": registro.get("unidad_tipo") or None,
                    "motivo_id": "La unidad de uso se identifica por su nombre; no tiene identidad BIM propia."}
                   if nombre_unidad else None)
+        if unidad is not None and unidad["tipo"] is None:
+            unidad["motivo_tipo"] = "El recinto no declara el tipo de la unidad de uso."
         grupos = planta_recintos.grupos(registro, usar_usos) if not registro.get("use") else set()
         deducido = "; ".join(sorted(grupos)) or None
         fila.update(id=identidad, unidad_uso=unidad, use_deducido=deducido)

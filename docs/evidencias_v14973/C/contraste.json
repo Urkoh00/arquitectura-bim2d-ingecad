@@ -1,0 +1,112 @@
+{
+  "ejemplo_v1.arqexp": {
+    "huella_modelo": "9ea1cfef0585542e5150592f2d59baf1351e990034b96fba4c649fe822bd1555",
+    "comprobaciones": 59,
+    "comprobaciones_identicas": true,
+    "BC3_identico": true,
+    "sha256_BC3": "561c97a96c5d912416568c8915fceee92fbee905e4c41d978b002d6e361ffbfb",
+    "altura_evacuacion": {
+      "descendente_m": 0.0,
+      "ascendente_m": 0.0,
+      "por_planta": null,
+      "motivo_por_planta": "Las comprobaciones no generan una tabla de alturas por planta.",
+      "cota_salida_m": 0.0,
+      "origen": "calculo",
+      "motivo": null
+    },
+    "demanda_acs": {
+      "litros_dia_60C": 42.0,
+      "ocupacion_personas": 1.5,
+      "energia_mensual_kWh": [
+        77.3654404824,
+        68.51077437120001,
+        74.3369884824,
+        68.940560556,
+        68.2101272412,
+        61.613660556,
+        60.63899724120001,
+        60.63899724120001,
+        61.613660556,
+        68.28008448240001,
+        70.473641112,
+        77.3654404824
+      ],
+      "perdidas_mensual_kWh": null,
+      "motivo_perdidas": "Pérdidas sin declarar en DATOSCTE.",
+      "perdidas_porcentaje": null,
+      "unidades": [
+        {
+          "nombre": "Vivienda",
+          "dormitorios": 1,
+          "dormitorios_supuestos": true,
+          "ocupacion_personas": 1.5,
+          "litros_dia": 42.0
+        }
+      ],
+      "origen": "calculo",
+      "centralizada_declarada": null,
+      "factor_centralizacion": 1.0,
+      "motivo": "El cálculo cuenta un dormitorio supuesto en: Vivienda.",
+      "motivo_energia": null
+    }
+  },
+  "ejemplo_v1_DBHR.arqexp": {
+    "huella_modelo": "81114ae1fb7677ef415d9b80fb035de125df8587e11548db9003da69e02a3b9b",
+    "comprobaciones": 56,
+    "comprobaciones_identicas": true,
+    "BC3_identico": true,
+    "sha256_BC3": "ddf4d5a90dac8fd7c52cf223e900b27bb237c63833e654da78b8f49b418a7576",
+    "altura_evacuacion": {
+      "descendente_m": 3.0,
+      "ascendente_m": 0.0,
+      "por_planta": null,
+      "motivo_por_planta": "Las comprobaciones no generan una tabla de alturas por planta.",
+      "cota_salida_m": 0.0,
+      "origen": "calculo",
+      "motivo": null
+    },
+    "demanda_acs": {
+      "litros_dia_60C": 168.0,
+      "ocupacion_personas": 6.0,
+      "energia_mensual_kWh": null,
+      "perdidas_mensual_kWh": null,
+      "motivo_perdidas": "Pérdidas sin declarar en DATOSCTE.",
+      "perdidas_porcentaje": null,
+      "unidades": [
+        {
+          "nombre": "A",
+          "dormitorios": 1,
+          "dormitorios_supuestos": false,
+          "ocupacion_personas": 1.5,
+          "litros_dia": 42.0
+        },
+        {
+          "nombre": "B",
+          "dormitorios": 1,
+          "dormitorios_supuestos": false,
+          "ocupacion_personas": 1.5,
+          "litros_dia": 42.0
+        },
+        {
+          "nombre": "C",
+          "dormitorios": 1,
+          "dormitorios_supuestos": false,
+          "ocupacion_personas": 1.5,
+          "litros_dia": 42.0
+        },
+        {
+          "nombre": "D",
+          "dormitorios": 1,
+          "dormitorios_supuestos": false,
+          "ocupacion_personas": 1.5,
+          "litros_dia": 42.0
+        }
+      ],
+      "origen": "calculo",
+      "centralizada_declarada": null,
+      "factor_centralizacion": 1.0,
+      "motivo": "No se ha declarado si el agua caliente es centralizada; el cálculo existente no aplica reducción.",
+      "motivo_energia": "No hay demanda completa o faltan provincia y altitud."
+    }
+  }
+}

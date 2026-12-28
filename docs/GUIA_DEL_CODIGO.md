@@ -3191,3 +3191,26 @@ Los colores de validación de parcela se ajustan a la paleta efectiva con una
 relación de contraste mínima de 4,5. El icono de perspectiva utiliza el trazo
 adaptable del anfitrión. Las capturas se obtienen de widgets reales con Qt
 `offscreen`; no son diseños simulados.
+
+
+### v1.49.73-dev: datos del expediente sin otro motor normativo
+
+`expediente._superficies` añade identidades y unidades a las filas medidas por
+SUPERFICIES sin modificar esa tabla; reutiliza la agrupación y el acumulador.
+`_envolvente` resuelve el vínculo por `tipologias.tipologia_de`, igual que el
+recuento de soluciones. La edición autonómica pendiente se distingue de una
+edición cotejada en `normativa_fuentes.EDICIONES_PENDIENTES`.
+
+El argumento opcional `datos_calculo` de `cumplimiento.evaluar` recoge los
+valores producidos por las comprobaciones. Viaja por `bloque_recintos`,
+`seguridad_filas`, `acs_he4` e `incendio_si`. El llamador normal no lo necesita.
+`alturas_evacuacion` comparte las fórmulas preexistentes con instalaciones;
+ACS entrega la misma serie mensual que utiliza al redactar HE 4. No se analiza
+texto ni se crea otro motor normativo. No añade dependencias al núcleo.
+
+El generador `scripts/generar_ejemplos_arqexp.py` procede de la respuesta de
+Claude del 28-12-2026 y es una herramienta de pruebas, no del plugin. Sustituye
+las identidades aleatorias solo dentro de su contexto y guarda los DXF. La
+referencia autorizada anterior a C está en `tests/referencias_v14973_C/`.
+`test_v14973_ejemplos` retira únicamente las claves aditivas permitidas y
+contrasta el resto; su prueba lenta repite el generador y compara los bytes.

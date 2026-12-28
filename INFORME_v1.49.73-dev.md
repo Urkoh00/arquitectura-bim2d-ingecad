@@ -7,7 +7,7 @@ Base integrada: `ebffa4b3a01135cfadb1a767cc6e017570523d7a`.
 
 - **A: terminado, integrado y entregado.**
 - **B: cambios subidos; verificación completa en curso.** No se da por aceptado hasta cerrar Windows y Linux.
-- **C: en pausa por indicación del propietario.** Se espera la fuente de la vivienda sencilla cuando Claude esté disponible. No se han modificado el contrato, las comprobaciones normativas ni los ejemplos documentales. No se presenta esta entrega como cierre de C.
+- **C: ampliación, contrato y ejemplos preparados; aceptación completa en curso.** La respuesta de Claude del 28-12 resuelve la pausa mediante una referencia reproducible autorizada. Se mantiene el esquema `/1`; no se añaden comprobaciones normativas.
 
 ## A. Cierre de v1.49.72
 
@@ -89,6 +89,7 @@ El recorrido ampliado detectó además:
 - En BLOQUE, el resumen de ancho, fondo y giro ocupaba el primer par de corchetes:
   el anfitrión lo convertía en un botón y no ofrecía las acciones del mueble.
   Las medidas se muestran entre paréntesis y las acciones siguen entre corchetes.
+- MUROPARALELO anunciaba Distancia sin pedir su valor: ahora lo solicita y rechaza valores negativos o no finitos. FORJADO solo ofrece la clase antes de introducir el primer punto. CURVAS3D muestra sus valores predeterminados entre ángulos; el botón anterior enviaba 100 para el incremento 1.00. Cada corrección tiene su prueba previa fallida.
 - Desactivar el plugin retiraba un filtro del antecesor del viewport, aunque
   estaba instalado en el viewport. La retirada usa su dueño real y tolera los
   eventos que ya estaban encolados.
@@ -137,6 +138,13 @@ también las cuatro pruebas lentas.
 
 ## Resultados de verificación
 
+La CI de `30bbbc7` (ejecución `52315306597`) terminó en ambos sistemas con
+6934 pruebas correctas, seis omitidas y dos pruebas de recorrido fallidas.
+Los artefactos identifican tres causas: Distancia en MUROPARALELO, opciones de
+clase de FORJADO después del primer punto y el valor predeterminado de CURVAS3D.
+Están corregidas en commits distintos; esa ejecución no se cuenta como aceptada.
+
+
 Los resultados finales de la batería y del recorrido están pendientes de cierre.
 No se confunden las ejecuciones interrumpidas o fallidas con pruebas aceptadas.
 
@@ -181,33 +189,80 @@ intentaba borrar su propio directorio de trabajo. El arnés sale de ese director
 antes de limpiarlo, también al producirse una excepción. No se relajaron las
 comprobaciones para ocultar estos fallos.
 
-## C. Datos para MEMORIAS-CTEX: pendiente
+## C. Datos para MEMORIAS-CTEX
 
-Están disponibles el encargo y las once solicitudes. Se han identificado las
-funciones y preparado dos modelos propios para comparar antes y después.
-**No se ha aplicado una ampliación parcial de C al producto.**
+### Referencia reproducible autorizada
 
-Para regenerar ambos ejemplos se ha contrastado la fábrica de pruebas con sus
-identidades documentadas. El modelo **DB-HR ya se ha recuperado**: 42 identidades,
-236 registros; reproduce exactamente la huella
-`425b554cd2c4cce4bdc14bf9122676b62273347be5b721d0826134bebe9d4dfd` y todo el
-contenido del expediente, excluidos los campos volátiles. Es un DXF reproducido
-con el mismo modelo BIM, no una copia binaria del dibujo original.
+La pausa queda resuelta con `RESPUESTA_A_CODEX_v1.49.73-dev_ejemplos_reproducibles_2026-12-28.md`
+y el generador adjunto. Claude confirma que el DXF de la vivienda sencilla no
+se guardó y su recinto tenía una identidad aleatoria que no se publicó. No se
+puede recuperar esa identidad del expediente.
 
-En la **vivienda sencilla falta la identidad BIM original del único recinto R**:
-no figura en el expediente anterior. Sus demás identidades y los datos del tipo
-de ejemplo están documentados, pero no bastan para verificar la huella
-`df9986ed1e9e73da761fe352b0fe3ddcedae3aee9e1b2f37822767e8577926d1`. Se ha pedido
-la ruta del dibujo o del generador original, o ese identificador completo.
-No se le ha trasplantado la huella a otro modelo ni cambiado la referencia para
-que parezca conservada. La fuente DB-HR verificada y los scripts de comprobación
-quedan preparados fuera del producto para completar C cuando se disponga del
-dato que falta.
-El propietario ha indicado que no puede facilitarlo hasta que Claude esté
-disponible a las 17 h y ha autorizado detener C. La hora por sí sola no sustituye
-al dato pendiente: se retomará cuando llegue el DXF, su generador o la identidad.
+**Los ejemplos pasan a generarse de forma reproducible; el modelo es el mismo,
+con otras identidades.** Se conserva el generador en un commit anterior a C y
+las salidas de la base `ebffa4b` en `tests/referencias_v14973_C/`. La ejecución
+con la rama antes de C reproduce las mismas huellas y solo difiere en la
+versión del generador. El modelo DB-HR original también se pudo reproducir
+con las identidades publicadas; la referencia de esta entrega usa el nuevo
+generador para ambos casos, según la respuesta recibida.
 
-Cuando estén esas fuentes se completará C como bloque separado: datos
-aditivos, prueba de retirada de claves nuevas, actualización del contrato,
-ejemplos regenerados y respuesta completa de las once solicitudes. Las 003,
-009, 010 y 011 continúan fuera del alcance, sin versión prevista.
+| Modelo | Huella en la base y en C | Comprobaciones |
+| --- | --- | --- |
+| Vivienda sencilla | `9ea1cfef0585542e5150592f2d59baf1351e990034b96fba4c649fe822bd1555` | 59 |
+| Edificio DB-HR | `81114ae1fb7677ef415d9b80fb035de125df8587e11548db9003da69e02a3b9b` | 56 |
+
+Dos ejecuciones producen expedientes idénticos byte a byte. Se conservan además
+los DXF sintéticos y su biblioteca en `docs/ejemplos_arqexp/`. No hay material
+privado. La prueba retira solo las claves nuevas, la fila Habitabilidad, la
+versión, fecha y huella de contenido: el resto coincide exactamente con la
+base, incluida la huella de modelo. No se regeneran referencias para ocultar
+un cambio de comportamiento.
+
+### Datos añadidos
+
+| Solicitud | Resultado de la implementación |
+| --- | --- |
+| 001 | Habitabilidad identifica el Decreto 10/2019, DOE 33 de 18-02-2019; `revisado` sigue `null`, con el motivo del cotejo pendiente. Solo las alturas estaban confirmadas el 07-11-2026 |
+| 002 | Cada fila de envolvente enlaza familia y nombre mediante `tipologia_de`, como el recuento de soluciones. Sin tipo, se exportan sus capas; sin ambas cosas, se explica. Seis filas del DB-HR enlazan a Fachada |
+| 006 | Cada recinto lleva su identidad, unidad y uso deducido sin sustituir el declarado. A–D contienen dos recintos cada una. Los subtotales incluyen el grupo sin asignar y conservan las superficies medidas por la cara interior |
+| 007 | Alturas descendentes de 0 y 3 m, ascendentes de 0 m. Comparten las fórmulas que usan SI 3 e instalaciones. `por_planta` es `null` con motivo: el cálculo no genera esa tabla |
+| 008 | Demandas de 42 y 168 l/día a 60 °C, sin pérdidas, y ocupaciones equivalentes de 1,5 y 6 personas. Desglose de viviendas y dormitorio supuesto identificados |
+| 004 y 005 | Contrato y fragmento relleno validado de las claves ya existentes de huecos y fuego. No se añaden campos ni se atribuyen prestaciones a los modelos de prueba |
+
+`datos_calculo` recoge los valores durante la evaluación existente. No se
+analizan cifras redactadas ni se crea otro motor normativo. El llamador normal
+de CUMPLIMIENTOCTE conserva su resultado; el expediente solicita además los
+datos numéricos. La lectura continúa compartiendo un solo barrido por cálculo.
+
+La vivienda sencilla aporta los doce valores mensuales de energía. **El DB-HR
+no declara provincia ni altitud**: conserva la serie en `null`, con su motivo,
+como su comprobación pendiente; no se le asigna Badajoz ni se modifica el modelo.
+El porcentaje global de pérdidas no se convierte en un reparto mensual en kWh.
+La centralización no declarada sigue `null`; el resultado explica el criterio
+sin reducción que ya aplica el cálculo. Estas condiciones no se ocultan bajo
+un valor cero.
+
+Las dos comprobaciones completas, incluidos sus textos, son idénticas a las
+de la base. Los dos BC3 también se conservan **byte a byte**, fijando la fecha,
+versión y título en los escritores de comparación. Hay pruebas de conservación,
+datos ausentes, serie mensual compartida, límites de exportación y ejemplos
+repetidos. Evidencia: `docs/evidencias_v14973/C/contraste.json` y sus registros.
+
+### Documentación y límites
+
+- Contrato `/1` actualizado; acepta expedientes anteriores sin `datos_calculo`.
+- Ejemplos `.arqexp`, DXF y generador conservados; fragmento de tipologías relleno
+  separado de los modelos para no alterar su huella.
+- Respuesta completa, con índice, estado, fecha y versión para las once solicitudes:
+  `docs/SOLICITUDES_ARQBIM-CTEX_v1_respuesta.md`.
+- 002, 006, 007 y 008: aportado, con los datos ausentes expresamente declarados.
+- 001, 004 y 005: aportado en parte. Faltan el cotejo completo, el desglose de
+  vidrio y marco y la justificación íntegra de fuego, respectivamente.
+- 003, 009, 010 y 011: limitaciones a desarrollar, sin versión prevista. El
+  expediente no incorpora propiedades por capa, total de plazas, resultados
+  completos de instalaciones ni un vínculo de ruta/huella con el BC3.
+
+Manual actualizado en Word, PDF y Markdown desde una sola fuente, con sus
+99 figuras. Se mantiene un único PR para B y C, sin fusionar. Esta preparación
+no sustituye la aceptación completa de Windows y Linux, que se informa con
+su ejecución y commit cuando termine.

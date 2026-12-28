@@ -2,6 +2,9 @@
 # Resumen: los datos añadidos reutilizan el cálculo existente y declaran lo que no se conoce.
 from unittest.mock import patch
 
+import json
+from pathlib import Path
+
 from arquitectura_ingecad import acs_he4, architectural, expediente, incendio_si
 from arquitectura_ingecad.exchange import read_spaces
 from tests.test_v14905_cumplimiento import caja
@@ -51,3 +54,17 @@ def test_uso_deducido_no_sustituye_al_declarado_ni_inventa_identidad_de_unidad()
 
 def test_alturas_compartidas_distinguen_evacuacion_ascendente_y_descendente():
     assert incendio_si.alturas_evacuacion([-2.0, 0.0, 3.0], 0.0) == (3.0, 2.0)
+
+
+def test_fragmento_relleno_de_tipologias_usa_claves_existentes_y_valores_validos():
+    from arquitectura_ingecad import tipologias
+
+    fragmento = json.loads((Path(__file__).resolve().parents[1] / 'docs/ejemplo_tipologias_MEMORIAS.json').read_text(encoding='utf-8'))
+    hueco = fragmento['soluciones']['huecos'][0]['definicion']
+    muro = fragmento['soluciones']['muros'][0]['definicion']
+    assert tipologias.normalizar('hueco', hueco)['values'] == hueco['values']
+    assert tipologias.normalizar('muro', muro) == muro
+    assert {clave: hueco['values'][clave] for clave in ('he_uh', 'he_clase_aire', 'he_fraccion_vidrio', 'he_g_vidrio')} == {
+        'he_uh': 1.4, 'he_clase_aire': 4, 'he_fraccion_vidrio': 0.75, 'he_g_vidrio': 0.55,
+    }
+    assert all(muro[c] for c in ('resistencia_fuego', 'reaccion_fuego', 'reaccion_camara'))

@@ -1,0 +1,4 @@
+Cannot create cache home directory: '/home/agent/.cache/ezdxf', cache files will not be saved.
+See also issue https://github.com/mozman/ezdxf/issues/923.
+ejemplo_v1.arqexp 9ea1cfef0585542e5150592f2d59baf1351e990034b96fba4c649fe822bd1555
+ejemplo_v1_DBHR.arqexp 81114ae1fb7677ef415d9b80fb035de125df8587e11548db9003da69e02a3b9b
