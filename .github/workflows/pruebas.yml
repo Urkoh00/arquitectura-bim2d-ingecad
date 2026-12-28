@@ -28,7 +28,6 @@ jobs:
       ARQ_PERFIL: termico
       # Las referencias y fuentes usan UTF-8 también con la configuración regional de Windows.
       PYTHONUTF8: '1'
-      ARQ_RESULTADOS_V14973: ${{ runner.temp }}/arq-v14973-opciones
     steps:
       - uses: actions/checkout@v4
       - name: Fuentes del editor 2D objetivo
@@ -55,6 +54,8 @@ jobs:
         # No se instala el importador de formatos ajeno a esta cadena.
         run: python -m pip install -r ingecad-src/requirements.txt -r requirements-dev.txt ifcopenshell
       - name: Batería completa
+        env:
+          ARQ_RESULTADOS_V14973: ${{ runner.temp }}/arq-v14973-opciones
         # Cuatro procesos; cada fichero de pruebas va entero a uno (tests/conftest.py).
         run: python -m pytest -q -n 4 --dist loadgroup --durations=25 --junitxml=bateria.xml
       - name: Cadena IFC obligatoria
