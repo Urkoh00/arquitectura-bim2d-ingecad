@@ -143,7 +143,7 @@ class Recorrido:
                 sesion.document.doc.write(salida)
                 self.semillas['cubierta'] = salida.getvalue()
             semilla = self.semillas['cubierta']
-        if self.designar and nombre in recintos | {'PUNTOESCALERA'}:
+        if nombre == 'SUPERFICIES' or self.designar and nombre in recintos | {'PUNTOESCALERA'}:
             if 'recintos' not in self.semillas:
                 sesion = preparar(self.spec)
                 espacio = sesion.tool('RECINTO')
