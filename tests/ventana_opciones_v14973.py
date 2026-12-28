@@ -82,6 +82,7 @@ class Recorrido:
         self.guiados = False
         self.arquitectura = modulo(self.spec, 'architectural')
         self.parametros = modulo(self.spec, 'parameters_arq')
+        self.preferencias_cazoleta = dict(modulo(self.spec, 'cubiertas_formacion_tools').CazoletaTool._valores)
         self.dialogos = []
         self.captura_actual = None
         self.temporizador = QTimer()
@@ -115,6 +116,7 @@ class Recorrido:
             if carpeta.exists():
                 shutil.rmtree(carpeta)
             carpeta.mkdir(parents=True)
+        os.chdir(self.carpetas_usuario[-1])
         semilla = self.semilla
         nombre = orden.lstrip('-')
         cubiertas = {'CUBEDIT', 'CUBCSV', 'ESTRUCTURACUBIERTA', 'ESTRUCTURAVERIFICAR',
@@ -161,8 +163,7 @@ class Recorrido:
                 self.ventana.tools.selection = {entidad.dxf.handle}
         self.dialogos.clear()
         # Estas preferencias son de clase: restaurarlas evita comparar dos estados distintos.
-        modulo(self.spec, 'cubiertas_formacion_tools').CazoletaTool._valores = {
-            'pendiente': 0.015, 'quitar': False}
+        modulo(self.spec, 'cubiertas_formacion_tools').CazoletaTool._valores = dict(self.preferencias_cazoleta)
         self.escribir(orden, procesar=False)
         for texto in ruta:
             self.escribir(texto, procesar=False)
