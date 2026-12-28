@@ -21,7 +21,7 @@ import ezdxf
 from core.document import Document
 from core.i18n.keywords import shown_options
 from core.plugins import load_plugin
-from PySide6.QtCore import Qt, QTimer
+from PySide6.QtCore import QEvent, Qt, QTimer
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication, QDialog, QDialogButtonBox
 from views import theme
@@ -56,6 +56,12 @@ def palabra(etiqueta):
     if numerada:
         return '#' + numerada[1]
     return re.sub(r'\s*\([A-Za-z]{1,3}\)\s*$', '', etiqueta.split('=', 1)[0]).strip()
+
+
+def procesar_eventos(aplicacion):
+    aplicacion.processEvents()
+    # processEvents sin un exec exterior no despacha las bajas diferidas de Qt.
+    aplicacion.sendPostedEvents(None, QEvent.DeferredDelete)
 
 
 class Recorrido:
@@ -117,7 +123,7 @@ class Recorrido:
         entrada.setText(texto)
         QTest.keyClick(entrada, Qt.Key_Return)
         if procesar:
-            self.app.processEvents()
+            procesar_eventos(self.app)
 
     def abrir(self, orden, ruta):
         self.ventana.tools.cancel()
@@ -195,7 +201,7 @@ class Recorrido:
                         break
         for texto in ruta:
             self.escribir(texto, procesar=False)
-        self.app.processEvents()
+        procesar_eventos(self.app)
         if orden.startswith('-'):
             assert not self.dialogos, (orden, ruta, 'La variante con guion abrió un diálogo', self.dialogos)
         return self.ventana.tools.tool
@@ -242,7 +248,7 @@ class Recorrido:
             if boton:
                 # El botón real envía su abreviatura a la misma señal que el teclado.
                 self.ventana.command_line.option_buttons[indice].click()
-                self.app.processEvents()
+                procesar_eventos(self.app)
             else:
                 self.escribir(texto)
             if orden.startswith('-'):
@@ -282,7 +288,7 @@ class Recorrido:
                         herramienta = self.ventana.tools.tool
                         if self.aviso() == anterior:
                             break
-                    self.app.processEvents()
+                    procesar_eventos(self.app)
                     if herramienta is None:
                         if not ruta:
                             sin_opciones.append(orden)
@@ -349,7 +355,7 @@ class Recorrido:
                     capturas.append(self.captura_actual.name)
                 self.captura_actual = None
             self.abrir('-DATOSCTE', ())
-            self.app.processEvents()
+            procesar_eventos(self.app)
             nombre = f'opciones_{modo}.png'
             assert self.ventana.command_line.grab().save(str(destino/nombre))
             capturas.append(nombre)
@@ -367,7 +373,7 @@ class Recorrido:
                 boton.setToolTip(ruta.stem)
                 rejilla.addWidget(boton, indice//20, indice%20)
             galeria.show()
-            self.app.processEvents()
+            procesar_eventos(self.app)
             nombre = f'iconos_{modo}.png'
             assert galeria.grab().save(str(destino/nombre))
             capturas.append(nombre)

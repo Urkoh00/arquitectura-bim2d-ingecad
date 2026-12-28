@@ -1,0 +1,31 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+____ test_avisos_repetidos_no_retienen_botones_y_la_ultima_opcion_funciona _____
+
+qt = <PySide6.QtWidgets.QApplication(0x37e841c0) at 0x7f3beb04f280>
+
+    def test_avisos_repetidos_no_retienen_botones_y_la_ultima_opcion_funciona(qt):
+        linea = CommandLine()
+        permanentes = set(linea.findChildren(QToolButton, 'command_option')) - set(linea.option_buttons)
+        recibidas = []
+        linea.submitted.connect(recibidas.append)
+        try:
+            for numero in range(40):
+                linea.show_running('MURO', f'Punto {numero} [Ancho/Borrar/Cerrar]:')
+                procesar_eventos(qt)
+>           assert set(linea.findChildren(QToolButton, 'command_option')) == permanentes | set(linea.option_buttons)
+E           assert {<PySide6.QtW...a366180>, ...} == {<PySide6.QtW...7f3bea3852c0>}
+E             
+E             Extra items in the left set:
+E             <PySide6.QtWidgets.QToolButton(0x37f983d0, name="command_option") at 0x7f3bea384040>
+E             <PySide6.QtWidgets.QToolButton(0x381028f0, name="command_option") at 0x7f3bea31b040>
+E             <PySide6.QtWidgets.QToolButton(0x38181120, name="command_option") at 0x7f3bea385040>
+E             <PySide6.QtWidgets.QToolButton(0x37f6e660, name="command_option") at 0x7f3bea366080>
+E             <PySide6.QtWidgets.QToolButton(0x38066d20, name="command_option") at 0x7f3bea347080>...
+E             
+E             ...Full output truncated (113 lines hidden), use '-vv' to show
+
+tests/test_v14973_eventos_ventana.py:21: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_v14973_eventos_ventana.py::test_avisos_repetidos_no_retienen_botones_y_la_ultima_opcion_funciona
+1 failed in 10.49s
