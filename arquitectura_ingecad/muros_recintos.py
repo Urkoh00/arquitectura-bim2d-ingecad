@@ -110,7 +110,8 @@ class RecintoTool(Tool):
     def _prompt(self):
         mode = 'envolvente automática' if self.height_mode == 'auto' else 'altura manual'
         if self.boundary_mode == 'polyline':
-            self.prompt(f'RECINTO ({mode}): puntos de la polilínea; Intro para cerrar [Retroceder/Clic]:')
+            opciones = 'Retroceder/Clic' if self.points else 'Clic'
+            self.prompt(f'RECINTO ({mode}): puntos de la polilínea; Intro para cerrar [{opciones}]:')
         else:
             self.prompt(f'RECINTO ({mode}, altura de reserva {self.height:g} m): clic interior '
                         '[Polilínea/Nombre/Altura/Envolvente/Falso techo/Tipo/Uso/D ficha]:')
@@ -180,7 +181,7 @@ class RecintoTool(Tool):
             self.pending = "enclosure"
             self.prompt("Tipo de recinto [Interior/Cubierto (terraza, balcón, porche)/Descubierto (patio)]:")
             return True
-        if txt in ("f", "falso techo", "falsotecho", "techo"):
+        if txt in ("f", "falso", "falso techo", "falsotecho", "techo"):
             self.pending = "ceiling"
             self.prompt("Altura libre bajo el falso techo (m; 0 = sin falso techo, hasta el forjado):")
             return True

@@ -236,8 +236,8 @@ class CumplimientoTool(Tool):
 
     def _preguntar(self):
         cuantos = len(C.localizables(self.filas))
-        rango = f"número 1-{cuantos} para ir al elemento/" if cuantos else ""
-        self.prompt(f"{self.name} [{rango}Actualizar/Informe] <Salir>:")
+        rango = f"número 1-{cuantos} para ir al elemento o " if cuantos else ""
+        self.prompt(f"{self.name}: {rango}[Actualizar/Informe] <Salir>:")
 
     def on_option(self, texto):
         if self._pide_ruta:
