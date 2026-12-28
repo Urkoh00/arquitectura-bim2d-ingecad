@@ -86,7 +86,7 @@ def test_botones_y_palabras_en_ventana_real(tmp_path, plugin, modo):
         # Cada proceso tiene su QApplication, dibujo y directorios de usuario propios.
         with (destino/f'opciones_{grupo}.log').open('w', encoding='utf-8') as registro:
             proceso = subprocess.run(
-                [sys.executable, '-I', '-X', 'utf8', str(Path(__file__).with_name('ventana_opciones_v14973.py')),
+                [sys.executable, '-X', 'utf8', '-I', str(Path(__file__).with_name('ventana_opciones_v14973.py')),
                  '--salida', str(salida), '--grupo', str(grupo), '--grupos', '4',
                  *([modo] if modo else [])],
                 env=dict(os.environ, QT_QPA_PLATFORM='offscreen'), stdout=registro, stderr=registro,

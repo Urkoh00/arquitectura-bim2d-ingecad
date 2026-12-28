@@ -9,6 +9,7 @@ import shutil
 import sys
 import tempfile
 from collections import deque
+from contextlib import contextmanager
 from dataclasses import fields, is_dataclass
 from pathlib import Path
 from unittest.mock import patch
@@ -111,6 +112,8 @@ class Recorrido:
 
     def abrir(self, orden, ruta):
         self.ventana.tools.cancel()
+        # Windows no permite borrar el directorio de trabajo del propio proceso.
+        os.chdir(RAIZ)
         # Exportar una biblioteca no debe dejar archivos que alteren la siguiente medición.
         for carpeta in self.carpetas_usuario:
             if carpeta.exists():
@@ -347,6 +350,16 @@ class Recorrido:
         return {'capturas': capturas, 'iconos_revisados': len(iconos), 'fallos': []}
 
 
+@contextmanager
+def carpeta_temporal():
+    anterior = Path.cwd()
+    with tempfile.TemporaryDirectory(prefix='arq_opciones_73_') as carpeta:
+        try:
+            yield carpeta
+        finally:
+            os.chdir(anterior)
+
+
 def main():
     argumentos = argparse.ArgumentParser()
     argumentos.add_argument('--salida', required=True, type=Path)
@@ -357,7 +370,7 @@ def main():
     argumentos.add_argument('--designar', action='store_true')
     argumentos.add_argument('--guiados', action='store_true')
     opciones = argumentos.parse_args()
-    with tempfile.TemporaryDirectory(prefix='arq_opciones_73_') as carpeta:
+    with carpeta_temporal() as carpeta:
         for variable in ('XDG_CONFIG_HOME', 'XDG_CACHE_HOME', 'APPDATA'):
             os.environ[variable] = str(Path(carpeta) / variable)
         recorrido = Recorrido()
