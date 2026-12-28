@@ -56,9 +56,11 @@ def test_dividemuro_pide_el_numero_y_reutiliza_su_rango(plugin):
     assert herramienta.parts == 5
 
 
-def test_distancia_de_muros_paralelos_pide_valor_y_rechaza_invalidos(plugin):
+def test_distancia_de_muros_paralelos_pide_valor_y_rechaza_invalidos(plugin, monkeypatch):
     sesion = Session(plugin)
     herramienta = sesion.tool('MUROPARALELO')
+    # La orden recuerda la distancia entre usos, pero la prueba no deja preferencias a otras pruebas.
+    monkeypatch.setattr(type(herramienta), '_last_distance', type(herramienta)._last_distance)
     anterior = herramienta.distance
     assert herramienta.on_option('distancia')
     for entrada in ('-1', 'nan', 'inf', 'texto'):
