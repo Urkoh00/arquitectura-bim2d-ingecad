@@ -162,3 +162,19 @@ def test_medidas_del_mueble_no_ocultan_las_opciones_reales(plugin, orden):
     ]
     assert not list(sesion.document.doc.modelspace())
     assert sesion.history.depth == 0
+
+
+@pytest.mark.parametrize('orden', ['FORJADO', '-FORJADO'])
+def test_forjado_no_ofrece_cambiar_clase_despues_del_primer_punto(plugin, orden):
+    from tests.test_wall_tools import Session
+
+    sesion = Session(plugin)
+    herramienta = sesion.tool(orden)
+    if hasattr(herramienta, '_campos_texto'):
+        for _campo in tuple(herramienta._campos_texto):
+            herramienta.on_enter()
+    assert shown_options(herramienta._arq_aviso_preparado)[1]
+    herramienta.on_point((70.0, 20.0))
+    assert not shown_options(herramienta._arq_aviso_preparado)[1]
+    assert herramienta.on_option('retroceder')
+    assert shown_options(herramienta._arq_aviso_preparado)[1]

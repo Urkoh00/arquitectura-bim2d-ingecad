@@ -77,7 +77,16 @@ class SlabTool(Tool):
             self.values=read();self.values.pop('clear_holes',None)
         self._prompt()
     def _prompt(self):
-        self.prompt('FORJADO: '+('puntos del contorno; Intro para cerrar [Forjado/Solera/Cubierta]'if self.phase=='outer'else 'puntos del hueco; Intro para cerrar'if self.phase=='hole'else 'Intro para confirmar, Hueco para otro contorno o Esc para cancelar'))
+        if self.phase == 'outer':
+            aviso = 'puntos del contorno; Intro para cerrar'
+            # La clase solo se elige antes de dibujar; no se ofrecen acciones rechazadas.
+            if not self.points:
+                aviso += ' [Forjado/Solera/Cubierta]'
+        elif self.phase == 'hole':
+            aviso = 'puntos del hueco; Intro para cerrar'
+        else:
+            aviso = 'Intro para confirmar, Hueco para otro contorno o Esc para cancelar'
+        self.prompt('FORJADO: ' + aviso)
     def on_point(self,p):
         if self.finished:return
         if self.phase=='confirm':self.ctx.echo('Use Hueco para añadir un hueco o Intro para confirmar');return
