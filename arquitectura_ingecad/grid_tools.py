@@ -118,11 +118,12 @@ class GridTool(Tool):
     name='EJES'
     def wants_raw_text(self):
         from .linea_campos import entrada_con_prefijo
-        return entrada_con_prefijo(self.ctx, ('x', 'y', 'angulo', 'ángulo'))
+        return bool(self.pending) or entrada_con_prefijo(self.ctx, ('x', 'y', 'angulo', 'ángulo'))
 
     def start(self):
         self.name=type(self).name
         self.values={};self.mode='grid';self.first=None;self.origin=None;self.phase='origin';self.last_point=None
+        self.pending = None
         from .bim_dialogs import available
         if available(self.ctx):
             dlg,read=grid_form(self.ctx,self.values)
@@ -131,7 +132,14 @@ class GridTool(Tool):
         self.prompt('EJES: origen de rejilla o [X intervalos/Y intervalos/Angulo grados/Suelto/Fin]:')
     @_entrada_segura
     def on_option(self,text):
+        pendiente = self.pending
+        if pendiente:
+            text = pendiente + ' ' + str(text)
         parts=str(text).strip().split(maxsplit=1);key=parts[0].lower() if parts else ''
+        if key in ('x', 'y', 'angulo', 'ángulo') and len(parts) == 1:
+            self.pending = key
+            self.prompt('Intervalos, por ejemplo 2x3:' if key in ('x', 'y') else 'Ángulo en grados:')
+            return True
         if key in ('x','y','angulo','ángulo') and len(parts)==2:
             if key in ('x','y'):G.distances(parts[1]);self.values[key]=parts[1]
             else:
@@ -140,6 +148,9 @@ class GridTool(Tool):
                     raise ValueError('Indique un ángulo finito')
                 self.values['angle'] = angulo
                 if self.phase=='angle':self._insert(self.origin);return True
+            self.pending = None
+            if pendiente:
+                self.prompt('EJES: origen de rejilla o [X intervalos/Y intervalos/Angulo grados/Suelto/Fin]:')
             return True
         if key=='suelto':self.mode='single';self.first=None;self.prompt('Eje suelto: primer extremo:');return True
         if key in ('f','fin'):self.ctx.finish();return True
@@ -195,7 +206,10 @@ class GridEditTool(Tool):
         from .linea_campos import entrada_con_prefijo
         return getattr(self, 'entity', None) is not None and entrada_con_prefijo(self.ctx, ('renumerar',))
 
-    def start(self):self.entity=None;self.prompt('EDITAREJE: designe un eje; después nuevo punto medio o [Separaciones/Ficha/Renumerar valor]:')
+    def start(self):
+        self.entity = None
+        self.pending = False
+        self.prompt('EDITAREJE: designe un eje:')
     @_entrada_segura
     def on_point(self,p):
         if self.entity is None:
@@ -225,6 +239,12 @@ class GridEditTool(Tool):
 
     @_entrada_segura
     def on_option(self,text):
+        if self.pending:
+            text = 'renumerar ' + str(text)
+        elif self.entity is not None and str(text).strip().casefold() == 'renumerar':
+            self.pending = True
+            self.prompt('Nueva marca inicial de la familia del eje:')
+            return True
         if self.entity is not None and str(text).strip().lower() in ('ficha','separaciones','tabla'):
             from .bim_dialogs import available
             if not available(self.ctx):
@@ -248,6 +268,7 @@ class GridEditTool(Tool):
         m=G.metadata(self.entity);numerica=m['family']=='U' or (m['family']=='S' and parts[1].strip().isdigit())
         first=int(parts[1]) if numerica else G.letter_index(parts[1])
         if first<1:raise ValueError('Numeración positiva')
+        self.pending = False
         members=sorted([(e,n) for e,n in G.axes(require_document(self.ctx).doc) if n['grid_id']==m['grid_id'] and n['family']==m['family'] and n['index']>=m['index']],key=lambda x:x[1]['index'])
         commands=[G.SetAxis(e,label=n.get('prefix','')+(str(first+i) if numerica else G.letter(first+i))+n.get('suffix','')) for i,(e,n) in enumerate(members)]
         apply_architectural_change(self.ctx,SafeArchitecturalCommand('ARQ RENUMERAR',[*commands,G.RegenerateGrid()]),kind='column');self.ctx.finish();return True

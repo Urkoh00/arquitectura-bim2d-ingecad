@@ -45,6 +45,8 @@ class DivideMuroTool(WallTypeChoice, Tool):
             return True
         if self.pending:
             key, self.pending = self.pending, None
+            if key == 'parts':
+                return self.on_option(raw)
             try:
                 v = float(txt)
                 if not (math.isfinite(v) and v >= 0):
@@ -62,6 +64,10 @@ class DivideMuroTool(WallTypeChoice, Tool):
                 if v and self._set_thickness(v):
                     return True
             self._prompt()
+            return True
+        if txt in ('n', 'número', 'numero', 'número de partes', 'numero de partes'):
+            self.pending = 'parts'
+            self.prompt(f'Número de partes (entero, al menos 2) <{self.parts}>:')
             return True
         if txt in ("l", "longitud"):
             self.pending = "length"
