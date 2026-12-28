@@ -108,3 +108,6 @@ def test_botones_y_palabras_en_ventana_real(tmp_path, plugin, modo):
     if not modo:
         assert len(casos) > 271
         assert set(ordenes) == set(plugin.tools) | set(plugin.commands)
+        con_ficha_inicial = {'MURO', 'PILAR', 'RECINTO', 'ESCALERAARQ',
+                            'CARPINTERIA', 'PUERTAARQ', 'VENTANAARQ'}
+        assert con_ficha_inicial <= {c['orden'] for c in casos}, 'Falta aceptar una ficha inicial válida'

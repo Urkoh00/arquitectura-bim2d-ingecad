@@ -23,7 +23,7 @@ from core.i18n.keywords import shown_options
 from core.plugins import load_plugin
 from PySide6.QtCore import Qt, QTimer
 from PySide6.QtTest import QTest
-from PySide6.QtWidgets import QApplication, QDialog
+from PySide6.QtWidgets import QApplication, QDialog, QDialogButtonBox
 from views import theme
 from views.main_window import MainWindow
 
@@ -85,6 +85,7 @@ class Recorrido:
         self.parametros = modulo(self.spec, 'parameters_arq')
         self.preferencias_cazoleta = dict(modulo(self.spec, 'cubiertas_formacion_tools').CazoletaTool._valores)
         self.dialogos = []
+        self.aceptar_inicio = False
         self.captura_actual = None
         self.temporizador = QTimer()
         self.temporizador.timeout.connect(self.cerrar_dialogo)
@@ -101,6 +102,14 @@ class Recorrido:
             self.dialogos.append(dialogo.windowTitle())
             if self.captura_actual is not None:
                 dialogo.grab().save(str(self.captura_actual))
+            if self.aceptar_inicio:
+                self.aceptar_inicio = False
+                for caja in dialogo.findChildren(QDialogButtonBox):
+                    for boton in caja.buttons():
+                        if caja.buttonRole(boton) == QDialogButtonBox.AcceptRole and boton.isEnabled():
+                            # Se acepta por su botón y su validación, sin saltarse la ficha inicial.
+                            QTimer.singleShot(0, boton.click)
+                            return
             dialogo.reject()
 
     def escribir(self, texto, procesar=True):
@@ -167,7 +176,21 @@ class Recorrido:
         self.dialogos.clear()
         # Estas preferencias son de clase: restaurarlas evita comparar dos estados distintos.
         modulo(self.spec, 'cubiertas_formacion_tools').CazoletaTool._valores = dict(self.preferencias_cazoleta)
+        self.aceptar_inicio = not orden.startswith('-') and self.captura_actual is None
         self.escribir(orden, procesar=False)
+        self.aceptar_inicio = False
+        if self.guiados and orden.startswith('-'):
+            # El censo completo ya recorre la ficha textual. Aquí se parte de sus
+            # valores válidos para que las coordenadas lleguen al dibujo, no a un campo.
+            herramienta = self.ventana.tools.tool
+            if herramienta is not None and hasattr(herramienta, 'orden_original'):
+                for _ in range(160):
+                    if getattr(herramienta, '_campos_texto', None) is None:
+                        break
+                    self.escribir('', procesar=False)
+                    herramienta = self.ventana.tools.tool
+                    if herramienta is None:
+                        break
         for texto in ruta:
             self.escribir(texto, procesar=False)
         self.app.processEvents()
@@ -233,7 +256,7 @@ class Recorrido:
         sin_opciones = []
         for orden in ordenes:
             print('INICIO', orden, flush=True)
-            iniciales = [()]
+            iniciales = [] if self.guiados else [()]
             if self.guiados:
                 guia = RESPUESTAS.get(orden, RESPUESTAS.get(orden.lstrip('-'), []))
                 iniciales += [tuple(guia[:i]) for i in range(1, len(guia) + 1)]
