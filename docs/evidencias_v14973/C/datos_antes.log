@@ -1,0 +1,82 @@
+..FFFFF                                                                  [100%]
+=================================== FAILURES ===================================
+_______ test_habitabilidad_identifica_la_edicion_sin_inventar_el_cotejo ________
+
+ejemplos = (PosixPath('/workspace/encargo_v14973/tmp_C_rojo/ejemplos_v149730'), {'ejemplo_v1.arqexp': {'esquema': 'arqbim-ctex.ex...ha': '2026-12-23T12:30:00', 'huella_modelo': '81114ae1fb7677ef415d9b80fb035de125df8587e11548db9003da69e02a3b9b', ...}})
+
+    def test_habitabilidad_identifica_la_edicion_sin_inventar_el_cotejo(ejemplos):
+        for datos in ejemplos[1].values():
+            fila = next(f for f in datos['normativa'] if f['documento'] == 'Habitabilidad')
+>           assert fila['edicion'] == 'Decreto 10/2019, de 12 de febrero (DOE n.º 33, de 18-02-2019)'
+E           AssertionError: assert None == 'Decreto 10/2019, de 12 de febrero (DOE n.º 33, de 18-02-2019)'
+
+tests/test_v14973_ejemplos.py:74: AssertionError
+____________ test_envolvente_resuelve_el_mismo_tipo_que_el_recuento ____________
+
+ejemplos = (PosixPath('/workspace/encargo_v14973/tmp_C_rojo/ejemplos_v149730'), {'ejemplo_v1.arqexp': {'esquema': 'arqbim-ctex.ex...ha': '2026-12-23T12:30:00', 'huella_modelo': '81114ae1fb7677ef415d9b80fb035de125df8587e11548db9003da69e02a3b9b', ...}})
+
+    def test_envolvente_resuelve_el_mismo_tipo_que_el_recuento(ejemplos):
+        sencilla, bloque = (ejemplos[1][n] for n in NOMBRES)
+        muros = [f for f in sencilla['envolvente'] if f['tipo'] == 'wall']
+        assert len(muros) == 4
+>       assert all(f['solucion'] is None and (f.get('capas') or f.get('motivo_solucion')) for f in muros)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_v14973_ejemplos.py:83: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+.0 = <list_iterator object at 0x7fa9bab473a0>
+
+>   assert all(f['solucion'] is None and (f.get('capas') or f.get('motivo_solucion')) for f in muros)
+               ^^^^^^^^^^^^^
+E   KeyError: 'solucion'
+
+tests/test_v14973_ejemplos.py:83: KeyError
+___ test_recintos_con_identidad_unidad_y_sumatorios_sin_cambiar_sus_medidas ____
+
+ejemplos = (PosixPath('/workspace/encargo_v14973/tmp_C_rojo/ejemplos_v149730'), {'ejemplo_v1.arqexp': {'esquema': 'arqbim-ctex.ex...ha': '2026-12-23T12:30:00', 'huella_modelo': '81114ae1fb7677ef415d9b80fb035de125df8587e11548db9003da69e02a3b9b', ...}})
+
+    def test_recintos_con_identidad_unidad_y_sumatorios_sin_cambiar_sus_medidas(ejemplos):
+        bloque = ejemplos[1][NOMBRES[1]]
+        filas = bloque['superficies']['recintos']
+        assert len(filas) == 8
+>       assert len({f['id'] for f in filas}) == 8
+                    ^^^^^^^
+E       KeyError: 'id'
+
+tests/test_v14973_ejemplos.py:93: KeyError
+_ test_datos_del_calculo_viajan_como_numeros_y_con_su_origen[ejemplo_v1.arqexp-0-42-1.5] _
+
+ejemplos = (PosixPath('/workspace/encargo_v14973/tmp_C_rojo/ejemplos_v149730'), {'ejemplo_v1.arqexp': {'esquema': 'arqbim-ctex.ex...ha': '2026-12-23T12:30:00', 'huella_modelo': '81114ae1fb7677ef415d9b80fb035de125df8587e11548db9003da69e02a3b9b', ...}})
+nombre = 'ejemplo_v1.arqexp', altura = 0, litros = 42, personas = 1.5
+
+    @pytest.mark.parametrize('nombre,altura,litros,personas', [
+        (NOMBRES[0], 0, 42, 1.5), (NOMBRES[1], 3, 168, 6),
+    ])
+    def test_datos_del_calculo_viajan_como_numeros_y_con_su_origen(ejemplos, nombre, altura, litros, personas):
+>       datos = ejemplos[1][nombre]['datos_calculo']
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'datos_calculo'
+
+tests/test_v14973_ejemplos.py:106: KeyError
+_ test_datos_del_calculo_viajan_como_numeros_y_con_su_origen[ejemplo_v1_DBHR.arqexp-3-168-6] _
+
+ejemplos = (PosixPath('/workspace/encargo_v14973/tmp_C_rojo/ejemplos_v149730'), {'ejemplo_v1.arqexp': {'esquema': 'arqbim-ctex.ex...ha': '2026-12-23T12:30:00', 'huella_modelo': '81114ae1fb7677ef415d9b80fb035de125df8587e11548db9003da69e02a3b9b', ...}})
+nombre = 'ejemplo_v1_DBHR.arqexp', altura = 3, litros = 168, personas = 6
+
+    @pytest.mark.parametrize('nombre,altura,litros,personas', [
+        (NOMBRES[0], 0, 42, 1.5), (NOMBRES[1], 3, 168, 6),
+    ])
+    def test_datos_del_calculo_viajan_como_numeros_y_con_su_origen(ejemplos, nombre, altura, litros, personas):
+>       datos = ejemplos[1][nombre]['datos_calculo']
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'datos_calculo'
+
+tests/test_v14973_ejemplos.py:106: KeyError
+=========================== short test summary info ============================
+FAILED tests/test_v14973_ejemplos.py::test_habitabilidad_identifica_la_edicion_sin_inventar_el_cotejo
+FAILED tests/test_v14973_ejemplos.py::test_envolvente_resuelve_el_mismo_tipo_que_el_recuento
+FAILED tests/test_v14973_ejemplos.py::test_recintos_con_identidad_unidad_y_sumatorios_sin_cambiar_sus_medidas
+FAILED tests/test_v14973_ejemplos.py::test_datos_del_calculo_viajan_como_numeros_y_con_su_origen[ejemplo_v1.arqexp-0-42-1.5]
+FAILED tests/test_v14973_ejemplos.py::test_datos_del_calculo_viajan_como_numeros_y_con_su_origen[ejemplo_v1_DBHR.arqexp-3-168-6]
+5 failed, 2 passed, 1 deselected in 13.68s

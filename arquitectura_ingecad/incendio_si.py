@@ -167,7 +167,13 @@ def recorridos(modelo, unidades, escaleras, cota_salida):
     return salida
 
 
-def filas(dibujo, modelo, tipo_edificio, manejadores):
+def alturas_evacuacion(bases, cota):
+    """Alturas que comparten SI 3 e instalaciones; conserva las fórmulas existentes."""
+    bases = list(bases)
+    return max(0.0, max(bases, default=cota) - cota), max(0.0, cota - min(bases, default=cota))
+
+
+def filas(dibujo, modelo, tipo_edificio, manejadores, *, datos_calculo=None):
     from .levels import load, nivel_de_referencia
 
     unidades = PR.unidades(modelo, tipo_edificio)
@@ -182,7 +188,13 @@ def filas(dibujo, modelo, tipo_edificio, manejadores):
                                       "PENDIENTE", [r["handle"] for r in sin_asignar])],
                      alcance="Hace falta saber qué es vivienda, zona común u otro uso")]
     habitadas = [r["base"] for r in modelo["recintos"] if r["interior"]]
-    altura = max(0.0, max(habitadas, default=cota) - cota)
+    altura, ascendente = alturas_evacuacion(habitadas, cota)
+    if datos_calculo is not None:
+        datos_calculo["altura_evacuacion"] = {
+            "descendente_m": altura, "ascendente_m": ascendente, "por_planta": None,
+            "motivo_por_planta": "Las comprobaciones no generan una tabla de alturas por planta.",
+            "cota_salida_m": cota, "origen": "calculo", "motivo": None,
+        }
     from . import datos_cte, fuego, incendio_bomberos, incendio_fachadas, incendio_instalaciones, incendio_zonas as Z
     from .parameters_arq import load_defaults
 

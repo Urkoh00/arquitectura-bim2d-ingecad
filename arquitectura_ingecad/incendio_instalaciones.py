@@ -146,7 +146,7 @@ def uso_por_unidad(unidades, uso_proyecto=""):
 
 def usos(modelo, unidades, zona, cota, uso_proyecto=""):
     """({uso: medidas}, [recintos sin uso]) del edificio, con el aparcamiento aparte."""
-    from .incendio_si import ocupacion
+    from .incendio_si import alturas_evacuacion, ocupacion
 
     por_planta, reparto, faltan = [], {}, []
     interiores = [r for r in modelo["recintos"] if r["interior"]]
@@ -182,7 +182,7 @@ def usos(modelo, unidades, zona, cota, uso_proyecto=""):
             niveles.append(base)
     for m in reparto.values():
         bases = m.pop("bases")
-        m["descendente"], m["ascendente"] = max(0.0, max(bases) - cota), max(0.0, cota - min(bases))
+        m["descendente"], m["ascendente"] = alturas_evacuacion(bases, cota)
         m["bajo"] = sum(1 for n in niveles if min(bases) - 0.01 <= n < cota - 1.0)
         m["sobre"] = sum(1 for n in niveles if cota - 1.0 <= n <= max(bases) + 0.01)
     return reparto, faltan

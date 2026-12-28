@@ -164,9 +164,19 @@ EDICIONES_CITADAS = {
 }
 CITADAS_REVISADO = "23-12-2026"
 
+# La confirmación del propietario abarca las alturas, no el cotejo completo del decreto.
+EDICIONES_PENDIENTES = {
+    "Habitabilidad": {
+        "edicion": "Decreto 10/2019, de 12 de febrero (DOE n.º 33, de 18-02-2019)",
+        "motivo": "Cotejo completo pendiente; el propietario solo confirmó las alturas el 07-11-2026.",
+    },
+}
+
 
 def edicion(documento):
     """«DB-SI, articulado de 04-03-2025 y comentarios de 04-03-2025», o '' si no está registrado."""
+    if documento in EDICIONES_PENDIENTES:
+        return EDICIONES_PENDIENTES[documento]["edicion"]
     d = DOCUMENTOS.get(documento)
     if d:
         return f"{documento} ({d.titulo}): articulado de {d.articulado}, comentarios de {d.comentarios}"

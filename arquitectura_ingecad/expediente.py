@@ -168,9 +168,32 @@ def _niveles(dibujo):
 
 
 def _superficies(dibujo):
-    from . import superficies
+    from . import planta_recintos, superficies
+    from .exchange import read_spaces
+    from .parameters_arq import general_options
 
     filas, totales = superficies.table(dibujo)
+    por_unidad = {}
+    usar_usos = general_options(dibujo)["usar_usos"]
+    # table conserva una fila por recinto, también cuando no puede medirlo.
+    # Se enlaza por su identidad y orden de lectura, nunca por un nombre repetible.
+    for fila, (identidad, registro, _entidad) in zip(filas, read_spaces(dibujo), strict=True):
+        nombre_unidad = str(registro.get("unidad_uso") or "").strip()
+        unidad = ({"id": None, "nombre": nombre_unidad, "tipo": registro.get("unidad_tipo") or None,
+                   "motivo_id": "La unidad de uso se identifica por su nombre; no tiene identidad BIM propia."}
+                  if nombre_unidad else None)
+        grupos = planta_recintos.grupos(registro, usar_usos) if not registro.get("use") else set()
+        deducido = "; ".join(sorted(grupos)) or None
+        fila.update(id=identidad, unidad_uso=unidad, use_deducido=deducido)
+        if deducido is None:
+            fila["motivo_use_deducido"] = ("El uso está declarado en use; no se deduce."
+                                           if registro.get("use") else "El nombre no permite deducir un grupo de uso.")
+        if nombre_unidad not in por_unidad:
+            subtotal = superficies._subtotales_vacios()
+            subtotal.pop("construida")  # No se ha calculado superficie construida por unidad.
+            por_unidad[nombre_unidad] = {"unidad_uso": unidad, **subtotal}
+        superficies._acumular(por_unidad[nombre_unidad], fila)
+    totales["por_unidad_uso"] = por_unidad
     return {"criterio": superficies.DEFAULT, "recintos": filas, "totales": totales}
 
 
@@ -234,19 +257,40 @@ def _soluciones(dibujo, valores):
 
 
 def _envolvente(dibujo):
-    from . import he_envolvente
+    from . import he_envolvente, tipologias
+    from .parameters_arq import load_defaults
 
-    return he_envolvente.filas(dibujo)
+    valores = load_defaults(dibujo)
+    registros = {r["id"]: r for _entidad, r in _registros(dibujo) if r.get("id")}
+    familias = {clase: familia for familia, clases in KIND_DE_FAMILIA.items() for clase in clases}
+    filas = he_envolvente.filas(dibujo)
+    for fila in filas:
+        registro = registros.get(fila["id"], {})
+        familia = familias.get(registro.get("kind"))
+        tipo = None
+        if familia:
+            try:
+                tipo, _estado = tipologias.tipologia_de(valores, FAMILIA_TIPOLOGIA[familia], registro)
+            except ERRORES_DATOS:
+                tipo = None
+        fila["solucion"] = {"familia": familia, "nombre": _clave_tipo(tipo)} if tipo else None
+        if tipo is None:
+            capas = registro.get("layers") or []
+            fila["capas"] = ([[c["thickness"], c["material"]] for c in capas]
+                             if capas and isinstance(capas[0], dict) else capas)
+            if not capas:
+                fila["motivo_solucion"] = "El elemento no tiene una tipología resoluble ni composición por capas."
+    return filas
 
 
-def _comprobaciones(documento, dibujo):
+def _comprobaciones(documento, dibujo, datos_calculo=None):
     from . import cumplimiento as C
 
     # Todas las entidades con identidad BIM (no solo las de la envolvente): rampas, escaleras…
     por_handle = {e.dxf.handle: r["id"] for e, r in _registros(dibujo) if r.get("id")}
     por_handle.update({h: i for i, h in C.manejadores_de(dibujo).items()})
     filas = []
-    for f in C.evaluar(documento):
+    for f in C.evaluar(documento, datos_calculo=datos_calculo):
         detalle = [{"texto": d["texto"], "estado": d["estado"],
                     "elementos": [por_handle[h] for h in d["handles"] if h in por_handle]}
                    for d in f["detalle"]]
@@ -256,13 +300,17 @@ def _comprobaciones(documento, dibujo):
 
 
 def _normativa(comprobaciones):
-    from .normativa_fuentes import CITADAS_REVISADO, EDICIONES_CITADAS, REVISADO, edicion
+    from .normativa_fuentes import CITADAS_REVISADO, EDICIONES_CITADAS, EDICIONES_PENDIENTES, REVISADO, edicion
 
     # Una fila por documento citado. Sin edición registrada en el plugin, edición y revisión
     # van a null con el motivo: la memoria la pide en lugar de suponerla.
     filas = []
     for documento in dict.fromkeys(c["documento"] for c in comprobaciones):
         texto = edicion(documento)
+        if documento in EDICIONES_PENDIENTES:
+            filas.append({"documento": documento, "edicion": texto, "revisado": None,
+                          "motivo": EDICIONES_PENDIENTES[documento]["motivo"]})
+            continue
         filas.append({"documento": documento, "edicion": texto or None,
                       "revisado": (CITADAS_REVISADO if documento in EDICIONES_CITADAS else REVISADO) if texto else None,
                       **({} if texto else {"motivo": SIN_EDICION})})
@@ -290,11 +338,19 @@ def construir(documento, *, ahora=None):
     exigir_metros(dibujo, "EXPEDIENTEARQ")      # todo el contrato está en metros
     valores = load_defaults(documento)
     incompletos = []
+    motivo = "No se pudo obtener el dato de las comprobaciones; revise los recintos y sus unidades de uso."
+    datos_calculo = {
+        "altura_evacuacion": {"descendente_m": None, "ascendente_m": None, "por_planta": None,
+                              "origen": ORIGEN, "motivo": motivo},
+        "demanda_acs": {"litros_dia_60C": None, "ocupacion_personas": None, "energia_mensual_kWh": None,
+                        "perdidas_mensual_kWh": None, "unidades": [], "origen": ORIGEN,
+                        "motivo": motivo, "motivo_perdidas": "No se dispone de pérdidas mensuales en kWh."},
+    }
     ilegibles = _ilegibles(dibujo)
     if ilegibles:
         incompletos.append({"bloque": "entidades", "motivo": f"{len(ilegibles)} con datos BIM ilegibles, "
                             "no exportadas: " + "; ".join(ilegibles[:20]) + ("…" if len(ilegibles) > 20 else "")})
-    comprobaciones = _bloque("comprobaciones", lambda: _comprobaciones(documento, dibujo), incompletos) or []
+    comprobaciones = _bloque("comprobaciones", lambda: _comprobaciones(documento, dibujo, datos_calculo), incompletos) or []
     expediente = {
         "esquema": ESQUEMA,
         "generador": {"programa": "ARQBIM-CTEX", "version": _VERSION},
@@ -308,6 +364,7 @@ def construir(documento, *, ahora=None):
         "comprobaciones": comprobaciones,
         "resumen": _resumen(comprobaciones),
         "normativa": _normativa(comprobaciones),
+        "datos_calculo": datos_calculo,
         "incompletos": incompletos,
         "no_incluido": list(NO_INCLUIDO),
     }
@@ -364,6 +421,8 @@ def validar(expediente):
     if not isinstance(expediente, dict):
         return ["el expediente no es un objeto JSON"]
     errores = []
+    if "datos_calculo" in expediente and not isinstance(expediente["datos_calculo"], dict):
+        errores.append("«datos_calculo» debe ser un objeto cuando se incluye")
     if expediente.get("esquema") != ESQUEMA:
         errores.append(f"esquema «{expediente.get('esquema')}»: se esperaba «{ESQUEMA}»")
     for clave, (tipo, nulo) in TIPOS.items():

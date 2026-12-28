@@ -154,17 +154,20 @@ def contribucion(datos):
     return total, textos, faltan, cubierto
 
 
-def filas(modelo, unidades, general, datos, residencial):
+def filas(modelo, unidades, general, datos, residencial, *, datos_calculo=None):
     comun = ("he4", "DB-HE", "HE 4 · Energía renovable para el agua caliente", "DB-HE 4, 1 y 3.1; Anejos F y G")
     alcance = ("Demanda a 60 °C. El reparto entre sistemas y sus rendimientos salen de su cálculo mensual. No cubre las piscinas "
                "climatizadas ni el calor residual, y no comprueba que la bomba de calor prepare el agua a 45 °C o más")
-    viviendas, sin_dormitorio = [], []
+    viviendas, sin_dormitorio, desglose = [], [], []
     for nombre, u in unidades.items():
         if u["tipo"] == "vivienda":
             n = sum(1 for r in u["recintos"] if r["interior"] and "dormitorio" in r["grupos"])
             viviendas.append(n)
             if not n:
                 sin_dormitorio.append(nombre)
+            if datos_calculo is not None:
+                desglose.append({"nombre": nombre, "dormitorios": max(n, 1), "dormitorios_supuestos": not bool(n),
+                                 "ocupacion_personas": personas(n), "litros_dia": demanda_viviendas([n], False)})
     otros = not viviendas and not residencial or any(u["tipo"] == "otro" for u in unidades.values())
     lineas, demanda, seguro = [], 0.0, True
     sueltos = [r for n, u in unidades.items() if not n for r in u["recintos"]]
@@ -193,14 +196,41 @@ def filas(modelo, unidades, general, datos, residencial):
             lineas.append(detalle(f"{datos['consumo']}, {_num(datos['personas'], 0)} personas: {_num(litros, 0)} l/d", "CUMPLE"))
     perdidas = datos["perdidas"]
     total = demanda * (1.0 + (perdidas or 0.0) / 100.0)
+    if datos_calculo is not None:
+        motivos = []
+        determinado = seguro and (bool(modelo["recintos"]) or datos["consumo"] == NINGUNO)
+        if not determinado:
+            motivos.append("Faltan recintos, unidades de uso o el consumo declarado para completar la demanda.")
+        if viviendas and not datos["centralizada"] and len(viviendas) > CENTRALIZACION[0][0]:
+            motivos.append("No se ha declarado si el agua caliente es centralizada; el cálculo existente no aplica reducción.")
+        if sin_dormitorio:
+            motivos.append("El cálculo cuenta un dormitorio supuesto en: " + ", ".join(sin_dormitorio) + ".")
+        factor = centralizacion(len(viviendas)) if viviendas and datos["centralizada"] == "si" else 1.0
+        for unidad in desglose:
+            unidad["litros_dia"] *= factor
+        ocupacion = math.fsum(personas(n) for n in viviendas)
+        if datos["consumo"] not in ("", NINGUNO) and datos["personas"] is not None:
+            ocupacion += datos["personas"]
+        datos_calculo["demanda_acs"] = {
+            "litros_dia_60C": demanda if determinado else None,
+            "ocupacion_personas": ocupacion if determinado else None,
+            "energia_mensual_kWh": None, "perdidas_mensual_kWh": None,
+            "motivo_perdidas": ("Pérdidas sin declarar en DATOSCTE." if perdidas is None else
+                                f"Solo se declara un {perdidas:g} % global; no un reparto mensual en kWh."),
+            "perdidas_porcentaje": perdidas, "unidades": desglose, "origen": "calculo",
+            "centralizada_declarada": datos["centralizada"] or None, "factor_centralizacion": factor,
+            "motivo": " ".join(motivos) or None,
+        }
     valor = f"{_num(total, 0)} l/d"
     if perdidas is None and demanda:
         valor += " sin pérdidas"
     if seguro and total <= UMBRAL and (perdidas is not None or not demanda):
+        if datos_calculo is not None:
+            _energia(total, general, datos_calculo=datos_calculo)
         return fila(*comun, "NO APLICA", valor=valor, limite="más de 100 l/d", detalle=lineas, alcance=alcance)
     if perdidas is None and demanda:
         lineas.append(detalle("Declare en DATOSCTE las pérdidas por distribución, acumulación y recirculación", "PENDIENTE"))
-    lineas += _energia(total, general)
+    lineas += _energia(total, general, datos_calculo=datos_calculo)
     aporta, textos, faltan, cubierto = contribucion(datos)
     lineas += [detalle(t, "CUMPLE") for t in textos] + [detalle("Declare en DATOSCTE: " + t, "PENDIENTE") for t in faltan]
     pide = exigida(total)
@@ -219,14 +249,24 @@ def filas(modelo, unidades, general, datos, residencial):
     return fila(*comun, estado, valor=valor, limite=f"al menos {pide} % renovable", detalle=lineas, alcance=alcance)
 
 
-def _energia(litros, general):
+def _energia(litros, general, *, datos_calculo=None):
     from .datos_partida import emplazamiento
 
     sitio = emplazamiento(general)
+    exportar = datos_calculo.get("demanda_acs") if datos_calculo is not None else None
+    if exportar is not None:
+        exportar["motivo_energia"] = "No hay demanda completa o faltan provincia y altitud."
     if not litros:
+        if exportar is not None and exportar["litros_dia_60C"] == 0:
+            exportar["energia_mensual_kWh"] = [0.0] * 12
+            exportar["motivo_energia"] = None
         return []
     if not sitio["provincia"] or sitio["altitud"] is None:
         return [detalle("Indique la provincia y la altitud (PROYECTOARQ) para la demanda mensual de energía", "PENDIENTE")]
     meses = energia_mensual(litros, agua_fria(sitio["provincia"], sitio["altitud"]))
+    if exportar is not None and exportar["litros_dia_60C"] is not None:
+        # Es la misma serie que se usa en el texto, sin analizar números redactados.
+        exportar["energia_mensual_kWh"] = meses
+        exportar["motivo_energia"] = None
     return [detalle(f"Demanda de energía: {_num(math.fsum(meses), 0)} kWh al año ("
                     + ", ".join(f"{m} {_num(v, 0)}" for m, v in zip(MESES, meses)) + ")", "CUMPLE")]
