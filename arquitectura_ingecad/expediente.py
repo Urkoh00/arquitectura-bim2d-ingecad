@@ -292,7 +292,10 @@ def _comprobaciones(documento, dibujo, datos_calculo=None):
     por_handle = {e.dxf.handle: r["id"] for e, r in _registros(dibujo) if r.get("id")}
     por_handle.update({h: i for i, h in C.manejadores_de(dibujo).items()})
     filas = []
-    for f in C.evaluar(documento, datos_calculo=datos_calculo):
+    # La lectura de filas sin recoger datos mantiene la llamada que ya usaban sus observadores.
+    evaluadas = (C.evaluar(documento) if datos_calculo is None
+                 else C.evaluar(documento, datos_calculo=datos_calculo))
+    for f in evaluadas:
         detalle = [{"texto": d["texto"], "estado": d["estado"],
                     "elementos": [por_handle[h] for h in d["handles"] if h in por_handle]}
                    for d in f["detalle"]]
