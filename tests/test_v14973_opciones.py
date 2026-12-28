@@ -87,13 +87,15 @@ def test_botones_y_palabras_en_ventana_real(tmp_path, plugin, modo):
         # Cada proceso tiene su QApplication, dibujo y directorios de usuario propios.
         with (destino/f'opciones_{grupo}.log').open('w', encoding='utf-8') as registro:
             proceso = subprocess.run(
-                [sys.executable, '-X', 'utf8', '-I', str(Path(__file__).with_name('ventana_opciones_v14973.py')),
+                [sys.executable, '-X', 'utf8', '-X', 'faulthandler', '-I',
+                 str(Path(__file__).with_name('ventana_opciones_v14973.py')),
                  '--salida', str(salida), '--grupo', str(grupo), '--grupos', '4',
                  *([modo] if modo else [])],
                 env=dict(os.environ, QT_QPA_PLATFORM='offscreen'), stdout=registro, stderr=registro,
                 text=True, encoding='utf-8', timeout=3600, check=False,
             )
-        assert salida.is_file(), (destino/f'opciones_{grupo}.log').read_text(encoding='utf-8')[-3000:]
+        assert salida.is_file(), (proceso.returncode,
+                                  (destino/f'opciones_{grupo}.log').read_text(encoding='utf-8')[-6000:])
         informe = json.loads(salida.read_text(encoding='utf-8'))
         assert not informe['fallos'], informe['fallos'][:20]
         assert proceso.returncode == 0
