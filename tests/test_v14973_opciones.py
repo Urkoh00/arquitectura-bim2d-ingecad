@@ -141,3 +141,24 @@ def test_repetir_un_aviso_preparado_no_altera_el_nombre_del_catalogo():
     selector.prompt(avisos[-1])
     assert avisos[0] == avisos[1]
     assert 'RHS' in avisos[1] and 'EPS' in avisos[1]
+
+
+@pytest.mark.parametrize('orden', ['BLOQUE', '-BLOQUE'])
+def test_medidas_del_mueble_no_ocultan_las_opciones_reales(plugin, orden):
+    from tests.test_wall_tools import Session
+
+    sesion = Session(plugin)
+    herramienta = sesion.tool(orden)
+    assert herramienta.on_option('1')
+    aviso = herramienta._arq_aviso_preparado
+    anterior, botones, _posterior = shown_options(aviso)
+    assert '1.7 × 0.85 m' in anterior
+    equivalencias = herramienta._arq_opciones
+    assert [equivalencias[clave] for _etiqueta, clave in botones] == [
+        'Tipo', 'Ancho', 'Fondo', 'Alto', 'Giro', 'Cota', 'Punto', 'Sillas',
+        'Modulos', 'Planta', 'Montaje', 'Longitud', 'Lado', 'Diametro',
+        'Asiento', 'Borde', 'Inclinacion', 'Cara', 'Libre', 'Separacion',
+        'Recinto', 'Ficha', 'Repetir', 'Ultimo', 'Fin',
+    ]
+    assert not list(sesion.document.doc.modelspace())
+    assert sesion.history.depth == 0

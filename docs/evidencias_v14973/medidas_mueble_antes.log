@@ -1,0 +1,42 @@
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+________ test_medidas_del_mueble_no_ocultan_las_opciones_reales[BLOQUE] ________
+
+plugin = PluginSpec(id='arquitectura_ingecad', name='ARQBIM-CTEX', version='1.49.73-dev', description='Dibujo arquitectónico 2D...ector at 0x7f57a9a36020>, where='layer'),), on_activate=None, on_deactivate=<function al_desactivar at 0x7f57a9348400>)
+orden = 'BLOQUE'
+
+    @pytest.mark.parametrize('orden', ['BLOQUE', '-BLOQUE'])
+    def test_medidas_del_mueble_no_ocultan_las_opciones_reales(plugin, orden):
+        from tests.test_wall_tools import Session
+    
+        sesion = Session(plugin)
+        herramienta = sesion.tool(orden)
+        assert herramienta.on_option('1')
+        aviso = herramienta._arq_aviso_preparado
+        anterior, botones, _posterior = shown_options(aviso)
+>       assert '1.7 × 0.85 m' in anterior
+E       AssertionError: assert '1.7 × 0.85 m' in 'Sofá de 2 plazas: punto base'
+
+tests/test_v14973_opciones.py:155: AssertionError
+_______ test_medidas_del_mueble_no_ocultan_las_opciones_reales[-BLOQUE] ________
+
+plugin = PluginSpec(id='arquitectura_ingecad', name='ARQBIM-CTEX', version='1.49.73-dev', description='Dibujo arquitectónico 2D...ector at 0x7f57a9a36020>, where='layer'),), on_activate=None, on_deactivate=<function al_desactivar at 0x7f57a9348400>)
+orden = '-BLOQUE'
+
+    @pytest.mark.parametrize('orden', ['BLOQUE', '-BLOQUE'])
+    def test_medidas_del_mueble_no_ocultan_las_opciones_reales(plugin, orden):
+        from tests.test_wall_tools import Session
+    
+        sesion = Session(plugin)
+        herramienta = sesion.tool(orden)
+        assert herramienta.on_option('1')
+        aviso = herramienta._arq_aviso_preparado
+        anterior, botones, _posterior = shown_options(aviso)
+>       assert '1.7 × 0.85 m' in anterior
+E       AssertionError: assert '1.7 × 0.85 m' in 'Sofá de 2 plazas: punto base'
+
+tests/test_v14973_opciones.py:155: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_v14973_opciones.py::test_medidas_del_mueble_no_ocultan_las_opciones_reales[BLOQUE]
+FAILED tests/test_v14973_opciones.py::test_medidas_del_mueble_no_ocultan_las_opciones_reales[-BLOQUE]
+2 failed, 13 deselected in 3.25s
