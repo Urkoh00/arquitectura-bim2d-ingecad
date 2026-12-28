@@ -6,9 +6,9 @@ No se vuelve a ensayar una versión anterior. Los accesos opcionales se comprueb
 en cada uso: un cambio del anfitrión no debe bloquear el teclado ni la impresión.
 Las necesidades de API pública se describen en PROPUESTA_IngeCAD_puntos_de_extension.md.
 """
-from collections import Counter
 import re
 import unicodedata
+from collections import Counter
 
 
 def _plegar_opcion(texto):

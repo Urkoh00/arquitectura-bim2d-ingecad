@@ -3,15 +3,15 @@
 import os
 from pathlib import Path
 
+import pytest
 from PySide6.QtCore import QSettings
 from PySide6.QtGui import QPalette
 from PySide6.QtWidgets import QListWidget
-import pytest
-
-from tests.escenarios_r27 import modulo
-from tests import test_fichas, test_ingecad_integration
-from tests.test_wall_tools import Session
 from views import theme
+
+from tests import test_fichas, test_ingecad_integration
+from tests.escenarios_r27 import modulo
+from tests.test_wall_tools import Session
 
 qt = test_fichas.qt
 plugin = test_ingecad_integration.plugin

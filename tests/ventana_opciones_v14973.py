@@ -1,33 +1,33 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Resumen: compara botones y palabras completas en la línea de órdenes de MainWindow real.
 import argparse
-from collections import deque
-from dataclasses import fields, is_dataclass
 import io
 import json
 import os
-from pathlib import Path
 import re
 import shutil
 import sys
 import tempfile
+from collections import deque
+from dataclasses import fields, is_dataclass
+from pathlib import Path
 from unittest.mock import patch
 
 RAIZ = Path(__file__).resolve().parents[1]
 sys.path[:0] = [os.environ['INGECAD_SRC'], str(RAIZ)]
 
 import ezdxf
-from PySide6.QtCore import Qt, QTimer
-from PySide6.QtTest import QTest
-from PySide6.QtWidgets import QApplication, QDialog
-
 from core.document import Document
 from core.i18n.keywords import shown_options
 from core.plugins import load_plugin
-from tests.escenario_grande import _Identidades
-from tests.escenarios_r27 import RESPUESTAS, preparar, modulo
-from views.main_window import MainWindow
+from PySide6.QtCore import Qt, QTimer
+from PySide6.QtTest import QTest
+from PySide6.QtWidgets import QApplication, QDialog
 from views import theme
+from views.main_window import MainWindow
+
+from tests.escenario_grande import _Identidades
+from tests.escenarios_r27 import RESPUESTAS, modulo, preparar
 
 
 def estable(valor, profundidad=0):
