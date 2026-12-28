@@ -18,7 +18,7 @@ Extremadura (zonas climáticas por municipio, normativa autonómica). Se llamó 
 empresas con ese nombre. El identificador interno (`arquitectura_ingecad`) y las capas `ARQ-*` no
 cambian: los dibujos y ajustes anteriores siguen valiendo.
 
-**Estado: experimental (v1.49.72-dev).** No usar todavía en proyectos reales.
+**Estado: experimental (v1.49.73-dev).** No usar todavía en proyectos reales.
 
 **Manual de uso:** [`docs/MANUAL.md`](docs/MANUAL.md) (Word y PDF ilustrados acompañan a la entrega para integración) y [guía rápida](docs/GUIA_RAPIDA.md), también dentro del ZIP.
 
@@ -63,11 +63,11 @@ pip install -r ../ingecad/requirements.txt -r requirements-dev.txt
 python -m pytest -q
 ```
 
-GitHub Actions las ejecuta en cada envío de código, en Linux y en Windows, contra la última
-versión publicada de IngeCAD y contra su rama principal; el resultado de cada ejecución es el que
-cuenta (las cifras no se copian aquí porque cambian con cada versión). Con un IngeCAD anterior a la
-0.8, unas pocas pruebas se omiten: las que necesitan sus reactores oficiales. Son pruebas sin
-pantalla: no sustituyen la prueba manual en el IngeCAD instalado.
+GitHub Actions ejecuta la batería en Linux y Windows con IngeCAD **0.8.2.1**
+(commit `6ba2c2fb8447da6d3f2255c856b027559fb57ad4`) e IngeTrazo **0.6.6**.
+No se ensayan versiones anteriores. El recorrido de opciones utiliza la ventana real
+con plataforma Qt `offscreen`, botones y entrada escrita; no sustituye la revisión
+manual en el programa instalado.
 
 ## Colaboración con IngeCAD e IngeTrazo
 

@@ -19,9 +19,9 @@ un solo Deshacer por orden— pero el plano queda cargado de información desde 
 primer trazo.
 
 **Instalación.** Descomprime el ZIP en una carpeta cualquiera y copia **solo**
-`arquitectura_ingecad` en la carpeta de plugins de IngeCAD 0.8.1; reinícialo y
+`arquitectura_ingecad` en la carpeta de plugins de IngeCAD 0.8.2.1; reinícialo y
 activa *Arquitectura*. El perfil por defecto es **Planos 2D**. Guía de la
-versión **1.49.72-dev**.
+versión **1.49.73-dev**.
 
 > Unidades en **metros**; las medidas admiten coma o punto (`0,25`). Donde se pide
 > un **punto**, la coma separa X de Y: `3,4` es el punto (3, 4).
@@ -239,3 +239,12 @@ precios y exporte el BC3 para su programa de presupuestos.
 - Antes de FORMATO y en el cuadro de impresión aparecen avisos informativos. Revise las capas auxiliares y las vistas pendientes antes de entregar un PDF.
 
 Se conservan los datos acústicos y la opción simplificada del DB-HR de la v1.49.65. Un informe sin avisos no justifica por sí solo el cumplimiento normativo.
+
+### Botones de opciones (1.49.73-dev)
+
+Puede pulsar las opciones de la línea de órdenes o escribir su nombre completo.
+Las listas numeradas siguen aceptando `#1`, `#2`, etc. Las letras entre paréntesis
+son las abreviaturas que corresponden a cada botón; si dos opciones compartían
+una abreviatura, ahora se distinguen. Una abreviatura ambigua pide el nombre
+completo. EJES y REJILLA piden los intervalos o el ángulo al elegir su opción;
+EDITAREJE pide la nueva marca después de designar el eje.

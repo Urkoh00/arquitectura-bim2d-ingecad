@@ -1,6 +1,6 @@
 # Manual de ARQBIM-CTEX para IngeCAD e IngeTrazo
 
-Manual de la versión **1.49.72-dev** · 23-12-2026
+Manual de la versión **1.49.73-dev** · 28-12-2026
 
 Este manual explica cómo funciona el plugin, por tareas y en el orden en que se dibuja un edificio. Está escrito para quien proyecta, no para quien programa. Los cambios de cada versión están en `CHANGELOG.md`.
 
@@ -32,7 +32,7 @@ IngeCAD + plugin  ──EXPORTARBIM──┬──▶  IFC  ──▶  otros pro
 
 **Es un programa experimental.** No lo use todavía en un proyecto real sin guardar antes una copia y sin revisar el resultado. Un informe sin incidencias no acredita que el edificio cumpla la normativa.
 
-Es software libre (GPL-3.0-or-later). Esta versión se ha comprobado con IngeCAD 0.8.1 e IngeTrazo 0.6.6.
+Es software libre (GPL-3.0-or-later). Esta versión se ensaya con IngeCAD 0.8.2.1 e IngeTrazo 0.6.6.
 
 ## Instalación
 
@@ -3002,6 +3002,7 @@ Los tres modos se ofrecen en Opciones generales; IFC y comprobaciones normativas
 | 1.49.69-dev | 23-12-2026 | Mediciones: aviso si la cota de un muro, pilar, forjado o recinto cae en otra planta que la asignada |
 | 1.49.70-dev | 23-12-2026 | Lectura compartida por cálculo y división de funciones complejas; se conservan las órdenes y los resultados |
 | 1.49.71-dev | 23-12-2026 | Auditoría de la 1.49.70: catálogos y bases comprimidas con tope de lectura, descarga del catálogo térmico anclada y comprobada, datos de la parcela troceados y escrituras atómicas |
+| 1.49.73-dev | 28-12-2026 | Botones de opciones inequívocos, entrada de valores por texto y contraste de fichas e iconos en temas claro y oscuro |
 | 1.49.72-dev | 23-12-2026 | Un solo barrido para cumplimiento, expediente y mediciones; adaptador del anfitrión y separación del registro, fichas, auditorías y regeneración sin cambiar los datos del proyecto |
 
 **Lo que notará al trabajar**

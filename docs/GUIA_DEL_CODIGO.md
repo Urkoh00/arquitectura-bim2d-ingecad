@@ -671,7 +671,7 @@ si se cambia de geometría; la validación y el facetado siguen en
 
 Esta guía es para quien vaya a **leer, estudiar o mantener** el código. No sustituye al manual de uso (`docs/MANUAL.md`). Explica cómo está organizado el plugin, qué recorrido hace un elemento desde el clic hasta el IFC y dónde buscar cada cosa.
 
-Versión de referencia: **1.49.72-dev**. El nombre visible del plugin es **ARQBIM-CTEX**; el identificador (`arquitectura_ingecad`), el paquete y el APPID de XDATA no cambian, para que los dibujos y ajustes anteriores sigan valiendo. Con IngeCAD 0.8.1 (`api_version=3`) el selector de nivel es un `BarControl` (`level_layers.selector_de_nivel`) y `on_deactivate` retira los filtros Qt (`al_desactivar`); con 0.8.0 se detecta la ausencia de esos campos y se sigue usando la barra propia con temporizador. El dosier `AUDITORIA_FUENTES` del paquete ofrece el inventario exacto de módulos del núcleo y de la extensión; el ZIP de fuentes conserva el árbol versionado completo.
+Versión de referencia: **1.49.73-dev**. La versión ensayada es IngeCAD 0.8.2.1; no se vuelven a ensayar las versiones anteriores. El nombre visible del plugin es **ARQBIM-CTEX**; el identificador (`arquitectura_ingecad`), el paquete y el APPID de XDATA no cambian, para que los dibujos y ajustes anteriores sigan valiendo. Con IngeCAD 0.8.1 (`api_version=3`) el selector de nivel es un `BarControl` (`level_layers.selector_de_nivel`) y `on_deactivate` retira los filtros Qt (`al_desactivar`); con 0.8.0 se detecta la ausencia de esos campos y se sigue usando la barra propia con temporizador. El dosier `AUDITORIA_FUENTES` del paquete ofrece el inventario exacto de módulos del núcleo y de la extensión; el ZIP de fuentes conserva el árbol versionado completo.
 
 ---
 
@@ -3167,3 +3167,27 @@ editor durante propuestas y geometría de puerta, ventana y armario en IngeTrazo
 El respaldo y el clon conservan su método: reducirlos sin declarar el ámbito de
 las fábricas pondría en riesgo la recuperación. Los estudios numéricos no
 cambian resultados normativos. Véase `../INFORME_v1.49.72-dev.md`.
+
+### v1.49.73-dev: opciones de la línea de órdenes en IngeCAD 0.8.2.1
+
+La versión ensayada es IngeCAD 0.8.2.1, commit
+`6ba2c2fb8447da6d3f2255c856b027559fb57ad4`, e IngeTrazo 0.6.6. La CI queda
+anclada a esas fuentes; las versiones anteriores no se vuelven a ensayar.
+`anfitrion.preparar_opciones` conserva las respuestas de los handlers y prepara
+las pistas explícitas de los botones con `shown_options`, la función pública del
+anfitrión. Las listas `#n`, los estados de los conmutadores y las barras que forman
+parte de una etiqueta se resuelven aquí, sin duplicar la conversión en cada orden.
+Las abreviaturas ambiguas no eligen silenciosamente la primera opción.
+
+El recorrido `tests/ventana_opciones_v14973.py` utiliza MainWindow, ToolController,
+CommandLine y los botones reales. Para cada opción compara el estado, el aviso,
+los mensajes, los diálogos, los metadatos BIM, los parámetros y el historial con
+la entrada escrita. Recorre los menús siguientes y aísla los dibujos y los
+archivos de usuario de cada medición. La selección de fuentes y los recorridos
+con puntos se comprueban por separado. Las variantes con guion no pueden abrir
+fichas ni selectores de archivo.
+
+Los colores de validación de parcela se ajustan a la paleta efectiva con una
+relación de contraste mínima de 4,5. El icono de perspectiva utiliza el trazo
+adaptable del anfitrión. Las capturas se obtienen de widgets reales con Qt
+`offscreen`; no son diseños simulados.
