@@ -56,6 +56,10 @@ herramienta, siguiente aviso, mensajes, diálogos, metadatos BIM, parámetros e
 historial. No compara solo que el handler devuelva True. Recorre todas las
 órdenes registradas sin un límite de 14 opciones, continúa por las preguntas
 siguientes y prueba por separado la selección de fuentes y los puntos guiados.
+Las fichas iniciales válidas se aceptan mediante su botón real antes de recorrer
+las opciones de dibujo. En el recorrido guiado, las coordenadas se introducen
+después de completar la configuración textual con valores válidos; el censo
+completo ya comprueba esa configuración.
 Las variantes con guion tienen una aserción que prohíbe tanto fichas como
 selectores de archivo, también al pasar a otra herramienta.
 
@@ -133,9 +137,13 @@ No se confunden las ejecuciones interrumpidas o fallidas con pruebas aceptadas.
 Ya comprobado localmente:
 
 - 16 controles dirigidos a las regresiones de CI, sin fallos.
+- 69 opciones en 11 avisos de MURO, PILAR, RECINTO y ESCALERAARQ después de aceptar
+  sus fichas iniciales por el botón real: sin diferencias.
 - Cuatro pruebas lentas, sin fallos.
 - Siete pruebas obligatorias de la cadena IFC, sin omisiones ni fallos.
 - 146 opciones después de seleccionar la fuente: 40 avisos, sin diferencias.
+- 236 opciones y 60 avisos de `-CARPINTERIA`, incluido el paso a `-ARMARIOBIM`,
+  sin diferencias y sin abrir ninguna ficha ni selector de archivo.
 - En dos DXF sintéticos congelados antes de B, el expediente y el BC3 se conservan
   **byte a byte**. Se fijaron en ambos escritores la fecha, la versión del generador
   y el título del documento para comparar el contenido. Son 59 comprobaciones en
