@@ -152,6 +152,8 @@ class Recorrido:
                 escalera = sesion.tool('ESCALERAARQ')
                 escalera.on_point((70.0, 0.0))
                 escalera.on_point((70.0, 8.0))
+                cuadro = sesion.tool('SUPERFICIES')
+                cuadro.on_point((75.0, 10.0))
                 salida = io.StringIO()
                 sesion.document.doc.write(salida)
                 self.semillas['recintos'] = salida.getvalue()
