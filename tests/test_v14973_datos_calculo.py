@@ -1,9 +1,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Resumen: los datos añadidos reutilizan el cálculo existente y declaran lo que no se conoce.
-from unittest.mock import patch
-
 import json
 from pathlib import Path
+from unittest.mock import patch
 
 from arquitectura_ingecad import acs_he4, architectural, expediente, incendio_si
 from arquitectura_ingecad.exchange import read_spaces

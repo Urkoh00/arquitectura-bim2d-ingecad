@@ -130,9 +130,10 @@ def test_datos_del_calculo_viajan_como_numeros_y_con_su_origen(
 
 @pytest.mark.parametrize('nombre', ['vivienda_sencilla', 'edificio_dbhr'])
 def test_bc3_conserva_los_bytes_de_la_base(ejemplos, tmp_path, nombre):
+    from core.document import Document
+
     import arquitectura_ingecad
     from arquitectura_ingecad import indice_orden, mediciones
-    from core.document import Document
 
     documento = Document.load(ejemplos[0] / (nombre + '.dxf'))
     documento.path = None
