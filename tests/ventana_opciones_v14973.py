@@ -107,6 +107,7 @@ class Recorrido:
         self.dialogos = []
         self.fichas_iniciales = []
         self.aceptar_inicio = False
+        self.aceptacion_programada = None
         self.captura_actual = None
         self.temporizador = QTimer()
         self.temporizador.timeout.connect(self.cerrar_dialogo)
@@ -120,6 +121,9 @@ class Recorrido:
     def cerrar_dialogo(self):
         dialogo = self.app.activeModalWidget()
         if isinstance(dialogo, QDialog):
+            if dialogo is self.aceptacion_programada:
+                # Otro tick no debe rechazar el padre mientras espera su clic diferido.
+                return
             self.dialogos.append(dialogo.windowTitle())
             if self.captura_actual is not None:
                 dialogo.grab().save(str(self.captura_actual))
@@ -131,7 +135,16 @@ class Recorrido:
                             if hasattr(dialogo, '_arq'):
                                 self.fichas_iniciales.append(dialogo)
                             # Se acepta por su botón y su validación, sin saltarse la ficha inicial.
-                            QTimer.singleShot(0, boton.click)
+                            self.aceptacion_programada = dialogo
+
+                            def aceptar_ficha():
+                                if self.aceptacion_programada is not dialogo:
+                                    return
+                                self.aceptacion_programada = None
+                                if isValid(dialogo) and isValid(boton) and self.app.activeModalWidget() is dialogo:
+                                    boton.click()
+
+                            QTimer.singleShot(0, aceptar_ficha)
                             return
             dialogo.reject()
 
