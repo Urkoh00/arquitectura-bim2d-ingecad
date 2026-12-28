@@ -1,0 +1,25 @@
+.F                                                                       [100%]
+=================================== FAILURES ===================================
+____ test_ficha_aceptada_se_lee_antes_de_liberarla_y_la_visible_se_conserva ____
+
+qt = <PySide6.QtWidgets.QApplication(0x3da58690) at 0x7f0a54ffef40>
+
+    def test_ficha_aceptada_se_lee_antes_de_liberarla_y_la_visible_se_conserva(qt):
+        padre = QWidget()
+        cerrada = QDialog(padre)
+        campo = QLineEdit('valor validado', cerrada)
+        abierta = QDialog(padre)
+        abierta.show()
+        QTimer.singleShot(0, cerrada.accept)
+        try:
+            assert cerrada.exec() == QDialog.Accepted
+            assert campo.text() == 'valor validado'
+            restantes = retirar_fichas_iniciales(qt, [cerrada, abierta])
+>           assert not isValid(cerrada)
+E           assert not True
+E            +  where True = isValid(<PySide6.QtWidgets.QDialog(0x3db79fb0) at 0x7f0a55018180>)
+
+tests/test_v14973_eventos_ventana.py:42: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_v14973_eventos_ventana.py::test_ficha_aceptada_se_lee_antes_de_liberarla_y_la_visible_se_conserva
+1 failed, 1 passed in 6.18s

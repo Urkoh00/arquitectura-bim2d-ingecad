@@ -1,0 +1,1582 @@
+{
+  "ordenes": [
+    "CARPINTERIA"
+  ],
+  "avisos": [
+    {
+      "orden": "CARPINTERIA",
+      "ruta": [],
+      "aviso": "CARPINTERIA (Puerta abatible 1 hoja de 0,825, hueco 0,885 x 2,1; libre; ajuste interior): clic en la cara del muro hacia la que abre, o escriba la distancia de la cota activa (izquierda, a la jamba; Tab: siguiente) [Puerta (P)/Ventana (V)/Hueco (HU)/ARmario (AR)/aNcho (N)/Hojas (HO)/Tipo de apertura (T)/aLtura (L)/Antepecho (A)/Modo (M)/punto de Inserción (I)/ajuste Cerco (C)/cErco (E)/Remate (R)/Bisagra (B)/Sentido (S)/COta (F6) (CO)/EJe (F4) (EJ)/D ficha (D)/Fin (F)]:"
+    },
+    {
+      "orden": "CARPINTERIA",
+      "ruta": [
+        "Ventana"
+      ],
+      "aviso": "CARPINTERIA (Ventana abatible 2 hoja(s) 1,2 x 1,2, antepecho 0,9, alfeizar; libre; ajuste interior): clic en la cara del muro hacia la que abre, o escriba la distancia de la cota activa (izquierda, a la jamba; Tab: siguiente) [Puerta (P)/Ventana (V)/Hueco (HU)/ARmario (AR)/aNcho (N)/Hojas (HO)/Tipo de apertura (T)/aLtura (L)/Antepecho (A)/Modo (M)/punto de Inserción (I)/ajuste Cerco (C)/cErco (E)/Remate (R)/Bisagra (B)/Sentido (S)/COta (F6) (CO)/EJe (F4) (EJ)/D ficha (D)/Fin (F)]:"
+    },
+    {
+      "orden": "CARPINTERIA",
+      "ruta": [
+        "Hueco"
+      ],
+      "aviso": "CARPINTERIA (Hueco 0,9 x 2,1; libre; ajuste medio): clic en la cara del muro hacia la que abre, o escriba la distancia de la cota activa (izquierda, a la jamba; Tab: siguiente) [Puerta (P)/Ventana (V)/Hueco (HU)/ARmario (AR)/aNcho (N)/Hojas (HO)/Tipo de apertura (T)/aLtura (L)/Antepecho (A)/Modo (M)/punto de Inserción (I)/ajuste Cerco (C)/cErco (E)/Remate (R)/Bisagra (B)/Sentido (S)/COta (F6) (CO)/EJe (F4) (EJ)/D ficha (D)/Fin (F)]:"
+    },
+    {
+      "orden": "CARPINTERIA",
+      "ruta": [
+        "Tipo de apertura"
+      ],
+      "aviso": "CARPINTERIA: Tipo de apertura [Abatible (A)/Corredera (C)/Fija (F)/Oscilobatiente (ventanas) (O)]:"
+    },
+    {
+      "orden": "CARPINTERIA",
+      "ruta": [
+        "Modo"
+      ],
+      "aviso": "CARPINTERIA: Colocación [Libre (L)/Distancia d (D)/Centrada (C)/Exterior (centrada en la otra cara) (E)/Máxima (M)]:"
+    },
+    {
+      "orden": "CARPINTERIA",
+      "ruta": [
+        "punto de Inserción"
+      ],
+      "aviso": "CARPINTERIA: Punto de inserción [Lateral (jamba) (L)/Medio (centro) (M)]:"
+    },
+    {
+      "orden": "CARPINTERIA",
+      "ruta": [
+        "ajuste Cerco"
+      ],
+      "aviso": "CARPINTERIA: Ajuste del cerco [Interior (plano hacia el que abre) (I)/Medio (M)/Exterior (E)]:"
+    },
+    {
+      "orden": "CARPINTERIA",
+      "ruta": [
+        "Remate"
+      ],
+      "aviso": "CARPINTERIA: Remate inferior de la ventana [Alféizar (A)/Vierteaguas (V)/venTanal (T)]:"
+    },
+    {
+      "orden": "CARPINTERIA",
+      "ruta": [
+        "Ventana",
+        "Tipo de apertura"
+      ],
+      "aviso": "CARPINTERIA: Tipo de apertura [Abatible (A)/Corredera (C)/Fija (F)/Oscilobatiente (ventanas) (O)]:"
+    },
+    {
+      "orden": "CARPINTERIA",
+      "ruta": [
+        "Ventana",
+        "Modo"
+      ],
+      "aviso": "CARPINTERIA: Colocación [Libre (L)/Distancia d (D)/Centrada (C)/Exterior (centrada en la otra cara) (E)/Máxima (M)]:"
+    },
+    {
+      "orden": "CARPINTERIA",
+      "ruta": [
+        "Ventana",
+        "punto de Inserción"
+      ],
+      "aviso": "CARPINTERIA: Punto de inserción [Lateral (jamba) (L)/Medio (centro) (M)]:"
+    },
+    {
+      "orden": "CARPINTERIA",
+      "ruta": [
+        "Ventana",
+        "ajuste Cerco"
+      ],
+      "aviso": "CARPINTERIA: Ajuste del cerco [Interior (plano hacia el que abre) (I)/Medio (M)/Exterior (E)]:"
+    },
+    {
+      "orden": "CARPINTERIA",
+      "ruta": [
+        "Ventana",
+        "Remate"
+      ],
+      "aviso": "CARPINTERIA: Remate inferior de la ventana [Alféizar (A)/Vierteaguas (V)/venTanal (T)]:"
+    },
+    {
+      "orden": "CARPINTERIA",
+      "ruta": [
+        "Hueco",
+        "Tipo de apertura"
+      ],
+      "aviso": "CARPINTERIA: Tipo de apertura [Abatible (A)/Corredera (C)/Fija (F)/Oscilobatiente (ventanas) (O)]:"
+    },
+    {
+      "orden": "CARPINTERIA",
+      "ruta": [
+        "Hueco",
+        "Modo"
+      ],
+      "aviso": "CARPINTERIA: Colocación [Libre (L)/Distancia d (D)/Centrada (C)/Exterior (centrada en la otra cara) (E)/Máxima (M)]:"
+    },
+    {
+      "orden": "CARPINTERIA",
+      "ruta": [
+        "Hueco",
+        "punto de Inserción"
+      ],
+      "aviso": "CARPINTERIA: Punto de inserción [Lateral (jamba) (L)/Medio (centro) (M)]:"
+    },
+    {
+      "orden": "CARPINTERIA",
+      "ruta": [
+        "Hueco",
+        "ajuste Cerco"
+      ],
+      "aviso": "CARPINTERIA: Ajuste del cerco [Interior (plano hacia el que abre) (I)/Medio (M)/Exterior (E)]:"
+    },
+    {
+      "orden": "CARPINTERIA",
+      "ruta": [
+        "Hueco",
+        "Remate"
+      ],
+      "aviso": "CARPINTERIA: Remate inferior de la ventana [Alféizar (A)/Vierteaguas (V)/venTanal (T)]:"
+    }
+  ],
+  "casos": [
+    {
+      "orden": "CARPINTERIA",
+      "ruta": [],
+      "aviso": "CARPINTERIA (Puerta abatible 1 hoja de 0,825, hueco 0,885 x 2,1; libre; ajuste interior): clic en la cara del muro hacia la que abre, o escriba la distancia de la cota activa (izquierda, a la jamba; Tab: siguiente) [Puerta (P)/Ventana (V)/Hueco (HU)/ARmario (AR)/aNcho (N)/Hojas (HO)/Tipo de apertura (T)/aLtura (L)/Antepecho (A)/Modo (M)/punto de Inserción (I)/ajuste Cerco (C)/cErco (E)/Remate (R)/Bisagra (B)/Sentido (S)/COta (F6) (CO)/EJe (F4) (EJ)/D ficha (D)/Fin (F)]:",
+      "opcion": "Puerta",
+      "boton": "P",
+      "texto": "Puerta",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "CARPINTERIA",
+      "ruta": [],
+      "aviso": "CARPINTERIA (Puerta abatible 1 hoja de 0,825, hueco 0,885 x 2,1; libre; ajuste interior): clic en la cara del muro hacia la que abre, o escriba la distancia de la cota activa (izquierda, a la jamba; Tab: siguiente) [Puerta (P)/Ventana (V)/Hueco (HU)/ARmario (AR)/aNcho (N)/Hojas (HO)/Tipo de apertura (T)/aLtura (L)/Antepecho (A)/Modo (M)/punto de Inserción (I)/ajuste Cerco (C)/cErco (E)/Remate (R)/Bisagra (B)/Sentido (S)/COta (F6) (CO)/EJe (F4) (EJ)/D ficha (D)/Fin (F)]:",
+      "opcion": "Ventana",
+      "boton": "V",
+      "texto": "Ventana",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "CARPINTERIA",
+      "ruta": [],
+      "aviso": "CARPINTERIA (Puerta abatible 1 hoja de 0,825, hueco 0,885 x 2,1; libre; ajuste interior): clic en la cara del muro hacia la que abre, o escriba la distancia de la cota activa (izquierda, a la jamba; Tab: siguiente) [Puerta (P)/Ventana (V)/Hueco (HU)/ARmario (AR)/aNcho (N)/Hojas (HO)/Tipo de apertura (T)/aLtura (L)/Antepecho (A)/Modo (M)/punto de Inserción (I)/ajuste Cerco (C)/cErco (E)/Remate (R)/Bisagra (B)/Sentido (S)/COta (F6) (CO)/EJe (F4) (EJ)/D ficha (D)/Fin (F)]:",
+      "opcion": "Hueco",
+      "boton": "HU",
+      "texto": "Hueco",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "CARPINTERIA",
+      "ruta": [],
+      "aviso": "CARPINTERIA (Puerta abatible 1 hoja de 0,825, hueco 0,885 x 2,1; libre; ajuste interior): clic en la cara del muro hacia la que abre, o escriba la distancia de la cota activa (izquierda, a la jamba; Tab: siguiente) [Puerta (P)/Ventana (V)/Hueco (HU)/ARmario (AR)/aNcho (N)/Hojas (HO)/Tipo de apertura (T)/aLtura (L)/Antepecho (A)/Modo (M)/punto de Inserción (I)/ajuste Cerco (C)/cErco (E)/Remate (R)/Bisagra (B)/Sentido (S)/COta (F6) (CO)/EJe (F4) (EJ)/D ficha (D)/Fin (F)]:",
+      "opcion": "ARmario",
+      "boton": "AR",
+      "texto": "ARmario",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "CARPINTERIA",
+      "ruta": [],
+      "aviso": "CARPINTERIA (Puerta abatible 1 hoja de 0,825, hueco 0,885 x 2,1; libre; ajuste interior): clic en la cara del muro hacia la que abre, o escriba la distancia de la cota activa (izquierda, a la jamba; Tab: siguiente) [Puerta (P)/Ventana (V)/Hueco (HU)/ARmario (AR)/aNcho (N)/Hojas (HO)/Tipo de apertura (T)/aLtura (L)/Antepecho (A)/Modo (M)/punto de Inserción (I)/ajuste Cerco (C)/cErco (E)/Remate (R)/Bisagra (B)/Sentido (S)/COta (F6) (CO)/EJe (F4) (EJ)/D ficha (D)/Fin (F)]:",
+      "opcion": "aNcho",
+      "boton": "N",
+      "texto": "aNcho",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "CARPINTERIA",
+      "ruta": [],
+      "aviso": "CARPINTERIA (Puerta abatible 1 hoja de 0,825, hueco 0,885 x 2,1; libre; ajuste interior): clic en la cara del muro hacia la que abre, o escriba la distancia de la cota activa (izquierda, a la jamba; Tab: siguiente) [Puerta (P)/Ventana (V)/Hueco (HU)/ARmario (AR)/aNcho (N)/Hojas (HO)/Tipo de apertura (T)/aLtura (L)/Antepecho (A)/Modo (M)/punto de Inserción (I)/ajuste Cerco (C)/cErco (E)/Remate (R)/Bisagra (B)/Sentido (S)/COta (F6) (CO)/EJe (F4) (EJ)/D ficha (D)/Fin (F)]:",
+      "opcion": "Hojas",
+      "boton": "HO",
+      "texto": "Hojas",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "CARPINTERIA",
+      "ruta": [],
+      "aviso": "CARPINTERIA (Puerta abatible 1 hoja de 0,825, hueco 0,885 x 2,1; libre; ajuste interior): clic en la cara del muro hacia la que abre, o escriba la distancia de la cota activa (izquierda, a la jamba; Tab: siguiente) [Puerta (P)/Ventana (V)/Hueco (HU)/ARmario (AR)/aNcho (N)/Hojas (HO)/Tipo de apertura (T)/aLtura (L)/Antepecho (A)/Modo (M)/punto de Inserción (I)/ajuste Cerco (C)/cErco (E)/Remate (R)/Bisagra (B)/Sentido (S)/COta (F6) (CO)/EJe (F4) (EJ)/D ficha (D)/Fin (F)]:",
+      "opcion": "Tipo de apertura",
+      "boton": "T",
+      "texto": "Tipo de apertura",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "CARPINTERIA",
+      "ruta": [],
+      "aviso": "CARPINTERIA (Puerta abatible 1 hoja de 0,825, hueco 0,885 x 2,1; libre; ajuste interior): clic en la cara del muro hacia la que abre, o escriba la distancia de la cota activa (izquierda, a la jamba; Tab: siguiente) [Puerta (P)/Ventana (V)/Hueco (HU)/ARmario (AR)/aNcho (N)/Hojas (HO)/Tipo de apertura (T)/aLtura (L)/Antepecho (A)/Modo (M)/punto de Inserción (I)/ajuste Cerco (C)/cErco (E)/Remate (R)/Bisagra (B)/Sentido (S)/COta (F6) (CO)/EJe (F4) (EJ)/D ficha (D)/Fin (F)]:",
+      "opcion": "aLtura",
+      "boton": "L",
+      "texto": "aLtura",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "CARPINTERIA",
+      "ruta": [],
+      "aviso": "CARPINTERIA (Puerta abatible 1 hoja de 0,825, hueco 0,885 x 2,1; libre; ajuste interior): clic en la cara del muro hacia la que abre, o escriba la distancia de la cota activa (izquierda, a la jamba; Tab: siguiente) [Puerta (P)/Ventana (V)/Hueco (HU)/ARmario (AR)/aNcho (N)/Hojas (HO)/Tipo de apertura (T)/aLtura (L)/Antepecho (A)/Modo (M)/punto de Inserción (I)/ajuste Cerco (C)/cErco (E)/Remate (R)/Bisagra (B)/Sentido (S)/COta (F6) (CO)/EJe (F4) (EJ)/D ficha (D)/Fin (F)]:",
+      "opcion": "Antepecho",
+      "boton": "A",
+      "texto": "Antepecho",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "CARPINTERIA",
+      "ruta": [],
+      "aviso": "CARPINTERIA (Puerta abatible 1 hoja de 0,825, hueco 0,885 x 2,1; libre; ajuste interior): clic en la cara del muro hacia la que abre, o escriba la distancia de la cota activa (izquierda, a la jamba; Tab: siguiente) [Puerta (P)/Ventana (V)/Hueco (HU)/ARmario (AR)/aNcho (N)/Hojas (HO)/Tipo de apertura (T)/aLtura (L)/Antepecho (A)/Modo (M)/punto de Inserción (I)/ajuste Cerco (C)/cErco (E)/Remate (R)/Bisagra (B)/Sentido (S)/COta (F6) (CO)/EJe (F4) (EJ)/D ficha (D)/Fin (F)]:",
+      "opcion": "Modo",
+      "boton": "M",
+      "texto": "Modo",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "CARPINTERIA",
+      "ruta": [],
+      "aviso": "CARPINTERIA (Puerta abatible 1 hoja de 0,825, hueco 0,885 x 2,1; libre; ajuste interior): clic en la cara del muro hacia la que abre, o escriba la distancia de la cota activa (izquierda, a la jamba; Tab: siguiente) [Puerta (P)/Ventana (V)/Hueco (HU)/ARmario (AR)/aNcho (N)/Hojas (HO)/Tipo de apertura (T)/aLtura (L)/Antepecho (A)/Modo (M)/punto de Inserción (I)/ajuste Cerco (C)/cErco (E)/Remate (R)/Bisagra (B)/Sentido (S)/COta (F6) (CO)/EJe (F4) (EJ)/D ficha (D)/Fin (F)]:",
+      "opcion": "punto de Inserción",
+      "boton": "I",
+      "texto": "punto de Inserción",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "CARPINTERIA",
+      "ruta": [],
+      "aviso": "CARPINTERIA (Puerta abatible 1 hoja de 0,825, hueco 0,885 x 2,1; libre; ajuste interior): clic en la cara del muro hacia la que abre, o escriba la distancia de la cota activa (izquierda, a la jamba; Tab: siguiente) [Puerta (P)/Ventana (V)/Hueco (HU)/ARmario (AR)/aNcho (N)/Hojas (HO)/Tipo de apertura (T)/aLtura (L)/Antepecho (A)/Modo (M)/punto de Inserción (I)/ajuste Cerco (C)/cErco (E)/Remate (R)/Bisagra (B)/Sentido (S)/COta (F6) (CO)/EJe (F4) (EJ)/D ficha (D)/Fin (F)]:",
+      "opcion": "ajuste Cerco",
+      "boton": "C",
+      "texto": "ajuste Cerco",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "CARPINTERIA",
+      "ruta": [],
+      "aviso": "CARPINTERIA (Puerta abatible 1 hoja de 0,825, hueco 0,885 x 2,1; libre; ajuste interior): clic en la cara del muro hacia la que abre, o escriba la distancia de la cota activa (izquierda, a la jamba; Tab: siguiente) [Puerta (P)/Ventana (V)/Hueco (HU)/ARmario (AR)/aNcho (N)/Hojas (HO)/Tipo de apertura (T)/aLtura (L)/Antepecho (A)/Modo (M)/punto de Inserción (I)/ajuste Cerco (C)/cErco (E)/Remate (R)/Bisagra (B)/Sentido (S)/COta (F6) (CO)/EJe (F4) (EJ)/D ficha (D)/Fin (F)]:",
+      "opcion": "cErco",
+      "boton": "E",
+      "texto": "cErco",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "CARPINTERIA",
+      "ruta": [],
+      "aviso": "CARPINTERIA (Puerta abatible 1 hoja de 0,825, hueco 0,885 x 2,1; libre; ajuste interior): clic en la cara del muro hacia la que abre, o escriba la distancia de la cota activa (izquierda, a la jamba; Tab: siguiente) [Puerta (P)/Ventana (V)/Hueco (HU)/ARmario (AR)/aNcho (N)/Hojas (HO)/Tipo de apertura (T)/aLtura (L)/Antepecho (A)/Modo (M)/punto de Inserción (I)/ajuste Cerco (C)/cErco (E)/Remate (R)/Bisagra (B)/Sentido (S)/COta (F6) (CO)/EJe (F4) (EJ)/D ficha (D)/Fin (F)]:",
+      "opcion": "Remate",
+      "boton": "R",
+      "texto": "Remate",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "CARPINTERIA",
+      "ruta": [],
+      "aviso": "CARPINTERIA (Puerta abatible 1 hoja de 0,825, hueco 0,885 x 2,1; libre; ajuste interior): clic en la cara del muro hacia la que abre, o escriba la distancia de la cota activa (izquierda, a la jamba; Tab: siguiente) [Puerta (P)/Ventana (V)/Hueco (HU)/ARmario (AR)/aNcho (N)/Hojas (HO)/Tipo de apertura (T)/aLtura (L)/Antepecho (A)/Modo (M)/punto de Inserción (I)/ajuste Cerco (C)/cErco (E)/Remate (R)/Bisagra (B)/Sentido (S)/COta (F6) (CO)/EJe (F4) (EJ)/D ficha (D)/Fin (F)]:",
+      "opcion": "Bisagra",
+      "boton": "B",
+      "texto": "Bisagra",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "CARPINTERIA",
+      "ruta": [],
+      "aviso": "CARPINTERIA (Puerta abatible 1 hoja de 0,825, hueco 0,885 x 2,1; libre; ajuste interior): clic en la cara del muro hacia la que abre, o escriba la distancia de la cota activa (izquierda, a la jamba; Tab: siguiente) [Puerta (P)/Ventana (V)/Hueco (HU)/ARmario (AR)/aNcho (N)/Hojas (HO)/Tipo de apertura (T)/aLtura (L)/Antepecho (A)/Modo (M)/punto de Inserción (I)/ajuste Cerco (C)/cErco (E)/Remate (R)/Bisagra (B)/Sentido (S)/COta (F6) (CO)/EJe (F4) (EJ)/D ficha (D)/Fin (F)]:",
+      "opcion": "Sentido",
+      "boton": "S",
+      "texto": "Sentido",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "CARPINTERIA",
+      "ruta": [],
+      "aviso": "CARPINTERIA (Puerta abatible 1 hoja de 0,825, hueco 0,885 x 2,1; libre; ajuste interior): clic en la cara del muro hacia la que abre, o escriba la distancia de la cota activa (izquierda, a la jamba; Tab: siguiente) [Puerta (P)/Ventana (V)/Hueco (HU)/ARmario (AR)/aNcho (N)/Hojas (HO)/Tipo de apertura (T)/aLtura (L)/Antepecho (A)/Modo (M)/punto de Inserción (I)/ajuste Cerco (C)/cErco (E)/Remate (R)/Bisagra (B)/Sentido (S)/COta (F6) (CO)/EJe (F4) (EJ)/D ficha (D)/Fin (F)]:",
+      "opcion": "COta (F6)",
+      "boton": "CO",
+      "texto": "COta (F6)",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "CARPINTERIA",
+      "ruta": [],
+      "aviso": "CARPINTERIA (Puerta abatible 1 hoja de 0,825, hueco 0,885 x 2,1; libre; ajuste interior): clic en la cara del muro hacia la que abre, o escriba la distancia de la cota activa (izquierda, a la jamba; Tab: siguiente) [Puerta (P)/Ventana (V)/Hueco (HU)/ARmario (AR)/aNcho (N)/Hojas (HO)/Tipo de apertura (T)/aLtura (L)/Antepecho (A)/Modo (M)/punto de Inserción (I)/ajuste Cerco (C)/cErco (E)/Remate (R)/Bisagra (B)/Sentido (S)/COta (F6) (CO)/EJe (F4) (EJ)/D ficha (D)/Fin (F)]:",
+      "opcion": "EJe (F4)",
+      "boton": "EJ",
+      "texto": "EJe (F4)",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "CARPINTERIA",
+      "ruta": [],
+      "aviso": "CARPINTERIA (Puerta abatible 1 hoja de 0,825, hueco 0,885 x 2,1; libre; ajuste interior): clic en la cara del muro hacia la que abre, o escriba la distancia de la cota activa (izquierda, a la jamba; Tab: siguiente) [Puerta (P)/Ventana (V)/Hueco (HU)/ARmario (AR)/aNcho (N)/Hojas (HO)/Tipo de apertura (T)/aLtura (L)/Antepecho (A)/Modo (M)/punto de Inserción (I)/ajuste Cerco (C)/cErco (E)/Remate (R)/Bisagra (B)/Sentido (S)/COta (F6) (CO)/EJe (F4) (EJ)/D ficha (D)/Fin (F)]:",
+      "opcion": "D ficha",
+      "boton": "D",
+      "texto": "D ficha",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "CARPINTERIA",
+      "ruta": [],
+      "aviso": "CARPINTERIA (Puerta abatible 1 hoja de 0,825, hueco 0,885 x 2,1; libre; ajuste interior): clic en la cara del muro hacia la que abre, o escriba la distancia de la cota activa (izquierda, a la jamba; Tab: siguiente) [Puerta (P)/Ventana (V)/Hueco (HU)/ARmario (AR)/aNcho (N)/Hojas (HO)/Tipo de apertura (T)/aLtura (L)/Antepecho (A)/Modo (M)/punto de Inserción (I)/ajuste Cerco (C)/cErco (E)/Remate (R)/Bisagra (B)/Sentido (S)/COta (F6) (CO)/EJe (F4) (EJ)/D ficha (D)/Fin (F)]:",
+      "opcion": "Fin",
+      "boton": "F",
+      "texto": "Fin",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "CARPINTERIA",
+      "ruta": [
+        "Ventana"
+      ],
+      "aviso": "CARPINTERIA (Ventana abatible 2 hoja(s) 1,2 x 1,2, antepecho 0,9, alfeizar; libre; ajuste interior): clic en la cara del muro hacia la que abre, o escriba la distancia de la cota activa (izquierda, a la jamba; Tab: siguiente) [Puerta (P)/Ventana (V)/Hueco (HU)/ARmario (AR)/aNcho (N)/Hojas (HO)/Tipo de apertura (T)/aLtura (L)/Antepecho (A)/Modo (M)/punto de Inserción (I)/ajuste Cerco (C)/cErco (E)/Remate (R)/Bisagra (B)/Sentido (S)/COta (F6) (CO)/EJe (F4) (EJ)/D ficha (D)/Fin (F)]:",
+      "opcion": "Puerta",
+      "boton": "P",
+      "texto": "Puerta",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "CARPINTERIA",
+      "ruta": [
+        "Ventana"
+      ],
+      "aviso": "CARPINTERIA (Ventana abatible 2 hoja(s) 1,2 x 1,2, antepecho 0,9, alfeizar; libre; ajuste interior): clic en la cara del muro hacia la que abre, o escriba la distancia de la cota activa (izquierda, a la jamba; Tab: siguiente) [Puerta (P)/Ventana (V)/Hueco (HU)/ARmario (AR)/aNcho (N)/Hojas (HO)/Tipo de apertura (T)/aLtura (L)/Antepecho (A)/Modo (M)/punto de Inserción (I)/ajuste Cerco (C)/cErco (E)/Remate (R)/Bisagra (B)/Sentido (S)/COta (F6) (CO)/EJe (F4) (EJ)/D ficha (D)/Fin (F)]:",
+      "opcion": "Ventana",
+      "boton": "V",
+      "texto": "Ventana",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "CARPINTERIA",
+      "ruta": [
+        "Ventana"
+      ],
+      "aviso": "CARPINTERIA (Ventana abatible 2 hoja(s) 1,2 x 1,2, antepecho 0,9, alfeizar; libre; ajuste interior): clic en la cara del muro hacia la que abre, o escriba la distancia de la cota activa (izquierda, a la jamba; Tab: siguiente) [Puerta (P)/Ventana (V)/Hueco (HU)/ARmario (AR)/aNcho (N)/Hojas (HO)/Tipo de apertura (T)/aLtura (L)/Antepecho (A)/Modo (M)/punto de Inserción (I)/ajuste Cerco (C)/cErco (E)/Remate (R)/Bisagra (B)/Sentido (S)/COta (F6) (CO)/EJe (F4) (EJ)/D ficha (D)/Fin (F)]:",
+      "opcion": "Hueco",
+      "boton": "HU",
+      "texto": "Hueco",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "CARPINTERIA",
+      "ruta": [
+        "Ventana"
+      ],
+      "aviso": "CARPINTERIA (Ventana abatible 2 hoja(s) 1,2 x 1,2, antepecho 0,9, alfeizar; libre; ajuste interior): clic en la cara del muro hacia la que abre, o escriba la distancia de la cota activa (izquierda, a la jamba; Tab: siguiente) [Puerta (P)/Ventana (V)/Hueco (HU)/ARmario (AR)/aNcho (N)/Hojas (HO)/Tipo de apertura (T)/aLtura (L)/Antepecho (A)/Modo (M)/punto de Inserción (I)/ajuste Cerco (C)/cErco (E)/Remate (R)/Bisagra (B)/Sentido (S)/COta (F6) (CO)/EJe (F4) (EJ)/D ficha (D)/Fin (F)]:",
+      "opcion": "ARmario",
+      "boton": "AR",
+      "texto": "ARmario",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "CARPINTERIA",
+      "ruta": [
+        "Ventana"
+      ],
+      "aviso": "CARPINTERIA (Ventana abatible 2 hoja(s) 1,2 x 1,2, antepecho 0,9, alfeizar; libre; ajuste interior): clic en la cara del muro hacia la que abre, o escriba la distancia de la cota activa (izquierda, a la jamba; Tab: siguiente) [Puerta (P)/Ventana (V)/Hueco (HU)/ARmario (AR)/aNcho (N)/Hojas (HO)/Tipo de apertura (T)/aLtura (L)/Antepecho (A)/Modo (M)/punto de Inserción (I)/ajuste Cerco (C)/cErco (E)/Remate (R)/Bisagra (B)/Sentido (S)/COta (F6) (CO)/EJe (F4) (EJ)/D ficha (D)/Fin (F)]:",
+      "opcion": "aNcho",
+      "boton": "N",
+      "texto": "aNcho",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "CARPINTERIA",
+      "ruta": [
+        "Ventana"
+      ],
+      "aviso": "CARPINTERIA (Ventana abatible 2 hoja(s) 1,2 x 1,2, antepecho 0,9, alfeizar; libre; ajuste interior): clic en la cara del muro hacia la que abre, o escriba la distancia de la cota activa (izquierda, a la jamba; Tab: siguiente) [Puerta (P)/Ventana (V)/Hueco (HU)/ARmario (AR)/aNcho (N)/Hojas (HO)/Tipo de apertura (T)/aLtura (L)/Antepecho (A)/Modo (M)/punto de Inserción (I)/ajuste Cerco (C)/cErco (E)/Remate (R)/Bisagra (B)/Sentido (S)/COta (F6) (CO)/EJe (F4) (EJ)/D ficha (D)/Fin (F)]:",
+      "opcion": "Hojas",
+      "boton": "HO",
+      "texto": "Hojas",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "CARPINTERIA",
+      "ruta": [
+        "Ventana"
+      ],
+      "aviso": "CARPINTERIA (Ventana abatible 2 hoja(s) 1,2 x 1,2, antepecho 0,9, alfeizar; libre; ajuste interior): clic en la cara del muro hacia la que abre, o escriba la distancia de la cota activa (izquierda, a la jamba; Tab: siguiente) [Puerta (P)/Ventana (V)/Hueco (HU)/ARmario (AR)/aNcho (N)/Hojas (HO)/Tipo de apertura (T)/aLtura (L)/Antepecho (A)/Modo (M)/punto de Inserción (I)/ajuste Cerco (C)/cErco (E)/Remate (R)/Bisagra (B)/Sentido (S)/COta (F6) (CO)/EJe (F4) (EJ)/D ficha (D)/Fin (F)]:",
+      "opcion": "Tipo de apertura",
+      "boton": "T",
+      "texto": "Tipo de apertura",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "CARPINTERIA",
+      "ruta": [
+        "Ventana"
+      ],
+      "aviso": "CARPINTERIA (Ventana abatible 2 hoja(s) 1,2 x 1,2, antepecho 0,9, alfeizar; libre; ajuste interior): clic en la cara del muro hacia la que abre, o escriba la distancia de la cota activa (izquierda, a la jamba; Tab: siguiente) [Puerta (P)/Ventana (V)/Hueco (HU)/ARmario (AR)/aNcho (N)/Hojas (HO)/Tipo de apertura (T)/aLtura (L)/Antepecho (A)/Modo (M)/punto de Inserción (I)/ajuste Cerco (C)/cErco (E)/Remate (R)/Bisagra (B)/Sentido (S)/COta (F6) (CO)/EJe (F4) (EJ)/D ficha (D)/Fin (F)]:",
+      "opcion": "aLtura",
+      "boton": "L",
+      "texto": "aLtura",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "CARPINTERIA",
+      "ruta": [
+        "Ventana"
+      ],
+      "aviso": "CARPINTERIA (Ventana abatible 2 hoja(s) 1,2 x 1,2, antepecho 0,9, alfeizar; libre; ajuste interior): clic en la cara del muro hacia la que abre, o escriba la distancia de la cota activa (izquierda, a la jamba; Tab: siguiente) [Puerta (P)/Ventana (V)/Hueco (HU)/ARmario (AR)/aNcho (N)/Hojas (HO)/Tipo de apertura (T)/aLtura (L)/Antepecho (A)/Modo (M)/punto de Inserción (I)/ajuste Cerco (C)/cErco (E)/Remate (R)/Bisagra (B)/Sentido (S)/COta (F6) (CO)/EJe (F4) (EJ)/D ficha (D)/Fin (F)]:",
+      "opcion": "Antepecho",
+      "boton": "A",
+      "texto": "Antepecho",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "CARPINTERIA",
+      "ruta": [
+        "Ventana"
+      ],
+      "aviso": "CARPINTERIA (Ventana abatible 2 hoja(s) 1,2 x 1,2, antepecho 0,9, alfeizar; libre; ajuste interior): clic en la cara del muro hacia la que abre, o escriba la distancia de la cota activa (izquierda, a la jamba; Tab: siguiente) [Puerta (P)/Ventana (V)/Hueco (HU)/ARmario (AR)/aNcho (N)/Hojas (HO)/Tipo de apertura (T)/aLtura (L)/Antepecho (A)/Modo (M)/punto de Inserción (I)/ajuste Cerco (C)/cErco (E)/Remate (R)/Bisagra (B)/Sentido (S)/COta (F6) (CO)/EJe (F4) (EJ)/D ficha (D)/Fin (F)]:",
+      "opcion": "Modo",
+      "boton": "M",
+      "texto": "Modo",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "CARPINTERIA",
+      "ruta": [
+        "Ventana"
+      ],
+      "aviso": "CARPINTERIA (Ventana abatible 2 hoja(s) 1,2 x 1,2, antepecho 0,9, alfeizar; libre; ajuste interior): clic en la cara del muro hacia la que abre, o escriba la distancia de la cota activa (izquierda, a la jamba; Tab: siguiente) [Puerta (P)/Ventana (V)/Hueco (HU)/ARmario (AR)/aNcho (N)/Hojas (HO)/Tipo de apertura (T)/aLtura (L)/Antepecho (A)/Modo (M)/punto de Inserción (I)/ajuste Cerco (C)/cErco (E)/Remate (R)/Bisagra (B)/Sentido (S)/COta (F6) (CO)/EJe (F4) (EJ)/D ficha (D)/Fin (F)]:",
+      "opcion": "punto de Inserción",
+      "boton": "I",
+      "texto": "punto de Inserción",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "CARPINTERIA",
+      "ruta": [
+        "Ventana"
+      ],
+      "aviso": "CARPINTERIA (Ventana abatible 2 hoja(s) 1,2 x 1,2, antepecho 0,9, alfeizar; libre; ajuste interior): clic en la cara del muro hacia la que abre, o escriba la distancia de la cota activa (izquierda, a la jamba; Tab: siguiente) [Puerta (P)/Ventana (V)/Hueco (HU)/ARmario (AR)/aNcho (N)/Hojas (HO)/Tipo de apertura (T)/aLtura (L)/Antepecho (A)/Modo (M)/punto de Inserción (I)/ajuste Cerco (C)/cErco (E)/Remate (R)/Bisagra (B)/Sentido (S)/COta (F6) (CO)/EJe (F4) (EJ)/D ficha (D)/Fin (F)]:",
+      "opcion": "ajuste Cerco",
+      "boton": "C",
+      "texto": "ajuste Cerco",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "CARPINTERIA",
+      "ruta": [
+        "Ventana"
+      ],
+      "aviso": "CARPINTERIA (Ventana abatible 2 hoja(s) 1,2 x 1,2, antepecho 0,9, alfeizar; libre; ajuste interior): clic en la cara del muro hacia la que abre, o escriba la distancia de la cota activa (izquierda, a la jamba; Tab: siguiente) [Puerta (P)/Ventana (V)/Hueco (HU)/ARmario (AR)/aNcho (N)/Hojas (HO)/Tipo de apertura (T)/aLtura (L)/Antepecho (A)/Modo (M)/punto de Inserción (I)/ajuste Cerco (C)/cErco (E)/Remate (R)/Bisagra (B)/Sentido (S)/COta (F6) (CO)/EJe (F4) (EJ)/D ficha (D)/Fin (F)]:",
+      "opcion": "cErco",
+      "boton": "E",
+      "texto": "cErco",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "CARPINTERIA",
+      "ruta": [
+        "Ventana"
+      ],
+      "aviso": "CARPINTERIA (Ventana abatible 2 hoja(s) 1,2 x 1,2, antepecho 0,9, alfeizar; libre; ajuste interior): clic en la cara del muro hacia la que abre, o escriba la distancia de la cota activa (izquierda, a la jamba; Tab: siguiente) [Puerta (P)/Ventana (V)/Hueco (HU)/ARmario (AR)/aNcho (N)/Hojas (HO)/Tipo de apertura (T)/aLtura (L)/Antepecho (A)/Modo (M)/punto de Inserción (I)/ajuste Cerco (C)/cErco (E)/Remate (R)/Bisagra (B)/Sentido (S)/COta (F6) (CO)/EJe (F4) (EJ)/D ficha (D)/Fin (F)]:",
+      "opcion": "Remate",
+      "boton": "R",
+      "texto": "Remate",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "CARPINTERIA",
+      "ruta": [
+        "Ventana"
+      ],
+      "aviso": "CARPINTERIA (Ventana abatible 2 hoja(s) 1,2 x 1,2, antepecho 0,9, alfeizar; libre; ajuste interior): clic en la cara del muro hacia la que abre, o escriba la distancia de la cota activa (izquierda, a la jamba; Tab: siguiente) [Puerta (P)/Ventana (V)/Hueco (HU)/ARmario (AR)/aNcho (N)/Hojas (HO)/Tipo de apertura (T)/aLtura (L)/Antepecho (A)/Modo (M)/punto de Inserción (I)/ajuste Cerco (C)/cErco (E)/Remate (R)/Bisagra (B)/Sentido (S)/COta (F6) (CO)/EJe (F4) (EJ)/D ficha (D)/Fin (F)]:",
+      "opcion": "Bisagra",
+      "boton": "B",
+      "texto": "Bisagra",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "CARPINTERIA",
+      "ruta": [
+        "Ventana"
+      ],
+      "aviso": "CARPINTERIA (Ventana abatible 2 hoja(s) 1,2 x 1,2, antepecho 0,9, alfeizar; libre; ajuste interior): clic en la cara del muro hacia la que abre, o escriba la distancia de la cota activa (izquierda, a la jamba; Tab: siguiente) [Puerta (P)/Ventana (V)/Hueco (HU)/ARmario (AR)/aNcho (N)/Hojas (HO)/Tipo de apertura (T)/aLtura (L)/Antepecho (A)/Modo (M)/punto de Inserción (I)/ajuste Cerco (C)/cErco (E)/Remate (R)/Bisagra (B)/Sentido (S)/COta (F6) (CO)/EJe (F4) (EJ)/D ficha (D)/Fin (F)]:",
+      "opcion": "Sentido",
+      "boton": "S",
+      "texto": "Sentido",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "CARPINTERIA",
+      "ruta": [
+        "Ventana"
+      ],
+      "aviso": "CARPINTERIA (Ventana abatible 2 hoja(s) 1,2 x 1,2, antepecho 0,9, alfeizar; libre; ajuste interior): clic en la cara del muro hacia la que abre, o escriba la distancia de la cota activa (izquierda, a la jamba; Tab: siguiente) [Puerta (P)/Ventana (V)/Hueco (HU)/ARmario (AR)/aNcho (N)/Hojas (HO)/Tipo de apertura (T)/aLtura (L)/Antepecho (A)/Modo (M)/punto de Inserción (I)/ajuste Cerco (C)/cErco (E)/Remate (R)/Bisagra (B)/Sentido (S)/COta (F6) (CO)/EJe (F4) (EJ)/D ficha (D)/Fin (F)]:",
+      "opcion": "COta (F6)",
+      "boton": "CO",
+      "texto": "COta (F6)",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "CARPINTERIA",
+      "ruta": [
+        "Ventana"
+      ],
+      "aviso": "CARPINTERIA (Ventana abatible 2 hoja(s) 1,2 x 1,2, antepecho 0,9, alfeizar; libre; ajuste interior): clic en la cara del muro hacia la que abre, o escriba la distancia de la cota activa (izquierda, a la jamba; Tab: siguiente) [Puerta (P)/Ventana (V)/Hueco (HU)/ARmario (AR)/aNcho (N)/Hojas (HO)/Tipo de apertura (T)/aLtura (L)/Antepecho (A)/Modo (M)/punto de Inserción (I)/ajuste Cerco (C)/cErco (E)/Remate (R)/Bisagra (B)/Sentido (S)/COta (F6) (CO)/EJe (F4) (EJ)/D ficha (D)/Fin (F)]:",
+      "opcion": "EJe (F4)",
+      "boton": "EJ",
+      "texto": "EJe (F4)",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "CARPINTERIA",
+      "ruta": [
+        "Ventana"
+      ],
+      "aviso": "CARPINTERIA (Ventana abatible 2 hoja(s) 1,2 x 1,2, antepecho 0,9, alfeizar; libre; ajuste interior): clic en la cara del muro hacia la que abre, o escriba la distancia de la cota activa (izquierda, a la jamba; Tab: siguiente) [Puerta (P)/Ventana (V)/Hueco (HU)/ARmario (AR)/aNcho (N)/Hojas (HO)/Tipo de apertura (T)/aLtura (L)/Antepecho (A)/Modo (M)/punto de Inserción (I)/ajuste Cerco (C)/cErco (E)/Remate (R)/Bisagra (B)/Sentido (S)/COta (F6) (CO)/EJe (F4) (EJ)/D ficha (D)/Fin (F)]:",
+      "opcion": "D ficha",
+      "boton": "D",
+      "texto": "D ficha",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "CARPINTERIA",
+      "ruta": [
+        "Ventana"
+      ],
+      "aviso": "CARPINTERIA (Ventana abatible 2 hoja(s) 1,2 x 1,2, antepecho 0,9, alfeizar; libre; ajuste interior): clic en la cara del muro hacia la que abre, o escriba la distancia de la cota activa (izquierda, a la jamba; Tab: siguiente) [Puerta (P)/Ventana (V)/Hueco (HU)/ARmario (AR)/aNcho (N)/Hojas (HO)/Tipo de apertura (T)/aLtura (L)/Antepecho (A)/Modo (M)/punto de Inserción (I)/ajuste Cerco (C)/cErco (E)/Remate (R)/Bisagra (B)/Sentido (S)/COta (F6) (CO)/EJe (F4) (EJ)/D ficha (D)/Fin (F)]:",
+      "opcion": "Fin",
+      "boton": "F",
+      "texto": "Fin",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "CARPINTERIA",
+      "ruta": [
+        "Hueco"
+      ],
+      "aviso": "CARPINTERIA (Hueco 0,9 x 2,1; libre; ajuste medio): clic en la cara del muro hacia la que abre, o escriba la distancia de la cota activa (izquierda, a la jamba; Tab: siguiente) [Puerta (P)/Ventana (V)/Hueco (HU)/ARmario (AR)/aNcho (N)/Hojas (HO)/Tipo de apertura (T)/aLtura (L)/Antepecho (A)/Modo (M)/punto de Inserción (I)/ajuste Cerco (C)/cErco (E)/Remate (R)/Bisagra (B)/Sentido (S)/COta (F6) (CO)/EJe (F4) (EJ)/D ficha (D)/Fin (F)]:",
+      "opcion": "Puerta",
+      "boton": "P",
+      "texto": "Puerta",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "CARPINTERIA",
+      "ruta": [
+        "Hueco"
+      ],
+      "aviso": "CARPINTERIA (Hueco 0,9 x 2,1; libre; ajuste medio): clic en la cara del muro hacia la que abre, o escriba la distancia de la cota activa (izquierda, a la jamba; Tab: siguiente) [Puerta (P)/Ventana (V)/Hueco (HU)/ARmario (AR)/aNcho (N)/Hojas (HO)/Tipo de apertura (T)/aLtura (L)/Antepecho (A)/Modo (M)/punto de Inserción (I)/ajuste Cerco (C)/cErco (E)/Remate (R)/Bisagra (B)/Sentido (S)/COta (F6) (CO)/EJe (F4) (EJ)/D ficha (D)/Fin (F)]:",
+      "opcion": "Ventana",
+      "boton": "V",
+      "texto": "Ventana",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "CARPINTERIA",
+      "ruta": [
+        "Hueco"
+      ],
+      "aviso": "CARPINTERIA (Hueco 0,9 x 2,1; libre; ajuste medio): clic en la cara del muro hacia la que abre, o escriba la distancia de la cota activa (izquierda, a la jamba; Tab: siguiente) [Puerta (P)/Ventana (V)/Hueco (HU)/ARmario (AR)/aNcho (N)/Hojas (HO)/Tipo de apertura (T)/aLtura (L)/Antepecho (A)/Modo (M)/punto de Inserción (I)/ajuste Cerco (C)/cErco (E)/Remate (R)/Bisagra (B)/Sentido (S)/COta (F6) (CO)/EJe (F4) (EJ)/D ficha (D)/Fin (F)]:",
+      "opcion": "Hueco",
+      "boton": "HU",
+      "texto": "Hueco",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "CARPINTERIA",
+      "ruta": [
+        "Hueco"
+      ],
+      "aviso": "CARPINTERIA (Hueco 0,9 x 2,1; libre; ajuste medio): clic en la cara del muro hacia la que abre, o escriba la distancia de la cota activa (izquierda, a la jamba; Tab: siguiente) [Puerta (P)/Ventana (V)/Hueco (HU)/ARmario (AR)/aNcho (N)/Hojas (HO)/Tipo de apertura (T)/aLtura (L)/Antepecho (A)/Modo (M)/punto de Inserción (I)/ajuste Cerco (C)/cErco (E)/Remate (R)/Bisagra (B)/Sentido (S)/COta (F6) (CO)/EJe (F4) (EJ)/D ficha (D)/Fin (F)]:",
+      "opcion": "ARmario",
+      "boton": "AR",
+      "texto": "ARmario",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "CARPINTERIA",
+      "ruta": [
+        "Hueco"
+      ],
+      "aviso": "CARPINTERIA (Hueco 0,9 x 2,1; libre; ajuste medio): clic en la cara del muro hacia la que abre, o escriba la distancia de la cota activa (izquierda, a la jamba; Tab: siguiente) [Puerta (P)/Ventana (V)/Hueco (HU)/ARmario (AR)/aNcho (N)/Hojas (HO)/Tipo de apertura (T)/aLtura (L)/Antepecho (A)/Modo (M)/punto de Inserción (I)/ajuste Cerco (C)/cErco (E)/Remate (R)/Bisagra (B)/Sentido (S)/COta (F6) (CO)/EJe (F4) (EJ)/D ficha (D)/Fin (F)]:",
+      "opcion": "aNcho",
+      "boton": "N",
+      "texto": "aNcho",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "CARPINTERIA",
+      "ruta": [
+        "Hueco"
+      ],
+      "aviso": "CARPINTERIA (Hueco 0,9 x 2,1; libre; ajuste medio): clic en la cara del muro hacia la que abre, o escriba la distancia de la cota activa (izquierda, a la jamba; Tab: siguiente) [Puerta (P)/Ventana (V)/Hueco (HU)/ARmario (AR)/aNcho (N)/Hojas (HO)/Tipo de apertura (T)/aLtura (L)/Antepecho (A)/Modo (M)/punto de Inserción (I)/ajuste Cerco (C)/cErco (E)/Remate (R)/Bisagra (B)/Sentido (S)/COta (F6) (CO)/EJe (F4) (EJ)/D ficha (D)/Fin (F)]:",
+      "opcion": "Hojas",
+      "boton": "HO",
+      "texto": "Hojas",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "CARPINTERIA",
+      "ruta": [
+        "Hueco"
+      ],
+      "aviso": "CARPINTERIA (Hueco 0,9 x 2,1; libre; ajuste medio): clic en la cara del muro hacia la que abre, o escriba la distancia de la cota activa (izquierda, a la jamba; Tab: siguiente) [Puerta (P)/Ventana (V)/Hueco (HU)/ARmario (AR)/aNcho (N)/Hojas (HO)/Tipo de apertura (T)/aLtura (L)/Antepecho (A)/Modo (M)/punto de Inserción (I)/ajuste Cerco (C)/cErco (E)/Remate (R)/Bisagra (B)/Sentido (S)/COta (F6) (CO)/EJe (F4) (EJ)/D ficha (D)/Fin (F)]:",
+      "opcion": "Tipo de apertura",
+      "boton": "T",
+      "texto": "Tipo de apertura",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "CARPINTERIA",
+      "ruta": [
+        "Hueco"
+      ],
+      "aviso": "CARPINTERIA (Hueco 0,9 x 2,1; libre; ajuste medio): clic en la cara del muro hacia la que abre, o escriba la distancia de la cota activa (izquierda, a la jamba; Tab: siguiente) [Puerta (P)/Ventana (V)/Hueco (HU)/ARmario (AR)/aNcho (N)/Hojas (HO)/Tipo de apertura (T)/aLtura (L)/Antepecho (A)/Modo (M)/punto de Inserción (I)/ajuste Cerco (C)/cErco (E)/Remate (R)/Bisagra (B)/Sentido (S)/COta (F6) (CO)/EJe (F4) (EJ)/D ficha (D)/Fin (F)]:",
+      "opcion": "aLtura",
+      "boton": "L",
+      "texto": "aLtura",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "CARPINTERIA",
+      "ruta": [
+        "Hueco"
+      ],
+      "aviso": "CARPINTERIA (Hueco 0,9 x 2,1; libre; ajuste medio): clic en la cara del muro hacia la que abre, o escriba la distancia de la cota activa (izquierda, a la jamba; Tab: siguiente) [Puerta (P)/Ventana (V)/Hueco (HU)/ARmario (AR)/aNcho (N)/Hojas (HO)/Tipo de apertura (T)/aLtura (L)/Antepecho (A)/Modo (M)/punto de Inserción (I)/ajuste Cerco (C)/cErco (E)/Remate (R)/Bisagra (B)/Sentido (S)/COta (F6) (CO)/EJe (F4) (EJ)/D ficha (D)/Fin (F)]:",
+      "opcion": "Antepecho",
+      "boton": "A",
+      "texto": "Antepecho",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "CARPINTERIA",
+      "ruta": [
+        "Hueco"
+      ],
+      "aviso": "CARPINTERIA (Hueco 0,9 x 2,1; libre; ajuste medio): clic en la cara del muro hacia la que abre, o escriba la distancia de la cota activa (izquierda, a la jamba; Tab: siguiente) [Puerta (P)/Ventana (V)/Hueco (HU)/ARmario (AR)/aNcho (N)/Hojas (HO)/Tipo de apertura (T)/aLtura (L)/Antepecho (A)/Modo (M)/punto de Inserción (I)/ajuste Cerco (C)/cErco (E)/Remate (R)/Bisagra (B)/Sentido (S)/COta (F6) (CO)/EJe (F4) (EJ)/D ficha (D)/Fin (F)]:",
+      "opcion": "Modo",
+      "boton": "M",
+      "texto": "Modo",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "CARPINTERIA",
+      "ruta": [
+        "Hueco"
+      ],
+      "aviso": "CARPINTERIA (Hueco 0,9 x 2,1; libre; ajuste medio): clic en la cara del muro hacia la que abre, o escriba la distancia de la cota activa (izquierda, a la jamba; Tab: siguiente) [Puerta (P)/Ventana (V)/Hueco (HU)/ARmario (AR)/aNcho (N)/Hojas (HO)/Tipo de apertura (T)/aLtura (L)/Antepecho (A)/Modo (M)/punto de Inserción (I)/ajuste Cerco (C)/cErco (E)/Remate (R)/Bisagra (B)/Sentido (S)/COta (F6) (CO)/EJe (F4) (EJ)/D ficha (D)/Fin (F)]:",
+      "opcion": "punto de Inserción",
+      "boton": "I",
+      "texto": "punto de Inserción",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "CARPINTERIA",
+      "ruta": [
+        "Hueco"
+      ],
+      "aviso": "CARPINTERIA (Hueco 0,9 x 2,1; libre; ajuste medio): clic en la cara del muro hacia la que abre, o escriba la distancia de la cota activa (izquierda, a la jamba; Tab: siguiente) [Puerta (P)/Ventana (V)/Hueco (HU)/ARmario (AR)/aNcho (N)/Hojas (HO)/Tipo de apertura (T)/aLtura (L)/Antepecho (A)/Modo (M)/punto de Inserción (I)/ajuste Cerco (C)/cErco (E)/Remate (R)/Bisagra (B)/Sentido (S)/COta (F6) (CO)/EJe (F4) (EJ)/D ficha (D)/Fin (F)]:",
+      "opcion": "ajuste Cerco",
+      "boton": "C",
+      "texto": "ajuste Cerco",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "CARPINTERIA",
+      "ruta": [
+        "Hueco"
+      ],
+      "aviso": "CARPINTERIA (Hueco 0,9 x 2,1; libre; ajuste medio): clic en la cara del muro hacia la que abre, o escriba la distancia de la cota activa (izquierda, a la jamba; Tab: siguiente) [Puerta (P)/Ventana (V)/Hueco (HU)/ARmario (AR)/aNcho (N)/Hojas (HO)/Tipo de apertura (T)/aLtura (L)/Antepecho (A)/Modo (M)/punto de Inserción (I)/ajuste Cerco (C)/cErco (E)/Remate (R)/Bisagra (B)/Sentido (S)/COta (F6) (CO)/EJe (F4) (EJ)/D ficha (D)/Fin (F)]:",
+      "opcion": "cErco",
+      "boton": "E",
+      "texto": "cErco",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "CARPINTERIA",
+      "ruta": [
+        "Hueco"
+      ],
+      "aviso": "CARPINTERIA (Hueco 0,9 x 2,1; libre; ajuste medio): clic en la cara del muro hacia la que abre, o escriba la distancia de la cota activa (izquierda, a la jamba; Tab: siguiente) [Puerta (P)/Ventana (V)/Hueco (HU)/ARmario (AR)/aNcho (N)/Hojas (HO)/Tipo de apertura (T)/aLtura (L)/Antepecho (A)/Modo (M)/punto de Inserción (I)/ajuste Cerco (C)/cErco (E)/Remate (R)/Bisagra (B)/Sentido (S)/COta (F6) (CO)/EJe (F4) (EJ)/D ficha (D)/Fin (F)]:",
+      "opcion": "Remate",
+      "boton": "R",
+      "texto": "Remate",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "CARPINTERIA",
+      "ruta": [
+        "Hueco"
+      ],
+      "aviso": "CARPINTERIA (Hueco 0,9 x 2,1; libre; ajuste medio): clic en la cara del muro hacia la que abre, o escriba la distancia de la cota activa (izquierda, a la jamba; Tab: siguiente) [Puerta (P)/Ventana (V)/Hueco (HU)/ARmario (AR)/aNcho (N)/Hojas (HO)/Tipo de apertura (T)/aLtura (L)/Antepecho (A)/Modo (M)/punto de Inserción (I)/ajuste Cerco (C)/cErco (E)/Remate (R)/Bisagra (B)/Sentido (S)/COta (F6) (CO)/EJe (F4) (EJ)/D ficha (D)/Fin (F)]:",
+      "opcion": "Bisagra",
+      "boton": "B",
+      "texto": "Bisagra",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "CARPINTERIA",
+      "ruta": [
+        "Hueco"
+      ],
+      "aviso": "CARPINTERIA (Hueco 0,9 x 2,1; libre; ajuste medio): clic en la cara del muro hacia la que abre, o escriba la distancia de la cota activa (izquierda, a la jamba; Tab: siguiente) [Puerta (P)/Ventana (V)/Hueco (HU)/ARmario (AR)/aNcho (N)/Hojas (HO)/Tipo de apertura (T)/aLtura (L)/Antepecho (A)/Modo (M)/punto de Inserción (I)/ajuste Cerco (C)/cErco (E)/Remate (R)/Bisagra (B)/Sentido (S)/COta (F6) (CO)/EJe (F4) (EJ)/D ficha (D)/Fin (F)]:",
+      "opcion": "Sentido",
+      "boton": "S",
+      "texto": "Sentido",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "CARPINTERIA",
+      "ruta": [
+        "Hueco"
+      ],
+      "aviso": "CARPINTERIA (Hueco 0,9 x 2,1; libre; ajuste medio): clic en la cara del muro hacia la que abre, o escriba la distancia de la cota activa (izquierda, a la jamba; Tab: siguiente) [Puerta (P)/Ventana (V)/Hueco (HU)/ARmario (AR)/aNcho (N)/Hojas (HO)/Tipo de apertura (T)/aLtura (L)/Antepecho (A)/Modo (M)/punto de Inserción (I)/ajuste Cerco (C)/cErco (E)/Remate (R)/Bisagra (B)/Sentido (S)/COta (F6) (CO)/EJe (F4) (EJ)/D ficha (D)/Fin (F)]:",
+      "opcion": "COta (F6)",
+      "boton": "CO",
+      "texto": "COta (F6)",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "CARPINTERIA",
+      "ruta": [
+        "Hueco"
+      ],
+      "aviso": "CARPINTERIA (Hueco 0,9 x 2,1; libre; ajuste medio): clic en la cara del muro hacia la que abre, o escriba la distancia de la cota activa (izquierda, a la jamba; Tab: siguiente) [Puerta (P)/Ventana (V)/Hueco (HU)/ARmario (AR)/aNcho (N)/Hojas (HO)/Tipo de apertura (T)/aLtura (L)/Antepecho (A)/Modo (M)/punto de Inserción (I)/ajuste Cerco (C)/cErco (E)/Remate (R)/Bisagra (B)/Sentido (S)/COta (F6) (CO)/EJe (F4) (EJ)/D ficha (D)/Fin (F)]:",
+      "opcion": "EJe (F4)",
+      "boton": "EJ",
+      "texto": "EJe (F4)",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "CARPINTERIA",
+      "ruta": [
+        "Hueco"
+      ],
+      "aviso": "CARPINTERIA (Hueco 0,9 x 2,1; libre; ajuste medio): clic en la cara del muro hacia la que abre, o escriba la distancia de la cota activa (izquierda, a la jamba; Tab: siguiente) [Puerta (P)/Ventana (V)/Hueco (HU)/ARmario (AR)/aNcho (N)/Hojas (HO)/Tipo de apertura (T)/aLtura (L)/Antepecho (A)/Modo (M)/punto de Inserción (I)/ajuste Cerco (C)/cErco (E)/Remate (R)/Bisagra (B)/Sentido (S)/COta (F6) (CO)/EJe (F4) (EJ)/D ficha (D)/Fin (F)]:",
+      "opcion": "D ficha",
+      "boton": "D",
+      "texto": "D ficha",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "CARPINTERIA",
+      "ruta": [
+        "Hueco"
+      ],
+      "aviso": "CARPINTERIA (Hueco 0,9 x 2,1; libre; ajuste medio): clic en la cara del muro hacia la que abre, o escriba la distancia de la cota activa (izquierda, a la jamba; Tab: siguiente) [Puerta (P)/Ventana (V)/Hueco (HU)/ARmario (AR)/aNcho (N)/Hojas (HO)/Tipo de apertura (T)/aLtura (L)/Antepecho (A)/Modo (M)/punto de Inserción (I)/ajuste Cerco (C)/cErco (E)/Remate (R)/Bisagra (B)/Sentido (S)/COta (F6) (CO)/EJe (F4) (EJ)/D ficha (D)/Fin (F)]:",
+      "opcion": "Fin",
+      "boton": "F",
+      "texto": "Fin",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "CARPINTERIA",
+      "ruta": [
+        "Tipo de apertura"
+      ],
+      "aviso": "CARPINTERIA: Tipo de apertura [Abatible (A)/Corredera (C)/Fija (F)/Oscilobatiente (ventanas) (O)]:",
+      "opcion": "Abatible",
+      "boton": "A",
+      "texto": "Abatible",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "CARPINTERIA",
+      "ruta": [
+        "Tipo de apertura"
+      ],
+      "aviso": "CARPINTERIA: Tipo de apertura [Abatible (A)/Corredera (C)/Fija (F)/Oscilobatiente (ventanas) (O)]:",
+      "opcion": "Corredera",
+      "boton": "C",
+      "texto": "Corredera",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "CARPINTERIA",
+      "ruta": [
+        "Tipo de apertura"
+      ],
+      "aviso": "CARPINTERIA: Tipo de apertura [Abatible (A)/Corredera (C)/Fija (F)/Oscilobatiente (ventanas) (O)]:",
+      "opcion": "Fija",
+      "boton": "F",
+      "texto": "Fija",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "CARPINTERIA",
+      "ruta": [
+        "Tipo de apertura"
+      ],
+      "aviso": "CARPINTERIA: Tipo de apertura [Abatible (A)/Corredera (C)/Fija (F)/Oscilobatiente (ventanas) (O)]:",
+      "opcion": "Oscilobatiente (ventanas)",
+      "boton": "O",
+      "texto": "Oscilobatiente (ventanas)",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "CARPINTERIA",
+      "ruta": [
+        "Modo"
+      ],
+      "aviso": "CARPINTERIA: Colocación [Libre (L)/Distancia d (D)/Centrada (C)/Exterior (centrada en la otra cara) (E)/Máxima (M)]:",
+      "opcion": "Libre",
+      "boton": "L",
+      "texto": "Libre",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "CARPINTERIA",
+      "ruta": [
+        "Modo"
+      ],
+      "aviso": "CARPINTERIA: Colocación [Libre (L)/Distancia d (D)/Centrada (C)/Exterior (centrada en la otra cara) (E)/Máxima (M)]:",
+      "opcion": "Distancia d",
+      "boton": "D",
+      "texto": "Distancia d",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "CARPINTERIA",
+      "ruta": [
+        "Modo"
+      ],
+      "aviso": "CARPINTERIA: Colocación [Libre (L)/Distancia d (D)/Centrada (C)/Exterior (centrada en la otra cara) (E)/Máxima (M)]:",
+      "opcion": "Centrada",
+      "boton": "C",
+      "texto": "Centrada",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "CARPINTERIA",
+      "ruta": [
+        "Modo"
+      ],
+      "aviso": "CARPINTERIA: Colocación [Libre (L)/Distancia d (D)/Centrada (C)/Exterior (centrada en la otra cara) (E)/Máxima (M)]:",
+      "opcion": "Exterior (centrada en la otra cara)",
+      "boton": "E",
+      "texto": "Exterior (centrada en la otra cara)",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "CARPINTERIA",
+      "ruta": [
+        "Modo"
+      ],
+      "aviso": "CARPINTERIA: Colocación [Libre (L)/Distancia d (D)/Centrada (C)/Exterior (centrada en la otra cara) (E)/Máxima (M)]:",
+      "opcion": "Máxima",
+      "boton": "M",
+      "texto": "Máxima",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "CARPINTERIA",
+      "ruta": [
+        "punto de Inserción"
+      ],
+      "aviso": "CARPINTERIA: Punto de inserción [Lateral (jamba) (L)/Medio (centro) (M)]:",
+      "opcion": "Lateral (jamba)",
+      "boton": "L",
+      "texto": "Lateral (jamba)",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "CARPINTERIA",
+      "ruta": [
+        "punto de Inserción"
+      ],
+      "aviso": "CARPINTERIA: Punto de inserción [Lateral (jamba) (L)/Medio (centro) (M)]:",
+      "opcion": "Medio (centro)",
+      "boton": "M",
+      "texto": "Medio (centro)",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "CARPINTERIA",
+      "ruta": [
+        "ajuste Cerco"
+      ],
+      "aviso": "CARPINTERIA: Ajuste del cerco [Interior (plano hacia el que abre) (I)/Medio (M)/Exterior (E)]:",
+      "opcion": "Interior (plano hacia el que abre)",
+      "boton": "I",
+      "texto": "Interior (plano hacia el que abre)",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "CARPINTERIA",
+      "ruta": [
+        "ajuste Cerco"
+      ],
+      "aviso": "CARPINTERIA: Ajuste del cerco [Interior (plano hacia el que abre) (I)/Medio (M)/Exterior (E)]:",
+      "opcion": "Medio",
+      "boton": "M",
+      "texto": "Medio",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "CARPINTERIA",
+      "ruta": [
+        "ajuste Cerco"
+      ],
+      "aviso": "CARPINTERIA: Ajuste del cerco [Interior (plano hacia el que abre) (I)/Medio (M)/Exterior (E)]:",
+      "opcion": "Exterior",
+      "boton": "E",
+      "texto": "Exterior",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "CARPINTERIA",
+      "ruta": [
+        "Remate"
+      ],
+      "aviso": "CARPINTERIA: Remate inferior de la ventana [Alféizar (A)/Vierteaguas (V)/venTanal (T)]:",
+      "opcion": "Alféizar",
+      "boton": "A",
+      "texto": "Alféizar",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "CARPINTERIA",
+      "ruta": [
+        "Remate"
+      ],
+      "aviso": "CARPINTERIA: Remate inferior de la ventana [Alféizar (A)/Vierteaguas (V)/venTanal (T)]:",
+      "opcion": "Vierteaguas",
+      "boton": "V",
+      "texto": "Vierteaguas",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "CARPINTERIA",
+      "ruta": [
+        "Remate"
+      ],
+      "aviso": "CARPINTERIA: Remate inferior de la ventana [Alféizar (A)/Vierteaguas (V)/venTanal (T)]:",
+      "opcion": "venTanal",
+      "boton": "T",
+      "texto": "venTanal",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "CARPINTERIA",
+      "ruta": [
+        "Ventana",
+        "Tipo de apertura"
+      ],
+      "aviso": "CARPINTERIA: Tipo de apertura [Abatible (A)/Corredera (C)/Fija (F)/Oscilobatiente (ventanas) (O)]:",
+      "opcion": "Abatible",
+      "boton": "A",
+      "texto": "Abatible",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "CARPINTERIA",
+      "ruta": [
+        "Ventana",
+        "Tipo de apertura"
+      ],
+      "aviso": "CARPINTERIA: Tipo de apertura [Abatible (A)/Corredera (C)/Fija (F)/Oscilobatiente (ventanas) (O)]:",
+      "opcion": "Corredera",
+      "boton": "C",
+      "texto": "Corredera",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "CARPINTERIA",
+      "ruta": [
+        "Ventana",
+        "Tipo de apertura"
+      ],
+      "aviso": "CARPINTERIA: Tipo de apertura [Abatible (A)/Corredera (C)/Fija (F)/Oscilobatiente (ventanas) (O)]:",
+      "opcion": "Fija",
+      "boton": "F",
+      "texto": "Fija",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "CARPINTERIA",
+      "ruta": [
+        "Ventana",
+        "Tipo de apertura"
+      ],
+      "aviso": "CARPINTERIA: Tipo de apertura [Abatible (A)/Corredera (C)/Fija (F)/Oscilobatiente (ventanas) (O)]:",
+      "opcion": "Oscilobatiente (ventanas)",
+      "boton": "O",
+      "texto": "Oscilobatiente (ventanas)",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "CARPINTERIA",
+      "ruta": [
+        "Ventana",
+        "Modo"
+      ],
+      "aviso": "CARPINTERIA: Colocación [Libre (L)/Distancia d (D)/Centrada (C)/Exterior (centrada en la otra cara) (E)/Máxima (M)]:",
+      "opcion": "Libre",
+      "boton": "L",
+      "texto": "Libre",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "CARPINTERIA",
+      "ruta": [
+        "Ventana",
+        "Modo"
+      ],
+      "aviso": "CARPINTERIA: Colocación [Libre (L)/Distancia d (D)/Centrada (C)/Exterior (centrada en la otra cara) (E)/Máxima (M)]:",
+      "opcion": "Distancia d",
+      "boton": "D",
+      "texto": "Distancia d",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "CARPINTERIA",
+      "ruta": [
+        "Ventana",
+        "Modo"
+      ],
+      "aviso": "CARPINTERIA: Colocación [Libre (L)/Distancia d (D)/Centrada (C)/Exterior (centrada en la otra cara) (E)/Máxima (M)]:",
+      "opcion": "Centrada",
+      "boton": "C",
+      "texto": "Centrada",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "CARPINTERIA",
+      "ruta": [
+        "Ventana",
+        "Modo"
+      ],
+      "aviso": "CARPINTERIA: Colocación [Libre (L)/Distancia d (D)/Centrada (C)/Exterior (centrada en la otra cara) (E)/Máxima (M)]:",
+      "opcion": "Exterior (centrada en la otra cara)",
+      "boton": "E",
+      "texto": "Exterior (centrada en la otra cara)",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "CARPINTERIA",
+      "ruta": [
+        "Ventana",
+        "Modo"
+      ],
+      "aviso": "CARPINTERIA: Colocación [Libre (L)/Distancia d (D)/Centrada (C)/Exterior (centrada en la otra cara) (E)/Máxima (M)]:",
+      "opcion": "Máxima",
+      "boton": "M",
+      "texto": "Máxima",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "CARPINTERIA",
+      "ruta": [
+        "Ventana",
+        "punto de Inserción"
+      ],
+      "aviso": "CARPINTERIA: Punto de inserción [Lateral (jamba) (L)/Medio (centro) (M)]:",
+      "opcion": "Lateral (jamba)",
+      "boton": "L",
+      "texto": "Lateral (jamba)",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "CARPINTERIA",
+      "ruta": [
+        "Ventana",
+        "punto de Inserción"
+      ],
+      "aviso": "CARPINTERIA: Punto de inserción [Lateral (jamba) (L)/Medio (centro) (M)]:",
+      "opcion": "Medio (centro)",
+      "boton": "M",
+      "texto": "Medio (centro)",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "CARPINTERIA",
+      "ruta": [
+        "Ventana",
+        "ajuste Cerco"
+      ],
+      "aviso": "CARPINTERIA: Ajuste del cerco [Interior (plano hacia el que abre) (I)/Medio (M)/Exterior (E)]:",
+      "opcion": "Interior (plano hacia el que abre)",
+      "boton": "I",
+      "texto": "Interior (plano hacia el que abre)",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "CARPINTERIA",
+      "ruta": [
+        "Ventana",
+        "ajuste Cerco"
+      ],
+      "aviso": "CARPINTERIA: Ajuste del cerco [Interior (plano hacia el que abre) (I)/Medio (M)/Exterior (E)]:",
+      "opcion": "Medio",
+      "boton": "M",
+      "texto": "Medio",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "CARPINTERIA",
+      "ruta": [
+        "Ventana",
+        "ajuste Cerco"
+      ],
+      "aviso": "CARPINTERIA: Ajuste del cerco [Interior (plano hacia el que abre) (I)/Medio (M)/Exterior (E)]:",
+      "opcion": "Exterior",
+      "boton": "E",
+      "texto": "Exterior",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "CARPINTERIA",
+      "ruta": [
+        "Ventana",
+        "Remate"
+      ],
+      "aviso": "CARPINTERIA: Remate inferior de la ventana [Alféizar (A)/Vierteaguas (V)/venTanal (T)]:",
+      "opcion": "Alféizar",
+      "boton": "A",
+      "texto": "Alféizar",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "CARPINTERIA",
+      "ruta": [
+        "Ventana",
+        "Remate"
+      ],
+      "aviso": "CARPINTERIA: Remate inferior de la ventana [Alféizar (A)/Vierteaguas (V)/venTanal (T)]:",
+      "opcion": "Vierteaguas",
+      "boton": "V",
+      "texto": "Vierteaguas",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "CARPINTERIA",
+      "ruta": [
+        "Ventana",
+        "Remate"
+      ],
+      "aviso": "CARPINTERIA: Remate inferior de la ventana [Alféizar (A)/Vierteaguas (V)/venTanal (T)]:",
+      "opcion": "venTanal",
+      "boton": "T",
+      "texto": "venTanal",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "CARPINTERIA",
+      "ruta": [
+        "Hueco",
+        "Tipo de apertura"
+      ],
+      "aviso": "CARPINTERIA: Tipo de apertura [Abatible (A)/Corredera (C)/Fija (F)/Oscilobatiente (ventanas) (O)]:",
+      "opcion": "Abatible",
+      "boton": "A",
+      "texto": "Abatible",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "CARPINTERIA",
+      "ruta": [
+        "Hueco",
+        "Tipo de apertura"
+      ],
+      "aviso": "CARPINTERIA: Tipo de apertura [Abatible (A)/Corredera (C)/Fija (F)/Oscilobatiente (ventanas) (O)]:",
+      "opcion": "Corredera",
+      "boton": "C",
+      "texto": "Corredera",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "CARPINTERIA",
+      "ruta": [
+        "Hueco",
+        "Tipo de apertura"
+      ],
+      "aviso": "CARPINTERIA: Tipo de apertura [Abatible (A)/Corredera (C)/Fija (F)/Oscilobatiente (ventanas) (O)]:",
+      "opcion": "Fija",
+      "boton": "F",
+      "texto": "Fija",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "CARPINTERIA",
+      "ruta": [
+        "Hueco",
+        "Tipo de apertura"
+      ],
+      "aviso": "CARPINTERIA: Tipo de apertura [Abatible (A)/Corredera (C)/Fija (F)/Oscilobatiente (ventanas) (O)]:",
+      "opcion": "Oscilobatiente (ventanas)",
+      "boton": "O",
+      "texto": "Oscilobatiente (ventanas)",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "CARPINTERIA",
+      "ruta": [
+        "Hueco",
+        "Modo"
+      ],
+      "aviso": "CARPINTERIA: Colocación [Libre (L)/Distancia d (D)/Centrada (C)/Exterior (centrada en la otra cara) (E)/Máxima (M)]:",
+      "opcion": "Libre",
+      "boton": "L",
+      "texto": "Libre",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "CARPINTERIA",
+      "ruta": [
+        "Hueco",
+        "Modo"
+      ],
+      "aviso": "CARPINTERIA: Colocación [Libre (L)/Distancia d (D)/Centrada (C)/Exterior (centrada en la otra cara) (E)/Máxima (M)]:",
+      "opcion": "Distancia d",
+      "boton": "D",
+      "texto": "Distancia d",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "CARPINTERIA",
+      "ruta": [
+        "Hueco",
+        "Modo"
+      ],
+      "aviso": "CARPINTERIA: Colocación [Libre (L)/Distancia d (D)/Centrada (C)/Exterior (centrada en la otra cara) (E)/Máxima (M)]:",
+      "opcion": "Centrada",
+      "boton": "C",
+      "texto": "Centrada",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "CARPINTERIA",
+      "ruta": [
+        "Hueco",
+        "Modo"
+      ],
+      "aviso": "CARPINTERIA: Colocación [Libre (L)/Distancia d (D)/Centrada (C)/Exterior (centrada en la otra cara) (E)/Máxima (M)]:",
+      "opcion": "Exterior (centrada en la otra cara)",
+      "boton": "E",
+      "texto": "Exterior (centrada en la otra cara)",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "CARPINTERIA",
+      "ruta": [
+        "Hueco",
+        "Modo"
+      ],
+      "aviso": "CARPINTERIA: Colocación [Libre (L)/Distancia d (D)/Centrada (C)/Exterior (centrada en la otra cara) (E)/Máxima (M)]:",
+      "opcion": "Máxima",
+      "boton": "M",
+      "texto": "Máxima",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "CARPINTERIA",
+      "ruta": [
+        "Hueco",
+        "punto de Inserción"
+      ],
+      "aviso": "CARPINTERIA: Punto de inserción [Lateral (jamba) (L)/Medio (centro) (M)]:",
+      "opcion": "Lateral (jamba)",
+      "boton": "L",
+      "texto": "Lateral (jamba)",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "CARPINTERIA",
+      "ruta": [
+        "Hueco",
+        "punto de Inserción"
+      ],
+      "aviso": "CARPINTERIA: Punto de inserción [Lateral (jamba) (L)/Medio (centro) (M)]:",
+      "opcion": "Medio (centro)",
+      "boton": "M",
+      "texto": "Medio (centro)",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "CARPINTERIA",
+      "ruta": [
+        "Hueco",
+        "ajuste Cerco"
+      ],
+      "aviso": "CARPINTERIA: Ajuste del cerco [Interior (plano hacia el que abre) (I)/Medio (M)/Exterior (E)]:",
+      "opcion": "Interior (plano hacia el que abre)",
+      "boton": "I",
+      "texto": "Interior (plano hacia el que abre)",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "CARPINTERIA",
+      "ruta": [
+        "Hueco",
+        "ajuste Cerco"
+      ],
+      "aviso": "CARPINTERIA: Ajuste del cerco [Interior (plano hacia el que abre) (I)/Medio (M)/Exterior (E)]:",
+      "opcion": "Medio",
+      "boton": "M",
+      "texto": "Medio",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "CARPINTERIA",
+      "ruta": [
+        "Hueco",
+        "ajuste Cerco"
+      ],
+      "aviso": "CARPINTERIA: Ajuste del cerco [Interior (plano hacia el que abre) (I)/Medio (M)/Exterior (E)]:",
+      "opcion": "Exterior",
+      "boton": "E",
+      "texto": "Exterior",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "CARPINTERIA",
+      "ruta": [
+        "Hueco",
+        "Remate"
+      ],
+      "aviso": "CARPINTERIA: Remate inferior de la ventana [Alféizar (A)/Vierteaguas (V)/venTanal (T)]:",
+      "opcion": "Alféizar",
+      "boton": "A",
+      "texto": "Alféizar",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "CARPINTERIA",
+      "ruta": [
+        "Hueco",
+        "Remate"
+      ],
+      "aviso": "CARPINTERIA: Remate inferior de la ventana [Alféizar (A)/Vierteaguas (V)/venTanal (T)]:",
+      "opcion": "Vierteaguas",
+      "boton": "V",
+      "texto": "Vierteaguas",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "CARPINTERIA",
+      "ruta": [
+        "Hueco",
+        "Remate"
+      ],
+      "aviso": "CARPINTERIA: Remate inferior de la ventana [Alféizar (A)/Vierteaguas (V)/venTanal (T)]:",
+      "opcion": "venTanal",
+      "boton": "T",
+      "texto": "venTanal",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    }
+  ],
+  "sin_opciones": [],
+  "fallos": []
+}

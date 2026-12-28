@@ -24,6 +24,7 @@ from core.plugins import load_plugin
 from PySide6.QtCore import QEvent, Qt, QTimer
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication, QDialog, QDialogButtonBox
+from shiboken6 import isValid
 from views import theme
 from views.main_window import MainWindow
 
@@ -64,6 +65,19 @@ def procesar_eventos(aplicacion):
     aplicacion.sendPostedEvents(None, QEvent.DeferredDelete)
 
 
+def retirar_fichas_iniciales(aplicacion, fichas):
+    abiertas = []
+    for ficha in fichas:
+        if not isValid(ficha):
+            continue
+        if ficha.isVisible():
+            abiertas.append(ficha)
+        else:
+            ficha.deleteLater()
+    procesar_eventos(aplicacion)
+    return abiertas
+
+
 class Recorrido:
     def __init__(self):
         self.carpetas_usuario = [Path(os.environ[k])
@@ -91,6 +105,7 @@ class Recorrido:
         self.parametros = modulo(self.spec, 'parameters_arq')
         self.preferencias_cazoleta = dict(modulo(self.spec, 'cubiertas_formacion_tools').CazoletaTool._valores)
         self.dialogos = []
+        self.fichas_iniciales = []
         self.aceptar_inicio = False
         self.captura_actual = None
         self.temporizador = QTimer()
@@ -113,6 +128,8 @@ class Recorrido:
                 for caja in dialogo.findChildren(QDialogButtonBox):
                     for boton in caja.buttons():
                         if caja.buttonRole(boton) == QDialogButtonBox.AcceptRole and boton.isEnabled():
+                            if hasattr(dialogo, '_arq'):
+                                self.fichas_iniciales.append(dialogo)
                             # Se acepta por su botón y su validación, sin saltarse la ficha inicial.
                             QTimer.singleShot(0, boton.click)
                             return
@@ -127,6 +144,9 @@ class Recorrido:
 
     def abrir(self, orden, ruta):
         self.ventana.tools.cancel()
+        # Cada medición parte de otro dibujo; la ficha inicial anterior ya se ha leído.
+        self.fichas_iniciales = retirar_fichas_iniciales(self.app, self.fichas_iniciales)
+        self.ventana.command_line.history.clear()
         # Windows no permite borrar el directorio de trabajo del propio proceso.
         os.chdir(RAIZ)
         # Exportar una biblioteca no debe dejar archivos que alteren la siguiente medición.
