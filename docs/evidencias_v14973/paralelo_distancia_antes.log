@@ -1,0 +1,19 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_______ test_distancia_de_muros_paralelos_pide_valor_y_rechaza_invalidos _______
+
+plugin = PluginSpec(id='arquitectura_ingecad', name='ARQBIM-CTEX', version='1.49.73-dev', description='Dibujo arquitectónico 2D...ector at 0x7f25c254d4e0>, where='layer'),), on_activate=None, on_deactivate=<function al_desactivar at 0x7f25c11749a0>)
+
+    def test_distancia_de_muros_paralelos_pide_valor_y_rechaza_invalidos(plugin):
+        sesion = Session(plugin)
+        herramienta = sesion.tool('MUROPARALELO')
+        anterior = herramienta.distance
+>       assert herramienta.on_option('distancia')
+E       AssertionError: assert False
+E        +  where False = on_option('distancia')
+E        +    where on_option = MuroParaleloTool(ctx=ToolContext(execute=<bound method History.execute of <core.commands.History object at 0x7f25b872e...m): indique línea base (cara, eje, línea o arco); o teclee [distancia (D)/Espesor (E)/Tipo (T)/Número (N)/Ficha (F)]:').on_option
+
+tests/test_v14973_opciones_con_valor.py:63: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_v14973_opciones_con_valor.py::test_distancia_de_muros_paralelos_pide_valor_y_rechaza_invalidos
+1 failed, 9 deselected in 2.99s

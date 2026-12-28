@@ -54,3 +54,18 @@ def test_dividemuro_pide_el_numero_y_reutiliza_su_rango(plugin):
     assert herramienta.on_option('número de partes')
     assert herramienta.on_option('5')
     assert herramienta.parts == 5
+
+
+def test_distancia_de_muros_paralelos_pide_valor_y_rechaza_invalidos(plugin):
+    sesion = Session(plugin)
+    herramienta = sesion.tool('MUROPARALELO')
+    anterior = herramienta.distance
+    assert herramienta.on_option('distancia')
+    for entrada in ('-1', 'nan', 'inf', 'texto'):
+        assert herramienta.on_option(entrada)
+        assert herramienta.distance == anterior
+        assert herramienta.stage == 'distance'
+    assert herramienta.on_option('2,5')
+    assert herramienta.distance == 2.5
+    assert herramienta.stage == 'face'
+    assert sesion.history.depth == 0
