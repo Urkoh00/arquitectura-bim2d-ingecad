@@ -28,6 +28,7 @@ jobs:
       ARQ_PERFIL: termico
       # Las referencias y fuentes usan UTF-8 también con la configuración regional de Windows.
       PYTHONUTF8: '1'
+      ARQ_RESULTADOS_V14973: ${{ runner.temp }}/arq-v14973-opciones
     steps:
       - uses: actions/checkout@v4
       - name: Fuentes del editor 2D objetivo
@@ -68,3 +69,14 @@ jobs:
         run: |
           python scripts/empaquetar.py
           python scripts/comprobar_paquete.py dist/ARQBIM-CTEX_IngeCAD_v*.zip --ingecad "$INGECAD_SRC" --ingetrazo "$INGETRAZO_SRC"
+      - name: Conservar resultados y recorridos de aceptación
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: verificacion-v14973-${{ matrix.os }}
+          retention-days: 7
+          path: |
+            bateria.xml
+            cadena.xml
+            lentas.xml
+            ${{ runner.temp }}/arq-v14973-opciones
