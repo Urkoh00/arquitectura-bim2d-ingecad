@@ -300,7 +300,13 @@ def _comprobaciones(documento, dibujo, datos_calculo=None):
 
 
 def _normativa(comprobaciones):
-    from .normativa_fuentes import CITADAS_REVISADO, EDICIONES_CITADAS, EDICIONES_PENDIENTES, REVISADO, edicion
+    from .normativa_fuentes import (
+        CITADAS_REVISADO,
+        EDICIONES_CITADAS,
+        EDICIONES_PENDIENTES,
+        REVISADO,
+        edicion,
+    )
 
     # Una fila por documento citado. Sin edición registrada en el plugin, edición y revisión
     # van a null con el motivo: la memoria la pide en lugar de suponerla.
@@ -331,7 +337,6 @@ def construir(documento, *, ahora=None):
     """Diccionario del expediente para el documento de IngeCAD (``documento.doc`` es el DXF)."""
     from . import _VERSION
     from .parameters_arq import load_defaults
-
     from .unidades_exportacion import exigir_metros
 
     dibujo = documento.doc

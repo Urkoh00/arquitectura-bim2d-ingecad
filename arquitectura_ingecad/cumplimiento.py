@@ -148,10 +148,9 @@ def he_elementos(filas, manejadores):
 def condensaciones(modelo, general, biblioteca, manejadores):
     """Condensaciones superficiales e intersticiales de los muros de envolvente."""
     from . import higrotermia
-    from .wall_categories import category
-
     from .biblioteca_termica import resolver_capas
     from .clima_mensual import del_proyecto
+    from .wall_categories import category
 
     clima = del_proyecto(general)
     articulo = "DB-HE 1, 3.3 (DA DB-HE/2)"
@@ -399,8 +398,18 @@ def evaluar(documento, *, datos_calculo=None):
 
 def bloque_recintos(dibujo, valores, manejadores, *, datos_calculo=None):
     """Filas que dependen de los recintos y de su unidad de uso, con una sola lectura del modelo."""
-    from . import (accesibilidad_sua9, datos_cte, habitabilidad, incendio_si, particiones_he, planta_recintos, radon_hs6,
-                   ruido_hr, seguridad_filas, ventilacion_hs3)
+    from . import (
+        accesibilidad_sua9,
+        datos_cte,
+        habitabilidad,
+        incendio_si,
+        particiones_he,
+        planta_recintos,
+        radon_hs6,
+        ruido_hr,
+        seguridad_filas,
+        ventilacion_hs3,
+    )
     from .biblioteca_termica import cargar
 
     general, tipo_edificio = valores["general"], valores["usos"]["tipo_edificio_cee"]

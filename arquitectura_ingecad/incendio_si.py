@@ -13,13 +13,13 @@ evacuación, por dentro de las zonas comunes. Es el camino más corto: el
 Anejo A lo mide sobre el eje de los pasillos, algo más largo.
 """
 from __future__ import annotations
-from .indice_orden import entidades as entidades_de_orden
 
 import math
 
 from . import escaleras as E
 from . import planta_recintos as PR
 from .cumplimiento import _num, detalle, fila, peor
+from .indice_orden import entidades as entidades_de_orden
 
 SECTOR = 2500.0
 #: m² por persona (tabla 2.1) de cada etiqueta SI del recinto; None = ocupación nula
@@ -195,7 +195,14 @@ def filas(dibujo, modelo, tipo_edificio, manejadores, *, datos_calculo=None):
             "motivo_por_planta": "Las comprobaciones no generan una tabla de alturas por planta.",
             "cota_salida_m": cota, "origen": "calculo", "motivo": None,
         }
-    from . import datos_cte, fuego, incendio_bomberos, incendio_fachadas, incendio_instalaciones, incendio_zonas as Z
+    from . import (
+        datos_cte,
+        fuego,
+        incendio_bomberos,
+        incendio_fachadas,
+        incendio_instalaciones,
+    )
+    from . import incendio_zonas as Z
     from .parameters_arq import load_defaults
 
     valores = load_defaults(dibujo)

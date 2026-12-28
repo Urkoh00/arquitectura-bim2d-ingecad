@@ -6,11 +6,18 @@ from __future__ import annotations
 
 
 def filas(dibujo, modelo, valores, datos, manejadores, *, datos_calculo=None):
-    from . import (acs_he4, aparcamiento_cte, fotovoltaica_he5, iluminacion_he3, rayo_sua8, saneamiento_cte,
-                   seguridad_sua)
+    from . import (
+        acs_he4,
+        aparcamiento_cte,
+        fotovoltaica_he5,
+        iluminacion_he3,
+        rayo_sua8,
+        saneamiento_cte,
+        seguridad_sua,
+    )
     from . import planta_recintos as PR
-    from .incendio_instalaciones import uso_por_unidad
     from .habitabilidad import RESIDENCIAL
+    from .incendio_instalaciones import uso_por_unidad
     from .incendio_si import escaleras_del_modelo as _escaleras
     from .levels import load, nivel_de_referencia
 
