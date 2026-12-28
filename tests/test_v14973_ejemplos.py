@@ -20,7 +20,7 @@ NOMBRES = ('ejemplo_v1.arqexp', 'ejemplo_v1_DBHR.arqexp')
 
 def generar(carpeta):
     resultado = subprocess.run(
-        [sys.executable, str(RAIZ / 'scripts/generar_ejemplos_arqexp.py'),
+        [sys.executable, '-X', 'utf8', str(RAIZ / 'scripts/generar_ejemplos_arqexp.py'),
          '--raiz', str(RAIZ), '--ingecad', os.environ['INGECAD_SRC'],
          '--salida', str(carpeta)],
         capture_output=True, text=True, encoding='utf-8', timeout=180, check=False,
