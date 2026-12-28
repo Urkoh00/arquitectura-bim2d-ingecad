@@ -1,0 +1,238 @@
+Cumplimiento CTE: PENDIENTE — 0 en rojo, 19 en ámbar, 9 en verde, 27 sin comprobar o sin aplicar
+[PENDIENTE] Datos de partida del proyecto (DB-HE Anejo B; PROYECTOARQ): Zona sin fijar; uso DB-HE residencial privado
+    · Zona climática de invierno sin fijar
+    · Severidad climática de verano sin fijar
+    · Emplazamiento (provincia y altitud) sin indicar
+    · Norte y usos del edificio sin revisar (pueden ser los valores por defecto)
+[PENDIENTE] HE 1 · Transmitancia de muros y cubiertas (DB-HE 1, 3.1.1 y tabla 3.1.1.a): 8 elementos
+    [1] Muro (5e110b) — Zona de invierno no fijada o no válida
+    [2] Muro (a3cff6) — Zona de invierno no fijada o no válida
+    [3] Muro (6b3a0d) — Zona de invierno no fijada o no válida
+    [4] Muro (59df5c) — Zona de invierno no fijada o no válida
+    [5] Muro (53be90) — Zona de invierno no fijada o no válida
+    [6] Muro (561194) — Zona de invierno no fijada o no válida
+    [7] Muro (b3f7d9) — Zona de invierno no fijada o no válida
+    [8] Muro (cffef2) — Zona de invierno no fijada o no válida
+[PENDIENTE] HE 1 · Transmitancia de huecos (DB-HE 1, 3.1.1 y tabla 3.1.1.a): 12 elementos
+    [9] Puerta (8f2145) — Confirme si el hueco pertenece a la envolvente térmica
+    [10] Puerta (5622e2) — Confirme si el hueco pertenece a la envolvente térmica
+    [11] Ventana (ea6c06) — Confirme si el hueco pertenece a la envolvente térmica
+    [12] Ventana (d824e4) — Confirme si el hueco pertenece a la envolvente térmica
+    [13] Ventana (a30464) — Confirme si el hueco pertenece a la envolvente térmica
+    [14] Ventana (41b54e) — Confirme si el hueco pertenece a la envolvente térmica
+    [15] Puerta (5cff70) — Confirme si el hueco pertenece a la envolvente térmica
+    [16] Puerta (c50d6a) — Confirme si el hueco pertenece a la envolvente térmica
+    [17] Ventana (04bcae) — Confirme si el hueco pertenece a la envolvente térmica
+    [18] Ventana (3171f8) — Confirme si el hueco pertenece a la envolvente térmica
+    [19] Ventana (a8a3c7) — Confirme si el hueco pertenece a la envolvente térmica
+    [20] Ventana (881814) — Confirme si el hueco pertenece a la envolvente térmica
+[PENDIENTE] HE 1 · Permeabilidad al aire de huecos (DB-HE 1, 3.1.3 y tabla 3.1.3.a): 12 elementos
+    [21] Puerta (8f2145) — Confirme si el hueco pertenece a la envolvente térmica
+    [22] Puerta (5622e2) — Confirme si el hueco pertenece a la envolvente térmica
+    [23] Ventana (ea6c06) — Confirme si el hueco pertenece a la envolvente térmica
+    [24] Ventana (d824e4) — Confirme si el hueco pertenece a la envolvente térmica
+    [25] Ventana (a30464) — Confirme si el hueco pertenece a la envolvente térmica
+    [26] Ventana (41b54e) — Confirme si el hueco pertenece a la envolvente térmica
+    [27] Puerta (5cff70) — Confirme si el hueco pertenece a la envolvente térmica
+    [28] Puerta (c50d6a) — Confirme si el hueco pertenece a la envolvente térmica
+    [29] Ventana (04bcae) — Confirme si el hueco pertenece a la envolvente térmica
+    [30] Ventana (3171f8) — Confirme si el hueco pertenece a la envolvente térmica
+    [31] Ventana (a8a3c7) — Confirme si el hueco pertenece a la envolvente térmica
+    [32] Ventana (881814) — Confirme si el hueco pertenece a la envolvente térmica
+[PENDIENTE] HE 1 · Factor solar por hueco (DB-HE 1, 3.1.2 (objetivo por hueco), ayuda): 12 elementos
+    [33] Puerta (8f2145) — Confirme si el hueco pertenece a la envolvente térmica
+    [34] Puerta (5622e2) — Confirme si el hueco pertenece a la envolvente térmica
+    [35] Ventana (ea6c06) — Confirme si el hueco pertenece a la envolvente térmica
+    [36] Ventana (d824e4) — Confirme si el hueco pertenece a la envolvente térmica
+    [37] Ventana (a30464) — Confirme si el hueco pertenece a la envolvente térmica
+    [38] Ventana (41b54e) — Confirme si el hueco pertenece a la envolvente térmica
+    [39] Puerta (5cff70) — Confirme si el hueco pertenece a la envolvente térmica
+    [40] Puerta (c50d6a) — Confirme si el hueco pertenece a la envolvente térmica
+    [41] Ventana (04bcae) — Confirme si el hueco pertenece a la envolvente térmica
+    [42] Ventana (3171f8) — Confirme si el hueco pertenece a la envolvente térmica
+    [43] Ventana (a8a3c7) — Confirme si el hueco pertenece a la envolvente térmica
+    [44] Ventana (881814) — Confirme si el hueco pertenece a la envolvente térmica
+[PENDIENTE] HE 1 · Condensaciones (DB-HE 1, 3.3 (DA DB-HE/2)): revisar 0 de 0 muros calculados
+    [45] Muro (5e110b): zona de invierno sin fijar
+    [46] Muro (a3cff6): zona de invierno sin fijar
+    [47] Muro (6b3a0d): zona de invierno sin fijar
+    [48] Muro (53be90): zona de invierno sin fijar
+    [49] Muro (561194): zona de invierno sin fijar
+    [50] Muro (b3f7d9): zona de invierno sin fijar
+[PENDIENTE] HE 1 · Coeficiente global K (DB-HE 1, 3.1.1 y tablas 3.1.1.b/c): —; límite —
+    · Muro (5e110b): sin composición por capas
+    · Muro (6b3a0d): sin composición por capas
+    · Muro (a3cff6): sin composición por capas
+    · Muro (53be90): sin composición por capas
+    · Muro (b3f7d9): sin composición por capas
+    · Muro (561194): sin composición por capas
+    · Suelo de Salón (terreno): declare la U del suelo en contacto con el terreno
+    · Suelo de Dormitorio (terreno): declare la U del suelo en contacto con el terreno
+    · Suelo de Salón (terreno): declare la U del suelo en contacto con el terreno
+    · Suelo de Dormitorio (terreno): declare la U del suelo en contacto con el terreno
+    · Techo de Salón (cubierta): declare la U de la cubierta (o dibuje la cubierta con capas)
+    · Techo de Dormitorio (cubierta): declare la U de la cubierta (o dibuje la cubierta con capas)
+    · Techo de Salón (cubierta): declare la U de la cubierta (o dibuje la cubierta con capas)
+    · Techo de Dormitorio (cubierta): declare la U de la cubierta (o dibuje la cubierta con capas)
+    · Ventana ea6c06: Uh del conjunto sin declarar (marco, vidrio y cajón si existe)
+    · Ventana d824e4: Uh del conjunto sin declarar (marco, vidrio y cajón si existe)
+    · Ventana a30464: Uh del conjunto sin declarar (marco, vidrio y cajón si existe)
+    · Ventana 41b54e: Uh del conjunto sin declarar (marco, vidrio y cajón si existe)
+    · Ventana 04bcae: Uh del conjunto sin declarar (marco, vidrio y cajón si existe)
+    · Ventana 3171f8: Uh del conjunto sin declarar (marco, vidrio y cajón si existe)
+    · Ventana a8a3c7: Uh del conjunto sin declarar (marco, vidrio y cajón si existe)
+    · Ventana 881814: Uh del conjunto sin declarar (marco, vidrio y cajón si existe)
+    · Suelos en contacto con el terreno · Salón, Muro (5e110b): sin composición por capas
+    · Suelos en contacto con el terreno · Dormitorio, Muro (6b3a0d): sin composición por capas
+    · Suelos en contacto con el terreno · Salón, Muro (5e110b): sin composición por capas
+    · Suelos en contacto con el terreno · Salón, Muro (a3cff6): sin composición por capas
+    · Esquinas salientes (al exterior) · Salón: sin composición por capas
+    · Suelos en contacto con el terreno · Dormitorio, Muro (a3cff6): sin composición por capas
+    · Suelos en contacto con el terreno · Dormitorio, Muro (6b3a0d): sin composición por capas
+    · Esquinas salientes (al exterior) · Dormitorio: sin composición por capas
+    · Frentes de forjado · Salón, Muro (53be90): sin composición por capas
+    · Encuentro de fachada con cubierta plana · Salón, Muro (53be90): sin composición por capas
+    · Frentes de forjado · Dormitorio, Muro (b3f7d9): sin composición por capas
+    · Encuentro de fachada con cubierta plana · Dormitorio, Muro (b3f7d9): sin composición por capas
+    · Frentes de forjado · Salón, Muro (53be90): sin composición por capas
+    · Encuentro de fachada con cubierta plana · Salón, Muro (53be90): sin composición por capas
+    · Frentes de forjado · Salón, Muro (561194): sin composición por capas
+    · Encuentro de fachada con cubierta plana · Salón, Muro (561194): sin composición por capas
+    · Esquinas salientes (al exterior) · Salón: sin composición por capas
+    · Frentes de forjado · Dormitorio, Muro (561194): sin composición por capas
+    · Encuentro de fachada con cubierta plana · Dormitorio, Muro (561194): sin composición por capas
+    · Frentes de forjado · Dormitorio, Muro (b3f7d9): sin composición por capas
+    · Encuentro de fachada con cubierta plana · Dormitorio, Muro (b3f7d9): sin composición por capas
+    · Esquinas salientes (al exterior) · Dormitorio: sin composición por capas
+    · Jambas · Ventana ea6c06, Muro (5e110b): sin composición por capas
+    · Dinteles · Ventana ea6c06, Muro (5e110b): sin composición por capas
+    · Alféizares · Ventana ea6c06, Muro (5e110b): sin composición por capas
+    · Jambas · Ventana d824e4, Muro (5e110b): sin composición por capas
+    · Dinteles · Ventana d824e4, Muro (5e110b): sin composición por capas
+    · Alféizares · Ventana d824e4, Muro (5e110b): sin composición por capas
+    · Jambas · Ventana a30464, Muro (6b3a0d): sin composición por capas
+    · Dinteles · Ventana a30464, Muro (6b3a0d): sin composición por capas
+    · Alféizares · Ventana a30464, Muro (6b3a0d): sin composición por capas
+    · Jambas · Ventana 41b54e, Muro (6b3a0d): sin composición por capas
+    · Dinteles · Ventana 41b54e, Muro (6b3a0d): sin composición por capas
+    · Alféizares · Ventana 41b54e, Muro (6b3a0d): sin composición por capas
+    · Jambas · Ventana 04bcae, Muro (53be90): sin composición por capas
+    · Dinteles · Ventana 04bcae, Muro (53be90): sin composición por capas
+    · Alféizares · Ventana 04bcae, Muro (53be90): sin composición por capas
+    · Jambas · Ventana 3171f8, Muro (53be90): sin composición por capas
+    · Dinteles · Ventana 3171f8, Muro (53be90): sin composición por capas
+    · Alféizares · Ventana 3171f8, Muro (53be90): sin composición por capas
+    · Jambas · Ventana a8a3c7, Muro (b3f7d9): sin composición por capas
+    · Dinteles · Ventana a8a3c7, Muro (b3f7d9): sin composición por capas
+    · Alféizares · Ventana a8a3c7, Muro (b3f7d9): sin composición por capas
+    · Jambas · Ventana 881814, Muro (b3f7d9): sin composición por capas
+    · Dinteles · Ventana 881814, Muro (b3f7d9): sin composición por capas
+    · Alféizares · Ventana 881814, Muro (b3f7d9): sin composición por capas
+    · Zona de invierno no fijada o no válida
+[PENDIENTE] HE 1 · Control solar qsol,jul (DB-HE 1, 3.1.2 y tabla 3.1.2): —; límite 2,00
+    · Ventana ea6c06: Zona climática (invierno y verano) sin fijar
+    · Ventana d824e4: Zona climática (invierno y verano) sin fijar
+    · Ventana a30464: Zona climática (invierno y verano) sin fijar
+    · Ventana 41b54e: Zona climática (invierno y verano) sin fijar
+    · Ventana 04bcae: Zona climática (invierno y verano) sin fijar
+    · Ventana 3171f8: Zona climática (invierno y verano) sin fijar
+    · Ventana a8a3c7: Zona climática (invierno y verano) sin fijar
+    · Ventana 881814: Zona climática (invierno y verano) sin fijar
+[PENDIENTE] HE 1 · Relación de cambio de aire n50 (DB-HE 1, 3.1.3, tabla 3.1.3.b y Anejo H): —; límite 6,00
+    · Ventana ea6c06: clase de permeabilidad sin declarar (ficha del hueco, datos HE)
+    · Ventana d824e4: clase de permeabilidad sin declarar (ficha del hueco, datos HE)
+    · Ventana a30464: clase de permeabilidad sin declarar (ficha del hueco, datos HE)
+    · Ventana 41b54e: clase de permeabilidad sin declarar (ficha del hueco, datos HE)
+    · Ventana 04bcae: clase de permeabilidad sin declarar (ficha del hueco, datos HE)
+    · Ventana 3171f8: clase de permeabilidad sin declarar (ficha del hueco, datos HE)
+    · Ventana a8a3c7: clase de permeabilidad sin declarar (ficha del hueco, datos HE)
+    · Ventana 881814: clase de permeabilidad sin declarar (ficha del hueco, datos HE)
+[NO APLICA] SUA 1 · Altura de barreras de protección (DB-SUA 1, 3.2.1): límite 0,90 / 1,10 m
+[NO APLICA] SUA 1 · Escaleras (DB-SUA 1, 4.1 y 4.2): límite H ≥ 0,28; C 0,13–0,175/0,185; 54 ≤ 2C+H ≤ 70 cm
+[NO APLICA] SUA 1 · Rampas (DB-SUA 1, 4.3): límite Pendiente 6–12 %; tramos ≤ 9/15 m; mesetas ≥ 1,50 m
+[NO APLICA] HS 5 · Evacuación de aguas pluviales (DB-HS 5, 4.2 y tablas 4.6 a 4.9)
+[PENDIENTE] HE 1 · Particiones entre unidades de uso y con zonas comunes (DB-HE 1, 3.2 y tabla 3.2)
+    [51] Entre A y B, Separación (38e214): sin composición por capas
+    [52] Entre C y D, Separación (c40d34): sin composición por capas
+    [53] Forjado entre A y C (Forjado, 32,5 m²): sin composición por capas: elija su tipología (TIPOLOGIAS) o declare la U en HEGLOBAL
+    [54] Forjado entre B y D (Forjado, 32,5 m²): sin composición por capas: elija su tipología (TIPOLOGIAS) o declare la U en HEGLOBAL
+[PENDIENTE] HS 3 · Caudales de ventilación (DB-HS 3, 2 y tablas 2.1 y 4.1): A: 14 l/s; B: 14 l/s; C: 14 l/s…
+    · A: 1 dormitorios; admisión 14 y extracción 0 l/s; caudal equilibrado 14 l/s. Adóptelo con VENTILACIONARQ
+    · B: 1 dormitorios; admisión 14 y extracción 0 l/s; caudal equilibrado 14 l/s. Adóptelo con VENTILACIONARQ
+    · C: 1 dormitorios; admisión 14 y extracción 0 l/s; caudal equilibrado 14 l/s. Adóptelo con VENTILACIONARQ
+    · D: 1 dormitorios; admisión 14 y extracción 0 l/s; caudal equilibrado 14 l/s. Adóptelo con VENTILACIONARQ
+[CUMPLE] HS 3 · Ventilación natural complementaria (DB-HS 3, 3.1.1 y 4.4): 8 locales; límite 1/20 de la superficie útil
+[PENDIENTE] HS 6 · Protección frente al radón (DB-HS 6, 3.1 y apéndice B): límite promedio anual de 300 Bq/m³
+    · Indique la provincia y el municipio en PROYECTOARQ
+[NO APLICA] SUA 9 · Itinerario accesible en zonas comunes (DB-SUA 9 y Anejo A): límite puertas 0,80 m; pasillos 1,20 o 1,10 m; giro Ø 1,50 m
+[NO APLICA] SUA 9 · Comunicación entre plantas (DB-SUA 9, 1.1.2 y Anejo A)
+[NO APLICA] SUA 9 · Viviendas accesibles (DB-SUA 9 y Anejo A)
+[NO APLICA] SUA 1 · Resbaladicidad de los suelos (DB-SUA 1, 1 y tabla 1.2)
+[NO APLICA] SUA 2 · Impacto con vidrios (DB-SUA 2, 1.3 y tabla 1.1): sin vidrios en áreas con riesgo
+[PENDIENTE] SUA 8 · Protección frente al rayo (DB-SUA 8, 1 y 2): altura 6,00 m
+    · Declare en DATOSCTE: Ng, del mapa de la figura 1.1, situación del edificio (C1), estructura (C2), estructura de la cubierta (C2), contenido inflamable (C3), servicio imprescindible o riesgo ambiental (C5), sustancias peligrosas
+[NO APLICA] SUA 9 · Plazas de aparcamiento accesibles (DB-SUA 9, 1.2.3)
+[NO APLICA] HE 6 · Recarga de vehículos eléctricos (DB-HE 6, 3)
+[NO APLICA] HS 5 · Aguas residuales (DB-HS 5)
+[NO APLICA] HE 3 · Instalaciones de iluminación (DB-HE 3, 1.2)
+[PENDIENTE] HE 4 · Energía renovable para el agua caliente (DB-HE 4, 1 y 3.1; Anejos F y G): 168 l/d sin pérdidas; límite al menos 60 % renovable
+    · 4 viviendas con 4 dormitorios: 168 l/d
+    · Declare en DATOSCTE si el agua caliente es centralizada: reduce la demanda
+    · Declare en DATOSCTE las pérdidas por distribución, acumulación y recirculación
+    · Indique la provincia y la altitud (PROYECTOARQ) para la demanda mensual de energía
+    · Declare en DATOSCTE con qué se calienta el agua
+[NO APLICA] HE 5 · Generación eléctrica renovable (DB-HE 5, 1 y 3): 152 m² construidos; límite más de 1000 m² construidos
+[CUMPLE] SI 1 · Superficie del sector de incendio (DB-SI 1, tabla 1.1): 151,56 m² construidos; límite 2500 m²
+[PENDIENTE] SI 1 · Muros y forjados que separan (DB-SI 1, tablas 1.1, 1.2 y 2.2): 0 de 3 cumplen
+    [55] Forjado: sin declarar; exige REI 60, separación entre viviendas
+    [56] Separación (2): sin declarar; exige EI 60, separación entre viviendas
+[NO APLICA] SI 1 · Puertas entre zonas separadas (DB-SI 1, tablas 1.2 y 2.2)
+[PENDIENTE] SI 2 · Medianeras (DB-SI 2, 1): 0 de 2 cumplen; límite EI 120
+    [57] Medianera (2): sin declarar; exige EI 120, separa de otro edificio
+[PENDIENTE] SI 6 · Resistencia de la estructura (DB-SI 6, tablas 3.1 y 3.2): 0 de 2 cumplen
+    [58] Forjado (2): sin declarar; exige R 60, altura de evacuación 3,00 m
+[NO APLICA] SI 2 · Separación entre huecos de fachada (DB-SI 2, 1.2 y 1.3): límite 0,50 a 3,00 m según el ángulo; franja de 1,00 m
+[PENDIENTE] SI 2 · Reacción al fuego de las fachadas (DB-SI 2, 1.4 a 1.6): altura de la fachada 5,70 m; límite sistema D-s3,d0; cámara ventilada D-s3,d0
+    [59] Fachada: sin declarar; exige D-s3,d0, fachada de 5,70 m
+    · Declare en DATOSCTE si hay fachadas con cámara ventilada
+[CUMPLE] SI 3 · Ocupación (DB-SI 3, tabla 2.1): 7 personas
+[PENDIENTE] SI 3 · Salidas y recorridos (DB-SI 3, tabla 3.1)
+    · No hay puertas de vivienda a una zona común del modelo
+[NO APLICA] SI 3 · Escaleras y puertas de evacuación (DB-SI 3, tablas 4.1 y 5.1): altura de evacuación 3,00 m; escalera no protegida; límite puertas 0,80 m; escaleras 1,00 m
+[NO APLICA] SI 4 · Instalaciones de protección (DB-SI 4, tabla 1.1)
+[NO APLICA] SI 5 · Aproximación y espacio de maniobra (DB-SI 5, 1.1 y 1.2): altura de evacuación 3,00 m; límite más de 9,00 m
+[NO APLICA] SI 5 · Accesibilidad por fachada (DB-SI 5, 2.1): altura de evacuación 3,00 m; límite más de 9,00 m
+[PENDIENTE] Habitabilidad (norma autonómica)
+    · Indique la provincia del proyecto (PROYECTOARQ)
+[CUMPLE] HR · Tabiquería (DB-HR, 3.1.2.3.3 y tabla 3.1)
+    [60] Tabique (4): m 75 ≥ 70 kg/m² y RA 36 ≥ 35 dBA
+[CUMPLE] HR · Separaciones verticales (DB-HR, 3.1.2.3.4 y tabla 3.2)
+    [61] Separación (entre A / B, C / D): tipo 1 con tabiquería de fábrica: m 180 kg/m², RA 45 dBA, ΔRA 13 dBA ≥ 13 dBA
+[CUMPLE] HR · Separaciones horizontales (DB-HR, 3.1.2.3.5 y tabla 3.3)
+    [62] Forjado HR (C sobre A, D sobre B): tabiquería de fábrica con apoyo directo: forjado m 320 kg/m² y RA 54 dBA, suelo flotante ΔRA 8 y ΔLw 22, techo ΔRA 5 (fila 300/52: ΔRA ≥ 8 y 5 dBA, ΔLw ≥ 22 dB); entrevigado sin declarar: se supone de poliestireno (nota 4)
+[NO APLICA] HR · Puertas entre unidades de uso (DB-HR, 2.1.1 y 3.1.2.3.4, 4)
+[CUMPLE] HR · Medianerías (DB-HR, 3.1.2.4)
+    [63] Medianera (2): RA 50 ≥ 45 dBA
+[CUMPLE] HR · Fachadas de recintos protegidos (DB-HR, tabla 2.1, 3.1.2.5 y tabla 3.4): 32 dBA; límite D2m,nT,Atr
+    [64] Dormitorio (A; Protegido (Dormitorio), deducida del uso): D2m,nT,Atr ≥ 32 dBA; huecos 10 %: parte ciega RA,tr 45 ≥ 45 dBA y huecos RA,tr 32 ≥ 26 dBA
+    [65] Dormitorio (B; Protegido (Dormitorio), deducida del uso): D2m,nT,Atr ≥ 32 dBA; huecos 7 %: parte ciega RA,tr 45 ≥ 45 dBA y huecos RA,tr 32 ≥ 26 dBA
+    [66] Salón (A; Protegido (Estancia), deducida del uso): D2m,nT,Atr ≥ 30 dBA; huecos 10 %: parte ciega RA,tr 45 ≥ 45 dBA y huecos RA,tr 32 ≥ 25 dBA
+    [67] Salón (B; Protegido (Estancia), deducida del uso): D2m,nT,Atr ≥ 30 dBA; huecos 7 %: parte ciega RA,tr 45 ≥ 45 dBA y huecos RA,tr 32 ≥ 25 dBA
+    [68] Dormitorio (C; Protegido (Dormitorio), deducida del uso): D2m,nT,Atr ≥ 32 dBA; huecos 10 %: parte ciega RA,tr 45 ≥ 45 dBA y huecos RA,tr 32 ≥ 26 dBA
+    [69] Dormitorio (D; Protegido (Dormitorio), deducida del uso): D2m,nT,Atr ≥ 32 dBA; huecos 7 %: parte ciega RA,tr 45 ≥ 45 dBA y huecos RA,tr 32 ≥ 26 dBA
+    [70] Salón (C; Protegido (Estancia), deducida del uso): D2m,nT,Atr ≥ 30 dBA; huecos 10 %: parte ciega RA,tr 45 ≥ 45 dBA y huecos RA,tr 32 ≥ 25 dBA
+    [71] Salón (D; Protegido (Estancia), deducida del uso): D2m,nT,Atr ≥ 30 dBA; huecos 7 %: parte ciega RA,tr 45 ≥ 45 dBA y huecos RA,tr 32 ≥ 25 dBA
+[CUMPLE] HR · Cubiertas y suelos al aire exterior de recintos protegidos (DB-HR, tabla 2.1, 3.1.2.5 y tabla 3.4)
+    [72] Dormitorio (C; Protegido (Dormitorio)), cubierta plana Cubierta HR: D2m,nT,Atr ≥ 32 dBA; sin huecos: parte ciega RA,tr 50 ≥ 35 dBA
+    [73] Dormitorio (D; Protegido (Dormitorio)), cubierta plana Cubierta HR: D2m,nT,Atr ≥ 32 dBA; sin huecos: parte ciega RA,tr 50 ≥ 35 dBA
+    [74] Salón (C; Protegido (Estancia)), cubierta plana Cubierta HR: D2m,nT,Atr ≥ 30 dBA; sin huecos: parte ciega RA,tr 50 ≥ 33 dBA
+    [75] Salón (D; Protegido (Estancia)), cubierta plana Cubierta HR: D2m,nT,Atr ≥ 30 dBA; sin huecos: parte ciega RA,tr 50 ≥ 33 dBA
+[NO APLICA] HR · Tiempo de reverberación y absorción (DB-HR, 2.2 y 3.2)
+[NO COMPROBADO] SI 2 · Propagación por las cubiertas (DB-SI 2, 2)
+[NO COMPROBADO] HS 1, 2 y 4 · Humedad, residuos y suministro de agua (DB-HS 1, 2 y 4)
+[NO COMPROBADO] SUA 2 a 7 · Golpes, atrapamiento, encierro, iluminación, ahogamiento y vehículos (DB-SUA 2 a 7)
+[NO COMPROBADO] HR · Ruido y vibraciones de las instalaciones (DB-HR, 2.3 y 3.3)
+[NO COMPROBADO] SE · Seguridad estructural (DB-SE)
+Ediciones: CTE, Parte I: versión de 14-06-2022 (Real Decreto 450/2022), según https://www.codigotecnico.org/DocumentosCTE/DocumentosCTE.html el 23-12-2026; sin cotejar con su PDF, porque el plugin no usa sus tablas; DB-HE (Ahorro de energía): articulado de 14-06-2022, comentarios de 22-12-2023; DB-SUA (Seguridad de utilización y accesibilidad): articulado de 14-06-2022, comentarios de 15-07-2024; DB-HS (Salubridad): articulado de 14-06-2022, comentarios de 12-02-2025; DB-SI (Seguridad en caso de incendio): articulado de 04-03-2025, comentarios de 04-03-2025; DB-HR (Protección frente al ruido): articulado de 20-12-2019, comentarios de 20-12-2019.
+Hay un proyecto de real decreto que modifica el CTE, en audiencia pública desde el 07-11-2025; el 16-12-2026 seguía sin aprobarse.
+Las filas sin comprobar no se dan por cumplidas; el panel no certifica el proyecto.

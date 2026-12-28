@@ -1,0 +1,62 @@
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+___ test_informe_cte_textual_conserva_tambien_su_cabecera[vivienda_sencilla] ___
+
+ejemplos = (PosixPath('/workspace/encargo_v14973/tmp_C_textos_rojo/ejemplos_v149730'), {'ejemplo_v1.arqexp': {'esquema': 'arqbim-...ha': '2026-12-23T12:30:00', 'huella_modelo': '81114ae1fb7677ef415d9b80fb035de125df8587e11548db9003da69e02a3b9b', ...}})
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f268c322960>
+nombre = 'vivienda_sencilla'
+
+    @pytest.mark.parametrize('nombre', ['vivienda_sencilla', 'edificio_dbhr'])
+    def test_informe_cte_textual_conserva_tambien_su_cabecera(ejemplos, monkeypatch, nombre):
+        from arquitectura_ingecad import cumplimiento, indice_orden
+        from core.document import Document
+    
+        carpeta = ejemplos[0]
+        monkeypatch.setenv('ARQ_BIBLIOTECA_TERMICA', str(carpeta / 'biblioteca_termica_ejemplo.json'))
+        documento = Document.load(carpeta / (nombre + '.dxf'))
+        with indice_orden.lectura(documento.doc):
+            filas = cumplimiento.evaluar(documento)
+        texto = '\n'.join(cumplimiento.lineas_texto(filas)) + '\n'
+>       assert texto == (RAIZ / 'tests/referencias_v14973_C' / (nombre + '_CTE.txt')).read_text(encoding='utf-8')
+E       AssertionError: assert 'Cumplimiento...l proyecto.\n' == 'Cumplimiento...l proyecto.\n'
+E         
+E         Skipping 7490 identical leading characters in diff, use -v to show
+E         - 03-2025; DB-HR (Protección frente al ruido): articulado de 20-12-2019, comentarios de 20-12-2019.
+E         + 03-2025; Decreto 10/2019, de 12 de febrero (DOE n.º 33, de 18-02-2019); DB-HR (Protección frente al ruido): articulado de 20-12-2019, comentarios de 20-12-2019.
+E         ?          +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+E           Hay un proyecto de real decreto que modifica el CTE, en audiencia pública desde el 07-11-2025; el 16-12-2026 seguía sin aprobarse.
+E           Las filas sin comprobar no se dan por cumplidas; el panel no certifica el proyecto.
+
+tests/test_v14973_ejemplos.py:158: AssertionError
+_____ test_informe_cte_textual_conserva_tambien_su_cabecera[edificio_dbhr] _____
+
+ejemplos = (PosixPath('/workspace/encargo_v14973/tmp_C_textos_rojo/ejemplos_v149730'), {'ejemplo_v1.arqexp': {'esquema': 'arqbim-...ha': '2026-12-23T12:30:00', 'huella_modelo': '81114ae1fb7677ef415d9b80fb035de125df8587e11548db9003da69e02a3b9b', ...}})
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f268a7c7b90>
+nombre = 'edificio_dbhr'
+
+    @pytest.mark.parametrize('nombre', ['vivienda_sencilla', 'edificio_dbhr'])
+    def test_informe_cte_textual_conserva_tambien_su_cabecera(ejemplos, monkeypatch, nombre):
+        from arquitectura_ingecad import cumplimiento, indice_orden
+        from core.document import Document
+    
+        carpeta = ejemplos[0]
+        monkeypatch.setenv('ARQ_BIBLIOTECA_TERMICA', str(carpeta / 'biblioteca_termica_ejemplo.json'))
+        documento = Document.load(carpeta / (nombre + '.dxf'))
+        with indice_orden.lectura(documento.doc):
+            filas = cumplimiento.evaluar(documento)
+        texto = '\n'.join(cumplimiento.lineas_texto(filas)) + '\n'
+>       assert texto == (RAIZ / 'tests/referencias_v14973_C' / (nombre + '_CTE.txt')).read_text(encoding='utf-8')
+E       AssertionError: assert 'Cumplimiento...l proyecto.\n' == 'Cumplimiento...l proyecto.\n'
+E         
+E         Skipping 20761 identical leading characters in diff, use -v to show
+E         - 03-2025; DB-HR (Protección frente al ruido): articulado de 20-12-2019, comentarios de 20-12-2019.
+E         + 03-2025; Decreto 10/2019, de 12 de febrero (DOE n.º 33, de 18-02-2019); DB-HR (Protección frente al ruido): articulado de 20-12-2019, comentarios de 20-12-2019.
+E         ?          +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+E           Hay un proyecto de real decreto que modifica el CTE, en audiencia pública desde el 07-11-2025; el 16-12-2026 seguía sin aprobarse.
+E           Las filas sin comprobar no se dan por cumplidas; el panel no certifica el proyecto.
+
+tests/test_v14973_ejemplos.py:158: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_v14973_ejemplos.py::test_informe_cte_textual_conserva_tambien_su_cabecera[vivienda_sencilla]
+FAILED tests/test_v14973_ejemplos.py::test_informe_cte_textual_conserva_tambien_su_cabecera[edificio_dbhr]
+2 failed, 10 deselected in 9.67s

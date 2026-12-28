@@ -169,7 +169,7 @@ Ya comprobado localmente:
   Véase `docs/evidencias_v14973/exportaciones_B.json`. Son casos propios de
   regresión, no las fuentes de los ejemplos documentales de C.
 
-La repetición local de la batería completa se detuvo al agotarse el espacio del
+La repetición local de la batería completa se detuvo para evitar agotar el espacio del
 contenedor por las copias de las pruebas, sin contarla como aceptada. Se retiró
 solo su directorio temporal exclusivo, conservando el registro. La aceptación
 completa se ejecuta en las dos máquinas de GitHub.
@@ -242,8 +242,10 @@ La centralización no declarada sigue `null`; el resultado explica el criterio
 sin reducción que ya aplica el cálculo. Estas condiciones no se ocultan bajo
 un valor cero.
 
-Las dos comprobaciones completas, incluidos sus textos, son idénticas a las
-de la base. Los dos BC3 también se conservan **byte a byte**, fijando la fecha,
+Las comprobaciones de los dos ejemplos, incluidos sus textos, son idénticas
+a las de la base. También se conserva el informe completo de la línea de
+órdenes, incluida su cabecera: la edición autonómica pendiente se añade solo
+al expediente, sin cambiar la lista de ediciones revisadas del informe CTE. Los dos BC3 también se conservan **byte a byte**, fijando la fecha,
 versión y título en los escritores de comparación. Hay pruebas de conservación,
 datos ausentes, serie mensual compartida, límites de exportación y ejemplos
 repetidos. Evidencia: `docs/evidencias_v14973/C/contraste.json` y sus registros.

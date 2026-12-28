@@ -289,7 +289,7 @@ En `soluciones.huecos[].definicion.values` ya viajan:
 | Clave | Significado y unidad |
 | --- | --- |
 | `he_uh` | Transmitancia del hueco completo, W/(m²·K); no es la Ug del vidrio ni la Uf del marco |
-| `he_clase_aire` | Clase de permeabilidad al aire declarada (0–4), sin unidad |
+| `he_clase_aire` | Clase de permeabilidad 1–4; 0 significa sin declarar en el plugin, sin unidad |
 | `he_fraccion_vidrio` | Fracción acristalada, 0–1, sin unidad |
 | `he_g_vidrio` | Factor solar del vidrio, 0–1, sin unidad |
 

@@ -142,3 +142,17 @@ def test_bc3_conserva_los_bytes_de_la_base(ejemplos, tmp_path, nombre):
         with indice_orden.lectura(documento.doc):
             mediciones.exportar(documento, salida, fecha=datetime.date(2026, 12, 23))
     assert salida.read_bytes() == (RAIZ / 'tests/referencias_v14973_C' / (nombre + '.bc3')).read_bytes()
+
+
+@pytest.mark.parametrize('nombre', ['vivienda_sencilla', 'edificio_dbhr'])
+def test_informe_cte_textual_conserva_tambien_su_cabecera(ejemplos, monkeypatch, nombre):
+    from arquitectura_ingecad import cumplimiento, indice_orden
+    from core.document import Document
+
+    carpeta = ejemplos[0]
+    monkeypatch.setenv('ARQ_BIBLIOTECA_TERMICA', str(carpeta / 'biblioteca_termica_ejemplo.json'))
+    documento = Document.load(carpeta / (nombre + '.dxf'))
+    with indice_orden.lectura(documento.doc):
+        filas = cumplimiento.evaluar(documento)
+    texto = '\n'.join(cumplimiento.lineas_texto(filas)) + '\n'
+    assert texto == (RAIZ / 'tests/referencias_v14973_C' / (nombre + '_CTE.txt')).read_text(encoding='utf-8')

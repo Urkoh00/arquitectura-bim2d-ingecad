@@ -1,0 +1,82 @@
+Cumplimiento CTE: INCUMPLE — 1 en rojo, 8 en ámbar, 8 en verde, 41 sin comprobar o sin aplicar
+[PENDIENTE] Datos de partida del proyecto (DB-HE Anejo B; PROYECTOARQ): Zona C4 (fijada a mano); uso DB-HE residencial privado
+    · Norte y usos del edificio sin revisar (pueden ser los valores por defecto)
+[CUMPLE] HE 1 · Transmitancia de muros y cubiertas (DB-HE 1, 3.1.1 y tabla 3.1.1.a): 0,42 en Muro (e8a469) · 4 elementos; límite 0,49
+[INCUMPLE] HE 1 · Transmitancia de huecos (DB-HE 1, 3.1.1 y tabla 3.1.1.a): 2,20 en Ventana (38e214) · 1 elemento; límite 2,10
+    [1] Ventana (38e214): 2,20 frente a 2,10
+[CUMPLE] HE 1 · Permeabilidad al aire de huecos (DB-HE 1, 3.1.3 y tabla 3.1.3.a): 3 en Ventana (38e214) · 1 elemento; límite 3
+[PENDIENTE] HE 1 · Factor solar por hueco (DB-HE 1, 3.1.2 (objetivo por hueco), ayuda): 1 elemento
+    [2] Ventana (38e214) — Objetivo g del proyecto sin fijar; no existe g_lim universal por severidad
+[PENDIENTE] HE 1 · Condensaciones (DB-HE 1, 3.3 (DA DB-HE/2)): revisar 0 de 0 muros calculados
+    [3] Muro (e8a469): capas no declaradas desde el exterior
+    [4] Muro (5e110b): capas no declaradas desde el exterior
+    [5] Muro (a3cff6): capas no declaradas desde el exterior
+    [6] Muro (6b3a0d): capas no declaradas desde el exterior
+[CUMPLE] HE 1 · Coeficiente global K (DB-HE 1, 3.1.1 y tablas 3.1.1.b/c): 0,53 W/m²K; límite 0,53
+[CUMPLE] HE 1 · Control solar qsol,jul (DB-HE 1, 3.1.2 y tabla 3.1.2): 0,82 kWh/m²·mes; límite 2,00
+[NO APLICA] HE 1 · Relación de cambio de aire n50 (DB-HE 1, 3.1.3, tabla 3.1.3.b y Anejo H): 8,01 h⁻¹
+[NO APLICA] SUA 1 · Altura de barreras de protección (DB-SUA 1, 3.2.1): límite 0,90 / 1,10 m
+[NO APLICA] SUA 1 · Escaleras (DB-SUA 1, 4.1 y 4.2): límite H ≥ 0,28; C 0,13–0,175/0,185; 54 ≤ 2C+H ≤ 70 cm
+[NO APLICA] SUA 1 · Rampas (DB-SUA 1, 4.3): límite Pendiente 6–12 %; tramos ≤ 9/15 m; mesetas ≥ 1,50 m
+[NO APLICA] HS 5 · Evacuación de aguas pluviales (DB-HS 5, 4.2 y tablas 4.6 a 4.9)
+[NO APLICA] HE 1 · Particiones entre unidades de uso y con zonas comunes (DB-HE 1, 3.2 y tabla 3.2)
+[NO APLICA] HS 3 · Caudales de ventilación (DB-HS 3, 2 y tablas 2.1 y 4.1)
+[NO APLICA] HS 3 · Ventilación natural complementaria (DB-HS 3, 3.1.1 y 4.4): límite 1/20 de la superficie útil
+[PENDIENTE] HS 6 · Protección frente al radón (DB-HS 6, 3.1 y apéndice B): límite promedio anual de 300 Bq/m³
+    · Indique la provincia y el municipio en PROYECTOARQ
+[NO APLICA] SUA 9 · Itinerario accesible en zonas comunes (DB-SUA 9 y Anejo A): límite puertas 0,80 m; pasillos 1,20 o 1,10 m; giro Ø 1,50 m
+[NO APLICA] SUA 9 · Comunicación entre plantas (DB-SUA 9, 1.1.2 y Anejo A)
+[NO APLICA] SUA 9 · Viviendas accesibles (DB-SUA 9 y Anejo A)
+[NO APLICA] SUA 1 · Resbaladicidad de los suelos (DB-SUA 1, 1 y tabla 1.2)
+[NO APLICA] SUA 2 · Impacto con vidrios (DB-SUA 2, 1.3 y tabla 1.1): sin vidrios en áreas con riesgo
+[PENDIENTE] SUA 8 · Protección frente al rayo (DB-SUA 8, 1 y 2): altura 3,00 m
+    · Declare en DATOSCTE: Ng, del mapa de la figura 1.1, situación del edificio (C1), estructura (C2), estructura de la cubierta (C2), contenido inflamable (C3), servicio imprescindible o riesgo ambiental (C5), sustancias peligrosas
+[NO APLICA] SUA 9 · Plazas de aparcamiento accesibles (DB-SUA 9, 1.2.3)
+[NO APLICA] HE 6 · Recarga de vehículos eléctricos (DB-HE 6, 3)
+[NO APLICA] HS 5 · Aguas residuales (DB-HS 5)
+[NO APLICA] HE 3 · Instalaciones de iluminación (DB-HE 3, 1.2)
+[PENDIENTE] HE 4 · Energía renovable para el agua caliente (DB-HE 4, 1 y 3.1; Anejos F y G): 42 l/d sin pérdidas; límite al menos 60 % renovable
+    · 1 vivienda con 0 dormitorios: 42 l/d
+    · Sin recintos de uso dormitorio, se cuenta uno: Vivienda
+    · Declare en DATOSCTE las pérdidas por distribución, acumulación y recirculación
+    · Demanda de energía: 818 kWh al año (ene 77, feb 69, mar 74, abr 69, may 68, jun 62, jul 61, ago 61, sep 62, oct 68, nov 70, dic 77)
+    · Declare en DATOSCTE con qué se calienta el agua
+[NO APLICA] HE 5 · Generación eléctrica renovable (DB-HE 5, 1 y 3): 85 m² construidos; límite más de 1000 m² construidos
+[CUMPLE] SI 1 · Superficie del sector de incendio (DB-SI 1, tabla 1.1): 85,30 m² construidos; límite 2500 m²
+[NO APLICA] SI 1 · Muros y forjados que separan (DB-SI 1, tablas 1.1, 1.2 y 2.2)
+[NO APLICA] SI 1 · Puertas entre zonas separadas (DB-SI 1, tablas 1.2 y 2.2)
+[NO APLICA] SI 2 · Medianeras (DB-SI 2, 1): límite EI 120
+[NO APLICA] SI 6 · Resistencia de la estructura (DB-SI 6, tablas 3.1 y 3.2)
+[NO APLICA] SI 2 · Separación entre huecos de fachada (DB-SI 2, 1.2 y 1.3): límite 0,50 a 3,00 m según el ángulo; franja de 1,00 m
+[PENDIENTE] SI 2 · Reacción al fuego de las fachadas (DB-SI 2, 1.4 a 1.6): altura de la fachada 3,00 m; límite sistema D-s3,d0; cámara ventilada D-s3,d0
+    [7] Muro genérico: sin declarar; exige D-s3,d0, fachada de 3,00 m
+    · Declare en DATOSCTE si hay fachadas con cámara ventilada
+[CUMPLE] SI 3 · Ocupación (DB-SI 3, tabla 2.1): 4 personas
+[NO APLICA] SI 3 · Salidas y recorridos (DB-SI 3, tabla 3.1)
+[NO APLICA] SI 4 · Instalaciones de protección (DB-SI 4, tabla 1.1)
+[NO APLICA] SI 5 · Aproximación y espacio de maniobra (DB-SI 5, 1.1 y 1.2): altura de evacuación 0,00 m; límite más de 9,00 m
+[NO APLICA] SI 5 · Accesibilidad por fachada (DB-SI 5, 2.1): altura de evacuación 0,00 m; límite más de 9,00 m
+[CUMPLE] Superficie útil mínima (Anexo I, 2.1.B): 74,86 m²; límite 25,00 m²
+    · Vivienda: 74,86 m² útiles
+[CUMPLE] Altura libre (Anexo I, 2.1.B): límite 2,50 m; 2,20 m en baños, vestíbulos y pasillos
+[NO APLICA] Círculo libre junto a la puerta (Anexo I, 2.1.A): límite Ø 1,20 m
+[NO APLICA] Iluminación y ventilación natural (Anexo I, 2.3): límite 1/10 y 1/20 de la superficie útil
+[NO APLICA] Anchura de pasillos (Anexo I, 2.1.B): límite 1,00 m; 0,90 m en 0,50 m
+[NO APLICA] HR · Tabiquería (DB-HR, 3.1.2.3.3 y tabla 3.1)
+[NO APLICA] HR · Separaciones verticales (DB-HR, 3.1.2.3.4 y tabla 3.2)
+[NO APLICA] HR · Separaciones horizontales (DB-HR, 3.1.2.3.5 y tabla 3.3)
+[NO APLICA] HR · Puertas entre unidades de uso (DB-HR, 2.1.1 y 3.1.2.3.4, 4)
+[NO APLICA] HR · Medianerías (DB-HR, 3.1.2.4)
+[PENDIENTE] HR · Fachadas de recintos protegidos (DB-HR, tabla 2.1, 3.1.2.5 y tabla 3.4)
+    · Declare el Ld y si domina el ruido de aeronaves en DATOSCTE (Ruido)
+[PENDIENTE] HR · Cubiertas y suelos al aire exterior de recintos protegidos (DB-HR, tabla 2.1, 3.1.2.5 y tabla 3.4)
+    · Declare el Ld y si domina el ruido de aeronaves en DATOSCTE (Ruido)
+[NO APLICA] HR · Tiempo de reverberación y absorción (DB-HR, 2.2 y 3.2)
+[NO COMPROBADO] SI 2 · Propagación por las cubiertas (DB-SI 2, 2)
+[NO COMPROBADO] HS 1, 2 y 4 · Humedad, residuos y suministro de agua (DB-HS 1, 2 y 4)
+[NO COMPROBADO] SUA 2 a 7 · Golpes, atrapamiento, encierro, iluminación, ahogamiento y vehículos (DB-SUA 2 a 7)
+[NO COMPROBADO] HR · Ruido y vibraciones de las instalaciones (DB-HR, 2.3 y 3.3)
+[NO COMPROBADO] SE · Seguridad estructural (DB-SE)
+Ediciones: CTE, Parte I: versión de 14-06-2022 (Real Decreto 450/2022), según https://www.codigotecnico.org/DocumentosCTE/DocumentosCTE.html el 23-12-2026; sin cotejar con su PDF, porque el plugin no usa sus tablas; DB-HE (Ahorro de energía): articulado de 14-06-2022, comentarios de 22-12-2023; DB-SUA (Seguridad de utilización y accesibilidad): articulado de 14-06-2022, comentarios de 15-07-2024; DB-HS (Salubridad): articulado de 14-06-2022, comentarios de 12-02-2025; DB-SI (Seguridad en caso de incendio): articulado de 04-03-2025, comentarios de 04-03-2025; DB-HR (Protección frente al ruido): articulado de 20-12-2019, comentarios de 20-12-2019.
+Hay un proyecto de real decreto que modifica el CTE, en audiencia pública desde el 07-11-2025; el 16-12-2026 seguía sin aprobarse.
+Las filas sin comprobar no se dan por cumplidas; el panel no certifica el proyecto.

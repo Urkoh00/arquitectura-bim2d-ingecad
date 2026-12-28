@@ -316,7 +316,8 @@ def _normativa(comprobaciones):
     for documento in dict.fromkeys(c["documento"] for c in comprobaciones):
         texto = edicion(documento)
         if documento in EDICIONES_PENDIENTES:
-            filas.append({"documento": documento, "edicion": texto, "revisado": None,
+            # La edición pendiente es un dato del expediente, no una revisión del informe CTE.
+            filas.append({"documento": documento, "edicion": EDICIONES_PENDIENTES[documento]["edicion"], "revisado": None,
                           "motivo": EDICIONES_PENDIENTES[documento]["motivo"]})
             continue
         filas.append({"documento": documento, "edicion": texto or None,
