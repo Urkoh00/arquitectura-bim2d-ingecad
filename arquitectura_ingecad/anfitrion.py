@@ -12,7 +12,7 @@ import unicodedata
 
 
 def _plegar_opcion(texto):
-    descompuesto = unicodedata.normalize('NFD', str(texto).strip())
+    descompuesto = unicodedata.normalize('NFD', str(texto).strip().replace('∕', '/'))
     return ''.join(letra for letra in descompuesto if not unicodedata.combining(letra)).upper()
 
 
@@ -46,10 +46,21 @@ def preparar_opciones(aviso):
     iniciales = []
     for etiqueta in etiquetas:
         numero = re.match(r'#(\d+)\s', etiqueta)
-        respuesta = '#' + numero[1] if numero else etiqueta.split('=', 1)[0].split(' ', 1)[0]
+        cuerpo = etiqueta.split('=', 1)[0]
+        respuesta = '#' + numero[1] if numero else cuerpo.split(' ', 1)[0]
+        if numero is None and re.search(r'(?:^|\s)[+-]?\d+(?:[.,]\d+)?(?:$|\s)', cuerpo):
+            respuesta = cuerpo
         respuestas.append(respuesta)
-        botones = shown_options('[' + respuesta + ']')[1]
+        # La abreviatura puede estar en otra palabra: «punto de Inserción» es I.
+        cuerpo = re.sub(r'\(F\d+\)', '', cuerpo).strip()
+        botones = shown_options('[' + cuerpo + ']')[1]
         iniciales.append('' if numero or not botones else botones[0][1])
+        if numero is None and len(cuerpo.split()) > 1:
+            primera = cuerpo.split()[0]
+            clave_primera = shown_options('[' + primera + ']')[1][0][1]
+            if iniciales[-1] != clave_primera and not any(c.isdigit() for c in cuerpo):
+                # La mayúscula interior ya expresa la respuesta del handler existente.
+                respuestas[-1] = iniciales[-1]
     cuenta = Counter(iniciales)
     nombres = {}
     for indice, etiqueta in enumerate(etiquetas):
@@ -95,6 +106,9 @@ def preparar_opciones(aviso):
             visible += f' ({clave})'
         mostradas.append(visible)
         equivalencias[clave] = respuestas[indice]
+    for clave, cantidad in cuenta.items():
+        if clave and cantidad > 1 and clave not in nombres:
+            equivalencias[clave] = None
     # Un nombre completo nunca se interpreta como la abreviatura de otra opción.
     for nombre, indices in nombres.items():
         if len(indices) == 1:
@@ -146,7 +160,11 @@ def adaptar_prompt(clase, abreviar):
     if callable(responder) and not getattr(responder, '_arq_opciones', False):
         def on_option(self, texto):
             equivalencias = getattr(self, '_arq_opciones', {})
-            respuesta = equivalencias.get(_plegar_opcion(texto), texto)
+            clave = _plegar_opcion(texto)
+            if clave in equivalencias and equivalencias[clave] is None:
+                self.ctx.echo(f'La abreviatura {texto} es ambigua: escriba el nombre completo o pulse su botón.')
+                return True
+            respuesta = equivalencias.get(clave, texto)
             return responder(self, respuesta)
 
         on_option._arq_opciones = True

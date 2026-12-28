@@ -54,7 +54,7 @@ def palabra(etiqueta):
     numerada = re.match(r'#(\d+)\s', etiqueta)
     if numerada:
         return '#' + numerada[1]
-    return etiqueta.split('=', 1)[0].split(' ', 1)[0]
+    return re.sub(r'\s*\([A-Za-z]{1,3}\)\s*$', '', etiqueta.split('=', 1)[0]).strip()
 
 
 class Recorrido:
@@ -73,6 +73,8 @@ class Recorrido:
         salida = io.StringIO()
         semilla.doc.write(salida)
         self.semilla = salida.getvalue()
+        self.semillas = {}
+        self.designar = False
         self.arquitectura = modulo(self.spec, 'architectural')
         self.parametros = modulo(self.spec, 'parameters_arq')
         self.dialogos = []
@@ -94,11 +96,12 @@ class Recorrido:
                 dialogo.grab().save(str(self.captura_actual))
             dialogo.reject()
 
-    def escribir(self, texto):
+    def escribir(self, texto, procesar=True):
         entrada = self.ventana.command_line.input
         entrada.setText(texto)
         QTest.keyClick(entrada, Qt.Key_Return)
-        self.app.processEvents()
+        if procesar:
+            self.app.processEvents()
 
     def abrir(self, orden, ruta):
         self.ventana.tools.cancel()
@@ -107,15 +110,58 @@ class Recorrido:
             if carpeta.exists():
                 shutil.rmtree(carpeta)
             carpeta.mkdir(parents=True)
-        documento = Document(ezdxf.read(io.StringIO(self.semilla)))
+        semilla = self.semilla
+        nombre = orden.lstrip('-')
+        cubiertas = {'CUBEDIT', 'CUBCSV', 'ESTRUCTURACUBIERTA', 'ESTRUCTURAVERIFICAR',
+                     'PLUVIALCUBIERTA', 'OBSTACULOARQ'}
+        recintos = {'UNIDADUSO', 'CLASESSUA', 'ILUMINACIONARQ'}
+        if self.designar and nombre in cubiertas:
+            if 'cubierta' not in self.semillas:
+                from tests.test_r30_cubiertas_cad import crear_caso
+
+                sesion, _entidad = crear_caso(self.spec, numero=1)
+                salida = io.StringIO()
+                sesion.document.doc.write(salida)
+                self.semillas['cubierta'] = salida.getvalue()
+            semilla = self.semillas['cubierta']
+        if self.designar and nombre in recintos | {'PUNTOESCALERA'}:
+            if 'recintos' not in self.semillas:
+                sesion = preparar(self.spec)
+                espacio = sesion.tool('RECINTO')
+                espacio.on_point((5.0, 4.0))
+                espacio.on_enter()
+                escalera = sesion.tool('ESCALERAARQ')
+                escalera.on_point((70.0, 0.0))
+                escalera.on_point((70.0, 8.0))
+                salida = io.StringIO()
+                sesion.document.doc.write(salida)
+                self.semillas['recintos'] = salida.getvalue()
+            semilla = self.semillas['recintos']
+        documento = Document(ezdxf.read(io.StringIO(semilla)))
         self.ventana.document = documento
         self.ventana.tools.attach_document(documento)
         self.ventana.plugins.document_opened(documento)
         self.ventana.tools.selection = set()
+        if self.designar:
+            clase = self.spec.tools.get(orden)
+            if clase is not None and clase.wants_selection:
+                clase_fuente = ('roof' if nombre in cubiertas else 'space' if nombre in recintos
+                                else 'stair' if nombre == 'PUNTOESCALERA' else 'wall')
+                if nombre in {'CUBIERTAARQ', 'VERTPOLY', 'VERTICES'}:
+                    entidad = documento.doc.modelspace().add_lwpolyline(
+                        [(30, 30), (40, 30), (40, 38), (30, 38)], close=True)
+                else:
+                    entidad = next(e for e in documento.doc.modelspace()
+                                   if (self.arquitectura.metadata(e) or {}).get('kind') == clase_fuente)
+                self.ventana.tools.selection = {entidad.dxf.handle}
         self.dialogos.clear()
-        self.escribir(orden)
+        # Estas preferencias son de clase: restaurarlas evita comparar dos estados distintos.
+        modulo(self.spec, 'cubiertas_formacion_tools').CazoletaTool._valores = {
+            'pendiente': 0.015, 'quitar': False}
+        self.escribir(orden, procesar=False)
         for texto in ruta:
-            self.escribir(texto)
+            self.escribir(texto, procesar=False)
+        self.app.processEvents()
         return self.ventana.tools.tool
 
     def aviso(self):
@@ -173,10 +219,15 @@ class Recorrido:
         avisos = []
         sin_opciones = []
         for orden in ordenes:
+            print('INICIO', orden, flush=True)
             cola = deque([()])
             vistos = set()
             while cola:
                 ruta = cola.popleft()
+                if getattr(self, 'ruta_progreso', None):
+                    self.ruta_progreso.write_text(json.dumps({
+                        'orden': orden, 'ruta': ruta, 'casos': len(casos), 'avisos': len(avisos),
+                    }, ensure_ascii=False), encoding='utf-8')
                 with patch('uuid.uuid4', _Identidades()):
                     herramienta = self.abrir(orden, ruta)
                     # Se avanza por los campos sin opciones usando su valor por defecto.
@@ -184,18 +235,31 @@ class Recorrido:
                         if herramienta is None or shown_options(self.aviso())[1]:
                             break
                         anterior = self.aviso()
-                        self.escribir('')
+                        self.escribir('', procesar=False)
                         ruta = (*ruta, '')
                         herramienta = self.ventana.tools.tool
                         if self.aviso() == anterior:
                             break
+                    self.app.processEvents()
                     if herramienta is None:
                         if not ruta:
                             sin_opciones.append(orden)
                         continue
                     aviso = self.aviso()
                     opciones = shown_options(aviso)[1]
-                    firma = re.sub(r'<[^>]*>|=[^/\]]+', '', aviso)
+                    # El resumen de medidas no convierte la misma pregunta en otro menú.
+                    pregunta = aviso.split(':', 1)[-1]
+                    pregunta = re.sub(r'<[^>]*>|=[^/\]]+', '', pregunta)
+                    pregunta = re.sub(r'\([^)]*\)', '', pregunta)
+                    campos = getattr(herramienta, '_campos_texto', None)
+                    clave_campo = None
+                    if campos is not None:
+                        clave_campo = campos[herramienta._indice_texto].clave
+                        valores = herramienta._valores_texto
+                    else:
+                        valores = getattr(herramienta, 'v', {})
+                    familia = valores.get('type') if isinstance(valores, dict) else None
+                    firma = (pregunta, clave_campo, familia)
                     if not opciones or firma in vistos:
                         continue
                     vistos.add(firma)
@@ -271,15 +335,23 @@ def main():
     argumentos.add_argument('--salida', required=True, type=Path)
     argumentos.add_argument('--orden', action='append')
     argumentos.add_argument('--capturas', type=Path)
+    argumentos.add_argument('--grupo', type=int, default=0)
+    argumentos.add_argument('--grupos', type=int, default=1)
+    argumentos.add_argument('--designar', action='store_true')
     opciones = argumentos.parse_args()
     with tempfile.TemporaryDirectory(prefix='arq_opciones_73_') as carpeta:
         for variable in ('XDG_CONFIG_HOME', 'XDG_CACHE_HOME', 'APPDATA'):
             os.environ[variable] = str(Path(carpeta) / variable)
         recorrido = Recorrido()
+        recorrido.designar = opciones.designar
+        recorrido.ruta_progreso = opciones.salida.with_suffix('.progreso.json')
         if opciones.capturas:
             informe = recorrido.capturar(opciones.capturas)
         else:
             ordenes = opciones.orden or sorted(set(recorrido.spec.tools) | set(recorrido.spec.commands))
+            if opciones.designar and opciones.orden is None:
+                ordenes = [n for n in ordenes if n in recorrido.spec.tools and recorrido.spec.tools[n].wants_selection]
+            ordenes = ordenes[opciones.grupo::opciones.grupos]
             informe = recorrido.examinar(ordenes)
         opciones.salida.write_text(json.dumps(informe, ensure_ascii=False, indent=2), encoding='utf-8')
         print(json.dumps({'casos': len(informe.get('casos', [])), 'avisos': len(informe.get('avisos', [])),

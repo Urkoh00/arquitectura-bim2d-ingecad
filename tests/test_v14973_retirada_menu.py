@@ -6,7 +6,9 @@ from PySide6.QtCore import QEvent
 from PySide6.QtWidgets import QWidget
 
 from arquitectura_ingecad import anfitrion, menu_contextual
-from tests.test_fichas import qt
+from tests import test_fichas
+
+qt = test_fichas.qt
 
 
 def test_filtro_desactivado_no_delega_en_un_dueno_retirado(qt):

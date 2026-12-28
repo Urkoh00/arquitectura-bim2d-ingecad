@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Resumen: todos los botones de opciones deben producir el mismo efecto que su respuesta escrita.
 import json
+from concurrent.futures import ThreadPoolExecutor
 import os
 from pathlib import Path
 import subprocess
@@ -10,6 +11,7 @@ import pytest
 
 from arquitectura_ingecad import anfitrion
 from core.i18n.keywords import shown_options
+from tools.base import Tool, ToolContext
 
 
 @pytest.mark.parametrize('aviso, respuestas', [
@@ -31,17 +33,68 @@ def test_opciones_unicas_sin_partir_etiquetas(aviso, respuestas):
         assert 'Alicante∕Alacant' in botones[1][0]
 
 
+def test_conserva_las_abreviaturas_univocas_de_toda_la_etiqueta():
+    original = 'Opciones [punto de Inserción/ajuste Cerco/cErco]:'
+    preparado, _equivalencias = anfitrion.preparar_opciones(original)
+    assert [c for _e, c in shown_options(preparado)[1]] == ['I', 'C', 'E']
+
+
+def test_no_descarta_argumentos_numericos_de_una_opcion():
+    preparado, equivalencias = anfitrion.preparar_opciones('Girar [Giro 90/Giro 180]:')
+    assert [equivalencias[c] for _e, c in shown_options(preparado)[1]] == ['Giro 90', 'Giro 180']
+
+
+def test_etiqueta_descriptiva_conserva_la_clave_que_declara_el_handler():
+    aviso = 'Datos [punto de Inserción/altura de Texto/capas de muro K/capas de piLar]:'
+    preparado, equivalencias = anfitrion.preparar_opciones(aviso)
+    assert [equivalencias[c] for _e, c in shown_options(preparado)[1]] == ['I', 'T', 'K', 'L']
+
+
+def test_abreviatura_ambigua_no_ejecuta_la_primera_opcion():
+    recibidos = []
+    mensajes = []
+
+    class Selector(Tool):
+        def on_option(self, texto):
+            recibidos.append(texto)
+            return True
+
+    anfitrion.adaptar_prompt(Selector, str)
+    contexto = ToolContext(execute=lambda _c: None, prompt=lambda _t: None,
+                          echo=mensajes.append, finish=lambda: None)
+    selector = Selector(contexto)
+    selector.prompt('Datos [Radón/Rayo/Ruido]:')
+    assert selector.on_option('R')
+    assert recibidos == []
+    assert mensajes and 'ambigua' in mensajes[-1]
+    assert selector.on_option('Rayo')
+    assert recibidos == ['Rayo']
+
+
 def test_botones_y_palabras_en_ventana_real(tmp_path):
-    salida = tmp_path / 'opciones.json'
-    proceso = subprocess.run(
-        [sys.executable, '-I', '-X', 'utf8', str(Path(__file__).with_name('ventana_opciones_v14973.py')),
-         '--salida', str(salida)],
-        env=dict(os.environ, QT_QPA_PLATFORM='offscreen'),
-        capture_output=True, text=True, encoding='utf-8', timeout=1200, check=False,
-    )
-    assert salida.is_file(), proceso.stdout[-2000:] + proceso.stderr[-2000:]
-    informe = json.loads(salida.read_text(encoding='utf-8'))
-    assert len(informe['casos']) > 271
-    assert any(c['ruta'] for c in informe['casos']), 'Falta recorrer los avisos siguientes al inicial'
-    assert not informe['fallos'], informe['fallos'][:20]
-    assert proceso.returncode == 0, proceso.stderr[-2000:]
+    destino = Path(os.environ.get('ARQ_RESULTADOS_V14973', tmp_path))
+    destino.mkdir(parents=True, exist_ok=True)
+
+    def recorrer(grupo):
+        salida = destino / f'opciones_{grupo}.json'
+        # Cada proceso tiene su QApplication, dibujo y directorios de usuario propios.
+        with (destino/f'opciones_{grupo}.log').open('w', encoding='utf-8') as registro:
+            proceso = subprocess.run(
+                [sys.executable, '-I', '-X', 'utf8', str(Path(__file__).with_name('ventana_opciones_v14973.py')),
+                 '--salida', str(salida), '--grupo', str(grupo), '--grupos', '4'],
+                env=dict(os.environ, QT_QPA_PLATFORM='offscreen'), stdout=registro, stderr=registro,
+                text=True, encoding='utf-8', timeout=1200, check=False,
+            )
+        assert salida.is_file(), (destino/f'opciones_{grupo}.log').read_text(encoding='utf-8')[-3000:]
+        informe = json.loads(salida.read_text(encoding='utf-8'))
+        assert not informe['fallos'], informe['fallos'][:20]
+        assert proceso.returncode == 0
+        return informe
+
+    with ThreadPoolExecutor(max_workers=4) as ejecutor:
+        informes = list(ejecutor.map(recorrer, range(4)))
+    casos = [c for informe in informes for c in informe['casos']]
+    assert len(casos) > 271
+    assert any(c['ruta'] for c in casos), 'Falta recorrer los avisos siguientes al inicial'
+    ordenes = [n for informe in informes for n in informe['ordenes']]
+    assert len(ordenes) == len(set(ordenes))
