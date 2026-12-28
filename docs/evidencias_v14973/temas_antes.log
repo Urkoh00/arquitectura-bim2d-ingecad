@@ -1,0 +1,80 @@
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+____________ test_textos_de_parcela_legibles_al_cambiar_tema[light] ____________
+
+plugin = PluginSpec(id='arquitectura_ingecad', name='ARQBIM-CTEX', version='1.49.72-dev', description='Dibujo arquitectónico 2D...ector at 0x7feb61c17e20>, where='layer'),), on_activate=None, on_deactivate=<function al_desactivar at 0x7feb615bf600>)
+qt = <PySide6.QtWidgets.QApplication(0x2376f1b0) at 0x7feb62663280>
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-1/test_textos_de_parcela_legible0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7feb61c94410>
+inicial = 'light'
+
+    @pytest.mark.parametrize('inicial', ['light', 'dark'])
+    def test_textos_de_parcela_legibles_al_cambiar_tema(plugin, qt, tmp_path, monkeypatch, inicial):
+        anterior = theme.choice()
+        monkeypatch.setattr(theme, 'QSettings', lambda: QSettings(str(tmp_path/'tema.ini'), QSettings.IniFormat))
+        theme.choose(inicial)
+        sesion = Session(plugin)
+        anillo = [(0.0, 0.0), (10.0, 0.0), (10.0, 10.0), (0.0, 10.0)]
+        entidad = sesion.document.doc.modelspace().add_lwpolyline(anillo, close=True)
+        ficha = modulo(plugin, 'parcelario_ficha')
+        dialogo, _leer = ficha.formulario(sesion.tool('MURO').ctx, [(entidad, anillo)])
+        dialogo._arq['oficial'].setValue(95)
+        dialogo.show()
+        lista = dialogo.findChild(QListWidget)
+        try:
+            for modo in (inicial, 'dark' if inicial == 'light' else 'light'):
+                theme.choose(modo)
+                qt.processEvents()
+                fondo = luminancia(lista.palette().color(QPalette.Base))
+                assert lista.count() >= 2
+                for i in range(lista.count()):
+                    texto = luminancia(lista.item(i).foreground().color())
+                    contraste = (max(texto, fondo) + 0.05) / (min(texto, fondo) + 0.05)
+>                   assert contraste >= 4.5, (modo, lista.item(i).text(), contraste)
+E                   AssertionError: ('dark', 'Contorno cerrado y simple.', 3.4676379789110414)
+E                   assert 3.4676379789110414 >= 4.5
+
+tests/test_v14973_temas.py:46: AssertionError
+----------------------------- Captured stderr call -----------------------------
+This plugin does not support propagateSizeHints()
+____________ test_textos_de_parcela_legibles_al_cambiar_tema[dark] _____________
+
+plugin = PluginSpec(id='arquitectura_ingecad', name='ARQBIM-CTEX', version='1.49.72-dev', description='Dibujo arquitectónico 2D...ector at 0x7feb61c17e20>, where='layer'),), on_activate=None, on_deactivate=<function al_desactivar at 0x7feb615bf600>)
+qt = <PySide6.QtWidgets.QApplication(0x2376f1b0) at 0x7feb62663280>
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-1/test_textos_de_parcela_legible1')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7feb61166db0>
+inicial = 'dark'
+
+    @pytest.mark.parametrize('inicial', ['light', 'dark'])
+    def test_textos_de_parcela_legibles_al_cambiar_tema(plugin, qt, tmp_path, monkeypatch, inicial):
+        anterior = theme.choice()
+        monkeypatch.setattr(theme, 'QSettings', lambda: QSettings(str(tmp_path/'tema.ini'), QSettings.IniFormat))
+        theme.choose(inicial)
+        sesion = Session(plugin)
+        anillo = [(0.0, 0.0), (10.0, 0.0), (10.0, 10.0), (0.0, 10.0)]
+        entidad = sesion.document.doc.modelspace().add_lwpolyline(anillo, close=True)
+        ficha = modulo(plugin, 'parcelario_ficha')
+        dialogo, _leer = ficha.formulario(sesion.tool('MURO').ctx, [(entidad, anillo)])
+        dialogo._arq['oficial'].setValue(95)
+        dialogo.show()
+        lista = dialogo.findChild(QListWidget)
+        try:
+            for modo in (inicial, 'dark' if inicial == 'light' else 'light'):
+                theme.choose(modo)
+                qt.processEvents()
+                fondo = luminancia(lista.palette().color(QPalette.Base))
+                assert lista.count() >= 2
+                for i in range(lista.count()):
+                    texto = luminancia(lista.item(i).foreground().color())
+                    contraste = (max(texto, fondo) + 0.05) / (min(texto, fondo) + 0.05)
+>                   assert contraste >= 4.5, (modo, lista.item(i).text(), contraste)
+E                   AssertionError: ('dark', 'Contorno cerrado y simple.', 3.4676379789110414)
+E                   assert 3.4676379789110414 >= 4.5
+
+tests/test_v14973_temas.py:46: AssertionError
+----------------------------- Captured stderr call -----------------------------
+This plugin does not support propagateSizeHints()
+=========================== short test summary info ============================
+FAILED tests/test_v14973_temas.py::test_textos_de_parcela_legibles_al_cambiar_tema[light]
+FAILED tests/test_v14973_temas.py::test_textos_de_parcela_legibles_al_cambiar_tema[dark]
+2 failed in 2.75s
