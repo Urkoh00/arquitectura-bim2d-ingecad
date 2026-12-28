@@ -7,7 +7,7 @@ Base integrada: `ebffa4b3a01135cfadb1a767cc6e017570523d7a`.
 
 - **A: terminado, integrado y entregado.**
 - **B: cambios subidos; verificación completa en curso.** No se da por aceptado hasta cerrar Windows y Linux.
-- **C: pendiente.** No se han modificado el contrato, las comprobaciones normativas ni los ejemplos documentales. No se presenta esta entrega como cierre de C.
+- **C: en pausa por indicación del propietario.** Se espera la fuente de la vivienda sencilla cuando Claude esté disponible. No se han modificado el contrato, las comprobaciones normativas ni los ejemplos documentales. No se presenta esta entrega como cierre de C.
 
 ## A. Cierre de v1.49.72
 
@@ -49,6 +49,9 @@ no mezcla su estado Sí/No con la abreviatura. Una barra de una etiqueta numerad
 se presenta como `∕`, sin alterar el valor que recibe su campo: `PYL 78/48` y
 `Alicante/Alacant` siguen siendo una opción cada uno. El adaptador conserva la
 explicación completa en la línea y el rótulo abreviado junto al cursor.
+Los códigos de los nombres numerados, como «(RHS)» y «(EPS)», se conservan;
+se separan tipográficamente de la pista que interpreta el anfitrión. Repetir
+un aviso ya preparado tampoco altera el nombre del catálogo.
 
 La prueba usa **MainWindow, ToolController, CommandLine y sus botones reales** con
 Qt `offscreen`. Cada botón se compara con el nombre escrito: estado de la
@@ -83,6 +86,9 @@ El recorrido ampliado detectó además:
   a las acciones del trazado, como su orden con ficha.
 - La opción Armario de `-CARPINTERIA` arrancaba `ARMARIOBIM` con ficha. Continúa por
   `-ARMARIOBIM`, sin cambiar la geometría ni los campos compartidos.
+- En BLOQUE, el resumen de ancho, fondo y giro ocupaba el primer par de corchetes:
+  el anfitrión lo convertía en un botón y no ofrecía las acciones del mueble.
+  Las medidas se muestran entre paréntesis y las acciones siguen entre corchetes.
 - Desactivar el plugin retiraba un filtro del antecesor del viewport, aunque
   estaba instalado en el viewport. La retirada usa su dueño real y tolera los
   eventos que ya estaban encolados.
@@ -144,12 +150,28 @@ Ya comprobado localmente:
 - 146 opciones después de seleccionar la fuente: 40 avisos, sin diferencias.
 - 236 opciones y 60 avisos de `-CARPINTERIA`, incluido el paso a `-ARMARIOBIM`,
   sin diferencias y sin abrir ninguna ficha ni selector de archivo.
+- 33 comparaciones en cuatro avisos de BLOQUE y -BLOQUE, sin diferencias tras
+  corregir los corchetes informativos; 88 pruebas de opciones, inserción,
+  catálogo y colocación junto a paredes correctas. Los dos casos nuevos fallan
+  antes del cambio. Véanse `bloque_botones.json` y `medidas_mueble_*.log`.
 - En dos DXF sintéticos congelados antes de B, el expediente y el BC3 se conservan
   **byte a byte**. Se fijaron en ambos escritores la fecha, la versión del generador
   y el título del documento para comparar el contenido. Son 59 comprobaciones en
   la vivienda y 56 en el bloque; se conservan las huellas de modelo.
   Véase `docs/evidencias_v14973/exportaciones_B.json`. Son casos propios de
   regresión, no las fuentes de los ejemplos documentales de C.
+
+La repetición local de la batería completa se detuvo al agotarse el espacio del
+contenedor por las copias de las pruebas, sin contarla como aceptada. Se retiró
+solo su directorio temporal exclusivo, conservando el registro. La aceptación
+completa se ejecuta en las dos máquinas de GitHub.
+
+El bucle de prueba de Qt despacha expresamente `DeferredDelete`, porque no hay
+un `exec` exterior. También libera las fichas iniciales de la medición anterior
+después de cancelar su herramienta; conserva las fichas visibles y permite leer
+sus campos tras `exec`. Ambas correcciones tienen pruebas que reproducen la
+acumulación anterior. Son cambios del arnés, no del ciclo de vida de las fichas
+en la aplicación. La CI conserva los XML y los recorridos como artefactos.
 
 La primera batería local extensa quedó invalidada por una colisión entre
 limpiezas de directorios temporales de ejecuciones de pytest simultáneas. Se
@@ -165,15 +187,25 @@ Están disponibles el encargo y las once solicitudes. Se han identificado las
 funciones y preparado dos modelos propios para comparar antes y después.
 **No se ha aplicado una ampliación parcial de C al producto.**
 
-Para regenerar `docs/ejemplo_v1.arqexp` y `docs/ejemplo_v1_DBHR.arqexp` y demostrar
-que conservan sus huellas se necesitan sus **dibujos originales o el generador
-exacto con sus entradas**. Los ejemplos contienen las huellas
-`df9986ed1e9e73da761fe352b0fe3ddcedae3aee9e1b2f37822767e8577926d1` y
-`425b554cd2c4cce4bdc14bf9122676b62273347be5b721d0826134bebe9d4dfd`.
-Las fábricas de pruebas disponibles permiten obtener geometrías parecidas,
-pero no esos mismos modelos e identidades. No se les ha trasplantado la huella
-ni se ha cambiado la referencia para que parezca conservada. Se ha solicitado
-su repositorio y ruta al propietario.
+Para regenerar ambos ejemplos se ha contrastado la fábrica de pruebas con sus
+identidades documentadas. El modelo **DB-HR ya se ha recuperado**: 42 identidades,
+236 registros; reproduce exactamente la huella
+`425b554cd2c4cce4bdc14bf9122676b62273347be5b721d0826134bebe9d4dfd` y todo el
+contenido del expediente, excluidos los campos volátiles. Es un DXF reproducido
+con el mismo modelo BIM, no una copia binaria del dibujo original.
+
+En la **vivienda sencilla falta la identidad BIM original del único recinto R**:
+no figura en el expediente anterior. Sus demás identidades y los datos del tipo
+de ejemplo están documentados, pero no bastan para verificar la huella
+`df9986ed1e9e73da761fe352b0fe3ddcedae3aee9e1b2f37822767e8577926d1`. Se ha pedido
+la ruta del dibujo o del generador original, o ese identificador completo.
+No se le ha trasplantado la huella a otro modelo ni cambiado la referencia para
+que parezca conservada. La fuente DB-HR verificada y los scripts de comprobación
+quedan preparados fuera del producto para completar C cuando se disponga del
+dato que falta.
+El propietario ha indicado que no puede facilitarlo hasta que Claude esté
+disponible a las 17 h y ha autorizado detener C. La hora por sí sola no sustituye
+al dato pendiente: se retomará cuando llegue el DXF, su generador o la identidad.
 
 Cuando estén esas fuentes se completará C como bloque separado: datos
 aditivos, prueba de retirada de claves nuevas, actualización del contrato,
