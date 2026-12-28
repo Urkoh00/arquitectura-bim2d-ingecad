@@ -1,0 +1,48 @@
+{
+  "fecha": "2026-12-27",
+  "commit_ensayado": "21dd09687cf4dee99a3d49ab0ffb3f5bfdcc5900",
+  "commit_integrado": "ebffa4b3a01135cfadb1a767cc6e017570523d7a",
+  "merge_pr4": "4f108e3c5a0b5aeb59c60cc5c4661a76517e0674",
+  "merge_pr3": "ebffa4b3a01135cfadb1a767cc6e017570523d7a",
+  "comparacion_de_archivos": [],
+  "referencia": "integraciones/v1.49.72-dev",
+  "run": 52170470638,
+  "url": "https://github.com/Urkoh00/arquitectura-bim2d-ingecad/actions/runs/52170470638",
+  "ingecad_ci": {
+    "version": "0.8.1",
+    "commit": "42a39660198e48f44cd427f967174fe8cc7f7da6"
+  },
+  "ingetrazo": "0.6.6",
+  "linux": {
+    "job": 161324188326,
+    "conclusion": "success",
+    "correctas": 6904,
+    "omitidas": 6,
+    "segundos": 506.67,
+    "ifc_correctas": 7,
+    "ifc_segundos": 27.34,
+    "paquete": "success"
+  },
+  "windows": {
+    "job": 161324188535,
+    "conclusion": "success",
+    "correctas": 6904,
+    "omitidas": 6,
+    "segundos": 853.53,
+    "ifc_correctas": 7,
+    "ifc_segundos": 36.89,
+    "paquete": "success"
+  },
+  "referencias_congeladas_verificadas": 8,
+  "paquete_local": {
+    "nombre": "ARQBIM-CTEX_IngeCAD_v1.49.72-dev.zip",
+    "sha256": "1afcf201d01ca2992115ce2c0ad4266df429e70f8a091526cb4ec2d16081e6f3",
+    "bytes": 11270211,
+    "commit_fuente": "ebffa4b3a01135cfadb1a767cc6e017570523d7a",
+    "ingecad_comprobacion": "0.8.2.1",
+    "copias_verificadas": 76,
+    "carga_2d": true,
+    "carga_extension": true,
+    "carga_carpeta_unica": true
+  }
+}

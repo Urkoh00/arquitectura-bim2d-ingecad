@@ -1,6 +1,6 @@
 # Informe de v1.49.72-dev
 
-Base: `c6ce77b999c8cd37c74a452d7c15eac6d57a13bb` (v1.49.71-dev). Rama: `codex/v1.49.72-dev`. **Entrega para revisión de Claude, con PR en borrador contra `main` sin fusionar. La implementación está verificada en Linux; Windows queda bloqueado por los fallos de CI detallados más abajo.** No se ha modificado ni enviado ninguna propuesta a los anfitriones.
+Base: `c6ce77b999c8cd37c74a452d7c15eac6d57a13bb` (v1.49.71-dev). **Integrada en `main` mediante `ebffa4b3a01135cfadb1a767cc6e017570523d7a`, tras superar la CI completa en Linux y Windows.** Se fusionaron primero el PR #4 y después el PR #3, con commits de fusión y sin reescribir la historia. La referencia `integraciones/v1.49.72-dev` conserva el estado integrado. No se ha modificado ni enviado ninguna propuesta a los anfitriones.
 
 ## Entorno y referencias
 
@@ -128,11 +128,26 @@ Las seis omisiones requieren materiales externos: IFC reales del catálogo (`ARQ
 
 Una ejecución intermedia registró 6897 correctas y un fallo de configuración porque se cambió la referencia de CI mientras un trabajador conservaba el assert anterior. Se conserva como `bateria_cambio_CI_intermedia.log`; no se presenta como cierre. Tras inmovilizar el árbol se repitió la batería completa y pasó con cero fallos.
 
-### Windows no validado
+### Antecedente de Windows y cierre posterior
 
 La ejecución de Windows del mismo código pasó la recogida inicial tras fijar UTF-8, pero se interrumpió al alcanzar el límite de tiempo y había registrado **77 fallos, 5335 correctas y cinco omisiones**. No terminó la batería. Entre los problemas confirmados hay separadores Windows en nombres del manifiesto ZIP; también aparecen errores de codificación de subprocesos aislados, rutas, diagnóstico y cinco huellas de R51. No se han regenerado referencias para ocultarlos ni se presupone que los 77 tengan una sola causa o sean regresiones de esta entrega.
 
-El [dossier de Windows](docs/CI_WINDOWS_v14972_pendientes.md) distingue lo confirmado y la investigación pendiente y propone el orden de cierre. El [inventario](docs/evidencias_v14972/ci_windows_pendiente.json) conserva los 77 mensajes y el enlace al trabajo. **Los resultados verdes de Linux no dan por aceptada la entrega en Windows. El PR se entrega para revisión, sin fusionar y con este bloqueo visible.**
+El [inventario](docs/evidencias_v14972/ci_windows_pendiente.json) conserva esos 77 mensajes y el enlace a la ejecución incompleta como antecedente. El [dossier de Windows](docs/CI_WINDOWS_v14972_pendientes.md) recoge ahora las correcciones y el resultado del cierre; el bloqueo quedó resuelto con la ejecución completa que se detalla a continuación.
+
+### Cierre de CI del 27-12-2026
+
+La [ejecución 52170470638](https://github.com/Urkoh00/arquitectura-bim2d-ingecad/actions/runs/52170470638), sobre `21dd09687cf4dee99a3d49ab0ffb3f5bfdcc5900`, termina en `success` en las dos plataformas:
+
+| Plataforma | Batería completa | Cadena IFC obligatoria | Instalable aislado |
+| --- | --- | --- | --- |
+| Linux | 6904 correctas, 6 omitidas, 506,67 s | 7 correctas, 27,34 s | Construido y comprobado |
+| Windows | 6904 correctas, 6 omitidas, 853,53 s | 7 correctas, 36,89 s | Construido y comprobado |
+
+Se utiliza IngeCAD **0.8.1**, commit `42a39660198e48f44cd427f967174fe8cc7f7da6`, e IngeTrazo **0.6.6**. Las pruebas Qt son automáticas con `offscreen`; no certifican una sesión manual con ventana visible. Las seis omisiones son las ya declaradas por falta de materiales externos. La adaptación a IngeCAD 0.8.2.1 se entrega por separado en la v1.49.73.
+
+El PR #4 corrigió W1–W5 sin modificar los módulos de la aplicación. Al repetir su CI se detectó además una carrera entre procesos: se copiaba un archivo temporal de `__pycache__` mientras Python lo renombraba. `21dd096` excluye el bytecode mutable de cinco copias de fuentes de las pruebas, conservando código y recursos. Su prueba falla antes del cambio; la verificación seleccionada posterior da 24 correctas con IngeCAD 0.8.2.1. Las salidas se conservan en `docs/evidencias_v14972/cierre_A/`.
+
+El PR #4 se fusionó mediante `4f108e3c5a0b5aeb59c60cc5c4661a76517e0674` y el PR #3 mediante `ebffa4b3a01135cfadb1a767cc6e017570523d7a`. La comparación de archivos del commit ensayado con el integrado está vacía. Las ocho referencias congeladas conservan su SHA-256. El resumen verificable está en `docs/evidencias_v14972/cierre_A/ci_cierre.json`.
 
 Los resultados previos de pruebas seleccionadas se conservan como evidencia intermedia; no sustituyen al resultado final. Las omisiones por catálogos externos no disponibles deben declararse. La zona reservada permanece intacta salvo los diez recorridos autorizados. La comprobación AST invierte solo sus imports y sustituciones de lectura y recupera exactamente el AST anterior de los cuatro módulos de la excepción; los otros ficheros reservados no cambian. Las ocho referencias congeladas conservan su SHA-256.
 

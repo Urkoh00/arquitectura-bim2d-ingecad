@@ -1,4 +1,25 @@
-# Verificación de Windows pendiente
+# Verificación de Windows: cierre del 27-12-2026
+
+**El bloqueo está resuelto.** La [ejecución 52170470638](https://github.com/Urkoh00/arquitectura-bim2d-ingecad/actions/runs/52170470638), del commit `21dd09687cf4dee99a3d49ab0ffb3f5bfdcc5900`, termina en `success` en Linux y Windows. En cada plataforma pasan 6904 pruebas, con seis omisiones declaradas por materiales externos; pasan también las siete pruebas de la cadena IFC y la construcción y comprobación del instalable aislado.
+
+El anfitrión de esta CI es IngeCAD 0.8.1, commit `42a39660198e48f44cd427f967174fe8cc7f7da6`, con IngeTrazo 0.6.6. No se confunde este cierre con la adaptación a IngeCAD 0.8.2.1 de la v1.49.73. Los recorridos Qt se realizan con plataforma `offscreen`.
+
+## Correcciones aplicadas
+
+- **W1:** el manifiesto del ZIP utiliza nombres POSIX; el comprobador rechaza separadores de Windows dentro del contrato del paquete.
+- **W2:** los procesos aislados conservan `-I` y añaden `-X utf8`; se lee su salida con codificación explícita. Una prueba impide omitir esta configuración.
+- **W3:** las rutas del equipo, la cobertura y la carpeta de extensiones se comprueban según el sistema. Cada proceso de Windows dispone de su propio `APPDATA`.
+- **W4:** se conserva la referencia sellada de R51 y se añade la geometría completa que la produce. La comparación entre base y entrega en el mismo Windows es idéntica; entre sistemas, las diferencias de seno y coseno se contrastan cota a cota con tolerancia de 1e-12 m, sin sustituir la huella ni redondear puntos.
+- **W5:** la batería se distribuye entre cuatro procesos, manteniendo cada fichero completo en uno. Windows termina la batería en 853,53 s; Linux, en 506,67 s.
+- **Copia concurrente:** la primera repetición de `6a8dfcb` superó Windows, pero Linux registró tres errores al copiar bytecode temporal de otro proceso. El commit `21dd096` excluye `__pycache__` y `*.pyc` de las copias de fuentes de las pruebas. La prueba nueva falla antes de corregirlo; la nueva CI completa pasa en ambos sistemas.
+
+Estos cambios afectan a pruebas, scripts de empaquetado y CI. Los directorios de la aplicación conservan su contenido respecto a `6a8dfcb`. No se regeneran las ocho referencias congeladas.
+
+Se fusionó el PR #4 y después el PR #3, con commits de fusión. `main` y `integraciones/v1.49.72-dev` quedan en `ebffa4b3a01135cfadb1a767cc6e017570523d7a`, cuyo árbol coincide con el ensayado. Los datos del cierre están en [`evidencias_v14972/cierre_A/ci_cierre.json`](evidencias_v14972/cierre_A/ci_cierre.json).
+
+## Registro histórico del bloqueo inicial
+
+Los apartados siguientes describen el estado anterior a las correcciones. Se conservan para explicar el diagnóstico; no representan el estado actual de Windows.
 
 La implementación de la v1.49.72 tiene batería completa y cadena IFC correctas
 en Linux. **La entrega no está validada en Windows.** La ejecución
