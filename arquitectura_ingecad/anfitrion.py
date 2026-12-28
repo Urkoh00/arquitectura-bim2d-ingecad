@@ -112,7 +112,7 @@ def preparar_opciones(aviso):
     # Un nombre completo nunca se interpreta como la abreviatura de otra opción.
     for nombre, indices in nombres.items():
         if len(indices) == 1:
-            equivalencias[nombre] = respuestas[next(iter(indices))]
+            equivalencias[nombre] = respuestas[min(indices)]
     preparado = aviso[:encontrado.start(1)] + '/'.join(mostradas) + aviso[encontrado.end(1):]
     return preparado, equivalencias
 

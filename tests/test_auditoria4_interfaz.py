@@ -2,6 +2,7 @@
 # Resumen: rótulo breve junto al cursor, amueblado contra la pared, SOLAR y parcelas con enclaves.
 import ast
 import math
+import re
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -79,11 +80,15 @@ def test_la_linea_de_ordenes_conserva_el_mensaje_entero():
     entero = "MURO (X): espesor total o primer punto; [" + "/".join(["Tipo", "Fachada", "Partición", "Medianera",
                                                                      "Sótano", "Altura", "Cota", "Fin"]) + "]:"
     herramienta.prompt(entero)
-    assert controlador.linea == [entero]
+    from arquitectura_ingecad.anfitrion import preparar_opciones
+    preparado = preparar_opciones(entero)[0]
+    assert controlador.linea == [preparado]
+    # Solo se añaden las pistas de los botones: no se recorta la explicación completa.
+    assert re.sub(r' \([A-Z]{1,3}\)(?=[/\]])', '', preparado) == entero
     assert len(controlador.current_prompt) <= 70 and controlador.current_prompt.startswith("MURO: espesor")
     herramienta.ctx = SimpleNamespace(prompt=controlador.linea.append)      # otro anfitrión: sin cambios
     herramienta.prompt(entero)
-    assert controlador.linea[-1] == entero
+    assert controlador.linea[-1] == preparado
 
 
 # ----------------------------------------------------------------- amueblado
