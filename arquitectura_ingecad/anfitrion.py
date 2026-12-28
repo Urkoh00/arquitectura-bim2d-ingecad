@@ -1,11 +1,106 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Resumen: concentra las adaptaciones no públicas del anfitrión y su degradación segura.
-"""Ensayo actual con IngeCAD 0.8.1; antecedentes de uso en 0.8.0.
+"""Ensayo actual con IngeCAD 0.8.2.1; antecedentes de uso en 0.8.0 y 0.8.1.
 
 No se vuelve a ensayar una versión anterior. Los accesos opcionales se comprueban
 en cada uso: un cambio del anfitrión no debe bloquear el teclado ni la impresión.
 Las necesidades de API pública se describen en PROPUESTA_IngeCAD_puntos_de_extension.md.
 """
+from collections import Counter
+import re
+import unicodedata
+
+
+def _plegar_opcion(texto):
+    descompuesto = unicodedata.normalize('NFD', str(texto).strip())
+    return ''.join(letra for letra in descompuesto if not unicodedata.combining(letra)).upper()
+
+
+def _letras_opcion(numero):
+    salida = ''
+    while numero:
+        numero, resto = divmod(numero - 1, 26)
+        salida = chr(65 + resto) + salida
+    return salida
+
+
+def preparar_opciones(aviso):
+    """Prepara botones inequívocos sin cambiar nombres, valores ni validaciones del modelo.
+
+    IngeCAD 0.8.2.1 interpreta las mayúsculas del aviso, incluidos los estados y
+    números. La pista explícita (XX) permite separar ese transporte del dato.
+    Las respuestas completas y #n siguen llegando al mismo handler existente.
+    """
+    encontrado = re.search(r'\[([^\]]+)\]', aviso)
+    if encontrado is None:
+        return aviso, {}
+    from core import osnap
+    from core.i18n.keywords import shown_options
+
+    interior = encontrado[1]
+    numeradas = re.match(r'\s*#\d+\s', interior) is not None
+    partes = re.split(r'/\s*(?=#\d+\s)', interior) if numeradas else interior.split('/')
+    partes = [parte.strip() for parte in partes if parte.strip()]
+    etiquetas = [re.sub(r'\(([A-Za-z]{1,3})\)', '', parte).strip() for parte in partes]
+    respuestas = []
+    iniciales = []
+    for etiqueta in etiquetas:
+        numero = re.match(r'#(\d+)\s', etiqueta)
+        respuesta = '#' + numero[1] if numero else etiqueta.split('=', 1)[0].split(' ', 1)[0]
+        respuestas.append(respuesta)
+        botones = shown_options('[' + respuesta + ']')[1]
+        iniciales.append('' if numero or not botones else botones[0][1])
+    cuenta = Counter(iniciales)
+    nombres = {}
+    for indice, etiqueta in enumerate(etiquetas):
+        nombre = re.sub(r'^#\d+\s+', '', etiqueta).split('=', 1)[0].strip()
+        nombres.setdefault(_plegar_opcion(nombre), set()).add(indice)
+        nombres.setdefault(_plegar_opcion(respuestas[indice]), set()).add(indice)
+
+    def disponible(clave, indice):
+        if not clave or osnap.override_from_text(clave) is not None:
+            return False
+        if osnap.modifier_from_text(clave) is not None:
+            return False
+        return nombres.get(clave, {indice}) == {indice}
+
+    asignadas = {}
+    for indice, clave in enumerate(iniciales):
+        if cuenta[clave] != 1 or not disponible(clave, indice):
+            continue
+        visible = shown_options('[' + partes[indice] + ']')[1]
+        if clave.isalpha() and len(clave) <= 3 or visible and visible[0][1] == clave:
+            asignadas[indice] = clave
+    ocupadas = set(asignadas.values()) | set(iniciales)
+    numero_alternativo = 1
+    for indice, respuesta in enumerate(respuestas):
+        if indice in asignadas:
+            continue
+        letras = ''.join(letra for letra in _plegar_opcion(respuesta) if 'A' <= letra <= 'Z')
+        candidatas = [letras[:longitud] for longitud in range(1, min(3, len(letras)) + 1)]
+        clave = next((c for c in candidatas if c not in ocupadas and disponible(c, indice)), None)
+        while clave is None:
+            candidata = _letras_opcion(numero_alternativo)
+            numero_alternativo += 1
+            if candidata not in ocupadas and disponible(candidata, indice):
+                clave = candidata
+        asignadas[indice] = clave
+        ocupadas.add(clave)
+    mostradas = []
+    equivalencias = {}
+    for indice, etiqueta in enumerate(etiquetas):
+        clave = asignadas[indice]
+        visible = etiqueta.replace('/', '∕')
+        if clave.isalpha() and len(clave) <= 3:
+            visible += f' ({clave})'
+        mostradas.append(visible)
+        equivalencias[clave] = respuestas[indice]
+    # Un nombre completo nunca se interpreta como la abreviatura de otra opción.
+    for nombre, indices in nombres.items():
+        if len(indices) == 1:
+            equivalencias[nombre] = respuestas[next(iter(indices))]
+    preparado = aviso[:encontrado.start(1)] + '/'.join(mostradas) + aviso[encontrado.end(1):]
+    return preparado, equivalencias
 
 
 def acortar_cursor(contexto, abreviar):
@@ -22,17 +117,40 @@ def acortar_cursor(contexto, abreviar):
 
 
 def adaptar_prompt(clase, abreviar):
-    """Añade el rótulo breve sin cambiar el mensaje de la línea de órdenes (0.8.1)."""
+    """Adapta el cursor y las opciones de la clase al transporte de IngeCAD 0.8.2.1."""
     original = getattr(clase, 'prompt', None)
-    if not callable(original) or getattr(original, '_arq_corto', False):
+    if not callable(original):
         return clase
 
-    def prompt(self, *argumentos, **opciones):
-        original(self, *argumentos, **opciones)
-        acortar_cursor(getattr(self, 'ctx', None), abreviar)
+    if not getattr(original, '_arq_corto', False):
+        def prompt(self, *argumentos, **opciones):
+            if getattr(self, '_arq_dentro_prompt', False):
+                return original(self, *argumentos, **opciones)
+            if argumentos and isinstance(argumentos[0], str):
+                self._arq_aviso_original = argumentos[0]
+                preparado, equivalencias = preparar_opciones(argumentos[0])
+                self._arq_opciones = equivalencias
+                argumentos = (preparado, *argumentos[1:])
+            else:
+                self._arq_opciones = {}
+            self._arq_dentro_prompt = True
+            try:
+                original(self, *argumentos, **opciones)
+            finally:
+                self._arq_dentro_prompt = False
+            acortar_cursor(getattr(self, 'ctx', None), abreviar)
 
-    prompt._arq_corto = True
-    clase.prompt = prompt
+        prompt._arq_corto = True
+        clase.prompt = prompt
+    responder = getattr(clase, 'on_option', None)
+    if callable(responder) and not getattr(responder, '_arq_opciones', False):
+        def on_option(self, texto):
+            equivalencias = getattr(self, '_arq_opciones', {})
+            respuesta = equivalencias.get(_plegar_opcion(texto), texto)
+            return responder(self, respuesta)
+
+        on_option._arq_opciones = True
+        clase.on_option = on_option
     return clase
 
 

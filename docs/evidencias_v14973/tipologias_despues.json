@@ -1,0 +1,561 @@
+{
+  "ordenes": [
+    "-TIPOLOGIAS"
+  ],
+  "avisos": [
+    {
+      "orden": "-TIPOLOGIAS",
+      "ruta": [],
+      "aviso": "-TIPOLOGIAS [Lista (L)/Nueva (N)/Editar (ED)/Borrar (B)/Desde (D)/Asignar (AS)/Actualizar (AC)/Importar (I)/Exportar (EX)] <Salir>:"
+    },
+    {
+      "orden": "-TIPOLOGIAS",
+      "ruta": [
+        "Nueva"
+      ],
+      "aviso": "-TIPOLOGIAS: Familia [#1 Muros (A)/#2 Puertas y ventanas (B)/#3 Pilares (C)/#4 Forjados y soleras (D)/#5 Cubiertas (E)] <Muros>:"
+    },
+    {
+      "orden": "-TIPOLOGIAS",
+      "ruta": [
+        "Nueva",
+        "#1",
+        "",
+        ""
+      ],
+      "aviso": "-TIPOLOGIAS: Categoría [#1 Fachada (exterior) (A)/#2 Partición (B)/#3 Medianera (C)/#4 Muro de sótano (D)/#5 Defensa (barandilla o antepecho) (E)] <Fachada (exterior)>:"
+    },
+    {
+      "orden": "-TIPOLOGIAS",
+      "ruta": [
+        "Nueva",
+        "#2",
+        "",
+        ""
+      ],
+      "aviso": "-TIPOLOGIAS: Clase [#1 Puerta (A)/#2 Ventana (B)/#3 Hueco libre (C)] <Ventana>:"
+    },
+    {
+      "orden": "-TIPOLOGIAS",
+      "ruta": [
+        "Nueva",
+        "#3",
+        "",
+        ""
+      ],
+      "aviso": "-TIPOLOGIAS: Sección [#1 Rectangular (A)/#2 Circular (B)/#3 Hexagonal (C)/#4 Octogonal (D)] <Rectangular>:"
+    },
+    {
+      "orden": "-TIPOLOGIAS",
+      "ruta": [
+        "Nueva",
+        "#4",
+        "",
+        ""
+      ],
+      "aviso": "-TIPOLOGIAS: Clase [#1 Forjado entre plantas (A)/#2 Solera (apoyada en el terreno) (B)/#3 Cubierta plana (C)/#4 Balcón o voladizo (D)] <Forjado entre plantas>:"
+    },
+    {
+      "orden": "-TIPOLOGIAS",
+      "ruta": [
+        "Nueva",
+        "#3",
+        "",
+        "",
+        "#1",
+        "",
+        "",
+        "",
+        ""
+      ],
+      "aviso": "-TIPOLOGIAS: Aislamiento [#1 Automático (A)/#2 Con aislamiento (B)/#3 Sin aislamiento (C)] <Automático>:"
+    }
+  ],
+  "casos": [
+    {
+      "orden": "-TIPOLOGIAS",
+      "ruta": [],
+      "aviso": "-TIPOLOGIAS [Lista (L)/Nueva (N)/Editar (ED)/Borrar (B)/Desde (D)/Asignar (AS)/Actualizar (AC)/Importar (I)/Exportar (EX)] <Salir>:",
+      "opcion": "Lista",
+      "boton": "L",
+      "texto": "Lista",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "-TIPOLOGIAS",
+      "ruta": [],
+      "aviso": "-TIPOLOGIAS [Lista (L)/Nueva (N)/Editar (ED)/Borrar (B)/Desde (D)/Asignar (AS)/Actualizar (AC)/Importar (I)/Exportar (EX)] <Salir>:",
+      "opcion": "Nueva",
+      "boton": "N",
+      "texto": "Nueva",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "-TIPOLOGIAS",
+      "ruta": [],
+      "aviso": "-TIPOLOGIAS [Lista (L)/Nueva (N)/Editar (ED)/Borrar (B)/Desde (D)/Asignar (AS)/Actualizar (AC)/Importar (I)/Exportar (EX)] <Salir>:",
+      "opcion": "Editar",
+      "boton": "ED",
+      "texto": "Editar",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "-TIPOLOGIAS",
+      "ruta": [],
+      "aviso": "-TIPOLOGIAS [Lista (L)/Nueva (N)/Editar (ED)/Borrar (B)/Desde (D)/Asignar (AS)/Actualizar (AC)/Importar (I)/Exportar (EX)] <Salir>:",
+      "opcion": "Borrar",
+      "boton": "B",
+      "texto": "Borrar",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "-TIPOLOGIAS",
+      "ruta": [],
+      "aviso": "-TIPOLOGIAS [Lista (L)/Nueva (N)/Editar (ED)/Borrar (B)/Desde (D)/Asignar (AS)/Actualizar (AC)/Importar (I)/Exportar (EX)] <Salir>:",
+      "opcion": "Desde",
+      "boton": "D",
+      "texto": "Desde",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "-TIPOLOGIAS",
+      "ruta": [],
+      "aviso": "-TIPOLOGIAS [Lista (L)/Nueva (N)/Editar (ED)/Borrar (B)/Desde (D)/Asignar (AS)/Actualizar (AC)/Importar (I)/Exportar (EX)] <Salir>:",
+      "opcion": "Asignar",
+      "boton": "AS",
+      "texto": "Asignar",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "-TIPOLOGIAS",
+      "ruta": [],
+      "aviso": "-TIPOLOGIAS [Lista (L)/Nueva (N)/Editar (ED)/Borrar (B)/Desde (D)/Asignar (AS)/Actualizar (AC)/Importar (I)/Exportar (EX)] <Salir>:",
+      "opcion": "Actualizar",
+      "boton": "AC",
+      "texto": "Actualizar",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "-TIPOLOGIAS",
+      "ruta": [],
+      "aviso": "-TIPOLOGIAS [Lista (L)/Nueva (N)/Editar (ED)/Borrar (B)/Desde (D)/Asignar (AS)/Actualizar (AC)/Importar (I)/Exportar (EX)] <Salir>:",
+      "opcion": "Importar",
+      "boton": "I",
+      "texto": "Importar",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "-TIPOLOGIAS",
+      "ruta": [],
+      "aviso": "-TIPOLOGIAS [Lista (L)/Nueva (N)/Editar (ED)/Borrar (B)/Desde (D)/Asignar (AS)/Actualizar (AC)/Importar (I)/Exportar (EX)] <Salir>:",
+      "opcion": "Exportar",
+      "boton": "EX",
+      "texto": "Exportar",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "-TIPOLOGIAS",
+      "ruta": [
+        "Nueva"
+      ],
+      "aviso": "-TIPOLOGIAS: Familia [#1 Muros (A)/#2 Puertas y ventanas (B)/#3 Pilares (C)/#4 Forjados y soleras (D)/#5 Cubiertas (E)] <Muros>:",
+      "opcion": "#1 Muros",
+      "boton": "A",
+      "texto": "#1",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "-TIPOLOGIAS",
+      "ruta": [
+        "Nueva"
+      ],
+      "aviso": "-TIPOLOGIAS: Familia [#1 Muros (A)/#2 Puertas y ventanas (B)/#3 Pilares (C)/#4 Forjados y soleras (D)/#5 Cubiertas (E)] <Muros>:",
+      "opcion": "#2 Puertas y ventanas",
+      "boton": "B",
+      "texto": "#2",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "-TIPOLOGIAS",
+      "ruta": [
+        "Nueva"
+      ],
+      "aviso": "-TIPOLOGIAS: Familia [#1 Muros (A)/#2 Puertas y ventanas (B)/#3 Pilares (C)/#4 Forjados y soleras (D)/#5 Cubiertas (E)] <Muros>:",
+      "opcion": "#3 Pilares",
+      "boton": "C",
+      "texto": "#3",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "-TIPOLOGIAS",
+      "ruta": [
+        "Nueva"
+      ],
+      "aviso": "-TIPOLOGIAS: Familia [#1 Muros (A)/#2 Puertas y ventanas (B)/#3 Pilares (C)/#4 Forjados y soleras (D)/#5 Cubiertas (E)] <Muros>:",
+      "opcion": "#4 Forjados y soleras",
+      "boton": "D",
+      "texto": "#4",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "-TIPOLOGIAS",
+      "ruta": [
+        "Nueva"
+      ],
+      "aviso": "-TIPOLOGIAS: Familia [#1 Muros (A)/#2 Puertas y ventanas (B)/#3 Pilares (C)/#4 Forjados y soleras (D)/#5 Cubiertas (E)] <Muros>:",
+      "opcion": "#5 Cubiertas",
+      "boton": "E",
+      "texto": "#5",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "-TIPOLOGIAS",
+      "ruta": [
+        "Nueva",
+        "#1",
+        "",
+        ""
+      ],
+      "aviso": "-TIPOLOGIAS: Categoría [#1 Fachada (exterior) (A)/#2 Partición (B)/#3 Medianera (C)/#4 Muro de sótano (D)/#5 Defensa (barandilla o antepecho) (E)] <Fachada (exterior)>:",
+      "opcion": "#1 Fachada (exterior)",
+      "boton": "A",
+      "texto": "#1",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "-TIPOLOGIAS",
+      "ruta": [
+        "Nueva",
+        "#1",
+        "",
+        ""
+      ],
+      "aviso": "-TIPOLOGIAS: Categoría [#1 Fachada (exterior) (A)/#2 Partición (B)/#3 Medianera (C)/#4 Muro de sótano (D)/#5 Defensa (barandilla o antepecho) (E)] <Fachada (exterior)>:",
+      "opcion": "#2 Partición",
+      "boton": "B",
+      "texto": "#2",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "-TIPOLOGIAS",
+      "ruta": [
+        "Nueva",
+        "#1",
+        "",
+        ""
+      ],
+      "aviso": "-TIPOLOGIAS: Categoría [#1 Fachada (exterior) (A)/#2 Partición (B)/#3 Medianera (C)/#4 Muro de sótano (D)/#5 Defensa (barandilla o antepecho) (E)] <Fachada (exterior)>:",
+      "opcion": "#3 Medianera",
+      "boton": "C",
+      "texto": "#3",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "-TIPOLOGIAS",
+      "ruta": [
+        "Nueva",
+        "#1",
+        "",
+        ""
+      ],
+      "aviso": "-TIPOLOGIAS: Categoría [#1 Fachada (exterior) (A)/#2 Partición (B)/#3 Medianera (C)/#4 Muro de sótano (D)/#5 Defensa (barandilla o antepecho) (E)] <Fachada (exterior)>:",
+      "opcion": "#4 Muro de sótano",
+      "boton": "D",
+      "texto": "#4",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "-TIPOLOGIAS",
+      "ruta": [
+        "Nueva",
+        "#1",
+        "",
+        ""
+      ],
+      "aviso": "-TIPOLOGIAS: Categoría [#1 Fachada (exterior) (A)/#2 Partición (B)/#3 Medianera (C)/#4 Muro de sótano (D)/#5 Defensa (barandilla o antepecho) (E)] <Fachada (exterior)>:",
+      "opcion": "#5 Defensa (barandilla o antepecho)",
+      "boton": "E",
+      "texto": "#5",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "-TIPOLOGIAS",
+      "ruta": [
+        "Nueva",
+        "#2",
+        "",
+        ""
+      ],
+      "aviso": "-TIPOLOGIAS: Clase [#1 Puerta (A)/#2 Ventana (B)/#3 Hueco libre (C)] <Ventana>:",
+      "opcion": "#1 Puerta",
+      "boton": "A",
+      "texto": "#1",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "-TIPOLOGIAS",
+      "ruta": [
+        "Nueva",
+        "#2",
+        "",
+        ""
+      ],
+      "aviso": "-TIPOLOGIAS: Clase [#1 Puerta (A)/#2 Ventana (B)/#3 Hueco libre (C)] <Ventana>:",
+      "opcion": "#2 Ventana",
+      "boton": "B",
+      "texto": "#2",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "-TIPOLOGIAS",
+      "ruta": [
+        "Nueva",
+        "#2",
+        "",
+        ""
+      ],
+      "aviso": "-TIPOLOGIAS: Clase [#1 Puerta (A)/#2 Ventana (B)/#3 Hueco libre (C)] <Ventana>:",
+      "opcion": "#3 Hueco libre",
+      "boton": "C",
+      "texto": "#3",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "-TIPOLOGIAS",
+      "ruta": [
+        "Nueva",
+        "#3",
+        "",
+        ""
+      ],
+      "aviso": "-TIPOLOGIAS: Sección [#1 Rectangular (A)/#2 Circular (B)/#3 Hexagonal (C)/#4 Octogonal (D)] <Rectangular>:",
+      "opcion": "#1 Rectangular",
+      "boton": "A",
+      "texto": "#1",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "-TIPOLOGIAS",
+      "ruta": [
+        "Nueva",
+        "#3",
+        "",
+        ""
+      ],
+      "aviso": "-TIPOLOGIAS: Sección [#1 Rectangular (A)/#2 Circular (B)/#3 Hexagonal (C)/#4 Octogonal (D)] <Rectangular>:",
+      "opcion": "#2 Circular",
+      "boton": "B",
+      "texto": "#2",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "-TIPOLOGIAS",
+      "ruta": [
+        "Nueva",
+        "#3",
+        "",
+        ""
+      ],
+      "aviso": "-TIPOLOGIAS: Sección [#1 Rectangular (A)/#2 Circular (B)/#3 Hexagonal (C)/#4 Octogonal (D)] <Rectangular>:",
+      "opcion": "#3 Hexagonal",
+      "boton": "C",
+      "texto": "#3",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "-TIPOLOGIAS",
+      "ruta": [
+        "Nueva",
+        "#3",
+        "",
+        ""
+      ],
+      "aviso": "-TIPOLOGIAS: Sección [#1 Rectangular (A)/#2 Circular (B)/#3 Hexagonal (C)/#4 Octogonal (D)] <Rectangular>:",
+      "opcion": "#4 Octogonal",
+      "boton": "D",
+      "texto": "#4",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "-TIPOLOGIAS",
+      "ruta": [
+        "Nueva",
+        "#4",
+        "",
+        ""
+      ],
+      "aviso": "-TIPOLOGIAS: Clase [#1 Forjado entre plantas (A)/#2 Solera (apoyada en el terreno) (B)/#3 Cubierta plana (C)/#4 Balcón o voladizo (D)] <Forjado entre plantas>:",
+      "opcion": "#1 Forjado entre plantas",
+      "boton": "A",
+      "texto": "#1",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "-TIPOLOGIAS",
+      "ruta": [
+        "Nueva",
+        "#4",
+        "",
+        ""
+      ],
+      "aviso": "-TIPOLOGIAS: Clase [#1 Forjado entre plantas (A)/#2 Solera (apoyada en el terreno) (B)/#3 Cubierta plana (C)/#4 Balcón o voladizo (D)] <Forjado entre plantas>:",
+      "opcion": "#2 Solera (apoyada en el terreno)",
+      "boton": "B",
+      "texto": "#2",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "-TIPOLOGIAS",
+      "ruta": [
+        "Nueva",
+        "#4",
+        "",
+        ""
+      ],
+      "aviso": "-TIPOLOGIAS: Clase [#1 Forjado entre plantas (A)/#2 Solera (apoyada en el terreno) (B)/#3 Cubierta plana (C)/#4 Balcón o voladizo (D)] <Forjado entre plantas>:",
+      "opcion": "#3 Cubierta plana",
+      "boton": "C",
+      "texto": "#3",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "-TIPOLOGIAS",
+      "ruta": [
+        "Nueva",
+        "#4",
+        "",
+        ""
+      ],
+      "aviso": "-TIPOLOGIAS: Clase [#1 Forjado entre plantas (A)/#2 Solera (apoyada en el terreno) (B)/#3 Cubierta plana (C)/#4 Balcón o voladizo (D)] <Forjado entre plantas>:",
+      "opcion": "#4 Balcón o voladizo",
+      "boton": "D",
+      "texto": "#4",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "-TIPOLOGIAS",
+      "ruta": [
+        "Nueva",
+        "#3",
+        "",
+        "",
+        "#1",
+        "",
+        "",
+        "",
+        ""
+      ],
+      "aviso": "-TIPOLOGIAS: Aislamiento [#1 Automático (A)/#2 Con aislamiento (B)/#3 Sin aislamiento (C)] <Automático>:",
+      "opcion": "#1 Automático",
+      "boton": "A",
+      "texto": "#1",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "-TIPOLOGIAS",
+      "ruta": [
+        "Nueva",
+        "#3",
+        "",
+        "",
+        "#1",
+        "",
+        "",
+        "",
+        ""
+      ],
+      "aviso": "-TIPOLOGIAS: Aislamiento [#1 Automático (A)/#2 Con aislamiento (B)/#3 Sin aislamiento (C)] <Automático>:",
+      "opcion": "#2 Con aislamiento",
+      "boton": "B",
+      "texto": "#2",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "-TIPOLOGIAS",
+      "ruta": [
+        "Nueva",
+        "#3",
+        "",
+        "",
+        "#1",
+        "",
+        "",
+        "",
+        ""
+      ],
+      "aviso": "-TIPOLOGIAS: Aislamiento [#1 Automático (A)/#2 Con aislamiento (B)/#3 Sin aislamiento (C)] <Automático>:",
+      "opcion": "#3 Sin aislamiento",
+      "boton": "C",
+      "texto": "#3",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    }
+  ],
+  "sin_opciones": [],
+  "fallos": []
+}
