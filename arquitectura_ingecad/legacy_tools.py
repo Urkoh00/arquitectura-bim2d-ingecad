@@ -465,7 +465,7 @@ class Curvas3DTool(ArchitectureTool):
         self.add_keyword("fin")
         self.add_keyword("aceptar")
         self.ctx.echo("=== Altura curvas de nivel (CURVAS3D) ===")
-        self.ctx.echo("Indicar altura base [0.00]:")
+        self.ctx.echo("Indicar altura base <0.00>:")
         self.request_number()
 
     def on_keyword(self, key: str):
@@ -490,7 +490,7 @@ class Curvas3DTool(ArchitectureTool):
         if self._phase == "base":
             self.base = value
             self.ctx.echo(f"Altura base = {self.base:.2f}")
-            self.ctx.echo("Indicar incremento de altura [1.00]:")
+            self.ctx.echo("Indicar incremento de altura <1.00>:")
             self._phase = "paso"
             self.request_number()
             return
@@ -522,7 +522,7 @@ class Curvas3DTool(ArchitectureTool):
             if self._phase == "base":
                 self.base = 0.0
                 self.ctx.echo("Base = 0.00 (por defecto)")
-                self.ctx.echo("Indicar incremento de altura [1.00]:")
+                self.ctx.echo("Indicar incremento de altura <1.00>:")
                 self._phase = "paso"
                 self.request_number()
                 return

@@ -178,3 +178,19 @@ def test_forjado_no_ofrece_cambiar_clase_despues_del_primer_punto(plugin, orden)
     assert not shown_options(herramienta._arq_aviso_preparado)[1]
     assert herramienta.on_option('retroceder')
     assert shown_options(herramienta._arq_aviso_preparado)[1]
+
+
+def test_curvas_de_nivel_no_presentan_el_valor_predeterminado_como_boton(plugin):
+    from tests.test_wall_tools import Session
+
+    sesion = Session(plugin)
+    herramienta = sesion.tool('-CURVAS3D')
+    avisos = [t for t in sesion.out if 'Indicar altura base' in t]
+    assert avisos and not shown_options(avisos[-1])[1]
+    herramienta.on_enter()
+    avisos = [t for t in sesion.out if 'Indicar incremento' in t]
+    assert avisos and not shown_options(avisos[-1])[1]
+    herramienta.on_enter()
+    assert herramienta.base == 0.0
+    assert herramienta.step == 1.0
+    assert herramienta._phase == 'curvas'
