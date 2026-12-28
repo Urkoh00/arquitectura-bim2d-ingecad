@@ -25,7 +25,7 @@ from core.document import Document
 from core.i18n.keywords import shown_options
 from core.plugins import load_plugin
 from tests.escenario_grande import _Identidades
-from tests.escenarios_r27 import preparar, modulo
+from tests.escenarios_r27 import RESPUESTAS, preparar, modulo
 from views.main_window import MainWindow
 from views import theme
 
@@ -61,6 +61,10 @@ class Recorrido:
     def __init__(self):
         self.carpetas_usuario = [Path(os.environ[k])
                                  for k in ('XDG_CONFIG_HOME', 'XDG_CACHE_HOME', 'APPDATA')]
+        trabajo = self.carpetas_usuario[0].parent / 'dibujo'
+        self.carpetas_usuario.append(trabajo)
+        trabajo.mkdir(parents=True, exist_ok=True)
+        os.chdir(trabajo)
         self.app = QApplication.instance() or QApplication([])
         theme.apply(self.app)
         self.ventana = MainWindow()
@@ -75,6 +79,7 @@ class Recorrido:
         self.semilla = salida.getvalue()
         self.semillas = {}
         self.designar = False
+        self.guiados = False
         self.arquitectura = modulo(self.spec, 'architectural')
         self.parametros = modulo(self.spec, 'parameters_arq')
         self.dialogos = []
@@ -162,6 +167,8 @@ class Recorrido:
         for texto in ruta:
             self.escribir(texto, procesar=False)
         self.app.processEvents()
+        if orden.startswith('-'):
+            assert not self.dialogos, (orden, ruta, 'La variante con guion abrió un diálogo', self.dialogos)
         return self.ventana.tools.tool
 
     def aviso(self):
@@ -209,6 +216,8 @@ class Recorrido:
                 self.app.processEvents()
             else:
                 self.escribir(texto)
+            if orden.startswith('-'):
+                assert not self.dialogos, (orden, ruta, texto, self.dialogos)
             # Los observadores pertenecen solo a esta medición, no al estado de la orden.
             herramienta.on_option = original
             herramienta.ctx.echo = eco
@@ -220,7 +229,11 @@ class Recorrido:
         sin_opciones = []
         for orden in ordenes:
             print('INICIO', orden, flush=True)
-            cola = deque([()])
+            iniciales = [()]
+            if self.guiados:
+                guia = RESPUESTAS.get(orden, RESPUESTAS.get(orden.lstrip('-'), []))
+                iniciales += [tuple(guia[:i]) for i in range(1, len(guia) + 1)]
+            cola = deque(iniciales)
             vistos = set()
             while cola:
                 ruta = cola.popleft()
@@ -285,7 +298,7 @@ class Recorrido:
                 'fallos': [c for c in casos if not c['igual'] or not c['aceptado']]}
 
     def capturar(self, destino):
-        from PySide6.QtWidgets import QGridLayout, QToolButton, QVBoxLayout, QLabel
+        from PySide6.QtWidgets import QGridLayout, QLabel, QToolButton, QVBoxLayout
 
         destino.mkdir(parents=True, exist_ok=True)
         capturas = []
@@ -294,7 +307,10 @@ class Recorrido:
             theme.choose(modo)
             for orden in ('MURO', 'CARPINTERIA', 'ESCALERAARQ', 'CUBIERTAARQ', 'TIPOLOGIAS'):
                 self.captura_actual = destino / f'{orden.lower()}_{modo}.png'
+                anterior = self.designar
+                self.designar = orden == 'CUBIERTAARQ'
                 self.abrir(orden, ())
+                self.designar = anterior
                 if not self.captura_actual.exists() and self.ventana.tools.tool is not None:
                     for etiqueta, _clave in shown_options(self.aviso())[1]:
                         if palabra(etiqueta).casefold() in ('ficha', 'f5', 'configurar'):
@@ -338,12 +354,14 @@ def main():
     argumentos.add_argument('--grupo', type=int, default=0)
     argumentos.add_argument('--grupos', type=int, default=1)
     argumentos.add_argument('--designar', action='store_true')
+    argumentos.add_argument('--guiados', action='store_true')
     opciones = argumentos.parse_args()
     with tempfile.TemporaryDirectory(prefix='arq_opciones_73_') as carpeta:
         for variable in ('XDG_CONFIG_HOME', 'XDG_CACHE_HOME', 'APPDATA'):
             os.environ[variable] = str(Path(carpeta) / variable)
         recorrido = Recorrido()
         recorrido.designar = opciones.designar
+        recorrido.guiados = opciones.guiados
         recorrido.ruta_progreso = opciones.salida.with_suffix('.progreso.json')
         if opciones.capturas:
             informe = recorrido.capturar(opciones.capturas)
@@ -351,6 +369,8 @@ def main():
             ordenes = opciones.orden or sorted(set(recorrido.spec.tools) | set(recorrido.spec.commands))
             if opciones.designar and opciones.orden is None:
                 ordenes = [n for n in ordenes if n in recorrido.spec.tools and recorrido.spec.tools[n].wants_selection]
+            if opciones.guiados and opciones.orden is None:
+                ordenes = [n for n in ordenes if n in RESPUESTAS or n.lstrip('-') in RESPUESTAS]
             ordenes = ordenes[opciones.grupo::opciones.grupos]
             informe = recorrido.examinar(ordenes)
         opciones.salida.write_text(json.dumps(informe, ensure_ascii=False, indent=2), encoding='utf-8')

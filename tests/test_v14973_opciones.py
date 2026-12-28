@@ -1,17 +1,21 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Resumen: todos los botones de opciones deben producir el mismo efecto que su respuesta escrita.
 import json
-from concurrent.futures import ThreadPoolExecutor
 import os
-from pathlib import Path
 import subprocess
 import sys
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
 
 import pytest
-
-from arquitectura_ingecad import anfitrion
 from core.i18n.keywords import shown_options
 from tools.base import Tool, ToolContext
+
+from tests import test_ingecad_integration
+
+plugin = test_ingecad_integration.plugin
+
+from arquitectura_ingecad import anfitrion
 
 
 @pytest.mark.parametrize('aviso, respuestas', [
@@ -71,8 +75,10 @@ def test_abreviatura_ambigua_no_ejecuta_la_primera_opcion():
     assert recibidos == ['Rayo']
 
 
-def test_botones_y_palabras_en_ventana_real(tmp_path):
+@pytest.mark.parametrize('modo', ['', '--designar', '--guiados'])
+def test_botones_y_palabras_en_ventana_real(tmp_path, plugin, modo):
     destino = Path(os.environ.get('ARQ_RESULTADOS_V14973', tmp_path))
+    destino = destino / (modo.lstrip('-') or 'completo')
     destino.mkdir(parents=True, exist_ok=True)
 
     def recorrer(grupo):
@@ -81,9 +87,10 @@ def test_botones_y_palabras_en_ventana_real(tmp_path):
         with (destino/f'opciones_{grupo}.log').open('w', encoding='utf-8') as registro:
             proceso = subprocess.run(
                 [sys.executable, '-I', '-X', 'utf8', str(Path(__file__).with_name('ventana_opciones_v14973.py')),
-                 '--salida', str(salida), '--grupo', str(grupo), '--grupos', '4'],
+                 '--salida', str(salida), '--grupo', str(grupo), '--grupos', '4',
+                 *([modo] if modo else [])],
                 env=dict(os.environ, QT_QPA_PLATFORM='offscreen'), stdout=registro, stderr=registro,
-                text=True, encoding='utf-8', timeout=1200, check=False,
+                text=True, encoding='utf-8', timeout=3600, check=False,
             )
         assert salida.is_file(), (destino/f'opciones_{grupo}.log').read_text(encoding='utf-8')[-3000:]
         informe = json.loads(salida.read_text(encoding='utf-8'))
@@ -94,7 +101,10 @@ def test_botones_y_palabras_en_ventana_real(tmp_path):
     with ThreadPoolExecutor(max_workers=4) as ejecutor:
         informes = list(ejecutor.map(recorrer, range(4)))
     casos = [c for informe in informes for c in informe['casos']]
-    assert len(casos) > 271
+    assert casos
     assert any(c['ruta'] for c in casos), 'Falta recorrer los avisos siguientes al inicial'
     ordenes = [n for informe in informes for n in informe['ordenes']]
     assert len(ordenes) == len(set(ordenes))
+    if not modo:
+        assert len(casos) > 271
+        assert set(ordenes) == set(plugin.tools) | set(plugin.commands)

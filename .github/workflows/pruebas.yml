@@ -19,7 +19,8 @@ jobs:
       matrix:
         os: [ubuntu-latest, windows-latest]
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 45
+    # El recorrido de opciones abre MainWindow y compara todas las rutas en ambas plataformas.
+    timeout-minutes: 90
     env:
       INGECAD_SRC: ${{ github.workspace }}/ingecad-src
       INGETRAZO_SRC: ${{ github.workspace }}/ingetrazo-src
