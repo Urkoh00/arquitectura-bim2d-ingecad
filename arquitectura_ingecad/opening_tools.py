@@ -142,8 +142,10 @@ class CarpinteriaTool(Tool):
             self.ctx.echo("CARPINTERIA: el armario se define e inserta con ARMARIOBIM.")
             self.ctx.finish()
             return
-        self.ctx.echo("CARPINTERIA: el armario se define e inserta con ARMARIOBIM; se abre su ficha.")
-        arrancar("ARMARIOBIM")
+        sin_dialogos = getattr(self.ctx, 'sin_dialogos', False)
+        orden = '-ARMARIOBIM' if sin_dialogos else 'ARMARIOBIM'
+        self.ctx.echo(f"CARPINTERIA: el armario se define e inserta con {orden}.")
+        arrancar(orden)
 
     def apply_sheet(self, values):
         values = dict(values)
