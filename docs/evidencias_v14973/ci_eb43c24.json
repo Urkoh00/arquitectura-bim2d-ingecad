@@ -1,0 +1,15 @@
+{
+  "commit": "eb43c249f84c46bb40668ac392efc297311f30ee",
+  "run": 52358594065,
+  "linux": [
+    "2026-12-28T19:12:32.9944688Z FAILED tests/test_ayuda_y_parametros.py::test_las_preguntas_de_las_herramientas_antiguas_son_avisos - AssertionError: assert ['Indicar alt...base <0.00>:'] == ['Indicar alt...base [0.00]:']",
+    "2026-12-28T19:12:32.9950470Z FAILED tests/test_v14972_subprocesos_utf8.py::test_cada_subproceso_declara_su_codificacion - AssertionError: assert {'test_v14973...in -X utf8')]} == {}",
+    "2026-12-28T19:12:32.9957149Z FAILED tests/test_v14973_opciones.py::test_botones_y_palabras_en_ventana_real[--designar] - AssertionError: QOpenGLWidget is not supported on this platform.",
+    "2026-12-28T19:12:32.9964743Z 3 failed, 6953 passed, 6 skipped in 2458.32s (0:40:58)"
+  ],
+  "windows": [
+    "2026-12-28T19:05:06.1894783Z FAILED tests/test_ayuda_y_parametros.py::test_las_preguntas_de_las_herramientas_antiguas_son_avisos - AssertionError: assert ['Indicar alt...base <0.00>:'] == ['Indicar alt...base [0.00]:']\r",
+    "2026-12-28T19:05:06.1899797Z FAILED tests/test_v14972_subprocesos_utf8.py::test_cada_subproceso_declara_su_codificacion - AssertionError: assert {'test_v14973...in -X utf8')]} == {}\r",
+    "2026-12-28T19:05:06.1905086Z 2 failed, 6954 passed, 6 skipped in 1978.32s (0:32:58)\r"
+  ]
+}
