@@ -12,7 +12,9 @@ from collections import Counter
 
 
 def _plegar_opcion(texto):
-    descompuesto = unicodedata.normalize('NFD', str(texto).strip().replace('∕', '/'))
+    normalizado = str(texto).strip().replace('∕', '/')
+    normalizado = re.sub(r'\(\s+([A-Za-z]{1,3})\s+\)', r'(\1)', normalizado)
+    descompuesto = unicodedata.normalize('NFD', normalizado)
     return ''.join(letra for letra in descompuesto if not unicodedata.combining(letra)).upper()
 
 
@@ -41,7 +43,9 @@ def preparar_opciones(aviso):
     numeradas = re.match(r'\s*#\d+\s', interior) is not None
     partes = re.split(r'/\s*(?=#\d+\s)', interior) if numeradas else interior.split('/')
     partes = [parte.strip() for parte in partes if parte.strip()]
-    etiquetas = [re.sub(r'\(([A-Za-z]{1,3})\)', '', parte).strip() for parte in partes]
+    # En una lista numerada, (RHS), (EPS) o (m) forman parte del nombre.
+    etiquetas = [parte if numeradas else re.sub(r'\(([A-Za-z]{1,3})\)', '', parte).strip()
+                 for parte in partes]
     respuestas = []
     iniciales = []
     for etiqueta in etiquetas:
@@ -102,6 +106,8 @@ def preparar_opciones(aviso):
     for indice, etiqueta in enumerate(etiquetas):
         clave = asignadas[indice]
         visible = etiqueta.replace('/', '∕')
+        if numeradas:
+            visible = re.sub(r'\(([A-Za-z]{1,3})\)', r'( \1 )', visible)
         if clave.isalpha() and len(clave) <= 3:
             visible += f' ({clave})'
         mostradas.append(visible)
@@ -141,8 +147,12 @@ def adaptar_prompt(clase, abreviar):
             if getattr(self, '_arq_dentro_prompt', False):
                 return original(self, *argumentos, **opciones)
             if argumentos and isinstance(argumentos[0], str):
-                self._arq_aviso_original = argumentos[0]
-                preparado, equivalencias = preparar_opciones(argumentos[0])
+                aviso = argumentos[0]
+                if aviso == getattr(self, '_arq_aviso_preparado', None):
+                    aviso = self._arq_aviso_original
+                self._arq_aviso_original = aviso
+                preparado, equivalencias = preparar_opciones(aviso)
+                self._arq_aviso_preparado = preparado
                 self._arq_opciones = equivalencias
                 argumentos = (preparado, *argumentos[1:])
             else:

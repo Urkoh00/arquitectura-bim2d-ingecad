@@ -2,6 +2,7 @@
 # Resumen: todos los botones de opciones deben producir el mismo efecto que su respuesta escrita.
 import json
 import os
+import re
 import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor
@@ -111,3 +112,32 @@ def test_botones_y_palabras_en_ventana_real(tmp_path, plugin, modo):
         con_ficha_inicial = {'MURO', 'PILAR', 'RECINTO', 'ESCALERAARQ',
                             'CARPINTERIA', 'PUERTAARQ', 'VENTANAARQ', 'SUPERFICIES'}
         assert con_ficha_inicial <= {c['orden'] for c in casos}, 'Falta aceptar una ficha inicial válida'
+
+
+def test_catalogo_conserva_los_codigos_entre_parentesis_y_su_valor():
+    nombre = 'Perfil rectangular (RHS)'
+    preparado, equivalencias = anfitrion.preparar_opciones(
+        f'Tipo [#1 {nombre}/#2 Material (EPS)]:')
+    botones = shown_options(preparado)[1]
+    visibles = [re.sub(r'\(\s+([A-Za-z]{1,3})\s+\)', r'(\1)', etiqueta)
+                for etiqueta, _clave in botones]
+    assert f'#1 {nombre}' in visibles[0]
+    assert '#2 Material (EPS)' in visibles[1]
+    assert [equivalencias[clave] for _etiqueta, clave in botones] == ['#1', '#2']
+
+
+def test_repetir_un_aviso_preparado_no_altera_el_nombre_del_catalogo():
+    avisos = []
+
+    class Selector(Tool):
+        def on_option(self, _texto):
+            return True
+
+    anfitrion.adaptar_prompt(Selector, str)
+    contexto = ToolContext(execute=lambda _c: None, prompt=avisos.append,
+                          echo=lambda _m: None, finish=lambda: None)
+    selector = Selector(contexto)
+    selector.prompt('Tipo [#1 Perfil (RHS)/#2 Material (EPS)]:')
+    selector.prompt(avisos[-1])
+    assert avisos[0] == avisos[1]
+    assert 'RHS' in avisos[1] and 'EPS' in avisos[1]
