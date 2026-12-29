@@ -3276,3 +3276,13 @@ La matriz de contratos, orígenes, validación y límites está en
 `EXPORTACIONES_v1.md`. `recorrer_comprobaciones_v14974.py` permite comparar los
 recorridos de CUMPLIMIENTOCTE y EXPEDIENTEARQ de dos fuentes explícitas sobre
 un mismo DXF, sin regenerar referencias para hacerlas pasar.
+
+La CI ejecuta la matriz en PR y en `push` a `main`/etiquetas `v*`; los respaldos
+de la rama no duplican el recorrido completo. Las pruebas construyen un paquete
+provisional para verificar su contenido y su carga aislada, que no se sube como
+instalable. La construcción de entrega se ejecuta tras superar la matriz, solo
+en esos `push`. Evidencias y registros se conservan tres días, instalable siete.
+`preparar_publicacion.py` obtiene SHA-256 de los tres archivos construidos y
+prepara sus notas, sin publicar por sí mismo. La Release solo se crea para una
+etiqueta, con `GITHUB_TOKEN` y `contents: write`; no se añaden secretos. Esta
+propuesta no crea una etiqueta ni publica una Release por su cuenta.

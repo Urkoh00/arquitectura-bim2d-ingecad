@@ -11,6 +11,7 @@
 - Contraste IFC/BC3 con `Decimal`, `ROUND_HALF_UP` y las precisiones de partes, dimensiones y cantidades del registro `~K`, solo dentro de la prueba.
 - FICHAENERGIA y -FICHAENERGIA: HTML imprimible y CSV con datos, fuentes y ausencias del mismo modelo de envolvente que HEGLOBAL.
 - Opción IFC energética, desactivada por defecto: límites de segundo nivel y prestaciones comunes desde el modelo HE, con control de cierre y áreas. Importación en programas de certificación pendiente del ensayo del propietario.
+- CI sin duplicar push de rama y PR; evidencias tres días, instalable siete, construcción de entrega solo en main/etiquetas y Release con SHA-256 solo al etiquetar.
 
 ## 1.49.73-dev — 28-12-2026 (propuesta en revisión)
 

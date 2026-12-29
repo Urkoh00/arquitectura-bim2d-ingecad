@@ -3,6 +3,8 @@ name: pruebas
 
 on:
   push:
+    branches: [main]
+    tags: ['v*']
     paths-ignore: ['**/*.md', 'docs/**', 'LICENSE']
   pull_request:
     paths-ignore: ['**/*.md', 'docs/**', 'LICENSE']
@@ -79,19 +81,48 @@ jobs:
           python -c "import xml.etree.ElementTree as E; r=E.parse('cadena.xml'); s=r.findall('.//testsuite'); assert sum(int(x.get('tests',0)) for x in s)>=7; assert all(int(x.get(k,0))==0 for x in s for k in ('skipped','failures','errors'))"
       - name: Edificio completo y recorridos de rendimiento
         run: python -m pytest -m lenta -q -n 2 --dist loadgroup --junitxml=lentas.xml
-      - name: Construir y comprobar el instalable aislado
+      - name: Comprobar el instalable provisional generado por las pruebas
         shell: bash
         run: |
-          python scripts/empaquetar.py
           python scripts/comprobar_paquete.py dist/ARQBIM-CTEX_IngeCAD_v*.zip --ingecad "$INGECAD_SRC" --ingetrazo "$INGETRAZO_SRC"
       - name: Conservar resultados y recorridos de aceptación
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: verificacion-v14974-${{ matrix.os }}-nativo${{ matrix.native }}
-          retention-days: 7
+          retention-days: 3
           path: |
             plugin/bateria.xml
             plugin/cadena.xml
             plugin/lentas.xml
             ${{ runner.temp }}/arq-v14973-opciones
+
+  publicacion:
+    name: Instalable y publicación de una versión etiquetada
+    needs: pytest
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Construir la entrega después de superar la matriz completa
+        run: |
+          python scripts/empaquetar.py
+          python scripts/preparar_publicacion.py --carpeta dist
+      - name: Conservar el instalable siete días
+        uses: actions/upload-artifact@v4
+        with:
+          name: instalable-${{ github.ref_name }}
+          retention-days: 7
+          path: |
+            dist/ARQBIM-CTEX_IngeCAD_v*.zip
+            dist/SHA256SUMS
+      - name: Publicar solo una etiqueta definitiva con sus sumas
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" --verify-tag --title "$GITHUB_REF_NAME" --notes-file dist/NOTAS_PUBLICACION.md dist/ARQBIM-CTEX_IngeCAD_v*.zip dist/ARQBIM-CTEX_IngeCAD_fuentes_v*.zip dist/AUDITORIA_FUENTES_v*.md dist/SHA256SUMS
