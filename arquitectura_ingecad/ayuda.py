@@ -396,8 +396,13 @@ _SECCIONES_BASE = (
         (("EXPORTARBIM",), "Modelo BIM: .arqbim para IngeTrazo, IFC o los dos", (
             "EXPORTARBIM abre la ficha; EXPORTARBIM ifc ruta (o arqbim, o ambos) escribe sin preguntar",
             "El IFC lleva huecos, capas, tipos y los mismos identificadores que el .arqbim",
+            "Opción experimental: EXPORTARBIM ifc energia=si ruta; límites y U del modelo HE",
             "Antes comprueba el dibujo; si hay problemas, los muestra resaltados y usted "
             "decide exportar sin ellos o corregir",)),
+        (("FICHAENERGIA", "-FICHAENERGIA"), "Datos del modelo HE en HTML imprimible y CSV", (
+            "FICHAENERGIA elige el destino; -FICHAENERGIA ruta lo recibe escrito, sin selector",
+            "Conserva áreas, U y origen, puentes, sombras, clima y motivos de datos ausentes",
+            "Disponible en el perfil normativo; no calcula ni emite un certificado energético",)),
         (("SINCRONIZARARQ",), "Trae al dibujo los cambios hechos en IngeTrazo", ()),
         (("ARQIMPORTAPLANTAGEN",), "Importar una planta por ejes desde JSON", (
             "Indique una ruta o seleccione el archivo; -ARQIMPORTAPLANTAGEN pide la ruta por texto",
