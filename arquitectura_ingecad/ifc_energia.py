@@ -44,7 +44,7 @@ def _soporte_horizontal(limite, elementos):
         return None
     equivalentes = {ident for distancia, ident in candidatos
                     if abs(distancia - candidatos[0][0]) <= DISTANCIA}
-    return next(iter(equivalentes)) if len(equivalentes) == 1 else None
+    return tuple(equivalentes)[0] if len(equivalentes) == 1 else None
 
 
 def _emparejar(limites):
@@ -153,7 +153,7 @@ def preparar(dibujo, contrato):
         clave = (limite['recinto'] if horizontal else limite['elemento'], limite['tipo'])
         opciones = valores.get(clave, [])
         conocidas = {valor for valor, _origen, _motivo in opciones}
-        limite['U'] = next(iter(conocidas)) if len(conocidas) == 1 else None
+        limite['U'] = tuple(conocidas)[0] if len(conocidas) == 1 else None
         limite['origen_U'] = '; '.join(sorted({origen for _valor, origen, _motivo in opciones if origen})) or None
         limite['motivo_U'] = '' if limite['U'] is not None else '; '.join(sorted({
             motivo for _valor, _origen, motivo in opciones if motivo
@@ -184,7 +184,7 @@ def preparar(dibujo, contrato):
         comun['IsExternal'] = any(cara['envolvente'] for cara in caras)
         transmitancias = {cara['U'] for cara in caras if cara['envolvente']}
         if len(transmitancias) == 1 and None not in transmitancias:
-            comun['ThermalTransmittance'] = next(iter(transmitancias))
+            comun['ThermalTransmittance'] = tuple(transmitancias)[0]
         else:
             comun.pop('ThermalTransmittance', None)
         elemento['psets']['ARQ_Energia'] = {

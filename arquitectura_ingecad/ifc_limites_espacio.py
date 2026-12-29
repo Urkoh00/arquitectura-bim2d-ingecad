@@ -11,7 +11,9 @@ def _superficie(escritor, cara, marco):
     puntos = [marco.punto(p) for p in cara['outer']]
     origen = puntos[0]
     normal, _area = normal_newell(puntos)
-    segundo = next(p for p in puntos[1:] if math.dist(p, origen) > 1e-9)
+    segundo = next((p for p in puntos[1:] if math.dist(p, origen) > 1e-9), None)
+    if segundo is None:
+        raise ValueError('IFC energético: cara sin una arista válida para definir su plano')
     u = tuple((segundo[i] - origen[i]) / math.dist(segundo, origen) for i in range(3))
     v = (normal[1] * u[2] - normal[2] * u[1], normal[2] * u[0] - normal[0] * u[2],
          normal[0] * u[1] - normal[1] * u[0])

@@ -523,7 +523,7 @@ def medir(dibujo, *, trazabilidad=False, limites_espacio=False):
             faltas = []
             for campo in ("planta", "nivel_id", "orientacion"):
                 valores = {origen[campo] for origen in origenes}
-                referencia[campo] = next(iter(valores)) if len(valores) == 1 else None
+                referencia[campo] = tuple(valores)[0] if len(valores) == 1 else None
                 if campo != "nivel_id" and referencia[campo] is None:
                     faltas.append(campo + ": el total abarca varias referencias o no está resuelto")
             referencia["motivo_localizacion"] = "; ".join(faltas)
