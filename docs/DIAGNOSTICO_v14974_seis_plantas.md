@@ -72,6 +72,19 @@ compara ambas huellas de contenido y comprueba que la huella del dibujo no cambi
 Ambas ejecuciones conservaron el diagnóstico de Pytest de 120 segundos activo.
 No se presenta el ensayo abortado de la API directa como prueba correcta.
 
+## Recorrido IFC de seis plantas
+
+El recorrido completo de EXPORTARBIM, validación EXPRESS, geometría bruta/neta
+y estabilidad de GlobalId pasó en **88,95 s**. La validación EXPRESS se ejecuta
+sobre la primera exportación; las otras dos comprueban repetición e identidad
+tras editar otro elemento, sin repetir una validación de esquema idéntica.
+
+Este recorrido se ejecuta en `tests/recorrido_ifc_v14974.py`, como hijo de la
+prueba, con un plazo externo de 360 s. El hijo conserva `-X faulthandler` para
+fallos reales y todas las aserciones; el volcado temporizado de Pytest sigue
+activo en el padre. No se suprime una aserción ni se considera correcto un
+proceso que excede su fecha límite o retorna un error.
+
 ## Otros límites del entorno
 
 Como contraste adicional se ejecutaron pruebas originales del anfitrión:

@@ -85,9 +85,8 @@ def real(valor):
     valor = float(valor)
     if not math.isfinite(valor):
         raise ValueError("El modelo contiene una medida no finita; ejecute ARQVALIDAR")
-    if abs(valor) < 1e-12:
-        return "0."
-    texto = f"{valor:.12g}".upper()
+    # repr conserva el número binario al releerlo; limitar cifras altera el dato.
+    texto = repr(valor).upper()
     if "E" in texto:
         mantisa, exponente = texto.split("E")
         return (mantisa if "." in mantisa else mantisa + ".") + "E" + exponente

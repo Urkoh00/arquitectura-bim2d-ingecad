@@ -3239,3 +3239,11 @@ y edición deshacible. El recorrido de opciones de la v73 se conserva íntegro.
 El detalle de los 56 commits, los contrastes y sus límites está en
 `IMPACTO_IngeCAD_0.8.3_v14974.md`. Revisar un cambio de empaquetado del anfitrión
 no acredita haber ejecutado esa distribución.
+
+La escritura numérica de IFC usa `repr(float)` para conservar el dato al
+releerlo: no limita los valores a doce cifras ni convierte valores pequeños
+en cero. El contraste está en `test_v14974_ifc_por_orden.py`: además del
+esquema EXPRESS, mide por otro motor la intersección real de los cortantes
+con sus anfitriones. Un cortante sobresale de la pared para evitar caras
+coincidentes y ese exceso no es volumen descontado. Los GlobalId se cotejan
+en dos exportaciones y tras editar otro elemento.
