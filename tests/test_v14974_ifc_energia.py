@@ -46,7 +46,7 @@ def test_ifc_energia_esta_cerrado_y_coincide_con_el_modelo_he(
     if nombre == 'edificio_seis_plantas':
         script = Path(__file__).with_name('recorrido_energia_v14974.py')
         proceso = subprocess.run(
-            [sys.executable, '-I', '-X', 'utf8', '-X', 'faulthandler', str(script),
+            [sys.executable, '-X', 'utf8', '-I', '-X', 'faulthandler', str(script),
              str(fuente), str(tmp_path)],
             capture_output=True, text=True, encoding='utf-8', timeout=360,
             check=False, env=dict(os.environ),

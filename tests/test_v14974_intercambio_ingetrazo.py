@@ -42,7 +42,7 @@ def test_identidad_y_propiedades_tras_igz_y_propuesta(plugin, ejemplos, request,
     assert expediente.huella(documento.doc) == antes
     script = Path(__file__).with_name('recorrido_ingetrazo_v14974.py')
     proceso = subprocess.run(
-        [sys.executable, '-I', '-X', 'utf8', str(script), str(ruta)],
+        [sys.executable, '-X', 'utf8', '-I', str(script), str(ruta)],
         capture_output=True, text=True, encoding='utf-8', timeout=180, env=dict(os.environ),
         check=False,
     )

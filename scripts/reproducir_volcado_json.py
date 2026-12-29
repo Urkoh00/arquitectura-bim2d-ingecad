@@ -43,7 +43,7 @@ def comparar(salida, duracion, intentos):
     resultados = []
     for numero in range(intentos + 1):
         volcado = numero != 0
-        argumentos = [sys.executable, '-I', '-S', '-X', 'faulthandler', __file__,
+        argumentos = [sys.executable, '-X', 'utf8', '-I', '-S', '-X', 'faulthandler', __file__,
                       '--hijo', '--duracion', str(duracion)]
         if volcado:
             argumentos.append('--volcado')
