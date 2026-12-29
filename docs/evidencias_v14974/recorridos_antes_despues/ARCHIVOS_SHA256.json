@@ -1,0 +1,50 @@
+{
+  "antes/edificio_dbhr/modelo.arqexp": {
+    "bytes": 104596,
+    "sha256": "47d6e3353ac18bf06d144ba09a4d8e14a5e47d758b606e0ae3b5eb4891d9dba6"
+  },
+  "antes/edificio_dbhr/recorrido.json": {
+    "bytes": 61964,
+    "sha256": "7244894aff2f55b70dd8e00f623d4f5ed923d84bd192ed9fcf47adc149299012"
+  },
+  "antes/edificio_seis_plantas/modelo.arqexp": {
+    "bytes": 1745249,
+    "sha256": "435bba3a3c9b93f18d545f38fb421bc0de7c6344a033fb571a0a0a5d4d3ea320"
+  },
+  "antes/edificio_seis_plantas/recorrido.json": {
+    "bytes": 552847,
+    "sha256": "809c4117317f30750d41978159f99fb642ed942be7f5b5cccad24cf8e5a07ad3"
+  },
+  "antes/vivienda_sencilla/modelo.arqexp": {
+    "bytes": 57671,
+    "sha256": "b187bfed7997575f299dc0216437a40ca7b55b50b53e8153725d956a047a6e97"
+  },
+  "antes/vivienda_sencilla/recorrido.json": {
+    "bytes": 35254,
+    "sha256": "232d327a9ef0a37ea9835d16791590cc7c69f282e2d1fe28cae33c7321e46001"
+  },
+  "despues/edificio_dbhr/modelo.arqexp": {
+    "bytes": 104596,
+    "sha256": "9c485335dfa0cb8b4379a2f486e54444dafc53f4af03b9bbcc1cc91e31c5ea08"
+  },
+  "despues/edificio_dbhr/recorrido.json": {
+    "bytes": 61962,
+    "sha256": "a89be34d85967155ffb332ea61ec1deafe90353e1b0bd8e58a65ba6d1f24762c"
+  },
+  "despues/edificio_seis_plantas/modelo.arqexp": {
+    "bytes": 1745249,
+    "sha256": "0721ff92c6b29b401922b8fb545a268b46e3e663746c79f18567f3734e52b4db"
+  },
+  "despues/edificio_seis_plantas/recorrido.json": {
+    "bytes": 552846,
+    "sha256": "908785cf68e673889fa4fbeafb51e7c488c06ce0081bb45bdbce4ae3f600c6a4"
+  },
+  "despues/vivienda_sencilla/modelo.arqexp": {
+    "bytes": 57671,
+    "sha256": "6a991cec90a94baf6f3de7d5cbc261ada43a08c8e1e15eb233efc92aced72176"
+  },
+  "despues/vivienda_sencilla/recorrido.json": {
+    "bytes": 35255,
+    "sha256": "0d8251eba6968954409323c32de6c49523783a5b744c7ecece8bdd0eb5edb0f8"
+  }
+}

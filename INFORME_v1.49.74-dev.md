@@ -132,6 +132,10 @@ cumplimiento son idénticas y no cambia la huella del dibujo.
 Evidencias sintéticas completas:
 [recorridos antes/después](docs/evidencias_v14974/recorridos_antes_despues/resumen.json).
 Se conservan los registros de las órdenes y los expedientes, sin planos privados.
+Los doce archivos completos están en
+[recorridos_completos.zip](docs/evidencias_v14974/recorridos_antes_despues/recorridos_completos.zip),
+con su índice de tamaños y SHA-256. La compresión conserva los bytes originales
+y evita que las trazas extensas oculten los cambios de código en la revisión.
 
 ## Diagnóstico del cierre inesperado y del recorrido largo
 
