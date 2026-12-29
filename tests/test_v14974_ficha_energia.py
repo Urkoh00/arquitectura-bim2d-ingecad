@@ -9,10 +9,11 @@ from core.document import Document
 
 from arquitectura_ingecad import expediente, he_global_modelo, perfiles
 from arquitectura_ingecad.indice_orden import con_indice
-from tests import test_ingecad_integration, test_v14973_ejemplos
+from tests import test_ingecad_integration, test_v14973_ejemplos, test_v14974_persistencia
 
 plugin = test_ingecad_integration.plugin
 ejemplos = test_v14973_ejemplos.ejemplos
+edificio_seis_plantas = test_v14974_persistencia.edificio_seis_plantas
 
 
 @con_indice
@@ -31,11 +32,16 @@ def test_trazabilidad_no_cambia_las_mediciones_del_modelo(ejemplos):
     assert all(fila['id'] for fila in referencias['opacos'])
 
 
-@pytest.mark.parametrize('fuente', ['vivienda_sencilla', 'edificio_dbhr'])
-def test_ficha_html_y_csv_conservan_datos_sin_redondear(ejemplos, tmp_path, fuente):
+@pytest.mark.parametrize('fuente', [
+    'vivienda_sencilla', 'edificio_dbhr',
+    pytest.param('edificio_seis_plantas', marks=pytest.mark.lenta),
+])
+def test_ficha_html_y_csv_conservan_datos_sin_redondear(ejemplos, request, tmp_path, fuente):
     from arquitectura_ingecad import ficha_procedimiento_simplificado as ficha
 
-    documento = Document.load(ejemplos[0] / (fuente + '.dxf'))
+    origen = (request.getfixturevalue('edificio_seis_plantas')
+              if fuente == 'edificio_seis_plantas' else ejemplos[0] / (fuente + '.dxf'))
+    documento = Document.load(origen)
     huella = expediente.huella(documento.doc)
     datos = ficha.construir(documento)
     salida = ficha.escribir(datos, tmp_path / fuente)

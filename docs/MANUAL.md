@@ -2736,6 +2736,18 @@ Fuentes de consulta: [Código Técnico de la Edificación](https://www.codigotec
 
 Por línea: `EXPORTARBIM ifc casa.ifc`, `EXPORTARBIM arqbim casa` o `EXPORTARBIM ambos casa`. `-EXPORTARBIM` pregunta lo mismo sin abrir la ficha.
 
+**Intercambio energético experimental.** En el perfil que incluye normativa,
+la ficha ofrece «Límites de espacio y datos térmicos IFC», desmarcada por defecto.
+Por texto: `EXPORTARBIM ifc energia=si casa.ifc`; `-EXPORTARBIM` también lo pregunta.
+Exige metros explícitos y todas las familias. Los límites salen del modelo de
+HEGLOBAL, con sus caras interiores, U, fuentes y ausencias; las medianeras
+conservan su criterio adiabático. Una frontera virtual no es un cerramiento
+construido. Si no puede conservar el cierre o las áreas, se rechaza la salida
+sin reemplazar el IFC anterior. Las caras inclinadas y la carpintería curva
+todavía no resueltas en este intercambio se avisan. La opción es para ensayos:
+su aceptación en programas de certificación requiere la prueba del propietario
+descrita en `docs/ESTUDIO_exportacion_certificacion_energetica.md`.
+
 **Exportar solo algunas familias, para revisiones parciales.** En la ficha, «Familias que se exportan» deja elegir: muros y revestimientos; pilares y vigas; puertas, ventanas y protecciones; forjados, suelos y techos; cubiertas, petos y pavimentos de cubierta; escaleras, rampas y barandillas; recintos; instalaciones; mobiliario; y plantas 2D de referencia. Por línea, `EXPORTARBIM ambos familias=muros,carpinteria revision` (o `todas`); `-EXPORTARBIM` las pregunta.
 
 - Lo que depende de algo que no se exporta tampoco se exporta, con aviso: una ventana sin su muro, por ejemplo.

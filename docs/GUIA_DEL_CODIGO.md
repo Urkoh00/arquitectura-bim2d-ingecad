@@ -3261,3 +3261,18 @@ permanece igual. No hay un cálculo térmico paralelo. Los datos no finitos se
 rechazan antes de escribir. Cada archivo se reemplaza atómicamente; el par
 lleva huellas comunes para reconocer una entrega incompleta. Los nombres de
 programas de certificación se limitan al estudio documental.
+
+La opción `ifc_energia` se prepara desde `he_global_modelo` y
+`he_limites_espacio`: son caras y clasificaciones del mismo dueño de DB-HE.
+`ifc_energia.py` valida el intercambio y conserva fuentes y ausencias;
+`ifc_limites_espacio.py` solo escribe las entidades IFC4. La comprobación de
+cierre usa la soldadura existente y completa los vértices en T sin mover las
+aristas. Las correspondencias se cortan por su área común, sin emparejar caras
+parcialmente distintas. Una frontera lógica sin soporte físico se representa
+como `IfcVirtualElement`, nunca como una losa inventada. La API y las pruebas
+conservan la exportación habitual con la opción desactivada.
+
+La matriz de contratos, orígenes, validación y límites está en
+`EXPORTACIONES_v1.md`. `recorrer_comprobaciones_v14974.py` permite comparar los
+recorridos de CUMPLIMIENTOCTE y EXPEDIENTEARQ de dos fuentes explícitas sobre
+un mismo DXF, sin regenerar referencias para hacerlas pasar.

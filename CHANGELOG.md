@@ -10,6 +10,7 @@
 - Esquema JSON público del expediente y contraste de huellas consecutivas; asignaciones `ARQ_Partidas` con función, sin cantidades de presupuesto.
 - Contraste IFC/BC3 con `Decimal`, `ROUND_HALF_UP` y las precisiones de partes, dimensiones y cantidades del registro `~K`, solo dentro de la prueba.
 - FICHAENERGIA y -FICHAENERGIA: HTML imprimible y CSV con datos, fuentes y ausencias del mismo modelo de envolvente que HEGLOBAL.
+- Opción IFC energética, desactivada por defecto: límites de segundo nivel y prestaciones comunes desde el modelo HE, con control de cierre y áreas. Importación en programas de certificación pendiente del ensayo del propietario.
 
 ## 1.49.73-dev — 28-12-2026 (propuesta en revisión)
 
