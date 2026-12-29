@@ -1,13 +1,13 @@
 # Informe de v1.49.73-dev — cierre de la 72 y adaptación a IngeCAD 0.8.2.1
 
-28-12-2026. Rama `codex/v1.49.73-dev`, propuesta para revisión de Claude, sin fusionar.
+29-12-2026. Rama `codex/v1.49.73-dev`, propuesta para revisión de Claude, sin fusionar.
 Base integrada: `ebffa4b3a01135cfadb1a767cc6e017570523d7a`.
 
 ## Estado de los bloques del encargo
 
 - **A: terminado, integrado y entregado.**
-- **B: cambios subidos; verificación completa en curso.** No se da por aceptado hasta cerrar Windows y Linux.
-- **C: ampliación, contrato y ejemplos preparados; aceptación completa en curso.** La respuesta de Claude del 28-12 resuelve la pausa mediante una referencia reproducible autorizada. Se mantiene el esquema `/1`; no se añaden comprobaciones normativas.
+- **B: terminado y aceptado en Windows y Linux.**
+- **C: terminado y aceptado en Windows y Linux.** La respuesta de Claude del 28-12 resuelve la pausa mediante una referencia reproducible autorizada. Se mantiene el esquema `/1`; no se añaden comprobaciones normativas.
 
 ## A. Cierre de v1.49.72
 
@@ -134,38 +134,58 @@ pruebas alternan el tema con la ficha abierta y renderizan el icono real.
 
 Se actualizaron versión, README, guía rápida, guía del código, CHANGELOG y
 novedades del manual. La CI queda anclada a las versiones indicadas y ejecuta
-también las cuatro pruebas lentas.
+también las cinco pruebas lentas.
 
 ## Resultados de verificación
 
-La CI de `30bbbc7` (ejecución `52315306597`) terminó en ambos sistemas con
-6934 pruebas correctas, seis omitidas y dos pruebas de recorrido fallidas.
-Los artefactos identifican tres causas: Distancia en MUROPARALELO, opciones de
-clase de FORJADO después del primer punto y el valor predeterminado de CURVAS3D.
-Están corregidas en commits distintos; esa ejecución no se cuenta como aceptada.
+**Aceptación completa: sin fallos en Windows y Linux.**
+[CI 52466339526](https://github.com/Urkoh00/arquitectura-bim2d-ingecad/actions/runs/52466339526),
+commit ensayado `a4deba8e965e89d6320c4206e27c51a9a8d9b161`.
 
+| Plataforma | Batería completa | IFC obligatorio | Lentas | Instalable |
+| --- | --- | --- | --- | --- |
+| Linux | 6958 correctas, 6 omitidas | 7 correctas, 0 omitidas | 5 correctas, 0 omitidas | 76 copias y 3 cargas correctas |
+| Windows | 6958 correctas, 6 omitidas | 7 correctas, 0 omitidas | 5 correctas, 0 omitidas | 76 copias y 3 cargas correctas |
 
-Los resultados finales de la batería y del recorrido están pendientes de cierre.
-No se confunden las ejecuciones interrumpidas o fallidas con pruebas aceptadas.
+Los seis casos omitidos dependen de material externo: biblioteca térmica real,
+IFC del catálogo, contrato limpio del productor, propuesta aislada R48B,
+forjados reales del catálogo y dibujo de vistas aportado mediante variable.
+No se han añadido omisiones. Los nombres y motivos exactos están en
+`docs/evidencias_v14973/aceptacion/ci_a4deba8.json`.
 
-La ejecución `52368198815`, sobre `3c6a8a6`, ha terminado con 6957 pruebas
-correctas y seis omitidas en Linux, siete IFC y cinco lentas correctas, y el
-instalable comprobado (76 copias y tres cargas). Windows ha terminado con
-6956 correctas, seis omitidas y un fallo en la espera de la validación de cámara:
-el test suponía que un temporizador de 70 ms se entregaría antes de 100 ms.
-Los tres recorridos de botones han pasado en las dos plataformas. El test de
-cámara conserva todas sus aserciones y espera ahora la señal real, con límite;
-un retardo de 250 ms reproduce el fallo anterior y verifica la corrección.
-Son 34 pruebas dirigidas correctas. Se repite la aceptación completa: esta
-ejecución todavía no cumple el criterio de las dos plataformas.
-Véase `docs/evidencias_v14973/ci_3c6a8a6.json`.
+Los tres recorridos usan ventanas reales con Qt `offscreen`. En **cada sistema**:
+
+| Recorrido | Órdenes | Avisos | Comparaciones | Diferencias |
+| --- | --- | --- | --- | --- |
+| Censo completo | 178 | 556 | 2672 | 0 |
+| Con fuente seleccionada | 29 | 40 | 146 | 0 |
+| Con puntos guiados | 61 | 379 | 1816 | 0 |
+
+Las órdenes se repiten entre modos; esas columnas no son un censo de órdenes
+adicionales. Los dos ZIP originales de Actions, con sus XML y los resultados
+por grupo, se conservan en `docs/evidencias_v14973/aceptacion/`, con sus SHA-256.
+Así las pruebas siguen accesibles después de que caduquen los artefactos de CI.
+
+Los intentos anteriores no se cuentan como aceptación. La ejecución de
+`3c6a8a6` pasó todos los bloques en Linux, pero Windows detectó una espera fija
+insuficiente en una prueba de cámara. El test conserva las aserciones y espera
+la señal real del temporizador, con límite de cinco segundos. El caso de
+250 ms falla antes y pasa después; hay 34 pruebas dirigidas correctas y la
+nueva batería completa también pasa. El cierre nativo observado en un ensayo
+anterior de Linux no se ha repetido en esta aceptación; no se le atribuye una
+causa definitiva. Sus registros y los diagnósticos del arnés se conservan.
+
+El último commit de cierre solo incorpora documentación y evidencias: las
+fuentes de la aplicación, las pruebas y la configuración de CI son idénticas
+a las de `a4deba8`. No se repite una CI por ese cambio documental; el commit
+ensayado y sus resultados quedan identificados expresamente.
 
 Ya comprobado localmente:
 
 - 16 controles dirigidos a las regresiones de CI, sin fallos.
 - 69 opciones en 11 avisos de MURO, PILAR, RECINTO y ESCALERAARQ después de aceptar
   sus fichas iniciales por el botón real: sin diferencias.
-- Cuatro pruebas lentas, sin fallos.
+- Cinco pruebas lentas, incluida la reproducción de los ejemplos, sin fallos.
 - Siete pruebas obligatorias de la cadena IFC, sin omisiones ni fallos.
 - 146 opciones después de seleccionar la fuente: 40 avisos, sin diferencias.
 - 236 opciones y 60 avisos de `-CARPINTERIA`, incluido el paso a `-ARMARIOBIM`,
@@ -184,7 +204,7 @@ Ya comprobado localmente:
 La repetición local de la batería completa se detuvo para evitar agotar el espacio del
 contenedor por las copias de las pruebas, sin contarla como aceptada. Se retiró
 solo su directorio temporal exclusivo, conservando el registro. La aceptación
-completa se ejecuta en las dos máquinas de GitHub.
+completa se ha ejecutado en las dos máquinas de GitHub.
 
 El bucle de prueba de Qt despacha expresamente `DeferredDelete`, porque no hay
 un `exec` exterior. También libera las fichas iniciales de la medición anterior
@@ -254,6 +274,19 @@ La centralización no declarada sigue `null`; el resultado explica el criterio
 sin reducción que ya aplica el cálculo. Estas condiciones no se ocultan bajo
 un valor cero.
 
+### Recorridos de CUMPLIMIENTOCTE y EXPEDIENTEARQ antes y después
+
+| Modelo | Comprobaciones en la base 72 | Comprobaciones en la 73 | Informe CTE completo | BC3 |
+| --- | --- | --- | --- | --- |
+| Vivienda sencilla | 59 | 59 | Idéntico, incluida la cabecera | Idéntico byte a byte |
+| Edificio DB-HR | 56 | 56 | Idéntico, incluida la cabecera | Idéntico byte a byte |
+
+La comparación de EXPEDIENTEARQ retira solo las adiciones autorizadas de C y
+las claves de fecha, versión y huella de contenido: el resto coincide con la
+referencia de la base 72, incluida `huella_modelo`. La prueba del informe usa
+`cumplimiento.evaluar` y `lineas_texto`, las funciones de CUMPLIMIENTOCTE;
+no presenta ese contraste de datos como una prueba manual adicional de interfaz.
+
 Las comprobaciones de los dos ejemplos, incluidos sus textos, son idénticas
 a las de la base. También se conserva el informe completo de la línea de
 órdenes, incluida su cabecera: la edición autonómica pendiente se añade solo
@@ -277,6 +310,23 @@ repetidos. Evidencia: `docs/evidencias_v14973/C/contraste.json` y sus registros.
   completos de instalaciones ni un vínculo de ruta/huella con el BC3.
 
 Manual actualizado en Word, PDF y Markdown desde una sola fuente, con sus
-99 figuras. Se mantiene un único PR para B y C, sin fusionar. Esta preparación
-no sustituye la aceptación completa de Windows y Linux, que se informa con
-su ejecución y commit cuando termine.
+99 figuras. Se mantiene un único PR para B y C, sin fusionar. La aceptación de
+Windows y Linux está cerrada en la ejecución y el commit indicados; Claude revisa
+e integra el PR.
+
+
+## IngeCAD 0.8.3: primera comprobación posterior al encargo
+
+La versión oficial 0.8.3 se publicó durante el cierre, en el commit
+`383536be9f1b76920c63a2e69fb69c52da5f1dd9`. Sobre sus fuentes han pasado
+39 pruebas dirigidas en Linux de opciones, temas, retirada del plugin,
+ficha de cámara y ejemplos del expediente. No se cargó la biblioteca nativa
+Rust: este ensayo no comprueba su lectura/escritura acelerada ni acredita una
+compatibilidad completa con 0.8.3. La aceptación de este encargo sigue siendo
+la solicitada con 0.8.2.1; no se ha sustituido silenciosamente su objetivo.
+
+Para la adaptación siguiente interesa comprobar especialmente el guardado DWG
+con datos BIM y registros de extensión, el guardado en segundo plano, las
+operaciones nativas con Deshacer/Rehacer y las capas ocultas en referencias a
+objetos. Las mejoras de imágenes/PDF y rendimiento descritas por IngeCAD son
+resultados del anfitrión, no mediciones realizadas sobre nuestro plugin.

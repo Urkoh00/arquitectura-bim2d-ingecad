@@ -1,0 +1,300 @@
+{
+  "commit": "a4deba8e965e89d6320c4206e27c51a9a8d9b161",
+  "run": 52466339526,
+  "plataformas": {
+    "linux": {
+      "bateria": {
+        "tests": 6964,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 6,
+        "correctas": 6958,
+        "segundos": 1388.978,
+        "omitidas": [
+          {
+            "prueba": "tests.test_biblioteca_termica::test_catalogo_real_instalado",
+            "motivo": "sin catálogo instalado (ARQ_BDC_PRUEBA)"
+          },
+          {
+            "prueba": "tests.test_catalogo_constructivo::test_ifc_reales_del_catalogo",
+            "motivo": "sin IFC reales del catálogo (ARQ_CEC_PRUEBA)"
+          },
+          {
+            "prueba": "tests.test_r45_cadena::test_contrato_externo_limpio_por_la_cadena_oficial",
+            "motivo": "Pendiente JSON limpio del productor: ARQ_PLANTAGEN_V18"
+          },
+          {
+            "prueba": "tests.test_r48b_cadena_con_propuesta::test_contrato_actual_hasta_ifc_multicapa_con_propuesta_aislada",
+            "motivo": "Requiere copia aislada de IngeTrazo con la propuesta R48B aplicada"
+          },
+          {
+            "prueba": "tests.test_v14915_forjados_ive::test_forjados_reales_reproducen_la_u_declarada",
+            "motivo": "sin IFC del IVE ni BDCatalogo reales"
+          },
+          {
+            "prueba": "tests.test_vistas_arq::test_dibujo_de_prueba",
+            "motivo": "sin ARQ_VISTAS_DXF"
+          }
+        ],
+        "sha256_xml": "eab70259dd4061057308cc9e7637e3758aa1d336ff1af0d50fe23c14690dd509"
+      },
+      "cadena": {
+        "tests": 7,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "correctas": 7,
+        "segundos": 26.656,
+        "omitidas": [],
+        "sha256_xml": "c139d1e2e7762cfc758fd8634089c46bdd82b0843d603f4909a4cd15f57fb2a3"
+      },
+      "lentas": {
+        "tests": 5,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "correctas": 5,
+        "segundos": 43.696,
+        "omitidas": [],
+        "sha256_xml": "25ac424cd2be56381fa153d788540838ef9d86e38c58520beb65b5d642405d22"
+      },
+      "recorridos": {
+        "completo": {
+          "ordenes": 178,
+          "avisos": 556,
+          "comparaciones": 2672,
+          "diferencias": 0,
+          "sha256_grupos": {
+            "opciones_0.json": "9dcb26620e5b2223bbe53dbaca98b2757266c668d6da15162a884e23740bb619",
+            "opciones_1.json": "10391c9ae7cf064b7bb3c9bd948041cc1b0af82040449d3bca3988b70634fc0f",
+            "opciones_2.json": "e51c8f9ff6df7c04e2087b1c3c55fa257022bfe6ef712ecec5738f472af28638",
+            "opciones_3.json": "4399e2094e6d8f38d555ab8ea6b82bb7afc819a5e51656507e02a092e8a0aac5"
+          }
+        },
+        "designar": {
+          "ordenes": 29,
+          "avisos": 40,
+          "comparaciones": 146,
+          "diferencias": 0,
+          "sha256_grupos": {
+            "opciones_0.json": "1ccf50d8abe92379802473ebe93d5952dbc1a7aa15da73ea763615d3abf011b3",
+            "opciones_1.json": "45ba4cad37e4399a23430dc595d68c7d69337c1502bc396dd13fab1a1bf697e7",
+            "opciones_2.json": "a235ea1d23c4e193412c524ace7beebfa66d6539cc984e7e2c55e19e960df98e",
+            "opciones_3.json": "c092e11a93ceda0c4e4dd6d204c39a1c453f455812ccf2ba21f45a1a53beecaa"
+          }
+        },
+        "guiados": {
+          "ordenes": 61,
+          "avisos": 379,
+          "comparaciones": 1816,
+          "diferencias": 0,
+          "sha256_grupos": {
+            "opciones_0.json": "529632f502ebae880706c2d3d625affedf13ca1b8112949b208f866d4aff022c",
+            "opciones_1.json": "01d22c480207b2cbafdd2bc81858e02e4c70380dd1ab423271105410def7b74d",
+            "opciones_2.json": "b6bdd85e0124f60ebb40c224c0241229f2f8a94edc886723a739b494a334980c",
+            "opciones_3.json": "9f12bb0505a70f743d7de69203d41db68fdb88e2e500f0061c823d9bf9905eb7"
+          }
+        }
+      }
+    },
+    "windows": {
+      "bateria": {
+        "tests": 6964,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 6,
+        "correctas": 6958,
+        "segundos": 2632.666,
+        "omitidas": [
+          {
+            "prueba": "tests.test_biblioteca_termica::test_catalogo_real_instalado",
+            "motivo": "sin catálogo instalado (ARQ_BDC_PRUEBA)"
+          },
+          {
+            "prueba": "tests.test_catalogo_constructivo::test_ifc_reales_del_catalogo",
+            "motivo": "sin IFC reales del catálogo (ARQ_CEC_PRUEBA)"
+          },
+          {
+            "prueba": "tests.test_r45_cadena::test_contrato_externo_limpio_por_la_cadena_oficial",
+            "motivo": "Pendiente JSON limpio del productor: ARQ_PLANTAGEN_V18"
+          },
+          {
+            "prueba": "tests.test_r48b_cadena_con_propuesta::test_contrato_actual_hasta_ifc_multicapa_con_propuesta_aislada",
+            "motivo": "Requiere copia aislada de IngeTrazo con la propuesta R48B aplicada"
+          },
+          {
+            "prueba": "tests.test_v14915_forjados_ive::test_forjados_reales_reproducen_la_u_declarada",
+            "motivo": "sin IFC del IVE ni BDCatalogo reales"
+          },
+          {
+            "prueba": "tests.test_vistas_arq::test_dibujo_de_prueba",
+            "motivo": "sin ARQ_VISTAS_DXF"
+          }
+        ],
+        "sha256_xml": "43abb4e863e41e74dc49439c4e89f19d253756033009a59baa33b8e60252c964"
+      },
+      "cadena": {
+        "tests": 7,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "correctas": 7,
+        "segundos": 44.343,
+        "omitidas": [],
+        "sha256_xml": "0cabe57602591030039ac9e64dec513447d4360e4a60074105a353971038b141"
+      },
+      "lentas": {
+        "tests": 5,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "correctas": 5,
+        "segundos": 74.077,
+        "omitidas": [],
+        "sha256_xml": "c0a4dd241f276084d1554b219607120d99b8312dc6c3e10efc9fc74d40e0b34a"
+      },
+      "recorridos": {
+        "completo": {
+          "ordenes": 178,
+          "avisos": 556,
+          "comparaciones": 2672,
+          "diferencias": 0,
+          "sha256_grupos": {
+            "opciones_0.json": "14a01efa520f3c6e990ec40e8e84bb2f23f70037cc39b9f6bb9462f67a0649ae",
+            "opciones_1.json": "6a88265eae87ec1811c26b737387f6570e3f7bf8ce25792750e050aa541a023d",
+            "opciones_2.json": "8c997b4dcbae6473140d460b3076d9fc437052ac5d622d5bc55aea89a7f56a8d",
+            "opciones_3.json": "e0d65760294837bb75fa012e71e9379160f28ebd3fb732ec2b490fbe968be614"
+          }
+        },
+        "designar": {
+          "ordenes": 29,
+          "avisos": 40,
+          "comparaciones": 146,
+          "diferencias": 0,
+          "sha256_grupos": {
+            "opciones_0.json": "38f260c4bc8322ef1d2766e284d1b1fadf3a4de2e6cd7229c8f27abd4436b1b4",
+            "opciones_1.json": "5f68b0dd8079232bbad46a608ad49202c2b3dd9b621a1945c21d751315d5d440",
+            "opciones_2.json": "6ce6afa1daad1eda70cbfe84ed96ea772d3874b2efc3421ffc5ce7544ab6a3d6",
+            "opciones_3.json": "cccda229633fc0aac65d87273ee943015cd42bed2097e8c52d6c5e4ced98c407"
+          }
+        },
+        "guiados": {
+          "ordenes": 61,
+          "avisos": 379,
+          "comparaciones": 1816,
+          "diferencias": 0,
+          "sha256_grupos": {
+            "opciones_0.json": "eb6b5c5dbcecb1ef121e3bc2c4b9a7f9de637ee1e1815c6a7559dd6f0b134967",
+            "opciones_1.json": "68ca605663cf9bfe0dd8a97abea42bbb4ddb455e15200b0dd0928a3a827fbc9c",
+            "opciones_2.json": "8fc0bb95d735fa25ec58bf33e80b97bfe0e36b369cb14a2643db73fabd41e13c",
+            "opciones_3.json": "0336c3a6217611800e4aa991f8ed0ac7a49764658b73d805769fee3d8c7ab398"
+          }
+        }
+      }
+    }
+  },
+  "anfitriones": {
+    "IngeCAD": {
+      "version": "0.8.2.1",
+      "commit": "6ba2c2fb8447da6d3f2255c856b027559fb57ad4"
+    },
+    "IngeTrazo": {
+      "version": "0.6.6"
+    }
+  },
+  "jobs": [
+    {
+      "id": 162307143940,
+      "name": "pytest (ubuntu-latest)",
+      "conclusion": "success",
+      "steps": [
+        {
+          "name": "Batería completa",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8
+        },
+        {
+          "name": "Cadena IFC obligatoria",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9
+        },
+        {
+          "name": "Edificio completo y recorridos de rendimiento",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10
+        },
+        {
+          "name": "Construir y comprobar el instalable aislado",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11
+        }
+      ]
+    },
+    {
+      "id": 162307144500,
+      "name": "pytest (windows-latest)",
+      "conclusion": "success",
+      "steps": [
+        {
+          "name": "Batería completa",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8
+        },
+        {
+          "name": "Cadena IFC obligatoria",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9
+        },
+        {
+          "name": "Edificio completo y recorridos de rendimiento",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10
+        },
+        {
+          "name": "Construir y comprobar el instalable aislado",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11
+        }
+      ]
+    }
+  ],
+  "instalables": {
+    "linux": {
+      "copias_verificadas": 76,
+      "carga_2d": true,
+      "carga_extension": true,
+      "carga_carpeta_unica": true
+    },
+    "windows": {
+      "copias_verificadas": 76,
+      "carga_2d": true,
+      "carga_extension": true,
+      "carga_carpeta_unica": true
+    }
+  },
+  "artefactos": [
+    {
+      "id": 18124860837,
+      "name": "verificacion-v14973-windows-latest",
+      "sha256": "sha256:ca4047f18d56566eef23e146fd78991ee237d59841ad88200ad466ed07bfbcef",
+      "size_in_bytes": 260118,
+      "head_sha": "a4deba8e965e89d6320c4206e27c51a9a8d9b161"
+    },
+    {
+      "id": 18123266711,
+      "name": "verificacion-v14973-ubuntu-latest",
+      "sha256": "sha256:13d4a0480858080985467d48bf7590b470833a7ff10f6bc7809fa592d75ad90a",
+      "size_in_bytes": 258990,
+      "head_sha": "a4deba8e965e89d6320c4206e27c51a9a8d9b161"
+    }
+  ],
+  "aceptado": true
+}
