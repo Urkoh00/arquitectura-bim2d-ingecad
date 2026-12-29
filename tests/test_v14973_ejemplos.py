@@ -61,6 +61,9 @@ def test_al_retirar_solo_las_claves_nuevas_se_recupera_la_base(ejemplos, nombre)
         for clave in ('id', 'unidad_uso', 'use_deducido', 'motivo_use_deducido'):
             fila.pop(clave, None)
     actual['superficies']['totales'].pop('por_unidad_uso', None)
+    for fila in actual['comprobaciones']:
+        if fila['clave'] == 'he1_qsol':     # v1.49.75: el alcance cuenta los huecos con FF simplificado
+            fila['alcance'] = fila['alcance'].split('; FF = 0,25 simplificado')[0]
     for indice, fila in enumerate(actual['normativa']):
         if fila['documento'] == 'Habitabilidad':
             actual['normativa'][indice] = base['normativa'][indice]

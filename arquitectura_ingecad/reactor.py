@@ -234,7 +234,7 @@ class SyncCommand(Command):
                 self._regen = self._candados = None
             document._arq_aviso_cubiertas = (
                 'El cambio nativo no pudo sincronizar el modelo BIM: ' + str(error)
-                + '. Se ha retirado la regeneración; use Deshacer para retirar también el cambio nativo.')
+                + '. Se ha retirado la regeneración. Use Deshacer para retirar también el cambio nativo.')
             raise
         finally:
             document._arq_reacting = False
