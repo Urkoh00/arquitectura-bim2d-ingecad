@@ -1155,6 +1155,9 @@ def write(drawing, path, *, exigir_elementos=False, ifc=None, familias=None, **k
 
     cuerpos = {} if ifc is not None else None
     data = build(drawing, cuerpos=cuerpos, **kw) if ifc is not None else build(drawing, **kw)
+    from .partidas_ifc import incorporar
+
+    incorporar(drawing, data)
     if familias is not None:
         from .familias_exportacion import filtrar
 

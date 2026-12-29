@@ -152,3 +152,30 @@ def test_relaciones_volumenes_e_identidad_estable(plugin, ejemplos, request, tmp
 @pytest.mark.parametrize('valor', [0.12345678901234567, 1e-15, -1e-15, 1e-300, 12345678901234.5])
 def test_real_ifc_no_redondea_el_dato(valor):
     assert float(ifc_directo.real(valor)) == valor
+
+
+def test_deducciones_geometricas_no_se_redondean_al_preparar_el_ifc(ejemplos, monkeypatch):
+    import importlib
+
+    from arquitectura_ingecad import exchange
+
+    paquete = exchange.build.__wrapped__.__globals__['__package__']
+    recintos_modelo = importlib.import_module(paquete + '.recintos_modelo')
+
+    def descontar(registro, recinto, huecos):
+        return recinto, 6.580012345678
+
+    monkeypatch.setattr(recintos_modelo, 'descontar', descontar)
+    documento = Document.load(ejemplos[0] / 'vivienda_sencilla.dxf')
+    contrato = exchange.build(documento.doc)
+    recinto = next(e for e in contrato['elements'] if e['ifc_class'] == 'IfcSpace')
+    assert recinto['psets']['ARQ_Recinto']['SuperficieEscalera'] == 6.580012345678
+
+
+def test_cero_en_deduccion_de_escalera_significa_que_no_la_hay(ejemplos):
+    from arquitectura_ingecad import exchange
+
+    documento = Document.load(ejemplos[0] / 'vivienda_sencilla.dxf')
+    contrato = exchange.build(documento.doc)
+    recinto = next(e for e in contrato['elements'] if e['ifc_class'] == 'IfcSpace')
+    assert recinto['psets']['ARQ_Recinto']['SuperficieEscalera'] == 0.0

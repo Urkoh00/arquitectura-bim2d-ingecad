@@ -226,11 +226,12 @@ def con(valores, datos):
 # --- medición ---------------------------------------------------------------------------
 
 
-def medir(dibujo):
+def medir(dibujo, *, contrato=None):
     """([Grupo], [avisos]) del dibujo. Lo existente de una reforma no se mide; lo que se derriba va aparte."""
     from .exchange import build
 
-    contrato, grupos = build(dibujo), {}
+    contrato = build(dibujo) if contrato is None else contrato
+    grupos = {}
 
     def grupo(clave, capitulo, resumen, unidad_, demoler=False):
         if demoler:
