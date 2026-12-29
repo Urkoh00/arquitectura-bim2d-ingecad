@@ -1,0 +1,854 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Urkoh00/arquitectura-bim2d-ingecad/docs/arqexp_v1.schema.json",
+  "$comment": "SPDX-License-Identifier: GPL-3.0-or-later. Resumen: esquema estructural del contrato arqbim-ctex.expediente/1; las coherencias y huellas se validan también con expediente.validar.",
+  "title": "Expediente ARQBIM-CTEX v1",
+  "description": "No sustituye la validación semántica. Los bloques ilegibles admiten null; se explican en incompletos. No introduce valores por defecto.",
+  "type": "object",
+  "properties": {
+    "esquema": {
+      "const": "arqbim-ctex.expediente/1"
+    },
+    "generador": {
+      "type": "object",
+      "properties": {
+        "programa": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "programa",
+        "version"
+      ],
+      "additionalProperties": true
+    },
+    "fecha": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-]\\d{2}:\\d{2})?$"
+    },
+    "huella_modelo": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "huella_contenido": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "proyecto": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/proyecto"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "niveles": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/niveles"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "superficies": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/superficies"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "soluciones": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "muros": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/solucion"
+              }
+            },
+            "pilares": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/solucion"
+              }
+            },
+            "forjados": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/solucion"
+              }
+            },
+            "cubiertas": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/solucion"
+              }
+            },
+            "huecos": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/solucion"
+              }
+            }
+          },
+          "required": [],
+          "additionalProperties": true
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "envolvente": {
+      "anyOf": [
+        {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/envolvente"
+          }
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "comprobaciones": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/comprobacion"
+      }
+    },
+    "resumen": {
+      "type": "object",
+      "properties": {
+        "estado": {
+          "enum": [
+            "INCUMPLE",
+            "PENDIENTE",
+            "REVISAR",
+            "CUMPLE",
+            "NO APLICA",
+            "NO COMPROBADO"
+          ]
+        },
+        "por_estado": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      },
+      "required": [
+        "estado",
+        "por_estado"
+      ],
+      "additionalProperties": true
+    },
+    "normativa": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "documento": {
+            "type": "string"
+          },
+          "edicion": {
+            "type": ["string", "null"]
+          },
+          "revisado": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "documento",
+          "edicion"
+        ],
+        "additionalProperties": true
+      }
+    },
+    "datos_calculo": {
+      "type": "object",
+      "properties": {
+        "demanda_acs": {
+          "$ref": "#/$defs/acs"
+        },
+        "altura_evacuacion": {
+          "type": "object"
+        }
+      },
+      "required": [],
+      "additionalProperties": true
+    },
+    "incompletos": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "no_incluido": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "required": [
+    "esquema",
+    "generador",
+    "fecha",
+    "huella_modelo",
+    "proyecto",
+    "niveles",
+    "superficies",
+    "soluciones",
+    "envolvente",
+    "comprobaciones",
+    "resumen",
+    "normativa",
+    "incompletos",
+    "no_incluido"
+  ],
+  "additionalProperties": true,
+  "$defs": {
+    "proyecto": {
+      "type": "object",
+      "properties": {
+        "emplazamiento": {
+          "type": "object",
+          "properties": {
+            "provincia": {
+              "type": "string"
+            },
+            "municipio": {
+              "type": "string"
+            },
+            "altitud": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "origen_zona": {
+              "type": "string"
+            }
+          },
+          "required": [],
+          "additionalProperties": true
+        },
+        "zona": {
+          "type": "object",
+          "properties": {
+            "invierno": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "verano": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "texto": {
+              "type": "string"
+            }
+          },
+          "required": [],
+          "additionalProperties": true
+        },
+        "norte_grados": {
+          "type": "number"
+        },
+        "datos_confirmados": {
+          "type": "boolean"
+        },
+        "usos": {
+          "type": "object"
+        },
+        "pendientes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [],
+      "additionalProperties": true
+    },
+    "niveles": {
+      "type": "object",
+      "properties": {
+        "schema": {
+          "const": 1
+        },
+        "active": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{32}$"
+        },
+        "levels": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{32}$"
+              },
+              "name": {
+                "type": "string"
+              },
+              "elevation": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "id",
+              "name",
+              "elevation"
+            ],
+            "additionalProperties": true
+          }
+        }
+      },
+      "required": [
+        "schema",
+        "active",
+        "levels"
+      ],
+      "additionalProperties": true
+    },
+    "superficies": {
+      "type": "object",
+      "properties": {
+        "criterio": {
+          "type": "string"
+        },
+        "recintos": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/recinto"
+          }
+        },
+        "totales": {
+          "type": "object"
+        }
+      },
+      "required": [
+        "criterio",
+        "recintos",
+        "totales"
+      ],
+      "additionalProperties": true
+    },
+    "solucion": {
+      "type": "object",
+      "properties": {
+        "nombre": {
+          "type": "string"
+        },
+        "elementos": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "definicion": {
+          "type": "object"
+        },
+        "prestaciones": {
+          "type": "object"
+        }
+      },
+      "required": [
+        "nombre",
+        "elementos",
+        "definicion"
+      ],
+      "additionalProperties": true
+    },
+    "recinto": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "level": {
+          "type": "string"
+        },
+        "use": {
+          "type": "string"
+        },
+        "enclosure": {
+          "type": "string"
+        },
+        "criterion": {
+          "type": "string"
+        },
+        "height": {
+          "type": "number"
+        },
+        "net": {
+          "type": "number"
+        },
+        "useful": {
+          "type": "number"
+        },
+        "factor": {
+          "type": "number"
+        },
+        "computable": {
+          "type": "number"
+        },
+        "habitable": {
+          "type": "boolean"
+        },
+        "notes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{32}$"
+        },
+        "unidad_uso": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/unidad_uso"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "use_deducido": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "motivo_use_deducido": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "level",
+        "height",
+        "net",
+        "useful",
+        "computable"
+      ],
+      "additionalProperties": true
+    },
+    "envolvente": {
+      "type": "object",
+      "properties": {
+        "tipo": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{32}$"
+        },
+        "nombre": {
+          "type": "string"
+        },
+        "motivo_U": {
+          "type": "string"
+        },
+        "motivo_aire": {
+          "type": "string"
+        },
+        "motivo_solar": {
+          "type": "string"
+        },
+        "U_W_m2K": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "U_lim_W_m2K": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "g_efectivo": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "g_objetivo": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "Fsh": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "clase_aire": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "clase_minima": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "orientacion": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "retranqueo_m": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "estado_U": {
+          "enum": [
+            "INCUMPLE",
+            "PENDIENTE",
+            "REVISAR",
+            "CUMPLE",
+            "NO APLICA",
+            "NO COMPROBADO"
+          ]
+        },
+        "estado_aire": {
+          "enum": [
+            "INCUMPLE",
+            "PENDIENTE",
+            "REVISAR",
+            "CUMPLE",
+            "NO APLICA",
+            "NO COMPROBADO"
+          ]
+        },
+        "estado_solar": {
+          "enum": [
+            "INCUMPLE",
+            "PENDIENTE",
+            "REVISAR",
+            "CUMPLE",
+            "NO APLICA",
+            "NO COMPROBADO"
+          ]
+        },
+        "solucion": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "familia": {
+                  "type": "string"
+                },
+                "nombre": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "familia",
+                "nombre"
+              ],
+              "additionalProperties": true
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "capas": {
+          "type": "array"
+        },
+        "motivo_solucion": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "tipo",
+        "id",
+        "U_W_m2K",
+        "estado_U",
+        "motivo_U"
+      ],
+      "additionalProperties": true,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "U_W_m2K": {
+                "type": "null"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "motivo_U": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        }
+      ]
+    },
+    "comprobacion": {
+      "type": "object",
+      "properties": {
+        "clave": {
+          "type": "string"
+        },
+        "documento": {
+          "type": "string"
+        },
+        "exigencia": {
+          "type": "string"
+        },
+        "articulo": {
+          "type": "string"
+        },
+        "origen": {
+          "type": "string"
+        },
+        "estado": {
+          "enum": [
+            "INCUMPLE",
+            "PENDIENTE",
+            "REVISAR",
+            "CUMPLE",
+            "NO APLICA",
+            "NO COMPROBADO"
+          ]
+        },
+        "ayuda": {
+          "type": "boolean"
+        },
+        "detalle": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/detalle"
+          }
+        }
+      },
+      "required": [
+        "clave",
+        "documento",
+        "exigencia",
+        "articulo",
+        "estado",
+        "origen",
+        "detalle"
+      ],
+      "additionalProperties": true
+    },
+    "acs": {
+      "type": "object",
+      "properties": {
+        "litros_dia_60C": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "ocupacion_personas": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "perdidas_porcentaje": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "factor_centralizacion": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "energia_mensual_kWh": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "number"
+          }
+        },
+        "perdidas_mensual_kWh": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "number"
+          }
+        },
+        "motivo_energia": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "motivo_perdidas": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "motivo": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "origen": {
+          "type": "string"
+        },
+        "unidades": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "centralizada_declarada": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      },
+      "required": [],
+      "additionalProperties": true,
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "energia_mensual_kWh"
+            ],
+            "properties": {
+              "energia_mensual_kWh": {
+                "type": "null"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "motivo_energia"
+            ],
+            "properties": {
+              "motivo_energia": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "perdidas_mensual_kWh"
+            ],
+            "properties": {
+              "perdidas_mensual_kWh": {
+                "type": "null"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "motivo_perdidas"
+            ],
+            "properties": {
+              "motivo_perdidas": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        }
+      ]
+    },
+    "unidad_uso": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "nombre": {
+          "type": "string"
+        },
+        "tipo": {
+          "type": "string"
+        },
+        "motivo_id": {
+          "type": "string"
+        }
+      },
+      "required": [],
+      "additionalProperties": true
+    },
+    "detalle": {
+      "type": "object",
+      "properties": {
+        "texto": {
+          "type": "string"
+        },
+        "estado": {
+          "enum": [
+            "INCUMPLE",
+            "PENDIENTE",
+            "REVISAR",
+            "CUMPLE",
+            "NO APLICA",
+            "NO COMPROBADO"
+          ]
+        },
+        "elementos": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "estado"
+      ],
+      "additionalProperties": true
+    }
+  }
+}
