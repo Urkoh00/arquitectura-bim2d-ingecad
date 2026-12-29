@@ -1,7 +1,7 @@
 # Historial de ARQBIM-CTEX (antes «Arquitectura») para IngeCAD (EXPERIMENTAL)
 
 
-## 1.49.74-dev — 29-12-2026 (propuesta en revisión)
+## 1.49.74-dev — 29-12-2026 (revisada e integrada por Claude)
 
 - IngeCAD 0.8.3 e IngeTrazo 0.6.6 anclados; matriz Windows/Linux con el motor nativo compilado y desactivado.
 - Ida y vuelta DXF/DWG de los dos ejemplos reproducibles y seis plantas: identidad, datos BIM fragmentados, desborde XRECORD, parcela, marcos, niveles y parámetros; sin avisos de pérdida por entidades del plugin.
