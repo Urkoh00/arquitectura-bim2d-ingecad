@@ -10,12 +10,38 @@ reservados, los anfitriones ni repositorios de otros programas.
 
 ## Resultado y aceptación
 
-Los bloques A, B y C están implementados. Los resultados locales y los
-recorridos reproducibles se describen abajo. La aceptación completa exige
-la matriz de Windows/Linux y motor nativo activado/desactivado, con batería,
-pruebas lentas, cadena IFC y paquete aislado. **Al redactar este informe esa
-aceptación final aún no se acredita**; se completará con los resultados de
-Actions antes de cerrar la entrega.
+Los bloques A, B y C están implementados y **la matriz de aceptación termina
+sin fallos en las cuatro combinaciones**. Código probado:
+`80d9a8d4adaa3175bcfeac5dd3235e72c5acc580`. Los commits posteriores solo añaden
+documentación y evidencias; no cambian núcleo, extensión, pruebas, scripts ni CI.
+
+[Ejecución 52611283399 de GitHub Actions](https://github.com/Urkoh00/arquitectura-bim2d-ingecad/actions/runs/52611283399).
+Las cifras se han leído de los XML descargados, no deducido del estado del trabajo:
+
+| Sistema | Biblioteca nativa | Batería ordinaria correcta | Contrastes externos omitidos | Cadena IFC correcta | Lentas correctas | Paquete aislado |
+|---|---|---:|---:|---:|---:|---|
+| Linux | Desactivada | 7024 | 6 | 7 | 13 | Correcto |
+| Linux | Compilada y cargada | 7024 | 6 | 7 | 13 | Correcto |
+| Windows | Desactivada | 7024 | 6 | 7 | 13 | Correcto |
+| Windows | Compilada y cargada | 7024 | 6 | 7 | 13 | Correcto |
+
+No hay omisiones en la cadena IFC obligatoria ni en las pruebas lentas. Las seis
+omisiones ordinarias son contrastes opcionales con datos externos: catálogo
+instalado, IFC reales del catálogo, JSON limpio del productor de planos, copia
+de IngeTrazo con la antigua propuesta R48B, forjados reales del IVE y dibujo
+`ARQ_VISTAS_DXF`. No se han aportado esos datos ni modificado otro programa
+para activar esos contrastes. Sus casos y motivos exactos están en el resumen.
+
+Cada combinación ejecuta 4634 comparaciones entre botones y palabras escritas,
+con cero diferencias: 2672 del censo completo de 180 órdenes, 146 tras designar
+y 1816 de rutas guiadas. Se conservan los doce informes de opciones por combinación.
+Las dos órdenes añadidas son FICHAENERGIA y su variante escrita; la referencia
+histórica no se ha regenerado.
+
+Evidencia permanente: [resumen de aceptación](docs/evidencias_v14974/aceptacion_actions/resumen.json),
+cuatro ZIP originales de Actions y su procedencia y SHA-256 en `GITHUB.json`.
+Se verificaron los cuatro ZIP contra la huella declarada por GitHub. Así los
+XML y recorridos seguirán disponibles cuando caduquen los artefactos a los tres días.
 
 El IFC energético es una opción experimental. La validez de su esquema y la
 coherencia geométrica no demuestran importación correcta en un programa de
@@ -60,7 +86,7 @@ de una función. No se presenta la revisión de Flatpak como un ensayo de Flatpa
 | Avisos de pérdida al guardar | Ningún aviso de pérdida de sólidos ACIS ni aplanado civil provocado por las entidades de prueba del plugin. |
 | Apertura en segundo plano | MainWindow, preparación anticipada y apertura reales; carga del plugin, adaptador, primera orden y Deshacer/Rehacer. |
 | Selección, referencias y edición | Índice de INSERT, capas apagadas/inutilizadas y renombradas, orden de dibujo y movimiento de muro/carpintería con identidad conservada. |
-| Opciones por botón frente a palabra escrita | Sobre la base integrada con el anfitrión nuevo: 4634 comparaciones, cero diferencias, 3 pruebas correctas en 3699,02 s. La aceptación final repite el censo sobre la .74 completa. |
+| Opciones por botón frente a palabra escrita | Sobre la base integrada con el anfitrión nuevo: 4634 comparaciones, cero diferencias, 3 pruebas correctas en 3699,02 s. La .74 completa repite las 4634 comparaciones sin diferencias en las cuatro combinaciones de Actions; su censo completo cubre 180 órdenes. |
 
 Los conversores DWG proceden del paquete oficial anclado, con comprobación
 SHA-256. No se incorporan binarios de terceros al repositorio ni al instalable.
@@ -70,7 +96,7 @@ SHA-256. No se incorporan binarios de terceros al repositorio ni al instalable.
 La matriz completa de destinos, contratos, validación previa, pruebas y límites
 está en [EXPORTACIONES_v1.md](docs/EXPORTACIONES_v1.md).
 
-| Destino | Resultado verificado localmente |
+| Destino | Resultado verificado localmente y en la matriz Actions |
 |---|---|
 | Expediente | JSON Schema público y validador del dueño; dos exportaciones consecutivas conservan huellas. Ambos ejemplos y seis plantas pasan; clima y ACS incompletos permanecen nulos con motivo. |
 | IFC directo | EXPORTARBIM real, esquema EXPRESS, bruto/neto e intersección de huecos por otro motor, relaciones y GlobalId estables; pasan los tres modelos. |
@@ -211,4 +237,7 @@ se presentan como una batería del anfitrión completamente correcta.
 Las primeras ejecuciones de integración detectaron dos omisiones de registro
 de las órdenes nuevas: su entrada en AYUDAARQ y su incorporación explícita al
 inventario permitido. Se corrigieron sin modificar la referencia histórica.
-Las ejecuciones canceladas o interrumpidas no se cuentan como aceptación.
+También se actualizó la antigua prueba que esperaba truncar números IFC,
+se añadieron guardas explícitas en el código nuevo y se declaró UTF-8 en sus
+procesos aislados. Las ejecuciones canceladas o interrumpidas no se cuentan
+como aceptación: la tabla inicial corresponde únicamente a la ejecución final.

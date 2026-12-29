@@ -1,0 +1,923 @@
+{
+  "version": "1.49.74-dev",
+  "commit_codigo": "80d9a8d4adaa3175bcfeac5dd3235e72c5acc580",
+  "ejecucion": "https://github.com/Urkoh00/arquitectura-bim2d-ingecad/actions/runs/52611283399",
+  "resultados": [
+    {
+      "artefacto": "verificacion-v14974-ubuntu-latest-nativo0",
+      "pruebas": {
+        "bateria.xml": {
+          "tests": 7030,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 6,
+          "correctas": 7024,
+          "omitidas": [
+            {
+              "caso": "tests.test_biblioteca_termica::test_catalogo_real_instalado",
+              "motivo": "sin catálogo instalado (ARQ_BDC_PRUEBA)"
+            },
+            {
+              "caso": "tests.test_catalogo_constructivo::test_ifc_reales_del_catalogo",
+              "motivo": "sin IFC reales del catálogo (ARQ_CEC_PRUEBA)"
+            },
+            {
+              "caso": "tests.test_r45_cadena::test_contrato_externo_limpio_por_la_cadena_oficial",
+              "motivo": "Pendiente JSON limpio del productor: ARQ_PLANTAGEN_V18"
+            },
+            {
+              "caso": "tests.test_r48b_cadena_con_propuesta::test_contrato_actual_hasta_ifc_multicapa_con_propuesta_aislada",
+              "motivo": "Requiere copia aislada de IngeTrazo con la propuesta R48B aplicada"
+            },
+            {
+              "caso": "tests.test_v14915_forjados_ive::test_forjados_reales_reproducen_la_u_declarada",
+              "motivo": "sin IFC del IVE ni BDCatalogo reales"
+            },
+            {
+              "caso": "tests.test_vistas_arq::test_dibujo_de_prueba",
+              "motivo": "sin ARQ_VISTAS_DXF"
+            }
+          ]
+        },
+        "cadena.xml": {
+          "tests": 7,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "correctas": 7,
+          "omitidas": []
+        },
+        "lentas.xml": {
+          "tests": 13,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "correctas": 13,
+          "omitidas": []
+        }
+      },
+      "opciones": {
+        "completo": {
+          "comparaciones": 2672,
+          "ordenes": 180,
+          "diferencias": 0
+        },
+        "designar": {
+          "comparaciones": 146,
+          "ordenes": 29,
+          "diferencias": 0
+        },
+        "guiados": {
+          "comparaciones": 1816,
+          "ordenes": 61,
+          "diferencias": 0
+        }
+      },
+      "archivos": {
+        "_temp/arq-v14973-opciones/completo/opciones_0.json": {
+          "bytes": 544495,
+          "sha256": "bebdf7350adc9cda9c406eec599c78ee5720fce68096b9bc2a3c2bb4054f0d36"
+        },
+        "_temp/arq-v14973-opciones/completo/opciones_0.log": {
+          "bytes": 8335,
+          "sha256": "2bcd21d9f77e070aff10c485cde351990b88d1d23b4d33ca4dbbc39e2c11780e"
+        },
+        "_temp/arq-v14973-opciones/completo/opciones_0.progreso.json": {
+          "bytes": 62,
+          "sha256": "4e987f45009d9952d76c58099c177c0ac8b6982906c13722f96fb4bcac3840c2"
+        },
+        "_temp/arq-v14973-opciones/completo/opciones_1.json": {
+          "bytes": 405637,
+          "sha256": "912b53e72e5ef5f048b88bc050874716848b8f2413145389ee47b572d4663819"
+        },
+        "_temp/arq-v14973-opciones/completo/opciones_1.log": {
+          "bytes": 51055,
+          "sha256": "35355cab58f08dd6e6d09793b18964171211fdf561f2837098905531a160960c"
+        },
+        "_temp/arq-v14973-opciones/completo/opciones_1.progreso.json": {
+          "bytes": 62,
+          "sha256": "211a03b29bc26f9bccc3d88f346fd0ae13acce037b426f759d46b67db767e201"
+        },
+        "_temp/arq-v14973-opciones/completo/opciones_2.json": {
+          "bytes": 420833,
+          "sha256": "5b0d96a714c5fcf7df5ae61128205809656ce3dc4c5a2315a9b34a898997b111"
+        },
+        "_temp/arq-v14973-opciones/completo/opciones_2.log": {
+          "bytes": 23882,
+          "sha256": "fc4895d87cf8da67e901b8f5a95a6a12c1b81916a8954e5d4fa427dd2eb88e03"
+        },
+        "_temp/arq-v14973-opciones/completo/opciones_2.progreso.json": {
+          "bytes": 67,
+          "sha256": "b8e3f3910efba78eb762c826995a37419b5de5871c9bdf823f01e6ef9894cbf1"
+        },
+        "_temp/arq-v14973-opciones/completo/opciones_3.json": {
+          "bytes": 434180,
+          "sha256": "abe4ab3af03740d718d5990b24fe6a3c72b46df23e4bc6df9d6d0567379a4c3b"
+        },
+        "_temp/arq-v14973-opciones/completo/opciones_3.log": {
+          "bytes": 37966,
+          "sha256": "002ba8351a097495a168b6338909f9d3905656a4d9c77270b07ff41e56328180"
+        },
+        "_temp/arq-v14973-opciones/completo/opciones_3.progreso.json": {
+          "bytes": 62,
+          "sha256": "9cec3a251b325eadd73d31c77ef9bde6be297745e6cb900540042942d46fb67c"
+        },
+        "_temp/arq-v14973-opciones/designar/opciones_0.json": {
+          "bytes": 9304,
+          "sha256": "1ccf50d8abe92379802473ebe93d5952dbc1a7aa15da73ea763615d3abf011b3"
+        },
+        "_temp/arq-v14973-opciones/designar/opciones_0.log": {
+          "bytes": 751,
+          "sha256": "2b92546ca5ab59715d83d07f3eb331ca63da365304c68f11e22f43cebd555d8d"
+        },
+        "_temp/arq-v14973-opciones/designar/opciones_0.progreso.json": {
+          "bytes": 59,
+          "sha256": "4f5bbd492dad0c5c46b9f48a1c2d6d1962ffd67c30eaa38196c47761d32c59e1"
+        },
+        "_temp/arq-v14973-opciones/designar/opciones_1.json": {
+          "bytes": 29386,
+          "sha256": "45ba4cad37e4399a23430dc595d68c7d69337c1502bc396dd13fab1a1bf697e7"
+        },
+        "_temp/arq-v14973-opciones/designar/opciones_1.log": {
+          "bytes": 552,
+          "sha256": "87c95954c8dfc979217f69c3a87199153fff7f27f0623a586020f267e754b277"
+        },
+        "_temp/arq-v14973-opciones/designar/opciones_1.progreso.json": {
+          "bytes": 65,
+          "sha256": "805bf7cebf7d5dee368859251377aae34eab0c709c78dfa2b163b2f916f862cd"
+        },
+        "_temp/arq-v14973-opciones/designar/opciones_2.json": {
+          "bytes": 47436,
+          "sha256": "a235ea1d23c4e193412c524ace7beebfa66d6539cc984e7e2c55e19e960df98e"
+        },
+        "_temp/arq-v14973-opciones/designar/opciones_2.log": {
+          "bytes": 616,
+          "sha256": "d765c7f8d04138f5e00ea0d0fdbe4cce116373a06e238741964685924b78555a"
+        },
+        "_temp/arq-v14973-opciones/designar/opciones_2.progreso.json": {
+          "bytes": 67,
+          "sha256": "1af49e5aaeb35bdfee3a31bfcff4d435b50095cf4aecb20f65bebbf6e0354b1e"
+        },
+        "_temp/arq-v14973-opciones/designar/opciones_3.json": {
+          "bytes": 11283,
+          "sha256": "c092e11a93ceda0c4e4dd6d204c39a1c453f455812ccf2ba21f45a1a53beecaa"
+        },
+        "_temp/arq-v14973-opciones/designar/opciones_3.log": {
+          "bytes": 655,
+          "sha256": "54be817cd4f3ff4183925f8df1a158b2bfc27012d3bf7d5d9a696034c393e9e2"
+        },
+        "_temp/arq-v14973-opciones/designar/opciones_3.progreso.json": {
+          "bytes": 59,
+          "sha256": "229612b24138b0b07e59d2715060000557df43a3c3e1e4f836fbd2d72ea89d18"
+        },
+        "_temp/arq-v14973-opciones/guiados/opciones_0.json": {
+          "bytes": 211234,
+          "sha256": "529632f502ebae880706c2d3d625affedf13ca1b8112949b208f866d4aff022c"
+        },
+        "_temp/arq-v14973-opciones/guiados/opciones_0.log": {
+          "bytes": 3176,
+          "sha256": "afedfe6a0c7760d5a918d53ae77b123f4af3538edf704cface6af56f4d466860"
+        },
+        "_temp/arq-v14973-opciones/guiados/opciones_0.progreso.json": {
+          "bytes": 99,
+          "sha256": "74076c2885a34371ca8e739c9d213e27e1cdaf84a3cab06b19d218e9d1673084"
+        },
+        "_temp/arq-v14973-opciones/guiados/opciones_1.json": {
+          "bytes": 288604,
+          "sha256": "01d22c480207b2cbafdd2bc81858e02e4c70380dd1ab423271105410def7b74d"
+        },
+        "_temp/arq-v14973-opciones/guiados/opciones_1.log": {
+          "bytes": 27197,
+          "sha256": "ea4091f45d596f5ee9cf9bb7bcefe5795a42fdb1dd5ff3f0ead9eb25cf3b7541"
+        },
+        "_temp/arq-v14973-opciones/guiados/opciones_1.progreso.json": {
+          "bytes": 81,
+          "sha256": "db311d8d4d8bc36d9d534ad5cf690b5973e206f561cb4ff631859d194371b6d6"
+        },
+        "_temp/arq-v14973-opciones/guiados/opciones_2.json": {
+          "bytes": 368286,
+          "sha256": "b6bdd85e0124f60ebb40c224c0241229f2f8a94edc886723a739b494a334980c"
+        },
+        "_temp/arq-v14973-opciones/guiados/opciones_2.log": {
+          "bytes": 22738,
+          "sha256": "dc0dc6d40fea97dedf9889d12063d799491a19e72c878fdb44dd1249887b4d9a"
+        },
+        "_temp/arq-v14973-opciones/guiados/opciones_2.progreso.json": {
+          "bytes": 106,
+          "sha256": "9a5b660d9a8e87b49b41ef702a88f13e0e5feaa2496ceaf2e1abbcbb089b3aac"
+        },
+        "_temp/arq-v14973-opciones/guiados/opciones_3.json": {
+          "bytes": 328094,
+          "sha256": "9f12bb0505a70f743d7de69203d41db68fdb88e2e500f0061c823d9bf9905eb7"
+        },
+        "_temp/arq-v14973-opciones/guiados/opciones_3.log": {
+          "bytes": 40371,
+          "sha256": "563e334cd3bc778f62e54f0d0a23cd71da9d1b53dfe760c99d56abbde631c56d"
+        },
+        "_temp/arq-v14973-opciones/guiados/opciones_3.progreso.json": {
+          "bytes": 100,
+          "sha256": "85b7c46e7c35fe808f93fe09c46372074218f8e61af4a6f53bb56f08cda35334"
+        },
+        "arquitectura-bim2d-ingecad/arquitectura-bim2d-ingecad/plugin/bateria.xml": {
+          "bytes": 934992,
+          "sha256": "ea805dd45966e0a563a5a1c47d1e326b3a48feb6f1a7c92d79a9e9c98c23611d"
+        },
+        "arquitectura-bim2d-ingecad/arquitectura-bim2d-ingecad/plugin/cadena.xml": {
+          "bytes": 1146,
+          "sha256": "8cf8032714ad7be6e2bbac1fcdf349c14ebf900afcb0de93c12c2af3d1de0fda"
+        },
+        "arquitectura-bim2d-ingecad/arquitectura-bim2d-ingecad/plugin/lentas.xml": {
+          "bytes": 2235,
+          "sha256": "f7fba07d1e75f8328495b3bdda9c03296bbbc19a8c3e0f7d6ed76d36ed408903"
+        }
+      }
+    },
+    {
+      "artefacto": "verificacion-v14974-ubuntu-latest-nativo1",
+      "pruebas": {
+        "bateria.xml": {
+          "tests": 7030,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 6,
+          "correctas": 7024,
+          "omitidas": [
+            {
+              "caso": "tests.test_biblioteca_termica::test_catalogo_real_instalado",
+              "motivo": "sin catálogo instalado (ARQ_BDC_PRUEBA)"
+            },
+            {
+              "caso": "tests.test_catalogo_constructivo::test_ifc_reales_del_catalogo",
+              "motivo": "sin IFC reales del catálogo (ARQ_CEC_PRUEBA)"
+            },
+            {
+              "caso": "tests.test_r45_cadena::test_contrato_externo_limpio_por_la_cadena_oficial",
+              "motivo": "Pendiente JSON limpio del productor: ARQ_PLANTAGEN_V18"
+            },
+            {
+              "caso": "tests.test_r48b_cadena_con_propuesta::test_contrato_actual_hasta_ifc_multicapa_con_propuesta_aislada",
+              "motivo": "Requiere copia aislada de IngeTrazo con la propuesta R48B aplicada"
+            },
+            {
+              "caso": "tests.test_v14915_forjados_ive::test_forjados_reales_reproducen_la_u_declarada",
+              "motivo": "sin IFC del IVE ni BDCatalogo reales"
+            },
+            {
+              "caso": "tests.test_vistas_arq::test_dibujo_de_prueba",
+              "motivo": "sin ARQ_VISTAS_DXF"
+            }
+          ]
+        },
+        "cadena.xml": {
+          "tests": 7,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "correctas": 7,
+          "omitidas": []
+        },
+        "lentas.xml": {
+          "tests": 13,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "correctas": 13,
+          "omitidas": []
+        }
+      },
+      "opciones": {
+        "completo": {
+          "comparaciones": 2672,
+          "ordenes": 180,
+          "diferencias": 0
+        },
+        "designar": {
+          "comparaciones": 146,
+          "ordenes": 29,
+          "diferencias": 0
+        },
+        "guiados": {
+          "comparaciones": 1816,
+          "ordenes": 61,
+          "diferencias": 0
+        }
+      },
+      "archivos": {
+        "_temp/arq-v14973-opciones/completo/opciones_0.json": {
+          "bytes": 544495,
+          "sha256": "bebdf7350adc9cda9c406eec599c78ee5720fce68096b9bc2a3c2bb4054f0d36"
+        },
+        "_temp/arq-v14973-opciones/completo/opciones_0.log": {
+          "bytes": 8335,
+          "sha256": "2bcd21d9f77e070aff10c485cde351990b88d1d23b4d33ca4dbbc39e2c11780e"
+        },
+        "_temp/arq-v14973-opciones/completo/opciones_0.progreso.json": {
+          "bytes": 62,
+          "sha256": "4e987f45009d9952d76c58099c177c0ac8b6982906c13722f96fb4bcac3840c2"
+        },
+        "_temp/arq-v14973-opciones/completo/opciones_1.json": {
+          "bytes": 405637,
+          "sha256": "912b53e72e5ef5f048b88bc050874716848b8f2413145389ee47b572d4663819"
+        },
+        "_temp/arq-v14973-opciones/completo/opciones_1.log": {
+          "bytes": 51055,
+          "sha256": "35355cab58f08dd6e6d09793b18964171211fdf561f2837098905531a160960c"
+        },
+        "_temp/arq-v14973-opciones/completo/opciones_1.progreso.json": {
+          "bytes": 62,
+          "sha256": "211a03b29bc26f9bccc3d88f346fd0ae13acce037b426f759d46b67db767e201"
+        },
+        "_temp/arq-v14973-opciones/completo/opciones_2.json": {
+          "bytes": 420833,
+          "sha256": "5b0d96a714c5fcf7df5ae61128205809656ce3dc4c5a2315a9b34a898997b111"
+        },
+        "_temp/arq-v14973-opciones/completo/opciones_2.log": {
+          "bytes": 23882,
+          "sha256": "fc4895d87cf8da67e901b8f5a95a6a12c1b81916a8954e5d4fa427dd2eb88e03"
+        },
+        "_temp/arq-v14973-opciones/completo/opciones_2.progreso.json": {
+          "bytes": 67,
+          "sha256": "b8e3f3910efba78eb762c826995a37419b5de5871c9bdf823f01e6ef9894cbf1"
+        },
+        "_temp/arq-v14973-opciones/completo/opciones_3.json": {
+          "bytes": 434180,
+          "sha256": "abe4ab3af03740d718d5990b24fe6a3c72b46df23e4bc6df9d6d0567379a4c3b"
+        },
+        "_temp/arq-v14973-opciones/completo/opciones_3.log": {
+          "bytes": 37966,
+          "sha256": "002ba8351a097495a168b6338909f9d3905656a4d9c77270b07ff41e56328180"
+        },
+        "_temp/arq-v14973-opciones/completo/opciones_3.progreso.json": {
+          "bytes": 62,
+          "sha256": "9cec3a251b325eadd73d31c77ef9bde6be297745e6cb900540042942d46fb67c"
+        },
+        "_temp/arq-v14973-opciones/designar/opciones_0.json": {
+          "bytes": 9304,
+          "sha256": "1ccf50d8abe92379802473ebe93d5952dbc1a7aa15da73ea763615d3abf011b3"
+        },
+        "_temp/arq-v14973-opciones/designar/opciones_0.log": {
+          "bytes": 751,
+          "sha256": "2b92546ca5ab59715d83d07f3eb331ca63da365304c68f11e22f43cebd555d8d"
+        },
+        "_temp/arq-v14973-opciones/designar/opciones_0.progreso.json": {
+          "bytes": 59,
+          "sha256": "4f5bbd492dad0c5c46b9f48a1c2d6d1962ffd67c30eaa38196c47761d32c59e1"
+        },
+        "_temp/arq-v14973-opciones/designar/opciones_1.json": {
+          "bytes": 29386,
+          "sha256": "45ba4cad37e4399a23430dc595d68c7d69337c1502bc396dd13fab1a1bf697e7"
+        },
+        "_temp/arq-v14973-opciones/designar/opciones_1.log": {
+          "bytes": 552,
+          "sha256": "87c95954c8dfc979217f69c3a87199153fff7f27f0623a586020f267e754b277"
+        },
+        "_temp/arq-v14973-opciones/designar/opciones_1.progreso.json": {
+          "bytes": 65,
+          "sha256": "805bf7cebf7d5dee368859251377aae34eab0c709c78dfa2b163b2f916f862cd"
+        },
+        "_temp/arq-v14973-opciones/designar/opciones_2.json": {
+          "bytes": 47436,
+          "sha256": "a235ea1d23c4e193412c524ace7beebfa66d6539cc984e7e2c55e19e960df98e"
+        },
+        "_temp/arq-v14973-opciones/designar/opciones_2.log": {
+          "bytes": 616,
+          "sha256": "d765c7f8d04138f5e00ea0d0fdbe4cce116373a06e238741964685924b78555a"
+        },
+        "_temp/arq-v14973-opciones/designar/opciones_2.progreso.json": {
+          "bytes": 67,
+          "sha256": "1af49e5aaeb35bdfee3a31bfcff4d435b50095cf4aecb20f65bebbf6e0354b1e"
+        },
+        "_temp/arq-v14973-opciones/designar/opciones_3.json": {
+          "bytes": 11283,
+          "sha256": "c092e11a93ceda0c4e4dd6d204c39a1c453f455812ccf2ba21f45a1a53beecaa"
+        },
+        "_temp/arq-v14973-opciones/designar/opciones_3.log": {
+          "bytes": 655,
+          "sha256": "54be817cd4f3ff4183925f8df1a158b2bfc27012d3bf7d5d9a696034c393e9e2"
+        },
+        "_temp/arq-v14973-opciones/designar/opciones_3.progreso.json": {
+          "bytes": 59,
+          "sha256": "229612b24138b0b07e59d2715060000557df43a3c3e1e4f836fbd2d72ea89d18"
+        },
+        "_temp/arq-v14973-opciones/guiados/opciones_0.json": {
+          "bytes": 211234,
+          "sha256": "529632f502ebae880706c2d3d625affedf13ca1b8112949b208f866d4aff022c"
+        },
+        "_temp/arq-v14973-opciones/guiados/opciones_0.log": {
+          "bytes": 3176,
+          "sha256": "afedfe6a0c7760d5a918d53ae77b123f4af3538edf704cface6af56f4d466860"
+        },
+        "_temp/arq-v14973-opciones/guiados/opciones_0.progreso.json": {
+          "bytes": 99,
+          "sha256": "74076c2885a34371ca8e739c9d213e27e1cdaf84a3cab06b19d218e9d1673084"
+        },
+        "_temp/arq-v14973-opciones/guiados/opciones_1.json": {
+          "bytes": 288604,
+          "sha256": "01d22c480207b2cbafdd2bc81858e02e4c70380dd1ab423271105410def7b74d"
+        },
+        "_temp/arq-v14973-opciones/guiados/opciones_1.log": {
+          "bytes": 27197,
+          "sha256": "ea4091f45d596f5ee9cf9bb7bcefe5795a42fdb1dd5ff3f0ead9eb25cf3b7541"
+        },
+        "_temp/arq-v14973-opciones/guiados/opciones_1.progreso.json": {
+          "bytes": 81,
+          "sha256": "db311d8d4d8bc36d9d534ad5cf690b5973e206f561cb4ff631859d194371b6d6"
+        },
+        "_temp/arq-v14973-opciones/guiados/opciones_2.json": {
+          "bytes": 368286,
+          "sha256": "b6bdd85e0124f60ebb40c224c0241229f2f8a94edc886723a739b494a334980c"
+        },
+        "_temp/arq-v14973-opciones/guiados/opciones_2.log": {
+          "bytes": 22738,
+          "sha256": "dc0dc6d40fea97dedf9889d12063d799491a19e72c878fdb44dd1249887b4d9a"
+        },
+        "_temp/arq-v14973-opciones/guiados/opciones_2.progreso.json": {
+          "bytes": 106,
+          "sha256": "9a5b660d9a8e87b49b41ef702a88f13e0e5feaa2496ceaf2e1abbcbb089b3aac"
+        },
+        "_temp/arq-v14973-opciones/guiados/opciones_3.json": {
+          "bytes": 328094,
+          "sha256": "9f12bb0505a70f743d7de69203d41db68fdb88e2e500f0061c823d9bf9905eb7"
+        },
+        "_temp/arq-v14973-opciones/guiados/opciones_3.log": {
+          "bytes": 40371,
+          "sha256": "563e334cd3bc778f62e54f0d0a23cd71da9d1b53dfe760c99d56abbde631c56d"
+        },
+        "_temp/arq-v14973-opciones/guiados/opciones_3.progreso.json": {
+          "bytes": 100,
+          "sha256": "85b7c46e7c35fe808f93fe09c46372074218f8e61af4a6f53bb56f08cda35334"
+        },
+        "arquitectura-bim2d-ingecad/arquitectura-bim2d-ingecad/plugin/bateria.xml": {
+          "bytes": 934983,
+          "sha256": "020becd4290402491fa1e0a1d7715e8a74a4bad7a22892e72e64a471b41ca2c1"
+        },
+        "arquitectura-bim2d-ingecad/arquitectura-bim2d-ingecad/plugin/cadena.xml": {
+          "bytes": 1146,
+          "sha256": "e32b5178f13d0bd7755948fa2caaf16e1c5f3fdf38aa4695debff8d37d0d5e02"
+        },
+        "arquitectura-bim2d-ingecad/arquitectura-bim2d-ingecad/plugin/lentas.xml": {
+          "bytes": 2235,
+          "sha256": "10785a04c7fb90719da56c578a44e6f642abb8b99646036d3fa4f4126092f356"
+        }
+      }
+    },
+    {
+      "artefacto": "verificacion-v14974-windows-latest-nativo0",
+      "pruebas": {
+        "bateria.xml": {
+          "tests": 7030,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 6,
+          "correctas": 7024,
+          "omitidas": [
+            {
+              "caso": "tests.test_biblioteca_termica::test_catalogo_real_instalado",
+              "motivo": "sin catálogo instalado (ARQ_BDC_PRUEBA)"
+            },
+            {
+              "caso": "tests.test_catalogo_constructivo::test_ifc_reales_del_catalogo",
+              "motivo": "sin IFC reales del catálogo (ARQ_CEC_PRUEBA)"
+            },
+            {
+              "caso": "tests.test_r45_cadena::test_contrato_externo_limpio_por_la_cadena_oficial",
+              "motivo": "Pendiente JSON limpio del productor: ARQ_PLANTAGEN_V18"
+            },
+            {
+              "caso": "tests.test_r48b_cadena_con_propuesta::test_contrato_actual_hasta_ifc_multicapa_con_propuesta_aislada",
+              "motivo": "Requiere copia aislada de IngeTrazo con la propuesta R48B aplicada"
+            },
+            {
+              "caso": "tests.test_v14915_forjados_ive::test_forjados_reales_reproducen_la_u_declarada",
+              "motivo": "sin IFC del IVE ni BDCatalogo reales"
+            },
+            {
+              "caso": "tests.test_vistas_arq::test_dibujo_de_prueba",
+              "motivo": "sin ARQ_VISTAS_DXF"
+            }
+          ]
+        },
+        "cadena.xml": {
+          "tests": 7,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "correctas": 7,
+          "omitidas": []
+        },
+        "lentas.xml": {
+          "tests": 13,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "correctas": 13,
+          "omitidas": []
+        }
+      },
+      "opciones": {
+        "completo": {
+          "comparaciones": 2672,
+          "ordenes": 180,
+          "diferencias": 0
+        },
+        "designar": {
+          "comparaciones": 146,
+          "ordenes": 29,
+          "diferencias": 0
+        },
+        "guiados": {
+          "comparaciones": 1816,
+          "ordenes": 61,
+          "diferencias": 0
+        }
+      },
+      "archivos": {
+        "_temp/arq-v14973-opciones/completo/opciones_0.json": {
+          "bytes": 567179,
+          "sha256": "c0685cc50ac5cf2f7144e43626aceccb4fdca564809464c0db047811648deccb"
+        },
+        "_temp/arq-v14973-opciones/completo/opciones_0.log": {
+          "bytes": 1998,
+          "sha256": "64eecc41480f69ac2df1acb123b6a5684125086036dafd8f16bfb82f261311de"
+        },
+        "_temp/arq-v14973-opciones/completo/opciones_0.progreso.json": {
+          "bytes": 62,
+          "sha256": "4e987f45009d9952d76c58099c177c0ac8b6982906c13722f96fb4bcac3840c2"
+        },
+        "_temp/arq-v14973-opciones/completo/opciones_1.json": {
+          "bytes": 417707,
+          "sha256": "1bde1084e6dc1e57f48b2048cefe01a4add7eab740225b9dbd4fe460a1db6d72"
+        },
+        "_temp/arq-v14973-opciones/completo/opciones_1.log": {
+          "bytes": 2069,
+          "sha256": "75778f0a8d947bf95125d455db7aab2a692b5d887bca8f177a59de7c4734a641"
+        },
+        "_temp/arq-v14973-opciones/completo/opciones_1.progreso.json": {
+          "bytes": 62,
+          "sha256": "211a03b29bc26f9bccc3d88f346fd0ae13acce037b426f759d46b67db767e201"
+        },
+        "_temp/arq-v14973-opciones/completo/opciones_2.json": {
+          "bytes": 437579,
+          "sha256": "8ec0defa3a97af6eb6839f46ea20f6a9f01e5a6ef2f86bd191c4a907580370c9"
+        },
+        "_temp/arq-v14973-opciones/completo/opciones_2.log": {
+          "bytes": 2045,
+          "sha256": "db642df52e3a23b1a33b41552857940b06a669e11e29c492752e47b5aee8362a"
+        },
+        "_temp/arq-v14973-opciones/completo/opciones_2.progreso.json": {
+          "bytes": 67,
+          "sha256": "b8e3f3910efba78eb762c826995a37419b5de5871c9bdf823f01e6ef9894cbf1"
+        },
+        "_temp/arq-v14973-opciones/completo/opciones_3.json": {
+          "bytes": 451347,
+          "sha256": "6c65cedc576f53a162a1bf4003f15ecf800755ad35151d30e4ba984ce310cd22"
+        },
+        "_temp/arq-v14973-opciones/completo/opciones_3.log": {
+          "bytes": 1928,
+          "sha256": "25f64266f685a1e2f46acebbdc43bc79ae6786e48c3c6854bdcedcaba1f134f6"
+        },
+        "_temp/arq-v14973-opciones/completo/opciones_3.progreso.json": {
+          "bytes": 62,
+          "sha256": "9cec3a251b325eadd73d31c77ef9bde6be297745e6cb900540042942d46fb67c"
+        },
+        "_temp/arq-v14973-opciones/designar/opciones_0.json": {
+          "bytes": 9577,
+          "sha256": "38f260c4bc8322ef1d2766e284d1b1fadf3a4de2e6cd7229c8f27abd4436b1b4"
+        },
+        "_temp/arq-v14973-opciones/designar/opciones_0.log": {
+          "bytes": 389,
+          "sha256": "ee1d5b4805f5705b7a3602bf492594bd915fbf70328180f6aa4940bfd4844fc5"
+        },
+        "_temp/arq-v14973-opciones/designar/opciones_0.progreso.json": {
+          "bytes": 59,
+          "sha256": "4f5bbd492dad0c5c46b9f48a1c2d6d1962ffd67c30eaa38196c47761d32c59e1"
+        },
+        "_temp/arq-v14973-opciones/designar/opciones_1.json": {
+          "bytes": 30409,
+          "sha256": "5f68b0dd8079232bbad46a608ad49202c2b3dd9b621a1945c21d751315d5d440"
+        },
+        "_temp/arq-v14973-opciones/designar/opciones_1.log": {
+          "bytes": 338,
+          "sha256": "13a6f7410dc27e9fbc118100ffe077303a9fe230e4323a01a3c30d70a2bc8f46"
+        },
+        "_temp/arq-v14973-opciones/designar/opciones_1.progreso.json": {
+          "bytes": 65,
+          "sha256": "805bf7cebf7d5dee368859251377aae34eab0c709c78dfa2b163b2f916f862cd"
+        },
+        "_temp/arq-v14973-opciones/designar/opciones_2.json": {
+          "bytes": 48374,
+          "sha256": "6ce6afa1daad1eda70cbfe84ed96ea772d3874b2efc3421ffc5ce7544ab6a3d6"
+        },
+        "_temp/arq-v14973-opciones/designar/opciones_2.log": {
+          "bytes": 352,
+          "sha256": "11dfba7ae3bf30d1e8d8f759ac50be6475787bfecebe6f6957ad502a8edef830"
+        },
+        "_temp/arq-v14973-opciones/designar/opciones_2.progreso.json": {
+          "bytes": 67,
+          "sha256": "1af49e5aaeb35bdfee3a31bfcff4d435b50095cf4aecb20f65bebbf6e0354b1e"
+        },
+        "_temp/arq-v14973-opciones/designar/opciones_3.json": {
+          "bytes": 11834,
+          "sha256": "cccda229633fc0aac65d87273ee943015cd42bed2097e8c52d6c5e4ced98c407"
+        },
+        "_temp/arq-v14973-opciones/designar/opciones_3.log": {
+          "bytes": 341,
+          "sha256": "ec2ccc32973e7cdfd374eb5657da679658ba6907f1deb3bf79898a988810e692"
+        },
+        "_temp/arq-v14973-opciones/designar/opciones_3.progreso.json": {
+          "bytes": 59,
+          "sha256": "229612b24138b0b07e59d2715060000557df43a3c3e1e4f836fbd2d72ea89d18"
+        },
+        "_temp/arq-v14973-opciones/guiados/opciones_0.json": {
+          "bytes": 220100,
+          "sha256": "eb6b5c5dbcecb1ef121e3bc2c4b9a7f9de637ee1e1815c6a7559dd6f0b134967"
+        },
+        "_temp/arq-v14973-opciones/guiados/opciones_0.log": {
+          "bytes": 680,
+          "sha256": "97057d05d0bfbb6a8492595811c6b28b98e9008afe3f12c04fd98063376031d8"
+        },
+        "_temp/arq-v14973-opciones/guiados/opciones_0.progreso.json": {
+          "bytes": 99,
+          "sha256": "74076c2885a34371ca8e739c9d213e27e1cdaf84a3cab06b19d218e9d1673084"
+        },
+        "_temp/arq-v14973-opciones/guiados/opciones_1.json": {
+          "bytes": 298184,
+          "sha256": "68ca605663cf9bfe0dd8a97abea42bbb4ddb455e15200b0dd0928a3a827fbc9c"
+        },
+        "_temp/arq-v14973-opciones/guiados/opciones_1.log": {
+          "bytes": 599,
+          "sha256": "c083f7fcdc8b37ce54754ab3a0a72f0ef0d91c194603e174ca57f0cdcd0feacf"
+        },
+        "_temp/arq-v14973-opciones/guiados/opciones_1.progreso.json": {
+          "bytes": 81,
+          "sha256": "db311d8d4d8bc36d9d534ad5cf690b5973e206f561cb4ff631859d194371b6d6"
+        },
+        "_temp/arq-v14973-opciones/guiados/opciones_2.json": {
+          "bytes": 381740,
+          "sha256": "8fc0bb95d735fa25ec58bf33e80b97bfe0e36b369cb14a2643db73fabd41e13c"
+        },
+        "_temp/arq-v14973-opciones/guiados/opciones_2.log": {
+          "bytes": 640,
+          "sha256": "34690a1686d244918b82b2b73e3e60820fb054b65bee9c4a7ab210a7e464b1bb"
+        },
+        "_temp/arq-v14973-opciones/guiados/opciones_2.progreso.json": {
+          "bytes": 106,
+          "sha256": "9a5b660d9a8e87b49b41ef702a88f13e0e5feaa2496ceaf2e1abbcbb089b3aac"
+        },
+        "_temp/arq-v14973-opciones/guiados/opciones_3.json": {
+          "bytes": 338860,
+          "sha256": "0336c3a6217611800e4aa991f8ed0ac7a49764658b73d805769fee3d8c7ab398"
+        },
+        "_temp/arq-v14973-opciones/guiados/opciones_3.log": {
+          "bytes": 623,
+          "sha256": "d38117d64292e875503e77c3b6a1ab22751423dbc4072a8011ce99981e100d57"
+        },
+        "_temp/arq-v14973-opciones/guiados/opciones_3.progreso.json": {
+          "bytes": 100,
+          "sha256": "85b7c46e7c35fe808f93fe09c46372074218f8e61af4a6f53bb56f08cda35334"
+        },
+        "arquitectura-bim2d-ingecad/arquitectura-bim2d-ingecad/plugin/bateria.xml": {
+          "bytes": 934867,
+          "sha256": "ac5e822becf391c2ef38896ba9f9fe7383d39fe3914a568a155be1805997dca9"
+        },
+        "arquitectura-bim2d-ingecad/arquitectura-bim2d-ingecad/plugin/cadena.xml": {
+          "bytes": 1146,
+          "sha256": "159e13d742ebfcdd4e7e5762b401a3118eb3f86946a4f151643bfea8cce674b9"
+        },
+        "arquitectura-bim2d-ingecad/arquitectura-bim2d-ingecad/plugin/lentas.xml": {
+          "bytes": 2232,
+          "sha256": "753d060dd413ad99ff4066d303bb9b1af32fe979cf6fa50787172f1bfc3fb7ca"
+        }
+      }
+    },
+    {
+      "artefacto": "verificacion-v14974-windows-latest-nativo1",
+      "pruebas": {
+        "bateria.xml": {
+          "tests": 7030,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 6,
+          "correctas": 7024,
+          "omitidas": [
+            {
+              "caso": "tests.test_biblioteca_termica::test_catalogo_real_instalado",
+              "motivo": "sin catálogo instalado (ARQ_BDC_PRUEBA)"
+            },
+            {
+              "caso": "tests.test_catalogo_constructivo::test_ifc_reales_del_catalogo",
+              "motivo": "sin IFC reales del catálogo (ARQ_CEC_PRUEBA)"
+            },
+            {
+              "caso": "tests.test_r45_cadena::test_contrato_externo_limpio_por_la_cadena_oficial",
+              "motivo": "Pendiente JSON limpio del productor: ARQ_PLANTAGEN_V18"
+            },
+            {
+              "caso": "tests.test_r48b_cadena_con_propuesta::test_contrato_actual_hasta_ifc_multicapa_con_propuesta_aislada",
+              "motivo": "Requiere copia aislada de IngeTrazo con la propuesta R48B aplicada"
+            },
+            {
+              "caso": "tests.test_v14915_forjados_ive::test_forjados_reales_reproducen_la_u_declarada",
+              "motivo": "sin IFC del IVE ni BDCatalogo reales"
+            },
+            {
+              "caso": "tests.test_vistas_arq::test_dibujo_de_prueba",
+              "motivo": "sin ARQ_VISTAS_DXF"
+            }
+          ]
+        },
+        "cadena.xml": {
+          "tests": 7,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "correctas": 7,
+          "omitidas": []
+        },
+        "lentas.xml": {
+          "tests": 13,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "correctas": 13,
+          "omitidas": []
+        }
+      },
+      "opciones": {
+        "completo": {
+          "comparaciones": 2672,
+          "ordenes": 180,
+          "diferencias": 0
+        },
+        "designar": {
+          "comparaciones": 146,
+          "ordenes": 29,
+          "diferencias": 0
+        },
+        "guiados": {
+          "comparaciones": 1816,
+          "ordenes": 61,
+          "diferencias": 0
+        }
+      },
+      "archivos": {
+        "_temp/arq-v14973-opciones/completo/opciones_0.json": {
+          "bytes": 567179,
+          "sha256": "c0685cc50ac5cf2f7144e43626aceccb4fdca564809464c0db047811648deccb"
+        },
+        "_temp/arq-v14973-opciones/completo/opciones_0.log": {
+          "bytes": 1998,
+          "sha256": "64eecc41480f69ac2df1acb123b6a5684125086036dafd8f16bfb82f261311de"
+        },
+        "_temp/arq-v14973-opciones/completo/opciones_0.progreso.json": {
+          "bytes": 62,
+          "sha256": "4e987f45009d9952d76c58099c177c0ac8b6982906c13722f96fb4bcac3840c2"
+        },
+        "_temp/arq-v14973-opciones/completo/opciones_1.json": {
+          "bytes": 417707,
+          "sha256": "1bde1084e6dc1e57f48b2048cefe01a4add7eab740225b9dbd4fe460a1db6d72"
+        },
+        "_temp/arq-v14973-opciones/completo/opciones_1.log": {
+          "bytes": 2069,
+          "sha256": "75778f0a8d947bf95125d455db7aab2a692b5d887bca8f177a59de7c4734a641"
+        },
+        "_temp/arq-v14973-opciones/completo/opciones_1.progreso.json": {
+          "bytes": 62,
+          "sha256": "211a03b29bc26f9bccc3d88f346fd0ae13acce037b426f759d46b67db767e201"
+        },
+        "_temp/arq-v14973-opciones/completo/opciones_2.json": {
+          "bytes": 437579,
+          "sha256": "8ec0defa3a97af6eb6839f46ea20f6a9f01e5a6ef2f86bd191c4a907580370c9"
+        },
+        "_temp/arq-v14973-opciones/completo/opciones_2.log": {
+          "bytes": 2045,
+          "sha256": "db642df52e3a23b1a33b41552857940b06a669e11e29c492752e47b5aee8362a"
+        },
+        "_temp/arq-v14973-opciones/completo/opciones_2.progreso.json": {
+          "bytes": 67,
+          "sha256": "b8e3f3910efba78eb762c826995a37419b5de5871c9bdf823f01e6ef9894cbf1"
+        },
+        "_temp/arq-v14973-opciones/completo/opciones_3.json": {
+          "bytes": 451347,
+          "sha256": "6c65cedc576f53a162a1bf4003f15ecf800755ad35151d30e4ba984ce310cd22"
+        },
+        "_temp/arq-v14973-opciones/completo/opciones_3.log": {
+          "bytes": 1928,
+          "sha256": "25f64266f685a1e2f46acebbdc43bc79ae6786e48c3c6854bdcedcaba1f134f6"
+        },
+        "_temp/arq-v14973-opciones/completo/opciones_3.progreso.json": {
+          "bytes": 62,
+          "sha256": "9cec3a251b325eadd73d31c77ef9bde6be297745e6cb900540042942d46fb67c"
+        },
+        "_temp/arq-v14973-opciones/designar/opciones_0.json": {
+          "bytes": 9577,
+          "sha256": "38f260c4bc8322ef1d2766e284d1b1fadf3a4de2e6cd7229c8f27abd4436b1b4"
+        },
+        "_temp/arq-v14973-opciones/designar/opciones_0.log": {
+          "bytes": 389,
+          "sha256": "ee1d5b4805f5705b7a3602bf492594bd915fbf70328180f6aa4940bfd4844fc5"
+        },
+        "_temp/arq-v14973-opciones/designar/opciones_0.progreso.json": {
+          "bytes": 59,
+          "sha256": "4f5bbd492dad0c5c46b9f48a1c2d6d1962ffd67c30eaa38196c47761d32c59e1"
+        },
+        "_temp/arq-v14973-opciones/designar/opciones_1.json": {
+          "bytes": 30409,
+          "sha256": "5f68b0dd8079232bbad46a608ad49202c2b3dd9b621a1945c21d751315d5d440"
+        },
+        "_temp/arq-v14973-opciones/designar/opciones_1.log": {
+          "bytes": 338,
+          "sha256": "13a6f7410dc27e9fbc118100ffe077303a9fe230e4323a01a3c30d70a2bc8f46"
+        },
+        "_temp/arq-v14973-opciones/designar/opciones_1.progreso.json": {
+          "bytes": 65,
+          "sha256": "805bf7cebf7d5dee368859251377aae34eab0c709c78dfa2b163b2f916f862cd"
+        },
+        "_temp/arq-v14973-opciones/designar/opciones_2.json": {
+          "bytes": 48374,
+          "sha256": "6ce6afa1daad1eda70cbfe84ed96ea772d3874b2efc3421ffc5ce7544ab6a3d6"
+        },
+        "_temp/arq-v14973-opciones/designar/opciones_2.log": {
+          "bytes": 352,
+          "sha256": "11dfba7ae3bf30d1e8d8f759ac50be6475787bfecebe6f6957ad502a8edef830"
+        },
+        "_temp/arq-v14973-opciones/designar/opciones_2.progreso.json": {
+          "bytes": 67,
+          "sha256": "1af49e5aaeb35bdfee3a31bfcff4d435b50095cf4aecb20f65bebbf6e0354b1e"
+        },
+        "_temp/arq-v14973-opciones/designar/opciones_3.json": {
+          "bytes": 11834,
+          "sha256": "cccda229633fc0aac65d87273ee943015cd42bed2097e8c52d6c5e4ced98c407"
+        },
+        "_temp/arq-v14973-opciones/designar/opciones_3.log": {
+          "bytes": 341,
+          "sha256": "ec2ccc32973e7cdfd374eb5657da679658ba6907f1deb3bf79898a988810e692"
+        },
+        "_temp/arq-v14973-opciones/designar/opciones_3.progreso.json": {
+          "bytes": 59,
+          "sha256": "229612b24138b0b07e59d2715060000557df43a3c3e1e4f836fbd2d72ea89d18"
+        },
+        "_temp/arq-v14973-opciones/guiados/opciones_0.json": {
+          "bytes": 220100,
+          "sha256": "eb6b5c5dbcecb1ef121e3bc2c4b9a7f9de637ee1e1815c6a7559dd6f0b134967"
+        },
+        "_temp/arq-v14973-opciones/guiados/opciones_0.log": {
+          "bytes": 680,
+          "sha256": "97057d05d0bfbb6a8492595811c6b28b98e9008afe3f12c04fd98063376031d8"
+        },
+        "_temp/arq-v14973-opciones/guiados/opciones_0.progreso.json": {
+          "bytes": 99,
+          "sha256": "74076c2885a34371ca8e739c9d213e27e1cdaf84a3cab06b19d218e9d1673084"
+        },
+        "_temp/arq-v14973-opciones/guiados/opciones_1.json": {
+          "bytes": 298184,
+          "sha256": "68ca605663cf9bfe0dd8a97abea42bbb4ddb455e15200b0dd0928a3a827fbc9c"
+        },
+        "_temp/arq-v14973-opciones/guiados/opciones_1.log": {
+          "bytes": 599,
+          "sha256": "c083f7fcdc8b37ce54754ab3a0a72f0ef0d91c194603e174ca57f0cdcd0feacf"
+        },
+        "_temp/arq-v14973-opciones/guiados/opciones_1.progreso.json": {
+          "bytes": 81,
+          "sha256": "db311d8d4d8bc36d9d534ad5cf690b5973e206f561cb4ff631859d194371b6d6"
+        },
+        "_temp/arq-v14973-opciones/guiados/opciones_2.json": {
+          "bytes": 381740,
+          "sha256": "8fc0bb95d735fa25ec58bf33e80b97bfe0e36b369cb14a2643db73fabd41e13c"
+        },
+        "_temp/arq-v14973-opciones/guiados/opciones_2.log": {
+          "bytes": 640,
+          "sha256": "34690a1686d244918b82b2b73e3e60820fb054b65bee9c4a7ab210a7e464b1bb"
+        },
+        "_temp/arq-v14973-opciones/guiados/opciones_2.progreso.json": {
+          "bytes": 106,
+          "sha256": "9a5b660d9a8e87b49b41ef702a88f13e0e5feaa2496ceaf2e1abbcbb089b3aac"
+        },
+        "_temp/arq-v14973-opciones/guiados/opciones_3.json": {
+          "bytes": 338860,
+          "sha256": "0336c3a6217611800e4aa991f8ed0ac7a49764658b73d805769fee3d8c7ab398"
+        },
+        "_temp/arq-v14973-opciones/guiados/opciones_3.log": {
+          "bytes": 623,
+          "sha256": "d38117d64292e875503e77c3b6a1ab22751423dbc4072a8011ce99981e100d57"
+        },
+        "_temp/arq-v14973-opciones/guiados/opciones_3.progreso.json": {
+          "bytes": 100,
+          "sha256": "85b7c46e7c35fe808f93fe09c46372074218f8e61af4a6f53bb56f08cda35334"
+        },
+        "arquitectura-bim2d-ingecad/arquitectura-bim2d-ingecad/plugin/bateria.xml": {
+          "bytes": 934916,
+          "sha256": "4bc2dd8829d14b75b4e0965273ccb50da471cd13bc35b6d15469ed7d7100fcea"
+        },
+        "arquitectura-bim2d-ingecad/arquitectura-bim2d-ingecad/plugin/cadena.xml": {
+          "bytes": 1146,
+          "sha256": "1a675fad97e7927af44670b6407e50c691f4f56996e52f097d39221686c3d451"
+        },
+        "arquitectura-bim2d-ingecad/arquitectura-bim2d-ingecad/plugin/lentas.xml": {
+          "bytes": 2235,
+          "sha256": "da55fe16c00918e45d2a34f625584e0d9d4c619a932ffb5006945c261e7d449e"
+        }
+      }
+    }
+  ]
+}

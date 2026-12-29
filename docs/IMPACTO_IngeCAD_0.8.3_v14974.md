@@ -69,9 +69,9 @@ se haya cargado en el modo 1 y no en el 0. No se ensaya IngeCAD anterior.
 | [`60e5ff7`](https://github.com/ingelibre/ingecad/commit/60e5ff7facf2dc984b4e48bdfb2daa497a5c61c2) | perf: draw a sheet without working out what its viewports do not show | Recorte a viewports antes de calcular geometría. Revisión de backend; P3 usa escena de modelo. No se mide velocidad en láminas. |
 | [`786a493`](https://github.com/ingelibre/ingecad/commit/786a493c57866def3672db713bc517e2cceda7f1) | perf: write a DXF in large blocks, not a group at a time | Salida del convertidor por bloques. P1 con ejecutables oficiales 0.8.3 y SHA verificado. |
 | [`22d9a8e`](https://github.com/ingelibre/ingecad/commit/22d9a8ee1dfb554845a10abbbbd710420aed3520) | feat: INGECAD_TIMES records where starting and opening spend their time | INGECAD_TIMES diagnóstico. Revisión; desactivado por defecto y sin dependencia del plugin. |
-| [`2240273`](https://github.com/ingelibre/ingecad/commit/2240273f28e5b8f75aceb90ea0bb16b82d163a58) | fix: the timing record no longer brings the program down on Windows | Corrige diagnóstico de tiempos en Windows. Revisión; verificación de plataforma pendiente en CI. |
+| [`2240273`](https://github.com/ingelibre/ingecad/commit/2240273f28e5b8f75aceb90ea0bb16b82d163a58) | fix: the timing record no longer brings the program down on Windows | Corrige diagnóstico de tiempos en Windows. Revisión; la plataforma pasa la matriz del plugin, sin activar ese diagnóstico opcional. |
 | [`1f7dc38`](https://github.com/ingelibre/ingecad/commit/1f7dc38ba4ef7fbb57347d91b43115cb5789ce12) | perf: loose lines and polylines are measured without ezdxf too | Caja de líneas/polilíneas sin ezdxf. P3 comprueba límites y contornos del modelo real. |
-| [`c5ab0f3`](https://github.com/ingelibre/ingecad/commit/c5ab0f31eeeb14260087970a735bfb3c0363d3ad) | perf: on Windows, prepare the double-clicked drawing while the program starts | Preparación anticipada Windows. P2 contempla spawn y ruta main.py; plataforma Windows pendiente de CI. |
+| [`c5ab0f3`](https://github.com/ingelibre/ingecad/commit/c5ab0f31eeeb14260087970a735bfb3c0363d3ad) | perf: on Windows, prepare the double-clicked drawing while the program starts | Preparación anticipada Windows. P2 contempla spawn y ruta main.py; pasa en Windows con ambos modos nativos en Actions 52611283399. |
 | [`5908f89`](https://github.com/ingelibre/ingecad/commit/5908f89abe7e6977d0f2986419d65bf68af6c214) | feat: INGECAD_TIMES_PROFILE tells which functions the start is spent in | Perfil de arranque opcional. Revisión, sin alterar configuración del usuario. |
 | [`7f1ca20`](https://github.com/ingelibre/ingecad/commit/7f1ca20393eb566d9284c65d09518db49c721ebb) | perf: a shorter start | Inicio más breve: iconos/red/GL diferidos. Revisión; P2 carga plugin y ejecuta orden en MainWindow. |
 | [`dea6269`](https://github.com/ingelibre/ingecad/commit/dea6269a6f3577278adf7b44d0eef488be61854e) | fix: icons with letters are measured where they are drawn | Medición de iconos con letras. Revisión; recursos propios sin cambios; no se afirma inspección visual de todos los iconos. |
@@ -88,8 +88,9 @@ se haya cargado en el modo 1 y no en el 0. No se ensaya IngeCAD anterior.
 Las pruebas Qt usan widgets y MainWindow reales con plataforma `offscreen`; comprueban
 interacción y escena calculada, no la calidad visual de píxeles de una tarjeta gráfica.
 El conjunto de datos es sintético y reproducible, sin planos privados. No se ensayan
-Flatpak, chino tradicional, OLE de terceros ni apertura en otro CAD. Windows y el resultado
-definitivo de la matriz se registrarán en el informe de aceptación de Actions.
+Flatpak, chino tradicional, OLE de terceros ni apertura en otro CAD. Windows y Linux
+pasan la matriz del plugin con ambos modos nativos en Actions 52611283399; las cifras
+y omisiones de contrastes externos están en el informe de aceptación.
 
 El convertidor DWG procede del paquete oficial 0.8.3; el script de provisión verifica
 SHA-256 y extrae solo los ejecutables requeridos. No viaja ningún binario de terceros

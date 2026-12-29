@@ -21,9 +21,12 @@ huellas de referencia. El tercero es un banco de prueba, no un proyecto completo
 | Procedimientos energéticos simplificados | HTML imprimible y CSV UTF-8, `arqbim-ctex.ficha-energia/1` | Metros explícitos, magnitudes finitas; ausencias y fuentes del dueño HE; contenido preparado antes de reemplazar cada fichero. | `test_v14974_ficha_energia.py`: relee CSV y compara números y perfiles; HTML escapado; paridad de la variante escrita; huella del dibujo intacta. | Pasan los tres modelos. Se conservan las limitaciones de localización y área proyectada del dueño. La aceptación en programas receptores sigue siendo manual. |
 | Herramientas energéticas que reciben IFC | IFC4 directo con opción `ifc_energia`, desactivada por defecto | Metros explícitos, exportación completa, caras cerradas, volumen del recinto y áreas iguales al modelo HE. Sin correspondencia inequívoca se declara el motivo. | `test_v14974_ifc_energia.py`: EXPRESS, cierre y volumen del IFC releído, parejas interiores, áreas, U en Psets estándar, opción y perfil; tres modelos. | Pasan los tres modelos. Experimental: no se ha probado la importación en los programas comerciales. No exporta una calificación ni un certificado. |
 
-Las cifras locales son ensayos Linux con los anfitriones anclados. La aceptación
-de Windows/Linux y ambos modos nativos se registra en la matriz Actions de la
-rama y en el informe final; no se deduce de los resultados locales.
+La aceptación de Windows/Linux y ambos modos nativos termina sin fallos en
+Actions 52611283399, sobre `80d9a8d`. Por combinación: 7024 pruebas ordinarias
+correctas, seis contrastes externos omitidos, siete pruebas IFC obligatorias
+y trece lentas correctas sin omisiones, además del instalable aislado. El
+informe y `evidencias_v14974/aceptacion_actions/resumen.json` conservan la matriz
+y sus cuatro artefactos originales; no se deduce la aceptación de los ensayos locales.
 
 ## Asignaciones de partidas: `ARQ_Partidas`
 
