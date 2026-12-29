@@ -1,0 +1,1026 @@
+{
+  "version_plugin": "1.49.73-dev",
+  "version_anfitrion": "0.8.3",
+  "huella_modelo": "9ea1cfef0585542e5150592f2d59baf1351e990034b96fba4c649fe822bd1555",
+  "segundos_cumplimiento": 0.3576181969983736,
+  "segundos_expediente": 0.08215195000229869,
+  "filas": [
+    {
+      "clave": "datos",
+      "documento": "CTE",
+      "exigencia": "Datos de partida del proyecto",
+      "articulo": "DB-HE Anejo B; PROYECTOARQ",
+      "estado": "PENDIENTE",
+      "semaforo": "ambar",
+      "valor": "Zona C4 (fijada a mano); uso DB-HE residencial privado",
+      "limite": "",
+      "detalle": [
+        {
+          "texto": "Norte y usos del edificio sin revisar (pueden ser los valores por defecto)",
+          "estado": "PENDIENTE",
+          "handles": []
+        }
+      ],
+      "alcance": "Sin datos de partida, las demás comprobaciones quedan pendientes",
+      "ayuda": false
+    },
+    {
+      "clave": "he1_u_opacos",
+      "documento": "DB-HE",
+      "exigencia": "HE 1 · Transmitancia de muros y cubiertas",
+      "articulo": "DB-HE 1, 3.1.1 y tabla 3.1.1.a",
+      "estado": "PENDIENTE",
+      "semaforo": "ambar",
+      "valor": "4 elementos",
+      "limite": "",
+      "detalle": [
+        {
+          "texto": "Muro (e8a469) — Biblioteca térmica no instalada",
+          "estado": "PENDIENTE",
+          "handles": [
+            "8D"
+          ]
+        },
+        {
+          "texto": "Muro (5e110b) — Biblioteca térmica no instalada",
+          "estado": "PENDIENTE",
+          "handles": [
+            "8F"
+          ]
+        },
+        {
+          "texto": "Muro (a3cff6) — Biblioteca térmica no instalada",
+          "estado": "PENDIENTE",
+          "handles": [
+            "90"
+          ]
+        },
+        {
+          "texto": "Muro (6b3a0d) — Biblioteca térmica no instalada",
+          "estado": "PENDIENTE",
+          "handles": [
+            "91"
+          ]
+        }
+      ],
+      "alcance": "U de cada elemento con capas, sin puentes térmicos (estos entran en K)",
+      "ayuda": false
+    },
+    {
+      "clave": "he1_u_huecos",
+      "documento": "DB-HE",
+      "exigencia": "HE 1 · Transmitancia de huecos",
+      "articulo": "DB-HE 1, 3.1.1 y tabla 3.1.1.a",
+      "estado": "INCUMPLE",
+      "semaforo": "rojo",
+      "valor": "2,20 en Ventana (38e214) · 1 elemento",
+      "limite": "2,10",
+      "detalle": [
+        {
+          "texto": "Ventana (38e214): 2,20 frente a 2,10",
+          "estado": "INCUMPLE",
+          "handles": [
+            "93"
+          ]
+        }
+      ],
+      "alcance": "Uh declarada de cada hueco de la envolvente",
+      "ayuda": false
+    },
+    {
+      "clave": "he1_aire",
+      "documento": "DB-HE",
+      "exigencia": "HE 1 · Permeabilidad al aire de huecos",
+      "articulo": "DB-HE 1, 3.1.3 y tabla 3.1.3.a",
+      "estado": "CUMPLE",
+      "semaforo": "verde",
+      "valor": "3 en Ventana (38e214) · 1 elemento",
+      "limite": "3",
+      "detalle": [],
+      "alcance": "Clase de permeabilidad declarada",
+      "ayuda": false
+    },
+    {
+      "clave": "he1_solar_hueco",
+      "documento": "DB-HE",
+      "exigencia": "HE 1 · Factor solar por hueco",
+      "articulo": "DB-HE 1, 3.1.2 (objetivo por hueco)",
+      "estado": "PENDIENTE",
+      "semaforo": "ambar",
+      "valor": "1 elemento",
+      "limite": "",
+      "detalle": [
+        {
+          "texto": "Ventana (38e214) — Objetivo g del proyecto sin fijar; no existe g_lim universal por severidad",
+          "estado": "PENDIENTE",
+          "handles": [
+            "93"
+          ]
+        }
+      ],
+      "alcance": "Objetivo orientativo de g por hueco; la exigencia es qsol,jul del edificio",
+      "ayuda": true
+    },
+    {
+      "clave": "he1_condensaciones",
+      "documento": "DB-HE",
+      "exigencia": "HE 1 · Condensaciones",
+      "articulo": "DB-HE 1, 3.3 (DA DB-HE/2)",
+      "estado": "PENDIENTE",
+      "semaforo": "ambar",
+      "valor": "revisar 0 de 0 muros calculados",
+      "limite": "",
+      "detalle": [
+        {
+          "texto": "Muro (e8a469): biblioteca térmica no instalada (BIBLIOTECAHE)",
+          "estado": "PENDIENTE",
+          "handles": [
+            "8D"
+          ]
+        },
+        {
+          "texto": "Muro (5e110b): biblioteca térmica no instalada (BIBLIOTECAHE)",
+          "estado": "PENDIENTE",
+          "handles": [
+            "8F"
+          ]
+        },
+        {
+          "texto": "Muro (a3cff6): biblioteca térmica no instalada (BIBLIOTECAHE)",
+          "estado": "PENDIENTE",
+          "handles": [
+            "90"
+          ]
+        },
+        {
+          "texto": "Muro (6b3a0d): biblioteca térmica no instalada (BIBLIOTECAHE)",
+          "estado": "PENDIENTE",
+          "handles": [
+            "91"
+          ]
+        }
+      ],
+      "alcance": "Muros de fachada con capas declaradas desde el exterior; balance de los doce meses (enero en Badajoz, corregido por 32 m de desnivel: 8,4 °C y 82 %), interior a 20 °C y 55 %. No incluye los puentes térmicos",
+      "ayuda": false
+    },
+    {
+      "clave": "he1_k",
+      "documento": "DB-HE",
+      "exigencia": "HE 1 · Coeficiente global K",
+      "articulo": "DB-HE 1, 3.1.1 y tablas 3.1.1.b/c",
+      "estado": "PENDIENTE",
+      "semaforo": "ambar",
+      "valor": "—",
+      "limite": "0,53",
+      "detalle": [
+        {
+          "texto": "Muro (a3cff6): biblioteca térmica no instalada",
+          "estado": "PENDIENTE",
+          "handles": []
+        },
+        {
+          "texto": "Muro (6b3a0d): biblioteca térmica no instalada",
+          "estado": "PENDIENTE",
+          "handles": []
+        },
+        {
+          "texto": "Muro (e8a469): biblioteca térmica no instalada",
+          "estado": "PENDIENTE",
+          "handles": []
+        },
+        {
+          "texto": "Muro (5e110b): biblioteca térmica no instalada",
+          "estado": "PENDIENTE",
+          "handles": []
+        },
+        {
+          "texto": "Suelos en contacto con el terreno · R, Muro (a3cff6): biblioteca térmica no instalada",
+          "estado": "PENDIENTE",
+          "handles": []
+        },
+        {
+          "texto": "Encuentro de fachada con cubierta plana · R, Muro (a3cff6): biblioteca térmica no instalada",
+          "estado": "PENDIENTE",
+          "handles": []
+        },
+        {
+          "texto": "Suelos en contacto con el terreno · R, Muro (6b3a0d): biblioteca térmica no instalada",
+          "estado": "PENDIENTE",
+          "handles": []
+        },
+        {
+          "texto": "Encuentro de fachada con cubierta plana · R, Muro (6b3a0d): biblioteca térmica no instalada",
+          "estado": "PENDIENTE",
+          "handles": []
+        },
+        {
+          "texto": "Suelos en contacto con el terreno · R, Muro (e8a469): biblioteca térmica no instalada",
+          "estado": "PENDIENTE",
+          "handles": []
+        },
+        {
+          "texto": "Encuentro de fachada con cubierta plana · R, Muro (e8a469): biblioteca térmica no instalada",
+          "estado": "PENDIENTE",
+          "handles": []
+        },
+        {
+          "texto": "Suelos en contacto con el terreno · R, Muro (5e110b): biblioteca térmica no instalada",
+          "estado": "PENDIENTE",
+          "handles": []
+        },
+        {
+          "texto": "Encuentro de fachada con cubierta plana · R, Muro (5e110b): biblioteca térmica no instalada",
+          "estado": "PENDIENTE",
+          "handles": []
+        },
+        {
+          "texto": "Esquinas salientes (al exterior) · R: biblioteca térmica no instalada",
+          "estado": "PENDIENTE",
+          "handles": []
+        },
+        {
+          "texto": "Esquinas salientes (al exterior) · R: biblioteca térmica no instalada",
+          "estado": "PENDIENTE",
+          "handles": []
+        },
+        {
+          "texto": "Esquinas salientes (al exterior) · R: biblioteca térmica no instalada",
+          "estado": "PENDIENTE",
+          "handles": []
+        },
+        {
+          "texto": "Esquinas salientes (al exterior) · R: biblioteca térmica no instalada",
+          "estado": "PENDIENTE",
+          "handles": []
+        },
+        {
+          "texto": "Jambas · Ventana 38e214, Muro (e8a469): biblioteca térmica no instalada",
+          "estado": "PENDIENTE",
+          "handles": []
+        },
+        {
+          "texto": "Dinteles · Ventana 38e214, Muro (e8a469): biblioteca térmica no instalada",
+          "estado": "PENDIENTE",
+          "handles": []
+        },
+        {
+          "texto": "Alféizares · Ventana 38e214, Muro (e8a469): biblioteca térmica no instalada",
+          "estado": "PENDIENTE",
+          "handles": []
+        }
+      ],
+      "alcance": "Incluye puentes térmicos del DA DB-HE/3; V/A 0,88 m; edificio nuevo o ampliación",
+      "ayuda": false
+    },
+    {
+      "clave": "he1_qsol",
+      "documento": "DB-HE",
+      "exigencia": "HE 1 · Control solar qsol,jul",
+      "articulo": "DB-HE 1, 3.1.2 y tabla 3.1.2",
+      "estado": "CUMPLE",
+      "semaforo": "verde",
+      "valor": "0,82 kWh/m²·mes",
+      "limite": "2,00",
+      "detalle": [],
+      "alcance": "Huecos con la protección móvil activada; Hsol;jul del DA DB-HE/1",
+      "ayuda": false
+    },
+    {
+      "clave": "he1_n50",
+      "documento": "DB-HE",
+      "exigencia": "HE 1 · Relación de cambio de aire n50",
+      "articulo": "DB-HE 1, 3.1.3, tabla 3.1.3.b y Anejo H",
+      "estado": "NO APLICA",
+      "semaforo": "gris",
+      "valor": "8,01 h⁻¹",
+      "limite": "",
+      "detalle": [],
+      "alcance": "Método del Anejo H, sin ensayo: clase de cada hueco y valor de referencia de la parte opaca. Exigible en edificios nuevos de uso residencial privado de más de 120 m² útiles",
+      "ayuda": false
+    },
+    {
+      "clave": "sua1_barreras",
+      "documento": "DB-SUA",
+      "exigencia": "SUA 1 · Altura de barreras de protección",
+      "articulo": "DB-SUA 1, 3.2.1",
+      "estado": "NO APLICA",
+      "semaforo": "gris",
+      "valor": "",
+      "limite": "0,90 / 1,10 m",
+      "detalle": [],
+      "alcance": "Solo la altura; el plugin no conoce el desnivel ni comprueba la escalabilidad ni las aberturas (3.2.3 y 3.2.4)",
+      "ayuda": false
+    },
+    {
+      "clave": "sua1_escaleras",
+      "documento": "DB-SUA",
+      "exigencia": "SUA 1 · Escaleras",
+      "articulo": "DB-SUA 1, 4.1 y 4.2",
+      "estado": "NO APLICA",
+      "semaforo": "gris",
+      "valor": "",
+      "limite": "H ≥ 0,28; C 0,13–0,175/0,185; 54 ≤ 2C+H ≤ 70 cm",
+      "detalle": [],
+      "alcance": "Huella, contrahuella, tramos, anchura (fila «otros casos» de la tabla 4.1) y mesetas de las escaleras de ESCALERAARQ; la evacuación (DB-SI) se revisa aparte",
+      "ayuda": false
+    },
+    {
+      "clave": "sua1_rampas",
+      "documento": "DB-SUA",
+      "exigencia": "SUA 1 · Rampas",
+      "articulo": "DB-SUA 1, 4.3",
+      "estado": "NO APLICA",
+      "semaforo": "gris",
+      "valor": "",
+      "limite": "Pendiente 6–12 %; tramos ≤ 9/15 m; mesetas ≥ 1,50 m",
+      "detalle": [],
+      "alcance": "Pendiente, longitud de tramos, anchura, mesetas, superficies horizontales y pasamanos declarados de las rampas de RAMPAARQ. No se comprueban la pendiente transversal, el zócalo ni los obstáculos ante el arranque",
+      "ayuda": false
+    },
+    {
+      "clave": "hs5_pluviales",
+      "documento": "DB-HS",
+      "exigencia": "HS 5 · Evacuación de aguas pluviales",
+      "articulo": "DB-HS 5, 4.2 y tablas 4.6 a 4.9",
+      "estado": "NO APLICA",
+      "semaforo": "gris",
+      "valor": "",
+      "limite": "",
+      "detalle": [],
+      "alcance": "Canalones, bajantes y sumideros de cubierta. El colector mixto va en su fila; el de una red separativa de pluviales no se comprueba",
+      "ayuda": false
+    },
+    {
+      "clave": "he1_particiones",
+      "documento": "DB-HE",
+      "exigencia": "HE 1 · Particiones entre unidades de uso y con zonas comunes",
+      "articulo": "DB-HE 1, 3.2 y tabla 3.2",
+      "estado": "NO APLICA",
+      "semaforo": "gris",
+      "valor": "",
+      "limite": "",
+      "detalle": [],
+      "alcance": "No hay unidades de uso distintas en contacto",
+      "ayuda": false
+    },
+    {
+      "clave": "hs3",
+      "documento": "DB-HS",
+      "exigencia": "HS 3 · Caudales de ventilación",
+      "articulo": "DB-HS 3, 2 y tablas 2.1 y 4.1",
+      "estado": "NO APLICA",
+      "semaforo": "gris",
+      "valor": "",
+      "limite": "",
+      "detalle": [],
+      "alcance": "Caudal constante. La cocina necesita además extracción propia de 50 l/s; los conductos y extractores no se comprueban",
+      "ayuda": false
+    },
+    {
+      "clave": "hs3_ventanas",
+      "documento": "DB-HS",
+      "exigencia": "HS 3 · Ventilación natural complementaria",
+      "articulo": "DB-HS 3, 3.1.1 y 4.4",
+      "estado": "NO APLICA",
+      "semaforo": "gris",
+      "valor": "",
+      "limite": "1/20 de la superficie útil",
+      "detalle": [],
+      "alcance": "Cocinas, comedores, dormitorios y salas; una corredera de dos hojas abre la mitad",
+      "ayuda": false
+    },
+    {
+      "clave": "hs6_radon",
+      "documento": "DB-HS",
+      "exigencia": "HS 6 · Protección frente al radón",
+      "articulo": "DB-HS 6, 3.1 y apéndice B",
+      "estado": "PENDIENTE",
+      "semaforo": "ambar",
+      "valor": "",
+      "limite": "promedio anual de 300 Bq/m³",
+      "detalle": [
+        {
+          "texto": "Indique la provincia y el municipio en PROYECTOARQ",
+          "estado": "PENDIENTE",
+          "handles": []
+        }
+      ],
+      "alcance": "La exigencia depende del municipio",
+      "ayuda": false
+    },
+    {
+      "clave": "sua9_itinerario",
+      "documento": "DB-SUA",
+      "exigencia": "SUA 9 · Itinerario accesible en zonas comunes",
+      "articulo": "DB-SUA 9 y Anejo A",
+      "estado": "NO APLICA",
+      "semaforo": "gris",
+      "valor": "",
+      "limite": "puertas 0,80 m; pasillos 1,20 o 1,10 m; giro Ø 1,50 m",
+      "detalle": [],
+      "alcance": "Puertas, anchura de pasillos y espacios para giro. No comprueba pendientes, pavimentos, mecanismos ni la posición de los tiradores",
+      "ayuda": false
+    },
+    {
+      "clave": "sua9_plantas",
+      "documento": "DB-SUA",
+      "exigencia": "SUA 9 · Comunicación entre plantas",
+      "articulo": "DB-SUA 9, 1.1.2 y Anejo A",
+      "estado": "NO APLICA",
+      "semaforo": "gris",
+      "valor": "",
+      "limite": "",
+      "detalle": [],
+      "alcance": "Solo en edificios con zonas comunes",
+      "ayuda": false
+    },
+    {
+      "clave": "sua9_vivienda",
+      "documento": "DB-SUA",
+      "exigencia": "SUA 9 · Viviendas accesibles",
+      "articulo": "DB-SUA 9 y Anejo A",
+      "estado": "NO APLICA",
+      "semaforo": "gris",
+      "valor": "",
+      "limite": "",
+      "detalle": [],
+      "alcance": "Dentro de la vivienda solo se exige en las que deban ser accesibles; márquelas con UNIDADUSO si la reserva le obliga",
+      "ayuda": false
+    },
+    {
+      "clave": "sua1_suelos",
+      "documento": "DB-SUA",
+      "exigencia": "SUA 1 · Resbaladicidad de los suelos",
+      "articulo": "DB-SUA 1, 1 y tabla 1.2",
+      "estado": "NO APLICA",
+      "semaforo": "gris",
+      "valor": "",
+      "limite": "",
+      "detalle": [],
+      "alcance": "Solo en usos residencial público, sanitario, docente, comercial, administrativo y pública concurrencia; no en viviendas ni en sus zonas comunes. Pendientes menores del 6 %. Compara la clase declarada con CLASESSUA",
+      "ayuda": false
+    },
+    {
+      "clave": "sua2_vidrios",
+      "documento": "DB-SUA",
+      "exigencia": "SUA 2 · Impacto con vidrios",
+      "articulo": "DB-SUA 2, 1.3 y tabla 1.1",
+      "estado": "NO APLICA",
+      "semaforo": "gris",
+      "valor": "sin vidrios en áreas con riesgo",
+      "limite": "",
+      "detalle": [],
+      "alcance": "Ventanas con vidrio a menos de 0,90 m del suelo o junto a una puerta, y puertas con hoja de vidrio o con clase declarada. El terreno se toma a la cota de la planta de acceso. Además, el vidrio de las puertas y de las mamparas de ducha debe ser laminado o templado y resistir sin rotura un impacto de nivel 3: no se comprueba",
+      "ayuda": false
+    },
+    {
+      "clave": "sua8",
+      "documento": "DB-SUA",
+      "exigencia": "SUA 8 · Protección frente al rayo",
+      "articulo": "DB-SUA 8, 1 y 2",
+      "estado": "PENDIENTE",
+      "semaforo": "ambar",
+      "valor": "altura 3,00 m",
+      "limite": "",
+      "detalle": [
+        {
+          "texto": "Declare en DATOSCTE: Ng, del mapa de la figura 1.1, situación del edificio (C1), estructura (C2), estructura de la cubierta (C2), contenido inflamable (C3), servicio imprescindible o riesgo ambiental (C5), sustancias peligrosas",
+          "estado": "PENDIENTE",
+          "handles": []
+        }
+      ],
+      "alcance": "Un solo edificio, con el contorno y la altura del modelo. Ng se lee en el mapa de la figura 1.1 y se declara en DATOSCTE, como los coeficientes. No comprueba el diseño de la instalación",
+      "ayuda": false
+    },
+    {
+      "clave": "sua9_plazas",
+      "documento": "DB-SUA",
+      "exigencia": "SUA 9 · Plazas de aparcamiento accesibles",
+      "articulo": "DB-SUA 9, 1.2.3",
+      "estado": "NO APLICA",
+      "semaforo": "gris",
+      "valor": "",
+      "limite": "",
+      "detalle": [],
+      "alcance": "No hay garaje en el modelo. Si el edificio tiene aparcamiento exterior, declare sus plazas en DATOSCTE",
+      "ayuda": false
+    },
+    {
+      "clave": "he6",
+      "documento": "DB-HE",
+      "exigencia": "HE 6 · Recarga de vehículos eléctricos",
+      "articulo": "DB-HE 6, 3",
+      "estado": "NO APLICA",
+      "semaforo": "gris",
+      "valor": "",
+      "limite": "",
+      "detalle": [],
+      "alcance": "No hay garaje en el modelo. Si el edificio tiene aparcamiento exterior, declare sus plazas en DATOSCTE",
+      "ayuda": false
+    },
+    {
+      "clave": "hs5_residuales_desagues",
+      "documento": "DB-HS",
+      "exigencia": "HS 5 · Aguas residuales",
+      "articulo": "DB-HS 5",
+      "estado": "NO APLICA",
+      "semaforo": "gris",
+      "valor": "",
+      "limite": "",
+      "detalle": [],
+      "alcance": "No hay aparatos sanitarios ni cuartos húmedos en el modelo",
+      "ayuda": false
+    },
+    {
+      "clave": "he3_veei",
+      "documento": "DB-HE",
+      "exigencia": "HE 3 · Instalaciones de iluminación",
+      "articulo": "DB-HE 3, 1.2",
+      "estado": "NO APLICA",
+      "semaforo": "gris",
+      "valor": "",
+      "limite": "",
+      "detalle": [],
+      "alcance": "Las instalaciones interiores de las viviendas están excluidas, y no hay otros recintos interiores",
+      "ayuda": false
+    },
+    {
+      "clave": "he4",
+      "documento": "DB-HE",
+      "exigencia": "HE 4 · Energía renovable para el agua caliente",
+      "articulo": "DB-HE 4, 1 y 3.1; Anejos F y G",
+      "estado": "PENDIENTE",
+      "semaforo": "ambar",
+      "valor": "42 l/d sin pérdidas",
+      "limite": "al menos 60 % renovable",
+      "detalle": [
+        {
+          "texto": "1 vivienda con 0 dormitorios: 42 l/d",
+          "estado": "CUMPLE",
+          "handles": []
+        },
+        {
+          "texto": "Sin recintos de uso dormitorio, se cuenta uno: Vivienda",
+          "estado": "REVISAR",
+          "handles": []
+        },
+        {
+          "texto": "Declare en DATOSCTE las pérdidas por distribución, acumulación y recirculación",
+          "estado": "PENDIENTE",
+          "handles": []
+        },
+        {
+          "texto": "Demanda de energía: 818 kWh al año (ene 77, feb 69, mar 74, abr 69, may 68, jun 62, jul 61, ago 61, sep 62, oct 68, nov 70, dic 77)",
+          "estado": "CUMPLE",
+          "handles": []
+        },
+        {
+          "texto": "Declare en DATOSCTE con qué se calienta el agua",
+          "estado": "PENDIENTE",
+          "handles": []
+        }
+      ],
+      "alcance": "Demanda a 60 °C. El reparto entre sistemas y sus rendimientos salen de su cálculo mensual. No cubre las piscinas climatizadas ni el calor residual, y no comprueba que la bomba de calor prepare el agua a 45 °C o más",
+      "ayuda": false
+    },
+    {
+      "clave": "he5",
+      "documento": "DB-HE",
+      "exigencia": "HE 5 · Generación eléctrica renovable",
+      "articulo": "DB-HE 5, 1 y 3",
+      "estado": "NO APLICA",
+      "semaforo": "gris",
+      "valor": "85 m² construidos",
+      "limite": "más de 1000 m² construidos",
+      "detalle": [],
+      "alcance": "Superficie construida con el aparcamiento interior y sin las zonas exteriores comunes. Si hay varios edificios en la parcela, la norma suma los de todos. No comprueba la producción",
+      "ayuda": false
+    },
+    {
+      "clave": "si1_sector",
+      "documento": "DB-SI",
+      "exigencia": "SI 1 · Superficie del sector de incendio",
+      "articulo": "DB-SI 1, tabla 1.1",
+      "estado": "CUMPLE",
+      "semaforo": "verde",
+      "valor": "85,30 m² construidos",
+      "limite": "2500 m²",
+      "detalle": [],
+      "alcance": "Todo el edificio como un solo sector; con extinción automática el límite se duplica. Los garajes integrados son siempre un sector aparte, salvo en viviendas unifamiliares",
+      "ayuda": false
+    },
+    {
+      "clave": "si1_ei",
+      "documento": "DB-SI",
+      "exigencia": "SI 1 · Muros y forjados que separan",
+      "articulo": "DB-SI 1, tablas 1.1, 1.2 y 2.2",
+      "estado": "NO APLICA",
+      "semaforo": "gris",
+      "valor": "",
+      "limite": "",
+      "detalle": [],
+      "alcance": "Entre viviendas, con otros usos, aparcamientos, locales de riesgo especial y escaleras protegidas. Entre una vivienda y las zonas comunes de su sector no se exige. No reconoce muros dobles con cámara.",
+      "ayuda": false
+    },
+    {
+      "clave": "si1_puertas",
+      "documento": "DB-SI",
+      "exigencia": "SI 1 · Puertas entre zonas separadas",
+      "articulo": "DB-SI 1, tablas 1.2 y 2.2",
+      "estado": "NO APLICA",
+      "semaforo": "gris",
+      "valor": "",
+      "limite": "",
+      "detalle": [],
+      "alcance": "Clase EI2 con cierre automático C5. Los vestíbulos de independencia no se deducen del dibujo.",
+      "ayuda": false
+    },
+    {
+      "clave": "si2_medianeras",
+      "documento": "DB-SI",
+      "exigencia": "SI 2 · Medianeras",
+      "articulo": "DB-SI 2, 1",
+      "estado": "NO APLICA",
+      "semaforo": "gris",
+      "valor": "",
+      "limite": "EI 120",
+      "detalle": [],
+      "alcance": "Muros de categoría medianera.",
+      "ayuda": false
+    },
+    {
+      "clave": "si6_estructura",
+      "documento": "DB-SI",
+      "exigencia": "SI 6 · Resistencia de la estructura",
+      "articulo": "DB-SI 6, tablas 3.1 y 3.2",
+      "estado": "NO APLICA",
+      "semaforo": "gris",
+      "valor": "",
+      "limite": "",
+      "detalle": [],
+      "alcance": "Pilares, forjados y los muros cuya clase lleva R, que se toman por muros de carga. No comprueba vigas, escaleras ni la estructura de las cubiertas inclinadas.",
+      "ayuda": false
+    },
+    {
+      "clave": "si2_huecos",
+      "documento": "DB-SI",
+      "exigencia": "SI 2 · Separación entre huecos de fachada",
+      "articulo": "DB-SI 2, 1.2 y 1.3",
+      "estado": "NO APLICA",
+      "semaforo": "gris",
+      "valor": "",
+      "limite": "0,50 a 3,00 m según el ángulo; franja de 1,00 m",
+      "detalle": [],
+      "alcance": "Huecos del modelo entre sectores distintos, locales de riesgo alto y escaleras protegidas. Las viviendas y sus zonas comunes son un mismo sector. No mide la distancia al edificio colindante",
+      "ayuda": false
+    },
+    {
+      "clave": "si2_reaccion",
+      "documento": "DB-SI",
+      "exigencia": "SI 2 · Reacción al fuego de las fachadas",
+      "articulo": "DB-SI 2, 1.4 a 1.6",
+      "estado": "PENDIENTE",
+      "semaforo": "ambar",
+      "valor": "altura de la fachada 3,00 m",
+      "limite": "sistema D-s3,d0; cámara ventilada D-s3,d0",
+      "detalle": [
+        {
+          "texto": "Muro genérico: sin declarar; exige D-s3,d0, fachada de 3,00 m",
+          "estado": "PENDIENTE",
+          "handles": [
+            "8D",
+            "8F",
+            "90",
+            "91"
+          ]
+        },
+        {
+          "texto": "Declare en DATOSCTE si hay fachadas con cámara ventilada",
+          "estado": "PENDIENTE",
+          "handles": []
+        }
+      ],
+      "alcance": "Clase declarada en la tipología del muro o en DATOSCTE, en su condición de uso final. Incluye las capas interiores que no estén tras otra de EI 30: el plugin no las reconoce. Tampoco comprueba los petos, celosías y protecciones solares",
+      "ayuda": false
+    },
+    {
+      "clave": "si3_ocupacion",
+      "documento": "DB-SI",
+      "exigencia": "SI 3 · Ocupación",
+      "articulo": "DB-SI 3, tabla 2.1",
+      "estado": "CUMPLE",
+      "semaforo": "verde",
+      "valor": "4 personas",
+      "limite": "",
+      "detalle": [],
+      "alcance": "Dato de partida para las salidas; por plantas: 0,00 m, 4",
+      "ayuda": false
+    },
+    {
+      "clave": "si3_recorridos",
+      "documento": "DB-SI",
+      "exigencia": "SI 3 · Salidas y recorridos",
+      "articulo": "DB-SI 3, tabla 3.1",
+      "estado": "NO APLICA",
+      "semaforo": "gris",
+      "valor": "",
+      "limite": "",
+      "detalle": [],
+      "alcance": "El origen de evacuación es la puerta de la vivienda: dentro no hay recorrido",
+      "ayuda": false
+    },
+    {
+      "clave": "si4",
+      "documento": "DB-SI",
+      "exigencia": "SI 4 · Instalaciones de protección",
+      "articulo": "DB-SI 4, tabla 1.1",
+      "estado": "NO APLICA",
+      "semaforo": "gris",
+      "valor": "",
+      "limite": "",
+      "detalle": [],
+      "alcance": "La tabla no exige ninguna con estos datos: Residencial vivienda 85 m²",
+      "ayuda": false
+    },
+    {
+      "clave": "si5_entorno",
+      "documento": "DB-SI",
+      "exigencia": "SI 5 · Aproximación y espacio de maniobra",
+      "articulo": "DB-SI 5, 1.1 y 1.2",
+      "estado": "NO APLICA",
+      "semaforo": "gris",
+      "valor": "altura de evacuación 0,00 m",
+      "limite": "más de 9,00 m",
+      "detalle": [],
+      "alcance": "Solo se exige con más de 9 m de altura de evacuación descendente. Si el edificio está junto a un área forestal, declárelo en DATOSCTE (1.2.6).",
+      "ayuda": false
+    },
+    {
+      "clave": "si5_huecos",
+      "documento": "DB-SI",
+      "exigencia": "SI 5 · Accesibilidad por fachada",
+      "articulo": "DB-SI 5, 2.1",
+      "estado": "NO APLICA",
+      "semaforo": "gris",
+      "valor": "altura de evacuación 0,00 m",
+      "limite": "más de 9,00 m",
+      "detalle": [],
+      "alcance": "Solo en las fachadas con espacio de maniobra exigido",
+      "ayuda": false
+    },
+    {
+      "clave": "hab_util",
+      "documento": "Habitabilidad",
+      "exigencia": "Superficie útil mínima",
+      "articulo": "Anexo I, 2.1.B",
+      "estado": "CUMPLE",
+      "semaforo": "verde",
+      "valor": "74,86 m²",
+      "limite": "25,00 m²",
+      "detalle": [
+        {
+          "texto": "Vivienda: 74,86 m² útiles",
+          "estado": "CUMPLE",
+          "handles": []
+        }
+      ],
+      "alcance": "Decreto 10/2019 de Extremadura. Sin garaje; con la escalera interior descontada",
+      "ayuda": false
+    },
+    {
+      "clave": "hab_altura",
+      "documento": "Habitabilidad",
+      "exigencia": "Altura libre",
+      "articulo": "Anexo I, 2.1.B",
+      "estado": "CUMPLE",
+      "semaforo": "verde",
+      "valor": "",
+      "limite": "2,50 m; 2,20 m en baños, vestíbulos y pasillos",
+      "detalle": [],
+      "alcance": "Decreto 10/2019 de Extremadura. Cada recinto tiene una sola altura en el modelo",
+      "ayuda": false
+    },
+    {
+      "clave": "hab_circulo",
+      "documento": "Habitabilidad",
+      "exigencia": "Círculo libre junto a la puerta",
+      "articulo": "Anexo I, 2.1.A",
+      "estado": "NO APLICA",
+      "semaforo": "gris",
+      "valor": "",
+      "limite": "Ø 1,20 m",
+      "detalle": [],
+      "alcance": "Decreto 10/2019 de Extremadura. Fuera del barrido de las puertas, de los pilares y de los muebles dibujados; en los baños basta uno. La cercanía a la puerta la valora usted",
+      "ayuda": false
+    },
+    {
+      "clave": "hab_luz",
+      "documento": "Habitabilidad",
+      "exigencia": "Iluminación y ventilación natural",
+      "articulo": "Anexo I, 2.3",
+      "estado": "NO APLICA",
+      "semaforo": "gris",
+      "valor": "",
+      "limite": "1/10 y 1/20 de la superficie útil",
+      "detalle": [],
+      "alcance": "Decreto 10/2019 de Extremadura. Superficie del hueco; en puertas, su fracción de vidrio. Una corredera de dos hojas abre la mitad. Las ventanas de tejado y de buhardilla cuentan para el recinto que tienen debajo, si no hay un forjado entre los dos",
+      "ayuda": false
+    },
+    {
+      "clave": "hab_pasillos",
+      "documento": "Habitabilidad",
+      "exigencia": "Anchura de pasillos",
+      "articulo": "Anexo I, 2.1.B",
+      "estado": "NO APLICA",
+      "semaforo": "gris",
+      "valor": "",
+      "limite": "1,00 m; 0,90 m en 0,50 m",
+      "detalle": [],
+      "alcance": "Decreto 10/2019 de Extremadura. Recintos de uso pasillo o distribuidor",
+      "ayuda": false
+    },
+    {
+      "clave": "hr_tabiqueria",
+      "documento": "DB-HR",
+      "exigencia": "HR · Tabiquería",
+      "articulo": "DB-HR, 3.1.2.3.3 y tabla 3.1",
+      "estado": "NO APLICA",
+      "semaforo": "gris",
+      "valor": "",
+      "limite": "",
+      "detalle": [],
+      "alcance": "No hay tabiquería entre recintos",
+      "ayuda": false
+    },
+    {
+      "clave": "hr_separacion_vertical",
+      "documento": "DB-HR",
+      "exigencia": "HR · Separaciones verticales",
+      "articulo": "DB-HR, 3.1.2.3.4 y tabla 3.2",
+      "estado": "NO APLICA",
+      "semaforo": "gris",
+      "valor": "",
+      "limite": "",
+      "detalle": [],
+      "alcance": "No hay unidades de uso distintas en contacto",
+      "ayuda": false
+    },
+    {
+      "clave": "hr_separacion_horizontal",
+      "documento": "DB-HR",
+      "exigencia": "HR · Separaciones horizontales",
+      "articulo": "DB-HR, 3.1.2.3.5 y tabla 3.3",
+      "estado": "NO APLICA",
+      "semaforo": "gris",
+      "valor": "",
+      "limite": "",
+      "detalle": [],
+      "alcance": "No hay unidades de uso distintas una encima de otra",
+      "ayuda": false
+    },
+    {
+      "clave": "hr_puertas",
+      "documento": "DB-HR",
+      "exigencia": "HR · Puertas entre unidades de uso",
+      "articulo": "DB-HR, 2.1.1 y 3.1.2.3.4, 4",
+      "estado": "NO APLICA",
+      "semaforo": "gris",
+      "valor": "",
+      "limite": "",
+      "detalle": [],
+      "alcance": "No hay puertas entre unidades de uso",
+      "ayuda": false
+    },
+    {
+      "clave": "hr_medianerias",
+      "documento": "DB-HR",
+      "exigencia": "HR · Medianerías",
+      "articulo": "DB-HR, 3.1.2.4",
+      "estado": "NO APLICA",
+      "semaforo": "gris",
+      "valor": "",
+      "limite": "",
+      "detalle": [],
+      "alcance": "No hay medianeras",
+      "ayuda": false
+    },
+    {
+      "clave": "hr_fachadas",
+      "documento": "DB-HR",
+      "exigencia": "HR · Fachadas de recintos protegidos",
+      "articulo": "DB-HR, tabla 2.1, 3.1.2.5 y tabla 3.4",
+      "estado": "PENDIENTE",
+      "semaforo": "ambar",
+      "valor": "",
+      "limite": "",
+      "detalle": [
+        {
+          "texto": "Declare el Ld y si domina el ruido de aeronaves en DATOSCTE (Ruido)",
+          "estado": "PENDIENTE",
+          "handles": []
+        }
+      ],
+      "alcance": "Por recinto protegido, con el porcentaje de huecos de su fachada vista desde dentro y el Ld del proyecto (DATOSCTE, Ruido). Si toda la fachada del recinto da a recintos exteriores llamados «patio», Ld 10 dBA menor (2.1.1); las zonas tranquilas no se distinguen",
+      "ayuda": false
+    },
+    {
+      "clave": "hr_cubiertas_suelos",
+      "documento": "DB-HR",
+      "exigencia": "HR · Cubiertas y suelos al aire exterior de recintos protegidos",
+      "articulo": "DB-HR, tabla 2.1, 3.1.2.5 y tabla 3.4",
+      "estado": "PENDIENTE",
+      "semaforo": "ambar",
+      "valor": "",
+      "limite": "",
+      "detalle": [
+        {
+          "texto": "Declare el Ld y si domina el ruido de aeronaves en DATOSCTE (Ruido)",
+          "estado": "PENDIENTE",
+          "handles": []
+        }
+      ],
+      "alcance": "Cubiertas planas e inclinadas sobre recintos protegidos, con el porcentaje de ventanas de cubierta en planta, y forjados sin recinto dibujado debajo (suelos en contacto con el aire exterior)",
+      "ayuda": false
+    },
+    {
+      "clave": "hr_reverberacion",
+      "documento": "DB-HR",
+      "exigencia": "HR · Tiempo de reverberación y absorción",
+      "articulo": "DB-HR, 2.2 y 3.2",
+      "estado": "NO APLICA",
+      "semaforo": "gris",
+      "valor": "",
+      "limite": "",
+      "detalle": [],
+      "alcance": "No hay aulas, salas de conferencias, restaurantes ni zonas comunes reguladas",
+      "ayuda": false
+    },
+    {
+      "clave": "si_resto",
+      "documento": "DB-SI",
+      "exigencia": "SI 2 · Propagación por las cubiertas",
+      "articulo": "DB-SI 2, 2",
+      "estado": "NO COMPROBADO",
+      "semaforo": "gris",
+      "valor": "",
+      "limite": "",
+      "detalle": [],
+      "alcance": "El plugin no comprueba las franjas REI 60, los encuentros con fachadas ni la clase BROOF(t1) de las cubiertas",
+      "ayuda": false
+    },
+    {
+      "clave": "hs_resto",
+      "documento": "DB-HS",
+      "exigencia": "HS 1, 2 y 4 · Humedad, residuos y suministro de agua",
+      "articulo": "DB-HS 1, 2 y 4",
+      "estado": "NO COMPROBADO",
+      "semaforo": "gris",
+      "valor": "",
+      "limite": "",
+      "detalle": [],
+      "alcance": "El plugin no comprueba estas secciones",
+      "ayuda": false
+    },
+    {
+      "clave": "sua_resto",
+      "documento": "DB-SUA",
+      "exigencia": "SUA 2 a 7 · Golpes, atrapamiento, encierro, iluminación, ahogamiento y vehículos",
+      "articulo": "DB-SUA 2 a 7",
+      "estado": "NO COMPROBADO",
+      "semaforo": "gris",
+      "valor": "",
+      "limite": "",
+      "detalle": [],
+      "alcance": "Del DB-SUA 2 solo se comprueban los vidrios (1.3)",
+      "ayuda": false
+    },
+    {
+      "clave": "hr",
+      "documento": "DB-HR",
+      "exigencia": "HR · Ruido y vibraciones de las instalaciones",
+      "articulo": "DB-HR, 2.3 y 3.3",
+      "estado": "NO COMPROBADO",
+      "semaforo": "gris",
+      "valor": "",
+      "limite": "",
+      "detalle": [],
+      "alcance": "El plugin comprueba el aislamiento por la opción simplificada y calcula lo que pide el tiempo de reverberación; no comprueba el ruido ni las vibraciones de las instalaciones (equipos, conductos, sujeciones y bancadas), que dependen de los datos de los suministradores",
+      "ayuda": false
+    },
+    {
+      "clave": "se",
+      "documento": "DB-SE",
+      "exigencia": "SE · Seguridad estructural",
+      "articulo": "DB-SE",
+      "estado": "NO COMPROBADO",
+      "semaforo": "gris",
+      "valor": "",
+      "limite": "",
+      "detalle": [],
+      "alcance": "Solo la ayuda de flexión y flecha de ESTRUCTURAVERIFICAR",
+      "ayuda": false
+    }
+  ],
+  "dibujo_intacto": true,
+  "expediente_valido": true
+}
