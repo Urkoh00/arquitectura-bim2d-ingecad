@@ -1,0 +1,27 @@
+{
+  "anfitrion": "0.8.3",
+  "commit_anfitrion": "383536be9f1b76920c63a2e69fb69c52da5f1dd9",
+  "ingetrazo": "0.6.6",
+  "plataforma": "Linux local",
+  "opciones_nativo1": {
+    "completo": {
+      "ordenes": 178,
+      "avisos": 556,
+      "casos": 2672,
+      "fallos": 0
+    },
+    "designar": {
+      "ordenes": 29,
+      "avisos": 40,
+      "casos": 146,
+      "fallos": 0
+    },
+    "guiados": {
+      "ordenes": 61,
+      "avisos": 379,
+      "casos": 1816,
+      "fallos": 0
+    }
+  },
+  "alcance": "Aceptación local; matriz final Windows/Linux por nativo 0/1 pendiente."
+}

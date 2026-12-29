@@ -21,6 +21,7 @@ import ezdxf
 from core.document import Document
 from core.i18n.keywords import shown_options
 from core.plugins import load_plugin
+from core.version import __version__ as version_anfitrion
 from PySide6.QtCore import QEvent, Qt, QTimer
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication, QDialog, QDialogButtonBox
@@ -395,7 +396,7 @@ class Recorrido:
             galeria = QDialog()
             galeria.setWindowTitle(f'Iconos reales del plugin — {modo}')
             principal = QVBoxLayout(galeria)
-            principal.addWidget(QLabel(f'{len(iconos)} iconos; IngeCAD 0.8.2.1, tema {modo}'))
+            principal.addWidget(QLabel(f'{len(iconos)} iconos; IngeCAD {version_anfitrion}, tema {modo}'))
             rejilla = QGridLayout()
             principal.addLayout(rejilla)
             for indice, ruta in enumerate(iconos):

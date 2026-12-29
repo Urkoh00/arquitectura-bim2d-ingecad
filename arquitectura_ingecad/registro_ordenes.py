@@ -271,6 +271,9 @@ def configuracion_plugin() -> dict:
     from .expediente_tools import orden as expediente_arq, orden_texto as expediente_texto
     comandos['EXPEDIENTEARQ'] = expediente_arq
     comandos['-EXPEDIENTEARQ'] = expediente_texto
+    from .ficha_procedimiento_simplificado import orden as ficha_energia, orden_texto as ficha_energia_texto
+    comandos['FICHAENERGIA'] = ficha_energia
+    comandos['-FICHAENERGIA'] = ficha_energia_texto
     from .proyecciones_tools import orden as proyecciones_arq, texto as proyecciones_texto
     comandos['PROYECCIONESARQ'] = proyecciones_arq
     comandos['-PROYECCIONESARQ'] = proyecciones_texto
@@ -331,6 +334,7 @@ def configuracion_plugin() -> dict:
             MenuItem("Cara exterior de los muros de envolvente...", "CARAEXTERIOR", icon=glyph / "validar.svg"),
             MenuItem("Biblioteca térmica (importar el catálogo de la Herramienta Unificada)...", "BIBLIOTECAHE", icon=glyph / "bibliotecahe.svg"),
             MenuItem("K y qsol,jul del edificio, con puentes térmicos...", "HEGLOBAL", icon=glyph / "bibliotecahe.svg"),
+            MenuItem("Ficha de datos energéticos (HTML y CSV)...", "FICHAENERGIA", icon=glyph / "bibliotecahe.svg"),
             MenuItem("Caudales de ventilación de las viviendas (DB-HS 3)", "VENTILACIONARQ", icon=glyph / "recinto.svg"),
             MenuItem("Datos del CTE: radón, incendio, aparcamiento, rayo, saneamiento y renovables...", "DATOSCTE", icon=glyph / "fuego.svg"),
             MenuItem("Cumplimiento CTE (semáforo por exigencia)...", "CUMPLIMIENTOCTE", icon=glyph / "validar.svg"),

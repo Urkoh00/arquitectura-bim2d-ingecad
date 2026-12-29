@@ -1,6 +1,6 @@
 # Manual de ARQBIM-CTEX para IngeCAD e IngeTrazo
 
-Manual de la versión **1.49.73-dev** · 28-12-2026
+Manual de la versión **1.49.74-dev** · 29-12-2026
 
 Este manual explica cómo funciona el plugin, por tareas y en el orden en que se dibuja un edificio. Está escrito para quien proyecta, no para quien programa. Los cambios de cada versión están en `CHANGELOG.md`.
 
@@ -32,7 +32,31 @@ IngeCAD + plugin  ──EXPORTARBIM──┬──▶  IFC  ──▶  otros pro
 
 **Es un programa experimental.** No lo use todavía en un proyecto real sin guardar antes una copia y sin revisar el resultado. Un informe sin incidencias no acredita que el edificio cumpla la normativa.
 
-Es software libre (GPL-3.0-or-later). Esta versión se ensaya con IngeCAD 0.8.2.1 e IngeTrazo 0.6.6.
+Es software libre (GPL-3.0-or-later). Esta versión se ensaya con IngeCAD 0.8.3 e IngeTrazo 0.6.6.
+
+### Novedades de intercambio de la 1.49.74
+
+En el perfil normativo, **FICHAENERGIA** prepara una ficha HTML imprimible y un
+CSV para revisar e introducir los datos en un procedimiento simplificado.
+Elija el nombre del archivo; se guardan los dos con la misma base. La variante
+**-FICHAENERGIA ruta** recibe el destino escrito y no abre un selector.
+
+La ficha conserva las superficies interiores, U con su origen, puentes
+térmicos, orientación, planta y perfiles de sombras que entrega el modelo de
+envolvente. Si una magnitud no consta, queda vacía y se explica el motivo.
+Un muro que abarca varias plantas no se reparte artificialmente. Las cubiertas
+conservan el área proyectada que mide HEGLOBAL; la ficha explica cuándo no
+dispone del desglose por faldón. Revise estas ausencias antes de trasladar datos.
+
+Ambos archivos llevan la huella del modelo y la de su propio contenido. Esta
+última identifica la ficha y es distinta de la huella de contenido del expediente
+`.arqexp`. La ficha no calcula una calificación ni emite un certificado.
+
+El IFC directo lleva las asignaciones de partidas con código, unidad y función
+(por ejemplo, suelo o pared), además de factor y criterio de deducción cuando
+proceden. La cantidad de cada partida la obtiene MEDICIONES-CTEX; no se escribe
+como `PartNN_Cantidad`. El sólido del recinto conserva su límite interior físico;
+las deducciones geométricas de escalera y armarios viajan por separado.
 
 ## Instalación
 
@@ -2712,6 +2736,18 @@ Fuentes de consulta: [Código Técnico de la Edificación](https://www.codigotec
 
 Por línea: `EXPORTARBIM ifc casa.ifc`, `EXPORTARBIM arqbim casa` o `EXPORTARBIM ambos casa`. `-EXPORTARBIM` pregunta lo mismo sin abrir la ficha.
 
+**Intercambio energético experimental.** En el perfil que incluye normativa,
+la ficha ofrece «Límites de espacio y datos térmicos IFC», desmarcada por defecto.
+Por texto: `EXPORTARBIM ifc energia=si casa.ifc`; `-EXPORTARBIM` también lo pregunta.
+Exige metros explícitos y todas las familias. Los límites salen del modelo de
+HEGLOBAL, con sus caras interiores, U, fuentes y ausencias; las medianeras
+conservan su criterio adiabático. Una frontera virtual no es un cerramiento
+construido. Si no puede conservar el cierre o las áreas, se rechaza la salida
+sin reemplazar el IFC anterior. Las caras inclinadas y la carpintería curva
+todavía no resueltas en este intercambio se avisan. La opción es para ensayos:
+su aceptación en programas de certificación requiere la prueba del propietario
+descrita en `docs/ESTUDIO_exportacion_certificacion_energetica.md`.
+
 **Exportar solo algunas familias, para revisiones parciales.** En la ficha, «Familias que se exportan» deja elegir: muros y revestimientos; pilares y vigas; puertas, ventanas y protecciones; forjados, suelos y techos; cubiertas, petos y pavimentos de cubierta; escaleras, rampas y barandillas; recintos; instalaciones; mobiliario; y plantas 2D de referencia. Por línea, `EXPORTARBIM ambos familias=muros,carpinteria revision` (o `todas`); `-EXPORTARBIM` las pregunta.
 
 - Lo que depende de algo que no se exporta tampoco se exporta, con aviso: una ventana sin su muro, por ejemplo.
@@ -2841,6 +2877,7 @@ Los tres modos se ofrecen en Opciones generales; IFC y comprobaciones normativas
 | `-EXPEDIENTEARQ` |  | — | — | Línea |
 | `-EXPORTARBIM` |  | — | Línea | Línea |
 | `-FICHAARQ` |  | Línea | Línea | Línea |
+| `-FICHAENERGIA` |  | — | — | Línea |
 | `-FORJADO` |  | Línea | Línea | Línea |
 | `-HEGLOBAL` |  | — | — | Línea |
 | `-HUECOARQ` |  | Línea | Línea | Línea |
@@ -2932,6 +2969,7 @@ Los tres modos se ofrecen en Opciones generales; IFC y comprobaciones normativas
 | `EXPORTARBIM` | EB | — | Menú + barra | Menú + barra |
 | `FASEARQ` |  | Menú | Menú | Menú |
 | `FICHAARQ` | FA | Menú | Menú | Menú |
+| `FICHAENERGIA` |  | — | — | Menú |
 | `FORJADO` | FO | Menú + barra | Menú + barra | Menú + barra |
 | `FORMATO` | FP | Menú | Menú | Menú |
 | `FUEGOARQ` |  | Menú | Menú | Menú |
@@ -2993,11 +3031,16 @@ Los tres modos se ofrecen en Opciones generales; IFC y comprobaciones normativas
 
 **Parámetros iniciales de dibujo (m):** puerta 0,90 × 2,10; ventana 1,20 × 1,20, antepecho 0,90. LINEASAMURO conserva sus valores iniciales propios de conversión.
 
-**Variantes textuales disponibles (perfil Térmico):** `-ALZADOARQ`, `-ALZADOSRECINTO`, `-ARMARIOBIM`, `-ARQDIAG`, `-ARQIMPORTAPLANTAGEN`, `-ASCENSORARQ`, `-AYUDAARQ`, `-BAJANTEARQ`, `-BALCON`, `-BIBLIOTECAHE`, `-BLOQUE`, `-BUHARDILLA`, `-CARPINTERIA`, `-COPIARPLANTA`, `-COTACADENA`, `-COTAPENDIENTE`, `-CUBCSV`, `-CUBEDIT`, `-CUBIERTAARQ`, `-CUMPLIMIENTOCTE`, `-CURVAS3D`, `-DATOSCTE`, `-EDITARARQ`, `-EDITAREJE`, `-EJES`, `-ESCALERAARQ`, `-ESTRUCTURACUBIERTA`, `-ESTRUCTURAVERIFICAR`, `-EXPEDIENTEARQ`, `-EXPORTARBIM`, `-FICHAARQ`, `-FORJADO`, `-HEGLOBAL`, `-HUECOARQ`, `-ILUMINACIONARQ`, `-LINEASAMURO`, `-MEDICIONESARQ`, `-MEMORIACARP`, `-MURO`, `-NIVELASIGNAR`, `-NIVELES`, `-OBSTACULOARQ`, `-PARAMETROSARQ`, `-PERSPECTIVAARQ`, `-PILAR`, `-PILARESENEJES`, `-PLUVIALCUBIERTA`, `-PRESELECCIONHE`, `-PROPIEDADESARQ`, `-PROYECCIONESARQ`, `-PROYECTOARQ`, `-PUERTAARQ`, `-RAMPAARQ`, `-RECINTO`, `-REJILLA`, `-SECCIONARQ`, `-SELECCIONARQ`, `-SINCRONIZARARQ`, `-TIPOLOGIAS`, `-TIPOSMURO`, `-USOSARQ`, `-VENTANAARQ`, `-VENTANATEJADO`, `-VERTICES`, `-VERTPOLY`, `-VISTASARQ`.
+**Variantes textuales disponibles (perfil Térmico):** `-ALZADOARQ`, `-ALZADOSRECINTO`, `-ARMARIOBIM`, `-ARQDIAG`, `-ARQIMPORTAPLANTAGEN`, `-ASCENSORARQ`, `-AYUDAARQ`, `-BAJANTEARQ`, `-BALCON`, `-BIBLIOTECAHE`, `-BLOQUE`, `-BUHARDILLA`, `-CARPINTERIA`, `-COPIARPLANTA`, `-COTACADENA`, `-COTAPENDIENTE`, `-CUBCSV`, `-CUBEDIT`, `-CUBIERTAARQ`, `-CUMPLIMIENTOCTE`, `-CURVAS3D`, `-DATOSCTE`, `-EDITARARQ`, `-EDITAREJE`, `-EJES`, `-ESCALERAARQ`, `-ESTRUCTURACUBIERTA`, `-ESTRUCTURAVERIFICAR`, `-EXPEDIENTEARQ`, `-EXPORTARBIM`, `-FICHAARQ`, `-FICHAENERGIA`, `-FORJADO`, `-HEGLOBAL`, `-HUECOARQ`, `-ILUMINACIONARQ`, `-LINEASAMURO`, `-MEDICIONESARQ`, `-MEMORIACARP`, `-MURO`, `-NIVELASIGNAR`, `-NIVELES`, `-OBSTACULOARQ`, `-PARAMETROSARQ`, `-PERSPECTIVAARQ`, `-PILAR`, `-PILARESENEJES`, `-PLUVIALCUBIERTA`, `-PRESELECCIONHE`, `-PROPIEDADESARQ`, `-PROYECCIONESARQ`, `-PROYECTOARQ`, `-PUERTAARQ`, `-RAMPAARQ`, `-RECINTO`, `-REJILLA`, `-SECCIONARQ`, `-SELECCIONARQ`, `-SINCRONIZARARQ`, `-TIPOLOGIAS`, `-TIPOSMURO`, `-USOSARQ`, `-VENTANAARQ`, `-VENTANATEJADO`, `-VERTICES`, `-VERTPOLY`, `-VISTASARQ`.
 
 <!-- FIN_INVENTARIO_ORDENES -->
 
 ## Novedades de esta versión
+
+- **v1.49.74-dev:** adaptación y pruebas con IngeCAD 0.8.3 e IngeTrazo 0.6.6,
+  con y sin motor nativo. Comprobación de los datos BIM al guardar y abrir DXF/DWG,
+  de la apertura en segundo plano y de selección, referencias y orden de dibujo
+  tras editar. No cambia el modelo ni las comprobaciones normativas.
 
 - **v1.49.66-dev:** proyecciones auxiliares entre plantas, ejecución desde la ayuda, selección por atributos, revisión antes de imprimir, cotas de pendiente y continuación de cadenas. Conserva los datos y las comprobaciones DB-HR incorporadas en la v1.49.65-dev.
 
@@ -3006,6 +3049,7 @@ Los tres modos se ofrecen en Opciones generales; IFC y comprobaciones normativas
 | 1.49.69-dev | 23-12-2026 | Mediciones: aviso si la cota de un muro, pilar, forjado o recinto cae en otra planta que la asignada |
 | 1.49.70-dev | 23-12-2026 | Lectura compartida por cálculo y división de funciones complejas; se conservan las órdenes y los resultados |
 | 1.49.71-dev | 23-12-2026 | Auditoría de la 1.49.70: catálogos y bases comprimidas con tope de lectura, descarga del catálogo térmico anclada y comprobada, datos de la parcela troceados y escrituras atómicas |
+| 1.49.74-dev | 29-12-2026 | IngeCAD 0.8.3: persistencia BIM DXF/DWG, apertura, edición y motor nativo opcional |
 | 1.49.73-dev | 28-12-2026 | Botones de opciones inequívocos, entrada de valores, contraste claro/oscuro y expediente ampliado para MEMORIAS-CTEX con ejemplos reproducibles |
 | 1.49.72-dev | 23-12-2026 | Un solo barrido para cumplimiento, expediente y mediciones; adaptador del anfitrión y separación del registro, fichas, auditorías y regeneración sin cambiar los datos del proyecto |
 

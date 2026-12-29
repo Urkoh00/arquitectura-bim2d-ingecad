@@ -177,6 +177,8 @@ def _salas(dibujo, result, avisos):
         inferior = [espesores[i] for i in envolvente["lower_limit_ids"] if i in espesores]
         salas.append({"id": ident, "nombre": nombre, "room": room, "base": envolvente["base"],
                       "altura": envolvente["height"], "volumen": envolvente["volume"],
+                      "planta": m.get("level"), "nivel_id": m.get("level_id"),
+                      "envolvente": envolvente,
                       "area": room["area"], "espesor_forjado": max(inferior) if inferior else None})
     return salas
 
@@ -320,7 +322,7 @@ def _pilares(sala, tramos, result):
     return salida
 
 
-def medir(dibujo):
+def medir(dibujo, *, trazabilidad=False, limites_espacio=False):
     """Partidas de la envolvente para ``he_global.calcular``."""
     from . import he_envolvente as HE
     from . import he_huecos
@@ -345,6 +347,13 @@ def medir(dibujo):
     pendientes = []
     salas = _salas(dibujo, result, pendientes)
     cubiertas = _cubiertas(dibujo, zona, biblioteca)
+    referencias = {"opacos": [], "huecos": [], "encuentros": []}
+    referencias_muros = {}
+    referencia_actual = {}
+
+    def de_sala(sala):
+        return {"id": sala["id"], "planta": sala["planta"], "nivel_id": sala["nivel_id"],
+                "referencia": "recinto", "orientacion": None}
 
     u_muro = {}
 
@@ -379,6 +388,8 @@ def medir(dibujo):
         else:
             partida["psi"], partida["fuera_de_tabla"] = T.psi(familia, g, u, columna)
         encuentros.append(partida)
+        if trazabilidad:
+            referencias["encuentros"].append(dict(referencia_actual))
 
     area_muro = {}
     tipo_muro = {}
@@ -386,6 +397,7 @@ def medir(dibujo):
     en_cubierta = {}                                # ventanas de tejado y buhardillas sobre los recintos
     base_minima = min((s["base"] for s in salas), default=0.0)
     for sala in salas:
+        referencia_actual = de_sala(sala)
         tramos = _tramos(sala, salas, result, registros)
         debajo = [s for s in salas if s is not sala and s["base"] < sala["base"] - TOL_NIVEL
                   and s["base"] + s["altura"] <= sala["base"] + 2 * TOL_NIVEL]
@@ -414,6 +426,11 @@ def medir(dibujo):
             clave = (ident, tramo["tipo"])
             area_muro[clave] = area_muro.get(clave, 0.0) + tramo["largo"] * sala["altura"]
             tipo_muro[ident] = tramo["tipo"]
+            if trazabilidad:
+                referencias_muros.setdefault(clave, []).append({
+                    **de_sala(sala), "id": ident, "referencia": "muro",
+                    "orientacion": HE.orientacion_fachada(tramo["normal"], general.get("norte", 0)),
+                })
             if tramo["tipo"] != "fachada":
                 continue
             u, motivo = u_de_muro(ident)
@@ -470,6 +487,17 @@ def medir(dibujo):
             "g": solares["g"], "Fsh": solares["Fsh"], "FF": solares["FF"], "motivo_solar": solares["motivo"],
             "sin_vidrio": registro["type"] == "door" and datos_hueco["he_fraccion_vidrio"] == 0 and not tiene_fijos(registro),
         })
+        if trazabilidad:
+            sombra = geometria.get("sombra") or {}
+            referencia_actual = {
+                "id": registro["id"], "referencia": "hueco", "planta": registro.get("level"),
+                "nivel_id": registro.get("level_id"), "orientacion": geometria.get("orientacion"),
+                "perfil_sombras": sombra.get("perfil"),
+                "motivo_sombras": geometria.get("motivo_clima") or geometria.get("motivo")
+                or ("" if sombra.get("perfil") is not None else "El modelo no entrega un perfil de sombras"),
+                "origen_U": "Datos térmicos del hueco y su composición declarada",
+            }
+            referencias["huecos"].append(dict(referencia_actual))
         u, motivo = u_de_muro(ident)
         ancho, alto = float(registro["width"]), float(registro["height"])
         lugar = f"{nombre}, {nombre_muro(ident)}"
@@ -488,15 +516,34 @@ def medir(dibujo):
         u, motivo = u_de_muro(ident) if tipo != "medianera" else (None, "")
         opacos.append({"descripcion": nombre_muro(ident), "tipo": tipo, "btr": 0 if tipo == "medianera" else 1,
                        "area": neta, "U": u, "motivo": motivo})
+        if trazabilidad:
+            origenes = referencias_muros[(ident, tipo)]
+            referencia = {"id": ident, "referencia": "muro",
+                          "origen_U": "Composición del muro y biblioteca térmica del proyecto"}
+            faltas = []
+            for campo in ("planta", "nivel_id", "orientacion"):
+                valores = {origen[campo] for origen in origenes}
+                referencia[campo] = tuple(valores)[0] if len(valores) == 1 else None
+                if campo != "nivel_id" and referencia[campo] is None:
+                    faltas.append(campo + ": el total abarca varias referencias o no está resuelto")
+            referencia["motivo_localizacion"] = "; ".join(faltas)
+            referencias["opacos"].append(referencia)
     for sala, contacto, area in suelos:
         clave = "u_suelo_terreno" if contacto == "terreno" else "u_suelo_aire"
         u = datos[clave]
         opacos.append({"descripcion": f"Suelo de {sala['nombre']} ({contacto})", "tipo": f"suelo_{contacto}",
                        "btr": 1, "area": area, "U": u,
                        "motivo": "" if u is not None else f"declare la U del suelo en contacto con el {contacto}"})
+        if trazabilidad:
+            referencias["opacos"].append({**de_sala(sala), "orientacion": "Horizontal",
+                                          "origen_U": "U declarada en HEGLOBAL; " + (datos.get("referencia") or "sin referencia documental")})
     for sala, area, u, motivo in techos:
         opacos.append({"descripcion": f"Techo de {sala['nombre']} (cubierta)", "tipo": "cubierta",
                        "btr": 1, "area": area, "U": u, "motivo": motivo})
+        if trazabilidad:
+            referencias["opacos"].append({**de_sala(sala),
+                                          "origen_U": "U de cubierta resuelta por el modelo de envolvente",
+                                          "motivo_localizacion": "El modelo mide su proyección interior; no desglosa orientaciones de faldones"})
     from .cubiertas_huecos import nombre as nombre_pieza
     for parte in en_cubierta.values():
         pieza, titulo = parte["pieza"], nombre_pieza(parte["pieza"])
@@ -505,13 +552,30 @@ def medir(dibujo):
                        "motivo": "" if pieza["u_value"] is not None else "U sin declarar en su ficha",
                        "orientacion": None, "g": None, "Fsh": None, "FF": None, "sin_vidrio": False,
                        "motivo_solar": "hueco de la cubierta: el plugin no calcula su ganancia solar"})
+        if trazabilidad:
+            referencias["huecos"].append({"id": pieza["id"], "referencia": "hueco de cubierta",
+                                          "planta": None, "orientacion": None,
+                                          "origen_U": "U declarada en el hueco de la cubierta",
+                                          "perfil_sombras": None,
+                                          "motivo_sombras": "El modelo no calcula el perfil del hueco de cubierta"})
         if parte["opaco"]:
             opacos.append({"descripcion": "Paredes y cubierta de " + titulo, "tipo": "cubierta", "btr": 1,
                            "area": parte["opaco"], "U": pieza["u_opaque"],
                            "motivo": "" if pieza["u_opaque"] is not None else "U de paredes y cubierta sin declarar en su ficha"})
-    return {"opacos": opacos, "huecos": huecos, "encuentros": encuentros,
+            if trazabilidad:
+                referencias["opacos"].append({"id": pieza["id"], "referencia": "pieza de cubierta",
+                                              "planta": None, "orientacion": None,
+                                              "origen_U": "U declarada en la pieza de la cubierta"})
+    resultado = {"opacos": opacos, "huecos": huecos, "encuentros": encuentros,
             "volumen": sum(s["volumen"] for s in salas), "area_util": sum(s["area"] for s in salas),
             "recintos": len(salas), "pendientes": pendientes}
+    if trazabilidad:
+        resultado["exportacion"] = referencias
+    if limites_espacio:
+        from .he_limites_espacio import generar
+
+        resultado["limites_espacio"] = generar(modelo, result, salas)
+    return resultado
 
 
 def _u_cubierta(u, motivo, nombre, datos):

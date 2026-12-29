@@ -671,7 +671,7 @@ si se cambia de geometría; la validación y el facetado siguen en
 
 Esta guía es para quien vaya a **leer, estudiar o mantener** el código. No sustituye al manual de uso (`docs/MANUAL.md`). Explica cómo está organizado el plugin, qué recorrido hace un elemento desde el clic hasta el IFC y dónde buscar cada cosa.
 
-Versión de referencia: **1.49.73-dev**. La versión ensayada es IngeCAD 0.8.2.1; no se vuelven a ensayar las versiones anteriores. El nombre visible del plugin es **ARQBIM-CTEX**; el identificador (`arquitectura_ingecad`), el paquete y el APPID de XDATA no cambian, para que los dibujos y ajustes anteriores sigan valiendo. Con IngeCAD 0.8.1 (`api_version=3`) el selector de nivel es un `BarControl` (`level_layers.selector_de_nivel`) y `on_deactivate` retira los filtros Qt (`al_desactivar`); con 0.8.0 se detecta la ausencia de esos campos y se sigue usando la barra propia con temporizador. El dosier `AUDITORIA_FUENTES` del paquete ofrece el inventario exacto de módulos del núcleo y de la extensión; el ZIP de fuentes conserva el árbol versionado completo.
+Versión de referencia: **1.49.74-dev**. La versión ensayada es IngeCAD 0.8.3; no se vuelven a ensayar las versiones anteriores. El nombre visible del plugin es **ARQBIM-CTEX**; el identificador (`arquitectura_ingecad`), el paquete y el APPID de XDATA no cambian, para que los dibujos y ajustes anteriores sigan valiendo. Con IngeCAD 0.8.1 (`api_version=3`) el selector de nivel es un `BarControl` (`level_layers.selector_de_nivel`) y `on_deactivate` retira los filtros Qt (`al_desactivar`); con 0.8.0 se detecta la ausencia de esos campos y se sigue usando la barra propia con temporizador. El dosier `AUDITORIA_FUENTES` del paquete ofrece el inventario exacto de módulos del núcleo y de la extensión; el ZIP de fuentes conserva el árbol versionado completo.
 
 ---
 
@@ -838,7 +838,7 @@ Las órdenes solo interactúan: piden puntos, leen opciones y crean las órdenes
 - **Datos BIM:** `metadata(entidad)` los lee y `_xdata(msp, entidad, registro)` los escribe. Son un diccionario JSON con, al menos, `kind` (`wall`, `column`, `opening`, `space`, `slab`, `virtual_partition`…), `id` (identidad persistente, uuid) y `schema`. **Nunca se escribe XDATA a mano fuera de esas funciones.**
 - **Órdenes deshacibles:** todo cambio pasa por una orden de IngeCAD (`AddEntityCommand`, `EditArchitecturalCommand`…) y, si toca la planta, por `apply_architectural_change`.
 - **Errores de usuario:** las funciones de 3.2 lanzan `ValueError` con un mensaje en español. Las órdenes de 3.5 lo capturan y lo muestran (`ctx.echo`). La orden sigue viva.
-- **Versiones del anfitrión (directriz del propietario, 18-11-2026):** IngeCAD e IngeTrazo aún no son estables, así que **solo se trabaja con la última versión publicada de cada uno** (en esta entrega, IngeCAD 0.8.0 e IngeTrazo 0.6.6). No hace falta probar ni mantener versiones anteriores. El código que ya distingue versiones (`hasattr`) puede quedarse, pero no se añade más.
+- **Versiones del anfitrión (directriz del propietario, 18-11-2026):** IngeCAD e IngeTrazo aún no son estables, así que **solo se trabaja con la última versión publicada de cada uno** (en esta entrega, IngeCAD 0.8.3 e IngeTrazo 0.6.6). No hace falta probar ni mantener versiones anteriores. El código que ya distingue versiones (`hasattr`) puede quedarse, pero no se añade más.
 - **Archivos antiguos (misma directriz):** el plugin aún no se usa profesionalmente, así que no hace falta que los dibujos o contratos de versiones anteriores sigan funcionando. Las migraciones no son prioritarias. Esto cambiará cuando la depuración coincida con un IFC que pueda entregarse con confianza a otras aplicaciones de cálculo (térmico, estructural, instalaciones): desde entonces, la compatibilidad con archivos anteriores será obligatoria.
 - **Sin marcas comerciales** en código, comentarios ni interfaz. Se describe el comportamiento, no el programa que lo inspira.
 - **Código que viaja a IngeTrazo:** los módulos de `scripts/bundle_roundtrip.py` (geometría, carpinterías, contrato, defensas, particiones) **no pueden importar IngeCAD al cargarse**. Si necesitan algo del anfitrión, lo importan dentro de la función que lo usa.
@@ -3214,3 +3214,75 @@ las identidades aleatorias solo dentro de su contexto y guarda los DXF. La
 referencia autorizada anterior a C está en `tests/referencias_v14973_C/`.
 `test_v14973_ejemplos` retira únicamente las claves aditivas permitidas y
 contrasta el resto; su prueba lenta repite el generador y compara los bytes.
+
+
+### v1.49.74-dev: IngeCAD 0.8.3 y persistencia real
+
+La versión de ensayo es `383536be9f1b76920c63a2e69fb69c52da5f1dd9`, etiqueta
+`v0.8.3`, con IngeTrazo 0.6.6. `anfitrion.py` conserva la 0.8.2.1 como anterior
+admitida, sin volver a probarla ni añadir ramas de compatibilidad.
+
+La biblioteca Rust es opcional: las pruebas exigen carga efectiva de ABI 5 en
+`INGECAD_NATIVE=1` y ausencia de carga en `0`. Los conversores de DWG se preparan
+con `scripts/preparar_conversores_prueba.py`: paquete oficial anclado y SHA-256,
+sin incorporar binarios al repositorio ni al instalable. La CI tiene cuatro
+combinaciones (Windows/Linux por motor nativo activado/desactivado).
+
+`tests/test_v14974_persistencia.py` guarda y abre ambos ejemplos y seis plantas
+por el anfitrión, incluyendo fragmentación XDATA y desborde XRECORD, parámetros,
+niveles y marcos. Los JSON y la huella deben ser idénticos; las coordenadas del
+marco, reexpresadas por DWG en decimal, se contrastan con `soldadura.TOLERANCIA`,
+sin redondeos. `test_v14974_apertura.py` usa MainWindow y preparación anticipada
+reales; `test_v14974_seleccion_y_dibujo.py` compara geometría, visibilidad, orden
+y edición deshacible. El recorrido de opciones de la v73 se conserva íntegro.
+
+El detalle de los 56 commits, los contrastes y sus límites está en
+`IMPACTO_IngeCAD_0.8.3_v14974.md`. Revisar un cambio de empaquetado del anfitrión
+no acredita haber ejecutado esa distribución.
+
+La escritura numérica de IFC usa `repr(float)` para conservar el dato al
+releerlo: no limita los valores a doce cifras ni convierte valores pequeños
+en cero. El contraste está en `test_v14974_ifc_por_orden.py`: además del
+esquema EXPRESS, mide por otro motor la intersección real de los cortantes
+con sus anfitriones. Un cortante sobresale de la pared para evitar caras
+coincidentes y ese exceso no es volumen descontado. Los GlobalId se cotejan
+en dos exportaciones y tras editar otro elemento.
+
+`partidas_ifc.py` traslada las asignaciones existentes del proyecto; no calcula
+cantidades de presupuesto. La función procede de la clave del grupo dueño de
+la medición. El lector independiente de pruebas interpreta `~K` sin valores
+predeterminados: cuantiza partes y dimensiones, multiplica y cuantiza la
+cantidad con `Decimal` y `ROUND_HALF_UP`. Se exige igualdad exacta; ningún valor
+de esa comparación vuelve al modelo ni a los archivos.
+
+`ficha_procedimiento_simplificado.py` escribe HTML y CSV desde la trazabilidad
+opcional de `he_global_modelo.medir`; sin esa opción, el resultado del dueño
+permanece igual. No hay un cálculo térmico paralelo. Los datos no finitos se
+rechazan antes de escribir. Cada archivo se reemplaza atómicamente; el par
+lleva huellas comunes para reconocer una entrega incompleta. Los nombres de
+programas de certificación se limitan al estudio documental.
+
+La opción `ifc_energia` se prepara desde `he_global_modelo` y
+`he_limites_espacio`: son caras y clasificaciones del mismo dueño de DB-HE.
+`ifc_energia.py` valida el intercambio y conserva fuentes y ausencias;
+`ifc_limites_espacio.py` solo escribe las entidades IFC4. La comprobación de
+cierre usa la soldadura existente y completa los vértices en T sin mover las
+aristas. Las correspondencias se cortan por su área común, sin emparejar caras
+parcialmente distintas. Una frontera lógica sin soporte físico se representa
+como `IfcVirtualElement`, nunca como una losa inventada. La API y las pruebas
+conservan la exportación habitual con la opción desactivada.
+
+La matriz de contratos, orígenes, validación y límites está en
+`EXPORTACIONES_v1.md`. `recorrer_comprobaciones_v14974.py` permite comparar los
+recorridos de CUMPLIMIENTOCTE y EXPEDIENTEARQ de dos fuentes explícitas sobre
+un mismo DXF, sin regenerar referencias para hacerlas pasar.
+
+La CI ejecuta la matriz en PR y en `push` a `main`/etiquetas `v*`; los respaldos
+de la rama no duplican el recorrido completo. Las pruebas construyen un paquete
+provisional para verificar su contenido y su carga aislada, que no se sube como
+instalable. La construcción de entrega se ejecuta tras superar la matriz, solo
+en esos `push`. Evidencias y registros se conservan tres días, instalable siete.
+`preparar_publicacion.py` obtiene SHA-256 de los tres archivos construidos y
+prepara sus notas, sin publicar por sí mismo. La Release solo se crea para una
+etiqueta, con `GITHUB_TOKEN` y `contents: write`; no se añaden secretos. Esta
+propuesta no crea una etiqueta ni publica una Release por su cuenta.

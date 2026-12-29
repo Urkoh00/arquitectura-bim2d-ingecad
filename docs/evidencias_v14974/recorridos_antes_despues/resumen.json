@@ -1,0 +1,44 @@
+[
+  {
+    "modelo": "vivienda_sencilla",
+    "filas_iguales": true,
+    "huella_modelo": "9ea1cfef0585542e5150592f2d59baf1351e990034b96fba4c649fe822bd1555",
+    "expediente_igual_salvo_fecha_y_version": true,
+    "antes": {
+      "segundos_cumplimiento": 0.3576181969983736,
+      "segundos_expediente": 0.08215195000229869
+    },
+    "despues": {
+      "segundos_cumplimiento": 0.16140018399892142,
+      "segundos_expediente": 0.16637855699809734
+    }
+  },
+  {
+    "modelo": "edificio_dbhr",
+    "filas_iguales": true,
+    "huella_modelo": "81114ae1fb7677ef415d9b80fb035de125df8587e11548db9003da69e02a3b9b",
+    "expediente_igual_salvo_fecha_y_version": true,
+    "antes": {
+      "segundos_cumplimiento": 0.44275000599736813,
+      "segundos_expediente": 0.5042018990061479
+    },
+    "despues": {
+      "segundos_cumplimiento": 0.4118930049953633,
+      "segundos_expediente": 0.509142608003458
+    }
+  },
+  {
+    "modelo": "edificio_seis_plantas",
+    "filas_iguales": true,
+    "huella_modelo": "349372b746992bc0e442fc8afcf119522605f0027a7553271593a38f0df852f6",
+    "expediente_igual_salvo_fecha_y_version": true,
+    "antes": {
+      "segundos_cumplimiento": 22.982072929000424,
+      "segundos_expediente": 26.414274513997952
+    },
+    "despues": {
+      "segundos_cumplimiento": 21.56065904800198,
+      "segundos_expediente": 24.795266942004673
+    }
+  }
+]

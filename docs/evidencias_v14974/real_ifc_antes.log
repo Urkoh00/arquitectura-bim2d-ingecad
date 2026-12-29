@@ -1,0 +1,74 @@
+FFFFF                                                                    [100%]
+=================================== FAILURES ===================================
+____________ test_real_ifc_no_redondea_el_dato[0.12345678901234566] ____________
+
+valor = 0.12345678901234566
+
+    @pytest.mark.parametrize('valor', [0.12345678901234567, 1e-15, -1e-15, 1e-300, 12345678901234.5])
+    def test_real_ifc_no_redondea_el_dato(valor):
+>       assert float(ifc_directo.real(valor)) == valor
+E       AssertionError: assert 0.123456789012 == 0.12345678901234566
+E        +  where 0.123456789012 = float('0.123456789012')
+E        +    where '0.123456789012' = <function real at 0x7f179e50af20>(0.12345678901234566)
+E        +      where <function real at 0x7f179e50af20> = ifc_directo.real
+
+tests/test_v14974_ifc_por_orden.py:128: AssertionError
+___________________ test_real_ifc_no_redondea_el_dato[1e-15] ___________________
+
+valor = 1e-15
+
+    @pytest.mark.parametrize('valor', [0.12345678901234567, 1e-15, -1e-15, 1e-300, 12345678901234.5])
+    def test_real_ifc_no_redondea_el_dato(valor):
+>       assert float(ifc_directo.real(valor)) == valor
+E       AssertionError: assert 0.0 == 1e-15
+E        +  where 0.0 = float('0.')
+E        +    where '0.' = <function real at 0x7f179e50af20>(1e-15)
+E        +      where <function real at 0x7f179e50af20> = ifc_directo.real
+
+tests/test_v14974_ifc_por_orden.py:128: AssertionError
+__________________ test_real_ifc_no_redondea_el_dato[-1e-15] ___________________
+
+valor = -1e-15
+
+    @pytest.mark.parametrize('valor', [0.12345678901234567, 1e-15, -1e-15, 1e-300, 12345678901234.5])
+    def test_real_ifc_no_redondea_el_dato(valor):
+>       assert float(ifc_directo.real(valor)) == valor
+E       AssertionError: assert 0.0 == -1e-15
+E        +  where 0.0 = float('0.')
+E        +    where '0.' = <function real at 0x7f179e50af20>(-1e-15)
+E        +      where <function real at 0x7f179e50af20> = ifc_directo.real
+
+tests/test_v14974_ifc_por_orden.py:128: AssertionError
+__________________ test_real_ifc_no_redondea_el_dato[1e-300] ___________________
+
+valor = 1e-300
+
+    @pytest.mark.parametrize('valor', [0.12345678901234567, 1e-15, -1e-15, 1e-300, 12345678901234.5])
+    def test_real_ifc_no_redondea_el_dato(valor):
+>       assert float(ifc_directo.real(valor)) == valor
+E       AssertionError: assert 0.0 == 1e-300
+E        +  where 0.0 = float('0.')
+E        +    where '0.' = <function real at 0x7f179e50af20>(1e-300)
+E        +      where <function real at 0x7f179e50af20> = ifc_directo.real
+
+tests/test_v14974_ifc_por_orden.py:128: AssertionError
+_____________ test_real_ifc_no_redondea_el_dato[12345678901234.5] ______________
+
+valor = 12345678901234.5
+
+    @pytest.mark.parametrize('valor', [0.12345678901234567, 1e-15, -1e-15, 1e-300, 12345678901234.5])
+    def test_real_ifc_no_redondea_el_dato(valor):
+>       assert float(ifc_directo.real(valor)) == valor
+E       AssertionError: assert 12345678901200.0 == 12345678901234.5
+E        +  where 12345678901200.0 = float('1.23456789012E+13')
+E        +    where '1.23456789012E+13' = <function real at 0x7f179e50af20>(12345678901234.5)
+E        +      where <function real at 0x7f179e50af20> = ifc_directo.real
+
+tests/test_v14974_ifc_por_orden.py:128: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_v14974_ifc_por_orden.py::test_real_ifc_no_redondea_el_dato[0.12345678901234566]
+FAILED tests/test_v14974_ifc_por_orden.py::test_real_ifc_no_redondea_el_dato[1e-15]
+FAILED tests/test_v14974_ifc_por_orden.py::test_real_ifc_no_redondea_el_dato[-1e-15]
+FAILED tests/test_v14974_ifc_por_orden.py::test_real_ifc_no_redondea_el_dato[1e-300]
+FAILED tests/test_v14974_ifc_por_orden.py::test_real_ifc_no_redondea_el_dato[12345678901234.5]
+5 failed, 3 deselected in 2.00s

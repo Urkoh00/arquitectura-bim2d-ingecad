@@ -1,6 +1,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Resumen: concentra las adaptaciones no públicas del anfitrión y su degradación segura.
-"""Ensayo actual con IngeCAD 0.8.2.1; antecedentes de uso en 0.8.0 y 0.8.1.
+"""Ensayo actual con IngeCAD 0.8.3 e IngeTrazo 0.6.6.
+
+IngeCAD 0.8.2.1 queda como versión anterior admitida, sin volver a ensayarla.
 
 No se vuelve a ensayar una versión anterior. Los accesos opcionales se comprueban
 en cada uso: un cambio del anfitrión no debe bloquear el teclado ni la impresión.
@@ -29,7 +31,7 @@ def _letras_opcion(numero):
 def preparar_opciones(aviso):
     """Prepara botones inequívocos sin cambiar nombres, valores ni validaciones del modelo.
 
-    IngeCAD 0.8.2.1 interpreta las mayúsculas del aviso, incluidos los estados y
+    IngeCAD 0.8.3 interpreta las mayúsculas del aviso, incluidos los estados y
     números. La pista explícita (XX) permite separar ese transporte del dato.
     Las respuestas completas y #n siguen llegando al mismo handler existente.
     """
@@ -137,7 +139,7 @@ def acortar_cursor(contexto, abreviar):
 
 
 def adaptar_prompt(clase, abreviar):
-    """Adapta el cursor y las opciones de la clase al transporte de IngeCAD 0.8.2.1."""
+    """Adapta el cursor y las opciones de la clase al transporte de IngeCAD 0.8.3."""
     original = getattr(clase, 'prompt', None)
     if not callable(original):
         return clase

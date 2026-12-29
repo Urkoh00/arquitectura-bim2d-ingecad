@@ -318,7 +318,11 @@ def test_fase_de_reforma(tmp_path):
 
 def test_textos_y_numeros():
     assert I.cadena("L'Ñ\\ 😀") == "'L''\\X2\\00D1\\X0\\\\\\ \\X2\\D83DDE00\\X0\\'"
-    assert [I.real(v) for v in (0, -0.0, 1, 0.3, 1e-13, 1234567.125, 1e20)] == ["0.", "0.", "1.", "0.3", "0.", "1234567.125", "1.E+20"]
+    valores = (0, -0.0, 1, 0.3, 1e-13, 1234567.125, 1e20)
+    # El intercambio conserva el dato, también cuando es menor que la antigua precisión.
+    assert [float(I.real(valor)) for valor in valores] == list(valores)
+    assert math.copysign(1, float(I.real(-0.0))) == -1
+    assert float(I.real(1e-13)) != 0
     for malo in (math.nan, math.inf):
         with pytest.raises(ValueError, match="no finita"):
             I.real(malo)

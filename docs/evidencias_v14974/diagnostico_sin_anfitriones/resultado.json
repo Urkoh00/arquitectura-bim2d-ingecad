@@ -1,0 +1,26 @@
+{
+  "python": "3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]",
+  "ejecutable": "/workspace/estudio_ingetrazo_066/venv/bin/python",
+  "intentos": [
+    {
+      "volcado_temporizado": false,
+      "retorno": 0,
+      "registro": "control_sin_volcado.log"
+    },
+    {
+      "volcado_temporizado": true,
+      "retorno": -11,
+      "registro": "volcado_1.log"
+    },
+    {
+      "volcado_temporizado": true,
+      "retorno": -11,
+      "registro": "volcado_2.log"
+    },
+    {
+      "volcado_temporizado": true,
+      "retorno": -11,
+      "registro": "volcado_3.log"
+    }
+  ]
+}
