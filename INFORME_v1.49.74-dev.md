@@ -21,6 +21,26 @@ El IFC energético es una opción experimental. La validez de su esquema y la
 coherencia geométrica no demuestran importación correcta en un programa de
 certificación; se entrega un protocolo para que el propietario lo compruebe.
 
+### Verificación local de cierre
+
+Ejecutada sobre `80d9a8d`, con IngeCAD 0.8.3 e IngeTrazo 0.6.6:
+
+| Linux | Pruebas lentas | Cadena IFC obligatoria | Paquete aislado |
+|---|---|---|---|
+| Sin biblioteca nativa | 13 correctas, 0 omitidas; 393,825 s | 7 correctas, 0 omitidas; 105,076 s | 76 copias y tres cargas correctas |
+| Con biblioteca nativa | 13 correctas, 0 omitidas; 335,049 s | 7 correctas, 0 omitidas; 66,544 s | 76 copias y tres cargas correctas |
+
+Los tiempos son muestras de este entorno. Los XML, registros y resumen están
+en [verificación local final](docs/evidencias_v14974/verificacion_local_final/resumen.json).
+Las regresiones ordinarias locales se recorrieron por tandas; no se presenta
+esa suma como una única ejecución completa. La matriz Actions es la comprobación
+completa de las cuatro combinaciones y del recorrido largo de opciones.
+
+La serie de 21 parches de código y documentación hasta `80d9a8d` se aplicó
+limpiamente sobre una copia de `00f99ef`. Su árbol Git coincide exactamente con
+el de la rama publicada: `aaa1de01072f9c3df25b01b07dcc232a139138c3`. Los cambios
+posteriores de informe y evidencias no alteran ese código comprobado.
+
 ## A. IngeCAD 0.8.3
 
 Anclaje ensayado: `v0.8.3`, commit

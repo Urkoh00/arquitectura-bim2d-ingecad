@@ -1,0 +1,56 @@
+{
+  "commit_codigo": "80d9a8d4adaa3175bcfeac5dd3235e72c5acc580",
+  "sistema": "Linux",
+  "resultados": [
+    {
+      "nativo": 1,
+      "grupo": "lentas",
+      "correctas": 13,
+      "fallos": 0,
+      "omitidas": 0,
+      "segundos": "335.049"
+    },
+    {
+      "nativo": 0,
+      "grupo": "lentas",
+      "correctas": 13,
+      "fallos": 0,
+      "omitidas": 0,
+      "segundos": "393.825"
+    },
+    {
+      "nativo": 1,
+      "grupo": "cadena_ifc",
+      "correctas": 7,
+      "fallos": 0,
+      "omitidas": 0,
+      "segundos": "66.544"
+    },
+    {
+      "nativo": 0,
+      "grupo": "cadena_ifc",
+      "correctas": 7,
+      "fallos": 0,
+      "omitidas": 0,
+      "segundos": "105.076"
+    }
+  ],
+  "paquete_nativo0": {
+    "copias_verificadas": 76,
+    "carga_2d": true,
+    "carga_extension": true,
+    "carga_carpeta_unica": true
+  },
+  "paquete_nativo1": {
+    "copias_verificadas": 76,
+    "carga_2d": true,
+    "carga_extension": true,
+    "carga_carpeta_unica": true
+  },
+  "parches": {
+    "cantidad": 21,
+    "base": "00f99efab6f047ce6fdfdc26e723ddb7c2a005fa",
+    "arbol_esperado": "aaa1de01072f9c3df25b01b07dcc232a139138c3",
+    "arbol_aplicado": "aaa1de01072f9c3df25b01b07dcc232a139138c3"
+  }
+}
