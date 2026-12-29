@@ -484,7 +484,8 @@ def medir(dibujo, *, trazabilidad=False, limites_espacio=False):
             "descripcion": nombre, "btr": 1, "area": area, "U": uh, "clase_aire": datos_hueco["he_clase_aire"],
             "motivo": "" if uh is not None else motivo_uh,
             "orientacion": geometria.get("orientacion"),
-            "g": solares["g"], "Fsh": solares["Fsh"], "FF": solares["FF"], "motivo_solar": solares["motivo"],
+            "g": solares["g"], "Fsh": solares["Fsh"], "FF": solares["FF"], "FF_origen": solares["FF_origen"],
+            "motivo_solar": solares["motivo"],
             "sin_vidrio": registro["type"] == "door" and datos_hueco["he_fraccion_vidrio"] == 0 and not tiene_fijos(registro),
         })
         if trazabilidad:
@@ -550,7 +551,7 @@ def medir(dibujo, *, trazabilidad=False, limites_espacio=False):
         huecos.append({"descripcion": titulo if pieza["tipo"] == "ventana" else "Ventana de " + titulo, "btr": 1,
                        "area": parte["ventana"], "U": pieza["u_value"], "clase_aire": pieza["air_class"],
                        "motivo": "" if pieza["u_value"] is not None else "U sin declarar en su ficha",
-                       "orientacion": None, "g": None, "Fsh": None, "FF": None, "sin_vidrio": False,
+                       "orientacion": None, "g": None, "Fsh": None, "FF": None, "FF_origen": None, "sin_vidrio": False,
                        "motivo_solar": "hueco de la cubierta: el plugin no calcula su ganancia solar"})
         if trazabilidad:
             referencias["huecos"].append({"id": pieza["id"], "referencia": "hueco de cubierta",

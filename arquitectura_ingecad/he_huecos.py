@@ -158,11 +158,13 @@ def factores_solares(registro, geometria):
 
     ``motivo`` explica el primer dato que falta; con motivo, g o Fsh son None.
     FF es 1 − fracción de vidrio declarada o, sin ella, el 0,25 simplificado
-    del Anejo A del DB-HE.
+    del Anejo A del DB-HE; ``FF_origen`` dice cuál de los dos («declarado» o
+    «simplificado») para que el resultado no lo presente como dato del proyecto.
     """
     datos = validar(registro)
     fraccion = datos["he_fraccion_vidrio"]
-    salida = {"g": None, "Fsh": None, "FF": 0.25 if fraccion is None else 1 - fraccion, "motivo": ""}
+    salida = {"g": None, "Fsh": None, "FF": 0.25 if fraccion is None else 1 - fraccion,
+              "FF_origen": "simplificado" if fraccion is None else "declarado", "motivo": ""}
     if datos["he_proteccion"] == "ninguna":
         factor = datos["he_g_vidrio"]
     else:

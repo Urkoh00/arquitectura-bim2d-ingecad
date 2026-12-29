@@ -199,6 +199,7 @@ class SyncCommand(Command):
     def do(self, document):
         from .wall_network import RegenerateContoursCommand
         document._arq_reacting = True
+        aplicada = None                       # lo que esta llamada ha regenerado y aún sigue en el dibujo
         try:
             if self._regen is None or self._referencias_destruidas():
                 anteriores = _snapshot(document.doc)
@@ -212,6 +213,7 @@ class SyncCommand(Command):
                 # COPIA, SIMETRÍA y MATRIZ crean entidades nuevas al rehacer. El diario
                 # anterior apuntaba a sus copias destruidas, no a las que están ahora.
                 regeneracion.do(document)
+                aplicada = regeneracion
                 if self._regen is not None:
                     self._descartar_generados_sueltos(document)
                 self._regen = regeneracion
@@ -221,13 +223,18 @@ class SyncCommand(Command):
                 self._candados = SeguirCandados()
             else:
                 self._regen.do(document)
+                aplicada = self._regen
             self._candados.do(document)       # los muros con candado siguen al vecino movido
         except ValueError as error:
-            if any((datos := metadata(e) or {}).get('kind') == 'roof'
-                   or datos.get('height_constraint') == 'roof' for e in document.doc.modelspace()):
-                document._arq_aviso_cubiertas = (
-                    'El cambio nativo no pudo actualizar las cubiertas y sus dependientes: '
-                    + str(error) + '. Use Deshacer para recuperar el modelo.')
+            # El anfitrión no guarda un seguimiento que falla: lo regenerado aquí no tendría Deshacer.
+            # La regeneración y los candados se retiran solos si fallan ellos; si fallan los
+            # candados después de una regeneración correcta, esta se retira aquí.
+            if aplicada is not None:
+                aplicada.undo(document)
+                self._regen = self._candados = None
+            document._arq_aviso_cubiertas = (
+                'El cambio nativo no pudo sincronizar el modelo BIM: ' + str(error)
+                + '. Se ha retirado la regeneración; use Deshacer para retirar también el cambio nativo.')
             raise
         finally:
             document._arq_reacting = False

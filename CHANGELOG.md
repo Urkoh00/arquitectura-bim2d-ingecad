@@ -1,6 +1,15 @@
 # Historial de ARQBIM-CTEX (antes «Arquitectura») para IngeCAD (EXPERIMENTAL)
 
 
+## 1.49.75-dev — 29-12-2026
+
+Indicaciones 002 a 005 de la auditoría de Grok, verificadas por Claude.
+
+- Sincronización tras una orden nativa: si los candados de cotas se contradicen después de regenerar, la regeneración se retira antes de avisar. IngeCAD no guarda un seguimiento que falla, y lo regenerado quedaba sin Deshacer. El aviso sale siempre, haya cubiertas o no, y explica que Deshacer retira el cambio nativo.
+- Cubierta automática: rechaza con un mensaje claro los contornos de más de 500 lados antes de calcular el esqueleto, cuyo coste crece con el cubo de los lados.
+- HEGLOBAL y CUMPLIMIENTOCTE: qsol,jul sigue tomando FF = 0,25 cuando no se declara la fracción de vidrio, como permite el DB-HE (Anejo A), pero lo indica en el alcance de la fila y en el informe, con el número de huecos. El estado no cambia.
+- ifc_directo: la clave de los conjuntos de capas se escribe como tupla explícita, válida en cualquier versión de Python; una prueba impide volver a usar esa sintaxis de la 3.11.
+
 ## 1.49.74-dev — 29-12-2026 (revisada e integrada por Claude)
 
 - IngeCAD 0.8.3 e IngeTrazo 0.6.6 anclados; matriz Windows/Linux con el motor nativo compilado y desactivado.

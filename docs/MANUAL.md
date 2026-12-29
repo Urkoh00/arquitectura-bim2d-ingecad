@@ -1,6 +1,6 @@
 # Manual de ARQBIM-CTEX para IngeCAD e IngeTrazo
 
-Manual de la versión **1.49.74-dev** · 29-12-2026
+Manual de la versión **1.49.75-dev** · 29-12-2026
 
 Este manual explica cómo funciona el plugin, por tareas y en el orden en que se dibuja un edificio. Está escrito para quien proyecta, no para quien programa. Los cambios de cada versión están en `CHANGELOG.md`.
 
@@ -3046,11 +3046,11 @@ Los tres modos se ofrecen en Opciones generales; IFC y comprobaciones normativas
 
 | Versión | Fecha | Alcance |
 | --- | --- | --- |
-| 1.49.69-dev | 23-12-2026 | Mediciones: aviso si la cota de un muro, pilar, forjado o recinto cae en otra planta que la asignada |
 | 1.49.70-dev | 23-12-2026 | Lectura compartida por cálculo y división de funciones complejas; se conservan las órdenes y los resultados |
 | 1.49.71-dev | 23-12-2026 | Auditoría de la 1.49.70: catálogos y bases comprimidas con tope de lectura, descarga del catálogo térmico anclada y comprobada, datos de la parcela troceados y escrituras atómicas |
 | 1.49.74-dev | 29-12-2026 | IngeCAD 0.8.3: persistencia BIM DXF/DWG, apertura, edición y motor nativo opcional |
 | 1.49.73-dev | 28-12-2026 | Botones de opciones inequívocos, entrada de valores, contraste claro/oscuro y expediente ampliado para MEMORIAS-CTEX con ejemplos reproducibles |
+| 1.49.75-dev | 29-12-2026 | Auditoría de Grok: una sincronización BIM que falla se retira y avisa; cubierta automática hasta 500 lados; qsol,jul indica los huecos con FF = 0,25 simplificado |
 | 1.49.72-dev | 23-12-2026 | Un solo barrido para cumplimiento, expediente y mediciones; adaptador del anfitrión y separación del registro, fichas, auditorías y regeneración sin cambiar los datos del proyecto |
 
 **Lo que notará al trabajar**

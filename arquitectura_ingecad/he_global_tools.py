@@ -81,6 +81,9 @@ def informe(documento):
         f"  K = {_num(r['K'])} W/m²K ≤ Klim {_num(r['K_lim'])}: {r['estado_K']}",
         f"  qsol,jul = {_num(r['qsol_jul'])} kWh/m²·mes ≤ {_num(r['qsol_jul_lim'])}: {r['estado_qsol']}",
     ]
+    if r.get("FF_simplificado"):
+        lineas.append(f"  qsol,jul toma FF = 0,25 simplificado (DB-HE, Anejo A) en {r['FF_simplificado']} "
+                      "hueco(s) sin fracción de vidrio declarada")
     familias = {}
     for e in medicion["encuentros"]:
         clave = (e["familia"], e["grupo"], e["supuesto"])

@@ -586,9 +586,10 @@ class Escritor:
         tipo = self.tipos.setdefault(firma, {"refs": [], "atributos": atributos, "enums": enums, "objeto": objeto, "nombre": nombre, "clase": clase})
         tipo["refs"].append(ref)
         if capas:
-            conjunto = self.compuestos.get((nombre, *capas))
+            clave_conjunto = (nombre, *capas)         # tupla explícita: válida también antes de Python 3.11
+            conjunto = self.compuestos.get(clave_conjunto)
             if conjunto is None:                      # cada capa pertenece a un solo conjunto
-                conjunto = self.compuestos[nombre, *capas] = self.f.crear("IfcMaterialLayerSet", [
+                conjunto = self.compuestos[clave_conjunto] = self.f.crear("IfcMaterialLayerSet", [
                     self.f.crear("IfcMaterialLayer", self.material(m), float(t), None, m, None, None, None) for t, m in capas], nombre, None)
             tipo["material"] = conjunto
             eje, direccion, distancia = uso

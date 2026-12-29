@@ -269,6 +269,8 @@ def calcular(medicion, general, uso):
         "K": None, "K_lim": None, "estado_K": "PENDIENTE",
         "qsol_jul": None, "qsol_jul_lim": QSOL_LIM.get(uso), "estado_qsol": "PENDIENTE",
         "pendientes_K": [], "pendientes_qsol": [],
+        # huecos de qsol,jul con FF = 0,25 simplificado (DB-HE, Anejo A): permitido, pero no declarado
+        "FF_simplificado": 0,
     }
     if area <= 0:
         pendientes.append("No hay envolvente térmica medible: dibuje recintos interiores cerrados por muros")
@@ -298,6 +300,8 @@ def calcular(medicion, general, uso):
         hueco["Hsol_jul"] = h
         hueco["Qsol_jul"] = hueco["Fsh"] * hueco["g"] * (1 - hueco["FF"]) * hueco["area"] * h
         ganancias += hueco["Qsol_jul"]
+        if hueco.get("FF_origen") == "simplificado":
+            resultado["FF_simplificado"] += 1
     if medicion["area_util"] <= 0:
         faltan_q.append("Superficie útil nula: dibuje recintos interiores")
     if uso not in QSOL_LIM:

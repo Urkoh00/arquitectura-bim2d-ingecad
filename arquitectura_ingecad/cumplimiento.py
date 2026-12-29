@@ -201,6 +201,15 @@ def condensaciones(modelo, general, biblioteca, manejadores):
                 alcance=alcance)
 
 
+def _ff_simplificado(resultado):
+    """Nota del alcance cuando qsol,jul toma la fracción de marco simplificada."""
+    huecos = resultado.get("FF_simplificado") or 0
+    if not huecos:
+        return ""
+    return (f"; FF = 0,25 simplificado (DB-HE, Anejo A) en {huecos} "
+            + ("hueco" if huecos == 1 else "huecos") + " sin fracción de vidrio declarada")
+
+
 def he_global(resultado):
     """Filas de K y qsol,jul a partir de ``he_global.calcular``."""
     from .he_global import INTERVENCIONES
@@ -215,7 +224,8 @@ def he_global(resultado):
              resultado["estado_qsol"], valor=_num(resultado["qsol_jul"], unidad="kWh/m²·mes"),
              limite=_num(resultado["qsol_jul_lim"]),
              detalle=[detalle(p, "PENDIENTE") for p in resultado["pendientes_qsol"]],
-             alcance="Huecos con la protección móvil activada; Hsol;jul del DA DB-HE/1")
+             alcance="Huecos con la protección móvil activada; Hsol;jul del DA DB-HE/1"
+                     + _ff_simplificado(resultado))
     return [k, q]
 
 

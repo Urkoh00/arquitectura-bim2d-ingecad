@@ -15,6 +15,9 @@ from .incidencias_ejecucion import primero
 ESQUEMA = "arq.cubierta/v1"
 ALGORITMO = {"name": "Tejados y tejas / Pesi: frente ponderado adaptado", "version": "1.3+arq.3"}
 CAPA = "ARQ-CUBIERTAS"
+# El frente busca sus eventos comparando todos los vértices vivos: con 400 lados de contorno
+# irregular tarda unos segundos y crece con el cubo de los lados. Más allá se rechaza con aviso.
+MAXIMO_LADOS_AUTOMATICO = 500
 
 
 def nivel(modelo, catalogo):
@@ -550,6 +553,11 @@ def resolver(modelo, *, panos_manuales=None):
                 grupo["anillo"] = anillo
             grupos.extend(locales)
             poligonos.append(([g["punto"] for g in locales], [g["ids"][0] for g in locales]))
+        lados = sum(len(puntos) for puntos, _etiquetas in poligonos)
+        if lados > MAXIMO_LADOS_AUTOMATICO:
+            raise ValueError(
+                f"La cubierta automática admite hasta {MAXIMO_LADOS_AUTOMATICO} lados y este contorno tiene "
+                f"{lados}: simplifique el contorno o divida la cubierta en varias")
         etiquetas = [g["ids"][0] for g in grupos]
         velocidades = {
             g["ids"][0]: 1 / g["lado"]["slope"] if g["lado"]["role"] == "eave" else 0.0
