@@ -1,0 +1,9 @@
+3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]
+Timeout (0:00:00.010000)!
+Thread 0x00007f479a938740 (most recent call first):
+  File "/workspace/encargo_v14974/plugin/scripts/reproducir_volcado_json.py", line 34 in recorrer
+  File "/workspace/encargo_v14974/plugin/scripts/reproducir_volcado_json.py", line 79 in main
+  File "/workspace/encargo_v14974/plugin/scripts/reproducir_volcado_json.py", line 85 in <module>
+Timeout (0:00:00.010000)!
+Thread 0x00007f479a938740 (most recent call first):
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/json/decoder.py"

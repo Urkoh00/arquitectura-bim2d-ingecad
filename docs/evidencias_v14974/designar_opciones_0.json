@@ -1,0 +1,274 @@
+{
+  "ordenes": [
+    "-CUBCSV",
+    "-ESTRUCTURAVERIFICAR",
+    "-OBSTACULOARQ",
+    "CREARSIMILARARQ",
+    "CURVAS3D",
+    "FICHAARQ",
+    "PLUVIALCUBIERTA",
+    "VERTPOLY"
+  ],
+  "avisos": [
+    {
+      "orden": "CREARSIMILARARQ",
+      "ruta": [],
+      "aviso": "MURO (Muro genérico — 0,3 m): espesor total o primer punto; [Tipo (T)/Fachada (FA)/Partición (P)/Medianera (M)/Sótano (S)/Altura (A)/Cota (C)/Referencia (R)/Invertir (I)/iGual (G)/cUatro muros (U)/Fin (FI)]:"
+    },
+    {
+      "orden": "CREARSIMILARARQ",
+      "ruta": [
+        "Tipo"
+      ],
+      "aviso": "MURO: tipo (número o nombre; o un espesor): [0,078] 1) PYL 78/48  [0,098] 2) PYL 98/48  [0,1] 3) Partición LHD 7 guarnecida  4) PYL 100/70  [0,12] 5) PYL 120/70  6) PYL 120/90  [0,14] 7) PYL 140/90  8) Termoarcilla 14  [0,19] 9) Termoarcilla 19  [0,24] 10) Termoarcilla 24  [0,26] 11) Fachada caravista + aislamiento + LHD (ejemplo)  [0,29] 12) Termoarcilla 29"
+    },
+    {
+      "orden": "CREARSIMILARARQ",
+      "ruta": [
+        "Referencia"
+      ],
+      "aviso": "Referencia [Eje (E)/Izquierda (I)/Derecha (D)]:"
+    },
+    {
+      "orden": "CREARSIMILARARQ",
+      "ruta": [
+        "cUatro muros"
+      ],
+      "aviso": "MURO cuatro muros (medida a ejes): primera esquina o [Giro <0°>/Invertir (I)/Salir (S)]:"
+    }
+  ],
+  "casos": [
+    {
+      "orden": "CREARSIMILARARQ",
+      "ruta": [],
+      "aviso": "MURO (Muro genérico — 0,3 m): espesor total o primer punto; [Tipo (T)/Fachada (FA)/Partición (P)/Medianera (M)/Sótano (S)/Altura (A)/Cota (C)/Referencia (R)/Invertir (I)/iGual (G)/cUatro muros (U)/Fin (FI)]:",
+      "opcion": "Tipo",
+      "boton": "T",
+      "texto": "Tipo",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "CREARSIMILARARQ",
+      "ruta": [],
+      "aviso": "MURO (Muro genérico — 0,3 m): espesor total o primer punto; [Tipo (T)/Fachada (FA)/Partición (P)/Medianera (M)/Sótano (S)/Altura (A)/Cota (C)/Referencia (R)/Invertir (I)/iGual (G)/cUatro muros (U)/Fin (FI)]:",
+      "opcion": "Fachada",
+      "boton": "FA",
+      "texto": "Fachada",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "CREARSIMILARARQ",
+      "ruta": [],
+      "aviso": "MURO (Muro genérico — 0,3 m): espesor total o primer punto; [Tipo (T)/Fachada (FA)/Partición (P)/Medianera (M)/Sótano (S)/Altura (A)/Cota (C)/Referencia (R)/Invertir (I)/iGual (G)/cUatro muros (U)/Fin (FI)]:",
+      "opcion": "Partición",
+      "boton": "P",
+      "texto": "Partición",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "CREARSIMILARARQ",
+      "ruta": [],
+      "aviso": "MURO (Muro genérico — 0,3 m): espesor total o primer punto; [Tipo (T)/Fachada (FA)/Partición (P)/Medianera (M)/Sótano (S)/Altura (A)/Cota (C)/Referencia (R)/Invertir (I)/iGual (G)/cUatro muros (U)/Fin (FI)]:",
+      "opcion": "Medianera",
+      "boton": "M",
+      "texto": "Medianera",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "CREARSIMILARARQ",
+      "ruta": [],
+      "aviso": "MURO (Muro genérico — 0,3 m): espesor total o primer punto; [Tipo (T)/Fachada (FA)/Partición (P)/Medianera (M)/Sótano (S)/Altura (A)/Cota (C)/Referencia (R)/Invertir (I)/iGual (G)/cUatro muros (U)/Fin (FI)]:",
+      "opcion": "Sótano",
+      "boton": "S",
+      "texto": "Sótano",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "CREARSIMILARARQ",
+      "ruta": [],
+      "aviso": "MURO (Muro genérico — 0,3 m): espesor total o primer punto; [Tipo (T)/Fachada (FA)/Partición (P)/Medianera (M)/Sótano (S)/Altura (A)/Cota (C)/Referencia (R)/Invertir (I)/iGual (G)/cUatro muros (U)/Fin (FI)]:",
+      "opcion": "Altura",
+      "boton": "A",
+      "texto": "Altura",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "CREARSIMILARARQ",
+      "ruta": [],
+      "aviso": "MURO (Muro genérico — 0,3 m): espesor total o primer punto; [Tipo (T)/Fachada (FA)/Partición (P)/Medianera (M)/Sótano (S)/Altura (A)/Cota (C)/Referencia (R)/Invertir (I)/iGual (G)/cUatro muros (U)/Fin (FI)]:",
+      "opcion": "Cota",
+      "boton": "C",
+      "texto": "Cota",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "CREARSIMILARARQ",
+      "ruta": [],
+      "aviso": "MURO (Muro genérico — 0,3 m): espesor total o primer punto; [Tipo (T)/Fachada (FA)/Partición (P)/Medianera (M)/Sótano (S)/Altura (A)/Cota (C)/Referencia (R)/Invertir (I)/iGual (G)/cUatro muros (U)/Fin (FI)]:",
+      "opcion": "Referencia",
+      "boton": "R",
+      "texto": "Referencia",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "CREARSIMILARARQ",
+      "ruta": [],
+      "aviso": "MURO (Muro genérico — 0,3 m): espesor total o primer punto; [Tipo (T)/Fachada (FA)/Partición (P)/Medianera (M)/Sótano (S)/Altura (A)/Cota (C)/Referencia (R)/Invertir (I)/iGual (G)/cUatro muros (U)/Fin (FI)]:",
+      "opcion": "Invertir",
+      "boton": "I",
+      "texto": "Invertir",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "CREARSIMILARARQ",
+      "ruta": [],
+      "aviso": "MURO (Muro genérico — 0,3 m): espesor total o primer punto; [Tipo (T)/Fachada (FA)/Partición (P)/Medianera (M)/Sótano (S)/Altura (A)/Cota (C)/Referencia (R)/Invertir (I)/iGual (G)/cUatro muros (U)/Fin (FI)]:",
+      "opcion": "iGual",
+      "boton": "G",
+      "texto": "iGual",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "CREARSIMILARARQ",
+      "ruta": [],
+      "aviso": "MURO (Muro genérico — 0,3 m): espesor total o primer punto; [Tipo (T)/Fachada (FA)/Partición (P)/Medianera (M)/Sótano (S)/Altura (A)/Cota (C)/Referencia (R)/Invertir (I)/iGual (G)/cUatro muros (U)/Fin (FI)]:",
+      "opcion": "cUatro muros",
+      "boton": "U",
+      "texto": "cUatro muros",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "CREARSIMILARARQ",
+      "ruta": [],
+      "aviso": "MURO (Muro genérico — 0,3 m): espesor total o primer punto; [Tipo (T)/Fachada (FA)/Partición (P)/Medianera (M)/Sótano (S)/Altura (A)/Cota (C)/Referencia (R)/Invertir (I)/iGual (G)/cUatro muros (U)/Fin (FI)]:",
+      "opcion": "Fin",
+      "boton": "FI",
+      "texto": "Fin",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "CREARSIMILARARQ",
+      "ruta": [
+        "Tipo"
+      ],
+      "aviso": "MURO: tipo (número o nombre; o un espesor): [0,078] 1) PYL 78/48  [0,098] 2) PYL 98/48  [0,1] 3) Partición LHD 7 guarnecida  4) PYL 100/70  [0,12] 5) PYL 120/70  6) PYL 120/90  [0,14] 7) PYL 140/90  8) Termoarcilla 14  [0,19] 9) Termoarcilla 19  [0,24] 10) Termoarcilla 24  [0,26] 11) Fachada caravista + aislamiento + LHD (ejemplo)  [0,29] 12) Termoarcilla 29",
+      "opcion": "0,078",
+      "boton": "0078",
+      "texto": "0,078",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "CREARSIMILARARQ",
+      "ruta": [
+        "Referencia"
+      ],
+      "aviso": "Referencia [Eje (E)/Izquierda (I)/Derecha (D)]:",
+      "opcion": "Eje",
+      "boton": "E",
+      "texto": "Eje",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "CREARSIMILARARQ",
+      "ruta": [
+        "Referencia"
+      ],
+      "aviso": "Referencia [Eje (E)/Izquierda (I)/Derecha (D)]:",
+      "opcion": "Izquierda",
+      "boton": "I",
+      "texto": "Izquierda",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "CREARSIMILARARQ",
+      "ruta": [
+        "Referencia"
+      ],
+      "aviso": "Referencia [Eje (E)/Izquierda (I)/Derecha (D)]:",
+      "opcion": "Derecha",
+      "boton": "D",
+      "texto": "Derecha",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "CREARSIMILARARQ",
+      "ruta": [
+        "cUatro muros"
+      ],
+      "aviso": "MURO cuatro muros (medida a ejes): primera esquina o [Giro <0°>/Invertir (I)/Salir (S)]:",
+      "opcion": "Giro <0°>",
+      "boton": "G0",
+      "texto": "Giro <0°>",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "CREARSIMILARARQ",
+      "ruta": [
+        "cUatro muros"
+      ],
+      "aviso": "MURO cuatro muros (medida a ejes): primera esquina o [Giro <0°>/Invertir (I)/Salir (S)]:",
+      "opcion": "Invertir",
+      "boton": "I",
+      "texto": "Invertir",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "CREARSIMILARARQ",
+      "ruta": [
+        "cUatro muros"
+      ],
+      "aviso": "MURO cuatro muros (medida a ejes): primera esquina o [Giro <0°>/Invertir (I)/Salir (S)]:",
+      "opcion": "Salir",
+      "boton": "S",
+      "texto": "Salir",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    }
+  ],
+  "sin_opciones": [
+    "-ESTRUCTURAVERIFICAR",
+    "-OBSTACULOARQ",
+    "CURVAS3D",
+    "FICHAARQ",
+    "PLUVIALCUBIERTA",
+    "VERTPOLY"
+  ],
+  "fallos": []
+}

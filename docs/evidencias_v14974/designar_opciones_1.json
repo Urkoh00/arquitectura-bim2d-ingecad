@@ -1,0 +1,1024 @@
+{
+  "ordenes": [
+    "-CUBEDIT",
+    "-FICHAARQ",
+    "-PLUVIALCUBIERTA",
+    "CUBCSV",
+    "ESTRUCTURACUBIERTA",
+    "FUEGOARQ",
+    "PUNTOESCALERA"
+  ],
+  "avisos": [
+    {
+      "orden": "-CUBEDIT",
+      "ruta": [],
+      "aviso": "-CUBEDIT: Modo [#1 Automática (A)/#2 Manual (B)/#3 Plana (C)] <Automática>:"
+    },
+    {
+      "orden": "-CUBEDIT",
+      "ruta": [
+        "#1"
+      ],
+      "aviso": "-CUBEDIT: Nivel [#1 Planta baja (A)] <Planta baja>:"
+    },
+    {
+      "orden": "-CUBEDIT",
+      "ruta": [
+        "#1",
+        "#1",
+        "",
+        "",
+        ""
+      ],
+      "aviso": "-CUBEDIT: Criterio del espesor [#1 Vertical (A)/#2 Normal (B)] <Vertical>:"
+    },
+    {
+      "orden": "-CUBEDIT",
+      "ruta": [
+        "#1",
+        "#1",
+        "",
+        "",
+        "",
+        "#1",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ],
+      "aviso": "-CUBEDIT: Unidad mostrada de pendiente [#1 Porcentaje (%) (A)/#2 Grados (°) (B)/#3 Relación (m∕m) (C)] <Porcentaje (%)>:"
+    },
+    {
+      "orden": "-FICHAARQ",
+      "ruta": [],
+      "aviso": "-FICHAARQ: Tipo del catálogo [#1 Genérico (A)/#2 PYL 78∕48 (B)/#3 PYL 98∕48 (C)/#4 PYL 100∕70 (D)/#5 PYL 120∕70 (E)/#6 PYL 120∕90 (F)/#7 PYL 140∕90 (G)/#8 Partición LHD 7 guarnecida (H)/#9 Termoarcilla 14 (I)/#10 Termoarcilla 19 (J)/#11 Termoarcilla 24 (K)/#12 Termoarcilla 29 (L)/#13 Fachada caravista + aislamiento + LHD (ejemplo) (M)] <Genérico>:"
+    },
+    {
+      "orden": "-FICHAARQ",
+      "ruta": [
+        "#1"
+      ],
+      "aviso": "-FICHAARQ: Categoría [#1 Fachada (exterior) (A)/#2 Partición (B)/#3 Medianera (C)/#4 Muro de sótano (D)/#5 Defensa (barandilla o antepecho) (E)] <Fachada (exterior)>:"
+    },
+    {
+      "orden": "-FICHAARQ",
+      "ruta": [
+        "#1",
+        "#1",
+        ""
+      ],
+      "aviso": "-FICHAARQ: Altura [#1 Fija (A)/#2 Entre niveles (B)/#3 Hasta cubierta (C)] <Fija>:"
+    },
+    {
+      "orden": "-FICHAARQ",
+      "ruta": [
+        "#1",
+        "#1",
+        "",
+        "#1",
+        "",
+        ""
+      ],
+      "aviso": "-FICHAARQ: Referencia de dibujo [#1 Eje (A)/#2 Izquierda (B)/#3 Derecha (C)] <Eje>:"
+    },
+    {
+      "orden": "-FICHAARQ",
+      "ruta": [
+        "#1",
+        "#1",
+        "",
+        "#2"
+      ],
+      "aviso": "-FICHAARQ: Nivel base [#1 Planta baja (A)] <Planta baja>:"
+    },
+    {
+      "orden": "-FICHAARQ",
+      "ruta": [
+        "#1",
+        "#1",
+        "",
+        "#1",
+        "",
+        "",
+        "#1"
+      ],
+      "aviso": "-FICHAARQ: Cara exterior [#1 Automática (A)/#2 Izquierda (B)/#3 Derecha (C)] <Automática>:"
+    },
+    {
+      "orden": "-FICHAARQ",
+      "ruta": [
+        "#1",
+        "#1",
+        "",
+        "#2",
+        "#1",
+        ""
+      ],
+      "aviso": "-FICHAARQ: Nivel superior [#1 Planta baja (A)] <Planta baja>:"
+    },
+    {
+      "orden": "-FICHAARQ",
+      "ruta": [
+        "#1",
+        "#1",
+        "",
+        "#2",
+        "#1",
+        "",
+        "#1"
+      ],
+      "aviso": "-FICHAARQ: Límite superior [#1 Cota nominal de planta (A)/#2 Cara inferior del forjado (B)] <Cota nominal de planta>:"
+    },
+    {
+      "orden": "-FICHAARQ",
+      "ruta": [
+        "#1",
+        "#1",
+        "",
+        "#2",
+        "#1",
+        "",
+        "#1",
+        "#2"
+      ],
+      "aviso": "-FICHAARQ: Forjado superior real [#1 Elija un forjado (A)/#2 Forjado — inferior -0.200 m; espesor 0.200 m (B)] <Elija un forjado>:"
+    },
+    {
+      "orden": "-PLUVIALCUBIERTA",
+      "ruta": [],
+      "aviso": "-PLUVIALCUBIERTA: Acción [#1 Generar ∕ actualizar (A)/#2 Cuadro en planta (B)/#3 CSV (C)/#4 Retirar red (D)] <Generar / actualizar>:"
+    },
+    {
+      "orden": "-PLUVIALCUBIERTA",
+      "ruta": [
+        "#1",
+        "",
+        ""
+      ],
+      "aviso": "-PLUVIALCUBIERTA: Preajuste de intensidad (no zona geográfica CTE) [#1 A (60 mm∕h) (A)/#2 B (85 mm∕h) (B)/#3 C (100 mm∕h) (C)/#4 D (130 mm∕h) (D)/#5 E (160 mm∕h) (E)] <C (100 mm/h)>:"
+    },
+    {
+      "orden": "-PLUVIALCUBIERTA",
+      "ruta": [
+        "#1",
+        "",
+        "",
+        "#1",
+        "",
+        ""
+      ],
+      "aviso": "-PLUVIALCUBIERTA: Sección de canalón [#1 Semicircular (A)/#2 Rectangular (B)] <Semicircular>:"
+    },
+    {
+      "orden": "FUEGOARQ",
+      "ruta": [],
+      "aviso": "Resistencia al fuego para los elementos designados (p. ej. EI 60) [Tipo/Quitar]:"
+    }
+  ],
+  "casos": [
+    {
+      "orden": "-CUBEDIT",
+      "ruta": [],
+      "aviso": "-CUBEDIT: Modo [#1 Automática (A)/#2 Manual (B)/#3 Plana (C)] <Automática>:",
+      "opcion": "#1 Automática",
+      "boton": "A",
+      "texto": "#1",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "-CUBEDIT",
+      "ruta": [],
+      "aviso": "-CUBEDIT: Modo [#1 Automática (A)/#2 Manual (B)/#3 Plana (C)] <Automática>:",
+      "opcion": "#2 Manual",
+      "boton": "B",
+      "texto": "#2",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "-CUBEDIT",
+      "ruta": [],
+      "aviso": "-CUBEDIT: Modo [#1 Automática (A)/#2 Manual (B)/#3 Plana (C)] <Automática>:",
+      "opcion": "#3 Plana",
+      "boton": "C",
+      "texto": "#3",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "-CUBEDIT",
+      "ruta": [
+        "#1"
+      ],
+      "aviso": "-CUBEDIT: Nivel [#1 Planta baja (A)] <Planta baja>:",
+      "opcion": "#1 Planta baja",
+      "boton": "A",
+      "texto": "#1",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "-CUBEDIT",
+      "ruta": [
+        "#1",
+        "#1",
+        "",
+        "",
+        ""
+      ],
+      "aviso": "-CUBEDIT: Criterio del espesor [#1 Vertical (A)/#2 Normal (B)] <Vertical>:",
+      "opcion": "#1 Vertical",
+      "boton": "A",
+      "texto": "#1",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "-CUBEDIT",
+      "ruta": [
+        "#1",
+        "#1",
+        "",
+        "",
+        ""
+      ],
+      "aviso": "-CUBEDIT: Criterio del espesor [#1 Vertical (A)/#2 Normal (B)] <Vertical>:",
+      "opcion": "#2 Normal",
+      "boton": "B",
+      "texto": "#2",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "-CUBEDIT",
+      "ruta": [
+        "#1",
+        "#1",
+        "",
+        "",
+        "",
+        "#1",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ],
+      "aviso": "-CUBEDIT: Unidad mostrada de pendiente [#1 Porcentaje (%) (A)/#2 Grados (°) (B)/#3 Relación (m∕m) (C)] <Porcentaje (%)>:",
+      "opcion": "#1 Porcentaje (%)",
+      "boton": "A",
+      "texto": "#1",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "-CUBEDIT",
+      "ruta": [
+        "#1",
+        "#1",
+        "",
+        "",
+        "",
+        "#1",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ],
+      "aviso": "-CUBEDIT: Unidad mostrada de pendiente [#1 Porcentaje (%) (A)/#2 Grados (°) (B)/#3 Relación (m∕m) (C)] <Porcentaje (%)>:",
+      "opcion": "#2 Grados (°)",
+      "boton": "B",
+      "texto": "#2",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "-CUBEDIT",
+      "ruta": [
+        "#1",
+        "#1",
+        "",
+        "",
+        "",
+        "#1",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ],
+      "aviso": "-CUBEDIT: Unidad mostrada de pendiente [#1 Porcentaje (%) (A)/#2 Grados (°) (B)/#3 Relación (m∕m) (C)] <Porcentaje (%)>:",
+      "opcion": "#3 Relación (m∕m)",
+      "boton": "C",
+      "texto": "#3",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "-FICHAARQ",
+      "ruta": [],
+      "aviso": "-FICHAARQ: Tipo del catálogo [#1 Genérico (A)/#2 PYL 78∕48 (B)/#3 PYL 98∕48 (C)/#4 PYL 100∕70 (D)/#5 PYL 120∕70 (E)/#6 PYL 120∕90 (F)/#7 PYL 140∕90 (G)/#8 Partición LHD 7 guarnecida (H)/#9 Termoarcilla 14 (I)/#10 Termoarcilla 19 (J)/#11 Termoarcilla 24 (K)/#12 Termoarcilla 29 (L)/#13 Fachada caravista + aislamiento + LHD (ejemplo) (M)] <Genérico>:",
+      "opcion": "#1 Genérico",
+      "boton": "A",
+      "texto": "#1",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "-FICHAARQ",
+      "ruta": [],
+      "aviso": "-FICHAARQ: Tipo del catálogo [#1 Genérico (A)/#2 PYL 78∕48 (B)/#3 PYL 98∕48 (C)/#4 PYL 100∕70 (D)/#5 PYL 120∕70 (E)/#6 PYL 120∕90 (F)/#7 PYL 140∕90 (G)/#8 Partición LHD 7 guarnecida (H)/#9 Termoarcilla 14 (I)/#10 Termoarcilla 19 (J)/#11 Termoarcilla 24 (K)/#12 Termoarcilla 29 (L)/#13 Fachada caravista + aislamiento + LHD (ejemplo) (M)] <Genérico>:",
+      "opcion": "#2 PYL 78∕48",
+      "boton": "B",
+      "texto": "#2",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "-FICHAARQ",
+      "ruta": [],
+      "aviso": "-FICHAARQ: Tipo del catálogo [#1 Genérico (A)/#2 PYL 78∕48 (B)/#3 PYL 98∕48 (C)/#4 PYL 100∕70 (D)/#5 PYL 120∕70 (E)/#6 PYL 120∕90 (F)/#7 PYL 140∕90 (G)/#8 Partición LHD 7 guarnecida (H)/#9 Termoarcilla 14 (I)/#10 Termoarcilla 19 (J)/#11 Termoarcilla 24 (K)/#12 Termoarcilla 29 (L)/#13 Fachada caravista + aislamiento + LHD (ejemplo) (M)] <Genérico>:",
+      "opcion": "#3 PYL 98∕48",
+      "boton": "C",
+      "texto": "#3",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "-FICHAARQ",
+      "ruta": [],
+      "aviso": "-FICHAARQ: Tipo del catálogo [#1 Genérico (A)/#2 PYL 78∕48 (B)/#3 PYL 98∕48 (C)/#4 PYL 100∕70 (D)/#5 PYL 120∕70 (E)/#6 PYL 120∕90 (F)/#7 PYL 140∕90 (G)/#8 Partición LHD 7 guarnecida (H)/#9 Termoarcilla 14 (I)/#10 Termoarcilla 19 (J)/#11 Termoarcilla 24 (K)/#12 Termoarcilla 29 (L)/#13 Fachada caravista + aislamiento + LHD (ejemplo) (M)] <Genérico>:",
+      "opcion": "#4 PYL 100∕70",
+      "boton": "D",
+      "texto": "#4",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "-FICHAARQ",
+      "ruta": [],
+      "aviso": "-FICHAARQ: Tipo del catálogo [#1 Genérico (A)/#2 PYL 78∕48 (B)/#3 PYL 98∕48 (C)/#4 PYL 100∕70 (D)/#5 PYL 120∕70 (E)/#6 PYL 120∕90 (F)/#7 PYL 140∕90 (G)/#8 Partición LHD 7 guarnecida (H)/#9 Termoarcilla 14 (I)/#10 Termoarcilla 19 (J)/#11 Termoarcilla 24 (K)/#12 Termoarcilla 29 (L)/#13 Fachada caravista + aislamiento + LHD (ejemplo) (M)] <Genérico>:",
+      "opcion": "#5 PYL 120∕70",
+      "boton": "E",
+      "texto": "#5",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "-FICHAARQ",
+      "ruta": [],
+      "aviso": "-FICHAARQ: Tipo del catálogo [#1 Genérico (A)/#2 PYL 78∕48 (B)/#3 PYL 98∕48 (C)/#4 PYL 100∕70 (D)/#5 PYL 120∕70 (E)/#6 PYL 120∕90 (F)/#7 PYL 140∕90 (G)/#8 Partición LHD 7 guarnecida (H)/#9 Termoarcilla 14 (I)/#10 Termoarcilla 19 (J)/#11 Termoarcilla 24 (K)/#12 Termoarcilla 29 (L)/#13 Fachada caravista + aislamiento + LHD (ejemplo) (M)] <Genérico>:",
+      "opcion": "#6 PYL 120∕90",
+      "boton": "F",
+      "texto": "#6",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "-FICHAARQ",
+      "ruta": [],
+      "aviso": "-FICHAARQ: Tipo del catálogo [#1 Genérico (A)/#2 PYL 78∕48 (B)/#3 PYL 98∕48 (C)/#4 PYL 100∕70 (D)/#5 PYL 120∕70 (E)/#6 PYL 120∕90 (F)/#7 PYL 140∕90 (G)/#8 Partición LHD 7 guarnecida (H)/#9 Termoarcilla 14 (I)/#10 Termoarcilla 19 (J)/#11 Termoarcilla 24 (K)/#12 Termoarcilla 29 (L)/#13 Fachada caravista + aislamiento + LHD (ejemplo) (M)] <Genérico>:",
+      "opcion": "#7 PYL 140∕90",
+      "boton": "G",
+      "texto": "#7",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "-FICHAARQ",
+      "ruta": [],
+      "aviso": "-FICHAARQ: Tipo del catálogo [#1 Genérico (A)/#2 PYL 78∕48 (B)/#3 PYL 98∕48 (C)/#4 PYL 100∕70 (D)/#5 PYL 120∕70 (E)/#6 PYL 120∕90 (F)/#7 PYL 140∕90 (G)/#8 Partición LHD 7 guarnecida (H)/#9 Termoarcilla 14 (I)/#10 Termoarcilla 19 (J)/#11 Termoarcilla 24 (K)/#12 Termoarcilla 29 (L)/#13 Fachada caravista + aislamiento + LHD (ejemplo) (M)] <Genérico>:",
+      "opcion": "#8 Partición LHD 7 guarnecida",
+      "boton": "H",
+      "texto": "#8",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "-FICHAARQ",
+      "ruta": [],
+      "aviso": "-FICHAARQ: Tipo del catálogo [#1 Genérico (A)/#2 PYL 78∕48 (B)/#3 PYL 98∕48 (C)/#4 PYL 100∕70 (D)/#5 PYL 120∕70 (E)/#6 PYL 120∕90 (F)/#7 PYL 140∕90 (G)/#8 Partición LHD 7 guarnecida (H)/#9 Termoarcilla 14 (I)/#10 Termoarcilla 19 (J)/#11 Termoarcilla 24 (K)/#12 Termoarcilla 29 (L)/#13 Fachada caravista + aislamiento + LHD (ejemplo) (M)] <Genérico>:",
+      "opcion": "#9 Termoarcilla 14",
+      "boton": "I",
+      "texto": "#9",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "-FICHAARQ",
+      "ruta": [],
+      "aviso": "-FICHAARQ: Tipo del catálogo [#1 Genérico (A)/#2 PYL 78∕48 (B)/#3 PYL 98∕48 (C)/#4 PYL 100∕70 (D)/#5 PYL 120∕70 (E)/#6 PYL 120∕90 (F)/#7 PYL 140∕90 (G)/#8 Partición LHD 7 guarnecida (H)/#9 Termoarcilla 14 (I)/#10 Termoarcilla 19 (J)/#11 Termoarcilla 24 (K)/#12 Termoarcilla 29 (L)/#13 Fachada caravista + aislamiento + LHD (ejemplo) (M)] <Genérico>:",
+      "opcion": "#10 Termoarcilla 19",
+      "boton": "J",
+      "texto": "#10",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "-FICHAARQ",
+      "ruta": [],
+      "aviso": "-FICHAARQ: Tipo del catálogo [#1 Genérico (A)/#2 PYL 78∕48 (B)/#3 PYL 98∕48 (C)/#4 PYL 100∕70 (D)/#5 PYL 120∕70 (E)/#6 PYL 120∕90 (F)/#7 PYL 140∕90 (G)/#8 Partición LHD 7 guarnecida (H)/#9 Termoarcilla 14 (I)/#10 Termoarcilla 19 (J)/#11 Termoarcilla 24 (K)/#12 Termoarcilla 29 (L)/#13 Fachada caravista + aislamiento + LHD (ejemplo) (M)] <Genérico>:",
+      "opcion": "#11 Termoarcilla 24",
+      "boton": "K",
+      "texto": "#11",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "-FICHAARQ",
+      "ruta": [],
+      "aviso": "-FICHAARQ: Tipo del catálogo [#1 Genérico (A)/#2 PYL 78∕48 (B)/#3 PYL 98∕48 (C)/#4 PYL 100∕70 (D)/#5 PYL 120∕70 (E)/#6 PYL 120∕90 (F)/#7 PYL 140∕90 (G)/#8 Partición LHD 7 guarnecida (H)/#9 Termoarcilla 14 (I)/#10 Termoarcilla 19 (J)/#11 Termoarcilla 24 (K)/#12 Termoarcilla 29 (L)/#13 Fachada caravista + aislamiento + LHD (ejemplo) (M)] <Genérico>:",
+      "opcion": "#12 Termoarcilla 29",
+      "boton": "L",
+      "texto": "#12",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "-FICHAARQ",
+      "ruta": [],
+      "aviso": "-FICHAARQ: Tipo del catálogo [#1 Genérico (A)/#2 PYL 78∕48 (B)/#3 PYL 98∕48 (C)/#4 PYL 100∕70 (D)/#5 PYL 120∕70 (E)/#6 PYL 120∕90 (F)/#7 PYL 140∕90 (G)/#8 Partición LHD 7 guarnecida (H)/#9 Termoarcilla 14 (I)/#10 Termoarcilla 19 (J)/#11 Termoarcilla 24 (K)/#12 Termoarcilla 29 (L)/#13 Fachada caravista + aislamiento + LHD (ejemplo) (M)] <Genérico>:",
+      "opcion": "#13 Fachada caravista + aislamiento + LHD (ejemplo)",
+      "boton": "M",
+      "texto": "#13",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "-FICHAARQ",
+      "ruta": [
+        "#1"
+      ],
+      "aviso": "-FICHAARQ: Categoría [#1 Fachada (exterior) (A)/#2 Partición (B)/#3 Medianera (C)/#4 Muro de sótano (D)/#5 Defensa (barandilla o antepecho) (E)] <Fachada (exterior)>:",
+      "opcion": "#1 Fachada (exterior)",
+      "boton": "A",
+      "texto": "#1",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "-FICHAARQ",
+      "ruta": [
+        "#1"
+      ],
+      "aviso": "-FICHAARQ: Categoría [#1 Fachada (exterior) (A)/#2 Partición (B)/#3 Medianera (C)/#4 Muro de sótano (D)/#5 Defensa (barandilla o antepecho) (E)] <Fachada (exterior)>:",
+      "opcion": "#2 Partición",
+      "boton": "B",
+      "texto": "#2",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "-FICHAARQ",
+      "ruta": [
+        "#1"
+      ],
+      "aviso": "-FICHAARQ: Categoría [#1 Fachada (exterior) (A)/#2 Partición (B)/#3 Medianera (C)/#4 Muro de sótano (D)/#5 Defensa (barandilla o antepecho) (E)] <Fachada (exterior)>:",
+      "opcion": "#3 Medianera",
+      "boton": "C",
+      "texto": "#3",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "-FICHAARQ",
+      "ruta": [
+        "#1"
+      ],
+      "aviso": "-FICHAARQ: Categoría [#1 Fachada (exterior) (A)/#2 Partición (B)/#3 Medianera (C)/#4 Muro de sótano (D)/#5 Defensa (barandilla o antepecho) (E)] <Fachada (exterior)>:",
+      "opcion": "#4 Muro de sótano",
+      "boton": "D",
+      "texto": "#4",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "-FICHAARQ",
+      "ruta": [
+        "#1"
+      ],
+      "aviso": "-FICHAARQ: Categoría [#1 Fachada (exterior) (A)/#2 Partición (B)/#3 Medianera (C)/#4 Muro de sótano (D)/#5 Defensa (barandilla o antepecho) (E)] <Fachada (exterior)>:",
+      "opcion": "#5 Defensa (barandilla o antepecho)",
+      "boton": "E",
+      "texto": "#5",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "-FICHAARQ",
+      "ruta": [
+        "#1",
+        "#1",
+        ""
+      ],
+      "aviso": "-FICHAARQ: Altura [#1 Fija (A)/#2 Entre niveles (B)/#3 Hasta cubierta (C)] <Fija>:",
+      "opcion": "#1 Fija",
+      "boton": "A",
+      "texto": "#1",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "-FICHAARQ",
+      "ruta": [
+        "#1",
+        "#1",
+        ""
+      ],
+      "aviso": "-FICHAARQ: Altura [#1 Fija (A)/#2 Entre niveles (B)/#3 Hasta cubierta (C)] <Fija>:",
+      "opcion": "#2 Entre niveles",
+      "boton": "B",
+      "texto": "#2",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "-FICHAARQ",
+      "ruta": [
+        "#1",
+        "#1",
+        ""
+      ],
+      "aviso": "-FICHAARQ: Altura [#1 Fija (A)/#2 Entre niveles (B)/#3 Hasta cubierta (C)] <Fija>:",
+      "opcion": "#3 Hasta cubierta",
+      "boton": "C",
+      "texto": "#3",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "-FICHAARQ",
+      "ruta": [
+        "#1",
+        "#1",
+        "",
+        "#1",
+        "",
+        ""
+      ],
+      "aviso": "-FICHAARQ: Referencia de dibujo [#1 Eje (A)/#2 Izquierda (B)/#3 Derecha (C)] <Eje>:",
+      "opcion": "#1 Eje",
+      "boton": "A",
+      "texto": "#1",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "-FICHAARQ",
+      "ruta": [
+        "#1",
+        "#1",
+        "",
+        "#1",
+        "",
+        ""
+      ],
+      "aviso": "-FICHAARQ: Referencia de dibujo [#1 Eje (A)/#2 Izquierda (B)/#3 Derecha (C)] <Eje>:",
+      "opcion": "#2 Izquierda",
+      "boton": "B",
+      "texto": "#2",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "-FICHAARQ",
+      "ruta": [
+        "#1",
+        "#1",
+        "",
+        "#1",
+        "",
+        ""
+      ],
+      "aviso": "-FICHAARQ: Referencia de dibujo [#1 Eje (A)/#2 Izquierda (B)/#3 Derecha (C)] <Eje>:",
+      "opcion": "#3 Derecha",
+      "boton": "C",
+      "texto": "#3",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "-FICHAARQ",
+      "ruta": [
+        "#1",
+        "#1",
+        "",
+        "#2"
+      ],
+      "aviso": "-FICHAARQ: Nivel base [#1 Planta baja (A)] <Planta baja>:",
+      "opcion": "#1 Planta baja",
+      "boton": "A",
+      "texto": "#1",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "-FICHAARQ",
+      "ruta": [
+        "#1",
+        "#1",
+        "",
+        "#1",
+        "",
+        "",
+        "#1"
+      ],
+      "aviso": "-FICHAARQ: Cara exterior [#1 Automática (A)/#2 Izquierda (B)/#3 Derecha (C)] <Automática>:",
+      "opcion": "#1 Automática",
+      "boton": "A",
+      "texto": "#1",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "-FICHAARQ",
+      "ruta": [
+        "#1",
+        "#1",
+        "",
+        "#1",
+        "",
+        "",
+        "#1"
+      ],
+      "aviso": "-FICHAARQ: Cara exterior [#1 Automática (A)/#2 Izquierda (B)/#3 Derecha (C)] <Automática>:",
+      "opcion": "#2 Izquierda",
+      "boton": "B",
+      "texto": "#2",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "-FICHAARQ",
+      "ruta": [
+        "#1",
+        "#1",
+        "",
+        "#1",
+        "",
+        "",
+        "#1"
+      ],
+      "aviso": "-FICHAARQ: Cara exterior [#1 Automática (A)/#2 Izquierda (B)/#3 Derecha (C)] <Automática>:",
+      "opcion": "#3 Derecha",
+      "boton": "C",
+      "texto": "#3",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "-FICHAARQ",
+      "ruta": [
+        "#1",
+        "#1",
+        "",
+        "#2",
+        "#1",
+        ""
+      ],
+      "aviso": "-FICHAARQ: Nivel superior [#1 Planta baja (A)] <Planta baja>:",
+      "opcion": "#1 Planta baja",
+      "boton": "A",
+      "texto": "#1",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "-FICHAARQ",
+      "ruta": [
+        "#1",
+        "#1",
+        "",
+        "#2",
+        "#1",
+        "",
+        "#1"
+      ],
+      "aviso": "-FICHAARQ: Límite superior [#1 Cota nominal de planta (A)/#2 Cara inferior del forjado (B)] <Cota nominal de planta>:",
+      "opcion": "#1 Cota nominal de planta",
+      "boton": "A",
+      "texto": "#1",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "-FICHAARQ",
+      "ruta": [
+        "#1",
+        "#1",
+        "",
+        "#2",
+        "#1",
+        "",
+        "#1"
+      ],
+      "aviso": "-FICHAARQ: Límite superior [#1 Cota nominal de planta (A)/#2 Cara inferior del forjado (B)] <Cota nominal de planta>:",
+      "opcion": "#2 Cara inferior del forjado",
+      "boton": "B",
+      "texto": "#2",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "-FICHAARQ",
+      "ruta": [
+        "#1",
+        "#1",
+        "",
+        "#2",
+        "#1",
+        "",
+        "#1",
+        "#2"
+      ],
+      "aviso": "-FICHAARQ: Forjado superior real [#1 Elija un forjado (A)/#2 Forjado — inferior -0.200 m; espesor 0.200 m (B)] <Elija un forjado>:",
+      "opcion": "#1 Elija un forjado",
+      "boton": "A",
+      "texto": "#1",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "-FICHAARQ",
+      "ruta": [
+        "#1",
+        "#1",
+        "",
+        "#2",
+        "#1",
+        "",
+        "#1",
+        "#2"
+      ],
+      "aviso": "-FICHAARQ: Forjado superior real [#1 Elija un forjado (A)/#2 Forjado — inferior -0.200 m; espesor 0.200 m (B)] <Elija un forjado>:",
+      "opcion": "#2 Forjado — inferior -0.200 m; espesor 0.200 m",
+      "boton": "B",
+      "texto": "#2",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "-PLUVIALCUBIERTA",
+      "ruta": [],
+      "aviso": "-PLUVIALCUBIERTA: Acción [#1 Generar ∕ actualizar (A)/#2 Cuadro en planta (B)/#3 CSV (C)/#4 Retirar red (D)] <Generar / actualizar>:",
+      "opcion": "#1 Generar ∕ actualizar",
+      "boton": "A",
+      "texto": "#1",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "-PLUVIALCUBIERTA",
+      "ruta": [],
+      "aviso": "-PLUVIALCUBIERTA: Acción [#1 Generar ∕ actualizar (A)/#2 Cuadro en planta (B)/#3 CSV (C)/#4 Retirar red (D)] <Generar / actualizar>:",
+      "opcion": "#2 Cuadro en planta",
+      "boton": "B",
+      "texto": "#2",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "-PLUVIALCUBIERTA",
+      "ruta": [],
+      "aviso": "-PLUVIALCUBIERTA: Acción [#1 Generar ∕ actualizar (A)/#2 Cuadro en planta (B)/#3 CSV (C)/#4 Retirar red (D)] <Generar / actualizar>:",
+      "opcion": "#3 CSV",
+      "boton": "C",
+      "texto": "#3",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "-PLUVIALCUBIERTA",
+      "ruta": [],
+      "aviso": "-PLUVIALCUBIERTA: Acción [#1 Generar ∕ actualizar (A)/#2 Cuadro en planta (B)/#3 CSV (C)/#4 Retirar red (D)] <Generar / actualizar>:",
+      "opcion": "#4 Retirar red",
+      "boton": "D",
+      "texto": "#4",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "-PLUVIALCUBIERTA",
+      "ruta": [
+        "#1",
+        "",
+        ""
+      ],
+      "aviso": "-PLUVIALCUBIERTA: Preajuste de intensidad (no zona geográfica CTE) [#1 A (60 mm∕h) (A)/#2 B (85 mm∕h) (B)/#3 C (100 mm∕h) (C)/#4 D (130 mm∕h) (D)/#5 E (160 mm∕h) (E)] <C (100 mm/h)>:",
+      "opcion": "#1 A (60 mm∕h)",
+      "boton": "A",
+      "texto": "#1",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "-PLUVIALCUBIERTA",
+      "ruta": [
+        "#1",
+        "",
+        ""
+      ],
+      "aviso": "-PLUVIALCUBIERTA: Preajuste de intensidad (no zona geográfica CTE) [#1 A (60 mm∕h) (A)/#2 B (85 mm∕h) (B)/#3 C (100 mm∕h) (C)/#4 D (130 mm∕h) (D)/#5 E (160 mm∕h) (E)] <C (100 mm/h)>:",
+      "opcion": "#2 B (85 mm∕h)",
+      "boton": "B",
+      "texto": "#2",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "-PLUVIALCUBIERTA",
+      "ruta": [
+        "#1",
+        "",
+        ""
+      ],
+      "aviso": "-PLUVIALCUBIERTA: Preajuste de intensidad (no zona geográfica CTE) [#1 A (60 mm∕h) (A)/#2 B (85 mm∕h) (B)/#3 C (100 mm∕h) (C)/#4 D (130 mm∕h) (D)/#5 E (160 mm∕h) (E)] <C (100 mm/h)>:",
+      "opcion": "#3 C (100 mm∕h)",
+      "boton": "C",
+      "texto": "#3",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "-PLUVIALCUBIERTA",
+      "ruta": [
+        "#1",
+        "",
+        ""
+      ],
+      "aviso": "-PLUVIALCUBIERTA: Preajuste de intensidad (no zona geográfica CTE) [#1 A (60 mm∕h) (A)/#2 B (85 mm∕h) (B)/#3 C (100 mm∕h) (C)/#4 D (130 mm∕h) (D)/#5 E (160 mm∕h) (E)] <C (100 mm/h)>:",
+      "opcion": "#4 D (130 mm∕h)",
+      "boton": "D",
+      "texto": "#4",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "-PLUVIALCUBIERTA",
+      "ruta": [
+        "#1",
+        "",
+        ""
+      ],
+      "aviso": "-PLUVIALCUBIERTA: Preajuste de intensidad (no zona geográfica CTE) [#1 A (60 mm∕h) (A)/#2 B (85 mm∕h) (B)/#3 C (100 mm∕h) (C)/#4 D (130 mm∕h) (D)/#5 E (160 mm∕h) (E)] <C (100 mm/h)>:",
+      "opcion": "#5 E (160 mm∕h)",
+      "boton": "E",
+      "texto": "#5",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "-PLUVIALCUBIERTA",
+      "ruta": [
+        "#1",
+        "",
+        "",
+        "#1",
+        "",
+        ""
+      ],
+      "aviso": "-PLUVIALCUBIERTA: Sección de canalón [#1 Semicircular (A)/#2 Rectangular (B)] <Semicircular>:",
+      "opcion": "#1 Semicircular",
+      "boton": "A",
+      "texto": "#1",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "-PLUVIALCUBIERTA",
+      "ruta": [
+        "#1",
+        "",
+        "",
+        "#1",
+        "",
+        ""
+      ],
+      "aviso": "-PLUVIALCUBIERTA: Sección de canalón [#1 Semicircular (A)/#2 Rectangular (B)] <Semicircular>:",
+      "opcion": "#2 Rectangular",
+      "boton": "B",
+      "texto": "#2",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "FUEGOARQ",
+      "ruta": [],
+      "aviso": "Resistencia al fuego para los elementos designados (p. ej. EI 60) [Tipo/Quitar]:",
+      "opcion": "Tipo",
+      "boton": "T",
+      "texto": "Tipo",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "FUEGOARQ",
+      "ruta": [],
+      "aviso": "Resistencia al fuego para los elementos designados (p. ej. EI 60) [Tipo/Quitar]:",
+      "opcion": "Quitar",
+      "boton": "Q",
+      "texto": "Quitar",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    }
+  ],
+  "sin_opciones": [
+    "ESTRUCTURACUBIERTA",
+    "PUNTOESCALERA"
+  ],
+  "fallos": []
+}
