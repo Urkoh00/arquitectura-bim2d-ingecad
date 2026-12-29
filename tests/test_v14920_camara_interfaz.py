@@ -4,7 +4,7 @@ from copy import deepcopy
 
 import pytest
 from PySide6.QtCore import Qt
-from PySide6.QtTest import QTest
+from PySide6.QtTest import QSignalSpy, QTest
 from PySide6.QtWidgets import QDialogButtonBox
 
 from tests.escenarios_r27 import modulo
@@ -42,19 +42,25 @@ def test_ficha_navega_sin_escribir_y_cancelar_conserva_camara(plugin, qapp, monk
     cuadro.deleteLater()
 
 
-def test_ficha_rechaza_invalido_y_aplica_recorrido_en_un_deshacer(plugin, qapp):
+@pytest.mark.parametrize('retardo_ms', [70, 250])
+def test_ficha_rechaza_invalido_y_aplica_recorrido_en_un_deshacer(plugin, qapp, retardo_ms):
     sesion, contexto, ancla = escenario(plugin)
     ficha = modulo(plugin, 'vistas_ficha')
     antes = deepcopy(sesion.meta(ancla))
     cuadro, leer = ficha.formulario(contexto, ancla)
+    # El retardo mayor reproduce una respuesta tardía del bucle de eventos bajo carga.
+    cuadro._arq['temporizador'].setInterval(retardo_ms)
+    validacion = QSignalSpy(cuadro._arq['temporizador'].timeout)
     cuadro._arq['angulo'].setText('200')
-    QTest.qWait(100)
+    # Se espera la validación real, sin suponer cuándo entregará Windows el temporizador.
+    assert validacion.wait(5000), 'La ficha no emitió su validación dentro del límite'
     assert cuadro._arq['error'].text()
     botones = cuadro.findChild(QDialogButtonBox)
     assert not botones.button(QDialogButtonBox.Ok).isEnabled()
+    validacion = QSignalSpy(cuadro._arq['temporizador'].timeout)
     cuadro._arq['angulo'].setText('75')
     QTest.keyClick(cuadro._arq['previa'], Qt.Key_W)
-    QTest.qWait(100)
+    assert validacion.wait(5000), 'La ficha no terminó de validar la cámara corregida'
     assert botones.button(QDialogButtonBox.Ok).isEnabled()
     historial = sesion.history.depth
     ficha.aplicar(contexto, ancla, leer())

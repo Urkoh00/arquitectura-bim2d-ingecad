@@ -148,6 +148,18 @@ Están corregidas en commits distintos; esa ejecución no se cuenta como aceptad
 Los resultados finales de la batería y del recorrido están pendientes de cierre.
 No se confunden las ejecuciones interrumpidas o fallidas con pruebas aceptadas.
 
+La ejecución `52368198815`, sobre `3c6a8a6`, ha terminado con 6957 pruebas
+correctas y seis omitidas en Linux, siete IFC y cinco lentas correctas, y el
+instalable comprobado (76 copias y tres cargas). Windows ha terminado con
+6956 correctas, seis omitidas y un fallo en la espera de la validación de cámara:
+el test suponía que un temporizador de 70 ms se entregaría antes de 100 ms.
+Los tres recorridos de botones han pasado en las dos plataformas. El test de
+cámara conserva todas sus aserciones y espera ahora la señal real, con límite;
+un retardo de 250 ms reproduce el fallo anterior y verifica la corrección.
+Son 34 pruebas dirigidas correctas. Se repite la aceptación completa: esta
+ejecución todavía no cumple el criterio de las dos plataformas.
+Véase `docs/evidencias_v14973/ci_3c6a8a6.json`.
+
 Ya comprobado localmente:
 
 - 16 controles dirigidos a las regresiones de CI, sin fallos.

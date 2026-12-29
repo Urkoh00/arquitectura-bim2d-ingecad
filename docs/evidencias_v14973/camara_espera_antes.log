@@ -1,0 +1,27 @@
+.F                                                                       [100%]
+=================================== FAILURES ===================================
+______ test_ficha_rechaza_invalido_y_aplica_recorrido_en_un_deshacer[250] ______
+
+plugin = PluginSpec(id='arquitectura_ingecad', name='ARQBIM-CTEX', version='1.49.73-dev', description='Dibujo arquitectónico 2D...ector at 0x7f31e3f1c9a0>, where='layer'),), on_activate=None, on_deactivate=<function al_desactivar at 0x7f31e39d2a20>)
+qapp = <PySide6.QtWidgets.QApplication(0x292bd5f0) at 0x7f31e3f09280>
+retardo_ms = 250
+
+    @pytest.mark.parametrize('retardo_ms', [70, 250])
+    def test_ficha_rechaza_invalido_y_aplica_recorrido_en_un_deshacer(plugin, qapp, retardo_ms):
+        sesion, contexto, ancla = escenario(plugin)
+        ficha = modulo(plugin, 'vistas_ficha')
+        antes = deepcopy(sesion.meta(ancla))
+        cuadro, leer = ficha.formulario(contexto, ancla)
+        # El retardo mayor reproduce una respuesta tardía del bucle de eventos bajo carga.
+        cuadro._arq['temporizador'].setInterval(retardo_ms)
+        cuadro._arq['angulo'].setText('200')
+        QTest.qWait(100)
+>       assert cuadro._arq['error'].text()
+E       AssertionError: assert ''
+E        +  where '' = <built-in method text of PySide6.QtWidgets.QLabel object at 0x7f31e33a3a00>()
+E        +    where <built-in method text of PySide6.QtWidgets.QLabel object at 0x7f31e33a3a00> = <PySide6.QtWidgets.QLabel(0x2978cdf0) at 0x7f31e33a3a00>.text
+
+tests/test_v14920_camara_interfaz.py:55: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_v14920_camara_interfaz.py::test_ficha_rechaza_invalido_y_aplica_recorrido_en_un_deshacer[250]
+1 failed, 1 passed, 5 deselected in 4.68s
