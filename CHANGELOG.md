@@ -7,6 +7,9 @@
 - Ida y vuelta DXF/DWG de los dos ejemplos reproducibles y seis plantas: identidad, datos BIM fragmentados, desborde XRECORD, parcela, marcos, niveles y parámetros; sin avisos de pérdida por entidades del plugin.
 - Apertura real en segundo plano, primera orden, reactores y Deshacer/Rehacer; selección de bloques, referencias de capas ocultas y renombradas, geometría de muro/carpintería y orden de dibujo tras editar.
 - Tabla de impacto de los 56 commits de IngeCAD; no cambia ninguna comprobación normativa.
+- Esquema JSON público del expediente y contraste de huellas consecutivas; asignaciones `ARQ_Partidas` con función, sin cantidades de presupuesto.
+- Contraste IFC/BC3 con `Decimal`, `ROUND_HALF_UP` y las precisiones de partes, dimensiones y cantidades del registro `~K`, solo dentro de la prueba.
+- FICHAENERGIA y -FICHAENERGIA: HTML imprimible y CSV con datos, fuentes y ausencias del mismo modelo de envolvente que HEGLOBAL.
 
 ## 1.49.73-dev — 28-12-2026 (propuesta en revisión)
 

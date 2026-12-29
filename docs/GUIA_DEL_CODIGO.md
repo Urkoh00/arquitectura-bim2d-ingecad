@@ -3247,3 +3247,17 @@ esquema EXPRESS, mide por otro motor la intersección real de los cortantes
 con sus anfitriones. Un cortante sobresale de la pared para evitar caras
 coincidentes y ese exceso no es volumen descontado. Los GlobalId se cotejan
 en dos exportaciones y tras editar otro elemento.
+
+`partidas_ifc.py` traslada las asignaciones existentes del proyecto; no calcula
+cantidades de presupuesto. La función procede de la clave del grupo dueño de
+la medición. El lector independiente de pruebas interpreta `~K` sin valores
+predeterminados: cuantiza partes y dimensiones, multiplica y cuantiza la
+cantidad con `Decimal` y `ROUND_HALF_UP`. Se exige igualdad exacta; ningún valor
+de esa comparación vuelve al modelo ni a los archivos.
+
+`ficha_procedimiento_simplificado.py` escribe HTML y CSV desde la trazabilidad
+opcional de `he_global_modelo.medir`; sin esa opción, el resultado del dueño
+permanece igual. No hay un cálculo térmico paralelo. Los datos no finitos se
+rechazan antes de escribir. Cada archivo se reemplaza atómicamente; el par
+lleva huellas comunes para reconocer una entrega incompleta. Los nombres de
+programas de certificación se limitan al estudio documental.

@@ -34,6 +34,30 @@ IngeCAD + plugin  ──EXPORTARBIM──┬──▶  IFC  ──▶  otros pro
 
 Es software libre (GPL-3.0-or-later). Esta versión se ensaya con IngeCAD 0.8.3 e IngeTrazo 0.6.6.
 
+### Novedades de intercambio de la 1.49.74
+
+En el perfil normativo, **FICHAENERGIA** prepara una ficha HTML imprimible y un
+CSV para revisar e introducir los datos en un procedimiento simplificado.
+Elija el nombre del archivo; se guardan los dos con la misma base. La variante
+**-FICHAENERGIA ruta** recibe el destino escrito y no abre un selector.
+
+La ficha conserva las superficies interiores, U con su origen, puentes
+térmicos, orientación, planta y perfiles de sombras que entrega el modelo de
+envolvente. Si una magnitud no consta, queda vacía y se explica el motivo.
+Un muro que abarca varias plantas no se reparte artificialmente. Las cubiertas
+conservan el área proyectada que mide HEGLOBAL; la ficha explica cuándo no
+dispone del desglose por faldón. Revise estas ausencias antes de trasladar datos.
+
+Ambos archivos llevan la huella del modelo y la de su propio contenido. Esta
+última identifica la ficha y es distinta de la huella de contenido del expediente
+`.arqexp`. La ficha no calcula una calificación ni emite un certificado.
+
+El IFC directo lleva las asignaciones de partidas con código, unidad y función
+(por ejemplo, suelo o pared), además de factor y criterio de deducción cuando
+proceden. La cantidad de cada partida la obtiene MEDICIONES-CTEX; no se escribe
+como `PartNN_Cantidad`. El sólido del recinto conserva su límite interior físico;
+las deducciones geométricas de escalera y armarios viajan por separado.
+
 ## Instalación
 
 El ZIP trae una carpeta para cada programa. No hace falta instalar Python.
