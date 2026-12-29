@@ -1,0 +1,38 @@
+..F............                                                          [100%]
+=================================== FAILURES ===================================
+________________ test_a60_03_conserva_la_identidad_de_la_rampa _________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fa528ceb860>
+
+    def test_a60_03_conserva_la_identidad_de_la_rampa(monkeypatch):
+        doc = documento()
+        orden = CrearRampa(rampas.registro((0, 0), 0, {"slope": 15, "rise": 0.5}))
+        orden.do(doc)
+        identificador = A.metadata(orden.entity)["id"]
+        fila = C.rampas(doc.doc)
+        assert fila["estado"] == "INCUMPLE" and any(d["handles"] for d in fila["detalle"])
+        monkeypatch.setattr(C, "evaluar", lambda _documento: [fila])
+>       exportada = E._comprobaciones(doc, doc.doc)[0]
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_v14963_auditoria_codex_expediente.py:73: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+documento = namespace(doc=<ezdxf.document.Drawing object at 0x7fa528ce8d70>, dirty=True, current_space=<bound method Drawing.modelspace of <ezdxf.document.Drawing object at 0x7fa528ce8d70>>)
+dibujo = <ezdxf.document.Drawing object at 0x7fa528ce8d70>, datos_calculo = None
+
+    def _comprobaciones(documento, dibujo, datos_calculo=None):
+        from . import cumplimiento as C
+    
+        # Todas las entidades con identidad BIM (no solo las de la envolvente): rampas, escaleras…
+        por_handle = {e.dxf.handle: r["id"] for e, r in _registros(dibujo) if r.get("id")}
+        por_handle.update({h: i for i, h in C.manejadores_de(dibujo).items()})
+        filas = []
+>       for f in C.evaluar(documento, datos_calculo=datos_calculo):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: test_a60_03_conserva_la_identidad_de_la_rampa.<locals>.<lambda>() got an unexpected keyword argument 'datos_calculo'
+
+arquitectura_ingecad/expediente.py:295: TypeError
+=========================== short test summary info ============================
+FAILED tests/test_v14963_auditoria_codex_expediente.py::test_a60_03_conserva_la_identidad_de_la_rampa
+1 failed, 14 passed in 2.69s

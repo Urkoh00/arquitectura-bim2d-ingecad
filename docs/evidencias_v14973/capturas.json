@@ -1,0 +1,27 @@
+{
+  "capturas": [
+    "muro_light.png",
+    "carpinteria_light.png",
+    "escaleraarq_light.png",
+    "cubiertaarq_light.png",
+    "tipologias_light.png",
+    "opciones_light.png",
+    "iconos_light.png",
+    "muro_dark.png",
+    "carpinteria_dark.png",
+    "escaleraarq_dark.png",
+    "cubiertaarq_dark.png",
+    "tipologias_dark.png",
+    "opciones_dark.png",
+    "iconos_dark.png",
+    "parcela_light.png",
+    "parcela_dark.png"
+  ],
+  "iconos_revisados": 83,
+  "fallos": [],
+  "IngeCAD": "0.8.2.1",
+  "commit_IngeCAD": "6ba2c2fb8447da6d3f2255c856b027559fb57ad4",
+  "Qt": "offscreen",
+  "fecha": "28-12-2026",
+  "version_plugin": "1.49.73-dev"
+}

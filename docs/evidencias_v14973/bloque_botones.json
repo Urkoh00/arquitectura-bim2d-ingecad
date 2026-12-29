@@ -1,0 +1,409 @@
+{
+  "ordenes": [
+    "BLOQUE",
+    "-BLOQUE"
+  ],
+  "avisos": [
+    {
+      "orden": "BLOQUE",
+      "ruta": [],
+      "aviso": "Sofá de 2 plazas: punto base (1.7 × 0.85 m; giro 0°) o [Tipo (T)/Ancho (AN)/Fondo (FO)/Alto (AL)/Giro (G)/Cota (CO)/Punto (PU)/Sillas (SI)/Modulos (MO)/Planta (PL)/Montaje (MON)/Longitud (LO)/Lado (LA)/Diametro (D)/Asiento (AS)/Borde (B)/Inclinacion (I)/Cara (CA)/Libre (LI)/Separacion (SE)/Recinto (RE)/Ficha (FI)/Repetir (REP)/Ultimo (U)/Fin (FIN)]:"
+    },
+    {
+      "orden": "BLOQUE",
+      "ruta": [
+        "Cara"
+      ],
+      "aviso": "BLOQUE: designe una cara longitudinal visible de pared o [Libre (L)/Ficha (FI)/Fin (FIN)]:"
+    },
+    {
+      "orden": "BLOQUE",
+      "ruta": [
+        "Recinto"
+      ],
+      "aviso": "BLOQUE: punto interior del recinto para amueblar según su uso o [Tipo (T)/Fin (F)]:"
+    },
+    {
+      "orden": "-BLOQUE",
+      "ruta": [],
+      "aviso": "BLOQUE: elija tipo (número o identificador) o [Tipo (T)/Ficha (FI)/Fin (FIN)]:"
+    }
+  ],
+  "casos": [
+    {
+      "orden": "BLOQUE",
+      "ruta": [],
+      "aviso": "Sofá de 2 plazas: punto base (1.7 × 0.85 m; giro 0°) o [Tipo (T)/Ancho (AN)/Fondo (FO)/Alto (AL)/Giro (G)/Cota (CO)/Punto (PU)/Sillas (SI)/Modulos (MO)/Planta (PL)/Montaje (MON)/Longitud (LO)/Lado (LA)/Diametro (D)/Asiento (AS)/Borde (B)/Inclinacion (I)/Cara (CA)/Libre (LI)/Separacion (SE)/Recinto (RE)/Ficha (FI)/Repetir (REP)/Ultimo (U)/Fin (FIN)]:",
+      "opcion": "Tipo",
+      "boton": "T",
+      "texto": "Tipo",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "BLOQUE",
+      "ruta": [],
+      "aviso": "Sofá de 2 plazas: punto base (1.7 × 0.85 m; giro 0°) o [Tipo (T)/Ancho (AN)/Fondo (FO)/Alto (AL)/Giro (G)/Cota (CO)/Punto (PU)/Sillas (SI)/Modulos (MO)/Planta (PL)/Montaje (MON)/Longitud (LO)/Lado (LA)/Diametro (D)/Asiento (AS)/Borde (B)/Inclinacion (I)/Cara (CA)/Libre (LI)/Separacion (SE)/Recinto (RE)/Ficha (FI)/Repetir (REP)/Ultimo (U)/Fin (FIN)]:",
+      "opcion": "Ancho",
+      "boton": "AN",
+      "texto": "Ancho",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "BLOQUE",
+      "ruta": [],
+      "aviso": "Sofá de 2 plazas: punto base (1.7 × 0.85 m; giro 0°) o [Tipo (T)/Ancho (AN)/Fondo (FO)/Alto (AL)/Giro (G)/Cota (CO)/Punto (PU)/Sillas (SI)/Modulos (MO)/Planta (PL)/Montaje (MON)/Longitud (LO)/Lado (LA)/Diametro (D)/Asiento (AS)/Borde (B)/Inclinacion (I)/Cara (CA)/Libre (LI)/Separacion (SE)/Recinto (RE)/Ficha (FI)/Repetir (REP)/Ultimo (U)/Fin (FIN)]:",
+      "opcion": "Fondo",
+      "boton": "FO",
+      "texto": "Fondo",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "BLOQUE",
+      "ruta": [],
+      "aviso": "Sofá de 2 plazas: punto base (1.7 × 0.85 m; giro 0°) o [Tipo (T)/Ancho (AN)/Fondo (FO)/Alto (AL)/Giro (G)/Cota (CO)/Punto (PU)/Sillas (SI)/Modulos (MO)/Planta (PL)/Montaje (MON)/Longitud (LO)/Lado (LA)/Diametro (D)/Asiento (AS)/Borde (B)/Inclinacion (I)/Cara (CA)/Libre (LI)/Separacion (SE)/Recinto (RE)/Ficha (FI)/Repetir (REP)/Ultimo (U)/Fin (FIN)]:",
+      "opcion": "Alto",
+      "boton": "AL",
+      "texto": "Alto",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "BLOQUE",
+      "ruta": [],
+      "aviso": "Sofá de 2 plazas: punto base (1.7 × 0.85 m; giro 0°) o [Tipo (T)/Ancho (AN)/Fondo (FO)/Alto (AL)/Giro (G)/Cota (CO)/Punto (PU)/Sillas (SI)/Modulos (MO)/Planta (PL)/Montaje (MON)/Longitud (LO)/Lado (LA)/Diametro (D)/Asiento (AS)/Borde (B)/Inclinacion (I)/Cara (CA)/Libre (LI)/Separacion (SE)/Recinto (RE)/Ficha (FI)/Repetir (REP)/Ultimo (U)/Fin (FIN)]:",
+      "opcion": "Giro",
+      "boton": "G",
+      "texto": "Giro",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "BLOQUE",
+      "ruta": [],
+      "aviso": "Sofá de 2 plazas: punto base (1.7 × 0.85 m; giro 0°) o [Tipo (T)/Ancho (AN)/Fondo (FO)/Alto (AL)/Giro (G)/Cota (CO)/Punto (PU)/Sillas (SI)/Modulos (MO)/Planta (PL)/Montaje (MON)/Longitud (LO)/Lado (LA)/Diametro (D)/Asiento (AS)/Borde (B)/Inclinacion (I)/Cara (CA)/Libre (LI)/Separacion (SE)/Recinto (RE)/Ficha (FI)/Repetir (REP)/Ultimo (U)/Fin (FIN)]:",
+      "opcion": "Cota",
+      "boton": "CO",
+      "texto": "Cota",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "BLOQUE",
+      "ruta": [],
+      "aviso": "Sofá de 2 plazas: punto base (1.7 × 0.85 m; giro 0°) o [Tipo (T)/Ancho (AN)/Fondo (FO)/Alto (AL)/Giro (G)/Cota (CO)/Punto (PU)/Sillas (SI)/Modulos (MO)/Planta (PL)/Montaje (MON)/Longitud (LO)/Lado (LA)/Diametro (D)/Asiento (AS)/Borde (B)/Inclinacion (I)/Cara (CA)/Libre (LI)/Separacion (SE)/Recinto (RE)/Ficha (FI)/Repetir (REP)/Ultimo (U)/Fin (FIN)]:",
+      "opcion": "Punto",
+      "boton": "PU",
+      "texto": "Punto",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "BLOQUE",
+      "ruta": [],
+      "aviso": "Sofá de 2 plazas: punto base (1.7 × 0.85 m; giro 0°) o [Tipo (T)/Ancho (AN)/Fondo (FO)/Alto (AL)/Giro (G)/Cota (CO)/Punto (PU)/Sillas (SI)/Modulos (MO)/Planta (PL)/Montaje (MON)/Longitud (LO)/Lado (LA)/Diametro (D)/Asiento (AS)/Borde (B)/Inclinacion (I)/Cara (CA)/Libre (LI)/Separacion (SE)/Recinto (RE)/Ficha (FI)/Repetir (REP)/Ultimo (U)/Fin (FIN)]:",
+      "opcion": "Sillas",
+      "boton": "SI",
+      "texto": "Sillas",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "BLOQUE",
+      "ruta": [],
+      "aviso": "Sofá de 2 plazas: punto base (1.7 × 0.85 m; giro 0°) o [Tipo (T)/Ancho (AN)/Fondo (FO)/Alto (AL)/Giro (G)/Cota (CO)/Punto (PU)/Sillas (SI)/Modulos (MO)/Planta (PL)/Montaje (MON)/Longitud (LO)/Lado (LA)/Diametro (D)/Asiento (AS)/Borde (B)/Inclinacion (I)/Cara (CA)/Libre (LI)/Separacion (SE)/Recinto (RE)/Ficha (FI)/Repetir (REP)/Ultimo (U)/Fin (FIN)]:",
+      "opcion": "Modulos",
+      "boton": "MO",
+      "texto": "Modulos",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "BLOQUE",
+      "ruta": [],
+      "aviso": "Sofá de 2 plazas: punto base (1.7 × 0.85 m; giro 0°) o [Tipo (T)/Ancho (AN)/Fondo (FO)/Alto (AL)/Giro (G)/Cota (CO)/Punto (PU)/Sillas (SI)/Modulos (MO)/Planta (PL)/Montaje (MON)/Longitud (LO)/Lado (LA)/Diametro (D)/Asiento (AS)/Borde (B)/Inclinacion (I)/Cara (CA)/Libre (LI)/Separacion (SE)/Recinto (RE)/Ficha (FI)/Repetir (REP)/Ultimo (U)/Fin (FIN)]:",
+      "opcion": "Planta",
+      "boton": "PL",
+      "texto": "Planta",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "BLOQUE",
+      "ruta": [],
+      "aviso": "Sofá de 2 plazas: punto base (1.7 × 0.85 m; giro 0°) o [Tipo (T)/Ancho (AN)/Fondo (FO)/Alto (AL)/Giro (G)/Cota (CO)/Punto (PU)/Sillas (SI)/Modulos (MO)/Planta (PL)/Montaje (MON)/Longitud (LO)/Lado (LA)/Diametro (D)/Asiento (AS)/Borde (B)/Inclinacion (I)/Cara (CA)/Libre (LI)/Separacion (SE)/Recinto (RE)/Ficha (FI)/Repetir (REP)/Ultimo (U)/Fin (FIN)]:",
+      "opcion": "Montaje",
+      "boton": "MON",
+      "texto": "Montaje",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "BLOQUE",
+      "ruta": [],
+      "aviso": "Sofá de 2 plazas: punto base (1.7 × 0.85 m; giro 0°) o [Tipo (T)/Ancho (AN)/Fondo (FO)/Alto (AL)/Giro (G)/Cota (CO)/Punto (PU)/Sillas (SI)/Modulos (MO)/Planta (PL)/Montaje (MON)/Longitud (LO)/Lado (LA)/Diametro (D)/Asiento (AS)/Borde (B)/Inclinacion (I)/Cara (CA)/Libre (LI)/Separacion (SE)/Recinto (RE)/Ficha (FI)/Repetir (REP)/Ultimo (U)/Fin (FIN)]:",
+      "opcion": "Longitud",
+      "boton": "LO",
+      "texto": "Longitud",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "BLOQUE",
+      "ruta": [],
+      "aviso": "Sofá de 2 plazas: punto base (1.7 × 0.85 m; giro 0°) o [Tipo (T)/Ancho (AN)/Fondo (FO)/Alto (AL)/Giro (G)/Cota (CO)/Punto (PU)/Sillas (SI)/Modulos (MO)/Planta (PL)/Montaje (MON)/Longitud (LO)/Lado (LA)/Diametro (D)/Asiento (AS)/Borde (B)/Inclinacion (I)/Cara (CA)/Libre (LI)/Separacion (SE)/Recinto (RE)/Ficha (FI)/Repetir (REP)/Ultimo (U)/Fin (FIN)]:",
+      "opcion": "Lado",
+      "boton": "LA",
+      "texto": "Lado",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "BLOQUE",
+      "ruta": [],
+      "aviso": "Sofá de 2 plazas: punto base (1.7 × 0.85 m; giro 0°) o [Tipo (T)/Ancho (AN)/Fondo (FO)/Alto (AL)/Giro (G)/Cota (CO)/Punto (PU)/Sillas (SI)/Modulos (MO)/Planta (PL)/Montaje (MON)/Longitud (LO)/Lado (LA)/Diametro (D)/Asiento (AS)/Borde (B)/Inclinacion (I)/Cara (CA)/Libre (LI)/Separacion (SE)/Recinto (RE)/Ficha (FI)/Repetir (REP)/Ultimo (U)/Fin (FIN)]:",
+      "opcion": "Diametro",
+      "boton": "D",
+      "texto": "Diametro",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "BLOQUE",
+      "ruta": [],
+      "aviso": "Sofá de 2 plazas: punto base (1.7 × 0.85 m; giro 0°) o [Tipo (T)/Ancho (AN)/Fondo (FO)/Alto (AL)/Giro (G)/Cota (CO)/Punto (PU)/Sillas (SI)/Modulos (MO)/Planta (PL)/Montaje (MON)/Longitud (LO)/Lado (LA)/Diametro (D)/Asiento (AS)/Borde (B)/Inclinacion (I)/Cara (CA)/Libre (LI)/Separacion (SE)/Recinto (RE)/Ficha (FI)/Repetir (REP)/Ultimo (U)/Fin (FIN)]:",
+      "opcion": "Asiento",
+      "boton": "AS",
+      "texto": "Asiento",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "BLOQUE",
+      "ruta": [],
+      "aviso": "Sofá de 2 plazas: punto base (1.7 × 0.85 m; giro 0°) o [Tipo (T)/Ancho (AN)/Fondo (FO)/Alto (AL)/Giro (G)/Cota (CO)/Punto (PU)/Sillas (SI)/Modulos (MO)/Planta (PL)/Montaje (MON)/Longitud (LO)/Lado (LA)/Diametro (D)/Asiento (AS)/Borde (B)/Inclinacion (I)/Cara (CA)/Libre (LI)/Separacion (SE)/Recinto (RE)/Ficha (FI)/Repetir (REP)/Ultimo (U)/Fin (FIN)]:",
+      "opcion": "Borde",
+      "boton": "B",
+      "texto": "Borde",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "BLOQUE",
+      "ruta": [],
+      "aviso": "Sofá de 2 plazas: punto base (1.7 × 0.85 m; giro 0°) o [Tipo (T)/Ancho (AN)/Fondo (FO)/Alto (AL)/Giro (G)/Cota (CO)/Punto (PU)/Sillas (SI)/Modulos (MO)/Planta (PL)/Montaje (MON)/Longitud (LO)/Lado (LA)/Diametro (D)/Asiento (AS)/Borde (B)/Inclinacion (I)/Cara (CA)/Libre (LI)/Separacion (SE)/Recinto (RE)/Ficha (FI)/Repetir (REP)/Ultimo (U)/Fin (FIN)]:",
+      "opcion": "Inclinacion",
+      "boton": "I",
+      "texto": "Inclinacion",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "BLOQUE",
+      "ruta": [],
+      "aviso": "Sofá de 2 plazas: punto base (1.7 × 0.85 m; giro 0°) o [Tipo (T)/Ancho (AN)/Fondo (FO)/Alto (AL)/Giro (G)/Cota (CO)/Punto (PU)/Sillas (SI)/Modulos (MO)/Planta (PL)/Montaje (MON)/Longitud (LO)/Lado (LA)/Diametro (D)/Asiento (AS)/Borde (B)/Inclinacion (I)/Cara (CA)/Libre (LI)/Separacion (SE)/Recinto (RE)/Ficha (FI)/Repetir (REP)/Ultimo (U)/Fin (FIN)]:",
+      "opcion": "Cara",
+      "boton": "CA",
+      "texto": "Cara",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "BLOQUE",
+      "ruta": [],
+      "aviso": "Sofá de 2 plazas: punto base (1.7 × 0.85 m; giro 0°) o [Tipo (T)/Ancho (AN)/Fondo (FO)/Alto (AL)/Giro (G)/Cota (CO)/Punto (PU)/Sillas (SI)/Modulos (MO)/Planta (PL)/Montaje (MON)/Longitud (LO)/Lado (LA)/Diametro (D)/Asiento (AS)/Borde (B)/Inclinacion (I)/Cara (CA)/Libre (LI)/Separacion (SE)/Recinto (RE)/Ficha (FI)/Repetir (REP)/Ultimo (U)/Fin (FIN)]:",
+      "opcion": "Libre",
+      "boton": "LI",
+      "texto": "Libre",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "BLOQUE",
+      "ruta": [],
+      "aviso": "Sofá de 2 plazas: punto base (1.7 × 0.85 m; giro 0°) o [Tipo (T)/Ancho (AN)/Fondo (FO)/Alto (AL)/Giro (G)/Cota (CO)/Punto (PU)/Sillas (SI)/Modulos (MO)/Planta (PL)/Montaje (MON)/Longitud (LO)/Lado (LA)/Diametro (D)/Asiento (AS)/Borde (B)/Inclinacion (I)/Cara (CA)/Libre (LI)/Separacion (SE)/Recinto (RE)/Ficha (FI)/Repetir (REP)/Ultimo (U)/Fin (FIN)]:",
+      "opcion": "Separacion",
+      "boton": "SE",
+      "texto": "Separacion",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "BLOQUE",
+      "ruta": [],
+      "aviso": "Sofá de 2 plazas: punto base (1.7 × 0.85 m; giro 0°) o [Tipo (T)/Ancho (AN)/Fondo (FO)/Alto (AL)/Giro (G)/Cota (CO)/Punto (PU)/Sillas (SI)/Modulos (MO)/Planta (PL)/Montaje (MON)/Longitud (LO)/Lado (LA)/Diametro (D)/Asiento (AS)/Borde (B)/Inclinacion (I)/Cara (CA)/Libre (LI)/Separacion (SE)/Recinto (RE)/Ficha (FI)/Repetir (REP)/Ultimo (U)/Fin (FIN)]:",
+      "opcion": "Recinto",
+      "boton": "RE",
+      "texto": "Recinto",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "BLOQUE",
+      "ruta": [],
+      "aviso": "Sofá de 2 plazas: punto base (1.7 × 0.85 m; giro 0°) o [Tipo (T)/Ancho (AN)/Fondo (FO)/Alto (AL)/Giro (G)/Cota (CO)/Punto (PU)/Sillas (SI)/Modulos (MO)/Planta (PL)/Montaje (MON)/Longitud (LO)/Lado (LA)/Diametro (D)/Asiento (AS)/Borde (B)/Inclinacion (I)/Cara (CA)/Libre (LI)/Separacion (SE)/Recinto (RE)/Ficha (FI)/Repetir (REP)/Ultimo (U)/Fin (FIN)]:",
+      "opcion": "Ficha",
+      "boton": "FI",
+      "texto": "Ficha",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "BLOQUE",
+      "ruta": [],
+      "aviso": "Sofá de 2 plazas: punto base (1.7 × 0.85 m; giro 0°) o [Tipo (T)/Ancho (AN)/Fondo (FO)/Alto (AL)/Giro (G)/Cota (CO)/Punto (PU)/Sillas (SI)/Modulos (MO)/Planta (PL)/Montaje (MON)/Longitud (LO)/Lado (LA)/Diametro (D)/Asiento (AS)/Borde (B)/Inclinacion (I)/Cara (CA)/Libre (LI)/Separacion (SE)/Recinto (RE)/Ficha (FI)/Repetir (REP)/Ultimo (U)/Fin (FIN)]:",
+      "opcion": "Repetir",
+      "boton": "REP",
+      "texto": "Repetir",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "BLOQUE",
+      "ruta": [],
+      "aviso": "Sofá de 2 plazas: punto base (1.7 × 0.85 m; giro 0°) o [Tipo (T)/Ancho (AN)/Fondo (FO)/Alto (AL)/Giro (G)/Cota (CO)/Punto (PU)/Sillas (SI)/Modulos (MO)/Planta (PL)/Montaje (MON)/Longitud (LO)/Lado (LA)/Diametro (D)/Asiento (AS)/Borde (B)/Inclinacion (I)/Cara (CA)/Libre (LI)/Separacion (SE)/Recinto (RE)/Ficha (FI)/Repetir (REP)/Ultimo (U)/Fin (FIN)]:",
+      "opcion": "Ultimo",
+      "boton": "U",
+      "texto": "Ultimo",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "BLOQUE",
+      "ruta": [],
+      "aviso": "Sofá de 2 plazas: punto base (1.7 × 0.85 m; giro 0°) o [Tipo (T)/Ancho (AN)/Fondo (FO)/Alto (AL)/Giro (G)/Cota (CO)/Punto (PU)/Sillas (SI)/Modulos (MO)/Planta (PL)/Montaje (MON)/Longitud (LO)/Lado (LA)/Diametro (D)/Asiento (AS)/Borde (B)/Inclinacion (I)/Cara (CA)/Libre (LI)/Separacion (SE)/Recinto (RE)/Ficha (FI)/Repetir (REP)/Ultimo (U)/Fin (FIN)]:",
+      "opcion": "Fin",
+      "boton": "FIN",
+      "texto": "Fin",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "BLOQUE",
+      "ruta": [
+        "Cara"
+      ],
+      "aviso": "BLOQUE: designe una cara longitudinal visible de pared o [Libre (L)/Ficha (FI)/Fin (FIN)]:",
+      "opcion": "Libre",
+      "boton": "L",
+      "texto": "Libre",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "BLOQUE",
+      "ruta": [
+        "Cara"
+      ],
+      "aviso": "BLOQUE: designe una cara longitudinal visible de pared o [Libre (L)/Ficha (FI)/Fin (FIN)]:",
+      "opcion": "Ficha",
+      "boton": "FI",
+      "texto": "Ficha",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "BLOQUE",
+      "ruta": [
+        "Cara"
+      ],
+      "aviso": "BLOQUE: designe una cara longitudinal visible de pared o [Libre (L)/Ficha (FI)/Fin (FIN)]:",
+      "opcion": "Fin",
+      "boton": "FIN",
+      "texto": "Fin",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "BLOQUE",
+      "ruta": [
+        "Recinto"
+      ],
+      "aviso": "BLOQUE: punto interior del recinto para amueblar según su uso o [Tipo (T)/Fin (F)]:",
+      "opcion": "Tipo",
+      "boton": "T",
+      "texto": "Tipo",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "BLOQUE",
+      "ruta": [
+        "Recinto"
+      ],
+      "aviso": "BLOQUE: punto interior del recinto para amueblar según su uso o [Tipo (T)/Fin (F)]:",
+      "opcion": "Fin",
+      "boton": "F",
+      "texto": "Fin",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "-BLOQUE",
+      "ruta": [],
+      "aviso": "BLOQUE: elija tipo (número o identificador) o [Tipo (T)/Ficha (FI)/Fin (FIN)]:",
+      "opcion": "Tipo",
+      "boton": "T",
+      "texto": "Tipo",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "-BLOQUE",
+      "ruta": [],
+      "aviso": "BLOQUE: elija tipo (número o identificador) o [Tipo (T)/Ficha (FI)/Fin (FIN)]:",
+      "opcion": "Ficha",
+      "boton": "FI",
+      "texto": "Ficha",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "-BLOQUE",
+      "ruta": [],
+      "aviso": "BLOQUE: elija tipo (número o identificador) o [Tipo (T)/Ficha (FI)/Fin (FIN)]:",
+      "opcion": "Fin",
+      "boton": "FIN",
+      "texto": "Fin",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    }
+  ],
+  "sin_opciones": [],
+  "fallos": []
+}

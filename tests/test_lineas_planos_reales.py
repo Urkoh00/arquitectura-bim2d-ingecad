@@ -77,7 +77,8 @@ def test_la_orden_crea_muros_pilar_y_puerta_y_guarda_las_capas(plugin):
     s = Session(plugin)
     _plano(s.document.doc, s.document.doc.modelspace())
     t = s.tool('LINEASAMURO')
-    t.on_option('p')
+    # P ya es ambigua entre Procedencia y Paralelismo; se conserva el nombre completo.
+    t.on_option('paralelismo')
     t.on_option('0,02')
     t.on_point((-1, -1.5))
     t.on_point((6, 11))

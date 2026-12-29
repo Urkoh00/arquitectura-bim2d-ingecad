@@ -1,0 +1,46 @@
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+____ test_forjado_no_ofrece_cambiar_clase_despues_del_primer_punto[FORJADO] ____
+
+plugin = PluginSpec(id='arquitectura_ingecad', name='ARQBIM-CTEX', version='1.49.73-dev', description='Dibujo arquitectónico 2D...ector at 0x7f47a662a3e0>, where='layer'),), on_activate=None, on_deactivate=<function al_desactivar at 0x7f47a5fec900>)
+orden = 'FORJADO'
+
+    @pytest.mark.parametrize('orden', ['FORJADO', '-FORJADO'])
+    def test_forjado_no_ofrece_cambiar_clase_despues_del_primer_punto(plugin, orden):
+        from tests.test_wall_tools import Session
+    
+        sesion = Session(plugin)
+        herramienta = sesion.tool(orden)
+        if hasattr(herramienta, '_campos_texto'):
+            for _campo in tuple(herramienta._campos_texto):
+                herramienta.on_enter()
+        assert shown_options(herramienta._arq_aviso_preparado)[1]
+        herramienta.on_point((70.0, 20.0))
+>       assert not shown_options(herramienta._arq_aviso_preparado)[1]
+E       AssertionError: assert not [('Forjado', 'F'), ('Solera', 'S'), ('Cubierta', 'C')]
+
+tests/test_v14973_opciones.py:178: AssertionError
+___ test_forjado_no_ofrece_cambiar_clase_despues_del_primer_punto[-FORJADO] ____
+
+plugin = PluginSpec(id='arquitectura_ingecad', name='ARQBIM-CTEX', version='1.49.73-dev', description='Dibujo arquitectónico 2D...ector at 0x7f47a662a3e0>, where='layer'),), on_activate=None, on_deactivate=<function al_desactivar at 0x7f47a5fec900>)
+orden = '-FORJADO'
+
+    @pytest.mark.parametrize('orden', ['FORJADO', '-FORJADO'])
+    def test_forjado_no_ofrece_cambiar_clase_despues_del_primer_punto(plugin, orden):
+        from tests.test_wall_tools import Session
+    
+        sesion = Session(plugin)
+        herramienta = sesion.tool(orden)
+        if hasattr(herramienta, '_campos_texto'):
+            for _campo in tuple(herramienta._campos_texto):
+                herramienta.on_enter()
+        assert shown_options(herramienta._arq_aviso_preparado)[1]
+        herramienta.on_point((70.0, 20.0))
+>       assert not shown_options(herramienta._arq_aviso_preparado)[1]
+E       AssertionError: assert not [('Forjado', 'F'), ('Solera', 'S'), ('Cubierta', 'C')]
+
+tests/test_v14973_opciones.py:178: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_v14973_opciones.py::test_forjado_no_ofrece_cambiar_clase_despues_del_primer_punto[FORJADO]
+FAILED tests/test_v14973_opciones.py::test_forjado_no_ofrece_cambiar_clase_despues_del_primer_punto[-FORJADO]
+2 failed, 15 deselected in 3.30s

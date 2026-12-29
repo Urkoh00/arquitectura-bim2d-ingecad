@@ -46,9 +46,11 @@ def test_cada_comprobacion_declara_su_origen_y_la_edicion_de_su_norma():
     # Cada documento citado tiene su fila; sin edición registrada, null con el motivo.
     normativa = {n["documento"]: n for n in exp["normativa"]}
     assert {c["documento"] for c in exp["comprobaciones"]} == set(normativa)
-    # desde la 1.49.69 el DB-SE tiene su edición registrada; la norma autonómica, no
+    # La norma autonómica declara la edición, pero no presume un cotejo completo.
     assert "20-12-2019" in normativa["DB-SE"]["edicion"] and "motivo" not in normativa["DB-SE"]
-    assert normativa["Habitabilidad"]["edicion"] is None and normativa["Habitabilidad"]["motivo"] == E.SIN_EDICION
+    assert "Decreto 10/2019" in normativa["Habitabilidad"]["edicion"]
+    assert normativa["Habitabilidad"]["revisado"] is None
+    assert "07-11-2026" in normativa["Habitabilidad"]["motivo"]
     roto = dict(exp, normativa=[n for n in exp["normativa"] if n["documento"] != "DB-SE"])
     assert any("DB-SE" in e for e in E.validar(roto))
     assert exp["proyecto"]["zona"]["invierno"] == "C"

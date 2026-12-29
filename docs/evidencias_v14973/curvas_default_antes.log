@@ -1,0 +1,19 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_____ test_curvas_de_nivel_no_presentan_el_valor_predeterminado_como_boton _____
+
+plugin = PluginSpec(id='arquitectura_ingecad', name='ARQBIM-CTEX', version='1.49.73-dev', description='Dibujo arquitectónico 2D...ector at 0x7f7b005ae200>, where='layer'),), on_activate=None, on_deactivate=<function al_desactivar at 0x7f7afbeb4180>)
+
+    def test_curvas_de_nivel_no_presentan_el_valor_predeterminado_como_boton(plugin):
+        from tests.test_wall_tools import Session
+    
+        sesion = Session(plugin)
+        herramienta = sesion.tool('-CURVAS3D')
+        avisos = [t for t in sesion.out if 'Indicar altura base' in t]
+>       assert avisos and not shown_options(avisos[-1])[1]
+E       AssertionError: assert (['Indicar altura base [0.00]:'] and not [('0.00', '000')])
+
+tests/test_v14973_opciones.py:189: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_v14973_opciones.py::test_curvas_de_nivel_no_presentan_el_valor_predeterminado_como_boton
+1 failed, 17 deselected in 3.21s

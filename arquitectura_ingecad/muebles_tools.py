@@ -109,8 +109,8 @@ class BloqueTool(Tool):
         if self.elegido:
             datos = self.valores
             self.prompt(
-                f"{datos['name']}: punto base [{datos['width']:g} × {datos['depth']:g} m; "
-                f"giro {datos['rotation']:g}°] o [Tipo/Ancho/Fondo/Alto/Giro/Cota/Punto/"
+                f"{datos['name']}: punto base ({datos['width']:g} × {datos['depth']:g} m; "
+                f"giro {datos['rotation']:g}°) o [Tipo/Ancho/Fondo/Alto/Giro/Cota/Punto/"
                 "Sillas/Modulos/Planta/Montaje/Longitud/Lado/Diametro/Asiento/Borde/"
                 "Inclinacion/Cara/Libre/Separacion/Recinto/Ficha/Repetir/Ultimo/Fin]:"
             )

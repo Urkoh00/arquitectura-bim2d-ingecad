@@ -5,12 +5,19 @@
 from __future__ import annotations
 
 
-def filas(dibujo, modelo, valores, datos, manejadores):
-    from . import (acs_he4, aparcamiento_cte, fotovoltaica_he5, iluminacion_he3, rayo_sua8, saneamiento_cte,
-                   seguridad_sua)
+def filas(dibujo, modelo, valores, datos, manejadores, *, datos_calculo=None):
+    from . import (
+        acs_he4,
+        aparcamiento_cte,
+        fotovoltaica_he5,
+        iluminacion_he3,
+        rayo_sua8,
+        saneamiento_cte,
+        seguridad_sua,
+    )
     from . import planta_recintos as PR
-    from .incendio_instalaciones import uso_por_unidad
     from .habitabilidad import RESIDENCIAL
+    from .incendio_instalaciones import uso_por_unidad
     from .incendio_si import escaleras_del_modelo as _escaleras
     from .levels import load, nivel_de_referencia
 
@@ -24,5 +31,5 @@ def filas(dibujo, modelo, valores, datos, manejadores):
             *aparcamiento_cte.filas(modelo, unidades, de_unidad, principal, valores["general"], datos["aparcamiento"]),
             *saneamiento_cte.filas(dibujo, modelo, unidades, datos["saneamiento"]),
             *iluminacion_he3.filas(modelo, unidades, general, residencial),
-            acs_he4.filas(modelo, unidades, general, datos["acs"], residencial),
+            acs_he4.filas(modelo, unidades, general, datos["acs"], residencial, datos_calculo=datos_calculo),
             fotovoltaica_he5.filas(dibujo, modelo, unidades, general, datos["fotovoltaica"], residencial)]

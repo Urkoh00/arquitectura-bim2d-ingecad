@@ -51,7 +51,7 @@ class MuroParaleloTool(WallTypeChoice, Tool):
     def entity_picker(self):
         fase = getattr(self, 'stage', 'face')
         # Elegir la referencia es selección; el lado y el cuerpo necesitan rastreo.
-        return (self.wants_raw_text() or fase in ("thickness", "count")
+        return (self.wants_raw_text() or fase in ("thickness", "count", "distance")
                 or (fase == 'face' and getattr(self, 'last', None) is None))
 
     def start(self):
@@ -148,11 +148,18 @@ class MuroParaleloTool(WallTypeChoice, Tool):
             self._ficha()
             self._ask_face()
             return True
+        if txt in ("d", "distancia"):
+            self.stage = "distance"
+            self.prompt(f"Distancia entre caras (m) <{self.distance:g}>:")
+            return True
         try:
             v = float(txt)
             if not (math.isfinite(v) and v >= 0):
                 raise ValueError
         except ValueError:
+            if self.stage == "distance":
+                self.ctx.echo("MUROPARALELO: indique una distancia finita, mayor o igual que cero.")
+                return True
             return False
         self.distance = type(self)._last_distance = v
         self.ctx.echo(f"MUROPARALELO: nueva distancia {v:g} m.")
@@ -164,7 +171,7 @@ class MuroParaleloTool(WallTypeChoice, Tool):
             self.type_candidates, self.choosing_type = None, False
             self._ask_face()
             return
-        if self.stage in ("side", "body", "thickness", "count"):
+        if self.stage in ("side", "body", "thickness", "count", "distance"):
             self._ask_face()
             return
         self.ctx.finish()

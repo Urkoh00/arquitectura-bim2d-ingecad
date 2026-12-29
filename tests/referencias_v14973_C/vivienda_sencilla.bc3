@@ -1,0 +1,22 @@
+~V|ARQBIM-CTEX para IngeCAD 1.49.72-dev|FIEBDC-3/2020\23122026|ARQBIM-CTEX para IngeCAD 1.49.72-dev||ANSI||2||||
+~K|2\3\2\3\2\2\2\2\EUR\|0\0\0\0\0|3\2\\3\3\\2\2\2\2\3\2\2\2\EUR\|
+~C|OBRA##||Mediciones del modelo||231226|0|
+~D|OBRA##|ARQMUR#\1\1\ARQREV#\1\1\ARQCAR#\1\1\|
+~C|ARQMUR#||Fachadas y particiones||231226|0|
+~D|ARQMUR#|MUR8F78A0BB\1\106.56\|
+~C|MUR8F78A0BB|m2|Muro de fachada Muro genérico||231226|0|
+~M|ARQMUR#\MUR8F78A0BB|1\1\|106.56|\Muro genérico, Planta baja#3ef6b3TGXEEBFeMCQ2Ftsg\1.00\10.000\\3.000\\A deducir: hueco de ventana#3mJqrbsyzVtftsDvDi$Tea\-1.00\1.200\\1.200\\Muro genérico, Planta baja#1U4GiVbfz9megfFjbJD8V3\1.00\8.000\\3.000\\Muro genérico, Planta baja#2Zp$PSh490OvH$OCfV3MMX\1.00\10.000\\3.000\\Muro genérico, Planta baja#1hEWqxeYjF6uAqODMcpu$R\1.00\8.000\\3.000\||
+~C|ARQREV#||Revestimientos||231226|0|
+~D|ARQREV#|REVC09A93EC\1\103.08\REV154D13F8\1\74.86\REV78A6CB9D\1\34.84\REVD49E5EDC\1\74.86\|
+~C|REVC09A93EC|m2|Revestimiento de paredes en zonas secas||231226|0|
+~M|ARQREV#\REVC09A93EC|2\1\|103.08|\R, Planta baja#1PtrpMS7j50eMSa6tx7Vut\1.00\34.840\\3.000\\A deducir: ventana#0uuXHjMu59vBlwbOs6OLFI\-1.00\1.200\\1.200\||
+~C|REV154D13F8|m2|Revestimiento de techo en zonas secas||231226|0|
+~M|ARQREV#\REV154D13F8|2\2\|74.86|\R, Planta baja#1PtrpMS7j50eMSa6tx7Vut\1.00\74.864\\\||
+~C|REV78A6CB9D|m|Rodapié en zonas secas||231226|0|
+~M|ARQREV#\REV78A6CB9D|2\3\|34.84|\R, Planta baja#1PtrpMS7j50eMSa6tx7Vut\1.00\34.840\\\||
+~C|REVD49E5EDC|m2|Solado en zonas secas||231226|0|
+~M|ARQREV#\REVD49E5EDC|2\4\|74.86|\R, Planta baja#1PtrpMS7j50eMSa6tx7Vut\1.00\74.864\\\||
+~C|ARQCAR#||Carpintería||231226|0|
+~D|ARQCAR#|CAR6A1B5B05\1\1.00\|
+~C|CAR6A1B5B05|ud|Ventana de 1,20 × 1,20 m, 2 hojas||231226|0|
+~M|ARQCAR#\CAR6A1B5B05|3\1\|1.00|\Ventana · 1,20 × 1,20, Planta baja#0uuXHjMu59vBlwbOs6OLFI\1.00\\\\||

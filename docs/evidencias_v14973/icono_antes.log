@@ -1,0 +1,33 @@
+.F                                                                       [100%]
+=================================== FAILURES ===================================
+_______________ test_icono_perspectiva_legible_en_la_barra[dark] _______________
+
+qt = <PySide6.QtWidgets.QApplication(0x3ec4dd60) at 0x7f7819e4c740>
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-5/test_icono_perspectiva_legible1')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f7819ddec60>
+modo = 'dark'
+
+    @pytest.mark.parametrize('modo', ['light', 'dark'])
+    def test_icono_perspectiva_legible_en_la_barra(qt, tmp_path, monkeypatch, modo):
+        anterior = theme.choice()
+        monkeypatch.setattr(theme, 'QSettings', lambda: QSettings(str(tmp_path/'tema.ini'), QSettings.IniFormat))
+        theme.choose(modo)
+        try:
+            ruta = Path(__file__).resolve().parents[1]/'arquitectura_ingecad/icons/perspectivaarq.svg'
+            imagen = theme.file_icon(ruta).pixmap(32, 32).toImage()
+            fondo = luminancia(qt.palette().color(QPalette.Window))
+            contrastes = []
+            for y in range(imagen.height()):
+                for x in range(imagen.width()):
+                    color = imagen.pixelColor(x, y)
+                    if color.alphaF() >= 0.95:
+                        tinta = luminancia(color)
+                        contrastes.append((max(tinta, fondo) + 0.05)/(min(tinta, fondo) + 0.05))
+            assert len(contrastes) > 10
+>           assert sorted(contrastes)[len(contrastes)//2] >= 3
+E           assert 1.4329947965303742 >= 3
+
+tests/test_v14973_temas.py:41: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_v14973_temas.py::test_icono_perspectiva_legible_en_la_barra[dark]
+1 failed, 1 passed, 2 deselected in 1.92s

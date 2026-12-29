@@ -475,6 +475,9 @@ class EscaleraTexto(PreguntasTexto, EscaleraTool):
     def on_option(self, text):
         if getattr(self, '_campos_texto', None) is not None:
             return PreguntasTexto.on_option(self, text)
+        if self._por_puntos() and self._opcion_recorrido(str(text).strip().casefold()):
+            # Durante el trazado, Compensar cambia la esquina, como en la orden con ficha.
+            return True
         for palabras, clave, titulo in OPCIONES:
             if str(text).strip().casefold() not in palabras:
                 continue

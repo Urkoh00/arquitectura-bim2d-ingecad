@@ -1,0 +1,72 @@
+Timeout (0:02:00)!
+Thread 0x00007f512a3fc6c0 (most recent call first):
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/concurrent/futures/thread.py", line 90 in _worker
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/threading.py", line 1012 in run
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/threading.py", line 1075 in _bootstrap_inner
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/threading.py", line 1032 in _bootstrap
+
+Thread 0x00007f512abfd6c0 (most recent call first):
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/concurrent/futures/thread.py", line 90 in _worker
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/threading.py", line 1012 in run
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/threading.py", line 1075 in _bootstrap_inner
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/threading.py", line 1032 in _bootstrap
+
+Thread 0x00007f512b3fe6c0 (most recent call first):
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py", line 2047 in _wait
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py", line 1264 in wait
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py", line 2141 in _communicate
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py", line 1209 in communicate
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py", line 550 in run
+  File "/workspace/encargo_v14973/cierre72/tests/test_v14973_opciones.py", line 89 in recorrer
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/concurrent/futures/thread.py", line 59 in run
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/concurrent/futures/thread.py", line 93 in _worker
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/threading.py", line 1012 in run
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/threading.py", line 1075 in _bootstrap_inner
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/threading.py", line 1032 in _bootstrap
+
+Thread 0x00007f512bbff6c0 (most recent call first):
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/concurrent/futures/thread.py", line 90 in _worker
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/threading.py", line 1012 in run
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/threading.py", line 1075 in _bootstrap_inner
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/threading.py", line 1032 in _bootstrap
+
+Thread 0x00007f51462f7740 (most recent call first):
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/threading.py", line 355 in wait
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/concurrent/futures/_base.py", line 451 in result
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/concurrent/futures/_base.py", line 317 in _result_or_cancel
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/concurrent/futures/_base.py", line 619 in result_iterator
+  File "/workspace/encargo_v14973/cierre72/tests/test_v14973_opciones.py", line 105 in test_botones_y_palabras_en_ventana_real
+  File "/workspace/auditoria_v14960/herramientas/_pytest/python.py", line 167 in pytest_pyfunc_call
+  File "/workspace/auditoria_v14960/herramientas/pluggy/_execution.py", line 147 in _multicall
+  File "/workspace/auditoria_v14960/herramientas/pluggy/_manager.py", line 183 in _hookexec
+  File "/workspace/auditoria_v14960/herramientas/pluggy/_caller.py", line 197 in __call__
+  File "/workspace/auditoria_v14960/herramientas/_pytest/python.py", line 1707 in runtest
+  File "/workspace/auditoria_v14960/herramientas/_pytest/runner.py", line 184 in pytest_runtest_call
+  File "/workspace/auditoria_v14960/herramientas/pluggy/_execution.py", line 147 in _multicall
+  File "/workspace/auditoria_v14960/herramientas/pluggy/_manager.py", line 183 in _hookexec
+  File "/workspace/auditoria_v14960/herramientas/pluggy/_caller.py", line 197 in __call__
+  File "/workspace/auditoria_v14960/herramientas/_pytest/runner.py", line 250 in <lambda>
+  File "/workspace/auditoria_v14960/herramientas/_pytest/runner.py", line 361 in from_call
+  File "/workspace/auditoria_v14960/herramientas/_pytest/runner.py", line 249 in call_and_report
+  File "/workspace/auditoria_v14960/herramientas/_pytest/runner.py", line 139 in runtestprotocol
+  File "/workspace/auditoria_v14960/herramientas/_pytest/runner.py", line 118 in pytest_runtest_protocol
+  File "/workspace/auditoria_v14960/herramientas/pluggy/_execution.py", line 147 in _multicall
+  File "/workspace/auditoria_v14960/herramientas/pluggy/_manager.py", line 183 in _hookexec
+  File "/workspace/auditoria_v14960/herramientas/pluggy/_caller.py", line 197 in __call__
+  File "/workspace/auditoria_v14960/herramientas/_pytest/main.py", line 408 in pytest_runtestloop
+  File "/workspace/auditoria_v14960/herramientas/pluggy/_execution.py", line 147 in _multicall
+  File "/workspace/auditoria_v14960/herramientas/pluggy/_manager.py", line 183 in _hookexec
+  File "/workspace/auditoria_v14960/herramientas/pluggy/_caller.py", line 197 in __call__
+  File "/workspace/auditoria_v14960/herramientas/_pytest/main.py", line 384 in _main
+  File "/workspace/auditoria_v14960/herramientas/_pytest/main.py", line 330 in wrap_session
+  File "/workspace/auditoria_v14960/herramientas/_pytest/main.py", line 377 in pytest_cmdline_main
+  File "/workspace/auditoria_v14960/herramientas/pluggy/_execution.py", line 147 in _multicall
+  File "/workspace/auditoria_v14960/herramientas/pluggy/_manager.py", line 183 in _hookexec
+  File "/workspace/auditoria_v14960/herramientas/pluggy/_caller.py", line 197 in __call__
+  File "/workspace/auditoria_v14960/herramientas/_pytest/config/__init__.py", line 229 in _main
+  File "/workspace/auditoria_v14960/herramientas/_pytest/config/__init__.py", line 253 in _console_main
+  File "/workspace/auditoria_v14960/herramientas/pytest/__main__.py", line 9 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 198 in _run_module_as_main
+.                                                                        [100%]
+1 passed, 17 deselected in 127.37s (0:02:07)

@@ -1,0 +1,47 @@
+{
+  "aviso": "Fragmento de soluciones con datos ficticios; no es un expediente completo ni una declaración de prestaciones de producto.",
+  "soluciones": {
+    "huecos": [
+      {
+        "nombre": "Ventana de ejemplo para el contrato",
+        "elementos": 0,
+        "definicion": {
+          "name": "Ventana de ejemplo para el contrato",
+          "type": "window",
+          "values": {
+            "width": 1.2,
+            "height": 1.2,
+            "he_uh": 1.4,
+            "he_clase_aire": 4,
+            "he_fraccion_vidrio": 0.75,
+            "he_g_vidrio": 0.55
+          },
+          "cabinet": false,
+          "id": "9eda45b5319d551fa463c4b7b66d8ef2"
+        }
+      }
+    ],
+    "muros": [
+      {
+        "nombre": "Fachada de ejemplo para el contrato",
+        "elementos": 0,
+        "definicion": {
+          "name": "Fachada de ejemplo para el contrato",
+          "layers": [
+            [
+              0.2,
+              "Fábrica de ejemplo"
+            ]
+          ],
+          "thickness": 0.2,
+          "material": "Fábrica de ejemplo",
+          "wall_category": "fachada",
+          "id": "01010101010101010101010101010101",
+          "resistencia_fuego": "EI 60",
+          "reaccion_fuego": "B-s3,d0",
+          "reaccion_camara": "A2-s3,d0"
+        }
+      }
+    ]
+  }
+}

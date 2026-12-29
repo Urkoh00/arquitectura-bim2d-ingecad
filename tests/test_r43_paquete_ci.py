@@ -41,7 +41,7 @@ def test_ci_fija_objetivos_y_exige_cadena_y_paquete():
     texto = ruta.read_text(encoding="utf-8")
     from arquitectura_ingecad.version_ingetrazo import VERSION_ENSAYADA
 
-    assert "ref: 42a39660198e48f44cd427f967174fe8cc7f7da6" in texto and f"ref: v{VERSION_ENSAYADA}" in texto
+    assert "ref: 6ba2c2fb8447da6d3f2255c856b027559fb57ad4" in texto and f"ref: v{VERSION_ENSAYADA}" in texto
     assert "PYTHONUTF8: '1'" in texto
     assert "v0.7" not in texto and "matrix.ingecad" not in texto
     for literal in ("INGECAD_SRC:", "INGETRAZO_SRC:", "import ifcopenshell",

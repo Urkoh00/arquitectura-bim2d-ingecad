@@ -1,0 +1,983 @@
+{
+  "ordenes": [
+    "-EJES",
+    "-EDITAREJE",
+    "-ARMARIOBIM",
+    "CAZOLETA",
+    "DIVIDEMURO",
+    "LEYENDAARQ",
+    "-RECINTO"
+  ],
+  "avisos": [
+    {
+      "orden": "-EJES",
+      "ruta": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ],
+      "aviso": "-EJES: Burbuja [#1 Círculo (A)/#2 Hexágono (B)] <Círculo>:"
+    },
+    {
+      "orden": "-EJES",
+      "ruta": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "#1",
+        "",
+        "",
+        "",
+        ""
+      ],
+      "aviso": "EJES: origen de rejilla o [X intervalos (X)/Y intervalos (Y)/Angulo grados (A)/Suelto (S)/Fin (F)]:"
+    },
+    {
+      "orden": "-ARMARIOBIM",
+      "ruta": [
+        ""
+      ],
+      "aviso": "-ARMARIOBIM: Modo [#1 Frente en partición (A)/#2 Adosado (B)/#3 Nicho (C)] <Frente en partición>:"
+    },
+    {
+      "orden": "-ARMARIOBIM",
+      "ruta": [
+        "",
+        "#1",
+        "",
+        "",
+        ""
+      ],
+      "aviso": "-ARMARIOBIM: Tramo [#1 Tramo designado (A)/#2 Longitud máxima (B)] <Tramo designado>:"
+    },
+    {
+      "orden": "-ARMARIOBIM",
+      "ruta": [
+        "",
+        "#2",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ],
+      "aviso": "-ARMARIOBIM: Apertura [#1 Corredera (A)/#2 Abatible (B)] <Corredera>:"
+    },
+    {
+      "orden": "-ARMARIOBIM",
+      "ruta": [
+        "",
+        "#2",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "#1",
+        ""
+      ],
+      "aviso": "ARMARIOBIM: designe la cara frontal o [Ficha (FI)/Modificar selección (M)/Fin (FIN)]:"
+    },
+    {
+      "orden": "CAZOLETA",
+      "ruta": [],
+      "aviso": "CAZOLETA (pendiente 1,5 %): punto de la cazoleta en una cubierta plana o [Quitar (Q)/Pendiente (P)]:"
+    },
+    {
+      "orden": "CAZOLETA",
+      "ruta": [
+        "Quitar"
+      ],
+      "aviso": "CAZOLETA: designe la cazoleta que quita o [Poner (P)]:"
+    },
+    {
+      "orden": "DIVIDEMURO",
+      "ruta": [],
+      "aviso": "DIVIDEMURO (2 partes, Muro genérico — 0,3 m, longitud hasta el muro de enfrente): primer punto o [número de partes (N)/Longitud (L)/Espesor (E)/Tipo (T)]:"
+    },
+    {
+      "orden": "DIVIDEMURO",
+      "ruta": [
+        "Tipo"
+      ],
+      "aviso": "DIVIDEMURO: tipo (número o nombre; o un espesor): [0,078] 1) PYL 78/48  [0,098] 2) PYL 98/48  [0,1] 3) Partición LHD 7 guarnecida  4) PYL 100/70  [0,12] 5) PYL 120/70  6) PYL 120/90  [0,14] 7) PYL 140/90  8) Termoarcilla 14  [0,19] 9) Termoarcilla 19  [0,24] 10) Termoarcilla 24  [0,26] 11) Fachada caravista + aislamiento + LHD (ejemplo)  [0,29] 12) Termoarcilla 29"
+    },
+    {
+      "orden": "LEYENDAARQ",
+      "ruta": [],
+      "aviso": "LEYENDAARQ: esquina superior izquierda (texto de 0,20 m) o [altura de Texto (T)/Fin (F)]:"
+    },
+    {
+      "orden": "-RECINTO",
+      "ruta": [
+        "",
+        ""
+      ],
+      "aviso": "-RECINTO: Situación [#1 Interior (A)/#2 Exterior cubierto (B)/#3 Patio descubierto (C)] <Interior>:"
+    },
+    {
+      "orden": "-RECINTO",
+      "ruta": [
+        "",
+        "",
+        "#1"
+      ],
+      "aviso": "-RECINTO: Altura [#1 Automática (A)/#2 Manual (B)] <Automática>:"
+    },
+    {
+      "orden": "-RECINTO",
+      "ruta": [
+        "",
+        "",
+        "#1",
+        "#1",
+        "",
+        "",
+        ""
+      ],
+      "aviso": "RECINTO (envolvente automática, altura de reserva 3 m): clic interior [Polilínea (P)/Nombre (N)/Altura (A)/Envolvente (E)/Falso techo (F)/Tipo (T)/Uso (U)/D ficha (D)]:"
+    },
+    {
+      "orden": "-RECINTO",
+      "ruta": [
+        "",
+        "",
+        "#1",
+        "#1",
+        "",
+        "",
+        "",
+        "Polilínea"
+      ],
+      "aviso": "RECINTO (envolvente automática): puntos de la polilínea; Intro para cerrar [Clic (C)]:"
+    },
+    {
+      "orden": "-RECINTO",
+      "ruta": [
+        "",
+        "",
+        "#1",
+        "#1",
+        "",
+        "",
+        "",
+        "Tipo"
+      ],
+      "aviso": "Tipo de recinto [Interior (I)/Cubierto (terraza, balcón, porche) (C)/Descubierto (patio) (D)]:"
+    }
+  ],
+  "casos": [
+    {
+      "orden": "-EJES",
+      "ruta": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ],
+      "aviso": "-EJES: Burbuja [#1 Círculo (A)/#2 Hexágono (B)] <Círculo>:",
+      "opcion": "#1 Círculo",
+      "boton": "A",
+      "texto": "#1",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "-EJES",
+      "ruta": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ],
+      "aviso": "-EJES: Burbuja [#1 Círculo (A)/#2 Hexágono (B)] <Círculo>:",
+      "opcion": "#2 Hexágono",
+      "boton": "B",
+      "texto": "#2",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "-EJES",
+      "ruta": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "#1",
+        "",
+        "",
+        "",
+        ""
+      ],
+      "aviso": "EJES: origen de rejilla o [X intervalos (X)/Y intervalos (Y)/Angulo grados (A)/Suelto (S)/Fin (F)]:",
+      "opcion": "X intervalos",
+      "boton": "X",
+      "texto": "X intervalos",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "-EJES",
+      "ruta": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "#1",
+        "",
+        "",
+        "",
+        ""
+      ],
+      "aviso": "EJES: origen de rejilla o [X intervalos (X)/Y intervalos (Y)/Angulo grados (A)/Suelto (S)/Fin (F)]:",
+      "opcion": "Y intervalos",
+      "boton": "Y",
+      "texto": "Y intervalos",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "-EJES",
+      "ruta": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "#1",
+        "",
+        "",
+        "",
+        ""
+      ],
+      "aviso": "EJES: origen de rejilla o [X intervalos (X)/Y intervalos (Y)/Angulo grados (A)/Suelto (S)/Fin (F)]:",
+      "opcion": "Angulo grados",
+      "boton": "A",
+      "texto": "Angulo grados",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "-EJES",
+      "ruta": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "#1",
+        "",
+        "",
+        "",
+        ""
+      ],
+      "aviso": "EJES: origen de rejilla o [X intervalos (X)/Y intervalos (Y)/Angulo grados (A)/Suelto (S)/Fin (F)]:",
+      "opcion": "Suelto",
+      "boton": "S",
+      "texto": "Suelto",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "-EJES",
+      "ruta": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "#1",
+        "",
+        "",
+        "",
+        ""
+      ],
+      "aviso": "EJES: origen de rejilla o [X intervalos (X)/Y intervalos (Y)/Angulo grados (A)/Suelto (S)/Fin (F)]:",
+      "opcion": "Fin",
+      "boton": "F",
+      "texto": "Fin",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "-ARMARIOBIM",
+      "ruta": [
+        ""
+      ],
+      "aviso": "-ARMARIOBIM: Modo [#1 Frente en partición (A)/#2 Adosado (B)/#3 Nicho (C)] <Frente en partición>:",
+      "opcion": "#1 Frente en partición",
+      "boton": "A",
+      "texto": "#1",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "-ARMARIOBIM",
+      "ruta": [
+        ""
+      ],
+      "aviso": "-ARMARIOBIM: Modo [#1 Frente en partición (A)/#2 Adosado (B)/#3 Nicho (C)] <Frente en partición>:",
+      "opcion": "#2 Adosado",
+      "boton": "B",
+      "texto": "#2",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "-ARMARIOBIM",
+      "ruta": [
+        ""
+      ],
+      "aviso": "-ARMARIOBIM: Modo [#1 Frente en partición (A)/#2 Adosado (B)/#3 Nicho (C)] <Frente en partición>:",
+      "opcion": "#3 Nicho",
+      "boton": "C",
+      "texto": "#3",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "-ARMARIOBIM",
+      "ruta": [
+        "",
+        "#1",
+        "",
+        "",
+        ""
+      ],
+      "aviso": "-ARMARIOBIM: Tramo [#1 Tramo designado (A)/#2 Longitud máxima (B)] <Tramo designado>:",
+      "opcion": "#1 Tramo designado",
+      "boton": "A",
+      "texto": "#1",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "-ARMARIOBIM",
+      "ruta": [
+        "",
+        "#1",
+        "",
+        "",
+        ""
+      ],
+      "aviso": "-ARMARIOBIM: Tramo [#1 Tramo designado (A)/#2 Longitud máxima (B)] <Tramo designado>:",
+      "opcion": "#2 Longitud máxima",
+      "boton": "B",
+      "texto": "#2",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "-ARMARIOBIM",
+      "ruta": [
+        "",
+        "#2",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ],
+      "aviso": "-ARMARIOBIM: Apertura [#1 Corredera (A)/#2 Abatible (B)] <Corredera>:",
+      "opcion": "#1 Corredera",
+      "boton": "A",
+      "texto": "#1",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "-ARMARIOBIM",
+      "ruta": [
+        "",
+        "#2",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ],
+      "aviso": "-ARMARIOBIM: Apertura [#1 Corredera (A)/#2 Abatible (B)] <Corredera>:",
+      "opcion": "#2 Abatible",
+      "boton": "B",
+      "texto": "#2",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "-ARMARIOBIM",
+      "ruta": [
+        "",
+        "#2",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "#1",
+        ""
+      ],
+      "aviso": "ARMARIOBIM: designe la cara frontal o [Ficha (FI)/Modificar selección (M)/Fin (FIN)]:",
+      "opcion": "Ficha",
+      "boton": "FI",
+      "texto": "Ficha",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "-ARMARIOBIM",
+      "ruta": [
+        "",
+        "#2",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "#1",
+        ""
+      ],
+      "aviso": "ARMARIOBIM: designe la cara frontal o [Ficha (FI)/Modificar selección (M)/Fin (FIN)]:",
+      "opcion": "Modificar selección",
+      "boton": "M",
+      "texto": "Modificar selección",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "-ARMARIOBIM",
+      "ruta": [
+        "",
+        "#2",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "#1",
+        ""
+      ],
+      "aviso": "ARMARIOBIM: designe la cara frontal o [Ficha (FI)/Modificar selección (M)/Fin (FIN)]:",
+      "opcion": "Fin",
+      "boton": "FIN",
+      "texto": "Fin",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "CAZOLETA",
+      "ruta": [],
+      "aviso": "CAZOLETA (pendiente 1,5 %): punto de la cazoleta en una cubierta plana o [Quitar (Q)/Pendiente (P)]:",
+      "opcion": "Quitar",
+      "boton": "Q",
+      "texto": "Quitar",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "CAZOLETA",
+      "ruta": [],
+      "aviso": "CAZOLETA (pendiente 1,5 %): punto de la cazoleta en una cubierta plana o [Quitar (Q)/Pendiente (P)]:",
+      "opcion": "Pendiente",
+      "boton": "P",
+      "texto": "Pendiente",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "CAZOLETA",
+      "ruta": [
+        "Quitar"
+      ],
+      "aviso": "CAZOLETA: designe la cazoleta que quita o [Poner (P)]:",
+      "opcion": "Poner",
+      "boton": "P",
+      "texto": "Poner",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "DIVIDEMURO",
+      "ruta": [],
+      "aviso": "DIVIDEMURO (2 partes, Muro genérico — 0,3 m, longitud hasta el muro de enfrente): primer punto o [número de partes (N)/Longitud (L)/Espesor (E)/Tipo (T)]:",
+      "opcion": "número de partes",
+      "boton": "N",
+      "texto": "número de partes",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "DIVIDEMURO",
+      "ruta": [],
+      "aviso": "DIVIDEMURO (2 partes, Muro genérico — 0,3 m, longitud hasta el muro de enfrente): primer punto o [número de partes (N)/Longitud (L)/Espesor (E)/Tipo (T)]:",
+      "opcion": "Longitud",
+      "boton": "L",
+      "texto": "Longitud",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "DIVIDEMURO",
+      "ruta": [],
+      "aviso": "DIVIDEMURO (2 partes, Muro genérico — 0,3 m, longitud hasta el muro de enfrente): primer punto o [número de partes (N)/Longitud (L)/Espesor (E)/Tipo (T)]:",
+      "opcion": "Espesor",
+      "boton": "E",
+      "texto": "Espesor",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "DIVIDEMURO",
+      "ruta": [],
+      "aviso": "DIVIDEMURO (2 partes, Muro genérico — 0,3 m, longitud hasta el muro de enfrente): primer punto o [número de partes (N)/Longitud (L)/Espesor (E)/Tipo (T)]:",
+      "opcion": "Tipo",
+      "boton": "T",
+      "texto": "Tipo",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "DIVIDEMURO",
+      "ruta": [
+        "Tipo"
+      ],
+      "aviso": "DIVIDEMURO: tipo (número o nombre; o un espesor): [0,078] 1) PYL 78/48  [0,098] 2) PYL 98/48  [0,1] 3) Partición LHD 7 guarnecida  4) PYL 100/70  [0,12] 5) PYL 120/70  6) PYL 120/90  [0,14] 7) PYL 140/90  8) Termoarcilla 14  [0,19] 9) Termoarcilla 19  [0,24] 10) Termoarcilla 24  [0,26] 11) Fachada caravista + aislamiento + LHD (ejemplo)  [0,29] 12) Termoarcilla 29",
+      "opcion": "0,078",
+      "boton": "0078",
+      "texto": "0,078",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "LEYENDAARQ",
+      "ruta": [],
+      "aviso": "LEYENDAARQ: esquina superior izquierda (texto de 0,20 m) o [altura de Texto (T)/Fin (F)]:",
+      "opcion": "altura de Texto",
+      "boton": "T",
+      "texto": "altura de Texto",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "LEYENDAARQ",
+      "ruta": [],
+      "aviso": "LEYENDAARQ: esquina superior izquierda (texto de 0,20 m) o [altura de Texto (T)/Fin (F)]:",
+      "opcion": "Fin",
+      "boton": "F",
+      "texto": "Fin",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "-RECINTO",
+      "ruta": [
+        "",
+        ""
+      ],
+      "aviso": "-RECINTO: Situación [#1 Interior (A)/#2 Exterior cubierto (B)/#3 Patio descubierto (C)] <Interior>:",
+      "opcion": "#1 Interior",
+      "boton": "A",
+      "texto": "#1",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "-RECINTO",
+      "ruta": [
+        "",
+        ""
+      ],
+      "aviso": "-RECINTO: Situación [#1 Interior (A)/#2 Exterior cubierto (B)/#3 Patio descubierto (C)] <Interior>:",
+      "opcion": "#2 Exterior cubierto",
+      "boton": "B",
+      "texto": "#2",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "-RECINTO",
+      "ruta": [
+        "",
+        ""
+      ],
+      "aviso": "-RECINTO: Situación [#1 Interior (A)/#2 Exterior cubierto (B)/#3 Patio descubierto (C)] <Interior>:",
+      "opcion": "#3 Patio descubierto",
+      "boton": "C",
+      "texto": "#3",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "-RECINTO",
+      "ruta": [
+        "",
+        "",
+        "#1"
+      ],
+      "aviso": "-RECINTO: Altura [#1 Automática (A)/#2 Manual (B)] <Automática>:",
+      "opcion": "#1 Automática",
+      "boton": "A",
+      "texto": "#1",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "-RECINTO",
+      "ruta": [
+        "",
+        "",
+        "#1"
+      ],
+      "aviso": "-RECINTO: Altura [#1 Automática (A)/#2 Manual (B)] <Automática>:",
+      "opcion": "#2 Manual",
+      "boton": "B",
+      "texto": "#2",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "-RECINTO",
+      "ruta": [
+        "",
+        "",
+        "#1",
+        "#1",
+        "",
+        "",
+        ""
+      ],
+      "aviso": "RECINTO (envolvente automática, altura de reserva 3 m): clic interior [Polilínea (P)/Nombre (N)/Altura (A)/Envolvente (E)/Falso techo (F)/Tipo (T)/Uso (U)/D ficha (D)]:",
+      "opcion": "Polilínea",
+      "boton": "P",
+      "texto": "Polilínea",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "-RECINTO",
+      "ruta": [
+        "",
+        "",
+        "#1",
+        "#1",
+        "",
+        "",
+        ""
+      ],
+      "aviso": "RECINTO (envolvente automática, altura de reserva 3 m): clic interior [Polilínea (P)/Nombre (N)/Altura (A)/Envolvente (E)/Falso techo (F)/Tipo (T)/Uso (U)/D ficha (D)]:",
+      "opcion": "Nombre",
+      "boton": "N",
+      "texto": "Nombre",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "-RECINTO",
+      "ruta": [
+        "",
+        "",
+        "#1",
+        "#1",
+        "",
+        "",
+        ""
+      ],
+      "aviso": "RECINTO (envolvente automática, altura de reserva 3 m): clic interior [Polilínea (P)/Nombre (N)/Altura (A)/Envolvente (E)/Falso techo (F)/Tipo (T)/Uso (U)/D ficha (D)]:",
+      "opcion": "Altura",
+      "boton": "A",
+      "texto": "Altura",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "-RECINTO",
+      "ruta": [
+        "",
+        "",
+        "#1",
+        "#1",
+        "",
+        "",
+        ""
+      ],
+      "aviso": "RECINTO (envolvente automática, altura de reserva 3 m): clic interior [Polilínea (P)/Nombre (N)/Altura (A)/Envolvente (E)/Falso techo (F)/Tipo (T)/Uso (U)/D ficha (D)]:",
+      "opcion": "Envolvente",
+      "boton": "E",
+      "texto": "Envolvente",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "-RECINTO",
+      "ruta": [
+        "",
+        "",
+        "#1",
+        "#1",
+        "",
+        "",
+        ""
+      ],
+      "aviso": "RECINTO (envolvente automática, altura de reserva 3 m): clic interior [Polilínea (P)/Nombre (N)/Altura (A)/Envolvente (E)/Falso techo (F)/Tipo (T)/Uso (U)/D ficha (D)]:",
+      "opcion": "Falso techo",
+      "boton": "F",
+      "texto": "Falso techo",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "-RECINTO",
+      "ruta": [
+        "",
+        "",
+        "#1",
+        "#1",
+        "",
+        "",
+        ""
+      ],
+      "aviso": "RECINTO (envolvente automática, altura de reserva 3 m): clic interior [Polilínea (P)/Nombre (N)/Altura (A)/Envolvente (E)/Falso techo (F)/Tipo (T)/Uso (U)/D ficha (D)]:",
+      "opcion": "Tipo",
+      "boton": "T",
+      "texto": "Tipo",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "-RECINTO",
+      "ruta": [
+        "",
+        "",
+        "#1",
+        "#1",
+        "",
+        "",
+        ""
+      ],
+      "aviso": "RECINTO (envolvente automática, altura de reserva 3 m): clic interior [Polilínea (P)/Nombre (N)/Altura (A)/Envolvente (E)/Falso techo (F)/Tipo (T)/Uso (U)/D ficha (D)]:",
+      "opcion": "Uso",
+      "boton": "U",
+      "texto": "Uso",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "-RECINTO",
+      "ruta": [
+        "",
+        "",
+        "#1",
+        "#1",
+        "",
+        "",
+        ""
+      ],
+      "aviso": "RECINTO (envolvente automática, altura de reserva 3 m): clic interior [Polilínea (P)/Nombre (N)/Altura (A)/Envolvente (E)/Falso techo (F)/Tipo (T)/Uso (U)/D ficha (D)]:",
+      "opcion": "D ficha",
+      "boton": "D",
+      "texto": "D ficha",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "-RECINTO",
+      "ruta": [
+        "",
+        "",
+        "#1",
+        "#1",
+        "",
+        "",
+        "",
+        "Polilínea"
+      ],
+      "aviso": "RECINTO (envolvente automática): puntos de la polilínea; Intro para cerrar [Clic (C)]:",
+      "opcion": "Clic",
+      "boton": "C",
+      "texto": "Clic",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "-RECINTO",
+      "ruta": [
+        "",
+        "",
+        "#1",
+        "#1",
+        "",
+        "",
+        "",
+        "Tipo"
+      ],
+      "aviso": "Tipo de recinto [Interior (I)/Cubierto (terraza, balcón, porche) (C)/Descubierto (patio) (D)]:",
+      "opcion": "Interior",
+      "boton": "I",
+      "texto": "Interior",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "-RECINTO",
+      "ruta": [
+        "",
+        "",
+        "#1",
+        "#1",
+        "",
+        "",
+        "",
+        "Tipo"
+      ],
+      "aviso": "Tipo de recinto [Interior (I)/Cubierto (terraza, balcón, porche) (C)/Descubierto (patio) (D)]:",
+      "opcion": "Cubierto (terraza, balcón, porche)",
+      "boton": "C",
+      "texto": "Cubierto (terraza, balcón, porche)",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "-RECINTO",
+      "ruta": [
+        "",
+        "",
+        "#1",
+        "#1",
+        "",
+        "",
+        "",
+        "Tipo"
+      ],
+      "aviso": "Tipo de recinto [Interior (I)/Cubierto (terraza, balcón, porche) (C)/Descubierto (patio) (D)]:",
+      "opcion": "Descubierto (patio)",
+      "boton": "D",
+      "texto": "Descubierto (patio)",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    }
+  ],
+  "sin_opciones": [],
+  "fallos": []
+}

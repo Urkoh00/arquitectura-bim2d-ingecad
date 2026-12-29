@@ -1,6 +1,20 @@
 # Historial de ARQBIM-CTEX (antes «Arquitectura») para IngeCAD (EXPERIMENTAL)
 
 
+## 1.49.73-dev — 28-12-2026 (propuesta en revisión)
+
+- Adaptación de los botones de opciones a IngeCAD 0.8.2.1 en el adaptador común:
+  listas numeradas, estados de conmutadores y abreviaturas únicas.
+- Rutas de entrada de valores de EJES, REJILLA y EDITAREJE; cierre de ARMARIOBIM
+  y opciones dependientes del estado de RECINTO y CUMPLIMIENTOCTE.
+- Retirada correcta del filtro del menú al desactivar el plugin.
+- Contraste de validación de parcela e icono de perspectiva en temas claro y oscuro.
+- CI anclada a IngeCAD 0.8.2.1 e IngeTrazo 0.6.6 y recorrido real de botones.
+
+- EXPEDIENTEARQ: vínculo con las soluciones constructivas, identidad y unidad de los recintos, alturas de evacuación y demanda de ACS del cálculo existente; sin cambiar las comprobaciones ni el BC3.
+- Edición de Habitabilidad identificada, con el cotejo completo pendiente. Ejemplos con identidades y fechas reproducibles, conservando sus DXF, y respuesta a las once solicitudes de MEMORIAS-CTEX.
+- MUROPARALELO pide su distancia; FORJADO solo ofrece la clase antes de dibujar; BLOQUE separa sus medidas de las opciones y CURVAS3D muestra sus valores predeterminados sin botones falsos.
+
 ## 1.49.72-dev — 23-12-2026
 
 - CUMPLIMIENTOCTE, EXPEDIENTEARQ y MEDICIONESARQ comparten un barrido de lectura por cálculo; el índice termina con la orden, también ante un error.

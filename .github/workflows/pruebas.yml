@@ -19,7 +19,8 @@ jobs:
       matrix:
         os: [ubuntu-latest, windows-latest]
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 45
+    # El recorrido de opciones abre MainWindow y compara todas las rutas en ambas plataformas.
+    timeout-minutes: 90
     env:
       INGECAD_SRC: ${{ github.workspace }}/ingecad-src
       INGETRAZO_SRC: ${{ github.workspace }}/ingetrazo-src
@@ -33,7 +34,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: ingelibre/ingecad
-          ref: 42a39660198e48f44cd427f967174fe8cc7f7da6
+          ref: 6ba2c2fb8447da6d3f2255c856b027559fb57ad4
           path: ingecad-src
       - name: Fuentes del modelador 3D objetivo
         uses: actions/checkout@v4
@@ -53,6 +54,8 @@ jobs:
         # No se instala el importador de formatos ajeno a esta cadena.
         run: python -m pip install -r ingecad-src/requirements.txt -r requirements-dev.txt ifcopenshell
       - name: Batería completa
+        env:
+          ARQ_RESULTADOS_V14973: ${{ runner.temp }}/arq-v14973-opciones
         # Cuatro procesos; cada fichero de pruebas va entero a uno (tests/conftest.py).
         run: python -m pytest -q -n 4 --dist loadgroup --durations=25 --junitxml=bateria.xml
       - name: Cadena IFC obligatoria
@@ -60,8 +63,21 @@ jobs:
           python -c "import ifcopenshell; import ifcopenshell.geom"
           python -m pytest tests/test_r34_estructura_ifc.py tests/test_r35_cadena_ifc.py tests/test_v14911_validar_ifc.py "tests/test_v14912_fases.py::test_ifc_lleva_el_status_de_cada_fase" -q --junitxml=cadena.xml
           python -c "import xml.etree.ElementTree as E; r=E.parse('cadena.xml'); s=r.findall('.//testsuite'); assert sum(int(x.get('tests',0)) for x in s)>=7; assert all(int(x.get(k,0))==0 for x in s for k in ('skipped','failures','errors'))"
+      - name: Edificio completo y recorridos de rendimiento
+        run: python -m pytest -m lenta -q -n 2 --dist loadgroup --junitxml=lentas.xml
       - name: Construir y comprobar el instalable aislado
         shell: bash
         run: |
           python scripts/empaquetar.py
           python scripts/comprobar_paquete.py dist/ARQBIM-CTEX_IngeCAD_v*.zip --ingecad "$INGECAD_SRC" --ingetrazo "$INGETRAZO_SRC"
+      - name: Conservar resultados y recorridos de aceptación
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: verificacion-v14973-${{ matrix.os }}
+          retention-days: 7
+          path: |
+            bateria.xml
+            cadena.xml
+            lentas.xml
+            ${{ runner.temp }}/arq-v14973-opciones

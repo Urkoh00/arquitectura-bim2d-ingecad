@@ -1,0 +1,38 @@
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+________ test_catalogo_conserva_los_codigos_entre_parentesis_y_su_valor ________
+
+    def test_catalogo_conserva_los_codigos_entre_parentesis_y_su_valor():
+        nombre = 'Perfil rectangular (RHS)'
+        preparado, equivalencias = anfitrion.preparar_opciones(
+            f'Tipo [#1 {nombre}/#2 Material (EPS)]:')
+        botones = shown_options(preparado)[1]
+        visibles = [etiqueta.replace('（', '(').replace('）', ')') for etiqueta, _clave in botones]
+>       assert f'#1 {nombre}' in visibles[0]
+E       AssertionError: assert '#1 Perfil rectangular (RHS)' in '#1 Perfil rectangular'
+
+tests/test_v14973_opciones.py:122: AssertionError
+_______ test_repetir_un_aviso_preparado_no_altera_el_nombre_del_catalogo _______
+
+    def test_repetir_un_aviso_preparado_no_altera_el_nombre_del_catalogo():
+        avisos = []
+    
+        class Selector(Tool):
+            def on_option(self, _texto):
+                return True
+    
+        anfitrion.adaptar_prompt(Selector, str)
+        contexto = ToolContext(execute=lambda _c: None, prompt=avisos.append,
+                              echo=lambda _m: None, finish=lambda: None)
+        selector = Selector(contexto)
+        selector.prompt('Tipo [#1 Perfil (RHS)/#2 Material (EPS)]:')
+        selector.prompt(avisos[-1])
+        assert avisos[0] == avisos[1]
+>       assert 'RHS' in avisos[1] and 'EPS' in avisos[1]
+E       AssertionError: assert ('RHS' in 'Tipo [#1 Perfil (A)/#2 Material (B)]:')
+
+tests/test_v14973_opciones.py:141: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_v14973_opciones.py::test_catalogo_conserva_los_codigos_entre_parentesis_y_su_valor
+FAILED tests/test_v14973_opciones.py::test_repetir_un_aviso_preparado_no_altera_el_nombre_del_catalogo
+2 failed, 11 deselected in 3.29s

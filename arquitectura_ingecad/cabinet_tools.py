@@ -107,7 +107,10 @@ class CabinetTool(CarpinteriaTool):
 
     def on_option(self, texto):
         opcion = str(texto).strip().casefold()
-        if opcion in ('ficha', 'modificar selección', 'modificar seleccion'):
+        if opcion in ('f', 'fin'):
+            self.on_enter()
+            return True
+        if opcion in ('ficha', 'modificar', 'modificar selección', 'modificar seleccion'):
             if opcion != 'ficha':
                 self.values['accion_armario'] = 'modificar'
                 try:

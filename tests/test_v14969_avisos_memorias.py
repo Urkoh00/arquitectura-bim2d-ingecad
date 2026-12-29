@@ -95,4 +95,7 @@ def test_normativa_registra_parte_i_y_la_familia_del_db_se():
     assert "CTE" not in NF.DOCUMENTOS and "DB-SE" not in NF.DOCUMENTOS
     ejemplo = json.loads((DOCS / "ejemplo_v1.arqexp").read_text(encoding="utf-8"))
     sin = {n["documento"] for n in ejemplo["normativa"] if n["edicion"] is None}
-    assert sin == {"Habitabilidad"}
+    assert sin == set()
+    habitabilidad = next(n for n in ejemplo["normativa"] if n["documento"] == "Habitabilidad")
+    assert "Decreto 10/2019" in habitabilidad["edicion"]
+    assert habitabilidad["revisado"] is None and "07-11-2026" in habitabilidad["motivo"]

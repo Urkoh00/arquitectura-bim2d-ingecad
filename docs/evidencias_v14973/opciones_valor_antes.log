@@ -1,0 +1,173 @@
+FFFFFFFFF                                                                [100%]
+=================================== FAILURES ===================================
+___ test_intervalo_y_angulo_se_pueden_pedir_sin_argumento[x-2x3-x-2x3-EJES] ____
+
+plugin = PluginSpec(id='arquitectura_ingecad', name='ARQBIM-CTEX', version='1.49.72-dev', description='Dibujo arquitectónico 2D...ector at 0x7f66e7633920>, where='layer'),), on_activate=None, on_deactivate=<function al_desactivar at 0x7f66e72a4fe0>)
+orden = 'EJES', opcion = 'x', valor = '2x3', clave = 'x', esperado = '2x3'
+
+    @pytest.mark.parametrize('orden', ['EJES', 'REJILLA'])
+    @pytest.mark.parametrize('opcion, valor, clave, esperado', [
+        ('x', '2x3', 'x', '2x3'), ('y', '1x4', 'y', '1x4'),
+        ('angulo', '30', 'angle', 30),
+    ])
+    def test_intervalo_y_angulo_se_pueden_pedir_sin_argumento(plugin, orden, opcion, valor, clave, esperado):
+        sesion = Session(plugin)
+        herramienta = sesion.tool(orden)
+>       assert herramienta.on_option(opcion)
+E       AssertionError: assert False
+E        +  where False = on_option('x')
+E        +    where on_option = GridTool(ctx=ToolContext(execute=<bound method History.execute of <core.commands.History object at 0x7f66dd73fbf0>>, p..., _prompt_source='EJES: origen de rejilla o [X intervalos (X)/Y intervalos (Y)/Angulo grados (A)/Suelto (S)/Fin (F)]:').on_option
+
+tests/test_v14973_opciones_con_valor.py:19: AssertionError
+__ test_intervalo_y_angulo_se_pueden_pedir_sin_argumento[x-2x3-x-2x3-REJILLA] __
+
+plugin = PluginSpec(id='arquitectura_ingecad', name='ARQBIM-CTEX', version='1.49.72-dev', description='Dibujo arquitectónico 2D...ector at 0x7f66e7633920>, where='layer'),), on_activate=None, on_deactivate=<function al_desactivar at 0x7f66e72a4fe0>)
+orden = 'REJILLA', opcion = 'x', valor = '2x3', clave = 'x', esperado = '2x3'
+
+    @pytest.mark.parametrize('orden', ['EJES', 'REJILLA'])
+    @pytest.mark.parametrize('opcion, valor, clave, esperado', [
+        ('x', '2x3', 'x', '2x3'), ('y', '1x4', 'y', '1x4'),
+        ('angulo', '30', 'angle', 30),
+    ])
+    def test_intervalo_y_angulo_se_pueden_pedir_sin_argumento(plugin, orden, opcion, valor, clave, esperado):
+        sesion = Session(plugin)
+        herramienta = sesion.tool(orden)
+>       assert herramienta.on_option(opcion)
+E       AssertionError: assert False
+E        +  where False = on_option('x')
+E        +    where on_option = RejillaTool(ctx=ToolContext(execute=<bound method History.execute of <core.commands.History object at 0x7f66dd7d53d0>>..., _prompt_source='EJES: origen de rejilla o [X intervalos (X)/Y intervalos (Y)/Angulo grados (A)/Suelto (S)/Fin (F)]:').on_option
+
+tests/test_v14973_opciones_con_valor.py:19: AssertionError
+___ test_intervalo_y_angulo_se_pueden_pedir_sin_argumento[y-1x4-y-1x4-EJES] ____
+
+plugin = PluginSpec(id='arquitectura_ingecad', name='ARQBIM-CTEX', version='1.49.72-dev', description='Dibujo arquitectónico 2D...ector at 0x7f66e7633920>, where='layer'),), on_activate=None, on_deactivate=<function al_desactivar at 0x7f66e72a4fe0>)
+orden = 'EJES', opcion = 'y', valor = '1x4', clave = 'y', esperado = '1x4'
+
+    @pytest.mark.parametrize('orden', ['EJES', 'REJILLA'])
+    @pytest.mark.parametrize('opcion, valor, clave, esperado', [
+        ('x', '2x3', 'x', '2x3'), ('y', '1x4', 'y', '1x4'),
+        ('angulo', '30', 'angle', 30),
+    ])
+    def test_intervalo_y_angulo_se_pueden_pedir_sin_argumento(plugin, orden, opcion, valor, clave, esperado):
+        sesion = Session(plugin)
+        herramienta = sesion.tool(orden)
+>       assert herramienta.on_option(opcion)
+E       AssertionError: assert False
+E        +  where False = on_option('y')
+E        +    where on_option = GridTool(ctx=ToolContext(execute=<bound method History.execute of <core.commands.History object at 0x7f66dd498bf0>>, p..., _prompt_source='EJES: origen de rejilla o [X intervalos (X)/Y intervalos (Y)/Angulo grados (A)/Suelto (S)/Fin (F)]:').on_option
+
+tests/test_v14973_opciones_con_valor.py:19: AssertionError
+__ test_intervalo_y_angulo_se_pueden_pedir_sin_argumento[y-1x4-y-1x4-REJILLA] __
+
+plugin = PluginSpec(id='arquitectura_ingecad', name='ARQBIM-CTEX', version='1.49.72-dev', description='Dibujo arquitectónico 2D...ector at 0x7f66e7633920>, where='layer'),), on_activate=None, on_deactivate=<function al_desactivar at 0x7f66e72a4fe0>)
+orden = 'REJILLA', opcion = 'y', valor = '1x4', clave = 'y', esperado = '1x4'
+
+    @pytest.mark.parametrize('orden', ['EJES', 'REJILLA'])
+    @pytest.mark.parametrize('opcion, valor, clave, esperado', [
+        ('x', '2x3', 'x', '2x3'), ('y', '1x4', 'y', '1x4'),
+        ('angulo', '30', 'angle', 30),
+    ])
+    def test_intervalo_y_angulo_se_pueden_pedir_sin_argumento(plugin, orden, opcion, valor, clave, esperado):
+        sesion = Session(plugin)
+        herramienta = sesion.tool(orden)
+>       assert herramienta.on_option(opcion)
+E       AssertionError: assert False
+E        +  where False = on_option('y')
+E        +    where on_option = RejillaTool(ctx=ToolContext(execute=<bound method History.execute of <core.commands.History object at 0x7f66dd4b3b30>>..., _prompt_source='EJES: origen de rejilla o [X intervalos (X)/Y intervalos (Y)/Angulo grados (A)/Suelto (S)/Fin (F)]:').on_option
+
+tests/test_v14973_opciones_con_valor.py:19: AssertionError
+_ test_intervalo_y_angulo_se_pueden_pedir_sin_argumento[angulo-30-angle-30-EJES] _
+
+plugin = PluginSpec(id='arquitectura_ingecad', name='ARQBIM-CTEX', version='1.49.72-dev', description='Dibujo arquitectónico 2D...ector at 0x7f66e7633920>, where='layer'),), on_activate=None, on_deactivate=<function al_desactivar at 0x7f66e72a4fe0>)
+orden = 'EJES', opcion = 'angulo', valor = '30', clave = 'angle', esperado = 30
+
+    @pytest.mark.parametrize('orden', ['EJES', 'REJILLA'])
+    @pytest.mark.parametrize('opcion, valor, clave, esperado', [
+        ('x', '2x3', 'x', '2x3'), ('y', '1x4', 'y', '1x4'),
+        ('angulo', '30', 'angle', 30),
+    ])
+    def test_intervalo_y_angulo_se_pueden_pedir_sin_argumento(plugin, orden, opcion, valor, clave, esperado):
+        sesion = Session(plugin)
+        herramienta = sesion.tool(orden)
+>       assert herramienta.on_option(opcion)
+E       AssertionError: assert False
+E        +  where False = on_option('angulo')
+E        +    where on_option = GridTool(ctx=ToolContext(execute=<bound method History.execute of <core.commands.History object at 0x7f66dd7dfa40>>, p..., _prompt_source='EJES: origen de rejilla o [X intervalos (X)/Y intervalos (Y)/Angulo grados (A)/Suelto (S)/Fin (F)]:').on_option
+
+tests/test_v14973_opciones_con_valor.py:19: AssertionError
+_ test_intervalo_y_angulo_se_pueden_pedir_sin_argumento[angulo-30-angle-30-REJILLA] _
+
+plugin = PluginSpec(id='arquitectura_ingecad', name='ARQBIM-CTEX', version='1.49.72-dev', description='Dibujo arquitectónico 2D...ector at 0x7f66e7633920>, where='layer'),), on_activate=None, on_deactivate=<function al_desactivar at 0x7f66e72a4fe0>)
+orden = 'REJILLA', opcion = 'angulo', valor = '30', clave = 'angle'
+esperado = 30
+
+    @pytest.mark.parametrize('orden', ['EJES', 'REJILLA'])
+    @pytest.mark.parametrize('opcion, valor, clave, esperado', [
+        ('x', '2x3', 'x', '2x3'), ('y', '1x4', 'y', '1x4'),
+        ('angulo', '30', 'angle', 30),
+    ])
+    def test_intervalo_y_angulo_se_pueden_pedir_sin_argumento(plugin, orden, opcion, valor, clave, esperado):
+        sesion = Session(plugin)
+        herramienta = sesion.tool(orden)
+>       assert herramienta.on_option(opcion)
+E       AssertionError: assert False
+E        +  where False = on_option('angulo')
+E        +    where on_option = RejillaTool(ctx=ToolContext(execute=<bound method History.execute of <core.commands.History object at 0x7f66dd742600>>..., _prompt_source='EJES: origen de rejilla o [X intervalos (X)/Y intervalos (Y)/Angulo grados (A)/Suelto (S)/Fin (F)]:').on_option
+
+tests/test_v14973_opciones_con_valor.py:19: AssertionError
+_____ test_editar_eje_ofrece_opciones_despues_de_designarlo_y_pide_numero ______
+
+plugin = PluginSpec(id='arquitectura_ingecad', name='ARQBIM-CTEX', version='1.49.72-dev', description='Dibujo arquitectónico 2D...ector at 0x7f66e7633920>, where='layer'),), on_activate=None, on_deactivate=<function al_desactivar at 0x7f66e72a4fe0>)
+
+    def test_editar_eje_ofrece_opciones_despues_de_designarlo_y_pide_numero(plugin):
+        sesion = Session(plugin)
+        rejilla = sesion.tool('EJES')
+        rejilla.on_option('x 2x3')
+        rejilla.on_option('y 1x4')
+        rejilla.on_point((0., 0.))
+        herramienta = sesion.tool('EDITAREJE')
+>       assert '[' not in sesion.out[-1]
+E       AssertionError: assert '[' not in 'EDITAREJE: ... valor (R)]:'
+E         
+E         '[' is contained here:
+E           o medio o [Separaciones (S)/Ficha (F)/Renumerar valor (R)]:
+E         ?           +
+
+tests/test_v14973_opciones_con_valor.py:33: AssertionError
+______________ test_fin_del_armario_usa_el_mismo_cierre_que_intro ______________
+
+plugin = PluginSpec(id='arquitectura_ingecad', name='ARQBIM-CTEX', version='1.49.72-dev', description='Dibujo arquitectónico 2D...ector at 0x7f66e7633920>, where='layer'),), on_activate=None, on_deactivate=<function al_desactivar at 0x7f66e72a4fe0>)
+
+    def test_fin_del_armario_usa_el_mismo_cierre_que_intro(plugin):
+        sesion = Session(plugin)
+        herramienta = sesion.tool('ARMARIOBIM')
+>       assert herramienta.on_option('fin')
+E       AssertionError: assert False
+E        +  where False = on_option('fin')
+E        +    where on_option = CabinetTool(ctx=ToolContext(execute=<bound method History.execute of <core.commands.History object at 0x7f66dc7eb740>>...view_points=[], _prompt_source='ARMARIOBIM: designe la cara frontal o [Ficha (FI)/Modificar selección (M)/Fin (FIN)]:').on_option
+
+tests/test_v14973_opciones_con_valor.py:43: AssertionError
+_____________ test_dividemuro_pide_el_numero_y_reutiliza_su_rango ______________
+
+plugin = PluginSpec(id='arquitectura_ingecad', name='ARQBIM-CTEX', version='1.49.72-dev', description='Dibujo arquitectónico 2D...ector at 0x7f66e7633920>, where='layer'),), on_activate=None, on_deactivate=<function al_desactivar at 0x7f66e72a4fe0>)
+
+    def test_dividemuro_pide_el_numero_y_reutiliza_su_rango(plugin):
+        sesion = Session(plugin)
+        herramienta = sesion.tool('DIVIDEMURO')
+>       assert herramienta.on_option('número de partes')
+E       AssertionError: assert False
+E        +  where False = on_option('número de partes')
+E        +    where on_option = DivideMuroTool(ctx=ToolContext(execute=<bound method History.execute of <core.commands.History object at 0x7f66dc749f1... 0,3 m, longitud hasta el muro de enfrente): primer punto o [número de partes (N)/Longitud (L)/Espesor (E)/Tipo (T)]:').on_option
+
+tests/test_v14973_opciones_con_valor.py:51: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_v14973_opciones_con_valor.py::test_intervalo_y_angulo_se_pueden_pedir_sin_argumento[x-2x3-x-2x3-EJES]
+FAILED tests/test_v14973_opciones_con_valor.py::test_intervalo_y_angulo_se_pueden_pedir_sin_argumento[x-2x3-x-2x3-REJILLA]
+FAILED tests/test_v14973_opciones_con_valor.py::test_intervalo_y_angulo_se_pueden_pedir_sin_argumento[y-1x4-y-1x4-EJES]
+FAILED tests/test_v14973_opciones_con_valor.py::test_intervalo_y_angulo_se_pueden_pedir_sin_argumento[y-1x4-y-1x4-REJILLA]
+FAILED tests/test_v14973_opciones_con_valor.py::test_intervalo_y_angulo_se_pueden_pedir_sin_argumento[angulo-30-angle-30-EJES]
+FAILED tests/test_v14973_opciones_con_valor.py::test_intervalo_y_angulo_se_pueden_pedir_sin_argumento[angulo-30-angle-30-REJILLA]
+FAILED tests/test_v14973_opciones_con_valor.py::test_editar_eje_ofrece_opciones_despues_de_designarlo_y_pide_numero
+FAILED tests/test_v14973_opciones_con_valor.py::test_fin_del_armario_usa_el_mismo_cierre_que_intro
+FAILED tests/test_v14973_opciones_con_valor.py::test_dividemuro_pide_el_numero_y_reutiliza_su_rango
+9 failed in 12.80s

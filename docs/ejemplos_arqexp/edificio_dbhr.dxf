@@ -1,0 +1,16168 @@
+  0
+SECTION
+  2
+HEADER
+  9
+$ACADVER
+  1
+AC1032
+  9
+$ACADMAINTVER
+ 90
+4
+  9
+$DWGCODEPAGE
+  3
+ANSI_1252
+  9
+$LASTSAVEDBY
+  1
+ezdxf
+  9
+$REQUIREDVERSIONS
+160
+0
+  9
+$INSBASE
+ 10
+0.0
+ 20
+0.0
+ 30
+0.0
+  9
+$EXTMIN
+ 10
+1e+20
+ 20
+1e+20
+ 30
+1e+20
+  9
+$EXTMAX
+ 10
+-1e+20
+ 20
+-1e+20
+ 30
+-1e+20
+  9
+$LIMMIN
+ 10
+0.0
+ 20
+0.0
+  9
+$LIMMAX
+ 10
+420.0
+ 20
+297.0
+  9
+$ORTHOMODE
+ 70
+0
+  9
+$REGENMODE
+ 70
+1
+  9
+$FILLMODE
+ 70
+1
+  9
+$QTEXTMODE
+ 70
+0
+  9
+$MIRRTEXT
+ 70
+0
+  9
+$LTSCALE
+ 40
+1.0
+  9
+$ATTMODE
+ 70
+1
+  9
+$TEXTSIZE
+ 40
+2.5
+  9
+$TRACEWID
+ 40
+1.0
+  9
+$TEXTSTYLE
+  7
+Standard
+  9
+$CLAYER
+  8
+0
+  9
+$CELTYPE
+  6
+ByLayer
+  9
+$CECOLOR
+ 62
+256
+  9
+$CELTSCALE
+ 40
+1.0
+  9
+$DISPSILH
+ 70
+0
+  9
+$DIMSCALE
+ 40
+1.0
+  9
+$DIMASZ
+ 40
+2.5
+  9
+$DIMEXO
+ 40
+0.625
+  9
+$DIMDLI
+ 40
+3.75
+  9
+$DIMRND
+ 40
+0.0
+  9
+$DIMDLE
+ 40
+0.0
+  9
+$DIMEXE
+ 40
+1.25
+  9
+$DIMTP
+ 40
+0.0
+  9
+$DIMTM
+ 40
+0.0
+  9
+$DIMTXT
+ 40
+2.5
+  9
+$DIMCEN
+ 40
+2.5
+  9
+$DIMTSZ
+ 40
+0.0
+  9
+$DIMTOL
+ 70
+0
+  9
+$DIMLIM
+ 70
+0
+  9
+$DIMTIH
+ 70
+0
+  9
+$DIMTOH
+ 70
+0
+  9
+$DIMSE1
+ 70
+0
+  9
+$DIMSE2
+ 70
+0
+  9
+$DIMTAD
+ 70
+1
+  9
+$DIMZIN
+ 70
+8
+  9
+$DIMBLK
+  1
+
+  9
+$DIMASO
+ 70
+1
+  9
+$DIMSHO
+ 70
+1
+  9
+$DIMPOST
+  1
+
+  9
+$DIMAPOST
+  1
+
+  9
+$DIMALT
+ 70
+0
+  9
+$DIMALTD
+ 70
+3
+  9
+$DIMALTF
+ 40
+0.03937007874
+  9
+$DIMLFAC
+ 40
+1.0
+  9
+$DIMTOFL
+ 70
+1
+  9
+$DIMTVP
+ 40
+0.0
+  9
+$DIMTIX
+ 70
+0
+  9
+$DIMSOXD
+ 70
+0
+  9
+$DIMSAH
+ 70
+0
+  9
+$DIMBLK1
+  1
+
+  9
+$DIMBLK2
+  1
+
+  9
+$DIMSTYLE
+  2
+ISO-25
+  9
+$DIMCLRD
+ 70
+0
+  9
+$DIMCLRE
+ 70
+0
+  9
+$DIMCLRT
+ 70
+0
+  9
+$DIMTFAC
+ 40
+1.0
+  9
+$DIMGAP
+ 40
+0.625
+  9
+$DIMJUST
+ 70
+0
+  9
+$DIMSD1
+ 70
+0
+  9
+$DIMSD2
+ 70
+0
+  9
+$DIMTOLJ
+ 70
+0
+  9
+$DIMTZIN
+ 70
+8
+  9
+$DIMALTZ
+ 70
+0
+  9
+$DIMALTTZ
+ 70
+0
+  9
+$DIMUPT
+ 70
+0
+  9
+$DIMDEC
+ 70
+2
+  9
+$DIMTDEC
+ 70
+2
+  9
+$DIMALTU
+ 70
+2
+  9
+$DIMALTTD
+ 70
+3
+  9
+$DIMTXSTY
+  7
+Standard
+  9
+$DIMAUNIT
+ 70
+0
+  9
+$DIMADEC
+ 70
+0
+  9
+$DIMALTRND
+ 40
+0.0
+  9
+$DIMAZIN
+ 70
+0
+  9
+$DIMDSEP
+ 70
+44
+  9
+$DIMATFIT
+ 70
+3
+  9
+$DIMFRAC
+ 70
+0
+  9
+$DIMLDRBLK
+  1
+
+  9
+$DIMLUNIT
+ 70
+2
+  9
+$DIMLWD
+ 70
+-2
+  9
+$DIMLWE
+ 70
+-2
+  9
+$DIMTMOVE
+ 70
+0
+  9
+$DIMFXL
+ 40
+1.0
+  9
+$DIMFXLON
+ 70
+0
+  9
+$DIMJOGANG
+ 40
+0.785398163397
+  9
+$DIMTFILL
+ 70
+0
+  9
+$DIMTFILLCLR
+ 70
+0
+  9
+$DIMARCSYM
+ 70
+0
+  9
+$DIMLTYPE
+  6
+
+  9
+$DIMLTEX1
+  6
+
+  9
+$DIMLTEX2
+  6
+
+  9
+$DIMTXTDIRECTION
+ 70
+0
+  9
+$LUNITS
+ 70
+2
+  9
+$LUPREC
+ 70
+4
+  9
+$SKETCHINC
+ 40
+1.0
+  9
+$FILLETRAD
+ 40
+10.0
+  9
+$AUNITS
+ 70
+0
+  9
+$AUPREC
+ 70
+2
+  9
+$MENU
+  1
+.
+  9
+$ELEVATION
+ 40
+0.0
+  9
+$PELEVATION
+ 40
+0.0
+  9
+$THICKNESS
+ 40
+0.0
+  9
+$LIMCHECK
+ 70
+0
+  9
+$CHAMFERA
+ 40
+0.0
+  9
+$CHAMFERB
+ 40
+0.0
+  9
+$CHAMFERC
+ 40
+0.0
+  9
+$CHAMFERD
+ 40
+0.0
+  9
+$SKPOLY
+ 70
+0
+  9
+$TDCREATE
+ 40
+2461403.8007523147
+  9
+$TDUCREATE
+ 40
+2458532.153996898
+  9
+$TDUPDATE
+ 40
+2461403.8008101853
+  9
+$TDUUPDATE
+ 40
+2458532.1544311
+  9
+$TDINDWG
+ 40
+0.0
+  9
+$TDUSRTIMER
+ 40
+0.0
+  9
+$USRTIMER
+ 70
+1
+  9
+$ANGBASE
+ 50
+0.0
+  9
+$ANGDIR
+ 70
+0
+  9
+$PDMODE
+ 70
+0
+  9
+$PDSIZE
+ 40
+0.0
+  9
+$PLINEWID
+ 40
+0.0
+  9
+$SPLFRAME
+ 70
+0
+  9
+$SPLINETYPE
+ 70
+6
+  9
+$SPLINESEGS
+ 70
+8
+  9
+$HANDSEED
+  5
+1D6D
+  9
+$SURFTAB1
+ 70
+6
+  9
+$SURFTAB2
+ 70
+6
+  9
+$SURFTYPE
+ 70
+6
+  9
+$SURFU
+ 70
+6
+  9
+$SURFV
+ 70
+6
+  9
+$UCSBASE
+  2
+
+  9
+$UCSNAME
+  2
+
+  9
+$UCSORG
+ 10
+0.0
+ 20
+0.0
+ 30
+0.0
+  9
+$UCSXDIR
+ 10
+1.0
+ 20
+0.0
+ 30
+0.0
+  9
+$UCSYDIR
+ 10
+0.0
+ 20
+1.0
+ 30
+0.0
+  9
+$UCSORTHOREF
+  2
+
+  9
+$UCSORTHOVIEW
+ 70
+0
+  9
+$UCSORGTOP
+ 10
+0.0
+ 20
+0.0
+ 30
+0.0
+  9
+$UCSORGBOTTOM
+ 10
+0.0
+ 20
+0.0
+ 30
+0.0
+  9
+$UCSORGLEFT
+ 10
+0.0
+ 20
+0.0
+ 30
+0.0
+  9
+$UCSORGRIGHT
+ 10
+0.0
+ 20
+0.0
+ 30
+0.0
+  9
+$UCSORGFRONT
+ 10
+0.0
+ 20
+0.0
+ 30
+0.0
+  9
+$UCSORGBACK
+ 10
+0.0
+ 20
+0.0
+ 30
+0.0
+  9
+$PUCSBASE
+  2
+
+  9
+$PUCSNAME
+  2
+
+  9
+$PUCSORG
+ 10
+0.0
+ 20
+0.0
+ 30
+0.0
+  9
+$PUCSXDIR
+ 10
+1.0
+ 20
+0.0
+ 30
+0.0
+  9
+$PUCSYDIR
+ 10
+0.0
+ 20
+1.0
+ 30
+0.0
+  9
+$PUCSORTHOREF
+  2
+
+  9
+$PUCSORTHOVIEW
+ 70
+0
+  9
+$PUCSORGTOP
+ 10
+0.0
+ 20
+0.0
+ 30
+0.0
+  9
+$PUCSORGBOTTOM
+ 10
+0.0
+ 20
+0.0
+ 30
+0.0
+  9
+$PUCSORGLEFT
+ 10
+0.0
+ 20
+0.0
+ 30
+0.0
+  9
+$PUCSORGRIGHT
+ 10
+0.0
+ 20
+0.0
+ 30
+0.0
+  9
+$PUCSORGFRONT
+ 10
+0.0
+ 20
+0.0
+ 30
+0.0
+  9
+$PUCSORGBACK
+ 10
+0.0
+ 20
+0.0
+ 30
+0.0
+  9
+$USERI1
+ 70
+0
+  9
+$USERI2
+ 70
+0
+  9
+$USERI3
+ 70
+0
+  9
+$USERI4
+ 70
+0
+  9
+$USERI5
+ 70
+0
+  9
+$USERR1
+ 40
+0.0
+  9
+$USERR2
+ 40
+0.0
+  9
+$USERR3
+ 40
+0.0
+  9
+$USERR4
+ 40
+0.0
+  9
+$USERR5
+ 40
+0.0
+  9
+$WORLDVIEW
+ 70
+1
+  9
+$SHADEDGE
+ 70
+3
+  9
+$SHADEDIF
+ 70
+70
+  9
+$TILEMODE
+ 70
+1
+  9
+$MAXACTVP
+ 70
+64
+  9
+$PINSBASE
+ 10
+0.0
+ 20
+0.0
+ 30
+0.0
+  9
+$PLIMCHECK
+ 70
+0
+  9
+$PEXTMIN
+ 10
+1e+20
+ 20
+1e+20
+ 30
+1e+20
+  9
+$PEXTMAX
+ 10
+-1e+20
+ 20
+-1e+20
+ 30
+-1e+20
+  9
+$PLIMMIN
+ 10
+0.0
+ 20
+0.0
+  9
+$PLIMMAX
+ 10
+420.0
+ 20
+297.0
+  9
+$UNITMODE
+ 70
+0
+  9
+$VISRETAIN
+ 70
+1
+  9
+$PLINEGEN
+ 70
+0
+  9
+$PSLTSCALE
+ 70
+1
+  9
+$TREEDEPTH
+ 70
+3020
+  9
+$CMLSTYLE
+  2
+Standard
+  9
+$CMLJUST
+ 70
+0
+  9
+$CMLSCALE
+ 40
+20.0
+  9
+$PROXYGRAPHICS
+ 70
+1
+  9
+$MEASUREMENT
+ 70
+1
+  9
+$CELWEIGHT
+370
+-1
+  9
+$ENDCAPS
+280
+0
+  9
+$JOINSTYLE
+280
+0
+  9
+$LWDISPLAY
+290
+0
+  9
+$INSUNITS
+ 70
+6
+  9
+$HYPERLINKBASE
+  1
+
+  9
+$STYLESHEET
+  1
+
+  9
+$XEDIT
+290
+1
+  9
+$CEPSNTYPE
+380
+0
+  9
+$PSTYLEMODE
+290
+1
+  9
+$FINGERPRINTGUID
+  2
+{4FE85CF2-F76F-4ACF-9F31-99381511FA36}
+  9
+$VERSIONGUID
+  2
+{389DBA63-3412-491A-B581-688C62C50FC6}
+  9
+$EXTNAMES
+290
+1
+  9
+$PSVPSCALE
+ 40
+0.0
+  9
+$OLESTARTUP
+290
+0
+  9
+$SORTENTS
+280
+127
+  9
+$INDEXCTL
+280
+0
+  9
+$HIDETEXT
+280
+1
+  9
+$XCLIPFRAME
+280
+1
+  9
+$HALOGAP
+280
+0
+  9
+$OBSCOLOR
+ 70
+257
+  9
+$OBSLTYPE
+280
+0
+  9
+$INTERSECTIONDISPLAY
+280
+0
+  9
+$INTERSECTIONCOLOR
+ 70
+257
+  9
+$DIMASSOC
+280
+2
+  9
+$PROJECTNAME
+  1
+
+  9
+$CAMERADISPLAY
+290
+0
+  9
+$LENSLENGTH
+ 40
+50.0
+  9
+$CAMERAHEIGHT
+ 40
+0.0
+  9
+$STEPSPERSEC
+ 40
+24.0
+  9
+$STEPSIZE
+ 40
+100.0
+  9
+$3DDWFPREC
+ 40
+2.0
+  9
+$PSOLWIDTH
+ 40
+0.005
+  9
+$PSOLHEIGHT
+ 40
+0.08
+  9
+$LOFTANG1
+ 40
+1.570796326795
+  9
+$LOFTANG2
+ 40
+1.570796326795
+  9
+$LOFTMAG1
+ 40
+0.0
+  9
+$LOFTMAG2
+ 40
+0.0
+  9
+$LOFTPARAM
+ 70
+7
+  9
+$LOFTNORMALS
+280
+1
+  9
+$LATITUDE
+ 40
+37.795
+  9
+$LONGITUDE
+ 40
+-122.394
+  9
+$NORTHDIRECTION
+ 40
+0.0
+  9
+$TIMEZONE
+ 70
+-8000
+  9
+$LIGHTGLYPHDISPLAY
+280
+1
+  9
+$TILEMODELIGHTSYNCH
+280
+1
+  9
+$CMATERIAL
+347
+20
+  9
+$SOLIDHIST
+280
+0
+  9
+$SHOWHIST
+280
+1
+  9
+$DWFFRAME
+280
+2
+  9
+$DGNFRAME
+280
+2
+  9
+$REALWORLDSCALE
+290
+1
+  9
+$INTERFERECOLOR
+ 62
+256
+  9
+$CSHADOW
+280
+0
+  9
+$SHADOWPLANELOCATION
+ 40
+0.0
+  0
+ENDSEC
+  0
+SECTION
+  2
+CLASSES
+  0
+CLASS
+  1
+SCALE
+  2
+AcDbScale
+  3
+ObjectDBX Classes
+ 90
+1153
+ 91
+0
+280
+0
+281
+0
+  0
+CLASS
+  1
+ACDBDICTIONARYWDFLT
+  2
+AcDbDictionaryWithDefault
+  3
+ObjectDBX Classes
+ 90
+0
+ 91
+0
+280
+0
+281
+0
+  0
+CLASS
+  1
+SUN
+  2
+AcDbSun
+  3
+SCENEOE
+ 90
+1153
+ 91
+0
+280
+0
+281
+0
+  0
+CLASS
+  1
+VISUALSTYLE
+  2
+AcDbVisualStyle
+  3
+ObjectDBX Classes
+ 90
+4095
+ 91
+0
+280
+0
+281
+0
+  0
+CLASS
+  1
+MATERIAL
+  2
+AcDbMaterial
+  3
+ObjectDBX Classes
+ 90
+1153
+ 91
+0
+280
+0
+281
+0
+  0
+CLASS
+  1
+TABLESTYLE
+  2
+AcDbTableStyle
+  3
+ObjectDBX Classes
+ 90
+4095
+ 91
+0
+280
+0
+281
+0
+  0
+CLASS
+  1
+MLEADERSTYLE
+  2
+AcDbMLeaderStyle
+  3
+ACDB_MLEADERSTYLE_CLASS
+ 90
+4095
+ 91
+0
+280
+0
+281
+0
+  0
+CLASS
+  1
+DICTIONARYVAR
+  2
+AcDbDictionaryVar
+  3
+ObjectDBX Classes
+ 90
+0
+ 91
+0
+280
+0
+281
+0
+  0
+CLASS
+  1
+CELLSTYLEMAP
+  2
+AcDbCellStyleMap
+  3
+ObjectDBX Classes
+ 90
+1152
+ 91
+0
+280
+0
+281
+0
+  0
+CLASS
+  1
+MENTALRAYRENDERSETTINGS
+  2
+AcDbMentalRayRenderSettings
+  3
+SCENEOE
+ 90
+1024
+ 91
+0
+280
+0
+281
+0
+  0
+CLASS
+  1
+ACDBDETAILVIEWSTYLE
+  2
+AcDbDetailViewStyle
+  3
+ObjectDBX Classes
+ 90
+1025
+ 91
+0
+280
+0
+281
+0
+  0
+CLASS
+  1
+ACDBSECTIONVIEWSTYLE
+  2
+AcDbSectionViewStyle
+  3
+ObjectDBX Classes
+ 90
+1025
+ 91
+0
+280
+0
+281
+0
+  0
+CLASS
+  1
+RASTERVARIABLES
+  2
+AcDbRasterVariables
+  3
+ISM
+ 90
+0
+ 91
+0
+280
+0
+281
+0
+  0
+CLASS
+  1
+ACDBPLACEHOLDER
+  2
+AcDbPlaceHolder
+  3
+ObjectDBX Classes
+ 90
+0
+ 91
+0
+280
+0
+281
+0
+  0
+CLASS
+  1
+LAYOUT
+  2
+AcDbLayout
+  3
+ObjectDBX Classes
+ 90
+0
+ 91
+0
+280
+0
+281
+0
+  0
+ENDSEC
+  0
+SECTION
+  2
+TABLES
+  0
+TABLE
+  2
+VPORT
+  5
+8
+330
+0
+100
+AcDbSymbolTable
+ 70
+1
+  0
+VPORT
+  5
+23
+330
+8
+100
+AcDbSymbolTableRecord
+100
+AcDbViewportTableRecord
+  2
+*Active
+ 70
+0
+ 10
+0.0
+ 20
+0.0
+ 11
+1.0
+ 21
+1.0
+ 12
+0.0
+ 22
+0.0
+ 13
+0.0
+ 23
+0.0
+ 14
+0.5
+ 24
+0.5
+ 15
+0.5
+ 25
+0.5
+ 16
+0.0
+ 26
+0.0
+ 36
+1.0
+ 17
+0.0
+ 27
+0.0
+ 37
+0.0
+ 40
+1000.0
+ 41
+1.34
+ 42
+50.0
+ 43
+0.0
+ 44
+0.0
+ 50
+0.0
+ 51
+0.0
+ 71
+0
+ 72
+1000
+ 73
+1
+ 74
+3
+ 75
+0
+ 76
+0
+ 77
+0
+ 78
+0
+281
+0
+ 65
+0
+146
+0.0
+  0
+ENDTAB
+  0
+TABLE
+  2
+LTYPE
+  5
+2
+330
+0
+100
+AcDbSymbolTable
+ 70
+3
+  0
+LTYPE
+  5
+24
+330
+2
+100
+AcDbSymbolTableRecord
+100
+AcDbLinetypeTableRecord
+  2
+ByBlock
+ 70
+0
+  3
+
+ 72
+65
+ 73
+0
+ 40
+0.0
+  0
+LTYPE
+  5
+25
+330
+2
+100
+AcDbSymbolTableRecord
+100
+AcDbLinetypeTableRecord
+  2
+ByLayer
+ 70
+0
+  3
+
+ 72
+65
+ 73
+0
+ 40
+0.0
+  0
+LTYPE
+  5
+26
+330
+2
+100
+AcDbSymbolTableRecord
+100
+AcDbLinetypeTableRecord
+  2
+Continuous
+ 70
+0
+  3
+
+ 72
+65
+ 73
+0
+ 40
+0.0
+  0
+ENDTAB
+  0
+TABLE
+  2
+LAYER
+  5
+1
+330
+0
+100
+AcDbSymbolTable
+ 70
+11
+  0
+LAYER
+  5
+27
+330
+1
+100
+AcDbSymbolTableRecord
+100
+AcDbLayerTableRecord
+  2
+0
+ 70
+0
+ 62
+7
+  6
+Continuous
+370
+-3
+390
+13
+347
+21
+  0
+LAYER
+  5
+28
+330
+1
+100
+AcDbSymbolTableRecord
+100
+AcDbLayerTableRecord
+  2
+Defpoints
+ 70
+0
+ 62
+7
+  6
+Continuous
+290
+0
+370
+-3
+390
+13
+347
+21
+  0
+LAYER
+  5
+51
+330
+1
+100
+AcDbSymbolTableRecord
+100
+AcDbLayerTableRecord
+  2
+ARQ-MUROS3D
+ 70
+0
+ 62
+-8
+  6
+Continuous
+370
+-3
+390
+13
+347
+21
+  0
+LAYER
+  5
+52
+330
+1
+100
+AcDbSymbolTableRecord
+100
+AcDbLayerTableRecord
+  2
+ARQ-MUROS
+ 70
+0
+ 62
+8
+  6
+Continuous
+370
+-3
+390
+13
+347
+21
+  0
+LAYER
+  5
+53
+330
+1
+100
+AcDbSymbolTableRecord
+100
+AcDbLayerTableRecord
+  2
+ARQ-PARTICIONES
+ 70
+0
+ 62
+8
+  6
+Continuous
+370
+-3
+390
+13
+347
+21
+  0
+LAYER
+  5
+54
+330
+1
+100
+AcDbSymbolTableRecord
+100
+AcDbLayerTableRecord
+  2
+ARQ-MEDIANERAS
+ 70
+0
+ 62
+8
+  6
+Continuous
+370
+-3
+390
+13
+347
+21
+  0
+LAYER
+  5
+55
+330
+1
+100
+AcDbSymbolTableRecord
+100
+AcDbLayerTableRecord
+  2
+ARQ-SOTANO
+ 70
+0
+ 62
+8
+  6
+Continuous
+370
+-3
+390
+13
+347
+21
+  0
+LAYER
+  5
+56
+330
+1
+100
+AcDbSymbolTableRecord
+100
+AcDbLayerTableRecord
+  2
+ARQ-DEFENSAS
+ 70
+0
+ 62
+8
+  6
+Continuous
+370
+-3
+390
+13
+347
+21
+  0
+LAYER
+  5
+5A
+330
+1
+100
+AcDbSymbolTableRecord
+100
+AcDbLayerTableRecord
+  2
+ARQ-CARPINTERIA
+ 70
+0
+ 62
+6
+  6
+Continuous
+370
+-3
+390
+13
+347
+21
+  0
+LAYER
+  5
+D2
+330
+1
+100
+AcDbSymbolTableRecord
+100
+AcDbLayerTableRecord
+  2
+ARQ-HUECOS3D
+ 70
+0
+ 62
+-3
+  6
+Continuous
+370
+-3
+390
+13
+347
+21
+  0
+LAYER
+  5
+3F9
+330
+1
+100
+AcDbSymbolTableRecord
+100
+AcDbLayerTableRecord
+  2
+ARQ-RECINTOS
+ 70
+0
+ 62
+3
+  6
+Continuous
+370
+-3
+390
+13
+347
+21
+  0
+ENDTAB
+  0
+TABLE
+  2
+STYLE
+  5
+5
+330
+0
+100
+AcDbSymbolTable
+ 70
+1
+  0
+STYLE
+  5
+29
+330
+5
+100
+AcDbSymbolTableRecord
+100
+AcDbTextStyleTableRecord
+  2
+Standard
+ 70
+0
+ 40
+0.0
+ 41
+1.0
+ 50
+0.0
+ 71
+0
+ 42
+2.5
+  3
+arial.ttf
+  4
+
+1001
+ACAD
+1000
+Arial
+1071
+34
+  0
+ENDTAB
+  0
+TABLE
+  2
+VIEW
+  5
+7
+330
+0
+100
+AcDbSymbolTable
+ 70
+0
+  0
+ENDTAB
+  0
+TABLE
+  2
+UCS
+  5
+6
+330
+0
+100
+AcDbSymbolTable
+ 70
+0
+  0
+ENDTAB
+  0
+TABLE
+  2
+APPID
+  5
+3
+330
+0
+100
+AcDbSymbolTable
+ 70
+5
+  0
+APPID
+  5
+2A
+330
+3
+100
+AcDbSymbolTableRecord
+100
+AcDbRegAppTableRecord
+  2
+ACAD
+ 70
+0
+  0
+APPID
+  5
+58
+330
+3
+100
+AcDbSymbolTableRecord
+100
+AcDbRegAppTableRecord
+  2
+ARQINGECAD
+ 70
+0
+  0
+APPID
+  5
+59
+330
+3
+100
+AcDbSymbolTableRecord
+100
+AcDbRegAppTableRecord
+  2
+ARQMARCO
+ 70
+0
+  0
+APPID
+  5
+1D6A
+330
+3
+100
+AcDbSymbolTableRecord
+100
+AcDbRegAppTableRecord
+  2
+HATCHBACKGROUNDCOLOR
+ 70
+0
+  0
+APPID
+  5
+1D6B
+330
+3
+100
+AcDbSymbolTableRecord
+100
+AcDbRegAppTableRecord
+  2
+EZDXF
+ 70
+0
+  0
+ENDTAB
+  0
+TABLE
+  2
+DIMSTYLE
+  5
+4
+330
+0
+100
+AcDbSymbolTable
+ 70
+6
+100
+AcDbDimStyleTable
+  0
+DIMSTYLE
+105
+2B
+330
+4
+100
+AcDbSymbolTableRecord
+100
+AcDbDimStyleTableRecord
+  2
+Standard
+ 70
+0
+ 40
+1.0
+ 41
+2.5
+ 42
+0.625
+ 43
+3.75
+ 44
+1.25
+ 45
+0.0
+ 46
+0.0
+ 47
+0.0
+ 48
+0.0
+ 49
+2.5
+140
+2.5
+141
+2.5
+142
+0.0
+143
+0.03937007874
+144
+1.0
+145
+0.0
+146
+1.0
+147
+0.625
+148
+0.0
+ 69
+0
+ 70
+0
+ 71
+0
+ 72
+0
+ 73
+0
+ 74
+0
+ 75
+0
+ 76
+0
+ 77
+1
+ 78
+8
+ 79
+3
+170
+0
+171
+3
+172
+1
+173
+0
+174
+0
+175
+0
+176
+0
+177
+0
+178
+0
+179
+2
+271
+2
+272
+2
+273
+2
+274
+3
+275
+0
+276
+0
+277
+2
+278
+44
+279
+0
+280
+0
+281
+0
+282
+0
+283
+0
+284
+8
+285
+0
+286
+0
+288
+0
+289
+3
+290
+0
+371
+-2
+372
+-2
+  0
+DIMSTYLE
+105
+2F
+330
+4
+100
+AcDbSymbolTableRecord
+100
+AcDbDimStyleTableRecord
+  2
+ISO-25
+ 70
+0
+ 40
+1.0
+ 41
+2.5
+ 42
+0.625
+ 43
+3.75
+ 44
+1.25
+ 45
+0.0
+ 46
+0.0
+ 47
+0.0
+ 48
+0.0
+ 49
+2.5
+140
+2.5
+141
+2.5
+142
+0.0
+143
+0.03937007874
+144
+1.0
+145
+0.0
+146
+1.0
+147
+0.625
+148
+0.0
+ 69
+0
+ 70
+0
+ 71
+0
+ 72
+0
+ 73
+0
+ 74
+0
+ 75
+0
+ 76
+0
+ 77
+1
+ 78
+8
+ 79
+3
+170
+0
+171
+3
+172
+1
+173
+0
+174
+0
+175
+0
+176
+0
+177
+0
+178
+0
+179
+2
+271
+2
+272
+2
+273
+2
+274
+3
+275
+0
+276
+0
+277
+2
+278
+44
+279
+0
+280
+0
+281
+0
+282
+0
+283
+0
+284
+8
+285
+0
+286
+0
+288
+0
+289
+3
+290
+0
+340
+29
+371
+-2
+372
+-2
+  0
+DIMSTYLE
+105
+30
+330
+4
+100
+AcDbSymbolTableRecord
+100
+AcDbDimStyleTableRecord
+  2
+Acot-50
+ 70
+0
+ 40
+50.0
+ 41
+2.5
+ 42
+0.625
+ 43
+3.75
+ 44
+1.25
+ 45
+0.0
+ 46
+0.0
+ 47
+0.0
+ 48
+0.0
+ 49
+2.5
+140
+2.5
+141
+2.5
+142
+0.0
+143
+0.03937007874
+144
+1.0
+145
+0.0
+146
+1.0
+147
+0.625
+148
+0.0
+ 69
+0
+ 70
+0
+ 71
+0
+ 72
+0
+ 73
+0
+ 74
+0
+ 75
+0
+ 76
+0
+ 77
+1
+ 78
+8
+ 79
+3
+170
+0
+171
+3
+172
+1
+173
+0
+174
+0
+175
+0
+176
+0
+177
+0
+178
+0
+179
+2
+271
+2
+272
+2
+273
+2
+274
+3
+275
+0
+276
+0
+277
+2
+278
+44
+279
+0
+280
+0
+281
+0
+282
+0
+283
+0
+284
+8
+285
+0
+286
+0
+288
+0
+289
+3
+290
+0
+340
+29
+371
+-2
+372
+-2
+  0
+DIMSTYLE
+105
+31
+330
+4
+100
+AcDbSymbolTableRecord
+100
+AcDbDimStyleTableRecord
+  2
+Acot-100
+ 70
+0
+ 40
+100.0
+ 41
+2.5
+ 42
+0.625
+ 43
+3.75
+ 44
+1.25
+ 45
+0.0
+ 46
+0.0
+ 47
+0.0
+ 48
+0.0
+ 49
+2.5
+140
+2.5
+141
+2.5
+142
+0.0
+143
+0.03937007874
+144
+1.0
+145
+0.0
+146
+1.0
+147
+0.625
+148
+0.0
+ 69
+0
+ 70
+0
+ 71
+0
+ 72
+0
+ 73
+0
+ 74
+0
+ 75
+0
+ 76
+0
+ 77
+1
+ 78
+8
+ 79
+3
+170
+0
+171
+3
+172
+1
+173
+0
+174
+0
+175
+0
+176
+0
+177
+0
+178
+0
+179
+2
+271
+2
+272
+2
+273
+2
+274
+3
+275
+0
+276
+0
+277
+2
+278
+44
+279
+0
+280
+0
+281
+0
+282
+0
+283
+0
+284
+8
+285
+0
+286
+0
+288
+0
+289
+3
+290
+0
+340
+29
+371
+-2
+372
+-2
+  0
+DIMSTYLE
+105
+32
+330
+4
+100
+AcDbSymbolTableRecord
+100
+AcDbDimStyleTableRecord
+  2
+Acot-200
+ 70
+0
+ 40
+200.0
+ 41
+2.5
+ 42
+0.625
+ 43
+3.75
+ 44
+1.25
+ 45
+0.0
+ 46
+0.0
+ 47
+0.0
+ 48
+0.0
+ 49
+2.5
+140
+2.5
+141
+2.5
+142
+0.0
+143
+0.03937007874
+144
+1.0
+145
+0.0
+146
+1.0
+147
+0.625
+148
+0.0
+ 69
+0
+ 70
+0
+ 71
+0
+ 72
+0
+ 73
+0
+ 74
+0
+ 75
+0
+ 76
+0
+ 77
+1
+ 78
+8
+ 79
+3
+170
+0
+171
+3
+172
+1
+173
+0
+174
+0
+175
+0
+176
+0
+177
+0
+178
+0
+179
+2
+271
+2
+272
+2
+273
+2
+274
+3
+275
+0
+276
+0
+277
+2
+278
+44
+279
+0
+280
+0
+281
+0
+282
+0
+283
+0
+284
+8
+285
+0
+286
+0
+288
+0
+289
+3
+290
+0
+340
+29
+371
+-2
+372
+-2
+  0
+DIMSTYLE
+105
+33
+330
+4
+100
+AcDbSymbolTableRecord
+100
+AcDbDimStyleTableRecord
+  2
+Acot-500
+ 70
+0
+ 40
+500.0
+ 41
+2.5
+ 42
+0.625
+ 43
+3.75
+ 44
+1.25
+ 45
+0.0
+ 46
+0.0
+ 47
+0.0
+ 48
+0.0
+ 49
+2.5
+140
+2.5
+141
+2.5
+142
+0.0
+143
+0.03937007874
+144
+1.0
+145
+0.0
+146
+1.0
+147
+0.625
+148
+0.0
+ 69
+0
+ 70
+0
+ 71
+0
+ 72
+0
+ 73
+0
+ 74
+0
+ 75
+0
+ 76
+0
+ 77
+1
+ 78
+8
+ 79
+3
+170
+0
+171
+3
+172
+1
+173
+0
+174
+0
+175
+0
+176
+0
+177
+0
+178
+0
+179
+2
+271
+2
+272
+2
+273
+2
+274
+3
+275
+0
+276
+0
+277
+2
+278
+44
+279
+0
+280
+0
+281
+0
+282
+0
+283
+0
+284
+8
+285
+0
+286
+0
+288
+0
+289
+3
+290
+0
+340
+29
+371
+-2
+372
+-2
+  0
+ENDTAB
+  0
+TABLE
+  2
+BLOCK_RECORD
+  5
+9
+330
+0
+100
+AcDbSymbolTable
+ 70
+2
+  0
+BLOCK_RECORD
+  5
+17
+330
+9
+100
+AcDbSymbolTableRecord
+100
+AcDbBlockTableRecord
+  2
+*Model_Space
+340
+1A
+ 70
+0
+280
+1
+281
+0
+  0
+BLOCK_RECORD
+  5
+1B
+330
+9
+100
+AcDbSymbolTableRecord
+100
+AcDbBlockTableRecord
+  2
+*Paper_Space
+340
+1E
+ 70
+0
+280
+1
+281
+0
+  0
+ENDTAB
+  0
+ENDSEC
+  0
+SECTION
+  2
+BLOCKS
+  0
+BLOCK
+  5
+18
+330
+17
+100
+AcDbEntity
+  8
+0
+100
+AcDbBlockBegin
+  2
+*Model_Space
+ 70
+0
+ 10
+0.0
+ 20
+0.0
+ 30
+0.0
+  3
+*Model_Space
+  1
+
+  0
+ENDBLK
+  5
+19
+330
+17
+100
+AcDbEntity
+  8
+0
+100
+AcDbBlockEnd
+  0
+BLOCK
+  5
+1C
+330
+1B
+100
+AcDbEntity
+  8
+0
+100
+AcDbBlockBegin
+  2
+*Paper_Space
+ 70
+0
+ 10
+0.0
+ 20
+0.0
+ 30
+0.0
+  3
+*Paper_Space
+  1
+
+  0
+ENDBLK
+  5
+1D
+330
+1B
+100
+AcDbEntity
+  8
+0
+100
+AcDbBlockEnd
+  0
+ENDSEC
+  0
+SECTION
+  2
+ENTITIES
+  0
+LWPOLYLINE
+  5
+57
+102
+{ACAD_REACTORS
+330
+5F
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-MUROS
+ 60
+1
+100
+AcDbPolyline
+ 90
+2
+ 70
+0
+ 10
+0.0
+ 20
+0.0
+ 10
+12.0
+ 20
+0.0
+1001
+ARQINGECAD
+1000
+{"kind":"wall","schema":2,"id":"5e110b1f969f49c28aa93ed9533487c3","a":[0.0,0.0],"b":[12.0,0.0],"thickness":0.25,"height":2.7,"base":0.0,"reference":"eje","ifc_class":"IfcWall","wall_category":"fachada
+1000
+","type_name":"Fachada","level":"Planta baja","height_constraint":"fixed","level_id":"7964fd7021f556c68841c144f592c4d2","level_offset":0.0}
+1001
+ARQMARCO
+1011
+0.0
+1021
+0.0
+1031
+0.0
+1012
+1.0
+1022
+0.0
+1032
+0.0
+1012
+0.0
+1022
+1.0
+1032
+0.0
+1012
+0.0
+1022
+0.0
+1032
+1.0
+1070
+2
+1040
+0.0
+1040
+0.0
+1040
+12.0
+1040
+0.0
+  0
+LWPOLYLINE
+  5
+64
+102
+{ACAD_REACTORS
+330
+6B
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-MUROS
+ 60
+1
+100
+AcDbPolyline
+ 90
+2
+ 70
+0
+ 10
+12.0
+ 20
+0.0
+ 10
+12.0
+ 20
+6.0
+1001
+ARQINGECAD
+1000
+{"kind":"wall","schema":2,"id":"a3cff65cac424063947f60ca5f0d65a1","a":[12.0,0.0],"b":[12.0,6.0],"thickness":0.25,"height":2.7,"base":0.0,"reference":"eje","ifc_class":"IfcWall","wall_category":"fachad
+1000
+a","type_name":"Fachada","level":"Planta baja","height_constraint":"fixed","level_id":"7964fd7021f556c68841c144f592c4d2","level_offset":0.0}
+1001
+ARQMARCO
+1011
+0.0
+1021
+0.0
+1031
+0.0
+1012
+1.0
+1022
+0.0
+1032
+0.0
+1012
+0.0
+1022
+1.0
+1032
+0.0
+1012
+0.0
+1022
+0.0
+1032
+1.0
+1070
+2
+1040
+12.0
+1040
+0.0
+1040
+12.0
+1040
+6.0
+  0
+LWPOLYLINE
+  5
+72
+102
+{ACAD_REACTORS
+330
+7B
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-MUROS
+ 60
+1
+100
+AcDbPolyline
+ 90
+2
+ 70
+0
+ 10
+12.0
+ 20
+6.0
+ 10
+0.0
+ 20
+6.0
+1001
+ARQINGECAD
+1000
+{"kind":"wall","schema":2,"id":"6b3a0d3ba22b4f1b82b460d5a6cf8fdb","a":[12.0,6.0],"b":[0.0,6.0],"thickness":0.25,"height":2.7,"base":0.0,"reference":"eje","ifc_class":"IfcWall","wall_category":"fachada
+1000
+","type_name":"Fachada","level":"Planta baja","height_constraint":"fixed","level_id":"7964fd7021f556c68841c144f592c4d2","level_offset":0.0}
+1001
+ARQMARCO
+1011
+0.0
+1021
+0.0
+1031
+0.0
+1012
+1.0
+1022
+0.0
+1032
+0.0
+1012
+0.0
+1022
+1.0
+1032
+0.0
+1012
+0.0
+1022
+0.0
+1032
+1.0
+1070
+2
+1040
+12.0
+1040
+6.0
+1040
+0.0
+1040
+6.0
+  0
+LWPOLYLINE
+  5
+84
+102
+{ACAD_REACTORS
+330
+8D
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-MEDIANERAS
+ 60
+1
+100
+AcDbPolyline
+ 90
+2
+ 70
+0
+ 10
+0.0
+ 20
+6.0
+ 10
+0.0
+ 20
+0.0
+1001
+ARQINGECAD
+1000
+{"kind":"wall","schema":2,"id":"59df5cd6707b4502859c906dfb1dfe37","a":[0.0,6.0],"b":[0.0,0.0],"thickness":0.25,"height":2.7,"base":0.0,"reference":"eje","ifc_class":"IfcWall","wall_category":"medianer
+1000
+a","type_name":"Medianera","level":"Planta baja","height_constraint":"fixed","level_id":"7964fd7021f556c68841c144f592c4d2","level_offset":0.0}
+1001
+ARQMARCO
+1011
+0.0
+1021
+0.0
+1031
+0.0
+1012
+1.0
+1022
+0.0
+1032
+0.0
+1012
+0.0
+1022
+1.0
+1032
+0.0
+1012
+0.0
+1022
+0.0
+1032
+1.0
+1070
+2
+1040
+0.0
+1040
+6.0
+1040
+0.0
+1040
+0.0
+  0
+LWPOLYLINE
+  5
+96
+102
+{ACAD_REACTORS
+330
+A3
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-PARTICIONES
+ 60
+1
+100
+AcDbPolyline
+ 90
+2
+ 70
+0
+ 10
+6.0
+ 20
+0.0
+ 10
+6.0
+ 20
+6.0
+1001
+ARQINGECAD
+1000
+{"kind":"wall","schema":2,"id":"38e2146d5b8149e4bbfa958d866153d2","a":[6.0,0.0],"b":[6.0,6.0],"thickness":0.25,"height":2.7,"base":0.0,"reference":"eje","ifc_class":"IfcWall","wall_category":"particio
+1000
+n","type_name":"Separaci\u00f3n","level":"Planta baja","height_constraint":"fixed","level_id":"7964fd7021f556c68841c144f592c4d2","level_offset":0.0}
+1001
+ARQMARCO
+1011
+0.0
+1021
+0.0
+1031
+0.0
+1012
+1.0
+1022
+0.0
+1032
+0.0
+1012
+0.0
+1022
+1.0
+1032
+0.0
+1012
+0.0
+1022
+0.0
+1032
+1.0
+1070
+2
+1040
+6.0
+1040
+0.0
+1040
+6.0
+1040
+6.0
+  0
+LWPOLYLINE
+  5
+B0
+102
+{ACAD_REACTORS
+330
+C1
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-PARTICIONES
+ 60
+1
+100
+AcDbPolyline
+ 90
+2
+ 70
+0
+ 10
+0.0
+ 20
+3.0
+ 10
+6.0
+ 20
+3.0
+1001
+ARQINGECAD
+1000
+{"kind":"wall","schema":2,"id":"f2faf46fc6bd40c7a60c6e3c278ec988","a":[0.0,3.0],"b":[6.0,3.0],"thickness":0.1,"height":2.7,"base":0.0,"reference":"eje","ifc_class":"IfcWall","wall_category":"particion
+1000
+","type_name":"Tabique","level":"Planta baja","height_constraint":"fixed","level_id":"7964fd7021f556c68841c144f592c4d2","level_offset":0.0}
+1001
+ARQMARCO
+1011
+0.0
+1021
+0.0
+1031
+0.0
+1012
+1.0
+1022
+0.0
+1032
+0.0
+1012
+0.0
+1022
+1.0
+1032
+0.0
+1012
+0.0
+1022
+0.0
+1032
+1.0
+1070
+2
+1040
+0.0
+1040
+3.0
+1040
+6.0
+1040
+3.0
+  0
+LWPOLYLINE
+  5
+D3
+102
+{ACAD_REACTORS
+330
+EE
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-HUECOS3D
+100
+AcDbPolyline
+ 90
+2
+ 70
+0
+ 10
+2.0
+ 20
+3.0
+ 10
+2.8
+ 20
+3.0
+1001
+ARQINGECAD
+1000
+{"kind":"opening","schema":3,"id":"8f21456cd4a8435d9858044a9c3f969e","wall_id":"f2faf46fc6bd40c7a60c6e3c278ec988","offset":2.0,"width":0.8,"sill":0.0,"height":2.0,"type":"door","type_name":"Puerta","t
+1000
+apajuntas_umbral":0.2,"tapajuntas_ancho":0.0,"tapajuntas_espesor":0.018,"tapajuntas_caras":"ambas","he_envolvente":"pendiente","he_uh":null,"he_clase_aire":0,"he_fraccion_vidrio":null,"he_g_vidrio":nu
+1000
+ll,"he_proteccion":"ninguna","he_g_protegido":null,"he_obstaculo":"retranqueo","he_fsh":null,"he_voladizo_vuelo":null,"he_voladizo_separacion":null,"he_referencia":"","mark":"","mark_manual":false,"ha
+1000
+ndle_height":0.0,"handle_material":"Acero","handles_mode":"activa","handles":1,"curve_mode":"plana","facet_sagitta":0.005,"width_reference":"cuerda","leaves":1,"leaf":0.74,"leaf2":0.0,"frame_width":0.
+1000
+03,"frame_depth":0.0,"side":1,"hinge":0,"angle":90.0,"face":"interior","sill_kind":"","main_leaf":"left","operation":"SWINGING","ifc_class":"IfcDoor","setback":0.0,"setback_from":"exterior"}
+1001
+ARQMARCO
+1011
+0.0
+1021
+0.0
+1031
+0.0
+1012
+1.0
+1022
+0.0
+1032
+0.0
+1012
+0.0
+1022
+1.0
+1032
+0.0
+1012
+0.0
+1022
+0.0
+1032
+1.0
+1070
+2
+1040
+2.0
+1040
+3.0
+1040
+2.8
+1040
+3.0
+  0
+LWPOLYLINE
+  5
+109
+102
+{ACAD_REACTORS
+330
+128
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-PARTICIONES
+ 60
+1
+100
+AcDbPolyline
+ 90
+2
+ 70
+0
+ 10
+6.0
+ 20
+3.0
+ 10
+12.0
+ 20
+3.0
+1001
+ARQINGECAD
+1000
+{"kind":"wall","schema":2,"id":"e9c801f93a75424a97226b4c63862a6f","a":[6.0,3.0],"b":[12.0,3.0],"thickness":0.1,"height":2.7,"base":0.0,"reference":"eje","ifc_class":"IfcWall","wall_category":"particio
+1000
+n","type_name":"Tabique","level":"Planta baja","height_constraint":"fixed","level_id":"7964fd7021f556c68841c144f592c4d2","level_offset":0.0}
+1001
+ARQMARCO
+1011
+0.0
+1021
+0.0
+1031
+0.0
+1012
+1.0
+1022
+0.0
+1032
+0.0
+1012
+0.0
+1022
+1.0
+1032
+0.0
+1012
+0.0
+1022
+0.0
+1032
+1.0
+1070
+2
+1040
+6.0
+1040
+3.0
+1040
+12.0
+1040
+3.0
+  0
+LWPOLYLINE
+  5
+147
+102
+{ACAD_REACTORS
+330
+170
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-HUECOS3D
+100
+AcDbPolyline
+ 90
+2
+ 70
+0
+ 10
+8.0
+ 20
+3.0
+ 10
+8.8
+ 20
+3.0
+1001
+ARQINGECAD
+1000
+{"kind":"opening","schema":3,"id":"5622e25fc54447da9662c72f75bc89d2","wall_id":"e9c801f93a75424a97226b4c63862a6f","offset":2.0,"width":0.8,"sill":0.0,"height":2.0,"type":"door","type_name":"Puerta","t
+1000
+apajuntas_umbral":0.2,"tapajuntas_ancho":0.0,"tapajuntas_espesor":0.018,"tapajuntas_caras":"ambas","he_envolvente":"pendiente","he_uh":null,"he_clase_aire":0,"he_fraccion_vidrio":null,"he_g_vidrio":nu
+1000
+ll,"he_proteccion":"ninguna","he_g_protegido":null,"he_obstaculo":"retranqueo","he_fsh":null,"he_voladizo_vuelo":null,"he_voladizo_separacion":null,"he_referencia":"","mark":"","mark_manual":false,"ha
+1000
+ndle_height":0.0,"handle_material":"Acero","handles_mode":"activa","handles":1,"curve_mode":"plana","facet_sagitta":0.005,"width_reference":"cuerda","leaves":1,"leaf":0.74,"leaf2":0.0,"frame_width":0.
+1000
+03,"frame_depth":0.0,"side":1,"hinge":0,"angle":90.0,"face":"interior","sill_kind":"","main_leaf":"left","operation":"SWINGING","ifc_class":"IfcDoor","setback":0.0,"setback_from":"exterior"}
+1001
+ARQMARCO
+1011
+0.0
+1021
+0.0
+1031
+0.0
+1012
+1.0
+1022
+0.0
+1032
+0.0
+1012
+0.0
+1022
+1.0
+1032
+0.0
+1012
+0.0
+1022
+0.0
+1032
+1.0
+1070
+2
+1040
+8.0
+1040
+3.0
+1040
+8.8
+1040
+3.0
+  0
+LWPOLYLINE
+  5
+199
+102
+{ACAD_REACTORS
+330
+1D0
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-HUECOS3D
+100
+AcDbPolyline
+ 90
+2
+ 70
+0
+ 10
+1.5
+ 20
+0.0
+ 10
+2.7
+ 20
+0.0
+1001
+ARQINGECAD
+1000
+{"kind":"opening","schema":3,"id":"ea6c060d96b14c66999357c9c4410cfe","wall_id":"5e110b1f969f49c28aa93ed9533487c3","offset":1.5,"width":1.2,"sill":0.9,"height":1.2,"type":"window","type_name":"Ventana"
+1000
+,"tapajuntas_umbral":0.2,"tapajuntas_ancho":0.0,"tapajuntas_espesor":0.018,"tapajuntas_caras":"ambas","he_envolvente":"pendiente","he_uh":null,"he_clase_aire":0,"he_fraccion_vidrio":null,"he_g_vidrio"
+1000
+:null,"he_proteccion":"ninguna","he_g_protegido":null,"he_obstaculo":"retranqueo","he_fsh":null,"he_voladizo_vuelo":null,"he_voladizo_separacion":null,"he_referencia":"","mark":"","mark_manual":false,
+1000
+"handle_height":0.0,"handle_material":"Acero","handles_mode":"activa","handles":1,"curve_mode":"plana","facet_sagitta":0.005,"width_reference":"cuerda","leaves":2,"leaf":0.0,"leaf2":0.0,"frame_width":
+1000
+0.05,"frame_depth":0.0,"side":1,"hinge":0,"angle":0.0,"face":"interior","sill_kind":"alfeizar","main_leaf":"left","operation":"SIDEHUNG","ifc_class":"IfcWindow","setback":0.0,"setback_from":"exterior"
+1000
+}
+1001
+ARQMARCO
+1011
+0.0
+1021
+0.0
+1031
+0.0
+1012
+1.0
+1022
+0.0
+1032
+0.0
+1012
+0.0
+1022
+1.0
+1032
+0.0
+1012
+0.0
+1022
+0.0
+1032
+1.0
+1070
+2
+1040
+1.5
+1040
+0.0
+1040
+2.7
+1040
+0.0
+  0
+LWPOLYLINE
+  5
+207
+102
+{ACAD_REACTORS
+330
+24C
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-HUECOS3D
+100
+AcDbPolyline
+ 90
+2
+ 70
+0
+ 10
+8.0
+ 20
+0.0
+ 10
+9.2
+ 20
+0.0
+1001
+ARQINGECAD
+1000
+{"kind":"opening","schema":3,"id":"d824e4a661ff4c6889cc3c62519404b9","wall_id":"5e110b1f969f49c28aa93ed9533487c3","offset":8.0,"width":1.2,"sill":0.9,"height":1.2,"type":"window","type_name":"Ventana"
+1000
+,"tapajuntas_umbral":0.2,"tapajuntas_ancho":0.0,"tapajuntas_espesor":0.018,"tapajuntas_caras":"ambas","he_envolvente":"pendiente","he_uh":null,"he_clase_aire":0,"he_fraccion_vidrio":null,"he_g_vidrio"
+1000
+:null,"he_proteccion":"ninguna","he_g_protegido":null,"he_obstaculo":"retranqueo","he_fsh":null,"he_voladizo_vuelo":null,"he_voladizo_separacion":null,"he_referencia":"","mark":"","mark_manual":false,
+1000
+"handle_height":0.0,"handle_material":"Acero","handles_mode":"activa","handles":1,"curve_mode":"plana","facet_sagitta":0.005,"width_reference":"cuerda","leaves":2,"leaf":0.0,"leaf2":0.0,"frame_width":
+1000
+0.05,"frame_depth":0.0,"side":1,"hinge":0,"angle":0.0,"face":"interior","sill_kind":"alfeizar","main_leaf":"left","operation":"SIDEHUNG","ifc_class":"IfcWindow","setback":0.0,"setback_from":"exterior"
+1000
+}
+1001
+ARQMARCO
+1011
+0.0
+1021
+0.0
+1031
+0.0
+1012
+1.0
+1022
+0.0
+1032
+0.0
+1012
+0.0
+1022
+1.0
+1032
+0.0
+1012
+0.0
+1022
+0.0
+1032
+1.0
+1070
+2
+1040
+8.0
+1040
+0.0
+1040
+9.2
+1040
+0.0
+  0
+LWPOLYLINE
+  5
+291
+102
+{ACAD_REACTORS
+330
+2E4
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-HUECOS3D
+100
+AcDbPolyline
+ 90
+2
+ 70
+0
+ 10
+10.0
+ 20
+6.0
+ 10
+8.8
+ 20
+6.0
+1001
+ARQINGECAD
+1000
+{"kind":"opening","schema":3,"id":"a304649a4f534430a32b9ee6d8936d42","wall_id":"6b3a0d3ba22b4f1b82b460d5a6cf8fdb","offset":2.0,"width":1.2,"sill":0.9,"height":1.2,"type":"window","type_name":"Ventana"
+1000
+,"tapajuntas_umbral":0.2,"tapajuntas_ancho":0.0,"tapajuntas_espesor":0.018,"tapajuntas_caras":"ambas","he_envolvente":"pendiente","he_uh":null,"he_clase_aire":0,"he_fraccion_vidrio":null,"he_g_vidrio"
+1000
+:null,"he_proteccion":"ninguna","he_g_protegido":null,"he_obstaculo":"retranqueo","he_fsh":null,"he_voladizo_vuelo":null,"he_voladizo_separacion":null,"he_referencia":"","mark":"","mark_manual":false,
+1000
+"handle_height":0.0,"handle_material":"Acero","handles_mode":"activa","handles":1,"curve_mode":"plana","facet_sagitta":0.005,"width_reference":"cuerda","leaves":2,"leaf":0.0,"leaf2":0.0,"frame_width":
+1000
+0.05,"frame_depth":0.0,"side":1,"hinge":0,"angle":0.0,"face":"interior","sill_kind":"alfeizar","main_leaf":"left","operation":"SIDEHUNG","ifc_class":"IfcWindow","setback":0.0,"setback_from":"exterior"
+1000
+}
+1001
+ARQMARCO
+1011
+0.0
+1021
+0.0
+1031
+0.0
+1012
+1.0
+1022
+0.0
+1032
+0.0
+1012
+0.0
+1022
+1.0
+1032
+0.0
+1012
+0.0
+1022
+0.0
+1032
+1.0
+1070
+2
+1040
+10.0
+1040
+6.0
+1040
+8.8
+1040
+6.0
+  0
+LWPOLYLINE
+  5
+337
+102
+{ACAD_REACTORS
+330
+398
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-HUECOS3D
+100
+AcDbPolyline
+ 90
+2
+ 70
+0
+ 10
+4.0
+ 20
+6.0
+ 10
+2.8000000000000007
+ 20
+6.0
+1001
+ARQINGECAD
+1000
+{"kind":"opening","schema":3,"id":"41b54eefec5a47368b7f184a1514cef0","wall_id":"6b3a0d3ba22b4f1b82b460d5a6cf8fdb","offset":8.0,"width":1.2,"sill":0.9,"height":1.2,"type":"window","type_name":"Ventana"
+1000
+,"tapajuntas_umbral":0.2,"tapajuntas_ancho":0.0,"tapajuntas_espesor":0.018,"tapajuntas_caras":"ambas","he_envolvente":"pendiente","he_uh":null,"he_clase_aire":0,"he_fraccion_vidrio":null,"he_g_vidrio"
+1000
+:null,"he_proteccion":"ninguna","he_g_protegido":null,"he_obstaculo":"retranqueo","he_fsh":null,"he_voladizo_vuelo":null,"he_voladizo_separacion":null,"he_referencia":"","mark":"","mark_manual":false,
+1000
+"handle_height":0.0,"handle_material":"Acero","handles_mode":"activa","handles":1,"curve_mode":"plana","facet_sagitta":0.005,"width_reference":"cuerda","leaves":2,"leaf":0.0,"leaf2":0.0,"frame_width":
+1000
+0.05,"frame_depth":0.0,"side":1,"hinge":0,"angle":0.0,"face":"interior","sill_kind":"alfeizar","main_leaf":"left","operation":"SIDEHUNG","ifc_class":"IfcWindow","setback":0.0,"setback_from":"exterior"
+1000
+}
+1001
+ARQMARCO
+1011
+0.0
+1021
+0.0
+1031
+0.0
+1012
+1.0
+1022
+0.0
+1032
+0.0
+1012
+0.0
+1022
+1.0
+1032
+0.0
+1012
+0.0
+1022
+0.0
+1032
+1.0
+1070
+2
+1040
+4.0
+1040
+6.0
+1040
+2.8000000000000007
+1040
+6.0
+  0
+LWPOLYLINE
+  5
+3FA
+330
+17
+100
+AcDbEntity
+  8
+ARQ-RECINTOS
+100
+AcDbPolyline
+ 90
+4
+ 70
+1
+ 10
+5.875
+ 20
+2.95
+ 10
+0.12499999999999997
+ 20
+2.95
+ 10
+0.125
+ 20
+0.125
+ 10
+5.875
+ 20
+0.125
+1001
+ARQINGECAD
+1000
+{"kind":"space","schema":1,"id":"4c33abf991ff471c8f8818413bfe7dab","ifc_class":"IfcSpace","seed":[2.0,1.5],"ref_vertex":[5.875,2.95],"name":"Sal\u00f3n","number":"1","use":"","level":"Planta baja","ba
+1000
+se":0.0,"height":2.5,"ceiling":false,"enclosure":"interior","cte":{},"area":16.243750000000002,"perimeter":17.15,"islands":[],"height_mode":"manual","boundary_mode":"walls","level_id":"7964fd7021f556c
+1000
+68841c144f592c4d2","level_offset":0.0,"upper_limit":"manual","upper_limit_ids":[],"lower_limit_ids":[],"free_height":2.5,"net_volume":40.60937500000001,"useful_area":16.243750000000002,"computable_are
+1000
+a":16.243750000000002,"unidad_uso":"A","unidad_tipo":"vivienda"}
+1001
+ARQMARCO
+1011
+0.0
+1021
+0.0
+1031
+0.0
+1012
+1.0
+1022
+0.0
+1032
+0.0
+1012
+0.0
+1022
+1.0
+1032
+0.0
+1012
+0.0
+1022
+0.0
+1032
+1.0
+1070
+4
+1040
+5.875
+1040
+2.95
+1040
+0.12499999999999997
+1040
+2.95
+1040
+0.125
+1040
+0.125
+1040
+5.875
+1040
+0.125
+  0
+LWPOLYLINE
+  5
+4BD
+330
+17
+100
+AcDbEntity
+  8
+ARQ-RECINTOS
+100
+AcDbPolyline
+ 90
+4
+ 70
+1
+ 10
+0.125
+ 20
+3.05
+ 10
+5.875
+ 20
+3.05
+ 10
+5.875
+ 20
+5.875
+ 10
+0.125
+ 20
+5.875
+1001
+ARQINGECAD
+1000
+{"kind":"space","schema":1,"id":"a5df3aedcd1d444190cdb90224e07427","ifc_class":"IfcSpace","seed":[2.0,4.5],"ref_vertex":[0.125,3.05],"name":"Dormitorio","number":"1","use":"","level":"Planta baja","ba
+1000
+se":0.0,"height":2.5,"ceiling":false,"enclosure":"interior","cte":{},"area":16.243750000000002,"perimeter":17.15,"islands":[],"height_mode":"manual","boundary_mode":"walls","level_id":"7964fd7021f556c
+1000
+68841c144f592c4d2","level_offset":0.0,"upper_limit":"manual","upper_limit_ids":[],"lower_limit_ids":[],"free_height":2.5,"net_volume":40.60937500000001,"useful_area":16.243750000000002,"computable_are
+1000
+a":16.243750000000002,"unidad_uso":"A","unidad_tipo":"vivienda"}
+1001
+ARQMARCO
+1011
+0.0
+1021
+0.0
+1031
+0.0
+1012
+1.0
+1022
+0.0
+1032
+0.0
+1012
+0.0
+1022
+1.0
+1032
+0.0
+1012
+0.0
+1022
+0.0
+1032
+1.0
+1070
+4
+1040
+0.125
+1040
+3.05
+1040
+5.875
+1040
+3.05
+1040
+5.875
+1040
+5.875
+1040
+0.125
+1040
+5.875
+  0
+LWPOLYLINE
+  5
+582
+330
+17
+100
+AcDbEntity
+  8
+ARQ-RECINTOS
+100
+AcDbPolyline
+ 90
+4
+ 70
+1
+ 10
+11.875
+ 20
+2.95
+ 10
+6.125
+ 20
+2.95
+ 10
+6.125
+ 20
+0.125
+ 10
+11.875
+ 20
+0.125
+1001
+ARQINGECAD
+1000
+{"kind":"space","schema":1,"id":"fe3e4685766449319d1cd39d77263b03","ifc_class":"IfcSpace","seed":[9.0,1.5],"ref_vertex":[11.875,2.95],"name":"Sal\u00f3n","number":"1","use":"","level":"Planta baja","b
+1000
+ase":0.0,"height":2.5,"ceiling":false,"enclosure":"interior","cte":{},"area":16.243750000000002,"perimeter":17.15,"islands":[],"height_mode":"manual","boundary_mode":"walls","level_id":"7964fd7021f556
+1000
+c68841c144f592c4d2","level_offset":0.0,"upper_limit":"manual","upper_limit_ids":[],"lower_limit_ids":[],"free_height":2.5,"net_volume":40.60937500000001,"useful_area":16.243750000000002,"computable_ar
+1000
+ea":16.243750000000002,"unidad_uso":"B","unidad_tipo":"vivienda"}
+1001
+ARQMARCO
+1011
+0.0
+1021
+0.0
+1031
+0.0
+1012
+1.0
+1022
+0.0
+1032
+0.0
+1012
+0.0
+1022
+1.0
+1032
+0.0
+1012
+0.0
+1022
+0.0
+1032
+1.0
+1070
+4
+1040
+11.875
+1040
+2.95
+1040
+6.125
+1040
+2.95
+1040
+6.125
+1040
+0.125
+1040
+11.875
+1040
+0.125
+  0
+LWPOLYLINE
+  5
+649
+330
+17
+100
+AcDbEntity
+  8
+ARQ-RECINTOS
+100
+AcDbPolyline
+ 90
+4
+ 70
+1
+ 10
+6.125
+ 20
+5.875
+ 10
+6.125
+ 20
+3.05
+ 10
+11.875
+ 20
+3.05
+ 10
+11.875
+ 20
+5.875
+1001
+ARQINGECAD
+1000
+{"kind":"space","schema":1,"id":"d62fd52008f2472d866986a61ca4d101","ifc_class":"IfcSpace","seed":[9.0,4.5],"ref_vertex":[6.125,5.875],"name":"Dormitorio","number":"1","use":"","level":"Planta baja","b
+1000
+ase":0.0,"height":2.5,"ceiling":false,"enclosure":"interior","cte":{},"area":16.243750000000002,"perimeter":17.15,"islands":[],"height_mode":"manual","boundary_mode":"walls","level_id":"7964fd7021f556
+1000
+c68841c144f592c4d2","level_offset":0.0,"upper_limit":"manual","upper_limit_ids":[],"lower_limit_ids":[],"free_height":2.5,"net_volume":40.60937500000001,"useful_area":16.243750000000002,"computable_ar
+1000
+ea":16.243750000000002,"unidad_uso":"B","unidad_tipo":"vivienda"}
+1001
+ARQMARCO
+1011
+0.0
+1021
+0.0
+1031
+0.0
+1012
+1.0
+1022
+0.0
+1032
+0.0
+1012
+0.0
+1022
+1.0
+1032
+0.0
+1012
+0.0
+1022
+0.0
+1032
+1.0
+1070
+4
+1040
+6.125
+1040
+5.875
+1040
+6.125
+1040
+3.05
+1040
+11.875
+1040
+3.05
+1040
+11.875
+1040
+5.875
+  0
+HATCH
+  5
+712
+330
+17
+100
+AcDbEntity
+  8
+0
+ 62
+8
+440
+33554470
+100
+AcDbHatch
+ 10
+0.0
+ 20
+0.0
+ 30
+3.0
+210
+0.0
+220
+0.0
+230
+1.0
+  2
+SOLID
+ 70
+1
+ 71
+0
+ 91
+1
+ 92
+3
+ 72
+0
+ 73
+1
+ 93
+4
+ 10
+-0.125
+ 20
+-0.125
+ 10
+12.125
+ 20
+-0.125
+ 10
+12.125
+ 20
+6.125
+ 10
+-0.125
+ 20
+6.125
+ 97
+0
+ 75
+0
+ 76
+1
+ 98
+0
+1001
+ARQINGECAD
+1000
+{"kind":"slab","schema":1,"id":"7ea47a5799e941f9b41f2bb65c295917","ifc_class":"IfcSlab","name":"Forjado","slab_kind":"forjado","material":"Sin definir","outer":[[-0.125,-0.125],[12.125,-0.125],[12.125
+1000
+,6.125],[-0.125,6.125]],"holes":[],"thickness":0.3,"base":2.7,"level":"Planta 1","hole_ids":[],"level_id":"e8a4694375084e38b3e858c6823f7daa","level_offset":-0.2999999999999998,"tipologia":"f1"}
+1001
+ARQMARCO
+1011
+0.0
+1021
+0.0
+1031
+0.0
+1012
+1.0
+1022
+0.0
+1032
+0.0
+1012
+0.0
+1022
+1.0
+1032
+0.0
+1012
+0.0
+1022
+0.0
+1032
+1.0
+  0
+LWPOLYLINE
+  5
+7DB
+102
+{ACAD_REACTORS
+330
+844
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-MUROS
+ 60
+1
+100
+AcDbPolyline
+ 90
+2
+ 70
+0
+ 10
+0.0
+ 20
+0.0
+ 10
+12.0
+ 20
+0.0
+1001
+ARQINGECAD
+1000
+{"kind":"wall","schema":2,"id":"53be90949efa4d9198f5931f586522fa","a":[0.0,0.0],"b":[12.0,0.0],"thickness":0.25,"height":2.7,"base":3.0,"reference":"eje","ifc_class":"IfcWall","wall_category":"fachada
+1000
+","type_name":"Fachada","level":"Planta 1","height_constraint":"fixed","level_id":"e8a4694375084e38b3e858c6823f7daa","level_offset":0.0}
+1001
+ARQMARCO
+1011
+0.0
+1021
+0.0
+1031
+0.0
+1012
+1.0
+1022
+0.0
+1032
+0.0
+1012
+0.0
+1022
+1.0
+1032
+0.0
+1012
+0.0
+1022
+0.0
+1032
+1.0
+1070
+2
+1040
+0.0
+1040
+0.0
+1040
+12.0
+1040
+0.0
+  0
+LWPOLYLINE
+  5
+8AD
+102
+{ACAD_REACTORS
+330
+918
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-MUROS
+ 60
+1
+100
+AcDbPolyline
+ 90
+2
+ 70
+0
+ 10
+12.0
+ 20
+0.0
+ 10
+12.0
+ 20
+6.0
+1001
+ARQINGECAD
+1000
+{"kind":"wall","schema":2,"id":"5611943db70d4cea9bb99cdc0eac5929","a":[12.0,0.0],"b":[12.0,6.0],"thickness":0.25,"height":2.7,"base":3.0,"reference":"eje","ifc_class":"IfcWall","wall_category":"fachad
+1000
+a","type_name":"Fachada","level":"Planta 1","height_constraint":"fixed","level_id":"e8a4694375084e38b3e858c6823f7daa","level_offset":0.0}
+1001
+ARQMARCO
+1011
+0.0
+1021
+0.0
+1031
+0.0
+1012
+1.0
+1022
+0.0
+1032
+0.0
+1012
+0.0
+1022
+1.0
+1032
+0.0
+1012
+0.0
+1022
+0.0
+1032
+1.0
+1070
+2
+1040
+12.0
+1040
+0.0
+1040
+12.0
+1040
+6.0
+  0
+LWPOLYLINE
+  5
+983
+102
+{ACAD_REACTORS
+330
+9F0
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-MUROS
+ 60
+1
+100
+AcDbPolyline
+ 90
+2
+ 70
+0
+ 10
+12.0
+ 20
+6.0
+ 10
+0.0
+ 20
+6.0
+1001
+ARQINGECAD
+1000
+{"kind":"wall","schema":2,"id":"b3f7d9252ff24f82a68f6686c0ba50bc","a":[12.0,6.0],"b":[0.0,6.0],"thickness":0.25,"height":2.7,"base":3.0,"reference":"eje","ifc_class":"IfcWall","wall_category":"fachada
+1000
+","type_name":"Fachada","level":"Planta 1","height_constraint":"fixed","level_id":"e8a4694375084e38b3e858c6823f7daa","level_offset":0.0}
+1001
+ARQMARCO
+1011
+0.0
+1021
+0.0
+1031
+0.0
+1012
+1.0
+1022
+0.0
+1032
+0.0
+1012
+0.0
+1022
+1.0
+1032
+0.0
+1012
+0.0
+1022
+0.0
+1032
+1.0
+1070
+2
+1040
+12.0
+1040
+6.0
+1040
+0.0
+1040
+6.0
+  0
+LWPOLYLINE
+  5
+A5D
+102
+{ACAD_REACTORS
+330
+ACA
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-MEDIANERAS
+ 60
+1
+100
+AcDbPolyline
+ 90
+2
+ 70
+0
+ 10
+0.0
+ 20
+6.0
+ 10
+0.0
+ 20
+0.0
+1001
+ARQINGECAD
+1000
+{"kind":"wall","schema":2,"id":"cffef20d9754458fb6798974c75e6faa","a":[0.0,6.0],"b":[0.0,0.0],"thickness":0.25,"height":2.7,"base":3.0,"reference":"eje","ifc_class":"IfcWall","wall_category":"medianer
+1000
+a","type_name":"Medianera","level":"Planta 1","height_constraint":"fixed","level_id":"e8a4694375084e38b3e858c6823f7daa","level_offset":0.0}
+1001
+ARQMARCO
+1011
+0.0
+1021
+0.0
+1031
+0.0
+1012
+1.0
+1022
+0.0
+1032
+0.0
+1012
+0.0
+1022
+1.0
+1032
+0.0
+1012
+0.0
+1022
+0.0
+1032
+1.0
+1070
+2
+1040
+0.0
+1040
+6.0
+1040
+0.0
+1040
+0.0
+  0
+LWPOLYLINE
+  5
+B37
+102
+{ACAD_REACTORS
+330
+BA8
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-PARTICIONES
+ 60
+1
+100
+AcDbPolyline
+ 90
+2
+ 70
+0
+ 10
+6.0
+ 20
+0.0
+ 10
+6.0
+ 20
+6.0
+1001
+ARQINGECAD
+1000
+{"kind":"wall","schema":2,"id":"c40d34c7f8574353a0ea461cdb33683a","a":[6.0,0.0],"b":[6.0,6.0],"thickness":0.25,"height":2.7,"base":3.0,"reference":"eje","ifc_class":"IfcWall","wall_category":"particio
+1000
+n","type_name":"Separaci\u00f3n","level":"Planta 1","height_constraint":"fixed","level_id":"e8a4694375084e38b3e858c6823f7daa","level_offset":0.0}
+1001
+ARQMARCO
+1011
+0.0
+1021
+0.0
+1031
+0.0
+1012
+1.0
+1022
+0.0
+1032
+0.0
+1012
+0.0
+1022
+1.0
+1032
+0.0
+1012
+0.0
+1022
+0.0
+1032
+1.0
+1070
+2
+1040
+6.0
+1040
+0.0
+1040
+6.0
+1040
+6.0
+  0
+LWPOLYLINE
+  5
+C19
+102
+{ACAD_REACTORS
+330
+C8E
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-PARTICIONES
+ 60
+1
+100
+AcDbPolyline
+ 90
+2
+ 70
+0
+ 10
+0.0
+ 20
+3.0
+ 10
+6.0
+ 20
+3.0
+1001
+ARQINGECAD
+1000
+{"kind":"wall","schema":2,"id":"1a891e09f04b47e6ab532575fdbbe125","a":[0.0,3.0],"b":[6.0,3.0],"thickness":0.1,"height":2.7,"base":3.0,"reference":"eje","ifc_class":"IfcWall","wall_category":"particion
+1000
+","type_name":"Tabique","level":"Planta 1","height_constraint":"fixed","level_id":"e8a4694375084e38b3e858c6823f7daa","level_offset":0.0}
+1001
+ARQMARCO
+1011
+0.0
+1021
+0.0
+1031
+0.0
+1012
+1.0
+1022
+0.0
+1032
+0.0
+1012
+0.0
+1022
+1.0
+1032
+0.0
+1012
+0.0
+1022
+0.0
+1032
+1.0
+1070
+2
+1040
+0.0
+1040
+3.0
+1040
+6.0
+1040
+3.0
+  0
+LWPOLYLINE
+  5
+D03
+102
+{ACAD_REACTORS
+330
+D82
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-HUECOS3D
+100
+AcDbPolyline
+ 90
+2
+ 70
+0
+ 10
+2.0
+ 20
+3.0
+ 10
+2.8
+ 20
+3.0
+1001
+ARQINGECAD
+1000
+{"kind":"opening","schema":3,"id":"5cff7015ac844356b070726eb01b94e6","wall_id":"1a891e09f04b47e6ab532575fdbbe125","offset":2.0,"width":0.8,"sill":0.0,"height":2.0,"type":"door","type_name":"Puerta","t
+1000
+apajuntas_umbral":0.2,"tapajuntas_ancho":0.0,"tapajuntas_espesor":0.018,"tapajuntas_caras":"ambas","he_envolvente":"pendiente","he_uh":null,"he_clase_aire":0,"he_fraccion_vidrio":null,"he_g_vidrio":nu
+1000
+ll,"he_proteccion":"ninguna","he_g_protegido":null,"he_obstaculo":"retranqueo","he_fsh":null,"he_voladizo_vuelo":null,"he_voladizo_separacion":null,"he_referencia":"","mark":"","mark_manual":false,"ha
+1000
+ndle_height":0.0,"handle_material":"Acero","handles_mode":"activa","handles":1,"curve_mode":"plana","facet_sagitta":0.005,"width_reference":"cuerda","leaves":1,"leaf":0.74,"leaf2":0.0,"frame_width":0.
+1000
+03,"frame_depth":0.0,"side":1,"hinge":0,"angle":90.0,"face":"interior","sill_kind":"","main_leaf":"left","operation":"SWINGING","ifc_class":"IfcDoor","setback":0.0,"setback_from":"exterior"}
+1001
+ARQMARCO
+1011
+0.0
+1021
+0.0
+1031
+0.0
+1012
+1.0
+1022
+0.0
+1032
+0.0
+1012
+0.0
+1022
+1.0
+1032
+0.0
+1012
+0.0
+1022
+0.0
+1032
+1.0
+1070
+2
+1040
+2.0
+1040
+3.0
+1040
+2.8
+1040
+3.0
+  0
+LWPOLYLINE
+  5
+E01
+102
+{ACAD_REACTORS
+330
+E84
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-PARTICIONES
+ 60
+1
+100
+AcDbPolyline
+ 90
+2
+ 70
+0
+ 10
+6.0
+ 20
+3.0
+ 10
+12.0
+ 20
+3.0
+1001
+ARQINGECAD
+1000
+{"kind":"wall","schema":2,"id":"58f2c1e9c0b643c79d62c303ab2a2b82","a":[6.0,3.0],"b":[12.0,3.0],"thickness":0.1,"height":2.7,"base":3.0,"reference":"eje","ifc_class":"IfcWall","wall_category":"particio
+1000
+n","type_name":"Tabique","level":"Planta 1","height_constraint":"fixed","level_id":"e8a4694375084e38b3e858c6823f7daa","level_offset":0.0}
+1001
+ARQMARCO
+1011
+0.0
+1021
+0.0
+1031
+0.0
+1012
+1.0
+1022
+0.0
+1032
+0.0
+1012
+0.0
+1022
+1.0
+1032
+0.0
+1012
+0.0
+1022
+0.0
+1032
+1.0
+1070
+2
+1040
+6.0
+1040
+3.0
+1040
+12.0
+1040
+3.0
+  0
+LWPOLYLINE
+  5
+F07
+102
+{ACAD_REACTORS
+330
+F94
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-HUECOS3D
+100
+AcDbPolyline
+ 90
+2
+ 70
+0
+ 10
+8.0
+ 20
+3.0
+ 10
+8.8
+ 20
+3.0
+1001
+ARQINGECAD
+1000
+{"kind":"opening","schema":3,"id":"c50d6a9e09eb4e10b33f7fb9382ab4fa","wall_id":"58f2c1e9c0b643c79d62c303ab2a2b82","offset":2.0,"width":0.8,"sill":0.0,"height":2.0,"type":"door","type_name":"Puerta","t
+1000
+apajuntas_umbral":0.2,"tapajuntas_ancho":0.0,"tapajuntas_espesor":0.018,"tapajuntas_caras":"ambas","he_envolvente":"pendiente","he_uh":null,"he_clase_aire":0,"he_fraccion_vidrio":null,"he_g_vidrio":nu
+1000
+ll,"he_proteccion":"ninguna","he_g_protegido":null,"he_obstaculo":"retranqueo","he_fsh":null,"he_voladizo_vuelo":null,"he_voladizo_separacion":null,"he_referencia":"","mark":"","mark_manual":false,"ha
+1000
+ndle_height":0.0,"handle_material":"Acero","handles_mode":"activa","handles":1,"curve_mode":"plana","facet_sagitta":0.005,"width_reference":"cuerda","leaves":1,"leaf":0.74,"leaf2":0.0,"frame_width":0.
+1000
+03,"frame_depth":0.0,"side":1,"hinge":0,"angle":90.0,"face":"interior","sill_kind":"","main_leaf":"left","operation":"SWINGING","ifc_class":"IfcDoor","setback":0.0,"setback_from":"exterior"}
+1001
+ARQMARCO
+1011
+0.0
+1021
+0.0
+1031
+0.0
+1012
+1.0
+1022
+0.0
+1032
+0.0
+1012
+0.0
+1022
+1.0
+1032
+0.0
+1012
+0.0
+1022
+0.0
+1032
+1.0
+1070
+2
+1040
+8.0
+1040
+3.0
+1040
+8.8
+1040
+3.0
+  0
+LWPOLYLINE
+  5
+1021
+102
+{ACAD_REACTORS
+330
+10BC
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-HUECOS3D
+100
+AcDbPolyline
+ 90
+2
+ 70
+0
+ 10
+1.5
+ 20
+0.0
+ 10
+2.7
+ 20
+0.0
+1001
+ARQINGECAD
+1000
+{"kind":"opening","schema":3,"id":"04bcaefa468d4276b7cf28b39c8a0bf3","wall_id":"53be90949efa4d9198f5931f586522fa","offset":1.5,"width":1.2,"sill":0.9,"height":1.2,"type":"window","type_name":"Ventana"
+1000
+,"tapajuntas_umbral":0.2,"tapajuntas_ancho":0.0,"tapajuntas_espesor":0.018,"tapajuntas_caras":"ambas","he_envolvente":"pendiente","he_uh":null,"he_clase_aire":0,"he_fraccion_vidrio":null,"he_g_vidrio"
+1000
+:null,"he_proteccion":"ninguna","he_g_protegido":null,"he_obstaculo":"retranqueo","he_fsh":null,"he_voladizo_vuelo":null,"he_voladizo_separacion":null,"he_referencia":"","mark":"","mark_manual":false,
+1000
+"handle_height":0.0,"handle_material":"Acero","handles_mode":"activa","handles":1,"curve_mode":"plana","facet_sagitta":0.005,"width_reference":"cuerda","leaves":2,"leaf":0.0,"leaf2":0.0,"frame_width":
+1000
+0.05,"frame_depth":0.0,"side":1,"hinge":0,"angle":0.0,"face":"interior","sill_kind":"alfeizar","main_leaf":"left","operation":"SIDEHUNG","ifc_class":"IfcWindow","setback":0.0,"setback_from":"exterior"
+1000
+}
+1001
+ARQMARCO
+1011
+0.0
+1021
+0.0
+1031
+0.0
+1012
+1.0
+1022
+0.0
+1032
+0.0
+1012
+0.0
+1022
+1.0
+1032
+0.0
+1012
+0.0
+1022
+0.0
+1032
+1.0
+1070
+2
+1040
+1.5
+1040
+0.0
+1040
+2.7
+1040
+0.0
+  0
+LWPOLYLINE
+  5
+1157
+102
+{ACAD_REACTORS
+330
+1200
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-HUECOS3D
+100
+AcDbPolyline
+ 90
+2
+ 70
+0
+ 10
+8.0
+ 20
+0.0
+ 10
+9.2
+ 20
+0.0
+1001
+ARQINGECAD
+1000
+{"kind":"opening","schema":3,"id":"3171f85fc510453ab44b83cfed60f065","wall_id":"53be90949efa4d9198f5931f586522fa","offset":8.0,"width":1.2,"sill":0.9,"height":1.2,"type":"window","type_name":"Ventana"
+1000
+,"tapajuntas_umbral":0.2,"tapajuntas_ancho":0.0,"tapajuntas_espesor":0.018,"tapajuntas_caras":"ambas","he_envolvente":"pendiente","he_uh":null,"he_clase_aire":0,"he_fraccion_vidrio":null,"he_g_vidrio"
+1000
+:null,"he_proteccion":"ninguna","he_g_protegido":null,"he_obstaculo":"retranqueo","he_fsh":null,"he_voladizo_vuelo":null,"he_voladizo_separacion":null,"he_referencia":"","mark":"","mark_manual":false,
+1000
+"handle_height":0.0,"handle_material":"Acero","handles_mode":"activa","handles":1,"curve_mode":"plana","facet_sagitta":0.005,"width_reference":"cuerda","leaves":2,"leaf":0.0,"leaf2":0.0,"frame_width":
+1000
+0.05,"frame_depth":0.0,"side":1,"hinge":0,"angle":0.0,"face":"interior","sill_kind":"alfeizar","main_leaf":"left","operation":"SIDEHUNG","ifc_class":"IfcWindow","setback":0.0,"setback_from":"exterior"
+1000
+}
+1001
+ARQMARCO
+1011
+0.0
+1021
+0.0
+1031
+0.0
+1012
+1.0
+1022
+0.0
+1032
+0.0
+1012
+0.0
+1022
+1.0
+1032
+0.0
+1012
+0.0
+1022
+0.0
+1032
+1.0
+1070
+2
+1040
+8.0
+1040
+0.0
+1040
+9.2
+1040
+0.0
+  0
+LWPOLYLINE
+  5
+12A9
+102
+{ACAD_REACTORS
+330
+1360
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-HUECOS3D
+100
+AcDbPolyline
+ 90
+2
+ 70
+0
+ 10
+10.0
+ 20
+6.0
+ 10
+8.8
+ 20
+6.0
+1001
+ARQINGECAD
+1000
+{"kind":"opening","schema":3,"id":"a8a3c714b2b3473abd1dc9b53f4c4f01","wall_id":"b3f7d9252ff24f82a68f6686c0ba50bc","offset":2.0,"width":1.2,"sill":0.9,"height":1.2,"type":"window","type_name":"Ventana"
+1000
+,"tapajuntas_umbral":0.2,"tapajuntas_ancho":0.0,"tapajuntas_espesor":0.018,"tapajuntas_caras":"ambas","he_envolvente":"pendiente","he_uh":null,"he_clase_aire":0,"he_fraccion_vidrio":null,"he_g_vidrio"
+1000
+:null,"he_proteccion":"ninguna","he_g_protegido":null,"he_obstaculo":"retranqueo","he_fsh":null,"he_voladizo_vuelo":null,"he_voladizo_separacion":null,"he_referencia":"","mark":"","mark_manual":false,
+1000
+"handle_height":0.0,"handle_material":"Acero","handles_mode":"activa","handles":1,"curve_mode":"plana","facet_sagitta":0.005,"width_reference":"cuerda","leaves":2,"leaf":0.0,"leaf2":0.0,"frame_width":
+1000
+0.05,"frame_depth":0.0,"side":1,"hinge":0,"angle":0.0,"face":"interior","sill_kind":"alfeizar","main_leaf":"left","operation":"SIDEHUNG","ifc_class":"IfcWindow","setback":0.0,"setback_from":"exterior"
+1000
+}
+1001
+ARQMARCO
+1011
+0.0
+1021
+0.0
+1031
+0.0
+1012
+1.0
+1022
+0.0
+1032
+0.0
+1012
+0.0
+1022
+1.0
+1032
+0.0
+1012
+0.0
+1022
+0.0
+1032
+1.0
+1070
+2
+1040
+10.0
+1040
+6.0
+1040
+8.8
+1040
+6.0
+  0
+LWPOLYLINE
+  5
+1417
+102
+{ACAD_REACTORS
+330
+14DC
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-HUECOS3D
+100
+AcDbPolyline
+ 90
+2
+ 70
+0
+ 10
+4.0
+ 20
+6.0
+ 10
+2.8000000000000007
+ 20
+6.0
+1001
+ARQINGECAD
+1000
+{"kind":"opening","schema":3,"id":"88181417222d4bf0a90512d26dc08517","wall_id":"b3f7d9252ff24f82a68f6686c0ba50bc","offset":8.0,"width":1.2,"sill":0.9,"height":1.2,"type":"window","type_name":"Ventana"
+1000
+,"tapajuntas_umbral":0.2,"tapajuntas_ancho":0.0,"tapajuntas_espesor":0.018,"tapajuntas_caras":"ambas","he_envolvente":"pendiente","he_uh":null,"he_clase_aire":0,"he_fraccion_vidrio":null,"he_g_vidrio"
+1000
+:null,"he_proteccion":"ninguna","he_g_protegido":null,"he_obstaculo":"retranqueo","he_fsh":null,"he_voladizo_vuelo":null,"he_voladizo_separacion":null,"he_referencia":"","mark":"","mark_manual":false,
+1000
+"handle_height":0.0,"handle_material":"Acero","handles_mode":"activa","handles":1,"curve_mode":"plana","facet_sagitta":0.005,"width_reference":"cuerda","leaves":2,"leaf":0.0,"leaf2":0.0,"frame_width":
+1000
+0.05,"frame_depth":0.0,"side":1,"hinge":0,"angle":0.0,"face":"interior","sill_kind":"alfeizar","main_leaf":"left","operation":"SIDEHUNG","ifc_class":"IfcWindow","setback":0.0,"setback_from":"exterior"
+1000
+}
+1001
+ARQMARCO
+1011
+0.0
+1021
+0.0
+1031
+0.0
+1012
+1.0
+1022
+0.0
+1032
+0.0
+1012
+0.0
+1022
+1.0
+1032
+0.0
+1012
+0.0
+1022
+0.0
+1032
+1.0
+1070
+2
+1040
+4.0
+1040
+6.0
+1040
+2.8000000000000007
+1040
+6.0
+  0
+LWPOLYLINE
+  5
+15A1
+330
+17
+100
+AcDbEntity
+  8
+ARQ-RECINTOS
+100
+AcDbPolyline
+ 90
+4
+ 70
+1
+ 10
+5.875
+ 20
+2.95
+ 10
+0.12499999999999997
+ 20
+2.95
+ 10
+0.125
+ 20
+0.125
+ 10
+5.875
+ 20
+0.125
+1001
+ARQINGECAD
+1000
+{"kind":"space","schema":1,"id":"04bc0fb04bb04a978c97c139f535a497","ifc_class":"IfcSpace","seed":[2.0,1.5],"ref_vertex":[5.875,2.95],"name":"Sal\u00f3n","number":"1","use":"","level":"Planta 1","base"
+1000
+:3.0,"height":2.5,"ceiling":false,"enclosure":"interior","cte":{},"area":16.243750000000002,"perimeter":17.15,"islands":[],"height_mode":"manual","boundary_mode":"walls","level_id":"e8a4694375084e38b3
+1000
+e858c6823f7daa","level_offset":0.0,"upper_limit":"manual","upper_limit_ids":[],"lower_limit_ids":[],"free_height":2.5,"net_volume":40.60937500000001,"useful_area":16.243750000000002,"computable_area":
+1000
+16.243750000000002,"unidad_uso":"C","unidad_tipo":"vivienda"}
+1001
+ARQMARCO
+1011
+0.0
+1021
+0.0
+1031
+0.0
+1012
+1.0
+1022
+0.0
+1032
+0.0
+1012
+0.0
+1022
+1.0
+1032
+0.0
+1012
+0.0
+1022
+0.0
+1032
+1.0
+1070
+4
+1040
+5.875
+1040
+2.95
+1040
+0.12499999999999997
+1040
+2.95
+1040
+0.125
+1040
+0.125
+1040
+5.875
+1040
+0.125
+  0
+LWPOLYLINE
+  5
+172C
+330
+17
+100
+AcDbEntity
+  8
+ARQ-RECINTOS
+100
+AcDbPolyline
+ 90
+4
+ 70
+1
+ 10
+0.125
+ 20
+3.05
+ 10
+5.875
+ 20
+3.05
+ 10
+5.875
+ 20
+5.875
+ 10
+0.125
+ 20
+5.875
+1001
+ARQINGECAD
+1000
+{"kind":"space","schema":1,"id":"d334f9159d0748b6bd400d355ef764f2","ifc_class":"IfcSpace","seed":[2.0,4.5],"ref_vertex":[0.125,3.05],"name":"Dormitorio","number":"1","use":"","level":"Planta 1","base"
+1000
+:3.0,"height":2.5,"ceiling":false,"enclosure":"interior","cte":{},"area":16.243750000000002,"perimeter":17.15,"islands":[],"height_mode":"manual","boundary_mode":"walls","level_id":"e8a4694375084e38b3
+1000
+e858c6823f7daa","level_offset":0.0,"upper_limit":"manual","upper_limit_ids":[],"lower_limit_ids":[],"free_height":2.5,"net_volume":40.60937500000001,"useful_area":16.243750000000002,"computable_area":
+1000
+16.243750000000002,"unidad_uso":"C","unidad_tipo":"vivienda"}
+1001
+ARQMARCO
+1011
+0.0
+1021
+0.0
+1031
+0.0
+1012
+1.0
+1022
+0.0
+1032
+0.0
+1012
+0.0
+1022
+1.0
+1032
+0.0
+1012
+0.0
+1022
+0.0
+1032
+1.0
+1070
+4
+1040
+0.125
+1040
+3.05
+1040
+5.875
+1040
+3.05
+1040
+5.875
+1040
+5.875
+1040
+0.125
+1040
+5.875
+  0
+LWPOLYLINE
+  5
+18B9
+330
+17
+100
+AcDbEntity
+  8
+ARQ-RECINTOS
+100
+AcDbPolyline
+ 90
+4
+ 70
+1
+ 10
+11.875
+ 20
+2.95
+ 10
+6.125
+ 20
+2.95
+ 10
+6.125
+ 20
+0.125
+ 10
+11.875
+ 20
+0.125
+1001
+ARQINGECAD
+1000
+{"kind":"space","schema":1,"id":"1426a4dbbcb0454ea349d616367b618c","ifc_class":"IfcSpace","seed":[9.0,1.5],"ref_vertex":[11.875,2.95],"name":"Sal\u00f3n","number":"1","use":"","level":"Planta 1","base
+1000
+":3.0,"height":2.5,"ceiling":false,"enclosure":"interior","cte":{},"area":16.243750000000002,"perimeter":17.15,"islands":[],"height_mode":"manual","boundary_mode":"walls","level_id":"e8a4694375084e38b
+1000
+3e858c6823f7daa","level_offset":0.0,"upper_limit":"manual","upper_limit_ids":[],"lower_limit_ids":[],"free_height":2.5,"net_volume":40.60937500000001,"useful_area":16.243750000000002,"computable_area"
+1000
+:16.243750000000002,"unidad_uso":"D","unidad_tipo":"vivienda"}
+1001
+ARQMARCO
+1011
+0.0
+1021
+0.0
+1031
+0.0
+1012
+1.0
+1022
+0.0
+1032
+0.0
+1012
+0.0
+1022
+1.0
+1032
+0.0
+1012
+0.0
+1022
+0.0
+1032
+1.0
+1070
+4
+1040
+11.875
+1040
+2.95
+1040
+6.125
+1040
+2.95
+1040
+6.125
+1040
+0.125
+1040
+11.875
+1040
+0.125
+  0
+LWPOLYLINE
+  5
+1A48
+330
+17
+100
+AcDbEntity
+  8
+ARQ-RECINTOS
+100
+AcDbPolyline
+ 90
+4
+ 70
+1
+ 10
+6.125
+ 20
+5.875
+ 10
+6.125
+ 20
+3.05
+ 10
+11.875
+ 20
+3.05
+ 10
+11.875
+ 20
+5.875
+1001
+ARQINGECAD
+1000
+{"kind":"space","schema":1,"id":"be0d01fd0b744bb182477798fc024e33","ifc_class":"IfcSpace","seed":[9.0,4.5],"ref_vertex":[6.125,5.875],"name":"Dormitorio","number":"1","use":"","level":"Planta 1","base
+1000
+":3.0,"height":2.5,"ceiling":false,"enclosure":"interior","cte":{},"area":16.243750000000002,"perimeter":17.15,"islands":[],"height_mode":"manual","boundary_mode":"walls","level_id":"e8a4694375084e38b
+1000
+3e858c6823f7daa","level_offset":0.0,"upper_limit":"manual","upper_limit_ids":[],"lower_limit_ids":[],"free_height":2.5,"net_volume":40.60937500000001,"useful_area":16.243750000000002,"computable_area"
+1000
+:16.243750000000002,"unidad_uso":"D","unidad_tipo":"vivienda"}
+1001
+ARQMARCO
+1011
+0.0
+1021
+0.0
+1031
+0.0
+1012
+1.0
+1022
+0.0
+1032
+0.0
+1012
+0.0
+1022
+1.0
+1032
+0.0
+1012
+0.0
+1022
+0.0
+1032
+1.0
+1070
+4
+1040
+6.125
+1040
+5.875
+1040
+6.125
+1040
+3.05
+1040
+11.875
+1040
+3.05
+1040
+11.875
+1040
+5.875
+  0
+HATCH
+  5
+1BD9
+330
+17
+100
+AcDbEntity
+  8
+0
+ 62
+8
+440
+33554470
+100
+AcDbHatch
+ 10
+0.0
+ 20
+0.0
+ 30
+6.0
+210
+0.0
+220
+0.0
+230
+1.0
+  2
+SOLID
+ 70
+1
+ 71
+0
+ 91
+1
+ 92
+3
+ 72
+0
+ 73
+1
+ 93
+4
+ 10
+-0.125
+ 20
+-0.125
+ 10
+12.125
+ 20
+-0.125
+ 10
+12.125
+ 20
+6.125
+ 10
+-0.125
+ 20
+6.125
+ 97
+0
+ 75
+0
+ 76
+1
+ 98
+0
+1001
+ARQINGECAD
+1000
+{"kind":"slab","schema":1,"id":"e50d967fa81848848512ae6989e09e96","ifc_class":"IfcSlab","name":"Forjado","slab_kind":"cubierta","material":"Sin definir","outer":[[-0.125,-0.125],[12.125,-0.125],[12.12
+1000
+5,6.125],[-0.125,6.125]],"holes":[],"thickness":0.3,"base":5.7,"level":"Planta 1","hole_ids":[],"level_id":"e8a4694375084e38b3e858c6823f7daa","level_offset":2.7,"tipologia":"c1"}
+1001
+ARQMARCO
+1011
+0.0
+1021
+0.0
+1031
+0.0
+1012
+1.0
+1022
+0.0
+1032
+0.0
+1012
+0.0
+1022
+1.0
+1032
+0.0
+1012
+0.0
+1022
+0.0
+1032
+1.0
+  0
+LINE
+  5
+1CA2
+102
+{ACAD_REACTORS
+330
+5F
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-MUROS
+100
+AcDbLine
+ 10
+-0.125
+ 20
+-0.125
+ 30
+0.0
+ 11
+1.5000000000000002
+ 21
+-0.125
+ 31
+0.0
+1001
+ARQINGECAD
+1000
+{"kind":"junction_edge","schema":3,"wall_ids":["5e110b1f969f49c28aa93ed9533487c3"],"grip_sources":["57"]}
+  0
+LINE
+  5
+1CA3
+102
+{ACAD_REACTORS
+330
+5F
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-MUROS
+100
+AcDbLine
+ 10
+2.6999999999999997
+ 20
+-0.125
+ 30
+0.0
+ 11
+8.0
+ 21
+-0.125
+ 31
+0.0
+1001
+ARQINGECAD
+1000
+{"kind":"junction_edge","schema":3,"wall_ids":["5e110b1f969f49c28aa93ed9533487c3"]}
+  0
+LINE
+  5
+1CA4
+102
+{ACAD_REACTORS
+330
+5F
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-MUROS
+100
+AcDbLine
+ 10
+9.2
+ 20
+-0.125
+ 30
+0.0
+ 11
+12.125
+ 21
+-0.125
+ 31
+0.0
+1001
+ARQINGECAD
+1000
+{"kind":"junction_edge","schema":3,"wall_ids":["5e110b1f969f49c28aa93ed9533487c3"]}
+  0
+LINE
+  5
+1CA5
+102
+{ACAD_REACTORS
+330
+5F
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-MUROS
+100
+AcDbLine
+ 10
+0.125
+ 20
+0.125
+ 30
+0.0
+ 11
+1.4999999999999998
+ 21
+0.125
+ 31
+0.0
+1001
+ARQINGECAD
+1000
+{"kind":"junction_edge","schema":3,"wall_ids":["5e110b1f969f49c28aa93ed9533487c3"]}
+  0
+LINE
+  5
+1CA6
+102
+{ACAD_REACTORS
+330
+5F
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-MUROS
+100
+AcDbLine
+ 10
+2.700000000000001
+ 20
+0.125
+ 30
+0.0
+ 11
+5.875
+ 21
+0.125
+ 31
+0.0
+1001
+ARQINGECAD
+1000
+{"kind":"junction_edge","schema":3,"wall_ids":["5e110b1f969f49c28aa93ed9533487c3"]}
+  0
+LINE
+  5
+1CA7
+102
+{ACAD_REACTORS
+330
+5F
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-MUROS
+100
+AcDbLine
+ 10
+6.125
+ 20
+0.125
+ 30
+0.0
+ 11
+8.0
+ 21
+0.125
+ 31
+0.0
+1001
+ARQINGECAD
+1000
+{"kind":"junction_edge","schema":3,"wall_ids":["5e110b1f969f49c28aa93ed9533487c3"]}
+  0
+LINE
+  5
+1CA8
+102
+{ACAD_REACTORS
+330
+5F
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-MUROS
+100
+AcDbLine
+ 10
+9.2
+ 20
+0.125
+ 30
+0.0
+ 11
+11.875
+ 21
+0.125
+ 31
+0.0
+1001
+ARQINGECAD
+1000
+{"kind":"junction_edge","schema":3,"wall_ids":["5e110b1f969f49c28aa93ed9533487c3"]}
+  0
+LINE
+  5
+1CA9
+102
+{ACAD_REACTORS
+330
+5F
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-MUROS
+100
+AcDbLine
+ 10
+9.2
+ 20
+-0.125
+ 30
+0.0
+ 11
+9.2
+ 21
+0.125
+ 31
+0.0
+1001
+ARQINGECAD
+1000
+{"kind":"junction_edge","schema":3,"wall_ids":["5e110b1f969f49c28aa93ed9533487c3"]}
+  0
+LINE
+  5
+1CAA
+102
+{ACAD_REACTORS
+330
+5F
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-MUROS
+100
+AcDbLine
+ 10
+8.0
+ 20
+-0.125
+ 30
+0.0
+ 11
+8.0
+ 21
+0.125
+ 31
+0.0
+1001
+ARQINGECAD
+1000
+{"kind":"junction_edge","schema":3,"wall_ids":["5e110b1f969f49c28aa93ed9533487c3"]}
+  0
+LINE
+  5
+1CAB
+102
+{ACAD_REACTORS
+330
+5F
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-MUROS
+100
+AcDbLine
+ 10
+2.6999999999999997
+ 20
+-0.125
+ 30
+0.0
+ 11
+2.700000000000001
+ 21
+0.125
+ 31
+0.0
+1001
+ARQINGECAD
+1000
+{"kind":"junction_edge","schema":3,"wall_ids":["5e110b1f969f49c28aa93ed9533487c3"]}
+  0
+LINE
+  5
+1CAC
+102
+{ACAD_REACTORS
+330
+5F
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-MUROS
+100
+AcDbLine
+ 10
+1.5000000000000002
+ 20
+-0.125
+ 30
+0.0
+ 11
+1.4999999999999998
+ 21
+0.125
+ 31
+0.0
+1001
+ARQINGECAD
+1000
+{"kind":"junction_edge","schema":3,"wall_ids":["5e110b1f969f49c28aa93ed9533487c3"]}
+  0
+LINE
+  5
+1CAD
+102
+{ACAD_REACTORS
+330
+6B
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-MUROS
+100
+AcDbLine
+ 10
+12.125
+ 20
+-0.125
+ 30
+0.0
+ 11
+12.125
+ 21
+6.125
+ 31
+0.0
+1001
+ARQINGECAD
+1000
+{"kind":"junction_edge","schema":3,"wall_ids":["a3cff65cac424063947f60ca5f0d65a1"],"grip_sources":["64"]}
+  0
+LINE
+  5
+1CAE
+102
+{ACAD_REACTORS
+330
+6B
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-MUROS
+100
+AcDbLine
+ 10
+11.875
+ 20
+0.125
+ 30
+0.0
+ 11
+11.875
+ 21
+2.95
+ 31
+0.0
+1001
+ARQINGECAD
+1000
+{"kind":"junction_edge","schema":3,"wall_ids":["a3cff65cac424063947f60ca5f0d65a1"]}
+  0
+LINE
+  5
+1CAF
+102
+{ACAD_REACTORS
+330
+6B
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-MUROS
+100
+AcDbLine
+ 10
+11.875
+ 20
+3.05
+ 30
+0.0
+ 11
+11.875
+ 21
+5.875
+ 31
+0.0
+1001
+ARQINGECAD
+1000
+{"kind":"junction_edge","schema":3,"wall_ids":["a3cff65cac424063947f60ca5f0d65a1"]}
+  0
+LINE
+  5
+1CB0
+102
+{ACAD_REACTORS
+330
+7B
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-MUROS
+100
+AcDbLine
+ 10
+-0.125
+ 20
+6.125
+ 30
+0.0
+ 11
+2.8
+ 21
+6.125
+ 31
+0.0
+1001
+ARQINGECAD
+1000
+{"kind":"junction_edge","schema":3,"wall_ids":["6b3a0d3ba22b4f1b82b460d5a6cf8fdb"],"grip_sources":["72"]}
+  0
+LINE
+  5
+1CB1
+102
+{ACAD_REACTORS
+330
+7B
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-MUROS
+100
+AcDbLine
+ 10
+4.0
+ 20
+6.125
+ 30
+0.0
+ 11
+8.8
+ 21
+6.125
+ 31
+0.0
+1001
+ARQINGECAD
+1000
+{"kind":"junction_edge","schema":3,"wall_ids":["6b3a0d3ba22b4f1b82b460d5a6cf8fdb"]}
+  0
+LINE
+  5
+1CB2
+102
+{ACAD_REACTORS
+330
+7B
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-MUROS
+100
+AcDbLine
+ 10
+10.0
+ 20
+6.125
+ 30
+0.0
+ 11
+12.125
+ 21
+6.125
+ 31
+0.0
+1001
+ARQINGECAD
+1000
+{"kind":"junction_edge","schema":3,"wall_ids":["6b3a0d3ba22b4f1b82b460d5a6cf8fdb"]}
+  0
+LINE
+  5
+1CB3
+102
+{ACAD_REACTORS
+330
+7B
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-MUROS
+100
+AcDbLine
+ 10
+0.125
+ 20
+5.875
+ 30
+0.0
+ 11
+2.8000000000000003
+ 21
+5.875
+ 31
+0.0
+1001
+ARQINGECAD
+1000
+{"kind":"junction_edge","schema":3,"wall_ids":["6b3a0d3ba22b4f1b82b460d5a6cf8fdb"]}
+  0
+LINE
+  5
+1CB4
+102
+{ACAD_REACTORS
+330
+7B
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-MUROS
+100
+AcDbLine
+ 10
+4.0
+ 20
+5.875
+ 30
+0.0
+ 11
+5.875
+ 21
+5.875
+ 31
+0.0
+1001
+ARQINGECAD
+1000
+{"kind":"junction_edge","schema":3,"wall_ids":["6b3a0d3ba22b4f1b82b460d5a6cf8fdb"]}
+  0
+LINE
+  5
+1CB5
+102
+{ACAD_REACTORS
+330
+7B
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-MUROS
+100
+AcDbLine
+ 10
+6.125
+ 20
+5.875
+ 30
+0.0
+ 11
+8.8
+ 21
+5.875
+ 31
+0.0
+1001
+ARQINGECAD
+1000
+{"kind":"junction_edge","schema":3,"wall_ids":["6b3a0d3ba22b4f1b82b460d5a6cf8fdb"]}
+  0
+LINE
+  5
+1CB6
+102
+{ACAD_REACTORS
+330
+7B
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-MUROS
+100
+AcDbLine
+ 10
+10.0
+ 20
+5.875
+ 30
+0.0
+ 11
+11.875
+ 21
+5.875
+ 31
+0.0
+1001
+ARQINGECAD
+1000
+{"kind":"junction_edge","schema":3,"wall_ids":["6b3a0d3ba22b4f1b82b460d5a6cf8fdb"]}
+  0
+LINE
+  5
+1CB7
+102
+{ACAD_REACTORS
+330
+7B
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-MUROS
+100
+AcDbLine
+ 10
+2.8000000000000003
+ 20
+5.875
+ 30
+0.0
+ 11
+2.8
+ 21
+6.125
+ 31
+0.0
+1001
+ARQINGECAD
+1000
+{"kind":"junction_edge","schema":3,"wall_ids":["6b3a0d3ba22b4f1b82b460d5a6cf8fdb"]}
+  0
+LINE
+  5
+1CB8
+102
+{ACAD_REACTORS
+330
+7B
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-MUROS
+100
+AcDbLine
+ 10
+4.0
+ 20
+5.875
+ 30
+0.0
+ 11
+4.0
+ 21
+6.125
+ 31
+0.0
+1001
+ARQINGECAD
+1000
+{"kind":"junction_edge","schema":3,"wall_ids":["6b3a0d3ba22b4f1b82b460d5a6cf8fdb"]}
+  0
+LINE
+  5
+1CB9
+102
+{ACAD_REACTORS
+330
+7B
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-MUROS
+100
+AcDbLine
+ 10
+8.8
+ 20
+5.875
+ 30
+0.0
+ 11
+8.8
+ 21
+6.125
+ 31
+0.0
+1001
+ARQINGECAD
+1000
+{"kind":"junction_edge","schema":3,"wall_ids":["6b3a0d3ba22b4f1b82b460d5a6cf8fdb"]}
+  0
+LINE
+  5
+1CBA
+102
+{ACAD_REACTORS
+330
+7B
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-MUROS
+100
+AcDbLine
+ 10
+10.0
+ 20
+5.875
+ 30
+0.0
+ 11
+10.0
+ 21
+6.125
+ 31
+0.0
+1001
+ARQINGECAD
+1000
+{"kind":"junction_edge","schema":3,"wall_ids":["6b3a0d3ba22b4f1b82b460d5a6cf8fdb"]}
+  0
+LINE
+  5
+1CBB
+102
+{ACAD_REACTORS
+330
+8D
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-MEDIANERAS
+100
+AcDbLine
+ 10
+-0.125
+ 20
+-0.125
+ 30
+0.0
+ 11
+-0.125
+ 21
+6.125
+ 31
+0.0
+1001
+ARQINGECAD
+1000
+{"kind":"junction_edge","schema":3,"wall_ids":["59df5cd6707b4502859c906dfb1dfe37"],"grip_sources":["84"]}
+  0
+LINE
+  5
+1CBC
+102
+{ACAD_REACTORS
+330
+8D
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-MEDIANERAS
+100
+AcDbLine
+ 10
+0.125
+ 20
+0.125
+ 30
+0.0
+ 11
+0.12499999999999997
+ 21
+2.95
+ 31
+0.0
+1001
+ARQINGECAD
+1000
+{"kind":"junction_edge","schema":3,"wall_ids":["59df5cd6707b4502859c906dfb1dfe37"]}
+  0
+LINE
+  5
+1CBD
+102
+{ACAD_REACTORS
+330
+8D
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-MEDIANERAS
+100
+AcDbLine
+ 10
+0.125
+ 20
+3.05
+ 30
+0.0
+ 11
+0.125
+ 21
+5.875
+ 31
+0.0
+1001
+ARQINGECAD
+1000
+{"kind":"junction_edge","schema":3,"wall_ids":["59df5cd6707b4502859c906dfb1dfe37"]}
+  0
+LINE
+  5
+1CBE
+102
+{ACAD_REACTORS
+330
+A3
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-PARTICIONES
+100
+AcDbLine
+ 10
+6.125
+ 20
+0.125
+ 30
+0.0
+ 11
+6.125
+ 21
+2.95
+ 31
+0.0
+1001
+ARQINGECAD
+1000
+{"kind":"junction_edge","schema":3,"wall_ids":["38e2146d5b8149e4bbfa958d866153d2"],"grip_sources":["96"]}
+  0
+LINE
+  5
+1CBF
+102
+{ACAD_REACTORS
+330
+A3
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-PARTICIONES
+100
+AcDbLine
+ 10
+6.125
+ 20
+3.05
+ 30
+0.0
+ 11
+6.125
+ 21
+5.875
+ 31
+0.0
+1001
+ARQINGECAD
+1000
+{"kind":"junction_edge","schema":3,"wall_ids":["38e2146d5b8149e4bbfa958d866153d2"]}
+  0
+LINE
+  5
+1CC0
+102
+{ACAD_REACTORS
+330
+A3
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-PARTICIONES
+100
+AcDbLine
+ 10
+5.875
+ 20
+0.125
+ 30
+0.0
+ 11
+5.875
+ 21
+2.95
+ 31
+0.0
+1001
+ARQINGECAD
+1000
+{"kind":"junction_edge","schema":3,"wall_ids":["38e2146d5b8149e4bbfa958d866153d2"]}
+  0
+LINE
+  5
+1CC1
+102
+{ACAD_REACTORS
+330
+A3
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-PARTICIONES
+100
+AcDbLine
+ 10
+5.875
+ 20
+3.05
+ 30
+0.0
+ 11
+5.875
+ 21
+5.875
+ 31
+0.0
+1001
+ARQINGECAD
+1000
+{"kind":"junction_edge","schema":3,"wall_ids":["38e2146d5b8149e4bbfa958d866153d2"]}
+  0
+LINE
+  5
+1CC2
+102
+{ACAD_REACTORS
+330
+C1
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-PARTICIONES
+100
+AcDbLine
+ 10
+0.12499999999999997
+ 20
+2.95
+ 30
+0.0
+ 11
+2.0
+ 21
+2.95
+ 31
+0.0
+1001
+ARQINGECAD
+1000
+{"kind":"junction_edge","schema":3,"wall_ids":["f2faf46fc6bd40c7a60c6e3c278ec988"],"grip_sources":["B0"]}
+  0
+LINE
+  5
+1CC3
+102
+{ACAD_REACTORS
+330
+C1
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-PARTICIONES
+100
+AcDbLine
+ 10
+2.8
+ 20
+2.95
+ 30
+0.0
+ 11
+5.875
+ 21
+2.95
+ 31
+0.0
+1001
+ARQINGECAD
+1000
+{"kind":"junction_edge","schema":3,"wall_ids":["f2faf46fc6bd40c7a60c6e3c278ec988"]}
+  0
+LINE
+  5
+1CC4
+102
+{ACAD_REACTORS
+330
+C1
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-PARTICIONES
+100
+AcDbLine
+ 10
+0.125
+ 20
+3.05
+ 30
+0.0
+ 11
+2.0
+ 21
+3.05
+ 31
+0.0
+1001
+ARQINGECAD
+1000
+{"kind":"junction_edge","schema":3,"wall_ids":["f2faf46fc6bd40c7a60c6e3c278ec988"]}
+  0
+LINE
+  5
+1CC5
+102
+{ACAD_REACTORS
+330
+C1
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-PARTICIONES
+100
+AcDbLine
+ 10
+2.8
+ 20
+3.05
+ 30
+0.0
+ 11
+5.875
+ 21
+3.05
+ 31
+0.0
+1001
+ARQINGECAD
+1000
+{"kind":"junction_edge","schema":3,"wall_ids":["f2faf46fc6bd40c7a60c6e3c278ec988"]}
+  0
+LINE
+  5
+1CC6
+102
+{ACAD_REACTORS
+330
+C1
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-PARTICIONES
+100
+AcDbLine
+ 10
+2.8
+ 20
+2.95
+ 30
+0.0
+ 11
+2.8
+ 21
+3.05
+ 31
+0.0
+1001
+ARQINGECAD
+1000
+{"kind":"junction_edge","schema":3,"wall_ids":["f2faf46fc6bd40c7a60c6e3c278ec988"]}
+  0
+LINE
+  5
+1CC7
+102
+{ACAD_REACTORS
+330
+C1
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-PARTICIONES
+100
+AcDbLine
+ 10
+2.0
+ 20
+2.95
+ 30
+0.0
+ 11
+2.0
+ 21
+3.05
+ 31
+0.0
+1001
+ARQINGECAD
+1000
+{"kind":"junction_edge","schema":3,"wall_ids":["f2faf46fc6bd40c7a60c6e3c278ec988"]}
+  0
+LINE
+  5
+1CC8
+102
+{ACAD_REACTORS
+330
+128
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-PARTICIONES
+100
+AcDbLine
+ 10
+6.125
+ 20
+2.95
+ 30
+0.0
+ 11
+8.0
+ 21
+2.95
+ 31
+0.0
+1001
+ARQINGECAD
+1000
+{"kind":"junction_edge","schema":3,"wall_ids":["e9c801f93a75424a97226b4c63862a6f"],"grip_sources":["109"]}
+  0
+LINE
+  5
+1CC9
+102
+{ACAD_REACTORS
+330
+128
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-PARTICIONES
+100
+AcDbLine
+ 10
+8.8
+ 20
+2.95
+ 30
+0.0
+ 11
+11.875
+ 21
+2.95
+ 31
+0.0
+1001
+ARQINGECAD
+1000
+{"kind":"junction_edge","schema":3,"wall_ids":["e9c801f93a75424a97226b4c63862a6f"]}
+  0
+LINE
+  5
+1CCA
+102
+{ACAD_REACTORS
+330
+128
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-PARTICIONES
+100
+AcDbLine
+ 10
+6.125
+ 20
+3.05
+ 30
+0.0
+ 11
+8.0
+ 21
+3.05
+ 31
+0.0
+1001
+ARQINGECAD
+1000
+{"kind":"junction_edge","schema":3,"wall_ids":["e9c801f93a75424a97226b4c63862a6f"]}
+  0
+LINE
+  5
+1CCB
+102
+{ACAD_REACTORS
+330
+128
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-PARTICIONES
+100
+AcDbLine
+ 10
+8.8
+ 20
+3.05
+ 30
+0.0
+ 11
+11.875
+ 21
+3.05
+ 31
+0.0
+1001
+ARQINGECAD
+1000
+{"kind":"junction_edge","schema":3,"wall_ids":["e9c801f93a75424a97226b4c63862a6f"]}
+  0
+LINE
+  5
+1CCC
+102
+{ACAD_REACTORS
+330
+128
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-PARTICIONES
+100
+AcDbLine
+ 10
+8.8
+ 20
+2.95
+ 30
+0.0
+ 11
+8.8
+ 21
+3.05
+ 31
+0.0
+1001
+ARQINGECAD
+1000
+{"kind":"junction_edge","schema":3,"wall_ids":["e9c801f93a75424a97226b4c63862a6f"]}
+  0
+LINE
+  5
+1CCD
+102
+{ACAD_REACTORS
+330
+128
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-PARTICIONES
+100
+AcDbLine
+ 10
+8.0
+ 20
+2.95
+ 30
+0.0
+ 11
+8.0
+ 21
+3.05
+ 31
+0.0
+1001
+ARQINGECAD
+1000
+{"kind":"junction_edge","schema":3,"wall_ids":["e9c801f93a75424a97226b4c63862a6f"]}
+  0
+LINE
+  5
+1CCE
+102
+{ACAD_REACTORS
+330
+844
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-MUROS
+100
+AcDbLine
+ 10
+-0.125
+ 20
+-0.125
+ 30
+0.0
+ 11
+1.5000000000000002
+ 21
+-0.125
+ 31
+0.0
+1001
+ARQINGECAD
+1000
+{"kind":"junction_edge","schema":3,"wall_ids":["53be90949efa4d9198f5931f586522fa"],"grip_sources":["7DB"]}
+  0
+LINE
+  5
+1CCF
+102
+{ACAD_REACTORS
+330
+844
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-MUROS
+100
+AcDbLine
+ 10
+2.6999999999999997
+ 20
+-0.125
+ 30
+0.0
+ 11
+8.0
+ 21
+-0.125
+ 31
+0.0
+1001
+ARQINGECAD
+1000
+{"kind":"junction_edge","schema":3,"wall_ids":["53be90949efa4d9198f5931f586522fa"]}
+  0
+LINE
+  5
+1CD0
+102
+{ACAD_REACTORS
+330
+844
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-MUROS
+100
+AcDbLine
+ 10
+9.2
+ 20
+-0.125
+ 30
+0.0
+ 11
+12.125
+ 21
+-0.125
+ 31
+0.0
+1001
+ARQINGECAD
+1000
+{"kind":"junction_edge","schema":3,"wall_ids":["53be90949efa4d9198f5931f586522fa"]}
+  0
+LINE
+  5
+1CD1
+102
+{ACAD_REACTORS
+330
+844
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-MUROS
+100
+AcDbLine
+ 10
+0.125
+ 20
+0.125
+ 30
+0.0
+ 11
+1.4999999999999998
+ 21
+0.125
+ 31
+0.0
+1001
+ARQINGECAD
+1000
+{"kind":"junction_edge","schema":3,"wall_ids":["53be90949efa4d9198f5931f586522fa"]}
+  0
+LINE
+  5
+1CD2
+102
+{ACAD_REACTORS
+330
+844
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-MUROS
+100
+AcDbLine
+ 10
+2.700000000000001
+ 20
+0.125
+ 30
+0.0
+ 11
+5.875
+ 21
+0.125
+ 31
+0.0
+1001
+ARQINGECAD
+1000
+{"kind":"junction_edge","schema":3,"wall_ids":["53be90949efa4d9198f5931f586522fa"]}
+  0
+LINE
+  5
+1CD3
+102
+{ACAD_REACTORS
+330
+844
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-MUROS
+100
+AcDbLine
+ 10
+6.125
+ 20
+0.125
+ 30
+0.0
+ 11
+8.0
+ 21
+0.125
+ 31
+0.0
+1001
+ARQINGECAD
+1000
+{"kind":"junction_edge","schema":3,"wall_ids":["53be90949efa4d9198f5931f586522fa"]}
+  0
+LINE
+  5
+1CD4
+102
+{ACAD_REACTORS
+330
+844
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-MUROS
+100
+AcDbLine
+ 10
+9.2
+ 20
+0.125
+ 30
+0.0
+ 11
+11.875
+ 21
+0.125
+ 31
+0.0
+1001
+ARQINGECAD
+1000
+{"kind":"junction_edge","schema":3,"wall_ids":["53be90949efa4d9198f5931f586522fa"]}
+  0
+LINE
+  5
+1CD5
+102
+{ACAD_REACTORS
+330
+844
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-MUROS
+100
+AcDbLine
+ 10
+9.2
+ 20
+-0.125
+ 30
+0.0
+ 11
+9.2
+ 21
+0.125
+ 31
+0.0
+1001
+ARQINGECAD
+1000
+{"kind":"junction_edge","schema":3,"wall_ids":["53be90949efa4d9198f5931f586522fa"]}
+  0
+LINE
+  5
+1CD6
+102
+{ACAD_REACTORS
+330
+844
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-MUROS
+100
+AcDbLine
+ 10
+8.0
+ 20
+-0.125
+ 30
+0.0
+ 11
+8.0
+ 21
+0.125
+ 31
+0.0
+1001
+ARQINGECAD
+1000
+{"kind":"junction_edge","schema":3,"wall_ids":["53be90949efa4d9198f5931f586522fa"]}
+  0
+LINE
+  5
+1CD7
+102
+{ACAD_REACTORS
+330
+844
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-MUROS
+100
+AcDbLine
+ 10
+2.6999999999999997
+ 20
+-0.125
+ 30
+0.0
+ 11
+2.700000000000001
+ 21
+0.125
+ 31
+0.0
+1001
+ARQINGECAD
+1000
+{"kind":"junction_edge","schema":3,"wall_ids":["53be90949efa4d9198f5931f586522fa"]}
+  0
+LINE
+  5
+1CD8
+102
+{ACAD_REACTORS
+330
+844
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-MUROS
+100
+AcDbLine
+ 10
+1.5000000000000002
+ 20
+-0.125
+ 30
+0.0
+ 11
+1.4999999999999998
+ 21
+0.125
+ 31
+0.0
+1001
+ARQINGECAD
+1000
+{"kind":"junction_edge","schema":3,"wall_ids":["53be90949efa4d9198f5931f586522fa"]}
+  0
+LINE
+  5
+1CD9
+102
+{ACAD_REACTORS
+330
+918
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-MUROS
+100
+AcDbLine
+ 10
+12.125
+ 20
+-0.125
+ 30
+0.0
+ 11
+12.125
+ 21
+6.125
+ 31
+0.0
+1001
+ARQINGECAD
+1000
+{"kind":"junction_edge","schema":3,"wall_ids":["5611943db70d4cea9bb99cdc0eac5929"],"grip_sources":["8AD"]}
+  0
+LINE
+  5
+1CDA
+102
+{ACAD_REACTORS
+330
+918
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-MUROS
+100
+AcDbLine
+ 10
+11.875
+ 20
+0.125
+ 30
+0.0
+ 11
+11.875
+ 21
+2.95
+ 31
+0.0
+1001
+ARQINGECAD
+1000
+{"kind":"junction_edge","schema":3,"wall_ids":["5611943db70d4cea9bb99cdc0eac5929"]}
+  0
+LINE
+  5
+1CDB
+102
+{ACAD_REACTORS
+330
+918
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-MUROS
+100
+AcDbLine
+ 10
+11.875
+ 20
+3.05
+ 30
+0.0
+ 11
+11.875
+ 21
+5.875
+ 31
+0.0
+1001
+ARQINGECAD
+1000
+{"kind":"junction_edge","schema":3,"wall_ids":["5611943db70d4cea9bb99cdc0eac5929"]}
+  0
+LINE
+  5
+1CDC
+102
+{ACAD_REACTORS
+330
+9F0
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-MUROS
+100
+AcDbLine
+ 10
+-0.125
+ 20
+6.125
+ 30
+0.0
+ 11
+2.8
+ 21
+6.125
+ 31
+0.0
+1001
+ARQINGECAD
+1000
+{"kind":"junction_edge","schema":3,"wall_ids":["b3f7d9252ff24f82a68f6686c0ba50bc"],"grip_sources":["983"]}
+  0
+LINE
+  5
+1CDD
+102
+{ACAD_REACTORS
+330
+9F0
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-MUROS
+100
+AcDbLine
+ 10
+4.0
+ 20
+6.125
+ 30
+0.0
+ 11
+8.8
+ 21
+6.125
+ 31
+0.0
+1001
+ARQINGECAD
+1000
+{"kind":"junction_edge","schema":3,"wall_ids":["b3f7d9252ff24f82a68f6686c0ba50bc"]}
+  0
+LINE
+  5
+1CDE
+102
+{ACAD_REACTORS
+330
+9F0
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-MUROS
+100
+AcDbLine
+ 10
+10.0
+ 20
+6.125
+ 30
+0.0
+ 11
+12.125
+ 21
+6.125
+ 31
+0.0
+1001
+ARQINGECAD
+1000
+{"kind":"junction_edge","schema":3,"wall_ids":["b3f7d9252ff24f82a68f6686c0ba50bc"]}
+  0
+LINE
+  5
+1CDF
+102
+{ACAD_REACTORS
+330
+9F0
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-MUROS
+100
+AcDbLine
+ 10
+0.125
+ 20
+5.875
+ 30
+0.0
+ 11
+2.8000000000000003
+ 21
+5.875
+ 31
+0.0
+1001
+ARQINGECAD
+1000
+{"kind":"junction_edge","schema":3,"wall_ids":["b3f7d9252ff24f82a68f6686c0ba50bc"]}
+  0
+LINE
+  5
+1CE0
+102
+{ACAD_REACTORS
+330
+9F0
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-MUROS
+100
+AcDbLine
+ 10
+4.0
+ 20
+5.875
+ 30
+0.0
+ 11
+5.875
+ 21
+5.875
+ 31
+0.0
+1001
+ARQINGECAD
+1000
+{"kind":"junction_edge","schema":3,"wall_ids":["b3f7d9252ff24f82a68f6686c0ba50bc"]}
+  0
+LINE
+  5
+1CE1
+102
+{ACAD_REACTORS
+330
+9F0
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-MUROS
+100
+AcDbLine
+ 10
+6.125
+ 20
+5.875
+ 30
+0.0
+ 11
+8.8
+ 21
+5.875
+ 31
+0.0
+1001
+ARQINGECAD
+1000
+{"kind":"junction_edge","schema":3,"wall_ids":["b3f7d9252ff24f82a68f6686c0ba50bc"]}
+  0
+LINE
+  5
+1CE2
+102
+{ACAD_REACTORS
+330
+9F0
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-MUROS
+100
+AcDbLine
+ 10
+10.0
+ 20
+5.875
+ 30
+0.0
+ 11
+11.875
+ 21
+5.875
+ 31
+0.0
+1001
+ARQINGECAD
+1000
+{"kind":"junction_edge","schema":3,"wall_ids":["b3f7d9252ff24f82a68f6686c0ba50bc"]}
+  0
+LINE
+  5
+1CE3
+102
+{ACAD_REACTORS
+330
+9F0
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-MUROS
+100
+AcDbLine
+ 10
+2.8000000000000003
+ 20
+5.875
+ 30
+0.0
+ 11
+2.8
+ 21
+6.125
+ 31
+0.0
+1001
+ARQINGECAD
+1000
+{"kind":"junction_edge","schema":3,"wall_ids":["b3f7d9252ff24f82a68f6686c0ba50bc"]}
+  0
+LINE
+  5
+1CE4
+102
+{ACAD_REACTORS
+330
+9F0
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-MUROS
+100
+AcDbLine
+ 10
+4.0
+ 20
+5.875
+ 30
+0.0
+ 11
+4.0
+ 21
+6.125
+ 31
+0.0
+1001
+ARQINGECAD
+1000
+{"kind":"junction_edge","schema":3,"wall_ids":["b3f7d9252ff24f82a68f6686c0ba50bc"]}
+  0
+LINE
+  5
+1CE5
+102
+{ACAD_REACTORS
+330
+9F0
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-MUROS
+100
+AcDbLine
+ 10
+8.8
+ 20
+5.875
+ 30
+0.0
+ 11
+8.8
+ 21
+6.125
+ 31
+0.0
+1001
+ARQINGECAD
+1000
+{"kind":"junction_edge","schema":3,"wall_ids":["b3f7d9252ff24f82a68f6686c0ba50bc"]}
+  0
+LINE
+  5
+1CE6
+102
+{ACAD_REACTORS
+330
+9F0
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-MUROS
+100
+AcDbLine
+ 10
+10.0
+ 20
+5.875
+ 30
+0.0
+ 11
+10.0
+ 21
+6.125
+ 31
+0.0
+1001
+ARQINGECAD
+1000
+{"kind":"junction_edge","schema":3,"wall_ids":["b3f7d9252ff24f82a68f6686c0ba50bc"]}
+  0
+LINE
+  5
+1CE7
+102
+{ACAD_REACTORS
+330
+ACA
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-MEDIANERAS
+100
+AcDbLine
+ 10
+-0.125
+ 20
+-0.125
+ 30
+0.0
+ 11
+-0.125
+ 21
+6.125
+ 31
+0.0
+1001
+ARQINGECAD
+1000
+{"kind":"junction_edge","schema":3,"wall_ids":["cffef20d9754458fb6798974c75e6faa"],"grip_sources":["A5D"]}
+  0
+LINE
+  5
+1CE8
+102
+{ACAD_REACTORS
+330
+ACA
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-MEDIANERAS
+100
+AcDbLine
+ 10
+0.125
+ 20
+0.125
+ 30
+0.0
+ 11
+0.12499999999999997
+ 21
+2.95
+ 31
+0.0
+1001
+ARQINGECAD
+1000
+{"kind":"junction_edge","schema":3,"wall_ids":["cffef20d9754458fb6798974c75e6faa"]}
+  0
+LINE
+  5
+1CE9
+102
+{ACAD_REACTORS
+330
+ACA
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-MEDIANERAS
+100
+AcDbLine
+ 10
+0.125
+ 20
+3.05
+ 30
+0.0
+ 11
+0.125
+ 21
+5.875
+ 31
+0.0
+1001
+ARQINGECAD
+1000
+{"kind":"junction_edge","schema":3,"wall_ids":["cffef20d9754458fb6798974c75e6faa"]}
+  0
+LINE
+  5
+1CEA
+102
+{ACAD_REACTORS
+330
+BA8
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-PARTICIONES
+100
+AcDbLine
+ 10
+6.125
+ 20
+0.125
+ 30
+0.0
+ 11
+6.125
+ 21
+2.95
+ 31
+0.0
+1001
+ARQINGECAD
+1000
+{"kind":"junction_edge","schema":3,"wall_ids":["c40d34c7f8574353a0ea461cdb33683a"],"grip_sources":["B37"]}
+  0
+LINE
+  5
+1CEB
+102
+{ACAD_REACTORS
+330
+BA8
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-PARTICIONES
+100
+AcDbLine
+ 10
+6.125
+ 20
+3.05
+ 30
+0.0
+ 11
+6.125
+ 21
+5.875
+ 31
+0.0
+1001
+ARQINGECAD
+1000
+{"kind":"junction_edge","schema":3,"wall_ids":["c40d34c7f8574353a0ea461cdb33683a"]}
+  0
+LINE
+  5
+1CEC
+102
+{ACAD_REACTORS
+330
+BA8
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-PARTICIONES
+100
+AcDbLine
+ 10
+5.875
+ 20
+0.125
+ 30
+0.0
+ 11
+5.875
+ 21
+2.95
+ 31
+0.0
+1001
+ARQINGECAD
+1000
+{"kind":"junction_edge","schema":3,"wall_ids":["c40d34c7f8574353a0ea461cdb33683a"]}
+  0
+LINE
+  5
+1CED
+102
+{ACAD_REACTORS
+330
+BA8
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-PARTICIONES
+100
+AcDbLine
+ 10
+5.875
+ 20
+3.05
+ 30
+0.0
+ 11
+5.875
+ 21
+5.875
+ 31
+0.0
+1001
+ARQINGECAD
+1000
+{"kind":"junction_edge","schema":3,"wall_ids":["c40d34c7f8574353a0ea461cdb33683a"]}
+  0
+LINE
+  5
+1CEE
+102
+{ACAD_REACTORS
+330
+C8E
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-PARTICIONES
+100
+AcDbLine
+ 10
+0.12499999999999997
+ 20
+2.95
+ 30
+0.0
+ 11
+2.0
+ 21
+2.95
+ 31
+0.0
+1001
+ARQINGECAD
+1000
+{"kind":"junction_edge","schema":3,"wall_ids":["1a891e09f04b47e6ab532575fdbbe125"],"grip_sources":["C19"]}
+  0
+LINE
+  5
+1CEF
+102
+{ACAD_REACTORS
+330
+C8E
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-PARTICIONES
+100
+AcDbLine
+ 10
+2.8
+ 20
+2.95
+ 30
+0.0
+ 11
+5.875
+ 21
+2.95
+ 31
+0.0
+1001
+ARQINGECAD
+1000
+{"kind":"junction_edge","schema":3,"wall_ids":["1a891e09f04b47e6ab532575fdbbe125"]}
+  0
+LINE
+  5
+1CF0
+102
+{ACAD_REACTORS
+330
+C8E
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-PARTICIONES
+100
+AcDbLine
+ 10
+0.125
+ 20
+3.05
+ 30
+0.0
+ 11
+2.0
+ 21
+3.05
+ 31
+0.0
+1001
+ARQINGECAD
+1000
+{"kind":"junction_edge","schema":3,"wall_ids":["1a891e09f04b47e6ab532575fdbbe125"]}
+  0
+LINE
+  5
+1CF1
+102
+{ACAD_REACTORS
+330
+C8E
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-PARTICIONES
+100
+AcDbLine
+ 10
+2.8
+ 20
+3.05
+ 30
+0.0
+ 11
+5.875
+ 21
+3.05
+ 31
+0.0
+1001
+ARQINGECAD
+1000
+{"kind":"junction_edge","schema":3,"wall_ids":["1a891e09f04b47e6ab532575fdbbe125"]}
+  0
+LINE
+  5
+1CF2
+102
+{ACAD_REACTORS
+330
+C8E
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-PARTICIONES
+100
+AcDbLine
+ 10
+2.8
+ 20
+2.95
+ 30
+0.0
+ 11
+2.8
+ 21
+3.05
+ 31
+0.0
+1001
+ARQINGECAD
+1000
+{"kind":"junction_edge","schema":3,"wall_ids":["1a891e09f04b47e6ab532575fdbbe125"]}
+  0
+LINE
+  5
+1CF3
+102
+{ACAD_REACTORS
+330
+C8E
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-PARTICIONES
+100
+AcDbLine
+ 10
+2.0
+ 20
+2.95
+ 30
+0.0
+ 11
+2.0
+ 21
+3.05
+ 31
+0.0
+1001
+ARQINGECAD
+1000
+{"kind":"junction_edge","schema":3,"wall_ids":["1a891e09f04b47e6ab532575fdbbe125"]}
+  0
+LINE
+  5
+1CF4
+102
+{ACAD_REACTORS
+330
+E84
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-PARTICIONES
+100
+AcDbLine
+ 10
+6.125
+ 20
+2.95
+ 30
+0.0
+ 11
+8.0
+ 21
+2.95
+ 31
+0.0
+1001
+ARQINGECAD
+1000
+{"kind":"junction_edge","schema":3,"wall_ids":["58f2c1e9c0b643c79d62c303ab2a2b82"],"grip_sources":["E01"]}
+  0
+LINE
+  5
+1CF5
+102
+{ACAD_REACTORS
+330
+E84
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-PARTICIONES
+100
+AcDbLine
+ 10
+8.8
+ 20
+2.95
+ 30
+0.0
+ 11
+11.875
+ 21
+2.95
+ 31
+0.0
+1001
+ARQINGECAD
+1000
+{"kind":"junction_edge","schema":3,"wall_ids":["58f2c1e9c0b643c79d62c303ab2a2b82"]}
+  0
+LINE
+  5
+1CF6
+102
+{ACAD_REACTORS
+330
+E84
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-PARTICIONES
+100
+AcDbLine
+ 10
+6.125
+ 20
+3.05
+ 30
+0.0
+ 11
+8.0
+ 21
+3.05
+ 31
+0.0
+1001
+ARQINGECAD
+1000
+{"kind":"junction_edge","schema":3,"wall_ids":["58f2c1e9c0b643c79d62c303ab2a2b82"]}
+  0
+LINE
+  5
+1CF7
+102
+{ACAD_REACTORS
+330
+E84
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-PARTICIONES
+100
+AcDbLine
+ 10
+8.8
+ 20
+3.05
+ 30
+0.0
+ 11
+11.875
+ 21
+3.05
+ 31
+0.0
+1001
+ARQINGECAD
+1000
+{"kind":"junction_edge","schema":3,"wall_ids":["58f2c1e9c0b643c79d62c303ab2a2b82"]}
+  0
+LINE
+  5
+1CF8
+102
+{ACAD_REACTORS
+330
+E84
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-PARTICIONES
+100
+AcDbLine
+ 10
+8.8
+ 20
+2.95
+ 30
+0.0
+ 11
+8.8
+ 21
+3.05
+ 31
+0.0
+1001
+ARQINGECAD
+1000
+{"kind":"junction_edge","schema":3,"wall_ids":["58f2c1e9c0b643c79d62c303ab2a2b82"]}
+  0
+LINE
+  5
+1CF9
+102
+{ACAD_REACTORS
+330
+E84
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-PARTICIONES
+100
+AcDbLine
+ 10
+8.0
+ 20
+2.95
+ 30
+0.0
+ 11
+8.0
+ 21
+3.05
+ 31
+0.0
+1001
+ARQINGECAD
+1000
+{"kind":"junction_edge","schema":3,"wall_ids":["58f2c1e9c0b643c79d62c303ab2a2b82"]}
+  0
+TEXT
+  5
+1CFA
+330
+17
+100
+AcDbEntity
+  8
+ARQ-RECINTOS
+100
+AcDbText
+ 10
+2.0
+ 20
+1.5
+ 30
+0.0
+ 40
+0.2
+  1
+Salón  16,24 m²
+ 72
+1
+ 11
+2.0
+ 21
+1.5
+ 31
+0.0
+100
+AcDbText
+ 73
+2
+1001
+ARQINGECAD
+1000
+{"kind":"space_label","schema":1,"space_id":"4c33abf991ff471c8f8818413bfe7dab"}
+  0
+TEXT
+  5
+1CFB
+330
+17
+100
+AcDbEntity
+  8
+ARQ-RECINTOS
+100
+AcDbText
+ 10
+2.0
+ 20
+4.5
+ 30
+0.0
+ 40
+0.2
+  1
+Dormitorio  16,24 m²
+ 72
+1
+ 11
+2.0
+ 21
+4.5
+ 31
+0.0
+100
+AcDbText
+ 73
+2
+1001
+ARQINGECAD
+1000
+{"kind":"space_label","schema":1,"space_id":"a5df3aedcd1d444190cdb90224e07427"}
+  0
+TEXT
+  5
+1CFC
+330
+17
+100
+AcDbEntity
+  8
+ARQ-RECINTOS
+100
+AcDbText
+ 10
+9.0
+ 20
+1.5
+ 30
+0.0
+ 40
+0.2
+  1
+Salón  16,24 m²
+ 72
+1
+ 11
+9.0
+ 21
+1.5
+ 31
+0.0
+100
+AcDbText
+ 73
+2
+1001
+ARQINGECAD
+1000
+{"kind":"space_label","schema":1,"space_id":"fe3e4685766449319d1cd39d77263b03"}
+  0
+TEXT
+  5
+1CFD
+330
+17
+100
+AcDbEntity
+  8
+ARQ-RECINTOS
+100
+AcDbText
+ 10
+9.0
+ 20
+4.5
+ 30
+0.0
+ 40
+0.2
+  1
+Dormitorio  16,24 m²
+ 72
+1
+ 11
+9.0
+ 21
+4.5
+ 31
+0.0
+100
+AcDbText
+ 73
+2
+1001
+ARQINGECAD
+1000
+{"kind":"space_label","schema":1,"space_id":"d62fd52008f2472d866986a61ca4d101"}
+  0
+TEXT
+  5
+1CFE
+330
+17
+100
+AcDbEntity
+  8
+ARQ-RECINTOS
+100
+AcDbText
+ 10
+2.0
+ 20
+1.5
+ 30
+0.0
+ 40
+0.2
+  1
+Salón  16,24 m²
+ 72
+1
+ 11
+2.0
+ 21
+1.5
+ 31
+0.0
+100
+AcDbText
+ 73
+2
+1001
+ARQINGECAD
+1000
+{"kind":"space_label","schema":1,"space_id":"04bc0fb04bb04a978c97c139f535a497"}
+  0
+TEXT
+  5
+1CFF
+330
+17
+100
+AcDbEntity
+  8
+ARQ-RECINTOS
+100
+AcDbText
+ 10
+2.0
+ 20
+4.5
+ 30
+0.0
+ 40
+0.2
+  1
+Dormitorio  16,24 m²
+ 72
+1
+ 11
+2.0
+ 21
+4.5
+ 31
+0.0
+100
+AcDbText
+ 73
+2
+1001
+ARQINGECAD
+1000
+{"kind":"space_label","schema":1,"space_id":"d334f9159d0748b6bd400d355ef764f2"}
+  0
+TEXT
+  5
+1D00
+330
+17
+100
+AcDbEntity
+  8
+ARQ-RECINTOS
+100
+AcDbText
+ 10
+9.0
+ 20
+1.5
+ 30
+0.0
+ 40
+0.2
+  1
+Salón  16,24 m²
+ 72
+1
+ 11
+9.0
+ 21
+1.5
+ 31
+0.0
+100
+AcDbText
+ 73
+2
+1001
+ARQINGECAD
+1000
+{"kind":"space_label","schema":1,"space_id":"1426a4dbbcb0454ea349d616367b618c"}
+  0
+TEXT
+  5
+1D01
+330
+17
+100
+AcDbEntity
+  8
+ARQ-RECINTOS
+100
+AcDbText
+ 10
+9.0
+ 20
+4.5
+ 30
+0.0
+ 40
+0.2
+  1
+Dormitorio  16,24 m²
+ 72
+1
+ 11
+9.0
+ 21
+4.5
+ 31
+0.0
+100
+AcDbText
+ 73
+2
+1001
+ARQINGECAD
+1000
+{"kind":"space_label","schema":1,"space_id":"be0d01fd0b744bb182477798fc024e33"}
+  0
+LWPOLYLINE
+  5
+1D02
+102
+{ACAD_REACTORS
+330
+EE
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-CARPINTERIA
+100
+AcDbPolyline
+ 90
+6
+ 70
+1
+ 10
+2.0
+ 20
+2.95
+ 10
+2.04
+ 20
+2.95
+ 10
+2.04
+ 20
+3.01
+ 10
+2.03
+ 20
+3.01
+ 10
+2.03
+ 20
+3.05
+ 10
+2.0
+ 20
+3.05
+1001
+ARQINGECAD
+1000
+{"kind":"opening_symbol","schema":1,"opening_id":"8f21456cd4a8435d9858044a9c3f969e"}
+  0
+LWPOLYLINE
+  5
+1D03
+102
+{ACAD_REACTORS
+330
+EE
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-CARPINTERIA
+100
+AcDbPolyline
+ 90
+6
+ 70
+1
+ 10
+2.8
+ 20
+2.95
+ 10
+2.76
+ 20
+2.95
+ 10
+2.76
+ 20
+3.01
+ 10
+2.77
+ 20
+3.01
+ 10
+2.77
+ 20
+3.05
+ 10
+2.8
+ 20
+3.05
+1001
+ARQINGECAD
+1000
+{"kind":"opening_symbol","schema":1,"opening_id":"8f21456cd4a8435d9858044a9c3f969e"}
+  0
+LWPOLYLINE
+  5
+1D04
+102
+{ACAD_REACTORS
+330
+EE
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-CARPINTERIA
+100
+AcDbPolyline
+ 90
+4
+ 70
+1
+ 10
+2.03
+ 20
+3.05
+ 10
+2.03
+ 20
+3.79
+ 10
+2.07
+ 20
+3.79
+ 10
+2.07
+ 20
+3.05
+1001
+ARQINGECAD
+1000
+{"kind":"opening_symbol","schema":1,"opening_id":"8f21456cd4a8435d9858044a9c3f969e"}
+  0
+ARC
+  5
+1D05
+102
+{ACAD_REACTORS
+330
+EE
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-CARPINTERIA
+100
+AcDbCircle
+ 10
+2.03
+ 20
+3.05
+ 30
+0.0
+ 40
+0.74
+100
+AcDbArc
+ 50
+0.0
+ 51
+90.0
+1001
+ARQINGECAD
+1000
+{"kind":"opening_symbol","schema":1,"opening_id":"8f21456cd4a8435d9858044a9c3f969e"}
+  0
+LWPOLYLINE
+  5
+1D06
+102
+{ACAD_REACTORS
+330
+EE
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-CARPINTERIA
+100
+AcDbPolyline
+ 90
+3
+ 70
+0
+ 10
+2.1205
+ 20
+3.6094999999999997
+ 10
+2.1205
+ 20
+3.7295
+ 10
+2.0705
+ 20
+3.7295
+1001
+ARQINGECAD
+1000
+{"kind":"opening_symbol","schema":1,"opening_id":"8f21456cd4a8435d9858044a9c3f969e"}
+  0
+LWPOLYLINE
+  5
+1D07
+102
+{ACAD_REACTORS
+330
+EE
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-CARPINTERIA
+100
+AcDbPolyline
+ 90
+3
+ 70
+0
+ 10
+1.9794999999999998
+ 20
+3.6094999999999997
+ 10
+1.9794999999999998
+ 20
+3.7295
+ 10
+2.0294999999999996
+ 20
+3.7295
+1001
+ARQINGECAD
+1000
+{"kind":"opening_symbol","schema":1,"opening_id":"8f21456cd4a8435d9858044a9c3f969e"}
+  0
+LWPOLYLINE
+  5
+1D08
+102
+{ACAD_REACTORS
+330
+170
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-CARPINTERIA
+100
+AcDbPolyline
+ 90
+6
+ 70
+1
+ 10
+8.0
+ 20
+2.95
+ 10
+8.04
+ 20
+2.95
+ 10
+8.04
+ 20
+3.01
+ 10
+8.03
+ 20
+3.01
+ 10
+8.03
+ 20
+3.05
+ 10
+8.0
+ 20
+3.05
+1001
+ARQINGECAD
+1000
+{"kind":"opening_symbol","schema":1,"opening_id":"5622e25fc54447da9662c72f75bc89d2"}
+  0
+LWPOLYLINE
+  5
+1D09
+102
+{ACAD_REACTORS
+330
+170
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-CARPINTERIA
+100
+AcDbPolyline
+ 90
+6
+ 70
+1
+ 10
+8.8
+ 20
+2.95
+ 10
+8.76
+ 20
+2.95
+ 10
+8.76
+ 20
+3.01
+ 10
+8.77
+ 20
+3.01
+ 10
+8.77
+ 20
+3.05
+ 10
+8.8
+ 20
+3.05
+1001
+ARQINGECAD
+1000
+{"kind":"opening_symbol","schema":1,"opening_id":"5622e25fc54447da9662c72f75bc89d2"}
+  0
+LWPOLYLINE
+  5
+1D0A
+102
+{ACAD_REACTORS
+330
+170
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-CARPINTERIA
+100
+AcDbPolyline
+ 90
+4
+ 70
+1
+ 10
+8.03
+ 20
+3.05
+ 10
+8.03
+ 20
+3.79
+ 10
+8.07
+ 20
+3.79
+ 10
+8.07
+ 20
+3.05
+1001
+ARQINGECAD
+1000
+{"kind":"opening_symbol","schema":1,"opening_id":"5622e25fc54447da9662c72f75bc89d2"}
+  0
+ARC
+  5
+1D0B
+102
+{ACAD_REACTORS
+330
+170
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-CARPINTERIA
+100
+AcDbCircle
+ 10
+8.03
+ 20
+3.05
+ 30
+0.0
+ 40
+0.74
+100
+AcDbArc
+ 50
+0.0
+ 51
+90.0
+1001
+ARQINGECAD
+1000
+{"kind":"opening_symbol","schema":1,"opening_id":"5622e25fc54447da9662c72f75bc89d2"}
+  0
+LWPOLYLINE
+  5
+1D0C
+102
+{ACAD_REACTORS
+330
+170
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-CARPINTERIA
+100
+AcDbPolyline
+ 90
+3
+ 70
+0
+ 10
+8.1205
+ 20
+3.6094999999999997
+ 10
+8.1205
+ 20
+3.7295
+ 10
+8.0705
+ 20
+3.7295
+1001
+ARQINGECAD
+1000
+{"kind":"opening_symbol","schema":1,"opening_id":"5622e25fc54447da9662c72f75bc89d2"}
+  0
+LWPOLYLINE
+  5
+1D0D
+102
+{ACAD_REACTORS
+330
+170
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-CARPINTERIA
+100
+AcDbPolyline
+ 90
+3
+ 70
+0
+ 10
+7.9795
+ 20
+3.6094999999999997
+ 10
+7.9795
+ 20
+3.7295
+ 10
+8.029499999999999
+ 20
+3.7295
+1001
+ARQINGECAD
+1000
+{"kind":"opening_symbol","schema":1,"opening_id":"5622e25fc54447da9662c72f75bc89d2"}
+  0
+LWPOLYLINE
+  5
+1D0E
+102
+{ACAD_REACTORS
+330
+1D0
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-CARPINTERIA
+100
+AcDbPolyline
+ 90
+4
+ 70
+1
+ 10
+1.5
+ 20
+0.05499999999999999
+ 10
+2.7
+ 20
+0.05499999999999999
+ 10
+2.7
+ 20
+0.125
+ 10
+1.5
+ 20
+0.125
+1001
+ARQINGECAD
+1000
+{"kind":"opening_symbol","schema":1,"opening_id":"ea6c060d96b14c66999357c9c4410cfe"}
+  0
+LWPOLYLINE
+  5
+1D0F
+102
+{ACAD_REACTORS
+330
+1D0
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-CARPINTERIA
+100
+AcDbPolyline
+ 90
+4
+ 70
+1
+ 10
+1.5
+ 20
+0.05499999999999999
+ 10
+1.55
+ 20
+0.05499999999999999
+ 10
+1.55
+ 20
+0.125
+ 10
+1.5
+ 20
+0.125
+1001
+ARQINGECAD
+1000
+{"kind":"opening_symbol","schema":1,"opening_id":"ea6c060d96b14c66999357c9c4410cfe"}
+  0
+LWPOLYLINE
+  5
+1D10
+102
+{ACAD_REACTORS
+330
+1D0
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-CARPINTERIA
+100
+AcDbPolyline
+ 90
+4
+ 70
+1
+ 10
+2.6500000000000004
+ 20
+0.05499999999999999
+ 10
+2.7
+ 20
+0.05499999999999999
+ 10
+2.7
+ 20
+0.125
+ 10
+2.6500000000000004
+ 20
+0.125
+1001
+ARQINGECAD
+1000
+{"kind":"opening_symbol","schema":1,"opening_id":"ea6c060d96b14c66999357c9c4410cfe"}
+  0
+LWPOLYLINE
+  5
+1D11
+102
+{ACAD_REACTORS
+330
+1D0
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-CARPINTERIA
+100
+AcDbPolyline
+ 90
+4
+ 70
+1
+ 10
+1.55
+ 20
+0.0675
+ 10
+2.1
+ 20
+0.0675
+ 10
+2.1
+ 20
+0.11249999999999999
+ 10
+1.55
+ 20
+0.11249999999999999
+1001
+ARQINGECAD
+1000
+{"kind":"opening_symbol","schema":1,"opening_id":"ea6c060d96b14c66999357c9c4410cfe"}
+  0
+LINE
+  5
+1D12
+102
+{ACAD_REACTORS
+330
+1D0
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-CARPINTERIA
+100
+AcDbLine
+ 10
+1.55
+ 20
+0.09
+ 30
+0.0
+ 11
+2.1
+ 21
+0.09
+ 31
+0.0
+1001
+ARQINGECAD
+1000
+{"kind":"opening_symbol","schema":1,"opening_id":"ea6c060d96b14c66999357c9c4410cfe"}
+  0
+LWPOLYLINE
+  5
+1D13
+102
+{ACAD_REACTORS
+330
+1D0
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-CARPINTERIA
+100
+AcDbPolyline
+ 90
+4
+ 70
+1
+ 10
+2.1
+ 20
+0.0675
+ 10
+2.6500000000000004
+ 20
+0.0675
+ 10
+2.6500000000000004
+ 20
+0.11249999999999999
+ 10
+2.1
+ 20
+0.11249999999999999
+1001
+ARQINGECAD
+1000
+{"kind":"opening_symbol","schema":1,"opening_id":"ea6c060d96b14c66999357c9c4410cfe"}
+  0
+LINE
+  5
+1D14
+102
+{ACAD_REACTORS
+330
+1D0
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-CARPINTERIA
+100
+AcDbLine
+ 10
+2.1
+ 20
+0.09
+ 30
+0.0
+ 11
+2.6500000000000004
+ 21
+0.09
+ 31
+0.0
+1001
+ARQINGECAD
+1000
+{"kind":"opening_symbol","schema":1,"opening_id":"ea6c060d96b14c66999357c9c4410cfe"}
+  0
+LINE
+  5
+1D15
+102
+{ACAD_REACTORS
+330
+1D0
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-CARPINTERIA
+100
+AcDbLine
+ 10
+2.1
+ 20
+0.024999999999999994
+ 30
+0.0
+ 11
+2.1
+ 21
+0.155
+ 31
+0.0
+1001
+ARQINGECAD
+1000
+{"kind":"opening_symbol","schema":1,"opening_id":"ea6c060d96b14c66999357c9c4410cfe"}
+  0
+LWPOLYLINE
+  5
+1D16
+102
+{ACAD_REACTORS
+330
+1D0
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-CARPINTERIA
+100
+AcDbPolyline
+ 90
+4
+ 70
+1
+ 10
+1.47
+ 20
+-0.125
+ 10
+1.47
+ 20
+-0.155
+ 10
+2.73
+ 20
+-0.155
+ 10
+2.73
+ 20
+-0.125
+1001
+ARQINGECAD
+1000
+{"kind":"opening_symbol","schema":1,"opening_id":"ea6c060d96b14c66999357c9c4410cfe"}
+  0
+LWPOLYLINE
+  5
+1D17
+102
+{ACAD_REACTORS
+330
+1D0
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-CARPINTERIA
+100
+AcDbPolyline
+ 90
+2
+ 70
+0
+ 10
+2.03975
+ 20
+0.16299999999999998
+ 10
+2.03975
+ 20
+0.11299999999999999
+1001
+ARQINGECAD
+1000
+{"kind":"opening_symbol","schema":1,"opening_id":"ea6c060d96b14c66999357c9c4410cfe"}
+  0
+LWPOLYLINE
+  5
+1D18
+102
+{ACAD_REACTORS
+330
+24C
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-CARPINTERIA
+100
+AcDbPolyline
+ 90
+4
+ 70
+1
+ 10
+8.0
+ 20
+0.05499999999999999
+ 10
+9.2
+ 20
+0.05499999999999999
+ 10
+9.2
+ 20
+0.125
+ 10
+8.0
+ 20
+0.125
+1001
+ARQINGECAD
+1000
+{"kind":"opening_symbol","schema":1,"opening_id":"d824e4a661ff4c6889cc3c62519404b9"}
+  0
+LWPOLYLINE
+  5
+1D19
+102
+{ACAD_REACTORS
+330
+24C
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-CARPINTERIA
+100
+AcDbPolyline
+ 90
+4
+ 70
+1
+ 10
+8.0
+ 20
+0.05499999999999999
+ 10
+8.05
+ 20
+0.05499999999999999
+ 10
+8.05
+ 20
+0.125
+ 10
+8.0
+ 20
+0.125
+1001
+ARQINGECAD
+1000
+{"kind":"opening_symbol","schema":1,"opening_id":"d824e4a661ff4c6889cc3c62519404b9"}
+  0
+LWPOLYLINE
+  5
+1D1A
+102
+{ACAD_REACTORS
+330
+24C
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-CARPINTERIA
+100
+AcDbPolyline
+ 90
+4
+ 70
+1
+ 10
+9.149999999999999
+ 20
+0.05499999999999999
+ 10
+9.2
+ 20
+0.05499999999999999
+ 10
+9.2
+ 20
+0.125
+ 10
+9.149999999999999
+ 20
+0.125
+1001
+ARQINGECAD
+1000
+{"kind":"opening_symbol","schema":1,"opening_id":"d824e4a661ff4c6889cc3c62519404b9"}
+  0
+LWPOLYLINE
+  5
+1D1B
+102
+{ACAD_REACTORS
+330
+24C
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-CARPINTERIA
+100
+AcDbPolyline
+ 90
+4
+ 70
+1
+ 10
+8.05
+ 20
+0.0675
+ 10
+8.6
+ 20
+0.0675
+ 10
+8.6
+ 20
+0.11249999999999999
+ 10
+8.05
+ 20
+0.11249999999999999
+1001
+ARQINGECAD
+1000
+{"kind":"opening_symbol","schema":1,"opening_id":"d824e4a661ff4c6889cc3c62519404b9"}
+  0
+LINE
+  5
+1D1C
+102
+{ACAD_REACTORS
+330
+24C
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-CARPINTERIA
+100
+AcDbLine
+ 10
+8.05
+ 20
+0.09
+ 30
+0.0
+ 11
+8.6
+ 21
+0.09
+ 31
+0.0
+1001
+ARQINGECAD
+1000
+{"kind":"opening_symbol","schema":1,"opening_id":"d824e4a661ff4c6889cc3c62519404b9"}
+  0
+LWPOLYLINE
+  5
+1D1D
+102
+{ACAD_REACTORS
+330
+24C
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-CARPINTERIA
+100
+AcDbPolyline
+ 90
+4
+ 70
+1
+ 10
+8.6
+ 20
+0.0675
+ 10
+9.149999999999999
+ 20
+0.0675
+ 10
+9.149999999999999
+ 20
+0.11249999999999999
+ 10
+8.6
+ 20
+0.11249999999999999
+1001
+ARQINGECAD
+1000
+{"kind":"opening_symbol","schema":1,"opening_id":"d824e4a661ff4c6889cc3c62519404b9"}
+  0
+LINE
+  5
+1D1E
+102
+{ACAD_REACTORS
+330
+24C
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-CARPINTERIA
+100
+AcDbLine
+ 10
+8.6
+ 20
+0.09
+ 30
+0.0
+ 11
+9.149999999999999
+ 21
+0.09
+ 31
+0.0
+1001
+ARQINGECAD
+1000
+{"kind":"opening_symbol","schema":1,"opening_id":"d824e4a661ff4c6889cc3c62519404b9"}
+  0
+LINE
+  5
+1D1F
+102
+{ACAD_REACTORS
+330
+24C
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-CARPINTERIA
+100
+AcDbLine
+ 10
+8.6
+ 20
+0.024999999999999994
+ 30
+0.0
+ 11
+8.6
+ 21
+0.155
+ 31
+0.0
+1001
+ARQINGECAD
+1000
+{"kind":"opening_symbol","schema":1,"opening_id":"d824e4a661ff4c6889cc3c62519404b9"}
+  0
+LWPOLYLINE
+  5
+1D20
+102
+{ACAD_REACTORS
+330
+24C
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-CARPINTERIA
+100
+AcDbPolyline
+ 90
+4
+ 70
+1
+ 10
+7.97
+ 20
+-0.125
+ 10
+7.97
+ 20
+-0.155
+ 10
+9.229999999999999
+ 20
+-0.155
+ 10
+9.229999999999999
+ 20
+-0.125
+1001
+ARQINGECAD
+1000
+{"kind":"opening_symbol","schema":1,"opening_id":"d824e4a661ff4c6889cc3c62519404b9"}
+  0
+LWPOLYLINE
+  5
+1D21
+102
+{ACAD_REACTORS
+330
+24C
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-CARPINTERIA
+100
+AcDbPolyline
+ 90
+2
+ 70
+0
+ 10
+8.53975
+ 20
+0.16299999999999998
+ 10
+8.53975
+ 20
+0.11299999999999999
+1001
+ARQINGECAD
+1000
+{"kind":"opening_symbol","schema":1,"opening_id":"d824e4a661ff4c6889cc3c62519404b9"}
+  0
+LWPOLYLINE
+  5
+1D22
+102
+{ACAD_REACTORS
+330
+2E4
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-CARPINTERIA
+100
+AcDbPolyline
+ 90
+4
+ 70
+1
+ 10
+10.0
+ 20
+5.945
+ 10
+8.8
+ 20
+5.945
+ 10
+8.8
+ 20
+5.875
+ 10
+10.0
+ 20
+5.875
+1001
+ARQINGECAD
+1000
+{"kind":"opening_symbol","schema":1,"opening_id":"a304649a4f534430a32b9ee6d8936d42"}
+  0
+LWPOLYLINE
+  5
+1D23
+102
+{ACAD_REACTORS
+330
+2E4
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-CARPINTERIA
+100
+AcDbPolyline
+ 90
+4
+ 70
+1
+ 10
+10.0
+ 20
+5.945
+ 10
+9.95
+ 20
+5.945
+ 10
+9.95
+ 20
+5.875
+ 10
+10.0
+ 20
+5.875
+1001
+ARQINGECAD
+1000
+{"kind":"opening_symbol","schema":1,"opening_id":"a304649a4f534430a32b9ee6d8936d42"}
+  0
+LWPOLYLINE
+  5
+1D24
+102
+{ACAD_REACTORS
+330
+2E4
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-CARPINTERIA
+100
+AcDbPolyline
+ 90
+4
+ 70
+1
+ 10
+8.85
+ 20
+5.945
+ 10
+8.8
+ 20
+5.945
+ 10
+8.8
+ 20
+5.875
+ 10
+8.85
+ 20
+5.875
+1001
+ARQINGECAD
+1000
+{"kind":"opening_symbol","schema":1,"opening_id":"a304649a4f534430a32b9ee6d8936d42"}
+  0
+LWPOLYLINE
+  5
+1D25
+102
+{ACAD_REACTORS
+330
+2E4
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-CARPINTERIA
+100
+AcDbPolyline
+ 90
+4
+ 70
+1
+ 10
+9.95
+ 20
+5.9325
+ 10
+9.4
+ 20
+5.9325
+ 10
+9.4
+ 20
+5.8875
+ 10
+9.95
+ 20
+5.8875
+1001
+ARQINGECAD
+1000
+{"kind":"opening_symbol","schema":1,"opening_id":"a304649a4f534430a32b9ee6d8936d42"}
+  0
+LINE
+  5
+1D26
+102
+{ACAD_REACTORS
+330
+2E4
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-CARPINTERIA
+100
+AcDbLine
+ 10
+9.95
+ 20
+5.91
+ 30
+0.0
+ 11
+9.4
+ 21
+5.91
+ 31
+0.0
+1001
+ARQINGECAD
+1000
+{"kind":"opening_symbol","schema":1,"opening_id":"a304649a4f534430a32b9ee6d8936d42"}
+  0
+LWPOLYLINE
+  5
+1D27
+102
+{ACAD_REACTORS
+330
+2E4
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-CARPINTERIA
+100
+AcDbPolyline
+ 90
+4
+ 70
+1
+ 10
+9.4
+ 20
+5.9325
+ 10
+8.85
+ 20
+5.9325
+ 10
+8.85
+ 20
+5.8875
+ 10
+9.4
+ 20
+5.8875
+1001
+ARQINGECAD
+1000
+{"kind":"opening_symbol","schema":1,"opening_id":"a304649a4f534430a32b9ee6d8936d42"}
+  0
+LINE
+  5
+1D28
+102
+{ACAD_REACTORS
+330
+2E4
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-CARPINTERIA
+100
+AcDbLine
+ 10
+9.4
+ 20
+5.91
+ 30
+0.0
+ 11
+8.85
+ 21
+5.91
+ 31
+0.0
+1001
+ARQINGECAD
+1000
+{"kind":"opening_symbol","schema":1,"opening_id":"a304649a4f534430a32b9ee6d8936d42"}
+  0
+LINE
+  5
+1D29
+102
+{ACAD_REACTORS
+330
+2E4
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-CARPINTERIA
+100
+AcDbLine
+ 10
+9.4
+ 20
+5.975
+ 30
+0.0
+ 11
+9.4
+ 21
+5.845
+ 31
+0.0
+1001
+ARQINGECAD
+1000
+{"kind":"opening_symbol","schema":1,"opening_id":"a304649a4f534430a32b9ee6d8936d42"}
+  0
+LWPOLYLINE
+  5
+1D2A
+102
+{ACAD_REACTORS
+330
+2E4
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-CARPINTERIA
+100
+AcDbPolyline
+ 90
+4
+ 70
+1
+ 10
+10.03
+ 20
+6.125
+ 10
+10.03
+ 20
+6.155
+ 10
+8.77
+ 20
+6.155
+ 10
+8.77
+ 20
+6.125
+1001
+ARQINGECAD
+1000
+{"kind":"opening_symbol","schema":1,"opening_id":"a304649a4f534430a32b9ee6d8936d42"}
+  0
+LWPOLYLINE
+  5
+1D2B
+102
+{ACAD_REACTORS
+330
+2E4
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-CARPINTERIA
+100
+AcDbPolyline
+ 90
+2
+ 70
+0
+ 10
+9.46025
+ 20
+5.837
+ 10
+9.46025
+ 20
+5.8870000000000005
+1001
+ARQINGECAD
+1000
+{"kind":"opening_symbol","schema":1,"opening_id":"a304649a4f534430a32b9ee6d8936d42"}
+  0
+LWPOLYLINE
+  5
+1D2C
+102
+{ACAD_REACTORS
+330
+398
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-CARPINTERIA
+100
+AcDbPolyline
+ 90
+4
+ 70
+1
+ 10
+4.0
+ 20
+5.945
+ 10
+2.8000000000000007
+ 20
+5.945
+ 10
+2.8000000000000007
+ 20
+5.875
+ 10
+4.0
+ 20
+5.875
+1001
+ARQINGECAD
+1000
+{"kind":"opening_symbol","schema":1,"opening_id":"41b54eefec5a47368b7f184a1514cef0"}
+  0
+LWPOLYLINE
+  5
+1D2D
+102
+{ACAD_REACTORS
+330
+398
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-CARPINTERIA
+100
+AcDbPolyline
+ 90
+4
+ 70
+1
+ 10
+4.0
+ 20
+5.945
+ 10
+3.9499999999999993
+ 20
+5.945
+ 10
+3.9499999999999993
+ 20
+5.875
+ 10
+4.0
+ 20
+5.875
+1001
+ARQINGECAD
+1000
+{"kind":"opening_symbol","schema":1,"opening_id":"41b54eefec5a47368b7f184a1514cef0"}
+  0
+LWPOLYLINE
+  5
+1D2E
+102
+{ACAD_REACTORS
+330
+398
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-CARPINTERIA
+100
+AcDbPolyline
+ 90
+4
+ 70
+1
+ 10
+2.8500000000000014
+ 20
+5.945
+ 10
+2.8000000000000007
+ 20
+5.945
+ 10
+2.8000000000000007
+ 20
+5.875
+ 10
+2.8500000000000014
+ 20
+5.875
+1001
+ARQINGECAD
+1000
+{"kind":"opening_symbol","schema":1,"opening_id":"41b54eefec5a47368b7f184a1514cef0"}
+  0
+LWPOLYLINE
+  5
+1D2F
+102
+{ACAD_REACTORS
+330
+398
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-CARPINTERIA
+100
+AcDbPolyline
+ 90
+4
+ 70
+1
+ 10
+3.9499999999999993
+ 20
+5.9325
+ 10
+3.4000000000000004
+ 20
+5.9325
+ 10
+3.4000000000000004
+ 20
+5.8875
+ 10
+3.9499999999999993
+ 20
+5.8875
+1001
+ARQINGECAD
+1000
+{"kind":"opening_symbol","schema":1,"opening_id":"41b54eefec5a47368b7f184a1514cef0"}
+  0
+LINE
+  5
+1D30
+102
+{ACAD_REACTORS
+330
+398
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-CARPINTERIA
+100
+AcDbLine
+ 10
+3.9499999999999993
+ 20
+5.91
+ 30
+0.0
+ 11
+3.4000000000000004
+ 21
+5.91
+ 31
+0.0
+1001
+ARQINGECAD
+1000
+{"kind":"opening_symbol","schema":1,"opening_id":"41b54eefec5a47368b7f184a1514cef0"}
+  0
+LWPOLYLINE
+  5
+1D31
+102
+{ACAD_REACTORS
+330
+398
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-CARPINTERIA
+100
+AcDbPolyline
+ 90
+4
+ 70
+1
+ 10
+3.4000000000000004
+ 20
+5.9325
+ 10
+2.8500000000000014
+ 20
+5.9325
+ 10
+2.8500000000000014
+ 20
+5.8875
+ 10
+3.4000000000000004
+ 20
+5.8875
+1001
+ARQINGECAD
+1000
+{"kind":"opening_symbol","schema":1,"opening_id":"41b54eefec5a47368b7f184a1514cef0"}
+  0
+LINE
+  5
+1D32
+102
+{ACAD_REACTORS
+330
+398
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-CARPINTERIA
+100
+AcDbLine
+ 10
+3.4000000000000004
+ 20
+5.91
+ 30
+0.0
+ 11
+2.8500000000000014
+ 21
+5.91
+ 31
+0.0
+1001
+ARQINGECAD
+1000
+{"kind":"opening_symbol","schema":1,"opening_id":"41b54eefec5a47368b7f184a1514cef0"}
+  0
+LINE
+  5
+1D33
+102
+{ACAD_REACTORS
+330
+398
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-CARPINTERIA
+100
+AcDbLine
+ 10
+3.4000000000000004
+ 20
+5.975
+ 30
+0.0
+ 11
+3.4000000000000004
+ 21
+5.845
+ 31
+0.0
+1001
+ARQINGECAD
+1000
+{"kind":"opening_symbol","schema":1,"opening_id":"41b54eefec5a47368b7f184a1514cef0"}
+  0
+LWPOLYLINE
+  5
+1D34
+102
+{ACAD_REACTORS
+330
+398
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-CARPINTERIA
+100
+AcDbPolyline
+ 90
+4
+ 70
+1
+ 10
+4.03
+ 20
+6.125
+ 10
+4.03
+ 20
+6.155
+ 10
+2.7700000000000014
+ 20
+6.155
+ 10
+2.7700000000000014
+ 20
+6.125
+1001
+ARQINGECAD
+1000
+{"kind":"opening_symbol","schema":1,"opening_id":"41b54eefec5a47368b7f184a1514cef0"}
+  0
+LWPOLYLINE
+  5
+1D35
+102
+{ACAD_REACTORS
+330
+398
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-CARPINTERIA
+100
+AcDbPolyline
+ 90
+2
+ 70
+0
+ 10
+3.4602500000000003
+ 20
+5.837
+ 10
+3.4602500000000003
+ 20
+5.8870000000000005
+1001
+ARQINGECAD
+1000
+{"kind":"opening_symbol","schema":1,"opening_id":"41b54eefec5a47368b7f184a1514cef0"}
+  0
+LWPOLYLINE
+  5
+1D36
+102
+{ACAD_REACTORS
+330
+D82
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-CARPINTERIA
+100
+AcDbPolyline
+ 90
+6
+ 70
+1
+ 10
+2.0
+ 20
+2.95
+ 10
+2.04
+ 20
+2.95
+ 10
+2.04
+ 20
+3.01
+ 10
+2.03
+ 20
+3.01
+ 10
+2.03
+ 20
+3.05
+ 10
+2.0
+ 20
+3.05
+1001
+ARQINGECAD
+1000
+{"kind":"opening_symbol","schema":1,"opening_id":"5cff7015ac844356b070726eb01b94e6"}
+  0
+LWPOLYLINE
+  5
+1D37
+102
+{ACAD_REACTORS
+330
+D82
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-CARPINTERIA
+100
+AcDbPolyline
+ 90
+6
+ 70
+1
+ 10
+2.8
+ 20
+2.95
+ 10
+2.76
+ 20
+2.95
+ 10
+2.76
+ 20
+3.01
+ 10
+2.77
+ 20
+3.01
+ 10
+2.77
+ 20
+3.05
+ 10
+2.8
+ 20
+3.05
+1001
+ARQINGECAD
+1000
+{"kind":"opening_symbol","schema":1,"opening_id":"5cff7015ac844356b070726eb01b94e6"}
+  0
+LWPOLYLINE
+  5
+1D38
+102
+{ACAD_REACTORS
+330
+D82
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-CARPINTERIA
+100
+AcDbPolyline
+ 90
+4
+ 70
+1
+ 10
+2.03
+ 20
+3.05
+ 10
+2.03
+ 20
+3.79
+ 10
+2.07
+ 20
+3.79
+ 10
+2.07
+ 20
+3.05
+1001
+ARQINGECAD
+1000
+{"kind":"opening_symbol","schema":1,"opening_id":"5cff7015ac844356b070726eb01b94e6"}
+  0
+ARC
+  5
+1D39
+102
+{ACAD_REACTORS
+330
+D82
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-CARPINTERIA
+100
+AcDbCircle
+ 10
+2.03
+ 20
+3.05
+ 30
+0.0
+ 40
+0.74
+100
+AcDbArc
+ 50
+0.0
+ 51
+90.0
+1001
+ARQINGECAD
+1000
+{"kind":"opening_symbol","schema":1,"opening_id":"5cff7015ac844356b070726eb01b94e6"}
+  0
+LWPOLYLINE
+  5
+1D3A
+102
+{ACAD_REACTORS
+330
+D82
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-CARPINTERIA
+100
+AcDbPolyline
+ 90
+3
+ 70
+0
+ 10
+2.1205
+ 20
+3.6094999999999997
+ 10
+2.1205
+ 20
+3.7295
+ 10
+2.0705
+ 20
+3.7295
+1001
+ARQINGECAD
+1000
+{"kind":"opening_symbol","schema":1,"opening_id":"5cff7015ac844356b070726eb01b94e6"}
+  0
+LWPOLYLINE
+  5
+1D3B
+102
+{ACAD_REACTORS
+330
+D82
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-CARPINTERIA
+100
+AcDbPolyline
+ 90
+3
+ 70
+0
+ 10
+1.9794999999999998
+ 20
+3.6094999999999997
+ 10
+1.9794999999999998
+ 20
+3.7295
+ 10
+2.0294999999999996
+ 20
+3.7295
+1001
+ARQINGECAD
+1000
+{"kind":"opening_symbol","schema":1,"opening_id":"5cff7015ac844356b070726eb01b94e6"}
+  0
+LWPOLYLINE
+  5
+1D3C
+102
+{ACAD_REACTORS
+330
+F94
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-CARPINTERIA
+100
+AcDbPolyline
+ 90
+6
+ 70
+1
+ 10
+8.0
+ 20
+2.95
+ 10
+8.04
+ 20
+2.95
+ 10
+8.04
+ 20
+3.01
+ 10
+8.03
+ 20
+3.01
+ 10
+8.03
+ 20
+3.05
+ 10
+8.0
+ 20
+3.05
+1001
+ARQINGECAD
+1000
+{"kind":"opening_symbol","schema":1,"opening_id":"c50d6a9e09eb4e10b33f7fb9382ab4fa"}
+  0
+LWPOLYLINE
+  5
+1D3D
+102
+{ACAD_REACTORS
+330
+F94
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-CARPINTERIA
+100
+AcDbPolyline
+ 90
+6
+ 70
+1
+ 10
+8.8
+ 20
+2.95
+ 10
+8.76
+ 20
+2.95
+ 10
+8.76
+ 20
+3.01
+ 10
+8.77
+ 20
+3.01
+ 10
+8.77
+ 20
+3.05
+ 10
+8.8
+ 20
+3.05
+1001
+ARQINGECAD
+1000
+{"kind":"opening_symbol","schema":1,"opening_id":"c50d6a9e09eb4e10b33f7fb9382ab4fa"}
+  0
+LWPOLYLINE
+  5
+1D3E
+102
+{ACAD_REACTORS
+330
+F94
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-CARPINTERIA
+100
+AcDbPolyline
+ 90
+4
+ 70
+1
+ 10
+8.03
+ 20
+3.05
+ 10
+8.03
+ 20
+3.79
+ 10
+8.07
+ 20
+3.79
+ 10
+8.07
+ 20
+3.05
+1001
+ARQINGECAD
+1000
+{"kind":"opening_symbol","schema":1,"opening_id":"c50d6a9e09eb4e10b33f7fb9382ab4fa"}
+  0
+ARC
+  5
+1D3F
+102
+{ACAD_REACTORS
+330
+F94
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-CARPINTERIA
+100
+AcDbCircle
+ 10
+8.03
+ 20
+3.05
+ 30
+0.0
+ 40
+0.74
+100
+AcDbArc
+ 50
+0.0
+ 51
+90.0
+1001
+ARQINGECAD
+1000
+{"kind":"opening_symbol","schema":1,"opening_id":"c50d6a9e09eb4e10b33f7fb9382ab4fa"}
+  0
+LWPOLYLINE
+  5
+1D40
+102
+{ACAD_REACTORS
+330
+F94
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-CARPINTERIA
+100
+AcDbPolyline
+ 90
+3
+ 70
+0
+ 10
+8.1205
+ 20
+3.6094999999999997
+ 10
+8.1205
+ 20
+3.7295
+ 10
+8.0705
+ 20
+3.7295
+1001
+ARQINGECAD
+1000
+{"kind":"opening_symbol","schema":1,"opening_id":"c50d6a9e09eb4e10b33f7fb9382ab4fa"}
+  0
+LWPOLYLINE
+  5
+1D41
+102
+{ACAD_REACTORS
+330
+F94
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-CARPINTERIA
+100
+AcDbPolyline
+ 90
+3
+ 70
+0
+ 10
+7.9795
+ 20
+3.6094999999999997
+ 10
+7.9795
+ 20
+3.7295
+ 10
+8.029499999999999
+ 20
+3.7295
+1001
+ARQINGECAD
+1000
+{"kind":"opening_symbol","schema":1,"opening_id":"c50d6a9e09eb4e10b33f7fb9382ab4fa"}
+  0
+LWPOLYLINE
+  5
+1D42
+102
+{ACAD_REACTORS
+330
+10BC
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-CARPINTERIA
+100
+AcDbPolyline
+ 90
+4
+ 70
+1
+ 10
+1.5
+ 20
+0.05499999999999999
+ 10
+2.7
+ 20
+0.05499999999999999
+ 10
+2.7
+ 20
+0.125
+ 10
+1.5
+ 20
+0.125
+1001
+ARQINGECAD
+1000
+{"kind":"opening_symbol","schema":1,"opening_id":"04bcaefa468d4276b7cf28b39c8a0bf3"}
+  0
+LWPOLYLINE
+  5
+1D43
+102
+{ACAD_REACTORS
+330
+10BC
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-CARPINTERIA
+100
+AcDbPolyline
+ 90
+4
+ 70
+1
+ 10
+1.5
+ 20
+0.05499999999999999
+ 10
+1.55
+ 20
+0.05499999999999999
+ 10
+1.55
+ 20
+0.125
+ 10
+1.5
+ 20
+0.125
+1001
+ARQINGECAD
+1000
+{"kind":"opening_symbol","schema":1,"opening_id":"04bcaefa468d4276b7cf28b39c8a0bf3"}
+  0
+LWPOLYLINE
+  5
+1D44
+102
+{ACAD_REACTORS
+330
+10BC
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-CARPINTERIA
+100
+AcDbPolyline
+ 90
+4
+ 70
+1
+ 10
+2.6500000000000004
+ 20
+0.05499999999999999
+ 10
+2.7
+ 20
+0.05499999999999999
+ 10
+2.7
+ 20
+0.125
+ 10
+2.6500000000000004
+ 20
+0.125
+1001
+ARQINGECAD
+1000
+{"kind":"opening_symbol","schema":1,"opening_id":"04bcaefa468d4276b7cf28b39c8a0bf3"}
+  0
+LWPOLYLINE
+  5
+1D45
+102
+{ACAD_REACTORS
+330
+10BC
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-CARPINTERIA
+100
+AcDbPolyline
+ 90
+4
+ 70
+1
+ 10
+1.55
+ 20
+0.0675
+ 10
+2.1
+ 20
+0.0675
+ 10
+2.1
+ 20
+0.11249999999999999
+ 10
+1.55
+ 20
+0.11249999999999999
+1001
+ARQINGECAD
+1000
+{"kind":"opening_symbol","schema":1,"opening_id":"04bcaefa468d4276b7cf28b39c8a0bf3"}
+  0
+LINE
+  5
+1D46
+102
+{ACAD_REACTORS
+330
+10BC
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-CARPINTERIA
+100
+AcDbLine
+ 10
+1.55
+ 20
+0.09
+ 30
+0.0
+ 11
+2.1
+ 21
+0.09
+ 31
+0.0
+1001
+ARQINGECAD
+1000
+{"kind":"opening_symbol","schema":1,"opening_id":"04bcaefa468d4276b7cf28b39c8a0bf3"}
+  0
+LWPOLYLINE
+  5
+1D47
+102
+{ACAD_REACTORS
+330
+10BC
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-CARPINTERIA
+100
+AcDbPolyline
+ 90
+4
+ 70
+1
+ 10
+2.1
+ 20
+0.0675
+ 10
+2.6500000000000004
+ 20
+0.0675
+ 10
+2.6500000000000004
+ 20
+0.11249999999999999
+ 10
+2.1
+ 20
+0.11249999999999999
+1001
+ARQINGECAD
+1000
+{"kind":"opening_symbol","schema":1,"opening_id":"04bcaefa468d4276b7cf28b39c8a0bf3"}
+  0
+LINE
+  5
+1D48
+102
+{ACAD_REACTORS
+330
+10BC
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-CARPINTERIA
+100
+AcDbLine
+ 10
+2.1
+ 20
+0.09
+ 30
+0.0
+ 11
+2.6500000000000004
+ 21
+0.09
+ 31
+0.0
+1001
+ARQINGECAD
+1000
+{"kind":"opening_symbol","schema":1,"opening_id":"04bcaefa468d4276b7cf28b39c8a0bf3"}
+  0
+LINE
+  5
+1D49
+102
+{ACAD_REACTORS
+330
+10BC
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-CARPINTERIA
+100
+AcDbLine
+ 10
+2.1
+ 20
+0.024999999999999994
+ 30
+0.0
+ 11
+2.1
+ 21
+0.155
+ 31
+0.0
+1001
+ARQINGECAD
+1000
+{"kind":"opening_symbol","schema":1,"opening_id":"04bcaefa468d4276b7cf28b39c8a0bf3"}
+  0
+LWPOLYLINE
+  5
+1D4A
+102
+{ACAD_REACTORS
+330
+10BC
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-CARPINTERIA
+100
+AcDbPolyline
+ 90
+4
+ 70
+1
+ 10
+1.47
+ 20
+-0.125
+ 10
+1.47
+ 20
+-0.155
+ 10
+2.73
+ 20
+-0.155
+ 10
+2.73
+ 20
+-0.125
+1001
+ARQINGECAD
+1000
+{"kind":"opening_symbol","schema":1,"opening_id":"04bcaefa468d4276b7cf28b39c8a0bf3"}
+  0
+LWPOLYLINE
+  5
+1D4B
+102
+{ACAD_REACTORS
+330
+10BC
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-CARPINTERIA
+100
+AcDbPolyline
+ 90
+2
+ 70
+0
+ 10
+2.03975
+ 20
+0.16299999999999998
+ 10
+2.03975
+ 20
+0.11299999999999999
+1001
+ARQINGECAD
+1000
+{"kind":"opening_symbol","schema":1,"opening_id":"04bcaefa468d4276b7cf28b39c8a0bf3"}
+  0
+LWPOLYLINE
+  5
+1D4C
+102
+{ACAD_REACTORS
+330
+1200
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-CARPINTERIA
+100
+AcDbPolyline
+ 90
+4
+ 70
+1
+ 10
+8.0
+ 20
+0.05499999999999999
+ 10
+9.2
+ 20
+0.05499999999999999
+ 10
+9.2
+ 20
+0.125
+ 10
+8.0
+ 20
+0.125
+1001
+ARQINGECAD
+1000
+{"kind":"opening_symbol","schema":1,"opening_id":"3171f85fc510453ab44b83cfed60f065"}
+  0
+LWPOLYLINE
+  5
+1D4D
+102
+{ACAD_REACTORS
+330
+1200
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-CARPINTERIA
+100
+AcDbPolyline
+ 90
+4
+ 70
+1
+ 10
+8.0
+ 20
+0.05499999999999999
+ 10
+8.05
+ 20
+0.05499999999999999
+ 10
+8.05
+ 20
+0.125
+ 10
+8.0
+ 20
+0.125
+1001
+ARQINGECAD
+1000
+{"kind":"opening_symbol","schema":1,"opening_id":"3171f85fc510453ab44b83cfed60f065"}
+  0
+LWPOLYLINE
+  5
+1D4E
+102
+{ACAD_REACTORS
+330
+1200
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-CARPINTERIA
+100
+AcDbPolyline
+ 90
+4
+ 70
+1
+ 10
+9.149999999999999
+ 20
+0.05499999999999999
+ 10
+9.2
+ 20
+0.05499999999999999
+ 10
+9.2
+ 20
+0.125
+ 10
+9.149999999999999
+ 20
+0.125
+1001
+ARQINGECAD
+1000
+{"kind":"opening_symbol","schema":1,"opening_id":"3171f85fc510453ab44b83cfed60f065"}
+  0
+LWPOLYLINE
+  5
+1D4F
+102
+{ACAD_REACTORS
+330
+1200
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-CARPINTERIA
+100
+AcDbPolyline
+ 90
+4
+ 70
+1
+ 10
+8.05
+ 20
+0.0675
+ 10
+8.6
+ 20
+0.0675
+ 10
+8.6
+ 20
+0.11249999999999999
+ 10
+8.05
+ 20
+0.11249999999999999
+1001
+ARQINGECAD
+1000
+{"kind":"opening_symbol","schema":1,"opening_id":"3171f85fc510453ab44b83cfed60f065"}
+  0
+LINE
+  5
+1D50
+102
+{ACAD_REACTORS
+330
+1200
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-CARPINTERIA
+100
+AcDbLine
+ 10
+8.05
+ 20
+0.09
+ 30
+0.0
+ 11
+8.6
+ 21
+0.09
+ 31
+0.0
+1001
+ARQINGECAD
+1000
+{"kind":"opening_symbol","schema":1,"opening_id":"3171f85fc510453ab44b83cfed60f065"}
+  0
+LWPOLYLINE
+  5
+1D51
+102
+{ACAD_REACTORS
+330
+1200
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-CARPINTERIA
+100
+AcDbPolyline
+ 90
+4
+ 70
+1
+ 10
+8.6
+ 20
+0.0675
+ 10
+9.149999999999999
+ 20
+0.0675
+ 10
+9.149999999999999
+ 20
+0.11249999999999999
+ 10
+8.6
+ 20
+0.11249999999999999
+1001
+ARQINGECAD
+1000
+{"kind":"opening_symbol","schema":1,"opening_id":"3171f85fc510453ab44b83cfed60f065"}
+  0
+LINE
+  5
+1D52
+102
+{ACAD_REACTORS
+330
+1200
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-CARPINTERIA
+100
+AcDbLine
+ 10
+8.6
+ 20
+0.09
+ 30
+0.0
+ 11
+9.149999999999999
+ 21
+0.09
+ 31
+0.0
+1001
+ARQINGECAD
+1000
+{"kind":"opening_symbol","schema":1,"opening_id":"3171f85fc510453ab44b83cfed60f065"}
+  0
+LINE
+  5
+1D53
+102
+{ACAD_REACTORS
+330
+1200
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-CARPINTERIA
+100
+AcDbLine
+ 10
+8.6
+ 20
+0.024999999999999994
+ 30
+0.0
+ 11
+8.6
+ 21
+0.155
+ 31
+0.0
+1001
+ARQINGECAD
+1000
+{"kind":"opening_symbol","schema":1,"opening_id":"3171f85fc510453ab44b83cfed60f065"}
+  0
+LWPOLYLINE
+  5
+1D54
+102
+{ACAD_REACTORS
+330
+1200
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-CARPINTERIA
+100
+AcDbPolyline
+ 90
+4
+ 70
+1
+ 10
+7.97
+ 20
+-0.125
+ 10
+7.97
+ 20
+-0.155
+ 10
+9.229999999999999
+ 20
+-0.155
+ 10
+9.229999999999999
+ 20
+-0.125
+1001
+ARQINGECAD
+1000
+{"kind":"opening_symbol","schema":1,"opening_id":"3171f85fc510453ab44b83cfed60f065"}
+  0
+LWPOLYLINE
+  5
+1D55
+102
+{ACAD_REACTORS
+330
+1200
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-CARPINTERIA
+100
+AcDbPolyline
+ 90
+2
+ 70
+0
+ 10
+8.53975
+ 20
+0.16299999999999998
+ 10
+8.53975
+ 20
+0.11299999999999999
+1001
+ARQINGECAD
+1000
+{"kind":"opening_symbol","schema":1,"opening_id":"3171f85fc510453ab44b83cfed60f065"}
+  0
+LWPOLYLINE
+  5
+1D56
+102
+{ACAD_REACTORS
+330
+1360
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-CARPINTERIA
+100
+AcDbPolyline
+ 90
+4
+ 70
+1
+ 10
+10.0
+ 20
+5.945
+ 10
+8.8
+ 20
+5.945
+ 10
+8.8
+ 20
+5.875
+ 10
+10.0
+ 20
+5.875
+1001
+ARQINGECAD
+1000
+{"kind":"opening_symbol","schema":1,"opening_id":"a8a3c714b2b3473abd1dc9b53f4c4f01"}
+  0
+LWPOLYLINE
+  5
+1D57
+102
+{ACAD_REACTORS
+330
+1360
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-CARPINTERIA
+100
+AcDbPolyline
+ 90
+4
+ 70
+1
+ 10
+10.0
+ 20
+5.945
+ 10
+9.95
+ 20
+5.945
+ 10
+9.95
+ 20
+5.875
+ 10
+10.0
+ 20
+5.875
+1001
+ARQINGECAD
+1000
+{"kind":"opening_symbol","schema":1,"opening_id":"a8a3c714b2b3473abd1dc9b53f4c4f01"}
+  0
+LWPOLYLINE
+  5
+1D58
+102
+{ACAD_REACTORS
+330
+1360
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-CARPINTERIA
+100
+AcDbPolyline
+ 90
+4
+ 70
+1
+ 10
+8.85
+ 20
+5.945
+ 10
+8.8
+ 20
+5.945
+ 10
+8.8
+ 20
+5.875
+ 10
+8.85
+ 20
+5.875
+1001
+ARQINGECAD
+1000
+{"kind":"opening_symbol","schema":1,"opening_id":"a8a3c714b2b3473abd1dc9b53f4c4f01"}
+  0
+LWPOLYLINE
+  5
+1D59
+102
+{ACAD_REACTORS
+330
+1360
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-CARPINTERIA
+100
+AcDbPolyline
+ 90
+4
+ 70
+1
+ 10
+9.95
+ 20
+5.9325
+ 10
+9.4
+ 20
+5.9325
+ 10
+9.4
+ 20
+5.8875
+ 10
+9.95
+ 20
+5.8875
+1001
+ARQINGECAD
+1000
+{"kind":"opening_symbol","schema":1,"opening_id":"a8a3c714b2b3473abd1dc9b53f4c4f01"}
+  0
+LINE
+  5
+1D5A
+102
+{ACAD_REACTORS
+330
+1360
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-CARPINTERIA
+100
+AcDbLine
+ 10
+9.95
+ 20
+5.91
+ 30
+0.0
+ 11
+9.4
+ 21
+5.91
+ 31
+0.0
+1001
+ARQINGECAD
+1000
+{"kind":"opening_symbol","schema":1,"opening_id":"a8a3c714b2b3473abd1dc9b53f4c4f01"}
+  0
+LWPOLYLINE
+  5
+1D5B
+102
+{ACAD_REACTORS
+330
+1360
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-CARPINTERIA
+100
+AcDbPolyline
+ 90
+4
+ 70
+1
+ 10
+9.4
+ 20
+5.9325
+ 10
+8.85
+ 20
+5.9325
+ 10
+8.85
+ 20
+5.8875
+ 10
+9.4
+ 20
+5.8875
+1001
+ARQINGECAD
+1000
+{"kind":"opening_symbol","schema":1,"opening_id":"a8a3c714b2b3473abd1dc9b53f4c4f01"}
+  0
+LINE
+  5
+1D5C
+102
+{ACAD_REACTORS
+330
+1360
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-CARPINTERIA
+100
+AcDbLine
+ 10
+9.4
+ 20
+5.91
+ 30
+0.0
+ 11
+8.85
+ 21
+5.91
+ 31
+0.0
+1001
+ARQINGECAD
+1000
+{"kind":"opening_symbol","schema":1,"opening_id":"a8a3c714b2b3473abd1dc9b53f4c4f01"}
+  0
+LINE
+  5
+1D5D
+102
+{ACAD_REACTORS
+330
+1360
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-CARPINTERIA
+100
+AcDbLine
+ 10
+9.4
+ 20
+5.975
+ 30
+0.0
+ 11
+9.4
+ 21
+5.845
+ 31
+0.0
+1001
+ARQINGECAD
+1000
+{"kind":"opening_symbol","schema":1,"opening_id":"a8a3c714b2b3473abd1dc9b53f4c4f01"}
+  0
+LWPOLYLINE
+  5
+1D5E
+102
+{ACAD_REACTORS
+330
+1360
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-CARPINTERIA
+100
+AcDbPolyline
+ 90
+4
+ 70
+1
+ 10
+10.03
+ 20
+6.125
+ 10
+10.03
+ 20
+6.155
+ 10
+8.77
+ 20
+6.155
+ 10
+8.77
+ 20
+6.125
+1001
+ARQINGECAD
+1000
+{"kind":"opening_symbol","schema":1,"opening_id":"a8a3c714b2b3473abd1dc9b53f4c4f01"}
+  0
+LWPOLYLINE
+  5
+1D5F
+102
+{ACAD_REACTORS
+330
+1360
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-CARPINTERIA
+100
+AcDbPolyline
+ 90
+2
+ 70
+0
+ 10
+9.46025
+ 20
+5.837
+ 10
+9.46025
+ 20
+5.8870000000000005
+1001
+ARQINGECAD
+1000
+{"kind":"opening_symbol","schema":1,"opening_id":"a8a3c714b2b3473abd1dc9b53f4c4f01"}
+  0
+LWPOLYLINE
+  5
+1D60
+102
+{ACAD_REACTORS
+330
+14DC
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-CARPINTERIA
+100
+AcDbPolyline
+ 90
+4
+ 70
+1
+ 10
+4.0
+ 20
+5.945
+ 10
+2.8000000000000007
+ 20
+5.945
+ 10
+2.8000000000000007
+ 20
+5.875
+ 10
+4.0
+ 20
+5.875
+1001
+ARQINGECAD
+1000
+{"kind":"opening_symbol","schema":1,"opening_id":"88181417222d4bf0a90512d26dc08517"}
+  0
+LWPOLYLINE
+  5
+1D61
+102
+{ACAD_REACTORS
+330
+14DC
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-CARPINTERIA
+100
+AcDbPolyline
+ 90
+4
+ 70
+1
+ 10
+4.0
+ 20
+5.945
+ 10
+3.9499999999999993
+ 20
+5.945
+ 10
+3.9499999999999993
+ 20
+5.875
+ 10
+4.0
+ 20
+5.875
+1001
+ARQINGECAD
+1000
+{"kind":"opening_symbol","schema":1,"opening_id":"88181417222d4bf0a90512d26dc08517"}
+  0
+LWPOLYLINE
+  5
+1D62
+102
+{ACAD_REACTORS
+330
+14DC
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-CARPINTERIA
+100
+AcDbPolyline
+ 90
+4
+ 70
+1
+ 10
+2.8500000000000014
+ 20
+5.945
+ 10
+2.8000000000000007
+ 20
+5.945
+ 10
+2.8000000000000007
+ 20
+5.875
+ 10
+2.8500000000000014
+ 20
+5.875
+1001
+ARQINGECAD
+1000
+{"kind":"opening_symbol","schema":1,"opening_id":"88181417222d4bf0a90512d26dc08517"}
+  0
+LWPOLYLINE
+  5
+1D63
+102
+{ACAD_REACTORS
+330
+14DC
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-CARPINTERIA
+100
+AcDbPolyline
+ 90
+4
+ 70
+1
+ 10
+3.9499999999999993
+ 20
+5.9325
+ 10
+3.4000000000000004
+ 20
+5.9325
+ 10
+3.4000000000000004
+ 20
+5.8875
+ 10
+3.9499999999999993
+ 20
+5.8875
+1001
+ARQINGECAD
+1000
+{"kind":"opening_symbol","schema":1,"opening_id":"88181417222d4bf0a90512d26dc08517"}
+  0
+LINE
+  5
+1D64
+102
+{ACAD_REACTORS
+330
+14DC
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-CARPINTERIA
+100
+AcDbLine
+ 10
+3.9499999999999993
+ 20
+5.91
+ 30
+0.0
+ 11
+3.4000000000000004
+ 21
+5.91
+ 31
+0.0
+1001
+ARQINGECAD
+1000
+{"kind":"opening_symbol","schema":1,"opening_id":"88181417222d4bf0a90512d26dc08517"}
+  0
+LWPOLYLINE
+  5
+1D65
+102
+{ACAD_REACTORS
+330
+14DC
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-CARPINTERIA
+100
+AcDbPolyline
+ 90
+4
+ 70
+1
+ 10
+3.4000000000000004
+ 20
+5.9325
+ 10
+2.8500000000000014
+ 20
+5.9325
+ 10
+2.8500000000000014
+ 20
+5.8875
+ 10
+3.4000000000000004
+ 20
+5.8875
+1001
+ARQINGECAD
+1000
+{"kind":"opening_symbol","schema":1,"opening_id":"88181417222d4bf0a90512d26dc08517"}
+  0
+LINE
+  5
+1D66
+102
+{ACAD_REACTORS
+330
+14DC
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-CARPINTERIA
+100
+AcDbLine
+ 10
+3.4000000000000004
+ 20
+5.91
+ 30
+0.0
+ 11
+2.8500000000000014
+ 21
+5.91
+ 31
+0.0
+1001
+ARQINGECAD
+1000
+{"kind":"opening_symbol","schema":1,"opening_id":"88181417222d4bf0a90512d26dc08517"}
+  0
+LINE
+  5
+1D67
+102
+{ACAD_REACTORS
+330
+14DC
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-CARPINTERIA
+100
+AcDbLine
+ 10
+3.4000000000000004
+ 20
+5.975
+ 30
+0.0
+ 11
+3.4000000000000004
+ 21
+5.845
+ 31
+0.0
+1001
+ARQINGECAD
+1000
+{"kind":"opening_symbol","schema":1,"opening_id":"88181417222d4bf0a90512d26dc08517"}
+  0
+LWPOLYLINE
+  5
+1D68
+102
+{ACAD_REACTORS
+330
+14DC
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-CARPINTERIA
+100
+AcDbPolyline
+ 90
+4
+ 70
+1
+ 10
+4.03
+ 20
+6.125
+ 10
+4.03
+ 20
+6.155
+ 10
+2.7700000000000014
+ 20
+6.155
+ 10
+2.7700000000000014
+ 20
+6.125
+1001
+ARQINGECAD
+1000
+{"kind":"opening_symbol","schema":1,"opening_id":"88181417222d4bf0a90512d26dc08517"}
+  0
+LWPOLYLINE
+  5
+1D69
+102
+{ACAD_REACTORS
+330
+14DC
+102
+}
+330
+17
+100
+AcDbEntity
+  8
+ARQ-CARPINTERIA
+100
+AcDbPolyline
+ 90
+2
+ 70
+0
+ 10
+3.4602500000000003
+ 20
+5.837
+ 10
+3.4602500000000003
+ 20
+5.8870000000000005
+1001
+ARQINGECAD
+1000
+{"kind":"opening_symbol","schema":1,"opening_id":"88181417222d4bf0a90512d26dc08517"}
+  0
+ENDSEC
+  0
+SECTION
+  2
+OBJECTS
+  0
+DICTIONARY
+  5
+A
+330
+0
+100
+AcDbDictionary
+281
+1
+  3
+ACAD_COLOR
+350
+B
+  3
+ACAD_GROUP
+350
+C
+  3
+ACAD_LAYOUT
+350
+D
+  3
+ACAD_MATERIAL
+350
+E
+  3
+ACAD_MLEADERSTYLE
+350
+F
+  3
+ACAD_MLINESTYLE
+350
+10
+  3
+ACAD_PLOTSETTINGS
+350
+11
+  3
+ACAD_PLOTSTYLENAME
+350
+12
+  3
+ACAD_SCALELIST
+350
+14
+  3
+ACAD_TABLESTYLE
+350
+15
+  3
+ACAD_VISUALSTYLE
+350
+16
+  3
+EZDXF_META
+350
+2D
+  3
+ARQ_BIM_LEVELS
+350
+4F
+  3
+ARQUITECTURA_PARAMETROS
+350
+50
+  0
+DICTIONARY
+  5
+B
+330
+A
+100
+AcDbDictionary
+281
+1
+  0
+DICTIONARY
+  5
+C
+330
+A
+100
+AcDbDictionary
+281
+1
+  3
+ARQ_57
+350
+5F
+  3
+ARQ_64
+350
+6B
+  3
+ARQ_72
+350
+7B
+  3
+ARQ_84
+350
+8D
+  3
+ARQ_96
+350
+A3
+  3
+ARQ_B0
+350
+C1
+  3
+ARQ_D3
+350
+EE
+  3
+ARQ_109
+350
+128
+  3
+ARQ_147
+350
+170
+  3
+ARQ_199
+350
+1D0
+  3
+ARQ_207
+350
+24C
+  3
+ARQ_291
+350
+2E4
+  3
+ARQ_337
+350
+398
+  3
+ARQ_7DB
+350
+844
+  3
+ARQ_8AD
+350
+918
+  3
+ARQ_983
+350
+9F0
+  3
+ARQ_A5D
+350
+ACA
+  3
+ARQ_B37
+350
+BA8
+  3
+ARQ_C19
+350
+C8E
+  3
+ARQ_D03
+350
+D82
+  3
+ARQ_E01
+350
+E84
+  3
+ARQ_F07
+350
+F94
+  3
+ARQ_1021
+350
+10BC
+  3
+ARQ_1157
+350
+1200
+  3
+ARQ_12A9
+350
+1360
+  3
+ARQ_1417
+350
+14DC
+  0
+DICTIONARY
+  5
+D
+330
+A
+100
+AcDbDictionary
+281
+1
+  3
+Model
+350
+1A
+  3
+Layout1
+350
+1E
+  0
+DICTIONARY
+  5
+E
+330
+A
+100
+AcDbDictionary
+281
+1
+  3
+ByBlock
+350
+1F
+  3
+ByLayer
+350
+20
+  3
+Global
+350
+21
+  0
+DICTIONARY
+  5
+F
+330
+A
+100
+AcDbDictionary
+281
+1
+  3
+Standard
+350
+2C
+  0
+DICTIONARY
+  5
+10
+330
+A
+100
+AcDbDictionary
+281
+1
+  3
+Standard
+350
+22
+  0
+DICTIONARY
+  5
+11
+330
+A
+100
+AcDbDictionary
+281
+1
+  0
+ACDBDICTIONARYWDFLT
+  5
+12
+330
+A
+100
+AcDbDictionary
+281
+1
+  3
+Normal
+350
+13
+100
+AcDbDictionaryWithDefault
+340
+13
+  0
+ACDBPLACEHOLDER
+  5
+13
+330
+12
+  0
+DICTIONARY
+  5
+14
+330
+A
+100
+AcDbDictionary
+281
+1
+  3
+*A1
+350
+34
+  3
+*A2
+350
+35
+  3
+*A3
+350
+36
+  3
+*A4
+350
+37
+  3
+*A5
+350
+38
+  3
+*A6
+350
+39
+  3
+*A7
+350
+3A
+  3
+*A8
+350
+3B
+  3
+*A9
+350
+3C
+  3
+*A10
+350
+3D
+  3
+*A11
+350
+3E
+  3
+*A12
+350
+3F
+  3
+*A13
+350
+40
+  3
+*A14
+350
+41
+  3
+*A15
+350
+42
+  3
+*A16
+350
+43
+  3
+*A17
+350
+44
+  3
+*A18
+350
+45
+  3
+*A19
+350
+46
+  3
+*A20
+350
+47
+  3
+*A21
+350
+48
+  3
+*A22
+350
+49
+  3
+*A23
+350
+4A
+  3
+*A24
+350
+4B
+  3
+*A25
+350
+4C
+  3
+*A26
+350
+4D
+  3
+*A27
+350
+4E
+  0
+DICTIONARY
+  5
+15
+330
+A
+100
+AcDbDictionary
+281
+1
+  0
+DICTIONARY
+  5
+16
+330
+A
+100
+AcDbDictionary
+281
+1
+  0
+LAYOUT
+  5
+1A
+330
+D
+100
+AcDbPlotSettings
+  1
+
+  4
+A3
+  6
+
+ 40
+7.5
+ 41
+20.0
+ 42
+7.5
+ 43
+20.0
+ 44
+420.0
+ 45
+297.0
+ 46
+0.0
+ 47
+0.0
+ 48
+0.0
+ 49
+0.0
+140
+0.0
+141
+0.0
+142
+1.0
+143
+1.0
+ 70
+1024
+ 72
+1
+ 73
+0
+ 74
+5
+  7
+
+ 75
+16
+ 76
+0
+ 77
+2
+ 78
+300
+147
+1.0
+148
+0.0
+149
+0.0
+100
+AcDbLayout
+  1
+Model
+ 70
+1
+ 71
+0
+ 10
+0.0
+ 20
+0.0
+ 11
+420.0
+ 21
+297.0
+ 12
+0.0
+ 22
+0.0
+ 32
+0.0
+ 14
+1e+20
+ 24
+1e+20
+ 34
+1e+20
+ 15
+-1e+20
+ 25
+-1e+20
+ 35
+-1e+20
+146
+0.0
+ 13
+0.0
+ 23
+0.0
+ 33
+0.0
+ 16
+1.0
+ 26
+0.0
+ 36
+0.0
+ 17
+0.0
+ 27
+1.0
+ 37
+0.0
+ 76
+1
+330
+17
+  0
+LAYOUT
+  5
+1E
+330
+D
+100
+AcDbPlotSettings
+  1
+
+  4
+A3
+  6
+
+ 40
+7.5
+ 41
+20.0
+ 42
+7.5
+ 43
+20.0
+ 44
+420.0
+ 45
+297.0
+ 46
+0.0
+ 47
+0.0
+ 48
+0.0
+ 49
+0.0
+140
+0.0
+141
+0.0
+142
+1.0
+143
+1.0
+ 70
+0
+ 72
+1
+ 73
+0
+ 74
+5
+  7
+
+ 75
+16
+ 76
+0
+ 77
+2
+ 78
+300
+147
+1.0
+148
+0.0
+149
+0.0
+100
+AcDbLayout
+  1
+Layout1
+ 70
+1
+ 71
+1
+ 10
+0.0
+ 20
+0.0
+ 11
+420.0
+ 21
+297.0
+ 12
+0.0
+ 22
+0.0
+ 32
+0.0
+ 14
+1e+20
+ 24
+1e+20
+ 34
+1e+20
+ 15
+-1e+20
+ 25
+-1e+20
+ 35
+-1e+20
+146
+0.0
+ 13
+0.0
+ 23
+0.0
+ 33
+0.0
+ 16
+1.0
+ 26
+0.0
+ 36
+0.0
+ 17
+0.0
+ 27
+1.0
+ 37
+0.0
+ 76
+1
+330
+1B
+  0
+MATERIAL
+  5
+1F
+102
+{ACAD_REACTORS
+330
+E
+102
+}
+330
+E
+100
+AcDbMaterial
+  1
+ByBlock
+  2
+
+ 70
+0
+ 40
+1.0
+ 71
+1
+ 41
+1.0
+ 91
+-1023410177
+ 42
+1.0
+ 72
+1
+  3
+
+ 73
+1
+ 74
+1
+ 75
+1
+ 44
+0.5
+ 73
+0
+ 45
+1.0
+ 46
+1.0
+ 77
+1
+  4
+
+ 78
+1
+ 79
+1
+170
+1
+ 48
+1.0
+171
+1
+  6
+
+172
+1
+173
+1
+174
+1
+140
+1.0
+141
+1.0
+175
+1
+  7
+
+176
+1
+177
+1
+178
+1
+143
+1.0
+179
+1
+  8
+
+270
+1
+271
+1
+272
+1
+145
+1.0
+146
+1.0
+273
+1
+  9
+
+274
+1
+275
+1
+276
+1
+ 42
+1.0
+ 72
+1
+  3
+
+ 73
+1
+ 74
+1
+ 75
+1
+ 94
+63
+  0
+MATERIAL
+  5
+20
+102
+{ACAD_REACTORS
+330
+E
+102
+}
+330
+E
+100
+AcDbMaterial
+  1
+ByLayer
+  2
+
+ 70
+0
+ 40
+1.0
+ 71
+1
+ 41
+1.0
+ 91
+-1023410177
+ 42
+1.0
+ 72
+1
+  3
+
+ 73
+1
+ 74
+1
+ 75
+1
+ 44
+0.5
+ 73
+0
+ 45
+1.0
+ 46
+1.0
+ 77
+1
+  4
+
+ 78
+1
+ 79
+1
+170
+1
+ 48
+1.0
+171
+1
+  6
+
+172
+1
+173
+1
+174
+1
+140
+1.0
+141
+1.0
+175
+1
+  7
+
+176
+1
+177
+1
+178
+1
+143
+1.0
+179
+1
+  8
+
+270
+1
+271
+1
+272
+1
+145
+1.0
+146
+1.0
+273
+1
+  9
+
+274
+1
+275
+1
+276
+1
+ 42
+1.0
+ 72
+1
+  3
+
+ 73
+1
+ 74
+1
+ 75
+1
+ 94
+63
+  0
+MATERIAL
+  5
+21
+102
+{ACAD_REACTORS
+330
+E
+102
+}
+330
+E
+100
+AcDbMaterial
+  1
+Global
+  2
+
+ 70
+0
+ 40
+1.0
+ 71
+1
+ 41
+1.0
+ 91
+-1023410177
+ 42
+1.0
+ 72
+1
+  3
+
+ 73
+1
+ 74
+1
+ 75
+1
+ 44
+0.5
+ 73
+0
+ 45
+1.0
+ 46
+1.0
+ 77
+1
+  4
+
+ 78
+1
+ 79
+1
+170
+1
+ 48
+1.0
+171
+1
+  6
+
+172
+1
+173
+1
+174
+1
+140
+1.0
+141
+1.0
+175
+1
+  7
+
+176
+1
+177
+1
+178
+1
+143
+1.0
+179
+1
+  8
+
+270
+1
+271
+1
+272
+1
+145
+1.0
+146
+1.0
+273
+1
+  9
+
+274
+1
+275
+1
+276
+1
+ 42
+1.0
+ 72
+1
+  3
+
+ 73
+1
+ 74
+1
+ 75
+1
+ 94
+63
+  0
+MLINESTYLE
+  5
+22
+102
+{ACAD_REACTORS
+330
+10
+102
+}
+330
+10
+100
+AcDbMlineStyle
+  2
+Standard
+ 70
+0
+  3
+
+ 62
+256
+ 51
+90.0
+ 52
+90.0
+ 71
+2
+ 49
+0.5
+ 62
+256
+  6
+BYLAYER
+ 49
+-0.5
+ 62
+256
+  6
+BYLAYER
+  0
+MLEADERSTYLE
+  5
+2C
+102
+{ACAD_REACTORS
+330
+F
+102
+}
+330
+F
+100
+AcDbMLeaderStyle
+179
+2
+170
+2
+171
+1
+172
+0
+ 90
+2
+ 40
+0.0
+ 41
+0.0
+173
+1
+ 91
+-1056964608
+ 92
+-2
+290
+1
+ 42
+2.0
+291
+1
+ 43
+8.0
+  3
+Standard
+ 44
+4.0
+300
+
+342
+29
+174
+1
+175
+1
+176
+0
+178
+1
+ 93
+-1056964608
+ 45
+4.0
+292
+0
+297
+0
+ 46
+4.0
+ 94
+-1056964608
+ 47
+1.0
+ 49
+1.0
+140
+1.0
+294
+1
+141
+0.0
+177
+0
+142
+1.0
+295
+0
+296
+0
+143
+3.75
+271
+0
+272
+9
+273
+9
+  0
+DICTIONARY
+  5
+2D
+330
+A
+100
+AcDbDictionary
+280
+1
+281
+1
+  3
+CREATED_BY_EZDXF
+350
+2E
+  3
+WRITTEN_BY_EZDXF
+350
+1D6C
+  0
+DICTIONARYVAR
+  5
+2E
+330
+2D
+100
+DictionaryVariables
+280
+0
+  1
+1.4.5 @ 2026-12-28T18:13:05.381083+00:00
+  0
+SCALE
+  5
+34
+102
+{ACAD_REACTORS
+330
+14
+102
+}
+330
+14
+100
+AcDbScale
+ 70
+0
+300
+1:1
+140
+1.0
+141
+1.0
+290
+1
+  0
+SCALE
+  5
+35
+102
+{ACAD_REACTORS
+330
+14
+102
+}
+330
+14
+100
+AcDbScale
+ 70
+0
+300
+1:2
+140
+1.0
+141
+2.0
+290
+0
+  0
+SCALE
+  5
+36
+102
+{ACAD_REACTORS
+330
+14
+102
+}
+330
+14
+100
+AcDbScale
+ 70
+0
+300
+1:4
+140
+1.0
+141
+4.0
+290
+0
+  0
+SCALE
+  5
+37
+102
+{ACAD_REACTORS
+330
+14
+102
+}
+330
+14
+100
+AcDbScale
+ 70
+0
+300
+1:5
+140
+1.0
+141
+5.0
+290
+0
+  0
+SCALE
+  5
+38
+102
+{ACAD_REACTORS
+330
+14
+102
+}
+330
+14
+100
+AcDbScale
+ 70
+0
+300
+1:8
+140
+1.0
+141
+8.0
+290
+0
+  0
+SCALE
+  5
+39
+102
+{ACAD_REACTORS
+330
+14
+102
+}
+330
+14
+100
+AcDbScale
+ 70
+0
+300
+1:10
+140
+1.0
+141
+10.0
+290
+0
+  0
+SCALE
+  5
+3A
+102
+{ACAD_REACTORS
+330
+14
+102
+}
+330
+14
+100
+AcDbScale
+ 70
+0
+300
+1:16
+140
+1.0
+141
+16.0
+290
+0
+  0
+SCALE
+  5
+3B
+102
+{ACAD_REACTORS
+330
+14
+102
+}
+330
+14
+100
+AcDbScale
+ 70
+0
+300
+1:20
+140
+1.0
+141
+20.0
+290
+0
+  0
+SCALE
+  5
+3C
+102
+{ACAD_REACTORS
+330
+14
+102
+}
+330
+14
+100
+AcDbScale
+ 70
+0
+300
+1:25
+140
+1.0
+141
+25.0
+290
+0
+  0
+SCALE
+  5
+3D
+102
+{ACAD_REACTORS
+330
+14
+102
+}
+330
+14
+100
+AcDbScale
+ 70
+0
+300
+1:30
+140
+1.0
+141
+30.0
+290
+0
+  0
+SCALE
+  5
+3E
+102
+{ACAD_REACTORS
+330
+14
+102
+}
+330
+14
+100
+AcDbScale
+ 70
+0
+300
+1:40
+140
+1.0
+141
+40.0
+290
+0
+  0
+SCALE
+  5
+3F
+102
+{ACAD_REACTORS
+330
+14
+102
+}
+330
+14
+100
+AcDbScale
+ 70
+0
+300
+1:50
+140
+1.0
+141
+50.0
+290
+0
+  0
+SCALE
+  5
+40
+102
+{ACAD_REACTORS
+330
+14
+102
+}
+330
+14
+100
+AcDbScale
+ 70
+0
+300
+1:75
+140
+1.0
+141
+75.0
+290
+0
+  0
+SCALE
+  5
+41
+102
+{ACAD_REACTORS
+330
+14
+102
+}
+330
+14
+100
+AcDbScale
+ 70
+0
+300
+1:100
+140
+1.0
+141
+100.0
+290
+0
+  0
+SCALE
+  5
+42
+102
+{ACAD_REACTORS
+330
+14
+102
+}
+330
+14
+100
+AcDbScale
+ 70
+0
+300
+1:125
+140
+1.0
+141
+125.0
+290
+0
+  0
+SCALE
+  5
+43
+102
+{ACAD_REACTORS
+330
+14
+102
+}
+330
+14
+100
+AcDbScale
+ 70
+0
+300
+1:200
+140
+1.0
+141
+200.0
+290
+0
+  0
+SCALE
+  5
+44
+102
+{ACAD_REACTORS
+330
+14
+102
+}
+330
+14
+100
+AcDbScale
+ 70
+0
+300
+1:250
+140
+1.0
+141
+250.0
+290
+0
+  0
+SCALE
+  5
+45
+102
+{ACAD_REACTORS
+330
+14
+102
+}
+330
+14
+100
+AcDbScale
+ 70
+0
+300
+1:500
+140
+1.0
+141
+500.0
+290
+0
+  0
+SCALE
+  5
+46
+102
+{ACAD_REACTORS
+330
+14
+102
+}
+330
+14
+100
+AcDbScale
+ 70
+0
+300
+1:1000
+140
+1.0
+141
+1000.0
+290
+0
+  0
+SCALE
+  5
+47
+102
+{ACAD_REACTORS
+330
+14
+102
+}
+330
+14
+100
+AcDbScale
+ 70
+0
+300
+1:2000
+140
+1.0
+141
+2000.0
+290
+0
+  0
+SCALE
+  5
+48
+102
+{ACAD_REACTORS
+330
+14
+102
+}
+330
+14
+100
+AcDbScale
+ 70
+0
+300
+1:5000
+140
+1.0
+141
+5000.0
+290
+0
+  0
+SCALE
+  5
+49
+102
+{ACAD_REACTORS
+330
+14
+102
+}
+330
+14
+100
+AcDbScale
+ 70
+0
+300
+2:1
+140
+2.0
+141
+1.0
+290
+0
+  0
+SCALE
+  5
+4A
+102
+{ACAD_REACTORS
+330
+14
+102
+}
+330
+14
+100
+AcDbScale
+ 70
+0
+300
+4:1
+140
+4.0
+141
+1.0
+290
+0
+  0
+SCALE
+  5
+4B
+102
+{ACAD_REACTORS
+330
+14
+102
+}
+330
+14
+100
+AcDbScale
+ 70
+0
+300
+5:1
+140
+5.0
+141
+1.0
+290
+0
+  0
+SCALE
+  5
+4C
+102
+{ACAD_REACTORS
+330
+14
+102
+}
+330
+14
+100
+AcDbScale
+ 70
+0
+300
+8:1
+140
+8.0
+141
+1.0
+290
+0
+  0
+SCALE
+  5
+4D
+102
+{ACAD_REACTORS
+330
+14
+102
+}
+330
+14
+100
+AcDbScale
+ 70
+0
+300
+10:1
+140
+10.0
+141
+1.0
+290
+0
+  0
+SCALE
+  5
+4E
+102
+{ACAD_REACTORS
+330
+14
+102
+}
+330
+14
+100
+AcDbScale
+ 70
+0
+300
+100:1
+140
+100.0
+141
+1.0
+290
+0
+  0
+XRECORD
+  5
+4F
+330
+A
+100
+AcDbXrecord
+280
+1
+  1
+{"schema":1,"active":"7964fd7021f556c68841c144f592c4d2","levels":[{"id":"7964fd7021f556c68841c144f592c4d2","name":"Planta baja","elevation":0.0,"codigo":"P00"},{"id":"e8a4694375084e38b3e858c6823f7daa","name":"Planta 1","elevation":3.0,"codi
+  1
+go":"P01"}]}
+  0
+XRECORD
+  5
+50
+330
+A
+100
+AcDbXrecord
+280
+1
+  1
+{"column":{"base":0.0,"cover":0.07,"cover_material":"Partici\u00f3n de recubrimiento","cover_type":"","depth":0.3,"height":3.0,"insulation_material":"Aislamiento","insulation_mode":"auto","insulation_thickness":0.05,"level":"Planta baja","m
+  1
+aterial":"Hormig\u00f3n armado","name":"Pilar","radius":0.15,"rotation":0.0,"shape":"rect","type_name":"Pilar gen\u00e9rico","width":0.3},"column_types":[],"door":{"height":2.1,"sill":0.0,"width":0.9},"general":{"armarios_superficie_util":"
+  1
+computan","cota_minima":0.05,"datos_cte":{"acs":{"bomba":"","centralizada":"","consumo":"","cubre_biomasa":null,"cubre_bomba":null,"fotovoltaica":null,"perdidas":null,"personas":null,"referencia":"","renovable_biomasa":null,"scop":null,"sol
+  1
+ar":null},"aparcamiento":{"accesibles":null,"alojamientos":null,"conduccion":null,"estaciones":null,"estado_titular":false,"plazas":null,"referencia":"","reservadas":null,"uso":""},"bomberos":{"columna_bomba":null,"curvas":"","forestal":"",
+  1
+"maniobra_acceso":null,"maniobra_ancho":null,"maniobra_libre":"","maniobra_pendiente":null,"maniobra_punzonamiento":null,"maniobra_separacion":null,"referencia":"","sin_salida":"","sin_salida_maniobra":"","vial_ancho":null,"vial_carga":null
+  1
+,"vial_galibo":null},"fachadas":{"altura":null,"arranque":"","barreras":"","camara_ventilada":"","reaccion":"","reaccion_camara":"","referencia":""},"fotovoltaica":{"captadores":null,"cubierta":null,"imposible":"","potencia":null,"referenci
+  1
+a":""},"instalaciones":{"alarma":"","ascensor_emergencia":"","bie":"","cocina":null,"columna_seca":"","deteccion":"","extincion":"","extintores":"","hidrantes":null,"referencia":"","robotizado":false},"radon":{"aberturas":null,"barrera":"",
+  1
+"caudal":null,"difusion":null,"espesor":null,"medido":null,"no_figura":"","referencia":"","separado":false,"sistema":""},"rayo":{"cubierta":"","desocupado":false,"entorno":"","estructura":"","imprescindible":"","inflamable":"","instalacion"
+  1
+:"","ng":null,"peligrosas":"","referencia":""},"ruido":{"aeronaves":"no","ld":62.0,"origen_ld":"mapa","referencia":""},"saneamiento":{"bajo_acometida":"","bombas":null,"colector":"","colocacion":"","descarga":"","evacuacion":"","pendiente":
+  1
+null,"referencia":"","sifones":""}},"datos_partida_confirmados":false,"emplazamiento":{"altitud":null,"municipio":"","origen_zona":"","provincia":""},"escala":50,"g_objetivo":null,"grosor_corte":0.5,"grosor_tierra":0.7,"grosor_visto":0.18,"
+  1
+he_global":{"intervencion":"nueva","psi":{},"referencia":"","u_cubierta":null,"u_forjado_unidades":null,"u_suelo_aire":null,"u_suelo_terreno":null},"lineas":{"carpinteria":[],"muros":[],"paralelismo":0.005,"pilares":[]},"materiales_construc
+  1
+tivos":{},"mediciones":{},"norte":0.0,"precision_medidas":"cm","severidad_verano":null,"usar_usos":false,"vista_color":9,"vista_relleno":"color","zona_cte":""},"opening_types":[{"acustica":{"RA_tr_dBA":32.0},"name":"Ventana","type":"window"
+  1
+,"values":{}},{"acustica":{"RA_dBA":30.0},"name":"Puerta","type":"door","values":{}}],"roof":{"base_offset":3.0,"flat_overhang":0.0,"flat_thickness":0.35,"material":"Sin definir","name":"Cubierta","overhang":0.0,"roof_mode":"inclinada","slo
+  1
+pe":0.5,"thickness":0.2},"roof_types":[],"schema":1,"slab":{"material":"Sin definir","name":"Forjado","slab_kind":"forjado","thickness":0.2,"top_offset":0.0},"slab_types":[{"acustica":{"RA_dBA":54.0,"masa_kg_m2":320.0,"mejora_Lw_dB":22.0,"m
+  1
+ejora_RA_suelo_dBA":8.0,"mejora_RA_techo_dBA":5.0},"id":"f1","layers":[],"material":"Sin definir","name":"Forjado HR","slab_kind":"forjado","thickness":0.3},{"acustica":{"RA_tr_dBA":50.0},"id":"c1","layers":[],"material":"Sin definir","name
+  1
+":"Cubierta HR","slab_kind":"cubierta","thickness":0.3}],"usos":{"carga_dbhe":"","horario_dbhe":"","tipo_edificio_cee":"BloqueDeViviendaCompleto","uso_dbhe":"residencial privado","uso_dbsi":"Residencial Vivienda"},"wall":{"base":0.0,"height
+  1
+":3.0,"level":"Planta baja","material":"Sin definir","name":"Muro","reference":"eje","thickness":0.3,"type_name":"Muro gen\u00e9rico","wall_category":"fachada"},"wall_types":[{"acustica":{"RA_dBA":50.0,"RA_tr_dBA":45.0,"masa_kg_m2":300.0},"
+  1
+layers":[[0.3,"Ladrillo"]],"name":"Fachada","wall_category":"fachada"},{"acustica":{"RA_dBA":50.0},"layers":[[0.3,"Ladrillo"]],"name":"Medianera","wall_category":"medianera"},{"acustica":{"RA_dBA":45.0,"masa_kg_m2":180.0,"mejora_RA_dBA":13.
+  1
+0,"sistema":"fabrica"},"layers":[[0.24,"Ladrillo"]],"name":"Separaci\u00f3n","wall_category":"particion"},{"acustica":{"RA_dBA":36.0,"masa_kg_m2":75.0,"sistema":"fabrica"},"layers":[[0.1,"Ladrillo"]],"name":"Tabique","wall_category":"partic
+  1
+ion"}],"window":{"height":1.2,"sill":0.9,"width":1.2}}
+  0
+GROUP
+  5
+5F
+102
+{ACAD_REACTORS
+330
+C
+102
+}
+330
+C
+100
+AcDbGroup
+300
+Muro BIM 5e110b1f (Arquitectura)
+ 70
+0
+ 71
+1
+340
+57
+340
+1CA2
+340
+1CA3
+340
+1CA4
+340
+1CA5
+340
+1CA6
+340
+1CA7
+340
+1CA8
+340
+1CA9
+340
+1CAA
+340
+1CAB
+340
+1CAC
+  0
+GROUP
+  5
+6B
+102
+{ACAD_REACTORS
+330
+C
+102
+}
+330
+C
+100
+AcDbGroup
+300
+Muro BIM a3cff65c (Arquitectura)
+ 70
+0
+ 71
+1
+340
+64
+340
+1CAD
+340
+1CAE
+340
+1CAF
+  0
+GROUP
+  5
+7B
+102
+{ACAD_REACTORS
+330
+C
+102
+}
+330
+C
+100
+AcDbGroup
+300
+Muro BIM 6b3a0d3b (Arquitectura)
+ 70
+0
+ 71
+1
+340
+72
+340
+1CB0
+340
+1CB1
+340
+1CB2
+340
+1CB3
+340
+1CB4
+340
+1CB5
+340
+1CB6
+340
+1CB7
+340
+1CB8
+340
+1CB9
+340
+1CBA
+  0
+GROUP
+  5
+8D
+102
+{ACAD_REACTORS
+330
+C
+102
+}
+330
+C
+100
+AcDbGroup
+300
+Muro BIM 59df5cd6 (Arquitectura)
+ 70
+0
+ 71
+1
+340
+84
+340
+1CBB
+340
+1CBC
+340
+1CBD
+  0
+GROUP
+  5
+A3
+102
+{ACAD_REACTORS
+330
+C
+102
+}
+330
+C
+100
+AcDbGroup
+300
+Muro BIM 38e2146d (Arquitectura)
+ 70
+0
+ 71
+1
+340
+96
+340
+1CBE
+340
+1CBF
+340
+1CC0
+340
+1CC1
+  0
+GROUP
+  5
+C1
+102
+{ACAD_REACTORS
+330
+C
+102
+}
+330
+C
+100
+AcDbGroup
+300
+Muro BIM f2faf46f (Arquitectura)
+ 70
+0
+ 71
+1
+340
+B0
+340
+1CC2
+340
+1CC3
+340
+1CC4
+340
+1CC5
+340
+1CC6
+340
+1CC7
+  0
+GROUP
+  5
+EE
+102
+{ACAD_REACTORS
+330
+C
+102
+}
+330
+C
+100
+AcDbGroup
+300
+Carpinteria BIM 8f21456c (Arquitectura)
+ 70
+0
+ 71
+1
+340
+D3
+340
+1D02
+340
+1D03
+340
+1D04
+340
+1D05
+340
+1D06
+340
+1D07
+  0
+GROUP
+  5
+128
+102
+{ACAD_REACTORS
+330
+C
+102
+}
+330
+C
+100
+AcDbGroup
+300
+Muro BIM e9c801f9 (Arquitectura)
+ 70
+0
+ 71
+1
+340
+109
+340
+1CC8
+340
+1CC9
+340
+1CCA
+340
+1CCB
+340
+1CCC
+340
+1CCD
+  0
+GROUP
+  5
+170
+102
+{ACAD_REACTORS
+330
+C
+102
+}
+330
+C
+100
+AcDbGroup
+300
+Carpinteria BIM 5622e25f (Arquitectura)
+ 70
+0
+ 71
+1
+340
+147
+340
+1D08
+340
+1D09
+340
+1D0A
+340
+1D0B
+340
+1D0C
+340
+1D0D
+  0
+GROUP
+  5
+1D0
+102
+{ACAD_REACTORS
+330
+C
+102
+}
+330
+C
+100
+AcDbGroup
+300
+Carpinteria BIM ea6c060d (Arquitectura)
+ 70
+0
+ 71
+1
+340
+199
+340
+1D0E
+340
+1D0F
+340
+1D10
+340
+1D11
+340
+1D12
+340
+1D13
+340
+1D14
+340
+1D15
+340
+1D16
+340
+1D17
+  0
+GROUP
+  5
+24C
+102
+{ACAD_REACTORS
+330
+C
+102
+}
+330
+C
+100
+AcDbGroup
+300
+Carpinteria BIM d824e4a6 (Arquitectura)
+ 70
+0
+ 71
+1
+340
+207
+340
+1D18
+340
+1D19
+340
+1D1A
+340
+1D1B
+340
+1D1C
+340
+1D1D
+340
+1D1E
+340
+1D1F
+340
+1D20
+340
+1D21
+  0
+GROUP
+  5
+2E4
+102
+{ACAD_REACTORS
+330
+C
+102
+}
+330
+C
+100
+AcDbGroup
+300
+Carpinteria BIM a304649a (Arquitectura)
+ 70
+0
+ 71
+1
+340
+291
+340
+1D22
+340
+1D23
+340
+1D24
+340
+1D25
+340
+1D26
+340
+1D27
+340
+1D28
+340
+1D29
+340
+1D2A
+340
+1D2B
+  0
+GROUP
+  5
+398
+102
+{ACAD_REACTORS
+330
+C
+102
+}
+330
+C
+100
+AcDbGroup
+300
+Carpinteria BIM 41b54eef (Arquitectura)
+ 70
+0
+ 71
+1
+340
+337
+340
+1D2C
+340
+1D2D
+340
+1D2E
+340
+1D2F
+340
+1D30
+340
+1D31
+340
+1D32
+340
+1D33
+340
+1D34
+340
+1D35
+  0
+GROUP
+  5
+844
+102
+{ACAD_REACTORS
+330
+C
+102
+}
+330
+C
+100
+AcDbGroup
+300
+Muro BIM 53be9094 (Arquitectura)
+ 70
+0
+ 71
+1
+340
+7DB
+340
+1CCE
+340
+1CCF
+340
+1CD0
+340
+1CD1
+340
+1CD2
+340
+1CD3
+340
+1CD4
+340
+1CD5
+340
+1CD6
+340
+1CD7
+340
+1CD8
+  0
+GROUP
+  5
+918
+102
+{ACAD_REACTORS
+330
+C
+102
+}
+330
+C
+100
+AcDbGroup
+300
+Muro BIM 5611943d (Arquitectura)
+ 70
+0
+ 71
+1
+340
+8AD
+340
+1CD9
+340
+1CDA
+340
+1CDB
+  0
+GROUP
+  5
+9F0
+102
+{ACAD_REACTORS
+330
+C
+102
+}
+330
+C
+100
+AcDbGroup
+300
+Muro BIM b3f7d925 (Arquitectura)
+ 70
+0
+ 71
+1
+340
+983
+340
+1CDC
+340
+1CDD
+340
+1CDE
+340
+1CDF
+340
+1CE0
+340
+1CE1
+340
+1CE2
+340
+1CE3
+340
+1CE4
+340
+1CE5
+340
+1CE6
+  0
+GROUP
+  5
+ACA
+102
+{ACAD_REACTORS
+330
+C
+102
+}
+330
+C
+100
+AcDbGroup
+300
+Muro BIM cffef20d (Arquitectura)
+ 70
+0
+ 71
+1
+340
+A5D
+340
+1CE7
+340
+1CE8
+340
+1CE9
+  0
+GROUP
+  5
+BA8
+102
+{ACAD_REACTORS
+330
+C
+102
+}
+330
+C
+100
+AcDbGroup
+300
+Muro BIM c40d34c7 (Arquitectura)
+ 70
+0
+ 71
+1
+340
+B37
+340
+1CEA
+340
+1CEB
+340
+1CEC
+340
+1CED
+  0
+GROUP
+  5
+C8E
+102
+{ACAD_REACTORS
+330
+C
+102
+}
+330
+C
+100
+AcDbGroup
+300
+Muro BIM 1a891e09 (Arquitectura)
+ 70
+0
+ 71
+1
+340
+C19
+340
+1CEE
+340
+1CEF
+340
+1CF0
+340
+1CF1
+340
+1CF2
+340
+1CF3
+  0
+GROUP
+  5
+D82
+102
+{ACAD_REACTORS
+330
+C
+102
+}
+330
+C
+100
+AcDbGroup
+300
+Carpinteria BIM 5cff7015 (Arquitectura)
+ 70
+0
+ 71
+1
+340
+D03
+340
+1D36
+340
+1D37
+340
+1D38
+340
+1D39
+340
+1D3A
+340
+1D3B
+  0
+GROUP
+  5
+E84
+102
+{ACAD_REACTORS
+330
+C
+102
+}
+330
+C
+100
+AcDbGroup
+300
+Muro BIM 58f2c1e9 (Arquitectura)
+ 70
+0
+ 71
+1
+340
+E01
+340
+1CF4
+340
+1CF5
+340
+1CF6
+340
+1CF7
+340
+1CF8
+340
+1CF9
+  0
+GROUP
+  5
+F94
+102
+{ACAD_REACTORS
+330
+C
+102
+}
+330
+C
+100
+AcDbGroup
+300
+Carpinteria BIM c50d6a9e (Arquitectura)
+ 70
+0
+ 71
+1
+340
+F07
+340
+1D3C
+340
+1D3D
+340
+1D3E
+340
+1D3F
+340
+1D40
+340
+1D41
+  0
+GROUP
+  5
+10BC
+102
+{ACAD_REACTORS
+330
+C
+102
+}
+330
+C
+100
+AcDbGroup
+300
+Carpinteria BIM 04bcaefa (Arquitectura)
+ 70
+0
+ 71
+1
+340
+1021
+340
+1D42
+340
+1D43
+340
+1D44
+340
+1D45
+340
+1D46
+340
+1D47
+340
+1D48
+340
+1D49
+340
+1D4A
+340
+1D4B
+  0
+GROUP
+  5
+1200
+102
+{ACAD_REACTORS
+330
+C
+102
+}
+330
+C
+100
+AcDbGroup
+300
+Carpinteria BIM 3171f85f (Arquitectura)
+ 70
+0
+ 71
+1
+340
+1157
+340
+1D4C
+340
+1D4D
+340
+1D4E
+340
+1D4F
+340
+1D50
+340
+1D51
+340
+1D52
+340
+1D53
+340
+1D54
+340
+1D55
+  0
+GROUP
+  5
+1360
+102
+{ACAD_REACTORS
+330
+C
+102
+}
+330
+C
+100
+AcDbGroup
+300
+Carpinteria BIM a8a3c714 (Arquitectura)
+ 70
+0
+ 71
+1
+340
+12A9
+340
+1D56
+340
+1D57
+340
+1D58
+340
+1D59
+340
+1D5A
+340
+1D5B
+340
+1D5C
+340
+1D5D
+340
+1D5E
+340
+1D5F
+  0
+GROUP
+  5
+14DC
+102
+{ACAD_REACTORS
+330
+C
+102
+}
+330
+C
+100
+AcDbGroup
+300
+Carpinteria BIM 88181417 (Arquitectura)
+ 70
+0
+ 71
+1
+340
+1417
+340
+1D60
+340
+1D61
+340
+1D62
+340
+1D63
+340
+1D64
+340
+1D65
+340
+1D66
+340
+1D67
+340
+1D68
+340
+1D69
+  0
+DICTIONARYVAR
+  5
+1D6C
+330
+2D
+100
+DictionaryVariables
+280
+0
+  1
+1.4.5 @ 2026-12-28T18:13:10.704386+00:00
+  0
+ENDSEC
+  0
+EOF

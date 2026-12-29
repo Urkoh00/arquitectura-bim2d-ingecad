@@ -514,7 +514,7 @@ class SuperficiesTool(_tool_base()):
             self.pending = True
             self.prompt("Altura del texto del cuadro (m; 0,20 a escala 1:100 = 2 mm):")
             return True
-        if t in ("p", "planta", "porplanta"):
+        if t in ("p", "planta", "por", "porplanta", "por planta"):
             self.por_planta = not self.por_planta
             self.ctx.echo("SUPERFICIES: cuadro " + ("agrupado por planta." if self.por_planta
                                                      else "sin agrupar."))

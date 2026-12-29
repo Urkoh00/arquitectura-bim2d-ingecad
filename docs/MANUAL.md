@@ -1,6 +1,6 @@
 # Manual de ARQBIM-CTEX para IngeCAD e IngeTrazo
 
-Manual de la versión **1.49.72-dev** · 23-12-2026
+Manual de la versión **1.49.73-dev** · 28-12-2026
 
 Este manual explica cómo funciona el plugin, por tareas y en el orden en que se dibuja un edificio. Está escrito para quien proyecta, no para quien programa. Los cambios de cada versión están en `CHANGELOG.md`.
 
@@ -32,7 +32,7 @@ IngeCAD + plugin  ──EXPORTARBIM──┬──▶  IFC  ──▶  otros pro
 
 **Es un programa experimental.** No lo use todavía en un proyecto real sin guardar antes una copia y sin revisar el resultado. Un informe sin incidencias no acredita que el edificio cumpla la normativa.
 
-Es software libre (GPL-3.0-or-later). Esta versión se ha comprobado con IngeCAD 0.8.1 e IngeTrazo 0.6.6.
+Es software libre (GPL-3.0-or-later). Esta versión se ensaya con IngeCAD 0.8.2.1 e IngeTrazo 0.6.6.
 
 ## Instalación
 
@@ -2195,12 +2195,16 @@ Doble clic en un elemento lo selecciona y lo encuadra. *Actualizar* repite el c�
 
 - Los elementos van por su identidad BIM, que no cambia al guardar y abrir el dibujo.
 - Cada tipo constructivo lleva su masa superficial y su aislamiento acústico (RA, RA,tr y las mejoras de trasdosados, suelos flotantes y techos). Lo declarado en `TIPOLOGIAS` prevalece; si no, la masa se calcula con las capas y la biblioteca térmica, o se toma la que declara el catálogo. El aislamiento solo figura si está declarado: el plugin no lo calcula. Las filas del DB-HR del panel van con las demás comprobaciones.
-- Cada norma citada en las comprobaciones lleva su edición. Si el plugin no la tiene registrada (CTE, DB-SE, habitabilidad), el expediente lo dice, para que se indique en la memoria.
+- Cada norma citada lleva su edición cuando está registrada. Habitabilidad identifica el Decreto 10/2019, pero mantiene pendiente el cotejo completo; no se inventa una fecha de revisión.
 - Lleva dos huellas. La *huella del modelo* resume los metadatos BIM, los parámetros y el catálogo de niveles del dibujo. La *huella del contenido* resume todo lo exportado, así que también cambia si cambia un resultado sin tocar el dibujo, por ejemplo al cambiar la biblioteca térmica. La memoria está al día solo si coinciden las dos.
 - Lo que el plugin no comprueba va como «NO COMPROBADO». Un bloque que no se puede leer va como incompleto, con su motivo. Una entidad con datos BIM ilegibles no se exporta, pero queda declarada con su manejador y su capa para que la encuentre (`ARQVALIDAR` la repara). El fichero no certifica el proyecto.
 - El dibujo tiene que estar en metros: si no, EXPEDIENTEARQ no escribe nada y le pide que convierta las unidades.
 - No lleva aún los agentes, la referencia catastral, el urbanismo, las instalaciones calculadas ni las mediciones: el fichero lo dice, para que la memoria los pida.
 - `-EXPEDIENTEARQ ruta.arqexp` lo guarda donde se indique.
+- Desde la 1.49.73, cada recinto conserva su identidad BIM, unidad de uso y uso deducido del nombre si no está declarado. Los totales se separan por unidad; los recintos sin asignar tienen un grupo propio. Las superficies se siguen midiendo por las caras interiores.
+- Cada elemento de envolvente enlaza su tipo constructivo con la lista de soluciones. Si no tiene tipo, se exportan sus capas; si tampoco hay capas, se explica el motivo.
+- El expediente añade las alturas de evacuación y la demanda de ACS como números del mismo cálculo del panel. Un dato desconocido queda en `null`, con su motivo: no significa cero. Las pérdidas globales no se convierten en un reparto mensual supuesto. Un dormitorio supuesto por el cálculo queda identificado.
+- El contrato completo, los dos ejemplos sintéticos reproducibles y las limitaciones están en `docs/CONTRATO_ARQEXP_v1.md`. No se añade una nueva comprobación normativa ni una certificación.
 
 ### 3. Transmitancia de cada elemento
 
@@ -3002,6 +3006,7 @@ Los tres modos se ofrecen en Opciones generales; IFC y comprobaciones normativas
 | 1.49.69-dev | 23-12-2026 | Mediciones: aviso si la cota de un muro, pilar, forjado o recinto cae en otra planta que la asignada |
 | 1.49.70-dev | 23-12-2026 | Lectura compartida por cálculo y división de funciones complejas; se conservan las órdenes y los resultados |
 | 1.49.71-dev | 23-12-2026 | Auditoría de la 1.49.70: catálogos y bases comprimidas con tope de lectura, descarga del catálogo térmico anclada y comprobada, datos de la parcela troceados y escrituras atómicas |
+| 1.49.73-dev | 28-12-2026 | Botones de opciones inequívocos, entrada de valores, contraste claro/oscuro y expediente ampliado para MEMORIAS-CTEX con ejemplos reproducibles |
 | 1.49.72-dev | 23-12-2026 | Un solo barrido para cumplimiento, expediente y mediciones; adaptador del anfitrión y separación del registro, fichas, auditorías y regeneración sin cambiar los datos del proyecto |
 
 **Lo que notará al trabajar**

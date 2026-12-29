@@ -1,0 +1,19 @@
+{
+  "vivienda": {
+    "huella_modelo": "0370131e1cc4d8bf04e641ef6be7944f4a7de08aff812009411e3d38497e7b6d",
+    "comprobaciones": 59,
+    "expediente_identico": true,
+    "BC3_identico": true,
+    "sha256_expediente": "5b85e404199c5aafa7dc16725d6484df90c661ad7393503d4e764c55bbdd72bc",
+    "sha256_BC3": "5d2e0353ad083a5af2b071bd45075c18463f3efdd2f301a8d3702a4502619258"
+  },
+  "bloque": {
+    "huella_modelo": "38cc733fce2c3cd9053566559ef55b72c9e0b20c989daa8a57410f17f9a19e7c",
+    "comprobaciones": 56,
+    "expediente_identico": true,
+    "BC3_identico": true,
+    "sha256_expediente": "2e0ce0aed099f59a58b88cf49030e881e3a617bf6517139d57230e5b5de6444b",
+    "sha256_BC3": "5c78acf1f46af94196e930ae130ed9cac083a17d674fddca72f87b6aadce6449"
+  },
+  "metodo": "Mismos DXF congelados antes de B; fecha, generador y título del documento fijados en ambos escritores. No son las fuentes originales de los ejemplos documentales."
+}

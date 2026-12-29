@@ -1,0 +1,926 @@
+{
+  "ordenes": [
+    "MURO",
+    "PILAR",
+    "RECINTO",
+    "ESCALERAARQ"
+  ],
+  "avisos": [
+    {
+      "orden": "MURO",
+      "ruta": [],
+      "aviso": "MURO (Muro genérico — 0,3 m): espesor total o primer punto; [Tipo (T)/Fachada (FA)/Partición (P)/Medianera (M)/Sótano (S)/Altura (A)/Cota (C)/Referencia (R)/Invertir (I)/iGual (G)/cUatro muros (U)/Fin (FI)]:"
+    },
+    {
+      "orden": "MURO",
+      "ruta": [
+        "Tipo"
+      ],
+      "aviso": "MURO: tipo (número o nombre; o un espesor): [0,078] 1) PYL 78/48  [0,098] 2) PYL 98/48  [0,1] 3) Partición LHD 7 guarnecida  4) PYL 100/70  [0,12] 5) PYL 120/70  6) PYL 120/90  [0,14] 7) PYL 140/90  8) Termoarcilla 14  [0,19] 9) Termoarcilla 19  [0,24] 10) Termoarcilla 24  [0,26] 11) Fachada caravista + aislamiento + LHD (ejemplo)  [0,29] 12) Termoarcilla 29"
+    },
+    {
+      "orden": "MURO",
+      "ruta": [
+        "Referencia"
+      ],
+      "aviso": "Referencia [Eje (E)/Izquierda (I)/Derecha (D)]:"
+    },
+    {
+      "orden": "MURO",
+      "ruta": [
+        "cUatro muros"
+      ],
+      "aviso": "MURO cuatro muros (medida a ejes): primera esquina o [Giro <0°>/Invertir (I)/Salir (S)]:"
+    },
+    {
+      "orden": "PILAR",
+      "ruta": [],
+      "aviso": "PILAR (0,3x0,3 + recubrimiento 0,07; enganche 5): punto de inserción o [Sección (S)/Enganche (E)/Girar (G)/Rotación (R)/Autorrotación (A)/Paramentos (P)/Un paramento (U)/Libre (L)/reCubrimiento (C)/Fin (F)]:"
+    },
+    {
+      "orden": "PILAR",
+      "ruta": [
+        "Paramentos",
+        ""
+      ],
+      "aviso": "PILAR (0,3x0,3 + recubrimiento 0,07; a 0,05 y 0,05 m de dos paramentos): esquina exterior de dos muros, o primer paramento o [Sección (S)/Enganche (E)/Girar (G)/Rotación (R)/Autorrotación (A)/Paramentos (P)/Un paramento (U)/Libre (L)/reCubrimiento (C)/Fin (F)]:"
+    },
+    {
+      "orden": "PILAR",
+      "ruta": [
+        "Un paramento",
+        ""
+      ],
+      "aviso": "PILAR (0,3x0,3 + recubrimiento 0,07; a 0,05 m de un paramento): paramento o [Sección (S)/Enganche (E)/Girar (G)/Rotación (R)/Autorrotación (A)/Paramentos (P)/Un paramento (U)/Libre (L)/reCubrimiento (C)/Fin (F)]:"
+    },
+    {
+      "orden": "RECINTO",
+      "ruta": [],
+      "aviso": "RECINTO (envolvente automática, altura de reserva 3 m): clic interior [Polilínea (P)/Nombre (N)/Altura (A)/Envolvente (E)/Falso techo (F)/Tipo (T)/Uso (U)/D ficha (D)]:"
+    },
+    {
+      "orden": "RECINTO",
+      "ruta": [
+        "Polilínea"
+      ],
+      "aviso": "RECINTO (envolvente automática): puntos de la polilínea; Intro para cerrar [Clic (C)]:"
+    },
+    {
+      "orden": "RECINTO",
+      "ruta": [
+        "Tipo"
+      ],
+      "aviso": "Tipo de recinto [Interior (I)/Cubierto (terraza, balcón, porche) (C)/Descubierto (patio) (D)]:"
+    },
+    {
+      "orden": "ESCALERAARQ",
+      "ruta": [],
+      "aviso": "ESCALERAARQ: arranque (centro del primer peldaño) o [Tipo (T)/Anchura (A)/Desnivel (D)/Peldaños (P)/Huella (H)/Uso (U)/Giro (G)/Fin (F)]:"
+    }
+  ],
+  "casos": [
+    {
+      "orden": "MURO",
+      "ruta": [],
+      "aviso": "MURO (Muro genérico — 0,3 m): espesor total o primer punto; [Tipo (T)/Fachada (FA)/Partición (P)/Medianera (M)/Sótano (S)/Altura (A)/Cota (C)/Referencia (R)/Invertir (I)/iGual (G)/cUatro muros (U)/Fin (FI)]:",
+      "opcion": "Tipo",
+      "boton": "T",
+      "texto": "Tipo",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "MURO",
+      "ruta": [],
+      "aviso": "MURO (Muro genérico — 0,3 m): espesor total o primer punto; [Tipo (T)/Fachada (FA)/Partición (P)/Medianera (M)/Sótano (S)/Altura (A)/Cota (C)/Referencia (R)/Invertir (I)/iGual (G)/cUatro muros (U)/Fin (FI)]:",
+      "opcion": "Fachada",
+      "boton": "FA",
+      "texto": "Fachada",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "MURO",
+      "ruta": [],
+      "aviso": "MURO (Muro genérico — 0,3 m): espesor total o primer punto; [Tipo (T)/Fachada (FA)/Partición (P)/Medianera (M)/Sótano (S)/Altura (A)/Cota (C)/Referencia (R)/Invertir (I)/iGual (G)/cUatro muros (U)/Fin (FI)]:",
+      "opcion": "Partición",
+      "boton": "P",
+      "texto": "Partición",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "MURO",
+      "ruta": [],
+      "aviso": "MURO (Muro genérico — 0,3 m): espesor total o primer punto; [Tipo (T)/Fachada (FA)/Partición (P)/Medianera (M)/Sótano (S)/Altura (A)/Cota (C)/Referencia (R)/Invertir (I)/iGual (G)/cUatro muros (U)/Fin (FI)]:",
+      "opcion": "Medianera",
+      "boton": "M",
+      "texto": "Medianera",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "MURO",
+      "ruta": [],
+      "aviso": "MURO (Muro genérico — 0,3 m): espesor total o primer punto; [Tipo (T)/Fachada (FA)/Partición (P)/Medianera (M)/Sótano (S)/Altura (A)/Cota (C)/Referencia (R)/Invertir (I)/iGual (G)/cUatro muros (U)/Fin (FI)]:",
+      "opcion": "Sótano",
+      "boton": "S",
+      "texto": "Sótano",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "MURO",
+      "ruta": [],
+      "aviso": "MURO (Muro genérico — 0,3 m): espesor total o primer punto; [Tipo (T)/Fachada (FA)/Partición (P)/Medianera (M)/Sótano (S)/Altura (A)/Cota (C)/Referencia (R)/Invertir (I)/iGual (G)/cUatro muros (U)/Fin (FI)]:",
+      "opcion": "Altura",
+      "boton": "A",
+      "texto": "Altura",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "MURO",
+      "ruta": [],
+      "aviso": "MURO (Muro genérico — 0,3 m): espesor total o primer punto; [Tipo (T)/Fachada (FA)/Partición (P)/Medianera (M)/Sótano (S)/Altura (A)/Cota (C)/Referencia (R)/Invertir (I)/iGual (G)/cUatro muros (U)/Fin (FI)]:",
+      "opcion": "Cota",
+      "boton": "C",
+      "texto": "Cota",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "MURO",
+      "ruta": [],
+      "aviso": "MURO (Muro genérico — 0,3 m): espesor total o primer punto; [Tipo (T)/Fachada (FA)/Partición (P)/Medianera (M)/Sótano (S)/Altura (A)/Cota (C)/Referencia (R)/Invertir (I)/iGual (G)/cUatro muros (U)/Fin (FI)]:",
+      "opcion": "Referencia",
+      "boton": "R",
+      "texto": "Referencia",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "MURO",
+      "ruta": [],
+      "aviso": "MURO (Muro genérico — 0,3 m): espesor total o primer punto; [Tipo (T)/Fachada (FA)/Partición (P)/Medianera (M)/Sótano (S)/Altura (A)/Cota (C)/Referencia (R)/Invertir (I)/iGual (G)/cUatro muros (U)/Fin (FI)]:",
+      "opcion": "Invertir",
+      "boton": "I",
+      "texto": "Invertir",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "MURO",
+      "ruta": [],
+      "aviso": "MURO (Muro genérico — 0,3 m): espesor total o primer punto; [Tipo (T)/Fachada (FA)/Partición (P)/Medianera (M)/Sótano (S)/Altura (A)/Cota (C)/Referencia (R)/Invertir (I)/iGual (G)/cUatro muros (U)/Fin (FI)]:",
+      "opcion": "iGual",
+      "boton": "G",
+      "texto": "iGual",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "MURO",
+      "ruta": [],
+      "aviso": "MURO (Muro genérico — 0,3 m): espesor total o primer punto; [Tipo (T)/Fachada (FA)/Partición (P)/Medianera (M)/Sótano (S)/Altura (A)/Cota (C)/Referencia (R)/Invertir (I)/iGual (G)/cUatro muros (U)/Fin (FI)]:",
+      "opcion": "cUatro muros",
+      "boton": "U",
+      "texto": "cUatro muros",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "MURO",
+      "ruta": [],
+      "aviso": "MURO (Muro genérico — 0,3 m): espesor total o primer punto; [Tipo (T)/Fachada (FA)/Partición (P)/Medianera (M)/Sótano (S)/Altura (A)/Cota (C)/Referencia (R)/Invertir (I)/iGual (G)/cUatro muros (U)/Fin (FI)]:",
+      "opcion": "Fin",
+      "boton": "FI",
+      "texto": "Fin",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "MURO",
+      "ruta": [
+        "Tipo"
+      ],
+      "aviso": "MURO: tipo (número o nombre; o un espesor): [0,078] 1) PYL 78/48  [0,098] 2) PYL 98/48  [0,1] 3) Partición LHD 7 guarnecida  4) PYL 100/70  [0,12] 5) PYL 120/70  6) PYL 120/90  [0,14] 7) PYL 140/90  8) Termoarcilla 14  [0,19] 9) Termoarcilla 19  [0,24] 10) Termoarcilla 24  [0,26] 11) Fachada caravista + aislamiento + LHD (ejemplo)  [0,29] 12) Termoarcilla 29",
+      "opcion": "0,078",
+      "boton": "0078",
+      "texto": "0,078",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "MURO",
+      "ruta": [
+        "Referencia"
+      ],
+      "aviso": "Referencia [Eje (E)/Izquierda (I)/Derecha (D)]:",
+      "opcion": "Eje",
+      "boton": "E",
+      "texto": "Eje",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "MURO",
+      "ruta": [
+        "Referencia"
+      ],
+      "aviso": "Referencia [Eje (E)/Izquierda (I)/Derecha (D)]:",
+      "opcion": "Izquierda",
+      "boton": "I",
+      "texto": "Izquierda",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "MURO",
+      "ruta": [
+        "Referencia"
+      ],
+      "aviso": "Referencia [Eje (E)/Izquierda (I)/Derecha (D)]:",
+      "opcion": "Derecha",
+      "boton": "D",
+      "texto": "Derecha",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "MURO",
+      "ruta": [
+        "cUatro muros"
+      ],
+      "aviso": "MURO cuatro muros (medida a ejes): primera esquina o [Giro <0°>/Invertir (I)/Salir (S)]:",
+      "opcion": "Giro <0°>",
+      "boton": "G0",
+      "texto": "Giro <0°>",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "MURO",
+      "ruta": [
+        "cUatro muros"
+      ],
+      "aviso": "MURO cuatro muros (medida a ejes): primera esquina o [Giro <0°>/Invertir (I)/Salir (S)]:",
+      "opcion": "Invertir",
+      "boton": "I",
+      "texto": "Invertir",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "MURO",
+      "ruta": [
+        "cUatro muros"
+      ],
+      "aviso": "MURO cuatro muros (medida a ejes): primera esquina o [Giro <0°>/Invertir (I)/Salir (S)]:",
+      "opcion": "Salir",
+      "boton": "S",
+      "texto": "Salir",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "PILAR",
+      "ruta": [],
+      "aviso": "PILAR (0,3x0,3 + recubrimiento 0,07; enganche 5): punto de inserción o [Sección (S)/Enganche (E)/Girar (G)/Rotación (R)/Autorrotación (A)/Paramentos (P)/Un paramento (U)/Libre (L)/reCubrimiento (C)/Fin (F)]:",
+      "opcion": "Sección",
+      "boton": "S",
+      "texto": "Sección",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "PILAR",
+      "ruta": [],
+      "aviso": "PILAR (0,3x0,3 + recubrimiento 0,07; enganche 5): punto de inserción o [Sección (S)/Enganche (E)/Girar (G)/Rotación (R)/Autorrotación (A)/Paramentos (P)/Un paramento (U)/Libre (L)/reCubrimiento (C)/Fin (F)]:",
+      "opcion": "Enganche",
+      "boton": "E",
+      "texto": "Enganche",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "PILAR",
+      "ruta": [],
+      "aviso": "PILAR (0,3x0,3 + recubrimiento 0,07; enganche 5): punto de inserción o [Sección (S)/Enganche (E)/Girar (G)/Rotación (R)/Autorrotación (A)/Paramentos (P)/Un paramento (U)/Libre (L)/reCubrimiento (C)/Fin (F)]:",
+      "opcion": "Girar",
+      "boton": "G",
+      "texto": "Girar",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "PILAR",
+      "ruta": [],
+      "aviso": "PILAR (0,3x0,3 + recubrimiento 0,07; enganche 5): punto de inserción o [Sección (S)/Enganche (E)/Girar (G)/Rotación (R)/Autorrotación (A)/Paramentos (P)/Un paramento (U)/Libre (L)/reCubrimiento (C)/Fin (F)]:",
+      "opcion": "Rotación",
+      "boton": "R",
+      "texto": "Rotación",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "PILAR",
+      "ruta": [],
+      "aviso": "PILAR (0,3x0,3 + recubrimiento 0,07; enganche 5): punto de inserción o [Sección (S)/Enganche (E)/Girar (G)/Rotación (R)/Autorrotación (A)/Paramentos (P)/Un paramento (U)/Libre (L)/reCubrimiento (C)/Fin (F)]:",
+      "opcion": "Autorrotación",
+      "boton": "A",
+      "texto": "Autorrotación",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "PILAR",
+      "ruta": [],
+      "aviso": "PILAR (0,3x0,3 + recubrimiento 0,07; enganche 5): punto de inserción o [Sección (S)/Enganche (E)/Girar (G)/Rotación (R)/Autorrotación (A)/Paramentos (P)/Un paramento (U)/Libre (L)/reCubrimiento (C)/Fin (F)]:",
+      "opcion": "Paramentos",
+      "boton": "P",
+      "texto": "Paramentos",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "PILAR",
+      "ruta": [],
+      "aviso": "PILAR (0,3x0,3 + recubrimiento 0,07; enganche 5): punto de inserción o [Sección (S)/Enganche (E)/Girar (G)/Rotación (R)/Autorrotación (A)/Paramentos (P)/Un paramento (U)/Libre (L)/reCubrimiento (C)/Fin (F)]:",
+      "opcion": "Un paramento",
+      "boton": "U",
+      "texto": "Un paramento",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "PILAR",
+      "ruta": [],
+      "aviso": "PILAR (0,3x0,3 + recubrimiento 0,07; enganche 5): punto de inserción o [Sección (S)/Enganche (E)/Girar (G)/Rotación (R)/Autorrotación (A)/Paramentos (P)/Un paramento (U)/Libre (L)/reCubrimiento (C)/Fin (F)]:",
+      "opcion": "Libre",
+      "boton": "L",
+      "texto": "Libre",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "PILAR",
+      "ruta": [],
+      "aviso": "PILAR (0,3x0,3 + recubrimiento 0,07; enganche 5): punto de inserción o [Sección (S)/Enganche (E)/Girar (G)/Rotación (R)/Autorrotación (A)/Paramentos (P)/Un paramento (U)/Libre (L)/reCubrimiento (C)/Fin (F)]:",
+      "opcion": "reCubrimiento",
+      "boton": "C",
+      "texto": "reCubrimiento",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "PILAR",
+      "ruta": [],
+      "aviso": "PILAR (0,3x0,3 + recubrimiento 0,07; enganche 5): punto de inserción o [Sección (S)/Enganche (E)/Girar (G)/Rotación (R)/Autorrotación (A)/Paramentos (P)/Un paramento (U)/Libre (L)/reCubrimiento (C)/Fin (F)]:",
+      "opcion": "Fin",
+      "boton": "F",
+      "texto": "Fin",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "PILAR",
+      "ruta": [
+        "Paramentos",
+        ""
+      ],
+      "aviso": "PILAR (0,3x0,3 + recubrimiento 0,07; a 0,05 y 0,05 m de dos paramentos): esquina exterior de dos muros, o primer paramento o [Sección (S)/Enganche (E)/Girar (G)/Rotación (R)/Autorrotación (A)/Paramentos (P)/Un paramento (U)/Libre (L)/reCubrimiento (C)/Fin (F)]:",
+      "opcion": "Sección",
+      "boton": "S",
+      "texto": "Sección",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "PILAR",
+      "ruta": [
+        "Paramentos",
+        ""
+      ],
+      "aviso": "PILAR (0,3x0,3 + recubrimiento 0,07; a 0,05 y 0,05 m de dos paramentos): esquina exterior de dos muros, o primer paramento o [Sección (S)/Enganche (E)/Girar (G)/Rotación (R)/Autorrotación (A)/Paramentos (P)/Un paramento (U)/Libre (L)/reCubrimiento (C)/Fin (F)]:",
+      "opcion": "Enganche",
+      "boton": "E",
+      "texto": "Enganche",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "PILAR",
+      "ruta": [
+        "Paramentos",
+        ""
+      ],
+      "aviso": "PILAR (0,3x0,3 + recubrimiento 0,07; a 0,05 y 0,05 m de dos paramentos): esquina exterior de dos muros, o primer paramento o [Sección (S)/Enganche (E)/Girar (G)/Rotación (R)/Autorrotación (A)/Paramentos (P)/Un paramento (U)/Libre (L)/reCubrimiento (C)/Fin (F)]:",
+      "opcion": "Girar",
+      "boton": "G",
+      "texto": "Girar",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "PILAR",
+      "ruta": [
+        "Paramentos",
+        ""
+      ],
+      "aviso": "PILAR (0,3x0,3 + recubrimiento 0,07; a 0,05 y 0,05 m de dos paramentos): esquina exterior de dos muros, o primer paramento o [Sección (S)/Enganche (E)/Girar (G)/Rotación (R)/Autorrotación (A)/Paramentos (P)/Un paramento (U)/Libre (L)/reCubrimiento (C)/Fin (F)]:",
+      "opcion": "Rotación",
+      "boton": "R",
+      "texto": "Rotación",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "PILAR",
+      "ruta": [
+        "Paramentos",
+        ""
+      ],
+      "aviso": "PILAR (0,3x0,3 + recubrimiento 0,07; a 0,05 y 0,05 m de dos paramentos): esquina exterior de dos muros, o primer paramento o [Sección (S)/Enganche (E)/Girar (G)/Rotación (R)/Autorrotación (A)/Paramentos (P)/Un paramento (U)/Libre (L)/reCubrimiento (C)/Fin (F)]:",
+      "opcion": "Autorrotación",
+      "boton": "A",
+      "texto": "Autorrotación",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "PILAR",
+      "ruta": [
+        "Paramentos",
+        ""
+      ],
+      "aviso": "PILAR (0,3x0,3 + recubrimiento 0,07; a 0,05 y 0,05 m de dos paramentos): esquina exterior de dos muros, o primer paramento o [Sección (S)/Enganche (E)/Girar (G)/Rotación (R)/Autorrotación (A)/Paramentos (P)/Un paramento (U)/Libre (L)/reCubrimiento (C)/Fin (F)]:",
+      "opcion": "Paramentos",
+      "boton": "P",
+      "texto": "Paramentos",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "PILAR",
+      "ruta": [
+        "Paramentos",
+        ""
+      ],
+      "aviso": "PILAR (0,3x0,3 + recubrimiento 0,07; a 0,05 y 0,05 m de dos paramentos): esquina exterior de dos muros, o primer paramento o [Sección (S)/Enganche (E)/Girar (G)/Rotación (R)/Autorrotación (A)/Paramentos (P)/Un paramento (U)/Libre (L)/reCubrimiento (C)/Fin (F)]:",
+      "opcion": "Un paramento",
+      "boton": "U",
+      "texto": "Un paramento",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "PILAR",
+      "ruta": [
+        "Paramentos",
+        ""
+      ],
+      "aviso": "PILAR (0,3x0,3 + recubrimiento 0,07; a 0,05 y 0,05 m de dos paramentos): esquina exterior de dos muros, o primer paramento o [Sección (S)/Enganche (E)/Girar (G)/Rotación (R)/Autorrotación (A)/Paramentos (P)/Un paramento (U)/Libre (L)/reCubrimiento (C)/Fin (F)]:",
+      "opcion": "Libre",
+      "boton": "L",
+      "texto": "Libre",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "PILAR",
+      "ruta": [
+        "Paramentos",
+        ""
+      ],
+      "aviso": "PILAR (0,3x0,3 + recubrimiento 0,07; a 0,05 y 0,05 m de dos paramentos): esquina exterior de dos muros, o primer paramento o [Sección (S)/Enganche (E)/Girar (G)/Rotación (R)/Autorrotación (A)/Paramentos (P)/Un paramento (U)/Libre (L)/reCubrimiento (C)/Fin (F)]:",
+      "opcion": "reCubrimiento",
+      "boton": "C",
+      "texto": "reCubrimiento",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "PILAR",
+      "ruta": [
+        "Paramentos",
+        ""
+      ],
+      "aviso": "PILAR (0,3x0,3 + recubrimiento 0,07; a 0,05 y 0,05 m de dos paramentos): esquina exterior de dos muros, o primer paramento o [Sección (S)/Enganche (E)/Girar (G)/Rotación (R)/Autorrotación (A)/Paramentos (P)/Un paramento (U)/Libre (L)/reCubrimiento (C)/Fin (F)]:",
+      "opcion": "Fin",
+      "boton": "F",
+      "texto": "Fin",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "PILAR",
+      "ruta": [
+        "Un paramento",
+        ""
+      ],
+      "aviso": "PILAR (0,3x0,3 + recubrimiento 0,07; a 0,05 m de un paramento): paramento o [Sección (S)/Enganche (E)/Girar (G)/Rotación (R)/Autorrotación (A)/Paramentos (P)/Un paramento (U)/Libre (L)/reCubrimiento (C)/Fin (F)]:",
+      "opcion": "Sección",
+      "boton": "S",
+      "texto": "Sección",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "PILAR",
+      "ruta": [
+        "Un paramento",
+        ""
+      ],
+      "aviso": "PILAR (0,3x0,3 + recubrimiento 0,07; a 0,05 m de un paramento): paramento o [Sección (S)/Enganche (E)/Girar (G)/Rotación (R)/Autorrotación (A)/Paramentos (P)/Un paramento (U)/Libre (L)/reCubrimiento (C)/Fin (F)]:",
+      "opcion": "Enganche",
+      "boton": "E",
+      "texto": "Enganche",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "PILAR",
+      "ruta": [
+        "Un paramento",
+        ""
+      ],
+      "aviso": "PILAR (0,3x0,3 + recubrimiento 0,07; a 0,05 m de un paramento): paramento o [Sección (S)/Enganche (E)/Girar (G)/Rotación (R)/Autorrotación (A)/Paramentos (P)/Un paramento (U)/Libre (L)/reCubrimiento (C)/Fin (F)]:",
+      "opcion": "Girar",
+      "boton": "G",
+      "texto": "Girar",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "PILAR",
+      "ruta": [
+        "Un paramento",
+        ""
+      ],
+      "aviso": "PILAR (0,3x0,3 + recubrimiento 0,07; a 0,05 m de un paramento): paramento o [Sección (S)/Enganche (E)/Girar (G)/Rotación (R)/Autorrotación (A)/Paramentos (P)/Un paramento (U)/Libre (L)/reCubrimiento (C)/Fin (F)]:",
+      "opcion": "Rotación",
+      "boton": "R",
+      "texto": "Rotación",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "PILAR",
+      "ruta": [
+        "Un paramento",
+        ""
+      ],
+      "aviso": "PILAR (0,3x0,3 + recubrimiento 0,07; a 0,05 m de un paramento): paramento o [Sección (S)/Enganche (E)/Girar (G)/Rotación (R)/Autorrotación (A)/Paramentos (P)/Un paramento (U)/Libre (L)/reCubrimiento (C)/Fin (F)]:",
+      "opcion": "Autorrotación",
+      "boton": "A",
+      "texto": "Autorrotación",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "PILAR",
+      "ruta": [
+        "Un paramento",
+        ""
+      ],
+      "aviso": "PILAR (0,3x0,3 + recubrimiento 0,07; a 0,05 m de un paramento): paramento o [Sección (S)/Enganche (E)/Girar (G)/Rotación (R)/Autorrotación (A)/Paramentos (P)/Un paramento (U)/Libre (L)/reCubrimiento (C)/Fin (F)]:",
+      "opcion": "Paramentos",
+      "boton": "P",
+      "texto": "Paramentos",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "PILAR",
+      "ruta": [
+        "Un paramento",
+        ""
+      ],
+      "aviso": "PILAR (0,3x0,3 + recubrimiento 0,07; a 0,05 m de un paramento): paramento o [Sección (S)/Enganche (E)/Girar (G)/Rotación (R)/Autorrotación (A)/Paramentos (P)/Un paramento (U)/Libre (L)/reCubrimiento (C)/Fin (F)]:",
+      "opcion": "Un paramento",
+      "boton": "U",
+      "texto": "Un paramento",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "PILAR",
+      "ruta": [
+        "Un paramento",
+        ""
+      ],
+      "aviso": "PILAR (0,3x0,3 + recubrimiento 0,07; a 0,05 m de un paramento): paramento o [Sección (S)/Enganche (E)/Girar (G)/Rotación (R)/Autorrotación (A)/Paramentos (P)/Un paramento (U)/Libre (L)/reCubrimiento (C)/Fin (F)]:",
+      "opcion": "Libre",
+      "boton": "L",
+      "texto": "Libre",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "PILAR",
+      "ruta": [
+        "Un paramento",
+        ""
+      ],
+      "aviso": "PILAR (0,3x0,3 + recubrimiento 0,07; a 0,05 m de un paramento): paramento o [Sección (S)/Enganche (E)/Girar (G)/Rotación (R)/Autorrotación (A)/Paramentos (P)/Un paramento (U)/Libre (L)/reCubrimiento (C)/Fin (F)]:",
+      "opcion": "reCubrimiento",
+      "boton": "C",
+      "texto": "reCubrimiento",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "PILAR",
+      "ruta": [
+        "Un paramento",
+        ""
+      ],
+      "aviso": "PILAR (0,3x0,3 + recubrimiento 0,07; a 0,05 m de un paramento): paramento o [Sección (S)/Enganche (E)/Girar (G)/Rotación (R)/Autorrotación (A)/Paramentos (P)/Un paramento (U)/Libre (L)/reCubrimiento (C)/Fin (F)]:",
+      "opcion": "Fin",
+      "boton": "F",
+      "texto": "Fin",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "RECINTO",
+      "ruta": [],
+      "aviso": "RECINTO (envolvente automática, altura de reserva 3 m): clic interior [Polilínea (P)/Nombre (N)/Altura (A)/Envolvente (E)/Falso techo (F)/Tipo (T)/Uso (U)/D ficha (D)]:",
+      "opcion": "Polilínea",
+      "boton": "P",
+      "texto": "Polilínea",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "RECINTO",
+      "ruta": [],
+      "aviso": "RECINTO (envolvente automática, altura de reserva 3 m): clic interior [Polilínea (P)/Nombre (N)/Altura (A)/Envolvente (E)/Falso techo (F)/Tipo (T)/Uso (U)/D ficha (D)]:",
+      "opcion": "Nombre",
+      "boton": "N",
+      "texto": "Nombre",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "RECINTO",
+      "ruta": [],
+      "aviso": "RECINTO (envolvente automática, altura de reserva 3 m): clic interior [Polilínea (P)/Nombre (N)/Altura (A)/Envolvente (E)/Falso techo (F)/Tipo (T)/Uso (U)/D ficha (D)]:",
+      "opcion": "Altura",
+      "boton": "A",
+      "texto": "Altura",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "RECINTO",
+      "ruta": [],
+      "aviso": "RECINTO (envolvente automática, altura de reserva 3 m): clic interior [Polilínea (P)/Nombre (N)/Altura (A)/Envolvente (E)/Falso techo (F)/Tipo (T)/Uso (U)/D ficha (D)]:",
+      "opcion": "Envolvente",
+      "boton": "E",
+      "texto": "Envolvente",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "RECINTO",
+      "ruta": [],
+      "aviso": "RECINTO (envolvente automática, altura de reserva 3 m): clic interior [Polilínea (P)/Nombre (N)/Altura (A)/Envolvente (E)/Falso techo (F)/Tipo (T)/Uso (U)/D ficha (D)]:",
+      "opcion": "Falso techo",
+      "boton": "F",
+      "texto": "Falso techo",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "RECINTO",
+      "ruta": [],
+      "aviso": "RECINTO (envolvente automática, altura de reserva 3 m): clic interior [Polilínea (P)/Nombre (N)/Altura (A)/Envolvente (E)/Falso techo (F)/Tipo (T)/Uso (U)/D ficha (D)]:",
+      "opcion": "Tipo",
+      "boton": "T",
+      "texto": "Tipo",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "RECINTO",
+      "ruta": [],
+      "aviso": "RECINTO (envolvente automática, altura de reserva 3 m): clic interior [Polilínea (P)/Nombre (N)/Altura (A)/Envolvente (E)/Falso techo (F)/Tipo (T)/Uso (U)/D ficha (D)]:",
+      "opcion": "Uso",
+      "boton": "U",
+      "texto": "Uso",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "RECINTO",
+      "ruta": [],
+      "aviso": "RECINTO (envolvente automática, altura de reserva 3 m): clic interior [Polilínea (P)/Nombre (N)/Altura (A)/Envolvente (E)/Falso techo (F)/Tipo (T)/Uso (U)/D ficha (D)]:",
+      "opcion": "D ficha",
+      "boton": "D",
+      "texto": "D ficha",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "RECINTO",
+      "ruta": [
+        "Polilínea"
+      ],
+      "aviso": "RECINTO (envolvente automática): puntos de la polilínea; Intro para cerrar [Clic (C)]:",
+      "opcion": "Clic",
+      "boton": "C",
+      "texto": "Clic",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "RECINTO",
+      "ruta": [
+        "Tipo"
+      ],
+      "aviso": "Tipo de recinto [Interior (I)/Cubierto (terraza, balcón, porche) (C)/Descubierto (patio) (D)]:",
+      "opcion": "Interior",
+      "boton": "I",
+      "texto": "Interior",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "RECINTO",
+      "ruta": [
+        "Tipo"
+      ],
+      "aviso": "Tipo de recinto [Interior (I)/Cubierto (terraza, balcón, porche) (C)/Descubierto (patio) (D)]:",
+      "opcion": "Cubierto (terraza, balcón, porche)",
+      "boton": "C",
+      "texto": "Cubierto (terraza, balcón, porche)",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "RECINTO",
+      "ruta": [
+        "Tipo"
+      ],
+      "aviso": "Tipo de recinto [Interior (I)/Cubierto (terraza, balcón, porche) (C)/Descubierto (patio) (D)]:",
+      "opcion": "Descubierto (patio)",
+      "boton": "D",
+      "texto": "Descubierto (patio)",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "ESCALERAARQ",
+      "ruta": [],
+      "aviso": "ESCALERAARQ: arranque (centro del primer peldaño) o [Tipo (T)/Anchura (A)/Desnivel (D)/Peldaños (P)/Huella (H)/Uso (U)/Giro (G)/Fin (F)]:",
+      "opcion": "Tipo",
+      "boton": "T",
+      "texto": "Tipo",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "ESCALERAARQ",
+      "ruta": [],
+      "aviso": "ESCALERAARQ: arranque (centro del primer peldaño) o [Tipo (T)/Anchura (A)/Desnivel (D)/Peldaños (P)/Huella (H)/Uso (U)/Giro (G)/Fin (F)]:",
+      "opcion": "Anchura",
+      "boton": "A",
+      "texto": "Anchura",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "ESCALERAARQ",
+      "ruta": [],
+      "aviso": "ESCALERAARQ: arranque (centro del primer peldaño) o [Tipo (T)/Anchura (A)/Desnivel (D)/Peldaños (P)/Huella (H)/Uso (U)/Giro (G)/Fin (F)]:",
+      "opcion": "Desnivel",
+      "boton": "D",
+      "texto": "Desnivel",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "ESCALERAARQ",
+      "ruta": [],
+      "aviso": "ESCALERAARQ: arranque (centro del primer peldaño) o [Tipo (T)/Anchura (A)/Desnivel (D)/Peldaños (P)/Huella (H)/Uso (U)/Giro (G)/Fin (F)]:",
+      "opcion": "Peldaños",
+      "boton": "P",
+      "texto": "Peldaños",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "ESCALERAARQ",
+      "ruta": [],
+      "aviso": "ESCALERAARQ: arranque (centro del primer peldaño) o [Tipo (T)/Anchura (A)/Desnivel (D)/Peldaños (P)/Huella (H)/Uso (U)/Giro (G)/Fin (F)]:",
+      "opcion": "Huella",
+      "boton": "H",
+      "texto": "Huella",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "ESCALERAARQ",
+      "ruta": [],
+      "aviso": "ESCALERAARQ: arranque (centro del primer peldaño) o [Tipo (T)/Anchura (A)/Desnivel (D)/Peldaños (P)/Huella (H)/Uso (U)/Giro (G)/Fin (F)]:",
+      "opcion": "Uso",
+      "boton": "U",
+      "texto": "Uso",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "ESCALERAARQ",
+      "ruta": [],
+      "aviso": "ESCALERAARQ: arranque (centro del primer peldaño) o [Tipo (T)/Anchura (A)/Desnivel (D)/Peldaños (P)/Huella (H)/Uso (U)/Giro (G)/Fin (F)]:",
+      "opcion": "Giro",
+      "boton": "G",
+      "texto": "Giro",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    },
+    {
+      "orden": "ESCALERAARQ",
+      "ruta": [],
+      "aviso": "ESCALERAARQ: arranque (centro del primer peldaño) o [Tipo (T)/Anchura (A)/Desnivel (D)/Peldaños (P)/Huella (H)/Uso (U)/Giro (G)/Fin (F)]:",
+      "opcion": "Fin",
+      "boton": "F",
+      "texto": "Fin",
+      "igual": true,
+      "aceptado": true,
+      "diferencias": []
+    }
+  ],
+  "sin_opciones": [],
+  "fallos": []
+}

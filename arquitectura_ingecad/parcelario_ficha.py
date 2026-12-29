@@ -9,6 +9,50 @@ from . import parcelario as PA
 COLOR_NIVEL = {"error": "#c0392b", "aviso": "#b9770e", "correcto": "#1e8449"}
 
 
+def _lista_contraste():
+    from PySide6.QtCore import Qt, QTimer
+    from PySide6.QtGui import QColor, QPalette
+    from PySide6.QtWidgets import QListWidget
+
+    def luminancia(color):
+        canales = (color.redF(), color.greenF(), color.blueF())
+        lineales = [v / 12.92 if v <= 0.04045 else ((v + 0.055) / 1.055) ** 2.4 for v in canales]
+        return sum(v * peso for v, peso in zip(lineales, (0.2126, 0.7152, 0.0722)))
+
+    class Lista(QListWidget):
+        def __init__(self):
+            super().__init__()
+            self._repintar = QTimer(self)
+            self._repintar.setSingleShot(True)
+            self._repintar.timeout.connect(self._actualizar_colores)
+
+        def theme_changed(self):
+            self._actualizar_colores()
+            # La hoja de estilo puede propagar la paleta después de este aviso.
+            self._repintar.start(0)
+
+        def _actualizar_colores(self):
+            fondo = luminancia(self.palette().color(QPalette.Base))
+            texto = self.palette().color(QPalette.Text)
+            for indice in range(self.count()):
+                elemento = self.item(indice)
+                inicial = QColor(COLOR_NIVEL[elemento.data(Qt.UserRole)])
+                color = texto
+                # Mantiene el matiz de la incidencia hasta alcanzar contraste de lectura.
+                for paso in range(21):
+                    parte = paso / 20
+                    canales = [(1 - parte) * a + parte * b for a, b in zip(
+                        (inicial.redF(), inicial.greenF(), inicial.blueF()),
+                        (texto.redF(), texto.greenF(), texto.blueF()))]
+                    color = QColor.fromRgbF(*canales)
+                    valor = luminancia(color)
+                    if (max(valor, fondo) + 0.05) / (min(valor, fondo) + 0.05) >= 4.5:
+                        break
+                elemento.setForeground(color)
+
+    return Lista()
+
+
 def _numero(texto):
     return float(str(texto).strip().replace(" ", "").replace(",", "."))
 
@@ -83,9 +127,8 @@ def formulario(ctx, cerradas):
     """``cerradas``: [(entidad, anillo)] designadas; la primera es la parcela."""
     from PySide6.QtCore import Qt
     from PySide6.QtWidgets import (QCheckBox, QComboBox, QDoubleSpinBox, QFileDialog, QFormLayout,
-                                   QHBoxLayout, QLabel, QLineEdit, QListWidget, QListWidgetItem,
+                                   QHBoxLayout, QLabel, QLineEdit, QListWidgetItem,
                                    QPushButton, QTableWidget, QTableWidgetItem, QVBoxLayout)
-    from PySide6.QtGui import QColor
     from .bim_dialogs import _dialog
     from .compat import document_of
     from .parcelario_tools import datos_de, enclaves_de
@@ -151,7 +194,7 @@ def formulario(ctx, cerradas):
     figura = _figura(dlg)
     derecha.addWidget(figura, 3)
     derecha.addWidget(QLabel("Validación gráfica"))
-    lista = QListWidget()
+    lista = _lista_contraste()
     lista.setWordWrap(True)
     derecha.addWidget(lista, 2)
     cuerpo.addLayout(derecha, 2)
@@ -218,8 +261,9 @@ def formulario(ctx, cerradas):
                                     catastral_interiores=(estado["catastrales"] or [{}])[0].get("interiores") or ())
         for c in comprobaciones:
             elemento = QListWidgetItem(c["texto"])
-            elemento.setForeground(QColor(COLOR_NIVEL[c["nivel"]]))
+            elemento.setData(Qt.UserRole, c["nivel"])
             lista.addItem(elemento)
+        lista.theme_changed()
         marcados = {i for c in comprobaciones if c["nivel"] != "correcto" for i in c["vertices"]}
         figura.mostrar(anillo, estado["catastral"], colindantes(), marcados, estado["enclaves"])
         # Un solape con una colindante se acepta (se avisa); un anillo roto, no.

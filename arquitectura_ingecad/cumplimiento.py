@@ -148,10 +148,9 @@ def he_elementos(filas, manejadores):
 def condensaciones(modelo, general, biblioteca, manejadores):
     """Condensaciones superficiales e intersticiales de los muros de envolvente."""
     from . import higrotermia
-    from .wall_categories import category
-
     from .biblioteca_termica import resolver_capas
     from .clima_mensual import del_proyecto
+    from .wall_categories import category
 
     clima = del_proyecto(general)
     articulo = "DB-HE 1, 3.3 (DA DB-HE/2)"
@@ -381,7 +380,7 @@ NO_COMPROBADAS = (
 
 # --- Conjunto ------------------------------------------------------------------
 
-def evaluar(documento):
+def evaluar(documento, *, datos_calculo=None):
     """Lista de filas del panel para el documento de IngeCAD (``documento.doc`` es el DXF)."""
     from .parameters_arq import load_defaults
 
@@ -392,15 +391,25 @@ def evaluar(documento):
     filas_panel = [datos_de_partida(valores)]
     filas_panel += _bloque_he(documento, dibujo, valores, general, manejadores)
     filas_panel += [barreras(dibujo), escaleras(dibujo), rampas(dibujo), pluviales(dibujo)]
-    filas_panel += bloque_recintos(dibujo, valores, manejadores)
+    filas_panel += bloque_recintos(dibujo, valores, manejadores, datos_calculo=datos_calculo)
     filas_panel += [fila(c, d, e, a, "NO COMPROBADO", alcance=t) for c, d, e, a, t in NO_COMPROBADAS]
     return filas_panel
 
 
-def bloque_recintos(dibujo, valores, manejadores):
+def bloque_recintos(dibujo, valores, manejadores, *, datos_calculo=None):
     """Filas que dependen de los recintos y de su unidad de uso, con una sola lectura del modelo."""
-    from . import (accesibilidad_sua9, datos_cte, habitabilidad, incendio_si, particiones_he, planta_recintos, radon_hs6,
-                   ruido_hr, seguridad_filas, ventilacion_hs3)
+    from . import (
+        accesibilidad_sua9,
+        datos_cte,
+        habitabilidad,
+        incendio_si,
+        particiones_he,
+        planta_recintos,
+        radon_hs6,
+        ruido_hr,
+        seguridad_filas,
+        ventilacion_hs3,
+    )
     from .biblioteca_termica import cargar
 
     general, tipo_edificio = valores["general"], valores["usos"]["tipo_edificio_cee"]
@@ -412,8 +421,9 @@ def bloque_recintos(dibujo, valores, manejadores):
                   + ventilacion_hs3.filas(modelo, tipo_edificio)
                   + radon_hs6.filas(modelo, general, datos_cte.config(general)["radon"])
                   + accesibilidad_sua9.filas(modelo, tipo_edificio, manejadores)
-                  + seguridad_filas.filas(dibujo, modelo, valores, datos_cte.config(general), manejadores)
-                  + incendio_si.filas(dibujo, modelo, tipo_edificio, manejadores)
+                  + seguridad_filas.filas(dibujo, modelo, valores, datos_cte.config(general), manejadores,
+                                          datos_calculo=datos_calculo)
+                  + incendio_si.filas(dibujo, modelo, tipo_edificio, manejadores, datos_calculo=datos_calculo)
                   + habitabilidad.filas(modelo, general, tipo_edificio)
                   + ruido_hr.filas(modelo, valores, termica, manejadores, dibujo))
     except ValueError as error:

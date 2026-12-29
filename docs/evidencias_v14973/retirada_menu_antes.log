@@ -1,0 +1,28 @@
+F.                                                                       [100%]
+=================================== FAILURES ===================================
+____________ test_filtro_desactivado_no_delega_en_un_dueno_retirado ____________
+
+qt = <PySide6.QtWidgets.QApplication(0x3b89be90) at 0x7f8db00bc9c0>
+
+    def test_filtro_desactivado_no_delega_en_un_dueno_retirado(qt):
+        observado = QWidget()
+        filtro = menu_contextual._clase_filtro()(observado, None)
+>       assert filtro.eventFilter(observado, QEvent(QEvent.User)) is False
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_v14973_retirada_menu.py:15: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <arquitectura_ingecad.menu_contextual.Filtro(0x3b407e10) at 0x7f8db00bcac0>
+observado = <PySide6.QtWidgets.QWidget(0x3a53db80) at 0x7f8db00bc540>
+evento = <PySide6.QtCore.QEvent(QEvent::User)>
+
+    def eventFilter(self, observado, evento):
+>       return self._arq.filtrar(observado, evento)
+               ^^^^^^^^^^^^^^^^^
+E       AttributeError: 'NoneType' object has no attribute 'filtrar'
+
+arquitectura_ingecad/menu_contextual.py:92: AttributeError
+=========================== short test summary info ============================
+FAILED tests/test_v14973_retirada_menu.py::test_filtro_desactivado_no_delega_en_un_dueno_retirado
+1 failed, 1 passed in 1.36s
