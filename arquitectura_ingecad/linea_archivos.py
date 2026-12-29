@@ -47,6 +47,11 @@ class ArchivoTexto(PreguntasTexto, Tool):
                 campos.append(Campo('escalar_mm',
                                     'Confirmar escalado ×0,001 y exportar una copia en metros',
                                     'logico'))
+            from . import perfiles
+
+            if perfiles.incluye(perfiles.perfil_activo(), perfiles.TERMICO):
+                campos.append(Campo('ifc_energia', 'Límites de espacio y datos térmicos IFC (experimental)',
+                                    'logico', cuando=lambda valores: valores['salida'] != 'arqbim'))
             if self._problemas:
                 for problema in self._problemas:
                     self.ctx.echo(problema["text"])
@@ -54,7 +59,7 @@ class ArchivoTexto(PreguntasTexto, Tool):
                     Campo("continuar", "Exportar omitiendo los elementos con problemas", "logico")
                 )
             self.preguntar(campos, {"salida": salida_preferida(), "ruta": str(ruta), "familias": "todas",
-                                    "continuar": False}, self._exportar)
+                                    "continuar": False, "ifc_energia": False}, self._exportar)
         elif self.orden_original == "ARQIMPORTAPLANTAGEN":
             self.preguntar([texto("ruta", "Archivo JSON de planta")], {"ruta": ""},
                            self._importar_planta)
@@ -112,6 +117,7 @@ class ArchivoTexto(PreguntasTexto, Tool):
         try:
             recordar_salida(valores["salida"])
             exportar_bim(self.ctx, valores["ruta"], escalar_mm=valores.get("escalar_mm", False), salida=valores["salida"],
+                         ifc_energia=valores.get('ifc_energia', False),
                          familias=None if set(familias) == set(CLAVES) else familias)
         except OSError as error:
             self.ctx.echo("EXPORTARBIM: " + str(error))

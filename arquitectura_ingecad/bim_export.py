@@ -95,6 +95,12 @@ def formulario(ctx, destino, salida):
         familias[clave].setChecked(True)
         rejilla.addWidget(familias[clave], indice // 2, indice % 2)
     disposicion.addWidget(caja)
+    from . import perfiles
+
+    energia = QCheckBox("Límites de espacio y datos térmicos IFC (experimental)")
+    energia.setVisible(perfiles.incluye(perfiles.perfil_activo(), perfiles.TERMICO))
+    energia.setChecked(False)
+    disposicion.addWidget(energia)
     disposicion.addWidget(resumen)
     disposicion.addWidget(botones)
 
@@ -105,6 +111,7 @@ def formulario(ctx, destino, salida):
         return primero((clave for clave, boton in opciones.items() if boton.isChecked()), "no hay ninguna opción marcada")
 
     def mostrar(*_):
+        energia.setEnabled(elegida() != 'arqbim')
         texto = ruta.text().strip()
         botones.button(QDialogButtonBox.Ok).setEnabled(bool(texto) and bool(marcadas()))
         if texto:
@@ -130,6 +137,7 @@ def formulario(ctx, destino, salida):
     examinar.clicked.connect(buscar)
     mostrar()
     ficha._arq = {"opciones": opciones, "ruta": ruta, "resumen": resumen, "familias": familias,
+                  "ifc_energia": energia,
                   "leer": lambda: (ruta.text().strip(), elegida(), marcadas())}
     return ficha
 
@@ -175,7 +183,8 @@ def _choose_path(ctx):
         if ficha.exec() != ficha.DialogCode.Accepted:
             return None
         ruta, salida, familias = ficha._arq["leer"]()
-        return Path(ruta).expanduser().resolve(), salida, familias
+        return Path(ruta).expanduser().resolve(), salida, familias, bool(
+            ficha._arq['ifc_energia'].isEnabled() and ficha._arq['ifc_energia'].isChecked())
     except (ImportError, RuntimeError, TypeError) as exc:
         ctx.echo('No se puede abrir la ficha de exportación: ' + str(exc))
         return None
@@ -217,7 +226,7 @@ def _confirmar_milimetros(ctx, ayuda):
     return dialogo.exec() == QDialog.DialogCode.Accepted and aceptar.isChecked()
 
 
-def exportar_bim(ctx, *args, escalar_mm=False, salida=None, familias=None):
+def exportar_bim(ctx, *args, escalar_mm=False, salida=None, familias=None, ifc_energia=False):
     """EXPORTARBIM [arqbim|ifc|ambos] [familias=muros,cubiertas] [ruta]. Sin palabra, manda la
     extensión de la ruta; sin familias, se exportan todas."""
     from .exchange import write
@@ -241,6 +250,13 @@ def exportar_bim(ctx, *args, escalar_mm=False, salida=None, familias=None):
         except ValueError as error:
             ctx.echo('EXPORTARBIM: ' + str(error))
             return None
+        args = args[1:]
+    if args and str(args[0]).casefold().startswith('energia='):
+        valor = str(args[0]).partition('=')[2].casefold()
+        if valor not in ('si', 'sí', 'no'):
+            ctx.echo('EXPORTARBIM: energía debe ser si o no')
+            return None
+        ifc_energia = valor in ('si', 'sí')
         args = args[1:]
     if units not in (0, 6):
         ayuda = ('El contrato exige metros. Consulte UNITS (alias UN) y la ayuda de '
@@ -269,7 +285,10 @@ def exportar_bim(ctx, *args, escalar_mm=False, salida=None, familias=None):
         if elegido is None:
             ctx.echo('EXPORTARBIM cancelado.')
             return None
-        dest, salida, elegidas = elegido if isinstance(elegido, tuple) else (elegido, 'arqbim', None)
+        if isinstance(elegido, tuple) and len(elegido) == 4:
+            dest, salida, elegidas, ifc_energia = elegido
+        else:
+            dest, salida, elegidas = elegido if isinstance(elegido, tuple) else (elegido, 'arqbim', None)
         familias = familias if familias is not None else elegidas
         recordar_salida(salida)
     rutas = rutas_de(dest, salida)
@@ -300,6 +319,7 @@ def exportar_bim(ctx, *args, escalar_mm=False, salida=None, familias=None):
             document.doc, rutas.get('.arqbim'), exigir_elementos=True,
             **({'ifc': rutas['.ifc']} if '.ifc' in rutas else {}),
             project=name, problems=problems, source_insunits=origen_mm,
+            ifc_energia=ifc_energia,
             **({'familias': familias} if familias is not None else {}),
         )
     except (ValueError, OSError) as exc:

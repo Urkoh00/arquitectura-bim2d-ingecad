@@ -703,6 +703,10 @@ class Escritor:
             self.escribir_elemento(elemento)
         self.rejillas()
         self.virtuales()
+        if self.c.get("ifc_energia"):
+            from .ifc_limites_espacio import escribir
+
+            escribir(self)
         self.relacionar()
         self.escribir_tipos()
         if self.sin_situar:

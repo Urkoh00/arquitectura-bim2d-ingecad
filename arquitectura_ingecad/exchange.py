@@ -1145,7 +1145,7 @@ def comprobar_estanqueidad(data):
                          + '. ARQVALIDAR localiza los elementos.')
 
 
-def write(drawing, path, *, exigir_elementos=False, ifc=None, familias=None, **kw):
+def write(drawing, path, *, exigir_elementos=False, ifc=None, familias=None, ifc_energia=False, **kw):
     """Escribe el ``.arqbim`` en ``path`` y el IFC en ``ifc``; cualquiera puede ser None.
     ``familias``: solo esas (``familias_exportacion``), para una revisión parcial.
 
@@ -1158,6 +1158,16 @@ def write(drawing, path, *, exigir_elementos=False, ifc=None, familias=None, **k
     from .partidas_ifc import incorporar
 
     incorporar(drawing, data)
+    if ifc_energia:
+        if ifc is None:
+            raise ValueError('Los límites energéticos requieren una salida IFC')
+        from .familias_exportacion import CLAVES
+
+        if familias is not None and set(familias) != set(CLAVES):
+            raise ValueError('IFC energético: exporte todas las familias para conservar sus límites')
+        from .ifc_energia import preparar
+
+        preparar(drawing, data)
     if familias is not None:
         from .familias_exportacion import filtrar
 

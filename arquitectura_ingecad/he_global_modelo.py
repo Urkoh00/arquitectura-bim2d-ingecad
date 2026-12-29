@@ -178,6 +178,7 @@ def _salas(dibujo, result, avisos):
         salas.append({"id": ident, "nombre": nombre, "room": room, "base": envolvente["base"],
                       "altura": envolvente["height"], "volumen": envolvente["volume"],
                       "planta": m.get("level"), "nivel_id": m.get("level_id"),
+                      "envolvente": envolvente,
                       "area": room["area"], "espesor_forjado": max(inferior) if inferior else None})
     return salas
 
@@ -321,7 +322,7 @@ def _pilares(sala, tramos, result):
     return salida
 
 
-def medir(dibujo, *, trazabilidad=False):
+def medir(dibujo, *, trazabilidad=False, limites_espacio=False):
     """Partidas de la envolvente para ``he_global.calcular``."""
     from . import he_envolvente as HE
     from . import he_huecos
@@ -570,6 +571,10 @@ def medir(dibujo, *, trazabilidad=False):
             "recintos": len(salas), "pendientes": pendientes}
     if trazabilidad:
         resultado["exportacion"] = referencias
+    if limites_espacio:
+        from .he_limites_espacio import generar
+
+        resultado["limites_espacio"] = generar(modelo, result, salas)
     return resultado
 
 
