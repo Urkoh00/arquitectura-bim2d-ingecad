@@ -19,7 +19,7 @@ un solo Deshacer por orden— pero el plano queda cargado de información desde 
 primer trazo.
 
 **Instalación.** Descomprime el ZIP en una carpeta cualquiera y copia **solo**
-`arquitectura_ingecad` en la carpeta de plugins de IngeCAD 0.8.2.1; reinícialo y
+`arquitectura_ingecad` en la carpeta de plugins de IngeCAD 0.8.3; reinícialo y
 activa *Arquitectura*. El perfil por defecto es **Planos 2D**. Guía de la
 versión **1.49.73-dev**.
 

@@ -18,7 +18,11 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest]
+        native: ['0', '1']
     runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        working-directory: plugin
     # El recorrido de opciones abre MainWindow y compara todas las rutas en ambas plataformas.
     timeout-minutes: 90
     env:
@@ -28,13 +32,16 @@ jobs:
       ARQ_PERFIL: termico
       # Las referencias y fuentes usan UTF-8 también con la configuración regional de Windows.
       PYTHONUTF8: '1'
+      INGECAD_NATIVE: ${{ matrix.native }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          path: plugin
       - name: Fuentes del editor 2D objetivo
         uses: actions/checkout@v4
         with:
           repository: ingelibre/ingecad
-          ref: 6ba2c2fb8447da6d3f2255c856b027559fb57ad4
+          ref: 383536be9f1b76920c63a2e69fb69c52da5f1dd9
           path: ingecad-src
       - name: Fuentes del modelador 3D objetivo
         uses: actions/checkout@v4
@@ -52,7 +59,14 @@ jobs:
           sudo apt-get install -y --no-install-recommends libegl1 libgl1 libxkbcommon0 libdbus-1-3 libfontconfig1
       - name: Dependencias de la cadena ensayada
         # No se instala el importador de formatos ajeno a esta cadena.
-        run: python -m pip install -r ingecad-src/requirements.txt -r requirements-dev.txt ifcopenshell
+        run: python -m pip install -r "${{ env.INGECAD_SRC }}/requirements.txt" -r requirements-dev.txt ifcopenshell
+      - name: Compilar la biblioteca nativa de la versión objetivo
+        if: matrix.native == '1'
+        shell: bash
+        working-directory: ${{ env.INGECAD_SRC }}
+        run: bash native/build.sh
+      - name: Conversores DWG del paquete oficial
+        run: python scripts/preparar_conversores_prueba.py --ingecad "${{ env.INGECAD_SRC }}" --cache "${{ runner.temp }}/paquetes-ingecad"
       - name: Batería completa
         env:
           ARQ_RESULTADOS_V14973: ${{ runner.temp }}/arq-v14973-opciones
@@ -74,10 +88,10 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: verificacion-v14973-${{ matrix.os }}
+          name: verificacion-v14974-${{ matrix.os }}-nativo${{ matrix.native }}
           retention-days: 7
           path: |
-            bateria.xml
-            cadena.xml
-            lentas.xml
+            plugin/bateria.xml
+            plugin/cadena.xml
+            plugin/lentas.xml
             ${{ runner.temp }}/arq-v14973-opciones
