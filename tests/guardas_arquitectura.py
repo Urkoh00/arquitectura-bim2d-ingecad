@@ -251,3 +251,133 @@ def inventario():
         resultado['lecturas'].update(lecturas_externas(arbol, ruta))
         resultado['firmas'].update(firmas_largas(arbol, ruta))
     return resultado
+
+
+def claves_diccionario(nodo):
+    """Claves explícitas del diccionario, sin confundir los de sus valores anidados."""
+    if isinstance(nodo, ast.Dict):
+        claves = {k.value for k in nodo.keys
+                  if isinstance(k, ast.Constant) and isinstance(k.value, str)}
+        for clave, valor in zip(nodo.keys, nodo.values):
+            if clave is None:
+                claves.update(claves_diccionario(valor))
+        return claves
+    if isinstance(nodo, ast.Call) and nombre(nodo.func) == 'dict':
+        claves = {k.arg for k in nodo.keywords if k.arg is not None}
+        for argumento in nodo.args:
+            claves.update(claves_diccionario(argumento))
+        return claves
+    if isinstance(nodo, ast.DictComp) and isinstance(nodo.key, ast.Name):
+        claves = set()
+        for generador in nodo.generators:
+            for condicion in generador.ifs:
+                for comparacion in ast.walk(condicion):
+                    if (isinstance(comparacion, ast.Compare)
+                            and isinstance(comparacion.left, ast.Name)
+                            and comparacion.left.id == nodo.key.id
+                            and any(isinstance(op, ast.In) for op in comparacion.ops)):
+                        for conjunto in comparacion.comparators:
+                            claves.update(c.value for c in ast.walk(conjunto)
+                                          if isinstance(c, ast.Constant)
+                                          and isinstance(c.value, str))
+        return claves
+    return set()
+
+
+def claves_escritas(funcion, variables, *, devolver_diccionarios=False):
+    claves = set()
+    padres = {id(hijo): nodo for nodo in ast.walk(funcion)
+              for hijo in ast.iter_child_nodes(nodo)}
+
+    def claves_del_bucle(nodo, variable):
+        # Cada escritura usa su propio bucle: otros «clave» del formulario
+        # pueden recorrer piezas anidadas y no son campos del registro principal.
+        padre = padres.get(id(nodo))
+        while padre is not None:
+            if isinstance(padre, ast.For) and isinstance(padre.target, ast.Name):
+                if padre.target.id == variable and isinstance(padre.iter, (ast.Tuple, ast.List)):
+                    return {v.value for v in padre.iter.elts
+                            if isinstance(v, ast.Constant) and isinstance(v.value, str)}
+            padre = padres.get(id(padre))
+        return set()
+
+    for nodo in ast.walk(funcion):
+        if isinstance(nodo, ast.Assign):
+            if any(isinstance(t, ast.Name) and t.id in variables for t in nodo.targets):
+                claves.update(claves_diccionario(nodo.value))
+        elif isinstance(nodo, ast.Subscript) and isinstance(nodo.ctx, ast.Store):
+            if isinstance(nodo.value, ast.Name) and nodo.value.id in variables:
+                if isinstance(nodo.slice, ast.Constant) and isinstance(nodo.slice.value, str):
+                    claves.add(nodo.slice.value)
+                elif isinstance(nodo.slice, ast.Name):
+                    claves.update(claves_del_bucle(nodo, nodo.slice.id))
+        elif isinstance(nodo, ast.Call) and isinstance(nodo.func, ast.Attribute):
+            if isinstance(nodo.func.value, ast.Name) and nodo.func.value.id in variables:
+                if nodo.func.attr == 'update':
+                    claves.update(k.arg for k in nodo.keywords if k.arg is not None)
+                    for argumento in nodo.args:
+                        claves.update(claves_diccionario(argumento))
+                elif nodo.func.attr == 'setdefault' and nodo.args:
+                    clave = nodo.args[0]
+                    if isinstance(clave, ast.Constant) and isinstance(clave.value, str):
+                        claves.add(clave.value)
+        elif isinstance(nodo, ast.Return) and devolver_diccionarios:
+            claves.update(claves_diccionario(nodo.value))
+    return claves
+
+
+def registros_tipados(arbol, tipos):
+    resultado = {tipo: set() for tipo in tipos}
+    constantes = {}
+    for nodo in getattr(arbol, 'body', ()):
+        if isinstance(nodo, ast.Assign) and isinstance(nodo.value, ast.Constant):
+            for destino in nodo.targets:
+                if isinstance(destino, ast.Name):
+                    constantes[destino.id] = nodo.value.value
+
+    def tipo_literal(nodo):
+        if isinstance(nodo, ast.Constant):
+            return nodo.value
+        if isinstance(nodo, ast.Name):
+            return constantes.get(nodo.id)
+        return None
+
+    for funcion in ast.walk(arbol):
+        if not isinstance(funcion, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            continue
+        variables = {}
+        for nodo in ast.walk(funcion):
+            if isinstance(nodo, ast.Call) and isinstance(nodo.func, ast.Attribute):
+                if nodo.func.attr == 'update' and isinstance(nodo.func.value, ast.Name):
+                    for campo in nodo.keywords:
+                        if campo.arg == 'kind':
+                            tipo = tipo_literal(campo.value)
+                            if tipo in tipos:
+                                variables.setdefault(tipo, set()).add(
+                                    nodo.func.value.id)
+            if isinstance(nodo, ast.Assign):
+                for destino in nodo.targets:
+                    if (isinstance(destino, ast.Subscript)
+                            and isinstance(destino.value, ast.Name)
+                            and isinstance(destino.slice, ast.Constant)
+                            and destino.slice.value == 'kind'
+                            and tipo_literal(nodo.value) in tipos):
+                        variables.setdefault(tipo_literal(nodo.value), set()).add(destino.value.id)
+            if not isinstance(nodo, ast.Assign):
+                continue
+            if isinstance(nodo.value, ast.Dict):
+                pares = {k.value: v for k, v in zip(nodo.value.keys, nodo.value.values)
+                         if isinstance(k, ast.Constant)}
+            elif isinstance(nodo.value, ast.Call) and nombre(nodo.value.func) == 'dict':
+                pares = {k.arg: k.value for k in nodo.value.keywords if k.arg is not None}
+            else:
+                continue
+            clase = pares.get('kind')
+            tipo = tipo_literal(clase)
+            if tipo in tipos:
+                for destino in nodo.targets:
+                    if isinstance(destino, ast.Name):
+                        variables.setdefault(tipo, set()).add(destino.id)
+        for tipo, nombres in variables.items():
+            resultado[tipo].update(claves_escritas(funcion, nombres))
+    return resultado

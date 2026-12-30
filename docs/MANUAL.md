@@ -1,6 +1,6 @@
 # Manual de ARQBIM-CTEX para IngeCAD e IngeTrazo
 
-Manual de la versión **1.49.76-dev** · 30-12-2026
+Manual de la versión **1.49.77-dev** · 30-12-2026
 
 Este manual explica cómo funciona el plugin, por tareas y en el orden en que se dibuja un edificio. Está escrito para quien proyecta, no para quien programa. Los cambios de cada versión están en `CHANGELOG.md`.
 
@@ -33,6 +33,15 @@ IngeCAD + plugin  ──EXPORTARBIM──┬──▶  IFC  ──▶  otros pro
 **Es un programa experimental.** No lo use todavía en un proyecto real sin guardar antes una copia y sin revisar el resultado. Un informe sin incidencias no acredita que el edificio cumpla la normativa.
 
 Es software libre (GPL-3.0-or-later). Esta versión se ensaya con IngeCAD 0.8.3 e IngeTrazo 0.6.6.
+
+### Novedades de la 1.49.77
+
+Al exportar un dibujo en milímetros mediante una copia en metros, se convierten
+también las medidas de los fijos y las sombras de carpintería, los pasamanos,
+los zócalos, el diámetro de las bajantes y el recorrido de las escaleras. El
+módulo del pavimento de cubierta conserva su tamaño físico. Los números de
+peldaños, giros y factores térmicos mantienen su significado. El dibujo de origen
+no se modifica; esta corrección no cambia los resultados de los dibujos en metros.
 
 ### Novedades de intercambio de la 1.49.74
 

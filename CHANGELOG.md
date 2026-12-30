@@ -1,5 +1,17 @@
 # Historial de ARQBIM-CTEX (antes «Arquitectura») para IngeCAD (EXPERIMENTAL)
 
+## 1.49.77-dev — 30-12-2026 (propuesta en preparación)
+
+- Guardas AST de capas, lecturas y símbolos privados: inventario inicial explícito,
+  con motivos y huella fija; las excepciones solo pueden retirarse.
+- Perfil decidido para todas las órdenes y paridad de provincias de las tres
+  tablas climáticas; las firmas de más de doce parámetros avisan sin bloquear.
+- Esquemas completos para los campos que escriben los constructores y fichas.
+  Longitudes y puntos disjuntos; el vínculo de un pilar a sus ejes conserva su vector.
+- Conversión desde milímetros: fijos, sombras, segunda carpintería, pasamanos,
+  zócalos, diámetro de bajantes, núcleo y recorrido de escaleras y módulo de
+  pavimento se convierten como medidas físicas. Los factores HE y los conteos no cambian.
+
 
 ## 1.49.76-dev — 30-12-2026
 
