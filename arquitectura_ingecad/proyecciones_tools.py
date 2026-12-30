@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Resumen: ficha y órdenes textuales de proyecciones, con opciones y aplicación compartidas.
+from .controles import seleccionar_dato
 import shlex
 
 from . import proyecciones as P
@@ -67,7 +68,7 @@ def formulario(ctx):
     nivel = QComboBox()
     for n in catalogo['levels']:
         nivel.addItem(f"{n['name']} ({n['elevation']:g} m)", n['id'])
-    nivel.setCurrentIndex(nivel.findData(catalogo['active']))
+    seleccionar_dato(nivel, catalogo['active'])
     disposicion.addRow('Planta que recibe las proyecciones', nivel)
     campos = {}
     for clave, titulo in (('encima', 'Forjado, huecos y aleros por encima'),

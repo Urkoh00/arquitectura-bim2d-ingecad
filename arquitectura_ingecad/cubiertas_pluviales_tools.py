@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Resumen: ofrece el trazado o el dimensionado de pluviales por ficha y por texto.
+from .controles import seleccionar_dato
 from copy import deepcopy
 import math
 from pathlib import Path
@@ -180,7 +181,7 @@ def formulario(ctx, modelo):
             )
             for etiqueta, dato in opciones:
                 control.addItem(etiqueta, dato)
-            control.setCurrentIndex(control.findData(valor))
+            seleccionar_dato(control, valor)
         else:
             control = QLineEdit(campo.mostrar(valor))
         filas.addRow(campo.titulo, control)

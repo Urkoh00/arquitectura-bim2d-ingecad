@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Resumen: comparte configuración, diagnóstico y propuesta entre ficha y variante de texto.
+from .controles import seleccionar_dato
 from copy import deepcopy
 from pathlib import Path
 
@@ -219,7 +220,7 @@ def formulario(ctx, modelo, resolver_apoyos):
             control = QComboBox()
             for etiqueta, dato in campo.opciones:
                 control.addItem(etiqueta, dato)
-            control.setCurrentIndex(control.findData(iniciales[campo.clave]))
+            seleccionar_dato(control, iniciales[campo.clave])
         else:
             control = QLineEdit(campo.mostrar(iniciales[campo.clave]))
         controles[campo.clave] = control

@@ -415,6 +415,16 @@ def detect_all(drawing, lo, hi, tmin=0.07, tmax=0.50, wall_layers=None, column_l
                carpentry_layers=(), parallel=None, recognition=None):
     """(walls, openings, sources, curved, columns, unpaired faces, entities in blocks)."""
     OMITIDOS.clear()
+    try:
+        return _detectar(drawing, lo, hi, tmin, tmax, wall_layers, column_layers,
+                         carpentry_layers, parallel, recognition)
+    finally:
+        # Una interrupción tampoco deja avisos para la orden siguiente.
+        OMITIDOS.clear()
+
+
+def _detectar(drawing, lo, hi, tmin, tmax, wall_layers, column_layers,
+              carpentry_layers, parallel, recognition):
     from .vendor import walldetect as WD
     faces, context, sources, arcs, columns, in_blocks, others = collect(
         drawing, lo, hi, wall_layers, column_layers, carpentry_layers)

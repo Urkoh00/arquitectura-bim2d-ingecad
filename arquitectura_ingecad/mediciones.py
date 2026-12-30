@@ -149,7 +149,8 @@ def ruta_base():
         dato = leer_json(ruta_config(), MAXIMO_PREFERENCIAS)
     except (OSError, ValueError):
         return ""
-    return str(dato.get("base") or "") if isinstance(dato, dict) else ""
+    elegida = dato.get('base') if isinstance(dato, dict) else None
+    return elegida if isinstance(elegida, str) else ''
 
 
 _leidas = {}
@@ -314,6 +315,7 @@ def _elemento(el, nichos=()):
         return _muro(el, q, p, tipo, material, nichos)
     if clase == "IfcColumn":
         largo, seccion = q["Length"], q["CrossSectionArea"]
+        _positiva(largo, 'longitud del pilar')
         medidas = {"m3": (largo, seccion, None), "m": (largo, None, None), **sola}
         acero = "NetWeight" in q
         if acero:
@@ -342,6 +344,7 @@ def _elemento(el, nichos=()):
         return f"bajante|{tipo}", "SAN", tipo, "m", {"m": (q["Length"], None, None), **sola}, (), 1
     if "GrossWeight" in q:                            # piezas de la estructura de la cubierta
         seccion = q["CrossSectionArea"]
+        _positiva(q['Length'], 'longitud de estructura de cubierta')
         medidas = {"m3": (q["Length"], seccion, None), "m": (q["Length"], None, None),
                    "kg": (q["Length"], q["NetWeight"] / q["Length"], None), **sola}
         acero = "acero" in material.lower()
@@ -390,11 +393,18 @@ def _frase(nombre, detalle, material):
     return " ".join(x for x in (nombre, detalle) if x) + (f", {material}" if material and material.lower() not in detalle.lower() else "")
 
 
+def _positiva(valor, magnitud):
+    if isinstance(valor, bool) or not isinstance(valor, (float, int)) or not math.isfinite(valor) or valor <= 0:
+        raise ValueError(f'La {magnitud} debe ser finita y positiva')
+
+
 def _muro(el, q, p, tipo, material, nichos):
     espesor, categoria = q["Width"], p.get("wall_category") or "particion"
     nombre = CATEGORIAS.get(categoria, "Muro")
     # La longitud media sale de la planta ya resuelta: en una esquina ningún muro cuenta la parte del otro.
+    _positiva(espesor, 'anchura del muro')
     largo = q["GrossFootprintArea"] / espesor
+    _positiva(largo, 'longitud del muro')
     alto = q["GrossSideArea"] / largo
     medidas = {"m2": (largo, None, alto), "m3": (largo, espesor, alto), "m": (largo, None, None), "ud": (None, None, None)}
     huecos, datos = [], []

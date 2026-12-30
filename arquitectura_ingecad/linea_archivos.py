@@ -115,10 +115,11 @@ class ArchivoTexto(PreguntasTexto, Tool):
 
         familias = leer_familias(valores.get("familias") or "todas")
         try:
-            recordar_salida(valores["salida"])
-            exportar_bim(self.ctx, valores["ruta"], escalar_mm=valores.get("escalar_mm", False), salida=valores["salida"],
+            resultado = exportar_bim(self.ctx, valores["ruta"], escalar_mm=valores.get("escalar_mm", False), salida=valores["salida"],
                          ifc_energia=valores.get('ifc_energia', False),
                          familias=None if set(familias) == set(CLAVES) else familias)
+            if resultado is not None:
+                recordar_salida(valores["salida"])
         except OSError as error:
             self.ctx.echo("EXPORTARBIM: " + str(error))
             self.ctx.finish()
@@ -153,7 +154,7 @@ class ArchivoTexto(PreguntasTexto, Tool):
             self._cambios, conflictos = leer_cambios(
                 valores["ruta"], require_document(self.ctx).doc
             )
-        except (ValueError, KeyError, TypeError) as error:
+        except (ValueError, KeyError, TypeError, OSError, UnicodeError) as error:
             raise ErrorValidacionCampo(str(error), clave="ruta") from error
         actual = snapshot(require_document(self.ctx).doc)
         campos = []

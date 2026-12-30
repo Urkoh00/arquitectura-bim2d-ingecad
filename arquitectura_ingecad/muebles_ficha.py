@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Resumen: galería por familias, propiedades y anclaje de la misma definición paramétrica.
+from .controles import seleccionar_dato
 from . import muebles_catalogo
 
 
@@ -88,7 +89,7 @@ def formulario(ctx, valores, *, editar=False):
     tipo = QComboBox()
     for identificador, nombre, grupo, *_ in muebles_catalogo.CATALOGO:
         tipo.addItem(nombre, identificador)
-    tipo.setCurrentIndex(tipo.findData(valores["furniture_type"]))
+    seleccionar_dato(tipo, valores["furniture_type"])
     ficha.addRow("Pieza", tipo)
     favorito = QToolButton()
     favorito.setText('Favorita ★')
@@ -98,7 +99,7 @@ def formulario(ctx, valores, *, editar=False):
     planta = QComboBox()
     for nivel in catalogo_niveles["levels"]:
         planta.addItem(f"{nivel['name']} · {nivel['elevation']:g} m", nivel["id"])
-    planta.setCurrentIndex(planta.findData(nivel_inicial["id"]))
+    seleccionar_dato(planta, nivel_inicial["id"])
     ficha.addRow("Planta", planta)
     controles = {}
     for clave, etiqueta, minimo, maximo in (
@@ -128,9 +129,7 @@ def formulario(ctx, valores, *, editar=False):
             .capitalize(),
             clave,
         )
-    anclaje.setCurrentIndex(
-        anclaje.findData(valores.get("punto_insercion", ANCLAJE_PREDETERMINADO))
-    )
+    seleccionar_dato(anclaje, valores.get("punto_insercion", ANCLAJE_PREDETERMINADO))
     ficha.addRow("Punto de inserción", anclaje)
     cantidad_sillas = QSpinBox()
     cantidad_sillas.setRange(4, 10)
@@ -368,7 +367,7 @@ def formulario(ctx, valores, *, editar=False):
             ficha.labelForField(control).setVisible(habilitado)
             if habilitado:
                 if clave == "lado":
-                    control.setCurrentIndex(control.findData(opciones[clave]))
+                    seleccionar_dato(control, opciones[clave])
                 else:
                     control.setValue(opciones[clave] * factor_parametro(clave))
         for indice in range(galeria.count()):
@@ -384,7 +383,7 @@ def formulario(ctx, valores, *, editar=False):
 
     def elegir(item):
         if item:
-            tipo.setCurrentIndex(tipo.findData(item.data(Qt.UserRole)))
+            seleccionar_dato(tipo, item.data(Qt.UserRole))
 
     def filtrar():
         orden_catalogo = [fila[0] for fila in muebles_catalogo.CATALOGO]
@@ -479,7 +478,7 @@ def formulario(ctx, valores, *, editar=False):
     for clave, control in especificos.items():
         if clave in valores and control.isEnabled():
             if clave == "lado":
-                control.setCurrentIndex(control.findData(valores[clave]))
+                seleccionar_dato(control, valores[clave])
             else:
                 control.setValue(valores[clave] * factor_parametro(clave))
     actualizando = False

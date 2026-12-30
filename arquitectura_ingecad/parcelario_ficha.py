@@ -4,6 +4,7 @@
 #   (Guía del código: docs/GUIA_DEL_CODIGO.md)
 """Ficha del parcelario. ``formulario`` devuelve (diálogo, leer) para las
 pruebas; ``ficha`` la muestra y devuelve el resultado o None."""
+from .controles import seleccionar_dato
 from . import parcelario as PA
 
 COLOR_NIVEL = {"error": "#c0392b", "aviso": "#b9770e", "correcto": "#1e8449"}
@@ -337,7 +338,7 @@ def formulario(ctx, cerradas):
         if parcelas[0]["superficie"]:
             oficial.setValue(parcelas[0]["superficie"])
         if parcelas[0]["epsg"] in PA.SISTEMAS:
-            sistema.setCurrentIndex(sistema.findData(parcelas[0]["epsg"]))
+            seleccionar_dato(sistema, parcelas[0]["epsg"])
         dibujar.setChecked(True)
         actualizar()
 
@@ -392,7 +393,7 @@ def formulario(ctx, cerradas):
     importar.clicked.connect(lambda *_: al_importar())
     usar.clicked.connect(al_usar)
     exportar.clicked.connect(lambda *_: al_exportar())
-    sistema.setCurrentIndex(sistema.findData(PA.SISTEMA_INICIAL))
+    seleccionar_dato(sistema, PA.SISTEMA_INICIAL)
     cargar_parcela()
     dlg.resize(1100, 680)
     return dlg, leer

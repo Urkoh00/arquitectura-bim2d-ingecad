@@ -22,7 +22,7 @@ from tools.base import Tool
 
 from . import hojas as H
 from . import triangulacion as TR
-from .incidencias_ejecucion import ERRORES_ORDEN
+from .incidencias_ejecucion import ERRORES_ORDEN, registrar
 from .parcelario_tools import AsegurarCapa, Entidades
 from .transactions import SafeArchitecturalCommand
 from .incidencias_ejecucion import primero
@@ -457,6 +457,14 @@ class SolarTool(Tool):
 
     # --- eventos ---
     def on_point(self, p):
+        try:
+            self._punto(p)
+        except ERRORES_ORDEN as error:
+            registrar(self.name, error)
+            self.ctx.echo(f'{self.name}: {error}')
+            self._prompt()
+
+    def _punto(self, p):
         p = (float(p[0]), float(p[1]))
         f = self.fase
         if f == "base":

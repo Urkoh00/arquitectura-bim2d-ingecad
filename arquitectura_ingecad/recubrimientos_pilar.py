@@ -262,6 +262,10 @@ def resolver_franjas(pilar, muros, catalogo=None, lados=None):
         franjas.append(franja)
         avisos.extend(nota for nota in notas if nota not in avisos)
     salida['insulation_bands'] = franjas
+    if not franjas:
+        salida['insulation_resolved_thickness'] = 0.0
+        salida['insulation_resolved_material'] = ''
+        return salida, ['El pilar no tiene ninguna franja de recubrimiento representable']
     mayor = max(franjas, key=lambda franja: franja['insulation_resolved_thickness'])
     salida['insulation_resolved_thickness'] = mayor['insulation_resolved_thickness']
     salida['insulation_resolved_material'] = mayor['insulation_resolved_material']

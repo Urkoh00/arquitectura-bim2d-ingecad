@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Resumen: MEMORIACARP y su variante textual comparten campos, validación y transacciones.
+from .controles import seleccionar_dato
 from tools.base import Tool
 from .linea_campos import PreguntasTexto, ContextoLinea
 from .linea_fichas import campos_memoria, normalizar_memoria
@@ -28,7 +29,7 @@ def formulario(ctx, datos):
             control = QComboBox()
             for etiqueta, valor in campo.opciones_de(datos):
                 control.addItem(etiqueta, valor)
-            control.setCurrentIndex(control.findData(datos[campo.clave]))
+            seleccionar_dato(control, datos[campo.clave])
         controles[campo.clave] = control
         forma.addRow(campo.titulo, control)
     disposicion.addWidget(botones)

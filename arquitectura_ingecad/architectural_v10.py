@@ -320,8 +320,17 @@ def edit_wall(entity, *, thickness=None, height=None, base=None, reference=None,
         validate_wall({**d,'openings':[hole]})
         OP.cut_band(candidate_spec,hole)
     if entity.dxftype() == 'POINT':
-        return EditArchitecturalCommand(entity,d)
-    return EditArchitecturalCommand(entity,d,points=axis_points(d) if (entity.dxftype()=='LWPOLYLINE' and not entity.closed and len(entity)==2) else pts)
+        cambio = EditArchitecturalCommand(entity, d)
+    else:
+        cambio = EditArchitecturalCommand(entity, d, points=axis_points(d) if (entity.dxftype() == 'LWPOLYLINE' and not entity.closed and len(entity) == 2) else pts)
+    cambio.avisos = []
+    if cambio.old_record.get('layers') and not d.get('layers') and layers is None:
+        import logging
+
+        aviso = 'Se retiran las capas del muro porque no suman el nuevo espesor'
+        cambio.avisos.append(aviso)
+        logging.getLogger(__name__).warning('%s (%s)', aviso, d['id'])
+    return cambio
 
 
 #: datos declarados de un elemento que no dependen de su geometría

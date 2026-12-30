@@ -9,6 +9,7 @@ subida. La orden de crear y la de editar son las de la escalera, con los datos d
 Al insertarla se informa del DB-SUA 1, 4.3.
 """
 from __future__ import annotations
+from .controles import seleccionar_dato
 
 import math
 from copy import deepcopy
@@ -264,7 +265,7 @@ def formulario(ctx, valores):
             control = QComboBox()
             for titulo, valor in campo.opciones:
                 control.addItem(titulo, valor)
-            control.setCurrentIndex(control.findData(inicial[campo.clave]))
+            seleccionar_dato(control, inicial[campo.clave])
         elif campo.tipo == "logico":
             control = QCheckBox()
             control.setChecked(bool(inicial[campo.clave]))

@@ -38,7 +38,7 @@ def salida_preferida():
     except (OSError, ValueError):
         return "arqbim"
     salida = dato.get("salida") if isinstance(dato, dict) else None
-    return salida if salida in SALIDAS else "arqbim"
+    return salida if isinstance(salida, str) and salida in SALIDAS else "arqbim"
 
 
 def recordar_salida(salida):

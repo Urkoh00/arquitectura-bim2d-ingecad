@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Resumen: controles térmicos de la ficha existente y campos equivalentes de texto.
+from .controles import seleccionar_dato
 from . import he_huecos
 
 TITULOS = {
@@ -147,7 +148,7 @@ def construir(ctx, registro):
             bloqueado = control.blockSignals(True)
             valor = valores[campo.clave]
             if campo.tipo == "opcion":
-                control.setCurrentIndex(control.findData(valor))
+                seleccionar_dato(control, valor)
             else:
                 control.setText("" if valor is None else str(valor))
             control.blockSignals(bloqueado)

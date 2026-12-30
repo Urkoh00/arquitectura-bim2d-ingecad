@@ -77,7 +77,7 @@ class Campo:
     def opciones_de(self, valores):
         return self.opciones(valores) if callable(self.opciones) else self.opciones
 
-    def leer(self, texto, valores=None):
+    def leer(self, texto, valores=None, *, conservar_precision=False):
         if self.tipo == "pendiente":
             from .pendientes import leer
 
@@ -105,9 +105,9 @@ class Campo:
                 return coincidencias[0]
             raise ErrorValidacionCampo("Elija " + " / ".join(str(etiqueta) for etiqueta, _ in opciones))
         if self.tipo == "logico":
-            if str(texto).casefold() in ("si", "sí", "s", "1", "true"):
+            if str(texto).strip().casefold() in ("si", "sí", "s", "1", "true"):
                 return True
-            if str(texto).casefold() in ("no", "n", "0", "false"):
+            if str(texto).strip().casefold() in ("no", "n", "0", "false"):
                 return False
             raise ErrorValidacionCampo("Indique Sí o No")
         if self.tipo == "intervalos":
@@ -126,7 +126,7 @@ class Campo:
                 raise ErrorValidacionCampo(f"El valor mínimo es {self.minimo:g}")
             if self.maximo is not None and valor > self.maximo:
                 raise ErrorValidacionCampo(f"El valor máximo es {self.maximo:g}")
-            if self.tipo != "entero" and self.decimales is not None:
+            if self.tipo != "entero" and self.decimales is not None and not conservar_precision:
                 # Misma precisión que el control numérico de la ficha; no decide
                 # identidad geométrica ni soldadura de puntos.
                 valor = float(f"{valor:.{self.decimales}f}")
@@ -333,7 +333,7 @@ class PreguntasTexto:
                     # Enter conserva la pendiente canónica, ya expresada en m/m.
                     valor = valor_modelo(valor)
                 elif campo.tipo != "texto" and valor is not None:
-                    valor = campo.leer(str(valor), self._valores_texto)
+                    valor = campo.leer(str(valor), self._valores_texto, conservar_precision=True)
                 self._guardar_valor(campo, valor)
             except ErrorValidacionCampo as error:
                 self._repetir_campo(error)

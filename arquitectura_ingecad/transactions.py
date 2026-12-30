@@ -130,4 +130,6 @@ def apply_architectural_change(ctx, change, *, kind='wall'):
                 for name, color in needed if name not in doc.doc.layers]
     commands += [change, ArchitecturalRegeneration()]
     ctx.execute(SafeArchitecturalCommand('ARQ elemento + encuentros', commands))
+    for aviso in getattr(change, 'avisos', ()):
+        ctx.echo('Aviso: ' + aviso)
     return change

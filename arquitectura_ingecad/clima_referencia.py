@@ -53,7 +53,8 @@ def carpeta():
         dato = leer_json(ruta_config(), MAXIMO_PREFERENCIAS)
     except (OSError, ValueError):
         return ""
-    return str(dato.get("carpeta") or "") if isinstance(dato, dict) else ""
+    elegida = dato.get('carpeta') if isinstance(dato, dict) else None
+    return elegida if isinstance(elegida, str) else ''
 
 
 def disponibles(ruta=None):

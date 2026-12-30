@@ -32,13 +32,18 @@ def test_catalogos_rechazan_entrada_ambigua_o_sin_tope(plugin, tmp_path, nombre,
     ('clima_referencia', 'ARQ_CONFIG_CLIMAS', 'carpeta', ''),
     ('mediciones', 'ARQ_CONFIG_MEDICIONES', 'base', ''),
 ])
+@pytest.mark.parametrize('contenido', ['duplicado', 'lista', 'objeto', 'numero'])
 def test_preferencias_duplicadas_no_eligen_el_ultimo_valor(
-        plugin, tmp_path, monkeypatch, nombre, variable, clave, defecto):
+        plugin, tmp_path, monkeypatch, nombre, variable, clave, defecto, contenido):
     import importlib
 
     modulo = importlib.import_module('arquitectura_ingecad.' + nombre)
     ruta = tmp_path / 'preferencias.json'
-    ruta.write_text('{"' + clave + '":"uno","' + clave + '":"ifc"}', encoding='utf-8')
+    texto = '{"' + clave + '":"uno","' + clave + '":"ifc"}'
+    if contenido != 'duplicado':
+        valor = {'lista': [], 'objeto': {}, 'numero': 12}[contenido]
+        texto = json.dumps({clave: valor})
+    ruta.write_text(texto, encoding='utf-8')
     monkeypatch.setenv(variable, str(ruta))
     funcion = {'bim_export': 'salida_preferida', 'clima_referencia': 'carpeta',
                'mediciones': 'ruta_base'}[nombre]
