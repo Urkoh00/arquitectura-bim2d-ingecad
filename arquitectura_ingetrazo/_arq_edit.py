@@ -77,6 +77,16 @@ def selected(app):
     return next(iter(chosen))if len(chosen)==1 else (None,None)
 
 
+#: Piezas que el intercambio deriva de una carpintería: su segunda carpintería
+#: (``doble.segunda``) y sus sombras fijas (``exchange._sombras_fijas``).
+PIEZAS_HUECO = ('-cuerpo', '-proteccion', '-doble', '-lamas', '-aletas', '-toldo')
+
+
+def piezas(ident):
+    """Identificadores de la escena que cambian al editar ``ident``."""
+    return {ident, *(ident + sufijo for sufijo in PIEZAS_HUECO)}
+
+
 def edit(app,key,ident,values,api,catalog=None):
     M=shared();stored=app.document_data({})          # ya es una copia
     model=stored['models'][key];state=model.get('editing')
@@ -89,13 +99,12 @@ def edit(app,key,ident,values,api,catalog=None):
     replacements={};materials={}
     if not pending:
         scene=api.build_scene(contract,offset=stored.get('survey_offset'))
-        replacements={g.ext['arquitectura_ingecad']['source_id']:g for g in scene.groups if g.ext['arquitectura_ingecad']['source_id']in(ident,ident+'-cuerpo',ident+'-proteccion')}
+        replacements={g.ext['arquitectura_ingecad']['source_id']:g for g in scene.groups if g.ext['arquitectura_ingecad']['source_id']in piezas(ident)}
         materials=scene.materials
     registro = current['records'][ident]
-    familia = {ident, ident + '-proteccion'}
-    if registro.get('cabinet'):
-        # La propuesta pertenece al armario completo, aunque su geometría siga pendiente.
-        familia.add(ident + '-cuerpo')
+    # La segunda carpintería y las sombras fijas cambian con el hueco: si la propuesta
+    # ya no las trae, quedan marcadas como pendientes en lugar de desfasadas.
+    familia = piezas(ident)
     state['current']=current;state['contract']=contract
     if pending and ident not in state['pending']:state['pending'].append(ident)
     from core.history import Command
@@ -114,7 +123,8 @@ def edit(app,key,ident,values,api,catalog=None):
                             new=replacements[source];g.mesh=new.mesh;g.ifc=new.ifc;g.ext={**g.ext,**new.ext}
                             # La propuesta es la nueva referencia: no es una edición manual.
                             g.ext['arquitectura_import']={**(g.ext.get('arquitectura_import')or{}),'geometry':_sincronizador().huella(new)}
-                        if pending:g.ext={**g.ext,'arquitectura_pending':True}
+                        if pending or source not in replacements and source!=registro.get('wall_id'):
+                            g.ext={**g.ext,'arquitectura_pending':True}
                 scene.materials.update(materials);scene.plugin_data['arquitectura_ingecad']=copy.deepcopy(stored);scene.version+=1
                 completado=True
             finally:

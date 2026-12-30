@@ -264,7 +264,9 @@ def edit_wall(entity, *, thickness=None, height=None, base=None, reference=None,
     from .capas_envolvente import validar_orden_y_cara
     if cara_exterior is not None:
         d['cara_exterior'] = cara_exterior
-    if orden_capas is not None:
+    if orden_capas == '':                 # el tipo nuevo no declara orden: se retira
+        d.pop('orden_capas', None)
+    elif orden_capas is not None:
         d['orden_capas'] = orden_capas
     validar_orden_y_cara(d)
     for key, value in (

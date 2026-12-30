@@ -64,8 +64,11 @@ def escribir(escritor):
         descripcion = limite['tipo'] + ('; ' + limite['motivo'] if limite['motivo'] else '')
         if limite['U'] is None:
             descripcion += '; U sin dato: ' + limite['motivo_U']
-        escritor.raiz(
+        creada = escritor.raiz(
             'IfcRelSpaceBoundary2ndLevel', ifc_guid(limite['id']), '2a' if pareja else '2b',
             descripcion, recinto, referencia_elemento, superficie,
             Enum('PHYSICAL' if elemento else 'VIRTUAL'), Enum(limite['contacto']), None, pareja,
         )
+        if creada != referencias[limite['id']]:
+            # Las parejas se citan antes de escribirse: cada límite debe ocupar la línea prevista.
+            raise RuntimeError('Las referencias de los límites de espacio no coinciden con lo escrito')

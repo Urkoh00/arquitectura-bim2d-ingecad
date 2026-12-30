@@ -25,7 +25,12 @@ OPENING_LAYER = 'ARQ-HUECOS3D'
 
 
 def finite(value, positive=False):
-    n = float(value)
+    if isinstance(value, bool):
+        raise ValueError('Medida no válida')
+    try:
+        n = float(value)
+    except (TypeError, ValueError):
+        raise ValueError('Medida no válida') from None
     if not math.isfinite(n) or (positive and n <= 0):
         raise ValueError('Se requiere una medida finita y positiva' if positive else 'Medida no válida')
     return n
@@ -246,6 +251,9 @@ def validate_wall(w):
     defensas.validate(w)           # una defensa no admite huecos
     existing=[]
     for o in w.get('openings',[]):
+        # Primero las medidas: un None o un NaN se rechaza con su mensaje y no se compara.
+        x=finite(o['offset']); width=finite(o['width'],True)
+        sill=finite(o['sill']); height=finite(o['height'],True)
         for prev_o in existing:
             if not(o.get('cabinet_mode')=='adosado' or prev_o.get('cabinet_mode')=='adosado'):continue
             if o.get('cabinet_mode')==prev_o.get('cabinet_mode')=='adosado' and o.get('side')!=prev_o.get('side'):continue
@@ -253,8 +261,6 @@ def validate_wall(w):
             vertical=min(o['sill']+o['height'],prev_o['sill']+prev_o['height'])-max(o['sill'],prev_o['sill'])
             if overlap>TOLERANCIA and vertical>TOLERANCIA:raise ValueError('Armario solapado con otra carpintería o armario')
         existing.append(o)
-        x=finite(o['offset']); width=finite(o['width'],True)
-        sill=finite(o['sill']); height=finite(o['height'],True)
         furniture=o.get('cabinet_mode')=='adosado'
         if (not furniture and x < prev-TOLERANCIA) or x < -TOLERANCIA or x+width>length+TOLERANCIA:
             raise ValueError('Huecos solapados o fuera del muro '+str(w['id']))

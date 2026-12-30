@@ -1,6 +1,21 @@
 # Historial de ARQBIM-CTEX (antes «Arquitectura») para IngeCAD (EXPERIMENTAL)
 
 
+## 1.49.76-dev — 30-12-2026
+
+Hallazgos verificados de la auditoría de Google AI Studio sobre la v1.49.75 (`VERIFICACION_auditoria_Google_v1.49.75-dev`).
+
+- IngeTrazo: editar una carpintería actualiza también su segunda carpintería (`-doble`) y sus sombras fijas (lamas, aletas, toldo). Lo que la propuesta ya no trae queda marcado como pendiente, no desfasado.
+- Ancho bloqueado con Tab de una puerta con fijos laterales: se descuentan los fijos, como al dibujarla.
+- Paleta: un tipo de muro sin orden de capas no recibe «cara dibujada» (R29-E). El muro tampoco conserva el orden del tipo anterior: `edit_wall(orden_capas='')` lo retira.
+- Ficha de niveles: «Añadir nivel» con una fila seleccionada ya no lee una fila a medias.
+- Sincronización tras una orden nativa: la regeneración se retira ante cualquier error, no solo ante ValueError.
+- DB-HE: una puerta opaca con fijos acristalados no figura como «NO APLICA» en su ficha, en coherencia con qsol,jul.
+- Cubierta: una pieza (ventana o buhardilla) guardada sin un dato que añada una versión posterior toma su valor inicial y se sigue leyendo. Una clave desconocida se rechaza con su nombre.
+- DATOSCTE: la validación aplica los mismos mínimos y máximos que la ficha (por ejemplo, el 100 % de aporte solar).
+- Perfiles: FUEGOARQ, CLASESSUA, ILUMINACIONARQ y UNIDADUSO pasan a «2D+BIM+Normativa».
+- Menores: guarda en las opciones del anfitrión; el esqueleto de cubierta identifica los anillos por su posición; los límites de espacio del IFC comprueban la referencia escrita; la descarga de la biblioteca térmica se importa antes de sustituir la copia; aviso de un comentario STEP sin cerrar; el catálogo de niveles de la copia en metros va troceado; una medida de hueco ausente es un error de datos.
+
 ## 1.49.75-dev — 29-12-2026
 
 Indicaciones 002 a 005 de la auditoría de Grok, verificadas por Claude.

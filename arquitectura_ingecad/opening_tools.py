@@ -632,7 +632,8 @@ class CarpinteriaTool(Tool):
         else:
             chord = target
         if v["type"] == "door" and v.get("curve_mode") != "curva":
-            clear = chord - 2 * float(v["frame_width"])
+            # Los fijos laterales ocupan el hueco igual que en _width.
+            clear = chord - 2 * float(v["frame_width"]) - OP.FJ.laterales(v)
             if int(v["leaves"]) >= 2:
                 second = float(v.get("leaf2") or 0.0)
                 leaf = clear - second if second else clear / 2

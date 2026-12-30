@@ -200,6 +200,7 @@ class SyncCommand(Command):
         from .wall_network import RegenerateContoursCommand
         document._arq_reacting = True
         aplicada = None                       # lo que esta llamada ha regenerado y aún sigue en el dibujo
+        completado = False
         try:
             if self._regen is None or self._referencias_destruidas():
                 anteriores = _snapshot(document.doc)
@@ -225,19 +226,22 @@ class SyncCommand(Command):
                 self._regen.do(document)
                 aplicada = self._regen
             self._candados.do(document)       # los muros con candado siguen al vecino movido
+            completado = True
         except ValueError as error:
-            # El anfitrión no guarda un seguimiento que falla: lo regenerado aquí no tendría Deshacer.
-            # La regeneración y los candados se retiran solos si fallan ellos; si fallan los
-            # candados después de una regeneración correcta, esta se retira aquí.
-            if aplicada is not None:
-                aplicada.undo(document)
-                self._regen = self._candados = None
             document._arq_aviso_cubiertas = (
                 'El cambio nativo no pudo sincronizar el modelo BIM: ' + str(error)
                 + '. Se ha retirado la regeneración. Use Deshacer para retirar también el cambio nativo.')
             raise
         finally:
-            document._arq_reacting = False
+            # El anfitrión no guarda un seguimiento que falla: lo regenerado aquí no tendría Deshacer.
+            # La regeneración y los candados se retiran solos si fallan ellos; si falla lo que
+            # viene después de una regeneración correcta, sea cual sea el error, esta se retira aquí.
+            try:
+                if not completado and aplicada is not None:
+                    aplicada.undo(document)
+                    self._regen = self._candados = None
+            finally:
+                document._arq_reacting = False
 
     def undo(self, document):
         if self._regen is not None:

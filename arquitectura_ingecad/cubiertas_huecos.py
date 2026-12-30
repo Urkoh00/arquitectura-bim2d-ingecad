@@ -124,8 +124,13 @@ def validar(registros):
         if (not isinstance(punto, (list, tuple)) or len(punto) != 2
                 or any(isinstance(v, bool) or not isinstance(v, (int, float)) or not math.isfinite(v) for v in punto)):
             raise ValueError("Pieza de cubierta sin posición válida")
-        if normalizar(pieza) != pieza:
+        completa = normalizar(pieza)
+        if set(pieza) - set(completa):
+            raise ValueError("Pieza de cubierta con datos desconocidos: " + ", ".join(sorted(set(pieza) - set(completa))))
+        if any(completa[clave] != valor for clave, valor in pieza.items()):
             raise ValueError("Pieza de cubierta con datos incompletos")
+        # Un dato que añada una versión posterior toma su valor inicial: el dibujo anterior se sigue leyendo.
+        pieza.update({clave: valor for clave, valor in completa.items() if clave not in pieza})
 
 
 # ------------------------------------------------------------------ geometría

@@ -251,6 +251,8 @@ def validar(datos):
     textos = ("no_figura", "reaccion", "reaccion_camara", "referencia")
     for apartado, _titulo in APARTADOS:
         grupo = datos.get(apartado, {})
+        # Los mismos límites que la ficha; ``general`` solo lo usan las condiciones de visibilidad.
+        limites = {c.clave: (c.minimo, c.maximo) for c in _campos(apartado, None) if c.tipo == "opcional"}
         if not isinstance(grupo, dict) or set(grupo) - set(base[apartado]):
             raise ValueError(f"general.datos_cte.{apartado}: datos no reconocidos")
         for clave, valor in grupo.items():
@@ -268,6 +270,10 @@ def validar(datos):
                 valido = valor in [v for _t, v in listas.get(clave, SI_NO)]
             if not valido:
                 raise ValueError(f"{ruta}: valor no válido")
+            minimo, maximo = limites.get(clave, (None, None))
+            if isinstance(valor, (int, float)) and not isinstance(valor, bool) and (
+                    (minimo is not None and valor < minimo) or (maximo is not None and valor > maximo)):
+                raise ValueError(f"{ruta}: {valor:g} fuera de [{minimo:g}, {maximo:g}]")
         if any(grupo.get(c) is not None and grupo[c] != int(grupo[c]) for c in _enteros(apartado)):
             raise ValueError(f"general.datos_cte.{apartado}: plazas, estaciones e hidrantes son números enteros")
         if any(grupo.get(c) == 0 for c in ("difusion", "espesor", "caudal")):

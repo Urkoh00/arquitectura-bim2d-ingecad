@@ -251,9 +251,19 @@ def descargar(url=DESCARGA, abrir=None) -> tuple[dict, Path]:
     carpeta = ruta_usuario().parent
     carpeta.mkdir(parents=True, exist_ok=True)
     copia = carpeta / "BDCatalogo.bdc.utf8.gz"
-    with abrir_atomico(copia, binario=True) as fichero:
+    # Se importa una copia de paso: si no se lee, la copia anterior queda como estaba.
+    paso = carpeta / "BDCatalogo.bdc.utf8.gz.nuevo"
+    with abrir_atomico(paso, binario=True) as fichero:
         fichero.write(datos)
-    bib = importar(copia)
+    leida = False
+    try:
+        bib = importar(paso)
+        leida = True
+    finally:
+        if not leida:
+            paso.unlink(missing_ok=True)
+    os.replace(paso, copia)
+    bib["origen"]["fichero"] = copia.name
     bib["origen"]["url"] = url
     bib["origen"]["sha256"] = huella
     anterior = cargar()

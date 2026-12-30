@@ -308,8 +308,13 @@ def form(ctx,data):
         for i in range(table.rowCount()):active.addItem(table.item(i,0).text(),table.item(i,0).data(Qt.UserRole))
         active.setCurrentIndex(max(0,active.findData(current)))
     def row(v):
-        i=table.rowCount();table.insertRow(i);item=QTableWidgetItem(v['name']);item.setData(Qt.UserRole,v['id']);table.setItem(i,0,item)
-        z=QDoubleSpinBox();z.setRange(-1e6,1e6);z.setDecimals(4);z.setValue(v['elevation']);table.setCellWidget(i,1,z)
+        # Sin señales hasta que la fila tiene nombre y cota: itemChanged leería una fila a medias.
+        bloqueado=table.blockSignals(True)
+        try:
+            i=table.rowCount();table.insertRow(i);item=QTableWidgetItem(v['name']);item.setData(Qt.UserRole,v['id']);table.setItem(i,0,item)
+            z=QDoubleSpinBox();z.setRange(-1e6,1e6);z.setDecimals(4);z.setValue(v['elevation']);table.setCellWidget(i,1,z)
+        finally:
+            table.blockSignals(bloqueado)
         z.valueChanged.connect(lambda *_: dibujar())
     for v in data['levels']:row(v)
     refresh();table.itemChanged.connect(lambda *_:refresh())

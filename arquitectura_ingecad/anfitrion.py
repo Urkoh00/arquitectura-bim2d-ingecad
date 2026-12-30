@@ -63,8 +63,10 @@ def preparar_opciones(aviso):
         iniciales.append('' if numero or not botones else botones[0][1])
         if numero is None and len(cuerpo.split()) > 1:
             primera = cuerpo.split()[0]
-            clave_primera = shown_options('[' + primera + ']')[1][0][1]
-            if iniciales[-1] != clave_primera and not any(c.isdigit() for c in cuerpo):
+            botones_primera = shown_options('[' + primera + ']')[1]
+            clave_primera = botones_primera[0][1] if botones_primera else None
+            if (clave_primera is not None and iniciales[-1] != clave_primera
+                    and not any(c.isdigit() for c in cuerpo)):
                 # La mayúscula interior ya expresa la respuesta del handler existente.
                 respuestas[-1] = iniciales[-1]
     cuenta = Counter(iniciales)

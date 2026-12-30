@@ -312,7 +312,10 @@ def comprobar(registro, proyecto, *, geometria=None):
             "limite": minima,
             "motivo": "Clase de aire sin declarar" if clase == 0 else "",
         }
-    if registro.get("type") == "door" and datos["he_fraccion_vidrio"] == 0:
+    from .fijos import tiene as tiene_fijos
+
+    # Como en he_global_modelo: una puerta opaca con fijos acristalados sí tiene ganancia solar.
+    if registro.get("type") == "door" and datos["he_fraccion_vidrio"] == 0 and not tiene_fijos(registro):
         resultado["solar"] = {
             "estado": "NO APLICA",
             "valor": None,

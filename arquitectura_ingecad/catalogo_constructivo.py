@@ -137,8 +137,10 @@ def _decodificar(texto: str) -> str:
     return "".join(salida)
 
 
-def _sin_comentarios(texto: str) -> str:
-    """Quita los comentarios ``/* … */`` que no están dentro de una cadena."""
+def _sin_comentarios(texto: str, avisos: dict | None = None) -> str:
+    """Quita los comentarios ``/* … */`` que no están dentro de una cadena.
+
+    Un comentario sin cerrar descarta el resto del fichero y lo anota en ``avisos``."""
     salida, i, n = [], 0, len(texto)
     while i < n:
         c = texto[i]
@@ -155,6 +157,8 @@ def _sin_comentarios(texto: str) -> str:
             i = fin + 1
         elif texto.startswith("/*", i):
             fin = texto.find("*/", i + 2)
+            if fin < 0 and avisos is not None:
+                avisos["comentario_sin_cerrar"] = avisos.get("comentario_sin_cerrar", 0) + 1
             i = n if fin < 0 else fin + 2
         else:
             salida.append(c)
@@ -251,8 +255,8 @@ def leer_step(texto: str):
 
     ``entidades`` = {n: (TIPO, [argumentos])}; ``cabecera`` = textos de
     FILE_NAME y FILE_SCHEMA; ``avisos`` = recuento de reparaciones."""
-    texto = _sin_comentarios(texto)
     avisos: dict = {}
+    texto = _sin_comentarios(texto, avisos)
     cabecera = {}
     m = re.search(r"FILE_NAME\s*\((.*?)\)\s*;", texto, re.S)
     if m:

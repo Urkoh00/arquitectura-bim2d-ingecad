@@ -118,7 +118,8 @@ def preparar_cambio(entidad, clave, valor, contexto):
             candidata.update(type_name='', layers=[])
         valores = normalizar_muro(contexto, candidata, tipos=tipos)
         if tipo:
-            valores['orden_capas'] = tipo.get('orden_capas', 'cara-dibujada')
+            # R29-E: un tipo sin orden no se reinterpreta; el muro tampoco hereda el del tipo anterior.
+            valores['orden_capas'] = tipo.get('orden_capas', '')
         return [cambio_propiedades(contexto, entidad, valores)]
     if datos['kind'] == 'opening':
         valores = {**datos, 'width': _medida_hueco(entidad, datos), clave: valor}

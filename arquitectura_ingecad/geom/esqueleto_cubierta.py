@@ -290,7 +290,8 @@ def _frente_cruzar(p, q, t, *, traza, rectas, activos, miembros, degenerado, fin
 def _iniciar_frentes(
     *, arranques, frentes, poligonos, rectas, segmentos, tiempo_inicial, velocidades
 ):
-    for puntos, etiquetas in poligonos:
+    # El anillo se identifica por su posición: id() de una lista ya liberada puede repetirse.
+    for anillo, (puntos, etiquetas) in enumerate(poligonos):
         puntos = [tuple(map(float, p)) for p in puntos]
         n = len(puntos)
         if n < 3:
@@ -303,12 +304,12 @@ def _iniciar_frentes(
                 float(velocidades[etiqueta]),
                 tiempo_inicial if arranques is None else arranques[etiqueta],
             )
-            clave = (etiqueta, i, id(puntos))
+            clave = (etiqueta, i, anillo)
             rectas[clave] = recta
         vertices = []
         for i in range(n):
-            eL = (etiquetas[i - 1], (i - 1) % n, id(puntos))
-            eR = (etiquetas[i], i, id(puntos))
+            eL = (etiquetas[i - 1], (i - 1) % n, anillo)
+            eR = (etiquetas[i], i, anillo)
             punto = puntos[i]
             if arranques is not None:
                 punto = _interseccion_inicial(rectas[eL], rectas[eR], tiempo_inicial)

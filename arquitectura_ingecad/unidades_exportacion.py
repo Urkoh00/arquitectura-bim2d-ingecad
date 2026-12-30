@@ -80,8 +80,9 @@ def copia_en_metros(dibujo):
     if levels.KEY not in copia.rootdict:
         # El catálogo implícito deriva sus UUID del dibujo original. Se hace
         # explícito solo en la copia antes de darle otra identidad documental.
-        texto = json.dumps(levels.load(copia), separators=(",", ":"))
-        copia.rootdict.add_xrecord(levels.KEY).reset([(1, texto)])
+        texto = json.dumps(levels.load(copia), ensure_ascii=True, separators=(",", ":"))
+        # Trozos de 240 caracteres, como StoreCatalog: un código 1 no admite más de 255.
+        copia.rootdict.add_xrecord(levels.KEY).reset([(1, texto[i:i + 240]) for i in range(0, len(texto), 240)])
     fuentes = []
     for entidad in copia.modelspace():
         registro = metadata(entidad)
