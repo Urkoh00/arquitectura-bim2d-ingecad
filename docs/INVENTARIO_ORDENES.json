@@ -896,16 +896,16 @@
     {
       "orden": "-ILUMINACIONARQ",
       "variante_textual": true,
-      "perfil_minimo": "planos",
+      "perfil_minimo": "termico",
       "perfiles": {
         "planos": {
-          "disponible": true,
+          "disponible": false,
           "menu": [],
           "barra": [],
           "alias": []
         },
         "bim": {
-          "disponible": true,
+          "disponible": false,
           "menu": [],
           "barra": [],
           "alias": []
@@ -2609,27 +2609,17 @@
     {
       "orden": "CLASESSUA",
       "variante_textual": false,
-      "perfil_minimo": "planos",
+      "perfil_minimo": "termico",
       "perfiles": {
         "planos": {
-          "disponible": true,
-          "menu": [
-            [
-              "Construcción",
-              "Clase de vidrios y suelos (DB-SUA)"
-            ]
-          ],
+          "disponible": false,
+          "menu": [],
           "barra": [],
           "alias": []
         },
         "bim": {
-          "disponible": true,
-          "menu": [
-            [
-              "Construcción",
-              "Clase de vidrios y suelos (DB-SUA)"
-            ]
-          ],
+          "disponible": false,
+          "menu": [],
           "barra": [],
           "alias": []
         },
@@ -4122,27 +4112,17 @@
     {
       "orden": "FUEGOARQ",
       "variante_textual": false,
-      "perfil_minimo": "planos",
+      "perfil_minimo": "termico",
       "perfiles": {
         "planos": {
-          "disponible": true,
-          "menu": [
-            [
-              "Construcción",
-              "Resistencia al fuego (EI, REI, R)"
-            ]
-          ],
+          "disponible": false,
+          "menu": [],
           "barra": [],
           "alias": []
         },
         "bim": {
-          "disponible": true,
-          "menu": [
-            [
-              "Construcción",
-              "Resistencia al fuego (EI, REI, R)"
-            ]
-          ],
+          "disponible": false,
+          "menu": [],
           "barra": [],
           "alias": []
         },
@@ -4342,27 +4322,17 @@
     {
       "orden": "ILUMINACIONARQ",
       "variante_textual": false,
-      "perfil_minimo": "planos",
+      "perfil_minimo": "termico",
       "perfiles": {
         "planos": {
-          "disponible": true,
-          "menu": [
-            [
-              "Construcción",
-              "Iluminación de los recintos (DB-HE 3)"
-            ]
-          ],
+          "disponible": false,
+          "menu": [],
           "barra": [],
           "alias": []
         },
         "bim": {
-          "disponible": true,
-          "menu": [
-            [
-              "Construcción",
-              "Iluminación de los recintos (DB-HE 3)"
-            ]
-          ],
+          "disponible": false,
+          "menu": [],
           "barra": [],
           "alias": []
         },
@@ -5892,27 +5862,17 @@
     {
       "orden": "UNIDADUSO",
       "variante_textual": false,
-      "perfil_minimo": "planos",
+      "perfil_minimo": "termico",
       "perfiles": {
         "planos": {
-          "disponible": true,
-          "menu": [
-            [
-              "Construcción",
-              "Unidad de uso de los recintos (vivienda, zona común)"
-            ]
-          ],
+          "disponible": false,
+          "menu": [],
           "barra": [],
           "alias": []
         },
         "bim": {
-          "disponible": true,
-          "menu": [
-            [
-              "Construcción",
-              "Unidad de uso de los recintos (vivienda, zona común)"
-            ]
-          ],
+          "disponible": false,
+          "menu": [],
           "barra": [],
           "alias": []
         },

@@ -2881,7 +2881,7 @@ Los tres modos se ofrecen en Opciones generales; IFC y comprobaciones normativas
 | `-FORJADO` |  | Línea | Línea | Línea |
 | `-HEGLOBAL` |  | — | — | Línea |
 | `-HUECOARQ` |  | Línea | Línea | Línea |
-| `-ILUMINACIONARQ` |  | Línea | Línea | Línea |
+| `-ILUMINACIONARQ` |  | — | — | Línea |
 | `-LINEASAMURO` |  | Línea | Línea | Línea |
 | `-MEDICIONESARQ` |  | — | Línea | Línea |
 | `-MEMORIACARP` |  | Línea | Línea | Línea |
@@ -2936,7 +2936,7 @@ Los tres modos se ofrecen en Opciones generales; IFC y comprobaciones normativas
 | `CARPINTERIA` | CA | Menú + barra | Menú + barra | Menú + barra |
 | `CATALOGOEC` |  | — | — | Menú |
 | `CAZOLETA` |  | Menú | Menú | Menú |
-| `CLASESSUA` |  | Menú | Menú | Menú |
+| `CLASESSUA` |  | — | — | Menú |
 | `COPIARPLANTA` | CN | Menú + barra | Menú + barra | Menú + barra |
 | `COTACADENA` |  | Menú | Menú | Menú |
 | `COTAEXTERIOR` | CX | Menú + barra | Menú + barra | Menú + barra |
@@ -2972,13 +2972,13 @@ Los tres modos se ofrecen en Opciones generales; IFC y comprobaciones normativas
 | `FICHAENERGIA` |  | — | — | Menú |
 | `FORJADO` | FO | Menú + barra | Menú + barra | Menú + barra |
 | `FORMATO` | FP | Menú | Menú | Menú |
-| `FUEGOARQ` |  | Menú | Menú | Menú |
+| `FUEGOARQ` |  | — | — | Menú |
 | `GUIA` |  | Menú | Menú | Menú |
 | `GUIAS` |  | Menú | Menú | Menú |
 | `HEGLOBAL` |  | — | — | Menú |
 | `HUECOARQ` | HU | Línea | Línea | Línea |
 | `HUECOFORJADO` |  | Menú | Menú | Menú |
-| `ILUMINACIONARQ` |  | Menú | Menú | Menú |
+| `ILUMINACIONARQ` |  | — | — | Menú |
 | `ISOMETRIAARQ` |  | Menú | Menú | Menú |
 | `LEYENDAARQ` | LY | Menú + barra | Menú + barra | Menú + barra |
 | `LINEASAMURO` | LM | Menú + barra | Menú + barra | Menú + barra |
@@ -3015,7 +3015,7 @@ Los tres modos se ofrecen en Opciones generales; IFC y comprobaciones normativas
 | `SUPERFICIES` | SU | Menú + barra | Menú + barra | Menú + barra |
 | `TIPOLOGIAS` |  | Menú | Menú | Menú |
 | `TIPOSMURO` | TM | Menú | Menú | Menú |
-| `UNIDADUSO` |  | Menú | Menú | Menú |
+| `UNIDADUSO` |  | — | — | Menú |
 | `UNIONESARQ` | UA | Menú + barra | Menú + barra | Menú + barra |
 | `UNIRMURO` |  | Menú | Menú | Menú |
 | `USOSARQ` |  | — | — | Menú |

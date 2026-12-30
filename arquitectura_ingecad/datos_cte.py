@@ -271,9 +271,11 @@ def validar(datos):
             if not valido:
                 raise ValueError(f"{ruta}: valor no válido")
             minimo, maximo = limites.get(clave, (None, None))
-            if isinstance(valor, (int, float)) and not isinstance(valor, bool) and (
-                    (minimo is not None and valor < minimo) or (maximo is not None and valor > maximo)):
-                raise ValueError(f"{ruta}: {valor:g} fuera de [{minimo:g}, {maximo:g}]")
+            # La ficha pregunta el coeficiente de difusión en 10⁻¹² m²/s (planos/aplicar).
+            visto = valor * 1e12 if (apartado, clave) == ("radon", "difusion") and valor is not None else valor
+            if isinstance(visto, (int, float)) and not isinstance(visto, bool) and (
+                    (minimo is not None and visto < minimo) or (maximo is not None and visto > maximo)):
+                raise ValueError(f"{ruta}: {visto:g} fuera de [{minimo:g}, {maximo:g}]")
         if any(grupo.get(c) is not None and grupo[c] != int(grupo[c]) for c in _enteros(apartado)):
             raise ValueError(f"general.datos_cte.{apartado}: plazas, estaciones e hidrantes son números enteros")
         if any(grupo.get(c) == 0 for c in ("difusion", "espesor", "caudal")):
