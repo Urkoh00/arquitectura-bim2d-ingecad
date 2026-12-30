@@ -43,6 +43,12 @@ módulo del pavimento de cubierta conserva su tamaño físico. Los números de
 peldaños, giros y factores térmicos mantienen su significado. El dibujo de origen
 no se modifica; esta corrección no cambia los resultados de los dibujos en metros.
 
+Al aceptar una medida inicial con Enter se conserva su precisión completa.
+Los archivos de entrada ambiguos o demasiado grandes se rechazan con un aviso.
+Si falla Rehacer en un plano de carpintería o una vista, se puede reintentar sin
+perder sus piezas. Las cotas de selección informan una vez por cada revisión
+fallida. La vista previa del agarre de una escalera no se guarda en el DXF.
+
 ### Novedades de intercambio de la 1.49.74
 
 En el perfil normativo, **FICHAENERGIA** prepara una ficha HTML imprimible y un

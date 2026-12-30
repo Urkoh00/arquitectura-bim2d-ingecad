@@ -5,7 +5,7 @@ Rama `codex/v1.49.77-dev`, base `ba060817b5c9214e8150589c0f9202f7464b12d0`.
 
 ## Estado de la entrega
 
-Bloque A completado y probado localmente. B, C, D y E pendientes. Esta versión
+Bloques A y B completados y probados localmente. C, D y E pendientes. Esta versión
 no acredita aún la aceptación global de Windows/Linux, ambos modos nativos,
 batería completa, lentas, cadena IFC y recorrido de opciones.
 
@@ -57,6 +57,52 @@ las guardas, esquemas, regresiones previas de unidades, análisis estático y la
 16 pruebas de Claude incluidas. Los registros completos se conservan fuera de
 docs para respetar el tope de evidencias del encargo.
 
+## B. Lectura, escritura y transacciones
+
+Las veinte excepciones de lectura quedan retiradas. Biblioteca térmica,
+catálogo constructivo, preferencias, BC3, procedencia revisada, CSV de tipos y
+GML de parcela pasan por la ayuda acotada. También los metadatos de versión y
+el clima MET. Los ZIP del catálogo se abren mediante un descriptor comprobado,
+sin copiarlos enteros a memoria; sus miembros mantienen sus propios topes.
+El JSON común y el lector de IngeTrazo rechazan claves duplicadas y también
+el desbordamiento `1e999`. Una preferencia de tipo incorrecto no se convierte
+en una ruta inventada. La procedencia conserva la huella de sus bytes originales.
+La escritura sincroniza el temporal antes de sustituir el destino; si falla
+fsync, permanece el archivo anterior y se retira el temporal.
+
+PlanoMemoria y VistaArq conservan el diario completo tras un Rehacer fallido,
+también sus bloques. SeguirCandados intenta todas las retiradas ante errores
+de orden y encadena los fallos de restauración con la causa original. Se prueba
+`do → undo → do`, así como fallos antes de reenlazar, a mitad y al componer el grupo.
+
+Enter valida sin redondear el valor inicial. Los lógicos admiten espacios;
+los cambios mal formados se rechazan con ValueError antes de indexarlos;
+las preferencias de exportación solo se guardan tras el éxito. Las divisiones
+por dimensiones degeneradas informan de la magnitud inválida y no inventan cero.
+Las franjas sin representación se declaran con aviso. Retirar capas incompatibles
+se avisa en el registro, la edición común y el panel de IngeTrazo.
+
+Los eventos de BLOQUE, SOLAR y selección de cubierta capturan los errores de
+orden previstos. El temporizador de cotas no reintenta una revisión fallida en
+cada pulso. Las omisiones del lector de trazos son locales; detect_all limpia
+sus avisos incluso al interrumpirse. El ayudante de desplegables devuelve False
+y limpia una selección inexistente; no sustituye un tipo o una planta por el
+primer elemento. Se conservan las elecciones predeterminadas explícitas que ya
+trataban el caso negativo por su cuenta.
+
+La limpieza de la vista previa de escalera usa los eventos públicos antes de
+guardar y al terminar la regeneración. Un guardado durante el gesto recupera el
+bloque original sin cambiar los datos; al cancelar, el anfitrión restaura su
+instantánea y el plugin elimina el bloque sin uso. No se modifica el anfitrión.
+
+Pruebas previas: 16 fallos de lectura/escritura, 8 de recuperación del diario,
+24 de bordes, 2 de omisiones, 2 de vista previa y 4 de tipos de preferencia
+reproducidos antes de sus respectivas correcciones. Resultado local conjunto
+de cierre: **363 correctas, 3 omitidas**, en 64,63 s. Incluye las 16 de Claude,
+lectores, fichas, memoria, vistas, cotas Qt y agarres de escalera. Los archivos
+`B_cierre.log` y `B_cierre.xml` se entregan como evidencia; este resultado no
+sustituye a la matriz completa de aceptación.
+
 ## Medición de partida
 
 Se utiliza una copia separada e intacta de la v1.49.76. Cada repetición abre el
@@ -69,7 +115,7 @@ original limitado a seis. La comparación después se añadirá al cerrar D.
 
 ## Pendientes
 
-Completar B, C, D y E; sustituir esta sección por los resultados y límites al
+Completar C, D y E; sustituir esta sección por los resultados y límites al
 terminar. Curvas3DTool se estudia y se propone su criterio; no se cambia su dibujo.
 El manual Markdown lleva las novedades; no se generan Word/PDF sin petición
 expresa del propietario, según el encargo.
