@@ -143,8 +143,10 @@ def ruta_config():
 
 def ruta_base():
     """Ruta de la base elegida, o ''."""
+    from .lectura_acotada import MAXIMO_PREFERENCIAS, leer_json
+
     try:
-        dato = json.loads(ruta_config().read_text(encoding="utf-8"))
+        dato = leer_json(ruta_config(), MAXIMO_PREFERENCIAS)
     except (OSError, ValueError):
         return ""
     return str(dato.get("base") or "") if isinstance(dato, dict) else ""

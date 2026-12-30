@@ -15,6 +15,7 @@ import json
 import os
 import re
 from pathlib import Path
+from .lectura_acotada import MAXIMO_PREFERENCIAS, leer_fichero, leer_json
 
 _OFICIAL = re.compile(r"zona(alfa|α|[a-e])([1-4])(c?)(?:\.met)?", re.IGNORECASE)
 _EJEMPLO = re.compile(r"(alfa|α|[a-e])([1-4])_(peninsula|península|canarias)", re.IGNORECASE)
@@ -49,7 +50,7 @@ def ruta_config():
 def carpeta():
     """Carpeta elegida, o ''."""
     try:
-        dato = json.loads(ruta_config().read_text(encoding="utf-8"))
+        dato = leer_json(ruta_config(), MAXIMO_PREFERENCIAS)
     except (OSError, ValueError):
         return ""
     return str(dato.get("carpeta") or "") if isinstance(dato, dict) else ""
@@ -66,7 +67,7 @@ def disponibles(ruta=None):
             continue
         try:
             with open(fichero, encoding="latin-1") as entrada:
-                primera = entrada.readline().strip()
+                primera = entrada.readline(4096).strip()
         except OSError:
             continue
         propia = clave(primera) or clave(fichero.name)
@@ -122,5 +123,5 @@ def clima(general):
     marca = (str(ruta), ruta.stat().st_mtime_ns)
     if marca not in _leidos:
         _leidos.clear()
-        _leidos[marca] = leer_met(ruta.read_text(encoding="latin-1"), ruta.name)
+        _leidos[marca] = leer_met(leer_fichero(ruta, 32 * 1024 * 1024).decode('latin-1'), ruta.name)
     return _leidos[marca]

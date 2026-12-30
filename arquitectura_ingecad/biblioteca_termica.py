@@ -323,11 +323,13 @@ def guardar(bib: dict, ruta=None) -> Path:
 
 
 def cargar(ruta=None) -> dict | None:
+    from .lectura_acotada import leer_json
+
     origen = Path(ruta) if ruta else ruta_usuario()
     if not origen.is_file():
         return None
-    bib = json.loads(origen.read_text(encoding="utf-8"))
-    if bib.get("formato") != FORMATO:
+    bib = leer_json(origen, MAXIMO_CATALOGO)
+    if not isinstance(bib, dict) or bib.get("formato") != FORMATO:
         raise ValueError(f"{origen}: no es una biblioteca térmica del plugin")
     return bib
 

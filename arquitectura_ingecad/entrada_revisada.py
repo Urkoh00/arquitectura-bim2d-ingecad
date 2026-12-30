@@ -8,7 +8,6 @@ from bisect import bisect_left
 from dataclasses import dataclass
 from datetime import date
 import hashlib
-import json
 from pathlib import Path
 import re
 
@@ -31,15 +30,6 @@ def hash_archivo(ruta):
         for bloque in iter(lambda: archivo.read(1024 * 1024), b""):
             resumen.update(bloque)
     return resumen.hexdigest()
-
-
-def _objeto_sin_duplicados(pares):
-    resultado = {}
-    for clave, valor in pares:
-        if clave in resultado:
-            raise ValueError("La procedencia contiene una clave repetida: " + clave)
-        resultado[clave] = valor
-    return resultado
 
 
 def _comprobar_claves(objeto, obligatorias, opcionales=()):
@@ -108,15 +98,15 @@ class ProcedenciaRevisada:
 def cargar_procedencia(ruta, dibujo):
     """Valida el contrato y el DXF local; nunca abre la fuente original."""
     from .conversion_plan import fingerprint
+    from .lectura_acotada import json_acotado, leer_fichero
     import ezdxf
 
     ruta = Path(ruta).expanduser().resolve()
     try:
-        if ruta.stat().st_size > 4 * 1024 * 1024:
-            raise ValueError("El fichero de procedencia supera 4 MiB")
-        contenido = ruta.read_bytes()
-        datos = json.loads(contenido, object_pairs_hook=_objeto_sin_duplicados)
-    except (OSError, UnicodeError, json.JSONDecodeError, RecursionError) as error:
+        # La huella corresponde a los bytes recibidos, no a otra serialización del JSON.
+        contenido = leer_fichero(ruta, 4 * 1024 * 1024, 'El fichero de procedencia')
+        datos = json_acotado(contenido)
+    except (OSError, UnicodeError, RecursionError) as error:
         raise ValueError("No se puede leer el JSON de procedencia") from error
     _comprobar_claves(datos, ("schema", "dxf", "source", "units", "scale_checked", "review", "layers"), ("entities",))
     if datos["schema"] != ESQUEMA:

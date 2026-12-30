@@ -5,6 +5,7 @@ import traceback
 import weakref
 from collections import deque
 from copy import deepcopy
+from pathlib import Path
 
 try:
     from ezdxf.lldxf.const import DXFError
@@ -54,6 +55,7 @@ def registrar(operacion, error, *, entidad=None, identificador=None):
         "tipo": type(error).__name__,
         "mensaje": str(error),
         "ubicacion": ubicacion,
+        "fichero": Path(traza[-1].filename).name if traza else None,
         "handle": getattr(getattr(entidad, "dxf", None), "handle", None),
         "identificador": identificador,
     }

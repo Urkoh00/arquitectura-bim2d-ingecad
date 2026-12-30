@@ -508,14 +508,12 @@ def validate_contract(data):
 
 
 def read_contract(path):
-    if Path(path).stat().st_size > 64 * 1024 * 1024:
-        raise ValueError("El contrato supera 64 MiB")
+    # La copia compartida no importa IngeCAD y funciona también como extensión suelta.
+    from importlib import import_module
 
-    def reject(token):
-        raise ValueError("Número no finito en el contrato: " + token)
-
+    lector = import_module('.arq_shared.lectura_acotada', _paquete_auxiliares())
     try:
-        data = json.loads(Path(path).read_text(encoding="utf-8"), parse_constant=reject)
+        data = lector.leer_json(path, 64 * 1024 * 1024, 'El contrato')
     except (RecursionError, UnicodeError) as exc:
         raise ValueError("Contrato ilegible o demasiado profundo") from exc
     return validate_contract(data)

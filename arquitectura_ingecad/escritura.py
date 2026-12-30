@@ -27,6 +27,9 @@ def abrir_atomico(ruta, encoding="utf-8-sig", newline="", *, modo_json=False, bi
         ) as fichero:
             temporal = Path(fichero.name)
             yield fichero
+            # Cerrar el flujo no garantiza que el sistema haya escrito el temporal.
+            fichero.flush()
+            os.fsync(fichero.fileno())
         os.replace(temporal, ruta)
     finally:
         # También se intenta limpiar si el cierre o la sustitución fallan.

@@ -324,8 +324,9 @@ def formulario(ctx, cerradas):
             if not nombre:
                 return
         try:
-            with open(nombre, encoding="utf-8") as archivo:
-                parcelas = PA.leer_gml(archivo.read())
+            from .lectura_acotada import leer_fichero
+
+            parcelas = PA.leer_gml(leer_fichero(nombre, 32 * 1024 * 1024).decode('utf-8-sig'))
         except (OSError, ValueError) as error:
             mensaje.setText(f"No se pudo leer el GML: {error}")
             return
