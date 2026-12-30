@@ -510,6 +510,8 @@ class VistaArq(Command):
         self.capas_cambiadas = {}
         self.plot_guia_anterior = None
         inicial = self.nuevos is None
+        nuevos_para_rehacer = self.nuevos
+        ancla_inicial = self.ancla
         if inicial:
             from .parameters_arq import general_options
 
@@ -584,8 +586,13 @@ class VistaArq(Command):
                     e for e in espacio if e.dxf.handle not in originales and e is not self.ancla
                 ]
                 self.aplicado = True
-                self.undo(documento)
-                self.nuevos = None
+                try:
+                    self.undo(documento)
+                finally:
+                    self.nuevos = None if inicial else nuevos_para_rehacer
+                    if inicial:
+                        self.ancla = ancla_inicial
+                        self.comun = self.elementos = None
 
     def undo(self, documento):
         if not self.aplicado:

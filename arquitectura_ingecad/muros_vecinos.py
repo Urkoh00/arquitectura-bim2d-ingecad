@@ -213,14 +213,20 @@ class SeguirCandados(Command):
 
     def do(self, document):
         from .wall_network import RegenerateContoursCommand
+        from .transactions import deshacer_todos
 
-        if self.hechos is not None:
-            for comando in self.hechos:
-                comando.do(document)
-            return
-        self.hechos = []
+        rehacer = self.hechos is not None
+        diario = self.hechos
+        aplicados = []
         completado = False
         try:
+            if rehacer:
+                for comando in diario:
+                    comando.do(document)
+                    aplicados.append(comando)
+                completado = True
+                return
+            self.hechos = aplicados
             for _pasada in range(self.PASADAS):
                 faltan = pendientes(document.doc)
                 if not faltan:
@@ -228,19 +234,21 @@ class SeguirCandados(Command):
                 for entidad, vector in faltan:
                     for comando in comandos_traslado(entidad, vector):
                         comando.do(document)
-                        self.hechos.append(comando)
+                        aplicados.append(comando)
                 regeneracion = RegenerateContoursCommand()
                 regeneracion.do(document)
-                self.hechos.append(regeneracion)
+                aplicados.append(regeneracion)
             else:
                 raise ValueError("Los candados de cotas se contradicen; quite alguno")
             completado = True
         finally:
             if not completado:
-                for comando in reversed(self.hechos):
-                    comando.undo(document)
-                self.hechos = None
+                try:
+                    deshacer_todos(aplicados, document)
+                finally:
+                    self.hechos = diario if rehacer else None
 
     def undo(self, document):
-        for comando in reversed(self.hechos or ()):
-            comando.undo(document)
+        from .transactions import deshacer_todos
+
+        deshacer_todos(self.hechos or (), document)

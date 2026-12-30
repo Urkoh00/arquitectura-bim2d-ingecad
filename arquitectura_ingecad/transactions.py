@@ -17,6 +17,20 @@ from .wall_network import RegenerateContoursCommand
 from .architectural import WALL_LAYER
 
 
+def deshacer_todos(comandos, documento):
+    """Retira todos los pasos aunque uno falle y conserva la causa original."""
+    original = sys.exc_info()[1]
+    fallos = []
+    for comando in reversed(comandos):
+        try:
+            comando.undo(documento)
+        except ERRORES_ORDEN as error:
+            fallos.append(f'{getattr(comando, "name", type(comando).__name__)}: {error}')
+    if fallos:
+        raise RuntimeError('Fallo al restaurar operación arquitectónica: '
+                           + '; '.join(fallos)) from original
+
+
 class ArchitecturalRegeneration(Command):
     """One derived command per history entry: redo reuses its entities."""
     name = 'ARQ encuentros derivados'
