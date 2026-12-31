@@ -41,7 +41,7 @@ def test_registrar_trabajador(numero):
     entorno = dict(os.environ)
     entorno.pop('PYTEST_ADDOPTS', None)
     proceso = subprocess.run(
-        [sys.executable, '-m', 'pytest', '-q', '-n', '2', '--dist', 'loadgroup',
+        [sys.executable, '-X', 'utf8', '-m', 'pytest', '-q', '-n', '2', '--dist', 'loadgroup',
          '--confcutdir', str(tmp_path), str(tmp_path)],
         cwd=tmp_path, env=entorno, capture_output=True, text=True,
         encoding='utf-8', timeout=90, check=False,
