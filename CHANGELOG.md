@@ -1,6 +1,6 @@
 # Historial de ARQBIM-CTEX (antes «Arquitectura») para IngeCAD (EXPERIMENTAL)
 
-## 1.49.77-dev — 30-12-2026 (propuesta en preparación)
+## 1.49.77-dev — 31-12-2026 (propuesta A–C para revisión)
 
 - Guardas AST de capas, lecturas y símbolos privados: inventario inicial explícito,
   con motivos y huella fija; las excepciones solo pueden retirarse.
@@ -17,6 +17,10 @@
   todas sus retiradas. Enter mantiene la precisión de los valores iniciales.
 - Mejor diagnóstico de datos y selecciones inválidos; los errores de cotas no
   se repiten en cada pulso. La vista previa de escalera se retira al guardar o cancelar.
+- Geometría y dominio sin dependencias de servicios superiores. API pública
+  compartida y consumidores actualizados, con tres llamadas reservadas justificadas.
+- Rendimiento (D) y mantenibilidad general (E) pendientes de una entrega posterior;
+  no se atribuyen mejoras de tiempo a esta propuesta.
 
 
 ## 1.49.76-dev — 30-12-2026

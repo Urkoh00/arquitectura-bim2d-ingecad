@@ -1,13 +1,14 @@
 # Informe de ARQBIM-CTEX v1.49.77-dev
 
-30-12-2026 · Propuesta en preparación para revisión e integración de Claude.
+31-12-2026 · Entrega limitada a A, B y C para revisión e integración de CLAUDEM.
 Rama `codex/v1.49.77-dev`, base `ba060817b5c9214e8150589c0f9202f7464b12d0`.
 
 ## Estado de la entrega
 
-Bloques A y B completados y probados localmente. C en curso; D y E pendientes. Esta versión
-no acredita aún la aceptación global de Windows/Linux, ambos modos nativos,
-batería completa, lentas, cadena IFC y recorrido de opciones.
+Bloques A, B y C completados. Se usa la entrega parcial autorizada por el propietario:
+D y E quedan fuera de este PR, con su alcance pendiente descrito más abajo.
+Las pruebas locales y la matriz Windows/Linux se registran por separado: no se
+da por superada una ejecución de CI que todavía no haya terminado.
 
 Se leyó el cierre de la v1.49.76 facilitado por el propietario el 30-12-2026.
 El SHA-256 de su dosier coincide con el cierre; sus 397 módulos coinciden con
@@ -103,7 +104,7 @@ lectores, fichas, memoria, vistas, cotas Qt y agarres de escalera. Los archivos
 `B_cierre.log` y `B_cierre.xml` se entregan como evidencia; este resultado no
 sustituye a la matriz completa de aceptación.
 
-## C. Separación de capas (primera parte)
+## C. Separación de capas y API pública
 
 La geometría ya no importa servicios superiores: las seis excepciones iniciales
 quedan resueltas. Las clases de elementos y la selección pura de datos viven en
@@ -113,9 +114,72 @@ línea quebrada, recorte de recubrimientos y límites de huecos. Los módulos
 originales reexportan su API pública. El paquete de IngeTrazo incluye ambas capas
 y carga sus datos por la identidad de su carpeta, sin importar IngeCAD.
 
-Comprobación local: **85 correctas**, incluidas guardas, pureza de la copia
-compartida, edición en IngeTrazo, pilares y recubrimientos. Falta cerrar la
-publicación de los símbolos privados entre módulos; C no se declara terminado.
+La primera parte pasó **85 pruebas**, incluidas guardas, pureza de la copia
+compartida, edición en IngeTrazo, pilares y recubrimientos.
+
+La publicación de API retira **121 de las 124 dependencias privadas**. Los
+consumidores importan el nombre público; su alias local puede seguir siendo
+privado. Las funciones existentes se publican sin copiar el algoritmo: se
+conserva temporalmente el nombre anterior y una prueba exige la identidad de
+ambas referencias. Las cámaras usan su método público `imagen`, ya existente,
+con el despacho a la proyección concreta. La versión se consulta con
+`version_actual()` en el momento de producir el documento, sin copiar una
+constante al importar: el banco puede fijar la versión del productor como antes.
+
+La guarda de dependencias termina con **tres excepciones exactas**, justificadas
+por la zona reservada del encargo:
+
+| Consumidor | Proveedor y símbolo | Motivo para conservarla |
+|---|---|---|
+| `ruido_hr.py` | `cumplimiento._num` | El consumidor solo se puede modificar para D; esta sustitución corresponde a C. La API pública ya está disponible para su cambio posterior. |
+| `cubiertas_huecos_modelo.py` | `cubiertas_huecos._cm` | El proveedor está reservado y no se cambia para publicar su símbolo. |
+| `cubiertas_huecos_tools.py` | `cubiertas_huecos._cm` | Mismo proveedor reservado; se admite solo esta llamada y no todo el módulo. |
+
+`tests/test_v14977_api_publica.py` exige exactamente esas tres entradas y un
+motivo para cada una; cualquier otra dependencia sigue fallando. El inventario
+inicial y su SHA-256 permanecen intactos. Antes de publicar la API fallaron 58
+casos y pasaron 11; después pasan los 69, junto con análisis estático y manual
+(73 correctas). La verificación conjunta con esquemas y guardas se registra en
+`C_cierre.log` y `C_cierre.xml`: **144 correctas**.
+
+Las reexportaciones de `primero` y `recortar_al_interior` figuran en `__all__`;
+no se amplía `ruff_admitido.json`. El manual incluye la fila de la versión y
+el estudio de coordinación queda retirado de la raíz, como solicita CLAUDEM.
+
+### Excepciones al cerrar esta entrega
+
+| Guarda | Iniciales | Finales |
+|---|---:|---:|
+| Capas | 6 | 0 |
+| Lecturas externas | 20 | 0 |
+| Símbolos privados | 124 | 3, justificadas en la tabla anterior |
+
+Las listas iniciales completas se conservan al final del informe y en el
+inventario anclado. `RESUELTAS` enumera las 121 llamadas retiradas, además de las
+seis dependencias superiores y veinte lecturas; no admite excepciones nuevas.
+
+## Verificación de aceptación
+
+- Análisis estático y manual: los dos fallos comunicados se reprodujeron antes
+  de corregirlos; después pasan sus cuatro pruebas, sin alterar referencias.
+- C: 144 pruebas correctas de API, guardas, capas, esquemas, análisis estático y manual.
+- La ejecución completa local se interrumpió al alcanzar el límite del disco
+  de este entorno. Llevaba 1738 correctas y dos omitidas. No se cuenta como una
+  batería completa ni se presenta su interrupción como fallo de producto.
+- Esa ejecución produjo un fallo de la prueba de auxiliares con la opción local
+  `tmp_path_retention_policy=failed`: al retirar carpetas de pruebas correctas,
+  pytest reutiliza la misma ruta y el cargador conserva su módulo por carpeta.
+  El caso se reproduce con esa opción; con la política normal pasan las 15
+  pruebas del fichero. No se cambia el cargador ni se suprime la prueba. La
+  matriz de aceptación usa la configuración normal del repositorio.
+- La aceptación completa se comprueba en el PR mediante la matriz existente de
+  GitHub: Windows/Linux, nativo 0/1, batería completa, IFC obligatorio, lentas y
+  carga del instalable. Su estado y sus registros son evidencia separada de
+  los resultados locales anteriores; no se anticipa su resultado.
+
+El contraste de salidas del edificio de seis plantas se guarda aparte. Sus
+tiempos, tomados mientras había otras pruebas en marcha, no se usan como una
+comparación de rendimiento.
 
 ## Medición de partida
 
@@ -125,19 +189,49 @@ del productor son los del banco existente. Se conservan las magnitudes sin redon
 En seis plantas las ocho operaciones terminan tres veces con resultado determinista.
 El caso mayor tiene doce plantas: 1200 muros, 624 carpinterías y 504 recintos;
 se compone con los mismos constructores, sin ampliar la validación del generador
-original limitado a seis. La comparación después se añadirá al cerrar D.
+original limitado a seis. La tabla muestra únicamente la medición de partida;
+**no hay un resultado «después» ni una mejora de rendimiento atribuida a este PR**.
+Los datos originales están en `antes_6.json` y `antes_12.json`, en las evidencias.
+
+| Orden | Antes, 6 plantas (s) | Antes, 12 plantas (s) | Después |
+|---|---:|---:|---|
+| Regenerar | 4,119940119 | 9,968073501 | No ejecutado: D pendiente |
+| CUMPLIMIENTOCTE | 19,455852644 | 39,743790687 | No ejecutado: D pendiente |
+| EXPEDIENTEARQ | 23,879616245 | 46,503925180 | No ejecutado: D pendiente |
+| Mediciones | 14,026093643 | 24,583855259 | No ejecutado: D pendiente |
+| IFC | 13,421227590 | 26,303464843 | No ejecutado: D pendiente |
+| IGZ | 29,548364562 | 52,328700887 | No ejecutado: D pendiente |
+| Vistas | 14,630736580 | 26,843202475 | No ejecutado: D pendiente |
+| Validar | 15,285366528 | 28,244300921 | No ejecutado: D pendiente |
+
+Son medianas de tres repeticiones, presentadas con nueve decimales; los archivos
+originales conservan los tiempos medidos. Este formato de tabla no altera datos
+del modelo ni sustituye la comparación de salidas que exige D.
 
 ## Pendientes
 
-Completar C, D y E; sustituir esta sección por los resultados y límites al
-terminar. Curvas3DTool se estudia y se propone su criterio; no se cambia su dibujo.
-El manual Markdown lleva las novedades; no se generan Word/PDF sin petición
-expresa del propietario, según el encargo.
+- **D completo:** ámbitos de lectura por orden y cachés acotadas a su ejecución;
+  validación/indexación de cubiertas; caché de previsualizaciones por revisión;
+  índice de emparejado energético; lecturas de entidades de ruido y pluviales.
+  Falta medir después y demostrar igualdad de `.arqexp`, IFC, BC3 y comprobaciones.
+- **E completo:** contextos de las firmas largas; guía vigente e historial sin
+  pérdida; limpieza del registro y código muerto; tolerancias y edición; huella
+  topológica y caché de miniaturas en IngeTrazo. La publicación de la API de C no
+  se presenta como cumplimiento de esas tareas.
+- **Curvas3DTool:** estudio y propuesta de las dos representaciones, dentro de E.
+  No se modifica la herramienta.
+- No se generan Word/PDF: el encargo encarga su generación a Claude únicamente
+  si lo solicita el propietario. El Markdown sí contiene las novedades.
+
+D y E no se han empezado para evitar otra entrega con bloques incompletos. No
+se modifica la zona reservada, el contrato de otro programa ni los anfitriones.
+El estudio de coordinación está en el Proyecto y en su entrega independiente.
 
 ## Listas iniciales de excepciones
 
-Las listas finales se obtienen restando exclusivamente las entradas resueltas;
-se incorporarán aquí al cerrar los bloques de saneamiento.
+Las listas finales se obtienen restando exclusivamente las entradas resueltas.
+Al cerrar A–C solo quedan las tres llamadas privadas enumeradas arriba. Las
+listas que siguen describen la base y no se regeneran con el resultado nuevo.
 
 ### Capas
 
