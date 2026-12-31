@@ -5,7 +5,7 @@ Rama `codex/v1.49.77-dev`, base `ba060817b5c9214e8150589c0f9202f7464b12d0`.
 
 ## Estado de la entrega
 
-Bloques A y B completados y probados localmente. C, D y E pendientes. Esta versión
+Bloques A y B completados y probados localmente. C en curso; D y E pendientes. Esta versión
 no acredita aún la aceptación global de Windows/Linux, ambos modos nativos,
 batería completa, lentas, cadena IFC y recorrido de opciones.
 
@@ -102,6 +102,20 @@ de cierre: **363 correctas, 3 omitidas**, en 64,63 s. Incluye las 16 de Claude,
 lectores, fichas, memoria, vistas, cotas Qt y agarres de escalera. Los archivos
 `B_cierre.log` y `B_cierre.xml` se entregan como evidencia; este resultado no
 sustituye a la matriz completa de aceptación.
+
+## C. Separación de capas (primera parte)
+
+La geometría ya no importa servicios superiores: las seis excepciones iniciales
+quedan resueltas. Las clases de elementos y la selección pura de datos viven en
+`dominio/`, una capa que tampoco puede importar la geometría ni los anfitriones.
+Se trasladan, sin duplicar algoritmos, las primitivas de secciones y perfiles,
+línea quebrada, recorte de recubrimientos y límites de huecos. Los módulos
+originales reexportan su API pública. El paquete de IngeTrazo incluye ambas capas
+y carga sus datos por la identidad de su carpeta, sin importar IngeCAD.
+
+Comprobación local: **85 correctas**, incluidas guardas, pureza de la copia
+compartida, edición en IngeTrazo, pilares y recubrimientos. Falta cerrar la
+publicación de los símbolos privados entre módulos; C no se declara terminado.
 
 ## Medición de partida
 
