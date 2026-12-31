@@ -1,12 +1,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Resumen: clases físicas concretas del catálogo admitidas por el IngeTrazo ensayado (VERSION_ENSAYADA).
-CLASES_MOBILIARIO = frozenset({
-    'IfcFurniture', 'IfcSystemFurnitureElement', 'IfcSanitaryTerminal',
-    'IfcElectricAppliance', 'IfcElectricDistributionBoard', 'IfcSpaceHeater',
-    'IfcUnitaryEquipment', 'IfcBoiler', 'IfcDiscreteAccessory', 'IfcGeographicElement',
-})
+# Resumen: API de las primitivas compartidas; su implementación vive en la capa pura.
+from .dominio.clases_elementos import (
+    CLASES_MOBILIARIO,
+    clase_exportable,
+)
 
-
-def clase_exportable(declarada):
-    """Una clase abstracta o una anotación nunca se presenta como un sólido IFC concreto."""
-    return declarada if declarada in CLASES_MOBILIARIO else 'IfcBuildingElementProxy'
+__all__ = ['CLASES_MOBILIARIO', 'clase_exportable']

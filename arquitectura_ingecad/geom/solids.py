@@ -54,7 +54,7 @@ def _cells(pieces, wall_frame, base, height, openings, spec=None):
         regions = nxt
     partial=[o for o in openings if o.get('cabinet')]
     if partial:
-        from ..openings import cut_band
+        from .cortes_huecos import cut_band
         for o in partial:
             for transverse in cut_band(spec,o):
                 p=spec.point(0,transverse);nxt=[]

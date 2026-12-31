@@ -63,12 +63,9 @@ DATA_KEY = "arquitectura_ingecad"  # la identidad del plugin (antes «arquitectu
 def _clases_mobiliario():
     # Usa el cargador de la extensión: también funciona al cargarla por ruta,
     # sin suponer que su carpeta se ha añadido al sys.path del anfitrión.
-    import importlib.util
+    from importlib import import_module
 
-    ruta = Path(__file__).with_name("arq_shared") / "clases_mobiliario.py"
-    spec = importlib.util.spec_from_file_location("_arq_clases_mobiliario", ruta)
-    modulo = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(modulo)
+    modulo = import_module('.arq_shared.dominio.clases_elementos', _paquete_auxiliares())
     return modulo.CLASES_MOBILIARIO
 
 

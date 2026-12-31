@@ -32,15 +32,6 @@ ERRORES_DATOS = (
 ERRORES_ORDEN = ERRORES_DATOS + (RuntimeError, OSError, ImportError)
 
 
-def primero(iterable, mensaje="no se encuentra el dato buscado"):
-    """El primer elemento, o ValueError con un mensaje legible.
-
-    Sustituye a ``next()`` sin valor por defecto: un StopIteration no dice nada
-    al usuario y no lo capturan las órdenes; un ValueError sí.
-    """
-    for elemento in iterable:
-        return elemento
-    raise ValueError(mensaje)
 _REGISTROS = deque(maxlen=MAX_INCIDENCIAS)
 
 
@@ -76,3 +67,5 @@ def consultar(dibujo=None):
 
 def limpiar():
     _REGISTROS.clear()
+
+from .dominio.colecciones import (primero)

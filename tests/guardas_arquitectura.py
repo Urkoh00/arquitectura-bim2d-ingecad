@@ -91,9 +91,17 @@ def fuentes():
 
 
 def dependencias_superiores(arbol, ruta, modulos):
-    if '/geom/' not in ruta:
+    if '/geom/' not in ruta and '/dominio/' not in ruta:
         return set()
     modulo = modulo_de(ruta)
+    capa_origen = 0 if '/dominio/' in ruta else 1
+
+    def capa(destino):
+        if destino == 'arquitectura_ingecad.dominio' or destino.startswith('arquitectura_ingecad.dominio.'):
+            return 0
+        if destino == 'arquitectura_ingecad.geom' or destino.startswith('arquitectura_ingecad.geom.'):
+            return 1
+        return 2
     resultado = set()
     for nodo in ast.walk(arbol):
         if isinstance(nodo, ast.ImportFrom):
@@ -102,16 +110,12 @@ def dependencias_superiores(arbol, ruta, modulos):
                 completo = origen + '.' + entrada.name
                 destino = completo if completo in modulos else origen
                 if destino.startswith('arquitectura_ingecad.'):
-                    es_geometria = (destino == 'arquitectura_ingecad.geom'
-                                    or destino.startswith('arquitectura_ingecad.geom.'))
-                    if not es_geometria:
+                    if capa(destino) > capa_origen:
                         resultado.add((ruta, destino))
         elif isinstance(nodo, ast.Import):
             for entrada in nodo.names:
                 if entrada.name.startswith('arquitectura_ingecad.'):
-                    es_geometria = (entrada.name == 'arquitectura_ingecad.geom'
-                                    or entrada.name.startswith('arquitectura_ingecad.geom.'))
-                    if not es_geometria:
+                    if capa(entrada.name) > capa_origen:
                         resultado.add((ruta, entrada.name))
     return resultado
 

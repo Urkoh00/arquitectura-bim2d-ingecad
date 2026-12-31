@@ -37,7 +37,7 @@ from .tolerancias import (
 import math
 
 from .soldadura import Soldador
-from ..incidencias_ejecucion import primero
+from ..dominio.colecciones import primero
 
 #: clases que se ven en las vistas (los recintos y los huecos no son materia)
 CLASES = frozenset({
@@ -45,7 +45,7 @@ CLASES = frozenset({
     "IfcBuildingElementProxy", "IfcCovering", "IfcRoof", "IfcStair", "IfcBeam",
     "IfcMember", "IfcPlate", "IfcFooting", "IfcTransportElement", "IfcPipeSegment", "IfcShadingDevice",
 })
-from ..clases_mobiliario import CLASES_MOBILIARIO
+from ..dominio.clases_elementos import CLASES_MOBILIARIO
 CLASES = CLASES | CLASES_MOBILIARIO
 
 #: masas de construcción: entre dos de ellas, una junta coplanaria no se dibuja
@@ -123,7 +123,7 @@ class CamaraQuebrada(Camara):
     profundidad contada desde su plano de corte."""
 
     def __init__(self, p, q, lado, quiebros, profundidad=None, **recorte):
-        from ..vistas_quebrada import tramos, validar
+        from .vistas_quebrada import tramos, validar
 
         super().__init__(p, q, lado, True, profundidad, **recorte)
         self.quiebros = validar(quiebros, self.largo)

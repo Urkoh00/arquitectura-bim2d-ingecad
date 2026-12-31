@@ -27,15 +27,15 @@ def column_inputs(columns, elevation=None):
     out = []
     for cid, m in columns:
         if elevation is not None and m.get('insulation_bands'):
-            from ..recubrimientos_pilar import en_altura
-            from ..sections import column_geometry
+            from .recubrimientos_pilar import en_altura
+            from .secciones_pilar import column_geometry
             m = en_altura(m, elevation)
             m['polygon'] = column_geometry(m['center'], m)['footprint']
         core, cover = None, 0.0
         try:
             cover = float(m.get('cover') or 0.0) + float(m.get('insulation_resolved_thickness') or 0.0)
             if cover > 1e-9 and m.get('center') is not None:
-                from ..sections import column_geometry
+                from .secciones_pilar import column_geometry
                 core = column_geometry(m['center'], {**m, 'cover': 0.0,
                                                      'insulation_resolved_thickness': 0.0})['footprint']
         except (KeyError, TypeError, ValueError) as exc:   # registro antiguo: la huella es todo
@@ -85,7 +85,7 @@ def _solve_records(walls, columns, partitions):
     combined.column_bands = {identificador: [] for identificador, _pilar in columns}
     wall_bands = {w.id: [] for w in specs}
     cache = {}
-    from ..recubrimientos_pilar import en_altura, recortar_al_interior
+    from .recubrimientos_pilar import en_altura, recortar_al_interior
     for lo, hi in zip(heights, heights[1:]):
         if hi - lo <= 1e-9:
             continue

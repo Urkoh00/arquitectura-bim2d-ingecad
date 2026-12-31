@@ -4,7 +4,14 @@
 # Cada clave retirada debe pertenecer al inventario inicial, anclado por SHA-256.
 # Se añaden aquí al completar B/C: una dependencia ya saneada no vuelve a admitirse.
 RESUELTAS = {
-    'capas': frozenset(),
+    'capas': frozenset({
+        ('arquitectura_ingecad/geom/bands.py', 'arquitectura_ingecad.recubrimientos_pilar'),
+        ('arquitectura_ingecad/geom/bands.py', 'arquitectura_ingecad.sections'),
+        ('arquitectura_ingecad/geom/solids.py', 'arquitectura_ingecad.openings'),
+        ('arquitectura_ingecad/geom/vistas.py', 'arquitectura_ingecad.clases_mobiliario'),
+        ('arquitectura_ingecad/geom/vistas.py', 'arquitectura_ingecad.incidencias_ejecucion'),
+        ('arquitectura_ingecad/geom/vistas.py', 'arquitectura_ingecad.vistas_quebrada'),
+    }),
     'privados': frozenset(),
     'lecturas': frozenset({
         ('arquitectura_ingecad/bc3.py', 'leer', 'ruta.read_bytes()'),
