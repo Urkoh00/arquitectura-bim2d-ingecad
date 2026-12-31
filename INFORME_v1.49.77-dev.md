@@ -2,6 +2,8 @@
 
 31-12-2026 · Entrega limitada a A, B y C para revisión e integración de CLAUDEM.
 Rama `codex/v1.49.77-dev`, base `ba060817b5c9214e8150589c0f9202f7464b12d0`.
+Se incorpora por merge `faf5561` de `main`, sin rebase: solo cambia `AGENTS.md`
+y `docs/COORDINACION_ECOSISTEMA.md`, con las reglas comunes v1.2 aprobadas.
 
 ## Estado de la entrega
 
@@ -202,10 +204,23 @@ después. El hook usa la señal del trabajador y marca antes de componer los
 identificadores de xdist. No se suprime ni se rebaja ninguna prueba.
 
 La comprobación conjunta del empaquetado con cuatro trabajadores pasa sus
-14 pruebas. Se repetirá la matriz completa con este ajuste de la infraestructura
-de pruebas. Las seis omisiones de Windows corresponden a entradas externas no
-aportadas, como catálogos reales y un contrato limpio del productor; no se
-presentan como casos comprobados.
+14 pruebas. La matriz de `2261d6d` termina en las cuatro combinaciones con
+7251 correctas, seis omitidas y un fallo: la guarda UTF-8 detecta que la prueba
+nueva de agrupación no pasaba `-X utf8` al Python hijo. Se reproduce localmente
+(un fallo y dos correctas) y se corrige la llamada, sin modificar la guarda.
+Después pasan juntas sus cuatro pruebas, incluida la agrupación real de xdist.
+Se repite la matriz completa con esta corrección. Las seis omisiones corresponden
+a entradas externas no aportadas, como catálogos reales y un contrato limpio del
+productor; no se presentan como casos comprobados.
+
+### Aplicación de las reglas comunes v1.2
+
+Se conserva MEDICIONESARQ como exportación permanente sin valorar. Comprobar la
+coherencia del dato recibido y avisar está permitido; sustituir el dato de su
+dueño no. No se añade código compartido ni se modifica otro repositorio. La
+incorporación de `ARQ_Origen` al IFC y la ampliación de los datos sintéticos
+comunes se tratan como trabajo separado: no forman parte del cierre A–C ni se
+presentan aquí como realizadas.
 
 ## Medición de partida
 
