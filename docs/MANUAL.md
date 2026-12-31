@@ -3061,6 +3061,7 @@ Los tres modos se ofrecen en Opciones generales; IFC y comprobaciones normativas
 
 | Versión | Fecha | Alcance |
 | --- | --- | --- |
+| 1.49.77-dev | 31-12-2026 | Guardas de arquitectura, lectura acotada, Deshacer y recuperación ante datos inválidos; separación del dominio y API compartida. Los contratos y las comprobaciones normativas conservan su significado. |
 | 1.49.71-dev | 23-12-2026 | Auditoría de la 1.49.70: catálogos y bases comprimidas con tope de lectura, descarga del catálogo térmico anclada y comprobada, datos de la parcela troceados y escrituras atómicas |
 | 1.49.74-dev | 29-12-2026 | IngeCAD 0.8.3: persistencia BIM DXF/DWG, apertura, edición y motor nativo opcional |
 | 1.49.73-dev | 28-12-2026 | Botones de opciones inequívocos, entrada de valores, contraste claro/oscuro y expediente ampliado para MEMORIAS-CTEX con ejemplos reproducibles |
