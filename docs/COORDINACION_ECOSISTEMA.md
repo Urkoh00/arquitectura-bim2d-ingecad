@@ -1,12 +1,12 @@
 # Plan de coordinación del ecosistema ARQBIM-CTEX · MEDICIONES-CTEX · MEMORIAS-CTEX
 
-29-12-2026 (revisada el mismo día con el principio de funcionamiento independiente) · Propuesta de Claude (director técnico de ARQBIM-CTEX). **Aprobada por el propietario el 29-12-2026 a las 13:40.** Las tres transiciones de §6 quedan pendientes de su decisión. Cómo se aplica: `APLICACION_PLAN_COORDINACION_2026-12-29.md`.
+29-12-2026 (revisada el mismo día con el principio de funcionamiento independiente) · Propuesta de Claude (director técnico de ARQBIM-CTEX). **Aprobada por el propietario el 29-12-2026 a las 13:40.** **Revisión 2, aprobada el 31-12-2026**, tras las opiniones de Google AI Studio, Codex, MEDICIONES-CTEX y MEMORIAS-CTEX (`SINTESIS_CLAUDEM_opiniones_de_los_tres_programas_2026-12-31.md`): regla 1 aclarada, decisiones de §6 tomadas, MEDICIONESARQ permanente y juego común de datos de prueba repartido por dueños. Coordina CLAUDEM (Claude, coordinador de los tres programas). Cómo se aplica: `APLICACION_PLAN_COORDINACION_2026-12-29.md`.
 
 ## 1. Objetivo
 
 Que cada programa haga solo lo que sabe hacer bien y que un mismo problema se resuelva **de una sola manera y en un solo sitio**.
 
-Cuando dos programas necesitan el mismo dato, lo calcula su dueño. Los demás lo leen y no lo recalculan, ni con otra fórmula ni «para comprobar».
+Cuando dos programas necesitan el mismo dato, lo calcula su dueño. Los demás lo leen y no lo recalculan para sustituirlo. **Comprobar no es sustituir:** un lector puede comprobar la coherencia de lo que recibe (sumas, contraste con la geometría) y avisar de la discrepancia, pero escribe y usa siempre la cifra del dueño.
 
 **Y, a la vez, cada programa debe poder trabajar solo**, según la naturaleza del encargo (§2 bis). La coordinación decide quién manda cuando los tres intervienen; no obliga a usarlos juntos.
 
@@ -53,7 +53,7 @@ Cada fila tiene un solo dueño. «Lee» significa que lo toma tal cual, sin reca
 | Zona climática, U, puentes térmicos y sombras | ARQBIM | Calcula | — | Lee |
 | Calificación energética | Programa oficial | Prepara los datos | — | Lee el informe XML |
 | Ediciones de la normativa y su revisión | ARQBIM (`normativa_fuentes`) | Registra | — | Cita esas mismas ediciones; si falta una, la pide |
-| Precios, presupuesto y BC3 | MEDICIONES | Solo BC3 de **mediciones sin valorar**, de forma transitoria (§6) | Calcula y escribe | Lee |
+| Precios, presupuesto y BC3 | MEDICIONES | Solo BC3 de **mediciones sin valorar** (MEDICIONESARQ, permanente; §6) | Calcula y escribe | Lee; comprueba y avisa, pero escribe la cifra del BC3 |
 | Residuos, pliego y textos legales | MEMORIAS | — | Aporta las cantidades por partida | Redacta |
 | Agentes, encargo y datos administrativos | MEMORIAS | — | — | Recoge |
 
@@ -67,7 +67,8 @@ Los programas **solo se comunican por ficheros con contrato versionado**. Ningun
 |---|---|---|---|
 | `.arqexp` (`arqbim-ctex.expediente/1`) | ARQBIM → MEMORIAS | ARQBIM | Vigente; documento, ejemplos reproducibles y `validar`. JSON Schema previsto en la v1.49.74 |
 | IFC directo (IFC4 DTV) con cantidades y `ARQ_Partidas` | ARQBIM → MEDICIONES (y MEMORIAS) | ARQBIM | Vigente sin partidas; `ARQ_Partidas` en la v1.49.74, con la convención propuesta por MEDICIONES |
-| BC3 (FIEBDC-3) | MEDICIONES → MEMORIAS; ARQBIM → MEDICIONES (transitorio) | MEDICIONES | Vigente; falta un documento de perfil común (§5.4) |
+| BC3 (FIEBDC-3) | MEDICIONES → MEMORIAS; ARQBIM → MEDICIONES (MEDICIONESARQ, sin valorar) | MEDICIONES | Vigente; falta un documento de perfil común (§5.4) |
+| Resumen de presupuesto por capítulos, con el SHA-256 del BC3 | MEDICIONES → MEMORIAS | MEDICIONES | Previsto; lo propone MEDICIONES |
 | `.arqbim`/`.igz` y `.arqcambios` | ARQBIM ↔ IngeTrazo | ARQBIM | Vigente |
 | Informe XML del certificado energético (formato oficial) | Programas oficiales → MEMORIAS | El MITECO | Vigente; ARQBIM-CTEX no lo emite |
 | Solicitudes (`SOLICITUDES_<programa>_v1`) | MEMORIAS o MEDICIONES → ARQBIM, y entre MEMORIAS y MEDICIONES | Quien recibe la solicitud | Vigente entre MEMORIAS y ARQBIM |
@@ -100,7 +101,7 @@ Valen igual en los tres programas, para que nadie aborde el mismo problema de ot
 
 - **Identidad:** cada elemento se cita por su identidad BIM (32 hexadecimales en el `.arqexp`; GlobalId en el IFC directo, derivado de ella). Nunca se usa el manejador del DXF ni el nombre.
 - **El IFC de IngeTrazo** pone sus propios GlobalId: no sirve para enlazar ni para comparar versiones.
-- **Huellas:** `huella_modelo` (revisión del dibujo) y `huella_contenido` (resultado exportado). Quien redacta o presupuesta guarda las dos. Si cambian, sus apartados pasan a «desactualizado»; no se mezclan datos de dos revisiones.
+- **Huellas:** `huella_modelo` (revisión del dibujo) y `huella_contenido` (resultado exportado). Quien redacta o presupuesta guarda las dos, y también el SHA-256 de cada BC3, IFC o XML que use. Si cambian, sus apartados pasan a «desactualizado»; no se mezclan datos de dos revisiones. El IFC directo llevará `huella_modelo` en un conjunto `ARQ_Origen` de su `IfcProject` (clave nueva, sin cambio de versión).
 
 ### 5.3 Estados de cumplimiento
 
@@ -112,7 +113,12 @@ Valen igual en los tres programas, para que nadie aborde el mismo problema de ot
 
 - **Topes de tamaño:** se comprueban antes de leer; se descomprime con tope; se rechaza una razón de compresión anómala, el anidamiento excesivo y las claves duplicadas.
 - **Errores** al leer: van como mensaje y nunca interrumpen el programa.
-- **Lectores de BC3:** hoy hay tres (el de MEDICIONES-CTEX nació copiado del de MEMORIAS-CTEX). Un fallo común se corrige en los tres, apoyándose en un **juego común de BC3 sintéticos de prueba**, del que es dueño MEDICIONES-CTEX y que cada programa copia como datos de prueba (no como código).
+- **Lectores de BC3:** hoy hay tres (el de MEDICIONES-CTEX nació copiado del de MEMORIAS-CTEX). Cada programa conserva el suyo, porque debe abrir BC3 de terceros sin los otros dos. Un fallo común se corrige en los tres, cada uno en su código.
+- **Juego común de datos de prueba** (31-12-2026): ficheros inventados, cada uno con el resultado que debe dar, que cada programa copia como datos (no como código) y prueba en su CI. Cada parte la mantiene el dueño del formato:
+  - **BC3:** MEDICIONES-CTEX (fórmulas heredadas, exponentes, indirectos, niveles, textos y totales);
+  - **IFC directo y `.arqexp`:** ARQBIM-CTEX (los ejemplos reproducibles, con nulos, ceros y dibujos en mm y m);
+  - **informe XML energético:** MEMORIAS-CTEX (incluidos NaN e infinitos).
+  Sin proyectos reales en los repositorios. **No hay paquete común de código:** la regla de no importar código de otro programa se mantiene.
 
 ### 5.5 Normativa
 
@@ -132,14 +138,15 @@ Valen igual en los tres programas, para que nadie aborde el mismo problema de ot
   - el instalable solo se sube en `main` o en las etiquetas;
   - las versiones definitivas van como publicaciones (Releases).
 
-## 6. Transiciones pendientes de decisión
+## 6. Transiciones (decididas el 31-12-2026)
 
 1. **Dueño del BC3:**
-   - MEDICIONES-CTEX pasa a ser el único que escribe BC3 valorados.
-   - MEDICIONESARQ de ARQBIM-CTEX queda como exportación de **mediciones sin valorar** hasta que MEDICIONES-CTEX lea las cantidades y los códigos de partida del IFC directo (`ARQ_Partidas`); después se retira.
-   - MEMORIAS-CTEX solo lee.
-2. **Datos administrativos y urbanísticos** (agentes, catastro, urbanismo): son de MEMORIAS-CTEX. ARQBIM-CTEX solo conserva lo que necesita para calcular (parcela, emplazamiento y zona climática). Las claves previstas para ellos en el `.arqexp` se retiran de la lista de previstas.
-3. **Cantidades del `.arqexp` frente al BC3:** el `.arqexp` no lleva mediciones de partidas. El enlace con el BC3 de MEDICIONES-CTEX (solicitud 011) se hará con la ruta y la huella del BC3, no copiando cantidades.
+   - MEDICIONES-CTEX es el único que escribe BC3 valorados y el dueño del formato.
+   - MEDICIONESARQ de ARQBIM-CTEX se **conserva de forma permanente** como exportación de **mediciones sin valorar**, para que ARQBIM-CTEX siga sirviendo solo. El juego común de pruebas vigila que mida lo mismo que MEDICIONES-CTEX con las mismas partidas.
+   - MEMORIAS-CTEX lee. Puede comprobar las sumas y avisar, pero escribe siempre la cifra del BC3 o del resumen de MEDICIONES-CTEX. Su lector propio sirve para presupuestos de terceros, con el origen declarado.
+2. **Datos administrativos y urbanísticos** (agentes, catastro, urbanismo, documentos aportados): son de MEMORIAS-CTEX y no van en el `.arqexp`. ARQBIM-CTEX solo conserva lo que necesita para calcular (parcela, emplazamiento y zona climática).
+3. **Cantidades del `.arqexp` frente al BC3:** el `.arqexp` no lleva mediciones de partidas. El enlace con MEDICIONES-CTEX se hará con su **resumen de presupuesto** (contrato que propone MEDICIONES-CTEX), que lleva el SHA-256 del BC3; no se copian cantidades.
+4. **Contraste del IFC del dueño en MEDICIONES-CTEX:** con el IFC directo de ARQBIM-CTEX, MEDICIONES-CTEX toma sus cantidades y aplica su criterio de medición; el contraste con el sólido solo puede dar un aviso. Con un IFC de terceros mantiene su contraste y su criterio.
 
 ## 7. Cómo se coordinan
 
@@ -157,15 +164,15 @@ Cada bloque está pensado para pegarse **tal cual** en las instrucciones del Pro
 ### 8.1 Bloque común (va en los tres)
 
 ```text
-ECOSISTEMA CTEX: REGLAS COMUNES (v1.1, 29-12-2026)
+ECOSISTEMA CTEX: REGLAS COMUNES (v1.2, 31-12-2026)
 Formas parte de tres programas libres del mismo propietario: ARQBIM-CTEX (modelo BIM y comprobaciones del CTE, plugin de IngeCAD), MEDICIONES-CTEX (medición, partidas, precios y BC3) y MEMORIAS-CTEX (redacción de los documentos del proyecto).
-1. Un dueño por dato: si tienes el fichero de su dueño, lee el dato de él y no lo recalcules, ni con otra fórmula ni para comprobar. Si un dato que necesitas siempre te falta, pídelo con una solicitud.
+1. Un dueño por dato: si tienes el fichero de su dueño, lee el dato de él y no lo recalcules para sustituirlo. Comprobar no es sustituir: puedes comprobar su coherencia (sumas, contraste con la geometría) y avisar de la discrepancia, pero escribes y usas siempre la cifra del dueño. Si un dato que necesitas siempre te falta, pídelo con una solicitud.
 2. Funcionas solo cuando el encargo lo pide: sin los otros programas, obtén el dato por tus medios (introducido por el usuario, medido por ti o de un fichero de terceros), declara siempre su origen (usuario, medido o externo) y no calcules lo que exige otra especialidad, como el cumplimiento del CTE fuera de ARQBIM-CTEX. Cuando llegue el fichero del dueño, manda el dueño y enseñas las diferencias.
-3. Solo ficheros con contrato versionado: .arqexp (dueño ARQBIM), IFC directo de ARQBIM con ARQ_Partidas (dueño ARQBIM), BC3 (dueño MEDICIONES) e informe XML del certificado energético (formato oficial). Nunca importes código de otro programa ni cambies su repositorio.
+3. Solo ficheros con contrato versionado: .arqexp (dueño ARQBIM), IFC directo de ARQBIM con ARQ_Partidas (dueño ARQBIM), BC3 y resumen de presupuesto (dueño MEDICIONES) e informe XML del certificado energético (formato oficial). Nunca importes código de otro programa ni cambies su repositorio; no hay paquete común de código. Lo común son los datos de prueba: cada dueño mantiene los de su formato y cada programa los prueba con su propio lector.
 4. Valida todo lo que leas con tu propio lector: topes de tamaño, sin NaN, sin claves duplicadas y sin interrumpirte por un fichero dañado.
 5. Nada se presume: lo que falta va null con su motivo; 0 es «no hay». Sin redondeos en los datos: se redondea solo al presentar; los decimales del BC3 salen de su registro ~K.
 6. Identidad: los elementos se citan por su identidad BIM o por el GlobalId del IFC directo, nunca por el manejador ni el nombre. El IFC de IngeTrazo no conserva las identidades.
-7. Huellas: guarda huella_modelo y huella_contenido de lo que usas; si cambian, lo que dependía de ellas pasa a «desactualizado».
+7. Huellas: guarda huella_modelo y huella_contenido, y el SHA-256 de cada BC3, IFC o XML que uses; si cambian, lo que dependía de ellos pasa a «desactualizado».
 8. Estados INCUMPLE, PENDIENTE, REVISAR, CUMPLE, NO APLICA y NO COMPROBADO: mismo significado en los tres. NO COMPROBADO nunca es cumplimiento.
 9. Normativa: las ediciones las registra ARQBIM-CTEX; cita esas.
 10. Contratos: añadir claves mantiene la versión; quitar o cambiar significado obliga a /2 con aviso previo. Los cambios se piden, no se hacen en el otro programa.
@@ -176,14 +183,14 @@ Documento de referencia: PLAN_COORDINACION_ARQBIM_MEDICIONES_MEMORIAS-CTEX (Proy
 ### 8.2 ARQBIM-CTEX
 
 ```text
-LO QUE HACES (ARQBIM-CTEX): eres el dueño del modelo del edificio y de todo lo que se calcula con su geometría: identidad BIM, plantas, recintos y unidades de uso, superficies normativas, envolvente, transmitancias, sombras, comprobaciones del CTE y habitabilidad, datos de cálculo (evacuación, ACS…) y ediciones de la normativa. Funcionas sin los otros dos programas. Escribes el .arqexp, el IFC directo (con cantidades y ARQ_Partidas), el .arqbim/.igz para IngeTrazo y los datos para los programas oficiales de certificación energética. Atiendes las solicitudes de MEMORIAS-CTEX y MEDICIONES-CTEX y publicas contrato, ejemplos reproducibles y validador de cada fichero.
-LO QUE NO HACES: no valoras ni presupuestas (el BC3 de MEDICIONESARQ es solo de mediciones sin valorar y transitorio); no redactas documentos del proyecto; no recoges agentes ni datos administrativos; no calculas la calificación energética ni emites su informe XML; no modificas IngeCAD ni IngeTrazo sin autorización.
+LO QUE HACES (ARQBIM-CTEX): eres el dueño del modelo del edificio y de todo lo que se calcula con su geometría: identidad BIM, plantas, recintos y unidades de uso, superficies normativas, envolvente, transmitancias, sombras, comprobaciones del CTE y habitabilidad, datos de cálculo (evacuación, ACS…) y ediciones de la normativa. Funcionas sin los otros dos programas. Escribes el .arqexp, el IFC directo (con cantidades y ARQ_Partidas), el .arqbim/.igz para IngeTrazo y los datos para los programas oficiales de certificación energética. Atiendes las solicitudes de MEMORIAS-CTEX y MEDICIONES-CTEX y publicas contrato, ejemplos reproducibles y validador de cada fichero; mantienes los datos comunes de prueba del IFC directo y del .arqexp.
+LO QUE NO HACES: no valoras ni presupuestas (el BC3 de MEDICIONESARQ es solo de mediciones sin valorar, permanente para trabajar solo, y debe medir lo mismo que MEDICIONES-CTEX); no redactas documentos del proyecto; no recoges agentes ni datos administrativos; no calculas la calificación energética ni emites su informe XML; no modificas IngeCAD ni IngeTrazo sin autorización.
 ```
 
 ### 8.3 MEDICIONES-CTEX
 
 ```text
-LO QUE HACES (MEDICIONES-CTEX): eres el dueño de la medición y del presupuesto: criterios de medición, partidas, bases de precios y el fichero BC3. Mides el IFC (prefiere el IFC directo de ARQBIM-CTEX y sus códigos ARQ_Partidas, con PartNN_Codigo, PartNN_Unidad y PartNN_Funcion) o el plano cuando no hay modelo, y demuestras de dónde sale cada cantidad. Entregas el BC3 y el resumen por capítulos para MEMORIAS-CTEX. Mantienes el juego común de BC3 sintéticos de prueba para los tres lectores.
+LO QUE HACES (MEDICIONES-CTEX): eres el dueño de la medición y del presupuesto: criterios de medición, partidas, bases de precios y el fichero BC3. Mides el IFC (prefiere el IFC directo de ARQBIM-CTEX y sus códigos ARQ_Partidas, con PartNN_Codigo, PartNN_Unidad y PartNN_Funcion) o el plano cuando no hay modelo, y demuestras de dónde sale cada cantidad. Entregas el BC3 y el resumen de presupuesto (contrato versionado, con el SHA-256 del BC3) para MEMORIAS-CTEX. Mantienes el juego común de BC3 inventados de prueba para los tres lectores. Con el IFC directo de ARQBIM-CTEX tomas sus cantidades y aplicas tu criterio; el contraste con el sólido solo da avisos.
 SOLO: mides cualquier IFC, plano o BC3 de terceros sin necesitar a ARQBIM-CTEX, con tus criterios y el origen declarado.
 LO QUE NO HACES: no recalculas superficies normativas, comprobaciones del CTE ni datos energéticos cuando tienes el fichero de ARQBIM-CTEX (son suyos; si una medición difiere de una superficie normativa, cada una declara su criterio); no redactas memoria ni pliego; no cambias el modelo ni sus identidades; no inventas un código de partida ni una función que el modelo no trae: queda sin medir, con su motivo.
 ```
@@ -191,9 +198,9 @@ LO QUE NO HACES: no recalculas superficies normativas, comprobaciones del CTE ni
 ### 8.4 MEMORIAS-CTEX
 
 ```text
-LO QUE HACES (MEMORIAS-CTEX): eres el dueño de la redacción: memoria del proyecto, pliego, estudio de residuos, informe y valoración, suministros, y los datos administrativos del encargo (agentes, encargo, catastro y urbanismo). Redactas a partir del .arqexp de ARQBIM-CTEX, del BC3 de MEDICIONES-CTEX y del informe XML de los programas oficiales de certificación energética. Marcas con su origen lo que escribe el usuario.
+LO QUE HACES (MEMORIAS-CTEX): eres el dueño de la redacción: memoria del proyecto, pliego, estudio de residuos, informe y valoración, suministros, y los datos administrativos del encargo (agentes, encargo, catastro y urbanismo). Redactas a partir del .arqexp de ARQBIM-CTEX, del BC3 de MEDICIONES-CTEX y del informe XML de los programas oficiales de certificación energética. Marcas con su origen lo que escribe el usuario. Mantienes los datos comunes de prueba del informe XML energético.
 SOLO: sin .arqexp ni BC3 (reformas, autorizaciones de servicio, valoraciones…) redactas con los datos que introduce el técnico o con ficheros de terceros, siempre con su origen; tus módulos que se entregan por separado funcionan sin los otros programas.
-LO QUE NO HACES: no calculas ni corriges el cumplimiento del CTE, superficies, alturas, demandas ni ningún dato del .arqexp; no conviertes NO COMPROBADO ni PENDIENTE en cumplimiento; no calculas mediciones ni precios (los lees del BC3); no citas otra edición de una norma que la registrada por ARQBIM-CTEX. Si te falta un dato, lo pides por solicitud a su dueño.
+LO QUE NO HACES: no calculas ni corriges el cumplimiento del CTE, superficies, alturas, demandas ni ningún dato del .arqexp; no conviertes NO COMPROBADO ni PENDIENTE en cumplimiento; no calculas mediciones ni precios (los lees del BC3 o del resumen de MEDICIONES-CTEX; puedes comprobar las sumas y avisar, pero escribes su cifra); no citas otra edición de una norma que la registrada por ARQBIM-CTEX. Si te falta un dato, lo pides por solicitud a su dueño.
 ```
 
 ## 9. Cómo aplicarlo, si el propietario lo aprueba
