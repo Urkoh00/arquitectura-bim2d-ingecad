@@ -69,3 +69,8 @@ def limpiar():
     _REGISTROS.clear()
 
 from .dominio.colecciones import (primero)
+
+__all__ = [
+    'MAX_INCIDENCIAS', 'ERRORES_DATOS', 'ERRORES_ORDEN',
+    'registrar', 'consultar', 'limpiar', 'primero',
+]

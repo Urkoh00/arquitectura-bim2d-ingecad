@@ -272,3 +272,9 @@ def capas_geometricas(pilar, resultado):
     return capas
 
 from .geom.recubrimientos_pilar import (en_altura, recortar_al_interior)
+
+__all__ = [
+    'avisos_ocultos_por_perfil', 'aplicar_tipo', 'normalizar', 'espesor_total',
+    'resolver', 'resolver_franjas', 'resolver_modelo', 'capas_geometricas',
+    'en_altura', 'recortar_al_interior',
+]
