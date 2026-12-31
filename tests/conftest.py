@@ -49,9 +49,12 @@ if (ROOT / "scripts" / "bundle_roundtrip.py").is_file() and not os.environ.get("
 CONSTRUYEN_PAQUETE = {"test_paquete.py", "test_r43_paquete_ci.py", "test_usabilidad6_paquete.py"}
 
 
+@pytest.hookimpl(tryfirst=True)
 def pytest_collection_modifyitems(config, items):
     """Con ``-n 4 --dist loadgroup``, cada fichero de pruebas va entero a un solo proceso."""
-    if config.getoption("dist", "no") != "loadgroup":
+    # xdist pone dist="no" en el trabajador y conserva la decisión en loadgroup.
+    # Hay que marcar antes de que su hook componga los identificadores de grupo.
+    if config.getoption("dist", "no") != "loadgroup" and not getattr(config.option, "loadgroup", False):
         return
     for prueba in items:
         fichero = prueba.path.name
