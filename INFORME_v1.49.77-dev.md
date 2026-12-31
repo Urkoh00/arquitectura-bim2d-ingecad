@@ -186,6 +186,27 @@ El contraste de salidas del edificio de seis plantas se guarda aparte. Sus
 tiempos, tomados mientras había otras pruebas en marcha, no se usan como una
 comparación de rendimiento.
 
+### Coordinación de la batería paralela
+
+La matriz de `8315678` completa Linux con y sin motor nativo. En Windows sin
+motor nativo termina con 7249 correctas, seis omitidas y dos errores al construir
+el paquete de las pruebas R43. El mensaje de `CalledProcessError` no mostraba
+la salida capturada; ahora el montaje de esa prueba informa stdout y stderr,
+manteniendo el requisito de retorno cero.
+
+Se reproduce además un fallo de la agrupación: xdist cambia `dist` a `no` en el
+trabajador y conserva la selección en `loadgroup`. El hook anterior retornaba
+antes de marcar, permitiendo varios constructores del mismo ZIP en paralelo.
+Una prueba con dos trabajadores reales demuestra dos escritores antes y uno
+después. El hook usa la señal del trabajador y marca antes de componer los
+identificadores de xdist. No se suprime ni se rebaja ninguna prueba.
+
+La comprobación conjunta del empaquetado con cuatro trabajadores pasa sus
+14 pruebas. Se repetirá la matriz completa con este ajuste de la infraestructura
+de pruebas. Las seis omisiones de Windows corresponden a entradas externas no
+aportadas, como catálogos reales y un contrato limpio del productor; no se
+presentan como casos comprobados.
+
 ## Medición de partida
 
 Se utiliza una copia separada e intacta de la v1.49.76. Cada repetición abre el
