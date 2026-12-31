@@ -38,7 +38,7 @@ def planos(registro):
     """Los datos de un recinto como los muestran los campos."""
     datos = I.datos_de(registro)
     return {"uso": (registro.get("cte") or {}).get("HE3", ""), "potencia": I.mostrar_potencia(datos),
-            "lux": I._corto(datos["lux"]) if "lux" in datos else "", "control": datos.get("control", ""),
+            "lux": I.mostrar_numero(datos["lux"]) if "lux" in datos else "", "control": datos.get("control", ""),
             "natural": datos.get("natural", "")}
 
 

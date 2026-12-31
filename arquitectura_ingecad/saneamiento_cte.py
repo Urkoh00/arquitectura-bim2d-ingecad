@@ -14,7 +14,7 @@ import math
 
 from . import bajantes as BA
 from . import saneamiento_hs5 as HS
-from .cumplimiento import _cuantos, _num, detalle, fila, peor
+from .cumplimiento import cantidad_comprobada as _cuantos, numero_comprobado as _num, detalle, fila, peor
 
 ARTICULO = "DB-HS 5, "
 SIFONES = (("Sin declarar", ""), ("Un sifón por aparato", "individual"), ("Bote sifónico en baños y aseos", "bote"))

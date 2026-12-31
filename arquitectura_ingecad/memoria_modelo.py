@@ -227,7 +227,7 @@ def transmitancia(pieza, biblioteca):
         coincidencias = [
             dato
             for nombre, dato in biblioteca.get(apartado, {}).items()
-            if termica._plano(nombre) == termica._plano(materiales[papel])
+            if termica.normalizar_texto(nombre) == termica.normalizar_texto(materiales[papel])
         ]
         if len(coincidencias) != 1:
             return None

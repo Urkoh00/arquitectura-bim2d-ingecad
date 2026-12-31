@@ -483,7 +483,7 @@ def ficha(ctx, valores, documento):
         QTableWidgetItem,
     )
 
-    from .bim_dialogs import _dialog
+    from .bim_dialogs import crear_dialogo as _dialog
 
     cuadro, disposicion, botones = _dialog(
         ctx, "ARQBIM-CTEX — Tipologías",

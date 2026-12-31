@@ -181,7 +181,7 @@ class EscenaPrevia:
         locales = [vista.local(p) for p in self.vertices]
         distancias = [tuple(sum(a * b for a, b in zip(p, normal)) - limite
                             for normal, limite in vista.planos) for p in locales]
-        proyectados = [vista._imagen(p)[:2] if all(d >= 0 for d in distancias[i]) else None
+        proyectados = [vista.imagen(p)[:2] if all(d >= 0 for d in distancias[i]) else None
                        for i, p in enumerate(locales)]
         segmentos = []
         for inicial, final in self.aristas:
@@ -201,9 +201,9 @@ class EscenaPrevia:
                 q = (proyectados[final] if ultimo == 1 else None)
                 if p is None:
                     punto = tuple(a[i] + (b[i] - a[i]) * primero for i in range(3))
-                    p = vista._imagen(punto)[:2]
+                    p = vista.imagen(punto)[:2]
                 if q is None:
                     punto = tuple(a[i] + (b[i] - a[i]) * ultimo for i in range(3))
-                    q = vista._imagen(punto)[:2]
+                    q = vista.imagen(punto)[:2]
                 segmentos.append((p, q))
         return segmentos

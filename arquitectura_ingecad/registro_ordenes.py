@@ -2,7 +2,7 @@
 # Resumen: registro único de herramientas, menús, alias, perfiles y eventos del plugin.
 from __future__ import annotations
 
-from . import _VERSION
+from . import version_actual
 
 import math
 import os
@@ -124,12 +124,12 @@ from .incidencias_ejecucion import ERRORES_ORDEN
 def arqdiag(ctx, *args):
     """El informe se calcula una vez para el texto y la ficha de diagnóstico."""
     from .diagnostico import ejecutar
-    return ejecutar(ctx, _VERSION, args, con_cuadro=True)
+    return ejecutar(ctx, version_actual(), args, con_cuadro=True)
 
 
 def arqdiag_texto(ctx, *args):
     from .diagnostico import ejecutar
-    return ejecutar(ctx, _VERSION, args)
+    return ejecutar(ctx, version_actual(), args)
 
 def unionesarq(ctx,*args):
     try:
@@ -338,7 +338,7 @@ def configuracion_plugin() -> dict:
     return dict(
         **extra,
         on_document_open=al_abrir,
-        version=_VERSION,
+        version=version_actual(),
         description="Dibujo arquitectónico 2D con objetos BIM: muros, pilares, carpinterías, recintos, secciones y alzados",
         tools=herramientas,
         commands=comandos,

@@ -97,7 +97,7 @@ def _vertical(cara, plano, sala, salas, modelo, tramos, solidos):
                                             (x1, max(ys)), (x0, max(ys))])
         _anadir(salida, seleccion, plano, _datos(sala, tramo['tipo'], tramo['muro']))
     # Los tramos interiores se cortan por los mismos cambios de vecindad que usa HE.
-    vecinas = [otra for otra in salas if otra is not sala and HE._solapan(sala, otra)]
+    vecinas = [otra for otra in salas if otra is not sala and HE.solapamiento_vertical(sala, otra)]
     marcas = [p for otra in vecinas for p in otra['room']['outer']]
     finales = []
     for pieza in piezas:
@@ -106,19 +106,19 @@ def _vertical(cara, plano, sala, salas, modelo, tramos, solidos):
         a = plano.punto((min(xs), min(ys)))[:2]
         b = plano.punto((max(xs), min(ys)))[:2]
         largo = math.dist(a, b)
-        cortes = HE._cortar(a, b, largo, plano.normal[:2], marcas) if largo else []
+        cortes = HE.cortar_tramo(a, b, largo, plano.normal[:2], marcas) if largo else []
         for inicio, final in cortes:
             x0, x1 = sorted((plano.proyectar((*inicio, sala['base']))[0],
                              plano.proyectar((*final, sala['base']))[0]))
             seleccion, _resto = _cortar([pieza], [(x0, min(ys)), (x1, min(ys)),
                                                 (x1, max(ys)), (x0, max(ys))])
             medio = tuple((inicio[i] + final[i]) / 2 for i in range(2))
-            tocados, distancia = HE._atravesar(medio, plano.normal[:2], solidos)
+            tocados, distancia = HE.atravesar_solidos(medio, plano.normal[:2], solidos)
             elemento = next((ident for clase, ident in tocados if clase == 'muro'), None)
             vecina = None
             if distancia is not None:
                 sonda = tuple(medio[i] + plano.normal[i] * (distancia + HE.MARGEN) for i in range(2))
-                vecina = next((otra for otra in vecinas if HE._dentro(sonda, otra)), None)
+                vecina = next((otra for otra in vecinas if HE.punto_en_sala(sonda, otra)), None)
             tipo = 'interior' if vecina else 'sin_resolver'
             motivo = '' if vecina else 'Cara no incluida en la envolvente por HE; vecindad sin resolver'
             _anadir(finales, seleccion, plano, _datos(
@@ -175,7 +175,7 @@ def _horizontal(cara, plano, sala, salas, result, base_minima):
             seleccion, piezas = _cortar(piezas, recorte)
             _anadir(salida, seleccion, plano, _datos(sala, 'interior', vecino=otra['id']))
     cota_sonda = sala['base'] - HE.MARGEN if suelo else sala['base'] + sala['altura'] + HE.MARGEN
-    for pieza in HE._huella_solidos(result, cota_sonda):
+    for pieza in HE.huellas_de_solidos(result, cota_sonda):
         seleccion, piezas = _cortar(piezas, [plano.proyectar((*p, cota)) for p in pieza])
         _anadir(salida, seleccion, plano, _datos(
             sala, 'interior', motivo='Encuentro con masa constructiva; sin recinto correspondiente',
@@ -189,8 +189,8 @@ def generar(modelo, result, salas):
     salida = []
     base_minima = min((sala['base'] for sala in salas), default=None)
     for sala in salas:
-        tramos = HE._tramos(sala, salas, result, modelo['muros'])
-        solidos = HE._solidos(network_at(result, sala['base'] + 4 * HE.TOLERANCIA))
+        tramos = HE.tramos_de_envolvente(sala, salas, result, modelo['muros'])
+        solidos = HE.solidos_de_planta(network_at(result, sala['base'] + 4 * HE.TOLERANCIA))
         for exterior, huecos in sala['envolvente']['faces']:
             cara = {'outer': exterior, 'holes': huecos}
             plano = PlanoCara(cara)

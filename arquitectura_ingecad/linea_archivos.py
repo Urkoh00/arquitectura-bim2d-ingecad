@@ -18,10 +18,10 @@ class ArchivoTexto(PreguntasTexto, Tool):
         self.ctx = ContextoLinea(self.ctx)
         self._campos_texto = None
         if self.orden_original == "AYUDAARQ":
-            from . import _VERSION
+            from . import version_actual
             from .ayuda import mostrar_ayuda
 
-            mostrar_ayuda(self.ctx, _VERSION)
+            mostrar_ayuda(self.ctx, version_actual())
             self.ctx.finish()
         elif self.orden_original == "EXPORTARBIM":
             documento = require_document(self.ctx)

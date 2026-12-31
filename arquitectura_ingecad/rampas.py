@@ -295,7 +295,7 @@ def _simbolo_con_giro(datos):
     for p in f["piezas"]:
         if p["tipo"] == "tramo":
             fin = (p["o"][0] + p["d"][0] * p["largo"], p["o"][1] + p["d"][1] * p["largo"])
-            contorno = T._rect_orientado(p["o"], fin, (-p["d"][1], p["d"][0]), w)
+            contorno = T.rectangulo_orientado(p["o"], fin, (-p["d"][1], p["d"][0]), w)
             trazos.append({"points": contorno, "closed": True})
             trazos.append({"points": [contorno[0], contorno[2]], "closed": False})
         elif p["tipo"] == "meseta":
@@ -306,8 +306,8 @@ def _simbolo_con_giro(datos):
             trazos.append({"points": derecho + izquierdo[::-1], "closed": True})
             # Juntas entre tramos y mesetas: radios del arco.
             for plano in cuerpo(datos)[1:]:
-                trazos.append({"points": [T._en_arco(datos["radius"], plano["x0"], -w / 2),
-                                          T._en_arco(datos["radius"], plano["x0"], w / 2)], "closed": False})
+                trazos.append({"points": [T.punto_en_arco(datos["radius"], plano["x0"], -w / 2),
+                                          T.punto_en_arco(datos["radius"], plano["x0"], w / 2)], "closed": False})
             trazos.append({"points": f["eje"], "closed": False})
     for zona in f["zonas"]:
         trazos += _zona(zona)

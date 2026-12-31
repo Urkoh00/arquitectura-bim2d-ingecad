@@ -54,7 +54,7 @@ from .muros_extremos import (
 )
 
 from .muros_edicion import (
-    _EPS,
+    EDICION_TRAMOS_MURO as _EPS,
     marco_muro as _wall_frame,
     cambiar_anfitrion as _rehost,
     huecos_del_muro as _openings_of,

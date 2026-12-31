@@ -107,7 +107,7 @@ def _niveles_canonicos(dibujo):
 
 def huella(dibujo):
     """SHA-256 de los metadatos BIM (ordenados), de los parámetros y del catálogo de niveles."""
-    from .parameters_arq import _raw
+    from .parameters_arq import texto_guardado as _raw
 
     registros = sorted((json.dumps(_json(r), sort_keys=True, ensure_ascii=False)
                         for _e, r in _registros(dibujo)))
@@ -191,10 +191,10 @@ def _superficies(dibujo):
             fila["motivo_use_deducido"] = ("El uso está declarado en use; no se deduce."
                                            if registro.get("use") else "El nombre no permite deducir un grupo de uso.")
         if nombre_unidad not in por_unidad:
-            subtotal = superficies._subtotales_vacios()
+            subtotal = superficies.subtotales_vacios()
             subtotal.pop("construida")  # No se ha calculado superficie construida por unidad.
             por_unidad[nombre_unidad] = {"unidad_uso": unidad, **subtotal}
-        superficies._acumular(por_unidad[nombre_unidad], fila)
+        superficies.acumular_subtotal(por_unidad[nombre_unidad], fila)
     totales["por_unidad_uso"] = por_unidad
     return {"criterio": superficies.DEFAULT, "recintos": filas, "totales": totales}
 
@@ -341,7 +341,7 @@ def _resumen(comprobaciones):
 
 def construir(documento, *, ahora=None):
     """Diccionario del expediente para el documento de IngeCAD (``documento.doc`` es el DXF)."""
-    from . import _VERSION
+    from . import version_actual
     from .parameters_arq import load_defaults
     from .unidades_exportacion import exigir_metros
 
@@ -364,7 +364,7 @@ def construir(documento, *, ahora=None):
     comprobaciones = _bloque("comprobaciones", lambda: _comprobaciones(documento, dibujo, datos_calculo), incompletos) or []
     expediente = {
         "esquema": ESQUEMA,
-        "generador": {"programa": "ARQBIM-CTEX", "version": _VERSION},
+        "generador": {"programa": "ARQBIM-CTEX", "version": version_actual()},
         "fecha": (ahora or datetime.datetime.now()).isoformat(timespec="seconds"),
         "huella_modelo": huella(dibujo),
         "proyecto": _bloque("proyecto", lambda: _proyecto(valores), incompletos),

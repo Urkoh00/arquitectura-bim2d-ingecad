@@ -545,7 +545,7 @@ def biblioteca_he(ctx, *args):
                 doc = None
             if resto:
                 try:
-                    z = _pa._normaliza_zona(resto)
+                    z = _pa.normalizar_zona(resto)
                 except ValueError:
                     ctx.echo("BIBLIOTECAHE: zona no válida. Use alfa, A, B, C, D o E.")
                     return _pa.zona_cte(doc) if doc is not None else _hg.zona_proyecto()

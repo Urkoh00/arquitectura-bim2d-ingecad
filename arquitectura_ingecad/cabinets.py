@@ -167,7 +167,7 @@ def _niche_symbols(spec,rec):
     result=[];fw=float(rec['frame_width'])
     full={**rec,'cabinet':False,'leaves':1,'face':'interior','frame_depth':min(.05,rec['niche_depth'])}
     lo,hi=OP.frame_band(spec,full);h=hi if rec['side']>0 else lo
-    if fw:result.extend(OP._jambs(spec.point,rec['offset'],rec['offset']+rec['width'],fw,lo,hi,h,float(rec.get('leaf_thickness')or OP.LEAF_THICKNESS)))
+    if fw:result.extend(OP.jambas_en_planta(spec.point,rec['offset'],rec['offset']+rec['width'],fw,lo,hi,h,float(rec.get('leaf_thickness')or OP.LEAF_THICKNESS)))
     for front in fronts(spec,rec):
         shift=front['_track']
         def pt(p,shift=shift):return(p[0]+spec.n[0]*shift,p[1]+spec.n[1]*shift)

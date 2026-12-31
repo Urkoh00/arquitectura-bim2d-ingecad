@@ -43,7 +43,7 @@ def _fila(partida, referencia, tipo):
 
 @con_indice
 def construir(documento):
-    from . import _VERSION, datos_partida, expediente, he_global_modelo
+    from . import version_actual, datos_partida, expediente, he_global_modelo
     from .parameters_arq import load_defaults
 
     if int(documento.doc.header.get('$INSUNITS', 0)) != 6:
@@ -59,7 +59,7 @@ def construir(documento):
     invierno = general.get('zona_cte') or None
     verano = general.get('severidad_verano')
     datos = {
-        'esquema': ESQUEMA, 'generador': {'programa': 'ARQBIM-CTEX', 'version': _VERSION},
+        'esquema': ESQUEMA, 'generador': {'programa': 'ARQBIM-CTEX', 'version': version_actual()},
         'huella_modelo': expediente.huella(documento.doc),
         'clima': {'invierno': invierno, 'verano': verano,
                   'texto': datos_partida.zona_texto(general),

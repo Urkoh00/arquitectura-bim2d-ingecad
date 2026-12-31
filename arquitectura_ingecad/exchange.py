@@ -1179,10 +1179,10 @@ def write(drawing, path, *, exigir_elementos=False, ifc=None, familias=None, ifc
     if ifc is not None:
         from pathlib import Path
 
-        from . import _VERSION
+        from . import version_actual
         from .ifc_directo import texto
 
-        contenido, avisos = texto(data, cuerpos, version=_VERSION, nombre=Path(ifc).name)
+        contenido, avisos = texto(data, cuerpos, version=version_actual(), nombre=Path(ifc).name)
         data['ifc_avisos'] = avisos
     if path is not None:
         with abrir_atomico(path, modo_json=True) as fichero:

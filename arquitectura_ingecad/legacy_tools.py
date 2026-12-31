@@ -705,10 +705,10 @@ class AyudaArqTool(ArchitectureTool):
 
     def on_start(self):
         # cuadro ordenado por temas con buscador; sin ventana, el mismo texto ordenado
-        from . import _VERSION
+        from . import version_actual
         from .ayuda import mostrar_ayuda
 
-        elegida = mostrar_ayuda(self.ctx, _VERSION)
+        elegida = mostrar_ayuda(self.ctx, version_actual())
         # Terminar primero impide que finish desactive la herramienta recién elegida.
         self.ctx.finish()
         if elegida:

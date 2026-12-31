@@ -754,12 +754,12 @@ def ejecutar(ctx, nombre):
 
 
 def textual(ctx, *argumentos):
-    from . import _VERSION
+    from . import version_actual
     if len(argumentos) == 2 and str(argumentos[0]).casefold() == 'ejecutar':
         return ejecutar(ctx, argumentos[1])
     if argumentos:
         ctx.echo('-AYUDAARQ: use ejecutar ORDEN, o consulte la lista sin argumentos')
         return False
-    for linea in texto(_VERSION):
+    for linea in texto(version_actual()):
         ctx.echo(linea)
     return True

@@ -12,7 +12,7 @@ from __future__ import annotations
 
 import math
 
-from .cumplimiento import _num, detalle, fila, peor
+from .cumplimiento import numero_comprobado as _num, detalle, fila, peor
 from .planta_recintos import llano
 
 #: rótulos de la tabla, que son también el comienzo de las etiquetas SI de los recintos

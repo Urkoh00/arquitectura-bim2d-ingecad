@@ -61,7 +61,7 @@ def analyse_ranges(drawing,lo,hi,classification,tmin,tmax,height,parallel,origin
     for e in drawing.modelspace():
         if e.dxftype()=='INSERT'or classification.role(e)not in ('puertas','ventanas','carpinteria','vanos'):continue
         if selected_handles is not None and e.dxf.handle not in selected_handles:continue
-        segments=C._segments(e)
+        segments=C.segmentos_de_entidad(e)
         if not segments or not all(min(lo[0],hi[0])<=x<=max(lo[0],hi[0])and min(lo[1],hi[1])<=y<=max(lo[1],hi[1])for s in segments for x,y in(s[:2],s[2:])):continue
         for number,(k,pos,width,kind,hinge,side)in enumerate(ops):
             a,b,t=walls[k];length=math.dist(a,b);u=((b[0]-a[0])/length,(b[1]-a[1])/length);mid=(a[0]+u[0]*pos,a[1]+u[1]*pos)

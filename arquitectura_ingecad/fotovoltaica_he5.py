@@ -6,7 +6,7 @@ from __future__ import annotations
 
 import math
 
-from .cumplimiento import _num, detalle, fila, peor
+from .cumplimiento import numero_comprobado as _num, detalle, fila, peor
 from .indice_orden import entidades as entidades_de_orden
 
 UMBRAL = 1000.0                                      # m² construidos

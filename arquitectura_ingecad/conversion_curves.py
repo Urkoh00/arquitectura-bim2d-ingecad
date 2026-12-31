@@ -72,7 +72,7 @@ def recover(curved, leaves):
     from . import convert_tools as C, openings as OP
     from .vendor import walldetect as WD
     wall_arcs=[arc for entity,role in leaves if role in {'muros','medianeras','particiones'}
-               for arc in C._pieces(entity)[1]]
+               for arc in C.piezas_de_entidad(entity)[1]]
     groups = []
     for row in curved:
         a, b, thickness, bulge = row
@@ -108,7 +108,7 @@ def recover(curved, leaves):
         for entity, role in leaves:
             if role not in {'carpinteria','puertas','ventanas','vanos'}:
                 continue
-            _straight, arcs = C._pieces(entity)
+            _straight, arcs = C.piezas_de_entidad(entity)
             relevant=False
             for center, radius, t0, t1 in arcs:
                 shift=TAU*round((angle0-t0)/TAU)
@@ -117,7 +117,7 @@ def recover(curved, leaves):
                         and abs(radius-spec.r)<spec.thickness/2+1e-6
                         and overlap>=.8*(angle1-angle0)):
                     arc_glass=True;relevant=True
-            for seg in C._segments(entity):
+            for seg in C.segmentos_de_entidad(entity):
                 p=((seg[0]+seg[2])/2,(seg[1]+seg[3])/2)
                 along=(p[0]-middle[0])*u[0]+(p[1]-middle[1])*u[1]
                 across=abs((p[1]-middle[1])*u[0]-(p[0]-middle[0])*u[1])
@@ -125,7 +125,7 @@ def recover(curved, leaves):
                     context.append(list(seg)+[0]);relevant=True
             if relevant and role!='carpinteria':
                 votes.add({'puertas':'door','ventanas':'window','vanos':'void'}[role])
-        geometric = WD._gap_kind(middle,length,u,spec.thickness,context)
+        geometric = WD.tipo_de_hueco(middle,length,u,spec.thickness,context)
         if arc_glass:
             geometric=('window',0,0)
         if len(votes)>1:

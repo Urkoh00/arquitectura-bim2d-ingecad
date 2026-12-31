@@ -12,7 +12,7 @@ from __future__ import annotations
 import math
 
 from . import planta_recintos as PR
-from .cumplimiento import _cuantos, _num, detalle, fila, peor
+from .cumplimiento import cantidad_comprobada as _cuantos, numero_comprobado as _num, detalle, fila, peor
 from .iluminacion_datos import CONTROL, datos_de
 
 COMUNES_VIVIENDA, APARCAMIENTO, INTENSO = "Zonas comunes", "Aparcamientos", "Locales con nivel de iluminación superior a 600 lux"

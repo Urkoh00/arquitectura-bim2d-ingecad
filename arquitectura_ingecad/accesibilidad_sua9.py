@@ -12,7 +12,7 @@ from __future__ import annotations
 
 from . import openings as OP
 from . import planta_recintos as PR
-from .cumplimiento import _num, detalle, fila, peor
+from .cumplimiento import numero_comprobado as _num, detalle, fila, peor
 from .geom import circulo, pasos
 
 GIRO, GIRO_PUERTA, GIRO_TERRAZA = 1.50, 1.20, 1.20

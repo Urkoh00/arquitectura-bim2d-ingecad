@@ -257,7 +257,7 @@ class UnirMuroTool(Tool):
             f1, f2 = _wall_frame(m1), _wall_frame(m2)
             if abs(f1.t - f2.t) > 1e-6:
                 raise ValueError("Los muros tienen distinto espesor")
-            if abs(D._cross(f1.u, f2.u)) > 1e-6:
+            if abs(D.producto_vectorial(f1.u, f2.u)) > 1e-6:
                 raise ValueError("Los muros no son paralelos")
             for q in (f2.axis_point(0.0), f2.axis_point(f2.length)):
                 if abs(f1.local(q)[1] - f1.mid) > 1e-3:

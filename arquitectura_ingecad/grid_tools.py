@@ -170,7 +170,7 @@ class GridTool(Tool):
                  'label':'1','text_height':.25,'radius':.4,'ends':[True,True],'bubble':'circle','dimensions':False}
             a,b=self.first,p
             if __import__('math').dist(a,b)<1e-6:raise ValueError('Eje de longitud nula')
-            def factory(msp):return G._xdata(msp,msp.add_lwpolyline([a,b],dxfattribs={
+            def factory(msp):return G.guardar_datos_bim(msp,msp.add_lwpolyline([a,b],dxfattribs={
                 'linetype':'DASHDOT','ltscale':G.linetype_scale(msp.doc,100.),'color':8,'lineweight':13}),rec)
             change=SafeArchitecturalCommand('ARQ EJE SUELTO',[LoadLinetypesCommand(['DASHDOT']),NewLayerCommand(G.LAYER,color=8),AddEntityCommand('ARQ EJE',factory,layer=G.LAYER),G.RegenerateGrid()])
         else:

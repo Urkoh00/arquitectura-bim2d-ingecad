@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import math
 
-from .cumplimiento import _cuantos, _num, detalle, fila, peor
+from .cumplimiento import cantidad_comprobada as _cuantos, numero_comprobado as _num, detalle, fila, peor
 from .incendio_instalaciones import COMERCIAL, GARAJE, HOTEL, PUBLICO, VIVIENDA
 
 USOS = (("Sin declarar", ""), ("Las viviendas del edificio", "vivienda"), ("Alojamientos (residencial público)", "alojamiento"),

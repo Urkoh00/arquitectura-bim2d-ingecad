@@ -13,7 +13,7 @@ from __future__ import annotations
 import re
 
 from . import planta_recintos as PR
-from .cumplimiento import _cuantos, _num, detalle, fila, peor
+from .cumplimiento import cantidad_comprobada as _cuantos, numero_comprobado as _num, detalle, fila, peor
 from .incidencias_ejecucion import primero
 
 SUELO, VIDRIO = "clase_suelo", "clase_vidrio"

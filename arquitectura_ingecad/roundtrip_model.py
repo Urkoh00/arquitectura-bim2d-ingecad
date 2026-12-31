@@ -136,7 +136,7 @@ def preview_contract(contract,snapshot,ident):
     if r['type']=='gap':return out
     if original is None:raise ValueError('No se encuentra la geometría del elemento')
     host=primero((e for e in out['elements']if e['id']==wall['id']), "no se encuentra el dato buscado")
-    front=E._filling(r,spec,{**wall,'_external':host.get('is_external',False)},original['level'],original.get('fills'),wall['id'])
+    front=E.crear_relleno(r,spec,{**wall,'_external':host.get('is_external',False)},original['level'],original.get('fills'),wall['id'])
     if 'level_offset'in original.get('params',{}):front['params']['level_offset']=original['params']['level_offset']
     if original.get('level_id'):front['level_id']=original['level_id']
     if r.get('cabinet_mode')in('adosado','tabique'):
@@ -145,16 +145,16 @@ def preview_contract(contract,snapshot,ident):
         body=C.body_element(spec,r,wall,original['level'])
         if original.get('level_id'):body['level_id']=original['level_id']
         out['elements']=[body if e['id']==body['id']else e for e in out['elements']]
-    proteccion=E._proteccion(r,spec,wall,original['level'],bool(host.get('is_external',False)))
+    proteccion=E.crear_proteccion(r,spec,wall,original['level'],bool(host.get('is_external',False)))
     if proteccion is not None:
         if original.get('level_id'):proteccion['level_id']=original['level_id']
         out['elements']=[proteccion if e['id']==proteccion['id']else e for e in out['elements']]
     if OP.DB.tiene(OP.normalise(r)):
-        otra=E._filling(OP.DB.segunda(OP.normalise(r)),spec,{**wall,'_external':host.get('is_external',False)},
+        otra=E.crear_relleno(OP.DB.segunda(OP.normalise(r)),spec,{**wall,'_external':host.get('is_external',False)},
                         original['level'],original.get('fills'),wall['id'])
         if original.get('level_id'):otra['level_id']=original['level_id']
         out['elements']=[otra if e['id']==otra['id']else e for e in out['elements']]
-    for sombra in E._sombras_fijas(r,spec,wall,original['level'],bool(host.get('is_external',False))):
+    for sombra in E.crear_sombras_fijas(r,spec,wall,original['level'],bool(host.get('is_external',False))):
         if original.get('level_id'):sombra['level_id']=original['level_id']
         out['elements']=[sombra if e['id']==sombra['id']else e for e in out['elements']]
     out['elements']=[front if e['id']==ident else e for e in out['elements']]

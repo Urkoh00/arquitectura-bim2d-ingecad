@@ -284,7 +284,7 @@ def escaleras(dibujo):
 
     lineas, estados, cuantas = [], [], 0
     # Un ascensor del modelo que salva el mismo desnivel es la alternativa que admite la norma.
-    from .planta_recintos import _ascensores
+    from .planta_recintos import ascensores_del_dibujo as _ascensores
     con_ascensor = [a["paradas"] for a in _ascensores(dibujo, [])]
     for entidad in entidades_de_orden(dibujo):
         if (metadata(entidad) or {}).get("kind") != E.KIND:

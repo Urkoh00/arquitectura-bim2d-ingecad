@@ -130,7 +130,7 @@ def formulario(ctx, cerradas):
     from PySide6.QtWidgets import (QCheckBox, QComboBox, QDoubleSpinBox, QFileDialog, QFormLayout,
                                    QHBoxLayout, QLabel, QLineEdit, QListWidgetItem,
                                    QPushButton, QTableWidget, QTableWidgetItem, QVBoxLayout)
-    from .bim_dialogs import _dialog
+    from .bim_dialogs import crear_dialogo as _dialog
     from .compat import document_of
     from .parcelario_tools import datos_de, enclaves_de
 

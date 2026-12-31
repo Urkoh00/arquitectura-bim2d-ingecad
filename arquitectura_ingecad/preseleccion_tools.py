@@ -245,7 +245,7 @@ def crear_tipo_de_muro(ctx, fila):
         ctx.echo("PRESELECCIONHE: solo se convierten las soluciones aptas.")
         return None
     if fila["fuente"] != "Ministerio":
-        from .catalogo_constructivo import _crear_tipo, cargar, solucion
+        from .catalogo_constructivo import crear_tipo_constructivo as _crear_tipo, cargar, solucion
         return _crear_tipo(ctx, solucion(cargar(), fila["nombre"]), None)
     from .parameters_arq import SetArchitecturalDefaults, layers_text, load_defaults, sort_types
     tipo = P.tipo_de_muro(fila)
