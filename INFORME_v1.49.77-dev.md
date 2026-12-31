@@ -142,6 +142,11 @@ casos y pasaron 11; después pasan los 69, junto con análisis estático y manua
 (73 correctas). La verificación conjunta con esquemas y guardas se registra en
 `C_cierre.log` y `C_cierre.xml`: **144 correctas**.
 
+El inventario anclado fija LF en `.gitattributes`. Se reprodujo una descarga
+con `core.autocrlf=true`: sin la regla cambia la huella al convertirse a CRLF;
+con la regla conserva exactamente el SHA-256 inicial. No se modifica la referencia
+ni el valor esperado de la prueba. El contraste está en `C_transporte_inventario.json`.
+
 Las reexportaciones de `primero` y `recortar_al_interior` figuran en `__all__`;
 no se amplía `ruff_admitido.json`. El manual incluye la fila de la versión y
 el estudio de coordinación queda retirado de la raíz, como solicita CLAUDEM.
