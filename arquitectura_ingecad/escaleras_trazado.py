@@ -334,3 +334,8 @@ def huellas_a(trazado, lineas, distancia, lado):
         estrecho_izquierda = lineas[i + 1].ui - lineas[i].ui <= lineas[i + 1].ud - lineas[i].ud
         elegir.append(a if estrecho_izquierda == (lado == "estrecho") else b)
     return elegir
+
+
+# API compartida: un solo algoritmo; el nombre privado se conserva
+# temporalmente para las llamadas internas y las pruebas existentes.
+linea_de_trazado = _linea

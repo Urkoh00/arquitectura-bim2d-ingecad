@@ -547,3 +547,8 @@ def _guardar(ruta, contenido):
 
     with abrir_atomico(ruta, binario=True) as fichero:
         fichero.write(contenido)
+
+
+# API compartida: un solo algoritmo; el nombre privado se conserva
+# temporalmente para las llamadas internas y las pruebas existentes.
+medir_elemento = _elemento

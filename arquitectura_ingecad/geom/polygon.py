@@ -433,3 +433,8 @@ def line_intersection(p, d, q, e):
         return None
     s = cross(sub(q, p), e) / den
     return (p[0] + d[0] * s, p[1] + d[1] * s)
+
+
+# API compartida: un solo algoritmo; el nombre privado se conserva
+# temporalmente para las llamadas internas y las pruebas existentes.
+punto_de_sondeo_interior = _interior_probe

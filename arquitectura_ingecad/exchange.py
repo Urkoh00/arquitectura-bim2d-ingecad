@@ -1191,3 +1191,9 @@ def write(drawing, path, *, exigir_elementos=False, ifc=None, familias=None, ifc
         with abrir_atomico(ifc, modo_json=True) as fichero:
             fichero.write(contenido)
     return data
+
+
+# API compartida: un solo algoritmo; el nombre privado se conserva
+# temporalmente para las llamadas internas y las pruebas existentes.
+crear_proteccion = _proteccion
+crear_sombras_fijas = _sombras_fijas

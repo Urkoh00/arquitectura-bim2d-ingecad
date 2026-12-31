@@ -826,3 +826,8 @@ def usos_arq(ctx, *args):
         return guardar_usos(ctx, nu)
     except ERRORES_ORDEN as exc:
         ctx.echo(f'USOSARQ: {type(exc).__name__}: {exc}')
+
+
+# API compartida: un solo algoritmo; el nombre privado se conserva
+# temporalmente para las llamadas internas y las pruebas existentes.
+texto_guardado = _raw

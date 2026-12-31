@@ -1188,3 +1188,8 @@ def place(mode, width, s, span, usable, distance=0.0, other=None, anchor="latera
     raise ValueError("Modo de colocación desconocido: " + str(mode))
 
 from .geom.cortes_huecos import (cut_band)
+
+
+# API compartida: un solo algoritmo; el nombre privado se conserva
+# temporalmente para las llamadas internas y las pruebas existentes.
+jambas_en_planta = _jambs

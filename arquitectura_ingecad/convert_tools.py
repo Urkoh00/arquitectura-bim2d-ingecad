@@ -1026,3 +1026,9 @@ class ApagarCapa:
 
 # Alias interno conservado para los módulos que aún usan este nombre.
 _LayerOff = ApagarCapa
+
+
+# API compartida: un solo algoritmo; el nombre privado se conserva
+# temporalmente para las llamadas internas y las pruebas existentes.
+aplanar_arco = _flatten
+sobre_cara_de_muro = _on_a_wall

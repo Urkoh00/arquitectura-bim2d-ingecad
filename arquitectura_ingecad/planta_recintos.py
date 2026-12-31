@@ -364,3 +364,8 @@ def unidades(modelo, tipo_edificio):
         unidad["accesible"] = unidad["accesible"] or r["accesible"]
         unidad["recintos"].append(r)
     return salida
+
+
+# API compartida: un solo algoritmo; el nombre privado se conserva
+# temporalmente para las llamadas internas y las pruebas existentes.
+ascensores_del_dibujo = _ascensores

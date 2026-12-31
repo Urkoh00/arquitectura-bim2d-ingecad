@@ -648,3 +648,8 @@ def biblioteca_he(ctx, *args):
     except (OSError, ValueError, KeyError, zipfile.BadZipFile) as exc:
         ctx.echo(f"BIBLIOTECAHE: {exc}")
         return None
+
+
+# API compartida: un solo algoritmo; el nombre privado se conserva
+# temporalmente para las llamadas internas y las pruebas existentes.
+normalizar_texto = _plano

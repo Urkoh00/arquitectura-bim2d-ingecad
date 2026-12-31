@@ -1236,3 +1236,8 @@ def _crear_tipo(ctx, sol, nombre):
     for aviso in contraste["avisos"]:
         ctx.echo("  Aviso: " + aviso)
     return tipo
+
+
+# API compartida: un solo algoritmo; el nombre privado se conserva
+# temporalmente para las llamadas internas y las pruebas existentes.
+crear_tipo_constructivo = _crear_tipo

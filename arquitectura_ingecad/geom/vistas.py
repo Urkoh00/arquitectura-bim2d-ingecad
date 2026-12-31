@@ -691,3 +691,8 @@ def vista(elementos, cam):
          [v[1] for a, b, _ in segs for v in (a, b)]
     return {"cortes": cortados, "vistos": segs, "largo": cam.largo,
             "cotas": (min(zs), max(zs)) if zs else (0.0, 0.0)}
+
+
+# API compartida: un solo algoritmo; el nombre privado se conserva
+# temporalmente para las llamadas internas y las pruebas existentes.
+recortar_anillo = _recortar

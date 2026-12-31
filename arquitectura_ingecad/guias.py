@@ -284,3 +284,8 @@ def resumen(documento):
         if capa is not None:
             salida.append((grupo, len(del_grupo(documento, grupo)), capa.is_on()))
     return salida
+
+
+# API compartida: un solo algoritmo; el nombre privado se conserva
+# temporalmente para las llamadas internas y las pruebas existentes.
+normalizar_texto = _llano

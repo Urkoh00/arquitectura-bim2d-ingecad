@@ -758,3 +758,18 @@ def walls_from(
                     )
                 ops.append((k, pos, width, g[0], g[1], g[2]))
     return walls, ops
+
+
+# API compartida: un solo algoritmo; el nombre privado se conserva
+# temporalmente para las llamadas internas y las pruebas existentes.
+sumar = _add
+restar = _sub
+escalar = _mul
+producto_escalar = _dot
+perpendicular = _perp
+vector_unitario = _unit_v
+longitud = _len
+parejas = _pairs
+tipo_de_hueco = _gap_kind
+contiguos = _contiguous
+interseccion_rectas = _cross_pt

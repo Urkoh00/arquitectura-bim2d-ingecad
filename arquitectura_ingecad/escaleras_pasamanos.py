@@ -215,3 +215,8 @@ def elementos(datos):
         })
     return salida
 
+
+# API compartida: un solo algoritmo; el nombre privado se conserva
+# temporalmente para las llamadas internas y las pruebas existentes.
+sin_puntos_alineados = _sin_alineados
+caras_de_tubo = _tubo

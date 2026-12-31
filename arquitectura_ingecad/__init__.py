@@ -28,6 +28,11 @@ from __future__ import annotations
 
 _VERSION = "1.49.77-dev"
 
+
+def version_actual():
+    """Versión del productor, consultada al usarla y no copiada al importar."""
+    return _VERSION
+
 # Las reexportaciones conservan la API del paquete; las tablas viven en el registro.
 from .registro_ordenes import (
     al_desactivar as al_desactivar,

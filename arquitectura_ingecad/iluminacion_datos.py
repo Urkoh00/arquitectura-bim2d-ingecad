@@ -67,3 +67,8 @@ def datos_de(registro):
         return validar(registro.get(CAMPO) or {})
     except ValueError:
         return {}
+
+
+# API compartida: un solo algoritmo; el nombre privado se conserva
+# temporalmente para las llamadas internas y las pruebas existentes.
+mostrar_numero = _corto

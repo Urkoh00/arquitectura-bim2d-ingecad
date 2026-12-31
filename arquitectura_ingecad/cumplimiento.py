@@ -508,3 +508,9 @@ def lineas_texto(filas_panel):
     lineas += ["Ediciones: " + "; ".join(e for d in presentes if (e := edicion(d))) + ".", EN_TRAMITE + "."]
     lineas.append("Las filas sin comprobar no se dan por cumplidas; el panel no certifica el proyecto.")
     return lineas
+
+
+# API compartida: un solo algoritmo; el nombre privado se conserva
+# temporalmente para las llamadas internas y las pruebas existentes.
+numero_comprobado = _num
+cantidad_comprobada = _cuantos

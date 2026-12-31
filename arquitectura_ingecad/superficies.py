@@ -534,3 +534,9 @@ class SuperficiesTool(_tool_base()):
 
     def on_enter(self):
         self.ctx.finish()
+
+
+# API compartida: un solo algoritmo; el nombre privado se conserva
+# temporalmente para las llamadas internas y las pruebas existentes.
+acumular_subtotal = _acumular
+subtotales_vacios = _subtotales_vacios

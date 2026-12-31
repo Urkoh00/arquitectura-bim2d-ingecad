@@ -126,3 +126,8 @@ def generar(contexto, insercion, margen=MARGEN, **extra):
     cambios = preparar(contexto, insercion, margen, **extra)
     contexto.execute(SafeArchitecturalCommand("ARQ alzados del edificio", cambios))
     return cambios
+
+
+# API compartida: un solo algoritmo; el nombre privado se conserva
+# temporalmente para las llamadas internas y las pruebas existentes.
+puntos_del_modelo = _puntos
