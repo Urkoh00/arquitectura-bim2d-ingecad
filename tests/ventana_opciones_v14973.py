@@ -22,7 +22,7 @@ from core.document import Document
 from core.i18n.keywords import shown_options
 from core.plugins import load_plugin
 from core.version import __version__ as version_anfitrion
-from PySide6.QtCore import QEvent, QPointF, Qt, QTimer
+from PySide6.QtCore import QEvent, QObject, QPointF, Qt, QTimer
 from PySide6.QtGui import QMouseEvent
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication, QDialog, QDialogButtonBox
@@ -98,15 +98,46 @@ def procesar_eventos(aplicacion):
     aplicacion.sendPostedEvents(None, QEvent.DeferredDelete)
 
 
+class CursorControlado(QObject):
+    """Aísla el ratón del recorrido de opciones, sin filtrar su estado comparado."""
+    eventos_raton = frozenset((QEvent.MouseMove, QEvent.Enter, QEvent.Leave,
+                              QEvent.HoverMove, QEvent.HoverEnter, QEvent.HoverLeave,
+                              QEvent.WindowActivate))
+
+    def __init__(self, vista):
+        super().__init__(vista)
+        self.setObjectName('cursor_controlado_opciones_arq')
+        self.vista = vista
+        self.enviando = False
+        vista.installEventFilter(self)
+
+    def eventFilter(self, objeto, evento):
+        # Qt puede sintetizar Enter tras cerrar una ficha, incluso sin mover
+        # físicamente el ratón. Solo se ensayan aquí teclado y botones: los
+        # movimientos del visor los fija el recorrido, no otras ventanas.
+        return (objeto is self.vista and evento.type() in self.eventos_raton
+                and not self.enviando)
+
+    def posicionar(self):
+        punto = QPointF(320, 200)
+        evento = QMouseEvent(QEvent.MouseMove, punto, QPointF(self.vista.mapToGlobal(punto.toPoint())),
+                             Qt.NoButton, Qt.NoButton, Qt.NoModifier)
+        antes = self.enviando
+        self.enviando = True
+        try:
+            QApplication.sendEvent(self.vista, evento)
+        finally:
+            self.enviando = antes
+
+
+def controlar_cursor(vista):
+    return (vista.findChild(CursorControlado, 'cursor_controlado_opciones_arq')
+            or CursorControlado(vista))
+
+
 def posicionar_cursor(vista):
-    """Cada entrada parte de la misma posición del ratón en la ventana real."""
-    punto = QPointF(320, 200)
-    # QTest.mouseMove no entrega nada si el puntero global ya está ahí y,
-    # con varios procesos, mueve el cursor de las otras ventanas. Este evento
-    # pasa por el widget y el controlador reales, de forma síncrona y aislada.
-    evento = QMouseEvent(QEvent.MouseMove, punto, QPointF(vista.mapToGlobal(punto.toPoint())),
-                         Qt.NoButton, Qt.NoButton, Qt.NoModifier)
-    QApplication.sendEvent(vista, evento)
+    """Entrega siempre el movimiento, sin desplazar el puntero global compartido."""
+    controlar_cursor(vista).posicionar()
 
 
 def retirar_fichas_iniciales(aplicacion, fichas):
@@ -139,6 +170,7 @@ class Recorrido:
                 'La plataforma del recorrido no admite QOpenGLWidget', self.app.platformName())
         theme.apply(self.app)
         self.ventana = MainWindow()
+        self.cursor = controlar_cursor(self.ventana.viewport)
         self.cargado = load_plugin(RAIZ / 'arquitectura_ingecad', bundled=False)
         assert self.cargado.available, self.cargado.reason
         self.spec = self.cargado.spec
@@ -165,6 +197,7 @@ class Recorrido:
         self.ventana.resize(1280, 900)
         self.ventana.show()
         QTest.qWaitForWindowExposed(self.ventana, 5000)
+        posicionar_cursor(self.ventana.viewport)
         # La plataforma offscreen no admite QOpenGLWidget. Cuando se ensaya
         # con un servidor de ventanas, se exige un contexto real antes de seguir.
         if exigir_opengl:
