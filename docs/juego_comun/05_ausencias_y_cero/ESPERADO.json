@@ -1,0 +1,23 @@
+{
+ "arqexp": {
+  "fichero": "../01_vivienda/modelo.arqexp",
+  "sha256": "7255b4c07b1ff3ba557c21e7b77ad4c92de0edf5f810a3703f9d2c01c25c7d3f"
+ },
+ "ausencias": [
+  {
+   "motivo": "Las comprobaciones no generan una tabla de alturas por planta.",
+   "ruta": "/datos_calculo/altura_evacuacion/por_planta",
+   "ruta_motivo": "/datos_calculo/altura_evacuacion/motivo_por_planta"
+  }
+ ],
+ "ceros_declarados": [
+  {
+   "origen": "modelo",
+   "ruta": "/niveles/levels/0/elevation"
+  }
+ ],
+ "juego": "ctex.juego-modelo",
+ "que": "Un nulo con motivo y una cota cero explícita no son intercambiables",
+ "resultado": "leer",
+ "version": 1
+}

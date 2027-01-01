@@ -1,0 +1,978 @@
+{
+ "arqexp": {
+  "fichero": "modelo.arqexp",
+  "sha256": "7f0b19f81cf1126c09f3736c1887001615cb4e03869ff8a0e3fbf53324b97da8"
+ },
+ "elementos": {
+  "04l0_mIx1AbuoNmJdrDQIN": {
+   "cantidades": {
+    "GrossFloorArea": 16.243750000000002,
+    "GrossPerimeter": 17.15,
+    "GrossVolume": 40.60937500000001,
+    "Height": 2.5,
+    "NetFloorArea": 16.243750000000002,
+    "NetPerimeter": 17.15,
+    "NetVolume": 40.60937500000001
+   },
+   "clase": "IfcSpace",
+   "partidas": [
+    {
+     "codigo": "PRUEBA-PARED",
+     "funcion": "pared",
+     "medible": true,
+     "prefijo": "Part01",
+     "unidad": "m2"
+    },
+    {
+     "codigo": "PRUEBA-SUELO",
+     "funcion": "suelo",
+     "medible": true,
+     "prefijo": "Part02",
+     "unidad": "m2"
+    }
+   ]
+  },
+  "04lAxwHer2ThVFABESYWlp": {
+   "cantidades": {
+    "Area": 1.44,
+    "Height": 1.1999999999999997,
+    "Width": 1.2000000000000002
+   },
+   "clase": "IfcWindow",
+   "partidas": []
+  },
+  "0K9gJRlB15JgD9rXOsUs6C": {
+   "cantidades": {
+    "GrossFloorArea": 16.243750000000002,
+    "GrossPerimeter": 17.15,
+    "GrossVolume": 40.60937500000001,
+    "Height": 2.5,
+    "NetFloorArea": 16.243750000000002,
+    "NetPerimeter": 17.15,
+    "NetVolume": 40.60937500000001
+   },
+   "clase": "IfcSpace",
+   "partidas": [
+    {
+     "codigo": "PRUEBA-PARED",
+     "funcion": "pared",
+     "medible": true,
+     "prefijo": "Part01",
+     "unidad": "m2"
+    },
+    {
+     "codigo": "PRUEBA-SUELO",
+     "funcion": "suelo",
+     "medible": true,
+     "prefijo": "Part02",
+     "unidad": "m2"
+    }
+   ]
+  },
+  "0QYHu9y4j7vgjJ9NNzk_4b": {
+   "cantidades": {
+    "GrossFootprintArea": 0.574999999999998,
+    "GrossSideArea": 15.524999999999945,
+    "GrossVolume": 1.5524999999999947,
+    "Height": 2.7,
+    "Length": 6.0,
+    "NetSideArea": 13.924999999999951,
+    "NetVolume": 1.3924999999999952,
+    "Width": 0.1
+   },
+   "clase": "IfcWall",
+   "partidas": [
+    {
+     "codigo": "PRUEBA-MURO",
+     "funcion": "muro",
+     "medible": true,
+     "prefijo": "Part01",
+     "unidad": "m2"
+    }
+   ]
+  },
+  "0nSVXVnH15EhHBWy$jOF1b": {
+   "cantidades": {
+    "Area": 1.4399999999999988,
+    "Height": 1.1999999999999997,
+    "Width": 1.1999999999999993
+   },
+   "clase": "IfcWindow",
+   "partidas": []
+  },
+  "0uuXHjMu59vBlwbOs6OLFI": {
+   "cantidades": {
+    "GrossFootprintArea": 1.4375,
+    "GrossSideArea": 15.525,
+    "GrossVolume": 3.88125,
+    "Height": 2.7,
+    "Length": 6.0,
+    "NetSideArea": 15.525,
+    "NetVolume": 3.88125,
+    "Width": 0.25
+   },
+   "clase": "IfcWall",
+   "partidas": [
+    {
+     "codigo": "PRUEBA-MURO",
+     "funcion": "muro",
+     "medible": true,
+     "prefijo": "Part01",
+     "unidad": "m2"
+    }
+   ]
+  },
+  "11jKxlx5f7Dej$64eL5Cxm": {
+   "cantidades": {
+    "Area": 1.4399999999999993,
+    "Height": 1.2000000000000002,
+    "Width": 1.1999999999999993
+   },
+   "clase": "IfcWindow",
+   "partidas": []
+  },
+  "1CCwlvaVz778_8644x$dsh": {
+   "cantidades": {
+    "GrossFloorArea": 16.243750000000002,
+    "GrossPerimeter": 17.15,
+    "GrossVolume": 40.60937500000001,
+    "Height": 2.5,
+    "NetFloorArea": 16.243750000000002,
+    "NetPerimeter": 17.15,
+    "NetVolume": 40.60937500000001
+   },
+   "clase": "IfcSpace",
+   "partidas": [
+    {
+     "codigo": "PRUEBA-PARED",
+     "funcion": "pared",
+     "medible": true,
+     "prefijo": "Part01",
+     "unidad": "m2"
+    },
+    {
+     "codigo": "PRUEBA-SUELO",
+     "funcion": "suelo",
+     "medible": true,
+     "prefijo": "Part02",
+     "unidad": "m2"
+    }
+   ]
+  },
+  "1Jlf2KdlfDaPZranzOPIBw": {
+   "cantidades": {
+    "GrossFootprintArea": 3.0,
+    "GrossSideArea": 32.400000000000006,
+    "GrossVolume": 8.100000000000001,
+    "Height": 2.7,
+    "Length": 12.0,
+    "NetSideArea": 29.520000000000003,
+    "NetVolume": 7.380000000000001,
+    "Width": 0.25
+   },
+   "clase": "IfcWall",
+   "partidas": [
+    {
+     "codigo": "PRUEBA-MURO",
+     "funcion": "muro",
+     "medible": true,
+     "prefijo": "Part01",
+     "unidad": "m2"
+    }
+   ]
+  },
+  "1M4PGzjmrCwfkvdDmEh5af": {
+   "cantidades": {
+    "GrossFootprintArea": 1.5,
+    "GrossSideArea": 16.200000000000003,
+    "GrossVolume": 4.050000000000001,
+    "Height": 2.7,
+    "Length": 6.0,
+    "NetSideArea": 16.200000000000003,
+    "NetVolume": 4.050000000000001,
+    "Width": 0.25
+   },
+   "clase": "IfcWall",
+   "partidas": [
+    {
+     "codigo": "PRUEBA-MURO",
+     "funcion": "muro",
+     "medible": true,
+     "prefijo": "Part01",
+     "unidad": "m2"
+    }
+   ]
+  },
+  "1M8k9VnKH7sfPYnozrl8dI": {
+   "cantidades": {
+    "Area": 1.5999999999999996,
+    "Height": 2.0,
+    "Width": 0.7999999999999998
+   },
+   "clase": "IfcDoor",
+   "partidas": []
+  },
+  "1Oyi7fmBP3nvrYmmEhAYk2": {
+   "cantidades": {
+    "GrossFootprintArea": 0.574999999999998,
+    "GrossSideArea": 15.524999999999945,
+    "GrossVolume": 1.5524999999999947,
+    "Height": 2.7,
+    "Length": 6.0,
+    "NetSideArea": 13.92499999999995,
+    "NetVolume": 1.392499999999995,
+    "Width": 0.1
+   },
+   "clase": "IfcWall",
+   "partidas": [
+    {
+     "codigo": "PRUEBA-MURO",
+     "funcion": "muro",
+     "medible": true,
+     "prefijo": "Part01",
+     "unidad": "m2"
+    }
+   ]
+  },
+  "1PtrpMS7j50eMSa6tx7Vut": {
+   "cantidades": {
+    "GrossFootprintArea": 1.5,
+    "GrossSideArea": 16.200000000000003,
+    "GrossVolume": 4.050000000000001,
+    "Height": 2.7,
+    "Length": 6.0,
+    "NetSideArea": 16.200000000000003,
+    "NetVolume": 4.050000000000001,
+    "Width": 0.25
+   },
+   "clase": "IfcWall",
+   "partidas": [
+    {
+     "codigo": "PRUEBA-MURO",
+     "funcion": "muro",
+     "medible": true,
+     "prefijo": "Part01",
+     "unidad": "m2"
+    }
+   ]
+  },
+  "1S$t0Lh8H3Lh1mScwm6vJc": {
+   "cantidades": {
+    "Area": 1.5999999999999996,
+    "Height": 2.0,
+    "Width": 0.7999999999999998
+   },
+   "clase": "IfcDoor",
+   "partidas": []
+  },
+  "1U4GiVbfz9megfFjbJD8V3": {
+   "cantidades": {
+    "GrossFootprintArea": 3.0,
+    "GrossSideArea": 32.400000000000006,
+    "GrossVolume": 8.100000000000001,
+    "Height": 2.7,
+    "Length": 12.0,
+    "NetSideArea": 29.520000000000003,
+    "NetVolume": 7.380000000000001,
+    "Width": 0.25
+   },
+   "clase": "IfcWall",
+   "partidas": [
+    {
+     "codigo": "PRUEBA-MURO",
+     "funcion": "muro",
+     "medible": true,
+     "prefijo": "Part01",
+     "unidad": "m2"
+    }
+   ]
+  },
+  "1_f7fNcUb1_RGVAxPSALaN": {
+   "cantidades": {
+    "GrossArea": 76.5625,
+    "NetArea": 76.5625,
+    "NetVolume": 22.968749999999986,
+    "Width": 0.3
+   },
+   "clase": "IfcSlab",
+   "partidas": []
+  },
+  "1hEWqxeYjF6uAqODMcpu$R": {
+   "cantidades": {
+    "GrossFootprintArea": 3.0,
+    "GrossSideArea": 32.400000000000006,
+    "GrossVolume": 8.100000000000001,
+    "Height": 2.7,
+    "Length": 12.0,
+    "NetSideArea": 29.520000000000003,
+    "NetVolume": 7.380000000000001,
+    "Width": 0.25
+   },
+   "clase": "IfcWall",
+   "partidas": [
+    {
+     "codigo": "PRUEBA-MURO",
+     "funcion": "muro",
+     "medible": true,
+     "prefijo": "Part01",
+     "unidad": "m2"
+    }
+   ]
+  },
+  "2861GN8YrByAa54j9jm8KN": {
+   "cantidades": {
+    "Area": 1.4399999999999988,
+    "Height": 1.1999999999999997,
+    "Width": 1.1999999999999993
+   },
+   "clase": "IfcWindow",
+   "partidas": []
+  },
+  "2F8KLirAX3NPXO14gSFvQU": {
+   "cantidades": {
+    "Area": 1.5999999999999996,
+    "Height": 2.0,
+    "Width": 0.7999999999999998
+   },
+   "clase": "IfcDoor",
+   "partidas": []
+  },
+  "2Z16IQJrD4CAChdkROasr2": {
+   "cantidades": {
+    "Area": 1.4400000000000004,
+    "Height": 1.2000000000000002,
+    "Width": 1.2000000000000002
+   },
+   "clase": "IfcWindow",
+   "partidas": []
+  },
+  "2Zp$PSh490OvH$OCfV3MMX": {
+   "cantidades": {
+    "GrossFootprintArea": 1.5,
+    "GrossSideArea": 16.200000000000003,
+    "GrossVolume": 4.050000000000001,
+    "Height": 2.7,
+    "Length": 6.0,
+    "NetSideArea": 16.200000000000003,
+    "NetVolume": 4.050000000000001,
+    "Width": 0.25
+   },
+   "clase": "IfcWall",
+   "partidas": [
+    {
+     "codigo": "PRUEBA-MURO",
+     "funcion": "muro",
+     "medible": true,
+     "prefijo": "Part01",
+     "unidad": "m2"
+    }
+   ]
+  },
+  "2_3G7z2tHBiO97TvZy0aup": {
+   "cantidades": {
+    "GrossFloorArea": 16.243750000000002,
+    "GrossPerimeter": 17.15,
+    "GrossVolume": 40.60937500000001,
+    "Height": 2.5,
+    "NetFloorArea": 16.243750000000002,
+    "NetPerimeter": 17.15,
+    "NetVolume": 40.60937500000001
+   },
+   "clase": "IfcSpace",
+   "partidas": [
+    {
+     "codigo": "PRUEBA-PARED",
+     "funcion": "pared",
+     "medible": true,
+     "prefijo": "Part01",
+     "unidad": "m2"
+    },
+    {
+     "codigo": "PRUEBA-SUELO",
+     "funcion": "suelo",
+     "medible": true,
+     "prefijo": "Part02",
+     "unidad": "m2"
+    }
+   ]
+  },
+  "2btphjpHr4GP3DkG8au7Gd": {
+   "cantidades": {
+    "GrossFloorArea": 16.243750000000002,
+    "GrossPerimeter": 17.15,
+    "GrossVolume": 40.60937500000001,
+    "Height": 2.5,
+    "NetFloorArea": 16.243750000000002,
+    "NetPerimeter": 17.15,
+    "NetVolume": 40.60937500000001
+   },
+   "clase": "IfcSpace",
+   "partidas": [
+    {
+     "codigo": "PRUEBA-PARED",
+     "funcion": "pared",
+     "medible": true,
+     "prefijo": "Part01",
+     "unidad": "m2"
+    },
+    {
+     "codigo": "PRUEBA-SUELO",
+     "funcion": "suelo",
+     "medible": true,
+     "prefijo": "Part02",
+     "unidad": "m2"
+    }
+   ]
+  },
+  "2eeySKihD7EhqToRK$J4y1": {
+   "cantidades": {
+    "Area": 1.44,
+    "Height": 1.1999999999999997,
+    "Width": 1.2000000000000002
+   },
+   "clase": "IfcWindow",
+   "partidas": []
+  },
+  "2pzzabB$9FWgQFPeR0kb2y": {
+   "cantidades": {
+    "GrossFootprintArea": 3.0,
+    "GrossSideArea": 32.400000000000006,
+    "GrossVolume": 8.100000000000001,
+    "Height": 2.7,
+    "Length": 12.0,
+    "NetSideArea": 29.520000000000003,
+    "NetVolume": 7.380000000000001,
+    "Width": 0.25
+   },
+   "clase": "IfcWall",
+   "partidas": [
+    {
+     "codigo": "PRUEBA-MURO",
+     "funcion": "muro",
+     "medible": true,
+     "prefijo": "Part01",
+     "unidad": "m2"
+    }
+   ]
+  },
+  "343JJ7_5T3Kw3gHXpRCsWw": {
+   "cantidades": {
+    "GrossFootprintArea": 1.4375,
+    "GrossSideArea": 15.525,
+    "GrossVolume": 3.88125,
+    "Height": 2.7,
+    "Length": 6.0,
+    "NetSideArea": 15.525,
+    "NetVolume": 3.88125,
+    "Width": 0.25
+   },
+   "clase": "IfcWall",
+   "partidas": [
+    {
+     "codigo": "PRUEBA-MURO",
+     "funcion": "muro",
+     "medible": true,
+     "prefijo": "Part01",
+     "unidad": "m2"
+    }
+   ]
+  },
+  "353MgU2UjE4BC$VxauAhJw": {
+   "cantidades": {
+    "Area": 1.5999999999999996,
+    "Height": 2.0,
+    "Width": 0.7999999999999998
+   },
+   "clase": "IfcDoor",
+   "partidas": []
+  },
+  "3F$l8DbrH5ZxPvYNJ7Nc_g": {
+   "cantidades": {
+    "GrossFootprintArea": 1.5,
+    "GrossSideArea": 16.200000000000003,
+    "GrossVolume": 4.050000000000001,
+    "Height": 2.7,
+    "Length": 6.0,
+    "NetSideArea": 16.200000000000003,
+    "NetVolume": 4.050000000000001,
+    "Width": 0.25
+   },
+   "clase": "IfcWall",
+   "partidas": [
+    {
+     "codigo": "PRUEBA-MURO",
+     "funcion": "muro",
+     "medible": true,
+     "prefijo": "Part01",
+     "unidad": "m2"
+    }
+   ]
+  },
+  "3JDFaLdGT8jhr03JLUzsJo": {
+   "cantidades": {
+    "GrossFloorArea": 16.243750000000002,
+    "GrossPerimeter": 17.15,
+    "GrossVolume": 40.60937500000001,
+    "Height": 2.5,
+    "NetFloorArea": 16.243750000000002,
+    "NetPerimeter": 17.15,
+    "NetVolume": 40.60937500000001
+   },
+   "clase": "IfcSpace",
+   "partidas": [
+    {
+     "codigo": "PRUEBA-PARED",
+     "funcion": "pared",
+     "medible": true,
+     "prefijo": "Part01",
+     "unidad": "m2"
+    },
+    {
+     "codigo": "PRUEBA-SUELO",
+     "funcion": "suelo",
+     "medible": true,
+     "prefijo": "Part02",
+     "unidad": "m2"
+    }
+   ]
+  },
+  "3MBzKW2F97BOPfXgOSfD41": {
+   "cantidades": {
+    "GrossFloorArea": 16.243750000000002,
+    "GrossPerimeter": 17.15,
+    "GrossVolume": 40.60937500000001,
+    "Height": 2.5,
+    "NetFloorArea": 16.243750000000002,
+    "NetPerimeter": 17.15,
+    "NetVolume": 40.60937500000001
+   },
+   "clase": "IfcSpace",
+   "partidas": [
+    {
+     "codigo": "PRUEBA-PARED",
+     "funcion": "pared",
+     "medible": true,
+     "prefijo": "Part01",
+     "unidad": "m2"
+    },
+    {
+     "codigo": "PRUEBA-SUELO",
+     "funcion": "suelo",
+     "medible": true,
+     "prefijo": "Part02",
+     "unidad": "m2"
+    }
+   ]
+  },
+  "3O9EIcOVzCQ8dCF69Hb0Iv": {
+   "cantidades": {
+    "Area": 1.4399999999999993,
+    "Height": 1.2000000000000002,
+    "Width": 1.1999999999999993
+   },
+   "clase": "IfcWindow",
+   "partidas": []
+  },
+  "3_FaQ5TcH9CPqSqvrt9Zi3": {
+   "cantidades": {
+    "GrossFloorArea": 16.243750000000002,
+    "GrossPerimeter": 17.15,
+    "GrossVolume": 40.60937500000001,
+    "Height": 2.5,
+    "NetFloorArea": 16.243750000000002,
+    "NetPerimeter": 17.15,
+    "NetVolume": 40.60937500000001
+   },
+   "clase": "IfcSpace",
+   "partidas": [
+    {
+     "codigo": "PRUEBA-PARED",
+     "funcion": "pared",
+     "medible": true,
+     "prefijo": "Part01",
+     "unidad": "m2"
+    },
+    {
+     "codigo": "PRUEBA-SUELO",
+     "funcion": "suelo",
+     "medible": true,
+     "prefijo": "Part02",
+     "unidad": "m2"
+    }
+   ]
+  },
+  "3b3PP$g1X8X8KIhcc9u9wM": {
+   "cantidades": {
+    "GrossArea": 76.5625,
+    "NetArea": 76.5625,
+    "NetVolume": 22.968749999999986,
+    "Width": 0.3
+   },
+   "clase": "IfcSlab",
+   "partidas": []
+  },
+  "3fo07vEdL2IfSYQqnZXYfl": {
+   "cantidades": {
+    "GrossFootprintArea": 0.574999999999998,
+    "GrossSideArea": 15.524999999999945,
+    "GrossVolume": 1.5524999999999947,
+    "Height": 2.7,
+    "Length": 6.0,
+    "NetSideArea": 13.92499999999995,
+    "NetVolume": 1.392499999999995,
+    "Width": 0.1
+   },
+   "clase": "IfcWall",
+   "partidas": [
+    {
+     "codigo": "PRUEBA-MURO",
+     "funcion": "muro",
+     "medible": true,
+     "prefijo": "Part01",
+     "unidad": "m2"
+    }
+   ]
+  },
+  "3gR0ODbh5CPfcJLyd4GGp_": {
+   "cantidades": {
+    "Area": 1.4400000000000004,
+    "Height": 1.2000000000000002,
+    "Width": 1.2000000000000002
+   },
+   "clase": "IfcWindow",
+   "partidas": []
+  },
+  "3o_lHlnhr0nwOCRZmdZic8": {
+   "cantidades": {
+    "GrossFootprintArea": 0.574999999999998,
+    "GrossSideArea": 15.524999999999945,
+    "GrossVolume": 1.5524999999999947,
+    "Height": 2.7,
+    "Length": 6.0,
+    "NetSideArea": 13.924999999999951,
+    "NetVolume": 1.3924999999999952,
+    "Width": 0.1
+   },
+   "clase": "IfcWall",
+   "partidas": [
+    {
+     "codigo": "PRUEBA-MURO",
+     "funcion": "muro",
+     "medible": true,
+     "prefijo": "Part01",
+     "unidad": "m2"
+    }
+   ]
+  }
+ },
+ "estados": {
+  "datos": "PENDIENTE",
+  "hab": "PENDIENTE",
+  "he1_aire": "PENDIENTE",
+  "he1_condensaciones": "PENDIENTE",
+  "he1_k": "PENDIENTE",
+  "he1_n50": "PENDIENTE",
+  "he1_particiones": "PENDIENTE",
+  "he1_qsol": "PENDIENTE",
+  "he1_solar_hueco": "PENDIENTE",
+  "he1_u_huecos": "PENDIENTE",
+  "he1_u_opacos": "PENDIENTE",
+  "he3_veei": "NO APLICA",
+  "he4": "PENDIENTE",
+  "he5": "NO APLICA",
+  "he6": "NO APLICA",
+  "hr": "NO COMPROBADO",
+  "hr_cubiertas_suelos": "CUMPLE",
+  "hr_fachadas": "CUMPLE",
+  "hr_medianerias": "CUMPLE",
+  "hr_puertas": "NO APLICA",
+  "hr_reverberacion": "NO APLICA",
+  "hr_separacion_horizontal": "CUMPLE",
+  "hr_separacion_vertical": "CUMPLE",
+  "hr_tabiqueria": "CUMPLE",
+  "hs3": "PENDIENTE",
+  "hs3_ventanas": "CUMPLE",
+  "hs5_pluviales": "NO APLICA",
+  "hs5_residuales_desagues": "NO APLICA",
+  "hs6_radon": "PENDIENTE",
+  "hs_resto": "NO COMPROBADO",
+  "se": "NO COMPROBADO",
+  "si1_ei": "PENDIENTE",
+  "si1_puertas": "NO APLICA",
+  "si1_sector": "CUMPLE",
+  "si2_huecos": "NO APLICA",
+  "si2_medianeras": "PENDIENTE",
+  "si2_reaccion": "PENDIENTE",
+  "si3_anchuras": "NO APLICA",
+  "si3_ocupacion": "CUMPLE",
+  "si3_recorridos": "PENDIENTE",
+  "si4": "NO APLICA",
+  "si5_entorno": "NO APLICA",
+  "si5_huecos": "NO APLICA",
+  "si6_estructura": "PENDIENTE",
+  "si_resto": "NO COMPROBADO",
+  "sua1_barreras": "NO APLICA",
+  "sua1_escaleras": "NO APLICA",
+  "sua1_rampas": "NO APLICA",
+  "sua1_suelos": "NO APLICA",
+  "sua2_vidrios": "NO APLICA",
+  "sua8": "PENDIENTE",
+  "sua9_itinerario": "NO APLICA",
+  "sua9_plantas": "NO APLICA",
+  "sua9_plazas": "NO APLICA",
+  "sua9_vivienda": "NO APLICA",
+  "sua_resto": "NO COMPROBADO"
+ },
+ "huella_contenido": "3c16576aa0eb342889982ae724be20baa3363b6d6f71d6a2058e29083a658785",
+ "huella_modelo": "dd99d09dcff0c84ca6ebdd1ad2e758b03f060e6b78e85c5045e14d96135bb895",
+ "ifc": {
+  "fichero": "modelo.ifc",
+  "sha256": "71745f568464bad8ed7710cd2bfd9ba0cd0283aa52f2b3c2a9aee7416714a034"
+ },
+ "juego": "ctex.juego-modelo",
+ "que": "02_edificio_dbhr",
+ "resultado": "leer",
+ "superficies": {
+  "criterio": "extremadura_2019",
+  "recintos": [
+   {
+    "computable": 16.243750000000002,
+    "criterion": "Decreto 10/2019 de Extremadura, art. 2.3",
+    "enclosure": "interior",
+    "factor": 1.0,
+    "habitable": true,
+    "height": 2.5,
+    "id": "4c33abf991ff471c8f8818413bfe7dab",
+    "level": "Planta baja",
+    "name": "Salón",
+    "net": 16.243750000000002,
+    "notes": [],
+    "unidad_uso": {
+     "id": null,
+     "motivo_id": "La unidad de uso se identifica por su nombre; no tiene identidad BIM propia.",
+     "nombre": "A",
+     "tipo": "vivienda"
+    },
+    "use": "",
+    "use_deducido": "estar",
+    "useful": 16.243750000000002
+   },
+   {
+    "computable": 16.243750000000002,
+    "criterion": "Decreto 10/2019 de Extremadura, art. 2.3",
+    "enclosure": "interior",
+    "factor": 1.0,
+    "habitable": true,
+    "height": 2.5,
+    "id": "a5df3aedcd1d444190cdb90224e07427",
+    "level": "Planta baja",
+    "name": "Dormitorio",
+    "net": 16.243750000000002,
+    "notes": [],
+    "unidad_uso": {
+     "id": null,
+     "motivo_id": "La unidad de uso se identifica por su nombre; no tiene identidad BIM propia.",
+     "nombre": "A",
+     "tipo": "vivienda"
+    },
+    "use": "",
+    "use_deducido": "dormitorio",
+    "useful": 16.243750000000002
+   },
+   {
+    "computable": 16.243750000000002,
+    "criterion": "Decreto 10/2019 de Extremadura, art. 2.3",
+    "enclosure": "interior",
+    "factor": 1.0,
+    "habitable": true,
+    "height": 2.5,
+    "id": "fe3e4685766449319d1cd39d77263b03",
+    "level": "Planta baja",
+    "name": "Salón",
+    "net": 16.243750000000002,
+    "notes": [],
+    "unidad_uso": {
+     "id": null,
+     "motivo_id": "La unidad de uso se identifica por su nombre; no tiene identidad BIM propia.",
+     "nombre": "B",
+     "tipo": "vivienda"
+    },
+    "use": "",
+    "use_deducido": "estar",
+    "useful": 16.243750000000002
+   },
+   {
+    "computable": 16.243750000000002,
+    "criterion": "Decreto 10/2019 de Extremadura, art. 2.3",
+    "enclosure": "interior",
+    "factor": 1.0,
+    "habitable": true,
+    "height": 2.5,
+    "id": "d62fd52008f2472d866986a61ca4d101",
+    "level": "Planta baja",
+    "name": "Dormitorio",
+    "net": 16.243750000000002,
+    "notes": [],
+    "unidad_uso": {
+     "id": null,
+     "motivo_id": "La unidad de uso se identifica por su nombre; no tiene identidad BIM propia.",
+     "nombre": "B",
+     "tipo": "vivienda"
+    },
+    "use": "",
+    "use_deducido": "dormitorio",
+    "useful": 16.243750000000002
+   },
+   {
+    "computable": 16.243750000000002,
+    "criterion": "Decreto 10/2019 de Extremadura, art. 2.3",
+    "enclosure": "interior",
+    "factor": 1.0,
+    "habitable": true,
+    "height": 2.5,
+    "id": "04bc0fb04bb04a978c97c139f535a497",
+    "level": "Planta 1",
+    "name": "Salón",
+    "net": 16.243750000000002,
+    "notes": [],
+    "unidad_uso": {
+     "id": null,
+     "motivo_id": "La unidad de uso se identifica por su nombre; no tiene identidad BIM propia.",
+     "nombre": "C",
+     "tipo": "vivienda"
+    },
+    "use": "",
+    "use_deducido": "estar",
+    "useful": 16.243750000000002
+   },
+   {
+    "computable": 16.243750000000002,
+    "criterion": "Decreto 10/2019 de Extremadura, art. 2.3",
+    "enclosure": "interior",
+    "factor": 1.0,
+    "habitable": true,
+    "height": 2.5,
+    "id": "d334f9159d0748b6bd400d355ef764f2",
+    "level": "Planta 1",
+    "name": "Dormitorio",
+    "net": 16.243750000000002,
+    "notes": [],
+    "unidad_uso": {
+     "id": null,
+     "motivo_id": "La unidad de uso se identifica por su nombre; no tiene identidad BIM propia.",
+     "nombre": "C",
+     "tipo": "vivienda"
+    },
+    "use": "",
+    "use_deducido": "dormitorio",
+    "useful": 16.243750000000002
+   },
+   {
+    "computable": 16.243750000000002,
+    "criterion": "Decreto 10/2019 de Extremadura, art. 2.3",
+    "enclosure": "interior",
+    "factor": 1.0,
+    "habitable": true,
+    "height": 2.5,
+    "id": "1426a4dbbcb0454ea349d616367b618c",
+    "level": "Planta 1",
+    "name": "Salón",
+    "net": 16.243750000000002,
+    "notes": [],
+    "unidad_uso": {
+     "id": null,
+     "motivo_id": "La unidad de uso se identifica por su nombre; no tiene identidad BIM propia.",
+     "nombre": "D",
+     "tipo": "vivienda"
+    },
+    "use": "",
+    "use_deducido": "estar",
+    "useful": 16.243750000000002
+   },
+   {
+    "computable": 16.243750000000002,
+    "criterion": "Decreto 10/2019 de Extremadura, art. 2.3",
+    "enclosure": "interior",
+    "factor": 1.0,
+    "habitable": true,
+    "height": 2.5,
+    "id": "be0d01fd0b744bb182477798fc024e33",
+    "level": "Planta 1",
+    "name": "Dormitorio",
+    "net": 16.243750000000002,
+    "notes": [],
+    "unidad_uso": {
+     "id": null,
+     "motivo_id": "La unidad de uso se identifica por su nombre; no tiene identidad BIM propia.",
+     "nombre": "D",
+     "tipo": "vivienda"
+    },
+    "use": "",
+    "use_deducido": "dormitorio",
+    "useful": 16.243750000000002
+   }
+  ],
+  "totales": {
+   "computable": 129.95000000000002,
+   "construida": 151.5625,
+   "construida_por_planta": {
+    "Planta 1": 75.78125,
+    "Planta baja": 75.78125
+   },
+   "exterior_computable": 0.0,
+   "habitable": 129.95000000000002,
+   "por_unidad_uso": {
+    "A": {
+     "computable": 32.487500000000004,
+     "exterior_computable": 0.0,
+     "habitable": 32.487500000000004,
+     "unidad_uso": {
+      "id": null,
+      "motivo_id": "La unidad de uso se identifica por su nombre; no tiene identidad BIM propia.",
+      "nombre": "A",
+      "tipo": "vivienda"
+     },
+     "useful_interior": 32.487500000000004
+    },
+    "B": {
+     "computable": 32.487500000000004,
+     "exterior_computable": 0.0,
+     "habitable": 32.487500000000004,
+     "unidad_uso": {
+      "id": null,
+      "motivo_id": "La unidad de uso se identifica por su nombre; no tiene identidad BIM propia.",
+      "nombre": "B",
+      "tipo": "vivienda"
+     },
+     "useful_interior": 32.487500000000004
+    },
+    "C": {
+     "computable": 32.487500000000004,
+     "exterior_computable": 0.0,
+     "habitable": 32.487500000000004,
+     "unidad_uso": {
+      "id": null,
+      "motivo_id": "La unidad de uso se identifica por su nombre; no tiene identidad BIM propia.",
+      "nombre": "C",
+      "tipo": "vivienda"
+     },
+     "useful_interior": 32.487500000000004
+    },
+    "D": {
+     "computable": 32.487500000000004,
+     "exterior_computable": 0.0,
+     "habitable": 32.487500000000004,
+     "unidad_uso": {
+      "id": null,
+      "motivo_id": "La unidad de uso se identifica por su nombre; no tiene identidad BIM propia.",
+      "nombre": "D",
+      "tipo": "vivienda"
+     },
+     "useful_interior": 32.487500000000004
+    }
+   },
+   "useful_interior": 129.95000000000002
+  }
+ },
+ "version": 1
+}

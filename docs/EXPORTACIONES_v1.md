@@ -24,6 +24,16 @@ argumento explícito, calculado por `expediente.huella`; no la deduce de los
 sólidos ni fabrica una identidad si no se le aporta. Para exportar un dibujo
 completo se recomienda la API `exchange.write`, que lo resuelve automáticamente.
 
+## Juego común de datos del modelo
+
+`docs/juego_comun/LEEME.md` describe once casos inventados de IFC directo y
+`.arqexp`, con un `ESPERADO.json` por caso, cantidades geométricas por GlobalId
+y función, superficies, estados y motivos. Incluye la vivienda y el edificio
+DB-HR, equivalencia m/mm, nulos frente a ceros, una función ausente y cuatro
+entradas dañadas. Se copia la carpeta completa como datos, nunca el código.
+El generador es `scripts/generar_juego_comun.py`; exige una salida vacía y las
+pruebas regeneran en otra carpeta, sin sobrescribir los datos publicados.
+
 ## Matriz de destinos
 
 En todos los recorridos se utilizan la vivienda sencilla, el edificio DB-HR

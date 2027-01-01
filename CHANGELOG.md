@@ -5,6 +5,9 @@
 - El IFC directo identifica el dibujo mediante `ARQ_Origen` en `IfcProject`:
   huella del modelo compartida con EXPEDIENTEARQ, generador y esquema del expediente.
   EXPORTARBIM y la API usan el mismo cálculo; no cambian los GlobalId ni el `.arqbim`.
+- Juego común de once casos IFC y `.arqexp`, inventados y reproducibles, con cantidades
+  por GlobalId y función, superficies, ausencias, estados y entradas dañadas. Menos de
+  1 MiB; cada programa los lee con su código y conserva los datos sin modificarlos.
 
 ## 1.49.77-dev — 31-12-2026 (revisada e integrada por CLAUDEM)
 

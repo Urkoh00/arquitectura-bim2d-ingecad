@@ -1,0 +1,246 @@
+{
+ "arqexp": {
+  "fichero": "modelo.arqexp",
+  "sha256": "7255b4c07b1ff3ba557c21e7b77ad4c92de0edf5f810a3703f9d2c01c25c7d3f"
+ },
+ "elementos": {
+  "0uuXHjMu59vBlwbOs6OLFI": {
+   "cantidades": {
+    "Area": 1.4400000000000004,
+    "Height": 1.2000000000000002,
+    "Width": 1.2000000000000002
+   },
+   "clase": "IfcWindow",
+   "partidas": []
+  },
+  "1PtrpMS7j50eMSa6tx7Vut": {
+   "cantidades": {
+    "GrossFloorArea": 74.86410000000002,
+    "GrossPerimeter": 34.84,
+    "GrossVolume": 224.59230000000008,
+    "Height": 3.0,
+    "NetFloorArea": 74.86410000000002,
+    "NetPerimeter": 34.84,
+    "NetVolume": 224.59230000000008
+   },
+   "clase": "IfcSpace",
+   "partidas": [
+    {
+     "codigo": "PRUEBA-PARED",
+     "funcion": "pared",
+     "medible": true,
+     "prefijo": "Part01",
+     "unidad": "m2"
+    },
+    {
+     "codigo": "PRUEBA-SUELO",
+     "funcion": "suelo",
+     "medible": true,
+     "prefijo": "Part02",
+     "unidad": "m2"
+    }
+   ]
+  },
+  "1U4GiVbfz9megfFjbJD8V3": {
+   "cantidades": {
+    "GrossFootprintArea": 2.319999999999993,
+    "GrossSideArea": 23.999999999999932,
+    "GrossVolume": 6.9599999999999795,
+    "Height": 3.0,
+    "Length": 8.0,
+    "NetSideArea": 23.999999999999932,
+    "NetVolume": 6.9599999999999795,
+    "Width": 0.29
+   },
+   "clase": "IfcWall",
+   "partidas": [
+    {
+     "codigo": "PRUEBA-MURO",
+     "funcion": "muro",
+     "medible": true,
+     "prefijo": "Part01",
+     "unidad": "m2"
+    }
+   ]
+  },
+  "1hEWqxeYjF6uAqODMcpu$R": {
+   "cantidades": {
+    "GrossFootprintArea": 2.32,
+    "GrossSideArea": 24.0,
+    "GrossVolume": 6.959999999999999,
+    "Height": 3.0,
+    "Length": 8.0,
+    "NetSideArea": 24.0,
+    "NetVolume": 6.959999999999999,
+    "Width": 0.29
+   },
+   "clase": "IfcWall",
+   "partidas": [
+    {
+     "codigo": "PRUEBA-MURO",
+     "funcion": "muro",
+     "medible": true,
+     "prefijo": "Part01",
+     "unidad": "m2"
+    }
+   ]
+  },
+  "2Zp$PSh490OvH$OCfV3MMX": {
+   "cantidades": {
+    "GrossFootprintArea": 2.8999999999999915,
+    "GrossSideArea": 29.999999999999915,
+    "GrossVolume": 8.699999999999974,
+    "Height": 3.0,
+    "Length": 10.0,
+    "NetSideArea": 29.999999999999915,
+    "NetVolume": 8.699999999999974,
+    "Width": 0.29
+   },
+   "clase": "IfcWall",
+   "partidas": [
+    {
+     "codigo": "PRUEBA-MURO",
+     "funcion": "muro",
+     "medible": true,
+     "prefijo": "Part01",
+     "unidad": "m2"
+    }
+   ]
+  },
+  "3ef6b3TGXEEBFeMCQ2Ftsg": {
+   "cantidades": {
+    "GrossFootprintArea": 2.9,
+    "GrossSideArea": 30.0,
+    "GrossVolume": 8.7,
+    "Height": 3.0,
+    "Length": 10.0,
+    "NetSideArea": 28.56,
+    "NetVolume": 8.282399999999999,
+    "Width": 0.29
+   },
+   "clase": "IfcWall",
+   "partidas": [
+    {
+     "codigo": "PRUEBA-MURO",
+     "funcion": "muro",
+     "medible": true,
+     "prefijo": "Part01",
+     "unidad": "m2"
+    }
+   ]
+  }
+ },
+ "estados": {
+  "datos": "PENDIENTE",
+  "hab_altura": "CUMPLE",
+  "hab_circulo": "NO APLICA",
+  "hab_luz": "NO APLICA",
+  "hab_pasillos": "NO APLICA",
+  "hab_util": "CUMPLE",
+  "he1_aire": "CUMPLE",
+  "he1_condensaciones": "PENDIENTE",
+  "he1_k": "CUMPLE",
+  "he1_n50": "NO APLICA",
+  "he1_particiones": "NO APLICA",
+  "he1_qsol": "CUMPLE",
+  "he1_solar_hueco": "PENDIENTE",
+  "he1_u_huecos": "INCUMPLE",
+  "he1_u_opacos": "CUMPLE",
+  "he3_veei": "NO APLICA",
+  "he4": "PENDIENTE",
+  "he5": "NO APLICA",
+  "he6": "NO APLICA",
+  "hr": "NO COMPROBADO",
+  "hr_cubiertas_suelos": "PENDIENTE",
+  "hr_fachadas": "PENDIENTE",
+  "hr_medianerias": "NO APLICA",
+  "hr_puertas": "NO APLICA",
+  "hr_reverberacion": "NO APLICA",
+  "hr_separacion_horizontal": "NO APLICA",
+  "hr_separacion_vertical": "NO APLICA",
+  "hr_tabiqueria": "NO APLICA",
+  "hs3": "NO APLICA",
+  "hs3_ventanas": "NO APLICA",
+  "hs5_pluviales": "NO APLICA",
+  "hs5_residuales_desagues": "NO APLICA",
+  "hs6_radon": "PENDIENTE",
+  "hs_resto": "NO COMPROBADO",
+  "se": "NO COMPROBADO",
+  "si1_ei": "NO APLICA",
+  "si1_puertas": "NO APLICA",
+  "si1_sector": "CUMPLE",
+  "si2_huecos": "NO APLICA",
+  "si2_medianeras": "NO APLICA",
+  "si2_reaccion": "PENDIENTE",
+  "si3_ocupacion": "CUMPLE",
+  "si3_recorridos": "NO APLICA",
+  "si4": "NO APLICA",
+  "si5_entorno": "NO APLICA",
+  "si5_huecos": "NO APLICA",
+  "si6_estructura": "NO APLICA",
+  "si_resto": "NO COMPROBADO",
+  "sua1_barreras": "NO APLICA",
+  "sua1_escaleras": "NO APLICA",
+  "sua1_rampas": "NO APLICA",
+  "sua1_suelos": "NO APLICA",
+  "sua2_vidrios": "NO APLICA",
+  "sua8": "PENDIENTE",
+  "sua9_itinerario": "NO APLICA",
+  "sua9_plantas": "NO APLICA",
+  "sua9_plazas": "NO APLICA",
+  "sua9_vivienda": "NO APLICA",
+  "sua_resto": "NO COMPROBADO"
+ },
+ "huella_contenido": "b35be819b86af0783e293f66e7004272dc9259a291cf10483bc41c28483f7436",
+ "huella_modelo": "27fbeac6a60969cea04aa12d2245cd5bab5acdf794d985b23016d3541826f870",
+ "ifc": {
+  "fichero": "modelo.ifc",
+  "sha256": "43527192ea901f2edbab6bb79116be3f23acdafc83abd51b2f18da11835fde91"
+ },
+ "juego": "ctex.juego-modelo",
+ "que": "01_vivienda",
+ "resultado": "leer",
+ "superficies": {
+  "criterio": "extremadura_2019",
+  "recintos": [
+   {
+    "computable": 74.86410000000002,
+    "criterion": "Decreto 10/2019 de Extremadura, art. 2.3",
+    "enclosure": "interior",
+    "factor": 1.0,
+    "habitable": true,
+    "height": 3.0,
+    "id": "59df5cd6707b4502859c906dfb1dfe37",
+    "level": "Planta baja",
+    "motivo_use_deducido": "El nombre no permite deducir un grupo de uso.",
+    "name": "R",
+    "net": 74.86410000000002,
+    "notes": [],
+    "unidad_uso": null,
+    "use": "",
+    "use_deducido": null,
+    "useful": 74.86410000000002
+   }
+  ],
+  "totales": {
+   "computable": 74.86410000000002,
+   "construida": 85.30409999999999,
+   "construida_por_planta": {
+    "Planta baja": 85.30409999999999
+   },
+   "exterior_computable": 0.0,
+   "habitable": 74.86410000000002,
+   "por_unidad_uso": {
+    "": {
+     "computable": 74.86410000000002,
+     "exterior_computable": 0.0,
+     "habitable": 74.86410000000002,
+     "unidad_uso": null,
+     "useful_interior": 74.86410000000002
+    }
+   },
+   "useful_interior": 74.86410000000002
+  }
+ },
+ "version": 1
+}
