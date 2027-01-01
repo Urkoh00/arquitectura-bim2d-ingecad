@@ -8,6 +8,12 @@
 - Juego común de once casos IFC y `.arqexp`, inventados y reproducibles, con cantidades
   por GlobalId y función, superficies, ausencias, estados y entradas dañadas. Menos de
   1 MiB; cada programa los lee con su código y conserva los datos sin modificarlos.
+- Lecturas compartidas dentro de la orden, sin conservar consultas entre dibujos;
+  previsualizaciones de PILAR y MOVERCARP reutilizadas por revisión. Los cambios
+  de cota, edición, Deshacer y Rehacer mantienen su comportamiento.
+- Índices de cajas y emparejado energético, con validación única al resolver
+  cubiertas. Las dieciséis salidas del banco de seis y doce plantas y sus
+  entidades finales conservan exactamente las huellas de la línea de partida.
 
 ## 1.49.77-dev — 31-12-2026 (revisada e integrada por CLAUDEM)
 

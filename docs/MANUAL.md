@@ -3061,7 +3061,7 @@ Los tres modos se ofrecen en Opciones generales; IFC y comprobaciones normativas
 
 | Versión | Fecha | Alcance |
 | --- | --- | --- |
-| 1.49.78-dev | 01-01-2027 | El IFC directo lleva la misma huella del modelo que EXPEDIENTEARQ, para identificar su revisión al medir o redactar. No cambia la identidad de los elementos. |
+| 1.49.78-dev | 01-01-2027 | El IFC directo lleva la misma huella del modelo que EXPEDIENTEARQ. Mayor agilidad en dibujos grandes y en las previsualizaciones de PILAR y MOVERCARP, conservando resultados e identidades. |
 | 1.49.77-dev | 31-12-2026 | Guardas de arquitectura, lectura acotada, Deshacer y recuperación ante datos inválidos; separación del dominio y API compartida. Los contratos y las comprobaciones normativas conservan su significado. |
 | 1.49.71-dev | 23-12-2026 | Auditoría de la 1.49.70: catálogos y bases comprimidas con tope de lectura, descarga del catálogo térmico anclada y comprobada, datos de la parcela troceados y escrituras atómicas |
 | 1.49.74-dev | 29-12-2026 | IngeCAD 0.8.3: persistencia BIM DXF/DWG, apertura, edición y motor nativo opcional |
