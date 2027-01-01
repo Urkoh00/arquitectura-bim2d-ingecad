@@ -9,6 +9,7 @@ hidden; ambiguous/unsupported categories remain visible for manual processing.
 """
 
 from __future__ import annotations
+from .conversion_contextos import (ContextoDetectarTramosConversion, ContextoEmitirConversion, ContextoLeerFuentesConversion)
 
 from .geom.tolerancias import (
     PRECISION_CONVERSION_PLANO,
@@ -592,66 +593,42 @@ def _conversion_papel_cercano(centro, *, leaves, bbox):
     return cercano[1] if cercano else "muros"
 
 
-def _conversion_emitir(
-    part,
-    source,
-    insert_layer,
-    forced,
-    depth,
-    role,
-    *,
-    warnings,
-    emit,
-    hidden,
-    classification,
-    en_planta,
-    giro_aproximado,
-    deformados,
-    keep_manual,
-    category_of,
-    doc,
-    leaves,
-    C,
-    rechazados,
-    tmin,
-    tmax,
-    msp,
-    source_map,
-):
+def _conversion_emitir(*, campos_formulario: ContextoEmitirConversion):
+    part = campos_formulario.part
     if part.dxftype() == "INSERT":
-        if depth >= BLOCK_DEPTH:
-            warnings.append("Bloque anidado demasiado profundo; conservado")
+        if campos_formulario.depth >= BLOCK_DEPTH:
+            campos_formulario.warnings.append("Bloque anidado demasiado profundo; conservado")
             return
-        here = part.dxf.layer if part.dxf.layer != "0" else insert_layer
+        here = part.dxf.layer if part.dxf.layer != "0" else campos_formulario.insert_layer
         try:
             for child in part.virtual_entities():
-                emit(child, source, here, forced, depth + 1)
+                campos_formulario.emit(child, campos_formulario.source, here, campos_formulario.forced, campos_formulario.depth + 1)
         except ERRORES_DATOS as exc:
             registrar("conversion.analyse", exc, entidad=part)
-            warnings.append("Bloque no legible: " + type(exc).__name__)
+            campos_formulario.warnings.append("Bloque no legible: " + type(exc).__name__)
         return
-    if depth and not forced and part.dxf.layer in hidden:
+    if campos_formulario.depth and not campos_formulario.forced and part.dxf.layer in campos_formulario.hidden:
         return
-    leaf = classification.leaf_role(part, insert_layer, forced) if depth else role
+    leaf = campos_formulario.classification.leaf_role(part, campos_formulario.insert_layer, campos_formulario.forced) if campos_formulario.depth else campos_formulario.role
     if not leaf:
         return
     if part.dxftype() == "MLINE":
         for child in part.virtual_entities():
-            emit(child, source, insert_layer, leaf, depth + 1)
+            campos_formulario.emit(child, campos_formulario.source, campos_formulario.insert_layer, leaf, campos_formulario.depth + 1)
         return
     # Un bloque reflejado entrega sus arcos y polilíneas con extrusión −Z:
     # se leen en una copia equivalente; la fuente no se toca.
-    part = en_planta(part)
-    if leaf in OPENINGS and (giro := giro_aproximado(part)) is not None:
+    part = campos_formulario.en_planta(part)
+    if leaf in OPENINGS and (giro := campos_formulario.giro_aproximado(part)) is not None:
         part = giro
-        deformados[part.dxf.layer] += 1
+        campos_formulario.deformados[part.dxf.layer] += 1
     if leaf in MANUAL:
-        keep_manual(part, leaf)
+        campos_formulario.keep_manual(part, leaf)
         return
-    inherited = category_of(leaf)
-    if inherited not in doc.layers:
-        doc.layers.new(inherited)
-    leaves.append((part, leaf))
+    inherited = campos_formulario.category_of(leaf)
+    if inherited not in campos_formulario.doc.layers:
+        campos_formulario.doc.layers.new(inherited)
+    campos_formulario.leaves.append((part, leaf))
     try:
         typ = part.dxftype()
         normal = part.dxf.get("extrusion", (0.0, 0.0, 1.0))
@@ -665,7 +642,7 @@ def _conversion_emitir(
         elif typ == "LWPOLYLINE":
             z = [float(part.dxf.get("elevation", 0.0))]
         elif typ == "POLYLINE":
-            if C.polyline_vertices(part) is None:
+            if campos_formulario.C.polyline_vertices(part) is None:
                 raise ValueError("Polilínea 3D o malla: revisión manual")
             z = [part.dxf.elevation.z]
         elif typ == "HATCH":
@@ -674,111 +651,89 @@ def _conversion_emitir(
             raise ValueError("Entidad con elevación: revisión manual")
         outlines = _outlines(part, con_huecos=leaf in WALLS)
     except ValueError as exc:
-        rechazados[str(exc), part.dxf.layer] += 1
+        campos_formulario.rechazados[str(exc), part.dxf.layer] += 1
         return
     entities = []
     if outlines:
         entities = [
-            msp.add_lwpolyline(p, close=True, dxfattribs={"layer": inherited}) for p in outlines
+            campos_formulario.msp.add_lwpolyline(p, close=True, dxfattribs={"layer": inherited}) for p in outlines
         ]
-    elif leaf in WALLS and (gruesa := caras_de_trazo_grueso(part, tmin, tmax)):
-        entities = [msp.add_line(a, b, dxfattribs={"layer": inherited}) for a, b in gruesa]
+    elif leaf in WALLS and (gruesa := caras_de_trazo_grueso(part, campos_formulario.tmin, campos_formulario.tmax)):
+        entities = [campos_formulario.msp.add_line(a, b, dxfattribs={"layer": inherited}) for a, b in gruesa]
     elif part.dxftype() == "POLYLINE":
         # read as the equivalent LWPOLYLINE (same vertices and bulges)
-        points, closed = C.polyline_vertices(part)
+        points, closed = campos_formulario.C.polyline_vertices(part)
         entities = [
-            msp.add_lwpolyline(points, format="xyb", close=closed, dxfattribs={"layer": inherited})
+            campos_formulario.msp.add_lwpolyline(points, format="xyb", close=closed, dxfattribs={"layer": inherited})
         ]
     elif part.dxftype() in ("LINE", "ARC", "LWPOLYLINE", "CIRCLE"):
         v = part.copy()
         v.dxf.layer = inherited
-        msp.add_entity(v)
+        campos_formulario.msp.add_entity(v)
         entities = [v]
     for v in entities:
-        source_map[v.dxf.handle] = source
+        campos_formulario.source_map[v.dxf.handle] = campos_formulario.source
 
 
-def _conversion_leer_fuentes(
-    *,
-    C,
-    category_of,
-    classification,
-    deformados,
-    doc,
-    drawing,
-    en_planta,
-    excluded_handles,
-    giro_aproximado,
-    hidden,
-    keep_manual,
-    leaves,
-    metadata,
-    msp,
-    rechazados,
-    selected_handles,
-    skipped,
-    source_map,
-    tmax,
-    tmin,
-    warnings,
-):
-    for e in drawing.modelspace():
-        if selected_handles is not None and e.dxf.handle not in selected_handles:
+def _conversion_leer_fuentes(*, campos_formulario: ContextoLeerFuentesConversion):
+    skipped = campos_formulario.skipped
+    for e in campos_formulario.drawing.modelspace():
+        if campos_formulario.selected_handles is not None and e.dxf.handle not in campos_formulario.selected_handles:
             continue
-        if excluded_handles and e.dxf.handle in excluded_handles:
+        if campos_formulario.excluded_handles and e.dxf.handle in campos_formulario.excluded_handles:
             continue
-        if metadata(e):
+        if campos_formulario.metadata(e):
             continue
-        if e.dxf.layer in hidden and e.dxf.handle not in classification.handles:
+        if e.dxf.layer in campos_formulario.hidden and e.dxf.handle not in campos_formulario.classification.handles:
             skipped += 1
             continue
-        role = classification.role(e)
+        role = campos_formulario.classification.role(e)
         if e.dxftype() == "INSERT":
             # a plan inside a block: each entity by its own layer, unless the
             # reference itself was designated graphically
-            forced = classification.handles.get(e.dxf.handle)
+            forced = campos_formulario.classification.handles.get(e.dxf.handle)
             if forced is not None and forced not in ROLES:
                 raise ValueError("Categoría no válida")
             if forced in MANUAL:
-                keep_manual(e, forced)
+                campos_formulario.keep_manual(e, forced)
                 continue
         elif not role:
             continue
         else:
-            category_of(role)
+            campos_formulario.category_of(role)
             if role in MANUAL:
-                keep_manual(e, role)
+                campos_formulario.keep_manual(e, role)
                 continue
 
         def emit(part, source, insert_layer, forced, depth=0, role=role):
             return _conversion_emitir(
-                part,
-                source,
-                insert_layer,
-                forced,
-                depth,
-                role,
-                warnings=warnings,
+                campos_formulario=ContextoEmitirConversion(part=part,
+                source=source,
+                insert_layer=insert_layer,
+                forced=forced,
+                depth=depth,
+                role=role,
+                warnings=campos_formulario.warnings,
                 emit=emit,
-                hidden=hidden,
-                classification=classification,
-                en_planta=en_planta,
-                giro_aproximado=giro_aproximado,
-                deformados=deformados,
-                keep_manual=keep_manual,
-                category_of=category_of,
-                doc=doc,
-                leaves=leaves,
-                C=C,
-                rechazados=rechazados,
-                tmin=tmin,
-                tmax=tmax,
-                msp=msp,
-                source_map=source_map,
-            )
+                hidden=campos_formulario.hidden,
+                classification=campos_formulario.classification,
+                en_planta=campos_formulario.en_planta,
+                giro_aproximado=campos_formulario.giro_aproximado,
+                deformados=campos_formulario.deformados,
+                keep_manual=campos_formulario.keep_manual,
+                category_of=campos_formulario.category_of,
+                doc=campos_formulario.doc,
+                leaves=campos_formulario.leaves,
+                C=campos_formulario.C,
+                rechazados=campos_formulario.rechazados,
+                tmin=campos_formulario.tmin,
+                tmax=campos_formulario.tmax,
+                msp=campos_formulario.msp,
+                source_map=campos_formulario.source_map,
+            ))
 
         if e.dxftype() == "INSERT":
-            emit(e, e, e.dxf.layer, classification.handles.get(e.dxf.handle))
+            emit(e, e, e.dxf.layer, campos_formulario.classification.handles.get(e.dxf.handle))
         else:
             emit(e, e, None, None)
     return skipped
@@ -905,63 +860,46 @@ def _conversion_carpinteria_pendiente(*, C, details, leaves, ops, reader, result
     return review, unresolved
 
 
-def _conversion_detectar_tramos(
-    *,
-    C,
-    deformados,
-    doc,
-    hi,
-    leaves,
-    lo,
-    manual_counts,
-    msp,
-    parallel,
-    rechazados,
-    selected_handles,
-    skipped,
-    tmax,
-    tmin,
-    warnings,
-):
-    for (motivo, capa), cuantos in sorted(rechazados.items()):
-        warnings.append(f"{motivo} ({cuantos} en la capa {capa})")
-    for capa, cuantos in sorted(deformados.items()):
-        warnings.append(
+def _conversion_detectar_tramos(*, campos_formulario: ContextoDetectarTramosConversion):
+    for (motivo, capa), cuantos in sorted(campos_formulario.rechazados.items()):
+        campos_formulario.warnings.append(f"{motivo} ({cuantos} en la capa {capa})")
+    for capa, cuantos in sorted(campos_formulario.deformados.items()):
+        campos_formulario.warnings.append(
             f"Giro en bloque con escalas distintas en X e Y: hoja aproximada, revísela "
             f"({cuantos} en la capa {capa})"
         )
-    if skipped:
-        warnings.append(f"{skipped} objetos en capas apagadas o inutilizadas no se han leído")
-    for role, count in sorted(manual_counts.items()):
+    if campos_formulario.skipped:
+        campos_formulario.warnings.append(f"{campos_formulario.skipped} objetos en capas apagadas o inutilizadas no se han leído")
+    for role, count in sorted(campos_formulario.manual_counts.items()):
         if role == "escaleras":
-            warnings.append(
+            campos_formulario.warnings.append(
                 f"Escaleras: {count} objetos clasificados; se conservan como dibujo; redibújelas con ESCALERAARQ"
             )
         else:
-            warnings.append(
+            campos_formulario.warnings.append(
                 f"{ROLES[role]}: {count} objetos clasificados; geometría conservada; autoría BIM pendiente"
             )
-    scale_check(leaves)
-    lineas = [v for v in msp if v.dxf.layer == "WALL" and v.dxftype() == "LINE"]
+    scale_check(campos_formulario.leaves)
+    lineas = [v for v in campos_formulario.msp if v.dxf.layer == "WALL" and v.dxftype() == "LINE"]
     escalera = peldanos([(v.dxf.start.x, v.dxf.start.y, v.dxf.end.x, v.dxf.end.y) for v in lineas])
     for indice in escalera:
-        msp.delete_entity(lineas[indice])
+        campos_formulario.msp.delete_entity(lineas[indice])
     if escalera:
-        warnings.append(
+        campos_formulario.warnings.append(
             f"{len(escalera)} líneas iguales y equidistantes son peldaños, no muros: se conservan como dibujo; "
             "dibuje la escalera con ESCALERAARQ"
         )
-    read_lo, read_hi = lo, hi
-    if selected_handles is not None:
+    read_lo, read_hi = campos_formulario.lo, campos_formulario.hi
+    if campos_formulario.selected_handles is not None:
         from ezdxf import bbox
 
-        bounds = bbox.extents(doc.modelspace())
+        bounds = bbox.extents(campos_formulario.doc.modelspace())
         if bounds.has_data:
             read_lo = (bounds.extmin.x - 1e-6, bounds.extmin.y - 1e-6)
             read_hi = (bounds.extmax.x + 1e-6, bounds.extmax.y + 1e-6)
     recognition = {}
-    result = C.detect_all(
-        doc, read_lo, read_hi, tmin, tmax, {"WALL"}, {"COLUMN"}, {"OPENING"}, parallel, recognition
+    result = campos_formulario.C.detect_all(
+        campos_formulario.doc, read_lo, read_hi, campos_formulario.tmin, campos_formulario.tmax, {"WALL"}, {"COLUMN"}, {"OPENING"}, campos_formulario.parallel, recognition
     )
     return result, recognition, read_lo, read_hi
 
@@ -1027,7 +965,7 @@ def analyse(
     )
 
     skipped = _conversion_leer_fuentes(
-        C=C,
+        campos_formulario=ContextoLeerFuentesConversion(C=C,
         category_of=category_of,
         classification=classification,
         deformados=deformados,
@@ -1048,9 +986,9 @@ def analyse(
         tmax=tmax,
         tmin=tmin,
         warnings=warnings,
-    )
+    ))
     result, recognition, read_lo, read_hi = _conversion_detectar_tramos(
-        C=C,
+        campos_formulario=ContextoDetectarTramosConversion(C=C,
         deformados=deformados,
         doc=doc,
         hi=hi,
@@ -1065,7 +1003,7 @@ def analyse(
         tmax=tmax,
         tmin=tmin,
         warnings=warnings,
-    )
+    ))
     if classification.reviewed_source is None:
         warnings.extend(aviso_paralelismo(doc, read_lo, read_hi, tmin, tmax, parallel, result))
     from .conversion_curves import recover

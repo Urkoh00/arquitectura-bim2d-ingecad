@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Resumen: fichas carpinteria; reutiliza los mismos valores y validaciones de las órdenes.
 from __future__ import annotations
+from .contextos_carpinteria import (ContextoActualizarCarpinteria, ContextoCambiarClaseCarpinteria, ContextoCambiarReferenciaCarpinteria, ContextoElegirTipoCarpinteria, ContextoLeerCarpinteria)
 
 from .fichas_carpinteria_campos import (campos_medidas_carpinteria as _carpinteria_campos_medidas, campos_sombras_carpinteria as _carpinteria_campos_sombras)
 from .fichas_carpinteria_lectura import (aceptar_carpinteria as _carpinteria_aceptar, actualizar_carpinteria as _carpinteria_actualizar, aplicar_medida_carpinteria as _carpinteria_aplicar_medida, cambiar_clase_carpinteria as _carpinteria_cambiar_clase, cambiar_referencia_carpinteria as _carpinteria_cambiar_referencia, elegir_carpinteria as _carpinteria_elegir, elegir_tipo_carpinteria as _carpinteria_elegir_tipo, especificacion_muestra_carpinteria as _carpinteria_especificacion_muestra, evaluar_carpinteria as _carpinteria_evaluar, invalidar_carpinteria as _carpinteria_invalidar, leer_carpinteria as _carpinteria_leer, leer_doble_carpinteria as _carpinteria_leer_doble, leer_sombras_carpinteria as _carpinteria_leer_sombras, llenar_aperturas_carpinteria as _carpinteria_llenar_aperturas, material_carpinteria as _carpinteria_material, mostrar_carpinteria as _carpinteria_mostrar, poner_doble_carpinteria as _carpinteria_poner_doble, poner_sombras_carpinteria as _carpinteria_poner_sombras, problemas_carpinteria as _carpinteria_problemas, proteccion_cambia_carpinteria as _carpinteria_proteccion_cambia, resultado_carpinteria as _carpinteria_resultado)
@@ -361,7 +362,7 @@ def carpentry_form(ctx, record, *, editing=False):
     def refresh(*_):
         return _carpinteria_actualizar(
             *_,
-            typ=typ,
+            campos_formulario=ContextoActualizarCarpinteria(typ=typ,
             regla_tapajuntas=regla_tapajuntas,
             tapajuntas_ancho=tapajuntas_ancho,
             facet=facet,
@@ -429,7 +430,7 @@ def carpentry_form(ctx, record, *, editing=False):
             record=record,
             buttons=buttons,
             preview=preview,
-        )
+        ))
 
     _sample_spec = partial(
         _carpinteria_especificacion_muestra,
@@ -444,7 +445,7 @@ def carpentry_form(ctx, record, *, editing=False):
 
     read = partial(
         _carpinteria_leer,
-        typ=typ,
+        campos_formulario=ContextoLeerCarpinteria(typ=typ,
         operation=operation,
         height=height,
         curve_mode=curve_mode,
@@ -499,7 +500,7 @@ def carpentry_form(ctx, record, *, editing=False):
         pt_material=pt_material,
         PT=PT,
         valores_pt=valores_pt,
-    )
+    ))
 
     preview = carpentry_preview(read, float(record.get("_wall_thickness") or 0.25))
     preview.setMinimumSize(320, 280)
@@ -544,7 +545,7 @@ def carpentry_form(ctx, record, *, editing=False):
 
     kind_changed = partial(
         _carpinteria_cambiar_clase,
-        last=last,
+        campos_formulario=ContextoCambiarClaseCarpinteria(last=last,
         typ=typ,
         armario=armario,
         dlg=dlg,
@@ -560,7 +561,7 @@ def carpentry_form(ctx, record, *, editing=False):
         m_sill=m_sill,
         fill_operations=fill_operations,
         refresh=refresh,
-    )
+    ))
     typ.currentIndexChanged.connect(kind_changed)
     for w in (
         leaves,
@@ -589,7 +590,7 @@ def carpentry_form(ctx, record, *, editing=False):
     ref_state = {"curve_mode": d["curve_mode"], "width_reference": d["width_reference"]}
     reference_changed = partial(
         _carpinteria_cambiar_referencia,
-        record=record,
+        campos_formulario=ContextoCambiarReferenciaCarpinteria(record=record,
         curve_mode=curve_mode,
         width_reference=width_reference,
         width=width,
@@ -604,7 +605,7 @@ def carpentry_form(ctx, record, *, editing=False):
         place=place,
         side=side,
         d=d,
-    )
+    ))
     curve_mode.currentIndexChanged.connect(reference_changed)
     width_reference.currentIndexChanged.connect(reference_changed)
     for w in (
@@ -640,7 +641,7 @@ def carpentry_form(ctx, record, *, editing=False):
     f.insertRow(0, "Tipo del dibujo:", catalog_choice)
     select_catalog = partial(
         _carpinteria_elegir_tipo,
-        catalog_choice=catalog_choice,
+        campos_formulario=ContextoElegirTipoCarpinteria(catalog_choice=catalog_choice,
         OP=OP,
         typ=typ,
         height=height,
@@ -687,7 +688,7 @@ def carpentry_form(ctx, record, *, editing=False):
         type_name=type_name,
         material=material,
         refresh=refresh,
-    )
+    ))
     catalog_choice.currentIndexChanged.connect(select_catalog)
     dlg._arq = dict(
         **fijos,
