@@ -13,6 +13,7 @@ from core.i18n.keywords import shown_options
 from tools.base import Tool, ToolContext
 
 from tests import test_ingecad_integration
+from tests.entorno_ventana import entorno_ventana
 
 plugin = test_ingecad_integration.plugin
 
@@ -84,11 +85,7 @@ def test_botones_y_palabras_en_ventana_real(tmp_path, plugin, modo):
 
     def recorrer(grupo):
         salida = destino / f'opciones_{grupo}.json'
-        entorno = dict(os.environ, QT_QPA_PLATFORM=os.environ.get('ARQ_QPA_VENTANA') or 'offscreen')
-        if os.environ.get('ARQ_QPA_VENTANA'):
-            entorno['QT_DEBUG_PLUGINS'] = '1'
-        if pantalla := os.environ.get('ARQ_DISPLAY_VENTANA'):
-            entorno['DISPLAY'] = pantalla
+        entorno = entorno_ventana()
         # Cada proceso tiene su QApplication, dibujo y directorios de usuario propios.
         with (destino/f'opciones_{grupo}.log').open('w', encoding='utf-8') as registro:
             proceso = subprocess.run(

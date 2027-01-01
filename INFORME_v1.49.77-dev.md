@@ -242,6 +242,31 @@ La comprobación inicial de `aa867be` identifica el faltante real en Linux:
 `libxcb-shape.so.0`. Se añade libxcb-shape0 a la preparación del ejecutor. No se
 suprime la comprobación del enlazado ni la exigencia de contexto OpenGL válido.
 
+La matriz de `87e6818` completa Windows con motor nativo: 7253 correctas y seis
+omitidas, siete IFC obligatorias, trece lentas y la carga del instalable con 84
+copias verificadas. Windows sin motor nativo da 7252 correctas, seis omitidas y
+un cierre nativo 0xC0000409 sin diagnóstico en la apertura del DXF sencillo.
+No se declara corregido ni se atribuye al plugin o al anfitrión sin evidencia.
+
+Se aísla la apertura sin cambiar el código del plugin en la rama de diagnóstico
+`codex/diagnostico-ventanas-v14977` (ejecución 53069240162). Diez repeticiones de
+DXF/DWG dan veinte casos correctos con offscreen y veinte con la plataforma
+Windows y OpenGL por software; no hay omisiones y el cierre no se reproduce.
+La plataforma Windows proporciona un contexto válido. El ensayo no identifica
+la causa del cierre inicial ni permite presentarlo como resuelto.
+
+Los dos recorridos que muestran MainWindow, opciones y apertura, pasan a usar
+el mismo entorno de ventanas: xcb con X en Linux y windows con OpenGL por
+software en Windows. Las unitarias conservan offscreen. La apertura registra
+su último paso y exige el contexto válido cuando CI configura la plataforma.
+Las huellas del dibujo, el reactor y Deshacer/Rehacer mantienen las mismas
+comprobaciones. La prueba nueva falla con la ayuda anterior por no registrar
+el contexto y pasa con la ayuda actual. Son cambios de aceptación, sin modificar
+el núcleo del plugin ni los anfitriones.
+La comprobación conjunta local, con nativo 0 y contexto xcb válido, supera once
+pruebas: opciones de selección, apertura DXF/DWG, rechazo de offscreen, UTF-8,
+análisis estático y manual. Mantiene las 146 comparaciones del modo de selección.
+
 ### Aplicación de las reglas comunes v1.2
 
 Se conserva MEDICIONESARQ como exportación permanente sin valorar. Comprobar la

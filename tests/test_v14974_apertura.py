@@ -11,6 +11,7 @@ from core.document import Document
 
 from arquitectura_ingecad import expediente
 from tests import test_ingecad_integration, test_v14973_ejemplos
+from tests.entorno_ventana import entorno_ventana
 
 plugin = test_ingecad_integration.plugin
 ejemplos = test_v14973_ejemplos.ejemplos
@@ -23,8 +24,10 @@ def test_doble_clic_abre_el_modelo_y_la_edicion_nativa_es_deshacible(
     esperado = expediente.huella(documento.doc)
     archivo = tmp_path / ('vivienda de prueba.' + formato)
     documento.save_as(archivo)
-    salida = tmp_path / 'apertura.json'
-    entorno = dict(os.environ)
+    destino = Path(os.environ.get('ARQ_RESULTADOS_V14974', tmp_path)) / formato
+    destino.mkdir(parents=True, exist_ok=True)
+    salida = destino / 'apertura.json'
+    entorno = entorno_ventana()
     for clave in ('XDG_CONFIG_HOME', 'XDG_CACHE_HOME', 'APPDATA'):
         carpeta = tmp_path / clave.lower()
         carpeta.mkdir()
@@ -44,3 +47,6 @@ def test_doble_clic_abre_el_modelo_y_la_edicion_nativa_es_deshacible(
     assert datos['plugin_activo'] == 'arquitectura_ingecad'
     assert datos['reactor_actualiza'] and datos['deshacer_rehacer']
     assert not datos['dialogos']
+    if pantalla := os.environ.get('ARQ_QPA_VENTANA'):
+        assert datos['pantalla']['plataforma'] == pantalla
+        assert datos['pantalla']['contexto_gl_valido']

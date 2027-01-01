@@ -36,6 +36,17 @@ def main():
     argumentos.add_argument('--archivo', type=Path, required=True)
     argumentos.add_argument('--salida', type=Path, required=True)
     opciones = argumentos.parse_args()
+
+    def registrar_etapa(etapa):
+        # Un cierre nativo puede no dejar traceback: se conserva el último paso
+        # alcanzado sin alterar la apertura ni la edición que estamos ensayando.
+        opciones.salida.with_suffix('.progreso.json').write_text(
+            json.dumps({'etapa': etapa, 'archivo': opciones.archivo.name}, ensure_ascii=False),
+            encoding='utf-8',
+        )
+        print('APERTURA ' + etapa, flush=True)
+
+    registrar_etapa('preparacion')
     # Es la preparación que main.py solicita antes de construir la ventana.
     ahead.start([str(opciones.archivo)])
     preparacion_paralela = ahead.running()
@@ -43,6 +54,7 @@ def main():
     QCoreApplication.setOrganizationName('IngeCAD')
     aplicacion = QApplication.instance() or QApplication([])
     theme.apply(aplicacion)
+    registrar_etapa('construir_ventana')
     ventana = MainWindow()
     cargado = load_plugin(RAIZ / 'arquitectura_ingecad', bundled=False)
     assert cargado.available, cargado.reason
@@ -62,6 +74,7 @@ def main():
     ventana.resize(1100, 800)
     ventana.show()
     try:
+        registrar_etapa('abrir')
         ventana.open_path(opciones.archivo)
         limite = QElapsedTimer()
         limite.start()
@@ -71,6 +84,7 @@ def main():
         procesar(aplicacion)
         assert not dialogos, dialogos
         assert ventana.document.path.resolve() == opciones.archivo.resolve()
+        registrar_etapa('modelo_abierto')
         huella_inicial = expediente.huella(ventana.document.doc)
         entrada = ventana.command_line.input
         entrada.setText('-MURO')
@@ -86,15 +100,18 @@ def main():
         antes = architectural.metadata(muro)
         identidad = antes['id']
         pasos = ventana.history.depth
+        registrar_etapa('mover')
         ventana.tools._execute(actions.move_entities([muro], 1.25, 0.0))
         procesar(aplicacion)
         despues = architectural.metadata(fuente(ventana.document.doc, identidad))
         assert despues['id'] == identidad
         assert abs(despues['a'][0] - antes['a'][0] - 1.25) < 1e-9
         assert ventana.history.depth == pasos + 1
+        registrar_etapa('deshacer')
         ventana._cmd_undo()
         procesar(aplicacion)
         assert architectural.metadata(fuente(ventana.document.doc, identidad)) == antes
+        registrar_etapa('rehacer')
         ventana._cmd_redo()
         procesar(aplicacion)
         assert architectural.metadata(fuente(ventana.document.doc, identidad)) == despues
@@ -109,7 +126,12 @@ def main():
             'reactor_actualiza': True,
             'deshacer_rehacer': True,
             'dialogos': dialogos,
+            'pantalla': {
+                'plataforma': aplicacion.platformName(),
+                'contexto_gl_valido': ventana.viewport.isValid(),
+            },
         }, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+        registrar_etapa('datos_guardados')
     finally:
         temporizador.stop()
         ahead.drop()
@@ -117,8 +139,10 @@ def main():
             assert ventana._open_thread.wait(30000)
         if ventana.document is not None:
             ventana.document.dirty = False
+        registrar_etapa('cerrar')
         ventana.close()
         procesar(aplicacion)
+        registrar_etapa('cerrada')
 
 
 if __name__ == '__main__':

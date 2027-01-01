@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Resumen: exige las bibliotecas de Qt y un contexto OpenGL válido antes del recorrido Linux.
+# Resumen: exige las bibliotecas de Qt y un contexto OpenGL válido antes del recorrido en ventana.
 import argparse
 import json
 from pathlib import Path

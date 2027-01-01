@@ -62,12 +62,18 @@ jobs:
       - name: Dependencias de la cadena ensayada
         # No se instala el importador de formatos ajeno a esta cadena.
         run: python -m pip install -r "${{ env.INGECAD_SRC }}/requirements.txt" -r requirements-dev.txt ifcopenshell
-      - name: Comprobar Qt y OpenGL antes del recorrido Linux
-        if: runner.os == 'Linux'
+      - name: Comprobar Qt y OpenGL antes del recorrido
+        shell: bash
         env:
-          QT_QPA_PLATFORM: xcb
+          QT_QPA_PLATFORM: ${{ runner.os == 'Linux' && 'xcb' || 'windows' }}
+          QT_OPENGL: ${{ runner.os == 'Windows' && 'software' || '' }}
           LIBGL_ALWAYS_SOFTWARE: '1'
-        run: xvfb-run -a -s "-screen 0 1600x1200x24" python -X utf8 scripts/comprobar_pantalla_prueba.py --salida "${{ runner.temp }}/arq-v14973-opciones/contexto_gl.json"
+        run: |
+          lanzador=()
+          if [[ "$RUNNER_OS" == "Linux" ]]; then
+            lanzador=(xvfb-run -a -s "-screen 0 1600x1200x24")
+          fi
+          "${lanzador[@]}" python -X utf8 scripts/comprobar_pantalla_prueba.py --salida "$RUNNER_TEMP/arq-v14973-opciones/contexto_gl.json"
       - name: Compilar la biblioteca nativa de la versión objetivo
         if: matrix.native == '1'
         shell: bash
@@ -79,7 +85,9 @@ jobs:
         shell: bash
         env:
           ARQ_RESULTADOS_V14973: ${{ runner.temp }}/arq-v14973-opciones
-          ARQ_QPA_VENTANA: ${{ runner.os == 'Linux' && 'xcb' || '' }}
+          ARQ_RESULTADOS_V14974: ${{ runner.temp }}/arq-v14974-apertura
+          ARQ_QPA_VENTANA: ${{ runner.os == 'Linux' && 'xcb' || 'windows' }}
+          ARQ_OPENGL_VENTANA: ${{ runner.os == 'Windows' && 'software' || '' }}
           LIBGL_ALWAYS_SOFTWARE: '1'
         # Cuatro procesos; cada fichero de pruebas va entero a uno (tests/conftest.py).
         run: |
@@ -111,6 +119,7 @@ jobs:
             plugin/cadena.xml
             plugin/lentas.xml
             ${{ runner.temp }}/arq-v14973-opciones
+            ${{ runner.temp }}/arq-v14974-apertura
 
   publicacion:
     name: Instalable y publicación de una versión etiquetada
