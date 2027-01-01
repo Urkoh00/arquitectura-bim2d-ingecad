@@ -14,6 +14,13 @@
 - Índices de cajas y emparejado energético, con validación única al resolver
   cubiertas. Las dieciséis salidas del banco de seis y doce plantas y sus
   entidades finales conservan exactamente las huellas de la línea de partida.
+- Contextos explícitos de fichas y conversión, guía vigente con historial íntegro,
+  cuatro firmas largas justificadas y formateo en un commit separado.
+- Crear similar conserva la albardilla; los recintos reconocen contornos cíclicos;
+  las tipologías duplicadas se numeran y Deshacer de parcelas conserva XDATA ilegible.
+  Espesores decimales sin truncar y tolerancias documentadas.
+- Huella de reimportación sensible a la topología y límites de memoria y disco
+  para miniaturas. Incorporadas las reglas de coordinación v1.3 mediante merge.
 
 ## 1.49.77-dev — 31-12-2026 (revisada e integrada por CLAUDEM)
 

@@ -5,9 +5,16 @@ Para revisión e integración de CLAUDEM, sin fusionar.
 
 ## Estado
 
-F está implementado y supera las pruebas locales. La aceptación completa Windows/Linux
-está pendiente. D está implementado y contrastado con el banco de seis y doce plantas. E sigue pendiente.
-Las reglas comunes v1.2 y las zonas reservadas se conservan.
+F, D y E están implementados. D está contrastado con el banco de seis y doce plantas;
+la verificación ampliada de E supera 108 pruebas locales, incluido el juego común
+byte a byte y los recorridos de reimportación y persistencia. La aceptación completa
+Windows/Linux se consulta en las comprobaciones del [PR #8](https://github.com/Urkoh00/arquitectura-bim2d-ingecad/pull/8).
+Este informe no presupone que una comprobación pendiente o fallida haya pasado.
+
+Se incorporan mediante merge, sin rebase, los commits de coordinación de `main`
+`5ac1f71` y `4dac8af`: solo AGENTS.md y el plan, reglas comunes v1.3. La lectura
+de FOTOCADEX queda prevista para la versión posterior a esta, según el propio plan.
+No se modifican los repositorios de los demás programas ni los anfitriones.
 
 ## F.1. Huella del modelo en el IFC directo
 
@@ -122,15 +129,116 @@ con regeneración del juego y ámbitos, incluidas las lentas; 87 de cubiertas,
 iniciales se conservaron antes de introducir las optimizaciones. La matriz
 Windows/Linux completa sigue pendiente.
 
-## E. Mantenibilidad pendiente
+## E. Mantenibilidad
 
-Contextos de firmas largas, guía vigente e historial, limpieza de los módulos
-citados, huella topológica y tope de miniaturas. Curvas3D solo se estudia.
-No se han iniciado ni se presentan como resueltos.
+### Contextos y guía
+
+Cinco dataclasses de carpintería y tres de conversión agrupan las referencias
+que antes se transportaban como listas de parámetros. Conservan los controles,
+las funciones de validación y los argumentos de señal originales. No se copia
+el modelo ni se guarda un contexto en XDATA. Las ocho firmas quedan reducidas;
+las pruebas de fichas, conversión y esquemas conservan su comportamiento.
+El formateo va en su propio commit: los AST de los nueve ficheros afectados
+coinciden exactamente antes y después.
+
+GUIA_DEL_CODIGO.md describe el estado actual, los módulos reales de muros,
+MEMORIACARP representación 6 e IngeCAD 0.8.3/IngeTrazo 0.6.6. La guía anterior
+queda íntegra, byte a byte, en HISTORIAL_DECISIONES.md: 222.522 bytes,
+SHA-256 `3684e8118b121505da88df588883a6cfb09b21e968905ec53d4beb15d1bc8131`.
+Se conservan las atribuciones y licencias en la guía actual y en el historial.
+
+### Limpieza y regresiones
+
+- El registro elimina importaciones sin uso, la asignación de selección que se
+  sobrescribía y los nombres estándar reexportados por el paquete. El manejador
+  final mantiene menú contextual y cotas de selección.
+- `create_wall` descarta la variable `corners`, conservando la llamada que valida
+  eje, espesor y cara. La preparación de patios recibe el documento obligatorio
+  y usa sus parámetros; desaparece el respaldo inalcanzable de 3 m.
+  La escritura muerta `options['seccion']` ya no aparece en esta base: no se
+  introduce otro cambio para simular una corrección ya resuelta.
+- `opening_record` usa `ENCAJE_HUECO_MURO`, con el mismo 1e-8 anterior y su dominio
+  documentado. La suma de capas no se redondea a seis decimales. Se suman exactamente
+  los decimales declarados con aritmética racional de la biblioteca estándar y se
+  convierte el total al tipo numérico del modelo. La tolerancia solo agrupa el listado.
+  Así 0,025 + 0,07 + 0,025 conserva 0,12 sin truncar 0,120000003 cuando se declara.
+  La sustitución inicial por suma binaria se rechazó porque cambiaba la huella del
+  expediente; se conserva ese fallo y no se regeneran las referencias.
+- RECINTO reconoce un anillo con otro inicio o sentido mediante distancia y
+  tolerancia, evitando duplicarlo. Crear similar de una defensa conserva albardilla
+  y vuelo. DIVIDEMURO interpreta la respuesta de partes como un entero, sin
+  reenviarla como otra opción. Se separan las variables de cortes y alturas en vistas.
+- Duplicar una tipología añade sufijos numerados sin repetir nombre ni identidad.
+  Deshacer de parcela restituye las etiquetas XDATA originales aunque fuesen
+  ilegibles; también conserva la ausencia del registro y permite Rehacer.
+
+### Extensión y miniaturas
+
+La huella de `_arqbim_sync` incluye conectividad de aristas y caras, huecos,
+orientación y marca de cara interior. No depende del orden de almacenamiento o
+del vértice inicial y sigue ignorando el aspecto. El caso real de dos triangulaciones
+del mismo cuadrado tiene cuatro vértices, cinco aristas y dos caras en ambos casos:
+ahora se distingue la sustitución de la diagonal. No se modifica IngeTrazo.
+
+La caché de miniaturas limita memoria a 256 iconos y 16 MiB de imagen, con retirada
+de lo menos usado recientemente, y disco a 32 MiB de PNG propios, retirando los
+más antiguos. La limpieza conserva nombres de archivo ajenos. El límite de imagen
+no pretende medir la sobrecarga interna de objetos Qt; el número de entradas
+también está limitado. La caché sigue siendo prescindible ante fallos de disco.
+
+### Curvas3D: estudio, sin modificación
+
+`legacy_tools.Curvas3DTool._finalize` crea una LINE por segmento con los puntos
+recogidos, un rótulo Z junto al centroide y una POLYLINE 3D con la cota calculada
+`base + i * paso`. Las LINE sirven de trazado en planta y la polilínea lleva el
+relieve, pero comparten capa y no una identidad que explique su relación.
+Además, se ejecutan varias órdenes independientes y el respaldo por círculos
+solo actúa si falla la creación de la polilínea. No es un modelo de terreno ni
+una triangulación de superficie.
+
+Propuesta para otro encargo: decidir expresamente si la planta debe ser la
+proyección de la polilínea 3D o un auxiliar persistente; separar capas y relacionar
+ambas representaciones por identidad si se conservan; preparar todas las curvas,
+rótulos y auxiliares en una única transacción, con validación previa y prueba de
+cancelación, error, Deshacer/Rehacer y reapertura. No se elimina aquí ninguna
+representación ni se modifica la herramienta.
 
 ## Guardas
 
-El inventario inicial permanece inmutable. Tras F quedan cero dependencias hacia
-capas superiores y cero excepciones de lectura externa; las tres llamadas privadas
-reservadas y las doce firmas largas se mantienen, pendientes de los bloques D/E.
-La comprobación final de las guardas y la matriz completa se registrarán al cierre.
+El inventario inicial permanece inmutable (SHA-256
+`30f97aa71a296a290e990dddf22e511bffc0d5b237021273aef67169badcb884`).
+Quedan cero dependencias hacia capas superiores y cero excepciones de lectura externa.
+Las únicas llamadas privadas pendientes son las tres reservadas por el encargo:
+`ruido_hr` a `cumplimiento._num`, y `cubiertas_huecos_modelo` y
+`cubiertas_huecos_tools` a `cubiertas_huecos._cm`.
+
+| Firma larga restante | Parámetros | Justificación individual |
+| --- | ---: | --- |
+| `architectural_v10.edit_wall` | 26 | Interfaz de edición con opciones de dominio y consumidores existentes |
+| `geom.esqueleto_cubierta._iterar_frentes` | 16 | Estado del algoritmo de frentes; reestructurarlo exige un alcance propio |
+| `incendio_instalaciones.dotacion` | 14 | Magnitudes independientes de una comprobación normativa, con unidades distintas |
+| `muros_recintos.create_space` | 14 | Fábrica con atributos del recinto, sin cableado de controles |
+
+Una guarda nueva exige exactamente esas cuatro excepciones; no admite una firma
+nueva de forma implícita. Las listas iniciales no se amplían ni se regeneran.
+
+## Verificación y alcance pendiente
+
+La matriz de aceptación exige Windows/Linux, nativo 0/1, batería completa, lentas,
+cadena IFC sin omisiones, opciones en ventana real e instalación del paquete.
+Las evidencias locales se entregan comprimidas; los resultados de cada combinación
+se conservan además como artefactos de CI durante tres días.
+
+En la primera ejecución de F falló el literal de versión de `test_spec`, que aún
+esperaba 1.49.77. Se corrigió. La ejecución posterior de F+D pasa en Windows
+0/1 y detecta en Linux la diferencia de presencia de `_last_cursor` de DEFENSA.
+El diagnóstico demuestra que no cambiaban modelo ni historial: el movimiento
+espontáneo del cursor rellenaba la caché en una entrada y no en la otra. El arnés
+ahora envía el mismo movimiento antes de cada comparación; no excluye ese campo
+ni debilita la igualdad. La matriz final es la que debe confirmar el cierre.
+
+No entran el lector FOTOCADEX ni el traslado de entregas desde visor-unificado-bim:
+ambos están previstos para la versión posterior a integrar la 1.49.78. No se borra
+ninguna rama ni ningún fichero de aquel repositorio. Word y PDF los genera CLAUDEM
+solo si el propietario los pide. Las zonas reservadas permanecen intactas salvo
+el cambio de lectura expresamente autorizado de `ruido_hr` en D.
