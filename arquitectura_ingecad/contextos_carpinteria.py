@@ -5,7 +5,7 @@ from dataclasses import dataclass
 
 @dataclass(frozen=True, kw_only=True)
 class ContextoActualizarCarpinteria:
-    """Referencias de una operación: se crea en su formulario o fase, sin copiar datos."""
+    """Controles y servicios de la actualización de la ficha y su vista previa."""
     typ: object
     regla_tapajuntas: object
     tapajuntas_ancho: object
@@ -78,7 +78,7 @@ class ContextoActualizarCarpinteria:
 
 @dataclass(frozen=True, kw_only=True)
 class ContextoLeerCarpinteria:
-    """Referencias de una operación: se crea en su formulario o fase, sin copiar datos."""
+    """Controles de los que sale el registro, con la validación compartida de la ficha."""
     typ: object
     operation: object
     height: object
@@ -138,7 +138,7 @@ class ContextoLeerCarpinteria:
 
 @dataclass(frozen=True, kw_only=True)
 class ContextoCambiarClaseCarpinteria:
-    """Referencias de una operación: se crea en su formulario o fase, sin copiar datos."""
+    """Campos afectados al escoger puerta, ventana u otra clase de carpintería."""
     last: object
     typ: object
     armario: object
@@ -159,7 +159,7 @@ class ContextoCambiarClaseCarpinteria:
 
 @dataclass(frozen=True, kw_only=True)
 class ContextoCambiarReferenciaCarpinteria:
-    """Referencias de una operación: se crea en su formulario o fase, sin copiar datos."""
+    """Ancho, cerco y referencia que deben permanecer coherentes al cambiar de cara."""
     record: object
     curve_mode: object
     width_reference: object
@@ -179,7 +179,7 @@ class ContextoCambiarReferenciaCarpinteria:
 
 @dataclass(frozen=True, kw_only=True)
 class ContextoElegirTipoCarpinteria:
-    """Referencias de una operación: se crea en su formulario o fase, sin copiar datos."""
+    """Destino de los valores del catálogo, sin una segunda definición del tipo."""
     catalog_choice: object
     OP: object
     typ: object

@@ -113,8 +113,8 @@ def filas(elegidas, resultado, elementos, niveles, *, seccion, suelo=0.0, minimo
             alturas |= {z for z in propias if dentro(z)}
         elif fila == "niveles":
             if seccion:
-                cortados = [c for c in resultado["cortes"] if c["clase"] in ("IfcSlab", "IfcCovering")]
-                alturas |= {z for c in cortados for z in (min(v[1] for r in c["anillos"] for v in r),
+                forjados_y_techos = [c for c in resultado["cortes"] if c["clase"] in ("IfcSlab", "IfcCovering")]
+                alturas |= {z for c in forjados_y_techos for z in (min(v[1] for r in c["anillos"] for v in r),
                                                           max(v[1] for r in c["anillos"] for v in r)) if dentro(z)}
             if not seccion or len(alturas) == 2:
                 alturas |= {float(n["elevation"]) for n in niveles if dentro(float(n["elevation"]))}

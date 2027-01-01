@@ -95,7 +95,15 @@ PRECISION_CONVERSION_PLANO = 1e-08
 #: criterios de perspectiva: Conserva las comparaciones de la proyección geométrica.
 PRECISION_PROYECCION_PERSPECTIVA = 1e-09
 
+#: m: Admisión de un hueco dentro de su muro, con el umbral anterior de opening_record.
+ENCAJE_HUECO_MURO = 1e-08
+
+#: m: Agrupa espesores de tipos al presentarlos; no modifica el espesor calculado.
+AGRUPACION_ESPESORES_TIPO = 1e-06
+
 DOMINIOS = {
+    'ENCAJE_HUECO_MURO': (ENCAJE_HUECO_MURO, 'm', 'architectural_v10', 'Admisión de un hueco dentro del muro, conservando el umbral anterior.'),
+    'AGRUPACION_ESPESORES_TIPO': (AGRUPACION_ESPESORES_TIPO, 'm', 'parameters_arq', 'Agrupación visual de espesores sin redondear los datos.'),
     'COINCIDENCIA_VERTICES': (COINCIDENCIA_VERTICES, 'm', 'geom/soldadura', 'Distancia de soldadura de vértices sin redondear.'),
     'AREA_RESIDUAL_POLIGONO': (AREA_RESIDUAL_POLIGONO, 'm²', 'geom/polygon', 'Descarta piezas de área numéricamente residual.'),
     'ALINEACION_VERTICES': (ALINEACION_VERTICES, 'm', 'geom/polygon', 'Distancia a la cuerda para reconocer un quiebro.'),

@@ -17,7 +17,6 @@ from .geom.tolerancias import (
 from functools import partial
 
 from .incidencias_ejecucion import ERRORES_DATOS, registrar
-import copy
 import math
 from dataclasses import dataclass, field
 

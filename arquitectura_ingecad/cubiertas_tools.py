@@ -97,7 +97,7 @@ class CubiertaTool(Tool):
         from .parameters_arq import load_defaults, parametros_cubierta
         return parametros_cubierta(load_defaults(documento))
 
-    def _preparar_patios(self, entidades, catalogo, documento=None):
+    def _preparar_patios(self, entidades, catalogo, documento):
         """Clasifica anillos cerrados por contención; la validación común rechaza islas y cruces."""
         anillos = []
         for entidad in entidades:
@@ -120,7 +120,7 @@ class CubiertaTool(Tool):
         origen = exterior[0]
         local = lambda anillo: [[p[i] - origen[i] for i in range(2)] for p in anillo]
         self.modelo = C.crear_fuente(local(exterior), patios=[local(p) for p in patios],
-                                    nivel_id=catalogo["active"], origen=origen, **(self._parametros(documento) if documento is not None else {"desfase": 3.0}))
+                                    nivel_id=catalogo["active"], origen=origen, **self._parametros(documento))
         self.entidad = entidades[indice]
         self.contornos_fuente = list(entidades)
         self.existente = False

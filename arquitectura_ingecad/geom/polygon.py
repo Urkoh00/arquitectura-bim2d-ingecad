@@ -35,6 +35,23 @@ def mismo_punto(p, q):
     return math.dist((p[0], p[1]), (q[0], q[1])) <= TOLERANCIA
 
 
+def mismo_anillo(primero, segundo):
+    """Coincidencia cíclica sin depender del vértice inicial ni del sentido.
+
+    Solo compara: nunca desplaza ni redondea los vértices del modelo.
+    """
+    if not primero or len(primero) != len(segundo):
+        return False
+    for puntos in (list(segundo), list(reversed(segundo))):
+        for inicio, punto in enumerate(puntos):
+            if mismo_punto(primero[0], punto) and all(
+                mismo_punto(vertice, puntos[(inicio + indice) % len(puntos)])
+                for indice, vertice in enumerate(primero)
+            ):
+                return True
+    return False
+
+
 class Claves:
     """Identidad de vértices por soldadura, sin fronteras de redondeo: una
     instancia por operación (boundary_edges, loops_from_edges)."""

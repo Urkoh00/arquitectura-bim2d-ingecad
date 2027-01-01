@@ -45,7 +45,7 @@ class DefensaTool(MuroCarasTool):
             self.thickness, self.height = float(taken["thickness"]), float(taken["height"])
             self.base = float(taken.get("base", 0.0))
             self.bim["void_ratio"] = DF.void_ratio(taken)
-            for k in ("name", "material", "level"):
+            for k in ("name", "material", "level", "coping", "coping_overhang"):
                 if taken.get(k):
                     self.bim[k] = taken[k]
             self._status()

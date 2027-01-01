@@ -357,7 +357,12 @@ def normalise_type(t, *, nuevo=False):
         th = t.get('thickness')
         layers = [[th, str(t.get('material') or '')]] if th is not None else []
     layers = [[float(th), str(mat or '').strip()] for th, mat in layers]
-    total = round(sum(th for th, _m in layers), 6)
+    from fractions import Fraction
+
+    # Las capas se declaran como decimales. La suma racional no trunca ninguna
+    # cifra ni acumula el error binario de 0,025 + 0,07 + 0,025. Solo se convierte
+    # el resultado al tipo numérico del modelo. La tolerancia agrupa la presentación.
+    total = float(sum(Fraction(str(th)) for th, _m in layers))
     main = max(layers, key=lambda lm: lm[0])[1] if layers else ''
     from .wall_categories import category
     out = {'name': name, 'layers': layers, 'thickness': total, 'material': main, 'wall_category':category(t)}
@@ -434,10 +439,14 @@ def sort_types(types):
 
 def wall_types_text(types):
     """Numbered listing grouped by total thickness."""
+    from .geom.tolerancias import AGRUPACION_ESPESORES_TIPO
+
     out, last = [], None
     for i, t in enumerate(sort_types(types), 1):
-        head = f"[{_num(t['thickness'])}] " if t['thickness'] != last else ''
-        last = t['thickness']
+        diferente = last is None or abs(t['thickness'] - last) > AGRUPACION_ESPESORES_TIPO
+        head = f"[{_num(t['thickness'])}] " if diferente else ''
+        if diferente:
+            last = t['thickness']
         out.append(f"{head}{i}) {t['name']}")
     return '  '.join(out)
 
