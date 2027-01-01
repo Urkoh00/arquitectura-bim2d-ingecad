@@ -80,7 +80,7 @@ def retirar_fichas_iniciales(aplicacion, fichas):
 
 
 class Recorrido:
-    def __init__(self):
+    def __init__(self, exigir_opengl=False):
         self.carpetas_usuario = [Path(os.environ[k])
                                  for k in ('XDG_CONFIG_HOME', 'XDG_CACHE_HOME', 'APPDATA')]
         trabajo = self.carpetas_usuario[0].parent / 'dibujo'
@@ -88,6 +88,9 @@ class Recorrido:
         trabajo.mkdir(parents=True, exist_ok=True)
         os.chdir(trabajo)
         self.app = QApplication.instance() or QApplication([])
+        if exigir_opengl:
+            assert self.app.platformName() not in ('offscreen', 'minimal'), (
+                'La plataforma del recorrido no admite QOpenGLWidget', self.app.platformName())
         theme.apply(self.app)
         self.ventana = MainWindow()
         self.cargado = load_plugin(RAIZ / 'arquitectura_ingecad', bundled=False)
@@ -116,6 +119,11 @@ class Recorrido:
         self.ventana.resize(1280, 900)
         self.ventana.show()
         QTest.qWaitForWindowExposed(self.ventana, 5000)
+        # La plataforma offscreen no admite QOpenGLWidget. Cuando se ensaya
+        # con un servidor de ventanas, se exige un contexto real antes de seguir.
+        if exigir_opengl:
+            assert self.ventana.viewport.isValid(), (
+                'El recorrido necesita un contexto OpenGL válido', self.app.platformName())
         # Se ensaya la línea de órdenes; no hace falta repintar OpenGL tras cada respuesta.
         self.ventana.viewport.setUpdatesEnabled(False)
 
@@ -434,11 +442,12 @@ def main():
     argumentos.add_argument('--grupos', type=int, default=1)
     argumentos.add_argument('--designar', action='store_true')
     argumentos.add_argument('--guiados', action='store_true')
+    argumentos.add_argument('--exigir-opengl', action='store_true')
     opciones = argumentos.parse_args()
     with carpeta_temporal() as carpeta:
         for variable in ('XDG_CONFIG_HOME', 'XDG_CACHE_HOME', 'APPDATA'):
             os.environ[variable] = str(Path(carpeta) / variable)
-        recorrido = Recorrido()
+        recorrido = Recorrido(exigir_opengl=opciones.exigir_opengl)
         recorrido.designar = opciones.designar
         recorrido.guiados = opciones.guiados
         recorrido.ruta_progreso = opciones.salida.with_suffix('.progreso.json')
@@ -452,6 +461,10 @@ def main():
                 ordenes = [n for n in ordenes if n in RESPUESTAS or n.lstrip('-') in RESPUESTAS]
             ordenes = ordenes[opciones.grupo::opciones.grupos]
             informe = recorrido.examinar(ordenes)
+        informe['pantalla'] = {
+            'plataforma': recorrido.app.platformName(),
+            'contexto_gl_valido': recorrido.ventana.viewport.isValid(),
+        }
         opciones.salida.write_text(json.dumps(informe, ensure_ascii=False, indent=2), encoding='utf-8')
         print(json.dumps({'casos': len(informe.get('casos', [])), 'avisos': len(informe.get('avisos', [])),
                           'fallos': len(informe['fallos'])}))
