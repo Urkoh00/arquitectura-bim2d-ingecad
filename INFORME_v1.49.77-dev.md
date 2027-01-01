@@ -266,6 +266,10 @@ el núcleo del plugin ni los anfitriones.
 La comprobación conjunta local, con nativo 0 y contexto xcb válido, supera once
 pruebas: opciones de selección, apertura DXF/DWG, rechazo de offscreen, UTF-8,
 análisis estático y manual. Mantiene las 146 comparaciones del modo de selección.
+Los procesos del ensayo usan selectores de archivo Qt: el selector nativo de
+Windows puede bloquear los QTimer usados para registrar y cerrar diálogos.
+Se mantienen los selectores y la prohibición de diálogos en las variantes con
+guion; esta configuración pertenece exclusivamente a los procesos de prueba.
 
 ### Aplicación de las reglas comunes v1.2
 

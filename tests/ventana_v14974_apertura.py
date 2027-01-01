@@ -52,6 +52,8 @@ def main():
     preparacion_paralela = ahead.running()
     QCoreApplication.setApplicationName('IngeCAD')
     QCoreApplication.setOrganizationName('IngeCAD')
+    # El temporizador del ensayo debe poder registrar y cerrar cualquier aviso.
+    QApplication.setAttribute(Qt.AA_DontUseNativeDialogs)
     aplicacion = QApplication.instance() or QApplication([])
     theme.apply(aplicacion)
     registrar_etapa('construir_ventana')

@@ -87,6 +87,9 @@ class Recorrido:
         self.carpetas_usuario.append(trabajo)
         trabajo.mkdir(parents=True, exist_ok=True)
         os.chdir(trabajo)
+        # El selector del sistema en Windows bloquea los QTimer que cierran
+        # diálogos durante el recorrido; el selector Qt sigue siendo un diálogo real.
+        QApplication.setAttribute(Qt.AA_DontUseNativeDialogs)
         self.app = QApplication.instance() or QApplication([])
         if exigir_opengl:
             assert self.app.platformName() not in ('offscreen', 'minimal'), (
