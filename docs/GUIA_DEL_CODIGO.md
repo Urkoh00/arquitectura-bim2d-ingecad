@@ -160,7 +160,8 @@ Rigen [AGENTS.md](../AGENTS.md) y [COORDINACION_ECOSISTEMA.md](COORDINACION_ECOS
   repositorio ni se importa código de otro programa del ecosistema.
 - Los números del modelo no se redondean. Las capas declaran espesores decimales:
   su suma es exacta antes de convertir al tipo numérico del modelo. La tolerancia
-  agrupa tipos al mostrarlos, sin cambiar sus datos.
+  agrupa tipos al mostrarlos, sin cambiar sus datos. Al leer un tipo que ya tiene
+  un espesor declarado coherente con esa suma, se conserva su valor nominal.
 - Las tolerancias tienen nombre, unidad y motivo en `geom.tolerancias.DOMINIOS`.
   La identidad geométrica usa distancia y soldadura, nunca `round()` como clave.
 - `null` lleva su motivo y significa que no consta. Cero declara una ausencia

@@ -129,6 +129,11 @@ con regeneración del juego y ámbitos, incluidas las lentas; 87 de cubiertas,
 iniciales se conservaron antes de introducir las optimizaciones. La matriz
 Windows/Linux completa sigue pendiente.
 
+El contraste de contenido se repitió después de E con una ejecución nueva por
+operación y los mismos DXF. Las ocho salidas y las ocho huellas de entidades
+coinciden exactamente también en seis y doce plantas. Esta pasada comprueba
+contenido; no sustituye las tres repeticiones de la tabla de rendimiento.
+
 ## E. Mantenibilidad
 
 ### Contextos y guía
@@ -160,8 +165,11 @@ Se conservan las atribuciones y licencias en la guía actual y en el historial.
 - `opening_record` usa `ENCAJE_HUECO_MURO`, con el mismo 1e-8 anterior y su dominio
   documentado. La suma de capas no se redondea a seis decimales. Se suman exactamente
   los decimales declarados con aritmética racional de la biblioteca estándar y se
-  convierte el total al tipo numérico del modelo. La tolerancia solo agrupa el listado.
+  convierte el total al tipo numérico del modelo. La agrupación del listado usa
+  tolerancia sin modificar los valores.
   Así 0,025 + 0,07 + 0,025 conserva 0,12 sin truncar 0,120000003 cuando se declara.
+  Un tipo que ya guarda un espesor nominal coherente con sus capas conserva ese
+  valor mediante comparación con tolerancia; abrir o exportar no lo recalcula.
   La sustitución inicial por suma binaria se rechazó porque cambiaba la huella del
   expediente; se conserva ese fallo y no se regeneran las referencias.
 - RECINTO reconoce un anillo con otro inicio o sentido mediante distancia y
@@ -226,16 +234,31 @@ nueva de forma implícita. Las listas iniciales no se amplían ni se regeneran.
 
 La matriz de aceptación exige Windows/Linux, nativo 0/1, batería completa, lentas,
 cadena IFC sin omisiones, opciones en ventana real e instalación del paquete.
-Las evidencias locales se entregan comprimidas; los resultados de cada combinación
+Además de las 108 pruebas ampliadas pasan 51 de remate, con empaquetado,
+manual, guardas, vuelo cero y evento de cursor repetido sin desplazamiento global.
+El último contraste de lectura pasa 43 pruebas, con conservación del espesor
+nominal, juego común regenerado byte a byte, tipologías y ficha sin pérdida de
+precisión. Los tres tipos de cada banco de seis y doce plantas mantienen también
+su normalización exacta antes y después de proteger el nominal declarado.
+DEFENSA supera 18 comparaciones de opciones en ventana real con OpenGL válido,
+sin fallos; sus cuatro avisos se conservan en el informe del recorrido.
+Las evidencias locales se entregan en [el ZIP de verificación](docs/evidencias_v1.49.78-dev.zip);
+los resultados de cada combinación
 se conservan además como artefactos de CI durante tres días.
+SHA-256 del ZIP: `3668589a2728b1d861df3dc4909263f3ea09488df35bde1c4279cf97e6f6260d`.
+El manifiesto interior identifica cada fichero; los XML rojos se distinguen
+expresamente de las comprobaciones finales correctas.
 
 En la primera ejecución de F falló el literal de versión de `test_spec`, que aún
 esperaba 1.49.77. Se corrigió. La ejecución posterior de F+D pasa en Windows
 0/1 y detecta en Linux la diferencia de presencia de `_last_cursor` de DEFENSA.
 El diagnóstico demuestra que no cambiaban modelo ni historial: el movimiento
-espontáneo del cursor rellenaba la caché en una entrada y no en la otra. El arnés
-ahora envía el mismo movimiento antes de cada comparación; no excluye ese campo
-ni debilita la igualdad. La matriz final es la que debe confirmar el cierre.
+espontáneo del cursor rellenaba la caché en una entrada y no en la otra. También
+se comprobó que QTest.mouseMove no entrega dos movimientos si la posición no cambia.
+El arnés envía ahora un QMouseEvent síncrono al widget real, con la misma posición
+antes de cada comparación, sin mover el puntero global de los otros trabajadores.
+No excluye ese campo ni debilita la igualdad. La matriz final es la que debe
+confirmar el cierre.
 
 No entran el lector FOTOCADEX ni el traslado de entregas desde visor-unificado-bim:
 ambos están previstos para la versión posterior a integrar la 1.49.78. No se borra
