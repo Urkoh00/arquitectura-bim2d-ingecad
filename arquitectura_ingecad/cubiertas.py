@@ -6,8 +6,12 @@ import json
 import math
 import uuid
 from copy import deepcopy
+from contextlib import contextmanager
+from contextvars import ContextVar
 
 from .geom import dominio_cubierta as D
+from .geom import polygon as P
+from .geom.indice_cajas import IndiceCajas
 from .geom.esqueleto_cubierta import ErrorEsqueleto, esqueleto, panos_de_segmentos
 from .geom.soldadura import TOLERANCIA
 from .incidencias_ejecucion import primero
@@ -18,6 +22,23 @@ CAPA = "ARQ-CUBIERTAS"
 # El frente busca sus eventos comparando todos los vértices vivos: con 400 lados de contorno
 # irregular tarda unos segundos y crece con el cubo de los lados. Más allá se rechaza con aviso.
 MAXIMO_LADOS_AUTOMATICO = 500
+_MODELO_EN_CONSTRUCCION = ContextVar('arq_cubierta_en_construccion', default=None)
+
+
+@contextmanager
+def _validacion_aplazada(modelo):
+    testigo = _MODELO_EN_CONSTRUCCION.set(modelo)
+    try:
+        yield
+    finally:
+        _MODELO_EN_CONSTRUCCION.reset(testigo)
+
+
+def validar_para_lectura(modelo):
+    """Los lectores validan; solo resolver aplaza la validación hasta su salida."""
+    if _MODELO_EN_CONSTRUCCION.get() is not modelo:
+        return validar_solucion(modelo)
+    return modelo
 
 
 def nivel(modelo, catalogo):
@@ -266,7 +287,7 @@ def celdas_peto(modelo, elevacion=0.0):
     cubierta inclinada sin hueco ni solape."""
     from .geom.solido_afin import altura, horizontal
 
-    validar_solucion(modelo)
+    validar_para_lectura(modelo)
     origen = modelo["origin_xy"]
     piezas, _lineas = franja_peto(modelo)
     franja = [[(p[0] + origen[0], p[1] + origen[1]) for p in pieza] for pieza in piezas]
@@ -624,33 +645,33 @@ def resolver(modelo, *, panos_manuales=None):
         "holes": patios,
         "facets": facetas,
     }
-    if "structure" in modelo:
-        from .cubiertas_estructura import preparar_marcos
+    with _validacion_aplazada(modelo):
+        if "structure" in modelo:
+            from .cubiertas_estructura import preparar_marcos
 
-        preparar_marcos(modelo)
-        modelo["solution"]["input_fingerprint"] = huella_entrada(modelo)
+            preparar_marcos(modelo)
+            modelo["solution"]["input_fingerprint"] = huella_entrada(modelo)
+        if "drainage" in modelo:
+            from .cubiertas_pluviales import preparar_orientaciones
+
+            preparar_orientaciones(modelo)
+            modelo["solution"]["input_fingerprint"] = huella_entrada(modelo)
     # La solución es JSON desde su salida, también antes de guardarla en XDATA.
-    if "drainage" in modelo:
-        from .cubiertas_pluviales import preparar_orientaciones
-
-        preparar_orientaciones(modelo)
-        modelo["solution"]["input_fingerprint"] = huella_entrada(modelo)
     modelo = json.loads(json.dumps(modelo, ensure_ascii=False, allow_nan=False))
+    with _validacion_aplazada(modelo):
+        if "structure" in modelo:
+            from .cubiertas_estructura import sincronizar_identidades
+
+            # La solución queda completa antes de validarla: las identidades
+            # no cambian los paños ni justifican repetir el contraste geométrico.
+            sincronizar_identidades(modelo)
+            modelo["solution"]["input_fingerprint"] = huella_entrada(modelo)
+        if "drainage" in modelo:
+            from .cubiertas_pluviales import sincronizar_identidades as sincronizar_pluviales
+
+            sincronizar_pluviales(modelo)
+            modelo["solution"]["input_fingerprint"] = huella_entrada(modelo)
     validar_solucion(modelo)
-    if "structure" in modelo:
-        from .cubiertas_estructura import sincronizar_identidades
-
-        # Los UUID se asignan solo al resolver, por sus referencias de origen.
-        # Forman parte de la fuente canónica y nunca se crean durante una lectura.
-        sincronizar_identidades(modelo)
-        modelo["solution"]["input_fingerprint"] = huella_entrada(modelo)
-        validar_solucion(modelo)
-    if "drainage" in modelo:
-        from .cubiertas_pluviales import sincronizar_identidades as sincronizar_pluviales
-
-        sincronizar_pluviales(modelo)
-        modelo["solution"]["input_fingerprint"] = huella_entrada(modelo)
-        validar_solucion(modelo)
     return modelo
 
 
@@ -661,6 +682,7 @@ def validar_solucion(modelo):
         raise ValueError("La solución de cubierta falta o está desactualizada")
     exterior, patios = dominio_resuelto(modelo)
     dominio = D.celdas(exterior, patios)
+    indice_dominio = IndiceCajas([P.bbox([celda]) for celda in dominio])
     perimetro = math.fsum(
         math.dist(a, b) for anillo in [exterior, *patios] for a, b in D.segmentos(anillo)
     )
@@ -670,7 +692,9 @@ def validar_solucion(modelo):
     if abs(math.fsum(D.area(p) for p in dibujado) - esperado) > error_area:
         raise ValueError("El contorno resuelto no coincide con el vuelo")
     dentro = math.fsum(
-        abs(D.area(i)) for a in dibujado for b in dominio if (i := D.interseccion(a, b))
+        abs(D.area(i)) for a in dibujado
+        for k in indice_dominio.candidatos(P.bbox([a]), margen=TOLERANCIA)
+        if (i := D.interseccion(a, dominio[k]))
     )
     if abs(dentro - esperado) > error_area:
         raise ValueError("La solución dibujada sale del dominio")
@@ -678,9 +702,12 @@ def validar_solucion(modelo):
     if not facetas or len({p["id"] for p in facetas}) != len(facetas):
         raise ValueError("Paños sin identidad única")
     piezas = []
+    indices_piezas = []
+    cajas_facetas = [P.bbox([faceta.get('outer') or []]) for faceta in facetas]
+    indice_facetas = IndiceCajas(cajas_facetas)
     referencias = set()
     lados = {lado["id"]: lado for lado in modelo["edges"]}
-    for faceta in facetas:
+    for numero_faceta, faceta in enumerate(facetas):
         plano = faceta["plane"]
         if len(plano["point"]) != 3 or len(plano["gradient"]) != 2:
             raise ValueError("Plano afín de cubierta mal formado")
@@ -711,31 +738,52 @@ def validar_solucion(modelo):
         celdas = D.celdas(exterior_pano, patios_pano)
         superficie = math.fsum(D.area(p) for p in celdas)
         dentro = math.fsum(
-            abs(D.area(i)) for a in celdas for b in dominio if (i := D.interseccion(a, b))
+            abs(D.area(i)) for a in celdas
+            for k in indice_dominio.candidatos(P.bbox([a]), margen=TOLERANCIA)
+            if (i := D.interseccion(a, dominio[k]))
         )
         if abs(superficie - dentro) > error_area:
             raise ValueError("Un paño sale del dominio de cubierta")
-        for otras in piezas:
+        for numero_otra in indice_facetas.candidatos(cajas_facetas[numero_faceta], margen=TOLERANCIA):
+            if numero_otra >= numero_faceta:
+                continue
+            otras = piezas[numero_otra]
             solape = math.fsum(
-                abs(D.area(i)) for a in celdas for b in otras if (i := D.interseccion(a, b))
+                abs(D.area(i)) for a in celdas
+                for k in indices_piezas[numero_otra].candidatos(P.bbox([a]), margen=TOLERANCIA)
+                if (i := D.interseccion(a, otras[k]))
             )
             if solape > error_area:
                 raise ValueError("Los paños de cubierta se solapan")
         piezas.append(celdas)
+        indices_piezas.append(IndiceCajas([P.bbox([celda]) for celda in celdas]))
     if abs(math.fsum(D.area(p) for grupo in piezas for p in grupo) - esperado) > error_area:
         raise ValueError("Los paños no cubren exactamente el dominio")
     if not modelo.get("formation") and any(
         l["id"] not in referencias for l in modelo["edges"] if l["role"] == "eave"
     ):
         raise ValueError("Alero sin paño asociado")
+    bordes = []
+    for faceta in facetas:
+        anillos = []
+        for anillo in [faceta['outer'], *faceta['holes']]:
+            segmentos = tuple(D.segmentos(anillo))
+            anillos.append((anillo, segmentos, IndiceCajas([P.bbox([s]) for s in segmentos])))
+        bordes.append(anillos)
     for indice, faceta in enumerate(facetas):
-        for anterior in facetas[:indice]:
-            for anillo in [faceta["outer"], *faceta["holes"]]:
-                for otro in [anterior["outer"], *anterior["holes"]]:
+        for numero_anterior in indice_facetas.candidatos(cajas_facetas[indice], margen=TOLERANCIA):
+            if numero_anterior >= indice:
+                continue
+            anterior = facetas[numero_anterior]
+            for anillo, segmentos, indice_borde in bordes[indice]:
+                for otro, segmentos_otros, indice_otro in bordes[numero_anterior]:
                     for punto in [*anillo, *otro]:
-                        compartido = any(D.en_tramo(punto, a, b) for a, b in D.segmentos(anillo))
+                        caja_punto = (*punto, *punto)
+                        compartido = any(D.en_tramo(punto, *segmentos[k]) for k in
+                                         indice_borde.candidatos(caja_punto, margen=TOLERANCIA))
                         compartido = compartido and any(
-                            D.en_tramo(punto, a, b) for a, b in D.segmentos(otro)
+                            D.en_tramo(punto, *segmentos_otros[k]) for k in
+                            indice_otro.candidatos(caja_punto, margen=TOLERANCIA)
                         )
                         if (
                             compartido
@@ -747,7 +795,7 @@ def validar_solucion(modelo):
 
 
 def medir(modelo):
-    validar_solucion(modelo)
+    validar_para_lectura(modelo)
     area_real = []
     integral = []
     material = []
@@ -812,7 +860,7 @@ def celdas_cubierta(modelo, elevacion=0.0, *, perforada=False):
 
     Sin ``perforada`` es la cubierta entera: la que limita los muros. Con ella faltan
     los huecos de las ventanas y las buhardillas, como en el sólido que se exporta."""
-    validar_solucion(modelo)
+    validar_para_lectura(modelo)
     resultado = []
     huecos = []
     if perforada and modelo.get("openings"):
@@ -850,7 +898,7 @@ def solido(modelo, elevacion=0.0):
 def aristas(modelo):
     from .geom.soldadura import Soldador
 
-    validar_solucion(modelo)
+    validar_para_lectura(modelo)
     soldador = Soldador()
     facetas = modelo["solution"]["facets"]
     puntos = [
@@ -973,7 +1021,7 @@ def clasificar_aristas(modelo):
     con el centroide, que engaña en faldones no convexos; sin ``round()`` ni umbrales de
     coordenada.
     """
-    validar_solucion(modelo)
+    validar_para_lectura(modelo)
     facetas = {f["id"]: f for f in modelo["solution"]["facets"]}
     resultado = []
     for arista in aristas(modelo):

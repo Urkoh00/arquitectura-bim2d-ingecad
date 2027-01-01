@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Resumen: prepara el intercambio energético opcional desde las caras y magnitudes del dueño DB-HE.
 import math
-from collections import defaultdict
+from collections import defaultdict, deque
 
 from . import he_global_modelo
 from .geom import polygon as P
@@ -49,21 +49,49 @@ def _soporte_horizontal(limite, elementos):
 
 def _emparejar(limites):
     """Cada área interior común se corta en ambos espacios, sin forzar parejas parciales."""
-    pendientes = list(limites)
+    pendientes = {}
+    cola = deque()
+    por_grupo = defaultdict(dict)
+    siguiente = 0
+
+    def clave(limite):
+        return limite['recinto'], limite['adyacente'], limite['elemento']
+
+    def agregar(limite):
+        nonlocal siguiente
+        ident = siguiente
+        siguiente += 1
+        pendientes[ident] = limite
+        por_grupo[clave(limite)][ident] = None
+        cola.append(ident)
+
+    def retirar(ident):
+        limite = pendientes.pop(ident)
+        grupo = clave(limite)
+        del por_grupo[grupo][ident]
+        if not por_grupo[grupo]:
+            del por_grupo[grupo]
+        return limite
+
+    for limite in limites:
+        agregar(limite)
     salida = []
     numero = 0
-    while pendientes:
-        actual = pendientes.pop(0)
+    while cola:
+        ident = cola.popleft()
+        if ident not in pendientes:
+            continue
+        actual = retirar(ident)
         if not actual['adyacente']:
             salida.append(actual)
             continue
         plano = PlanoCara(actual['cara'])
         poligono = P.ccw([plano.proyectar(p) for p in actual['cara']['outer']])
-        for indice, otra in enumerate(pendientes):
-            if otra['recinto'] != actual['adyacente'] or otra['adyacente'] != actual['recinto']:
-                continue
-            if otra['elemento'] != actual['elemento']:
-                continue
+        grupo_opuesto = (actual['adyacente'], actual['recinto'], actual['elemento'])
+        # La cola y los grupos mantienen el orden histórico de elección. Solo
+        # se evitan las comparaciones con recintos o elementos incompatibles.
+        for otra_ident in por_grupo.get(grupo_opuesto, ()):
+            otra = pendientes[otra_ident]
             opuesto = PlanoCara(otra['cara'])
             if producto(plano.normal, opuesto.normal) > -1 + DISTANCIA:
                 continue
@@ -71,7 +99,7 @@ def _emparejar(limites):
             comun = P.convex_intersection(poligono, recorte)
             if not comun or P.area(comun) <= AREA_MINIMA:
                 continue
-            pendientes.pop(indice)
+            retirar(otra_ident)
             numero += 1
             # La pareja vive en dos planos distintos, separados por el espesor del elemento.
             comun_otro = P.ccw([opuesto.proyectar(plano.punto(p)) for p in comun])
@@ -80,10 +108,10 @@ def _emparejar(limites):
                 {**actual, 'cara': plano.cara(comun), 'pareja': (numero, 0)},
                 {**otra, 'cara': opuesto.cara(comun_otro), 'pareja': (numero, 1)},
             ))
-            pendientes.extend({**actual, 'cara': plano.cara(pieza)}
-                              for pieza in P.convex_difference(poligono, comun))
-            pendientes.extend({**otra, 'cara': opuesto.cara(pieza)}
-                              for pieza in P.convex_difference(segundo, comun_otro))
+            for pieza in P.convex_difference(poligono, comun):
+                agregar({**actual, 'cara': plano.cara(pieza)})
+            for pieza in P.convex_difference(segundo, comun_otro):
+                agregar({**otra, 'cara': opuesto.cara(pieza)})
             break
         else:
             actual['motivo'] = '; '.join(filter(None, (actual['motivo'],

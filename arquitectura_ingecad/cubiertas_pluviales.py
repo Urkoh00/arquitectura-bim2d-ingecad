@@ -123,7 +123,7 @@ def tributarias(modelo):
     from . import cubiertas as C
     from . import cubiertas_formacion as F
 
-    C.validar_solucion(modelo)
+    C.validar_para_lectura(modelo)
     if F.tiene(modelo):
         return F.tributarias(modelo)
     aristas = C.clasificar_aristas(modelo)
