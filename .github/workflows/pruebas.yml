@@ -58,7 +58,7 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends libegl1 libgl1 libxkbcommon0 libdbus-1-3 libfontconfig1 libgl1-mesa-dri xvfb xauth libxcb-cursor0 libxcb-icccm4 libxcb-image0 libxcb-keysyms1 libxcb-render-util0 libxkbcommon-x11-0 libx11-xcb1
+          sudo apt-get install -y --no-install-recommends libegl1 libgl1 libxkbcommon0 libdbus-1-3 libfontconfig1 libgl1-mesa-dri xvfb xauth libxcb-cursor0 libxcb-icccm4 libxcb-image0 libxcb-keysyms1 libxcb-render-util0 libxkbcommon-x11-0 libx11-xcb1 libxcb-shape0
       - name: Dependencias de la cadena ensayada
         # No se instala el importador de formatos ajeno a esta cadena.
         run: python -m pip install -r "${{ env.INGECAD_SRC }}/requirements.txt" -r requirements-dev.txt ifcopenshell

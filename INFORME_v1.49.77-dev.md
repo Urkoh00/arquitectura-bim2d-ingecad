@@ -238,6 +238,9 @@ OpenGL, antes de la batería. Las trazas de carga de Qt se conservan en los hijo
 del recorrido. La comprobación local rechaza offscreen y acepta xcb; pasan las
 siete pruebas de UTF-8, análisis estático y manual. Los resultados nuevos de CI
 se mantienen separados de esas comprobaciones locales.
+La comprobación inicial de `aa867be` identifica el faltante real en Linux:
+`libxcb-shape.so.0`. Se añade libxcb-shape0 a la preparación del ejecutor. No se
+suprime la comprobación del enlazado ni la exigencia de contexto OpenGL válido.
 
 ### Aplicación de las reglas comunes v1.2
 
