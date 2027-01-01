@@ -53,7 +53,8 @@ def test_la_respuesta_al_numero_de_partes_no_se_reinterpreta_como_otra_opcion(pl
     assert any("entero" in str(mensaje) for mensaje in sesion.out)
 
 
-def test_crear_similar_defensa_conserva_la_albardilla(plugin, monkeypatch):
+@pytest.mark.parametrize('vuelo', [0.0, 0.035])
+def test_crear_similar_defensa_conserva_la_albardilla(plugin, monkeypatch, vuelo):
     sesion = Session(plugin)
     dc = modulo(plugin, "double_click")
     datos = {
@@ -61,12 +62,12 @@ def test_crear_similar_defensa_conserva_la_albardilla(plugin, monkeypatch):
         "height": 1.1,
         "defense_type": "antepecho",
         "coping": "derecha",
-        "coping_overhang": 0.035,
+        "coping_overhang": vuelo,
     }
     monkeypatch.setitem(dc._PRESETS, "DEFENSA", datos)
     herramienta = sesion.tool("DEFENSA")
     assert herramienta.bim["coping"] == "derecha"
-    assert herramienta.bim["coping_overhang"] == 0.035
+    assert herramienta.bim["coping_overhang"] == vuelo
 
 
 @pytest.mark.parametrize("etiquetas", [None, [(1000, "{ilegible")], [(1000, "{}")]])

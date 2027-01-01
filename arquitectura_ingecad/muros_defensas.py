@@ -45,9 +45,13 @@ class DefensaTool(MuroCarasTool):
             self.thickness, self.height = float(taken["thickness"]), float(taken["height"])
             self.base = float(taken.get("base", 0.0))
             self.bim["void_ratio"] = DF.void_ratio(taken)
-            for k in ("name", "material", "level", "coping", "coping_overhang"):
+            for k in ("name", "material", "level"):
                 if taken.get(k):
                     self.bim[k] = taken[k]
+            # Un vuelo declarado de cero también es una elección del proyectista.
+            for campo in ('coping', 'coping_overhang'):
+                if campo in taken:
+                    self.bim[campo] = taken[campo]
             self._status()
             self._reprompt()
 
