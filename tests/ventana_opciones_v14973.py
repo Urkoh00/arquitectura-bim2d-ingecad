@@ -60,6 +60,37 @@ def palabra(etiqueta):
     return re.sub(r'\s*\([A-Za-z]{1,3}\)\s*$', '', etiqueta.split('=', 1)[0]).strip()
 
 
+def diferencias_de_campos(primero, segundo, ruta='', limite=12):
+    """Detalla un fallo real sin volcar miles de entidades o cambiar la igualdad."""
+    if primero == segundo:
+        return []
+    diferencias = []
+    if isinstance(primero, dict) and isinstance(segundo, dict):
+        for clave in sorted(primero.keys() | segundo.keys()):
+            if clave not in primero or clave not in segundo:
+                diferencias.append({
+                    'campo': ruta + '/' + str(clave),
+                    'escrito': repr(primero[clave])[:300] if clave in primero else '<ausente>',
+                    'boton': repr(segundo[clave])[:300] if clave in segundo else '<ausente>',
+                })
+            else:
+                diferencias.extend(diferencias_de_campos(
+                    primero[clave], segundo[clave], ruta + '/' + str(clave),
+                    limite - len(diferencias)))
+            if len(diferencias) >= limite:
+                break
+    elif isinstance(primero, list) and isinstance(segundo, list) and len(primero) == len(segundo):
+        for indice, (a, b) in enumerate(zip(primero, segundo, strict=True)):
+            diferencias.extend(diferencias_de_campos(
+                a, b, ruta + '/' + str(indice), limite - len(diferencias)))
+            if len(diferencias) >= limite:
+                break
+    else:
+        diferencias.append({'campo': ruta, 'escrito': repr(primero)[:300],
+                            'boton': repr(segundo)[:300]})
+    return diferencias
+
+
 def procesar_eventos(aplicacion):
     aplicacion.processEvents()
     # processEvents sin un exec exterior no despacha las bajas diferidas de Qt.
@@ -368,6 +399,9 @@ class Recorrido:
                                   'opcion': etiqueta, 'boton': clave, 'texto': texto,
                                   'igual': igual, 'aceptado': aceptado,
                                   'diferencias': [k for k in escrito if escrito[k] != pulsado[k]]})
+                    if escrito['herramienta'] != pulsado['herramienta']:
+                        casos[-1]['detalle_herramienta'] = diferencias_de_campos(
+                            escrito['herramienta'], pulsado['herramienta'])
                     if escrito['mensajes'] != pulsado['mensajes']:
                         casos[-1]['mensajes_escritos'] = escrito['mensajes']
                         casos[-1]['mensajes_boton'] = pulsado['mensajes']
