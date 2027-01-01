@@ -1,8 +1,28 @@
 # Exportaciones de ARQBIM-CTEX: contrato y comprobación
 
-Versión 1.49.74-dev · 29-12-2026. Aplicación del reparto de propietarios de
-`COORDINACION_ECOSISTEMA.md`. Las transiciones entre programas no se ejecutan
-en esta entrega. No se modifican repositorios ajenos.
+Versión 1.49.78-dev · 01-01-2027. Aplicación del reparto de propietarios de
+`COORDINACION_ECOSISTEMA.md`, revisión 2. No se modifican repositorios ajenos.
+
+## Origen del IFC directo
+
+EXPORTARBIM y la API `exchange.write(dibujo, ruta_arqbim, ifc=ruta_ifc)` añaden
+al `IfcProject` el conjunto `ARQ_Origen`, con solo estas tres propiedades:
+
+| Propiedad | Valor |
+| --- | --- |
+| `HuellaModelo` | `expediente.huella(dibujo)`, la misma función y valor que `huella_modelo` en el `.arqexp` de ese dibujo |
+| `Generador` | `ARQBIM-CTEX` y su versión |
+| `EsquemaExpediente` | `arqbim-ctex.expediente/1` |
+
+No contiene fechas ni rutas. Identifica el dibujo completo, incluso si se
+seleccionan solo algunas familias para exportar. No cambia la versión del
+contrato, los GlobalId, las cantidades ni las relaciones existentes.
+
+El escritor de bajo nivel `ifc_directo.texto` (y `escribir`) trabaja con un
+contrato que no contiene el dibujo original. Recibe `huella_modelo` como
+argumento explícito, calculado por `expediente.huella`; no la deduce de los
+sólidos ni fabrica una identidad si no se le aporta. Para exportar un dibujo
+completo se recomienda la API `exchange.write`, que lo resuelve automáticamente.
 
 ## Matriz de destinos
 

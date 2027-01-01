@@ -1,5 +1,11 @@
 # Historial de ARQBIM-CTEX (antes «Arquitectura») para IngeCAD (EXPERIMENTAL)
 
+## 1.49.78-dev — 01-01-2027 (en desarrollo)
+
+- El IFC directo identifica el dibujo mediante `ARQ_Origen` en `IfcProject`:
+  huella del modelo compartida con EXPEDIENTEARQ, generador y esquema del expediente.
+  EXPORTARBIM y la API usan el mismo cálculo; no cambian los GlobalId ni el `.arqbim`.
+
 ## 1.49.77-dev — 31-12-2026 (revisada e integrada por CLAUDEM)
 
 - Guardas AST de capas, lecturas y símbolos privados: inventario inicial explícito,

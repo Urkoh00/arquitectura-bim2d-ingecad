@@ -26,7 +26,7 @@ Licencia: GPL-3.0-or-later
 
 from __future__ import annotations
 
-_VERSION = "1.49.77-dev"
+_VERSION = "1.49.78-dev"
 
 
 def version_actual():

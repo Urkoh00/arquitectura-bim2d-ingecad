@@ -254,9 +254,10 @@ def clase_y_enumerados(elemento):
 
 
 class Escritor:
-    def __init__(self, contrato, cuerpos, version, fecha):
+    def __init__(self, contrato, cuerpos, version, fecha, huella_modelo=None):
         self.c, self.cuerpos, self.f = contrato, cuerpos or {}, Fichero()
         self.avisos, self.version, self.fecha = [], version, fecha
+        self.huella_modelo = huella_modelo
         self.hechos = {}                                 # id del contrato -> (Ref, Marco, Ref del emplazamiento)
         self.huecos = {}                                 # guid del hueco -> (Ref, Marco, Ref del emplazamiento)
 
@@ -403,6 +404,7 @@ class Escritor:
         nombre = c["project"].get("name") or "Proyecto"
         proyecto = self.raiz("IfcProject", ifc_guid(f"proyecto|{nombre}"), nombre, None, None, None, None, [ctx],
                              f.crear("IfcUnitAssignment", unidades))
+        self.proyecto = proyecto
         esquina = [min((p[i] for e in c["elements"] for cara in e["faces"][:1] for p in cara["outer"]), default=0.0) for i in (0, 1)]
         self.suelo = Marco([math.floor(v) for v in esquina] if max(map(abs, esquina)) > LEJOS else (0.0, 0.0))
         lugar = f.crear("IfcLocalPlacement", None, self.ejes((*self.suelo.o, 0.0)))
@@ -710,16 +712,27 @@ class Escritor:
             escribir(self)
         self.relacionar()
         self.escribir_tipos()
+        if self.huella_modelo is not None:
+            from . import version_actual
+            from .expediente import ESQUEMA
+
+            # Se añade al final para conservar también las referencias STEP
+            # anteriores. La identidad procede del dibujo, no del contrato derivado.
+            self.conjuntos("proyecto", self.proyecto, {"ARQ_Origen": {
+                "HuellaModelo": self.huella_modelo,
+                "Generador": "ARQBIM-CTEX " + (self.version or version_actual()),
+                "EsquemaExpediente": ESQUEMA,
+            }})
         if self.sin_situar:
             self.avisos.append(f"{self.sin_situar} muros con capas sin cara exterior conocida: llevan sus capas, pero su orden puede ser "
                                "el contrario. Use CARAEXTERIOR.")
         return self.f.lineas
 
 
-def texto(contrato, cuerpos=None, *, version="", fecha=None, nombre="modelo.ifc"):
+def texto(contrato, cuerpos=None, *, version="", fecha=None, nombre="modelo.ifc", huella_modelo=None):
     """(contenido del fichero IFC, avisos)."""
     fecha = fecha or datetime.datetime.now(datetime.timezone.utc)
-    escritor = Escritor(contrato, cuerpos, version, fecha)
+    escritor = Escritor(contrato, cuerpos, version, fecha, huella_modelo)
     lineas = escritor.todo()
     cabecera = ["ISO-10303-21;", "HEADER;", "FILE_DESCRIPTION(('ViewDefinition [DesignTransferView_V1.0]'),'2;1');",
                 f"FILE_NAME({cadena(nombre)},{cadena(fecha.strftime('%Y-%m-%dT%H:%M:%S'))},(''),(''),"
@@ -728,13 +741,14 @@ def texto(contrato, cuerpos=None, *, version="", fecha=None, nombre="modelo.ifc"
     return "\n".join([*cabecera, *lineas, "ENDSEC;", "END-ISO-10303-21;", ""]), escritor.avisos
 
 
-def escribir(contrato, cuerpos, ruta, *, version="", fecha=None):
+def escribir(contrato, cuerpos, ruta, *, version="", fecha=None, huella_modelo=None):
     """Escribe el IFC de una vez, sin dejar ficheros a medias. Devuelve los avisos."""
     from pathlib import Path
 
     from .escritura import abrir_atomico
 
-    contenido, avisos = texto(contrato, cuerpos, version=version, fecha=fecha, nombre=Path(ruta).name)
+    contenido, avisos = texto(contrato, cuerpos, version=version, fecha=fecha,
+                             nombre=Path(ruta).name, huella_modelo=huella_modelo)
     with abrir_atomico(ruta, modo_json=True) as fichero:
         fichero.write(contenido)
     return avisos
