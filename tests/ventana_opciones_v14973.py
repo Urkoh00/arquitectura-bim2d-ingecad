@@ -22,7 +22,8 @@ from core.document import Document
 from core.i18n.keywords import shown_options
 from core.plugins import load_plugin
 from core.version import __version__ as version_anfitrion
-from PySide6.QtCore import QEvent, QPoint, Qt, QTimer
+from PySide6.QtCore import QEvent, QPointF, Qt, QTimer
+from PySide6.QtGui import QMouseEvent
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication, QDialog, QDialogButtonBox
 from shiboken6 import isValid
@@ -95,6 +96,17 @@ def procesar_eventos(aplicacion):
     aplicacion.processEvents()
     # processEvents sin un exec exterior no despacha las bajas diferidas de Qt.
     aplicacion.sendPostedEvents(None, QEvent.DeferredDelete)
+
+
+def posicionar_cursor(vista):
+    """Cada entrada parte de la misma posición del ratón en la ventana real."""
+    punto = QPointF(320, 200)
+    # QTest.mouseMove no entrega nada si el puntero global ya está ahí y,
+    # con varios procesos, mueve el cursor de las otras ventanas. Este evento
+    # pasa por el widget y el controlador reales, de forma síncrona y aislada.
+    evento = QMouseEvent(QEvent.MouseMove, punto, QPointF(vista.mapToGlobal(punto.toPoint())),
+                         Qt.NoButton, Qt.NoButton, Qt.NoModifier)
+    QApplication.sendEvent(vista, evento)
 
 
 def retirar_fichas_iniciales(aplicacion, fichas):
@@ -280,8 +292,8 @@ class Recorrido:
         # La vista previa también lee el cursor: el sistema de ventanas puede
         # entregar un movimiento espontáneo al abrir/cerrar las fichas. Ambas
         # entradas parten del mismo movimiento real, no de repintados casuales.
-        QTest.mouseMove(self.ventana.viewport, QPoint(320, 200))
         procesar_eventos(self.app)
+        posicionar_cursor(self.ventana.viewport)
         if orden.startswith('-'):
             assert not self.dialogos, (orden, ruta, 'La variante con guion abrió un diálogo', self.dialogos)
         return self.ventana.tools.tool
