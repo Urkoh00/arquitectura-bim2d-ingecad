@@ -1,0 +1,64 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Resumen: aísla la apertura de dibujos en Windows sin cambiar el código del plugin ni los anfitriones.
+name: diagnostico-apertura-v14977
+on:
+  push:
+    branches: [codex/diagnostico-ventanas-v14977]
+jobs:
+  apertura:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        pantalla: [offscreen, windows]
+    defaults:
+      run:
+        working-directory: plugin
+    env:
+      INGECAD_SRC: ${{ github.workspace }}/ingecad-src
+      INGETRAZO_SRC: ${{ github.workspace }}/ingetrazo-src
+      INGECAD_NATIVE: '0'
+      ARQ_PERFIL: termico
+      PYTHONUTF8: '1'
+      QT_QPA_PLATFORM: ${{ matrix.pantalla }}
+      QT_OPENGL: ${{ matrix.pantalla == 'windows' && 'software' || '' }}
+      QT_DEBUG_PLUGINS: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: plugin
+      - uses: actions/checkout@v4
+        with:
+          repository: ingelibre/ingecad
+          ref: 383536be9f1b76920c63a2e69fb69c52da5f1dd9
+          path: ingecad-src
+      - uses: actions/checkout@v4
+        with:
+          repository: ingelibre/ingetrazo
+          ref: v0.6.6
+          path: ingetrazo-src
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Dependencias de la cadena ensayada
+        run: python -m pip install -r "${{ env.INGECAD_SRC }}/requirements.txt" -r requirements-dev.txt ifcopenshell
+      - name: Conversores oficiales
+        run: python scripts/preparar_conversores_prueba.py --ingecad "${{ env.INGECAD_SRC }}" --cache "${{ runner.temp }}/paquetes-ingecad"
+      - name: Contexto OpenGL de la plataforma Windows
+        if: matrix.pantalla == 'windows'
+        run: python -X utf8 scripts/comprobar_pantalla_prueba.py --salida "${{ runner.temp }}/contexto_windows.json"
+      - name: Diez aperturas DXF y DWG con procesos independientes
+        run: |
+          for ($numero = 0; $numero -lt 10; $numero++) {
+            python -m pytest tests/test_v14974_apertura.py -q --junitxml="${{ runner.temp }}/apertura_$numero.xml"
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: diagnostico-apertura-${{ matrix.pantalla }}
+          retention-days: 3
+          path: |
+            ${{ runner.temp }}/apertura_*.xml
+            ${{ runner.temp }}/contexto_windows.json
