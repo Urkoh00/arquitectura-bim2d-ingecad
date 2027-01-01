@@ -6,6 +6,7 @@ from dataclasses import dataclass
 @dataclass(frozen=True, kw_only=True)
 class ContextoEmitirConversion:
     """Referencias de una operación: se crea en su formulario o fase, sin copiar datos."""
+
     part: object
     source: object
     insert_layer: object
@@ -34,6 +35,7 @@ class ContextoEmitirConversion:
 @dataclass(frozen=True, kw_only=True)
 class ContextoLeerFuentesConversion:
     """Referencias de una operación: se crea en su formulario o fase, sin copiar datos."""
+
     C: object
     category_of: object
     classification: object
@@ -60,6 +62,7 @@ class ContextoLeerFuentesConversion:
 @dataclass(frozen=True, kw_only=True)
 class ContextoDetectarTramosConversion:
     """Referencias de una operación: se crea en su formulario o fase, sin copiar datos."""
+
     C: object
     deformados: object
     doc: object

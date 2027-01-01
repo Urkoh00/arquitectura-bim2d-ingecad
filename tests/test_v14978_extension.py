@@ -8,9 +8,9 @@ import sys
 import pytest
 
 
-@pytest.mark.skipif(not os.environ.get('INGETRAZO_SRC'), reason='Requiere el IngeTrazo vigente')
+@pytest.mark.skipif(not os.environ.get("INGETRAZO_SRC"), reason="Requiere el IngeTrazo vigente")
 def test_huella_topologica_con_el_motor_real():
-    programa = '''import sys
+    programa = """import sys
 sys.path[:0] = sys.argv[1:3]
 from PySide6.QtGui import QVector3D
 from core.group import Group
@@ -40,10 +40,22 @@ assert sync.huella(original) != sync.huella(invertido), 'No detecta el cambio de
 original.mesh.faces[0].interior = True
 assert sync.huella(original) != sync.huella(reordenado), 'Ignora una cara interior'
 print('Conectividad, orientación, orden y aspecto comprobados')
-'''
+"""
     proceso = subprocess.run(
-        [sys.executable, '-X', 'utf8', '-I', '-c', programa, os.environ['INGETRAZO_SRC'],
-         str(Path(__file__).resolve().parents[1] / 'arquitectura_ingetrazo')],
-        capture_output=True, text=True, encoding='utf-8', timeout=60, check=False,
+        [
+            sys.executable,
+            "-X",
+            "utf8",
+            "-I",
+            "-c",
+            programa,
+            os.environ["INGETRAZO_SRC"],
+            str(Path(__file__).resolve().parents[1] / "arquitectura_ingetrazo"),
+        ],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        timeout=60,
+        check=False,
     )
     assert proceso.returncode == 0, proceso.stdout + proceso.stderr
