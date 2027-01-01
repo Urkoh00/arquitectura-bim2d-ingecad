@@ -12,6 +12,7 @@ propio. Lo que no se sabe medir sale por unidades: nada se queda fuera.
 from __future__ import annotations
 
 import hashlib
+from .indice_orden import con_indice
 import json
 import math
 import os
@@ -229,6 +230,7 @@ def con(valores, datos):
 # --- medición ---------------------------------------------------------------------------
 
 
+@con_indice
 def medir(dibujo, *, contrato=None):
     """([Grupo], [avisos]) del dibujo. Lo existente de una reforma no se mide; lo que se derriba va aparte."""
     from .exchange import build
@@ -426,6 +428,7 @@ def _muro(el, q, p, tipo, material, nichos):
             medidas, tuple(huecos), 1)
 
 
+@con_indice
 def _acabados(dibujo, grupo, plantas=(), avisos=None):
     """Suelos, paredes, techos y rodapiés de los recintos, por zonas."""
     from . import particiones_virtuales as VP

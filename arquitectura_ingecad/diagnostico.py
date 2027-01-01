@@ -11,6 +11,7 @@ from . import perfiles
 from .architectural import metadata
 from .compat import dialog_parent, document_of
 from .incidencias_ejecucion import ERRORES_ORDEN
+from .indice_orden import con_indice
 
 
 TIPOS = {'column': 'Pilares', 'space': 'Recintos', 'virtual_partition': 'Particiones virtuales',
@@ -198,6 +199,7 @@ def parametros(documento, perfil):
             'usos': datos['usos'] if perfiles.incluye(perfil, perfiles.TERMICO) else None}
 
 
+@con_indice
 def recoger(documento, version_plugin):
     perfil = perfiles.perfil_activo()
     informe = {'versiones': versiones(version_plugin), 'perfil': perfiles.NOMBRES[perfil],

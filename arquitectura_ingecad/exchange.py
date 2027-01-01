@@ -1145,6 +1145,7 @@ def comprobar_estanqueidad(data):
                          + '. ARQVALIDAR localiza los elementos.')
 
 
+@con_indice
 def write(drawing, path, *, exigir_elementos=False, ifc=None, familias=None, ifc_energia=False, **kw):
     """Escribe el ``.arqbim`` en ``path`` y el IFC en ``ifc``; cualquiera puede ser None.
     ``familias``: solo esas (``familias_exportacion``), para una revisión parcial.

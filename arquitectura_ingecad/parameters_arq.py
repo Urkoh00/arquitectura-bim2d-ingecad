@@ -16,6 +16,7 @@ import shlex
 from core.commands import Command
 from . import openings as OP
 from .incidencias_ejecucion import ERRORES_DATOS, ERRORES_ORDEN
+from .indice_orden import memoria_lectura
 
 KEY = 'ARQUITECTURA_PARAMETROS'
 TIPOS_EDIFICIO_CEE = ('ViviendaUnifamiliar', 'BloqueDeViviendaCompleto', 'ViviendaIndividualEnBloque',
@@ -186,6 +187,7 @@ def load_defaults(document):
     validate_defaults(result)
     return result
 
+@memoria_lectura
 def general_options(document):
     """The drawing's general options; the defaults when there is no drawing
     or its configuration cannot be read (never an error for a reader)."""

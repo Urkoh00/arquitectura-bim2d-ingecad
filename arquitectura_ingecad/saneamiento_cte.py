@@ -297,7 +297,7 @@ def _pluviales(dibujo):
     from .cubiertas_pluviales import medir
 
     total, intensidad, avisos = 0.0, 0.0, []
-    for entidad in dibujo.modelspace():
+    for entidad in entidades_de_orden(dibujo):
         registro = metadata(entidad) or {}
         if registro.get("kind") != "roof":
             continue
