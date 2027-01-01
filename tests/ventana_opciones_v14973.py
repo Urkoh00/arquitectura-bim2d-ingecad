@@ -22,7 +22,7 @@ from core.document import Document
 from core.i18n.keywords import shown_options
 from core.plugins import load_plugin
 from core.version import __version__ as version_anfitrion
-from PySide6.QtCore import QEvent, Qt, QTimer
+from PySide6.QtCore import QEvent, QPoint, Qt, QTimer
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication, QDialog, QDialogButtonBox
 from shiboken6 import isValid
@@ -277,6 +277,10 @@ class Recorrido:
                         break
         for texto in ruta:
             self.escribir(texto, procesar=False)
+        # La vista previa también lee el cursor: el sistema de ventanas puede
+        # entregar un movimiento espontáneo al abrir/cerrar las fichas. Ambas
+        # entradas parten del mismo movimiento real, no de repintados casuales.
+        QTest.mouseMove(self.ventana.viewport, QPoint(320, 200))
         procesar_eventos(self.app)
         if orden.startswith('-'):
             assert not self.dialogos, (orden, ruta, 'La variante con guion abrió un diálogo', self.dialogos)
