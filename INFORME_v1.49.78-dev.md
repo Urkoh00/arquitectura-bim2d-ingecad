@@ -126,8 +126,8 @@ son medianas de tres repeticiones, no una garantía de latencia de cualquier pro
 Pruebas locales: seis de consultas; cincuenta de integración y guardas; veintiocho
 con regeneración del juego y ámbitos, incluidas las lentas; 87 de cubiertas,
 índices y energía; 65 de previsualizaciones, pilares, cotas y guardas. Los fallos
-iniciales se conservaron antes de introducir las optimizaciones. La matriz
-Windows/Linux completa sigue pendiente.
+iniciales se conservaron antes de introducir las optimizaciones. El resultado
+de la matriz Windows/Linux se consigna en las comprobaciones del PR.
 
 El contraste de contenido se repitió después de E con una ejecución nueva por
 operación y los mismos DXF. Las ocho salidas y las ocho huellas de entidades
@@ -245,7 +245,7 @@ sin fallos; sus cuatro avisos se conservan en el informe del recorrido.
 Las evidencias locales se entregan en [el ZIP de verificación](docs/evidencias_v1.49.78-dev.zip);
 los resultados de cada combinación
 se conservan además como artefactos de CI durante tres días.
-SHA-256 del ZIP: `3668589a2728b1d861df3dc4909263f3ea09488df35bde1c4279cf97e6f6260d`.
+SHA-256 del ZIP: `1cb5415913d16c8dea8809f12d453985cb1aecc9b2c1928645e7710ede24a271`.
 El manifiesto interior identifica cada fichero; los XML rojos se distinguen
 expresamente de las comprobaciones finales correctas.
 
@@ -259,6 +259,18 @@ El arnés envía ahora un QMouseEvent síncrono al widget real, con la misma pos
 antes de cada comparación, sin mover el puntero global de los otros trabajadores.
 No excluye ese campo ni debilita la igualdad. La matriz final es la que debe
 confirmar el cierre.
+
+La CI de `f797349` confirmó 7.317 pruebas correctas y seis omisiones, pero falló
+en dos recorridos de opciones: 42 comparaciones mostraban únicamente otra posición
+de `_last_cursor`. Enter, Leave y la activación del visor podían adoptar el puntero
+global después del movimiento controlado. Se reprodujo el problema con un evento
+ajeno encolado. El arnés aísla ahora esos eventos solo en el visor del recorrido
+de teclado y botones, desde antes de mostrar la ventana, y admite su movimiento
+controlado síncrono. No afecta a los demás widgets ni a las pruebas de gestos.
+Pasan las tres pruebas de aislamiento y las 42 comparaciones reales antes fallidas,
+todas idénticas y aceptadas; no se elimina un caso ni un campo de la comparación.
+El artefacto fallido completo se conserva en las evidencias. La aceptación exige
+la nueva matriz completa, no esos resultados parciales de la ejecución anterior.
 
 No entran el lector FOTOCADEX ni el traslado de entregas desde visor-unificado-bim:
 ambos están previstos para la versión posterior a integrar la 1.49.78. No se borra
