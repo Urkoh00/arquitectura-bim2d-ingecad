@@ -213,6 +213,25 @@ Se repite la matriz completa con esta corrección. Las seis omisiones correspond
 a entradas externas no aportadas, como catálogos reales y un contrato limpio del
 productor; no se presentan como casos comprobados.
 
+La repetición de `12d6f2b` completa Linux sin motor nativo, pero el recorrido
+`--designar` de Linux con motor nativo termina con señal -11 al abrir CUBEDIT.
+El artefacto conserva la traza: `procesar_eventos → abrir → examinar`, tras
+47 casos y nueve avisos; no identifica por sí sola el origen último del cierre.
+La plataforma Qt `offscreen` usada por ese recorrido avisa de que no admite
+QOpenGLWidget. Una comprobación independiente confirma contexto inválido sin
+servidor X y contexto válido OpenGL 4.5 con X y renderizado por software.
+
+El recorrido Linux pasa a Xvfb/xcb y exige una plataforma compatible y un contexto
+válido; las pruebas unitarias mantienen offscreen. Se registra la plataforma y
+el contexto en cada JSON de opciones. La nueva prueba rechaza offscreen antes
+de abrir MainWindow: falla con la ayuda anterior y pasa con la comprobación.
+La secuencia de cuatro órdenes que precede al cierre completa localmente sus
+47 comparaciones con xcb y contexto válido. Esto no sustituye la repetición de
+la matriz ni permite declarar resuelto el cierre antes de que termine.
+El modo de selección completo pasa sus 146 comparaciones en los cuatro grupos.
+La comprobación conjunta del modo, el rechazo de plataforma, UTF-8, análisis
+estático y manual pasa nueve pruebas, también separando DISPLAY de las unitarias.
+
 ### Aplicación de las reglas comunes v1.2
 
 Se conserva MEDICIONESARQ como exportación permanente sin valorar. Comprobar la
