@@ -8,12 +8,53 @@ import json
 import math
 import os
 from pathlib import Path
+from collections import OrderedDict
+import re
 
 # Se sube cuando cambia el *dibujo* de las miniaturas (colores, trazos…), para
 # invalidar las imágenes cacheadas de versiones anteriores.
 RENDER_VERSION = "2"
 
-_memoria = {}
+MAX_ICONOS_MEMORIA = 256
+MAX_BYTES_MEMORIA = 16 * 1024 * 1024
+MAX_BYTES_DISCO = 32 * 1024 * 1024
+
+_memoria = OrderedDict()
+
+
+def _recordar(clave, imagen, icono):
+    """El límite de bytes impide que unas pocas miniaturas enormes agoten la sesión."""
+    peso = imagen.width() * imagen.height() * imagen.depth() // 8
+    if peso > MAX_BYTES_MEMORIA:
+        return
+    _memoria[clave] = (icono, peso)
+    _memoria.move_to_end(clave)
+    total = sum(entrada[1] for entrada in _memoria.values())
+    while _memoria and (len(_memoria) > MAX_ICONOS_MEMORIA or total > MAX_BYTES_MEMORIA):
+        _clave_antigua, (_icono, peso_antiguo) = _memoria.popitem(last=False)
+        total -= peso_antiguo
+
+
+def _limpiar_disco(directorio):
+    """Solo retira PNG con la estructura de nuestra clave; conserva archivos ajenos."""
+    entradas = []
+    for fichero in directorio.glob('*.png'):
+        if not re.fullmatch(r'.+-\d+-\d+-[0-9a-f]{16}\.png', fichero.name):
+            continue
+        try:
+            datos = fichero.stat()
+        except OSError:
+            continue
+        entradas.append((datos.st_mtime_ns, fichero.name, datos.st_size, fichero))
+    total = sum(entrada[2] for entrada in entradas)
+    for _fecha, _nombre, peso, fichero in sorted(entradas):
+        if total <= MAX_BYTES_DISCO:
+            break
+        try:
+            fichero.unlink()
+        except OSError:
+            continue
+        total -= peso
 
 
 def _directorio_cache():
@@ -41,7 +82,8 @@ def icono_cacheado(datos, identificador, lado=112):
     clave = _clave(identificador, datos, lado)
     icono_memoria = _memoria.get(clave)
     if icono_memoria is not None:
-        return icono_memoria
+        _memoria.move_to_end(clave)
+        return icono_memoria[0]
 
     fichero = _directorio_cache() / f"{clave}.png"
     try:
@@ -49,7 +91,7 @@ def icono_cacheado(datos, identificador, lado=112):
             mapa = QPixmap(str(fichero))
             if not mapa.isNull():
                 icono_memoria = QIcon(mapa)
-                _memoria[clave] = icono_memoria
+                _recordar(clave, mapa, icono_memoria)
                 return icono_memoria
     except OSError:  # caché opcional ilegible: se renderiza en memoria
         pass
@@ -57,11 +99,12 @@ def icono_cacheado(datos, identificador, lado=112):
     mapa = _pixmap(datos, lado)
     try:
         fichero.parent.mkdir(parents=True, exist_ok=True)
-        mapa.save(str(fichero), "PNG")
+        if mapa.save(str(fichero), "PNG"):
+            _limpiar_disco(fichero.parent)
     except OSError:  # caché opcional no escribible: se conserva la miniatura en memoria
         pass
     icono_memoria = QIcon(mapa)
-    _memoria[clave] = icono_memoria
+    _recordar(clave, mapa, icono_memoria)
     return icono_memoria
 
 
