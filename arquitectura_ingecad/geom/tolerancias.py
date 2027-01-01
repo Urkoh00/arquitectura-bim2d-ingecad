@@ -101,9 +101,13 @@ ENCAJE_HUECO_MURO = 1e-08
 #: m: Agrupa espesores de tipos al presentarlos; no modifica el espesor calculado.
 AGRUPACION_ESPESORES_TIPO = 1e-06
 
+#: m: Coherencia entre espesor declarado y suma de capas, sin sustituir el dato coherente.
+COHERENCIA_ESPESOR_TIPO = 1e-06
+
 DOMINIOS = {
     'ENCAJE_HUECO_MURO': (ENCAJE_HUECO_MURO, 'm', 'architectural_v10', 'Admisión de un hueco dentro del muro, conservando el umbral anterior.'),
     'AGRUPACION_ESPESORES_TIPO': (AGRUPACION_ESPESORES_TIPO, 'm', 'parameters_arq', 'Agrupación visual de espesores sin redondear los datos.'),
+    'COHERENCIA_ESPESOR_TIPO': (COHERENCIA_ESPESOR_TIPO, 'm', 'parameters_arq', 'Conserva el espesor declarado coherente al normalizar un tipo existente.'),
     'COINCIDENCIA_VERTICES': (COINCIDENCIA_VERTICES, 'm', 'geom/soldadura', 'Distancia de soldadura de vértices sin redondear.'),
     'AREA_RESIDUAL_POLIGONO': (AREA_RESIDUAL_POLIGONO, 'm²', 'geom/polygon', 'Descarta piezas de área numéricamente residual.'),
     'ALINEACION_VERTICES': (ALINEACION_VERTICES, 'm', 'geom/polygon', 'Distancia a la cuerda para reconocer un quiebro.'),

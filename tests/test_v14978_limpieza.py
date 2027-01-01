@@ -41,6 +41,15 @@ def test_suma_de_espesores_decimales_sin_limitar_su_precision(plugin, espesores,
     assert tipo["thickness"] == total
 
 
+def test_espesor_declarado_coherente_no_se_recalcula_al_leer_el_tipo(plugin):
+    parametros = modulo(plugin, "parameters_arq")
+    declarado = {"name": "Espesor declarado", "thickness": 0.185,
+                 "layers": [[0.11500023, "Hoja"], [0.07000011, "Partición"]]}
+    tipo = parametros.normalise_type(declarado)
+    assert tipo["thickness"] == declarado["thickness"]
+    assert tipo["layers"] == declarado["layers"]
+
+
 @pytest.mark.parametrize("texto", ["Espesor", "2.5", "1", "infinito"])
 def test_la_respuesta_al_numero_de_partes_no_se_reinterpreta_como_otra_opcion(plugin, texto):
     sesion = Session(plugin)

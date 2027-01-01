@@ -358,11 +358,18 @@ def normalise_type(t, *, nuevo=False):
         layers = [[th, str(t.get('material') or '')]] if th is not None else []
     layers = [[float(th), str(mat or '').strip()] for th, mat in layers]
     from fractions import Fraction
+    from .geom.tolerancias import COHERENCIA_ESPESOR_TIPO
 
     # Las capas se declaran como decimales. La suma racional no trunca ninguna
     # cifra ni acumula el error binario de 0,025 + 0,07 + 0,025. Solo se convierte
     # el resultado al tipo numérico del modelo. La tolerancia agrupa la presentación.
     total = float(sum(Fraction(str(th)) for th, _m in layers))
+    declarado = t.get('thickness')
+    if (isinstance(declarado, (int, float)) and not isinstance(declarado, bool)
+            and math.isfinite(declarado) and abs(declarado - total) <= COHERENCIA_ESPESOR_TIPO):
+        # Leer un tipo ya guardado no debe recalcular su espesor nominal si
+        # es coherente con sus capas; se conserva su valor, no uno redondeado.
+        total = float(declarado)
     main = max(layers, key=lambda lm: lm[0])[1] if layers else ''
     from .wall_categories import category
     out = {'name': name, 'layers': layers, 'thickness': total, 'material': main, 'wall_category':category(t)}
