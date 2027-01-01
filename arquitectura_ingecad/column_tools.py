@@ -278,31 +278,46 @@ class PilarTool(Tool):
         on the walls of those lines. Tolerance, not rounding: 1e-5 m."""
         from .architectural import metadata
         from .geom.junctions import walls_from_records
-        doc = _document(self.ctx).doc
+        from .geom.indice_cajas import IndiceCajas
+        from .previsualizacion_lectura import por_revision
+
+        documento = _document(self.ctx)
+        doc = documento.doc
         tol = 1e-5
-        faces, ids = [], set()
-        for e in doc.modelspace():
-            if e.dxftype() != "LINE":
+
+        def preparar():
+            extremos = []
+            muros = {}
+            for posicion, entidad in enumerate(doc.modelspace()):
+                datos = metadata(entidad) or {}
+                if datos.get('kind') == 'wall':
+                    muros.setdefault(datos.get('id'), []).append((posicion, datos))
+                if entidad.dxftype() != 'LINE' or datos.get('kind') != 'junction_edge':
+                    continue
+                inicio = (entidad.dxf.start.x, entidad.dxf.start.y)
+                fin = (entidad.dxf.end.x, entidad.dxf.end.y)
+                ids = tuple(datos.get('wall_ids') or ())
+                extremos.extend(((inicio, fin, ids, posicion), (fin, inicio, ids, posicion)))
+            cajas = [(a[0], a[1], a[0], a[1]) for a, _b, _ids, _pos in extremos]
+            return extremos, IndiceCajas(cajas), muros
+
+        extremos, indice, muros = por_revision(self, documento, 'esquinas', preparar)
+        faces, ids, vistos = [], set(), set()
+        for numero in indice.candidatos((*p, *p), margen=tol):
+            a, b, propietarios, posicion = extremos[numero]
+            if posicion in vistos or math.dist(a, p) > tol:
                 continue
-            m = metadata(e) or {}
-            if m.get("kind") != "junction_edge":
-                continue
-            a = (e.dxf.start.x, e.dxf.start.y)
-            b = (e.dxf.end.x, e.dxf.end.y)
-            if math.dist(a, p) <= tol:
-                faces.append((a, b))
-            elif math.dist(b, p) <= tol:
-                faces.append((b, a))
-            else:
-                continue
-            ids.update(m.get("wall_ids") or ())
+            vistos.add(posicion)
+            faces.append((a, b))
+            ids.update(propietarios)
         if len(faces) != 2:
             return None
         u1, u2 = _line_dir(faces[0]), _line_dir(faces[1])
         if abs(u1[0] * u2[1] - u1[1] * u2[0]) < PRECISION_DESIGNACION_PILAR:
             return None                          # collinear: not a corner
-        records = [(m["id"], m) for e in doc.modelspace()
-                   if (m := metadata(e) or {}).get("kind") == "wall" and m.get("id") in ids]
+        ordenados = sorted((posicion, datos) for ident in ids
+                           for posicion, datos in muros.get(ident, ()))
+        records = [(datos['id'], datos) for _posicion, datos in ordenados]
         walls = [w for w in walls_from_records(records) if not getattr(w, "curved", False)]
         bis = (u1[0] + u2[0], u1[1] + u2[1])
         n = math.hypot(*bis)
