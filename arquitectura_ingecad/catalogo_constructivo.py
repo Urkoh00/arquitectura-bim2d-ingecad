@@ -57,7 +57,6 @@ nombre de un material), marcadas como «declarada»; nunca se deducen.
 from __future__ import annotations
 
 import hashlib
-import io
 import json
 import math
 import os
@@ -489,7 +488,7 @@ def _rutas_de_carpeta(carpeta: Path):
 
 def _ficheros(ruta: Path, _leido=None):
     """(nombre, bytes) de cada IFC de un fichero, ZIP o carpeta, con topes de tamaño."""
-    from .lectura_acotada import leer_fichero, leer_miembro
+    from .lectura_acotada import abrir_fichero, leer_fichero, leer_miembro
 
     leido = [0] if _leido is None else _leido
 
@@ -502,19 +501,21 @@ def _ficheros(ruta: Path, _leido=None):
         for p in _rutas_de_carpeta(ruta):
             yield from _ficheros(p, leido)
         return
+    with abrir_fichero(ruta, MAXIMO_FICHERO) as fichero:
+        cabecera = fichero.read(4)
+        fichero.seek(0)
+        if cabecera == b"PK\x03\x04" or ruta.suffix.lower() == '.zip':
+            try:
+                with zipfile.ZipFile(fichero) as archivo:
+                    for nombre in sorted(archivo.namelist()):
+                        if nombre.lower().endswith('.ifc'):
+                            interior = leer_miembro(archivo, nombre, MAXIMO_MIEMBRO)
+                            contar(len(interior))
+                            yield f'{ruta.name}/{nombre}', interior
+            except zipfile.BadZipFile as error:
+                raise ValueError(f'{ruta.name}: ZIP dañado ({error})') from error
+            return
     datos = leer_fichero(ruta, MAXIMO_FICHERO)
-    if datos[:4] == b"PK\x03\x04":
-        try:
-            z = zipfile.ZipFile(io.BytesIO(datos))
-        except zipfile.BadZipFile as error:
-            raise ValueError(f"{ruta.name}: ZIP dañado ({error})") from error
-        with z:
-            for n in sorted(z.namelist()):
-                if n.lower().endswith(".ifc"):
-                    interior = leer_miembro(z, n, MAXIMO_MIEMBRO)
-                    contar(len(interior))
-                    yield f"{ruta.name}/{n}", interior
-        return
     contar(len(datos))
     yield ruta.name, datos
 
@@ -603,11 +604,13 @@ def guardar(bib: dict, ruta=None) -> Path:
 
 
 def cargar(ruta=None) -> dict | None:
+    from .lectura_acotada import leer_json
+
     origen = Path(ruta) if ruta else ruta_usuario()
     if not origen.is_file():
         return None
-    bib = json.loads(origen.read_text(encoding="utf-8"))
-    if bib.get("formato") != FORMATO:
+    bib = leer_json(origen, MAXIMO_MIEMBRO)
+    if not isinstance(bib, dict) or bib.get("formato") != FORMATO:
         raise ValueError(f"{origen}: no es un catálogo de elementos constructivos del plugin")
     return bib
 
@@ -1233,3 +1236,8 @@ def _crear_tipo(ctx, sol, nombre):
     for aviso in contraste["avisos"]:
         ctx.echo("  Aviso: " + aviso)
     return tipo
+
+
+# API compartida: un solo algoritmo; el nombre privado se conserva
+# temporalmente para las llamadas internas y las pruebas existentes.
+crear_tipo_constructivo = _crear_tipo

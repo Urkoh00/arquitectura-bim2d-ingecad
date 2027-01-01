@@ -144,23 +144,23 @@ def _decodificar(datos):
 
 def leer(ruta):
     """Base de un .bc3, o del único .bc3 de un .zip."""
+    from .lectura_acotada import abrir_fichero, leer_fichero, leer_miembro
+
     ruta = Path(ruta)
     if not ruta.is_file():
         raise ValueError(f"No existe la base «{ruta}»")
     if ruta.stat().st_size > MAXIMO:
         raise ValueError("La base BC3 es demasiado grande")
     if ruta.suffix.lower() == ".zip":
-        with zipfile.ZipFile(ruta) as paquete:
+        with abrir_fichero(ruta, MAXIMO) as fichero, zipfile.ZipFile(fichero) as paquete:
             dentro = [i for i in paquete.infolist() if i.filename.lower().endswith(".bc3")]
             if len(dentro) != 1:
                 raise ValueError(f"El ZIP debe tener un solo fichero .bc3 y tiene {len(dentro)}")
             if dentro[0].file_size > MAXIMO:
                 raise ValueError("La base BC3 es demasiado grande")
-            from .lectura_acotada import leer_miembro
-
             datos = leer_miembro(paquete, dentro[0], MAXIMO)
     else:
-        datos = ruta.read_bytes()
+        datos = leer_fichero(ruta, MAXIMO)
     if b"~C|" not in datos:
         raise ValueError("El fichero no es una base BC3")
     return Base(_decodificar(datos))

@@ -1,0 +1,3 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Resumen: conserva los bytes del inventario anclado, también con autocrlf en Windows.
+/tests/datos/v14977_guardas_iniciales.json text eol=lf

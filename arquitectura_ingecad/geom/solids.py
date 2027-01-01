@@ -54,7 +54,7 @@ def _cells(pieces, wall_frame, base, height, openings, spec=None):
         regions = nxt
     partial=[o for o in openings if o.get('cabinet')]
     if partial:
-        from ..openings import cut_band
+        from .cortes_huecos import cut_band
         for o in partial:
             for transverse in cut_band(spec,o):
                 p=spec.point(0,transverse);nxt=[]
@@ -452,3 +452,13 @@ def opening_box(a, u, n, lo, hi, opening, base):
         return (a[0] + u[0] * s + n[0] * off, a[1] + u[1] * s + n[1] * off)
     reg = P.ccw([pt(s0, lo), pt(s1, lo), pt(s1, hi), pt(s0, hi)])
     return boundary([(reg, (z0, z1))])
+
+
+# API compartida: un solo algoritmo; el nombre privado se conserva
+# temporalmente para las llamadas internas y las pruebas existentes.
+origen_local = _origen_local
+a_absolutas = _a_absolutas
+desplazar_punto = _desplazar
+especificacion_local = _spec_local
+soldar_celdas = _snap
+resolver_uniones_en_t = _fix_tjunctions

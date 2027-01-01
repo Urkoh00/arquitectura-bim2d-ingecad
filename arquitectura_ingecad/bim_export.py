@@ -14,6 +14,7 @@ import json
 import os
 from pathlib import Path
 from .incidencias_ejecucion import primero
+from .lectura_acotada import MAXIMO_PREFERENCIAS, leer_json
 
 #: salida: (rótulo, extensiones que se escriben)
 SALIDAS = {
@@ -33,11 +34,11 @@ def _ruta_preferencia():
 def salida_preferida():
     """Lo que se exportó la última vez; al principio, el .arqbim."""
     try:
-        dato = json.loads(_ruta_preferencia().read_text(encoding="utf-8"))
+        dato = leer_json(_ruta_preferencia(), MAXIMO_PREFERENCIAS)
     except (OSError, ValueError):
         return "arqbim"
     salida = dato.get("salida") if isinstance(dato, dict) else None
-    return salida if salida in SALIDAS else "arqbim"
+    return salida if isinstance(salida, str) and salida in SALIDAS else "arqbim"
 
 
 def recordar_salida(salida):

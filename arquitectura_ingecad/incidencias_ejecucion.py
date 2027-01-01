@@ -5,6 +5,7 @@ import traceback
 import weakref
 from collections import deque
 from copy import deepcopy
+from pathlib import Path
 
 try:
     from ezdxf.lldxf.const import DXFError
@@ -31,15 +32,6 @@ ERRORES_DATOS = (
 ERRORES_ORDEN = ERRORES_DATOS + (RuntimeError, OSError, ImportError)
 
 
-def primero(iterable, mensaje="no se encuentra el dato buscado"):
-    """El primer elemento, o ValueError con un mensaje legible.
-
-    Sustituye a ``next()`` sin valor por defecto: un StopIteration no dice nada
-    al usuario y no lo capturan las órdenes; un ValueError sí.
-    """
-    for elemento in iterable:
-        return elemento
-    raise ValueError(mensaje)
 _REGISTROS = deque(maxlen=MAX_INCIDENCIAS)
 
 
@@ -54,6 +46,7 @@ def registrar(operacion, error, *, entidad=None, identificador=None):
         "tipo": type(error).__name__,
         "mensaje": str(error),
         "ubicacion": ubicacion,
+        "fichero": Path(traza[-1].filename).name if traza else None,
         "handle": getattr(getattr(entidad, "dxf", None), "handle", None),
         "identificador": identificador,
     }
@@ -74,3 +67,10 @@ def consultar(dibujo=None):
 
 def limpiar():
     _REGISTROS.clear()
+
+from .dominio.colecciones import (primero)
+
+__all__ = [
+    'MAX_INCIDENCIAS', 'ERRORES_DATOS', 'ERRORES_ORDEN',
+    'registrar', 'consultar', 'limpiar', 'primero',
+]

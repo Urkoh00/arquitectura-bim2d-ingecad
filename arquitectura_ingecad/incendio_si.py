@@ -18,7 +18,7 @@ import math
 
 from . import escaleras as E
 from . import planta_recintos as PR
-from .cumplimiento import _num, detalle, fila, peor
+from .cumplimiento import numero_comprobado as _num, detalle, fila, peor
 from .indice_orden import entidades as entidades_de_orden
 
 SECTOR = 2500.0

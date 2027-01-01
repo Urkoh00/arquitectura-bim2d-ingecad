@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Resumen: cámara editable y recorrido provisional en una vista geométrica, sin escribir hasta Aplicar.
+from .controles import seleccionar_dato
 from copy import deepcopy
 
 from PySide6.QtCore import QPointF, QRectF, Qt, QSignalBlocker, QTimer
@@ -108,7 +109,7 @@ def formulario(contexto, ancla):
             control = QComboBox()
             for texto, valor in campo.opciones_de(iniciales):
                 control.addItem(texto, valor)
-            control.setCurrentIndex(control.findData(iniciales[campo.clave]))
+            seleccionar_dato(control, iniciales[campo.clave])
         else:
             control = QLineEdit(str(iniciales[campo.clave]))
         control.setObjectName('camara_' + campo.clave)
@@ -147,7 +148,7 @@ def formulario(contexto, ancla):
             control = controles[clave]
             bloqueo = QSignalBlocker(control)
             if isinstance(control, QComboBox):
-                control.setCurrentIndex(control.findData(valor))
+                seleccionar_dato(control, valor)
             else:
                 control.setText(str(valor))
             del bloqueo
@@ -194,7 +195,7 @@ def formulario(contexto, ancla):
             botones.button(QDialogButtonBox.Ok).setEnabled(controles['accion'].currentData() != 'editar')
 
     def cambiado(*_):
-        controles['accion'].setCurrentIndex(controles['accion'].findData('editar'))
+        seleccionar_dato(controles['accion'], 'editar')
         temporizador.start()
 
     def restablecer():

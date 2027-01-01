@@ -16,7 +16,7 @@ from __future__ import annotations
 import math
 
 from . import planta_recintos as PR
-from .cumplimiento import _cuantos, _num, detalle, fila, peor
+from .cumplimiento import cantidad_comprobada as _cuantos, numero_comprobado as _num, detalle, fila, peor
 from .incidencias_ejecucion import primero
 
 #: 1.2: ángulo entre los planos exteriores (°) y separación (m); 0° son fachadas enfrentadas

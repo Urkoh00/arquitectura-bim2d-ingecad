@@ -303,7 +303,7 @@ class ActualizarCubiertas(Command):
                 modelo = C.resolver(_remapear_ids(modelo, mapeo))
                 self.ids_copias[entidad.dxf.handle] = mapeo
                 de_copias.setdefault(anterior["id"], []).extend(
-                    HC._en_dibujo(modelo, pieza) for pieza in modelo.get("openings", []))
+                    HC.posicion_pieza_en_dibujo(modelo, pieza) for pieza in modelo.get("openings", []))
                 modelo = HC.reconciliar(entidad, anterior, modelo, [], [], self.marcos)
             else:
                 originales.append(len(cambios))

@@ -16,6 +16,7 @@ from PySide6.QtWidgets import QApplication, QLineEdit, QToolButton, QWidget
 from . import cotas_seleccion_modelo as modelo
 from . import temp_dims as TD
 from .identidad_plugin import IDENTIFICADOR
+from .incidencias_ejecucion import ERRORES_ORDEN, registrar
 
 NOMBRE = 'arq_cotas_seleccion'
 TITULOS = {'inicio': 'Libre inicio', 'fin': 'Libre fin',
@@ -185,7 +186,8 @@ class CotasSeleccion(QObject):
             self.ocultar()
             try:
                 self.datos = modelo.seleccion(ctx, seleccion)
-            except (ValueError, KeyError) as error:
+            except ERRORES_ORDEN as error:
+                registrar('Cotas de selección', error)
                 ctx.echo('Cotas de selección: ' + str(error))
         if self.datos is None:
             return
@@ -194,7 +196,13 @@ class CotasSeleccion(QObject):
                     *vista.world_to_screen(0, 0), *vista.world_to_screen(1, 1))
         if encuadre != self.encuadre:
             self.encuadre = encuadre
-            self.colocar(ctx)
+            try:
+                self.colocar(ctx)
+            except ERRORES_ORDEN as error:
+                # Esta revisión no se vuelve a intentar en cada pulso del temporizador.
+                self.ocultar()
+                registrar('Cotas de selección', error)
+                ctx.echo('Cotas de selección: ' + str(error))
 
     def colocar(self, ctx):
         pixel = _pixel(ctx)

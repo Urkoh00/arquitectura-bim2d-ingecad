@@ -16,7 +16,9 @@ LONGITUDES = frozenset(
         "length",
         "width",
         "depth",
+        "diameter",
         "height",
+        "perimeter",
         "asiento_altura",
         "lavabo_altura",
         "diametro_barra",
@@ -42,6 +44,18 @@ LONGITUDES = frozenset(
         "setback",
         "niche_depth",
         "handle_height",
+        "fijo_inicio",
+        "fijo_final",
+        "fijo_superior",
+        "lamas_ancho",
+        "lamas_paso",
+        "lamas_separacion",
+        "aleta_inicio",
+        "aleta_final",
+        "aletas_espesor",
+        "toldo_salida",
+        "doble_frame_width",
+        "doble_frame_depth",
         "tapajuntas_umbral",
         "tapajuntas_ancho",
         "tapajuntas_espesor",
@@ -92,6 +106,13 @@ LONGITUDES = frozenset(
         "waist",
         "gap",
         "landing",
+        "start_landing",
+        "end_landing",
+        "handrail_height",
+        "handrail_extend",
+        "kerb_height",
+        "core",
+        "module",
         "altura_ojo",
         "altura_objetivo",
         "ancho_marco",
@@ -114,10 +135,10 @@ PUNTOS = frozenset(
         "ref_vertex",
         "origin_xy",
         "objetivo_xy",
-        "offset",
         "xy",
         "point",
         "points",
+        "path",
         "polygon",
         "boundary",
         "islands",
@@ -129,9 +150,17 @@ PUNTOS = frozenset(
         "insert",
         "table_insert",
         "cuadro_insert",
-        "tramo_armario",
     ]
 )
+# El desplazamiento del pilar respecto a sus dos ejes es un vector; el offset
+# de una carpintería es una distancia. El contexto evita declarar ambos como punto.
+PUNTOS_POR_CONTEXTO = frozenset({('grid_link', 'offset')})
+
+
+def es_coordenada(clave, ruta=()):
+    return clave in PUNTOS or bool(ruta and (ruta[-1], clave) in PUNTOS_POR_CONTEXTO)
+
+
 AREAS = frozenset(("area", "gross_area", "plan_area"))
 VOLUMENES = frozenset(("volume", "net_volume", "gross_volume"))
 
@@ -205,7 +234,7 @@ CAMPOS_CLONADO_MURO = (
 # ``iluminacion``: potencia, iluminancia, control y luz natural de un recinto (iluminacion_datos.py, v1.49.32).
 # ``clase_vidrio`` y ``clase_suelo``: «1(B)1» y de 0 a 3 (seguridad_sua.py, v1.49.30).
 COMUNES = frozenset(
-    ("name", "type_name", "material", "level", "level_id", "level_offset", "tipologia", "fase",
+    ("schema", "ifc_class", "name", "type_name", "material", "level", "level_id", "level_offset", "tipologia", "fase",
      "resistencia_fuego", "clase_vidrio", "clase_suelo", "iluminacion")
 )
 
@@ -253,6 +282,11 @@ ESQUEMAS = MappingProxyType(
         "opening": _esquema(
             "wall_id offset width height sill type",
             "cabinet cabinet_mode maletero altura_division altura_puertas niche_depth "
+            "mark mark_manual angle face setback setback_from sill_kind chord _segunda "
+            "frame_material leaf_material glass_material sill_material body_material "
+            "he_envolvente he_uh he_fraccion_vidrio he_g_vidrio he_g_protegido he_fsh "
+            "he_clase_aire he_proteccion he_obstaculo he_referencia "
+            "he_voladizo_vuelo he_voladizo_separacion "
             "leaf leaf2 leaves side hinge main_leaf frame_width frame_depth leaf_thickness "
             "handles handles_mode handle_height handle_material operation curve_mode "
             "facet_sagitta width_reference tapajuntas_umbral tapajuntas_ancho tapajuntas_espesor tapajuntas_caras "
@@ -286,11 +320,13 @@ ESQUEMAS = MappingProxyType(
         "space": _esquema(
             "seed height",
             "boundary islands number use enclosure ceiling height_mode cte "
+            "base area perimeter ref_vertex ceiling_type ceiling_material boundary_mode "
             "unidad_uso unidad_tipo unidad_accesible ventilacion",
         ),
         "slab": _esquema("outer thickness base", "holes slab_kind openings stair_holes edges"),
         "roof": _esquema(
-            "outer", "holes edges slope thickness origin_xy drainage structure openings openings_drawn"
+            "outer", "holes edges slope thickness origin_xy drainage structure openings openings_drawn "
+            "mode base_offset layers support_slab_id solution parapet formation raised_finish manual_facets"
         ),
         "arq_view": _esquema(
             "p q lado", "profundidad insert nombre tipo version schema guia_cara guia_recinto guia_edificio "
@@ -303,7 +339,9 @@ ESQUEMAS = MappingProxyType(
         "stair": _esquema(
             "stair_type width rise risers going base position",
             "use public lift waist gap landing rotation mirrored ifc_class schema "
-            "corner winders path handrail_inner handrail_outer handrail_height handrail_extend slab_hole",
+            # El giro es angular; core es el radio del núcleo, en la unidad del dibujo.
+            "corner winders path handrail_inner handrail_outer handrail_height handrail_extend "
+            "slab_hole turn core",
         ),
         "ramp": _esquema(
             "ramp_type width rise slope base position",

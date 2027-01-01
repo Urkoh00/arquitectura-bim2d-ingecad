@@ -11,7 +11,7 @@ declarada en HEGLOBAL solo suple a los forjados sin capas. Sin Qt.
 from __future__ import annotations
 
 from . import planta_recintos as PR
-from .cumplimiento import _num, detalle, fila, peor
+from .cumplimiento import numero_comprobado as _num, detalle, fila, peor
 
 ZONAS = ("alfa", "A", "B", "C", "D", "E")
 #: U límite (W/m²K) por zona de invierno

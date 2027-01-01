@@ -311,7 +311,11 @@ def setup(app,api):
                 vals['type_name']=name.strip();candidate,_=shared().propose(st['current'],active[1],vals);r=candidate['records'][active[1]];cat=copy.deepcopy(st['current']['catalog']);group='wall'if r['kind']=='wall'else 'opening'
                 entry=entrada_muro(name,r,vals)if group=='wall'else {'name':name.strip(),'type':r['type'],'cabinet':bool(r.get('cabinet')),'values':{k:v for k,v in {**r,**vals}.items()if k in shared().OPEN_FIELDS}}
                 cat[group]=[v for v in cat[group]if v['name']!=entry['name']]+[entry]
+            anterior = st['current']['records'][active[1]]
             edit(app,*active,vals,api,catalog=cat);last[0]=None;refresh()
+            actual = state()['current']['records'][active[1]]
+            if anterior.get('layers') and not actual.get('layers'):
+                status.setText(status.text() + '\nAviso: se retiraron las capas porque no suman el nuevo espesor.')
         except ERRORES_ACCION as exc:QMessageBox.warning(widget,'Propuesta de Arquitectura',str(exc))
     def export_file():
         try:

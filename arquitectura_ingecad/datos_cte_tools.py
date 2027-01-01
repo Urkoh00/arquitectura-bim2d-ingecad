@@ -36,7 +36,7 @@ def formulario(ctx, valores):
     """(diálogo, leer): ``leer()`` da PARAMETROSARQ con todos los apartados aplicados."""
     from PySide6.QtWidgets import QCheckBox, QComboBox, QFormLayout, QLabel, QLineEdit, QTabWidget, QWidget
 
-    from .bim_dialogs import _dialog
+    from .bim_dialogs import crear_dialogo as _dialog
 
     cuadro, disposicion, botones = _dialog(
         ctx, "ARQBIM-CTEX — Datos del CTE que no están en el dibujo",

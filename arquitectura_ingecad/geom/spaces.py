@@ -116,7 +116,7 @@ def _space_at(result, seed, comps=None):
     if best is None:
         return None, "abierto"
     room = P.ccw(list(best[1]))
-    islands = [o for o, _hs in comps if o is not room and _inside(P._interior_probe(o), room)
+    islands = [o for o, _hs in comps if o is not room and _inside(P.punto_de_sondeo_interior(o), room)
                and abs(P.area(o)) < abs(P.area(room))]
     pieces = P.convex_parts(room)
     for isl in islands:

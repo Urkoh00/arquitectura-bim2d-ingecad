@@ -2,7 +2,7 @@
 # Resumen: registro único de herramientas, menús, alias, perfiles y eventos del plugin.
 from __future__ import annotations
 
-from . import _VERSION
+from . import version_actual
 
 import math
 import os
@@ -124,12 +124,12 @@ from .incidencias_ejecucion import ERRORES_ORDEN
 def arqdiag(ctx, *args):
     """El informe se calcula una vez para el texto y la ficha de diagnóstico."""
     from .diagnostico import ejecutar
-    return ejecutar(ctx, _VERSION, args, con_cuadro=True)
+    return ejecutar(ctx, version_actual(), args, con_cuadro=True)
 
 
 def arqdiag_texto(ctx, *args):
     from .diagnostico import ejecutar
-    return ejecutar(ctx, _VERSION, args)
+    return ejecutar(ctx, version_actual(), args)
 
 def unionesarq(ctx,*args):
     try:
@@ -223,6 +223,12 @@ def configuracion_plugin() -> dict:
         instalar_revision_impresion(ctx)
     if "on_regen_done" in fields:
         def al_regenerar(ctx, *args):
+            from .escaleras_agarres import retirar_previa
+            from .compat import document_of
+
+            documento = document_of(ctx)
+            if documento is not None:
+                retirar_previa(documento.doc)
             install_level_toolbar(ctx, *args)
             from .cubiertas_cad import notificar_pendientes
             notificar_pendientes(ctx)
@@ -232,6 +238,18 @@ def configuracion_plugin() -> dict:
         extra["on_regen_done"] = al_regenerar
     def antes_de_orden(ctx, evento):
         cancelar_cota(ctx, evento)
+        if evento in ('save', 'undo', 'close'):
+            from .escaleras_agarres import retirar_previa
+            from .compat import document_of
+            from .incidencias_ejecucion import ERRORES_ORDEN, registrar
+
+            try:
+                documento = document_of(ctx)
+                if documento is not None:
+                    retirar_previa(documento.doc, restaurar=True)
+            except ERRORES_ORDEN as error:
+                registrar('Retirar vista previa de escalera', error)
+                return 'No se pudo retirar la vista previa de escalera: ' + str(error)
         return level_before_command(ctx, evento)
     extra["on_before"] = antes_de_orden
     extra["input_filters"] = (entrada_solar,)
@@ -320,7 +338,7 @@ def configuracion_plugin() -> dict:
     return dict(
         **extra,
         on_document_open=al_abrir,
-        version=_VERSION,
+        version=version_actual(),
         description="Dibujo arquitectónico 2D con objetos BIM: muros, pilares, carpinterías, recintos, secciones y alzados",
         tools=herramientas,
         commands=comandos,

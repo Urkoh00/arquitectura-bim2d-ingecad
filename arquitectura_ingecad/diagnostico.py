@@ -56,7 +56,9 @@ def _metadatos_extension(ruta):
     # Leer constantes evita activar la extensión o importar el núcleo de otro anfitrión.
     if ruta.stat().st_size > 1024 * 1024:
         raise ValueError('Módulo demasiado grande para leer sus metadatos')
-    arbol = ast.parse(ruta.read_text(encoding='utf-8-sig'), filename=str(ruta))
+    from .lectura_acotada import leer_fichero
+
+    arbol = ast.parse(leer_fichero(ruta, 1024 * 1024).decode('utf-8-sig'), filename=str(ruta))
     datos = {}
     for instruccion in arbol.body:
         if not isinstance(instruccion, ast.Assign):

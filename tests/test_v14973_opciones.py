@@ -13,6 +13,7 @@ from core.i18n.keywords import shown_options
 from tools.base import Tool, ToolContext
 
 from tests import test_ingecad_integration
+from tests.entorno_ventana import entorno_ventana
 
 plugin = test_ingecad_integration.plugin
 
@@ -84,14 +85,16 @@ def test_botones_y_palabras_en_ventana_real(tmp_path, plugin, modo):
 
     def recorrer(grupo):
         salida = destino / f'opciones_{grupo}.json'
+        entorno = entorno_ventana()
         # Cada proceso tiene su QApplication, dibujo y directorios de usuario propios.
         with (destino/f'opciones_{grupo}.log').open('w', encoding='utf-8') as registro:
             proceso = subprocess.run(
                 [sys.executable, '-X', 'utf8', '-X', 'faulthandler', '-I',
                  str(Path(__file__).with_name('ventana_opciones_v14973.py')),
                  '--salida', str(salida), '--grupo', str(grupo), '--grupos', '4',
+                     *(['--exigir-opengl'] if os.environ.get('ARQ_QPA_VENTANA') else []),
                  *([modo] if modo else [])],
-                env=dict(os.environ, QT_QPA_PLATFORM='offscreen'), stdout=registro, stderr=registro,
+                env=entorno, stdout=registro, stderr=registro,
                 text=True, encoding='utf-8', timeout=3600, check=False,
             )
         assert salida.is_file(), (proceso.returncode,
@@ -114,6 +117,21 @@ def test_botones_y_palabras_en_ventana_real(tmp_path, plugin, modo):
         con_ficha_inicial = {'MURO', 'PILAR', 'RECINTO', 'ESCALERAARQ',
                             'CARPINTERIA', 'PUERTAARQ', 'VENTANAARQ', 'SUPERFICIES'}
         assert con_ficha_inicial <= {c['orden'] for c in casos}, 'Falta aceptar una ficha inicial válida'
+
+
+def test_exigir_opengl_rechaza_offscreen_antes_de_abrir_la_ventana(tmp_path):
+    entorno = dict(os.environ, QT_QPA_PLATFORM='offscreen')
+    entorno.pop('DISPLAY', None)
+    salida = tmp_path / 'pantalla_no_admitida.json'
+    proceso = subprocess.run(
+        [sys.executable, '-X', 'utf8', '-I',
+         str(Path(__file__).with_name('ventana_opciones_v14973.py')),
+         '--salida', str(salida), '--exigir-opengl', '--orden=CUBEDIT'],
+        env=entorno, capture_output=True, text=True, encoding='utf-8', timeout=90, check=False,
+    )
+    assert proceso.returncode == 1, proceso.stdout + proceso.stderr
+    assert 'La plataforma del recorrido no admite QOpenGLWidget' in proceso.stderr
+    assert not salida.exists()
 
 
 def test_catalogo_conserva_los_codigos_entre_parentesis_y_su_valor():

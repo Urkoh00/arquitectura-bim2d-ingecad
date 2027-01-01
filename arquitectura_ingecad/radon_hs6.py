@@ -15,7 +15,7 @@ import math
 import re
 import unicodedata
 
-from .cumplimiento import _num, detalle, fila
+from .cumplimiento import numero_comprobado as _num, detalle, fila
 from .incidencias_ejecucion import primero
 
 ARTICULO = "DB-HS 6, 3.1 y apéndice B"

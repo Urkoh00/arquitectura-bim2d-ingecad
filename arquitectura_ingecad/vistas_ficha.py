@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Resumen: ficha y preguntas de una vista reutilizan su estado y su regeneración transaccional.
+from .controles import seleccionar_dato
 from .architectural import metadata
 from .compat import require_document
 from .linea_campos import Campo
@@ -151,7 +152,7 @@ def formulario(ctx, entidad):
     accion = QComboBox()
     for etiqueta, valor in lista[0].opciones:
         accion.addItem(etiqueta, valor)
-    accion.setCurrentIndex(accion.findData(valores["accion"]))
+    seleccionar_dato(accion, valores["accion"])
     formulario_datos.addRow(lista[0].titulo, accion)
     campos_editables = lista[1:]
     for campo in campos_editables:
@@ -159,7 +160,7 @@ def formulario(ctx, entidad):
             control = QComboBox()
             for titulo, dato in campo.opciones:
                 control.addItem(titulo, dato)
-            control.setCurrentIndex(control.findData(valores[campo.clave]))
+            seleccionar_dato(control, valores[campo.clave])
         else:
             control = QLineEdit(str(valores[campo.clave]))
         control.setObjectName('vista_' + campo.clave)
@@ -191,7 +192,7 @@ def formulario(ctx, entidad):
         return {campo.clave: respuesta[campo.clave] for campo in lista if campo.visible(respuesta)}
 
     def activar_edicion(*_):
-        accion.setCurrentIndex(accion.findData('editar'))
+        seleccionar_dato(accion, 'editar')
         modo = controles['modo'].currentData() if 'modo' in controles else 'linea'
         for campo in campos_editables:
             if campo.clave in ('nombre', 'modo', 'cotas_alturas'):
@@ -206,7 +207,7 @@ def formulario(ctx, entidad):
             control.textChanged.connect(activar_edicion)
     if campos_editables:
         activar_edicion()
-        accion.setCurrentIndex(accion.findData('conservar'))
+        seleccionar_dato(accion, 'conservar')
 
     def aceptar():
         try:

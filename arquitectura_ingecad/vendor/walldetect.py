@@ -130,6 +130,16 @@ def read(path) -> dict:
     unit = _unit(doc)
     sag = SAGITTA / unit
     segs: list = []
+    omitidas = []
+
+    def seguro(fn, *args):
+        try:
+            fn(*args)
+        except ERRORES_DATOS as error:
+            entidad = args[0] if args else None
+            tipo = entidad.dxftype() if hasattr(entidad, 'dxftype') else '?'
+            manejador = getattr(getattr(entidad, 'dxf', None), 'handle', '?')
+            omitidas.append(f'{tipo} {manejador}: {error}')
 
     def emit(e, inherit, depth):
         t = e.dxftype()
@@ -139,7 +149,7 @@ def read(path) -> dict:
         if t == "INSERT":
             if depth < 8:
                 for v in e.virtual_entities():
-                    _safe(emit, v, lay, depth + 1)
+                    seguro(emit, v, lay, depth + 1)
         elif t == "LINE":
             a, b = e.dxf.start, e.dxf.end
             segs.append((a[0], a[1], b[0], b[1], lay))
@@ -147,30 +157,15 @@ def read(path) -> dict:
             if t == "POLYLINE" and (e.is_poly_face_mesh or e.is_polygon_mesh):
                 return
             for v in e.virtual_entities():
-                _safe(emit, v, lay, depth)
+                seguro(emit, v, lay, depth)
         elif t in ("ARC", "CIRCLE", "ELLIPSE", "SPLINE"):
             pts = list(e.flattening(sag))
             for p, q in zip(pts, pts[1:]):
                 segs.append((p[0], p[1], q[0], q[1], lay))
 
     for e in doc.modelspace():
-        _safe(emit, e, None, 0)
-    omitidas, _OMITIDAS[:] = list(_OMITIDAS), []
+        seguro(emit, e, None, 0)
     return {"segs": segs, "unit": unit, "skipped": omitidas}
-
-
-#: Entidades omitidas en la última lectura (``read`` las devuelve en "skipped").
-_OMITIDAS: list = []
-
-
-def _safe(fn, *args) -> None:
-    try:
-        fn(*args)
-    except ERRORES_DATOS as exc:  # one bad entity never stops the read, but is reported
-        entidad = args[0] if args else None
-        tipo = entidad.dxftype() if hasattr(entidad, "dxftype") else "?"
-        manejador = getattr(getattr(entidad, "dxf", None), "handle", "?")
-        _OMITIDAS.append(f"{tipo} {manejador}: {exc}")
 
 
 def placed(data: dict) -> dict:
@@ -763,3 +758,18 @@ def walls_from(
                     )
                 ops.append((k, pos, width, g[0], g[1], g[2]))
     return walls, ops
+
+
+# API compartida: un solo algoritmo; el nombre privado se conserva
+# temporalmente para las llamadas internas y las pruebas existentes.
+sumar = _add
+restar = _sub
+escalar = _mul
+producto_escalar = _dot
+perpendicular = _perp
+vector_unitario = _unit_v
+longitud = _len
+parejas = _pairs
+tipo_de_hueco = _gap_kind
+contiguos = _contiguous
+interseccion_rectas = _cross_pt

@@ -81,3 +81,8 @@ def region(outer, holes=()):
         "area": area,
         "gross_area": P.area(outer),
     }
+
+
+# API compartida: un solo algoritmo; el nombre privado se conserva
+# temporalmente para las llamadas internas y las pruebas existentes.
+segmentos_se_cruzan = _crosses

@@ -91,8 +91,29 @@ def _a_local(datos, punto):
     return (x, -y) if datos["mirrored"] else (x, y)
 
 
-def retirar_previa(dibujo):
-    """Quita el bloque de paso si ninguna escalera lo está usando."""
+def retirar_previa(dibujo, *, restaurar=False):
+    """Retira el bloque transitorio; al guardar devuelve antes la fuente visible.
+
+    Durante el gesto solo cambia el nombre del INSERT. No se toca el recorrido,
+    el marco ni la identidad BIM: el anfitrión sigue siendo dueño de su instantánea.
+    """
+    if PREVIA not in dibujo.blocks:
+        return
+    referencias = list(dibujo.modelspace().query('INSERT'))
+    if restaurar:
+        cambios = []
+        for entidad in referencias:
+            if entidad.dxf.name != PREVIA:
+                continue
+            datos = escaleras.leer(entidad)
+            if datos.get('kind') != escaleras.KIND:
+                raise ValueError('Vista previa de escalera sin su fuente BIM')
+            nombre = escaleras.nombre_bloque(datos)
+            if nombre not in dibujo.blocks:
+                raise ValueError('Falta el bloque original de la escalera; cancele el agarre')
+            cambios.append((entidad, nombre))
+        for entidad, nombre in cambios:
+            entidad.dxf.name = nombre
     if PREVIA in dibujo.blocks and not any(e.dxf.name == PREVIA for e in dibujo.modelspace().query("INSERT")):
         dibujo.blocks.delete_block(PREVIA, safe=False)
 

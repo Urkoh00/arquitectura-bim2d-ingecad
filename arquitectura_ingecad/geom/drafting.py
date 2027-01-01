@@ -332,3 +332,12 @@ def _first_face(origin, direction, walls, max_reach):
                 if best is None or along < best[0]:
                     best = (along, x)
     return best[1] if best else None
+
+
+# API compartida: un solo algoritmo; el nombre privado se conserva
+# temporalmente para las llamadas internas y las pruebas existentes.
+sumar = _add
+restar = _sub
+escalar = _mul
+producto_escalar = _dot
+producto_vectorial = _cross

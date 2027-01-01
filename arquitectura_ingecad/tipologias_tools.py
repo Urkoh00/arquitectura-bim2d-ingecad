@@ -11,6 +11,7 @@ entre el dibujo y la biblioteca de usuario (``tipologias.ruta_biblioteca``).
 La lógica (campos, transacción e informe) no usa Qt; la ficha y la línea de
 órdenes solo la presentan.
 """
+from .controles import seleccionar_dato
 from copy import deepcopy
 
 from tools.base import Tool
@@ -482,7 +483,7 @@ def ficha(ctx, valores, documento):
         QTableWidgetItem,
     )
 
-    from .bim_dialogs import _dialog
+    from .bim_dialogs import crear_dialogo as _dialog
 
     cuadro, disposicion, botones = _dialog(
         ctx, "ARQBIM-CTEX — Tipologías",
@@ -613,7 +614,7 @@ def ficha(ctx, valores, documento):
         nombre, aceptado = QInputDialog.getText(cuadro, "TIPOLOGIAS", "Nombre de la nueva tipología:")
         if not aceptado:
             return
-        selector.setCurrentIndex(selector.findData(fam))
+        seleccionar_dato(selector, fam)
         try:
             tipo = T.desde_elemento(fam, _meta(entidades[0]), nombre)
         except (ValueError, KeyError) as error:

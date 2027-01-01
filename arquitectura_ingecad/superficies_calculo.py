@@ -188,3 +188,8 @@ def evaluate(meta, room, room_useful=None, crit=None, by_use=None, documento=Non
         "notes": notes,
         "criterion": c["label"],
     }
+
+
+# API compartida: un solo algoritmo; el nombre privado se conserva
+# temporalmente para las llamadas internas y las pruebas existentes.
+envolvente_convexa = _hull

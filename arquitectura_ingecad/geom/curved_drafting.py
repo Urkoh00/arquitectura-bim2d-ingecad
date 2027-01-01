@@ -97,7 +97,7 @@ def end_gesture(new_start, new_end, new_thickness, new_reference, host, hit_side
     if x is None:
         raise ValueError("El eje del muro nuevo no corta el eje del muro curvo")
     sx = host.local(x)[0]
-    if abs(D._cross(nf.u, host.tangent(sx))) < MIN_SIN:
+    if abs(D.producto_vectorial(nf.u, host.tangent(sx))) < MIN_SIN:
         raise ValueError("El muro nuevo es tangente al muro curvo: no se puede hacer esquina")
     if not (EPS < sx < host.length - EPS):
         return {"kind": "T"}               # beyond the host's ends: the engine already makes a corner
@@ -129,14 +129,14 @@ def extend_line_to_faces(a, b, specs, max_gap, skip=()):
     """``drafting.extend_to_faces`` for any neighbour: both ends of the
     straight reference line a-b go to the nearest face crossed within
     ``max_gap`` beyond (or before) each end, straight or curved."""
-    u = D._sub(b, a)
+    u = D.restar(b, a)
     length = math.hypot(*u)
     u = (u[0] / length, u[1] / length)
     out = [a, b]
-    for end, (origin, direction) in enumerate(((a, D._mul(u, -1.0)), (b, u))):
+    for end, (origin, direction) in enumerate(((a, D.escalar(u, -1.0)), (b, u))):
         best = None
         for x in _face_hits(("line", origin, direction), specs, skip):
-            along = D._dot(D._sub(x, origin), direction)
+            along = D.producto_escalar(D.restar(x, origin), direction)
             if -max_gap <= along <= max_gap and (best is None or abs(along) < abs(best[0])):
                 best = (along, x)
         if best is not None:
@@ -236,7 +236,7 @@ def first_face(origin, direction, specs, max_reach, skip=()):
     ``origin + t·direction`` with t between 1 mm and ``max_reach``."""
     best = None
     for x in _face_hits(("line", origin, direction), specs, skip):
-        along = D._dot(D._sub(x, origin), direction)
+        along = D.producto_escalar(D.restar(x, origin), direction)
         if 1e-3 < along <= max_reach and (best is None or along < best[0]):
             best = (along, x)
     return best[1] if best else None
@@ -256,7 +256,7 @@ def divide_walls(p1, p2, parts, thickness, length=None, specs=None, max_reach=50
         s = i * clear + (i - 1) * thickness + thickness / 2.0
         a = f.point(s)
         if length:
-            b = D._add(a, D._mul(f.n, float(length)))
+            b = D.sumar(a, D.escalar(f.n, float(length)))
         else:
             b = first_face(a, f.n, specs or {}, max_reach)
             if b is None:

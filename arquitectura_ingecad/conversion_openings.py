@@ -51,18 +51,18 @@ class Reader:
         def unsupported():
             self.warnings.add('Jambas sin apoyo inequívoco en ambas caras: anchura previa conservada; revise el hueco antes de confirmar')
             return mid,width
-        n = W._perp(u)
+        n = W.perpendicular(u)
         bounds = []
         for face in (-t/2, t/2):
             intervals = []
             for s in self.faces:
                 a, b = s[:2], s[2:4]
-                d = W._sub(b, a)
-                if W._len(d) < 1e-8 or abs(W._dot(W._unit_v(d), u)) < math.cos(math.radians(W.ANG_TOL)):
+                d = W.restar(b, a)
+                if W.longitud(d) < 1e-8 or abs(W.producto_escalar(W.vector_unitario(d), u)) < math.cos(math.radians(W.ANG_TOL)):
                     continue
-                if max(abs(W._dot(W._sub(p, mid), n)-face) for p in (a,b)) > TOL + 1e-8:
+                if max(abs(W.producto_escalar(W.restar(p, mid), n)-face) for p in (a,b)) > TOL + 1e-8:
                     continue
-                intervals.append(sorted(W._dot(W._sub(p,mid),u) for p in (a,b)))
+                intervals.append(sorted(W.producto_escalar(W.restar(p,mid),u) for p in (a,b)))
             # A solid face through the centre is not evidence for a jamb.
             if any(a < -TOL and b > TOL for a,b in intervals):
                 return unsupported()
@@ -76,15 +76,15 @@ class Reader:
             return unsupported()
         if lo < -width/2-TOL or hi > width/2+TOL:
             return unsupported()
-        return W._add(mid,W._mul(u,(lo+hi)/2)), hi-lo
+        return W.sumar(mid,W.escalar(u,(lo+hi)/2)), hi-lo
 
     def swings(self, mid, width, u, t):
-        n=W._perp(u); hits=[[],[]]
+        n=W.perpendicular(u); hits=[[],[]]
         margin=max(.06,min(.20,.13*width))
         for c,r,a,b,role in self.arcs:
             if not math.radians(40) <= b-a <= math.radians(130):
                 continue
-            along=W._dot(W._sub(c,mid),u); across=W._dot(W._sub(c,mid),n)
+            along=W.producto_escalar(W.restar(c,mid),u); across=W.producto_escalar(W.restar(c,mid),n)
             end=0 if along<0 else 1
             if abs(along-(-width/2 if end==0 else width/2))>margin or abs(across)>t/2+.04:
                 continue
@@ -94,9 +94,9 @@ class Reader:
             inward=1 if end==0 else -1
             # One end of the swing points into the actual gap, not into the
             # neighbouring room. Its other end lies outside the wall band.
-            if max(inward*W._dot(v,u) for v in vectors)<.94:
+            if max(inward*W.producto_escalar(v,u) for v in vectors)<.94:
                 continue
-            normal=W._dot((math.cos((a+b)/2),math.sin((a+b)/2)),n)
+            normal=W.producto_escalar((math.cos((a+b)/2),math.sin((a+b)/2)),n)
             side=1 if normal>=0 else -1
             if abs(normal)<.25:
                 continue
@@ -138,10 +138,10 @@ class Reader:
         if kind=='window' and attrs.get('face')!='distancia':return False
         claimed=self.claimed_arcs.get(self.clave(mid,width),{})
         if any(kind!='door' or self.arc_token(*arc)[0]not in claimed for arc in arcs):return False
-        n=W._perp(u);margin=max(.08,min(.2,.15*width))
+        n=W.perpendicular(u);margin=max(.08,min(.2,.15*width))
         for s in lines:
             if self.line_token(s)in self.claimed_lines.get(self.clave(mid,width),set()):continue
-            pts=[(W._dot(W._sub(p,mid),u),W._dot(W._sub(p,mid),n))for p in (s[:2],s[2:])]
+            pts=[(W.producto_escalar(W.restar(p,mid),u),W.producto_escalar(W.restar(p,mid),n))for p in (s[:2],s[2:])]
             if min(x for x,y in pts)<-width/2-margin or max(x for x,y in pts)>width/2+margin:return False
             if max(abs(y)for x,y in pts)<=t/2+.20:continue
             # Open leaf: one end at a jamb, one end on the recognised swing.
@@ -155,9 +155,9 @@ class Reader:
         sliding window can be identical: require an explicit door role.
         No threshold on width can establish its height above the floor.
         """
-        n=W._perp(u);longs=[];caps=[]
+        n=W.perpendicular(u);longs=[];caps=[]
         for s,role in self.lines:
-            points=[(W._dot(W._sub(p,mid),u),W._dot(W._sub(p,mid),n)) for p in (s[:2],s[2:4])]
+            points=[(W.producto_escalar(W.restar(p,mid),u),W.producto_escalar(W.restar(p,mid),n)) for p in (s[:2],s[2:4])]
             (a,y),(b,z)=points
             if max(abs(y),abs(z))>t/2+.35 or min(a,b)<-2*width or max(a,b)>2*width:
                 continue
@@ -185,7 +185,7 @@ class Reader:
                         and min(abs(left[2]),abs(right[2]))>t/2+.005):continue
                 tokens=set()
                 for s,role in self.lines:
-                    pts=[(W._dot(W._sub(x,mid),u),W._dot(W._sub(x,mid),n))for x in (s[:2],s[2:4])]
+                    pts=[(W.producto_escalar(W.restar(x,mid),u),W.producto_escalar(W.restar(x,mid),n))for x in (s[:2],s[2:4])]
                     if any(all(a-TOL<=x<=b+TOL and lo-TOL<=y<=hi+TOL for x,y in pts)
                            for a,b,yy,door,win,lo,hi in (left,right)):
                         tokens.add(self.line_token(s))
@@ -228,11 +228,11 @@ class Reader:
         if evidence:
             result,attrs=evidence;self.details[self.clave(mid,width)]=attrs
             return result
-        return W._gap_kind(mid,width,u,t,self.context)
+        return W.tipo_de_hueco(mid,width,u,t,self.context)
 
     def attributes(self, walls, ops):
         attrs=[]
         for k,pos,width,kind,_hinge,_side in ops:
-            a,b,_t=walls[k];u=W._unit_v(W._sub(b,a));mid=W._add(a,W._mul(u,pos))
+            a,b,_t=walls[k];u=W.vector_unitario(W.restar(b,a));mid=W.sumar(a,W.escalar(u,pos))
             attrs.append(dict(self.details.get(self.clave(mid,width),{})) if kind=='door' else {})
         return attrs

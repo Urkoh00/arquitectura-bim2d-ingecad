@@ -307,7 +307,7 @@ class Plan:
                         if a1 <= a0:
                             a1 += math.tau
                         groups[kind].extend(
-                            ((s[0], s[1]), (s[2], s[3])) for s in C._flatten(center, r, a0, a1)
+                            ((s[0], s[1]), (s[2], s[3])) for s in C.aplanar_arco(center, r, a0, a1)
                         )
         self._preview_symbols = groups
         return groups
@@ -541,7 +541,7 @@ def _conversion_conservar_manual(part, role, *, manual_counts, cabinet_bounds):
 
 
 def _conversion_linea_representada(segment, *, C, result, source_specs):
-    if C._on_a_wall(segment, result[0]):
+    if C.sobre_cara_de_muro(segment, result[0]):
         return True
     for w in source_specs:
         sa, oa = w.local(segment[:2])
@@ -866,7 +866,7 @@ def _conversion_fuentes_representadas(
         # Partially read blocks must remain visible; never alter definitions.
         if source is None or source.dxftype() == "INSERT":
             continue
-        segs, arcs = C._pieces(v)
+        segs, arcs = C.piezas_de_entidad(v)
         if v.dxf.layer == "WALL" and not all(represented_line(s) for s in segs):
             continue  # even a very short unrecognised source must not disappear
         if v.dxf.layer == "WALL" and arcs and not all(represented_arc(arc) for arc in arcs):
@@ -899,8 +899,8 @@ def _conversion_carpinteria_pendiente(*, C, details, leaves, ops, reader, result
         if not supported:
             if entity in used:
                 used.remove(entity)
-            if C._segments(entity):
-                review.extend(((s[0], s[1]), (s[2], s[3])) for s in C._segments(entity))
+            if C.segmentos_de_entidad(entity):
+                review.extend(((s[0], s[1]), (s[2], s[3])) for s in C.segmentos_de_entidad(entity))
                 unresolved.add(entity.dxf.handle or id(entity))
     return review, unresolved
 
@@ -1074,7 +1074,7 @@ def analyse(
     y0, y1 = sorted((read_lo[1], read_hi[1]))
     inside_leaves = []
     for entity, role in leaves:
-        segments = C._segments(entity)
+        segments = C.segmentos_de_entidad(entity)
         if segments and all(
             x0 - 1e-9 <= x <= x1 + 1e-9 and y0 - 1e-9 <= y <= y1 + 1e-9
             for seg in segments
@@ -1190,7 +1190,7 @@ def analyse(
         for entidad in used:
             categoria = classification.role(entidad)
             if categoria in WALLS:
-                segmentos, arcos = C._pieces(entidad)
+                segmentos, arcos = C.piezas_de_entidad(entidad)
                 contornos = _outlines(entidad)
                 if contornos:
                     segmentos = [

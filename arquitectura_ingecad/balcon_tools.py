@@ -2,6 +2,7 @@
 # Resumen: órdenes BALCON y -BALCON: ficha, dos puntos del frente sobre la fachada y el lado hacia el que vuela.
 #   (Guía del código: docs/GUIA_DEL_CODIGO.md)
 from __future__ import annotations
+from .controles import seleccionar_dato
 
 from copy import deepcopy
 
@@ -173,7 +174,7 @@ def ficha_campos(ctx, titulo, lista, inicial, normalizar, nota="", resumen_=None
             control = QComboBox()
             for nombre, valor in campo.opciones:
                 control.addItem(nombre, valor)
-            control.setCurrentIndex(control.findData(inicial[campo.clave]))
+            seleccionar_dato(control, inicial[campo.clave])
         elif campo.tipo == "texto":
             control = QLineEdit(str(inicial[campo.clave]))
         else:

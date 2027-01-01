@@ -13,7 +13,7 @@ from .indice_orden import entidades as entidades_de_orden
 
 import math
 
-from .cumplimiento import _num, detalle, fila
+from .cumplimiento import numero_comprobado as _num, detalle, fila
 from .incendio_instalaciones import COMERCIAL, DOCENTE, HOSPITAL, PUBLICO
 
 ARTICULO = "DB-SUA 8, 1 y 2"

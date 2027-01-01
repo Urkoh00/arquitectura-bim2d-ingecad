@@ -39,7 +39,9 @@ def bundle(target=ROOT / "arquitectura_ingetrazo" / "arq_shared"):
         shutil.rmtree(target)
     target.mkdir(parents=True)
     (target / "__init__.py").write_text("# SPDX-License-Identifier: GPL-3.0-or-later\n")
-    files = FILES + [nombre_en_paquete(p) for p in sorted((SOURCE / "geom").glob("*.py"))]
+    files = FILES + [nombre_en_paquete(p)
+                     for carpeta in ('dominio', 'geom')
+                     for p in sorted((SOURCE / carpeta).glob('*.py'))]
     manifest = {}
     for name in files:
         p = target / name

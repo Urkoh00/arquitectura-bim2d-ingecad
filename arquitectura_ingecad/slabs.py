@@ -34,7 +34,7 @@ SHORT={'forjado':'Forjado','solera':'Solera','cubierta':'Cubierta plana','balcon
 
 from .geom import regiones
 
-_crosses = regiones._crosses
+_crosses = regiones.segmentos_se_cruzan
 ring = regiones.ring
 region = regiones.region
 
@@ -122,7 +122,7 @@ def solido_con_bordes(geo,m):
             for h in geo['holes']:franja=P.subtract(franja,h)
             celdas+=[(P.ccw(pz),(base-v['descuelgue'],base))for pz in franja if P.area(pz)>1e-12]
     if not celdas:raise ValueError('Los retranqueos del borde se comen el forjado')
-    celdas=S._snap(celdas)
+    celdas=S.soldar_celdas(celdas)
     return S.boundary(celdas),math.fsum(P.area(pz)*(z1-z0)for pz,(z0,z1)in celdas)
 
 

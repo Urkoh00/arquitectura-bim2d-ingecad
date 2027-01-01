@@ -8,6 +8,7 @@ una ficha o por línea. Un dato que no es igual en todos sale como «varios» y,
 no se toca, cada recinto conserva el suyo. Todo se guarda en un solo Deshacer.
 """
 from __future__ import annotations
+from .controles import seleccionar_dato
 
 from tools.base import Tool
 
@@ -37,7 +38,7 @@ def planos(registro):
     """Los datos de un recinto como los muestran los campos."""
     datos = I.datos_de(registro)
     return {"uso": (registro.get("cte") or {}).get("HE3", ""), "potencia": I.mostrar_potencia(datos),
-            "lux": I._corto(datos["lux"]) if "lux" in datos else "", "control": datos.get("control", ""),
+            "lux": I.mostrar_numero(datos["lux"]) if "lux" in datos else "", "control": datos.get("control", ""),
             "natural": datos.get("natural", "")}
 
 
@@ -120,7 +121,7 @@ def formulario(ctx, valores, cuantos):
             for titulo, dato in campo.opciones:
                 if dato != VARIOS or valor == VARIOS:
                     control.addItem(titulo, dato)
-            control.setCurrentIndex(control.findData(valor))
+            seleccionar_dato(control, valor)
             control.setSizeAdjustPolicy(QComboBox.AdjustToMinimumContentsLengthWithIcon)
         else:
             control = QLineEdit(valor)

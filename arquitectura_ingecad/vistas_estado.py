@@ -85,7 +85,7 @@ def dentro_del_alcance(elemento, cam):
         exterior = cara["outer"] if isinstance(cara, dict) else cara[0]
         recortado = [cam.local(punto) for punto in exterior]
         for eje, valor, signo in cam.planos():
-            recortado = geometria._recortar(recortado, eje, valor, signo)
+            recortado = geometria.recortar_anillo(recortado, eje, valor, signo)
             if not recortado:
                 break
         if recortado:

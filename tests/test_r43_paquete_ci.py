@@ -16,8 +16,9 @@ RAIZ = Path(__file__).resolve().parents[1]
 def paquete():
     proceso = subprocess.run(
         [sys.executable, "-X", "utf8", str(RAIZ / "scripts/empaquetar.py")], cwd=RAIZ,
-        capture_output=True, text=True, encoding="utf-8", check=True,
+        capture_output=True, text=True, encoding="utf-8", check=False,
     )
+    assert proceso.returncode == 0, proceso.stdout + proceso.stderr
     return Path(proceso.stdout.strip().splitlines()[-1])
 
 

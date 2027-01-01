@@ -284,7 +284,7 @@ def escaleras(dibujo):
 
     lineas, estados, cuantas = [], [], 0
     # Un ascensor del modelo que salva el mismo desnivel es la alternativa que admite la norma.
-    from .planta_recintos import _ascensores
+    from .planta_recintos import ascensores_del_dibujo as _ascensores
     con_ascensor = [a["paradas"] for a in _ascensores(dibujo, [])]
     for entidad in entidades_de_orden(dibujo):
         if (metadata(entidad) or {}).get("kind") != E.KIND:
@@ -508,3 +508,9 @@ def lineas_texto(filas_panel):
     lineas += ["Ediciones: " + "; ".join(e for d in presentes if (e := edicion(d))) + ".", EN_TRAMITE + "."]
     lineas.append("Las filas sin comprobar no se dan por cumplidas; el panel no certifica el proyecto.")
     return lineas
+
+
+# API compartida: un solo algoritmo; el nombre privado se conserva
+# temporalmente para las llamadas internas y las pruebas existentes.
+numero_comprobado = _num
+cantidad_comprobada = _cuantos

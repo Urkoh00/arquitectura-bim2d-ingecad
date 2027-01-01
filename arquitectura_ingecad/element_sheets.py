@@ -101,14 +101,14 @@ def element_form(ctx,kind,record=None):
         for w in dlg.findChildren(QComboBox):w.currentIndexChanged.connect(lambda *_: preview.update())
         dlg._element_preview=preview
         return dlg,read
-    dlg,layout,buttons=B._dialog(ctx,'ARQBIM-CTEX — '+TITLES[kind],
+    dlg,layout,buttons=B.crear_dialogo(ctx,'ARQBIM-CTEX — '+TITLES[kind],
         'Defina parámetros, material e identificación. Ficha auxiliar: no inserta ni exporta elementos BIM.')
     body=QHBoxLayout();left=QWidget();stack=QVBoxLayout(left)
     geometry=QGroupBox('Geometría y colocación');form=QFormLayout(geometry);stack.addWidget(geometry);editors={}
     profile=QComboBox();profile.addItems(['Rectangular','Circular','Perfil metálico'])
     profile.setCurrentText(data.get('section','Rectangular'));form.addRow('Sección:',profile)
     for key,label,default in FIELDS[kind]:
-        spin=B._spin(data.get(key,default),positive=key!='base');spin.setSuffix(' m');editors[key]=spin;form.addRow(label+':',spin)
+        spin=B.campo_longitud(data.get(key,default),positive=key!='base');spin.setSuffix(' m');editors[key]=spin;form.addRow(label+':',spin)
     identity=QGroupBox('Identificación y material');props=QFormLayout(identity);stack.addWidget(identity)
     for key,label,default in [('name','Nombre',TITLES[kind]),('type_name','Tipo','Genérico'),('material','Material','Acero'),('level','Nivel','Planta baja')]:
         w=QLineEdit(str(data.get(key,default)));editors[key]=w;props.addRow(label+':',w)

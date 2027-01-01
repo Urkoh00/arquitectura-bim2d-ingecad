@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Resumen: BLOQUE y su variante textual comparten catálogo, validación y creación nativa.
 from tools.base import Tool
+from .incidencias_ejecucion import ERRORES_ORDEN, registrar
 
 from . import muebles, muebles_catalogo
 from .compat import require_document
@@ -323,7 +324,8 @@ class BloqueTool(Tool):
             if self.guia_pared is not None:
                 # Solo nuestra inserción renueva la revisión de la guía.
                 self.guia_pared['revision'] = require_document(self.ctx).revision
-        except ValueError as error:
+        except ERRORES_ORDEN as error:
+            registrar(self.name, error)
             if self.guia_pared is not None:
                 documento = require_document(self.ctx)
                 if (documento is not self.guia_pared['documento']
@@ -334,8 +336,8 @@ class BloqueTool(Tool):
             self._pregunta()
             return
         self.ctx.echo(self.valores["name"] + " insertado.")
-        from .muebles_preferencias import registrar
-        if not registrar(self.valores['furniture_type']):
+        from .muebles_preferencias import registrar as registrar_preferencia
+        if not registrar_preferencia(self.valores['furniture_type']):
             self.ctx.echo('Pieza insertada; no se pudieron guardar las preferencias de biblioteca')
         if self.repetir:
             self._pregunta()

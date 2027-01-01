@@ -168,7 +168,7 @@ class GuiaTool(Tool):
 
     # --- opciones -----------------------------------------------------------------------
     def on_option(self, texto):
-        clave = G._llano(texto)
+        clave = G.normalizar_texto(texto)
         if self.espera is not None:
             return self._valor(clave)
         if self.modo == "cir_radio":
@@ -279,7 +279,7 @@ class GuiasTool(Tool):
         return True
 
     def on_option(self, texto):
-        clave = G._llano(texto)
+        clave = G.normalizar_texto(texto)
         if self.accion is None:
             acciones = {"m": "mostrar", "mostrar": "mostrar", "o": "ocultar", "ocultar": "ocultar",
                         "b": "borrar", "borrar": "borrar"}

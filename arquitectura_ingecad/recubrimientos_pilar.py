@@ -142,16 +142,6 @@ def resolver(pilar, muros, catalogo=None, lados=None):
     return salida, avisos
 
 
-def en_altura(datos, elevacion):
-    """Una sección de pilar; las franjas se consultan sin alterar el registro."""
-    salida = dict(datos)
-    for franja in datos.get('insulation_bands', []):
-        if franja['base'] <= elevacion < franja['base'] + franja['height']:
-            salida.update({campo: franja[campo] for campo in (
-                'insulation_resolved_thickness', 'insulation_resolved_material')})
-            salida['cover_sides'] = dict(franja.get('cover_sides', {}))
-            break
-    return salida
 
 
 def _caras_de_contacto(pilar, muros, lados):
@@ -177,58 +167,8 @@ def _caras_de_contacto(pilar, muros, lados):
     return caras
 
 
-def _recortar_cara(piezas, muro, exterior):
-    """Solo la zona situada más allá de la cara interior puede recibir el forro."""
-    medio = muro.hi if exterior == 'derecha' else muro.lo
-    if not muro.curved:
-        direccion = muro.u if exterior == 'derecha' else (-muro.u[0], -muro.u[1])
-        punto = muro.point(0, medio)
-        return [recorte for pieza in piezas
-                if (recorte := poligonos.clip_halfplane(pieza, punto, direccion))]
-    if not piezas:
-        return []
-    minimo_x, minimo_y, maximo_x, maximo_y = poligonos.bbox(piezas)
-    hacia_centro = [(minimo_x, minimo_y), (maximo_x, minimo_y),
-                   (maximo_x, maximo_y), (minimo_x, maximo_y)]
-    eje = muro.run(medio, muro.point(0, medio), muro.point(muro.length, medio))
-    # Las mismas cuerdas del muro evitan otra aproximación de la curva.
-    for inicio, final in zip(eje, eje[1:]):
-        direccion = poligonos.mul(poligonos.sub(final, inicio), muro.d)
-        hacia_centro = poligonos.clip_halfplane(hacia_centro, inicio, direccion)
-        if not hacia_centro:
-            break
-    exterior_hacia_centro = (exterior == 'izquierda') == (muro.d > 0)
-    if exterior_hacia_centro:
-        return poligonos.subtract(piezas, hacia_centro) if hacia_centro else piezas
-    if not hacia_centro:
-        return []
-    return [recorte for pieza in piezas
-            if (recorte := poligonos.convex_intersection(pieza, hacia_centro))]
 
 
-def recortar_al_interior(resultado, pilares, muros):
-    """Modifica solo el resultado derivado; nunca el núcleo estructural ni el registro."""
-    por_id = {muro.id: muro for muro in muros}
-    for identificador, pilar in pilares:
-        caras = pilar.get('cover_sides', {})
-        if not caras or identificador not in resultado.columns:
-            continue
-        nucleo = column_geometry(pilar['center'], {**pilar, 'cover': 0,
-                                 'insulation_resolved_thickness': 0})['footprint']
-        libres = poligonos.subtract(poligonos.convex_parts(resultado.columns[identificador]), nucleo)
-        for muro_id, exterior in caras.items():
-            if exterior is None:
-                libres = []
-                break
-            if muro_id in por_id:
-                libres = _recortar_cara(libres, por_id[muro_id], exterior)
-        contornos = poligonos.merge(poligonos.convex_parts(nucleo) + libres)
-        conectados = [contorno for contorno in contornos
-                      if poligonos.point_in_polygon(pilar['center'], contorno[0])]
-        # Una banda separada del núcleo por el muro no es un forro del pilar.
-        if len(conectados) != 1 or conectados[0][1]:
-            raise ValueError(f'Pilar {identificador}: no se obtuvo un recubrimiento interior conectado')
-        resultado.columns[identificador] = conectados[0][0]
 
 
 def resolver_franjas(pilar, muros, catalogo=None, lados=None):
@@ -262,6 +202,10 @@ def resolver_franjas(pilar, muros, catalogo=None, lados=None):
         franjas.append(franja)
         avisos.extend(nota for nota in notas if nota not in avisos)
     salida['insulation_bands'] = franjas
+    if not franjas:
+        salida['insulation_resolved_thickness'] = 0.0
+        salida['insulation_resolved_material'] = ''
+        return salida, ['El pilar no tiene ninguna franja de recubrimiento representable']
     mayor = max(franjas, key=lambda franja: franja['insulation_resolved_thickness'])
     salida['insulation_resolved_thickness'] = mayor['insulation_resolved_thickness']
     salida['insulation_resolved_material'] = mayor['insulation_resolved_material']
@@ -326,3 +270,11 @@ def capas_geometricas(pilar, resultado):
                 capas[tipo].append({'base': inferior, 'height': superior - inferior,
                                      'pieces': piezas, 'thickness': espesor, 'material': material})
     return capas
+
+from .geom.recubrimientos_pilar import (en_altura, recortar_al_interior)
+
+__all__ = [
+    'avisos_ocultos_por_perfil', 'aplicar_tipo', 'normalizar', 'espesor_total',
+    'resolver', 'resolver_franjas', 'resolver_modelo', 'capas_geometricas',
+    'en_altura', 'recortar_al_interior',
+]

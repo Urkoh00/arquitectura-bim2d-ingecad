@@ -1,5 +1,27 @@
 # Historial de ARQBIM-CTEX (antes «Arquitectura») para IngeCAD (EXPERIMENTAL)
 
+## 1.49.77-dev — 31-12-2026 (propuesta A–C para revisión)
+
+- Guardas AST de capas, lecturas y símbolos privados: inventario inicial explícito,
+  con motivos y huella fija; las excepciones solo pueden retirarse.
+- Perfil decidido para todas las órdenes y paridad de provincias de las tres
+  tablas climáticas; las firmas de más de doce parámetros avisan sin bloquear.
+- Esquemas completos para los campos que escriben los constructores y fichas.
+  Longitudes y puntos disjuntos; el vínculo de un pilar a sus ejes conserva su vector.
+- Conversión desde milímetros: fijos, sombras, segunda carpintería, pasamanos,
+  zócalos, diámetro de bajantes, núcleo y recorrido de escaleras y módulo de
+  pavimento se convierten como medidas físicas. Los factores HE y los conteos no cambian.
+- Lecturas con topes y JSON estricto también en preferencias y en IngeTrazo;
+  el catálogo ZIP se abre desde disco. Escritura atómica con sincronización del temporal.
+- Rehacer fallido conserva el diario de planos y vistas; los candados intentan
+  todas sus retiradas. Enter mantiene la precisión de los valores iniciales.
+- Mejor diagnóstico de datos y selecciones inválidos; los errores de cotas no
+  se repiten en cada pulso. La vista previa de escalera se retira al guardar o cancelar.
+- Geometría y dominio sin dependencias de servicios superiores. API pública
+  compartida y consumidores actualizados, con tres llamadas reservadas justificadas.
+- Rendimiento (D) y mantenibilidad general (E) pendientes de una entrega posterior;
+  no se atribuyen mejoras de tiempo a esta propuesta.
+
 
 ## 1.49.76-dev — 30-12-2026
 

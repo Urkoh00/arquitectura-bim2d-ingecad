@@ -287,7 +287,7 @@ def eje_y_lineas(datos):
             lineas = T.rectas(eje, [(0, 0.0, cuentas[0])], h)
             curva = eje.curva(a / 2)
             _tipo, s0, largo, (_c, _r, g0, g) = primero((t for t in curva.trozos if t[0] == "arco"), "no se encuentra el dato buscado")
-            lineas += [T._linea(eje, curva, s0 + largo * f, g0 + g * f) for f in partida(datos)]
+            lineas += [T.linea_de_trazado(eje, curva, s0 + largo * f, g0 + g * f) for f in partida(datos)]
             return eje, lineas + T.rectas(eje, [(1, 0.0, cuentas[-1])], h)
         desfase = 0.0
     else:

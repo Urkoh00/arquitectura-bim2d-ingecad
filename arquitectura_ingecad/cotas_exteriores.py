@@ -161,7 +161,7 @@ def planta(dibujo, nivel):
         cota = primero((v["elevation"] for v in load(dibujo)["levels"] if v["id"] == nivel), "el nivel no figura en el catálogo de niveles")
         red = SP.network_at(red, cota + 1e-7)
     anillos = [exterior for exterior, _patios in SP.components(red)]
-    anillos = [a for a in anillos if not any(a is not otro and SP._inside(a[0], otro) for otro in anillos)]
+    anillos = [a for a in anillos if not any(a is not otro and SP.punto_interior(a[0], otro) for otro in anillos)]
     muros = {m.id: m for m in J.walls_from_records(registros)}
     datos = dict(registros)
     caras = []
@@ -257,7 +257,7 @@ def acotar(ctx, distancia=DISTANCIA, altura=TEXTO, con_huecos=True):
     viejas = [c[0] for c in puestas(documento.doc) if c[1].get("nivel") == nivel]
     comun = _comun(nivel, distancia, altura, con_huecos, minimo)
     pasos = [EraseCommand(viejas)] if viejas else []
-    pasos.append(cotas._StyleCommand(altura, cotas.capa_de(documento.doc, nivel)))
+    pasos.append(cotas.EstablecerEstiloCotas(altura, cotas.capa_de(documento.doc, nivel)))
     pasos += [_orden(documento, c, comun) for c in nuevas]
     ctx.execute(SafeArchitecturalCommand("ARQ COTAS EXTERIORES", pasos))
     return len(nuevas), len(viejas)

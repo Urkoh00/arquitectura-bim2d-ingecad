@@ -178,3 +178,8 @@ def pieza_de(documento, entidad):
     return None, None
 
 guardar_datos_bim = _xdata
+
+
+# API compartida: un solo algoritmo; el nombre privado se conserva
+# temporalmente para las llamadas internas y las pruebas existentes.
+posicion_pieza_en_dibujo = _en_dibujo

@@ -252,7 +252,7 @@ class VentilacionTool(Tool):
     name = "VENTILACIONARQ"
 
     def start(self):
-        from .cumplimiento import _num
+        from .cumplimiento import numero_comprobado as _num
         from .ventilacion_hs3 import texto_recinto
 
         self.name = type(self).name

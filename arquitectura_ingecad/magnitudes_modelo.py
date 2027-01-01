@@ -1,6 +1,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Resumen: clasifica magnitudes persistidas y detecta números sin declaración de unidad.
-from .esquemas_modelo import AREAS, ESQUEMAS as MODELOS, LONGITUDES, PUNTOS, VOLUMENES
+from .esquemas_modelo import (
+    AREAS, ESQUEMAS as MODELOS, LONGITUDES, PUNTOS as PUNTOS, VOLUMENES, es_coordenada,
+)
 
 # Los campos comunes tienen una sola declaración. Los esquemas aportan las
 # excepciones: una medida explícita SI no cambia al cambiar la unidad del CAD.
@@ -10,6 +12,7 @@ ADIMENSIONALES = frozenset((
     'he_clase_aire', 'he_fraccion_vidrio', 'he_g_vidrio', 'he_g_protegido', 'he_fsh',
     'schema', 'version', 'version_simbolo', 'rotation', 'angle', 'bulge', 'side',
     'hinge', 'leaves', 'main_leaf', 'handles', 'tramo_posicion', 'modules',
+    'turn', 'risers', 'winders',
     'sillas', 'modulos', 'inclination', 'inclinacion', 'escala', 'norte',
     'slope', 'slope_pct', 'gradient', 'normal', 'direction', 'eje_s', 'eje_d',
     'u', 'v', 'ex', 'ey', 'ez', 'detalle_escala', 'severidad_verano', 'g_objetivo',
@@ -49,7 +52,7 @@ def clasificar(registro, clave, valor, ruta=()):
         return 'escala-catalogo' if registro.get('catalogue_code') else 'adimensional'
     if clave in LONGITUDES and type(valor) in (int, float):
         return 'longitud'
-    if clave in PUNTOS:
+    if es_coordenada(clave, ruta):
         return 'coordenadas'
     if clave in AREAS:
         return 'area'

@@ -8,6 +8,7 @@ orden sigue hasta Fin: el nombre avanza solo (B1, B2…). La creación y la edic
 son las de la escalera, con los datos de ``bajantes``.
 """
 from __future__ import annotations
+from .controles import seleccionar_dato
 
 from copy import deepcopy
 
@@ -229,7 +230,7 @@ def formulario(ctx, valores):
             control = QComboBox()
             for titulo, valor in campo.opciones:
                 control.addItem(titulo, valor)
-            control.setCurrentIndex(control.findData(inicial[campo.clave]))
+            seleccionar_dato(control, inicial[campo.clave])
         elif campo.tipo == "logico":
             control = QCheckBox()
             control.setChecked(inicial[campo.clave])

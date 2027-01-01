@@ -314,12 +314,12 @@ def railing_solid(geometry, spec, base, height, voids, kind="barandilla"):
 
     # Origen local entero (como geom.solids.wall_solid): en UTM los recortes en
     # absolutas dejaban astillas y la defensa girada salía abierta (TAREA 2, C1).
-    origen = S._origen_local(geometry["pieces"])
+    origen = S.origen_local(geometry["pieces"])
     if origen[0] or origen[1]:
-        local = {**geometry, "pieces": [[S._desplazar(q, origen) for q in pc]
+        local = {**geometry, "pieces": [[S.desplazar_punto(q, origen) for q in pc]
                                          for pc in geometry["pieces"]]}
-        faces, volume = railing_solid(local, S._spec_local(spec, origen), base, height, voids, kind)
-        return S._a_absolutas(faces, origen), volume
+        faces, volume = railing_solid(local, S.especificacion_local(spec, origen), base, height, voids, kind)
+        return S.a_absolutas(faces, origen), volume
 
     t = spec.thickness
     mid = (spec.lo + spec.hi) / 2.0
@@ -340,7 +340,7 @@ def railing_solid(geometry, spec, base, height, voids, kind="barandilla"):
             franja = _franja(pc, spec, mid, min(GLASS, t))
             if franja:
                 cells.append((franja, (base, base + post_h)))
-        cells = S._snap(cells)
+        cells = S.soldar_celdas(cells)
         return S.boundary(cells), math.fsum(P.area(poly) * (z1 - z0) for poly, (z0, z1) in cells)
     # montantes: separación entre ejes s con  ancho / s = 1 - voids  (alzado);
     # los postes del vallado, cada POST_SPACING; los listones, de SLAT de ancho
@@ -391,7 +391,7 @@ def railing_solid(geometry, spec, base, height, voids, kind="barandilla"):
             for poste in postes:
                 trozos = P.subtract(trozos, poste)
             cells += [(P.ccw(tr), (base, base + height)) for tr in trozos if P.area(tr) > 1e-12]
-    cells = S._snap(cells)
+    cells = S.soldar_celdas(cells)
     faces = S.boundary(cells)
     volume = math.fsum(P.area(poly) * (z1 - z0) for poly, (z0, z1) in cells)
     return faces, volume

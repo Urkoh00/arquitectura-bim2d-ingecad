@@ -47,6 +47,8 @@ def detectar():
     Dentro de IngeCAD, ``core.version`` pertenece al editor 2D: importarlo daría
     una versión de otra aplicación. El archivo del modelador puede no existir.
     """
+    from .lectura_acotada import leer_fichero
+
     origen = os.environ.get("INGETRAZO_SRC")
     if not origen:
         return None
@@ -54,8 +56,8 @@ def detectar():
     try:
         if ruta.stat().st_size > 65536:
             return None
-        arbol = ast.parse(ruta.read_text(encoding="utf-8-sig"))
-    except (OSError, UnicodeError, SyntaxError, RecursionError):
+        arbol = ast.parse(leer_fichero(ruta, 65536).decode('utf-8-sig'))
+    except (OSError, UnicodeError, SyntaxError, RecursionError, ValueError):
         return None
     valores = []
     for nodo in arbol.body:

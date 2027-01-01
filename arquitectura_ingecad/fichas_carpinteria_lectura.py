@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Resumen: fichas carpinteria lectura; reutiliza los mismos valores y validaciones de las órdenes.
 from __future__ import annotations
+from .controles import seleccionar_dato
 
 from .fichas_carpinteria_vista import (CARPENTRY_MATERIALS, PREVIEW_PARTS, papeles_carpinteria as _papeles_carpinteria)
 from .fichas_controles import (ARMARIO)
@@ -13,7 +14,7 @@ def elegir_carpinteria(valores, *, laminas, leaves):
         if control is leaves:
             control.setValue(valor)
         else:
-            control.setCurrentIndex(control.findData(valor))
+            seleccionar_dato(control, valor)
 
 # Alias interno conservado para los módulos que aún usan este nombre.
 _carpinteria_elegir = elegir_carpinteria
@@ -42,9 +43,7 @@ _carpinteria_leer_doble = leer_doble_carpinteria
 def poner_doble_carpinteria(valores, *, db, OP):
     """Poner doble carpinteria; comparte la implementación usada por las órdenes."""
     db["doble"].setChecked(bool(valores.get("doble")))
-    db["doble_operation"].setCurrentIndex(
-        db["doble_operation"].findData(valores.get("doble_operation", "SLIDING"))
-    )
+    seleccionar_dato(db["doble_operation"], valores.get("doble_operation", "SLIDING"))
     db["doble_leaves"].setValue(int(valores.get("doble_leaves") or 2))
     for clave in ("doble_frame_width", "doble_frame_depth", "doble_uh", "doble_rs"):
         db[clave].setValue(float(valores.get(clave) or OP.DB.DEFECTOS[clave] or 0.0))
@@ -78,7 +77,7 @@ def poner_sombras_carpinteria(valores, *, sf, QLineEdit):
         if clave not in valores:
             continue
         if clave == "lamas":
-            control.setCurrentIndex(control.findData(valores[clave]))
+            seleccionar_dato(control, valores[clave])
         elif clave == "toldo":
             control.setChecked(bool(valores[clave]))
         elif isinstance(control, QLineEdit):
@@ -336,7 +335,7 @@ def actualizar_carpinteria(
             dibujada or ultima["proteccion"] != "ninguna"
         ):  # al quitarla, se quita también su dato térmico
             bloqueada = termica.blockSignals(True)
-            termica.setCurrentIndex(termica.findData(PT.TERMICA.get(clase, "ninguna")))
+            seleccionar_dato(termica, PT.TERMICA.get(clase, "ninguna"))
             termica.blockSignals(bloqueada)
         termica.setEnabled(not dibujada)
     ultima["proteccion"] = clase
@@ -714,7 +713,7 @@ def elegir_tipo_carpinteria(
     valores["tapajuntas_caras"] = (
         "ninguna" if valores.get("tapajuntas_caras") == "ninguna" else "ambas"
     )
-    typ.setCurrentIndex(typ.findData(item["type"]))
+    seleccionar_dato(typ, item["type"])
     medidas = (
         ("height", height),
         ("sill", sill),
@@ -768,7 +767,7 @@ def elegir_tipo_carpinteria(
             control.setValue(valores[clave])
     for clave, control in opciones:
         if clave in valores:
-            control.setCurrentIndex(control.findData(valores[clave]))
+            seleccionar_dato(control, valores[clave])
     for clave, control in materiales:
         if clave in valores:
             control.setCurrentText(valores[clave])

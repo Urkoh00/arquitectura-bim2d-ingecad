@@ -71,7 +71,7 @@ def esquina_de(d, norte):
 
 
 def _centro(elementos):
-    puntos = list(AE._puntos(elementos))
+    puntos = list(AE.puntos_del_modelo(elementos))
     if not puntos:
         raise ValueError("no hay elementos construidos que dibujar")
     xs, ys = [p[0] for p in puntos], [p[1] for p in puntos]

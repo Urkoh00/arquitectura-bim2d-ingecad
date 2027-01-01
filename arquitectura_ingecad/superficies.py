@@ -32,7 +32,7 @@ criterion = superficies_calculo.criterion
 small_columns = superficies_calculo.small_columns
 useful_result = superficies_calculo.useful_result
 depth = superficies_calculo.depth
-_hull = superficies_calculo._hull
+_hull = superficies_calculo.envolvente_convexa
 evaluate = superficies_calculo.evaluate
 CRITERIA = superficies_calculo.CRITERIA
 DEFAULT = superficies_calculo.DEFAULT
@@ -534,3 +534,9 @@ class SuperficiesTool(_tool_base()):
 
     def on_enter(self):
         self.ctx.finish()
+
+
+# API compartida: un solo algoritmo; el nombre privado se conserva
+# temporalmente para las llamadas internas y las pruebas existentes.
+acumular_subtotal = _acumular
+subtotales_vacios = _subtotales_vacios

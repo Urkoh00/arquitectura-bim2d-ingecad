@@ -11,7 +11,7 @@ from __future__ import annotations
 
 from . import cubiertas_huecos_recintos, fijos
 from . import planta_recintos as PR
-from .cumplimiento import _num, detalle, fila, peor
+from .cumplimiento import numero_comprobado as _num, detalle, fila, peor
 from .geom import circulo
 
 NORMAS = {

@@ -160,6 +160,9 @@ class PlanoMemoria(Command):
         self.capas_creadas = []
         self.crea_discontinua = False
         inicial = self.nuevos is None
+        nuevos_para_rehacer = self.nuevos
+        bloques_para_rehacer = self.bloques
+        entidad_inicial = self.entidad
         if inicial:
             self.anteriores = [
                 entidad
@@ -239,8 +242,14 @@ class PlanoMemoria(Command):
                     nombre: [] for nombre in set(dibujo.blocks.block_names()) - nombres_bloques
                 }
                 self.aplicado = True
-                self.undo(documento)
-                self.nuevos = None
+                try:
+                    self.undo(documento)
+                finally:
+                    # El diario completo sigue disponible aunque solo se reenlazara una parte.
+                    self.nuevos = None if inicial else nuevos_para_rehacer
+                    self.bloques = {} if inicial else bloques_para_rehacer
+                    if inicial:
+                        self.entidad = entidad_inicial
 
     def undo(self, documento):
         if not self.aplicado:

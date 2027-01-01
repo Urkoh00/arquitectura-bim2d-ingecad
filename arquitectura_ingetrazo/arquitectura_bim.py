@@ -63,12 +63,9 @@ DATA_KEY = "arquitectura_ingecad"  # la identidad del plugin (antes «arquitectu
 def _clases_mobiliario():
     # Usa el cargador de la extensión: también funciona al cargarla por ruta,
     # sin suponer que su carpeta se ha añadido al sys.path del anfitrión.
-    import importlib.util
+    from importlib import import_module
 
-    ruta = Path(__file__).with_name("arq_shared") / "clases_mobiliario.py"
-    spec = importlib.util.spec_from_file_location("_arq_clases_mobiliario", ruta)
-    modulo = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(modulo)
+    modulo = import_module('.arq_shared.dominio.clases_elementos', _paquete_auxiliares())
     return modulo.CLASES_MOBILIARIO
 
 
@@ -508,14 +505,12 @@ def validate_contract(data):
 
 
 def read_contract(path):
-    if Path(path).stat().st_size > 64 * 1024 * 1024:
-        raise ValueError("El contrato supera 64 MiB")
+    # La copia compartida no importa IngeCAD y funciona también como extensión suelta.
+    from importlib import import_module
 
-    def reject(token):
-        raise ValueError("Número no finito en el contrato: " + token)
-
+    lector = import_module('.arq_shared.lectura_acotada', _paquete_auxiliares())
     try:
-        data = json.loads(Path(path).read_text(encoding="utf-8"), parse_constant=reject)
+        data = lector.leer_json(path, 64 * 1024 * 1024, 'El contrato')
     except (RecursionError, UnicodeError) as exc:
         raise ValueError("Contrato ilegible o demasiado profundo") from exc
     return validate_contract(data)

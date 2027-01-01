@@ -625,3 +625,14 @@ def _u_techo_en(tramo, cubiertas, datos):
         if u != HUECO and any(P.point_in_polygon(punto, pieza) for pieza in piezas):
             return _u_cubierta(u, motivo, nombre, datos)
     return _u_cubierta(None, "", "", datos)
+
+
+# API compartida: un solo algoritmo; el nombre privado se conserva
+# temporalmente para las llamadas internas y las pruebas existentes.
+atravesar_solidos = _atravesar
+cortar_tramo = _cortar
+punto_en_sala = _dentro
+huellas_de_solidos = _huella_solidos
+solapamiento_vertical = _solapan
+solidos_de_planta = _solidos
+tramos_de_envolvente = _tramos

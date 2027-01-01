@@ -4,7 +4,9 @@ import json
 import uuid
 from copy import deepcopy
 
-from .esquemas_modelo import AREAS, LONGITUDES, PUNTOS, VOLUMENES
+from .esquemas_modelo import (
+    AREAS, LONGITUDES, PUNTOS as PUNTOS, VOLUMENES, es_coordenada,
+)
 
 #: Valores de $INSUNITS que el plugin acepta como metros (0 = sin unidades).
 UNIDADES_METRO = (0, 6)
@@ -26,21 +28,21 @@ def _coordenadas(valor, factor):
     return escalar_datos(valor, factor)
 
 
-def escalar_datos(valor, factor=0.001):
+def escalar_datos(valor, factor=0.001, *, ruta=()):
     """Los campos dimensionales se convierten; los valores adimensionales se conservan."""
     if isinstance(valor, (list, tuple)):
-        return [escalar_datos(v, factor) for v in valor]
+        return [escalar_datos(v, factor, ruta=ruta) for v in valor]
     if not isinstance(valor, dict):
         return deepcopy(valor)
     from .magnitudes_modelo import unidad_propia
 
     resultado = {}
     for clave, dato in valor.items():
-        if unidad_propia(valor, clave):
+        if unidad_propia(valor, clave, ruta):
             resultado[clave] = deepcopy(dato)
         elif clave in LONGITUDES and type(dato) in (int, float):
             resultado[clave] = dato * factor
-        elif clave in PUNTOS:
+        elif es_coordenada(clave, ruta):
             resultado[clave] = _coordenadas(dato, factor)
         elif clave in AREAS and type(dato) in (int, float):
             resultado[clave] = dato * factor**2
@@ -51,14 +53,14 @@ def escalar_datos(valor, factor=0.001):
                 (
                     [capa[0] * factor, *deepcopy(capa[1:])]
                     if isinstance(capa, (list, tuple))
-                    else escalar_datos(capa, factor)
+                    else escalar_datos(capa, factor, ruta=ruta + (clave,))
                 )
                 for capa in dato
             ]
         elif clave == "thickness" and isinstance(dato, dict):
             resultado[clave] = {**deepcopy(dato), "value": dato["value"] * factor}
         else:
-            resultado[clave] = escalar_datos(dato, factor)
+            resultado[clave] = escalar_datos(dato, factor, ruta=ruta + (clave,))
     if valor.get("catalogue_code"):
         # La ficha nominal está en metros: su multiplicador debe cambiar junto
         # a width/height para que la sección conserve su designación y forma.

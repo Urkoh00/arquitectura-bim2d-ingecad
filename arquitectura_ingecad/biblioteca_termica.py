@@ -323,11 +323,13 @@ def guardar(bib: dict, ruta=None) -> Path:
 
 
 def cargar(ruta=None) -> dict | None:
+    from .lectura_acotada import leer_json
+
     origen = Path(ruta) if ruta else ruta_usuario()
     if not origen.is_file():
         return None
-    bib = json.loads(origen.read_text(encoding="utf-8"))
-    if bib.get("formato") != FORMATO:
+    bib = leer_json(origen, MAXIMO_CATALOGO)
+    if not isinstance(bib, dict) or bib.get("formato") != FORMATO:
         raise ValueError(f"{origen}: no es una biblioteca térmica del plugin")
     return bib
 
@@ -543,7 +545,7 @@ def biblioteca_he(ctx, *args):
                 doc = None
             if resto:
                 try:
-                    z = _pa._normaliza_zona(resto)
+                    z = _pa.normalizar_zona(resto)
                 except ValueError:
                     ctx.echo("BIBLIOTECAHE: zona no válida. Use alfa, A, B, C, D o E.")
                     return _pa.zona_cte(doc) if doc is not None else _hg.zona_proyecto()
@@ -646,3 +648,8 @@ def biblioteca_he(ctx, *args):
     except (OSError, ValueError, KeyError, zipfile.BadZipFile) as exc:
         ctx.echo(f"BIBLIOTECAHE: {exc}")
         return None
+
+
+# API compartida: un solo algoritmo; el nombre privado se conserva
+# temporalmente para las llamadas internas y las pruebas existentes.
+normalizar_texto = _plano

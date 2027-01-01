@@ -700,7 +700,10 @@ def tipos_muro(ctx, *args):
             count = 0
             con_categoria = False
             con_orden = False
-            with open(path, encoding='utf-8-sig') as f:
+            from io import StringIO
+            from .lectura_acotada import leer_fichero
+
+            with StringIO(leer_fichero(path, 8 * 1024 * 1024).decode('utf-8-sig')) as f:
                 for n, cols in enumerate(csv.reader(f, delimiter=';'), 1):
                     cols = [c.strip() for c in cols]
                     if not cols or not cols[0] or cols[0].startswith('#'):
@@ -823,3 +826,8 @@ def usos_arq(ctx, *args):
         return guardar_usos(ctx, nu)
     except ERRORES_ORDEN as exc:
         ctx.echo(f'USOSARQ: {type(exc).__name__}: {exc}')
+
+
+# API compartida: un solo algoritmo; el nombre privado se conserva
+# temporalmente para las llamadas internas y las pruebas existentes.
+texto_guardado = _raw

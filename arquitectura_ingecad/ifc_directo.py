@@ -570,7 +570,7 @@ class Escritor:
 
     # Tipos y materiales
     def clasificar(self, elemento, clase, enums, objeto, atributos, ref, muro):
-        from .mediciones import _elemento
+        from .mediciones import medir_elemento as _elemento
 
         clave, _capitulo, resumen = _elemento(elemento)[:3] if clase != "IfcSpace" else (f"recinto|{elemento['name']}", "", elemento["name"])
         nombre = elemento.get("type_name") or resumen

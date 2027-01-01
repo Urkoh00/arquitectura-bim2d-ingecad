@@ -355,3 +355,9 @@ def desplazar(borde, distancia):
         corte = min(3.0, 1.0 / max(1e-6, nx * -u[1] + ny * u[0]))
         salida.append((p[0] + nx * distancia * corte, p[1] + ny * distancia * corte, p[2]))
     return salida
+
+
+# API compartida: un solo algoritmo; el nombre privado se conserva
+# temporalmente para las llamadas internas y las pruebas existentes.
+punto_en_arco = _en_arco
+rectangulo_orientado = _rect_orientado

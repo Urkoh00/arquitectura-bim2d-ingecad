@@ -6,7 +6,7 @@ from collections import defaultdict
 from . import he_global_modelo
 from .geom import polygon as P
 from .geom.soldadura import es_estanco
-from .geom.solids import _fix_tjunctions, face_volume, normal_newell
+from .geom.solids import resolver_uniones_en_t as _fix_tjunctions, face_volume, normal_newell
 from .he_limites_espacio import AREA_MINIMA, DISTANCIA, PlanoCara, producto
 
 

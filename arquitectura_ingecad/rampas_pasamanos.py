@@ -71,7 +71,7 @@ def recorrido(datos, lado, altura, borde=None):
             d = math.dist(a[:2], b[:2])
             return (a[0] + (a[0] - b[0]) / d * largo, a[1] + (a[1] - b[1]) / d * largo, a[2])
         puntos = [fuera(puntos[0], puntos[1]), *puntos, fuera(puntos[-1], puntos[-2])]
-    return EP._sin_alineados(puntos)
+    return EP.sin_puntos_alineados(puntos)
 
 
 # --- montantes y barrotes ------------------------------------------------------
@@ -164,7 +164,7 @@ def solidos(datos, lado):
     caras, largo = [], 0.0
     for altura in alturas(datos):
         puntos = recorrido(datos, lado, altura, borde)
-        caras += EP._tubo(puntos)
+        caras += EP.caras_de_tubo(puntos)
         largo += math.fsum(math.dist(a, b) for a, b in zip(puntos, puntos[1:]))
     caras += _cajas(soportes(datos, lado, borde))
     return _al_dibujo(datos, caras), largo

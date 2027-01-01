@@ -205,7 +205,7 @@ class RecintoTool(Tool):
             from .geom import spaces as SP, polygon as P
             try:
                 room = region(self.points)
-                room['perimeter'] = SP._perimeter(room['outer'])
+                room['perimeter'] = SP.perimetro(room['outer'])
                 piece = max(room['pieces'], key=P.area)
                 seed = tuple(sum(q[i] for q in piece)/len(piece) for i in (0, 1))
                 if not self._create(seed, room):

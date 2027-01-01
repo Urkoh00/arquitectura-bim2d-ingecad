@@ -1,7 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Resumen: lee el contrato por ejes y separa los registros válidos de los avisos.
 """Validación sin modificar el dibujo ni depender del generador de plantas."""
-import json
 import math
 from collections import Counter
 from dataclasses import dataclass, field
@@ -236,30 +235,15 @@ def validar(datos):
     return resultado
 
 
-def _objeto_sin_duplicados(pares):
-    resultado = {}
-    for clave, valor in pares:
-        if clave in resultado:
-            raise ValueError('Clave JSON duplicada: ' + clave)
-        resultado[clave] = valor
-    return resultado
-
-
-def _constante_no_valida(_valor):
-    raise ValueError('El JSON contiene un número no finito')
-
-
 #: Tope del JSON de una planta generada.
 MAXIMO_JSON = 32 * 1024 * 1024
 
 
 def leer(ruta):
-    from .lectura_acotada import leer_fichero
+    from .lectura_acotada import leer_json
 
     try:
-        texto = leer_fichero(ruta, MAXIMO_JSON, 'El JSON').decode('utf-8-sig')
-        datos = json.loads(texto, object_pairs_hook=_objeto_sin_duplicados,
-                           parse_constant=_constante_no_valida)
+        datos = leer_json(ruta, MAXIMO_JSON, 'El JSON')
     except RecursionError:
         return Lectura(avisos=['No se pudo leer el JSON: está anidado en exceso'])
     except (OSError, UnicodeError, ValueError) as error:

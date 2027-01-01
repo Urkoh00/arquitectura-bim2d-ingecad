@@ -5,6 +5,7 @@
 """JSON proposals and shared geometry. No host imports or independent modeller."""
 from __future__ import annotations
 import copy, hashlib, json, math
+import logging
 from . import openings as OP
 from .architectural import validate_wall
 from .geom import junctions as J
@@ -39,7 +40,11 @@ def propose(snapshot, ident, values):
         if old.get('height_constraint') in ('level', 'roof') and 'height' in values:
             raise ValueError('La altura hasta cubierta es derivada' if old['height_constraint'] == 'roof'
                              else 'La altura entre niveles es derivada')
-        if 'thickness' in values and 'layers' not in values and new.get('layers') and abs(sum(float(t)for t,_ in new['layers'])-new['thickness'])>5e-4:new.pop('layers')
+        if ('thickness' in values and 'layers' not in values and new.get('layers')
+                and abs(sum(float(t) for t, _ in new['layers']) - new['thickness']) > 5e-4):
+            new.pop('layers')
+            logging.getLogger(__name__).warning(
+                'Se retiran las capas del muro %s porque no suman el nuevo espesor', ident)
     if old['kind']=='opening':
         if 'operation' in values and values['operation'] not in OP.OPERATIONS[old['type']]:raise ValueError('Apertura no válida')
         for key in ('frame_width','frame_depth','leaf_thickness'):
@@ -95,11 +100,21 @@ def validate_changes(data):
     finite_tree(data);seen=set()
     if not isinstance(data.get('changes'),list)or len(data['changes'])>200000:raise ValueError('Lista de cambios no válida')
     for c in data['changes']:
-        ident=c['id'];old=c['before'];allowed=WALL_FIELDS if old.get('kind')=='wall' else OPEN_FIELDS if old.get('kind')=='opening' else frozenset()
+        if not isinstance(c, dict):
+            raise ValueError('Cada cambio debe ser un objeto')
+        ident = c.get('id')
+        old = c.get('before')
+        fields = c.get('fields')
+        if not isinstance(ident, str) or not ident or not isinstance(old, dict):
+            raise ValueError('Identidad o registro de origen no válidos')
+        if not isinstance(fields, dict):
+            raise ValueError('Los campos del cambio deben ser un objeto')
+        allowed = WALL_FIELDS if old.get('kind') == 'wall' else OPEN_FIELDS if old.get('kind') == 'opening' else frozenset()
         if ident in seen or ident!=old.get('id')or not c['fields']or set(c['fields'])-allowed:raise ValueError('Cambio duplicado o campo no permitido')
         seen.add(ident)
         for k,pair in c['fields'].items():
-            if set(pair)!={'old','new'}or pair['old']!=old.get(k):raise ValueError('Valor de origen incoherente')
+            if not isinstance(pair, dict) or set(pair) != {'old', 'new'} or pair['old'] != old.get(k):
+                raise ValueError('Valor de origen incoherente')
     if not isinstance(data.get('source_id'),str)or not isinstance(data.get('fingerprint'),str)or len(data['fingerprint'])!=64:raise ValueError('Revisión de origen ausente')
     if not isinstance(data.get('catalog'),dict):raise ValueError('Catálogo ausente')
     return data
@@ -121,7 +136,7 @@ def preview_contract(contract,snapshot,ident):
     if r['type']=='gap':return out
     if original is None:raise ValueError('No se encuentra la geometría del elemento')
     host=primero((e for e in out['elements']if e['id']==wall['id']), "no se encuentra el dato buscado")
-    front=E._filling(r,spec,{**wall,'_external':host.get('is_external',False)},original['level'],original.get('fills'),wall['id'])
+    front=E.crear_relleno(r,spec,{**wall,'_external':host.get('is_external',False)},original['level'],original.get('fills'),wall['id'])
     if 'level_offset'in original.get('params',{}):front['params']['level_offset']=original['params']['level_offset']
     if original.get('level_id'):front['level_id']=original['level_id']
     if r.get('cabinet_mode')in('adosado','tabique'):
@@ -130,16 +145,16 @@ def preview_contract(contract,snapshot,ident):
         body=C.body_element(spec,r,wall,original['level'])
         if original.get('level_id'):body['level_id']=original['level_id']
         out['elements']=[body if e['id']==body['id']else e for e in out['elements']]
-    proteccion=E._proteccion(r,spec,wall,original['level'],bool(host.get('is_external',False)))
+    proteccion=E.crear_proteccion(r,spec,wall,original['level'],bool(host.get('is_external',False)))
     if proteccion is not None:
         if original.get('level_id'):proteccion['level_id']=original['level_id']
         out['elements']=[proteccion if e['id']==proteccion['id']else e for e in out['elements']]
     if OP.DB.tiene(OP.normalise(r)):
-        otra=E._filling(OP.DB.segunda(OP.normalise(r)),spec,{**wall,'_external':host.get('is_external',False)},
+        otra=E.crear_relleno(OP.DB.segunda(OP.normalise(r)),spec,{**wall,'_external':host.get('is_external',False)},
                         original['level'],original.get('fills'),wall['id'])
         if original.get('level_id'):otra['level_id']=original['level_id']
         out['elements']=[otra if e['id']==otra['id']else e for e in out['elements']]
-    for sombra in E._sombras_fijas(r,spec,wall,original['level'],bool(host.get('is_external',False))):
+    for sombra in E.crear_sombras_fijas(r,spec,wall,original['level'],bool(host.get('is_external',False))):
         if original.get('level_id'):sombra['level_id']=original['level_id']
         out['elements']=[sombra if e['id']==sombra['id']else e for e in out['elements']]
     out['elements']=[front if e['id']==ident else e for e in out['elements']]

@@ -7,7 +7,7 @@ from . import cubiertas_cad as CAD
 from . import cubiertas_ficha as F
 from .architectural import metadata
 from .compat import require_document
-from .incidencias_ejecucion import ERRORES_DATOS, registrar
+from .incidencias_ejecucion import ERRORES_DATOS, ERRORES_ORDEN, registrar
 from .linea_campos import Campo, ErrorValidacionCampo, PreguntasTexto
 
 
@@ -136,10 +136,10 @@ class CubiertaTool(Tool):
         }
 
     def on_selection(self, entidades):
-        documento = require_document(self.ctx)
         try:
+            documento = require_document(self.ctx)
             self._preparar_fuente(documento, entidades)
-        except ERRORES_DATOS as error:
+        except ERRORES_ORDEN as error:
             registrar(self.name, error, entidad=getattr(self, 'entidad', None))
             self.ctx.echo(f"{self.name}: {error}")
             self.ctx.finish()

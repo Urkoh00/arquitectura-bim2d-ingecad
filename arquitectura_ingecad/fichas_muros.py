@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Resumen: fichas muros; reutiliza los mismos valores y validaciones de las órdenes.
 from __future__ import annotations
+from .controles import seleccionar_dato
 
 from .fichas_controles import (selector as _choice, crear_dialogo as _dialog, tabla_capas as _layers_table, ocultar_identificacion_bim as _ocultar_identificacion_bim, padre_dialogo as _parent, leer_capas as _read_layers, campo_longitud as _spin, tipos_de_contexto as _types_of, controles_qt as _widgets)
 from .validacion_muros import (MAX_PARALELOS, validar_muros_paralelos)
@@ -157,7 +158,7 @@ def wall_form(ctx, record=None, types=None):
             thickness.setEnabled(True)
             total.setText("el del campo Espesor")
         else:
-            wall_category.setCurrentIndex(wall_category.findData(t["wall_category"]))
+            seleccionar_dato(wall_category, t["wall_category"])
             table._fill(t["layers"])
             thickness.setValue(t["thickness"])
             thickness.setEnabled(False)
@@ -174,7 +175,7 @@ def wall_form(ctx, record=None, types=None):
 
     kind.currentIndexChanged.connect(update)
     update()
-    wall_category.setCurrentIndex(wall_category.findData(category(d)))
+    seleccionar_dato(wall_category, category(d))
     if (
         chosen() is not None
         and abs(float(d.get("thickness", chosen()["thickness"])) - chosen()["thickness"]) > 5e-7
@@ -406,9 +407,7 @@ def wall_types_form(ctx, types):
         t = data[i] if 0 <= i < len(data) else None
         state["busy"] = True
         name.setText(t["name"] if t else "")
-        wall_category.setCurrentIndex(
-            wall_category.findData(t["wall_category"] if t else "fachada")
-        )
+        seleccionar_dato(wall_category, t["wall_category"] if t else "fachada")
         table._fill(t["layers"] if t else [])
         orden_capas.setCurrentIndex(
             max(0, orden_capas.findData(t.get("orden_capas") if t else None))
@@ -541,7 +540,7 @@ def wall_types_form(ctx, types):
         orden = (
             "cara-dibujada" if wall_category.currentData() == "particion" else "exterior-interior"
         )
-        orden_capas.setCurrentIndex(orden_capas.findData(orden))
+        seleccionar_dato(orden_capas, orden)
 
     wall_category.currentIndexChanged.connect(cambiar_categoria)
     wall_category.currentIndexChanged.connect(update_total)

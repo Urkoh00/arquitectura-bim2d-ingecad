@@ -44,11 +44,11 @@ def ruta_escrita(documento, texto):
 
 def exportar(ctx, ruta):
     """Guarda el informe y devuelve el mensaje para el usuario."""
-    from . import _VERSION
+    from . import version_actual
     from .informe_cte import exportar as escribir
 
     try:
-        tipo, filas = escribir(require_document(ctx), ruta, version=_VERSION)
+        tipo, filas = escribir(require_document(ctx), ruta, version=version_actual())
     except (ValueError, OSError) as error:
         return f"No se ha guardado el informe: {error}"
     return f"Informe {tipo.upper()} guardado en {ruta} ({C.resumen(filas)['estado']})."

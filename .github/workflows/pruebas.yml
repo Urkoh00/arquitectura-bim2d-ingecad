@@ -58,10 +58,22 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends libegl1 libgl1 libxkbcommon0 libdbus-1-3 libfontconfig1
+          sudo apt-get install -y --no-install-recommends libegl1 libgl1 libxkbcommon0 libdbus-1-3 libfontconfig1 libgl1-mesa-dri xvfb xauth libxcb-cursor0 libxcb-icccm4 libxcb-image0 libxcb-keysyms1 libxcb-render-util0 libxkbcommon-x11-0 libx11-xcb1 libxcb-shape0
       - name: Dependencias de la cadena ensayada
         # No se instala el importador de formatos ajeno a esta cadena.
         run: python -m pip install -r "${{ env.INGECAD_SRC }}/requirements.txt" -r requirements-dev.txt ifcopenshell
+      - name: Comprobar Qt y OpenGL antes del recorrido
+        shell: bash
+        env:
+          QT_QPA_PLATFORM: ${{ runner.os == 'Linux' && 'xcb' || 'windows' }}
+          QT_OPENGL: ${{ runner.os == 'Windows' && 'software' || '' }}
+          LIBGL_ALWAYS_SOFTWARE: '1'
+        run: |
+          lanzador=()
+          if [[ "$RUNNER_OS" == "Linux" ]]; then
+            lanzador=(xvfb-run -a -s "-screen 0 1600x1200x24")
+          fi
+          "${lanzador[@]}" python -X utf8 scripts/comprobar_pantalla_prueba.py --salida "$RUNNER_TEMP/arq-v14973-opciones/contexto_gl.json"
       - name: Compilar la biblioteca nativa de la versión objetivo
         if: matrix.native == '1'
         shell: bash
@@ -70,10 +82,21 @@ jobs:
       - name: Conversores DWG del paquete oficial
         run: python scripts/preparar_conversores_prueba.py --ingecad "${{ env.INGECAD_SRC }}" --cache "${{ runner.temp }}/paquetes-ingecad"
       - name: Batería completa
+        shell: bash
         env:
           ARQ_RESULTADOS_V14973: ${{ runner.temp }}/arq-v14973-opciones
+          ARQ_RESULTADOS_V14974: ${{ runner.temp }}/arq-v14974-apertura
+          ARQ_QPA_VENTANA: ${{ runner.os == 'Linux' && 'xcb' || 'windows' }}
+          ARQ_OPENGL_VENTANA: ${{ runner.os == 'Windows' && 'software' || '' }}
+          LIBGL_ALWAYS_SOFTWARE: '1'
         # Cuatro procesos; cada fichero de pruebas va entero a uno (tests/conftest.py).
-        run: python -m pytest -q -n 4 --dist loadgroup --durations=25 --junitxml=bateria.xml
+        run: |
+          lanzador=()
+          if [[ "$RUNNER_OS" == "Linux" ]]; then
+            # Solo los hijos del recorrido usan X; las unitarias conservan offscreen sin DISPLAY.
+            lanzador=(xvfb-run -a -s "-screen 0 1600x1200x24" bash -c 'export ARQ_DISPLAY_VENTANA="$DISPLAY"; unset DISPLAY; exec "$@"' --)
+          fi
+          "${lanzador[@]}" python -m pytest -q -n 4 --dist loadgroup --durations=25 --junitxml=bateria.xml
       - name: Cadena IFC obligatoria
         run: |
           python -c "import ifcopenshell; import ifcopenshell.geom"
@@ -96,6 +119,7 @@ jobs:
             plugin/cadena.xml
             plugin/lentas.xml
             ${{ runner.temp }}/arq-v14973-opciones
+            ${{ runner.temp }}/arq-v14974-apertura
 
   publicacion:
     name: Instalable y publicación de una versión etiquetada

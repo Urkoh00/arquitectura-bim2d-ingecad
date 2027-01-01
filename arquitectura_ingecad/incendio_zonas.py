@@ -16,7 +16,7 @@ from __future__ import annotations
 from collections import namedtuple
 
 from . import planta_recintos as PR
-from .cumplimiento import _num, detalle, fila, peor
+from .cumplimiento import numero_comprobado as _num, detalle, fila, peor
 from .incidencias_ejecucion import primero
 
 Zona = namedtuple("Zona", "clase nombre uso riesgo bajo")

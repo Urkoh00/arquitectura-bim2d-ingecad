@@ -11,11 +11,15 @@ from __future__ import annotations
 
 import gzip
 import json
+import math
+import os
 import zipfile
 import zlib
+from contextlib import contextmanager
 from pathlib import Path
 
 MIB = 1024 * 1024
+MAXIMO_PREFERENCIAS = MIB
 #: Un texto técnico (BDC, IFC, BC3) se comprime entre 3 y 30 veces; una bomba,
 #: cientos o miles. Por encima de esta razón el miembro de un ZIP no se abre.
 RAZON_MAXIMA = 100
@@ -41,6 +45,20 @@ def leer_fichero(ruta, maximo, que=None):
     if len(datos) > maximo:  # creció mientras se leía
         raise _supera(que, maximo)
     return datos
+
+
+@contextmanager
+def abrir_fichero(ruta, maximo, que=None):
+    """Abre el mismo descriptor que se comprueba, sin copiar un ZIP entero.
+
+    Los miembros descomprimidos deben pasar además por ``leer_miembro``.
+    El lector de bytes conserva su tope durante la lectura aunque el archivo crezca.
+    """
+    ruta = Path(ruta)
+    with ruta.open('rb') as fichero:
+        if os.fstat(fichero.fileno()).st_size > maximo:
+            raise _supera(que or f'«{ruta.name}»', maximo)
+        yield fichero
 
 
 def _leer_con_tope(flujo, maximo, que):
@@ -100,11 +118,19 @@ def _no_finito(texto):
     raise ValueError(f"número no finito ({texto})")
 
 
+def _real_finito(texto):
+    valor = float(texto)
+    if not math.isfinite(valor):
+        _no_finito(texto)
+    return valor
+
+
 def json_acotado(texto):
     """``json.loads`` estricto: sin NaN ni infinitos, sin claves duplicadas y sin
     agotar la pila con un anidamiento excesivo."""
     try:
-        return json.loads(texto, object_pairs_hook=_sin_duplicados, parse_constant=_no_finito)
+        return json.loads(texto, object_pairs_hook=_sin_duplicados,
+                          parse_constant=_no_finito, parse_float=_real_finito)
     except RecursionError as error:
         raise ValueError("el JSON está anidado en exceso") from error
 

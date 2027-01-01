@@ -1,6 +1,6 @@
 # Manual de ARQBIM-CTEX para IngeCAD e IngeTrazo
 
-Manual de la versión **1.49.76-dev** · 30-12-2026
+Manual de la versión **1.49.77-dev** · 30-12-2026
 
 Este manual explica cómo funciona el plugin, por tareas y en el orden en que se dibuja un edificio. Está escrito para quien proyecta, no para quien programa. Los cambios de cada versión están en `CHANGELOG.md`.
 
@@ -33,6 +33,21 @@ IngeCAD + plugin  ──EXPORTARBIM──┬──▶  IFC  ──▶  otros pro
 **Es un programa experimental.** No lo use todavía en un proyecto real sin guardar antes una copia y sin revisar el resultado. Un informe sin incidencias no acredita que el edificio cumpla la normativa.
 
 Es software libre (GPL-3.0-or-later). Esta versión se ensaya con IngeCAD 0.8.3 e IngeTrazo 0.6.6.
+
+### Novedades de la 1.49.77
+
+Al exportar un dibujo en milímetros mediante una copia en metros, se convierten
+también las medidas de los fijos y las sombras de carpintería, los pasamanos,
+los zócalos, el diámetro de las bajantes y el recorrido de las escaleras. El
+módulo del pavimento de cubierta conserva su tamaño físico. Los números de
+peldaños, giros y factores térmicos mantienen su significado. El dibujo de origen
+no se modifica; esta corrección no cambia los resultados de los dibujos en metros.
+
+Al aceptar una medida inicial con Enter se conserva su precisión completa.
+Los archivos de entrada ambiguos o demasiado grandes se rechazan con un aviso.
+Si falla Rehacer en un plano de carpintería o una vista, se puede reintentar sin
+perder sus piezas. Las cotas de selección informan una vez por cada revisión
+fallida. La vista previa del agarre de una escalera no se guarda en el DXF.
 
 ### Novedades de intercambio de la 1.49.74
 
@@ -3046,6 +3061,7 @@ Los tres modos se ofrecen en Opciones generales; IFC y comprobaciones normativas
 
 | Versión | Fecha | Alcance |
 | --- | --- | --- |
+| 1.49.77-dev | 31-12-2026 | Guardas de arquitectura, lectura acotada, Deshacer y recuperación ante datos inválidos; separación del dominio y API compartida. Los contratos y las comprobaciones normativas conservan su significado. |
 | 1.49.71-dev | 23-12-2026 | Auditoría de la 1.49.70: catálogos y bases comprimidas con tope de lectura, descarga del catálogo térmico anclada y comprobada, datos de la parcela troceados y escrituras atómicas |
 | 1.49.74-dev | 29-12-2026 | IngeCAD 0.8.3: persistencia BIM DXF/DWG, apertura, edición y motor nativo opcional |
 | 1.49.73-dev | 28-12-2026 | Botones de opciones inequívocos, entrada de valores, contraste claro/oscuro y expediente ampliado para MEMORIAS-CTEX con ejemplos reproducibles |

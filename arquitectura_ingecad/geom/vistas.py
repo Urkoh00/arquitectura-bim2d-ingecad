@@ -37,7 +37,7 @@ from .tolerancias import (
 import math
 
 from .soldadura import Soldador
-from ..incidencias_ejecucion import primero
+from ..dominio.colecciones import primero
 
 #: clases que se ven en las vistas (los recintos y los huecos no son materia)
 CLASES = frozenset({
@@ -45,7 +45,7 @@ CLASES = frozenset({
     "IfcBuildingElementProxy", "IfcCovering", "IfcRoof", "IfcStair", "IfcBeam",
     "IfcMember", "IfcPlate", "IfcFooting", "IfcTransportElement", "IfcPipeSegment", "IfcShadingDevice",
 })
-from ..clases_mobiliario import CLASES_MOBILIARIO
+from ..dominio.clases_elementos import CLASES_MOBILIARIO
 CLASES = CLASES | CLASES_MOBILIARIO
 
 #: masas de construcción: entre dos de ellas, una junta coplanaria no se dibuja
@@ -123,7 +123,7 @@ class CamaraQuebrada(Camara):
     profundidad contada desde su plano de corte."""
 
     def __init__(self, p, q, lado, quiebros, profundidad=None, **recorte):
-        from ..vistas_quebrada import tramos, validar
+        from .vistas_quebrada import tramos, validar
 
         super().__init__(p, q, lado, True, profundidad, **recorte)
         self.quiebros = validar(quiebros, self.largo)
@@ -691,3 +691,8 @@ def vista(elementos, cam):
          [v[1] for a, b, _ in segs for v in (a, b)]
     return {"cortes": cortados, "vistos": segs, "largo": cam.largo,
             "cotas": (min(zs), max(zs)) if zs else (0.0, 0.0)}
+
+
+# API compartida: un solo algoritmo; el nombre privado se conserva
+# temporalmente para las llamadas internas y las pruebas existentes.
+recortar_anillo = _recortar
