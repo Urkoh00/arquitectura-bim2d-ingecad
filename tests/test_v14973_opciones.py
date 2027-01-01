@@ -85,6 +85,8 @@ def test_botones_y_palabras_en_ventana_real(tmp_path, plugin, modo):
     def recorrer(grupo):
         salida = destino / f'opciones_{grupo}.json'
         entorno = dict(os.environ, QT_QPA_PLATFORM=os.environ.get('ARQ_QPA_VENTANA') or 'offscreen')
+        if os.environ.get('ARQ_QPA_VENTANA'):
+            entorno['QT_DEBUG_PLUGINS'] = '1'
         if pantalla := os.environ.get('ARQ_DISPLAY_VENTANA'):
             entorno['DISPLAY'] = pantalla
         # Cada proceso tiene su QApplication, dibujo y directorios de usuario propios.

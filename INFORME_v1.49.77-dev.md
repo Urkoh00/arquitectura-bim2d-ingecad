@@ -231,6 +231,13 @@ la matriz ni permite declarar resuelto el cierre antes de que termine.
 El modo de selección completo pasa sus 146 comparaciones en los cuatro grupos.
 La comprobación conjunta del modo, el rechazo de plataforma, UTF-8, análisis
 estático y manual pasa nueve pruebas, también separando DISPLAY de las unitarias.
+En CI, `e5563aa` no llega a los recorridos Linux: Qt no puede cargar xcb, aunque
+libxcb-cursor0 está instalada. Se completa la dependencia directa libX11-xcb y
+se añade una comprobación inicial de las bibliotecas enlazadas y del contexto
+OpenGL, antes de la batería. Las trazas de carga de Qt se conservan en los hijos
+del recorrido. La comprobación local rechaza offscreen y acepta xcb; pasan las
+siete pruebas de UTF-8, análisis estático y manual. Los resultados nuevos de CI
+se mantienen separados de esas comprobaciones locales.
 
 ### Aplicación de las reglas comunes v1.2
 
