@@ -569,6 +569,16 @@ class Escritor:
                          Enum("RECESS" if nicho else "OPENING"))
         self.relacion("IfcRelVoidsElement", h["id"], ref, void)
         self.huecos[h["guid"]] = (void, propio, lugar, ancho)
+        # Medidas declaradas del hueco, sin redondeo: ancho sobre el eje, alto y profundidad del anfitrión
+        # (o del nicho). El volumen no se declara y se omite (regla 5).
+        medidas = {}
+        if datos.get("width") is not None and datos.get("height") is not None:
+            medidas["Width"], medidas["Height"] = float(datos["width"]), float(datos["height"])
+            medidas["Area"] = medidas["Width"] * medidas["Height"]
+        fondo = datos.get("niche_depth") if nicho else anfitrion.get("params", {}).get("thickness")
+        if fondo is not None:
+            medidas["Depth"] = float(fondo)
+        self.cantidades(f"{h['id']}|hueco", void, "IfcOpeningElement", medidas)
 
     # Tipos y materiales
     def clasificar(self, elemento, clase, enums, objeto, atributos, ref, muro):

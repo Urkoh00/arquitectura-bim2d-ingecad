@@ -196,7 +196,7 @@
  "huella_modelo": "27fbeac6a60969cea04aa12d2245cd5bab5acdf794d985b23016d3541826f870",
  "ifc": {
   "fichero": "modelo.ifc",
-  "sha256": "8d2db43682185fa1fc81f14522001f714393948b5f56e47ee3bea8adde00c3e6"
+  "sha256": "1ca0b1c69ff817e8608298c1ea2d54ad59ab2c28a1b4eca24df56ff6261c9bec"
  },
  "juego": "ctex.juego-modelo",
  "que": "Una asignación sin función no se mide",

@@ -81,6 +81,25 @@ los muros. Las deducciones geométricas de escalera y armarios se conservan en
 de cero se escribe como `0`: no equivale a desconocida. Las superficies
 normativas conservan los resultados de su dueño; no se sustituyen por otro cálculo.
 
+## Cantidades de muros y huecos en el IFC directo
+
+Las cantidades van sin redondear; el receptor aplica su criterio.
+
+- **Muros (`Qto_WallBaseQuantities`).** `Length` es la longitud del **eje** de
+  referencia, de extremo a extremo, sin recortar por los encuentros.
+  `GrossFootprintArea` y `Width` son las del **muro resuelto** en sus encuentros,
+  así que `GrossFootprintArea / Width` da su longitud real en planta; las
+  superficies de paramento salen de `GrossSideArea`. Las dos longitudes difieren
+  en las esquinas y en los cruces, y no es un error: en el contraste de
+  MEDICIONES-CTEX del 01-01-2027, sobre 237 muros de 61 ficheros, la longitud
+  real coincide con MEDICIONESARQ con una diferencia de 5 mm como máximo, y
+  `Length` varía entre −0,37 y +0,30 m.
+- **Huecos (`Qto_OpeningElementBaseQuantities` en cada `IfcOpeningElement`).**
+  `Width` y `Height` son las declaradas del hueco, con el ancho medido sobre el
+  eje también en un muro curvo; `Area` es su producto; `Depth` es el espesor del
+  muro anfitrión, o la profundidad en un nicho. `Volume` no se declara y se
+  omite, nunca se escribe 0 (regla 5). Prueba: `test_v14978_cantidades_huecos.py`.
+
 ## Contraste independiente con el BC3
 
 La prueba lee DN (partes iguales), DD (dimensiones) y DS (cantidad) del registro

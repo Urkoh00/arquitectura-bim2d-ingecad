@@ -1,6 +1,12 @@
 # Historial de ARQBIM-CTEX (antes «Arquitectura») para IngeCAD (EXPERIMENTAL)
 
-## 1.49.78-dev — 01-01-2027 (en desarrollo)
+## 1.49.78-dev — 02-01-2027 (revisada e integrada por CLAUDEM)
+
+- Cada hueco del IFC directo lleva `Qto_OpeningElementBaseQuantities` con ancho y alto
+  declarados, área y profundidad del anfitrión o del nicho, sin redondeos; el volumen
+  se omite. `docs/EXPORTACIONES_v1.md` explica la longitud del eje frente a la del
+  muro resuelto (`GrossFootprintArea / Width`). Juego común regenerado.
+- `scripts/dividir_auditoria.py`: la AUDITORIA se entrega también en partes, con índice y SHA-256.
 
 - El IFC directo identifica el dibujo mediante `ARQ_Origen` en `IfcProject`:
   huella del modelo compartida con EXPEDIENTEARQ, generador y esquema del expediente.
