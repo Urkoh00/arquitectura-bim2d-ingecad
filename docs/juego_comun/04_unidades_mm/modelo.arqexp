@@ -1,0 +1,1787 @@
+{
+ "comprobaciones": [
+  {
+   "alcance": "Sin datos de partida, las demás comprobaciones quedan pendientes",
+   "articulo": "DB-HE Anejo B; PROYECTOARQ",
+   "ayuda": false,
+   "clave": "datos",
+   "detalle": [
+    {
+     "elementos": [],
+     "estado": "PENDIENTE",
+     "texto": "Zona climática de invierno sin fijar"
+    },
+    {
+     "elementos": [],
+     "estado": "PENDIENTE",
+     "texto": "Severidad climática de verano sin fijar"
+    },
+    {
+     "elementos": [],
+     "estado": "PENDIENTE",
+     "texto": "Emplazamiento (provincia y altitud) sin indicar"
+    },
+    {
+     "elementos": [],
+     "estado": "PENDIENTE",
+     "texto": "Norte y usos del edificio sin revisar (pueden ser los valores por defecto)"
+    }
+   ],
+   "documento": "CTE",
+   "estado": "PENDIENTE",
+   "exigencia": "Datos de partida del proyecto",
+   "limite": "",
+   "origen": "calculo",
+   "valor": "Zona sin fijar; uso DB-HE residencial privado"
+  },
+  {
+   "alcance": "U de cada elemento con capas, sin puentes térmicos (estos entran en K)",
+   "articulo": "DB-HE 1, 3.1.1 y tabla 3.1.1.a",
+   "ayuda": false,
+   "clave": "he1_u_opacos",
+   "detalle": [
+    {
+     "elementos": [
+      "937e95bba5c94a3abeedaf225a66ae25"
+     ],
+     "estado": "PENDIENTE",
+     "texto": "Muro (937e95) — Zona de invierno no fijada o no válida"
+    },
+    {
+     "elementos": [
+      "9de93908e7fe4370a2d625a75763b91f"
+     ],
+     "estado": "PENDIENTE",
+     "texto": "Muro (9de939) — Zona de invierno no fijada o no válida"
+    },
+    {
+     "elementos": [
+      "cf15ff5c030d4cc5905564d05df05131"
+     ],
+     "estado": "PENDIENTE",
+     "texto": "Muro (cf15ff) — Zona de invierno no fijada o no válida"
+    },
+    {
+     "elementos": [
+      "b1768c7a25cc4d828c08460728e8cdaa"
+     ],
+     "estado": "PENDIENTE",
+     "texto": "Muro (b1768c) — Zona de invierno no fijada o no válida"
+    }
+   ],
+   "documento": "DB-HE",
+   "estado": "PENDIENTE",
+   "exigencia": "HE 1 · Transmitancia de muros y cubiertas",
+   "limite": "",
+   "origen": "calculo",
+   "valor": "4 elementos"
+  },
+  {
+   "alcance": "Uh declarada de cada hueco de la envolvente",
+   "articulo": "DB-HE 1, 3.1.1 y tabla 3.1.1.a",
+   "ayuda": false,
+   "clave": "he1_u_huecos",
+   "detalle": [],
+   "documento": "DB-HE",
+   "estado": "NO APLICA",
+   "exigencia": "HE 1 · Transmitancia de huecos",
+   "limite": "",
+   "origen": "calculo",
+   "valor": ""
+  },
+  {
+   "alcance": "Clase de permeabilidad declarada",
+   "articulo": "DB-HE 1, 3.1.3 y tabla 3.1.3.a",
+   "ayuda": false,
+   "clave": "he1_aire",
+   "detalle": [],
+   "documento": "DB-HE",
+   "estado": "NO APLICA",
+   "exigencia": "HE 1 · Permeabilidad al aire de huecos",
+   "limite": "",
+   "origen": "calculo",
+   "valor": ""
+  },
+  {
+   "alcance": "Objetivo orientativo de g por hueco; la exigencia es qsol,jul del edificio",
+   "articulo": "DB-HE 1, 3.1.2 (objetivo por hueco)",
+   "ayuda": true,
+   "clave": "he1_solar_hueco",
+   "detalle": [],
+   "documento": "DB-HE",
+   "estado": "NO APLICA",
+   "exigencia": "HE 1 · Factor solar por hueco",
+   "limite": "",
+   "origen": "calculo",
+   "valor": ""
+  },
+  {
+   "alcance": "Muros de fachada con capas declaradas desde el exterior; balance de los doce meses, interior a 20 °C y 55 %. No incluye los puentes térmicos",
+   "articulo": "DB-HE 1, 3.3 (DA DB-HE/2)",
+   "ayuda": false,
+   "clave": "he1_condensaciones",
+   "detalle": [
+    {
+     "elementos": [
+      "937e95bba5c94a3abeedaf225a66ae25"
+     ],
+     "estado": "PENDIENTE",
+     "texto": "Muro (937e95): zona de invierno sin fijar"
+    },
+    {
+     "elementos": [
+      "9de93908e7fe4370a2d625a75763b91f"
+     ],
+     "estado": "PENDIENTE",
+     "texto": "Muro (9de939): zona de invierno sin fijar"
+    },
+    {
+     "elementos": [
+      "cf15ff5c030d4cc5905564d05df05131"
+     ],
+     "estado": "PENDIENTE",
+     "texto": "Muro (cf15ff): zona de invierno sin fijar"
+    },
+    {
+     "elementos": [
+      "b1768c7a25cc4d828c08460728e8cdaa"
+     ],
+     "estado": "PENDIENTE",
+     "texto": "Muro (b1768c): zona de invierno sin fijar"
+    }
+   ],
+   "documento": "DB-HE",
+   "estado": "PENDIENTE",
+   "exigencia": "HE 1 · Condensaciones",
+   "limite": "",
+   "origen": "calculo",
+   "valor": "revisar 0 de 0 muros calculados"
+  },
+  {
+   "alcance": "Incluye puentes térmicos del DA DB-HE/3; V/A 0,59 m; edificio nuevo o ampliación",
+   "articulo": "DB-HE 1, 3.1.1 y tablas 3.1.1.b/c",
+   "ayuda": false,
+   "clave": "he1_k",
+   "detalle": [
+    {
+     "elementos": [],
+     "estado": "PENDIENTE",
+     "texto": "Muro (cf15ff): sin composición por capas"
+    },
+    {
+     "elementos": [],
+     "estado": "PENDIENTE",
+     "texto": "Muro (b1768c): sin composición por capas"
+    },
+    {
+     "elementos": [],
+     "estado": "PENDIENTE",
+     "texto": "Muro (937e95): sin composición por capas"
+    },
+    {
+     "elementos": [],
+     "estado": "PENDIENTE",
+     "texto": "Muro (9de939): sin composición por capas"
+    },
+    {
+     "elementos": [],
+     "estado": "PENDIENTE",
+     "texto": "Suelo de Caja de unidades (terreno): declare la U del suelo en contacto con el terreno"
+    },
+    {
+     "elementos": [],
+     "estado": "PENDIENTE",
+     "texto": "Techo de Caja de unidades (cubierta): declare la U de la cubierta (o dibuje la cubierta con capas)"
+    },
+    {
+     "elementos": [],
+     "estado": "PENDIENTE",
+     "texto": "Suelos en contacto con el terreno · Caja de unidades, Muro (cf15ff): sin composición por capas"
+    },
+    {
+     "elementos": [],
+     "estado": "PENDIENTE",
+     "texto": "Encuentro de fachada con cubierta plana · Caja de unidades, Muro (cf15ff): sin composición por capas"
+    },
+    {
+     "elementos": [],
+     "estado": "PENDIENTE",
+     "texto": "Suelos en contacto con el terreno · Caja de unidades, Muro (b1768c): sin composición por capas"
+    },
+    {
+     "elementos": [],
+     "estado": "PENDIENTE",
+     "texto": "Encuentro de fachada con cubierta plana · Caja de unidades, Muro (b1768c): sin composición por capas"
+    },
+    {
+     "elementos": [],
+     "estado": "PENDIENTE",
+     "texto": "Suelos en contacto con el terreno · Caja de unidades, Muro (937e95): sin composición por capas"
+    },
+    {
+     "elementos": [],
+     "estado": "PENDIENTE",
+     "texto": "Encuentro de fachada con cubierta plana · Caja de unidades, Muro (937e95): sin composición por capas"
+    },
+    {
+     "elementos": [],
+     "estado": "PENDIENTE",
+     "texto": "Suelos en contacto con el terreno · Caja de unidades, Muro (9de939): sin composición por capas"
+    },
+    {
+     "elementos": [],
+     "estado": "PENDIENTE",
+     "texto": "Encuentro de fachada con cubierta plana · Caja de unidades, Muro (9de939): sin composición por capas"
+    },
+    {
+     "elementos": [],
+     "estado": "PENDIENTE",
+     "texto": "Esquinas salientes (al exterior) · Caja de unidades: sin composición por capas"
+    },
+    {
+     "elementos": [],
+     "estado": "PENDIENTE",
+     "texto": "Esquinas salientes (al exterior) · Caja de unidades: sin composición por capas"
+    },
+    {
+     "elementos": [],
+     "estado": "PENDIENTE",
+     "texto": "Esquinas salientes (al exterior) · Caja de unidades: sin composición por capas"
+    },
+    {
+     "elementos": [],
+     "estado": "PENDIENTE",
+     "texto": "Esquinas salientes (al exterior) · Caja de unidades: sin composición por capas"
+    },
+    {
+     "elementos": [],
+     "estado": "PENDIENTE",
+     "texto": "Zona de invierno no fijada o no válida"
+    }
+   ],
+   "documento": "DB-HE",
+   "estado": "PENDIENTE",
+   "exigencia": "HE 1 · Coeficiente global K",
+   "limite": "—",
+   "origen": "calculo",
+   "valor": "—"
+  },
+  {
+   "alcance": "Huecos con la protección móvil activada; Hsol;jul del DA DB-HE/1",
+   "articulo": "DB-HE 1, 3.1.2 y tabla 3.1.2",
+   "ayuda": false,
+   "clave": "he1_qsol",
+   "detalle": [],
+   "documento": "DB-HE",
+   "estado": "CUMPLE",
+   "exigencia": "HE 1 · Control solar qsol,jul",
+   "limite": "2,00",
+   "origen": "calculo",
+   "valor": "0,00 kWh/m²·mes"
+  },
+  {
+   "alcance": "Método del Anejo H, sin ensayo: clase de cada hueco y valor de referencia de la parte opaca. Exigible en edificios nuevos de uso residencial privado de más de 120 m² útiles",
+   "articulo": "DB-HE 1, 3.1.3, tabla 3.1.3.b y Anejo H",
+   "ayuda": false,
+   "clave": "he1_n50",
+   "detalle": [],
+   "documento": "DB-HE",
+   "estado": "NO APLICA",
+   "exigencia": "HE 1 · Relación de cambio de aire n50",
+   "limite": "",
+   "origen": "calculo",
+   "valor": "12,89 h⁻¹"
+  },
+  {
+   "alcance": "Solo la altura; el plugin no conoce el desnivel ni comprueba la escalabilidad ni las aberturas (3.2.3 y 3.2.4)",
+   "articulo": "DB-SUA 1, 3.2.1",
+   "ayuda": false,
+   "clave": "sua1_barreras",
+   "detalle": [],
+   "documento": "DB-SUA",
+   "estado": "NO APLICA",
+   "exigencia": "SUA 1 · Altura de barreras de protección",
+   "limite": "0,90 / 1,10 m",
+   "origen": "calculo",
+   "valor": ""
+  },
+  {
+   "alcance": "Huella, contrahuella, tramos, anchura (fila «otros casos» de la tabla 4.1) y mesetas de las escaleras de ESCALERAARQ; la evacuación (DB-SI) se revisa aparte",
+   "articulo": "DB-SUA 1, 4.1 y 4.2",
+   "ayuda": false,
+   "clave": "sua1_escaleras",
+   "detalle": [],
+   "documento": "DB-SUA",
+   "estado": "NO APLICA",
+   "exigencia": "SUA 1 · Escaleras",
+   "limite": "H ≥ 0,28; C 0,13–0,175/0,185; 54 ≤ 2C+H ≤ 70 cm",
+   "origen": "calculo",
+   "valor": ""
+  },
+  {
+   "alcance": "Pendiente, longitud de tramos, anchura, mesetas, superficies horizontales y pasamanos declarados de las rampas de RAMPAARQ. No se comprueban la pendiente transversal, el zócalo ni los obstáculos ante el arranque",
+   "articulo": "DB-SUA 1, 4.3",
+   "ayuda": false,
+   "clave": "sua1_rampas",
+   "detalle": [],
+   "documento": "DB-SUA",
+   "estado": "NO APLICA",
+   "exigencia": "SUA 1 · Rampas",
+   "limite": "Pendiente 6–12 %; tramos ≤ 9/15 m; mesetas ≥ 1,50 m",
+   "origen": "calculo",
+   "valor": ""
+  },
+  {
+   "alcance": "Canalones, bajantes y sumideros de cubierta. El colector mixto va en su fila; el de una red separativa de pluviales no se comprueba",
+   "articulo": "DB-HS 5, 4.2 y tablas 4.6 a 4.9",
+   "ayuda": false,
+   "clave": "hs5_pluviales",
+   "detalle": [],
+   "documento": "DB-HS",
+   "estado": "NO APLICA",
+   "exigencia": "HS 5 · Evacuación de aguas pluviales",
+   "limite": "",
+   "origen": "calculo",
+   "valor": ""
+  },
+  {
+   "alcance": "No hay unidades de uso distintas en contacto",
+   "articulo": "DB-HE 1, 3.2 y tabla 3.2",
+   "ayuda": false,
+   "clave": "he1_particiones",
+   "detalle": [],
+   "documento": "DB-HE",
+   "estado": "NO APLICA",
+   "exigencia": "HE 1 · Particiones entre unidades de uso y con zonas comunes",
+   "limite": "",
+   "origen": "calculo",
+   "valor": ""
+  },
+  {
+   "alcance": "Caudal constante. La cocina necesita además extracción propia de 50 l/s; los conductos y extractores no se comprueban",
+   "articulo": "DB-HS 3, 2 y tablas 2.1 y 4.1",
+   "ayuda": false,
+   "clave": "hs3",
+   "detalle": [],
+   "documento": "DB-HS",
+   "estado": "NO APLICA",
+   "exigencia": "HS 3 · Caudales de ventilación",
+   "limite": "",
+   "origen": "calculo",
+   "valor": ""
+  },
+  {
+   "alcance": "Cocinas, comedores, dormitorios y salas; una corredera de dos hojas abre la mitad",
+   "articulo": "DB-HS 3, 3.1.1 y 4.4",
+   "ayuda": false,
+   "clave": "hs3_ventanas",
+   "detalle": [],
+   "documento": "DB-HS",
+   "estado": "NO APLICA",
+   "exigencia": "HS 3 · Ventilación natural complementaria",
+   "limite": "1/20 de la superficie útil",
+   "origen": "calculo",
+   "valor": ""
+  },
+  {
+   "alcance": "La exigencia depende del municipio",
+   "articulo": "DB-HS 6, 3.1 y apéndice B",
+   "ayuda": false,
+   "clave": "hs6_radon",
+   "detalle": [
+    {
+     "elementos": [],
+     "estado": "PENDIENTE",
+     "texto": "Indique la provincia y el municipio en PROYECTOARQ"
+    }
+   ],
+   "documento": "DB-HS",
+   "estado": "PENDIENTE",
+   "exigencia": "HS 6 · Protección frente al radón",
+   "limite": "promedio anual de 300 Bq/m³",
+   "origen": "calculo",
+   "valor": ""
+  },
+  {
+   "alcance": "Puertas, anchura de pasillos y espacios para giro. No comprueba pendientes, pavimentos, mecanismos ni la posición de los tiradores",
+   "articulo": "DB-SUA 9 y Anejo A",
+   "ayuda": false,
+   "clave": "sua9_itinerario",
+   "detalle": [],
+   "documento": "DB-SUA",
+   "estado": "NO APLICA",
+   "exigencia": "SUA 9 · Itinerario accesible en zonas comunes",
+   "limite": "puertas 0,80 m; pasillos 1,20 o 1,10 m; giro Ø 1,50 m",
+   "origen": "calculo",
+   "valor": ""
+  },
+  {
+   "alcance": "Solo en edificios con zonas comunes",
+   "articulo": "DB-SUA 9, 1.1.2 y Anejo A",
+   "ayuda": false,
+   "clave": "sua9_plantas",
+   "detalle": [],
+   "documento": "DB-SUA",
+   "estado": "NO APLICA",
+   "exigencia": "SUA 9 · Comunicación entre plantas",
+   "limite": "",
+   "origen": "calculo",
+   "valor": ""
+  },
+  {
+   "alcance": "Dentro de la vivienda solo se exige en las que deban ser accesibles; márquelas con UNIDADUSO si la reserva le obliga",
+   "articulo": "DB-SUA 9 y Anejo A",
+   "ayuda": false,
+   "clave": "sua9_vivienda",
+   "detalle": [],
+   "documento": "DB-SUA",
+   "estado": "NO APLICA",
+   "exigencia": "SUA 9 · Viviendas accesibles",
+   "limite": "",
+   "origen": "calculo",
+   "valor": ""
+  },
+  {
+   "alcance": "Solo en usos residencial público, sanitario, docente, comercial, administrativo y pública concurrencia; no en viviendas ni en sus zonas comunes. Pendientes menores del 6 %. Compara la clase declarada con CLASESSUA",
+   "articulo": "DB-SUA 1, 1 y tabla 1.2",
+   "ayuda": false,
+   "clave": "sua1_suelos",
+   "detalle": [],
+   "documento": "DB-SUA",
+   "estado": "NO APLICA",
+   "exigencia": "SUA 1 · Resbaladicidad de los suelos",
+   "limite": "",
+   "origen": "calculo",
+   "valor": ""
+  },
+  {
+   "alcance": "Ventanas con vidrio a menos de 0,90 m del suelo o junto a una puerta, y puertas con hoja de vidrio o con clase declarada. El terreno se toma a la cota de la planta de acceso. Además, el vidrio de las puertas y de las mamparas de ducha debe ser laminado o templado y resistir sin rotura un impacto de nivel 3: no se comprueba",
+   "articulo": "DB-SUA 2, 1.3 y tabla 1.1",
+   "ayuda": false,
+   "clave": "sua2_vidrios",
+   "detalle": [],
+   "documento": "DB-SUA",
+   "estado": "NO APLICA",
+   "exigencia": "SUA 2 · Impacto con vidrios",
+   "limite": "",
+   "origen": "calculo",
+   "valor": ""
+  },
+  {
+   "alcance": "Un solo edificio, con el contorno y la altura del modelo. Ng se lee en el mapa de la figura 1.1 y se declara en DATOSCTE, como los coeficientes. No comprueba el diseño de la instalación",
+   "articulo": "DB-SUA 8, 1 y 2",
+   "ayuda": false,
+   "clave": "sua8",
+   "detalle": [
+    {
+     "elementos": [],
+     "estado": "PENDIENTE",
+     "texto": "Declare en DATOSCTE: Ng, del mapa de la figura 1.1, situación del edificio (C1), estructura (C2), estructura de la cubierta (C2), contenido inflamable (C3), servicio imprescindible o riesgo ambiental (C5), sustancias peligrosas"
+    }
+   ],
+   "documento": "DB-SUA",
+   "estado": "PENDIENTE",
+   "exigencia": "SUA 8 · Protección frente al rayo",
+   "limite": "",
+   "origen": "calculo",
+   "valor": "altura 3,00 m"
+  },
+  {
+   "alcance": "No hay garaje en el modelo. Si el edificio tiene aparcamiento exterior, declare sus plazas en DATOSCTE",
+   "articulo": "DB-SUA 9, 1.2.3",
+   "ayuda": false,
+   "clave": "sua9_plazas",
+   "detalle": [],
+   "documento": "DB-SUA",
+   "estado": "NO APLICA",
+   "exigencia": "SUA 9 · Plazas de aparcamiento accesibles",
+   "limite": "",
+   "origen": "calculo",
+   "valor": ""
+  },
+  {
+   "alcance": "No hay garaje en el modelo. Si el edificio tiene aparcamiento exterior, declare sus plazas en DATOSCTE",
+   "articulo": "DB-HE 6, 3",
+   "ayuda": false,
+   "clave": "he6",
+   "detalle": [],
+   "documento": "DB-HE",
+   "estado": "NO APLICA",
+   "exigencia": "HE 6 · Recarga de vehículos eléctricos",
+   "limite": "",
+   "origen": "calculo",
+   "valor": ""
+  },
+  {
+   "alcance": "No hay aparatos sanitarios ni cuartos húmedos en el modelo",
+   "articulo": "DB-HS 5",
+   "ayuda": false,
+   "clave": "hs5_residuales_desagues",
+   "detalle": [],
+   "documento": "DB-HS",
+   "estado": "NO APLICA",
+   "exigencia": "HS 5 · Aguas residuales",
+   "limite": "",
+   "origen": "calculo",
+   "valor": ""
+  },
+  {
+   "alcance": "Las instalaciones interiores de las viviendas están excluidas, y no hay otros recintos interiores",
+   "articulo": "DB-HE 3, 1.2",
+   "ayuda": false,
+   "clave": "he3_veei",
+   "detalle": [],
+   "documento": "DB-HE",
+   "estado": "NO APLICA",
+   "exigencia": "HE 3 · Instalaciones de iluminación",
+   "limite": "",
+   "origen": "calculo",
+   "valor": ""
+  },
+  {
+   "alcance": "Demanda a 60 °C. El reparto entre sistemas y sus rendimientos salen de su cálculo mensual. No cubre las piscinas climatizadas ni el calor residual, y no comprueba que la bomba de calor prepare el agua a 45 °C o más",
+   "articulo": "DB-HE 4, 1 y 3.1; Anejos F y G",
+   "ayuda": false,
+   "clave": "he4",
+   "detalle": [
+    {
+     "elementos": [],
+     "estado": "CUMPLE",
+     "texto": "1 vivienda con 0 dormitorios: 42 l/d"
+    },
+    {
+     "elementos": [],
+     "estado": "REVISAR",
+     "texto": "Sin recintos de uso dormitorio, se cuenta uno: Vivienda"
+    },
+    {
+     "elementos": [],
+     "estado": "PENDIENTE",
+     "texto": "Declare en DATOSCTE las pérdidas por distribución, acumulación y recirculación"
+    },
+    {
+     "elementos": [],
+     "estado": "PENDIENTE",
+     "texto": "Indique la provincia y la altitud (PROYECTOARQ) para la demanda mensual de energía"
+    },
+    {
+     "elementos": [],
+     "estado": "PENDIENTE",
+     "texto": "Declare en DATOSCTE con qué se calienta el agua"
+    }
+   ],
+   "documento": "DB-HE",
+   "estado": "PENDIENTE",
+   "exigencia": "HE 4 · Energía renovable para el agua caliente",
+   "limite": "al menos 60 % renovable",
+   "origen": "calculo",
+   "valor": "42 l/d sin pérdidas"
+  },
+  {
+   "alcance": "Superficie construida con el aparcamiento interior y sin las zonas exteriores comunes. Si hay varios edificios en la parcela, la norma suma los de todos. No comprueba la producción",
+   "articulo": "DB-HE 5, 1 y 3",
+   "ayuda": false,
+   "clave": "he5",
+   "detalle": [],
+   "documento": "DB-HE",
+   "estado": "NO APLICA",
+   "exigencia": "HE 5 · Generación eléctrica renovable",
+   "limite": "más de 1000 m² construidos",
+   "origen": "calculo",
+   "valor": "27 m² construidos"
+  },
+  {
+   "alcance": "Todo el edificio como un solo sector; con extinción automática el límite se duplica. Los garajes integrados son siempre un sector aparte, salvo en viviendas unifamiliares",
+   "articulo": "DB-SI 1, tabla 1.1",
+   "ayuda": false,
+   "clave": "si1_sector",
+   "detalle": [],
+   "documento": "DB-SI",
+   "estado": "CUMPLE",
+   "exigencia": "SI 1 · Superficie del sector de incendio",
+   "limite": "2500 m²",
+   "origen": "calculo",
+   "valor": "26,56 m² construidos"
+  },
+  {
+   "alcance": "Entre viviendas, con otros usos, aparcamientos, locales de riesgo especial y escaleras protegidas. Entre una vivienda y las zonas comunes de su sector no se exige. No reconoce muros dobles con cámara.",
+   "articulo": "DB-SI 1, tablas 1.1, 1.2 y 2.2",
+   "ayuda": false,
+   "clave": "si1_ei",
+   "detalle": [],
+   "documento": "DB-SI",
+   "estado": "NO APLICA",
+   "exigencia": "SI 1 · Muros y forjados que separan",
+   "limite": "",
+   "origen": "calculo",
+   "valor": ""
+  },
+  {
+   "alcance": "Clase EI2 con cierre automático C5. Los vestíbulos de independencia no se deducen del dibujo.",
+   "articulo": "DB-SI 1, tablas 1.2 y 2.2",
+   "ayuda": false,
+   "clave": "si1_puertas",
+   "detalle": [],
+   "documento": "DB-SI",
+   "estado": "NO APLICA",
+   "exigencia": "SI 1 · Puertas entre zonas separadas",
+   "limite": "",
+   "origen": "calculo",
+   "valor": ""
+  },
+  {
+   "alcance": "Muros de categoría medianera.",
+   "articulo": "DB-SI 2, 1",
+   "ayuda": false,
+   "clave": "si2_medianeras",
+   "detalle": [],
+   "documento": "DB-SI",
+   "estado": "NO APLICA",
+   "exigencia": "SI 2 · Medianeras",
+   "limite": "EI 120",
+   "origen": "calculo",
+   "valor": ""
+  },
+  {
+   "alcance": "Pilares, forjados y los muros cuya clase lleva R, que se toman por muros de carga. No comprueba vigas, escaleras ni la estructura de las cubiertas inclinadas.",
+   "articulo": "DB-SI 6, tablas 3.1 y 3.2",
+   "ayuda": false,
+   "clave": "si6_estructura",
+   "detalle": [],
+   "documento": "DB-SI",
+   "estado": "NO APLICA",
+   "exigencia": "SI 6 · Resistencia de la estructura",
+   "limite": "",
+   "origen": "calculo",
+   "valor": ""
+  },
+  {
+   "alcance": "Huecos del modelo entre sectores distintos, locales de riesgo alto y escaleras protegidas. Las viviendas y sus zonas comunes son un mismo sector. No mide la distancia al edificio colindante",
+   "articulo": "DB-SI 2, 1.2 y 1.3",
+   "ayuda": false,
+   "clave": "si2_huecos",
+   "detalle": [],
+   "documento": "DB-SI",
+   "estado": "NO APLICA",
+   "exigencia": "SI 2 · Separación entre huecos de fachada",
+   "limite": "0,50 a 3,00 m según el ángulo; franja de 1,00 m",
+   "origen": "calculo",
+   "valor": ""
+  },
+  {
+   "alcance": "Clase declarada en la tipología del muro o en DATOSCTE, en su condición de uso final. Incluye las capas interiores que no estén tras otra de EI 30: el plugin no las reconoce. Tampoco comprueba los petos, celosías y protecciones solares",
+   "articulo": "DB-SI 2, 1.4 a 1.6",
+   "ayuda": false,
+   "clave": "si2_reaccion",
+   "detalle": [
+    {
+     "elementos": [
+      "937e95bba5c94a3abeedaf225a66ae25",
+      "9de93908e7fe4370a2d625a75763b91f",
+      "cf15ff5c030d4cc5905564d05df05131",
+      "b1768c7a25cc4d828c08460728e8cdaa"
+     ],
+     "estado": "PENDIENTE",
+     "texto": "Fachada sin tipo: sin declarar; exige D-s3,d0, fachada de 3,00 m"
+    },
+    {
+     "elementos": [],
+     "estado": "PENDIENTE",
+     "texto": "Declare en DATOSCTE si hay fachadas con cámara ventilada"
+    }
+   ],
+   "documento": "DB-SI",
+   "estado": "PENDIENTE",
+   "exigencia": "SI 2 · Reacción al fuego de las fachadas",
+   "limite": "sistema D-s3,d0; cámara ventilada D-s3,d0",
+   "origen": "calculo",
+   "valor": "altura de la fachada 3,00 m"
+  },
+  {
+   "alcance": "Dato de partida para las salidas; por plantas: 0,00 m, 2",
+   "articulo": "DB-SI 3, tabla 2.1",
+   "ayuda": false,
+   "clave": "si3_ocupacion",
+   "detalle": [],
+   "documento": "DB-SI",
+   "estado": "CUMPLE",
+   "exigencia": "SI 3 · Ocupación",
+   "limite": "",
+   "origen": "calculo",
+   "valor": "2 personas"
+  },
+  {
+   "alcance": "El origen de evacuación es la puerta de la vivienda: dentro no hay recorrido",
+   "articulo": "DB-SI 3, tabla 3.1",
+   "ayuda": false,
+   "clave": "si3_recorridos",
+   "detalle": [],
+   "documento": "DB-SI",
+   "estado": "NO APLICA",
+   "exigencia": "SI 3 · Salidas y recorridos",
+   "limite": "",
+   "origen": "calculo",
+   "valor": ""
+  },
+  {
+   "alcance": "La tabla no exige ninguna con estos datos: Residencial vivienda 27 m²",
+   "articulo": "DB-SI 4, tabla 1.1",
+   "ayuda": false,
+   "clave": "si4",
+   "detalle": [],
+   "documento": "DB-SI",
+   "estado": "NO APLICA",
+   "exigencia": "SI 4 · Instalaciones de protección",
+   "limite": "",
+   "origen": "calculo",
+   "valor": ""
+  },
+  {
+   "alcance": "Solo se exige con más de 9 m de altura de evacuación descendente. Si el edificio está junto a un área forestal, declárelo en DATOSCTE (1.2.6).",
+   "articulo": "DB-SI 5, 1.1 y 1.2",
+   "ayuda": false,
+   "clave": "si5_entorno",
+   "detalle": [],
+   "documento": "DB-SI",
+   "estado": "NO APLICA",
+   "exigencia": "SI 5 · Aproximación y espacio de maniobra",
+   "limite": "más de 9,00 m",
+   "origen": "calculo",
+   "valor": "altura de evacuación 0,00 m"
+  },
+  {
+   "alcance": "Solo en las fachadas con espacio de maniobra exigido",
+   "articulo": "DB-SI 5, 2.1",
+   "ayuda": false,
+   "clave": "si5_huecos",
+   "detalle": [],
+   "documento": "DB-SI",
+   "estado": "NO APLICA",
+   "exigencia": "SI 5 · Accesibilidad por fachada",
+   "limite": "más de 9,00 m",
+   "origen": "calculo",
+   "valor": "altura de evacuación 0,00 m"
+  },
+  {
+   "alcance": "Las condiciones de habitabilidad dependen de la comunidad autónoma",
+   "articulo": "norma autonómica",
+   "ayuda": false,
+   "clave": "hab",
+   "detalle": [
+    {
+     "elementos": [],
+     "estado": "PENDIENTE",
+     "texto": "Indique la provincia del proyecto (PROYECTOARQ)"
+    }
+   ],
+   "documento": "Habitabilidad",
+   "estado": "PENDIENTE",
+   "exigencia": "Habitabilidad",
+   "limite": "",
+   "origen": "calculo",
+   "valor": ""
+  },
+  {
+   "alcance": "No hay tabiquería entre recintos",
+   "articulo": "DB-HR, 3.1.2.3.3 y tabla 3.1",
+   "ayuda": false,
+   "clave": "hr_tabiqueria",
+   "detalle": [],
+   "documento": "DB-HR",
+   "estado": "NO APLICA",
+   "exigencia": "HR · Tabiquería",
+   "limite": "",
+   "origen": "calculo",
+   "valor": ""
+  },
+  {
+   "alcance": "No hay unidades de uso distintas en contacto",
+   "articulo": "DB-HR, 3.1.2.3.4 y tabla 3.2",
+   "ayuda": false,
+   "clave": "hr_separacion_vertical",
+   "detalle": [],
+   "documento": "DB-HR",
+   "estado": "NO APLICA",
+   "exigencia": "HR · Separaciones verticales",
+   "limite": "",
+   "origen": "calculo",
+   "valor": ""
+  },
+  {
+   "alcance": "No hay unidades de uso distintas una encima de otra",
+   "articulo": "DB-HR, 3.1.2.3.5 y tabla 3.3",
+   "ayuda": false,
+   "clave": "hr_separacion_horizontal",
+   "detalle": [],
+   "documento": "DB-HR",
+   "estado": "NO APLICA",
+   "exigencia": "HR · Separaciones horizontales",
+   "limite": "",
+   "origen": "calculo",
+   "valor": ""
+  },
+  {
+   "alcance": "No hay puertas entre unidades de uso",
+   "articulo": "DB-HR, 2.1.1 y 3.1.2.3.4, 4",
+   "ayuda": false,
+   "clave": "hr_puertas",
+   "detalle": [],
+   "documento": "DB-HR",
+   "estado": "NO APLICA",
+   "exigencia": "HR · Puertas entre unidades de uso",
+   "limite": "",
+   "origen": "calculo",
+   "valor": ""
+  },
+  {
+   "alcance": "No hay medianeras",
+   "articulo": "DB-HR, 3.1.2.4",
+   "ayuda": false,
+   "clave": "hr_medianerias",
+   "detalle": [],
+   "documento": "DB-HR",
+   "estado": "NO APLICA",
+   "exigencia": "HR · Medianerías",
+   "limite": "",
+   "origen": "calculo",
+   "valor": ""
+  },
+  {
+   "alcance": "Por recinto protegido, con el porcentaje de huecos de su fachada vista desde dentro y el Ld del proyecto (DATOSCTE, Ruido). Si toda la fachada del recinto da a recintos exteriores llamados «patio», Ld 10 dBA menor (2.1.1); las zonas tranquilas no se distinguen",
+   "articulo": "DB-HR, tabla 2.1, 3.1.2.5 y tabla 3.4",
+   "ayuda": false,
+   "clave": "hr_fachadas",
+   "detalle": [
+    {
+     "elementos": [],
+     "estado": "PENDIENTE",
+     "texto": "Declare el Ld y si domina el ruido de aeronaves en DATOSCTE (Ruido)"
+    }
+   ],
+   "documento": "DB-HR",
+   "estado": "PENDIENTE",
+   "exigencia": "HR · Fachadas de recintos protegidos",
+   "limite": "",
+   "origen": "calculo",
+   "valor": ""
+  },
+  {
+   "alcance": "Cubiertas planas e inclinadas sobre recintos protegidos, con el porcentaje de ventanas de cubierta en planta, y forjados sin recinto dibujado debajo (suelos en contacto con el aire exterior)",
+   "articulo": "DB-HR, tabla 2.1, 3.1.2.5 y tabla 3.4",
+   "ayuda": false,
+   "clave": "hr_cubiertas_suelos",
+   "detalle": [
+    {
+     "elementos": [],
+     "estado": "PENDIENTE",
+     "texto": "Declare el Ld y si domina el ruido de aeronaves en DATOSCTE (Ruido)"
+    }
+   ],
+   "documento": "DB-HR",
+   "estado": "PENDIENTE",
+   "exigencia": "HR · Cubiertas y suelos al aire exterior de recintos protegidos",
+   "limite": "",
+   "origen": "calculo",
+   "valor": ""
+  },
+  {
+   "alcance": "No hay aulas, salas de conferencias, restaurantes ni zonas comunes reguladas",
+   "articulo": "DB-HR, 2.2 y 3.2",
+   "ayuda": false,
+   "clave": "hr_reverberacion",
+   "detalle": [],
+   "documento": "DB-HR",
+   "estado": "NO APLICA",
+   "exigencia": "HR · Tiempo de reverberación y absorción",
+   "limite": "",
+   "origen": "calculo",
+   "valor": ""
+  },
+  {
+   "alcance": "El plugin no comprueba las franjas REI 60, los encuentros con fachadas ni la clase BROOF(t1) de las cubiertas",
+   "articulo": "DB-SI 2, 2",
+   "ayuda": false,
+   "clave": "si_resto",
+   "detalle": [],
+   "documento": "DB-SI",
+   "estado": "NO COMPROBADO",
+   "exigencia": "SI 2 · Propagación por las cubiertas",
+   "limite": "",
+   "origen": "calculo",
+   "valor": ""
+  },
+  {
+   "alcance": "El plugin no comprueba estas secciones",
+   "articulo": "DB-HS 1, 2 y 4",
+   "ayuda": false,
+   "clave": "hs_resto",
+   "detalle": [],
+   "documento": "DB-HS",
+   "estado": "NO COMPROBADO",
+   "exigencia": "HS 1, 2 y 4 · Humedad, residuos y suministro de agua",
+   "limite": "",
+   "origen": "calculo",
+   "valor": ""
+  },
+  {
+   "alcance": "Del DB-SUA 2 solo se comprueban los vidrios (1.3)",
+   "articulo": "DB-SUA 2 a 7",
+   "ayuda": false,
+   "clave": "sua_resto",
+   "detalle": [],
+   "documento": "DB-SUA",
+   "estado": "NO COMPROBADO",
+   "exigencia": "SUA 2 a 7 · Golpes, atrapamiento, encierro, iluminación, ahogamiento y vehículos",
+   "limite": "",
+   "origen": "calculo",
+   "valor": ""
+  },
+  {
+   "alcance": "El plugin comprueba el aislamiento por la opción simplificada y calcula lo que pide el tiempo de reverberación; no comprueba el ruido ni las vibraciones de las instalaciones (equipos, conductos, sujeciones y bancadas), que dependen de los datos de los suministradores",
+   "articulo": "DB-HR, 2.3 y 3.3",
+   "ayuda": false,
+   "clave": "hr",
+   "detalle": [],
+   "documento": "DB-HR",
+   "estado": "NO COMPROBADO",
+   "exigencia": "HR · Ruido y vibraciones de las instalaciones",
+   "limite": "",
+   "origen": "calculo",
+   "valor": ""
+  },
+  {
+   "alcance": "Solo la ayuda de flexión y flecha de ESTRUCTURAVERIFICAR",
+   "articulo": "DB-SE",
+   "ayuda": false,
+   "clave": "se",
+   "detalle": [],
+   "documento": "DB-SE",
+   "estado": "NO COMPROBADO",
+   "exigencia": "SE · Seguridad estructural",
+   "limite": "",
+   "origen": "calculo",
+   "valor": ""
+  }
+ ],
+ "datos_calculo": {
+  "altura_evacuacion": {
+   "ascendente_m": 0.0,
+   "cota_salida_m": 0.0,
+   "descendente_m": 0.0,
+   "motivo": null,
+   "motivo_por_planta": "Las comprobaciones no generan una tabla de alturas por planta.",
+   "origen": "calculo",
+   "por_planta": null
+  },
+  "demanda_acs": {
+   "centralizada_declarada": null,
+   "energia_mensual_kWh": null,
+   "factor_centralizacion": 1.0,
+   "litros_dia_60C": 42.0,
+   "motivo": "El cálculo cuenta un dormitorio supuesto en: Vivienda.",
+   "motivo_energia": "No hay demanda completa o faltan provincia y altitud.",
+   "motivo_perdidas": "Pérdidas sin declarar en DATOSCTE.",
+   "ocupacion_personas": 1.5,
+   "origen": "calculo",
+   "perdidas_mensual_kWh": null,
+   "perdidas_porcentaje": null,
+   "unidades": [
+    {
+     "dormitorios": 1,
+     "dormitorios_supuestos": true,
+     "litros_dia": 42.0,
+     "nombre": "Vivienda",
+     "ocupacion_personas": 1.5
+    }
+   ]
+  }
+ },
+ "envolvente": [
+  {
+   "Fsh": null,
+   "Fsh_causa": "",
+   "Fsh_difusa": null,
+   "Fsh_directa": null,
+   "Fsh_geometrico": null,
+   "Fsh_lamas": null,
+   "Fsh_retranqueo": null,
+   "Fsh_voladizo": null,
+   "U_W_m2K": null,
+   "U_lim_W_m2K": null,
+   "alcance": "U del elemento; no certifica K, condensaciones ni el DB-HE completo",
+   "capas": [],
+   "clase_aire": null,
+   "clase_minima": null,
+   "clima": "",
+   "doble_ventana": "",
+   "estado_U": "PENDIENTE",
+   "estado_aire": "NO APLICA",
+   "estado_solar": "NO APLICA",
+   "g_efectivo": null,
+   "g_objetivo": null,
+   "id": "937e95bba5c94a3abeedaf225a66ae25",
+   "motivo_U": "Zona de invierno no fijada o no válida",
+   "motivo_aire": "Criterio de huecos",
+   "motivo_solar": "Criterio de huecos",
+   "motivo_solucion": "El elemento no tiene una tipología resoluble ni composición por capas.",
+   "nombre": "",
+   "orientacion": null,
+   "referencia": "",
+   "retranqueo_m": null,
+   "severidad_verano": null,
+   "solucion": null,
+   "sombra_de": "",
+   "tipo": "wall",
+   "voladizo_D_m": null,
+   "voladizo_L_m": null,
+   "voladizo_de": "",
+   "zona_invierno": ""
+  },
+  {
+   "Fsh": null,
+   "Fsh_causa": "",
+   "Fsh_difusa": null,
+   "Fsh_directa": null,
+   "Fsh_geometrico": null,
+   "Fsh_lamas": null,
+   "Fsh_retranqueo": null,
+   "Fsh_voladizo": null,
+   "U_W_m2K": null,
+   "U_lim_W_m2K": null,
+   "alcance": "U del elemento; no certifica K, condensaciones ni el DB-HE completo",
+   "capas": [],
+   "clase_aire": null,
+   "clase_minima": null,
+   "clima": "",
+   "doble_ventana": "",
+   "estado_U": "PENDIENTE",
+   "estado_aire": "NO APLICA",
+   "estado_solar": "NO APLICA",
+   "g_efectivo": null,
+   "g_objetivo": null,
+   "id": "9de93908e7fe4370a2d625a75763b91f",
+   "motivo_U": "Zona de invierno no fijada o no válida",
+   "motivo_aire": "Criterio de huecos",
+   "motivo_solar": "Criterio de huecos",
+   "motivo_solucion": "El elemento no tiene una tipología resoluble ni composición por capas.",
+   "nombre": "",
+   "orientacion": null,
+   "referencia": "",
+   "retranqueo_m": null,
+   "severidad_verano": null,
+   "solucion": null,
+   "sombra_de": "",
+   "tipo": "wall",
+   "voladizo_D_m": null,
+   "voladizo_L_m": null,
+   "voladizo_de": "",
+   "zona_invierno": ""
+  },
+  {
+   "Fsh": null,
+   "Fsh_causa": "",
+   "Fsh_difusa": null,
+   "Fsh_directa": null,
+   "Fsh_geometrico": null,
+   "Fsh_lamas": null,
+   "Fsh_retranqueo": null,
+   "Fsh_voladizo": null,
+   "U_W_m2K": null,
+   "U_lim_W_m2K": null,
+   "alcance": "U del elemento; no certifica K, condensaciones ni el DB-HE completo",
+   "capas": [],
+   "clase_aire": null,
+   "clase_minima": null,
+   "clima": "",
+   "doble_ventana": "",
+   "estado_U": "PENDIENTE",
+   "estado_aire": "NO APLICA",
+   "estado_solar": "NO APLICA",
+   "g_efectivo": null,
+   "g_objetivo": null,
+   "id": "cf15ff5c030d4cc5905564d05df05131",
+   "motivo_U": "Zona de invierno no fijada o no válida",
+   "motivo_aire": "Criterio de huecos",
+   "motivo_solar": "Criterio de huecos",
+   "motivo_solucion": "El elemento no tiene una tipología resoluble ni composición por capas.",
+   "nombre": "",
+   "orientacion": null,
+   "referencia": "",
+   "retranqueo_m": null,
+   "severidad_verano": null,
+   "solucion": null,
+   "sombra_de": "",
+   "tipo": "wall",
+   "voladizo_D_m": null,
+   "voladizo_L_m": null,
+   "voladizo_de": "",
+   "zona_invierno": ""
+  },
+  {
+   "Fsh": null,
+   "Fsh_causa": "",
+   "Fsh_difusa": null,
+   "Fsh_directa": null,
+   "Fsh_geometrico": null,
+   "Fsh_lamas": null,
+   "Fsh_retranqueo": null,
+   "Fsh_voladizo": null,
+   "U_W_m2K": null,
+   "U_lim_W_m2K": null,
+   "alcance": "U del elemento; no certifica K, condensaciones ni el DB-HE completo",
+   "capas": [],
+   "clase_aire": null,
+   "clase_minima": null,
+   "clima": "",
+   "doble_ventana": "",
+   "estado_U": "PENDIENTE",
+   "estado_aire": "NO APLICA",
+   "estado_solar": "NO APLICA",
+   "g_efectivo": null,
+   "g_objetivo": null,
+   "id": "b1768c7a25cc4d828c08460728e8cdaa",
+   "motivo_U": "Zona de invierno no fijada o no válida",
+   "motivo_aire": "Criterio de huecos",
+   "motivo_solar": "Criterio de huecos",
+   "motivo_solucion": "El elemento no tiene una tipología resoluble ni composición por capas.",
+   "nombre": "",
+   "orientacion": null,
+   "referencia": "",
+   "retranqueo_m": null,
+   "severidad_verano": null,
+   "solucion": null,
+   "sombra_de": "",
+   "tipo": "wall",
+   "voladizo_D_m": null,
+   "voladizo_L_m": null,
+   "voladizo_de": "",
+   "zona_invierno": ""
+  }
+ ],
+ "esquema": "arqbim-ctex.expediente/1",
+ "fecha": "2027-01-01T00:00:00+00:00",
+ "generador": {
+  "programa": "ARQBIM-CTEX",
+  "version": "1.49.78-dev"
+ },
+ "huella_contenido": "a6336c97c1c38720646bb4eb160605ae5f9365ad1187dc38301c6ea6586afa48",
+ "huella_modelo": "bb87af4c40e451ff20c9f455d05d8453704eb9e3fde1e5ee7cc92c315d0545ae",
+ "incompletos": [],
+ "niveles": {
+  "active": "90750a8e41885f5f9d4ca7c656ba2c1f",
+  "levels": [
+   {
+    "codigo": "P00",
+    "elevation": 0.0,
+    "id": "90750a8e41885f5f9d4ca7c656ba2c1f",
+    "name": "Planta baja"
+   }
+  ],
+  "schema": 1
+ },
+ "no_incluido": [
+  "agentes del proyecto (promotor, proyectista y otros técnicos)",
+  "referencia catastral y datos urbanísticos",
+  "instalaciones calculadas (pluviales, saneamiento, agua caliente, fotovoltaica e iluminación)",
+  "mediciones (BC3)",
+  "documentos aportados (certificado energético, estudio geotécnico, cálculos externos)"
+ ],
+ "normativa": [
+  {
+   "documento": "CTE",
+   "edicion": "CTE, Parte I: versión de 14-06-2022 (Real Decreto 450/2022), según https://www.codigotecnico.org/DocumentosCTE/DocumentosCTE.html el 23-12-2026; sin cotejar con su PDF, porque el plugin no usa sus tablas",
+   "revisado": "23-12-2026"
+  },
+  {
+   "documento": "DB-HE",
+   "edicion": "DB-HE (Ahorro de energía): articulado de 14-06-2022, comentarios de 22-12-2023",
+   "revisado": "16-12-2026"
+  },
+  {
+   "documento": "DB-SUA",
+   "edicion": "DB-SUA (Seguridad de utilización y accesibilidad): articulado de 14-06-2022, comentarios de 15-07-2024",
+   "revisado": "16-12-2026"
+  },
+  {
+   "documento": "DB-HS",
+   "edicion": "DB-HS (Salubridad): articulado de 14-06-2022, comentarios de 12-02-2025",
+   "revisado": "16-12-2026"
+  },
+  {
+   "documento": "DB-SI",
+   "edicion": "DB-SI (Seguridad en caso de incendio): articulado de 04-03-2025, comentarios de 04-03-2025",
+   "revisado": "16-12-2026"
+  },
+  {
+   "documento": "Habitabilidad",
+   "edicion": "Decreto 10/2019, de 12 de febrero (DOE n.º 33, de 18-02-2019)",
+   "motivo": "Cotejo completo pendiente; el propietario solo confirmó las alturas el 07-11-2026.",
+   "revisado": null
+  },
+  {
+   "documento": "DB-HR",
+   "edicion": "DB-HR (Protección frente al ruido): articulado de 20-12-2019, comentarios de 20-12-2019",
+   "revisado": "16-12-2026"
+  },
+  {
+   "documento": "DB-SE",
+   "edicion": "DB-SE (Seguridad estructural): DB-SE 20-12-2019, SE-AE abril de 2009, SE-C 20-12-2019, SE-A enero de 2008, SE-F 20-12-2019 y SE-M 20-12-2019, según https://www.codigotecnico.org/DocumentosCTE/DocumentosCTE.html el 23-12-2026; sin cotejar con su PDF, porque el plugin no usa sus tablas",
+   "revisado": "23-12-2026"
+  }
+ ],
+ "proyecto": {
+  "datos_confirmados": false,
+  "emplazamiento": {
+   "altitud": null,
+   "municipio": "",
+   "origen_zona": "",
+   "provincia": ""
+  },
+  "norte_grados": 0.0,
+  "pendientes": [
+   "zona climática de invierno sin fijar",
+   "severidad climática de verano sin fijar",
+   "emplazamiento (provincia y altitud) sin indicar",
+   "norte y usos del edificio sin revisar (pueden ser los valores por defecto)"
+  ],
+  "usos": {
+   "carga_dbhe": "",
+   "horario_dbhe": "",
+   "tipo_edificio_cee": "ViviendaUnifamiliar",
+   "uso_dbhe": "residencial privado",
+   "uso_dbsi": "Residencial Vivienda"
+  },
+  "zona": {
+   "invierno": null,
+   "texto": "sin fijar",
+   "verano": null
+  }
+ },
+ "resumen": {
+  "estado": "PENDIENTE",
+  "por_estado": {
+   "CUMPLE": 3,
+   "NO APLICA": 35,
+   "NO COMPROBADO": 5,
+   "PENDIENTE": 11
+  }
+ },
+ "soluciones": {
+  "cubiertas": [],
+  "forjados": [],
+  "huecos": [],
+  "muros": [
+   {
+    "definicion": {
+     "id": "a2b363ccdaea5eebb1df1b34170e261b",
+     "layers": [
+      [
+       0.015,
+       "Placa de yeso laminado"
+      ],
+      [
+       0.048,
+       "Montante 48 + lana mineral"
+      ],
+      [
+       0.015,
+       "Placa de yeso laminado"
+      ]
+     ],
+     "material": "Montante 48 + lana mineral",
+     "name": "PYL 78/48",
+     "orden_capas": "cara-dibujada",
+     "thickness": 0.078,
+     "wall_category": "particion"
+    },
+    "elementos": 0,
+    "nombre": "PYL 78/48",
+    "prestaciones": {
+     "RA_dBA": null,
+     "RA_motivo": "ARQBIM-CTEX no calcula el aislamiento acústico: declárelo en TIPOLOGIAS desde el Catálogo de Elementos Constructivos, un ensayo o el cálculo del DB-HR",
+     "RA_origen": null,
+     "RA_tr_dBA": null,
+     "RA_tr_motivo": "sin RA,tr declarado en TIPOLOGIAS",
+     "RA_tr_origen": null,
+     "condicion_fachada": null,
+     "masa_kg_m2": null,
+     "masa_motivo": "sin densidad en la biblioteca térmica: Placa de yeso laminado, Montante 48 + lana mineral",
+     "masa_origen": null,
+     "mejora_RA_dBA": null,
+     "sistema_acustico": null,
+     "trasdosado_una_cara": false
+    }
+   },
+   {
+    "definicion": {
+     "id": "189e5d89a712569185050b4eecd1c7fb",
+     "layers": [
+      [
+       0.025,
+       "Placa de yeso laminado 2x12,5"
+      ],
+      [
+       0.048,
+       "Montante 48 + lana mineral"
+      ],
+      [
+       0.025,
+       "Placa de yeso laminado 2x12,5"
+      ]
+     ],
+     "material": "Montante 48 + lana mineral",
+     "name": "PYL 98/48",
+     "orden_capas": "cara-dibujada",
+     "thickness": 0.098,
+     "wall_category": "particion"
+    },
+    "elementos": 0,
+    "nombre": "PYL 98/48",
+    "prestaciones": {
+     "RA_dBA": null,
+     "RA_motivo": "ARQBIM-CTEX no calcula el aislamiento acústico: declárelo en TIPOLOGIAS desde el Catálogo de Elementos Constructivos, un ensayo o el cálculo del DB-HR",
+     "RA_origen": null,
+     "RA_tr_dBA": null,
+     "RA_tr_motivo": "sin RA,tr declarado en TIPOLOGIAS",
+     "RA_tr_origen": null,
+     "condicion_fachada": null,
+     "masa_kg_m2": null,
+     "masa_motivo": "sin densidad en la biblioteca térmica: Placa de yeso laminado 2x12,5, Montante 48 + lana mineral",
+     "masa_origen": null,
+     "mejora_RA_dBA": null,
+     "sistema_acustico": null,
+     "trasdosado_una_cara": false
+    }
+   },
+   {
+    "definicion": {
+     "id": "e10db9aae434589e852d7233155b5365",
+     "layers": [
+      [
+       0.015,
+       "Placa de yeso laminado"
+      ],
+      [
+       0.07,
+       "Montante 70 + lana mineral"
+      ],
+      [
+       0.015,
+       "Placa de yeso laminado"
+      ]
+     ],
+     "material": "Montante 70 + lana mineral",
+     "name": "PYL 100/70",
+     "orden_capas": "cara-dibujada",
+     "thickness": 0.1,
+     "wall_category": "particion"
+    },
+    "elementos": 0,
+    "nombre": "PYL 100/70",
+    "prestaciones": {
+     "RA_dBA": null,
+     "RA_motivo": "ARQBIM-CTEX no calcula el aislamiento acústico: declárelo en TIPOLOGIAS desde el Catálogo de Elementos Constructivos, un ensayo o el cálculo del DB-HR",
+     "RA_origen": null,
+     "RA_tr_dBA": null,
+     "RA_tr_motivo": "sin RA,tr declarado en TIPOLOGIAS",
+     "RA_tr_origen": null,
+     "condicion_fachada": null,
+     "masa_kg_m2": null,
+     "masa_motivo": "sin densidad en la biblioteca térmica: Placa de yeso laminado, Montante 70 + lana mineral",
+     "masa_origen": null,
+     "mejora_RA_dBA": null,
+     "sistema_acustico": null,
+     "trasdosado_una_cara": false
+    }
+   },
+   {
+    "definicion": {
+     "id": "a31cdb6329b452d0932b83dda3048163",
+     "layers": [
+      [
+       0.025,
+       "Placa de yeso laminado 2x12,5"
+      ],
+      [
+       0.07,
+       "Montante 70 + lana mineral"
+      ],
+      [
+       0.025,
+       "Placa de yeso laminado 2x12,5"
+      ]
+     ],
+     "material": "Montante 70 + lana mineral",
+     "name": "PYL 120/70",
+     "orden_capas": "cara-dibujada",
+     "thickness": 0.12,
+     "wall_category": "particion"
+    },
+    "elementos": 0,
+    "nombre": "PYL 120/70",
+    "prestaciones": {
+     "RA_dBA": null,
+     "RA_motivo": "ARQBIM-CTEX no calcula el aislamiento acústico: declárelo en TIPOLOGIAS desde el Catálogo de Elementos Constructivos, un ensayo o el cálculo del DB-HR",
+     "RA_origen": null,
+     "RA_tr_dBA": null,
+     "RA_tr_motivo": "sin RA,tr declarado en TIPOLOGIAS",
+     "RA_tr_origen": null,
+     "condicion_fachada": null,
+     "masa_kg_m2": null,
+     "masa_motivo": "sin densidad en la biblioteca térmica: Placa de yeso laminado 2x12,5, Montante 70 + lana mineral",
+     "masa_origen": null,
+     "mejora_RA_dBA": null,
+     "sistema_acustico": null,
+     "trasdosado_una_cara": false
+    }
+   },
+   {
+    "definicion": {
+     "id": "92ad38c0f5d857a9957b7ddf4c67d506",
+     "layers": [
+      [
+       0.015,
+       "Placa de yeso laminado"
+      ],
+      [
+       0.09,
+       "Montante 90 + lana mineral"
+      ],
+      [
+       0.015,
+       "Placa de yeso laminado"
+      ]
+     ],
+     "material": "Montante 90 + lana mineral",
+     "name": "PYL 120/90",
+     "orden_capas": "cara-dibujada",
+     "thickness": 0.12,
+     "wall_category": "particion"
+    },
+    "elementos": 0,
+    "nombre": "PYL 120/90",
+    "prestaciones": {
+     "RA_dBA": null,
+     "RA_motivo": "ARQBIM-CTEX no calcula el aislamiento acústico: declárelo en TIPOLOGIAS desde el Catálogo de Elementos Constructivos, un ensayo o el cálculo del DB-HR",
+     "RA_origen": null,
+     "RA_tr_dBA": null,
+     "RA_tr_motivo": "sin RA,tr declarado en TIPOLOGIAS",
+     "RA_tr_origen": null,
+     "condicion_fachada": null,
+     "masa_kg_m2": null,
+     "masa_motivo": "sin densidad en la biblioteca térmica: Placa de yeso laminado, Montante 90 + lana mineral",
+     "masa_origen": null,
+     "mejora_RA_dBA": null,
+     "sistema_acustico": null,
+     "trasdosado_una_cara": false
+    }
+   },
+   {
+    "definicion": {
+     "id": "82d5b04b1abf50d48e865bb822d3243b",
+     "layers": [
+      [
+       0.025,
+       "Placa de yeso laminado 2x12,5"
+      ],
+      [
+       0.09,
+       "Montante 90 + lana mineral"
+      ],
+      [
+       0.025,
+       "Placa de yeso laminado 2x12,5"
+      ]
+     ],
+     "material": "Montante 90 + lana mineral",
+     "name": "PYL 140/90",
+     "orden_capas": "cara-dibujada",
+     "thickness": 0.14,
+     "wall_category": "particion"
+    },
+    "elementos": 0,
+    "nombre": "PYL 140/90",
+    "prestaciones": {
+     "RA_dBA": null,
+     "RA_motivo": "ARQBIM-CTEX no calcula el aislamiento acústico: declárelo en TIPOLOGIAS desde el Catálogo de Elementos Constructivos, un ensayo o el cálculo del DB-HR",
+     "RA_origen": null,
+     "RA_tr_dBA": null,
+     "RA_tr_motivo": "sin RA,tr declarado en TIPOLOGIAS",
+     "RA_tr_origen": null,
+     "condicion_fachada": null,
+     "masa_kg_m2": null,
+     "masa_motivo": "sin densidad en la biblioteca térmica: Placa de yeso laminado 2x12,5, Montante 90 + lana mineral",
+     "masa_origen": null,
+     "mejora_RA_dBA": null,
+     "sistema_acustico": null,
+     "trasdosado_una_cara": false
+    }
+   },
+   {
+    "definicion": {
+     "id": "529153f08c44536eb9174ae629cb1e31",
+     "layers": [
+      [
+       0.015,
+       "Guarnecido de yeso"
+      ],
+      [
+       0.07,
+       "Ladrillo hueco doble"
+      ],
+      [
+       0.015,
+       "Guarnecido de yeso"
+      ]
+     ],
+     "material": "Ladrillo hueco doble",
+     "name": "Partición LHD 7 guarnecida",
+     "orden_capas": "cara-dibujada",
+     "thickness": 0.1,
+     "wall_category": "particion"
+    },
+    "elementos": 0,
+    "nombre": "Partición LHD 7 guarnecida",
+    "prestaciones": {
+     "RA_dBA": null,
+     "RA_motivo": "ARQBIM-CTEX no calcula el aislamiento acústico: declárelo en TIPOLOGIAS desde el Catálogo de Elementos Constructivos, un ensayo o el cálculo del DB-HR",
+     "RA_origen": null,
+     "RA_tr_dBA": null,
+     "RA_tr_motivo": "sin RA,tr declarado en TIPOLOGIAS",
+     "RA_tr_origen": null,
+     "condicion_fachada": null,
+     "masa_kg_m2": null,
+     "masa_motivo": "sin densidad en la biblioteca térmica: Guarnecido de yeso, Ladrillo hueco doble",
+     "masa_origen": null,
+     "mejora_RA_dBA": null,
+     "sistema_acustico": null,
+     "trasdosado_una_cara": false
+    }
+   },
+   {
+    "definicion": {
+     "id": "30129d59208956a5838fa2eea0db886b",
+     "layers": [
+      [
+       0.14,
+       "Bloque Termoarcilla"
+      ]
+     ],
+     "material": "Bloque Termoarcilla",
+     "name": "Termoarcilla 14",
+     "orden_capas": "exterior-interior",
+     "thickness": 0.14,
+     "wall_category": "fachada"
+    },
+    "elementos": 0,
+    "nombre": "Termoarcilla 14",
+    "prestaciones": {
+     "RA_dBA": null,
+     "RA_motivo": "ARQBIM-CTEX no calcula el aislamiento acústico: declárelo en TIPOLOGIAS desde el Catálogo de Elementos Constructivos, un ensayo o el cálculo del DB-HR",
+     "RA_origen": null,
+     "RA_tr_dBA": null,
+     "RA_tr_motivo": "sin RA,tr declarado en TIPOLOGIAS",
+     "RA_tr_origen": null,
+     "condicion_fachada": null,
+     "masa_kg_m2": null,
+     "masa_motivo": "sin densidad en la biblioteca térmica: Bloque Termoarcilla",
+     "masa_origen": null,
+     "mejora_RA_dBA": null,
+     "sistema_acustico": null,
+     "trasdosado_una_cara": false
+    }
+   },
+   {
+    "definicion": {
+     "id": "c3a05d5c5b7554f694d0fbc60cd0634e",
+     "layers": [
+      [
+       0.19,
+       "Bloque Termoarcilla"
+      ]
+     ],
+     "material": "Bloque Termoarcilla",
+     "name": "Termoarcilla 19",
+     "orden_capas": "exterior-interior",
+     "thickness": 0.19,
+     "wall_category": "fachada"
+    },
+    "elementos": 0,
+    "nombre": "Termoarcilla 19",
+    "prestaciones": {
+     "RA_dBA": null,
+     "RA_motivo": "ARQBIM-CTEX no calcula el aislamiento acústico: declárelo en TIPOLOGIAS desde el Catálogo de Elementos Constructivos, un ensayo o el cálculo del DB-HR",
+     "RA_origen": null,
+     "RA_tr_dBA": null,
+     "RA_tr_motivo": "sin RA,tr declarado en TIPOLOGIAS",
+     "RA_tr_origen": null,
+     "condicion_fachada": null,
+     "masa_kg_m2": null,
+     "masa_motivo": "sin densidad en la biblioteca térmica: Bloque Termoarcilla",
+     "masa_origen": null,
+     "mejora_RA_dBA": null,
+     "sistema_acustico": null,
+     "trasdosado_una_cara": false
+    }
+   },
+   {
+    "definicion": {
+     "id": "0273059553395c9081b1c65797c309ac",
+     "layers": [
+      [
+       0.24,
+       "Bloque Termoarcilla"
+      ]
+     ],
+     "material": "Bloque Termoarcilla",
+     "name": "Termoarcilla 24",
+     "orden_capas": "exterior-interior",
+     "thickness": 0.24,
+     "wall_category": "fachada"
+    },
+    "elementos": 0,
+    "nombre": "Termoarcilla 24",
+    "prestaciones": {
+     "RA_dBA": null,
+     "RA_motivo": "ARQBIM-CTEX no calcula el aislamiento acústico: declárelo en TIPOLOGIAS desde el Catálogo de Elementos Constructivos, un ensayo o el cálculo del DB-HR",
+     "RA_origen": null,
+     "RA_tr_dBA": null,
+     "RA_tr_motivo": "sin RA,tr declarado en TIPOLOGIAS",
+     "RA_tr_origen": null,
+     "condicion_fachada": null,
+     "masa_kg_m2": null,
+     "masa_motivo": "sin densidad en la biblioteca térmica: Bloque Termoarcilla",
+     "masa_origen": null,
+     "mejora_RA_dBA": null,
+     "sistema_acustico": null,
+     "trasdosado_una_cara": false
+    }
+   },
+   {
+    "definicion": {
+     "id": "51b8736e626f589ab23f2bb15d11e086",
+     "layers": [
+      [
+       0.29,
+       "Bloque Termoarcilla"
+      ]
+     ],
+     "material": "Bloque Termoarcilla",
+     "name": "Termoarcilla 29",
+     "orden_capas": "exterior-interior",
+     "thickness": 0.29,
+     "wall_category": "fachada"
+    },
+    "elementos": 0,
+    "nombre": "Termoarcilla 29",
+    "prestaciones": {
+     "RA_dBA": null,
+     "RA_motivo": "ARQBIM-CTEX no calcula el aislamiento acústico: declárelo en TIPOLOGIAS desde el Catálogo de Elementos Constructivos, un ensayo o el cálculo del DB-HR",
+     "RA_origen": null,
+     "RA_tr_dBA": null,
+     "RA_tr_motivo": "sin RA,tr declarado en TIPOLOGIAS",
+     "RA_tr_origen": null,
+     "condicion_fachada": null,
+     "masa_kg_m2": null,
+     "masa_motivo": "sin densidad en la biblioteca térmica: Bloque Termoarcilla",
+     "masa_origen": null,
+     "mejora_RA_dBA": null,
+     "sistema_acustico": null,
+     "trasdosado_una_cara": false
+    }
+   },
+   {
+    "definicion": {
+     "id": "0da7af04771c553fa37ce9105308c1f6",
+     "layers": [
+      [
+       0.115,
+       "Ladrillo cara vista"
+      ],
+      [
+       0.01,
+       "Enfoscado de mortero"
+      ],
+      [
+       0.05,
+       "Lana mineral"
+      ],
+      [
+       0.07,
+       "Ladrillo hueco doble"
+      ],
+      [
+       0.015,
+       "Guarnecido de yeso"
+      ]
+     ],
+     "material": "Ladrillo cara vista",
+     "name": "Fachada caravista + aislamiento + LHD (ejemplo)",
+     "orden_capas": "exterior-interior",
+     "thickness": 0.26,
+     "wall_category": "fachada"
+    },
+    "elementos": 0,
+    "nombre": "Fachada caravista + aislamiento + LHD (ejemplo)",
+    "prestaciones": {
+     "RA_dBA": null,
+     "RA_motivo": "ARQBIM-CTEX no calcula el aislamiento acústico: declárelo en TIPOLOGIAS desde el Catálogo de Elementos Constructivos, un ensayo o el cálculo del DB-HR",
+     "RA_origen": null,
+     "RA_tr_dBA": null,
+     "RA_tr_motivo": "sin RA,tr declarado en TIPOLOGIAS",
+     "RA_tr_origen": null,
+     "condicion_fachada": null,
+     "masa_kg_m2": null,
+     "masa_motivo": "sin densidad en la biblioteca térmica: Ladrillo cara vista, Enfoscado de mortero, Lana mineral, Ladrillo hueco doble, Guarnecido de yeso",
+     "masa_origen": null,
+     "mejora_RA_dBA": null,
+     "sistema_acustico": null,
+     "trasdosado_una_cara": false
+    }
+   }
+  ],
+  "pilares": []
+ },
+ "superficies": {
+  "criterio": "extremadura_2019",
+  "recintos": [
+   {
+    "computable": 21.5625,
+    "criterion": "Decreto 10/2019 de Extremadura, art. 2.3",
+    "enclosure": "interior",
+    "factor": 1.0,
+    "habitable": true,
+    "height": 2.5,
+    "id": "aa8d70d4cf614fedbf030da9bd051531",
+    "level": "Planta baja",
+    "motivo_use_deducido": "El nombre no permite deducir un grupo de uso.",
+    "name": "Caja de unidades",
+    "net": 21.5625,
+    "notes": [],
+    "unidad_uso": null,
+    "use": "",
+    "use_deducido": null,
+    "useful": 21.5625
+   }
+  ],
+  "totales": {
+   "computable": 21.5625,
+   "construida": 26.5625,
+   "construida_por_planta": {
+    "Planta baja": 26.5625
+   },
+   "exterior_computable": 0.0,
+   "habitable": 21.5625,
+   "por_unidad_uso": {
+    "": {
+     "computable": 21.5625,
+     "exterior_computable": 0.0,
+     "habitable": 21.5625,
+     "unidad_uso": null,
+     "useful_interior": 21.5625
+    }
+   },
+   "useful_interior": 21.5625
+  }
+ }
+}

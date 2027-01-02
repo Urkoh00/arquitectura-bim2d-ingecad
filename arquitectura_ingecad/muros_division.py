@@ -46,7 +46,18 @@ class DivideMuroTool(WallTypeChoice, Tool):
         if self.pending:
             key, self.pending = self.pending, None
             if key == 'parts':
-                return self.on_option(raw)
+                # La respuesta pertenece a este campo: «Espesor» o «2,5» no
+                # deben convertirse en otra opción de la herramienta.
+                try:
+                    cantidad = int(raw)
+                    if cantidad < 2:
+                        raise ValueError
+                except ValueError:
+                    self.ctx.echo('Indique un número entero de partes, al menos 2.')
+                else:
+                    self.parts = type(self)._last_parts = cantidad
+                self._prompt()
+                return True
             try:
                 v = float(txt)
                 if not (math.isfinite(v) and v >= 0):

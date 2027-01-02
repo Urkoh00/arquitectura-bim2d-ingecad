@@ -1,10 +1,21 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Resumen: fichas carpinteria lectura; reutiliza los mismos valores y validaciones de las órdenes.
 from __future__ import annotations
+from .contextos_carpinteria import (
+    ContextoActualizarCarpinteria,
+    ContextoCambiarClaseCarpinteria,
+    ContextoCambiarReferenciaCarpinteria,
+    ContextoElegirTipoCarpinteria,
+    ContextoLeerCarpinteria,
+)
 from .controles import seleccionar_dato
 
-from .fichas_carpinteria_vista import (CARPENTRY_MATERIALS, PREVIEW_PARTS, papeles_carpinteria as _papeles_carpinteria)
-from .fichas_controles import (ARMARIO)
+from .fichas_carpinteria_vista import (
+    CARPENTRY_MATERIALS,
+    PREVIEW_PARTS,
+    papeles_carpinteria as _papeles_carpinteria,
+)
+from .fichas_controles import ARMARIO
 
 
 def elegir_carpinteria(valores, *, laminas, leaves):
@@ -15,6 +26,7 @@ def elegir_carpinteria(valores, *, laminas, leaves):
             control.setValue(valor)
         else:
             seleccionar_dato(control, valor)
+
 
 # Alias interno conservado para los módulos que aún usan este nombre.
 _carpinteria_elegir = elegir_carpinteria
@@ -36,6 +48,7 @@ def leer_doble_carpinteria(activa, *, db):
         "doble_rs": db["doble_rs"].value() or None,
     }
 
+
 # Alias interno conservado para los módulos que aún usan este nombre.
 _carpinteria_leer_doble = leer_doble_carpinteria
 
@@ -49,6 +62,7 @@ def poner_doble_carpinteria(valores, *, db, OP):
         db[clave].setValue(float(valores.get(clave) or OP.DB.DEFECTOS[clave] or 0.0))
     for clave in ("doble_material", "doble_glass_material"):
         db[clave].setText(str(valores.get(clave) or OP.DB.DEFECTOS[clave]))
+
 
 # Alias interno conservado para los módulos que aún usan este nombre.
 _carpinteria_poner_doble = poner_doble_carpinteria
@@ -66,6 +80,7 @@ def leer_sombras_carpinteria(activas, *, sf, QLineEdit):
             control.text().strip() if isinstance(control, QLineEdit) else control.value()
         )
     return salida
+
 
 # Alias interno conservado para los módulos que aún usan este nombre.
 _carpinteria_leer_sombras = leer_sombras_carpinteria
@@ -85,6 +100,7 @@ def poner_sombras_carpinteria(valores, *, sf, QLineEdit):
         else:
             control.setValue(float(valores[clave]))
 
+
 # Alias interno conservado para los módulos que aún usan este nombre.
 _carpinteria_poner_sombras = poner_sombras_carpinteria
 
@@ -97,6 +113,7 @@ def material_carpinteria(key, role, *, QComboBox, record, OP, d):
     box.setCurrentText(str(record.get(key) or OP.part_material(d, role)))
     return box
 
+
 # Alias interno conservado para los módulos que aún usan este nombre.
 _carpinteria_material = material_carpinteria
 
@@ -107,6 +124,7 @@ def mostrar_carpinteria(widget, on, form):
     lab = form.labelForField(widget)
     if lab is not None:
         lab.setVisible(on)
+
 
 # Alias interno conservado para los módulos que aún usan este nombre.
 _carpinteria_mostrar = mostrar_carpinteria
@@ -124,6 +142,7 @@ def llenar_aperturas_carpinteria(*, typ, operation, d, OP):
     pos = operation.findData(current)
     operation.setCurrentIndex(pos if pos >= 0 else 0)
     operation.blockSignals(False)
+
 
 # Alias interno conservado para los módulos que aún usan este nombre.
 _carpinteria_llenar_aperturas = llenar_aperturas_carpinteria
@@ -158,6 +177,7 @@ def evaluar_carpinteria(v, *, OP, _sample_spec, PT):
         piezas = []
     return out, piezas
 
+
 # Alias interno conservado para los módulos que aún usan este nombre.
 _carpinteria_evaluar = evaluar_carpinteria
 
@@ -165,6 +185,7 @@ _carpinteria_evaluar = evaluar_carpinteria
 def problemas_carpinteria(v, *, evaluar):
     """Problemas carpinteria; comparte la implementación usada por las órdenes."""
     return evaluar(v)[0]
+
 
 # Alias interno conservado para los módulos que aún usan este nombre.
 _carpinteria_problemas = problemas_carpinteria
@@ -178,122 +199,77 @@ def invalidar_carpinteria(mensaje, *, status, panel_he, buttons, preview):
     buttons.button(buttons.StandardButton.Ok).setEnabled(False)
     preview.update()
 
+
 # Alias interno conservado para los módulos que aún usan este nombre.
 _carpinteria_invalidar = invalidar_carpinteria
 
 
-def actualizar_carpinteria(
-    *_,
-    typ,
-    regla_tapajuntas,
-    tapajuntas_ancho,
-    facet,
-    curve_mode,
-    show,
-    operation,
-    editing,
-    hinge,
-    leaves,
-    principal,
-    angulo_apertura,
-    altura_manilla,
-    hojas_manillas,
-    cantidad_manillas,
-    m_manilla,
-    mf,
-    preset,
-    leaf,
-    leaf2,
-    width,
-    hole,
-    sill_kind,
-    ff,
-    frame_w,
-    frame_d,
-    face,
-    setback,
-    setback_from,
-    frame_box,
-    mats,
-    grupo_fijos,
-    grupo_sf,
-    grupo_db,
-    db,
-    sf,
-    m_glass,
-    fijos,
-    m_sill,
-    ifc,
-    OP,
-    pt_tipo,
-    caja_dibujos,
-    caja_protecciones,
-    grupo_pt,
-    pt_apertura,
-    pt_hojas,
-    pt_estado,
-    fp,
-    pt_bajada,
-    pt_cajon,
-    pt_alto,
-    pt_material,
-    laminas,
-    mostrar_aperturas,
-    LA,
-    mostrar_protecciones,
-    panel_he,
-    ultima,
-    PT,
-    read,
-    invalidar,
-    evaluar,
-    _sample_spec,
-    status,
-    record,
-    buttons,
-    preview,
-):
+def actualizar_carpinteria(*_, campos_formulario: ContextoActualizarCarpinteria):
     """Actualizar carpinteria; comparte la implementación usada por las órdenes."""
-    kind = typ.currentData()
+    kind = campos_formulario.typ.currentData()
     door, window = kind == "door", kind == "window"
-    regla_tapajuntas.setVisible(kind != "gap" and tapajuntas_ancho.value() > 0)
-    # En una geometría plana este dato se conserva, pero no interviene.
-    facet.setEnabled(curve_mode.currentData() == "curva")
-    show(operation, kind != "gap")
-    if not editing:
-        show(hinge, window and operation.currentData() == "TILTANDTURN")
-    show(leaves, kind != "gap")
-    principal.setEnabled(kind != "gap" and leaves.value() == 2)
-    con_manilla = kind != "gap" and operation.currentData() != "FIXED"
-    show(
-        angulo_apertura,
-        con_manilla and operation.currentData() in ("SWINGING", "SIDEHUNG", "TILTANDTURN"),
+    campos_formulario.regla_tapajuntas.setVisible(
+        kind != "gap" and campos_formulario.tapajuntas_ancho.value() > 0
     )
-    show(altura_manilla, con_manilla)
-    show(hojas_manillas, door and operation.currentData() == "SWINGING" and leaves.value() == 2)
-    show(cantidad_manillas, window and operation.currentData() not in ("FIXED", "SLIDING"))
-    show(m_manilla, con_manilla, mf)
-    leaves.setMaximum(2 if door else 6)
-    for w in (preset, leaf, leaf2):
-        show(w, door)
-    show(leaf2, door and leaves.value() == 2)
-    show(width, not door or curve_mode.currentData() == "curva")
-    show(hole, door)
-    show(sill_kind, window, ff)
-    for w in (frame_w, frame_d, face):
-        show(w, kind != "gap", ff)
-    show(setback, kind != "gap" and face.currentData() == "distancia", ff)
-    show(setback_from, kind != "gap" and face.currentData() == "distancia", ff)
-    frame_box.setVisible(kind != "gap")
-    mats.setVisible(kind != "gap")
-    plana = kind != "gap" and curve_mode.currentData() != "curva"
-    grupo_fijos.setVisible(plana)
-    grupo_sf.setVisible(plana)
-    grupo_db.setVisible(plana)
-    for clave, control in db.items():
+    # En una geometría plana este dato se conserva, pero no interviene.
+    campos_formulario.facet.setEnabled(campos_formulario.curve_mode.currentData() == "curva")
+    campos_formulario.show(campos_formulario.operation, kind != "gap")
+    if not campos_formulario.editing:
+        campos_formulario.show(
+            campos_formulario.hinge,
+            window and campos_formulario.operation.currentData() == "TILTANDTURN",
+        )
+    campos_formulario.show(campos_formulario.leaves, kind != "gap")
+    campos_formulario.principal.setEnabled(kind != "gap" and campos_formulario.leaves.value() == 2)
+    con_manilla = kind != "gap" and campos_formulario.operation.currentData() != "FIXED"
+    campos_formulario.show(
+        campos_formulario.angulo_apertura,
+        con_manilla
+        and campos_formulario.operation.currentData() in ("SWINGING", "SIDEHUNG", "TILTANDTURN"),
+    )
+    campos_formulario.show(campos_formulario.altura_manilla, con_manilla)
+    campos_formulario.show(
+        campos_formulario.hojas_manillas,
+        door
+        and campos_formulario.operation.currentData() == "SWINGING"
+        and campos_formulario.leaves.value() == 2,
+    )
+    campos_formulario.show(
+        campos_formulario.cantidad_manillas,
+        window and campos_formulario.operation.currentData() not in ("FIXED", "SLIDING"),
+    )
+    campos_formulario.show(campos_formulario.m_manilla, con_manilla, campos_formulario.mf)
+    campos_formulario.leaves.setMaximum(2 if door else 6)
+    for w in (campos_formulario.preset, campos_formulario.leaf, campos_formulario.leaf2):
+        campos_formulario.show(w, door)
+    campos_formulario.show(campos_formulario.leaf2, door and campos_formulario.leaves.value() == 2)
+    campos_formulario.show(
+        campos_formulario.width, not door or campos_formulario.curve_mode.currentData() == "curva"
+    )
+    campos_formulario.show(campos_formulario.hole, door)
+    campos_formulario.show(campos_formulario.sill_kind, window, campos_formulario.ff)
+    for w in (campos_formulario.frame_w, campos_formulario.frame_d, campos_formulario.face):
+        campos_formulario.show(w, kind != "gap", campos_formulario.ff)
+    campos_formulario.show(
+        campos_formulario.setback,
+        kind != "gap" and campos_formulario.face.currentData() == "distancia",
+        campos_formulario.ff,
+    )
+    campos_formulario.show(
+        campos_formulario.setback_from,
+        kind != "gap" and campos_formulario.face.currentData() == "distancia",
+        campos_formulario.ff,
+    )
+    campos_formulario.frame_box.setVisible(kind != "gap")
+    campos_formulario.mats.setVisible(kind != "gap")
+    plana = kind != "gap" and campos_formulario.curve_mode.currentData() != "curva"
+    campos_formulario.grupo_fijos.setVisible(plana)
+    campos_formulario.grupo_sf.setVisible(plana)
+    campos_formulario.grupo_db.setVisible(plana)
+    for clave, control in campos_formulario.db.items():
         if clave != "doble":
-            control.setEnabled(db["doble"].isChecked())
-    con_lamas = sf["lamas"].currentData() != "ninguna"
+            control.setEnabled(campos_formulario.db["doble"].isChecked())
+    con_lamas = campos_formulario.sf["lamas"].currentData() != "ninguna"
     for clave in (
         "lamas_angulo",
         "lamas_ancho",
@@ -301,59 +277,86 @@ def actualizar_carpinteria(
         "lamas_separacion",
         "lamas_material",
     ):
-        sf[clave].setEnabled(con_lamas)
+        campos_formulario.sf[clave].setEnabled(con_lamas)
     for clave in ("aletas_espesor", "aletas_material"):
-        sf[clave].setEnabled(bool(sf["aleta_inicio"].value() or sf["aleta_final"].value()))
+        campos_formulario.sf[clave].setEnabled(
+            bool(
+                campos_formulario.sf["aleta_inicio"].value()
+                or campos_formulario.sf["aleta_final"].value()
+            )
+        )
     for clave in ("toldo_salida", "toldo_angulo", "toldo_material"):
-        sf[clave].setEnabled(sf["toldo"].isChecked())
-    show(m_glass, window or plana and any(w.value() for w in fijos.values()), mf)
-    show(m_sill, window and sill_kind.currentData() != "ventanal", mf)
-    ifc.setText(OP.IFC[kind] if kind != "gap" else "IfcOpeningElement")
-    clase = pt_tipo.currentData()
+        campos_formulario.sf[clave].setEnabled(campos_formulario.sf["toldo"].isChecked())
+    campos_formulario.show(
+        campos_formulario.m_glass,
+        window or plana and any(w.value() for w in campos_formulario.fijos.values()),
+        campos_formulario.mf,
+    )
+    campos_formulario.show(
+        campos_formulario.m_sill,
+        window and campos_formulario.sill_kind.currentData() != "ventanal",
+        campos_formulario.mf,
+    )
+    campos_formulario.ifc.setText(
+        campos_formulario.OP.IFC[kind] if kind != "gap" else "IfcOpeningElement"
+    )
+    clase = campos_formulario.pt_tipo.currentData()
     contraventana, persiana = clase in ("contraventana", "mallorquina"), clase == "persiana"
-    caja_dibujos.setVisible(kind != "gap")
-    caja_protecciones.setVisible(kind != "gap")
-    grupo_pt.setVisible(kind != "gap")
-    for w in (pt_apertura, pt_hojas, pt_estado):
-        show(w, contraventana, fp)
-    for w in (pt_bajada, pt_cajon):
-        show(w, persiana, fp)
-    show(pt_alto, persiana and pt_cajon.currentData() != "dintel", fp)
-    show(pt_material, clase != "ninguna", fp)
-    pt_hojas.setMaximum(2 if pt_apertura.currentData() == "corredera" else 4)
+    campos_formulario.caja_dibujos.setVisible(kind != "gap")
+    campos_formulario.caja_protecciones.setVisible(kind != "gap")
+    campos_formulario.grupo_pt.setVisible(kind != "gap")
+    for w in (
+        campos_formulario.pt_apertura,
+        campos_formulario.pt_hojas,
+        campos_formulario.pt_estado,
+    ):
+        campos_formulario.show(w, contraventana, campos_formulario.fp)
+    for w in (campos_formulario.pt_bajada, campos_formulario.pt_cajon):
+        campos_formulario.show(w, persiana, campos_formulario.fp)
+    campos_formulario.show(
+        campos_formulario.pt_alto,
+        persiana and campos_formulario.pt_cajon.currentData() != "dintel",
+        campos_formulario.fp,
+    )
+    campos_formulario.show(campos_formulario.pt_material, clase != "ninguna", campos_formulario.fp)
+    campos_formulario.pt_hojas.setMaximum(
+        2 if campos_formulario.pt_apertura.currentData() == "corredera" else 4
+    )
     elegido = {
-        clave: control.value() if control is leaves else control.currentData()
-        for clave, control in laminas.items()
+        clave: control.value() if control is campos_formulario.leaves else control.currentData()
+        for clave, control in campos_formulario.laminas.items()
     }
-    mostrar_aperturas(kind, LA.APERTURAS[kind], elegido)
+    campos_formulario.mostrar_aperturas(kind, campos_formulario.LA.APERTURAS[kind], elegido)
     if kind != "gap":
-        mostrar_protecciones("window", LA.PROTECCIONES, elegido)
-    if panel_he is not None:
-        termica = panel_he[4]["he_proteccion"]
+        campos_formulario.mostrar_protecciones("window", campos_formulario.LA.PROTECCIONES, elegido)
+    if campos_formulario.panel_he is not None:
+        termica = campos_formulario.panel_he[4]["he_proteccion"]
         dibujada = kind != "gap" and clase != "ninguna"
         if (
-            dibujada or ultima["proteccion"] != "ninguna"
+            dibujada or campos_formulario.ultima["proteccion"] != "ninguna"
         ):  # al quitarla, se quita también su dato térmico
             bloqueada = termica.blockSignals(True)
-            seleccionar_dato(termica, PT.TERMICA.get(clase, "ninguna"))
+            seleccionar_dato(termica, campos_formulario.PT.TERMICA.get(clase, "ninguna"))
             termica.blockSignals(bloqueada)
         termica.setEnabled(not dibujada)
-    ultima["proteccion"] = clase
+    campos_formulario.ultima["proteccion"] = clase
     try:
-        v = read()
+        v = campos_formulario.read()
     except ValueError as exc:
-        invalidar(str(exc) + ".")
+        campos_formulario.invalidar(str(exc) + ".")
         return
     if door:
-        hole.setText(f"{v['width']:.3f} m de ancho (hojas, cerco y fijos)".replace(".", ","))
-    errores, pieces = evaluar(v)
+        campos_formulario.hole.setText(
+            f"{v['width']:.3f} m de ancho (hojas, cerco y fijos)".replace(".", ",")
+        )
+    errores, pieces = campos_formulario.evaluar(v)
     notes = list(errores)
     if door and v.get("curve_mode") == "curva":
         notes.append(
             "Paso libre en carpintería curva: comprobación específica pendiente; no certifica accesibilidad."
         )
     elif door and not errores:
-        notes.append(OP.sua_text(v))
+        notes.append(campos_formulario.OP.sua_text(v))
     if kind == "gap":
         notes.append("Hueco sin carpintería: en 3D, el vano abierto en el muro.")
     else:
@@ -362,18 +365,25 @@ def actualizar_carpinteria(
         if names:
             notes.append("En 3D: " + ", ".join(names) + ".")
         if not errores and "trim" in roles:
-            caras = OP.caras_tapajuntas(_sample_spec(v), OP.normalise(v))
+            caras = campos_formulario.OP.caras_tapajuntas(
+                campos_formulario._sample_spec(v), campos_formulario.OP.normalise(v)
+            )
             notes.append("Tapajuntas construidos: " + ", ".join(caras) + ".")
-    status.setText("\n".join(n for n in notes if n))
-    if panel_he is not None:
+    campos_formulario.status.setText("\n".join(n for n in notes if n))
+    if campos_formulario.panel_he is not None:
         if errores:
-            panel_he[4]["resultado"].setText("PENDIENTE · " + "; ".join(errores))
+            campos_formulario.panel_he[4]["resultado"].setText("PENDIENTE · " + "; ".join(errores))
         else:
-            panel_he[2]({**record, **v})
-    ok = buttons.button(buttons.StandardButton.Ok) if hasattr(buttons, "StandardButton") else None
+            campos_formulario.panel_he[2]({**campos_formulario.record, **v})
+    ok = (
+        campos_formulario.buttons.button(campos_formulario.buttons.StandardButton.Ok)
+        if hasattr(campos_formulario.buttons, "StandardButton")
+        else None
+    )
     if ok is not None:
         ok.setEnabled(not errores)
-    preview.update()
+    campos_formulario.preview.update()
+
 
 # Alias interno conservado para los módulos que aún usan este nombre.
 _carpinteria_actualizar = actualizar_carpinteria
@@ -402,6 +412,7 @@ def especificacion_muestra_carpinteria(v, *, record):
         ]
     )[0]
 
+
 # Alias interno conservado para los módulos que aún usan este nombre.
 _carpinteria_especificacion_muestra = especificacion_muestra_carpinteria
 
@@ -412,139 +423,98 @@ def aplicar_medida_carpinteria(*_, preset, leaf):
     if val is not None:
         leaf.setValue(val)
 
+
 # Alias interno conservado para los módulos que aún usan este nombre.
 _carpinteria_aplicar_medida = aplicar_medida_carpinteria
 
 
-def leer_carpinteria(
-    *,
-    typ,
-    operation,
-    height,
-    curve_mode,
-    width_reference,
-    facet,
-    sill,
-    face,
-    setback,
-    setback_from,
-    frame_w,
-    frame_d,
-    name,
-    mark,
-    type_name,
-    material,
-    leaves,
-    principal,
-    altura_manilla,
-    angulo_apertura,
-    hojas_manillas,
-    cantidad_manillas,
-    m_manilla,
-    leaf,
-    leaf2,
-    width,
-    sill_kind,
-    m_frame,
-    m_leaf,
-    m_glass,
-    m_sill,
-    tapajuntas_umbral,
-    tapajuntas_ancho,
-    tapajuntas_espesor,
-    tapajuntas_caras,
-    fijos,
-    leer_sombras,
-    leer_doble,
-    hinge,
-    place,
-    offset,
-    side,
-    panel_he,
-    validar_he,
-    d,
-    pt_tipo,
-    pt_apertura,
-    pt_hojas,
-    pt_bajada,
-    pt_estado,
-    pt_cajon,
-    pt_alto,
-    pt_material,
-    PT,
-    valores_pt,
-):
+def leer_carpinteria(*, campos_formulario: ContextoLeerCarpinteria):
     """Leer carpinteria; comparte la implementación usada por las órdenes."""
     from .linea_fichas import normalizar_carpinteria
 
     values = dict(
-        type=typ.currentData(),
-        operation=operation.currentData() or "",
-        height=height.value(),
-        curve_mode=curve_mode.currentData(),
-        width_reference=width_reference.currentData(),
-        facet_sagitta=facet.value(),
-        sill=sill.value(),
-        face=face.currentData(),
-        setback=setback.value(),
-        setback_from=setback_from.currentData(),
-        frame_width=frame_w.value(),
-        frame_depth=frame_d.value(),
-        name=name.text().strip(),
-        mark=mark.text().strip(),
-        type_name=type_name.text().strip(),
-        material=material.text().strip(),
-        leaves=leaves.value(),
-        main_leaf=principal.currentData(),
-        handle_height=altura_manilla.value(),
-        angle=angulo_apertura.value(),
-        handles_mode=hojas_manillas.currentData(),
-        handles=cantidad_manillas.value(),
-        handle_material=m_manilla.currentText().strip(),
-        leaf=leaf.value(),
-        leaf2=leaf2.value(),
-        width=width.value(),
-        sill_kind=sill_kind.currentData(),
-        frame_material=m_frame.currentText().strip(),
-        leaf_material=m_leaf.currentText().strip(),
-        glass_material=m_glass.currentText().strip(),
-        sill_material=m_sill.currentText().strip(),
+        type=campos_formulario.typ.currentData(),
+        operation=campos_formulario.operation.currentData() or "",
+        height=campos_formulario.height.value(),
+        curve_mode=campos_formulario.curve_mode.currentData(),
+        width_reference=campos_formulario.width_reference.currentData(),
+        facet_sagitta=campos_formulario.facet.value(),
+        sill=campos_formulario.sill.value(),
+        face=campos_formulario.face.currentData(),
+        setback=campos_formulario.setback.value(),
+        setback_from=campos_formulario.setback_from.currentData(),
+        frame_width=campos_formulario.frame_w.value(),
+        frame_depth=campos_formulario.frame_d.value(),
+        name=campos_formulario.name.text().strip(),
+        mark=campos_formulario.mark.text().strip(),
+        type_name=campos_formulario.type_name.text().strip(),
+        material=campos_formulario.material.text().strip(),
+        leaves=campos_formulario.leaves.value(),
+        main_leaf=campos_formulario.principal.currentData(),
+        handle_height=campos_formulario.altura_manilla.value(),
+        angle=campos_formulario.angulo_apertura.value(),
+        handles_mode=campos_formulario.hojas_manillas.currentData(),
+        handles=campos_formulario.cantidad_manillas.value(),
+        handle_material=campos_formulario.m_manilla.currentText().strip(),
+        leaf=campos_formulario.leaf.value(),
+        leaf2=campos_formulario.leaf2.value(),
+        width=campos_formulario.width.value(),
+        sill_kind=campos_formulario.sill_kind.currentData(),
+        frame_material=campos_formulario.m_frame.currentText().strip(),
+        leaf_material=campos_formulario.m_leaf.currentText().strip(),
+        glass_material=campos_formulario.m_glass.currentText().strip(),
+        sill_material=campos_formulario.m_sill.currentText().strip(),
     )
     values.update(
-        tapajuntas_umbral=tapajuntas_umbral.value(),
-        tapajuntas_ancho=tapajuntas_ancho.value(),
-        tapajuntas_espesor=tapajuntas_espesor.value(),
-        tapajuntas_caras=tapajuntas_caras.currentData(),
+        tapajuntas_umbral=campos_formulario.tapajuntas_umbral.value(),
+        tapajuntas_ancho=campos_formulario.tapajuntas_ancho.value(),
+        tapajuntas_espesor=campos_formulario.tapajuntas_espesor.value(),
+        tapajuntas_caras=campos_formulario.tapajuntas_caras.currentData(),
     )
     # El grupo se oculta en un vano y en una carpintería curva: ahí no hay fijos.
     con_fijos = values["type"] != "gap" and values["curve_mode"] != "curva"
     values.update(
-        {clave: control.value() if con_fijos else 0.0 for clave, control in fijos.items()}
+        {
+            clave: control.value() if con_fijos else 0.0
+            for clave, control in campos_formulario.fijos.items()
+        }
     )
-    values.update(leer_sombras(con_fijos))
-    values.update(leer_doble(con_fijos))
+    values.update(campos_formulario.leer_sombras(con_fijos))
+    values.update(campos_formulario.leer_doble(con_fijos))
     if values["type"] == "window" and values["operation"] == "TILTANDTURN":
-        values["hinge"] = hinge.currentData()
-    if place is not None:
-        values.update(offset=offset.value(), side=side.currentData(), hinge=hinge.currentData())
-    values.update(panel_he[1]() if panel_he is not None else validar_he(d))
-    clase = pt_tipo.currentData()
+        values["hinge"] = campos_formulario.hinge.currentData()
+    if campos_formulario.place is not None:
+        values.update(
+            offset=campos_formulario.offset.value(),
+            side=campos_formulario.side.currentData(),
+            hinge=campos_formulario.hinge.currentData(),
+        )
+    values.update(
+        campos_formulario.panel_he[1]()
+        if campos_formulario.panel_he is not None
+        else campos_formulario.validar_he(campos_formulario.d)
+    )
+    clase = campos_formulario.pt_tipo.currentData()
     values["proteccion"] = clase if values["type"] != "gap" else "ninguna"
     if values["proteccion"] != "ninguna":
         values.update(
-            proteccion_apertura=pt_apertura.currentData(),
-            proteccion_hojas=pt_hojas.value(),
-            proteccion_cierre=pt_bajada.value() / 100
+            proteccion_apertura=campos_formulario.pt_apertura.currentData(),
+            proteccion_hojas=campos_formulario.pt_hojas.value(),
+            proteccion_cierre=campos_formulario.pt_bajada.value() / 100
             if clase == "persiana"
-            else pt_estado.currentData(),
-            proteccion_cajon=pt_cajon.currentData(),
-            proteccion_alto_cajon=pt_alto.value(),
-            proteccion_material=pt_material.currentText().strip(),
+            else campos_formulario.pt_estado.currentData(),
+            proteccion_cajon=campos_formulario.pt_cajon.currentData(),
+            proteccion_alto_cajon=campos_formulario.pt_alto.value(),
+            proteccion_material=campos_formulario.pt_material.currentText().strip(),
         )
-        values["he_proteccion"] = PT.TERMICA[clase]
-    elif valores_pt["proteccion"] != "ninguna" and panel_he is None:
+        values["he_proteccion"] = campos_formulario.PT.TERMICA[clase]
+    elif (
+        campos_formulario.valores_pt["proteccion"] != "ninguna"
+        and campos_formulario.panel_he is None
+    ):
         values["he_proteccion"] = "ninguna"
     return normalizar_carpinteria(values, validar=False)
+
 
 # Alias interno conservado para los módulos que aún usan este nombre.
 _carpinteria_leer = leer_carpinteria
@@ -558,209 +528,163 @@ def proteccion_cambia_carpinteria(*_, material_pt, pt_tipo, pt_material, PT, ref
     material_pt["clase"] = ahora
     refresh()
 
+
 # Alias interno conservado para los módulos que aún usan este nombre.
 _carpinteria_proteccion_cambia = proteccion_cambia_carpinteria
 
 
-def cambiar_clase_carpinteria(
-    *_,
-    last,
-    typ,
-    armario,
-    dlg,
-    editing,
-    ctx,
-    OP,
-    width,
-    height,
-    sill,
-    m_frame,
-    m_leaf,
-    m_glass,
-    m_sill,
-    fill_operations,
-    refresh,
-):
-    # a material still at the old kind's usual value takes the new one's
+def cambiar_clase_carpinteria(*_, campos_formulario: ContextoCambiarClaseCarpinteria):
     """Cambiar clase carpinteria; comparte la implementación usada por las órdenes."""
-    old, new = last["kind"], typ.currentData()
+    old, new = campos_formulario.last["kind"], campos_formulario.typ.currentData()
     if new == ARMARIO:
         # Se cierra la ficha y la orden pasa a ARMARIOBIM, que tiene la suya.
-        armario["elegido"] = True
-        dlg.accept()
+        campos_formulario.armario["elegido"] = True
+        campos_formulario.dlg.accept()
         return
-    if not editing and new == "window":
+    if not campos_formulario.editing and new == "window":
         from .parameters_arq import load_defaults
         from .compat import document_of
 
         # Al cambiar de familia se ofrecen los valores del dibujo, como en la variante textual.
         # La misma ficha también sirve como muestra independiente, sin dibujo activo.
-        documento = document_of(ctx)
-        ventana = OP.DEFAULTS["window"] if documento is None else load_defaults(documento)["window"]
-        for clave, control in (("width", width), ("height", height), ("sill", sill)):
+        documento = document_of(campos_formulario.ctx)
+        ventana = (
+            campos_formulario.OP.DEFAULTS["window"]
+            if documento is None
+            else load_defaults(documento)["window"]
+        )
+        for clave, control in (
+            ("width", campos_formulario.width),
+            ("height", campos_formulario.height),
+            ("sill", campos_formulario.sill),
+        ):
             control.setValue(ventana[clave])
-    for box, role in ((m_frame, "frame"), (m_leaf, "leaf"), (m_glass, "glass"), (m_sill, "sill")):
-        if box.currentText().strip() in ("", OP.MATERIALS.get(old, {}).get(role, "")):
-            box.setCurrentText(OP.MATERIALS.get(new, {}).get(role, ""))
-    last["kind"] = new
-    fill_operations()
-    refresh()
+    for box, role in (
+        (campos_formulario.m_frame, "frame"),
+        (campos_formulario.m_leaf, "leaf"),
+        (campos_formulario.m_glass, "glass"),
+        (campos_formulario.m_sill, "sill"),
+    ):
+        if box.currentText().strip() in (
+            "",
+            campos_formulario.OP.MATERIALS.get(old, {}).get(role, ""),
+        ):
+            box.setCurrentText(campos_formulario.OP.MATERIALS.get(new, {}).get(role, ""))
+    campos_formulario.last["kind"] = new
+    campos_formulario.fill_operations()
+    campos_formulario.refresh()
+
 
 # Alias interno conservado para los módulos que aún usan este nombre.
 _carpinteria_cambiar_clase = cambiar_clase_carpinteria
 
 
-def cambiar_referencia_carpinteria(
-    *_,
-    record,
-    curve_mode,
-    width_reference,
-    width,
-    typ,
-    ref_state,
-    OP,
-    leaf,
-    leaves,
-    leaf2,
-    frame_w,
-    fijos,
-    place,
-    side,
-    d,
-):
+def cambiar_referencia_carpinteria(*_, campos_formulario: ContextoCambiarReferenciaCarpinteria):
     """Cambiar referencia carpinteria; comparte la implementación usada por las órdenes."""
-    spec = record.get("_wall_spec")
-    now = {"curve_mode": curve_mode.currentData(), "width_reference": width_reference.currentData()}
+    spec = campos_formulario.record.get("_wall_spec")
+    now = {
+        "curve_mode": campos_formulario.curve_mode.currentData(),
+        "width_reference": campos_formulario.width_reference.currentData(),
+    }
     if spec is not None:
-        ancho_actual = width.value()
-        if typ.currentData() == "door" and ref_state["curve_mode"] != "curva":
+        ancho_actual = campos_formulario.width.value()
+        if (
+            campos_formulario.typ.currentData() == "door"
+            and campos_formulario.ref_state["curve_mode"] != "curva"
+        ):
             # La puerta plana se mide por sus hojas y cerco; el ancho oculto
             # conserva el valor inicial aunque el usuario haya editado las hojas.
             ancho_actual = (
-                OP.door_width(leaf.value(), leaves.value(), leaf2.value(), frame_w.value())
-                + fijos["fijo_inicio"].value()
-                + fijos["fijo_final"].value()
+                campos_formulario.OP.door_width(
+                    campos_formulario.leaf.value(),
+                    campos_formulario.leaves.value(),
+                    campos_formulario.leaf2.value(),
+                    campos_formulario.frame_w.value(),
+                )
+                + campos_formulario.fijos["fijo_inicio"].value()
+                + campos_formulario.fijos["fijo_final"].value()
             )
         # En edición manda la cara elegida ahora, no la guardada al abrir.
-        cara_actual = side.currentData() if place is not None else int(d.get("side", 1))
-        ancho_eje = OP.span_of(spec, ancho_actual, ref_state, cara_actual)
-        ancho_convertido = OP.measure_of(spec, ancho_eje, now, cara_actual)
-        bloqueado = width.blockSignals(True)
-        width.setValue(ancho_convertido)
-        width.blockSignals(bloqueado)
-    ref_state.update(now)
+        cara_actual = (
+            campos_formulario.side.currentData()
+            if campos_formulario.place is not None
+            else int(campos_formulario.d.get("side", 1))
+        )
+        ancho_eje = campos_formulario.OP.span_of(
+            spec, ancho_actual, campos_formulario.ref_state, cara_actual
+        )
+        ancho_convertido = campos_formulario.OP.measure_of(spec, ancho_eje, now, cara_actual)
+        bloqueado = campos_formulario.width.blockSignals(True)
+        campos_formulario.width.setValue(ancho_convertido)
+        campos_formulario.width.blockSignals(bloqueado)
+    campos_formulario.ref_state.update(now)
+
 
 # Alias interno conservado para los módulos que aún usan este nombre.
 _carpinteria_cambiar_referencia = cambiar_referencia_carpinteria
 
 
-def elegir_tipo_carpinteria(
-    *_,
-    catalog_choice,
-    OP,
-    typ,
-    height,
-    sill,
-    leaves,
-    leaf,
-    leaf2,
-    width,
-    frame_w,
-    frame_d,
-    setback,
-    altura_manilla,
-    angulo_apertura,
-    cantidad_manillas,
-    tapajuntas_ancho,
-    tapajuntas_espesor,
-    tapajuntas_umbral,
-    operation,
-    principal,
-    hojas_manillas,
-    face,
-    sill_kind,
-    setback_from,
-    curve_mode,
-    width_reference,
-    tapajuntas_caras,
-    m_frame,
-    m_leaf,
-    m_glass,
-    m_sill,
-    m_manilla,
-    pt_material,
-    pt_tipo,
-    pt_apertura,
-    pt_cajon,
-    fijos,
-    poner_sombras,
-    poner_doble,
-    pt_hojas,
-    pt_alto,
-    panel_he,
-    d,
-    validar_he,
-    type_name,
-    material,
-    refresh,
-):
+def elegir_tipo_carpinteria(*_, campos_formulario: ContextoElegirTipoCarpinteria):
     """Elegir tipo carpinteria; comparte la implementación usada por las órdenes."""
-    item = catalog_choice.currentData()
+    item = campos_formulario.catalog_choice.currentData()
     if not item:
         return
     valores = dict(item["values"])
-    valores.update(OP.parametros_tapajuntas(valores))
+    valores.update(campos_formulario.OP.parametros_tapajuntas(valores))
     valores["tapajuntas_caras"] = (
         "ninguna" if valores.get("tapajuntas_caras") == "ninguna" else "ambas"
     )
-    seleccionar_dato(typ, item["type"])
+    seleccionar_dato(campos_formulario.typ, item["type"])
     medidas = (
-        ("height", height),
-        ("sill", sill),
-        ("leaves", leaves),
-        ("leaf", leaf),
-        ("leaf2", leaf2),
-        ("width", width),
-        ("frame_width", frame_w),
-        ("frame_depth", frame_d),
-        ("setback", setback),
-        ("handle_height", altura_manilla),
-        ("angle", angulo_apertura),
-        ("handles", cantidad_manillas),
-        ("tapajuntas_ancho", tapajuntas_ancho),
-        ("tapajuntas_espesor", tapajuntas_espesor),
-        ("tapajuntas_umbral", tapajuntas_umbral),
+        ("height", campos_formulario.height),
+        ("sill", campos_formulario.sill),
+        ("leaves", campos_formulario.leaves),
+        ("leaf", campos_formulario.leaf),
+        ("leaf2", campos_formulario.leaf2),
+        ("width", campos_formulario.width),
+        ("frame_width", campos_formulario.frame_w),
+        ("frame_depth", campos_formulario.frame_d),
+        ("setback", campos_formulario.setback),
+        ("handle_height", campos_formulario.altura_manilla),
+        ("angle", campos_formulario.angulo_apertura),
+        ("handles", campos_formulario.cantidad_manillas),
+        ("tapajuntas_ancho", campos_formulario.tapajuntas_ancho),
+        ("tapajuntas_espesor", campos_formulario.tapajuntas_espesor),
+        ("tapajuntas_umbral", campos_formulario.tapajuntas_umbral),
     )
     opciones = (
-        ("operation", operation),
-        ("main_leaf", principal),
-        ("handles_mode", hojas_manillas),
-        ("face", face),
-        ("sill_kind", sill_kind),
-        ("setback_from", setback_from),
-        ("curve_mode", curve_mode),
-        ("width_reference", width_reference),
-        ("tapajuntas_caras", tapajuntas_caras),
+        ("operation", campos_formulario.operation),
+        ("main_leaf", campos_formulario.principal),
+        ("handles_mode", campos_formulario.hojas_manillas),
+        ("face", campos_formulario.face),
+        ("sill_kind", campos_formulario.sill_kind),
+        ("setback_from", campos_formulario.setback_from),
+        ("curve_mode", campos_formulario.curve_mode),
+        ("width_reference", campos_formulario.width_reference),
+        ("tapajuntas_caras", campos_formulario.tapajuntas_caras),
     )
     materiales = (
-        ("frame_material", m_frame),
-        ("leaf_material", m_leaf),
-        ("glass_material", m_glass),
-        ("sill_material", m_sill),
-        ("handle_material", m_manilla),
-        ("proteccion_material", pt_material),
+        ("frame_material", campos_formulario.m_frame),
+        ("leaf_material", campos_formulario.m_leaf),
+        ("glass_material", campos_formulario.m_glass),
+        ("sill_material", campos_formulario.m_sill),
+        ("handle_material", campos_formulario.m_manilla),
+        ("proteccion_material", campos_formulario.pt_material),
     )
     opciones += (
-        ("proteccion", pt_tipo),
-        ("proteccion_apertura", pt_apertura),
-        ("proteccion_cajon", pt_cajon),
+        ("proteccion", campos_formulario.pt_tipo),
+        ("proteccion_apertura", campos_formulario.pt_apertura),
+        ("proteccion_cajon", campos_formulario.pt_cajon),
     )
-    medidas += tuple(fijos.items())
-    poner_sombras({**OP.SF.DEFECTOS, **valores})
-    poner_doble({**OP.DB.DEFECTOS, **valores})
-    for clave in fijos:
+    medidas += tuple(campos_formulario.fijos.items())
+    campos_formulario.poner_sombras({**campos_formulario.OP.SF.DEFECTOS, **valores})
+    campos_formulario.poner_doble({**campos_formulario.OP.DB.DEFECTOS, **valores})
+    for clave in campos_formulario.fijos:
         valores.setdefault(clave, 0.0)
-    medidas += (("proteccion_hojas", pt_hojas), ("proteccion_alto_cajon", pt_alto))
+    medidas += (
+        ("proteccion_hojas", campos_formulario.pt_hojas),
+        ("proteccion_alto_cajon", campos_formulario.pt_alto),
+    )
     valores.setdefault("proteccion", "ninguna")
     for clave, control in medidas:
         if clave in valores:
@@ -771,13 +695,14 @@ def elegir_tipo_carpinteria(
     for clave, control in materiales:
         if clave in valores:
             control.setCurrentText(valores[clave])
-    if panel_he is not None:
-        panel_he[3](valores)
+    if campos_formulario.panel_he is not None:
+        campos_formulario.panel_he[3](valores)
     else:
-        d.update(validar_he(valores))
-    type_name.setText(item["name"])
-    material.setText(valores.get("material", ""))
-    refresh()
+        campos_formulario.d.update(campos_formulario.validar_he(valores))
+    campos_formulario.type_name.setText(item["name"])
+    campos_formulario.material.setText(valores.get("material", ""))
+    campos_formulario.refresh()
+
 
 # Alias interno conservado para los módulos que aún usan este nombre.
 _carpinteria_elegir_tipo = elegir_tipo_carpinteria
@@ -794,6 +719,7 @@ def aceptar_carpinteria(*, problems, read, invalidar, dlg):
         return
     dlg.accept()
 
+
 # Alias interno conservado para los módulos que aún usan este nombre.
 _carpinteria_aceptar = aceptar_carpinteria
 
@@ -801,6 +727,7 @@ _carpinteria_aceptar = aceptar_carpinteria
 def resultado_carpinteria(*, armario, read):
     """Resultado carpinteria; comparte la implementación usada por las órdenes."""
     return {"type": ARMARIO} if armario["elegido"] else read()
+
 
 # Alias interno conservado para los módulos que aún usan este nombre.
 _carpinteria_resultado = resultado_carpinteria

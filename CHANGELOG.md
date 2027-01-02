@@ -1,5 +1,27 @@
 # Historial de ARQBIM-CTEX (antes «Arquitectura») para IngeCAD (EXPERIMENTAL)
 
+## 1.49.78-dev — 01-01-2027 (en desarrollo)
+
+- El IFC directo identifica el dibujo mediante `ARQ_Origen` en `IfcProject`:
+  huella del modelo compartida con EXPEDIENTEARQ, generador y esquema del expediente.
+  EXPORTARBIM y la API usan el mismo cálculo; no cambian los GlobalId ni el `.arqbim`.
+- Juego común de once casos IFC y `.arqexp`, inventados y reproducibles, con cantidades
+  por GlobalId y función, superficies, ausencias, estados y entradas dañadas. Menos de
+  1 MiB; cada programa los lee con su código y conserva los datos sin modificarlos.
+- Lecturas compartidas dentro de la orden, sin conservar consultas entre dibujos;
+  previsualizaciones de PILAR y MOVERCARP reutilizadas por revisión. Los cambios
+  de cota, edición, Deshacer y Rehacer mantienen su comportamiento.
+- Índices de cajas y emparejado energético, con validación única al resolver
+  cubiertas. Las dieciséis salidas del banco de seis y doce plantas y sus
+  entidades finales conservan exactamente las huellas de la línea de partida.
+- Contextos explícitos de fichas y conversión, guía vigente con historial íntegro,
+  cuatro firmas largas justificadas y formateo en un commit separado.
+- Crear similar conserva la albardilla; los recintos reconocen contornos cíclicos;
+  las tipologías duplicadas se numeran y Deshacer de parcelas conserva XDATA ilegible.
+  Espesores decimales sin truncar y tolerancias documentadas.
+- Huella de reimportación sensible a la topología y límites de memoria y disco
+  para miniaturas. Incorporadas las reglas de coordinación v1.3 mediante merge.
+
 ## 1.49.77-dev — 31-12-2026 (revisada e integrada por CLAUDEM)
 
 - Guardas AST de capas, lecturas y símbolos privados: inventario inicial explícito,

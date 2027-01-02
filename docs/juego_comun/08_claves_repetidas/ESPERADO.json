@@ -1,0 +1,12 @@
+{
+ "error": {
+  "contiene": "clave duplicada"
+ },
+ "fichero": "dañado.arqexp",
+ "formato": "arqexp",
+ "juego": "ctex.juego-modelo",
+ "que": "08_claves_repetidas",
+ "resultado": "rechazar",
+ "sha256": "38bfec3345acdcde88ddeeea4910800c016abd57c5a813ccc00ffc6ace4e0424",
+ "version": 1
+}

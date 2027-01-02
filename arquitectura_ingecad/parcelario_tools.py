@@ -160,7 +160,7 @@ class GuardarParcela(Command):
                 espacio.add_entity(self.entidad)
         elif self.antes is None:
             self.antes = (list(self.entidad.get_points("xyseb")), self.entidad.closed,
-                          datos_de(self.entidad) if self.entidad.has_xdata(APPID) else None)
+                          list(self.entidad.get_xdata(APPID)) if self.entidad.has_xdata(APPID) else None)
         self._escribir(document, self.anillo, self.datos)
         document.dirty = True
 
@@ -174,7 +174,9 @@ class GuardarParcela(Command):
             if datos is None:
                 self.entidad.discard_xdata(APPID)
             else:
-                self.entidad.set_xdata(APPID, etiquetas_xdata(datos))
+                # Deshacer restituye las etiquetas, incluso si el lector no
+                # pudo interpretar el registro que había antes de editar.
+                self.entidad.set_xdata(APPID, datos)
         document.dirty = True
 
 

@@ -10,8 +10,10 @@ Fuera de ``lectura`` no queda ningún dibujo retenido y se consulta el original.
 from collections import defaultdict
 from contextlib import contextmanager
 from contextvars import ContextVar
+from copy import deepcopy
 from functools import cached_property, wraps
 from inspect import signature
+import json
 
 _EN_LECTURA = ContextVar("arq_indice_lectura", default=None)
 
@@ -20,6 +22,7 @@ class IndiceOrden:
     def __init__(self, dibujo):
         self.dibujo = dibujo
         self.entidades = tuple(dibujo.modelspace())
+        self.consultas = {}
 
     @cached_property
     def registros(self):
@@ -63,6 +66,30 @@ def entidades(dibujo):
     return indice.entidades if indice is not None else dibujo.modelspace()
 
 
+def memoria_lectura(funcion):
+    """Reutiliza consultas puras dentro de una orden; cada lector recibe su copia."""
+    @wraps(funcion)
+    def consultar(documento, *argumentos, **opciones):
+        dibujo = getattr(documento, 'doc', documento)
+        indice = actual(dibujo)
+        if indice is None:
+            return funcion(documento, *argumentos, **opciones)
+        try:
+            # Los registros son JSON. Un argumento ajeno a ese contrato conserva
+            # el camino original, sin introducir una identidad basada en repr/id.
+            detalle = json.dumps([argumentos, opciones], sort_keys=True, allow_nan=False)
+        except (TypeError, ValueError, RecursionError):
+            return funcion(documento, *argumentos, **opciones)
+        clave = (funcion, detalle)
+        if clave in indice.consultas:
+            return deepcopy(indice.consultas[clave])
+        resultado = funcion(documento, *argumentos, **opciones)
+        # No se guardan excepciones ni el objeto mutable entregado al llamante.
+        indice.consultas[clave] = deepcopy(resultado)
+        return resultado
+    return consultar
+
+
 @contextmanager
 def lectura(dibujo):
     existente = actual(dibujo)
@@ -91,6 +118,8 @@ def con_indice(funcion):
             documento = opciones[parametro]
         else:
             # La función conserva su propio TypeError si falta el argumento obligatorio.
+            return funcion(*argumentos, **opciones)
+        if documento is None:
             return funcion(*argumentos, **opciones)
         with lectura(getattr(documento, "doc", documento)):
             return funcion(*argumentos, **opciones)

@@ -1145,6 +1145,7 @@ def comprobar_estanqueidad(data):
                          + '. ARQVALIDAR localiza los elementos.')
 
 
+@con_indice
 def write(drawing, path, *, exigir_elementos=False, ifc=None, familias=None, ifc_energia=False, **kw):
     """Escribe el ``.arqbim`` en ``path`` y el IFC en ``ifc``; cualquiera puede ser None.
     ``familias``: solo esas (``familias_exportacion``), para una revisión parcial.
@@ -1180,9 +1181,11 @@ def write(drawing, path, *, exigir_elementos=False, ifc=None, familias=None, ifc
         from pathlib import Path
 
         from . import version_actual
+        from .expediente import huella
         from .ifc_directo import texto
 
-        contenido, avisos = texto(data, cuerpos, version=version_actual(), nombre=Path(ifc).name)
+        contenido, avisos = texto(data, cuerpos, version=version_actual(), nombre=Path(ifc).name,
+                                 huella_modelo=huella(drawing))
         data['ifc_avisos'] = avisos
     if path is not None:
         with abrir_atomico(path, modo_json=True) as fichero:

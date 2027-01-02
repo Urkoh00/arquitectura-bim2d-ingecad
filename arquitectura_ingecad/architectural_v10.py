@@ -12,6 +12,7 @@ from __future__ import annotations
 
 from .geom.tolerancias import (
     EJE_CREACION_MURO,
+    ENCAJE_HUECO_MURO,
 )
 
 import copy
@@ -56,7 +57,8 @@ def check_curve(rec):
 def create_wall(a, b, thickness=0.15, height=3.0, base=0.0, reference='eje', bulge=0.0, **bim):
     from core.actions import AddEntityCommand
     import uuid
-    corners=wall_corners(a,b,thickness,reference)
+    # Conserva la validación del eje y de su referencia antes de crear la orden.
+    wall_corners(a,b,thickness,reference)
     height=finite(height,True);base=finite(base)
     rec={'kind':'wall','schema':2,'id':uuid.uuid4().hex,'a':list(map(float,a[:2])),
          'b':list(map(float,b[:2])),'thickness':float(thickness),
@@ -125,9 +127,9 @@ def opening_record(wall, offset, width, sill, height, kind, existing=None, **bim
     length=spec.length
     offset=finite(offset);width=finite(width,True)
     sill=finite(sill);height=finite(height,True)
-    if offset < -1e-8 or offset+width>length+1e-8:
+    if offset < -ENCAJE_HUECO_MURO or offset+width>length+ENCAJE_HUECO_MURO:
         raise ValueError('El hueco sobresale de la longitud del muro')
-    if sill < -1e-8 or sill+height>meta['height']+1e-8:
+    if sill < -ENCAJE_HUECO_MURO or sill+height>meta['height']+ENCAJE_HUECO_MURO:
         raise ValueError('El hueco sobresale de la altura del muro')
     import uuid
     rec={'kind':'opening','schema':2,'id':existing or uuid.uuid4().hex,

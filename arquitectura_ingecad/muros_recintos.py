@@ -260,8 +260,9 @@ class RecintoTool(Tool):
                 if m.get('level_id') and m['level_id'] != lv['id']:
                     continue
                 from .space_envelope import outline
+                from .geom.polygon import mismo_anillo
                 other, _w = outline(m, result, e)
-                if other is not None and other["outer"] == room["outer"]:
+                if other is not None and mismo_anillo(other["outer"], room["outer"]):
                     self.ctx.echo(f"RECINTO: esa estancia ya es el recinto {m.get('name')}.")
                     return
         self._create(p, room)

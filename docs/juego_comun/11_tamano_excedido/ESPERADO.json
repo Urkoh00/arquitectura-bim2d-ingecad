@@ -1,0 +1,13 @@
+{
+ "error": {
+  "contiene": "supera el tope"
+ },
+ "fichero": "demasiado_grande.arqexp.gz",
+ "formato": "arqexp+gzip",
+ "juego": "ctex.juego-modelo",
+ "maximo_descomprimido": 1048576,
+ "que": "La salida descomprimida supera el tope",
+ "resultado": "rechazar",
+ "sha256": "e718ba7d7f65d24884a5632e9222c4ed74c7c081539d4afbd5a802d10be04081",
+ "version": 1
+}

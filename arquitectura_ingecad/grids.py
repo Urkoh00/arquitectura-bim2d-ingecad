@@ -12,6 +12,7 @@ from .geom.tolerancias import (
     PRECISION_REJILLA,
 )
 from .indice_orden import entidades as entidades_de_orden
+from .indice_orden import con_indice
 
 from .incidencias_ejecucion import ERRORES_DATOS, primero, registrar
 import copy,math,re,uuid
@@ -511,6 +512,7 @@ def place_columns(ctx,values,selected=None):
     if not commands:return False
     apply_architectural_change(ctx,SafeArchitecturalCommand('ARQ PILARES EN EJES',commands),kind='column');return True
 
+@con_indice
 def contract(drawing):
     validate_axes(drawing)
     groups={}

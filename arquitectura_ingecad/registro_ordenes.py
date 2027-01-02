@@ -4,10 +4,6 @@ from __future__ import annotations
 
 from . import version_actual
 
-import math
-import os
-from collections import defaultdict
-from pathlib import Path
 
 
 from core.plugins import SEPARATOR, MenuItem, PluginSpec, Submenu, ToolbarItem
@@ -207,7 +203,6 @@ def configuracion_plugin() -> dict:
     from .paleta_arq import secciones
     extra['properties_sections'] = secciones
     from .cotas_seleccion import instalar as instalar_cotas, antes as cancelar_cota
-    extra['on_selection_changed'] = instalar_cotas
     from .menu_contextual import instalar as instalar_menu
 
     def al_seleccionar(ctx, *args):
@@ -533,7 +528,7 @@ def al_desactivar(_ctx=None):
 
 # Reexportaciones deliberadas: conservan las referencias de las órdenes existentes.
 
-__all__ = ['LAYERS', 'LAYER_ALIASES', 'SEPARATOR', 'TOOL_CLASSES', 'AlzadoArqTool', 'PerspectivaTool', 'ArchitectureTool', 'ArqPropiedadesTool', 'AyudaArqTool', 'BloqueTextoTool', 'BloqueTool', 'BorraTramoTool', 'CabinetTool', 'CapasArqTool', 'CapasAutoTool', 'CarpinteriaArqTool', 'CarpinteriaTool', 'CotaMurosTool', 'CurvaMuroTool', 'Curvas3DTool', 'DefensaTool', 'DivideMuroTool', 'EditarArqTool', 'EstiraMuroTool', 'HuecoArqTool', 'LeyendaTool', 'LineasAMuroTool', 'MemoriaCarpTexto', 'MemoriaCarpTool', 'MenuItem', 'MoverCarpinteriaTool', 'MuroCarasTool', 'MuroCurvoTool', 'MuroParaleloTool', 'MuroTool', 'MuroV10Tool', 'ParteMuroTool', 'ParticionVirtualTool', 'Path', 'PilarBimTool', 'PilarPerfilesTool', 'PilarTool', 'PivotaMuroTool', 'PluginSpec', 'PuertaArqTool', 'RecintoTool', 'SeccionArqTool', 'SlabHoleTool', 'SlabTool', 'Submenu', 'SuperficiesTool', 'Tool', 'ToolbarItem', 'UnirMuroTool', 'EsquinaMuroTool', 'IsometriaTool', 'BordeForjadoTool', 'CazoletaTool', 'VentanaArqTool', 'VentanaArqTool2', 'VertPolyTool', 'VerticesTool', '_ContextoPregunta', '_add_arc_approx', '_add_circle', '_add_line', '_add_rect', '_add_text', '_angle', '_centroid', '_dist', '_ensure_layers', '_execute_entity', '_layer_name', '_mid', '_offset_point', '_perp', '_rotate', '_set_layer', '_spec_kwargs', '_unit', 'arqdiag', 'arqdiag_texto', 'asignar_nivel', 'biblioteca_he', 'catalogo_ec', 'defaultdict', 'diagnostico_arq', 'install_level_toolbar', 'level_before_command', 'math', 'niveles', 'os', 'require_document', 'sincronizar_arq', 'unionesarq']
+__all__ = ['LAYERS', 'LAYER_ALIASES', 'SEPARATOR', 'TOOL_CLASSES', 'AlzadoArqTool', 'PerspectivaTool', 'ArchitectureTool', 'ArqPropiedadesTool', 'AyudaArqTool', 'BloqueTextoTool', 'BloqueTool', 'BorraTramoTool', 'CabinetTool', 'CapasArqTool', 'CapasAutoTool', 'CarpinteriaArqTool', 'CarpinteriaTool', 'CotaMurosTool', 'CurvaMuroTool', 'Curvas3DTool', 'DefensaTool', 'DivideMuroTool', 'EditarArqTool', 'EstiraMuroTool', 'HuecoArqTool', 'LeyendaTool', 'LineasAMuroTool', 'MemoriaCarpTexto', 'MemoriaCarpTool', 'MenuItem', 'MoverCarpinteriaTool', 'MuroCarasTool', 'MuroCurvoTool', 'MuroParaleloTool', 'MuroTool', 'MuroV10Tool', 'ParteMuroTool', 'ParticionVirtualTool', 'PilarBimTool', 'PilarPerfilesTool', 'PilarTool', 'PivotaMuroTool', 'PluginSpec', 'PuertaArqTool', 'RecintoTool', 'SeccionArqTool', 'SlabHoleTool', 'SlabTool', 'Submenu', 'SuperficiesTool', 'Tool', 'ToolbarItem', 'UnirMuroTool', 'EsquinaMuroTool', 'IsometriaTool', 'BordeForjadoTool', 'CazoletaTool', 'VentanaArqTool', 'VentanaArqTool2', 'VertPolyTool', 'VerticesTool', '_ContextoPregunta', '_add_arc_approx', '_add_circle', '_add_line', '_add_rect', '_add_text', '_angle', '_centroid', '_dist', '_ensure_layers', '_execute_entity', '_layer_name', '_mid', '_offset_point', '_perp', '_rotate', '_set_layer', '_spec_kwargs', '_unit', 'arqdiag', 'arqdiag_texto', 'asignar_nivel', 'biblioteca_he', 'catalogo_ec', 'diagnostico_arq', 'install_level_toolbar', 'level_before_command', 'niveles', 'require_document', 'sincronizar_arq', 'unionesarq']
 
 nombre_capa = _layer_name
 

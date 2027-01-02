@@ -12,6 +12,7 @@ from .levels import load
 from .identidad_plugin import IDENTIFICADOR
 from .incidencias_ejecucion import ERRORES_ORDEN
 from .incidencias_ejecucion import primero
+from .indice_orden import entidades as entidades_de_orden, memoria_lectura
 
 
 def suffix(datos, ident):
@@ -129,13 +130,20 @@ class RouteLevels(Command):
     name='ARQ capas de nivel'
     needs_regen=True
     def __init__(self):self.before=[];self.created=[];self.descriptions={};self.retiradas=[]
-    def do(self,document):
+    def do(self, document):
+        from .indice_orden import lectura
+
+        # Solo se reasignan capas; no cambia el catálogo ni los datos BIM.
+        with lectura(document.doc):
+            return self._aplicar(document)
+
+    def _aplicar(self,document):
         data=load(document)
         if not data.get('layer_managed'):return
         catalog={lv['id']:lv for lv in data['levels']}
         oldstates={i:state(document,i) for i in catalog}
         existing_levels={i:bool(names(document,i))for i in catalog}
-        sources={m['id']:(e,m) for e in document.doc.modelspace() if (m:=metadata(e)or{}).get('id')}
+        sources={m['id']:(e,m) for e in entidades_de_orden(document.doc) if (m:=metadata(e)or{}).get('id')}
         anteriores={}
         def ensure(prefix,ident):
             target=prefix+suffix(data,ident)
@@ -464,6 +472,7 @@ def _monitor_toolbar(ctx):
     timer.timeout.connect(tick);timer.start(500)
 
 
+@memoria_lectura
 def opening_level(drawing,record,wall):
     """A hosted opening belongs to the floor at its actual elevation."""
     from .levels import KEY

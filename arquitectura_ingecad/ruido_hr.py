@@ -846,12 +846,13 @@ def _cubiertas_sobre(dibujo, recinto):
     from .cubiertas_cad import leer
     from .geom import polygon as P
     from .levels import load
+    from .indice_orden import entidades as entidades_de_orden
 
     if dibujo is None:
         return []
     catalogo, salida = load(dibujo), []
     techo = recinto["base"] + float(recinto["registro"].get("height") or 0.0)
-    for entidad in dibujo.modelspace():
+    for entidad in entidades_de_orden(dibujo):
         if (metadata(entidad) or {}).get("kind") != "roof":
             continue
         try:

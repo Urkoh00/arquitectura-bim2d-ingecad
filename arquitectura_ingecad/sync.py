@@ -24,6 +24,7 @@ one undoable command, and by the optional follow-up reactor:
 from __future__ import annotations
 
 import copy
+from .indice_orden import con_indice, entidades as entidades_de_orden
 import math
 import uuid
 
@@ -63,6 +64,7 @@ def _mueble_level_offset(new, drawing, tol):
     return objetivo, abs(float(new.get('level_offset') or 0.0) - objetivo) > tol
 
 
+@con_indice
 def sync_changes(drawing, tol=1e-9, notes=None, marcos=None):
     """[(entity, new_metadata)] needed to make XDATA true to the drawing.
     Read-only: nothing is written here.  A generic IngeCAD transformation
@@ -71,7 +73,7 @@ def sync_changes(drawing, tol=1e-9, notes=None, marcos=None):
     be represented exactly."""
     from . import frame as FR
     tagged = []
-    for e in drawing.modelspace():
+    for e in entidades_de_orden(drawing):
         m = metadata(e)
         if m and m.get("kind") in KINDS and m.get("id"):
             tagged.append((e, m))

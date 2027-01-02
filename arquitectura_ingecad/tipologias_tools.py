@@ -585,7 +585,14 @@ def ficha(ctx, valores, documento):
         if fila is None:
             return
         copia = {**deepcopy(familias[familia()][fila]), "id": uuid.uuid4().hex}
-        copia["name"] += " (copia)"
+        nombre = copia['name']
+        nombres = {tipo['name'].strip().casefold() for tipo in familias[familia()]}
+        numero = 1
+        while True:
+            copia['name'] = nombre + (' (copia)' if numero == 1 else f' (copia {numero})')
+            if copia['name'].casefold() not in nombres:
+                break
+            numero += 1
         guardar_tipo(T.normalizar(familia(), copia))
 
     def eliminar():

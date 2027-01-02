@@ -1,8 +1,38 @@
 # Exportaciones de ARQBIM-CTEX: contrato y comprobación
 
-Versión 1.49.74-dev · 29-12-2026. Aplicación del reparto de propietarios de
-`COORDINACION_ECOSISTEMA.md`. Las transiciones entre programas no se ejecutan
-en esta entrega. No se modifican repositorios ajenos.
+Versión 1.49.78-dev · 01-01-2027. Aplicación del reparto de propietarios de
+`COORDINACION_ECOSISTEMA.md`, revisión 2. No se modifican repositorios ajenos.
+
+## Origen del IFC directo
+
+EXPORTARBIM y la API `exchange.write(dibujo, ruta_arqbim, ifc=ruta_ifc)` añaden
+al `IfcProject` el conjunto `ARQ_Origen`, con solo estas tres propiedades:
+
+| Propiedad | Valor |
+| --- | --- |
+| `HuellaModelo` | `expediente.huella(dibujo)`, la misma función y valor que `huella_modelo` en el `.arqexp` de ese dibujo |
+| `Generador` | `ARQBIM-CTEX` y su versión |
+| `EsquemaExpediente` | `arqbim-ctex.expediente/1` |
+
+No contiene fechas ni rutas. Identifica el dibujo completo, incluso si se
+seleccionan solo algunas familias para exportar. No cambia la versión del
+contrato, los GlobalId, las cantidades ni las relaciones existentes.
+
+El escritor de bajo nivel `ifc_directo.texto` (y `escribir`) trabaja con un
+contrato que no contiene el dibujo original. Recibe `huella_modelo` como
+argumento explícito, calculado por `expediente.huella`; no la deduce de los
+sólidos ni fabrica una identidad si no se le aporta. Para exportar un dibujo
+completo se recomienda la API `exchange.write`, que lo resuelve automáticamente.
+
+## Juego común de datos del modelo
+
+`docs/juego_comun/LEEME.md` describe once casos inventados de IFC directo y
+`.arqexp`, con un `ESPERADO.json` por caso, cantidades geométricas por GlobalId
+y función, superficies, estados y motivos. Incluye la vivienda y el edificio
+DB-HR, equivalencia m/mm, nulos frente a ceros, una función ausente y cuatro
+entradas dañadas. Se copia la carpeta completa como datos, nunca el código.
+El generador es `scripts/generar_juego_comun.py`; exige una salida vacía y las
+pruebas regeneran en otra carpeta, sin sobrescribir los datos publicados.
 
 ## Matriz de destinos
 
@@ -17,7 +47,7 @@ huellas de referencia. El tercero es un banco de prueba, no un proyecto completo
 | MEDICIONES-CTEX | IFC4 directo y `ARQ_Partidas` | Auditoría del dibujo, unidades, integridad de identidades y relaciones, sólidos estancos; preparación completa antes de reemplazar el IFC. | `test_v14974_ifc_por_orden.py`: EXPORTARBIM, esquema EXPRESS, geometría por otro motor, huecos, repetición y edición de otro elemento. `test_v14974_partidas_ifc.py`: asignaciones reales y contraste con BC3. | Pasan los tres modelos. No se escribe la cantidad de presupuesto: pertenece al receptor. Un vano sin carpintería no tiene un relleno ficticio. |
 | IngeTrazo | `.arqbim` versión 3, IGZ del anfitrión y `.arqcambios` versión 1 | Contrato del plugin; la extensión valida identidades, clases, relaciones, sólidos y dimensiones. La vuelta comprueba revisión de origen y conflictos antes de aplicar. | `test_v14974_intercambio_ingetrazo.py` y `recorrido_ingetrazo_v14974.py`: lectores, escenas, IGZ e historial reales; propuesta exportada por la extensión y aplicada en IngeCAD. | Pasan los tres modelos, incluida reapertura y Deshacer/Rehacer en ambos lados. El IFC nativo de IngeTrazo utiliza otros GlobalId; el contrato conserva los originales como metadatos. |
 | IngeCAD | DXF/DWG con XDATA/XRECORD y catálogos BIM | Escritor de IngeCAD 0.8.3 y conversores de su paquete oficial, anclado y con SHA verificado. | `test_v14974_persistencia.py`: guardar y abrir por el camino del anfitrión, con y sin motor nativo. | Pasan los tres modelos en DXF y DWG. Datos JSON y huellas idénticos; las coordenadas del marco se comparan con la tolerancia geométrica, sin redondearlas. Sin avisos de pérdida por entidades del plugin. |
-| BC3 transitorio sin precios | FIEBDC-3 de MEDICIONESARQ | Cantidades y texto del escritor existente; `~V` declara ANSI y `~K` las precisiones utilizadas. | `lector_bc3_independiente.py` y `test_v14974_partidas_ifc.py`: lectura independiente del subconjunto emitido, conceptos, textos, líneas y sumas. | Coincidencia exacta en los tres modelos, aplicando el procedimiento decimal descrito abajo solo dentro de la prueba. No es un importador general de bases BC3. |
+| BC3 permanente sin precios | FIEBDC-3 de MEDICIONESARQ | Cantidades y texto del escritor existente; `~V` declara ANSI y `~K` las precisiones utilizadas. | `lector_bc3_independiente.py` y `test_v14974_partidas_ifc.py`: lectura independiente del subconjunto emitido, conceptos, textos, líneas y sumas. | Coincidencia exacta en los tres modelos, aplicando el procedimiento decimal descrito abajo solo dentro de la prueba. No es un importador general de bases BC3. |
 | Procedimientos energéticos simplificados | HTML imprimible y CSV UTF-8, `arqbim-ctex.ficha-energia/1` | Metros explícitos, magnitudes finitas; ausencias y fuentes del dueño HE; contenido preparado antes de reemplazar cada fichero. | `test_v14974_ficha_energia.py`: relee CSV y compara números y perfiles; HTML escapado; paridad de la variante escrita; huella del dibujo intacta. | Pasan los tres modelos. Se conservan las limitaciones de localización y área proyectada del dueño. La aceptación en programas receptores sigue siendo manual. |
 | Herramientas energéticas que reciben IFC | IFC4 directo con opción `ifc_energia`, desactivada por defecto | Metros explícitos, exportación completa, caras cerradas, volumen del recinto y áreas iguales al modelo HE. Sin correspondencia inequívoca se declara el motivo. | `test_v14974_ifc_energia.py`: EXPRESS, cierre y volumen del IFC releído, parejas interiores, áreas, U en Psets estándar, opción y perfil; tres modelos. | Pasan los tres modelos. Experimental: no se ha probado la importación en los programas comerciales. No exporta una calificación ni un certificado. |
 

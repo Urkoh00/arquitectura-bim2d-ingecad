@@ -1,0 +1,12 @@
+{
+ "error": {
+  "contiene": "no finito"
+ },
+ "fichero": "dañado.arqexp",
+ "formato": "arqexp",
+ "juego": "ctex.juego-modelo",
+ "que": "09_nan",
+ "resultado": "rechazar",
+ "sha256": "dfa111b15ff3df89b6b955c04165639eb95ae681e5e31c121336be00c6a842bc",
+ "version": 1
+}

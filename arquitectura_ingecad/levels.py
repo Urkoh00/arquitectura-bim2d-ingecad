@@ -7,6 +7,7 @@ from __future__ import annotations
 import copy,json,math,re,uuid
 from core.commands import Command
 from .architectural import metadata
+from .indice_orden import memoria_lectura
 
 KEY='ARQ_BIM_LEVELS'
 KINDS=('wall','column','space','slab','roof','furniture','stair','ramp','elevator','drain')
@@ -116,6 +117,7 @@ class CatalogoNivelesInvalido(ValueError):
     """El documento necesita recuperar un catálogo válido antes de exportarse."""
 
 
+@memoria_lectura
 def load(drawing):
     drawing = getattr(drawing, 'doc', drawing)
     if KEY not in drawing.rootdict:

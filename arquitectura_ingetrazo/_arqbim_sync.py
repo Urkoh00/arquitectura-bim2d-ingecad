@@ -31,12 +31,24 @@ def huella(group):
     El aspecto (material, color) no cuenta. Se comparan valores exactos: los que
     guarda IngeTrazo son los mismos al volver a abrir el IGZ."""
     xform = None if group.xform is None or group.xform.isIdentity() else group.xform
-    puntos = sorted(tuple(float(c) for c in (v.position if xform is None else xform.map(v.position)).toTuple())
-                    for v in group.mesh.vertices)
-    resumen = hashlib.sha256(repr((len(group.mesh.faces), len(group.mesh.edges))).encode())
-    for punto in puntos:
-        resumen.update(b'%r %r %r;' % punto)
-    return resumen.hexdigest()
+    def posicion(punto):
+        return tuple(float(c) for c in (punto if xform is None else xform.map(punto)).toTuple())
+
+    def anillo(vertices):
+        puntos = tuple(posicion(p) for p in vertices)
+        # El vértice inicial puede cambiar al guardar. El sentido sí importa:
+        # invertir una cara altera su normal y el sólido, no solo su aspecto.
+        if not puntos:
+            return ()
+        menor = min(puntos)
+        return min(puntos[i:] + puntos[:i] for i, punto in enumerate(puntos) if punto == menor)
+
+    puntos = sorted(posicion(v.position) for v in group.mesh.vertices)
+    caras = sorted((anillo(cara.vertices), tuple(sorted(anillo(h) for h in cara.holes)),
+                    bool(cara.interior)) for cara in group.mesh.faces)
+    aristas = sorted(tuple(sorted((posicion(arista.a), posicion(arista.b))))
+                     for arista in group.mesh.edges)
+    return hashlib.sha256(repr((puntos, caras, aristas)).encode('utf-8')).hexdigest()
 
 
 def movidos(root):

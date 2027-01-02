@@ -1,0 +1,12 @@
+{
+ "error": {
+  "contiene": "Expecting value"
+ },
+ "fichero": "dañado.arqexp",
+ "formato": "arqexp",
+ "juego": "ctex.juego-modelo",
+ "que": "10_truncado",
+ "resultado": "rechazar",
+ "sha256": "5c7c597e6e5239f9087c8c093cd578d758d232c36d9583c9176990ccd4682d77",
+ "version": 1
+}

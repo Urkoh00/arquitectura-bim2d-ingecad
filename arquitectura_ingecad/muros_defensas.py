@@ -48,6 +48,10 @@ class DefensaTool(MuroCarasTool):
             for k in ("name", "material", "level"):
                 if taken.get(k):
                     self.bim[k] = taken[k]
+            # Un vuelo declarado de cero también es una elección del proyectista.
+            for campo in ('coping', 'coping_overhang'):
+                if campo in taken:
+                    self.bim[campo] = taken[campo]
             self._status()
             self._reprompt()
 

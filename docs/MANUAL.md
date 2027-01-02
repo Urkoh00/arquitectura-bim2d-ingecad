@@ -1,6 +1,6 @@
 # Manual de ARQBIM-CTEX para IngeCAD e IngeTrazo
 
-Manual de la versión **1.49.77-dev** · 30-12-2026
+Manual de la versión **1.49.78-dev** · 01-01-2027
 
 Este manual explica cómo funciona el plugin, por tareas y en el orden en que se dibuja un edificio. Está escrito para quien proyecta, no para quien programa. Los cambios de cada versión están en `CHANGELOG.md`.
 
@@ -3061,6 +3061,7 @@ Los tres modos se ofrecen en Opciones generales; IFC y comprobaciones normativas
 
 | Versión | Fecha | Alcance |
 | --- | --- | --- |
+| 1.49.78-dev | 01-01-2027 | El IFC directo lleva la misma huella del modelo que EXPEDIENTEARQ. Mayor agilidad en dibujos grandes y en las previsualizaciones de PILAR y MOVERCARP. Crear similar conserva la albardilla, las tipologías duplicadas se numeran y Deshacer de parcelas restituye sus datos originales. |
 | 1.49.77-dev | 31-12-2026 | Guardas de arquitectura, lectura acotada, Deshacer y recuperación ante datos inválidos; separación del dominio y API compartida. Los contratos y las comprobaciones normativas conservan su significado. |
 | 1.49.71-dev | 23-12-2026 | Auditoría de la 1.49.70: catálogos y bases comprimidas con tope de lectura, descarga del catálogo térmico anclada y comprobada, datos de la parcela troceados y escrituras atómicas |
 | 1.49.74-dev | 29-12-2026 | IngeCAD 0.8.3: persistencia BIM DXF/DWG, apertura, edición y motor nativo opcional |

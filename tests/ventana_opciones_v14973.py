@@ -22,7 +22,8 @@ from core.document import Document
 from core.i18n.keywords import shown_options
 from core.plugins import load_plugin
 from core.version import __version__ as version_anfitrion
-from PySide6.QtCore import QEvent, Qt, QTimer
+from PySide6.QtCore import QEvent, QObject, QPointF, Qt, QTimer
+from PySide6.QtGui import QMouseEvent
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication, QDialog, QDialogButtonBox
 from shiboken6 import isValid
@@ -60,10 +61,83 @@ def palabra(etiqueta):
     return re.sub(r'\s*\([A-Za-z]{1,3}\)\s*$', '', etiqueta.split('=', 1)[0]).strip()
 
 
+def diferencias_de_campos(primero, segundo, ruta='', limite=12):
+    """Detalla un fallo real sin volcar miles de entidades o cambiar la igualdad."""
+    if primero == segundo:
+        return []
+    diferencias = []
+    if isinstance(primero, dict) and isinstance(segundo, dict):
+        for clave in sorted(primero.keys() | segundo.keys()):
+            if clave not in primero or clave not in segundo:
+                diferencias.append({
+                    'campo': ruta + '/' + str(clave),
+                    'escrito': repr(primero[clave])[:300] if clave in primero else '<ausente>',
+                    'boton': repr(segundo[clave])[:300] if clave in segundo else '<ausente>',
+                })
+            else:
+                diferencias.extend(diferencias_de_campos(
+                    primero[clave], segundo[clave], ruta + '/' + str(clave),
+                    limite - len(diferencias)))
+            if len(diferencias) >= limite:
+                break
+    elif isinstance(primero, list) and isinstance(segundo, list) and len(primero) == len(segundo):
+        for indice, (a, b) in enumerate(zip(primero, segundo, strict=True)):
+            diferencias.extend(diferencias_de_campos(
+                a, b, ruta + '/' + str(indice), limite - len(diferencias)))
+            if len(diferencias) >= limite:
+                break
+    else:
+        diferencias.append({'campo': ruta, 'escrito': repr(primero)[:300],
+                            'boton': repr(segundo)[:300]})
+    return diferencias
+
+
 def procesar_eventos(aplicacion):
     aplicacion.processEvents()
     # processEvents sin un exec exterior no despacha las bajas diferidas de Qt.
     aplicacion.sendPostedEvents(None, QEvent.DeferredDelete)
+
+
+class CursorControlado(QObject):
+    """Aísla el ratón del recorrido de opciones, sin filtrar su estado comparado."""
+    eventos_raton = frozenset((QEvent.MouseMove, QEvent.Enter, QEvent.Leave,
+                              QEvent.HoverMove, QEvent.HoverEnter, QEvent.HoverLeave,
+                              QEvent.WindowActivate))
+
+    def __init__(self, vista):
+        super().__init__(vista)
+        self.setObjectName('cursor_controlado_opciones_arq')
+        self.vista = vista
+        self.enviando = False
+        vista.installEventFilter(self)
+
+    def eventFilter(self, objeto, evento):
+        # Qt puede sintetizar Enter tras cerrar una ficha, incluso sin mover
+        # físicamente el ratón. Solo se ensayan aquí teclado y botones: los
+        # movimientos del visor los fija el recorrido, no otras ventanas.
+        return (objeto is self.vista and evento.type() in self.eventos_raton
+                and not self.enviando)
+
+    def posicionar(self):
+        punto = QPointF(320, 200)
+        evento = QMouseEvent(QEvent.MouseMove, punto, QPointF(self.vista.mapToGlobal(punto.toPoint())),
+                             Qt.NoButton, Qt.NoButton, Qt.NoModifier)
+        antes = self.enviando
+        self.enviando = True
+        try:
+            QApplication.sendEvent(self.vista, evento)
+        finally:
+            self.enviando = antes
+
+
+def controlar_cursor(vista):
+    return (vista.findChild(CursorControlado, 'cursor_controlado_opciones_arq')
+            or CursorControlado(vista))
+
+
+def posicionar_cursor(vista):
+    """Entrega siempre el movimiento, sin desplazar el puntero global compartido."""
+    controlar_cursor(vista).posicionar()
 
 
 def retirar_fichas_iniciales(aplicacion, fichas):
@@ -96,6 +170,7 @@ class Recorrido:
                 'La plataforma del recorrido no admite QOpenGLWidget', self.app.platformName())
         theme.apply(self.app)
         self.ventana = MainWindow()
+        self.cursor = controlar_cursor(self.ventana.viewport)
         self.cargado = load_plugin(RAIZ / 'arquitectura_ingecad', bundled=False)
         assert self.cargado.available, self.cargado.reason
         self.spec = self.cargado.spec
@@ -122,6 +197,7 @@ class Recorrido:
         self.ventana.resize(1280, 900)
         self.ventana.show()
         QTest.qWaitForWindowExposed(self.ventana, 5000)
+        posicionar_cursor(self.ventana.viewport)
         # La plataforma offscreen no admite QOpenGLWidget. Cuando se ensaya
         # con un servidor de ventanas, se exige un contexto real antes de seguir.
         if exigir_opengl:
@@ -246,7 +322,11 @@ class Recorrido:
                         break
         for texto in ruta:
             self.escribir(texto, procesar=False)
+        # La vista previa también lee el cursor: el sistema de ventanas puede
+        # entregar un movimiento espontáneo al abrir/cerrar las fichas. Ambas
+        # entradas parten del mismo movimiento real, no de repintados casuales.
         procesar_eventos(self.app)
+        posicionar_cursor(self.ventana.viewport)
         if orden.startswith('-'):
             assert not self.dialogos, (orden, ruta, 'La variante con guion abrió un diálogo', self.dialogos)
         return self.ventana.tools.tool
@@ -368,6 +448,9 @@ class Recorrido:
                                   'opcion': etiqueta, 'boton': clave, 'texto': texto,
                                   'igual': igual, 'aceptado': aceptado,
                                   'diferencias': [k for k in escrito if escrito[k] != pulsado[k]]})
+                    if escrito['herramienta'] != pulsado['herramienta']:
+                        casos[-1]['detalle_herramienta'] = diferencias_de_campos(
+                            escrito['herramienta'], pulsado['herramienta'])
                     if escrito['mensajes'] != pulsado['mensajes']:
                         casos[-1]['mensajes_escritos'] = escrito['mensajes']
                         casos[-1]['mensajes_boton'] = pulsado['mensajes']

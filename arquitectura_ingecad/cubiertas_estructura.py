@@ -294,7 +294,7 @@ def descriptores(modelo):
     validar(config)
     if not config["enabled"]:
         return []
-    C.validar_solucion(modelo)
+    C.validar_para_lectura(modelo)
     aristas = C.clasificar_aristas(modelo)
     facetas = {f["id"]: f for f in modelo["solution"]["facets"]}
     resultado = []

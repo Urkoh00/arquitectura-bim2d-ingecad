@@ -989,10 +989,18 @@ class MoverCarpinteriaTool(Tool):
     def _dims(self):
         if self.entity is None or not self.entity.is_alive:
             return []
-        try:
-            spec, side, s0, width, left, right = self._state()
-        except ERRORES_ORDEN:
+        from .previsualizacion_lectura import por_revision
+
+        def preparar():
+            try:
+                return self._state()
+            except ERRORES_ORDEN:
+                return None
+
+        estado = por_revision(self, _document(self.ctx), self.entity.dxf.handle, preparar)
+        if estado is None:
             return []
+        spec, side, s0, width, left, right = estado
         return TD.carpentry_dims(spec, side, s0, width, left, right, TD.world_per_px(self.ctx),
                                  self.dim_active, self.dim_axis, documento=_document(self.ctx))
 
